@@ -26,9 +26,9 @@
     },
     "event-subscriber": {
       "lines": {
-        "covered": 971,
-        "total": 1023,
-        "pct": 94.91
+        "covered": 968,
+        "total": 1019,
+        "pct": 94.99
       },
       "statements": {
         "covered": 1054,
@@ -48,9 +48,9 @@
     },
     "lifecycle": {
       "lines": {
-        "covered": 1275,
-        "total": 1377,
-        "pct": 92.59
+        "covered": 1272,
+        "total": 1373,
+        "pct": 92.64
       },
       "statements": {
         "covered": 1401,
@@ -224,8 +224,8 @@
     },
     "micro-hub": {
       "lines": {
-        "covered": 627,
-        "total": 639,
+        "covered": 628,
+        "total": 640,
         "pct": 98.12
       },
       "statements": {
@@ -266,11 +266,187 @@
         "pct": 96.95
       }
     },
+    "part-contract": {
+      "lines": {
+        "covered": 998,
+        "total": 1085,
+        "pct": 91.98
+      },
+      "statements": {
+        "covered": 1121,
+        "total": 1260,
+        "pct": 88.96
+      },
+      "functions": {
+        "covered": 231,
+        "total": 247,
+        "pct": 93.52
+      },
+      "branches": {
+        "covered": 932,
+        "total": 1112,
+        "pct": 83.81
+      }
+    },
+    "part-host": {
+      "lines": {
+        "covered": 921,
+        "total": 1011,
+        "pct": 91.09
+      },
+      "statements": {
+        "covered": 1038,
+        "total": 1170,
+        "pct": 88.71
+      },
+      "functions": {
+        "covered": 309,
+        "total": 361,
+        "pct": 85.59
+      },
+      "branches": {
+        "covered": 487,
+        "total": 611,
+        "pct": 79.7
+      }
+    },
+    "part-layouts": {
+      "lines": {
+        "covered": 15,
+        "total": 15,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 16,
+        "total": 16,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 7,
+        "total": 10,
+        "pct": 70
+      }
+    },
+    "part-plugin-devtools": {
+      "lines": {
+        "covered": 150,
+        "total": 156,
+        "pct": 96.15
+      },
+      "statements": {
+        "covered": 165,
+        "total": 176,
+        "pct": 93.75
+      },
+      "functions": {
+        "covered": 30,
+        "total": 32,
+        "pct": 93.75
+      },
+      "branches": {
+        "covered": 47,
+        "total": 57,
+        "pct": 82.45
+      }
+    },
+    "part-plugin-dom": {
+      "lines": {
+        "covered": 720,
+        "total": 790,
+        "pct": 91.13
+      },
+      "statements": {
+        "covered": 816,
+        "total": 927,
+        "pct": 88.02
+      },
+      "functions": {
+        "covered": 201,
+        "total": 222,
+        "pct": 90.54
+      },
+      "branches": {
+        "covered": 413,
+        "total": 558,
+        "pct": 74.01
+      }
+    },
+    "part-plugin-react": {
+      "lines": {
+        "covered": 356,
+        "total": 373,
+        "pct": 95.44
+      },
+      "statements": {
+        "covered": 403,
+        "total": 436,
+        "pct": 92.43
+      },
+      "functions": {
+        "covered": 100,
+        "total": 106,
+        "pct": 94.33
+      },
+      "branches": {
+        "covered": 227,
+        "total": 270,
+        "pct": 84.07
+      }
+    },
+    "part-plugin-remote": {
+      "lines": {
+        "covered": 250,
+        "total": 306,
+        "pct": 81.69
+      },
+      "statements": {
+        "covered": 282,
+        "total": 348,
+        "pct": 81.03
+      },
+      "functions": {
+        "covered": 95,
+        "total": 119,
+        "pct": 79.83
+      },
+      "branches": {
+        "covered": 102,
+        "total": 143,
+        "pct": 71.32
+      }
+    },
+    "partom-cli": {
+      "lines": {
+        "covered": 43,
+        "total": 2564,
+        "pct": 1.67
+      },
+      "statements": {
+        "covered": 59,
+        "total": 2942,
+        "pct": 2
+      },
+      "functions": {
+        "covered": 11,
+        "total": 546,
+        "pct": 2.01
+      },
+      "branches": {
+        "covered": 58,
+        "total": 1822,
+        "pct": 3.18
+      }
+    },
     "plugin-host": {
       "lines": {
-        "covered": 3399,
-        "total": 3607,
-        "pct": 94.23
+        "covered": 3394,
+        "total": 3599,
+        "pct": 94.3
       },
       "statements": {
         "covered": 3682,
@@ -290,9 +466,9 @@
     },
     "reactive": {
       "lines": {
-        "covered": 1105,
-        "total": 1192,
-        "pct": 92.7
+        "covered": 1102,
+        "total": 1189,
+        "pct": 92.68
       },
       "statements": {
         "covered": 1200,
@@ -312,9 +488,9 @@
     },
     "resource": {
       "lines": {
-        "covered": 524,
-        "total": 585,
-        "pct": 89.57
+        "covered": 523,
+        "total": 584,
+        "pct": 89.55
       },
       "statements": {
         "covered": 555,
@@ -334,9 +510,9 @@
     },
     "rpc-family": {
       "lines": {
-        "covered": 11919,
-        "total": 12986,
-        "pct": 91.78
+        "covered": 11872,
+        "total": 12901,
+        "pct": 92.02
       },
       "statements": {
         "covered": 12975,
@@ -356,8 +532,8 @@
     },
     "serialize": {
       "lines": {
-        "covered": 1654,
-        "total": 1763,
+        "covered": 1653,
+        "total": 1762,
         "pct": 93.81
       },
       "statements": {
@@ -379,8 +555,8 @@
     "storage-contract": {
       "lines": {
         "covered": 129,
-        "total": 1168,
-        "pct": 11.04
+        "total": 1166,
+        "pct": 11.06
       },
       "statements": {
         "covered": 129,
@@ -400,13 +576,13 @@
     },
     "storage-host": {
       "lines": {
-        "covered": 9384,
-        "total": 10327,
-        "pct": 90.86
+        "covered": 9340,
+        "total": 10272,
+        "pct": 90.92
       },
       "statements": {
-        "covered": 10269,
-        "total": 11509,
+        "covered": 10266,
+        "total": 11506,
         "pct": 89.22
       },
       "functions": {
@@ -444,13 +620,13 @@
     },
     "storage-plugin-browser": {
       "lines": {
-        "covered": 4147,
-        "total": 4478,
-        "pct": 92.6
+        "covered": 4116,
+        "total": 4442,
+        "pct": 92.66
       },
       "statements": {
-        "covered": 4428,
-        "total": 4848,
+        "covered": 4426,
+        "total": 4846,
         "pct": 91.33
       },
       "functions": {
@@ -466,13 +642,13 @@
     },
     "storage-plugin-cache": {
       "lines": {
-        "covered": 1013,
-        "total": 1092,
-        "pct": 92.76
+        "covered": 1003,
+        "total": 1081,
+        "pct": 92.78
       },
       "statements": {
-        "covered": 1111,
-        "total": 1235,
+        "covered": 1110,
+        "total": 1234,
         "pct": 89.95
       },
       "functions": {
@@ -488,9 +664,9 @@
     },
     "storage-plugin-object": {
       "lines": {
-        "covered": 653,
-        "total": 764,
-        "pct": 85.47
+        "covered": 652,
+        "total": 763,
+        "pct": 85.45
       },
       "statements": {
         "covered": 693,
@@ -510,14 +686,14 @@
     },
     "storage-plugin-postgres": {
       "lines": {
-        "covered": 2068,
-        "total": 2413,
-        "pct": 85.7
+        "covered": 2029,
+        "total": 2364,
+        "pct": 85.82
       },
       "statements": {
-        "covered": 2201,
-        "total": 2670,
-        "pct": 82.43
+        "covered": 2199,
+        "total": 2668,
+        "pct": 82.42
       },
       "functions": {
         "covered": 700,
@@ -532,14 +708,14 @@
     },
     "storage-plugin-qdrant": {
       "lines": {
-        "covered": 765,
-        "total": 845,
-        "pct": 90.53
+        "covered": 737,
+        "total": 815,
+        "pct": 90.42
       },
       "statements": {
-        "covered": 818,
-        "total": 950,
-        "pct": 86.1
+        "covered": 793,
+        "total": 923,
+        "pct": 85.91
       },
       "functions": {
         "covered": 234,
@@ -547,16 +723,16 @@
         "pct": 93.22
       },
       "branches": {
-        "covered": 665,
-        "total": 840,
-        "pct": 79.16
+        "covered": 625,
+        "total": 798,
+        "pct": 78.32
       }
     },
     "storage-plugin-redis": {
       "lines": {
-        "covered": 2141,
-        "total": 2492,
-        "pct": 85.91
+        "covered": 2109,
+        "total": 2451,
+        "pct": 86.04
       },
       "statements": {
         "covered": 2312,
@@ -576,9 +752,9 @@
     },
     "storage-plugin-sparql": {
       "lines": {
-        "covered": 651,
-        "total": 701,
-        "pct": 92.86
+        "covered": 648,
+        "total": 698,
+        "pct": 92.83
       },
       "statements": {
         "covered": 682,
@@ -598,14 +774,14 @@
     },
     "storage-plugin-sqlite": {
       "lines": {
-        "covered": 1547,
-        "total": 1689,
-        "pct": 91.59
+        "covered": 1522,
+        "total": 1660,
+        "pct": 91.68
       },
       "statements": {
-        "covered": 1651,
-        "total": 1815,
-        "pct": 90.96
+        "covered": 1645,
+        "total": 1809,
+        "pct": 90.93
       },
       "functions": {
         "covered": 502,
@@ -642,9 +818,9 @@
     },
     "store-indexed": {
       "lines": {
-        "covered": 432,
-        "total": 441,
-        "pct": 97.95
+        "covered": 428,
+        "total": 437,
+        "pct": 97.94
       },
       "statements": {
         "covered": 486,
@@ -664,9 +840,9 @@
     },
     "store-keyed": {
       "lines": {
-        "covered": 483,
-        "total": 505,
-        "pct": 95.64
+        "covered": 481,
+        "total": 503,
+        "pct": 95.62
       },
       "statements": {
         "covered": 531,
@@ -686,9 +862,9 @@
     },
     "store-light": {
       "lines": {
-        "covered": 892,
-        "total": 993,
-        "pct": 89.82
+        "covered": 891,
+        "total": 992,
+        "pct": 89.81
       },
       "statements": {
         "covered": 986,
@@ -708,9 +884,9 @@
     },
     "store-middleware": {
       "lines": {
-        "covered": 223,
-        "total": 236,
-        "pct": 94.49
+        "covered": 222,
+        "total": 235,
+        "pct": 94.46
       },
       "statements": {
         "covered": 243,
@@ -730,9 +906,9 @@
     },
     "store-persist": {
       "lines": {
-        "covered": 608,
-        "total": 662,
-        "pct": 91.84
+        "covered": 606,
+        "total": 660,
+        "pct": 91.81
       },
       "statements": {
         "covered": 668,
@@ -752,9 +928,9 @@
     },
     "store-react": {
       "lines": {
-        "covered": 482,
-        "total": 541,
-        "pct": 89.09
+        "covered": 480,
+        "total": 539,
+        "pct": 89.05
       },
       "statements": {
         "covered": 543,
@@ -796,9 +972,9 @@
     },
     "store-ssr": {
       "lines": {
-        "covered": 405,
-        "total": 417,
-        "pct": 97.12
+        "covered": 404,
+        "total": 416,
+        "pct": 97.11
       },
       "statements": {
         "covered": 438,
@@ -862,9 +1038,9 @@
     },
     "supervision": {
       "lines": {
-        "covered": 1434,
-        "total": 1542,
-        "pct": 92.99
+        "covered": 1431,
+        "total": 1536,
+        "pct": 93.16
       },
       "statements": {
         "covered": 1566,
@@ -906,8 +1082,8 @@
     },
     "utils": {
       "lines": {
-        "covered": 3503,
-        "total": 3949,
+        "covered": 3496,
+        "total": 3941,
         "pct": 88.7
       },
       "statements": {
@@ -1722,8 +1898,8 @@
     },
     "packages/event-subscriber/src/async.ts": {
       "lines": {
-        "covered": 69,
-        "total": 69,
+        "covered": 68,
+        "total": 68,
         "pct": 100
       },
       "statements": {
@@ -1942,8 +2118,8 @@
     },
     "packages/event-subscriber/src/internal/channel-dispatch.ts": {
       "lines": {
-        "covered": 71,
-        "total": 71,
+        "covered": 70,
+        "total": 70,
         "pct": 100
       },
       "statements": {
@@ -2052,9 +2228,9 @@
     },
     "packages/event-subscriber/src/internal/invocation.ts": {
       "lines": {
-        "covered": 39,
-        "total": 40,
-        "pct": 97.5
+        "covered": 38,
+        "total": 39,
+        "pct": 97.43
       },
       "statements": {
         "covered": 42,
@@ -2097,8 +2273,8 @@
     "packages/event-subscriber/src/internal/live-visit.ts": {
       "lines": {
         "covered": 34,
-        "total": 36,
-        "pct": 94.44
+        "total": 35,
+        "pct": 97.14
       },
       "statements": {
         "covered": 36,
@@ -2382,9 +2558,9 @@
     },
     "packages/lifecycle/src/abortable-delay.ts": {
       "lines": {
-        "covered": 46,
-        "total": 48,
-        "pct": 95.83
+        "covered": 45,
+        "total": 47,
+        "pct": 95.74
       },
       "statements": {
         "covered": 48,
@@ -2470,9 +2646,9 @@
     },
     "packages/lifecycle/src/dispose-transaction.ts": {
       "lines": {
-        "covered": 253,
-        "total": 276,
-        "pct": 91.66
+        "covered": 252,
+        "total": 275,
+        "pct": 91.63
       },
       "statements": {
         "covered": 272,
@@ -2624,9 +2800,9 @@
     },
     "packages/lifecycle/src/generation-controller.ts": {
       "lines": {
-        "covered": 146,
-        "total": 153,
-        "pct": 95.42
+        "covered": 145,
+        "total": 151,
+        "pct": 96.02
       },
       "statements": {
         "covered": 158,
@@ -4780,8 +4956,8 @@
     },
     "packages/micro-hub/src/driver.ts": {
       "lines": {
-        "covered": 5,
-        "total": 5,
+        "covered": 6,
+        "total": 6,
         "pct": 100
       },
       "statements": {
@@ -5558,6 +5734,4098 @@
         "covered": 7,
         "total": 7,
         "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/address.ts": {
+      "lines": {
+        "covered": 76,
+        "total": 78,
+        "pct": 97.43
+      },
+      "statements": {
+        "covered": 79,
+        "total": 82,
+        "pct": 96.34
+      },
+      "functions": {
+        "covered": 20,
+        "total": 20,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 52,
+        "total": 60,
+        "pct": 86.66
+      }
+    },
+    "packages/part-contract/src/blueprint.ts": {
+      "lines": {
+        "covered": 44,
+        "total": 49,
+        "pct": 89.79
+      },
+      "statements": {
+        "covered": 51,
+        "total": 62,
+        "pct": 82.25
+      },
+      "functions": {
+        "covered": 9,
+        "total": 10,
+        "pct": 90
+      },
+      "branches": {
+        "covered": 60,
+        "total": 74,
+        "pct": 81.08
+      }
+    },
+    "packages/part-contract/src/data-checks.ts": {
+      "lines": {
+        "covered": 42,
+        "total": 43,
+        "pct": 97.67
+      },
+      "statements": {
+        "covered": 46,
+        "total": 54,
+        "pct": 85.18
+      },
+      "functions": {
+        "covered": 10,
+        "total": 10,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 68,
+        "total": 76,
+        "pct": 89.47
+      }
+    },
+    "packages/part-contract/src/data.ts": {
+      "lines": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/descriptor-id.ts": {
+      "lines": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/descriptor.ts": {
+      "lines": {
+        "covered": 37,
+        "total": 50,
+        "pct": 74
+      },
+      "statements": {
+        "covered": 45,
+        "total": 62,
+        "pct": 72.58
+      },
+      "functions": {
+        "covered": 8,
+        "total": 9,
+        "pct": 88.88
+      },
+      "branches": {
+        "covered": 60,
+        "total": 80,
+        "pct": 75
+      }
+    },
+    "packages/part-contract/src/doctor/behavior-rules.ts": {
+      "lines": {
+        "covered": 115,
+        "total": 115,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 127,
+        "total": 128,
+        "pct": 99.21
+      },
+      "functions": {
+        "covered": 32,
+        "total": 32,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 122,
+        "total": 130,
+        "pct": 93.84
+      }
+    },
+    "packages/part-contract/src/doctor/data-rules.ts": {
+      "lines": {
+        "covered": 40,
+        "total": 46,
+        "pct": 86.95
+      },
+      "statements": {
+        "covered": 45,
+        "total": 57,
+        "pct": 78.94
+      },
+      "functions": {
+        "covered": 7,
+        "total": 9,
+        "pct": 77.77
+      },
+      "branches": {
+        "covered": 43,
+        "total": 57,
+        "pct": 75.43
+      }
+    },
+    "packages/part-contract/src/doctor/index.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/doctor/layout-rules.ts": {
+      "lines": {
+        "covered": 33,
+        "total": 35,
+        "pct": 94.28
+      },
+      "statements": {
+        "covered": 37,
+        "total": 39,
+        "pct": 94.87
+      },
+      "functions": {
+        "covered": 6,
+        "total": 6,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 31,
+        "total": 32,
+        "pct": 96.87
+      }
+    },
+    "packages/part-contract/src/doctor/security-rules.ts": {
+      "lines": {
+        "covered": 16,
+        "total": 16,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 20,
+        "total": 20,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 16,
+        "total": 16,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/doctor/shared.ts": {
+      "lines": {
+        "covered": 12,
+        "total": 12,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 12,
+        "total": 12,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 14,
+        "total": 14,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/doctor/structure-rules.ts": {
+      "lines": {
+        "covered": 69,
+        "total": 70,
+        "pct": 98.57
+      },
+      "statements": {
+        "covered": 76,
+        "total": 78,
+        "pct": 97.43
+      },
+      "functions": {
+        "covered": 12,
+        "total": 12,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 79,
+        "total": 83,
+        "pct": 95.18
+      }
+    },
+    "packages/part-contract/src/doctor/tables.ts": {
+      "lines": {
+        "covered": 10,
+        "total": 10,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 10,
+        "total": 10,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/error-code.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/error-text.ts": {
+      "lines": {
+        "covered": 23,
+        "total": 24,
+        "pct": 95.83
+      },
+      "statements": {
+        "covered": 23,
+        "total": 24,
+        "pct": 95.83
+      },
+      "functions": {
+        "covered": 20,
+        "total": 21,
+        "pct": 95.23
+      },
+      "branches": {
+        "covered": 3,
+        "total": 4,
+        "pct": 75
+      }
+    },
+    "packages/part-contract/src/errors.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/event-key.ts": {
+      "lines": {
+        "covered": 26,
+        "total": 28,
+        "pct": 92.85
+      },
+      "statements": {
+        "covered": 30,
+        "total": 33,
+        "pct": 90.9
+      },
+      "functions": {
+        "covered": 7,
+        "total": 9,
+        "pct": 77.77
+      },
+      "branches": {
+        "covered": 22,
+        "total": 26,
+        "pct": 84.61
+      }
+    },
+    "packages/part-contract/src/fragments.ts": {
+      "lines": {
+        "covered": 82,
+        "total": 88,
+        "pct": 93.18
+      },
+      "statements": {
+        "covered": 90,
+        "total": 102,
+        "pct": 88.23
+      },
+      "functions": {
+        "covered": 14,
+        "total": 17,
+        "pct": 82.35
+      },
+      "branches": {
+        "covered": 63,
+        "total": 73,
+        "pct": 86.3
+      }
+    },
+    "packages/part-contract/src/index.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/layout.ts": {
+      "lines": {
+        "covered": 37,
+        "total": 40,
+        "pct": 92.5
+      },
+      "statements": {
+        "covered": 42,
+        "total": 46,
+        "pct": 91.3
+      },
+      "functions": {
+        "covered": 6,
+        "total": 6,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 74,
+        "total": 86,
+        "pct": 86.04
+      }
+    },
+    "packages/part-contract/src/model.ts": {
+      "lines": {
+        "covered": 12,
+        "total": 12,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 12,
+        "total": 12,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 11,
+        "total": 16,
+        "pct": 68.75
+      }
+    },
+    "packages/part-contract/src/models-check.ts": {
+      "lines": {
+        "covered": 8,
+        "total": 8,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 9,
+        "total": 9,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 4,
+        "total": 6,
+        "pct": 66.66
+      }
+    },
+    "packages/part-contract/src/platform/audit.ts": {
+      "lines": {
+        "covered": 19,
+        "total": 22,
+        "pct": 86.36
+      },
+      "statements": {
+        "covered": 19,
+        "total": 22,
+        "pct": 86.36
+      },
+      "functions": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 9,
+        "total": 16,
+        "pct": 56.25
+      }
+    },
+    "packages/part-contract/src/platform/changeset.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 5,
+        "pct": 40
+      },
+      "statements": {
+        "covered": 2,
+        "total": 7,
+        "pct": 28.57
+      },
+      "functions": {
+        "covered": 1,
+        "total": 2,
+        "pct": 50
+      },
+      "branches": {
+        "covered": 2,
+        "total": 6,
+        "pct": 33.33
+      }
+    },
+    "packages/part-contract/src/platform/lock.ts": {
+      "lines": {
+        "covered": 86,
+        "total": 95,
+        "pct": 90.52
+      },
+      "statements": {
+        "covered": 102,
+        "total": 120,
+        "pct": 85
+      },
+      "functions": {
+        "covered": 16,
+        "total": 16,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 54,
+        "total": 68,
+        "pct": 79.41
+      }
+    },
+    "packages/part-contract/src/platform/manifest.ts": {
+      "lines": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 7,
+        "total": 7,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/platform/merge.ts": {
+      "lines": {
+        "covered": 86,
+        "total": 92,
+        "pct": 93.47
+      },
+      "statements": {
+        "covered": 106,
+        "total": 116,
+        "pct": 91.37
+      },
+      "functions": {
+        "covered": 16,
+        "total": 16,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 69,
+        "total": 89,
+        "pct": 77.52
+      }
+    },
+    "packages/part-contract/src/platform/patch.ts": {
+      "lines": {
+        "covered": 51,
+        "total": 54,
+        "pct": 94.44
+      },
+      "statements": {
+        "covered": 62,
+        "total": 67,
+        "pct": 92.53
+      },
+      "functions": {
+        "covered": 10,
+        "total": 10,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 33,
+        "total": 39,
+        "pct": 84.61
+      }
+    },
+    "packages/part-contract/src/platform/trace.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/platform/view.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 19,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 19,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 14,
+        "pct": 0
+      }
+    },
+    "packages/part-contract/src/record.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100
+      }
+    },
+    "packages/part-contract/src/rules.ts": {
+      "lines": {
+        "covered": 29,
+        "total": 29,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 30,
+        "total": 30,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 11,
+        "total": 11,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 22,
+        "total": 24,
+        "pct": 91.66
+      }
+    },
+    "packages/part-contract/src/schema.ts": {
+      "lines": {
+        "covered": 21,
+        "total": 23,
+        "pct": 91.3
+      },
+      "statements": {
+        "covered": 22,
+        "total": 25,
+        "pct": 88
+      },
+      "functions": {
+        "covered": 6,
+        "total": 6,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 10,
+        "total": 12,
+        "pct": 83.33
+      }
+    },
+    "packages/part-contract/src/types.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-host/src/blueprints.ts": {
+      "lines": {
+        "covered": 164,
+        "total": 175,
+        "pct": 93.71
+      },
+      "statements": {
+        "covered": 194,
+        "total": 208,
+        "pct": 93.26
+      },
+      "functions": {
+        "covered": 42,
+        "total": 44,
+        "pct": 95.45
+      },
+      "branches": {
+        "covered": 116,
+        "total": 140,
+        "pct": 82.85
+      }
+    },
+    "packages/part-host/src/catalog.ts": {
+      "lines": {
+        "covered": 135,
+        "total": 137,
+        "pct": 98.54
+      },
+      "statements": {
+        "covered": 159,
+        "total": 169,
+        "pct": 94.08
+      },
+      "functions": {
+        "covered": 29,
+        "total": 35,
+        "pct": 82.85
+      },
+      "branches": {
+        "covered": 72,
+        "total": 88,
+        "pct": 81.81
+      }
+    },
+    "packages/part-host/src/core.ts": {
+      "lines": {
+        "covered": 88,
+        "total": 100,
+        "pct": 88
+      },
+      "statements": {
+        "covered": 91,
+        "total": 108,
+        "pct": 84.25
+      },
+      "functions": {
+        "covered": 52,
+        "total": 66,
+        "pct": 78.78
+      },
+      "branches": {
+        "covered": 49,
+        "total": 56,
+        "pct": 87.5
+      }
+    },
+    "packages/part-host/src/define.ts": {
+      "lines": {
+        "covered": 29,
+        "total": 29,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 30,
+        "total": 30,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 11,
+        "total": 11,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 31,
+        "total": 38,
+        "pct": 81.57
+      }
+    },
+    "packages/part-host/src/effects.ts": {
+      "lines": {
+        "covered": 72,
+        "total": 76,
+        "pct": 94.73
+      },
+      "statements": {
+        "covered": 75,
+        "total": 80,
+        "pct": 93.75
+      },
+      "functions": {
+        "covered": 33,
+        "total": 36,
+        "pct": 91.66
+      },
+      "branches": {
+        "covered": 31,
+        "total": 34,
+        "pct": 91.17
+      }
+    },
+    "packages/part-host/src/enhance.ts": {
+      "lines": {
+        "covered": 33,
+        "total": 34,
+        "pct": 97.05
+      },
+      "statements": {
+        "covered": 37,
+        "total": 39,
+        "pct": 94.87
+      },
+      "functions": {
+        "covered": 6,
+        "total": 6,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 17,
+        "total": 20,
+        "pct": 85
+      }
+    },
+    "packages/part-host/src/error-code.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-host/src/error-text.ts": {
+      "lines": {
+        "covered": 14,
+        "total": 15,
+        "pct": 93.33
+      },
+      "statements": {
+        "covered": 14,
+        "total": 15,
+        "pct": 93.33
+      },
+      "functions": {
+        "covered": 13,
+        "total": 14,
+        "pct": 92.85
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-host/src/errors.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 3,
+        "pct": 66.66
+      },
+      "statements": {
+        "covered": 2,
+        "total": 3,
+        "pct": 66.66
+      },
+      "functions": {
+        "covered": 1,
+        "total": 2,
+        "pct": 50
+      },
+      "branches": {
+        "covered": 2,
+        "total": 6,
+        "pct": 33.33
+      }
+    },
+    "packages/part-host/src/host.ts": {
+      "lines": {
+        "covered": 96,
+        "total": 103,
+        "pct": 93.2
+      },
+      "statements": {
+        "covered": 115,
+        "total": 126,
+        "pct": 91.26
+      },
+      "functions": {
+        "covered": 45,
+        "total": 47,
+        "pct": 95.74
+      },
+      "branches": {
+        "covered": 30,
+        "total": 45,
+        "pct": 66.66
+      }
+    },
+    "packages/part-host/src/index.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-host/src/issue-rules.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-host/src/models.ts": {
+      "lines": {
+        "covered": 10,
+        "total": 10,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 11,
+        "total": 11,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 6,
+        "total": 8,
+        "pct": 75
+      }
+    },
+    "packages/part-host/src/registry.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-host/src/resources.ts": {
+      "lines": {
+        "covered": 217,
+        "total": 230,
+        "pct": 94.34
+      },
+      "statements": {
+        "covered": 241,
+        "total": 268,
+        "pct": 89.92
+      },
+      "functions": {
+        "covered": 54,
+        "total": 57,
+        "pct": 94.73
+      },
+      "branches": {
+        "covered": 107,
+        "total": 139,
+        "pct": 76.97
+      }
+    },
+    "packages/part-host/src/state.ts": {
+      "lines": {
+        "covered": 58,
+        "total": 59,
+        "pct": 98.3
+      },
+      "statements": {
+        "covered": 66,
+        "total": 69,
+        "pct": 95.65
+      },
+      "functions": {
+        "covered": 18,
+        "total": 18,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 26,
+        "total": 29,
+        "pct": 89.65
+      }
+    },
+    "packages/part-host/src/trace/noop.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 6,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 7,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-host/src/trace/recorder.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 31,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 34,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 12,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      }
+    },
+    "packages/part-host/src/trace/sink.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-host/src/types.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-layouts/src/builtins.ts": {
+      "lines": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-layouts/src/define-layout.ts": {
+      "lines": {
+        "covered": 8,
+        "total": 8,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 9,
+        "total": 9,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 7,
+        "total": 10,
+        "pct": 70
+      }
+    },
+    "packages/part-layouts/src/error-code.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-layouts/src/index.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-layouts/src/plugin.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-layouts/src/text.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-devtools/src/error-code.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 1,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 1,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-devtools/src/index.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-devtools/src/noop.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-devtools/src/panel.ts": {
+      "lines": {
+        "covered": 86,
+        "total": 90,
+        "pct": 95.55
+      },
+      "statements": {
+        "covered": 95,
+        "total": 104,
+        "pct": 91.34
+      },
+      "functions": {
+        "covered": 18,
+        "total": 20,
+        "pct": 90
+      },
+      "branches": {
+        "covered": 24,
+        "total": 31,
+        "pct": 77.41
+      }
+    },
+    "packages/part-plugin-devtools/src/plugin.ts": {
+      "lines": {
+        "covered": 6,
+        "total": 6,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 7,
+        "total": 7,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-devtools/src/text.ts": {
+      "lines": {
+        "covered": 7,
+        "total": 7,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 7,
+        "total": 7,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-devtools/src/views.ts": {
+      "lines": {
+        "covered": 50,
+        "total": 51,
+        "pct": 98.03
+      },
+      "statements": {
+        "covered": 55,
+        "total": 56,
+        "pct": 98.21
+      },
+      "functions": {
+        "covered": 9,
+        "total": 9,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 23,
+        "total": 26,
+        "pct": 88.46
+      }
+    },
+    "packages/part-plugin-dom/src/args-schema.ts": {
+      "lines": {
+        "covered": 12,
+        "total": 22,
+        "pct": 54.54
+      },
+      "statements": {
+        "covered": 15,
+        "total": 26,
+        "pct": 57.69
+      },
+      "functions": {
+        "covered": 7,
+        "total": 9,
+        "pct": 77.77
+      },
+      "branches": {
+        "covered": 3,
+        "total": 17,
+        "pct": 17.64
+      }
+    },
+    "packages/part-plugin-dom/src/aria.ts": {
+      "lines": {
+        "covered": 14,
+        "total": 17,
+        "pct": 82.35
+      },
+      "statements": {
+        "covered": 17,
+        "total": 21,
+        "pct": 80.95
+      },
+      "functions": {
+        "covered": 3,
+        "total": 4,
+        "pct": 75
+      },
+      "branches": {
+        "covered": 5,
+        "total": 12,
+        "pct": 41.66
+      }
+    },
+    "packages/part-plugin-dom/src/error-code.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-dom/src/error-text.ts": {
+      "lines": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-dom/src/errors.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-dom/src/events.ts": {
+      "lines": {
+        "covered": 117,
+        "total": 126,
+        "pct": 92.85
+      },
+      "statements": {
+        "covered": 130,
+        "total": 146,
+        "pct": 89.04
+      },
+      "functions": {
+        "covered": 30,
+        "total": 31,
+        "pct": 96.77
+      },
+      "branches": {
+        "covered": 66,
+        "total": 80,
+        "pct": 82.5
+      }
+    },
+    "packages/part-plugin-dom/src/focus.ts": {
+      "lines": {
+        "covered": 31,
+        "total": 34,
+        "pct": 91.17
+      },
+      "statements": {
+        "covered": 33,
+        "total": 38,
+        "pct": 86.84
+      },
+      "functions": {
+        "covered": 7,
+        "total": 8,
+        "pct": 87.5
+      },
+      "branches": {
+        "covered": 24,
+        "total": 34,
+        "pct": 70.58
+      }
+    },
+    "packages/part-plugin-dom/src/index.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-dom/src/layer-constants.ts": {
+      "lines": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-dom/src/layer.ts": {
+      "lines": {
+        "covered": 56,
+        "total": 59,
+        "pct": 94.91
+      },
+      "statements": {
+        "covered": 68,
+        "total": 74,
+        "pct": 91.89
+      },
+      "functions": {
+        "covered": 13,
+        "total": 13,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 46,
+        "total": 58,
+        "pct": 79.31
+      }
+    },
+    "packages/part-plugin-dom/src/layout/attachment.ts": {
+      "lines": {
+        "covered": 96,
+        "total": 98,
+        "pct": 97.95
+      },
+      "statements": {
+        "covered": 107,
+        "total": 117,
+        "pct": 91.45
+      },
+      "functions": {
+        "covered": 18,
+        "total": 19,
+        "pct": 94.73
+      },
+      "branches": {
+        "covered": 59,
+        "total": 81,
+        "pct": 72.83
+      }
+    },
+    "packages/part-plugin-dom/src/layout/collapse.ts": {
+      "lines": {
+        "covered": 37,
+        "total": 38,
+        "pct": 97.36
+      },
+      "statements": {
+        "covered": 42,
+        "total": 44,
+        "pct": 95.45
+      },
+      "functions": {
+        "covered": 7,
+        "total": 7,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 16,
+        "total": 21,
+        "pct": 76.19
+      }
+    },
+    "packages/part-plugin-dom/src/layout/constants.ts": {
+      "lines": {
+        "covered": 7,
+        "total": 7,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 7,
+        "total": 7,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-dom/src/layout/focus-cycle.ts": {
+      "lines": {
+        "covered": 27,
+        "total": 27,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 30,
+        "total": 32,
+        "pct": 93.75
+      },
+      "functions": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 23,
+        "total": 26,
+        "pct": 88.46
+      }
+    },
+    "packages/part-plugin-dom/src/layout/ids.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-dom/src/layout/regions.ts": {
+      "lines": {
+        "covered": 46,
+        "total": 46,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 54,
+        "total": 56,
+        "pct": 96.42
+      },
+      "functions": {
+        "covered": 8,
+        "total": 8,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 36,
+        "total": 48,
+        "pct": 75
+      }
+    },
+    "packages/part-plugin-dom/src/layout/separator.ts": {
+      "lines": {
+        "covered": 45,
+        "total": 47,
+        "pct": 95.74
+      },
+      "statements": {
+        "covered": 52,
+        "total": 57,
+        "pct": 91.22
+      },
+      "functions": {
+        "covered": 11,
+        "total": 11,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 33,
+        "total": 48,
+        "pct": 68.75
+      }
+    },
+    "packages/part-plugin-dom/src/layout/storage.ts": {
+      "lines": {
+        "covered": 9,
+        "total": 10,
+        "pct": 90
+      },
+      "statements": {
+        "covered": 9,
+        "total": 10,
+        "pct": 90
+      },
+      "functions": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 11,
+        "total": 11,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-dom/src/modifiers.ts": {
+      "lines": {
+        "covered": 115,
+        "total": 136,
+        "pct": 84.55
+      },
+      "statements": {
+        "covered": 127,
+        "total": 156,
+        "pct": 81.41
+      },
+      "functions": {
+        "covered": 44,
+        "total": 56,
+        "pct": 78.57
+      },
+      "branches": {
+        "covered": 52,
+        "total": 82,
+        "pct": 63.41
+      }
+    },
+    "packages/part-plugin-dom/src/plugin.ts": {
+      "lines": {
+        "covered": 33,
+        "total": 34,
+        "pct": 97.05
+      },
+      "statements": {
+        "covered": 36,
+        "total": 37,
+        "pct": 97.29
+      },
+      "functions": {
+        "covered": 24,
+        "total": 25,
+        "pct": 96
+      },
+      "branches": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-dom/src/stylesheet.ts": {
+      "lines": {
+        "covered": 61,
+        "total": 75,
+        "pct": 81.33
+      },
+      "statements": {
+        "covered": 75,
+        "total": 92,
+        "pct": 81.52
+      },
+      "functions": {
+        "covered": 14,
+        "total": 16,
+        "pct": 87.5
+      },
+      "branches": {
+        "covered": 35,
+        "total": 36,
+        "pct": 97.22
+      }
+    },
+    "packages/part-plugin-react/src/bind.ts": {
+      "lines": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-react/src/commit.ts": {
+      "lines": {
+        "covered": 67,
+        "total": 69,
+        "pct": 97.1
+      },
+      "statements": {
+        "covered": 78,
+        "total": 82,
+        "pct": 95.12
+      },
+      "functions": {
+        "covered": 16,
+        "total": 16,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 51,
+        "total": 56,
+        "pct": 91.07
+      }
+    },
+    "packages/part-plugin-react/src/data-node.ts": {
+      "lines": {
+        "covered": 24,
+        "total": 24,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 28,
+        "total": 29,
+        "pct": 96.55
+      },
+      "functions": {
+        "covered": 9,
+        "total": 9,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 32,
+        "total": 36,
+        "pct": 88.88
+      }
+    },
+    "packages/part-plugin-react/src/error-code.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-react/src/errors.ts": {
+      "lines": {
+        "covered": 4,
+        "total": 6,
+        "pct": 66.66
+      },
+      "statements": {
+        "covered": 4,
+        "total": 6,
+        "pct": 66.66
+      },
+      "functions": {
+        "covered": 2,
+        "total": 4,
+        "pct": 50
+      },
+      "branches": {
+        "covered": 1,
+        "total": 2,
+        "pct": 50
+      }
+    },
+    "packages/part-plugin-react/src/index.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-react/src/layout.tsx": {
+      "lines": {
+        "covered": 52,
+        "total": 52,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 59,
+        "total": 62,
+        "pct": 95.16
+      },
+      "functions": {
+        "covered": 11,
+        "total": 11,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 38,
+        "total": 43,
+        "pct": 88.37
+      }
+    },
+    "packages/part-plugin-react/src/node-store.ts": {
+      "lines": {
+        "covered": 15,
+        "total": 19,
+        "pct": 78.94
+      },
+      "statements": {
+        "covered": 19,
+        "total": 26,
+        "pct": 73.07
+      },
+      "functions": {
+        "covered": 5,
+        "total": 6,
+        "pct": 83.33
+      },
+      "branches": {
+        "covered": 4,
+        "total": 6,
+        "pct": 66.66
+      }
+    },
+    "packages/part-plugin-react/src/plugin.ts": {
+      "lines": {
+        "covered": 13,
+        "total": 13,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 13,
+        "total": 13,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 6,
+        "total": 6,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-react/src/render.tsx": {
+      "lines": {
+        "covered": 156,
+        "total": 161,
+        "pct": 96.89
+      },
+      "statements": {
+        "covered": 175,
+        "total": 184,
+        "pct": 95.1
+      },
+      "functions": {
+        "covered": 45,
+        "total": 48,
+        "pct": 93.75
+      },
+      "branches": {
+        "covered": 89,
+        "total": 104,
+        "pct": 85.57
+      }
+    },
+    "packages/part-plugin-react/src/text.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-react/src/virtual.ts": {
+      "lines": {
+        "covered": 19,
+        "total": 23,
+        "pct": 82.6
+      },
+      "statements": {
+        "covered": 21,
+        "total": 28,
+        "pct": 75
+      },
+      "functions": {
+        "covered": 5,
+        "total": 5,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 11,
+        "total": 22,
+        "pct": 50
+      }
+    },
+    "packages/part-plugin-remote/src/browser/blob-import.ts": {
+      "lines": {
+        "covered": 7,
+        "total": 7,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 8,
+        "total": 8,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-remote/src/browser/isolated-worker.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 32,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 32,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 13,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 4,
+        "pct": 0
+      }
+    },
+    "packages/part-plugin-remote/src/cache.ts": {
+      "lines": {
+        "covered": 7,
+        "total": 7,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 9,
+        "total": 9,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-remote/src/chunks.ts": {
+      "lines": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 8,
+        "total": 8,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-remote/src/client.ts": {
+      "lines": {
+        "covered": 12,
+        "total": 12,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 13,
+        "total": 13,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 9,
+        "total": 10,
+        "pct": 90
+      }
+    },
+    "packages/part-plugin-remote/src/error-code.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-remote/src/errors.ts": {
+      "lines": {
+        "covered": 6,
+        "total": 6,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 6,
+        "total": 6,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 1,
+        "total": 1,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-remote/src/index.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/part-plugin-remote/src/install.ts": {
+      "lines": {
+        "covered": 42,
+        "total": 47,
+        "pct": 89.36
+      },
+      "statements": {
+        "covered": 45,
+        "total": 51,
+        "pct": 88.23
+      },
+      "functions": {
+        "covered": 10,
+        "total": 10,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 13,
+        "total": 19,
+        "pct": 68.42
+      }
+    },
+    "packages/part-plugin-remote/src/isolated-runner.ts": {
+      "lines": {
+        "covered": 36,
+        "total": 47,
+        "pct": 76.59
+      },
+      "statements": {
+        "covered": 37,
+        "total": 52,
+        "pct": 71.15
+      },
+      "functions": {
+        "covered": 11,
+        "total": 15,
+        "pct": 73.33
+      },
+      "branches": {
+        "covered": 8,
+        "total": 18,
+        "pct": 44.44
+      }
+    },
+    "packages/part-plugin-remote/src/modules.ts": {
+      "lines": {
+        "covered": 62,
+        "total": 64,
+        "pct": 96.87
+      },
+      "statements": {
+        "covered": 71,
+        "total": 73,
+        "pct": 97.26
+      },
+      "functions": {
+        "covered": 24,
+        "total": 25,
+        "pct": 96
+      },
+      "branches": {
+        "covered": 28,
+        "total": 32,
+        "pct": 87.5
+      }
+    },
+    "packages/part-plugin-remote/src/plugin.ts": {
+      "lines": {
+        "covered": 53,
+        "total": 57,
+        "pct": 92.98
+      },
+      "statements": {
+        "covered": 63,
+        "total": 72,
+        "pct": 87.5
+      },
+      "functions": {
+        "covered": 25,
+        "total": 29,
+        "pct": 86.2
+      },
+      "branches": {
+        "covered": 30,
+        "total": 41,
+        "pct": 73.17
+      }
+    },
+    "packages/part-plugin-remote/src/report.ts": {
+      "lines": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 3,
+        "total": 3,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 7,
+        "total": 12,
+        "pct": 58.33
+      }
+    },
+    "packages/part-plugin-remote/src/text.ts": {
+      "lines": {
+        "covered": 16,
+        "total": 18,
+        "pct": 88.88
+      },
+      "statements": {
+        "covered": 16,
+        "total": 18,
+        "pct": 88.88
+      },
+      "functions": {
+        "covered": 7,
+        "total": 9,
+        "pct": 77.77
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/args.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 17,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 19,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/cli.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 54,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 66,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 6,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 60,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/delegate.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 16,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 16,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 6,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/doctor-command.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 10,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 10,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/doctor-runner.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 4,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 4,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 1,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/doctor-text.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 1,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/doctor.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 153,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 167,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 31,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 58,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/entry/darwin-arm64.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/entry/darwin-x64.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/entry/linux-arm64-gnu.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/entry/linux-x64-gnu.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/entry/win32-x64-msvc.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/error-code.ts": {
+      "lines": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 2,
+        "total": 2,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/errors.ts": {
+      "lines": {
+        "covered": 1,
+        "total": 19,
+        "pct": 5.26
+      },
+      "statements": {
+        "covered": 1,
+        "total": 21,
+        "pct": 4.76
+      },
+      "functions": {
+        "covered": 0,
+        "total": 12,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 16,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/extract.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 118,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 139,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 27,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 149,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/extract/data-table.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/extract/field.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 12,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 14,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/extract/form.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 6,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/extract/summary.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 14,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 16,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/harness.ts": {
+      "lines": {
+        "covered": 5,
+        "total": 41,
+        "pct": 12.19
+      },
+      "statements": {
+        "covered": 7,
+        "total": 48,
+        "pct": 14.58
+      },
+      "functions": {
+        "covered": 2,
+        "total": 9,
+        "pct": 22.22
+      },
+      "branches": {
+        "covered": 4,
+        "total": 20,
+        "pct": 20
+      }
+    },
+    "packages/partom-cli/src/import/command.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 34,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 36,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 10,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/import/emit.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 46,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 48,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 20,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 16,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/import/mapping.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 100,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 122,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 13,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 112,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/import/names.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 17,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 18,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/import/openapi.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 45,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 50,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 10,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 31,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/import/ownership.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 41,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 47,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 10,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 33,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/import/text.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/import/zod-source.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 39,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 50,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 11,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 55,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/preview/constants.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 11,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 11,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/preview/doctor-child.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 18,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 21,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 4,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 16,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/preview/page-entry.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 11,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 12,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 6,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/preview/page/editor-bridge.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 38,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 40,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 11,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 30,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/preview/page/overlay.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 42,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 48,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 12,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/preview/page/runtime.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 46,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 48,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 10,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/preview/page/text.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/preview/rebuild.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 58,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 62,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 11,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 22,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/preview/routes.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 55,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 68,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 22,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 34,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/preview/server.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 79,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 88,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 15,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 43,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/preview/watch.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 13,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 18,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 7,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 6,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/probe.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 78,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 86,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 13,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 12,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/project.ts": {
+      "lines": {
+        "covered": 5,
+        "total": 56,
+        "pct": 8.92
+      },
+      "statements": {
+        "covered": 5,
+        "total": 62,
+        "pct": 8.06
+      },
+      "functions": {
+        "covered": 1,
+        "total": 13,
+        "pct": 7.69
+      },
+      "branches": {
+        "covered": 0,
+        "total": 39,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/release/budgets.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 14,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 15,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/release/build.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 42,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 44,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 11,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 16,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/release/child.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 7,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 7,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 6,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/release/client-module.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 24,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 26,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/release/collect.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 77,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 86,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 17,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 30,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/release/git.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 14,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 18,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 13,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/release/manifest.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 31,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 38,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 12,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 32,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/release/publish.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 46,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 51,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 14,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 24,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/release/service.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 15,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 18,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 12,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/release/sync.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 79,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 92,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 13,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 56,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/release/text.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 19,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 19,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 7,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/remote/build.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 27,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 31,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 9,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 16,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/remote/command.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 59,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 64,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 7,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 32,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/remote/contract.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 19,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 20,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 6,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/remote/rules.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 38,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 43,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 9,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 39,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/remote/text.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 5,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/remote/typecheck.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 23,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 26,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 3,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 16,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/types/collect.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 50,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 61,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 7,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 48,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/types/command.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 20,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 22,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 20,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/types/emit.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 21,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 22,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 7,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 6,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/types/native.d.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "statements": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "functions": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 0,
+        "total": 0,
+        "pct": 100
+      }
+    },
+    "packages/partom-cli/src/types/schema-type.ts": {
+      "lines": {
+        "covered": 30,
+        "total": 31,
+        "pct": 96.77
+      },
+      "statements": {
+        "covered": 44,
+        "total": 45,
+        "pct": 97.77
+      },
+      "functions": {
+        "covered": 8,
+        "total": 8,
+        "pct": 100
+      },
+      "branches": {
+        "covered": 54,
+        "total": 58,
+        "pct": 93.1
+      }
+    },
+    "packages/partom-cli/src/usage/ast.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 50,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 67,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 9,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 58,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/usage/blackbox.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 51,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 65,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 60,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/usage/command.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 46,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 50,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 6,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 21,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/usage/convert.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 295,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 349,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 45,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 273,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/usage/emit.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 20,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 20,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 8,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/usage/scope.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 69,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 80,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 12,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 75,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/usage/table.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 45,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 59,
+        "pct": 0
+      },
+      "functions": {
+        "covered": 0,
+        "total": 6,
+        "pct": 0
+      },
+      "branches": {
+        "covered": 0,
+        "total": 51,
+        "pct": 0
+      }
+    },
+    "packages/partom-cli/src/usage/text.ts": {
+      "lines": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
+      },
+      "statements": {
+        "covered": 0,
+        "total": 2,
+        "pct": 0
       },
       "functions": {
         "covered": 0,
@@ -6606,9 +10874,9 @@
     },
     "packages/plugin-host/src/host-runtime-ports.ts": {
       "lines": {
-        "covered": 137,
-        "total": 141,
-        "pct": 97.16
+        "covered": 135,
+        "total": 137,
+        "pct": 98.54
       },
       "statements": {
         "covered": 155,
@@ -7134,8 +11402,8 @@
     },
     "packages/plugin-host/src/modules/features/replace-runtime.ts": {
       "lines": {
-        "covered": 87,
-        "total": 87,
+        "covered": 86,
+        "total": 86,
         "pct": 100
       },
       "statements": {
@@ -7157,8 +11425,8 @@
     "packages/plugin-host/src/modules/features/resume-runtime.ts": {
       "lines": {
         "covered": 72,
-        "total": 76,
-        "pct": 94.73
+        "total": 75,
+        "pct": 96
       },
       "statements": {
         "covered": 83,
@@ -7750,9 +12018,9 @@
     },
     "packages/plugin-host/src/removal-runtime.ts": {
       "lines": {
-        "covered": 100,
-        "total": 102,
-        "pct": 98.03
+        "covered": 98,
+        "total": 100,
+        "pct": 98
       },
       "statements": {
         "covered": 107,
@@ -8168,9 +12436,9 @@
     },
     "packages/reactive/src/runtime/dependency-tracker.class.ts": {
       "lines": {
-        "covered": 151,
-        "total": 164,
-        "pct": 92.07
+        "covered": 150,
+        "total": 163,
+        "pct": 92.02
       },
       "statements": {
         "covered": 169,
@@ -8256,8 +12524,8 @@
     },
     "packages/reactive/src/runtime/node-internals.ts": {
       "lines": {
-        "covered": 53,
-        "total": 53,
+        "covered": 51,
+        "total": 51,
         "pct": 100
       },
       "statements": {
@@ -8828,9 +13096,9 @@
     },
     "packages/resource/src/resource-graph.ts": {
       "lines": {
-        "covered": 32,
-        "total": 35,
-        "pct": 91.42
+        "covered": 31,
+        "total": 34,
+        "pct": 91.17
       },
       "statements": {
         "covered": 34,
@@ -9576,9 +13844,9 @@
     },
     "packages/rpc-contract/src/wire/completion.ts": {
       "lines": {
-        "covered": 54,
-        "total": 61,
-        "pct": 88.52
+        "covered": 51,
+        "total": 52,
+        "pct": 98.07
       },
       "statements": {
         "covered": 65,
@@ -9642,9 +13910,9 @@
     },
     "packages/rpc-contract/src/wire/envelope.ts": {
       "lines": {
-        "covered": 53,
-        "total": 67,
-        "pct": 79.1
+        "covered": 52,
+        "total": 62,
+        "pct": 83.87
       },
       "statements": {
         "covered": 66,
@@ -9664,9 +13932,9 @@
     },
     "packages/rpc-contract/src/wire/errors.ts": {
       "lines": {
-        "covered": 98,
-        "total": 104,
-        "pct": 94.23
+        "covered": 97,
+        "total": 103,
+        "pct": 94.17
       },
       "statements": {
         "covered": 105,
@@ -9686,9 +13954,9 @@
     },
     "packages/rpc-contract/src/wire/frame.ts": {
       "lines": {
-        "covered": 41,
-        "total": 46,
-        "pct": 89.13
+        "covered": 38,
+        "total": 40,
+        "pct": 95
       },
       "statements": {
         "covered": 47,
@@ -9752,9 +14020,9 @@
     },
     "packages/rpc-contract/src/wire/handshake.ts": {
       "lines": {
-        "covered": 112,
-        "total": 121,
-        "pct": 92.56
+        "covered": 101,
+        "total": 105,
+        "pct": 96.19
       },
       "statements": {
         "covered": 118,
@@ -9818,9 +14086,9 @@
     },
     "packages/rpc-contract/src/wire/metadata.ts": {
       "lines": {
-        "covered": 72,
-        "total": 77,
-        "pct": 93.5
+        "covered": 67,
+        "total": 67,
+        "pct": 100
       },
       "statements": {
         "covered": 84,
@@ -9994,9 +14262,9 @@
     },
     "packages/rpc-contract/src/wire/stream.ts": {
       "lines": {
-        "covered": 24,
-        "total": 26,
-        "pct": 92.3
+        "covered": 19,
+        "total": 19,
+        "pct": 100
       },
       "statements": {
         "covered": 25,
@@ -10368,9 +14636,9 @@
     },
     "packages/rpc-host/src/dispatch/invocation.ts": {
       "lines": {
-        "covered": 213,
-        "total": 220,
-        "pct": 96.81
+        "covered": 212,
+        "total": 219,
+        "pct": 96.8
       },
       "statements": {
         "covered": 240,
@@ -10434,9 +14702,9 @@
     },
     "packages/rpc-host/src/dispatch/return.ts": {
       "lines": {
-        "covered": 13,
-        "total": 14,
-        "pct": 92.85
+        "covered": 12,
+        "total": 13,
+        "pct": 92.3
       },
       "statements": {
         "covered": 15,
@@ -11336,9 +15604,9 @@
     },
     "packages/rpc-host/src/features/limits/governor.ts": {
       "lines": {
-        "covered": 71,
-        "total": 74,
-        "pct": 95.94
+        "covered": 69,
+        "total": 72,
+        "pct": 95.83
       },
       "statements": {
         "covered": 74,
@@ -11468,9 +15736,9 @@
     },
     "packages/rpc-host/src/features/schema/index.ts": {
       "lines": {
-        "covered": 29,
-        "total": 33,
-        "pct": 87.87
+        "covered": 26,
+        "total": 28,
+        "pct": 92.85
       },
       "statements": {
         "covered": 29,
@@ -11578,9 +15846,9 @@
     },
     "packages/rpc-host/src/flow/registry.ts": {
       "lines": {
-        "covered": 197,
-        "total": 204,
-        "pct": 96.56
+        "covered": 196,
+        "total": 201,
+        "pct": 97.51
       },
       "statements": {
         "covered": 225,
@@ -12106,9 +16374,9 @@
     },
     "packages/rpc-host/src/plugins/probe/emitter.ts": {
       "lines": {
-        "covered": 175,
-        "total": 180,
-        "pct": 97.22
+        "covered": 174,
+        "total": 179,
+        "pct": 97.2
       },
       "statements": {
         "covered": 196,
@@ -12128,8 +16396,8 @@
     },
     "packages/rpc-host/src/plugins/probe/index.ts": {
       "lines": {
-        "covered": 9,
-        "total": 9,
+        "covered": 8,
+        "total": 8,
         "pct": 100
       },
       "statements": {
@@ -12546,8 +16814,8 @@
     },
     "packages/rpc-host/src/sdk/define.ts": {
       "lines": {
-        "covered": 20,
-        "total": 20,
+        "covered": 18,
+        "total": 18,
         "pct": 100
       },
       "statements": {
@@ -13361,8 +17629,8 @@
     "packages/rpc-host/src/sdk/wire/portable.ts": {
       "lines": {
         "covered": 14,
-        "total": 16,
-        "pct": 87.5
+        "total": 15,
+        "pct": 93.33
       },
       "statements": {
         "covered": 16,
@@ -13514,9 +17782,9 @@
     },
     "packages/rpc-host/src/session/table.ts": {
       "lines": {
-        "covered": 368,
-        "total": 383,
-        "pct": 96.08
+        "covered": 367,
+        "total": 382,
+        "pct": 96.07
       },
       "statements": {
         "covered": 401,
@@ -15187,8 +19455,8 @@
     "packages/rpc-plugin-process/src/features/flow-control.ts": {
       "lines": {
         "covered": 101,
-        "total": 107,
-        "pct": 94.39
+        "total": 106,
+        "pct": 95.28
       },
       "statements": {
         "covered": 107,
@@ -15231,8 +19499,8 @@
     "packages/rpc-plugin-process/src/features/log.ts": {
       "lines": {
         "covered": 32,
-        "total": 34,
-        "pct": 94.11
+        "total": 33,
+        "pct": 96.96
       },
       "statements": {
         "covered": 35,
@@ -15362,9 +19630,9 @@
     },
     "packages/rpc-plugin-process/src/process/adapters/deno-command.ts": {
       "lines": {
-        "covered": 67,
-        "total": 72,
-        "pct": 93.05
+        "covered": 66,
+        "total": 71,
+        "pct": 92.95
       },
       "statements": {
         "covered": 71,
@@ -15451,8 +19719,8 @@
     "packages/rpc-plugin-process/src/process/adapters/node-child-process.ts": {
       "lines": {
         "covered": 77,
-        "total": 84,
-        "pct": 91.66
+        "total": 83,
+        "pct": 92.77
       },
       "statements": {
         "covered": 85,
@@ -15560,9 +19828,9 @@
     },
     "packages/rpc-plugin-process/src/process/automatic-peer.ts": {
       "lines": {
-        "covered": 5,
-        "total": 6,
-        "pct": 83.33
+        "covered": 4,
+        "total": 5,
+        "pct": 80
       },
       "statements": {
         "covered": 5,
@@ -15868,9 +20136,9 @@
     },
     "packages/rpc-plugin-process/src/process/plugin/binding.ts": {
       "lines": {
-        "covered": 152,
-        "total": 175,
-        "pct": 86.85
+        "covered": 151,
+        "total": 174,
+        "pct": 86.78
       },
       "statements": {
         "covered": 160,
@@ -15912,9 +20180,9 @@
     },
     "packages/rpc-plugin-process/src/process/plugin/serve.ts": {
       "lines": {
-        "covered": 158,
-        "total": 174,
-        "pct": 90.8
+        "covered": 156,
+        "total": 170,
+        "pct": 91.76
       },
       "statements": {
         "covered": 169,
@@ -16111,8 +20379,8 @@
     "packages/rpc-plugin-process/src/process/resilience/options.ts": {
       "lines": {
         "covered": 11,
-        "total": 16,
-        "pct": 68.75
+        "total": 14,
+        "pct": 78.57
       },
       "statements": {
         "covered": 13,
@@ -16595,8 +20863,8 @@
     "packages/rpc-plugin-thread/src/threads/short-spawn.ts": {
       "lines": {
         "covered": 35,
-        "total": 36,
-        "pct": 97.22
+        "total": 35,
+        "pct": 100
       },
       "statements": {
         "covered": 38,
@@ -17100,9 +21368,9 @@
     },
     "packages/serialize/src/operation-support.ts": {
       "lines": {
-        "covered": 19,
-        "total": 23,
-        "pct": 82.6
+        "covered": 18,
+        "total": 22,
+        "pct": 81.81
       },
       "statements": {
         "covered": 21,
@@ -17871,8 +22139,8 @@
     "packages/storage-contract/src/change-feed.ts": {
       "lines": {
         "covered": 1,
-        "total": 6,
-        "pct": 16.66
+        "total": 5,
+        "pct": 20
       },
       "statements": {
         "covered": 1,
@@ -18025,7 +22293,7 @@
     "packages/storage-contract/src/conformance/index.ts": {
       "lines": {
         "covered": 0,
-        "total": 21,
+        "total": 20,
         "pct": 0
       },
       "statements": {
@@ -18772,9 +23040,9 @@
     },
     "packages/storage-host/src/authoring/concurrency.ts": {
       "lines": {
-        "covered": 185,
-        "total": 187,
-        "pct": 98.93
+        "covered": 180,
+        "total": 182,
+        "pct": 98.9
       },
       "statements": {
         "covered": 206,
@@ -18992,14 +23260,14 @@
     },
     "packages/storage-host/src/authoring/query-record-reads.ts": {
       "lines": {
-        "covered": 170,
-        "total": 177,
-        "pct": 96.04
+        "covered": 166,
+        "total": 173,
+        "pct": 95.95
       },
       "statements": {
-        "covered": 183,
-        "total": 191,
-        "pct": 95.81
+        "covered": 182,
+        "total": 190,
+        "pct": 95.78
       },
       "functions": {
         "covered": 42,
@@ -19234,9 +23502,9 @@
     },
     "packages/storage-host/src/authoring/transaction-registration.ts": {
       "lines": {
-        "covered": 200,
-        "total": 209,
-        "pct": 95.69
+        "covered": 199,
+        "total": 208,
+        "pct": 95.67
       },
       "statements": {
         "covered": 225,
@@ -19256,9 +23524,9 @@
     },
     "packages/storage-host/src/authoring/transaction.ts": {
       "lines": {
-        "covered": 94,
-        "total": 97,
-        "pct": 96.9
+        "covered": 93,
+        "total": 96,
+        "pct": 96.87
       },
       "statements": {
         "covered": 107,
@@ -19300,9 +23568,9 @@
     },
     "packages/storage-host/src/authoring/vector.ts": {
       "lines": {
-        "covered": 91,
-        "total": 93,
-        "pct": 97.84
+        "covered": 90,
+        "total": 91,
+        "pct": 98.9
       },
       "statements": {
         "covered": 103,
@@ -19323,8 +23591,8 @@
     "packages/storage-host/src/backends/key-locks.ts": {
       "lines": {
         "covered": 131,
-        "total": 141,
-        "pct": 92.9
+        "total": 139,
+        "pct": 94.24
       },
       "statements": {
         "covered": 142,
@@ -19366,9 +23634,9 @@
     },
     "packages/storage-host/src/backends/memory-blob.ts": {
       "lines": {
-        "covered": 46,
-        "total": 47,
-        "pct": 97.87
+        "covered": 45,
+        "total": 46,
+        "pct": 97.82
       },
       "statements": {
         "covered": 51,
@@ -19410,9 +23678,9 @@
     },
     "packages/storage-host/src/backends/memory-commit.ts": {
       "lines": {
-        "covered": 105,
-        "total": 108,
-        "pct": 97.22
+        "covered": 102,
+        "total": 105,
+        "pct": 97.14
       },
       "statements": {
         "covered": 108,
@@ -19520,9 +23788,9 @@
     },
     "packages/storage-host/src/backends/memory-keyvalue.ts": {
       "lines": {
-        "covered": 81,
-        "total": 82,
-        "pct": 98.78
+        "covered": 78,
+        "total": 79,
+        "pct": 98.73
       },
       "statements": {
         "covered": 87,
@@ -19564,14 +23832,14 @@
     },
     "packages/storage-host/src/backends/memory-namespace-base.ts": {
       "lines": {
-        "covered": 143,
-        "total": 146,
-        "pct": 97.94
+        "covered": 142,
+        "total": 145,
+        "pct": 97.93
       },
       "statements": {
-        "covered": 152,
-        "total": 156,
-        "pct": 97.43
+        "covered": 151,
+        "total": 155,
+        "pct": 97.41
       },
       "functions": {
         "covered": 69,
@@ -19586,9 +23854,9 @@
     },
     "packages/storage-host/src/backends/memory-namespace-store.ts": {
       "lines": {
-        "covered": 64,
-        "total": 69,
-        "pct": 92.75
+        "covered": 62,
+        "total": 67,
+        "pct": 92.53
       },
       "statements": {
         "covered": 67,
@@ -19674,14 +23942,14 @@
     },
     "packages/storage-host/src/backends/memory-scope.ts": {
       "lines": {
-        "covered": 182,
-        "total": 191,
-        "pct": 95.28
+        "covered": 178,
+        "total": 187,
+        "pct": 95.18
       },
       "statements": {
-        "covered": 183,
-        "total": 194,
-        "pct": 94.32
+        "covered": 182,
+        "total": 193,
+        "pct": 94.3
       },
       "functions": {
         "covered": 108,
@@ -19696,9 +23964,9 @@
     },
     "packages/storage-host/src/backends/memory-transaction-journal.ts": {
       "lines": {
-        "covered": 114,
-        "total": 129,
-        "pct": 88.37
+        "covered": 112,
+        "total": 127,
+        "pct": 88.18
       },
       "statements": {
         "covered": 119,
@@ -19740,9 +24008,9 @@
     },
     "packages/storage-host/src/backends/memory-vector.ts": {
       "lines": {
-        "covered": 189,
-        "total": 199,
-        "pct": 94.97
+        "covered": 183,
+        "total": 193,
+        "pct": 94.81
       },
       "statements": {
         "covered": 202,
@@ -19982,9 +24250,9 @@
     },
     "packages/storage-host/src/core/change-iterator.ts": {
       "lines": {
-        "covered": 82,
-        "total": 86,
-        "pct": 95.34
+        "covered": 81,
+        "total": 85,
+        "pct": 95.29
       },
       "statements": {
         "covered": 86,
@@ -20400,9 +24668,9 @@
     },
     "packages/storage-host/src/entity/define.ts": {
       "lines": {
-        "covered": 67,
-        "total": 69,
-        "pct": 97.1
+        "covered": 66,
+        "total": 68,
+        "pct": 97.05
       },
       "statements": {
         "covered": 72,
@@ -20467,8 +24735,8 @@
     "packages/storage-host/src/entity/indexes-owner.ts": {
       "lines": {
         "covered": 117,
-        "total": 223,
-        "pct": 52.46
+        "total": 222,
+        "pct": 52.7
       },
       "statements": {
         "covered": 122,
@@ -20686,9 +24954,9 @@
     },
     "packages/storage-host/src/entity/query-source.ts": {
       "lines": {
-        "covered": 174,
-        "total": 196,
-        "pct": 88.77
+        "covered": 169,
+        "total": 189,
+        "pct": 89.41
       },
       "statements": {
         "covered": 190,
@@ -20731,8 +24999,8 @@
     "packages/storage-host/src/entity/record-codec.ts": {
       "lines": {
         "covered": 65,
-        "total": 68,
-        "pct": 95.58
+        "total": 67,
+        "pct": 97.01
       },
       "statements": {
         "covered": 69,
@@ -20752,9 +25020,9 @@
     },
     "packages/storage-host/src/entity/repository-shared.ts": {
       "lines": {
-        "covered": 79,
+        "covered": 80,
         "total": 86,
-        "pct": 91.86
+        "pct": 93.02
       },
       "statements": {
         "covered": 88,
@@ -21170,9 +25438,9 @@
     },
     "packages/storage-host/src/host-install.ts": {
       "lines": {
-        "covered": 162,
-        "total": 184,
-        "pct": 88.04
+        "covered": 160,
+        "total": 182,
+        "pct": 87.91
       },
       "statements": {
         "covered": 175,
@@ -21346,9 +25614,9 @@
     },
     "packages/storage-host/src/journal/commit.ts": {
       "lines": {
-        "covered": 72,
-        "total": 77,
-        "pct": 93.5
+        "covered": 71,
+        "total": 76,
+        "pct": 93.42
       },
       "statements": {
         "covered": 76,
@@ -21500,9 +25768,9 @@
     },
     "packages/storage-host/src/journal/log-store.ts": {
       "lines": {
-        "covered": 186,
-        "total": 214,
-        "pct": 86.91
+        "covered": 185,
+        "total": 213,
+        "pct": 86.85
       },
       "statements": {
         "covered": 201,
@@ -21743,8 +26011,8 @@
     "packages/storage-host/src/journal/undo.ts": {
       "lines": {
         "covered": 67,
-        "total": 74,
-        "pct": 90.54
+        "total": 71,
+        "pct": 94.36
       },
       "statements": {
         "covered": 75,
@@ -22468,9 +26736,9 @@
     },
     "packages/storage-plugin-browser/src/backends/backend-errors.ts": {
       "lines": {
-        "covered": 19,
-        "total": 25,
-        "pct": 76
+        "covered": 18,
+        "total": 24,
+        "pct": 75
       },
       "statements": {
         "covered": 20,
@@ -22534,9 +26802,9 @@
     },
     "packages/storage-plugin-browser/src/backends/cookie-sync.ts": {
       "lines": {
-        "covered": 66,
-        "total": 71,
-        "pct": 92.95
+        "covered": 64,
+        "total": 68,
+        "pct": 94.11
       },
       "statements": {
         "covered": 67,
@@ -22556,9 +26824,9 @@
     },
     "packages/storage-plugin-browser/src/backends/cookie.ts": {
       "lines": {
-        "covered": 195,
-        "total": 220,
-        "pct": 88.63
+        "covered": 193,
+        "total": 218,
+        "pct": 88.53
       },
       "statements": {
         "covered": 202,
@@ -22688,9 +26956,9 @@
     },
     "packages/storage-plugin-browser/src/backends/indexed-db-backfill.ts": {
       "lines": {
-        "covered": 120,
-        "total": 121,
-        "pct": 99.17
+        "covered": 119,
+        "total": 120,
+        "pct": 99.16
       },
       "statements": {
         "covered": 125,
@@ -22776,9 +27044,9 @@
     },
     "packages/storage-plugin-browser/src/backends/indexed-db-construction.ts": {
       "lines": {
-        "covered": 96,
-        "total": 108,
-        "pct": 88.88
+        "covered": 95,
+        "total": 107,
+        "pct": 88.78
       },
       "statements": {
         "covered": 96,
@@ -22864,9 +27132,9 @@
     },
     "packages/storage-plugin-browser/src/backends/indexed-db-indexes-assembly.ts": {
       "lines": {
-        "covered": 219,
-        "total": 228,
-        "pct": 96.05
+        "covered": 216,
+        "total": 225,
+        "pct": 96
       },
       "statements": {
         "covered": 228,
@@ -22887,8 +27155,8 @@
     "packages/storage-plugin-browser/src/backends/indexed-db-journal-assembly.ts": {
       "lines": {
         "covered": 76,
-        "total": 86,
-        "pct": 88.37
+        "total": 85,
+        "pct": 89.41
       },
       "statements": {
         "covered": 79,
@@ -22913,9 +27181,9 @@
         "pct": 84.21
       },
       "statements": {
-        "covered": 39,
-        "total": 51,
-        "pct": 76.47
+        "covered": 38,
+        "total": 50,
+        "pct": 76
       },
       "functions": {
         "covered": 22,
@@ -23040,9 +27308,9 @@
     },
     "packages/storage-plugin-browser/src/backends/indexed-db-open.ts": {
       "lines": {
-        "covered": 231,
-        "total": 271,
-        "pct": 85.23
+        "covered": 230,
+        "total": 270,
+        "pct": 85.18
       },
       "statements": {
         "covered": 240,
@@ -23062,9 +27330,9 @@
     },
     "packages/storage-plugin-browser/src/backends/indexed-db-record-cursor.ts": {
       "lines": {
-        "covered": 107,
-        "total": 112,
-        "pct": 95.53
+        "covered": 106,
+        "total": 111,
+        "pct": 95.49
       },
       "statements": {
         "covered": 114,
@@ -23106,9 +27374,9 @@
     },
     "packages/storage-plugin-browser/src/backends/indexed-db-root.ts": {
       "lines": {
-        "covered": 191,
-        "total": 209,
-        "pct": 91.38
+        "covered": 190,
+        "total": 208,
+        "pct": 91.34
       },
       "statements": {
         "covered": 209,
@@ -23128,9 +27396,9 @@
     },
     "packages/storage-plugin-browser/src/backends/indexed-db-scope.ts": {
       "lines": {
-        "covered": 113,
-        "total": 117,
-        "pct": 96.58
+        "covered": 111,
+        "total": 115,
+        "pct": 96.52
       },
       "statements": {
         "covered": 115,
@@ -23150,8 +27418,8 @@
     },
     "packages/storage-plugin-browser/src/backends/indexed-db-store-channels.ts": {
       "lines": {
-        "covered": 130,
-        "total": 130,
+        "covered": 119,
+        "total": 119,
         "pct": 100
       },
       "statements": {
@@ -23173,8 +27441,8 @@
     "packages/storage-plugin-browser/src/backends/indexed-db-transaction.ts": {
       "lines": {
         "covered": 107,
-        "total": 116,
-        "pct": 92.24
+        "total": 115,
+        "pct": 93.04
       },
       "statements": {
         "covered": 113,
@@ -23392,9 +27660,9 @@
     },
     "packages/storage-plugin-browser/src/backends/web-storage.ts": {
       "lines": {
-        "covered": 207,
-        "total": 229,
-        "pct": 90.39
+        "covered": 205,
+        "total": 227,
+        "pct": 90.3
       },
       "statements": {
         "covered": 216,
@@ -23722,14 +27990,14 @@
     },
     "packages/storage-plugin-browser/src/features/reactive.ts": {
       "lines": {
-        "covered": 38,
-        "total": 43,
-        "pct": 88.37
+        "covered": 37,
+        "total": 42,
+        "pct": 88.09
       },
       "statements": {
-        "covered": 39,
-        "total": 46,
-        "pct": 84.78
+        "covered": 38,
+        "total": 45,
+        "pct": 84.44
       },
       "functions": {
         "covered": 10,
@@ -23810,9 +28078,9 @@
     },
     "packages/storage-plugin-browser/src/host/reactive.ts": {
       "lines": {
-        "covered": 174,
-        "total": 196,
-        "pct": 88.77
+        "covered": 172,
+        "total": 193,
+        "pct": 89.11
       },
       "statements": {
         "covered": 187,
@@ -24317,8 +28585,8 @@
     "packages/storage-plugin-browser/src/utils/storage-iterator.ts": {
       "lines": {
         "covered": 13,
-        "total": 16,
-        "pct": 81.25
+        "total": 15,
+        "pct": 86.66
       },
       "statements": {
         "covered": 14,
@@ -24580,14 +28848,14 @@
     },
     "packages/storage-plugin-cache/src/store-api.ts": {
       "lines": {
-        "covered": 128,
-        "total": 141,
-        "pct": 90.78
+        "covered": 120,
+        "total": 132,
+        "pct": 90.9
       },
       "statements": {
-        "covered": 137,
-        "total": 154,
-        "pct": 88.96
+        "covered": 136,
+        "total": 153,
+        "pct": 88.88
       },
       "functions": {
         "covered": 45,
@@ -24624,9 +28892,9 @@
     },
     "packages/storage-plugin-cache/src/store-batch.ts": {
       "lines": {
-        "covered": 94,
+        "covered": 93,
         "total": 113,
-        "pct": 83.18
+        "pct": 82.3
       },
       "statements": {
         "covered": 103,
@@ -24646,9 +28914,9 @@
     },
     "packages/storage-plugin-cache/src/store-flight.ts": {
       "lines": {
-        "covered": 83,
+        "covered": 82,
         "total": 83,
-        "pct": 100
+        "pct": 98.79
       },
       "statements": {
         "covered": 91,
@@ -24691,8 +28959,8 @@
     "packages/storage-plugin-cache/src/store.ts": {
       "lines": {
         "covered": 135,
-        "total": 156,
-        "pct": 86.53
+        "total": 154,
+        "pct": 87.66
       },
       "statements": {
         "covered": 149,
@@ -25152,9 +29420,9 @@
     },
     "packages/storage-plugin-object/src/store.ts": {
       "lines": {
-        "covered": 160,
-        "total": 170,
-        "pct": 94.11
+        "covered": 159,
+        "total": 169,
+        "pct": 94.08
       },
       "statements": {
         "covered": 170,
@@ -25262,9 +29530,9 @@
     },
     "packages/storage-plugin-postgres/src/codec.ts": {
       "lines": {
-        "covered": 39,
-        "total": 47,
-        "pct": 82.97
+        "covered": 37,
+        "total": 44,
+        "pct": 84.09
       },
       "statements": {
         "covered": 45,
@@ -25328,9 +29596,9 @@
     },
     "packages/storage-plugin-postgres/src/driver-resource.ts": {
       "lines": {
-        "covered": 21,
-        "total": 22,
-        "pct": 95.45
+        "covered": 20,
+        "total": 21,
+        "pct": 95.23
       },
       "statements": {
         "covered": 22,
@@ -25681,8 +29949,8 @@
     "packages/storage-plugin-postgres/src/pg-replication.ts": {
       "lines": {
         "covered": 194,
-        "total": 215,
-        "pct": 90.23
+        "total": 214,
+        "pct": 90.65
       },
       "statements": {
         "covered": 209,
@@ -25834,9 +30102,9 @@
     },
     "packages/storage-plugin-postgres/src/store-apis.ts": {
       "lines": {
-        "covered": 63,
-        "total": 68,
-        "pct": 92.64
+        "covered": 61,
+        "total": 66,
+        "pct": 92.42
       },
       "statements": {
         "covered": 63,
@@ -25856,14 +30124,14 @@
     },
     "packages/storage-plugin-postgres/src/store-org-base.ts": {
       "lines": {
-        "covered": 131,
-        "total": 142,
-        "pct": 92.25
+        "covered": 111,
+        "total": 121,
+        "pct": 91.73
       },
       "statements": {
-        "covered": 134,
-        "total": 146,
-        "pct": 91.78
+        "covered": 133,
+        "total": 145,
+        "pct": 91.72
       },
       "functions": {
         "covered": 90,
@@ -25878,9 +30146,9 @@
     },
     "packages/storage-plugin-postgres/src/store-records.ts": {
       "lines": {
-        "covered": 75,
-        "total": 88,
-        "pct": 85.22
+        "covered": 74,
+        "total": 87,
+        "pct": 85.05
       },
       "statements": {
         "covered": 78,
@@ -25900,9 +30168,9 @@
     },
     "packages/storage-plugin-postgres/src/store-scope.ts": {
       "lines": {
-        "covered": 54,
-        "total": 97,
-        "pct": 55.67
+        "covered": 46,
+        "total": 82,
+        "pct": 56.09
       },
       "statements": {
         "covered": 56,
@@ -25922,9 +30190,9 @@
     },
     "packages/storage-plugin-postgres/src/store-state.ts": {
       "lines": {
-        "covered": 60,
-        "total": 62,
-        "pct": 96.77
+        "covered": 58,
+        "total": 60,
+        "pct": 96.66
       },
       "statements": {
         "covered": 65,
@@ -25966,14 +30234,14 @@
     },
     "packages/storage-plugin-postgres/src/transaction.ts": {
       "lines": {
-        "covered": 202,
-        "total": 217,
-        "pct": 93.08
+        "covered": 201,
+        "total": 216,
+        "pct": 93.05
       },
       "statements": {
-        "covered": 211,
-        "total": 231,
-        "pct": 91.34
+        "covered": 210,
+        "total": 230,
+        "pct": 91.3
       },
       "functions": {
         "covered": 42,
@@ -26010,9 +30278,9 @@
     },
     "packages/storage-plugin-postgres/src/vector-collection.ts": {
       "lines": {
-        "covered": 88,
-        "total": 90,
-        "pct": 97.77
+        "covered": 87,
+        "total": 89,
+        "pct": 97.75
       },
       "statements": {
         "covered": 96,
@@ -26076,9 +30344,9 @@
     },
     "packages/storage-plugin-postgres/src/vector.ts": {
       "lines": {
-        "covered": 151,
-        "total": 166,
-        "pct": 90.96
+        "covered": 150,
+        "total": 165,
+        "pct": 90.9
       },
       "statements": {
         "covered": 158,
@@ -26098,14 +30366,14 @@
     },
     "packages/storage-plugin-qdrant/src/client.ts": {
       "lines": {
-        "covered": 42,
-        "total": 44,
-        "pct": 95.45
+        "covered": 36,
+        "total": 38,
+        "pct": 94.73
       },
       "statements": {
-        "covered": 44,
-        "total": 46,
-        "pct": 95.65
+        "covered": 36,
+        "total": 38,
+        "pct": 94.73
       },
       "functions": {
         "covered": 16,
@@ -26113,9 +30381,9 @@
         "pct": 100
       },
       "branches": {
-        "covered": 21,
-        "total": 22,
-        "pct": 95.45
+        "covered": 11,
+        "total": 12,
+        "pct": 91.66
       }
     },
     "packages/storage-plugin-qdrant/src/constants.ts": {
@@ -26230,9 +30498,9 @@
     },
     "packages/storage-plugin-qdrant/src/feature-input.ts": {
       "lines": {
-        "covered": 48,
-        "total": 53,
-        "pct": 90.56
+        "covered": 46,
+        "total": 51,
+        "pct": 90.19
       },
       "statements": {
         "covered": 50,
@@ -26274,14 +30542,14 @@
     },
     "packages/storage-plugin-qdrant/src/features/group-by.ts": {
       "lines": {
-        "covered": 7,
-        "total": 8,
-        "pct": 87.5
+        "covered": 4,
+        "total": 4,
+        "pct": 100
       },
       "statements": {
-        "covered": 9,
-        "total": 10,
-        "pct": 90
+        "covered": 5,
+        "total": 6,
+        "pct": 83.33
       },
       "functions": {
         "covered": 3,
@@ -26289,16 +30557,16 @@
         "pct": 100
       },
       "branches": {
-        "covered": 11,
-        "total": 12,
-        "pct": 91.66
+        "covered": 1,
+        "total": 2,
+        "pct": 50
       }
     },
     "packages/storage-plugin-qdrant/src/features/hybrid.ts": {
       "lines": {
-        "covered": 18,
-        "total": 20,
-        "pct": 90
+        "covered": 17,
+        "total": 19,
+        "pct": 89.47
       },
       "statements": {
         "covered": 22,
@@ -26340,24 +30608,24 @@
     },
     "packages/storage-plugin-qdrant/src/features/recommend.ts": {
       "lines": {
-        "covered": 12,
-        "total": 13,
-        "pct": 92.3
+        "covered": 2,
+        "total": 2,
+        "pct": 100
       },
       "statements": {
-        "covered": 17,
-        "total": 19,
-        "pct": 89.47
+        "covered": 3,
+        "total": 3,
+        "pct": 100
       },
       "functions": {
-        "covered": 4,
-        "total": 4,
+        "covered": 3,
+        "total": 3,
         "pct": 100
       },
       "branches": {
-        "covered": 22,
-        "total": 24,
-        "pct": 91.66
+        "covered": 0,
+        "total": 0,
+        "pct": 100
       }
     },
     "packages/storage-plugin-qdrant/src/features/rescore.ts": {
@@ -26516,18 +30784,18 @@
     },
     "packages/storage-plugin-qdrant/src/native.ts": {
       "lines": {
-        "covered": 18,
-        "total": 18,
+        "covered": 19,
+        "total": 19,
         "pct": 100
       },
       "statements": {
-        "covered": 18,
-        "total": 18,
+        "covered": 19,
+        "total": 19,
         "pct": 100
       },
       "functions": {
-        "covered": 18,
-        "total": 18,
+        "covered": 19,
+        "total": 19,
         "pct": 100
       },
       "branches": {
@@ -26575,9 +30843,9 @@
         "pct": 100
       },
       "branches": {
-        "covered": 25,
-        "total": 27,
-        "pct": 92.59
+        "covered": 27,
+        "total": 29,
+        "pct": 93.1
       }
     },
     "packages/storage-plugin-qdrant/src/schema.ts": {
@@ -26604,9 +30872,9 @@
     },
     "packages/storage-plugin-qdrant/src/store-collection.ts": {
       "lines": {
-        "covered": 95,
-        "total": 98,
-        "pct": 96.93
+        "covered": 93,
+        "total": 96,
+        "pct": 96.87
       },
       "statements": {
         "covered": 101,
@@ -26626,9 +30894,9 @@
     },
     "packages/storage-plugin-qdrant/src/store-rank.ts": {
       "lines": {
-        "covered": 95,
-        "total": 103,
-        "pct": 92.23
+        "covered": 91,
+        "total": 99,
+        "pct": 91.91
       },
       "statements": {
         "covered": 101,
@@ -26648,9 +30916,9 @@
     },
     "packages/storage-plugin-qdrant/src/store.ts": {
       "lines": {
-        "covered": 200,
-        "total": 223,
-        "pct": 89.68
+        "covered": 199,
+        "total": 222,
+        "pct": 89.63
       },
       "statements": {
         "covered": 209,
@@ -26715,7 +30983,7 @@
     "packages/storage-plugin-redis/src/adapters/bun.ts": {
       "lines": {
         "covered": 0,
-        "total": 66,
+        "total": 65,
         "pct": 0
       },
       "statements": {
@@ -26736,9 +31004,9 @@
     },
     "packages/storage-plugin-redis/src/adapters/ioredis.ts": {
       "lines": {
-        "covered": 61,
-        "total": 75,
-        "pct": 81.33
+        "covered": 60,
+        "total": 74,
+        "pct": 81.08
       },
       "statements": {
         "covered": 67,
@@ -26978,9 +31246,9 @@
     },
     "packages/storage-plugin-redis/src/features/search.ts": {
       "lines": {
-        "covered": 218,
-        "total": 233,
-        "pct": 93.56
+        "covered": 215,
+        "total": 230,
+        "pct": 93.47
       },
       "statements": {
         "covered": 235,
@@ -27242,9 +31510,9 @@
     },
     "packages/storage-plugin-redis/src/store-native-attempt.ts": {
       "lines": {
-        "covered": 111,
-        "total": 118,
-        "pct": 94.06
+        "covered": 107,
+        "total": 114,
+        "pct": 93.85
       },
       "statements": {
         "covered": 116,
@@ -27264,9 +31532,9 @@
     },
     "packages/storage-plugin-redis/src/store-org-base.ts": {
       "lines": {
-        "covered": 162,
-        "total": 183,
-        "pct": 88.52
+        "covered": 147,
+        "total": 165,
+        "pct": 89.09
       },
       "statements": {
         "covered": 170,
@@ -27286,9 +31554,9 @@
     },
     "packages/storage-plugin-redis/src/store-records.ts": {
       "lines": {
-        "covered": 130,
-        "total": 142,
-        "pct": 91.54
+        "covered": 129,
+        "total": 141,
+        "pct": 91.48
       },
       "statements": {
         "covered": 147,
@@ -27308,9 +31576,9 @@
     },
     "packages/storage-plugin-redis/src/store-scope.ts": {
       "lines": {
-        "covered": 64,
-        "total": 110,
-        "pct": 58.18
+        "covered": 57,
+        "total": 98,
+        "pct": 58.16
       },
       "statements": {
         "covered": 65,
@@ -27352,9 +31620,9 @@
     },
     "packages/storage-plugin-redis/src/store-transaction.ts": {
       "lines": {
-        "covered": 101,
-        "total": 105,
-        "pct": 96.19
+        "covered": 100,
+        "total": 104,
+        "pct": 96.15
       },
       "statements": {
         "covered": 108,
@@ -27880,9 +32148,9 @@
     },
     "packages/storage-plugin-sparql/src/store-mutation.ts": {
       "lines": {
-        "covered": 114,
-        "total": 119,
-        "pct": 95.79
+        "covered": 110,
+        "total": 115,
+        "pct": 95.65
       },
       "statements": {
         "covered": 119,
@@ -27902,9 +32170,9 @@
     },
     "packages/storage-plugin-sparql/src/store-query.ts": {
       "lines": {
-        "covered": 37,
-        "total": 39,
-        "pct": 94.87
+        "covered": 36,
+        "total": 38,
+        "pct": 94.73
       },
       "statements": {
         "covered": 38,
@@ -27924,9 +32192,9 @@
     },
     "packages/storage-plugin-sparql/src/store.ts": {
       "lines": {
-        "covered": 119,
-        "total": 129,
-        "pct": 92.24
+        "covered": 121,
+        "total": 131,
+        "pct": 92.36
       },
       "statements": {
         "covered": 128,
@@ -28079,8 +32347,8 @@
     "packages/storage-plugin-sqlite/src/driver.ts": {
       "lines": {
         "covered": 36,
-        "total": 39,
-        "pct": 92.3
+        "total": 38,
+        "pct": 94.73
       },
       "statements": {
         "covered": 40,
@@ -28320,8 +32588,8 @@
     },
     "packages/storage-plugin-sqlite/src/store-apis.ts": {
       "lines": {
-        "covered": 88,
-        "total": 88,
+        "covered": 87,
+        "total": 87,
         "pct": 100
       },
       "statements": {
@@ -28342,9 +32610,9 @@
     },
     "packages/storage-plugin-sqlite/src/store-io.ts": {
       "lines": {
-        "covered": 95,
-        "total": 106,
-        "pct": 89.62
+        "covered": 94,
+        "total": 105,
+        "pct": 89.52
       },
       "statements": {
         "covered": 113,
@@ -28364,9 +32632,9 @@
     },
     "packages/storage-plugin-sqlite/src/store-journal.ts": {
       "lines": {
-        "covered": 92,
-        "total": 107,
-        "pct": 85.98
+        "covered": 91,
+        "total": 106,
+        "pct": 85.84
       },
       "statements": {
         "covered": 93,
@@ -28386,9 +32654,9 @@
     },
     "packages/storage-plugin-sqlite/src/store-mutation.ts": {
       "lines": {
-        "covered": 150,
-        "total": 159,
-        "pct": 94.33
+        "covered": 146,
+        "total": 155,
+        "pct": 94.19
       },
       "statements": {
         "covered": 160,
@@ -28408,14 +32676,14 @@
     },
     "packages/storage-plugin-sqlite/src/store-operation.ts": {
       "lines": {
-        "covered": 193,
-        "total": 205,
-        "pct": 94.14
+        "covered": 190,
+        "total": 202,
+        "pct": 94.05
       },
       "statements": {
-        "covered": 205,
-        "total": 218,
-        "pct": 94.03
+        "covered": 201,
+        "total": 214,
+        "pct": 93.92
       },
       "functions": {
         "covered": 60,
@@ -28430,14 +32698,14 @@
     },
     "packages/storage-plugin-sqlite/src/store-org-base.ts": {
       "lines": {
-        "covered": 140,
-        "total": 151,
-        "pct": 92.71
+        "covered": 136,
+        "total": 147,
+        "pct": 92.51
       },
       "statements": {
-        "covered": 145,
-        "total": 156,
-        "pct": 92.94
+        "covered": 144,
+        "total": 155,
+        "pct": 92.9
       },
       "functions": {
         "covered": 75,
@@ -28452,9 +32720,9 @@
     },
     "packages/storage-plugin-sqlite/src/store-revision.ts": {
       "lines": {
-        "covered": 53,
-        "total": 56,
-        "pct": 94.64
+        "covered": 51,
+        "total": 54,
+        "pct": 94.44
       },
       "statements": {
         "covered": 60,
@@ -28474,9 +32742,9 @@
     },
     "packages/storage-plugin-sqlite/src/store-scope.ts": {
       "lines": {
-        "covered": 155,
-        "total": 164,
-        "pct": 94.51
+        "covered": 149,
+        "total": 156,
+        "pct": 95.51
       },
       "statements": {
         "covered": 159,
@@ -28497,8 +32765,8 @@
     "packages/storage-plugin-sqlite/src/store-state.ts": {
       "lines": {
         "covered": 59,
-        "total": 68,
-        "pct": 86.76
+        "total": 67,
+        "pct": 88.05
       },
       "statements": {
         "covered": 64,
@@ -28518,14 +32786,14 @@
     },
     "packages/storage-plugin-sqlite/src/store-transaction.ts": {
       "lines": {
-        "covered": 219,
-        "total": 252,
-        "pct": 86.9
+        "covered": 215,
+        "total": 248,
+        "pct": 86.69
       },
       "statements": {
-        "covered": 231,
-        "total": 267,
-        "pct": 86.51
+        "covered": 230,
+        "total": 266,
+        "pct": 86.46
       },
       "functions": {
         "covered": 42,
@@ -28540,9 +32808,9 @@
     },
     "packages/storage-plugin-sqlite/src/store.ts": {
       "lines": {
-        "covered": 119,
-        "total": 126,
-        "pct": 94.44
+        "covered": 120,
+        "total": 127,
+        "pct": 94.48
       },
       "statements": {
         "covered": 128,
@@ -28738,9 +33006,9 @@
     },
     "packages/store-indexed/src/collections.ts": {
       "lines": {
-        "covered": 382,
-        "total": 386,
-        "pct": 98.96
+        "covered": 378,
+        "total": 382,
+        "pct": 98.95
       },
       "statements": {
         "covered": 433,
@@ -28936,8 +33204,8 @@
     },
     "packages/store-keyed/src/atom/def-optics.ts": {
       "lines": {
-        "covered": 40,
-        "total": 40,
+        "covered": 39,
+        "total": 39,
         "pct": 100
       },
       "statements": {
@@ -29112,9 +33380,9 @@
     },
     "packages/store-keyed/src/family/definition.ts": {
       "lines": {
-        "covered": 78,
-        "total": 84,
-        "pct": 92.85
+        "covered": 77,
+        "total": 83,
+        "pct": 92.77
       },
       "statements": {
         "covered": 88,
@@ -29178,8 +33446,8 @@
     },
     "packages/store-light/src/error-boundary.ts": {
       "lines": {
-        "covered": 3,
-        "total": 3,
+        "covered": 2,
+        "total": 2,
         "pct": 100
       },
       "statements": {
@@ -29552,8 +33820,8 @@
     },
     "packages/store-middleware/src/error-boundary.ts": {
       "lines": {
-        "covered": 2,
-        "total": 2,
+        "covered": 1,
+        "total": 1,
         "pct": 100
       },
       "statements": {
@@ -29860,9 +34128,9 @@
     },
     "packages/store-persist/src/core/persist-unit.ts": {
       "lines": {
-        "covered": 343,
-        "total": 367,
-        "pct": 93.46
+        "covered": 341,
+        "total": 365,
+        "pct": 93.42
       },
       "statements": {
         "covered": 379,
@@ -30388,9 +34656,9 @@
     },
     "packages/store-react/src/StoreProvider.tsx": {
       "lines": {
-        "covered": 80,
-        "total": 87,
-        "pct": 91.95
+        "covered": 78,
+        "total": 85,
+        "pct": 91.76
       },
       "statements": {
         "covered": 85,
@@ -30674,8 +34942,8 @@
     },
     "packages/store-ssr/src/errors.ts": {
       "lines": {
-        "covered": 8,
-        "total": 8,
+        "covered": 7,
+        "total": 7,
         "pct": 100
       },
       "statements": {
@@ -31797,8 +36065,8 @@
     "packages/supervision/src/process/prewarm.ts": {
       "lines": {
         "covered": 61,
-        "total": 65,
-        "pct": 93.84
+        "total": 64,
+        "pct": 95.31
       },
       "statements": {
         "covered": 66,
@@ -31972,9 +36240,9 @@
     },
     "packages/supervision/src/supervisor-attempt.ts": {
       "lines": {
-        "covered": 110,
-        "total": 111,
-        "pct": 99.09
+        "covered": 108,
+        "total": 108,
+        "pct": 100
       },
       "statements": {
         "covered": 124,
@@ -32060,9 +36328,9 @@
     },
     "packages/supervision/src/supervisor-owner.ts": {
       "lines": {
-        "covered": 122,
-        "total": 129,
-        "pct": 94.57
+        "covered": 121,
+        "total": 128,
+        "pct": 94.53
       },
       "statements": {
         "covered": 137,
@@ -32127,8 +36395,8 @@
     "packages/supervision/src/supervisor-replace.ts": {
       "lines": {
         "covered": 34,
-        "total": 46,
-        "pct": 73.91
+        "total": 45,
+        "pct": 75.55
       },
       "statements": {
         "covered": 35,
@@ -34084,9 +38352,9 @@
     },
     "packages/utils/src/internal/config-owned.ts": {
       "lines": {
-        "covered": 100,
-        "total": 107,
-        "pct": 93.45
+        "covered": 99,
+        "total": 106,
+        "pct": 93.39
       },
       "statements": {
         "covered": 107,
@@ -34700,8 +38968,8 @@
     },
     "packages/utils/src/internal/promise-abort.ts": {
       "lines": {
-        "covered": 36,
-        "total": 36,
+        "covered": 35,
+        "total": 35,
         "pct": 100
       },
       "statements": {
@@ -34766,9 +39034,9 @@
     },
     "packages/utils/src/internal/promise-race.ts": {
       "lines": {
-        "covered": 53,
-        "total": 60,
-        "pct": 88.33
+        "covered": 51,
+        "total": 58,
+        "pct": 87.93
       },
       "statements": {
         "covered": 57,
@@ -34810,9 +39078,9 @@
     },
     "packages/utils/src/internal/promise-retry.ts": {
       "lines": {
-        "covered": 172,
-        "total": 191,
-        "pct": 90.05
+        "covered": 171,
+        "total": 189,
+        "pct": 90.47
       },
       "statements": {
         "covered": 182,
@@ -34832,9 +39100,9 @@
     },
     "packages/utils/src/internal/promise-sleep.ts": {
       "lines": {
-        "covered": 39,
-        "total": 44,
-        "pct": 88.63
+        "covered": 38,
+        "total": 43,
+        "pct": 88.37
       },
       "statements": {
         "covered": 41,
@@ -34854,9 +39122,9 @@
     },
     "packages/utils/src/internal/promise-timeout.ts": {
       "lines": {
-        "covered": 69,
-        "total": 78,
-        "pct": 88.46
+        "covered": 68,
+        "total": 77,
+        "pct": 88.31
       },
       "statements": {
         "covered": 74,
@@ -35412,48 +39680,56 @@
     "rpc"
   ],
   "inputs": {
-    "capability": "2dc424210dd3d9447f6741edd5df66a63eba71d3d2f14b3669b2fcde5c34962d",
-    "event-subscriber": "daa4eac245e2adeec2e2d7ced603b819de459a0e69e2b2dbbaddad3e486d4cbe",
-    "lifecycle": "6638425bef3ea795f04dedb73fd34f8e2ae281cab4246e5809c4ec4663e0062b",
-    "log-host": "c1249fb2c099c9469e08974f8fce9f86e17f8761a9214a2ddb5a863855d4a38f",
-    "log-plugin-console": "584117b61592c993994e5505dbac868410de575c80f3c73a19105b06e0ea6256",
-    "log-plugin-durable": "01947183cc09ccfcf563b42a233022156fb04806c1d2b55b2f4ee33342590bf0",
-    "log-plugin-file": "f55f6a1aee9c71f3cd73aa0e1a988cbdf3885eefb3e0f7ca68f7a7f5707ed1c0",
-    "log-plugin-http": "6c95370a430ad4163daf240fdfa96512902ce124cd1cb9b4eb091ba72893aa9e",
-    "log-plugin-process": "33eba93d24ae2dbae5d99955ba79c0a195a8eb5f0eaf4d7c29d5f3818c586e5e",
-    "log-plugin-reasoning": "08b24a9e3b5e274321172c52d9de0644a8551d8829d48156ffb27542a071710e",
-    "micro-hub": "fe650442ce00ba46449ba9f4f46d02ad45bc0e8f6ed818070063e02b0bc9ae9f",
-    "middleware-pipeline": "48c8a3560d05db6a92ca68f8145fd2cd1a43df0e1948143511f2b26914047d41",
-    "plugin-host": "3a5fab8b8cd7ad07e62e5b897006d45ce5c80ec2c186debf8cd39e1f2630ee38",
-    "reactive": "610776b8be11e986844bb72af6440ae66afdf4c8dc50c722d6688f01ea5a25d7",
-    "resource": "9ae5ae1cce62c6459726a531a34e50f78d18623a16139092771e043bb3dcd9ee",
-    "rpc-family": "eba3739a349f4136d9d29e859f817030100951d2a611914d24e8bf08e0cef5e8",
-    "serialize": "8b7192132fc63aa518bcd3d53ba2d1140dbd5a6d20e4a60d5e14f28179cb3ac3",
-    "storage-contract": "418b33b79f7a80520c01ef70fbba3e2ef14ff2c5a3d72e1aba761b68873f3173",
-    "storage-host": "21842e855ebaf5296ff2549dbcaa9e2af3c3be5d75504f79cfc12f5bda8bf8af",
-    "storage-plugin-archive": "1cf0fc3b1a0066ebc99847d1df545056853852e454353099a7c02cac5a7bea79",
-    "storage-plugin-browser": "41542f3991932e46c1fc8dc6257033f1d96704c9c9430a8cdcb418034c13cce1",
-    "storage-plugin-cache": "aaeabb1a42705615544951eccf0aaa2eaa86683d64bf9df7e38ae93502d05f10",
-    "storage-plugin-object": "f638ca9b100b7baca48752f738e2ef5ef7fa682c937247ceeab9ed3682ac917c",
-    "storage-plugin-postgres": "d04d4d0b589ab69f883ca042d70590ffd158c3e380eeaaed6d27d82ad3682703",
-    "storage-plugin-qdrant": "049c3657a152b5a8898e97cd224f7b581ef9614726d321b9131d519337972b76",
-    "storage-plugin-redis": "90bd45a5511321a1cb8da6eedda9a4a8f58effebeda53c4a19fc653dc7a4c0dc",
-    "storage-plugin-sparql": "e5aa1275accfe1debaaf21c58f73e4ec1fcaca0c1d963fcd1f45bda96cc15fb9",
-    "storage-plugin-sqlite": "6e6904f900c4efe1f11d4ab8ddf0e92ee48de7ca642b05208027da5eefae6364",
-    "store-devtools": "0edaf481c4c921b8675f5db73ffb4296cd34bcc879b9840c08226c8dd22d2044",
-    "store-indexed": "71fcfb39b846789643819a2b44823a545ac9865c1f531fda7cb0332d2980ddd7",
-    "store-keyed": "9ed2b8a40685fe0a0d0400a1080200108ab2d651d7bd77db4ee2436c4eb1f606",
-    "store-light": "6d513b4065630be70e52db06d31bb43cb10c9e503d4d85df5d00b23a7db2e472",
-    "store-middleware": "e380c33e1259b3886b93bb136989ba65f2fca2a0098e367220fdf79fc6b2cc9e",
-    "store-persist": "1b96ebe144aec22619ebc1490ec3cdd97ce7f48648f4f8265ee15915e26e5d80",
-    "store-react": "29b6de9f902cf30f18d28c85c826fd5c9032859ff01f03b493f91b9cff4d30d6",
-    "store-shared": "1fcebc18fff5af27ebc6eedd17d6e26e53fc061a8d51e6e0a15fb06f74ecd942",
-    "store-ssr": "125d55d0b9c54dfb2c4860ee572b0636551795c7e7b2ae19f3963302c1f7b845",
-    "store-wasm": "3141fcd03d7cad45573ac9334761b3d6dec91166c84b7eca743e9778246b60b4",
-    "store-worker": "5814882d954ffb624031afd0d7648c92d7232ff407615b75d4739d240818b0a3",
-    "supervision": "291e335ede0516e073b042283cd09fc1b8584819faf3e1c67b4ce6354afcdb72",
-    "tray": "b9dfa7fdd5d17cb872d8b21895d95014420af37aad2bf21e2c9fe3a28a69c6b0",
-    "utils": "a64aaaae210e1abb8a80a98f247859c7da62e0665c7a3de50ef99a2a83a9038b"
+    "capability": "1c3ef16e4a35855a98e4b35b7ec748927459a69b7d11dbd649094ea5cbdb7471",
+    "event-subscriber": "9cf5b317cc9fd012567b4d21d9cfe08fdc1919553af5844d5fada65514d0d4d0",
+    "lifecycle": "53207bb1d77b3878def5bab93b660a0eb4e4b9d049469bbb65158c9dc382213d",
+    "log-host": "0b5672d65ab344a4c3a03d0eb9682ce0c454d67913418610050677a8e07fa8f4",
+    "log-plugin-console": "8b3901230f5d10f73594a9c818dc353e387c98290034869ac53c4f043e9b3d40",
+    "log-plugin-durable": "a22f26f49e78a054522e846f0f0af1ce26f94b0c0d8e7613ff12638a25220e68",
+    "log-plugin-file": "88237212409da9f6ec037d995a40bc0ddf78e121a23bdac881a0b40373451a74",
+    "log-plugin-http": "c79f48d2453ecca7dc6912a66a958b065fce615730d0fceb25042926ca42c174",
+    "log-plugin-process": "eb465f6b4582baf8fad613b9ba0b3ae8709940dc8dba19e17978603244aa5424",
+    "log-plugin-reasoning": "85d6ba5403fff7d5a7eee88876e5cc7a0f3dcb81409a3beba34b1a9ca15f3ddb",
+    "micro-hub": "aeba0bf766f3d35f3f68ca2f46c8b37abbac59cc8de74c0bd01c05477117701f",
+    "middleware-pipeline": "79245470aa075a44f1a345f57162a08f644e6243d457658b395cf8c9d3011d64",
+    "part-contract": "004ce4992bf08817a8ed34b629de0456d2cd6d8992562dfa8bff7d31d78f5999",
+    "part-host": "3670808613bd38f311f89d3bb83b9f56b0769b0f036079c7266556b4eb1a198a",
+    "part-layouts": "607a1af40cffd93447537be25be12d500930b01a80a4fe4509fef471b7d0e4c2",
+    "part-plugin-devtools": "48fd1f13dc97931d2c279331518750196fea9bd68cd7e7ceeb38dcd6a85ea57b",
+    "part-plugin-dom": "1f22a1bb779f1dc9fd4190f9665df0ca6fcfb10d22c685dd7710543d0623f621",
+    "part-plugin-react": "53c05db1102db4cf73f08099137466908402c79c5d3e3ae54b55817a9f94ddd1",
+    "part-plugin-remote": "12e544a771ba906fabbcd048a569e3fb4062978f18a5e8f7b71ed063c91fb337",
+    "partom-cli": "f024ef09eecf36a0f4fc28b734dc0788a2fd72fd3781eb465fd4c45ed82928e9",
+    "plugin-host": "62230550073aafb344f39e7ffb2e5190b51ead3b9ff5c14ab42b412cd487d6f3",
+    "reactive": "813f5de93fbbb83cf2e5d3937a38e989715ab6b6c69ca0a089b608ee8eb7105d",
+    "resource": "07cf7e8486518a8e7a04346252e7b76dd29b8e332117315f88736b3af25f9073",
+    "rpc-family": "0355794fb7b6f31c768d61dd51cb480db6cb87fd12892709c677ed3e4e8c1418",
+    "serialize": "acac16c950cdb3347598cc1dabd48993a95f2eddc59f353f9b0ee958f1a81d32",
+    "storage-contract": "0a8ff6db3893579459aebb5a38d95dc0bcc9f52013c6f28c126c1a0a8d428b37",
+    "storage-host": "d53097e653015d3bb2e8edf0c1924be8d176b867bd295bf363d5ade58227db3d",
+    "storage-plugin-archive": "9e3fa3c73e35100b630a0d3e8e22fe95e9bdc5bb4fa96e7ac7ad480c95b528e3",
+    "storage-plugin-browser": "b0967367a247027dfd797c0fa687394a2a5bffa9497a958368b7fcb050c7043c",
+    "storage-plugin-cache": "bfa15a0d0a1d628aaee65882e197199ece9ae40eb53fa7e37f25a1a60f371743",
+    "storage-plugin-object": "d45bdefada8ac14895445ec1cd06d7b44564e661278a99729efd98e937b7d50d",
+    "storage-plugin-postgres": "31dfd5e73a16fa3d340ab4b03dbbbd4626303dacf626313b5e61f73429a81264",
+    "storage-plugin-qdrant": "01353d501e49192563ac25bdd0797d91a035c1b5782f6af0630921579021eacd",
+    "storage-plugin-redis": "0d9d7fdf0b9d951b780045719ccfbb1dd92ef3524ef354506f01c177fd5b2013",
+    "storage-plugin-sparql": "0511e54f9ea05f3be1333a1548738fc27df0bf5fb3c93ec66b96e5e7baf74651",
+    "storage-plugin-sqlite": "6f64eaa460ad24586e668119935a16663d011201c3126de995802d5d6e9a373a",
+    "store-devtools": "2a0675de9f91b449165795a09b43bc1f9e052f16a33af18161f3f36826e857d1",
+    "store-indexed": "8dd096a60293b7040463da1d824be7690864315ca0ef2a119aeed941bfc663ba",
+    "store-keyed": "6a0ebdede6ad2607d6073cc22733404882b96aef4bb1a0861dd0b8a27eaca383",
+    "store-light": "7f15c407e4d1b91abd49a40a2064abf1acefcb8960ce42ca825b33ba1514fd15",
+    "store-middleware": "6ba22b4b1e0d60fb4d3db5bc659c0e6dbf82b726cb97ee4a65074ee632bef7c3",
+    "store-persist": "811f5c41dc2e75a9ad249111d1172a4dea95d87166c9b64c705f060d0b0b909e",
+    "store-react": "4700b6bfa203ecc962c19c27a3d2b977b3bc460dd6463ab5e507930dbfb7c99a",
+    "store-shared": "b71c7ca3056e0192e5f94c13b5f8fa28f2f4e2dbea21fd13e8aeb67e8c5ba76e",
+    "store-ssr": "aa5aa6c0341467db271096f5cdd6262fc3cf2aba6220419f050bbf9395369f04",
+    "store-wasm": "f2443e6c6ae5259d17774e3d63fe004e0d5765958d541403cfe13d0e2f703461",
+    "store-worker": "779ca62476d393380d0714cf4c977b41bb5d211491cfd849dd25cf1b0dadbe5c",
+    "supervision": "129ccc0f8a531ff3e30858851cae8ecff4213d61d7b6ce54d2888dd617ada2cc",
+    "tray": "195152bed53daf1224d087ba95d60baf36d78a4f2cca0575cb36be5ecc1f9abb",
+    "utils": "60573126df298db4033e71822cc58570b8ac57fa21e04913dcb4cf5fe95622bd"
   },
   "baselineInventoryDrift": {
     "missing": [],
