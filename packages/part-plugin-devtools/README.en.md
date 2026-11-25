@@ -1,6 +1,6 @@
 # @migaia/part-plugin-devtools
 
-A development-only inspection panel for part hosts: per part address it shows enhancement steps, the resolved configuration, bound state, derive dependencies, events and effect runs. It works only under the `development` condition; production builds resolve to a no-op plugin of the same name, so bundles carry no panel code.
+A development-only inspection panel for part hosts: per part address it shows enhancement steps, the resolved configuration, bound state, derive args, node hook results, the part state snapshot, events and effect runs. It works only under the `development` condition; production builds resolve to a no-op plugin of the same name, so bundles carry no panel code.
 
 ## Start here
 

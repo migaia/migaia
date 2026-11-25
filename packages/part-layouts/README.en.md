@@ -5,10 +5,16 @@ Page layouts for the part platform: `defineLayout` and four built-in layouts. A 
 ## Start here
 
 ```ts
-import { createPartHost } from '@migaia/part-host'
+import { createPartHost, defineProject } from '@migaia/part-host'
 import { layoutsPlugin } from '@migaia/part-layouts'
+import { domPlugin } from '@migaia/part-plugin-dom'
+import { reactPlugin } from '@migaia/part-plugin-react'
 
-const host = await createPartHost({ plugins: [layoutsPlugin, domPlugin, reactPlugin, appPlugin] })
+// Layouts contribute parts to the catalog, so they are a project member next to the project's own plugins.
+const project = defineProject({ name: 'orders', plugins: [layoutsPlugin(), appPlugin] })
+
+const host = await createPartHost({ plugins: [domPlugin(), reactPlugin(), project.plugin()] })
+await host.ready()
 await host.blueprint.load({
   id: 'orders',
   version: 1,
@@ -20,7 +26,10 @@ await host.blueprint.load({
     }
   }
 })
+host.mount(document.getElementById('root'), 'orders')
 ```
+
+`layoutsPlugin()` is a plugin factory without options: calling it only records a request, and the host builds the plugin at install. The four built-in layouts do not depend on options, so the catalog is the same wherever you list it.
 
 ## Built-in layouts
 

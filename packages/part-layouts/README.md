@@ -5,10 +5,16 @@ part 平台的页面布局：`defineLayout` 和四种内置布局。布局是带
 ## 从这里开始
 
 ```ts
-import { createPartHost } from '@migaia/part-host'
+import { createPartHost, defineProject } from '@migaia/part-host'
 import { layoutsPlugin } from '@migaia/part-layouts'
+import { domPlugin } from '@migaia/part-plugin-dom'
+import { reactPlugin } from '@migaia/part-plugin-react'
 
-const host = await createPartHost({ plugins: [layoutsPlugin, domPlugin, reactPlugin, appPlugin] })
+// 布局往目录里提交部件，所以它是项目成员，和项目自己的插件写在一起。
+const project = defineProject({ name: 'orders', plugins: [layoutsPlugin(), appPlugin] })
+
+const host = await createPartHost({ plugins: [domPlugin(), reactPlugin(), project.plugin()] })
+await host.ready()
 await host.blueprint.load({
   id: 'orders',
   version: 1,
@@ -20,7 +26,10 @@ await host.blueprint.load({
     }
   }
 })
+host.mount(document.getElementById('root'), 'orders')
 ```
+
+`layoutsPlugin()` 是不带选项的插件工厂：调用它只记下请求，宿主安装时才生成插件。四种内置布局与选项无关，所以写在宿主级还是项目里，目录内容都一样。
 
 ## 内置布局
 

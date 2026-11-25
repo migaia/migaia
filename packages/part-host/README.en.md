@@ -4,6 +4,35 @@ Runtime host of the part platform, built on `@migaia/plugin-host` and `@migaia/r
 
 ## Start here
 
+An application entry has three steps: create the host, wait until it is ready, mount. Plugins always appear as factory calls, and the project's own plugins form one project definition installed at once with `project.plugin()`:
+
+```ts
+// partom.config.ts: every plugin contributing catalog content is a project member
+import { defineProject } from '@migaia/part-host'
+
+export default defineProject({ name: 'orders', plugins: [routerPlugin(), ordersPlugin] })
+```
+
+```ts
+// client entry
+import { createPartHost } from '@migaia/part-host'
+import { domPlugin } from '@migaia/part-plugin-dom'
+import { reactPlugin } from '@migaia/part-plugin-react'
+import { remotePlugin } from '@migaia/part-plugin-remote'
+import project from '../partom.config.ts'
+
+const host = await createPartHost({
+  config: { router: { mode: 'history' } }, // host-level options by plugin name
+  plugins: [domPlugin(), reactPlugin(), project.plugin(), remotePlugin(remoteOptions)]
+})
+await host.ready() // waits for every plugin that declares readiness (for example the first remote version)
+host.mount(document.getElementById('app'), 'orders-page')
+```
+
+The entry gets no plugin's Features and needs none; plugins that must be waited for declare `ready` in their definition, and `host.ready()` waits for all of them. A plugin's effective options are layered "plugin defaults ← host `config` ← factory parameters ← project parameters", each overriding the one before; see the [guide](./USEGUIDE.en.md#plugin-factories-and-options).
+
+Static plugins built without a factory (`definePartPlugin`) still work and suit small plugins without options and tests:
+
 ```ts
 import { createPartHost, defineEffect, definePart, definePartPlugin } from '@migaia/part-host'
 
@@ -19,22 +48,66 @@ const { tree, issues } = await host.blueprint.load(blueprint)
 
 `load` runs authored rules, applies enhancers per tag, then runs resolved rules; with any error `tree` is `undefined`. `patch` takes JSON Patch operations and re-enhances only affected addresses.
 
-Resolved nodes carry `ariaStates` (aria attribute to state path) and, on template hosts, `template: { rowKey, rows, node }`. When `host.dispatch` receives a row-instance address (`…@row:<key>`), it uses the static node's subscription and passes `rowKey` in the effect event.
+Resolved nodes carry `ariaStates` (aria attribute to state path) and, on template hosts, `template: { itemKey, items, node }`. When `host.dispatch` receives a row-instance address (`…@item:<key>`), it uses the static node's subscription and passes `itemKey` in the effect event.
 
 ## Definitions
 
 - `definePart`: structure, behavior groups, events, slots and style hooks.
 - `defineEnhancer`: a pure per-tag configuration transform ordered by `after`; cycles are rejected at install.
-- `defineDerive`: a pure derive; writing state throws `DERIVE_WRITE`.
+- `defineDerive`: a pure computation of explicit args, evaluated where it is read; it may be async.
 - `defineEffect`: side effects run by event subscriptions; one effect runs in arrival order and `ctx.dispatch` only enqueues.
 - `defineResource`: a data resource with parameter, result and command schemas, a load function, cache key and invalidation tags; the host's resource store runs its asynchronous states.
+- `defineHook`: a hook a node's `hooks` layer can use (type, args, result, events, actions and the renderer-side `react` function); the host keeps only the result and action tables and does not depend on React. See the [guide](./USEGUIDE.en.md#node-hooks).
+- `defineReducer`, `definePartStateBackend`: reducers of part instances' `part` state and the replaceable state backend; `part.dispatch@1` dispatches actions. See the [guide](./USEGUIDE.en.md#part-state-backend).
+
+## Assembly
+
+- `definePartPluginFactory({ name, defaults, schema?, setup })`: defines a plugin factory. Calling the factory only records parameters; at install the host merges options, validates them and calls `setup(options)` to build the plugin content. At runtime `host.configure(name, patch)` rebuilds and replaces it.
+- `definePluginGroup` and `defineProject`: plugins installed and removed together; a project definition also carries `dev` members installed only in development, and CLI settings.
+- `host.ready()`, `host.readiness()`: one readiness wait for the host and each plugin's readiness state.
+- `kinds`, `extensions`, `catalog.byKind`, `catalog.providerOf`: a plugin declares a new definition kind, contributes definitions of it, and the catalog is queried by kind.
+- `assertOwner`: Feature registration methods check the credential the host issued to a plugin with it.
 
 ## Wiring
 
 Plugins reference each other only through PH `getFeature`: `partCorePlugin.getFeature('catalog' | 'state' | 'effect' | 'diagnostics' | 'renderSlot' | …)`. A renderer plugin registers its factory in `renderSlot` at install; `host.mount(target, blueprintId)` creates one renderer instance per mount.
 
-Runtime errors are reported once through `diagnostics` to `createPartHost({ onError })`. `dispose()` is idempotent and returns the plugin-host disposal result.
+Runtime errors are reported once through `diagnostics` to `createPartHost({ onError })`. `dispose()` is idempotent and returns the plugin-host disposal result. `host.blueprint.list()`, `document(id)` and `blueprintOf(address)` read the loaded blueprints for tools such as editors.
+
+## Request layer
+
+- `defineHttpApi` and the plugin body's `httpApis`: APIs are data tables; reads become resources, writes become effects, and the assembled transport sends the requests. `defineRequestInterceptor` handles requests in four fixed stages and is registered only at assembly.
+- Resource engines: `host.resources` reads and writes through the current engine; `defineResourceEngine` swaps in a TanStack Query, ahooks or other adapter. Core options of the `query` block mean the same on every engine.
+- Read modes `default`, `suspense` and `infinite`; `host.resources.modeOf(binding)` and the watch's `mode`, `settled()` and `reset()` are the renderer's suspense and retry seam.
+- Seven platform query resources such as `query.fetching@1`, 19 platform query effects, and lifecycle events `query:*`, `mutation:*`, `request:*` (the platform plugin registers the `event-source` kind and the sources; no dom plugin needed).
+- Core Feature `reactProviders`: renderers read each plugin generation's root providers and subscribe to changes.
+
+See the [usage guide](./USEGUIDE.en.md#request-layer-interface-tables-interceptors-and-resource-engines).
+
+## Editing and runtime support
+
+Catalog change subscription, blueprint unloading, subscription `when`/`args`/`into`/`then`/`catch`, the default platform plugin `part:platform` (confirm dialog, forms, reads and invalidation), command materials `defineCommandMaterials` and persisted state `persist: 'local'`: see the [guide](./USEGUIDE.en.md#catalog-change-subscription). New codes: `DEFINITION_DUPLICATE`, `CATALOG_LISTENER_FAILED`, `BLUEPRINT_UNLOAD_FAILED`, `DIALOG_UNAVAILABLE`, `FORM_NOT_MOUNTED`, `STATE_PERSIST_FAILED`, `COMMAND_DESCRIPTOR_SKIPPED`, `CHAIN_STEP_FAILED`, `INTO_WRITE_FAILED`, `ARGS_MERGE_SKIPPED`, `COMMAND_INPUT_INVALID`, and for hooks and part state `HOOK_ASYNC_UNDECLARED`, `HOOK_ARGS_INVALID`, `HOOK_FAILED`, `HOOK_EVENT_UNKNOWN`, `HOOK_ACTION_UNKNOWN`, `HOOK_NOT_MOUNTED`, `HOOK_RENDERER_UNSUPPORTED`, `SUBSCRIPTION_QUEUE_FULL`, `STATE_BACKEND_CONFLICT`, `STATE_REDUCER_FAILED`, `TRANSITION_UNSUPPORTED`, `HANDLE_UNKNOWN`.
+
+## Slice updates and effect scheduling
+
+- Platform effect `state.patch@1`: ordered `set`, `merge`, `remove`, `insert`, `move` operations, array items located by `match: { key, value }`, the whole list one transaction written and notified once; new values from old ones through a sync derive's reserved argument `previous`. The pure function `applyStatePatch` is the one implementation of structural sharing.
+- `defineStateStore`'s `actions`: each action is registered as the effect `store.<namespace>.<action>@1`.
+- A step's `schedule` (`sync`, `microtask`, `task`, `frame`, `idle`, `yield`) and the scheduler service `part:scheduler` (`IPartScheduler`, `defineScheduler`; the default needs no browser, the browser one is in `@migaia/part-plugin-dom`).
+
+See the [guide](./USEGUIDE.en.md#slice-updates-statepatch1).
+
+## Global errors
+
+The host's single error exit tags every report with an origin and an address; `onError(error, { source, address })` connects a reporting service, and metadata subscribes to the platform event `part:error` to show a toast (dispatched only to mounted root blueprints, at most 20 times a second). Plugins can push their own state straight to resource readers with `host.resources.setData`. See the [guide](./USEGUIDE.en.md#the-global-error-exit-and-parterror).
 
 ## Error codes (source `part.host`)
 
-`CATALOG_CONFLICT`, `ENHANCER_CYCLE`, `ENHANCER_MUTATED_INPUT`, `DERIVE_WRITE`, `EFFECT_FAILED`, `RENDERER_MISSING`, `RENDERER_DUPLICATE`, `HOST_DISPOSED`, `BLUEPRINT_UNKNOWN`, `EFFECT_FORBIDDEN`, `EFFECT_ISOLATION_UNAVAILABLE`. Errors thrown while a plugin installs are wrapped by plugin-host as `PLUGIN_INSTALL_FAILED` with the original on `cause`.
+`ERROR_EVENTS_DROPPED`, `BOUNDARY_RENDERER_UNSUPPORTED`, `ROUTER_ENGINE_CONFLICT`, `CATALOG_CONFLICT`, `ENHANCER_CYCLE`, `ENHANCER_MUTATED_INPUT`, `DERIVE_ASYNC_UNDECLARED`, `DERIVE_ARGS_INVALID`, `EFFECT_FAILED`, `RENDERER_MISSING`, `RENDERER_DUPLICATE`, `HOST_DISPOSED`, `BLUEPRINT_UNKNOWN`, `MODIFIER_PLACEMENT_MISMATCH`, `RESOURCE_UNKNOWN`, `RESOURCE_COMMAND_UNKNOWN`, `MODEL_UNKNOWN`, `ARGS_INVALID`, `EFFECT_FORBIDDEN`, `EFFECT_ISOLATION_UNAVAILABLE`, `STATE_STORE_INVALID`, `STATE_NAMESPACE_UNKNOWN`, `STATE_STORE_CONFLICT`, `STATE_STORE_CREATE_FAILED`, `STATE_STORE_READ_FAILED`, `STATE_STORE_WRITE_FAILED`, `STATE_EQUALS_FAILED`, `STATE_STORE_DISPOSE_FAILED`, `STATE_STORE_ROLLBACK_FAILED`, `PLUGIN_OPTIONS_INVALID`, `PLUGIN_GROUP_CONFLICT`, `HOST_NOT_READY`, `HOST_READY_TIMEOUT`, `PLUGIN_READY_FAILED`, `KIND_CONFLICT`, `OWNER_INVALID`, `PROJECT_PARAMS_UNKNOWN`, and the slice update and scheduling codes `STATE_PATCH_INVALID`, `STATE_PATCH_TARGET_MISSING`, `STATE_PATCH_FAILED`, `STATE_STORE_ACTION_INVALID`, `STATE_STORE_ACTION_FAILED`, `SCHEDULER_CONFLICT`, `SCHEDULE_FALLBACK`. See the [guide](./USEGUIDE.en.md#error-codes) for their meaning. Errors thrown while a plugin installs are wrapped by plugin-host as `PLUGIN_INSTALL_FAILED` with the original on `cause`.
+
+
+## Internationalization (i18n) Runtime
+
+- `defineMessages({ namespace, default, locales, errors? })` defines per-namespace inline or lazy message catalogs and host-level `(source, code) -> key` error mappings; register via `definePartPlugin({ messages })`.
+- `defineLocales({ default, supported, detect?, persist? })` configures supported locales, default locale, browser detection, and optional local persistence (`i18n.locale`); register via `definePartPlugin({ locales })`.
+- `host.i18n` and `ctx.i18n` expose `locale()`, `requested()`, `supported()`, `setLocale(tag, signal?)`, `t(name, args?)`, `load(namespace, locale)`, and `namespaces()`.
+- Platform effect `part.locale.set@1` preloads catalogs and switches locales without remounting; platform derive `part.i18n.error@1` maps error cause chains via call-site `keys`, the host error table, or `fallback`.

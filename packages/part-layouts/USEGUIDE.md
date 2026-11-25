@@ -2,7 +2,7 @@
 
 ## 用内置布局搭页面
 
-安装 `layoutsPlugin` 后，蓝图根节点写布局的 id，再用 `facets.slots.<区域名>` 往各区域放内容。往布局没有的区域里放内容会得到一条 `layout.region-unknown` 问题。
+把 `layoutsPlugin()` 放进项目的 `plugins`（`defineProject`）后，蓝图根节点写布局的 id，再用 `facets.slots.<区域名>` 往各区域放内容。往布局没有的区域里放内容会得到一条 `layout.region-unknown` 问题。
 
 ```ts
 const blueprint = {
@@ -68,3 +68,13 @@ export const acmeLayouts = definePartPlugin({ name: 'acme-layouts', parts: [insp
 - `resizable`：可拖动调宽，需要像素默认值与 `min`、`max`。
 - `collapseBelow`：布局容器宽度小于该像素值时折叠成抽屉，由开关按钮打开。
 - `scroll`：区域内容超出时独立滚动，默认 `true`。
+
+## 用户可收起的区域
+
+区域设 `collapsible: true`（需要 `label`，不能是 `main`，不能同时设 `collapseBelow`）时，布局部件声明组件事件 `layout-collapse`，详情 `{ region, collapsed }`。布局是受控的：蓝图把节点的 `collapsed` prop 绑定到状态，再订阅 `layout-collapse` 写回。
+
+```json
+{ "tag": "wb-shell@1", "facets": { "props": { "collapsed": { "inspector": { "$state": "wb.inspectorCollapsed" } } }, "events": { "layout-collapse": { "handler": "part.set-state@1", "args": { "path": "wb.inspectorCollapsed", "value": { "$event": "collapsed" } } } } } }
+```
+
+`defineLayout` 也接受 `editor` 提示（如 `examples`），原样写进描述。

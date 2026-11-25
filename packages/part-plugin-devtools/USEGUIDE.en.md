@@ -10,8 +10,10 @@ Add `devtoolsPlugin` to the host's plugins. It mounts a panel fixed to the right
 - **Enhancement:** `authored`, each enhancer and `resolved` in order, each listing only the changed configuration entries (`group.key: old → new`, values cut after 200 characters).
 - **Resolved configuration:** the full current configuration of the selected address.
 - **State:** each `$state` path bound in the configuration with its current value, `undefined` when it cannot be read.
-- **Derives:** each `$derive` bound in the configuration with the paths its latest recomputation read. Derives are shared by id, so every node bound to one derive shows the same dependencies.
+- **Derives:** each `$derive` bound in the configuration with the args its latest computation received (`name = value`).
 - **Events:** dispatches, effect runs and state writes of the address, newest first.
+- **Hooks:** the current result of each hook in the node's `hooks` layer, by hook name (the host's `hooks.snapshot`, untracked); hook events and action calls appear under events.
+- **Part state:** the instance's `part` state snapshot, read through the host's active part state backend (`partState.snapshot`). With the React backend it includes actions dispatched but not yet committed.
 
 ## Development only
 

@@ -2,7 +2,7 @@
 
 ## Build a page from a built-in layout
 
-With `layoutsPlugin` installed, the blueprint root names the layout id and fills each region with `facets.slots.<region>`. Filling a region the layout does not have produces a `layout.region-unknown` issue.
+With `layoutsPlugin()` in the project's `plugins` (`defineProject`), the blueprint root names the layout id and fills each region with `facets.slots.<region>`. Filling a region the layout does not have produces a `layout.region-unknown` issue.
 
 ```ts
 const blueprint = {
@@ -68,3 +68,13 @@ Region options:
 - `resizable`: the region can be dragged wider or narrower; needs a pixel default with `min` and `max`.
 - `collapseBelow`: below this layout container width in pixels the region collapses into a drawer that a toggle button opens.
 - `scroll`: the region scrolls on its own when its content overflows; `true` by default.
+
+## User-collapsible regions
+
+A region with `collapsible: true` (needs a `label`, cannot be `main`, excludes `collapseBelow`) makes the layout part declare the `layout-collapse` component event with detail `{ region, collapsed }`. The layout is controlled: the blueprint binds the node's `collapsed` prop to state and writes it back from `layout-collapse`.
+
+```json
+{ "tag": "wb-shell@1", "facets": { "props": { "collapsed": { "inspector": { "$state": "wb.inspectorCollapsed" } } }, "events": { "layout-collapse": { "handler": "part.set-state@1", "args": { "path": "wb.inspectorCollapsed", "value": { "$event": "collapsed" } } } } } }
+```
+
+`defineLayout` also accepts `editor` hints (such as `examples`) and copies them into the descriptor.
