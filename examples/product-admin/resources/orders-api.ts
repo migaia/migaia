@@ -38,7 +38,7 @@ export async function fetchOrdersList(
 
 /** Updates active orders query params and invalidates `orders` tag. */
 export async function syncOrdersQuery(args?: IOrdersQueryParams): Promise<IOrdersQueryParams> {
-  activeOrdersQuery = { ...activeOrdersQuery, ...(args ?? {}) }
+  activeOrdersQuery = { ...activeOrdersQuery, ...args }
   return activeOrdersQuery
 }
 

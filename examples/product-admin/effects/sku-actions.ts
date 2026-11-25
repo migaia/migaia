@@ -28,7 +28,7 @@ function updateSkuRowCell(
   column: string,
   value: unknown
 ): readonly ISkuRow[] {
-  const next: ISkuRow[] = new Array(skus.length)
+  const next: ISkuRow[] = Array.from({ length: skus.length })
   for (let i = 0; i < skus.length; i += 1) {
     const row = skus[i]
     if (row.sku !== rowKey) {
@@ -54,7 +54,7 @@ function bulkUpdateSkuColumn(
   column: 'price' | 'warehouse',
   value: number | string
 ): readonly ISkuRow[] {
-  const next: ISkuRow[] = new Array(skus.length)
+  const next: ISkuRow[] = Array.from({ length: skus.length })
   for (let i = 0; i < skus.length; i += 1) {
     next[i] = { ...skus[i], [column]: value }
   }

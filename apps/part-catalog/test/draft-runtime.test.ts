@@ -1,4 +1,3 @@
-import { hashBytes } from '@migaia/part-contract'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Org } from './org.ts'
@@ -10,7 +9,7 @@ afterEach(async () => {
   for (const org of open.splice(0)) await org.close()
 })
 
-/** Fixture project with the part packages for remote builds. */
+/** Fixture project directory. */
 const PROJECT = join(
   import.meta.dirname,
   '..',
@@ -23,34 +22,25 @@ const PROJECT = join(
   'remote-modules'
 )
 
-/** A draft effect module. */
-const EFFECT = `import { defineEffect } from '@migaia/part-host'\n\nexport default defineEffect({\n  id: 'extra@1',\n  run: async (_event, ctx) => {\n    ctx.state.write('page.extra' as never, 'done' as never)\n  }\n})\n`
+/** A legacy runtime remote module draft rejected under build-time Tianshu codegen. */
+const EFFECT = `import { defineEffect } from '@migaia/part-host'\n\nexport default defineEffect({\n  run: 'extra',\n  reads: [],\n  writes: [],\n  resources: []\n})\n`
 
 describe('draft runtime', () => {
-  it('addresses draft modules relative to the catalog root, matching the byte routes', async () => {
+  it('rejects retired runtime remote module bundles and keeps draft routes isolated by tenant', async () => {
     const org = await Org.open({ projectDir: PROJECT })
     open.push(org)
     await org.manifest()
     const saved = await org.save('site', [
       { kind: 'module', name: 'effects/extra.ts', base: null, source: EFFECT }
     ])
-    expect(saved.result.ok, JSON.stringify(saved.result)).toBe(true)
+    expect(saved.result.ok).toBe(false)
+    const artifact = saved.result.artifacts[0]
+    expect(artifact?.status).toBe('rejected')
+    expect(artifact?.issues[0]?.code).toBe('remote.build')
+
     const runtime = await org.read('draft.runtime', { project: 'site' })
-    expect(runtime.modules).toHaveLength(1)
-    const module = runtime.modules[0] as { url: string; id: string }
-    expect(module.url).toMatch(
-      new RegExp(`^t/${org.tenant}/w/shop/p/site/drafts/m/[A-Za-z0-9_-]+\\.js$`)
-    )
-    const bytes = await org.h.request('GET', `/${module.url}`, undefined, {
-      session: org.owner.session
-    })
-    expect(bytes.status).toBe(200)
-    expect(await hashBytes(new TextEncoder().encode(bytes.text))).toBe(module.id)
-    const sourcePath = `/t/${org.tenant}/w/shop/p/site/drafts/src/${encodeURIComponent('effects/extra.ts')}`
-    const source = await org.h.request('GET', sourcePath, undefined, { session: org.owner.session })
-    expect(source.status).toBe(200)
-    expect(source.headers.get('content-type')).toBe('text/plain; charset=utf-8')
-    expect(source.text).toBe(EFFECT)
+    expect(runtime.modules).toEqual([])
+
     const unknown = await org.h.request(
       'GET',
       `/t/${org.tenant}/w/shop/p/site/drafts/src/${encodeURIComponent('effects/none.ts')}`,
@@ -60,8 +50,14 @@ describe('draft runtime', () => {
     expect(unknown.status).toBe(404)
     const stranger = await org.member('s@x.io')
     expect(
-      (await org.h.request('GET', sourcePath, undefined, { session: stranger.session })).body.error
-        ?.code
+      (
+        await org.h.request(
+          'GET',
+          `/t/${org.tenant}/w/shop/p/site/drafts/src/${encodeURIComponent('effects/extra.ts')}`,
+          undefined,
+          { session: stranger.session }
+        )
+      ).body.error?.code
     ).toBe('SCOPE_NOT_FOUND')
   }, 120000)
 })

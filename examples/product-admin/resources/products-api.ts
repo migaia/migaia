@@ -88,7 +88,7 @@ export async function fetchProductDetail(opCtx?: IResourceOpContext): Promise<IM
 export async function syncProductsQuery(
   args?: IProductsQueryParams
 ): Promise<IProductsQueryParams> {
-  activeProductsQuery = { ...activeProductsQuery, ...(args ?? {}) }
+  activeProductsQuery = { ...activeProductsQuery, ...args }
   return activeProductsQuery
 }
 
