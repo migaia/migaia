@@ -1,34 +1,96 @@
-/** Stable error domain owned by `@migaia/part-runtime`. */
-import { attachErrorIdentity } from '@migaia/utils/error'
+/**
+ * Core runtime error codes and runtime error reporting hook (`part.runtime`). Every runtime error
+ * crossing a unit boundary carries `source` and `code` and preserves `cause`.
+ */
 
-export const ERROR_SOURCE = 'part.runtime'
+/** Registered error-domain name for the framework core runtime. */
+export const ERROR_SOURCE = 'part.runtime' as const
 
-/** Error codes thrown or reported by the framework-neutral generated-app runtime. */
-export const PartRuntimeErrorCode = {
-  /** An XHR request returned a non-2xx HTTP status or network error. */
-  xhrFailed: 'XHR_FAILED',
-  /** An XHR request was aborted via AbortSignal. */
-  xhrAborted: 'XHR_ABORTED',
-  /** A WebSocket or SSE subscription stream encountered an error. */
-  streamFailed: 'STREAM_FAILED',
-  /** A `Store` persistence read or write failed (corrupt JSON or quota exceeded). */
-  persistFailed: 'PERSIST_FAILED'
+/** Alias for `ERROR_SOURCE` kept for callers referencing the core error domain explicitly. */
+export const CORE_ERROR_SOURCE = ERROR_SOURCE
+
+/** Semantic error codes emitted by the core runtime. */
+export const CoreErrorCode = {
+  /** Persisted store payload was corrupt or structurally invalid. */
+  STATE_PERSIST_INVALID: 'STATE_PERSIST_INVALID',
+  /** Persisting store state to Web Storage failed (e.g. quota or privacy mode). */
+  STATE_PERSIST_WRITE_FAILED: 'STATE_PERSIST_WRITE_FAILED',
+  /** HTTP server responded with a non-2xx status code. */
+  HTTP_REQUEST_FAILED: 'HTTP_REQUEST_FAILED',
+  /** HTTP transport failed before receiving a valid response. */
+  HTTP_NETWORK_ERROR: 'HTTP_NETWORK_ERROR',
+  /** HTTP request was cancelled by an AbortSignal. */
+  HTTP_ABORTED: 'HTTP_ABORTED',
+  /** A progress listener threw during upload/download reporting. */
+  HTTP_PROGRESS_CALLBACK_FAILED: 'HTTP_PROGRESS_CALLBACK_FAILED',
+  /** A scoped store hook ran without an ancestor Provider for that scope. */
+  STORE_SCOPE_MISSING: 'STORE_SCOPE_MISSING',
+  /** A reducer store received an unknown action or invalid payload key in dev. */
+  STORE_DISPATCH_INVALID: 'STORE_DISPATCH_INVALID',
+  /** A context consumer rendered without an ancestor Provider for that context. */
+  CONTEXT_PROVIDER_MISSING: 'CONTEXT_PROVIDER_MISSING',
+  /** A resource operation rejected with a non-Error value. */
+  RESOURCE_LOAD_FAILED: 'RESOURCE_LOAD_FAILED',
+  /** An `http-api` endpoint call referenced an unknown endpoint or failed validation. */
+  HTTP_API_ERROR: 'HTTP_API_ERROR',
+  /** A form submission was rejected due to validation failure or submit handler error. */
+  FORM_SUBMIT_FAILED: 'FORM_SUBMIT_FAILED',
+  /** A browser download failed due to missing filename, missing source payload, or transport error. */
+  DOWNLOAD_FAILED: 'DOWNLOAD_FAILED',
+  /** A multi-store transaction referenced a store that does not support batching and rollback. */
+  TRANSACTION_UNSUPPORTED_STORE: 'TRANSACTION_UNSUPPORTED_STORE'
 } as const
 
-/** Value union of every `part.runtime` error code. */
-export type IPartRuntimeErrorCode = (typeof PartRuntimeErrorCode)[keyof typeof PartRuntimeErrorCode]
+/** Union of all core runtime error code strings. */
+export type CoreErrorCode = keyof typeof CoreErrorCode
 
-/** Creates a coded runtime error tagged through `@migaia/utils/error`'s `attachErrorIdentity`. */
-export function createPartRuntimeError(
-  code: IPartRuntimeErrorCode,
+/** Error carrying the canonical `source` and `code` fields while preserving native Error prototype. */
+export type ICodedError = Error & {
+  readonly source: string
+  readonly code: string
+}
+
+/** Listener notified whenever the runtime reports a non-fatal or caught error. */
+export type IRuntimeErrorListener = (error: unknown) => void
+
+/** Active runtime error listeners registered through `onRuntimeError`. */
+const errorListeners = new Set<IRuntimeErrorListener>()
+
+/**
+ * Constructs a native Error tagged with `CORE_ERROR_SOURCE` and `code`, preserving any original
+ * `cause` so error chains remain inspectable across package and unit boundaries.
+ */
+export function createCoreError(
+  code: CoreErrorCode,
   message: string,
   cause?: unknown
-): Error & { readonly source: typeof ERROR_SOURCE; readonly code: IPartRuntimeErrorCode } {
-  /** Base native Error preserving optional cause chain. */
-  const error = new Error(message, cause === undefined ? undefined : { cause })
-  attachErrorIdentity(error, { source: ERROR_SOURCE, code })
-  return error as Error & {
-    readonly source: typeof ERROR_SOURCE
-    readonly code: IPartRuntimeErrorCode
+): ICodedError {
+  /** Native Error instance with optional cause chain preserved. */
+  const error = cause === undefined ? new Error(message) : new Error(message, { cause })
+  return Object.assign(error, { source: CORE_ERROR_SOURCE, code })
+}
+
+/**
+ * Registers a listener for reported runtime errors (such as `STATE_PERSIST_INVALID` or throwing
+ * progress callbacks). Returns an unsubscribe function.
+ */
+export function onRuntimeError(listener: IRuntimeErrorListener): () => void {
+  errorListeners.add(listener)
+  return () => {
+    errorListeners.delete(listener)
+  }
+}
+
+/**
+ * Reports an error through all registered runtime error listeners. Never throws, even if a listener
+ * itself fails.
+ */
+export function reportError(error: unknown): void {
+  for (const listener of errorListeners) {
+    try {
+      listener(error)
+    } catch {
+      /* isolate listener failures from the caller */
+    }
   }
 }

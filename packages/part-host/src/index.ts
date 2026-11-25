@@ -1,132 +1,18 @@
 /**
- * Public entry of `@migaia/part-host`: the single unified `PartHost` (`createPartHost`), metadata
- * unit contract definers (`definePart`, `defineStore`, `defineDerive`, `defineResource`,
- * `defineEffect`, `defineContext`, `defineHook`, `defineHoc`, `defineMessages`), O(V+E) Agent
- * capability graph queries, and error identity.
- *
- * Plugin authors import `@migaia/part-host/sdk` (matching `@migaia/rpc-host/sdk`,
- * `@migaia/log-host/sdk`, and `@migaia/storage-host/sdk`).
+ * Tianshu codegen host barrel (`@migaia/part-host`): Exports unit `defineXXX` contracts, static
+ * scanner, relationship graph, contract checkers, deterministic edit commands, config rewrite,
+ * plugin extension registry, fragments, and codegen orchestrator.
  */
-export {
-  createPartHost,
-  PartHost,
-  PART_CORE_PLUGIN_NAME,
-  partCorePlugin,
-  type IPartCodegenSurface,
-  type IPartGraphQuery,
-  type IPartHost,
-  type IPartHostOptions,
-  type IPartHostPlugin
-} from './sdk/part-host.ts'
-export {
-  defineCodegenContext as defineContext,
-  defineCodegenContext,
-  defineCodegenDerive as defineDerive,
-  defineCodegenDerive,
-  defineCodegenEffect as defineEffect,
-  defineCodegenEffect,
-  defineCodegenForm as defineForm,
-  defineCodegenForm,
-  defineCodegenHoc as defineHoc,
-  defineCodegenHoc,
-  defineCodegenHook as defineHook,
-  defineCodegenHook,
-  defineCodegenMessages as defineMessages,
-  defineCodegenMessages,
-  defineCodegenPart as definePart,
-  defineCodegenPart,
-  defineCodegenResource as defineResource,
-  defineCodegenResource,
-  defineCodegenStore as defineStore,
-  defineCodegenStore,
-  type ICodegenFormField,
-  type ICodegenFormFieldRules,
-  type ICodegenFormFieldWhen,
-  type ICodegenUnitConfig,
-  type IColumn,
-  type IColumnTemplateNode,
-  type IContextCodegenConfig,
-  type IDeriveCodegenConfig,
-  type IEffectCodegenConfig,
-  type IFormCodegenConfig,
-  type IHocCodegenConfig,
-  type IHookCodegenConfig,
-  type IMessagesCodegenConfig,
-  type IPartCodegenConfig,
-  type IPluginUnitDefinition,
-  type IPropSpec,
-  type IPropType,
-  type IResourceCodegenConfig,
-  type IResourceEngineName,
-  type IStoreCodegenConfig,
-  type IStoreEngineName
-} from './codegen/define.ts'
-export {
-  buildCodegenGraph,
-  CODEGEN_DYNAMIC_LAYOUT_PROPS,
-  CODEGEN_STANDARD_DOM_EVENTS,
-  codegenNodeKey,
-  queryContext,
-  queryEvent,
-  queryImpact,
-  queryNode,
-  queryOverview,
-  queryPart,
-  queryStore,
-  queryTrace,
-  type ICodegenEdge,
-  type ICodegenEdgeType,
-  type ICodegenGraph,
-  type ICodegenGraphNode,
-  type ICodegenPointSummary
-} from './codegen/graph.ts'
-export { checkCodegenProject, type ICodegenFinding } from './codegen/check.ts'
-export { generateCode, type IGenerateOptions, type IGenerateTarget } from './codegen/generate.ts'
-export {
-  BUILTIN_CONTEXT_ENGINES,
-  BUILTIN_RESOURCE_ENGINES,
-  BUILTIN_ROUTER_ENGINES,
-  BUILTIN_STORE_ENGINES,
-  CODEGEN_KIND_FOLDERS,
-  codegenUnitKey,
-  extractRouteParams,
-  isBuiltinStoreEngine,
-  isCodegenBinding,
-  isCodegenErrorRef,
-  isCodegenI18nRef,
-  isCodegenItemRef,
-  isCodegenQueriesRef,
-  isCodegenRouteRef,
-  isCodegenValidRef,
-  nodeColumnsOf,
-  normalizeEventChain,
-  resolveNodePartIds,
-  resolvePageRoutes,
-  scanCodegenProject,
-  type ICodegenBinding,
-  type ICodegenCondition,
-  type ICodegenDynamicPart,
-  type ICodegenEventChain,
-  type ICodegenEventModifier,
-  type ICodegenEventStep,
-  type ICodegenListTemplate,
-  type ICodegenNodeForm,
-  type ICodegenNodeHook,
-  type ICodegenPage,
-  type ICodegenPageNode,
-  type ICodegenProject,
-  type ICodegenProjectInfo,
-  type ICodegenStepSchedule,
-  type ICodegenUnit,
-  type IContextEngineName,
-  type IPageRouteMeta,
-  type IProjectEngines,
-  type IRouterEngineName,
-  type IScanOptions
-} from './codegen/scan.ts'
-export {
-  ERROR_SOURCE,
-  ERROR_SOURCE as PART_HOST_ERROR_SOURCE,
-  PartHostErrorCode,
-  type IPartHostErrorCode
-} from './error-code.ts'
+export * from './check.ts'
+export * from './config-rewrite.ts'
+export * from './define.ts'
+export * from './edit-commands.ts'
+export * from './error-code.ts'
+export * from './fragments.ts'
+export * from './generate.ts'
+export * from './graph.ts'
+export * from './plugin-registry.ts'
+export { setPluginModuleLoader } from './scan-plugins.ts'
+export * from './scan.ts'
+export * from './static-read.ts'
+export { hostErrorText } from './text.ts'

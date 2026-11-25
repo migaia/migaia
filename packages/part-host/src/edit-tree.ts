@@ -1,0 +1,540 @@
+/**
+ * Pure deterministic page-tree mutation operations (`framework/edit-tree.ts`, Wave 6 Editor R9):
+ * Shared by CLI `partom edit`, MCP `edit_node`, and Studio `POST /__part/edit`. Operates on cloned
+ * mutable page trees with O(n) single-pass traversal and coded errors.
+ */
+import { createHostError, HostErrorCode } from './error-code.ts'
+import type { IPage } from './scan.ts'
+import { hostErrorText } from './text.ts'
+
+/** Mutable representation of a page node used during one atomic edit transaction. */
+export type IMutablePageNode = {
+  id: string
+  part: string
+  fragment?: string
+  slot?: string
+  slots?: Record<string, unknown>
+  props?: Record<string, unknown>
+  children?: IMutablePageNode[]
+  [key: string]: unknown
+}
+
+/** Mutable representation of a page JSON document. */
+export type IMutablePage = Omit<IPage, 'root'> & {
+  root: IMutablePageNode
+}
+
+/** Supported declarative node layer keys editable via `set-layer`. */
+export const NODE_LAYER_KEYS = {
+  motion: 'motion',
+  hooks: 'hooks',
+  boundary: 'boundary',
+  form: 'form',
+  when: 'when',
+  template: 'template',
+  bind: 'bind',
+  on: 'on',
+  aria: 'aria',
+  data: 'data',
+  style: 'style',
+  behavior: 'behavior'
+} as const
+
+/** Union of all node layer keys supported by `set-layer`. */
+export type INodeLayerKey = keyof typeof NODE_LAYER_KEYS
+
+/** Location of a node within a mutable page tree. */
+export type INodeLocation = {
+  readonly node: IMutablePageNode
+  readonly parent?: IMutablePageNode
+  readonly index: number
+}
+
+/** Output of one pure page-tree edit operation. */
+export type ITreeEditOutcome = {
+  readonly page: IMutablePage
+  readonly affectedIds: readonly string[]
+  readonly createdFragment?: {
+    readonly id: string
+    readonly definition: Record<string, unknown>
+  }
+}
+
+/** Deep-clones a JSON-compatible value without shared references. */
+export function cloneJson<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T
+}
+
+/** Collects every node id in a subtree into `out` in O(n) time. */
+export function collectNodeIds(node: IMutablePageNode, out: Set<string>): void {
+  out.add(node.id)
+  for (const child of node.children ?? []) {
+    collectNodeIds(child, out)
+  }
+}
+
+/** Finds a node and its parent/child-index in a page tree in O(n) time. */
+export function locateNode(
+  root: IMutablePageNode,
+  targetId: string,
+  parent?: IMutablePageNode,
+  index = -1
+): INodeLocation | undefined {
+  if (root.id === targetId) return { node: root, parent, index }
+  /** Child list of the current node. */
+  const children = root.children ?? []
+  for (let i = 0; i < children.length; i += 1) {
+    /** Recursive match within child `i`. */
+    const found = locateNode(children[i], targetId, root, i)
+    if (found !== undefined) return found
+  }
+  return undefined
+}
+
+/** True when `candidateId` equals `node.id` or appears anywhere inside `node`'s descendants. */
+export function isDescendant(node: IMutablePageNode, candidateId: string): boolean {
+  if (node.id === candidateId) return true
+  for (const child of node.children ?? []) {
+    if (isDescendant(child, candidateId)) return true
+  }
+  return false
+}
+
+/** Generates a collision-free node id derived from `base` and registers it in `usedIds`. */
+function allocateNodeId(base: string, usedIds: Set<string>): string {
+  if (!usedIds.has(base)) {
+    usedIds.add(base)
+    return base
+  }
+  /** Monotonic suffix counter to avoid collisions. */
+  let suffix = 2
+  while (usedIds.has(`${base}-${suffix}`)) suffix += 1
+  /** Unique generated id. */
+  const unique = `${base}-${suffix}`
+  usedIds.add(unique)
+  return unique
+}
+
+/** Assigns fresh unique ids across a cloned subtree in O(n) time. */
+function reidSubtree(node: IMutablePageNode, usedIds: Set<string>, explicitRootId?: string): void {
+  node.id = allocateNodeId(explicitRootId ?? `${node.id}-copy`, usedIds)
+  for (const child of node.children ?? []) {
+    reidSubtree(child, usedIds)
+  }
+}
+
+/** Reads a required non-empty string field from an edit payload. */
+export function requireString(
+  payload: Readonly<Record<string, unknown>>,
+  field: string,
+  command: string
+): string {
+  /** Candidate field value. */
+  const value = payload[field]
+  if (typeof value !== 'string' || value.length === 0) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand(command, `missing required string "${field}"`)
+    )
+  }
+  return value
+}
+
+/** Inserts a new node into `parentId`'s children at optional `index` (default end). */
+function applyAddNode(
+  page: IMutablePage,
+  payload: Readonly<Record<string, unknown>>
+): ITreeEditOutcome {
+  /** Target parent node id. */
+  const parentId = requireString(payload, 'parentId', 'add-node')
+  /** Raw node object to insert. */
+  const rawNode = payload.node
+  if (rawNode === null || typeof rawNode !== 'object' || Array.isArray(rawNode)) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('add-node', 'missing required object "node"')
+    )
+  }
+  /** Cloned candidate node to insert. */
+  const nextNode = cloneJson(rawNode as IMutablePageNode)
+  if (typeof nextNode.id !== 'string' || nextNode.id.length === 0) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('add-node', 'node.id must be a non-empty string')
+    )
+  }
+  /** Existing node ids across the page to enforce uniqueness. */
+  const usedIds = new Set<string>()
+  collectNodeIds(page.root, usedIds)
+  if (usedIds.has(nextNode.id)) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('add-node', `node "${nextNode.id}" already exists`)
+    )
+  }
+  /** Located parent container node. */
+  const parentLoc = locateNode(page.root, parentId)
+  if (parentLoc === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('node', parentId)
+    )
+  }
+  /** Mutable children array of the parent node. */
+  const children = parentLoc.node.children ?? (parentLoc.node.children = [])
+  /** Clamped insertion index. */
+  const rawIdx = typeof payload.index === 'number' ? payload.index : children.length
+  const insertIdx = Math.max(0, Math.min(children.length, Math.trunc(rawIdx)))
+  children.splice(insertIdx, 0, nextNode)
+  return { page, affectedIds: [nextNode.id] }
+}
+
+/** Removes a non-root node from its parent's children. */
+function applyRemoveNode(
+  page: IMutablePage,
+  payload: Readonly<Record<string, unknown>>
+): ITreeEditOutcome {
+  /** Target node id to remove. */
+  const nodeId = requireString(payload, 'nodeId', 'remove-node')
+  /** Location of `nodeId` in the tree. */
+  const loc = locateNode(page.root, nodeId)
+  if (loc === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('node', nodeId)
+    )
+  }
+  if (loc.parent === undefined || loc.parent.children === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('remove-node', 'cannot remove page root node')
+    )
+  }
+  loc.parent.children.splice(loc.index, 1)
+  return { page, affectedIds: [nodeId] }
+}
+
+/** Reorders a node within its parent (`delta` or `index`) or reparents it under `parentId`. */
+function applyMoveNode(
+  page: IMutablePage,
+  payload: Readonly<Record<string, unknown>>
+): ITreeEditOutcome {
+  /** Target node id to move. */
+  const nodeId = requireString(payload, 'nodeId', 'move-node')
+  /** Current location of `nodeId`. */
+  const loc = locateNode(page.root, nodeId)
+  if (loc === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('node', nodeId)
+    )
+  }
+  if (loc.parent === undefined || loc.parent.children === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('move-node', 'cannot move page root node')
+    )
+  }
+  /** Target parent id (defaults to current parent for in-place reorder). */
+  const targetParentId =
+    typeof payload.parentId === 'string' && payload.parentId.length > 0
+      ? payload.parentId
+      : loc.parent.id
+  if (isDescendant(loc.node, targetParentId)) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand(
+        'move-node',
+        `cannot move "${nodeId}" into its own descendant "${targetParentId}"`
+      )
+    )
+  }
+  /** Destination parent node location. */
+  const destLoc = locateNode(page.root, targetParentId)
+  if (destLoc === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('parent node', targetParentId)
+    )
+  }
+  /** Original index before detachment. */
+  const oldIndex = loc.index
+  loc.parent.children.splice(oldIndex, 1)
+  /** Destination children array. */
+  const destChildren = destLoc.node.children ?? (destLoc.node.children = [])
+  /** Computed destination insertion index. */
+  let nextIndex = destChildren.length
+  if (typeof payload.index === 'number') {
+    nextIndex = Math.max(0, Math.min(destChildren.length, Math.trunc(payload.index)))
+  } else if (typeof payload.delta === 'number' && destLoc.node.id === loc.parent.id) {
+    nextIndex = Math.max(0, Math.min(destChildren.length, oldIndex + Math.trunc(payload.delta)))
+  }
+  destChildren.splice(nextIndex, 0, loc.node)
+  return { page, affectedIds: [nodeId] }
+}
+
+/** Clones a node subtree with fresh unique ids and inserts it into the parent (or `parentId`). */
+function applyCopyNode(
+  page: IMutablePage,
+  payload: Readonly<Record<string, unknown>>
+): ITreeEditOutcome {
+  /** Source node id to duplicate. */
+  const nodeId = requireString(payload, 'nodeId', 'copy-node')
+  /** Source node location. */
+  const loc = locateNode(page.root, nodeId)
+  if (loc === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('node', nodeId)
+    )
+  }
+  /** Target parent id (defaults to source node's parent). */
+  const targetParentId =
+    typeof payload.parentId === 'string' && payload.parentId.length > 0
+      ? payload.parentId
+      : loc.parent?.id
+  if (targetParentId === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand(
+        'copy-node',
+        'cannot copy root node without an explicit parentId'
+      )
+    )
+  }
+  /** Destination parent location. */
+  const destLoc = locateNode(page.root, targetParentId)
+  if (destLoc === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('parent node', targetParentId)
+    )
+  }
+  /** All currently used node ids on the page. */
+  const usedIds = new Set<string>()
+  collectNodeIds(page.root, usedIds)
+  /** Cloned subtree with freshly allocated ids. */
+  const copy = cloneJson(loc.node)
+  /** Optional explicit root id requested for the clone. */
+  const explicitId =
+    typeof payload.newId === 'string' && payload.newId.length > 0 ? payload.newId : undefined
+  reidSubtree(copy, usedIds, explicitId)
+  /** Destination children array. */
+  const destChildren = destLoc.node.children ?? (destLoc.node.children = [])
+  /** Insertion index (defaults to immediately after original sibling when same parent). */
+  const defaultIdx = loc.parent?.id === destLoc.node.id ? loc.index + 1 : destChildren.length
+  const insertIdx =
+    typeof payload.index === 'number'
+      ? Math.max(0, Math.min(destChildren.length, Math.trunc(payload.index)))
+      : defaultIdx
+  destChildren.splice(insertIdx, 0, copy)
+  return { page, affectedIds: [copy.id] }
+}
+
+/** Wraps an existing node inside a declarative fragment reference node with a named slot. */
+function applyWrapFragment(
+  page: IMutablePage,
+  payload: Readonly<Record<string, unknown>>
+): ITreeEditOutcome {
+  /** Target node id to wrap. */
+  const nodeId = requireString(payload, 'nodeId', 'wrap-fragment')
+  /** Fragment id referenced by the new wrapper node. */
+  const fragmentId = requireString(payload, 'fragmentId', 'wrap-fragment')
+  /** Slot name receiving the wrapped node (default `'content'`). */
+  const slotName =
+    typeof payload.slotName === 'string' && payload.slotName.length > 0
+      ? payload.slotName
+      : 'content'
+  /** Location of `nodeId` in the page tree. */
+  const loc = locateNode(page.root, nodeId)
+  if (loc === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('node', nodeId)
+    )
+  }
+  /** All existing ids so the generated wrapper id never collides. */
+  const usedIds = new Set<string>()
+  collectNodeIds(page.root, usedIds)
+  /** Explicit or generated id for the fragment wrapper node. */
+  const requestedWrapperId =
+    typeof payload.wrapperId === 'string' && payload.wrapperId.length > 0
+      ? payload.wrapperId
+      : `${nodeId}-frag`
+  const wrapperId = allocateNodeId(requestedWrapperId, usedIds)
+  /** Fragment reference wrapper node replacing `loc.node`. */
+  const wrapperNode: IMutablePageNode = {
+    id: wrapperId,
+    part: '',
+    fragment: fragmentId,
+    slots: { [slotName]: loc.node }
+  }
+  if (loc.parent === undefined || loc.parent.children === undefined) {
+    page.root = wrapperNode
+  } else {
+    loc.parent.children[loc.index] = wrapperNode
+  }
+  /** Optional local fragment definition when the caller requests creating a new local fragment. */
+  const createFragment = payload.createFragment !== false && !fragmentId.includes(':')
+  /** Wrapper container part used when synthesizing a new local fragment file. */
+  const containerPart =
+    typeof payload.containerPart === 'string' && payload.containerPart.length > 0
+      ? payload.containerPart
+      : 'shadcn:card'
+  return {
+    page,
+    affectedIds: [wrapperId, nodeId],
+    ...(createFragment
+      ? {
+          createdFragment: {
+            id: fragmentId,
+            definition: {
+              id: fragmentId,
+              slots: { [slotName]: { required: true } },
+              root: {
+                id: 'root',
+                part: containerPart,
+                children: [{ id: `slot-${slotName}`, part: '', slot: slotName }]
+              }
+            }
+          }
+        }
+      : {})
+  }
+}
+
+/** Updates one prop (`name`/`value`) or merges a `props` map on `nodeId`. */
+function applySetProp(
+  page: IMutablePage,
+  payload: Readonly<Record<string, unknown>>
+): ITreeEditOutcome {
+  /** Target node id. */
+  const nodeId = requireString(payload, 'nodeId', 'set-prop')
+  /** Located target node. */
+  const loc = locateNode(page.root, nodeId)
+  if (loc === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('node', nodeId)
+    )
+  }
+  /** Mutable props dictionary on the target node. */
+  const props = loc.node.props ?? (loc.node.props = {})
+  if (typeof payload.name === 'string' && payload.name.length > 0) {
+    if (payload.value === undefined || payload.delete === true) delete props[payload.name]
+    else props[payload.name] = cloneJson(payload.value)
+  } else if (
+    payload.props !== null &&
+    typeof payload.props === 'object' &&
+    !Array.isArray(payload.props)
+  ) {
+    for (const [k, v] of Object.entries(payload.props as Record<string, unknown>)) {
+      if (v === undefined) delete props[k]
+      else props[k] = cloneJson(v)
+    }
+  } else {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('set-prop', 'requires "name" or a "props" object')
+    )
+  }
+  if (Object.keys(props).length === 0) delete loc.node.props
+  return { page, affectedIds: [nodeId] }
+}
+
+/** Sets or clears one declarative layer (`motion`/`hooks`/`boundary`/`form`/...) on `nodeId`. */
+function applySetLayer(
+  page: IMutablePage,
+  payload: Readonly<Record<string, unknown>>
+): ITreeEditOutcome {
+  /** Target node id. */
+  const nodeId = requireString(payload, 'nodeId', 'set-layer')
+  /** Target layer name validated against `NODE_LAYER_KEYS`. */
+  const layer = requireString(payload, 'layer', 'set-layer')
+  if (!(layer in NODE_LAYER_KEYS)) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('set-layer', `unsupported layer "${layer}"`)
+    )
+  }
+  /** Located target node. */
+  const loc = locateNode(page.root, nodeId)
+  if (loc === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('node', nodeId)
+    )
+  }
+  if (payload.value === undefined || payload.value === null || payload.delete === true) {
+    delete loc.node[layer]
+  } else {
+    loc.node[layer] = cloneJson(payload.value)
+  }
+  return { page, affectedIds: [nodeId] }
+}
+
+/**
+ * Applies a multi-select batch action (`remove`, `move`, `set-prop`, or `set-layer`) across
+ * `nodeIds`.
+ */
+function applyBatchNodes(
+  page: IMutablePage,
+  payload: Readonly<Record<string, unknown>>
+): ITreeEditOutcome {
+  /** List of selected node ids to mutate. */
+  const rawIds = payload.nodeIds
+  if (!Array.isArray(rawIds) || rawIds.length === 0) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('batch-nodes', 'requires a non-empty "nodeIds" array')
+    )
+  }
+  /** Batch sub-action name. */
+  const action = requireString(payload, 'action', 'batch-nodes')
+  /** Deduplicated affected ids recorded in execution order. */
+  const affected: string[] = []
+  /** Dedup set for `nodeIds`. */
+  const seen = new Set<string>()
+  for (const rawId of rawIds) {
+    if (typeof rawId !== 'string' || rawId.length === 0 || seen.has(rawId)) continue
+    seen.add(rawId)
+    if (action === 'remove') {
+      applyRemoveNode(page, { nodeId: rawId })
+    } else if (action === 'move') {
+      applyMoveNode(page, { ...payload, nodeId: rawId })
+    } else if (action === 'set-prop') {
+      applySetProp(page, { ...payload, nodeId: rawId })
+    } else if (action === 'set-layer') {
+      applySetLayer(page, { ...payload, nodeId: rawId })
+    } else {
+      throw createHostError(
+        HostErrorCode.EDIT_INVALID_COMMAND,
+        hostErrorText.editInvalidCommand('batch-nodes', `unsupported batch action "${action}"`)
+      )
+    }
+    affected.push(rawId)
+  }
+  return { page, affectedIds: affected }
+}
+
+/** Dispatches one pure page-tree edit command against a cloned `IPage`. */
+export function applyPageNodeCommand(
+  sourcePage: IPage,
+  command: string,
+  payload: Readonly<Record<string, unknown>>
+): ITreeEditOutcome {
+  /** Mutable working copy of the page document. */
+  const page = cloneJson(sourcePage) as unknown as IMutablePage
+  if (command === 'add-node') return applyAddNode(page, payload)
+  if (command === 'remove-node') return applyRemoveNode(page, payload)
+  if (command === 'move-node') return applyMoveNode(page, payload)
+  if (command === 'copy-node') return applyCopyNode(page, payload)
+  if (command === 'wrap-fragment') return applyWrapFragment(page, payload)
+  if (command === 'set-prop') return applySetProp(page, payload)
+  if (command === 'set-layer') return applySetLayer(page, payload)
+  if (command === 'batch-nodes') return applyBatchNodes(page, payload)
+  throw createHostError(
+    HostErrorCode.EDIT_INVALID_COMMAND,
+    hostErrorText.editInvalidCommand(command, 'unknown page node command')
+  )
+}

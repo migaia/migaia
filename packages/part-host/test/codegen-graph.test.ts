@@ -1,340 +1,205 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { asyncDisposeKey } from '@migaia/plugin-host'
-import { describe, expect, it } from 'vitest'
-import { PartHostErrorCode } from '../src/error-code.ts'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
-  createPartHost,
-  definePartLibraryPlugin,
+  HostErrorCode,
+  buildGraph,
+  checkProject,
+  createStore,
+  executeEditCommand,
+  generate,
   queryImpact,
-  queryNode,
   queryOverview,
-  queryPart,
   queryStore,
-  queryTrace
-} from '../src/sdk/index.ts'
+  rewriteConfig,
+  scanProject
+} from '../src/index.ts'
+import type { IGenerateTarget } from '../src/emit/index.ts'
+import { partCodegen } from '../src/vite/index.ts'
 
-describe('@migaia/part-host/sdk unified PartHost via @migaia/plugin-host features & pipelines', () => {
-  it('assembles multi-library namespaced plugins on PartHost and runs Agent point-line-surface queries + check pipeline', async () => {
-    /** Temporary project root. */
-    const root = mkdtempSync(join(tmpdir(), 'part-host-sdk-'))
-    /** Unified PartHost backed by `@migaia/plugin-host`. */
-    const host = await createPartHost({
-      plugins: [
-        definePartLibraryPlugin({
-          name: 'layout',
-          definitions: [
-            {
-              id: 'layout:shell',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-layouts',
-              config: {
-                kind: 'part',
-                library: 'layout',
-                component: 'LayoutShell',
-                container: true,
-                props: {},
-                events: []
-              }
-            }
-          ]
-        }),
-        definePartLibraryPlugin({
-          name: 'shadcn',
-          definitions: [
-            {
-              id: 'shadcn:button',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-shadcn',
-              config: {
-                kind: 'part',
-                library: 'shadcn',
-                component: 'Button',
-                props: { label: 'string' },
-                events: ['press']
-              }
-            }
-          ]
-        }),
-        definePartLibraryPlugin({
-          name: 'chart',
-          definitions: [
-            {
-              id: 'chart:echarts',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-chart/echarts',
-              config: {
-                kind: 'part',
-                library: 'chart',
-                component: 'EChartsPart',
-                props: { option: 'object' },
-                events: []
-              }
-            },
-            {
-              id: 'chart:lightweight',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-chart/lightweight',
-              config: {
-                kind: 'part',
-                library: 'chart',
-                component: 'FinancialChartPart',
-                props: { series: 'object' },
-                events: []
-              }
-            }
-          ],
-          onCheck(payload) {
-            if (payload.project.pages.length === 0) {
-              payload.findings.push({
-                level: 'warning',
-                path: payload.project.root,
-                message: 'no pages'
-              })
-            }
-          }
-        }),
-        definePartLibraryPlugin({
-          name: 'graphics',
-          definitions: [
-            {
-              id: 'graphics:shader',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-graphics',
-              config: {
-                kind: 'part',
-                library: 'graphics',
-                component: 'ShaderView',
-                props: { fragment: 'string' },
-                events: []
-              }
-            }
-          ]
-        }),
-        definePartLibraryPlugin({
-          name: 'external-ui-ecosystems',
-          definitions: [
-            {
-              id: 'antd:table',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-antd/table',
-              config: {
-                kind: 'part',
-                library: 'antd',
-                component: 'AntdTable',
-                props: {},
-                events: []
-              }
-            },
-            {
-              id: 'formily:form',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-formily/form',
-              config: {
-                kind: 'part',
-                library: 'formily',
-                component: 'FormilyForm',
-                container: true,
-                props: {},
-                events: []
-              }
-            },
-            {
-              id: 'antv:g6-graph',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-antv/g6',
-              config: {
-                kind: 'part',
-                library: 'antv',
-                component: 'AntvG6Graph',
-                props: {},
-                events: []
-              }
-            },
-            {
-              id: 'element:button',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-element/button',
-              config: {
-                kind: 'part',
-                library: 'element',
-                component: 'ElementButton',
-                props: {},
-                events: []
-              }
-            }
-          ]
-        })
-      ]
-    })
+/** Temporary directories created during tests, cleaned up after each case. */
+const tempDirs: string[] = []
 
-    try {
-      mkdirSync(join(root, 'stores'), { recursive: true })
-      mkdirSync(join(root, 'derives'), { recursive: true })
-      mkdirSync(join(root, 'effects'), { recursive: true })
-      mkdirSync(join(root, 'messages'), { recursive: true })
-      mkdirSync(join(root, 'pages'), { recursive: true })
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop()
+    if (dir !== undefined) rmSync(dir, { recursive: true, force: true })
+  }
+})
 
-      writeFileSync(
-        join(root, 'part.project.json'),
-        JSON.stringify({ org: 'acme', project: 'trading-desk' })
-      )
-      writeFileSync(
-        join(root, 'stores/market.ts'),
-        `export const initial = { symbol: 'BTC-USD', interval: '1h' }\nexport default defineCodegenStore({ initial: 'initial', scope: 'app' })\n`
-      )
-      writeFileSync(
-        join(root, 'derives/kline-option.ts'),
-        `export function buildOption(s: any) { return { title: s.market.symbol } }\nexport default defineCodegenDerive({ reads: ['market'], compute: 'buildOption' })\n`
-      )
-      writeFileSync(
-        join(root, 'effects/switch-symbol.ts'),
-        `export function switchSymbol(ctx: any) { ctx.stores.market.setField('symbol', ctx.detail) }\nexport default defineCodegenEffect({ run: 'switchSymbol', writes: ['market'] })\n`
-      )
-      writeFileSync(
-        join(root, 'messages/desk.ts'),
-        `export const deskMessages = { en: { title: 'Trading Desk' }, zh: { title: '交易台' } }\nexport default defineCodegenMessages({ defaultLocale: 'en', catalogs: 'deskMessages' })\n`
-      )
-      writeFileSync(
-        join(root, 'pages/desk.json'),
-        JSON.stringify({
-          id: 'desk',
-          root: {
-            id: 'root',
-            part: 'layout:shell',
-            children: [
-              {
-                id: 'symbol-btn',
-                part: 'shadcn:button',
-                props: { label: { $t: 'desk:title' } },
-                on: { press: 'switch-symbol' }
-              },
-              {
-                id: 'candle-chart',
-                part: 'chart:lightweight',
-                bind: { series: { derive: 'kline-option' } }
-              },
-              {
-                id: 'bar-chart',
-                part: 'chart:echarts',
-                bind: { option: { derive: 'kline-option' } }
-              },
-              {
-                id: 'gpu-bg',
-                part: 'graphics:shader',
-                props: { fragment: 'void main(){}' }
-              },
-              {
-                id: 'order-form',
-                part: 'formily:form',
-                children: [{ id: 'antd-tbl', part: 'antd:table' }]
-              },
-              { id: 'topo-graph', part: 'antv:g6-graph' },
-              { id: 'el-btn', part: 'element:button' }
-            ]
-          }
-        })
-      )
+/** Creates a minimal valid Tianshu metadata project on disk for testing scanner/graph/codegen. */
+function createSampleProject(): string {
+  /** Temporary project root directory. */
+  const root = mkdtempSync(join(tmpdir(), 'tianshu-host-'))
+  tempDirs.push(root)
+  mkdirSync(join(root, 'stores'), { recursive: true })
+  mkdirSync(join(root, 'effects'), { recursive: true })
+  mkdirSync(join(root, 'errors'), { recursive: true })
+  mkdirSync(join(root, 'parts', 'button'), { recursive: true })
+  mkdirSync(join(root, 'pages'), { recursive: true })
 
-      /** Scanned project via `scan` pipeline. */
-      const project = host.scan(root)
-      /** Capability graph via `graph` pipeline. */
-      const graph = host.graph(project)
-      expect(graph.problems).toEqual([])
-      expect(host.check(project, graph)).toEqual([])
+  writeFileSync(
+    join(root, 'part.project.json'),
+    JSON.stringify({ org: 'acme', project: 'demo', title: 'Demo' }, null, 2)
+  )
+  writeFileSync(
+    join(root, 'stores', 'counter.ts'),
+    `import { defineStore } from '@migaia/part-host'\nexport default defineStore({ initial: 'initial' })\nexport const initial = { count: 0 }\n`
+  )
+  writeFileSync(
+    join(root, 'errors', 'demo.ts'),
+    `import { defineErrors } from '@migaia/part-host'\nexport default defineErrors({ source: 'acme.demo', codes: { LIMIT: { message: 'errors.limit', severity: 'warning', report: true } } })\n`
+  )
+  writeFileSync(
+    join(root, 'effects', 'inc.ts'),
+    `import { defineEffect } from '@migaia/part-host'\nexport default defineEffect({ run: 'run', reads: ['counter'], writes: ['counter'], raises: ['LIMIT'] })\nexport function run(ctx: any) { ctx.stores.counter.setField('count', ctx.stores.counter.get().count + 1) }\n`
+  )
+  writeFileSync(
+    join(root, 'parts', 'button', 'index.tsx'),
+    `import { definePart } from '@migaia/part-host'\nexport default definePart({ component: 'Button', props: { label: 'string' }, events: ['press'], container: true })\nexport function Button(props: any) { return props.children ?? null }\n`
+  )
+  writeFileSync(
+    join(root, 'pages', 'home.json'),
+    JSON.stringify(
+      {
+        id: 'home',
+        route: '/',
+        root: {
+          id: 'root-btn',
+          part: 'button',
+          bind: { label: { store: 'counter', select: 'count' } },
+          on: { press: { steps: [{ effect: 'inc' }] } }
+        }
+      },
+      null,
+      2
+    )
+  )
+  return root
+}
 
-      /** Agent panoramic overview query via `host.query`. */
-      const overview = host.query(graph, { kind: 'overview' }) as ReturnType<typeof queryOverview>
-      expect(overview.surfaces.pages).toEqual(['desk'])
-      expect(overview.summary.problems).toBe(0)
+describe('@migaia/part-host codegen core', () => {
+  it('scans project units statically, builds O(V+E) graph queries, and runs contract checks cleanly', async () => {
+    /** Temporary sample project directory. */
+    const root = createSampleProject()
+    /** Scanned project metadata. */
+    const project = await scanProject(root)
+    expect(project.info.org).toBe('acme')
+    expect(project.pages).toHaveLength(1)
+    expect(project.storeShapes.get('counter')).toEqual(['count'])
 
-      /** Agent point localization on `chart:lightweight`. */
-      const lwPart = queryPart(graph, 'chart:lightweight')
-      expect(lwPart?.part.library).toBe('chart')
-      expect(lwPart?.part.path).toBe('@migaia/part-plugin-chart/lightweight')
-      expect(lwPart?.instances.map((i) => i.key)).toEqual(['node:desk/candle-chart'])
+    /** Relationship graph. */
+    const graph = buildGraph(project)
+    expect(graph.problems).toEqual([])
+    expect(queryOverview(graph).surfaces.pages).toEqual(['home'])
+    expect(queryStore(graph, 'counter')).toBeDefined()
+    expect(queryImpact(graph, 'store:counter')?.directCount).toBeGreaterThan(0)
 
-      /** Agent point localization on `symbol-btn` (i18n + event + part library). */
-      const btnNode = queryNode(graph, 'desk', 'symbol-btn')
-      expect(btnNode?.part?.library).toBe('shadcn')
-      expect(btnNode?.i18n[0]?.messages.key).toBe('messages:desk')
-
-      /** Agent end-to-end causal trace from `symbol-btn.press` to BOTH chart nodes. */
-      const trace = queryTrace(graph, 'desk', 'symbol-btn', 'press')
-      expect(trace?.mutatedStores.map((s) => s.key)).toEqual(['store:market'])
-      expect(trace?.affectedDerives.map((d) => d.key)).toEqual(['derive:kline-option'])
-      expect(trace?.affectedNodes.map((n) => n.node.key).sort()).toEqual([
-        'node:desk/bar-chart',
-        'node:desk/candle-chart'
-      ])
-
-      /** Agent blast-radius impact query for `store:market`. */
-      const impact = queryImpact(graph, 'store:market')
-      expect(impact?.directCount).toBe(2)
-      expect(impact?.transitiveCount).toBe(3)
-      expect(impact?.transitive.map((t) => t.unit.key).sort()).toEqual([
-        'node:desk/bar-chart',
-        'node:desk/candle-chart',
-        'node:desk/symbol-btn'
-      ])
-
-      /** Store readers/writers query. */
-      const storeQ = queryStore(graph, 'market')
-      expect(storeQ.writers).toHaveLength(1)
-      expect(storeQ.readers.length).toBeGreaterThanOrEqual(3)
-    } finally {
-      await host.dispose()
-      rmSync(root, { recursive: true, force: true })
-    }
+    /** Contract check findings (expect zero errors). */
+    const findings = checkProject(project)
+    expect(findings.filter((f) => f.level === 'error')).toEqual([])
   })
 
-  it('rejects hidden store imports inside effects to enforce Agent authoring standards', async () => {
-    /** Temporary project root. */
-    const root = mkdtempSync(join(tmpdir(), 'part-host-check-'))
-    /** Empty PartHost. */
-    const host = await createPartHost()
-    try {
-      mkdirSync(join(root, 'stores'), { recursive: true })
-      mkdirSync(join(root, 'effects'), { recursive: true })
-      writeFileSync(
-        join(root, 'part.project.json'),
-        JSON.stringify({ org: 'acme', project: 'bad' })
-      )
-      writeFileSync(
-        join(root, 'stores/x.ts'),
-        `export const initial = { v: 1 }\nexport default defineCodegenStore({ initial: 'initial' })\n`
-      )
-      writeFileSync(
-        join(root, 'effects/bad.ts'),
-        `import { initial } from '../stores/x.ts'\nexport function run(ctx: any) { void initial; ctx.stores.x.set({ v: 2 }) }\nexport default defineCodegenEffect({ run: 'run' })\n`
-      )
-      /** Scanned project & findings. */
-      const project = host.scan(root)
-      const findings = host.check(project)
-      expect(findings.some((f) => f.message.includes('imports "../stores/x.ts" directly'))).toBe(
-        true
-      )
-      expect(
-        findings.some((f) => f.message.includes('writes store "x" but does not declare it'))
-      ).toBe(true)
-    } finally {
-      await host.dispose()
-      rmSync(root, { recursive: true, force: true })
+  it('generates incrementally via injected IGenerateTarget and skips unchanged files', async () => {
+    /** Temporary sample project directory. */
+    const root = createSampleProject()
+    /** Output directory for generated artifacts. */
+    const outDir = join(root, '.generated')
+    /** Scanned project. */
+    const project = await scanProject(root)
+    /** Relationship graph. */
+    const graph = buildGraph(project)
+    /** Minimal test target emitting one deterministic file. */
+    const target: IGenerateTarget = {
+      name: 'stub',
+      emit: (_proj, _graph, opts) =>
+        new Map([[join(opts.outDir, 'app.ts'), `export const dev = ${opts.dev}\n`]])
     }
+
+    /** First generation writes the file. */
+    const first = generate(project, graph, { outDir, dev: true }, target)
+    expect(first).toHaveLength(1)
+    expect(readFileSync(first[0], 'utf8')).toContain('dev = true')
+
+    /** Second identical generation writes nothing. */
+    const second = generate(project, graph, { outDir, dev: true }, target)
+    expect(second).toEqual([])
   })
 
-  it('enforces WeakMap SDK admission and coded HOST_DISPOSED lifecycle errors like rpc-host', async () => {
-    /** Plain forged plugin object lacking SDK WeakMap identity. */
-    const forged = { name: 'forged', install: () => ({}) }
-    await expect(createPartHost({ plugins: [forged as never] })).rejects.toMatchObject({
-      source: 'part.host',
-      code: PartHostErrorCode.pluginOptionsInvalid
-    })
+  it('supports config rewrite, store creation, and deterministic edit commands', () => {
+    /** Temporary sample project directory. */
+    const root = createSampleProject()
+    /** Newly created store file path. */
+    const storeFile = join(root, 'stores', 'filters.ts')
+    createStore(storeFile, { scope: 'page' })
+    expect(readFileSync(storeFile, 'utf8')).toContain("from '@migaia/part-host'")
 
-    /** Live PartHost disposed via asyncDisposeKey. */
-    const host = await createPartHost()
-    await host[asyncDisposeKey]()
-    expect(() => host.definitions()).toThrowError(/disposed/i)
+    rewriteConfig(storeFile, { initial: 'initial', scope: 'app' })
+    expect(readFileSync(storeFile, 'utf8')).toContain("scope: 'app'")
+
+    /** Edit command adding a child node to `home.json`. */
+    const result = executeEditCommand(root, 'add-node', {
+      page: 'home',
+      parentId: 'root-btn',
+      node: { id: 'child-1', part: 'button', props: { label: 'Child' } }
+    })
+    expect(result.ok).toBe(true)
+    /** Re-read updated page JSON. */
+    const updated = JSON.parse(readFileSync(join(root, 'pages', 'home.json'), 'utf8'))
+    expect(updated.root.children).toHaveLength(1)
+    expect(updated.root.children[0].id).toBe('child-1')
+
+    expect(HostErrorCode.FORM_SCOPE_MISSING).toBe('FORM_SCOPE_MISSING')
+  })
+
+  it('isolates production build output from dev output in partCodegen Vite plugin', async () => {
+    /** Workspace temp root hosting `projects/acme/demo`. */
+    const ws = mkdtempSync(join(tmpdir(), 'tianshu-vite-'))
+    tempDirs.push(ws)
+    /** Projects root folder. */
+    const projectsRoot = join(ws, 'projects')
+    /** Demo project folder under `<org>/<name>`. */
+    const projRoot = join(projectsRoot, 'acme', 'demo')
+    mkdirSync(join(projRoot, 'pages'), { recursive: true })
+    mkdirSync(join(projRoot, 'parts', 'box'), { recursive: true })
+    writeFileSync(
+      join(projRoot, 'part.project.json'),
+      JSON.stringify({ org: 'acme', project: 'demo' })
+    )
+    writeFileSync(
+      join(projRoot, 'parts', 'box', 'index.tsx'),
+      `import { definePart } from '@migaia/part-host'\nexport default definePart({ component: 'Box', props: {}, events: [] })\nexport function Box() { return null }\n`
+    )
+    writeFileSync(
+      join(projRoot, 'pages', 'home.json'),
+      JSON.stringify({ id: 'home', route: '/', root: { id: 'b1', part: 'box' } })
+    )
+
+    /** Dev output directory. */
+    const outDir = join(ws, '.generated')
+    /** Target writing a marker indicating dev vs prod mode. */
+    const target: IGenerateTarget = {
+      name: 'stub',
+      emit: (_p, _g, opts) =>
+        new Map([
+          [join(opts.outDir, 'entry.ts'), `export const mode = '${opts.dev ? 'dev' : 'prod'}'\n`]
+        ])
+    }
+
+    /** Generated entry file for `acme/demo`. */
+    const devEntry = join(outDir, 'acme', 'demo', 'entry.ts')
+    /** Vite plugin instance in serve mode. */
+    const devPlugin = partCodegen({ projectsRoot, outDir, target })
+    devPlugin.config?.({}, { command: 'serve' })
+    await devPlugin.configResolved?.({ command: 'serve' })
+    expect(readFileSync(devEntry, 'utf8')).toContain("mode = 'dev'")
+
+    /** Vite plugin instance in build mode writes to `<outDir>-build` and keeps dev untouched. */
+    const buildPlugin = partCodegen({ projectsRoot, outDir, target })
+    buildPlugin.config?.({}, { command: 'build' })
+    await buildPlugin.configResolved?.({ command: 'build' })
+    expect(readFileSync(devEntry, 'utf8')).toContain("mode = 'dev'")
+    expect(buildPlugin.load?.(devEntry)).toContain("mode = 'prod'")
   })
 })

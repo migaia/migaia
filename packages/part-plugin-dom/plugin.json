@@ -1,0 +1,5 @@
+{
+  "name": "motion",
+  "entry": "./dist/motion/plugin.js",
+  "partsDir": "./src/motion/parts"
+}

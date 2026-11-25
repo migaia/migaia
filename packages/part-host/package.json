@@ -2,7 +2,7 @@
   "name": "@migaia/part-host",
   "version": "0.0.1",
   "private": true,
-  "description": "Unified PartHost built on @migaia/plugin-host: point-line-surface capability graph, AST contract checks, and target-pluggable codegen pipelines.",
+  "description": "Tianshu codegen host: static scanner, relationship graph, contract checks, edit commands, target-pluggable codegen kit, and Vite dev plugin.",
   "license": "MIT",
   "files": [
     "dist",
@@ -20,13 +20,13 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./sdk": {
-      "types": "./dist/sdk/index.d.ts",
-      "default": "./dist/sdk/index.js"
+    "./emit": {
+      "types": "./dist/emit/index.d.ts",
+      "default": "./dist/emit/index.js"
     },
-    "./codegen": {
-      "types": "./dist/codegen/index.d.ts",
-      "default": "./dist/codegen/index.js"
+    "./vite": {
+      "types": "./dist/vite/index.d.ts",
+      "default": "./dist/vite/index.js"
     }
   },
   "scripts": {
@@ -38,7 +38,7 @@
     "test": "vitest run test"
   },
   "dependencies": {
-    "@migaia/plugin-host": "workspace:^",
+    "@migaia/part-runtime": "workspace:^",
     "@migaia/utils": "workspace:^",
     "oxc-parser": "^0.154.0"
   },

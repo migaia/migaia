@@ -1,0 +1,577 @@
+/**
+ * Unit-level contract checker (`framework/check-units.ts`): Validates runtime import boundaries
+ * (allowing sibling `.tsx`/`.ts` sub-component files inside `parts/<name>/`), store `emit`/`source`
+ * rules, and effect store/resource usage contracts.
+ */
+import { existsSync, readFileSync } from 'node:fs'
+import { basename, dirname, resolve } from 'node:path'
+import { parseSync } from 'oxc-parser'
+import type { IFinding } from './check.ts'
+import {
+  checkEffectErrors,
+  checkPageTransactionStores,
+  type IErrorCodeOwner
+} from './check-errors.ts'
+import { checkModelSchemaContract } from './check-fragments.ts'
+export { checkPageTransactionStores }
+import { HostErrorCode } from './error-code.ts'
+import { parseStoreRead, unitKey, type IPage, type IProject, type IUnit } from './scan.ts'
+import { isRuntimeImportDeclaration } from './static-read.ts'
+import { hostErrorText } from './text.ts'
+
+/** Store methods classified as reads inside an effect module. */
+const READ_METHODS = new Set(['get'])
+/** Store methods classified as writes inside an effect module. */
+const WRITE_METHODS = new Set(['set', 'update', 'setField', 'patch', 'dispatch', 'reset'])
+/** Required methods on an external `source` store object (compile-time fixed 3-element tuple). */
+const REQUIRED_SOURCE_METHODS = ['getState', 'setState', 'subscribe'] as const
+/**
+ * Kind folders that hold state or side effects; importing them directly from materials hides an
+ * edge.
+ */
+const HIDDEN_EDGE = /\/(stores|resources|effects)\//
+/** Package prefix of the editor-only studio runtime; only studio projects may import it. */
+const STUDIO_RUNTIME_PACKAGE = '@migaia/part-plugin-studio'
+
+/** Static property name of `a.b` or `a['b']`. */
+function propName(node: any): string | undefined {
+  if (node?.type !== 'MemberExpression') return undefined
+  if (!node.computed && node.property?.type === 'Identifier') return node.property.name
+  if (node.computed && node.property?.type === 'Literal' && typeof node.property.value === 'string')
+    return node.property.value
+  return undefined
+}
+
+/** Walks every AST node recursively in O(N) nodes. */
+function walkAst(node: any, visit: (n: any) => void): void {
+  if (node === null || typeof node !== 'object') return
+  if (typeof node.type === 'string') visit(node)
+  for (const value of Object.values(node)) {
+    if (Array.isArray(value)) {
+      for (const item of value) walkAst(item, visit)
+    } else if (value && typeof value === 'object') {
+      walkAst(value, visit)
+    }
+  }
+}
+
+/** Collects `ctx.stores.<s>.<method>` and `ctx.resources.<r>.<op>` references in an effect module. */
+function effectUsage(program: any) {
+  /** Aggregated store and resource usage sets. */
+  const used = {
+    reads: new Set<string>(),
+    writes: new Set<string>(),
+    resources: new Set<string>(),
+    unknown: [] as string[]
+  }
+  walkAst(program, (n) => {
+    if (n.type !== 'MemberExpression') return
+    /** Inner expression before `.method`. */
+    const inner = n.object
+    /** Group name (`stores` or `resources`). */
+    const group = propName(inner?.object)
+    /** Store or resource identifier. */
+    const target = propName(inner)
+    /** Invoked method or operation name. */
+    const method = propName(n)
+    if (group === 'stores' && target !== undefined && method !== undefined) {
+      if (READ_METHODS.has(method)) used.reads.add(target)
+      else if (WRITE_METHODS.has(method)) used.writes.add(target)
+      else used.unknown.push(`${target}.${method}`)
+    }
+    if (group === 'resources' && target !== undefined) used.resources.add(target)
+  })
+  return used
+}
+
+/** Resolves a relative/absolute import specifier from `fromDir` to an existing file path. */
+function resolveImportFile(fromDir: string, specifier: string): string | undefined {
+  /** Candidate file paths covering explicit and omitted extensions. */
+  const candidates = [
+    resolve(fromDir, specifier),
+    resolve(fromDir, `${specifier}.ts`),
+    resolve(fromDir, `${specifier}.tsx`),
+    resolve(fromDir, specifier, 'index.ts'),
+    resolve(fromDir, specifier, 'index.tsx')
+  ]
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate
+  }
+  return undefined
+}
+
+/** True when `targetPath` resides inside `dirPath`. */
+function isInsideDir(targetPath: string, dirPath: string): boolean {
+  return targetPath === dirPath || targetPath.startsWith(`${dirPath}/`)
+}
+
+/**
+ * True when `resolved` is a sibling helper/sub-component file inside a folder-based part unit
+ * (`parts/<name>/`).
+ */
+function isPartFolderSibling(unit: IUnit, resolved: string): boolean {
+  if (unit.kind !== 'part') return false
+  /** Entry filename of the part unit (`index.tsx` or `index.ts` for folder-based parts). */
+  const base = basename(unit.file)
+  if (base !== 'index.tsx' && base !== 'index.ts') return false
+  /** Owning directory `parts/<name>`. */
+  const partDir = resolve(dirname(unit.file))
+  return isInsideDir(resolved, partDir)
+}
+
+/** Checks whether a runtime import specifier inside a unit is allowed by the unit boundary rules. */
+function checkRuntimeImport(
+  project: IProject,
+  unit: IUnit,
+  specifier: string,
+  findings: IFinding[]
+): void {
+  if (
+    specifier.startsWith('@/components/ui/') ||
+    specifier === '@/lib/utils' ||
+    specifier === '@/lib/utils.ts'
+  )
+    return
+  if (specifier.startsWith(STUDIO_RUNTIME_PACKAGE) && project.info.studio !== true) {
+    findings.push({
+      level: 'error',
+      path: unit.path,
+      message: hostErrorText.studioRuntimeForbidden(specifier)
+    })
+    return
+  }
+  // Bare package specifiers (framework packages, plugins, libraries) are visible dependencies.
+  if (!specifier.startsWith('.') && !specifier.startsWith('/') && !specifier.startsWith('@/'))
+    return
+
+  if (specifier.startsWith('@/')) {
+    findings.push({
+      level: 'error',
+      path: unit.path,
+      message: hostErrorText.hiddenRuntimeImport(specifier)
+    })
+    return
+  }
+
+  /** Resolved absolute path of the imported local file. */
+  const resolved = resolveImportFile(dirname(unit.file), specifier)
+  if (resolved !== undefined) {
+    for (const pluginRoot of project.pluginRoots) {
+      if (isInsideDir(resolved, pluginRoot)) return
+    }
+    if (isPartFolderSibling(unit, resolved)) return
+  }
+
+  if (
+    (unit.kind === 'effect' ||
+      unit.kind === 'derive' ||
+      unit.kind === 'part' ||
+      unit.kind === 'layout' ||
+      unit.kind === 'hook' ||
+      unit.kind === 'helper') &&
+    HIDDEN_EDGE.test(`/${specifier}`)
+  ) {
+    findings.push({
+      level: 'error',
+      path: unit.path,
+      message: `imports "${specifier}" directly; declare it in the config and use the injected context instead`
+    })
+    return
+  }
+
+  if (resolved === undefined || !project.unitFiles.has(resolved)) {
+    findings.push({
+      level: 'error',
+      path: unit.path,
+      message: hostErrorText.hiddenRuntimeImport(specifier)
+    })
+  }
+}
+
+/** Unwraps `as`, `satisfies`, `!`, and parentheses around an expression AST node. */
+function unwrapExpr(node: any): any {
+  /** Current AST cursor. */
+  let cur = node
+  while (
+    cur?.type === 'TSAsExpression' ||
+    cur?.type === 'TSSatisfiesExpression' ||
+    cur?.type === 'TSNonNullExpression' ||
+    cur?.type === 'ParenthesizedExpression'
+  ) {
+    cur = cur.expression
+  }
+  return cur
+}
+
+/** Collects statically declared property/method names from an ObjectExpression or ClassBody. */
+function collectMemberNames(node: any): ReadonlySet<string> | undefined {
+  if (node?.type === 'ObjectExpression') {
+    /** Property key names declared on the object literal. */
+    const keys = new Set<string>()
+    for (const prop of node.properties ?? []) {
+      if (prop.type === 'SpreadElement') return undefined
+      if (prop.type === 'Property' && !prop.computed) {
+        const name = prop.key?.type === 'Identifier' ? prop.key.name : prop.key?.value
+        if (typeof name === 'string') keys.add(name)
+      }
+    }
+    return keys
+  }
+  if (node?.type === 'ClassDeclaration' || node?.type === 'ClassExpression') {
+    /** Method and property names declared on the class body. */
+    const keys = new Set<string>()
+    for (const member of node.body?.body ?? []) {
+      if (member.computed) continue
+      const name = member.key?.type === 'Identifier' ? member.key.name : member.key?.value
+      if (typeof name === 'string') keys.add(name)
+    }
+    return keys
+  }
+  return undefined
+}
+
+/** Collects property names from a TypeScript type literal annotation (`{ getState... }`). */
+function collectTypeMemberNames(typeNode: any): ReadonlySet<string> | undefined {
+  if (typeNode?.type === 'TSTypeReference' && typeNode.typeName?.type === 'Identifier') {
+    if (typeNode.typeName.name === 'IExternalStore') return new Set(REQUIRED_SOURCE_METHODS)
+  }
+  if (typeNode?.type === 'TSTypeLiteral') {
+    /** Property/method signature names inside the TS type literal. */
+    const keys = new Set<string>()
+    for (const member of typeNode.members ?? []) {
+      if (member.computed) continue
+      const name = member.key?.type === 'Identifier' ? member.key.name : member.key?.value
+      if (typeof name === 'string') keys.add(name)
+    }
+    return keys
+  }
+  return undefined
+}
+
+/**
+ * Finds the return ObjectExpression of a local function declaration if it has a single object
+ * return.
+ */
+function findReturnedObjectKeys(fnNode: any): ReadonlySet<string> | undefined {
+  /** Function body node. */
+  const body = fnNode?.body
+  if (!body) return undefined
+  if (body.type !== 'BlockStatement') return collectMemberNames(unwrapExpr(body))
+  for (const stmt of body.body ?? []) {
+    if (stmt.type === 'ReturnStatement' && stmt.argument) {
+      return collectMemberNames(unwrapExpr(stmt.argument))
+    }
+  }
+  return undefined
+}
+
+/** Statically checks that a store's `source` export exposes `getState`, `setState`, and `subscribe`. */
+function checkStoreSourceExport(
+  program: any,
+  unit: IUnit,
+  exportName: string,
+  findings: IFinding[]
+): void {
+  /** Map of top-level class and function declarations in the file for O(1) resolution. */
+  const topDecls = new Map<string, any>()
+  /** Exported variable declarator matching `exportName`. */
+  let declarator: any
+  for (const stmt of program.body ?? []) {
+    /** Unwrapped declaration for both exported and local top-level statements. */
+    const decl = stmt.type === 'ExportNamedDeclaration' ? stmt.declaration : stmt
+    if (
+      (decl?.type === 'ClassDeclaration' || decl?.type === 'FunctionDeclaration') &&
+      decl.id?.name
+    ) {
+      topDecls.set(decl.id.name, decl)
+    }
+    if (decl?.type === 'VariableDeclaration') {
+      for (const v of decl.declarations ?? []) {
+        if (v.id?.type === 'Identifier') {
+          topDecls.set(v.id.name, v)
+          if (stmt.type === 'ExportNamedDeclaration' && v.id.name === exportName) declarator = v
+        }
+      }
+    }
+    if (stmt.type === 'ExportNamedDeclaration' && stmt.specifiers) {
+      for (const spec of stmt.specifiers) {
+        const exported = spec.exported?.name ?? spec.exported?.value
+        if (exported === exportName && spec.local?.name) declarator = topDecls.get(spec.local.name)
+      }
+    }
+  }
+
+  if (declarator === undefined) {
+    findings.push({
+      level: 'error',
+      path: unit.path,
+      message: hostErrorText.storeSourceInvalid(exportName, REQUIRED_SOURCE_METHODS)
+    })
+    return
+  }
+
+  /** Known member names derived from object literal, class, factory return, or explicit type. */
+  let members: ReadonlySet<string> | undefined
+  if (declarator.id?.typeAnnotation?.typeAnnotation) {
+    members = collectTypeMemberNames(declarator.id.typeAnnotation.typeAnnotation)
+  }
+  if (members === undefined && declarator.init) {
+    /** Unwrapped initializer expression. */
+    const init = unwrapExpr(declarator.init)
+    members = collectMemberNames(init)
+    if (
+      members === undefined &&
+      init?.type === 'NewExpression' &&
+      init.callee?.type === 'Identifier'
+    ) {
+      members = collectMemberNames(topDecls.get(init.callee.name))
+    }
+    if (
+      members === undefined &&
+      init?.type === 'CallExpression' &&
+      init.callee?.type === 'Identifier'
+    ) {
+      const factoryDecl = topDecls.get(init.callee.name)
+      if (factoryDecl?.type === 'FunctionDeclaration') members = findReturnedObjectKeys(factoryDecl)
+      else if (factoryDecl?.init) members = findReturnedObjectKeys(unwrapExpr(factoryDecl.init))
+    }
+  }
+  if (members === undefined) {
+    findings.push({
+      level: 'error',
+      path: unit.path,
+      message: hostErrorText.storeSourceInvalid(exportName, REQUIRED_SOURCE_METHODS)
+    })
+    return
+  }
+
+  /** Missing required external store methods (compile-time 3-element loop). */
+  const missing: string[] = []
+  for (const method of REQUIRED_SOURCE_METHODS) {
+    if (!members.has(method)) missing.push(method)
+  }
+  if (missing.length > 0) {
+    findings.push({
+      level: 'error',
+      path: unit.path,
+      message: hostErrorText.storeSourceInvalid(exportName, missing)
+    })
+  }
+}
+
+/**
+ * Checks one unit module for syntax, hidden runtime imports, store `emit`/`source`, and effect
+ * contracts.
+ */
+export function checkUnit(
+  project: IProject,
+  unit: IUnit,
+  findings: IFinding[],
+  errorIndex?: ReadonlyMap<string, IErrorCodeOwner>
+): void {
+  /** UTF-8 source text of the unit file. */
+  const source = readFileSync(unit.file, 'utf8')
+  const { program, errors } = parseSync(unit.file, source)
+  if (errors.length > 0) {
+    findings.push({ level: 'error', path: unit.path, message: `parse error: ${errors[0].message}` })
+    return
+  }
+
+  for (const statement of (program as any).body) {
+    if (isRuntimeImportDeclaration(statement) && typeof statement.source?.value === 'string') {
+      checkRuntimeImport(project, unit, statement.source.value, findings)
+    }
+  }
+
+  if (unit.config.kind === 'store') {
+    const c = unit.config
+    if (c.emit !== undefined && c.source !== undefined) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: hostErrorText.storeConflictEmitSource(unit.path)
+      })
+    }
+    if (c.emit !== undefined && !project.pluginRegistry.storeEmitters.has(c.emit)) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: `[${HostErrorCode.UNKNOWN_PLUGIN_EXTENSION}] ${hostErrorText.unknownPluginExtension('store emit', c.emit, [...project.pluginRegistry.storeEmitters.keys()])}`
+      })
+    }
+    if (c.source !== undefined) checkStoreSourceExport(program, unit, c.source, findings)
+    return
+  }
+
+  if (unit.config.kind === 'resource') {
+    if (
+      unit.config.emit !== undefined &&
+      !project.pluginRegistry.resourceEmitters.has(unit.config.emit)
+    ) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: `[${HostErrorCode.UNKNOWN_PLUGIN_EXTENSION}] ${hostErrorText.unknownPluginExtension('resource emit', unit.config.emit, [...project.pluginRegistry.resourceEmitters.keys()])}`
+      })
+    }
+    return
+  }
+
+  if (unit.config.kind === 'context') {
+    if (
+      unit.config.emit !== undefined &&
+      !project.pluginRegistry.contextEmitters.has(unit.config.emit)
+    ) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: `[${HostErrorCode.UNKNOWN_PLUGIN_EXTENSION}] ${hostErrorText.unknownPluginExtension('context emit', unit.config.emit, [...project.pluginRegistry.contextEmitters.keys()])}`
+      })
+    }
+    return
+  }
+
+  if (unit.config.kind === 'model') {
+    checkModelSchemaContract(project, unit, program, findings)
+    return
+  }
+
+  if (unit.config.kind !== 'effect') return
+  const c = unit.config
+  /** Declared read store Set for O(1) lookups. */
+  const readSet = new Set(c.reads)
+  /** Declared write store Set for O(1) lookups. */
+  const writeSet = new Set(c.writes)
+  /** Declared resource Set for O(1) lookups. */
+  const resourceSet = new Set(c.resources)
+  /** Actual store and resource accesses found in the AST. */
+  const used = effectUsage(program)
+
+  for (const s of used.reads) {
+    if (!readSet.has(s) && !writeSet.has(s)) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: `reads store "${s}" but does not declare it`
+      })
+    }
+  }
+  for (const s of used.writes) {
+    if (!writeSet.has(s)) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: `writes store "${s}" but does not declare it in writes`
+      })
+    }
+  }
+  for (const r of used.resources) {
+    if (!resourceSet.has(r)) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: `calls resource "${r}" but does not declare it`
+      })
+    }
+  }
+  for (const s of c.reads) {
+    if (!used.reads.has(s) && !used.writes.has(s)) {
+      findings.push({
+        level: 'warning',
+        path: unit.path,
+        message: `declares read of store "${s}" but never uses it`
+      })
+    }
+  }
+  for (const s of c.writes) {
+    if (!used.writes.has(s)) {
+      findings.push({
+        level: 'warning',
+        path: unit.path,
+        message: `declares write of store "${s}" but never writes it`
+      })
+    }
+  }
+  for (const r of c.resources) {
+    if (!used.resources.has(r)) {
+      findings.push({
+        level: 'warning',
+        path: unit.path,
+        message: `declares resource "${r}" but never calls it`
+      })
+    }
+  }
+  if (errorIndex !== undefined) {
+    checkEffectErrors(unit, program, errorIndex, findings)
+  }
+}
+
+/**
+ * Validates router extra fields on a page definition:
+ *
+ * - `page.loader`: `<resourceId>.<op>` pointing to a declared resource read operation;
+ * - `page.action`: existing `effect` unit;
+ * - `page.guard`: existing `effect` unit;
+ * - `page.leaveGuard`: existing `effect` unit or `<store>.<field>` store binding.
+ */
+export function checkPageRouterExtras(project: IProject, page: IPage, findings: IFinding[]): void {
+  if (page.loader !== undefined) {
+    /** Index of the `.` separator in `<resourceId>.<op>`. */
+    const dot = page.loader.indexOf('.')
+    /** Resource unit id segment. */
+    const resId = dot > 0 ? page.loader.slice(0, dot) : ''
+    /** Operation name segment. */
+    const op = dot > 0 ? page.loader.slice(dot + 1) : ''
+    /** Referenced resource unit, if found. */
+    const resUnit = resId.length > 0 ? project.units.get(unitKey('resource', resId)) : undefined
+    if (dot <= 0 || op.length === 0 || resUnit?.config.kind !== 'resource') {
+      findings.push({
+        level: 'error',
+        path: page.path,
+        message: `[${HostErrorCode.INVALID_ROUTE_EXTRA}] page.loader "${page.loader}" must reference an existing "<resourceId>.<op>"`
+      })
+    } else if (
+      !(op in resUnit.config.operations) ||
+      (resUnit.config.reads !== undefined && !resUnit.config.reads.includes(op))
+    ) {
+      findings.push({
+        level: 'error',
+        path: page.path,
+        message: `[${HostErrorCode.INVALID_ROUTE_EXTRA}] page.loader "${page.loader}" references unknown or non-read operation "${op}" on resource "${resId}"`
+      })
+    }
+  }
+  if (page.action !== undefined && !project.units.has(unitKey('effect', page.action))) {
+    findings.push({
+      level: 'error',
+      path: page.path,
+      message: `[${HostErrorCode.INVALID_ROUTE_EXTRA}] page.action references unknown effect "${page.action}"`
+    })
+  }
+  if (page.guard !== undefined && !project.units.has(unitKey('effect', page.guard))) {
+    findings.push({
+      level: 'error',
+      path: page.path,
+      message: `[${HostErrorCode.INVALID_ROUTE_EXTRA}] page.guard references unknown effect "${page.guard}"`
+    })
+  }
+  if (page.leaveGuard !== undefined) {
+    if (project.units.has(unitKey('effect', page.leaveGuard))) return
+    /** Parsed `<store>.<field>` target when `leaveGuard` is a store field reference. */
+    const { store, field } = parseStoreRead(page.leaveGuard)
+    /** Known initial keys of `store`, if statically available. */
+    const shape = project.storeShapes.get(store)
+    if (
+      field === undefined ||
+      field.length === 0 ||
+      !project.units.has(unitKey('store', store)) ||
+      (shape !== undefined && shape.length > 0 && !shape.includes(field))
+    ) {
+      findings.push({
+        level: 'error',
+        path: page.path,
+        message: `[${HostErrorCode.INVALID_ROUTE_EXTRA}] page.leaveGuard "${page.leaveGuard}" must reference an existing effect or "<store>.<field>"`
+      })
+    }
+  }
+}

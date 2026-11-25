@@ -2,7 +2,7 @@
   "name": "@migaia/part-plugin-react",
   "version": "0.0.1",
   "private": true,
-  "description": "React TSX codegen target plugin and minimal generated-code runtime hooks for PartHost.",
+  "description": "React TSX codegen target, layer emitters, React runtime hooks, shell providers, react-context emitter, and built-in React hook units for Tianshu.",
   "license": "MIT",
   "files": [
     "dist",
@@ -20,13 +20,21 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./codegen": {
-      "types": "./dist/codegen/index.d.ts",
-      "default": "./dist/codegen/index.js"
-    },
     "./runtime": {
       "types": "./dist/runtime/index.d.ts",
       "default": "./dist/runtime/index.js"
+    },
+    "./shell": {
+      "types": "./dist/shell/index.d.ts",
+      "default": "./dist/shell/index.js"
+    },
+    "./context-react": {
+      "types": "./dist/context-react/index.d.ts",
+      "default": "./dist/context-react/index.js"
+    },
+    "./hooks-react": {
+      "types": "./dist/hooks-react/index.d.ts",
+      "default": "./dist/hooks-react/index.js"
     }
   },
   "scripts": {
@@ -39,8 +47,8 @@
   },
   "dependencies": {
     "@migaia/part-host": "workspace:^",
+    "@migaia/part-plugin-dom": "workspace:^",
     "@migaia/part-runtime": "workspace:^",
-    "@migaia/plugin-host": "workspace:^",
     "@migaia/utils": "workspace:^"
   },
   "peerDependencies": {

@@ -1,0 +1,403 @@
+/** Shared scanner metadata types and pure lookup/guard helpers (`framework/scan-types.ts`). */
+import type { IColumn, IConfig, IProjectConfig } from './define.ts'
+import type { IPluginRegistry } from './plugin-registry.ts'
+import type {
+  IBehaviorDismiss,
+  IBehaviorRole,
+  IBehaviorSpec,
+  IBoundarySpec,
+  ICatchClause,
+  IEventChain,
+  IFragmentDefinition,
+  IFragmentSlotSpec,
+  IFragmentUnit,
+  IModifier,
+  INodeFormSpec,
+  IPartSlotOverride,
+  IRoutePrefetchMode,
+  IRouteScrollMode,
+  IStep,
+  IStepControlFlow,
+  IStepInto
+} from './scan-step-types.ts'
+
+export type {
+  IBehaviorDismiss,
+  IBehaviorRole,
+  IBehaviorSpec,
+  IBoundarySpec,
+  ICatchClause,
+  IEventChain,
+  IFragmentDefinition,
+  IFragmentSlotSpec,
+  IFragmentUnit,
+  IModifier,
+  INodeFormSpec,
+  IPartSlotOverride,
+  IRoutePrefetchMode,
+  IRouteScrollMode,
+  IStep,
+  IStepControlFlow,
+  IStepInto
+}
+
+/** Kind folders scanned inside a project, in a fixed compile-time order. */
+export const KIND_FOLDERS = {
+  stores: 'store',
+  derives: 'derive',
+  resources: 'resource',
+  effects: 'effect',
+  errors: 'errors',
+  contexts: 'context',
+  models: 'model',
+  hooks: 'hook',
+  helpers: 'helper',
+  messages: 'messages',
+  layouts: 'layout',
+  parts: 'part'
+} as const
+
+/** Origin tier of a unit (used for unqualified part resolution priority). */
+export type IUnitOrigin = 'project' | 'library' | 'plugin'
+
+/** One unit found in the project or a registered plugin. */
+export type IUnit = {
+  readonly kind: IConfig['kind']
+  /** Canonical unit id (`<id>` for project units, `<source>:<id>` for library/plugin parts). */
+  readonly id: string
+  /** Local unqualified id (`<id>` without any `<source>:` prefix). */
+  readonly localId: string
+  /** Optional namespace source (plugin name or declared library id). */
+  readonly source?: string
+  /** Resolution origin tier: project first, then declared library, then plugin. */
+  readonly origin: IUnitOrigin
+  /** Absolute path of the module. */
+  readonly file: string
+  /** Display path relative to the project root (or `plugins/<name>/...`). */
+  readonly path: string
+  readonly config: IConfig
+  /** Named exports of the module stored as a Set for O(1) lookups. */
+  readonly exports: ReadonlySet<string>
+  /** Runtime (non-type) import specifiers in the module. */
+  readonly runtimeImports: readonly string[]
+}
+
+/**
+ * A prop or aria binding: store slice, derive (with optional params), context field, resource
+ * snapshot/sub-path, hook result, i18n `$t`, template `$item`, `$route`, or `$env`.
+ */
+export type IBinding =
+  /**
+   * Store slice; with `key` (literal or `{ "$item": "<field>" }`) reads one entry of a keyed record
+   * in O(1).
+   */
+  | { readonly store: string; readonly select: string; readonly key?: unknown }
+  | {
+      readonly derive: string
+      readonly select?: string
+      readonly params?: Readonly<Record<string, unknown>>
+    }
+  | { readonly context: string; readonly field: string }
+  | { readonly resource: string; readonly select?: string }
+  | { readonly hook: string; readonly field?: string }
+  | { readonly $t: string; readonly args?: Readonly<Record<string, unknown>> }
+  | { readonly $item: string | true }
+  | { readonly $route: string | true }
+  | { readonly $env: string }
+  /**
+   * Field handle of the nearest ancestor `node.form`: value, or one handle key via `select`
+   * (`error`, `controlId`, `ariaInvalid`...).
+   */
+  | { readonly $field: string; readonly select?: string }
+  /**
+   * Form-level state of the nearest ancestor `node.form` (`canSubmit`, `submitBlocked`,
+   * `errorCount`, `announcement`, `statusText`...).
+   */
+  | { readonly $form: string }
+
+/** Declarative condition expression for node `when` rendering and step-level `when` branches. */
+export type ICondition =
+  | IBinding
+  | { readonly $result: string | true }
+  | { readonly $error: string | true }
+  | { readonly $event: string | true }
+  | { readonly $eq: readonly [unknown, unknown] }
+  | { readonly $ne: readonly [unknown, unknown] }
+  | { readonly $not: ICondition }
+  | { readonly $and: readonly ICondition[] }
+  | { readonly $or: readonly ICondition[] }
+
+/** Virtual list windowing configuration for large `template` lists (Browser R10). */
+export type IVirtualListConfig = {
+  readonly itemHeight: number
+  readonly overscan?: number
+  readonly height?: number
+}
+
+/** List template configuration on a node (`template` layer). */
+export type IListTemplate = {
+  readonly rows: IBinding
+  readonly itemKey?: string
+  /**
+   * When true on a keyed store array, emits a memoized `RowItem` subscribing per-row in O(1) (State
+   * R17).
+   */
+  readonly rowSubscribe?: boolean
+  readonly virtual?: IVirtualListConfig
+}
+
+/** Hook invocation declared in a node's `hooks` layer. */
+export type INodeHook = {
+  readonly use: string
+  readonly as: string
+  readonly args?: Readonly<Record<string, unknown>>
+  /** Dynamic or static flag forwarded to hook options to start/stop side effects (Core R15). */
+  readonly enabled?: IBinding | boolean
+}
+
+/** One node of a page tree in metadata. */
+export type IPageNode = {
+  readonly id: string
+  readonly part: string
+  /**
+   * Optional fragment id (`<plugin>:<id>` or `<id>`) expanded in place or recursively (Core R15 /
+   * Parts R9).
+   */
+  readonly fragment?: string
+  /** Inside a fragment root tree: named slot placeholder replaced by caller's `node.slots[name]`. */
+  readonly slot?: string
+  /**
+   * Named slot subtrees or `{ part, props? }` overrides supplied to a fragment or composite (Parts
+   * R9).
+   */
+  readonly slots?: Readonly<Record<string, IPageNode | IPartSlotOverride>>
+  /**
+   * Binds this node to one model field of the nearest ancestor `node.form` (value, change, blur,
+   * id, ARIA).
+   */
+  readonly field?: string
+  /**
+   * Declarative form controller layer (`model`, optional `engine`, `discriminator`, `branches`,
+   * D21/D22).
+   */
+  readonly form?: INodeFormSpec
+  readonly props?: Readonly<Record<string, unknown>>
+  readonly bind?: Readonly<Record<string, IBinding>>
+  /** Event wiring: an effect id (shorthand) or an event chain. */
+  readonly on?: Readonly<Record<string, string | IEventChain>>
+  /** Conditional rendering predicate. */
+  readonly when?: ICondition
+  /** List rendering configuration; children may bind `{ "$item": "<field>" | true }`. */
+  readonly template?: IListTemplate
+  /** Hooks attached to this node component. */
+  readonly hooks?: readonly INodeHook[]
+  /** Section-scoped store id(s) instantiated and provided by this node's React Context. */
+  readonly sectionStore?: string | readonly string[]
+  /** Alias for `sectionStore` listing section-scoped stores provided by this node. */
+  readonly stores?: readonly string[]
+  /** Explicitly opt in/out of React.memo (default true). */
+  readonly memo?: boolean
+  /** Wrap node component in React.forwardRef. */
+  readonly forwardRef?: boolean
+  /** Error boundary layer wrapping this node (Shell R5). */
+  readonly boundary?: IBoundarySpec
+  /** Interactive behavior & derived ARIA layer (Browser R2/R3). */
+  readonly behavior?: IBehaviorSpec
+  /** Tailwind utility / semantic className passed to the part. */
+  readonly className?: string
+  /** Aria attributes: literal values or bindings. */
+  readonly aria?: Readonly<Record<string, unknown>>
+  /** `data-*` attributes (e.g. `testid` -> `data-testid`): literal values or bindings. */
+  readonly data?: Readonly<Record<string, unknown>>
+  /** Style: CSS properties, styleHooks, or free-layout `x`/`y`/`w`/`h`. */
+  readonly style?: Readonly<Record<string, string | number>>
+  /** Optional declarative motion layer configuration owned by a motion plugin. */
+  readonly motion?: Readonly<Record<string, unknown>>
+  readonly context?: string
+  readonly children?: readonly IPageNode[]
+}
+
+/** One page: metadata only. */
+export type IPage = {
+  readonly id: string
+  readonly path: string
+  readonly onMount?: string
+  readonly route?: string
+  readonly parent?: string
+  readonly redirect?: string
+  readonly title?: string
+  readonly layout?: string
+  readonly lazy?: boolean
+  readonly loader?: string
+  readonly action?: string
+  readonly guard?: string
+  readonly leaveGuard?: string
+  readonly scroll?: IRouteScrollMode
+  readonly prefetch?: IRoutePrefetchMode
+  readonly root: IPageNode
+}
+
+/** Three-tier O(1) index for unqualified part resolution (`project` -> `libraries` -> `plugins`). */
+export type IPartResolutionIndex = {
+  readonly project: ReadonlyMap<string, IUnit>
+  readonly libraries: ReadonlyMap<string, readonly IUnit[]>
+  readonly plugins: ReadonlyMap<string, readonly IUnit[]>
+}
+
+/** Result of resolving a qualified (`<source>:<id>`) or unqualified (`<id>`) part reference. */
+export type IPartResolution =
+  | { readonly status: 'found'; readonly unit: IUnit }
+  | { readonly status: 'missing' }
+  | { readonly status: 'ambiguous'; readonly candidates: readonly string[] }
+
+/** Metadata of one discovered project under `project/<org>/<name>/`. */
+export type IDiscoveredProject = {
+  readonly id: string
+  readonly org: string
+  readonly project: string
+  readonly title: string
+  readonly root: string
+  readonly outDir: string
+  readonly isStudio: boolean
+  readonly isLibrary?: boolean
+  readonly previewUrl: string
+}
+
+/** The scanned project including its own units, registered plugins, config, and pages. */
+export type IProject = {
+  readonly root: string
+  readonly info: {
+    readonly org: string
+    readonly project: string
+    readonly title?: string
+    readonly studio?: boolean
+    readonly library?: boolean
+  }
+  readonly config: IProjectConfig
+  readonly units: ReadonlyMap<string, IUnit>
+  readonly unitFiles: ReadonlySet<string>
+  readonly pluginRoots: readonly string[]
+  /** Merged plugin extension registry loaded from registered plugins' `entry` modules. */
+  readonly pluginRegistry: IPluginRegistry
+  readonly partIndex: IPartResolutionIndex
+  /** Scanned declarative fragments from project `fragments/` and plugin `fragmentsDir`. */
+  readonly fragments: ReadonlyMap<string, IFragmentUnit>
+  readonly pages: readonly IPage[]
+  /** Initial state keys of every store, used by the editor to list bindable fields. */
+  readonly storeShapes: ReadonlyMap<string, readonly string[]>
+}
+
+/** Unit key: `<kind>:<id>`. */
+export const unitKey = (kind: string, id: string): string => `${kind}:${id}`
+
+/** Normalizes the effect-id shorthand to a chain. */
+export const chainOf = (wiring: string | IEventChain): IEventChain =>
+  typeof wiring === 'string' ? { steps: [{ effect: wiring }] } : wiring
+
+/** True for a binding object (as opposed to a literal) in bind/aria/data. */
+export const isBinding = (value: unknown): value is IBinding =>
+  typeof value === 'object' &&
+  value !== null &&
+  ('store' in value ||
+    'derive' in value ||
+    'context' in value ||
+    'resource' in value ||
+    'hook' in value ||
+    '$t' in value ||
+    '$item' in value ||
+    '$route' in value ||
+    '$env' in value ||
+    '$field' in value ||
+    '$form' in value)
+
+/** True for a row-item binding (`{ "$item": "<field>" }` or `{ "$item": true }`). */
+export const isItemRef = (value: unknown): value is { readonly $item: string | true } =>
+  typeof value === 'object' && value !== null && '$item' in value
+
+/** True for an i18n binding (`{ "$t": "ns:key", "args"? }`). */
+export const isI18nRef = (
+  value: unknown
+): value is { readonly $t: string; readonly args?: Readonly<Record<string, unknown>> } =>
+  typeof value === 'object' && value !== null && '$t' in value
+
+/** True for a `then`-step result reference (`{ "$result": true | "<field>" }`). */
+export const isResultRef = (value: unknown): value is { readonly $result: true | string } =>
+  typeof value === 'object' && value !== null && '$result' in value
+
+/** True for a `catch`-step error reference (`{ "$error": true | "code" | "message" | "<field>" }`). */
+export const isErrorRef = (value: unknown): value is { readonly $error: true | string } =>
+  typeof value === 'object' && value !== null && '$error' in value
+
+/** Extracts the `columns` prop array from a node, if present. */
+export const columnsOf = (node: IPageNode): readonly IColumn[] =>
+  Array.isArray(node.props?.columns) ? (node.props.columns as readonly IColumn[]) : []
+
+/** Returns the section-scoped store ids provided by `node` in declaration order. */
+export function sectionStoresOf(node: IPageNode): readonly string[] {
+  /** Deduplicated section store ids preserving insertion order. */
+  const out: string[] = []
+  /** Tracks already added store ids for O(1) dedup. */
+  const seen = new Set<string>()
+  /** Normalized `sectionStore` entries. */
+  const primary =
+    node.sectionStore === undefined
+      ? []
+      : typeof node.sectionStore === 'string'
+        ? [node.sectionStore]
+        : node.sectionStore
+  for (const id of primary) {
+    if (!seen.has(id)) {
+      seen.add(id)
+      out.push(id)
+    }
+  }
+  for (const id of node.stores ?? []) {
+    if (!seen.has(id)) {
+      seen.add(id)
+      out.push(id)
+    }
+  }
+  return out
+}
+
+/** Parses a derive `reads` entry (`'orders'` or `'orders.items'`) into `{ store, field? }`. */
+export function parseStoreRead(entry: string): { readonly store: string; readonly field?: string } {
+  /** Position of the optional field separator dot. */
+  const dot = entry.indexOf('.')
+  if (dot < 0) return { store: entry }
+  return { store: entry.slice(0, dot), field: entry.slice(dot + 1) }
+}
+
+/**
+ * Resolves a qualified (`<source>:<id>`) or unqualified (`<id>`) part reference in O(1).
+ * Unqualified lookup order: project-local parts -> declared libraries -> registered plugins.
+ * Ambiguous matches across multiple libraries or multiple plugins return `{ status: 'ambiguous'
+ * }`.
+ */
+export function resolvePartId(project: IProject, ref: string): IPartResolution {
+  if (ref.includes(':')) {
+    /** Direct qualified lookup in `project.units`. */
+    const found = project.units.get(unitKey('part', ref))
+    return found && found.config.kind === 'part'
+      ? { status: 'found', unit: found }
+      : { status: 'missing' }
+  }
+  /** Tier 1: project-local unqualified part. */
+  const local = project.partIndex.project.get(ref)
+  if (local !== undefined) return { status: 'found', unit: local }
+  /** Tier 2: project-declared library parts. */
+  const libMatches = project.partIndex.libraries.get(ref)
+  if (libMatches !== undefined && libMatches.length > 0) {
+    return libMatches.length === 1
+      ? { status: 'found', unit: libMatches[0] }
+      : { status: 'ambiguous', candidates: libMatches.map((u) => u.id) }
+  }
+  /** Tier 3: registered plugin parts. */
+  const pluginMatches = project.partIndex.plugins.get(ref)
+  if (pluginMatches !== undefined && pluginMatches.length > 0) {
+    return pluginMatches.length === 1
+      ? { status: 'found', unit: pluginMatches[0] }
+      : { status: 'ambiguous', candidates: pluginMatches.map((u) => u.id) }
+  }
+  return { status: 'missing' }
+}

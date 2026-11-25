@@ -1,68 +1,145 @@
-/** Public entry of `@migaia/part-runtime`: framework-neutral runtime for generated part apps. */
+/**
+ * Core runtime barrel (`framework/core/`): owner of Store, structural patch, ResourceRead,
+ * replaceable `http` Feature, error codes/report hook, and dev inspection recording.
+ */
 export {
-  createPartRuntimeError,
+  AppError,
+  createErrorRaiser,
+  createMergedErrorRaiser,
+  isAppError,
+  type IAppErrorInit,
+  type IAppErrorRaiseOptions,
+  type IErrorCatalogEntry,
+  type IErrorRaiser
+} from './app-error.ts'
+export {
+  DeriveCache,
+  buildDeriveCacheKey,
+  evalCachedDerive,
+  type IAsyncDeriveContext,
+  type IAsyncDeriveSnapshot
+} from './derive.ts'
+export { devRecord } from './dev.ts'
+export {
+  CORE_ERROR_SOURCE,
+  CoreErrorCode,
   ERROR_SOURCE,
-  PartRuntimeErrorCode,
-  type IPartRuntimeErrorCode
+  createCoreError,
+  onRuntimeError,
+  reportError,
+  type ICodedError,
+  type IRuntimeErrorListener
 } from './error-code.ts'
+export type {
+  IAppErrorSeverity,
+  IErrorCodeSpec,
+  IModelConfig,
+  IModelFieldSpec,
+  IModelFieldType,
+  IStoreHandle
+} from './types.ts'
 export {
-  applyStatePatch,
-  createJotaiStoreEngine,
-  createStoreEngine,
-  createZustandStoreEngine,
-  Store,
-  type IJotaiAtomLike,
-  type IJotaiFactory,
-  type IJotaiStoreLike,
-  type IStatePatchOp,
-  type IStoreEngine,
-  type IStoreEngineKind,
-  type IStoreOptions,
-  type IStorePersistOptions,
-  type IZustandCreateStore,
-  type IZustandStoreLike
-} from './store.ts'
-export {
-  evaluateFormWhen,
   FormRuntime,
-  validateFieldSync,
-  validateForm,
-  validateFormAsync,
-  type IFormFieldConfig,
-  type IFormFieldRules,
-  type IFormFieldValidator,
-  type IFormFieldWhen,
+  buildErrorSummary,
+  buildFieldAria,
+  buildSubmitControlState,
+  focusFirstInvalidElement,
+  isStandardSchema,
+  validateModelField,
+  validateStandardSchema,
+  type IFieldAriaProps,
+  type IFieldFormatter,
+  type IFieldParser,
+  type IFieldValidator,
+  type IFormErrorSummary,
+  type IFormFieldSnapshot,
   type IFormRuntimeOptions,
   type IFormSnapshot,
-  type IFormValidationResult,
-  type IFormValidatorContext
+  type IFormValidator,
+  type IStandardSchemaIssue,
+  type IStandardSchemaResult,
+  type IStandardSchemaV1,
+  type IStandardValidationOutcome,
+  type ISubmitControlState
 } from './form.ts'
 export {
-  ResourceRead,
-  SubscriptionResource,
-  xhrRequest,
-  type IResourceSnapshot,
-  type ISubscriptionOptions,
-  type IXhrOptions,
-  type IXhrProgress
-} from './resource.ts'
-export { I18nRuntime, type IMessageCatalogs } from './i18n.ts'
+  FORM_STATE_KEYS,
+  fieldControlId,
+  formStatusText,
+  type IFormFieldHandle,
+  type IFormStateHandle,
+  type IFormSubmitOutcome
+} from './form-handle.ts'
 export {
-  debounce,
-  devExposeRead,
-  devRecord,
-  DraftWriter,
-  keyFilter,
-  observerPool,
-  ObserverPool,
-  once,
-  prevent,
-  selfOnly,
-  stop,
-  throttle,
-  waitSchedule,
-  type IDraftWriteStatus,
-  type IObserverOptions,
-  type IObserverSource,
-  type IScheduleMode
-} from './browser.ts'
+  IncrementalDeriveRunner,
+  diffInputKeys,
+  registerChunkTransitionRunner,
+  runChunkedWork,
+  yieldChunkSlot,
+  type IChunkScheduleMode,
+  type IChunkedWorkResult,
+  type IIncrementalCompute
+} from './incremental.ts'
+export {
+  PaginationController,
+  type IPageInfo,
+  type IPageSnapshot,
+  type IPaginateConfig,
+  type IPaginationOptions,
+  type IPaginationResetWatcher
+} from './pagination.ts'
+export { isTransactionalStore, runTransaction, type ITransactionalStore } from './transaction.ts'
+export {
+  addHttpInterceptor,
+  clearHttpInterceptors,
+  defineHttpApi,
+  executeInterceptedHttp,
+  type IHttpApiCallOptions,
+  type IHttpApiClient,
+  type IHttpApiOptions,
+  type IHttpEndpointSpec,
+  type IHttpInterceptor,
+  type IHttpInterceptorRequest,
+  type IHttpInterceptorStage
+} from './http-api.ts'
+export {
+  fetchHttp,
+  getHttpFeature,
+  httpRequest,
+  notifyHttpProgress,
+  setHttpFeature,
+  type IHttpFeature,
+  type IHttpProgress,
+  type IHttpProgressEvent,
+  type IHttpRequestOptions,
+  type IHttpResponse
+} from './http.ts'
+export {
+  ResourceRead,
+  callReadOp,
+  callWriteOp,
+  createOpContext,
+  invalidateResourceTags,
+  registerResourceTags,
+  registerTagInvalidator,
+  runResourceWrite,
+  unregisterResourceTags,
+  type IResourceOpContext,
+  type ISnapshot,
+  type ISnapshotProgress,
+  type ITagInvalidator
+} from './resource.ts'
+export {
+  Store,
+  applyStatePatch,
+  createExternalStoreHandle,
+  patchExternalStore,
+  setExternalField,
+  type IExternalStore,
+  type IPersist,
+  type IStatePatchOp,
+  type IStoreAction,
+  type IStoreOptions,
+  type IStoreReducer
+} from './store.ts'
+export { coreErrorText } from './text.ts'

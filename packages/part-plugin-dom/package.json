@@ -2,10 +2,11 @@
   "name": "@migaia/part-plugin-dom",
   "version": "0.0.1",
   "private": true,
-  "description": "Framework-free DOM plugin for part hosts: focus, layers, adopted style sheets, events and aria.",
+  "description": "Browser runtime and motion plugin for Tianshu: event modifiers, schedulers, observers, focus/layer behaviors, gestures, theme, env, download, XHR, and WAAPI/GSAP motion.",
   "license": "MIT",
   "files": [
     "dist",
+    "plugin.json",
     "README.md",
     "README.en.md",
     "USEGUIDE.md",
@@ -18,16 +19,23 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "browser": "./dist/runtime-entry.js",
       "default": "./dist/index.js"
     },
-    "./runtime": {
-      "types": "./dist/runtime-entry.d.ts",
-      "default": "./dist/runtime-entry.js"
+    "./motion": {
+      "types": "./dist/motion/index.d.ts",
+      "default": "./dist/motion/index.js"
     },
-    "./codegen": {
-      "types": "./dist/codegen.d.ts",
-      "default": "./dist/codegen.js"
+    "./motion/waapi": {
+      "types": "./dist/motion/runtime-waapi.d.ts",
+      "default": "./dist/motion/runtime-waapi.js"
+    },
+    "./motion/gsap": {
+      "types": "./dist/motion/runtime-gsap.d.ts",
+      "default": "./dist/motion/runtime-gsap.js"
+    },
+    "./parts/stage": {
+      "types": "./dist/motion/parts/stage/index.d.ts",
+      "default": "./dist/motion/parts/stage/index.js"
     }
   },
   "scripts": {
@@ -39,24 +47,29 @@
     "test": "vitest run test"
   },
   "dependencies": {
-    "@migaia/part-contract": "workspace:^",
     "@migaia/part-host": "workspace:^",
-    "@migaia/plugin-host": "workspace:^",
+    "@migaia/part-runtime": "workspace:^",
     "@migaia/utils": "workspace:^"
   },
   "peerDependencies": {
-    "gsap": "^3.13.0"
+    "gsap": "^3.13.0",
+    "react": ">=19"
   },
   "peerDependenciesMeta": {
     "gsap": {
       "optional": true
+    },
+    "react": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@types/react": "^19.0.0",
     "@vitest/browser": "4.1.12",
     "@vitest/browser-playwright": "4.1.12",
     "gsap": "3.13.0",
     "playwright": "1.62.1",
+    "react": "^19.0.0",
     "typescript": "^7.0.2",
     "vitest": "4.1.12"
   }

@@ -1,228 +1,153 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
-import { createPartHost, definePartLibraryPlugin } from '@migaia/part-host/sdk'
-import { reactCodegenPlugin } from '../src/codegen/index.ts'
+import { afterEach, describe, expect, it } from 'vitest'
+import {
+  buildGraph,
+  generate,
+  registerPlugin,
+  scanProject,
+  type IMutablePluginRegistry
+} from '@migaia/part-host'
+import { reactTarget } from '../src/index.ts'
+import contextReactPlugin from '../src/context-react/index.ts'
+import { ReactHookErrorCode, assertValueRefDeps } from '../src/hooks-react/index.ts'
+import shellPlugin from '../src/shell/index.ts'
 
-describe('@migaia/part-plugin-react/codegen via PartHost', () => {
-  it('emits tree-shaken imports per chart/UI library and covers i18n, HOC, hooks, WS/SSE, observer, and schedule', async () => {
-    /** Temporary project root. */
-    const root = mkdtempSync(join(tmpdir(), 'part-react-codegen-'))
-    /** Unified PartHost assembling configurable reactCodegenPlugin({...}) + library plugins. */
-    const host = await createPartHost({
-      plugins: [
-        reactCodegenPlugin({ devMarkers: false }),
-        definePartLibraryPlugin({
-          name: 'layout',
-          definitions: [
-            {
-              id: 'layout:shell',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-layouts',
-              config: {
-                kind: 'part',
-                library: 'layout',
-                component: 'LayoutShell',
-                container: true,
-                props: {},
-                events: []
-              }
-            }
-          ]
-        }),
-        definePartLibraryPlugin({
-          name: 'shadcn',
-          definitions: [
-            {
-              id: 'shadcn:text',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-shadcn',
-              config: {
-                kind: 'part',
-                library: 'shadcn',
-                component: 'Text',
-                props: { text: 'string' },
-                events: []
-              }
-            }
-          ]
-        }),
-        definePartLibraryPlugin({
-          name: 'chart',
-          definitions: [
-            {
-              id: 'chart:echarts',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-chart/echarts',
-              config: {
-                kind: 'part',
-                library: 'chart',
-                component: 'EChartsPart',
-                props: { data: 'resource' },
-                events: []
-              }
-            },
-            {
-              id: 'chart:lightweight',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-chart/lightweight',
-              config: {
-                kind: 'part',
-                library: 'chart',
-                component: 'FinancialChartPart',
-                props: { feed: 'resource', frames: 'number' },
-                events: []
-              }
-            },
-            {
-              id: 'chart:vega',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-chart/vega',
-              config: {
-                kind: 'part',
-                library: 'chart',
-                component: 'VegaPart',
-                props: {},
-                events: []
-              }
-            }
-          ]
-        }),
-        definePartLibraryPlugin({
-          name: 'graphics',
-          definitions: [
-            {
-              id: 'graphics:shader',
-              kind: 'part',
-              moduleSpecifier: '@migaia/part-plugin-graphics',
-              config: {
-                kind: 'part',
-                library: 'graphics',
-                component: 'ShaderView',
-                props: {},
-                events: []
-              }
-            }
-          ]
-        })
-      ]
+/** Temporary directories cleaned up after each test case. */
+const tempDirs: string[] = []
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop()
+    if (dir !== undefined) rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+/** Creates a metadata project exercising stores, forms, fields, recursive fragments, and events. */
+function createSampleProject(): string {
+  /** Temporary project root. */
+  const root = mkdtempSync(join(tmpdir(), 'tianshu-react-target-'))
+  tempDirs.push(root)
+  mkdirSync(join(root, 'stores'), { recursive: true })
+  mkdirSync(join(root, 'models'), { recursive: true })
+  mkdirSync(join(root, 'contexts'), { recursive: true })
+  mkdirSync(join(root, 'fragments'), { recursive: true })
+  mkdirSync(join(root, 'parts', 'box'), { recursive: true })
+  mkdirSync(join(root, 'parts', 'input'), { recursive: true })
+  mkdirSync(join(root, 'pages'), { recursive: true })
+
+  writeFileSync(join(root, 'part.project.json'), JSON.stringify({ org: 'acme', project: 'shop' }))
+  writeFileSync(
+    join(root, 'stores', 'cart.ts'),
+    `import { defineStore } from '@migaia/part-host'\nexport default defineStore({ initial: 'initial' })\nexport const initial = { total: 0 }\n`
+  )
+  writeFileSync(
+    join(root, 'models', 'item.ts'),
+    `import { defineModel } from '@migaia/part-host'\nexport default defineModel({ fields: { title: { type: 'string', required: true } } })\n`
+  )
+  writeFileSync(
+    join(root, 'contexts', 'theme.ts'),
+    `import { defineContext } from '@migaia/part-host'\nexport default defineContext({ emit: 'react-context', fields: { total: { store: 'cart', select: 'total' } } })\n`
+  )
+  writeFileSync(
+    join(root, 'parts', 'box', 'index.tsx'),
+    `import { definePart } from '@migaia/part-host'\nexport default definePart({ component: 'Box', props: { title: 'string' }, events: ['click'], container: true })\nexport function Box(props: any) { return props.children ?? null }\n`
+  )
+  writeFileSync(
+    join(root, 'parts', 'input', 'index.tsx'),
+    `import { definePart } from '@migaia/part-host'\nexport default definePart({ component: 'Input', props: { value: 'string', error: 'string' }, events: ['change'] })\nexport function Input() { return null }\n`
+  )
+  writeFileSync(
+    join(root, 'fragments', 'tree.json'),
+    JSON.stringify({
+      id: 'tree',
+      maxDepth: 5,
+      root: {
+        id: 'node',
+        part: 'box',
+        children: [{ id: 'self', fragment: 'tree' }]
+      }
     })
+  )
+  writeFileSync(
+    join(root, 'pages', 'home.json'),
+    JSON.stringify({
+      id: 'home',
+      route: '/',
+      root: {
+        id: 'page-root',
+        part: 'box',
+        provides: ['theme'],
+        form: { model: 'item' },
+        boundary: { fallbackTitle: 'Error' },
+        children: [
+          {
+            id: 'title-input',
+            part: 'input',
+            field: 'title',
+            bind: { value: { $field: 'title' }, error: { $field: 'title', select: 'error' } }
+          },
+          { id: 'tree-use', fragment: 'tree' }
+        ]
+      }
+    })
+  )
+  return root
+}
 
+describe('@migaia/part-plugin-react codegen target and sub-plugins', () => {
+  it('emits bare runtime specifiers, form scope, shell wrappers, react-context, and recursive fragment depth guard', async () => {
+    /** Temporary sample project directory. */
+    const root = createSampleProject()
+    /** Output directory for generated TSX/TS files. */
+    const outDir = join(root, '.generated')
+    /** Scanned project model. */
+    const project = await scanProject(root)
+    /** Mutable plugin registry for injecting built-in plugins in test. */
+    const registry = project.pluginRegistry as IMutablePluginRegistry
+    registerPlugin(registry, shellPlugin)
+    registerPlugin(registry, contextReactPlugin)
+
+    /** Relationship graph. */
+    const graph = buildGraph(project)
+    expect(graph.problems).toEqual([])
+
+    /** Emitted files on disk. */
+    const written = generate(project, graph, { outDir, dev: true }, reactTarget)
+    expect(written.length).toBeGreaterThanOrEqual(4)
+
+    /** Generated wiring module text. */
+    const wiring = readFileSync(join(outDir, 'wiring.ts'), 'utf8')
+    expect(wiring).toContain("from '@migaia/part-runtime'")
+    expect(wiring).toContain("from '@migaia/part-plugin-react/context-react'")
+
+    /** Generated home page TSX text. */
+    const page = readFileSync(join(outDir, 'pages', 'home.tsx'), 'utf8')
+    expect(page).toContain("from '@migaia/part-plugin-react/runtime'")
+    expect(page).toContain("from '@migaia/part-plugin-react/shell'")
+    expect(page).toContain('FormScopeContext.Provider')
+    expect(page).toContain('ShellErrorBoundary')
+    expect(page).toContain('FragmentDepthContext.Provider')
+    expect(page).toContain('>= 5')
+
+    /** Generated app entry TSX text with shell root providers. */
+    const app = readFileSync(join(outDir, 'app.tsx'), 'utf8')
+    expect(app).toContain("from '@migaia/part-plugin-react/shell'")
+    expect(app).toContain('ShellErrorOutletProvider')
+    expect(app).toContain('ShellDialogHostProvider')
+  })
+
+  it('rejects non-value deps in hooks-react with coded part.hooks.react errors', () => {
+    expect(assertValueRefDeps('useReactMemo', [1, 'a', true])).toEqual([1, 'a', true])
+    expect(() => assertValueRefDeps('useReactMemo', [() => 1])).toThrow()
+    /** Captured coded error for non-array deps. */
+    let caught: unknown
     try {
-      mkdirSync(join(root, 'stores'), { recursive: true })
-      mkdirSync(join(root, 'resources'), { recursive: true })
-      mkdirSync(join(root, 'hooks'), { recursive: true })
-      mkdirSync(join(root, 'hocs'), { recursive: true })
-      mkdirSync(join(root, 'messages'), { recursive: true })
-      mkdirSync(join(root, 'pages'), { recursive: true })
-
-      writeFileSync(
-        join(root, 'part.project.json'),
-        JSON.stringify({ org: 'acme', project: 'finance' })
-      )
-      writeFileSync(
-        join(root, 'stores/ui.ts'),
-        `export const initial = { locale: 'en', symbol: 'AAPL' }\nexport const customEngine = { get: () => initial, set: () => {}, subscribe: () => () => {} }\nexport default defineCodegenStore({ initial: 'initial', engine: 'customEngine' })\n`
-      )
-      writeFileSync(
-        join(root, 'resources/quotes.ts'),
-        `export async function fetchQuotes() { return [] }\nexport default defineCodegenResource({ operations: { list: 'fetchQuotes' }, reads: ['list'], transport: 'xhr', streams: { live: { kind: 'ws', url: 'wss://quotes.example/ws' } } })\n`
-      )
-      writeFileSync(
-        join(root, 'hooks/frame.ts'),
-        `export function useFrameCount() { return { frames: 0 } }\nexport default defineCodegenHook({ use: 'useFrameCount', result: { frames: 'number' } })\n`
-      )
-      writeFileSync(
-        join(root, 'hocs/with-card.tsx'),
-        `export function withCard(C: any) { return C }\nexport default defineCodegenHoc({ wrap: 'withCard' })\n`
-      )
-      writeFileSync(
-        join(root, 'messages/finance.ts'),
-        `export const financeMessages = { en: { heading: 'Markets' }, zh: { heading: '行情' } }\nexport default defineCodegenMessages({ defaultLocale: 'en', catalogs: 'financeMessages' })\n`
-      )
-      writeFileSync(
-        join(root, 'pages/markets.json'),
-        JSON.stringify({
-          id: 'markets',
-          root: {
-            id: 'shell',
-            part: 'layout:shell',
-            hocs: ['with-card'],
-            children: [
-              {
-                id: 'heading',
-                part: 'shadcn:text',
-                props: { text: { $t: 'finance:heading' } },
-                on: {
-                  click: {
-                    modifiers: [{ use: 'debounce', ms: 100 }],
-                    steps: [{ schedule: 'frame', locale: 'zh' }]
-                  },
-                  visible: {
-                    source: 'visible',
-                    steps: [{ set: { store: 'ui', select: 'symbol' }, value: 'MSFT' }]
-                  }
-                }
-              },
-              {
-                id: 'kline',
-                part: 'chart:lightweight',
-                hooks: [{ use: 'frame', as: 'f' }],
-                bind: {
-                  feed: { stream: 'quotes.live' },
-                  frames: { hook: 'f', field: 'frames' }
-                }
-              },
-              {
-                id: 'echart',
-                part: 'chart:echarts',
-                bind: { data: { resource: 'quotes.list' } }
-              },
-              {
-                id: 'shader-bg',
-                part: 'graphics:shader'
-              }
-            ]
-          }
-        })
-      )
-
-      /** Scanned project & capability graph via PartHost pipelines. */
-      const project = host.scan(root)
-      const graph = host.graph(project)
-      expect(graph.problems).toEqual([])
-      expect(host.targets()).toEqual(['react'])
-
-      /** Emitted files in prod mode (no `data-node` markers) via `host.codegen.emit`. */
-      const outDir = join(root, '.generated')
-      const files = host.codegen.emit(project, graph, { outDir, dev: false, target: 'react' })
-      const wiring = files.get(join(outDir, 'wiring.ts')) ?? ''
-      const pageTsx = files.get(join(outDir, 'pages/markets.tsx')) ?? ''
-
-      expect(wiring).toContain('engine: engine_ui')
-      expect(wiring).toContain(
-        'new SubscriptionResource({ kind: "ws", url: "wss://quotes.example/ws" })'
-      )
-      expect(wiring).toContain('new I18nRuntime("en")')
-
-      expect(pageTsx).toContain("from '@migaia/part-plugin-chart/echarts'")
-      expect(pageTsx).toContain("from '@migaia/part-plugin-chart/lightweight'")
-      expect(pageTsx).toContain("from '@migaia/part-plugin-graphics'")
-      expect(pageTsx).not.toContain('@migaia/part-plugin-chart/vega')
-
-      expect(pageTsx).toContain('useT(i18n)')
-      expect(pageTsx).toContain('withCard(memo(')
-      expect(pageTsx).toContain('useFrameCount()')
-      expect(pageTsx).toContain('useSubscription(stream_quotes_live)')
-      expect(pageTsx).toContain('useResource(read_quotes_list)')
-      expect(pageTsx).toContain('waitSchedule("frame")')
-      expect(pageTsx).toContain('i18n.setLocale("zh")')
-      expect(pageTsx).toContain('useObserverEvent(obsRef, "visible"')
-      expect(pageTsx).not.toContain('data-node=')
-    } finally {
-      await host.dispose()
-      rmSync(root, { recursive: true, force: true })
+      assertValueRefDeps('useReactCallback', 'bad')
+    } catch (error) {
+      caught = error
     }
+    expect((caught as { readonly code?: string })?.code).toBe(ReactHookErrorCode.INVALID_DEPS_ARRAY)
   })
 })

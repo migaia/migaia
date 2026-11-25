@@ -1,265 +1,555 @@
 /**
- * Resource layer for generated apps:
- *
- * - `ResourceRead`: reactive async snapshot (fetch/XHR/custom op) with coalesced refetch & zero
- *   redundant renders
- * - `xhrRequest`: XMLHttpRequest helper with upload/download progress and AbortSignal
- * - `SubscriptionResource`: streaming WebSocket (`ws`) and Server-Sent Events (`sse`) reactive
- *   snapshots
+ * Minimal built-in `ResourceRead` runtime with preserved Error objects and optional request
+ * progress. Progress is present ONLY while the active `http` Feature reports it, and is cleared on
+ * completion, failure, or abort. Resource writes update the same `progress` snapshot field while
+ * running.
  */
-import { createPartRuntimeError, PartRuntimeErrorCode } from './error-code.ts'
+import { CoreErrorCode, createCoreError } from './error-code.ts'
+import {
+  getHttpFeature,
+  notifyHttpProgress,
+  type IHttpFeature,
+  type IHttpProgress,
+  type IHttpProgressEvent,
+  type IHttpRequestOptions,
+  type IHttpResponse
+} from './http.ts'
+import type { IPageInfo, PaginationController } from './pagination.ts'
+import { coreErrorText } from './text.ts'
 
-/** Snapshot shape bound to data components. */
-export type IResourceSnapshot<T = unknown> = {
-  readonly status: 'loading' | 'ready' | 'error'
-  readonly data?: T
-  readonly error?: string
+/** Optional upload/download progress state carried on a resource snapshot while active. */
+export type ISnapshotProgress = {
+  readonly upload?: IHttpProgress
+  readonly download?: IHttpProgress
 }
 
-/** Reactive read handle backed by an async operation (`fetch`, `xhr`, or custom). */
+/**
+ * Snapshot of a resource read, preserving the original Error object, optional progress, and
+ * optional page info.
+ */
+export type ISnapshot<T> = {
+  readonly status: 'loading' | 'ready' | 'error'
+  readonly data?: T
+  readonly error?: Error
+  readonly progress?: ISnapshotProgress
+  readonly page?: IPageInfo
+}
+
+/** Execution context injected into resource read and write operations. */
+export type IResourceOpContext = {
+  readonly http: IHttpFeature
+  readonly signal: AbortSignal
+  readonly onProgress: (event: IHttpProgressEvent) => void
+  readonly page?: IPageInfo
+}
+
+/** Normalizes a caught rejection so `snapshot.error` preserves native Error objects and `cause`. */
+function normalizeResourceError(resourceId: string, error: unknown): Error {
+  if (error instanceof Error) return error
+  return createCoreError(
+    CoreErrorCode.RESOURCE_LOAD_FAILED,
+    coreErrorText.resourceLoadFailed(resourceId),
+    error
+  )
+}
+
+/** Links an external AbortSignal to an owned AbortController with clean detach support. */
+class AbortSignalLink {
+  /** External AbortSignal being mirrored. */
+  readonly #sourceSignal: AbortSignal
+  /** Owned AbortController cancelled when the source signal aborts. */
+  readonly #controller: AbortController
+
+  /** Attaches the abort forwarder listener to `sourceSignal`. */
+  constructor(sourceSignal: AbortSignal, controller: AbortController) {
+    this.#sourceSignal = sourceSignal
+    this.#controller = controller
+    this.#sourceSignal.addEventListener('abort', this.#onAbort, { once: true })
+  }
+
+  /** Forwards source abort reason to the owned controller. */
+  #onAbort = (): void => {
+    this.#controller.abort(this.#sourceSignal.reason)
+  }
+
+  /** Detaches the abort forwarder listener from `sourceSignal`. */
+  detach = (): void => {
+    this.#sourceSignal.removeEventListener('abort', this.#onAbort)
+  }
+}
+
+/** Links an external AbortSignal to an owned AbortController and returns a detach callback. */
+function linkAbortSignal(
+  external: AbortSignal | undefined,
+  controller: AbortController
+): () => void {
+  if (external === undefined) return () => {}
+  if (external.aborted) {
+    controller.abort(external.reason)
+    return () => {}
+  }
+  return new AbortSignalLink(external, controller).detach
+}
+
+/** Extracts an optional `signal` property when a write argument object supplies an AbortSignal. */
+function extractSignal(args: unknown): AbortSignal | undefined {
+  if (args === null || typeof args !== 'object' || !('signal' in args)) return undefined
+  /** Candidate signal field on the operation argument object. */
+  const candidate = (args as { readonly signal?: unknown }).signal
+  return candidate instanceof AbortSignal ? candidate : undefined
+}
+
+/**
+ * Per-operation HTTP adapter that wires active `http` progress events into a resource snapshot
+ * while isolating throwing caller progress callbacks via `notifyHttpProgress`.
+ */
+class ScopedProgressHttp implements IHttpFeature {
+  /** Underlying active HTTP feature implementation. */
+  readonly #base: IHttpFeature
+  /** AbortSignal governing the enclosing resource operation. */
+  readonly #signal: AbortSignal
+  /** Resource snapshot progress sink. */
+  readonly #sink: (event: IHttpProgressEvent) => void
+
+  /** Creates a progress-forwarding adapter around `base`. */
+  constructor(base: IHttpFeature, signal: AbortSignal, sink: (event: IHttpProgressEvent) => void) {
+    this.#base = base
+    this.#signal = signal
+    this.#sink = sink
+  }
+
+  /** Name of the delegated HTTP feature. */
+  get name(): string {
+    return this.#base.name
+  }
+
+  /** Whether the delegated HTTP feature reports progress. */
+  get supportsProgress(): boolean {
+    return this.#base.supportsProgress
+  }
+
+  /** Executes a request through the active HTTP feature and forwards progress safely. */
+  request<T = unknown>(url: string, options?: IHttpRequestOptions): Promise<IHttpResponse<T>> {
+    /** Caller-supplied progress listener, if any. */
+    const userOnProgress = options?.onProgress
+    /** AbortController linking caller signal with operation signal when both are present. */
+    const mergedController = options?.signal ? new AbortController() : undefined
+    /** Cleanup detach handles for merged signals. */
+    const detachOp = mergedController ? linkAbortSignal(this.#signal, mergedController) : undefined
+    /** Cleanup detach handle for caller-provided signal. */
+    const detachUser = mergedController
+      ? linkAbortSignal(options?.signal, mergedController)
+      : undefined
+    /** Effective AbortSignal passed to the transport. */
+    const effectiveSignal = mergedController ? mergedController.signal : this.#signal
+    /** Composed request options with safe progress forwarding. */
+    const nextOptions: IHttpRequestOptions = {
+      ...options,
+      signal: effectiveSignal,
+      onProgress: (event: IHttpProgressEvent) => {
+        if (effectiveSignal.aborted) return
+        notifyHttpProgress(this.#sink, event)
+        notifyHttpProgress(userOnProgress, event)
+      }
+    }
+    return this.#base.request<T>(url, nextOptions).finally(() => {
+      detachOp?.()
+      detachUser?.()
+    })
+  }
+}
+
+/** Extracts an optional total item count from a loaded paginated resource payload (`IPageSnapshot`). */
+function extractPageTotal(data: unknown): number | undefined {
+  if (data === null || typeof data !== 'object') return undefined
+  /** Candidate record shape carrying `page.total` or top-level `total`. */
+  const rec = data as { readonly page?: { readonly total?: unknown }; readonly total?: unknown }
+  if (typeof rec.page?.total === 'number') return rec.page.total
+  if (typeof rec.total === 'number') return rec.total
+  return undefined
+}
+
+/**
+ * One resource read (an operation declared in `reads`): loads on first use, keeps previous data
+ * while refetching, preserves original `Error` objects, tracks active progress, and supports
+ * optional `PaginationController` pagination (`setPage`, `setPageSize`, `resetPageOn`).
+ */
 export class ResourceRead<T> {
-  /** Underlying async loader. */
-  readonly #load: () => Promise<T>
-  /** Registered subscriber callbacks. */
-  readonly #listeners = new Set<() => void>()
-  /** Current read snapshot. */
-  #snapshot: IResourceSnapshot<T> = { status: 'loading' }
-  /** Whether the initial load has started. */
+  /** Current reactive snapshot. */
+  #snapshot: ISnapshot<T> = { status: 'loading' }
+  /** Whether the initial automatic load has started. */
   #started = false
-  /** Monotonic generation counter to drop stale out-of-order responses. */
-  #gen = 0
+  /** Monotonic sequence counter for read operations; drops stale responses and progress. */
+  #readSeq = 0
+  /** Monotonic sequence counter for write operations; drops stale progress updates. */
+  #writeSeq = 0
+  /** AbortController of the active read operation, if any. */
+  #readController: AbortController | undefined
+  /** AbortController of the active write operation, if any. */
+  #writeController: AbortController | undefined
+  /** Active subscribers notified when the snapshot changes. */
+  readonly #listeners = new Set<() => void>()
+  /** Underlying async loader bound to this resource read. */
+  readonly #load: (ctx: IResourceOpContext) => Promise<T>
+  /** Optional pagination controller attached to paginated resources (State R16). */
+  readonly #pagination: PaginationController | undefined
+  /** Last observed `(index, size)` tuple preventing redundant refetches on `setTotal`. */
+  #lastPageKey: string | undefined
+  /** Stable identifier `<resource>.<operation>`. */
+  readonly id: string
 
-  /** Creates a read resource around an async function. */
-  constructor(load: () => Promise<T>) {
+  /** Creates a resource read over `load` with optional `pagination` controller. */
+  constructor(
+    id: string,
+    load: (ctx: IResourceOpContext) => Promise<T>,
+    pagination?: PaginationController
+  ) {
+    this.id = id
     this.#load = load
-  }
-
-  /** Returns the current snapshot and triggers the initial fetch on first read. */
-  get(): IResourceSnapshot<T> {
-    if (!this.#started) void this.refetch()
-    return this.#snapshot
-  }
-
-  /** Subscribes to snapshot changes and returns an unsubscribe function. */
-  subscribe(listener: () => void): () => void {
-    if (!this.#started) void this.refetch()
-    this.#listeners.add(listener)
-    return () => {
-      this.#listeners.delete(listener)
+    this.#pagination = pagination
+    if (pagination !== undefined) {
+      const initialPage = pagination.getPage()
+      this.#lastPageKey = `${initialPage.index}:${initialPage.size}`
+      this.#snapshot = { status: 'loading', page: initialPage }
+      pagination.subscribe(this.#onPaginationChange)
+    }
+    /** Build-time Vite environment metadata when available. */
+    const env = (import.meta as { readonly env?: { readonly DEV?: boolean } }).env
+    if (env?.DEV && typeof window !== 'undefined') {
+      /** Dev global registry exposing reads for inspection and testing. */
+      const host = window as unknown as { __partReads?: Record<string, ResourceRead<unknown>> }
+      host.__partReads ??= {}
+      host.__partReads[id] = this as ResourceRead<unknown>
     }
   }
 
+  /** Returns the current resource snapshot. */
+  get = (): ISnapshot<T> => this.#snapshot
+
+  /** Updates the 1-based page index on a paginated resource read (State R16). */
+  setPage(index: number): void {
+    this.#pagination?.setPage(index)
+  }
+
+  /** Updates the page size (resetting page index to `1`) on a paginated resource read (State R16). */
+  setPageSize(size: number): void {
+    this.#pagination?.setPageSize(size)
+  }
+
+  /** Returns the active pagination state when `paginate` is configured. */
+  getPage(): IPageInfo | undefined {
+    return this.#pagination?.getPage()
+  }
+
   /**
-   * Re-runs the loader, keeping existing `data` visible without spurious re-renders while
-   * refreshing.
+   * Reacts to pagination changes: mirrors `page` into `#snapshot` and refetches when index/size
+   * changed.
    */
-  async refetch(): Promise<void> {
+  #onPaginationChange = (): void => {
+    if (this.#pagination === undefined) return
+    /** Current pagination descriptor after change. */
+    const nextPage = this.#pagination.getPage()
+    /** Key identifying `(index, size)` to distinguish page navigation from `total` sync. */
+    const nextKey = `${nextPage.index}:${nextPage.size}`
+    this.#set({ ...this.#snapshot, page: nextPage })
+    if (nextKey !== this.#lastPageKey) {
+      this.#lastPageKey = nextKey
+      if (this.#started) void this.refetch()
+    }
+  }
+
+  /** Starts the initial load once when the first subscriber mounts. */
+  ensure(): void {
+    if (this.#started) return
     this.#started = true
-    /** Generation token for this request. */
-    const token = ++this.#gen
+    void this.refetch()
+  }
+
+  /** Aborts any in-flight read or write operation and clears snapshot progress immediately. */
+  abort(): void {
+    this.#readSeq += 1
+    this.#writeSeq += 1
+    this.#readController?.abort()
+    this.#readController = undefined
+    this.#writeController?.abort()
+    this.#writeController = undefined
+    this.#clearProgress()
+  }
+
+  /** Loads again, keeping previous data visible until the new result arrives. */
+  async refetch(): Promise<void> {
+    this.#readController?.abort()
+    /** Fresh AbortController for this read attempt. */
+    const controller = new AbortController()
+    this.#readController = controller
+    /** Sequence token identifying this read attempt. */
+    const seq = ++this.#readSeq
     if (this.#snapshot.data === undefined && this.#snapshot.status !== 'loading') {
       this.#set({ status: 'loading' })
     }
+    /** Per-read operation context with progress reporting wired to this snapshot. */
+    const ctx = this.#createOpContext(controller.signal, (event) => {
+      if (seq !== this.#readSeq || controller.signal.aborted) return
+      this.#mergeProgress(event)
+    })
     try {
-      /** Loaded payload. */
-      const data = await this.#load()
-      if (token !== this.#gen) return
-      this.#set({ status: 'ready', data })
-    } catch (error) {
-      if (token !== this.#gen) return
-      this.#set({ status: 'error', data: this.#snapshot.data, error: String(error) })
-    }
-  }
-
-  /** Updates the snapshot and notifies listeners. */
-  #set(next: IResourceSnapshot<T>): void {
-    this.#snapshot = next
-    for (const listener of this.#listeners) listener()
-  }
-}
-
-/** Progress payload emitted by `xhrRequest`. */
-export type IXhrProgress = {
-  readonly loaded: number
-  readonly total: number
-  readonly ratio: number
-}
-
-/** Options for `xhrRequest`. */
-export type IXhrOptions = {
-  readonly method?: string
-  readonly headers?: Readonly<Record<string, string>>
-  readonly body?: Document | XMLHttpRequestBodyInit | null
-  readonly signal?: AbortSignal
-  readonly onProgress?: (progress: IXhrProgress) => void
-  readonly onUploadProgress?: (progress: IXhrProgress) => void
-}
-
-/** Sends an HTTP request via `XMLHttpRequest` with progress callbacks and `AbortSignal` support. */
-export function xhrRequest<T = unknown>(url: string, options?: IXhrOptions): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    /** Underlying browser XHR instance. */
-    const xhr = new XMLHttpRequest()
-    xhr.open(options?.method ?? 'GET', url, true)
-    for (const [k, v] of Object.entries(options?.headers ?? {})) xhr.setRequestHeader(k, v)
-
-    /** Handles AbortSignal cancellation. */
-    const onAbort = () => {
-      xhr.abort()
-      reject(createPartRuntimeError(PartRuntimeErrorCode.xhrAborted, `XHR aborted: ${url}`))
-    }
-    if (options?.signal) {
-      if (options.signal.aborted) {
-        onAbort()
-        return
-      }
-      options.signal.addEventListener('abort', onAbort, { once: true })
-    }
-
-    if (options?.onProgress) {
-      xhr.onprogress = (e) => {
-        options.onProgress?.({
-          loaded: e.loaded,
-          total: e.total,
-          ratio: e.lengthComputable && e.total > 0 ? e.loaded / e.total : 0
-        })
-      }
-    }
-    if (options?.onUploadProgress) {
-      xhr.upload.onprogress = (e) => {
-        options.onUploadProgress?.({
-          loaded: e.loaded,
-          total: e.total,
-          ratio: e.lengthComputable && e.total > 0 ? e.loaded / e.total : 0
-        })
-      }
-    }
-
-    xhr.onload = () => {
-      options?.signal?.removeEventListener('abort', onAbort)
-      if (xhr.status >= 200 && xhr.status < 300) {
-        /** Content-Type header for JSON detection. */
-        const ct = xhr.getResponseHeader('content-type') ?? ''
-        try {
-          resolve((ct.includes('json') ? JSON.parse(xhr.responseText) : xhr.responseText) as T)
-        } catch {
-          resolve(xhr.responseText as T)
+      /** Loaded payload from the resource read operation. */
+      const data = await this.#load(ctx)
+      if (seq === this.#readSeq) {
+        if (this.#pagination !== undefined) {
+          const total = extractPageTotal(data)
+          if (total !== undefined) this.#pagination.setTotal(total)
+          this.#set({ status: 'ready', data, page: this.#pagination.getPage() })
+        } else {
+          this.#set({ status: 'ready', data })
         }
-      } else {
-        reject(
-          createPartRuntimeError(
-            PartRuntimeErrorCode.xhrFailed,
-            `XHR ${xhr.status} ${xhr.statusText}: ${url}`
-          )
-        )
       }
+    } catch (error) {
+      if (seq === this.#readSeq) {
+        this.#set({
+          status: 'error',
+          ...(this.#snapshot.data === undefined ? {} : { data: this.#snapshot.data }),
+          ...(this.#pagination === undefined ? {} : { page: this.#pagination.getPage() }),
+          error: normalizeResourceError(this.id, error)
+        })
+      }
+    } finally {
+      if (this.#readController === controller) this.#readController = undefined
+      if (seq === this.#readSeq) this.#clearProgress()
     }
-
-    xhr.onerror = () => {
-      options?.signal?.removeEventListener('abort', onAbort)
-      reject(createPartRuntimeError(PartRuntimeErrorCode.xhrFailed, `XHR network error: ${url}`))
-    }
-
-    xhr.send(options?.body ?? null)
-  })
-}
-
-/** Configuration for a streaming `ws` or `sse` subscription resource. */
-export type ISubscriptionOptions<T> = {
-  readonly kind: 'ws' | 'sse'
-  readonly url: string
-  readonly parse?: (raw: string) => T
-}
-
-/** Parses an incoming stream message as JSON, falling back to the raw string. */
-function defaultStreamParse<T>(raw: string): T {
-  try {
-    return JSON.parse(raw) as T
-  } catch {
-    return raw as T
-  }
-}
-
-/** Reactive WebSocket or EventSource (SSE) subscription resource with automatic connect/disconnect. */
-export class SubscriptionResource<T = unknown> {
-  /** Stream configuration. */
-  readonly #options: ISubscriptionOptions<T>
-  /** Registered subscriber callbacks. */
-  readonly #listeners = new Set<() => void>()
-  /** Current stream snapshot. */
-  #snapshot: IResourceSnapshot<T> = { status: 'loading' }
-  /** Active WebSocket or EventSource handle. */
-  #handle: WebSocket | EventSource | undefined
-
-  /** Creates a streaming subscription resource. */
-  constructor(options: ISubscriptionOptions<T>) {
-    this.#options = options
-  }
-
-  /** Returns the current snapshot. */
-  get(): IResourceSnapshot<T> {
-    return this.#snapshot
   }
 
   /**
-   * Subscribes to stream updates; opens the underlying connection on first subscriber and closes on
-   * last.
+   * Executes a mutating resource write operation while mirroring any reported upload/download
+   * progress onto this read's snapshot. Clears `progress` on completion, failure, or abort.
    */
-  subscribe(listener: () => void): () => void {
+  async runWrite<R>(
+    work: (ctx: IResourceOpContext) => Promise<R>,
+    externalSignal?: AbortSignal
+  ): Promise<R> {
+    /** Owned AbortController for this write execution. */
+    const controller = new AbortController()
+    /** Detach callback for any caller-supplied AbortSignal. */
+    const detach = linkAbortSignal(externalSignal, controller)
+    this.#writeController = controller
+    /** Sequence token identifying this write execution. */
+    const seq = ++this.#writeSeq
+    /** Per-write operation context wired to this snapshot's progress field. */
+    const ctx = this.#createOpContext(controller.signal, (event) => {
+      if (seq !== this.#writeSeq || controller.signal.aborted) return
+      this.#mergeProgress(event)
+    })
+    try {
+      return await work(ctx)
+    } finally {
+      detach()
+      if (this.#writeController === controller) this.#writeController = undefined
+      if (seq === this.#writeSeq) this.#clearProgress()
+    }
+  }
+
+  /** Applies an external progress update (used when a write mirrors progress across multiple reads). */
+  applyExternalProgress(event: IHttpProgressEvent): void {
+    this.#mergeProgress(event)
+  }
+
+  /** Clears progress (used when a multi-read write completes, fails, or aborts). */
+  clearExternalProgress(): void {
+    this.#clearProgress()
+  }
+
+  /** Subscribes a listener to snapshot changes; returns an unsubscribe callback. */
+  subscribe = (listener: () => void): (() => void) => {
     this.#listeners.add(listener)
-    if (this.#handle === undefined) this.#connect()
     return () => {
       this.#listeners.delete(listener)
-      if (this.#listeners.size === 0) this.close()
     }
   }
 
-  /** Closes the underlying WebSocket/EventSource connection. */
-  close(): void {
-    this.#handle?.close()
-    this.#handle = undefined
-  }
-
-  /** Opens the configured WebSocket or EventSource stream. */
-  #connect(): void {
-    /** Parser converting text frames to typed payloads. */
-    const parse = this.#options.parse ?? defaultStreamParse<T>
-    if (this.#options.kind === 'ws') {
-      if (typeof WebSocket === 'undefined') return
-      /** WebSocket connection. */
-      const ws = new WebSocket(this.#options.url)
-      this.#handle = ws
-      ws.onmessage = (event) => {
-        this.#set({ status: 'ready', data: parse(String(event.data)) })
-      }
-      ws.onerror = () => {
-        this.#set({
-          status: 'error',
-          data: this.#snapshot.data,
-          error: `WebSocket error: ${this.#options.url}`
-        })
-      }
-    } else {
-      if (typeof EventSource === 'undefined') return
-      /** EventSource SSE connection. */
-      const es = new EventSource(this.#options.url)
-      this.#handle = es
-      es.onmessage = (event) => {
-        this.#set({ status: 'ready', data: parse(String(event.data)) })
-      }
-      es.onerror = () => {
-        this.#set({
-          status: 'error',
-          data: this.#snapshot.data,
-          error: `SSE error: ${this.#options.url}`
-        })
+  /** Creates an `IResourceOpContext` wrapping the active `http` Feature. */
+  #createOpContext(
+    signal: AbortSignal,
+    sink: (event: IHttpProgressEvent) => void
+  ): IResourceOpContext {
+    /** Progress-reporting HTTP adapter around the currently registered HTTP feature. */
+    const http = new ScopedProgressHttp(getHttpFeature(), signal, sink)
+    return {
+      http,
+      signal,
+      ...(this.#pagination === undefined ? {} : { page: this.#pagination.getPage() }),
+      onProgress: (event: IHttpProgressEvent) => {
+        if (signal.aborted) return
+        notifyHttpProgress(sink, event)
       }
     }
   }
 
-  /** Updates the snapshot and notifies subscribers. */
-  #set(next: IResourceSnapshot<T>): void {
+  /** Merges upload/download progress into the current snapshot and notifies subscribers. */
+  #mergeProgress(event: IHttpProgressEvent): void {
+    if (event.upload === undefined && event.download === undefined) return
+    /** Merged progress snapshot retaining prior direction when only one direction updates. */
+    const nextProgress: ISnapshotProgress = {
+      ...(this.#snapshot.progress?.upload === undefined
+        ? {}
+        : { upload: this.#snapshot.progress.upload }),
+      ...(this.#snapshot.progress?.download === undefined
+        ? {}
+        : { download: this.#snapshot.progress.download }),
+      ...(event.upload === undefined ? {} : { upload: event.upload }),
+      ...(event.download === undefined ? {} : { download: event.download })
+    }
+    this.#set({ ...this.#snapshot, progress: nextProgress })
+  }
+
+  /** Removes the optional `progress` field from the current snapshot if present. */
+  #clearProgress(): void {
+    if (this.#snapshot.progress === undefined) return
+    const { progress: _dropped, ...rest } = this.#snapshot
+    this.#set(rest)
+  }
+
+  /** Replaces the snapshot and notifies all active subscribers. */
+  #set(next: ISnapshot<T>): void {
     this.#snapshot = next
     for (const listener of this.#listeners) listener()
+  }
+}
+
+/**
+ * Creates a standalone `IResourceOpContext` backed by the active `http` Feature (for write-only
+ * resources).
+ */
+export function createOpContext(signal?: AbortSignal): IResourceOpContext {
+  /** Effective AbortSignal for standalone command operations. */
+  const effectiveSignal = signal ?? new AbortController().signal
+  return {
+    http: getHttpFeature(),
+    signal: effectiveSignal,
+    onProgress: () => {}
+  }
+}
+
+/** Invokes a resource read function passing the runtime operation context. */
+export function callReadOp<T>(
+  fn: (...args: never[]) => Promise<T>,
+  ctx: IResourceOpContext
+): Promise<T> {
+  return (fn as unknown as (opCtx: IResourceOpContext) => Promise<T>)(ctx)
+}
+
+/** Invokes a resource write function passing caller arguments and the runtime operation context. */
+export function callWriteOp<A, R>(
+  fn: (...args: never[]) => Promise<R>,
+  args: A,
+  ctx: IResourceOpContext
+): Promise<R> {
+  return (fn as unknown as (input: A, opCtx: IResourceOpContext) => Promise<R>)(args, ctx)
+}
+
+/** Tag -> set of `ResourceRead` instances tagged for cross-resource invalidation (State R8). */
+const resourceTagIndex = new Map<string, Set<ResourceRead<unknown>>>()
+
+/** Listener notified whenever `invalidateResourceTags` runs (for query-engine plugins). */
+export type ITagInvalidator = (tags: readonly string[]) => void
+
+/** Registered external tag-invalidation listeners (TanStack/ahooks/mini query caches). */
+const tagInvalidators = new Set<ITagInvalidator>()
+
+/** Registers an external cache listener invoked by `invalidateResourceTags`; returns unsubscribe. */
+export function registerTagInvalidator(listener: ITagInvalidator): () => void {
+  tagInvalidators.add(listener)
+  return () => {
+    tagInvalidators.delete(listener)
+  }
+}
+
+/** Registers a `ResourceRead` under one or more cache tags for cross-resource invalidation. */
+export function registerResourceTags(read: ResourceRead<unknown>, tags: readonly string[]): void {
+  for (const tag of tags) {
+    /** Bucket of reads registered under `tag`. */
+    let bucket = resourceTagIndex.get(tag)
+    if (bucket === undefined) {
+      bucket = new Set()
+      resourceTagIndex.set(tag, bucket)
+    }
+    bucket.add(read)
+  }
+}
+
+/** Unregisters a `ResourceRead` from the specified cache tags. */
+export function unregisterResourceTags(read: ResourceRead<unknown>, tags: readonly string[]): void {
+  for (const tag of tags) {
+    /** Bucket of reads registered under `tag`. */
+    const bucket = resourceTagIndex.get(tag)
+    if (bucket === undefined) continue
+    bucket.delete(read)
+    if (bucket.size === 0) resourceTagIndex.delete(tag)
+  }
+}
+
+/**
+ * Refetches every registered `ResourceRead` sharing at least one tag in `tags` (O(matches),
+ * deduplicated so a read with multiple matching tags refetches once) and broadcasts to registered
+ * plugin tag invalidators.
+ */
+export function invalidateResourceTags(tags: readonly string[]): void {
+  /** Deduplicated set of reads to refetch across all matching tags. */
+  const targets = new Set<ResourceRead<unknown>>()
+  for (const tag of tags) {
+    /** Bucket of reads registered under `tag`. */
+    const bucket = resourceTagIndex.get(tag)
+    if (bucket === undefined) continue
+    for (const read of bucket) targets.add(read)
+  }
+  for (const read of targets) void read.refetch()
+  for (const listener of tagInvalidators) {
+    try {
+      listener(tags)
+    } catch {
+      /* isolate plugin invalidator errors from caller */
+    }
+  }
+}
+
+/**
+ * Runs a resource write operation, updating `progress` on every owning `ResourceRead` while active
+ * and clearing `progress` on completion, failure, or abort.
+ */
+export async function runResourceWrite<A, R>(
+  reads: readonly ResourceRead<unknown>[],
+  fn: (...args: never[]) => Promise<R>,
+  args: A
+): Promise<R> {
+  /** Optional AbortSignal extracted from `args.signal`. */
+  const externalSignal = extractSignal(args)
+  if (reads.length === 0) {
+    return callWriteOp(fn, args, createOpContext(externalSignal))
+  }
+  if (reads.length === 1) {
+    return reads[0].runWrite((ctx) => callWriteOp(fn, args, ctx), externalSignal)
+  }
+  /** Shared AbortController for multi-read write execution. */
+  const controller = new AbortController()
+  /** Detach handle for any caller-provided AbortSignal. */
+  const detach = linkAbortSignal(externalSignal, controller)
+  /** Progress-forwarding HTTP feature fanning updates out to all owning reads. */
+  const http = new ScopedProgressHttp(getHttpFeature(), controller.signal, (event) => {
+    if (controller.signal.aborted) return
+    for (const read of reads) read.applyExternalProgress(event)
+  })
+  /** Shared operation context passed to the write operation. */
+  const ctx: IResourceOpContext = {
+    http,
+    signal: controller.signal,
+    onProgress: (event) => {
+      if (controller.signal.aborted) return
+      for (const read of reads) read.applyExternalProgress(event)
+    }
+  }
+  try {
+    return await callWriteOp(fn, args, ctx)
+  } finally {
+    detach()
+    for (const read of reads) read.clearExternalProgress()
   }
 }

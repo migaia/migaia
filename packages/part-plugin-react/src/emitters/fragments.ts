@@ -1,0 +1,238 @@
+/**
+ * Declarative fragment expansion & named slot substitution
+ * (`framework/react/emitters/fragments.ts`, Core R15 & Parts R9):
+ *
+ * - Expands non-recursive fragments in place with unique prefixed node ids;
+ * - Replaces `{ slot: '<name>' }` placeholders with caller-provided `node.slots[name]` subtrees or `{
+ *   part: '<id>', props? }` overrides (emitted in place);
+ * - Detects recursive fragments (e.g. `shadcn:tree`) and emits depth-guarded recursive React
+ *   components `Fragment_<fid>` so metadata recursion never causes infinite codegen expansion.
+ */
+import type { IFragmentUnit, IPageNode, IPartSlotOverride, IProject } from '@migaia/part-host'
+import { ident } from '../layer-emitter.ts'
+
+/** Slots a host passed to a fragment usage (`node.slots`). */
+export type IHostSlots = Readonly<Record<string, IPageNode | IPartSlotOverride>> | undefined
+
+/**
+ * Recursive fragment ids found while expanding a page, each with the slots of the host that started
+ * it.
+ */
+export type IRecursiveRefs = Map<string, IHostSlots>
+
+/** Default maximum recursion depth guarding recursive fragments at runtime. */
+export const DEFAULT_FRAGMENT_MAX_DEPTH = 16
+
+/**
+ * Resolves a qualified (`shadcn:tree`) or unqualified (`tree`) fragment reference from
+ * `project.fragments`.
+ */
+export function resolveFragmentUnit(project: IProject, ref: string): IFragmentUnit | undefined {
+  /** Direct lookup by canonical fragment id. */
+  const direct = project.fragments.get(ref)
+  if (direct !== undefined) return direct
+  if (ref.includes(':')) return undefined
+  /** Unqualified fallback matching `localId` when unique. */
+  let found: IFragmentUnit | undefined
+  for (const unit of project.fragments.values()) {
+    if (unit.localId === ref) {
+      if (found !== undefined) return undefined
+      found = unit
+    }
+  }
+  return found
+}
+
+/**
+ * Normalizes a slot override (`IPageNode` or `{ part, props?, bind?, on?, children? }`) into an
+ * `IPageNode`.
+ */
+export function normalizeSlotOverride(
+  hostId: string,
+  slotName: string,
+  override: IPageNode | IPartSlotOverride
+): IPageNode {
+  if ('id' in override && typeof override.id === 'string' && override.id.length > 0) {
+    return override
+  }
+  return {
+    id: `${hostId}__slot_${ident(slotName)}`,
+    part: override.part,
+    ...(override.props === undefined ? {} : { props: override.props }),
+    ...(override.bind === undefined ? {} : { bind: override.bind }),
+    ...(override.on === undefined ? {} : { on: override.on }),
+    ...(override.children === undefined ? {} : { children: override.children })
+  }
+}
+
+/**
+ * Rewrites node ids under a fragment tree with a host prefix and substitutes `{ slot: '<name>' }`
+ * nodes.
+ */
+function instantiateFragmentNode(
+  project: IProject,
+  node: IPageNode,
+  prefix: string,
+  slots: Readonly<Record<string, IPageNode | IPartSlotOverride>> | undefined,
+  activeStack: ReadonlySet<string>,
+  recursiveRefs: IRecursiveRefs
+): IPageNode | undefined {
+  if (node.slot !== undefined) {
+    /** Caller-provided subtree or part override for this named slot. */
+    const provided = slots?.[node.slot]
+    if (provided === undefined) return undefined
+    return expandPageTree(
+      project,
+      normalizeSlotOverride(prefix, node.slot, provided),
+      activeStack,
+      recursiveRefs
+    )
+  }
+
+  /** Node id scoped under `prefix` to guarantee unique emitted `Node_*` identifiers. */
+  const scopedId = `${prefix}__${node.id}`
+
+  if (node.fragment !== undefined) {
+    const target = resolveFragmentUnit(project, node.fragment)
+    if (target !== undefined && activeStack.has(target.id)) {
+      if (!recursiveRefs.has(target.id)) recursiveRefs.set(target.id, slots)
+      return { ...node, id: scopedId, part: '' }
+    }
+    return expandFragmentUsage(project, { ...node, id: scopedId }, activeStack, recursiveRefs)
+  }
+
+  /** Expanded children with omitted optional slots filtered out. */
+  let nextChildren: IPageNode[] | undefined
+  if (node.children !== undefined && node.children.length > 0) {
+    nextChildren = []
+    for (const child of node.children) {
+      const expanded = instantiateFragmentNode(
+        project,
+        child,
+        prefix,
+        slots,
+        activeStack,
+        recursiveRefs
+      )
+      if (expanded !== undefined) nextChildren.push(expanded)
+    }
+  }
+  return {
+    ...node,
+    id: scopedId,
+    ...(nextChildren === undefined ? {} : { children: nextChildren })
+  }
+}
+
+/** Expands a node declaring `node.fragment` into its resolved root subtree (or marks recursion). */
+function expandFragmentUsage(
+  project: IProject,
+  host: IPageNode,
+  activeStack: ReadonlySet<string>,
+  recursiveRefs: IRecursiveRefs
+): IPageNode {
+  if (host.fragment === undefined) return host
+  const frag = resolveFragmentUnit(project, host.fragment)
+  if (frag === undefined) return host
+  // A recursive fragment is always rendered through its `Fragment_<id>` wrapper, so every level
+  // (the first included) shares one expansion that carries the host's slots.
+  if (activeStack.has(frag.id) || frag.definition.recursive === true) {
+    if (!recursiveRefs.has(frag.id)) recursiveRefs.set(frag.id, host.slots)
+    return { ...host, part: '' }
+  }
+  /** Active expansion stack including `frag.id` to detect recursive self-invocation cleanly. */
+  const nextStack = new Set(activeStack)
+  nextStack.add(frag.id)
+  /** Merged slots: caller's `host.slots` plus default children if `default` slot exists. */
+  const mergedSlots = host.slots
+  /** Instantiated root node of the fragment with host props merged on top. */
+  const rootExpanded = instantiateFragmentNode(
+    project,
+    frag.definition.root,
+    host.id,
+    mergedSlots,
+    nextStack,
+    recursiveRefs
+  )
+  if (rootExpanded === undefined) return host
+  return {
+    ...rootExpanded,
+    id: host.id,
+    ...(host.props === undefined && rootExpanded.props === undefined
+      ? {}
+      : { props: { ...rootExpanded.props, ...host.props } }),
+    ...(host.bind === undefined ? {} : { bind: { ...rootExpanded.bind, ...host.bind } }),
+    ...(host.on === undefined ? {} : { on: { ...rootExpanded.on, ...host.on } }),
+    ...(host.when === undefined ? {} : { when: host.when }),
+    ...(host.className === undefined ? {} : { className: host.className }),
+    ...(host.data === undefined ? {} : { data: { ...rootExpanded.data, ...host.data } }),
+    ...(host.aria === undefined ? {} : { aria: { ...rootExpanded.aria, ...host.aria } })
+  }
+}
+
+/**
+ * Expands all `fragment` usages and named `slots` across a page node tree before codegen. Also
+ * collects any recursive fragment ids encountered so `page.ts` can emit depth-safe recursive
+ * wrappers.
+ */
+export function expandPageTree(
+  project: IProject,
+  node: IPageNode,
+  activeStack: ReadonlySet<string> = new Set(),
+  recursiveRefs: IRecursiveRefs = new Map()
+): IPageNode {
+  if (node.fragment !== undefined) {
+    return expandFragmentUsage(project, node, activeStack, recursiveRefs)
+  }
+  if (node.children === undefined || node.children.length === 0) return node
+  /** Recursively expanded children list. */
+  const nextChildren: IPageNode[] = []
+  for (const child of node.children) {
+    nextChildren.push(expandPageTree(project, child, activeStack, recursiveRefs))
+  }
+  return { ...node, children: nextChildren }
+}
+
+/**
+ * Emits a depth-safe recursive fragment wrapper `Fragment_<id>` for a fragment that invokes itself
+ * (e.g. `shadcn:tree`), halting cleanly at `maxDepth` without infinite render loops.
+ */
+export function emitRecursiveFragmentWrapper(
+  fragmentId: string,
+  rootNodeId: string,
+  maxDepth = DEFAULT_FRAGMENT_MAX_DEPTH
+): string {
+  /** Safe identifier for the recursive fragment component. */
+  const fid = ident(fragmentId)
+  return [
+    `/** Depth-safe recursive fragment "${fragmentId}" (maxDepth=${maxDepth}). */`,
+    `function Fragment_${fid}(props: { readonly depth?: number; readonly item?: any; readonly itemIndex?: number }) {`,
+    `  const depth = props.depth ?? 0`,
+    `  if (depth >= ${maxDepth}) return null`,
+    `  return <FragmentDepthContext.Provider value={depth}><Node_${ident(rootNodeId)} item={props.item} itemIndex={props.itemIndex ?? 0} /></FragmentDepthContext.Provider>`,
+    '}'
+  ].join('\n')
+}
+
+/**
+ * Expands the root of recursive fragment `frag` once, as the body of its `Fragment_<id>` wrapper,
+ * with the host's slots substituted.
+ */
+export function expandRecursiveRoot(
+  project: IProject,
+  frag: IFragmentUnit,
+  wrapperRootId: string,
+  hostSlots: IHostSlots,
+  recursiveRefs: IRecursiveRefs
+): IPageNode | undefined {
+  /** Expanded body; nested self-references stay recursive refs because `frag.id` is on the stack. */
+  const body = instantiateFragmentNode(
+    project,
+    frag.definition.root,
+    wrapperRootId,
+    hostSlots,
+    new Set([frag.id]),
+    recursiveRefs
+  )
+  return body === undefined ? undefined : { ...body, id: wrapperRootId }
+}

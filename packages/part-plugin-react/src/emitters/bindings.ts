@@ -1,0 +1,188 @@
+/**
+ * Reactive bindings layer emitter (`framework/react/emitters/bindings.ts`): Resolves `store`,
+ * `derive` (with optional params), `context` (default or plugin `emit`), `resource` (built-in or
+ * plugin `emit`), `hook`, `$t`, and `$item` using hoisted selectors.
+ */
+import { createHostError, HostErrorCode } from '@migaia/part-host'
+import { isItemRef, type IBinding, type IPageNode } from '@migaia/part-host'
+import { hostErrorText } from '@migaia/part-host'
+import {
+  ensureStoreVar,
+  ident,
+  isExternalSourceStore,
+  noteDerivePageStores,
+  requireUnit,
+  resourceEmitterOf,
+  RUNTIME_BROWSER,
+  RUNTIME_CORE,
+  RUNTIME_REACT,
+  spec,
+  storeEmitterOf,
+  type ILayerEmitter,
+  type INodeEmitState,
+  type IPageEmitCtx
+} from '../layer-emitter.ts'
+import { resolveContextEmitter } from './context.ts'
+import { ensureFieldVar, ensureFormStateVar } from './form-scope-emit.ts'
+
+/**
+ * Parses a resource binding (`{ resource: 'res.op[.path]', select? }`) into resource, op, and
+ * optional field path.
+ */
+export function parseResourceBinding(binding: {
+  readonly resource: string
+  readonly select?: string
+}): {
+  readonly res: string
+  readonly op: string
+  readonly fieldPath?: string
+} {
+  /** Dot-split parts of `binding.resource`. */
+  const parts = binding.resource.split('.')
+  const res = parts[0]
+  const op = parts[1] ?? ''
+  /** Sub-path extracted from `binding.resource` beyond `res.op`. */
+  const inlinePath = parts.slice(2).join('.')
+  /** Combined field path including optional `binding.select`. */
+  const fieldPath =
+    inlinePath && binding.select
+      ? `${inlinePath}.${binding.select}`
+      : inlinePath || binding.select || undefined
+  return { res, op, fieldPath }
+}
+
+/** Emits a reactive expression reading one binding using hoisted selectors and pluggable emitters. */
+export function bindingExpr(ctx: IPageEmitCtx, state: INodeEmitState, binding: IBinding): string {
+  const reactRuntime = spec(ctx.file, RUNTIME_REACT)
+  const wiringSpec = spec(ctx.file, ctx.wiringFile)
+
+  if ('$field' in binding) {
+    /** Field handle variable of the nearest form scope. */
+    const fieldVar = ensureFieldVar(ctx, state, binding.$field)
+    return binding.select === undefined
+      ? `(${fieldVar}.value as any)`
+      : `${fieldVar}.${binding.select}`
+  }
+  if ('$form' in binding) return `${ensureFormStateVar(ctx, state)}.${binding.$form}`
+  if ('$item' in binding)
+    return binding.$item === true ? 'item' : `(item as any)?.[${JSON.stringify(binding.$item)}]`
+  if ('$route' in binding) return 'undefined'
+  if ('$env' in binding) {
+    ctx.imports.add(spec(ctx.file, RUNTIME_BROWSER), 'useEnv')
+    return `useEnv(${JSON.stringify(binding.$env)})`
+  }
+  if ('$t' in binding) {
+    state.needT = true
+    const args = binding.args ? `, ${JSON.stringify(binding.args)}` : ''
+    return `t(${JSON.stringify(binding.$t)}${args})`
+  }
+  if ('hook' in binding)
+    return binding.field
+      ? `hook_${ident(binding.hook)}?.${binding.field}`
+      : `hook_${ident(binding.hook)}`
+  if ('derive' in binding) {
+    noteDerivePageStores(ctx, binding.derive)
+    const did = ident(binding.derive)
+    ctx.imports.add(wiringSpec, `useDerive_${did}`)
+    let callExpr = `useDerive_${did}()`
+    if (binding.params !== undefined) {
+      const paramConst = `DERIVE_PARAMS_${state.name}_${state.hoisted.length}`
+      state.hoisted.push(`const ${paramConst} = ${JSON.stringify(binding.params)} as const`)
+      callExpr = `useDerive_${did}(${paramConst})`
+    }
+    return binding.select ? `(${callExpr} as any)?.[${JSON.stringify(binding.select)}]` : callExpr
+  }
+  if ('resource' in binding) {
+    const { res, op, fieldPath } = parseResourceBinding(binding)
+    const resUnit = requireUnit(ctx.project, 'resource', res)
+    const pluginEmitter = resourceEmitterOf(ctx.project, res)
+    if (pluginEmitter !== undefined && resUnit.config.kind === 'resource') {
+      return pluginEmitter.emitRead({
+        project: ctx.project,
+        unit: resUnit,
+        config: resUnit.config,
+        resourceId: res,
+        op,
+        fieldPath,
+        file: ctx.file,
+        wiringFile: ctx.wiringFile,
+        imports: ctx.imports,
+        selectors: ctx.selectors
+      })
+    }
+    ctx.imports.add(wiringSpec, `read_${ident(res)}_${ident(op)}`)
+    if (fieldPath === undefined) {
+      ctx.imports.add(reactRuntime, 'useResource')
+      return `useResource(read_${ident(res)}_${ident(op)})`
+    }
+    ctx.imports.add(reactRuntime, 'useResourceSelect')
+    ctx.imports.add(spec(ctx.file, RUNTIME_CORE), 'type ISnapshot')
+    const selName = ctx.selectors.resourceField(fieldPath)
+    return `useResourceSelect(read_${ident(res)}_${ident(op)}, ${selName})`
+  }
+  if ('context' in binding) {
+    const ctxUnit = requireUnit(ctx.project, 'context', binding.context)
+    if (ctxUnit.config.kind !== 'context' || !(binding.field in ctxUnit.config.fields)) {
+      throw createHostError(
+        HostErrorCode.CONTEXT_FIELD_NOT_FOUND,
+        hostErrorText.contextFieldNotFound(binding.context, binding.field)
+      )
+    }
+    const emitter = resolveContextEmitter(ctx.project, binding.context)
+    return emitter.emitRead({
+      ctx,
+      state,
+      unit: ctxUnit,
+      config: ctxUnit.config,
+      cid: ident(ctxUnit.id),
+      field: binding.field
+    })
+  }
+
+  const storeId = binding.store
+  const selectPath = binding.select
+  const storeVar = ensureStoreVar(ctx, state, storeId)
+  const stateType = `IState_${ident(storeId)}`
+  ctx.imports.add(wiringSpec, `type ${stateType}`)
+  const fieldSel = ctx.selectors.storeField(storeId, selectPath, stateType)
+  /**
+   * Selector actually subscribed: the hoisted field selector, or an O(1) keyed entry read when
+   * `key` is set.
+   */
+  const selName =
+    binding.key === undefined
+      ? fieldSel
+      : `(s: ${stateType}) => (${fieldSel}(s) as any)?.[String(${isItemRef(binding.key) ? bindingExpr(ctx, state, binding.key) : JSON.stringify(binding.key)})]`
+  const pluginStoreEmitter = storeEmitterOf(ctx.project, storeId)
+  if (pluginStoreEmitter !== undefined) {
+    return pluginStoreEmitter.emitSelect({
+      file: ctx.file,
+      imports: ctx.imports,
+      storeExpr: storeVar,
+      selectorExpr: selName
+    })
+  }
+  const selectHook = isExternalSourceStore(ctx.project, storeId) ? 'useExternalSelect' : 'useSelect'
+  ctx.imports.add(reactRuntime, selectHook)
+  return `${selectHook}(${storeVar}, ${selName})`
+}
+
+/** Layer emitter for `node.bind` subscriptions and dev-only `devRecord` instrumentation. */
+export const bindingsLayerEmitter: ILayerEmitter = {
+  name: 'bindings',
+  emit(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode): void {
+    for (const [prop, binding] of Object.entries(node.bind ?? {})) {
+      if ('$route' in binding) continue
+      state.lines.push(`  const ${ident(prop)} = ${bindingExpr(ctx, state, binding)}`)
+      state.props.push(`${prop}={${ident(prop)}}`)
+    }
+  },
+  afterHooks(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode): void {
+    const boundKeys = Object.keys(node.bind ?? {})
+    if (ctx.dev && boundKeys.length > 0 && !state.inTemplate) {
+      ctx.imports.add(spec(ctx.file, RUNTIME_CORE), 'devRecord')
+      const recFields = boundKeys.map((k) => `${JSON.stringify(k)}: ${ident(k)}`).join(', ')
+      state.lines.push(`  devRecord('${node.id}', { ${recFields} })`)
+    }
+  }
+}

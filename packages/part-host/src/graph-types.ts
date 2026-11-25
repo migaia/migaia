@@ -1,0 +1,90 @@
+/** Relationship graph data types and constants (`framework/graph-types.ts`). */
+
+/** Edge types in the relationship graph. */
+export type IEdgeType =
+  | 'instance-of' // page node -> part
+  | 'uses-cell' // table node -> cell part (or template part)
+  | 'uses-hook' // page node -> hook
+  | 'uses-helper' // unit -> helper
+  | 'uses-i18n' // page node -> messages namespace
+  | 'reads' // node/derive/effect/context -> store/derive/context/resource
+  | 'writes' // effect -> store, node event (set step) -> store
+  | 'calls' // effect -> resource
+  | 'handled-by' // node event -> effect
+  | 'provides' // node -> context or section-scoped store
+  | 'on-mount' // page -> effect
+  | 'raises' // effect -> errors:<id>#<code>
+  | 'handles' // page node -> errors:<id>#<code>
+
+/** Standard DOM and observer event names allowed on any node even if not listed in `part.events`. */
+export const STANDARD_DOM_EVENTS = new Set([
+  'click',
+  'dblclick',
+  'contextmenu',
+  'mousedown',
+  'mouseup',
+  'mousemove',
+  'mouseenter',
+  'mouseleave',
+  'pointerdown',
+  'pointermove',
+  'pointerup',
+  'keydown',
+  'keyup',
+  'input',
+  'change',
+  'focus',
+  'blur',
+  'submit',
+  'scroll',
+  'wheel',
+  'dragstart',
+  'dragover',
+  'dragleave',
+  'drop',
+  'dragend',
+  'touchstart',
+  'touchmove',
+  'touchend',
+  'visible',
+  'hidden',
+  'reach-end',
+  'resize',
+  'mutate',
+  'window-resize',
+  'window-scroll',
+  'media-query',
+  'outside',
+  'longpress',
+  'swipe',
+  'drag'
+])
+
+/** One edge. `label` says which prop, event or field it came from. */
+export type IEdge = {
+  readonly from: string
+  readonly to: string
+  readonly type: IEdgeType
+  readonly label?: string
+}
+
+/** Graph node. Units use `<kind>:<id>`; page nodes use `node:<page>/<node>`; pages use `page:<id>`. */
+export type IGraphNode = {
+  readonly key: string
+  readonly kind: string
+  readonly id: string
+  /** Source file of a unit, or the page file of a page node. */
+  readonly path: string
+  /** Material a unit runs (effect `run`, derive `compute`, part `component`, hook `use`). */
+  readonly material?: string
+}
+
+/** The relationship graph and any static metadata problems detected while building it. */
+export type IGraph = {
+  readonly nodes: IGraphNode[]
+  readonly edges: IEdge[]
+  readonly problems: string[]
+}
+
+/** Key of a page node. */
+export const nodeKey = (page: string, node: string): string => `node:${page}/${node}`

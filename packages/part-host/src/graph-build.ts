@@ -1,0 +1,632 @@
+/**
+ * Relationship graph builder (`framework/graph-build.ts`): Walks scanned units and page trees using
+ * O(1) Set lookups (`unit.exports`, `inScope`, `partEventSet`) and `<source>:<id>` part
+ * resolution.
+ */
+import { existsSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import type { IColumnTemplateNode } from './define.ts'
+import {
+  buildErrorCodeOwnerMap,
+  errorCodeTargetKey,
+  recordPageRouterEdges,
+  walkBehaviorRefs,
+  walkEventSteps,
+  walkStepCondition
+} from './graph-steps.ts'
+import {
+  nodeKey,
+  STANDARD_DOM_EVENTS,
+  type IEdge,
+  type IEdgeType,
+  type IGraph,
+  type IGraphNode
+} from './graph-types.ts'
+import {
+  chainOf,
+  columnsOf,
+  isBinding,
+  isI18nRef,
+  isItemRef,
+  parseStoreRead,
+  resolveHookUnit,
+  resolvePartId,
+  sectionStoresOf,
+  unitKey,
+  type IBinding,
+  type IPage,
+  type IPageNode,
+  type IProject,
+  type IUnit
+} from './scan.ts'
+import { hostErrorText } from './text.ts'
+
+/** Resolves a relative import specifier to an existing absolute file path, if present on disk. */
+function resolveLocalModule(fromDir: string, specifier: string): string | undefined {
+  if (!specifier.startsWith('.') && !specifier.startsWith('/')) return undefined
+  /** Candidate paths with and without TypeScript extensions. */
+  const candidates = [
+    resolve(fromDir, specifier),
+    resolve(fromDir, `${specifier}.ts`),
+    resolve(fromDir, `${specifier}.tsx`),
+    resolve(fromDir, specifier, 'index.ts'),
+    resolve(fromDir, specifier, 'index.tsx')
+  ]
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate
+  }
+  return undefined
+}
+
+/** Resolves a part reference and records either the resolved edge or a missing/ambiguous problem. */
+function addPartRef(
+  project: IProject,
+  edges: IEdge[],
+  problems: string[],
+  where: string,
+  from: string,
+  ref: string,
+  type: 'instance-of' | 'uses-cell',
+  label?: string
+): IUnit | undefined {
+  /** Resolution outcome for `<source>:<id>` or unqualified `<id>`. */
+  const resolved = resolvePartId(project, ref)
+  if (resolved.status === 'found') {
+    edges.push({
+      from,
+      to: unitKey('part', resolved.unit.id),
+      type,
+      ...(label === undefined ? {} : { label })
+    })
+    return resolved.unit
+  }
+  if (resolved.status === 'ambiguous') {
+    problems.push(`${where}: ${hostErrorText.ambiguousUnitId('part', ref, resolved.candidates)}`)
+    return undefined
+  }
+  problems.push(`${where}: ${hostErrorText.unitNotFound('part', ref)}`)
+  edges.push({ from, to: unitKey('part', ref), type, ...(label === undefined ? {} : { label }) })
+  return undefined
+}
+
+/** Adds an edge to a non-part unit, recording a problem when the unit does not exist. */
+function addRef(
+  project: IProject,
+  edges: IEdge[],
+  problems: string[],
+  where: string,
+  from: string,
+  kind: string,
+  id: string,
+  type: IEdgeType,
+  label?: string
+): void {
+  if (!project.units.has(unitKey(kind, id))) {
+    problems.push(`${where}: ${hostErrorText.unitNotFound(kind, id)}`)
+  }
+  edges.push({ from, to: unitKey(kind, id), type, ...(label === undefined ? {} : { label }) })
+}
+
+/** True when a value or any nested plain object/array contains a `{ "$item": ... }` reference. */
+function containsItemRef(value: unknown): boolean {
+  if (isItemRef(value)) return true
+  if (Array.isArray(value)) return value.some(containsItemRef)
+  if (value !== null && typeof value === 'object') return Object.values(value).some(containsItemRef)
+  return false
+}
+
+/** Records the graph edge for one binding (using O(1) Set lookup for `inScope`). */
+function bindEdge(
+  project: IProject,
+  binding: IBinding,
+  key: string,
+  prop: string,
+  where: string,
+  inScope: ReadonlySet<string>,
+  inTemplate: boolean,
+  edges: IEdge[],
+  problems: string[]
+): void {
+  if ('store' in binding) {
+    addRef(project, edges, problems, where, key, 'store', binding.store, 'reads', prop)
+  } else if ('derive' in binding) {
+    addRef(project, edges, problems, where, key, 'derive', binding.derive, 'reads', prop)
+  } else if ('resource' in binding) {
+    /** Resource unit id before any `.op[.progress...]` path segments. */
+    const resId = binding.resource.split('.')[0]
+    /** Human-readable edge label including optional `select` path. */
+    const label = binding.select
+      ? `${prop} ← ${binding.resource}.${binding.select}`
+      : `${prop} ← ${binding.resource}`
+    addRef(project, edges, problems, where, key, 'resource', resId, 'reads', label)
+  } else if (
+    'hook' in binding ||
+    '$route' in binding ||
+    '$env' in binding ||
+    '$field' in binding ||
+    '$form' in binding
+  ) {
+    return
+  } else if ('$t' in binding) {
+    /** Message catalog namespace. */
+    const ns = binding.$t.includes(':') ? binding.$t.split(':')[0] : 'common'
+    addRef(project, edges, problems, where, key, 'messages', ns, 'uses-i18n', prop)
+  } else if ('$item' in binding) {
+    if (!inTemplate) problems.push(`${where}: binding "${prop}" uses $item outside a template`)
+  } else {
+    if (!inScope.has(binding.context)) {
+      problems.push(`${where}: binds context "${binding.context}" but no ancestor provides it`)
+    }
+    addRef(
+      project,
+      edges,
+      problems,
+      where,
+      key,
+      'context',
+      binding.context,
+      'reads',
+      `${prop} ← ${binding.field}`
+    )
+  }
+}
+
+/** Validates a column template subtree and records `uses-cell` edges from the owning table node. */
+function walkTemplateNode(
+  project: IProject,
+  tpl: IColumnTemplateNode,
+  ownerKey: string,
+  where: string,
+  label: string,
+  edges: IEdge[],
+  problems: string[]
+): void {
+  /** Diagnostic location for this column template node. */
+  const tplWhere = `${where} › template "${tpl.id}"`
+  /** Resolved part unit for the column template node. */
+  const partUnit = addPartRef(
+    project,
+    edges,
+    problems,
+    tplWhere,
+    ownerKey,
+    tpl.part,
+    'uses-cell',
+    label
+  )
+  if (
+    (tpl.children?.length ?? 0) > 0 &&
+    partUnit?.config.kind === 'part' &&
+    partUnit.config.container !== true
+  ) {
+    problems.push(`${tplWhere}: part "${tpl.part}" does not accept children`)
+  }
+  for (const child of tpl.children ?? [])
+    walkTemplateNode(project, child, ownerKey, where, label, edges, problems)
+}
+
+/**
+ * Walks one page node; `contexts` is the ancestor context Set, `inTemplate` is true inside a list
+ * template.
+ */
+function walkNode(
+  project: IProject,
+  page: IPage,
+  node: IPageNode,
+  contexts: ReadonlySet<string>,
+  inTemplate: boolean,
+  errorOwners: ReadonlyMap<string, string>,
+  nodes: IGraphNode[],
+  edges: IEdge[],
+  problems: string[]
+): void {
+  /** Graph key of this page node. */
+  const key = nodeKey(page.id, node.id)
+  /** Human-readable diagnostic location. */
+  const where = `${page.path} › ${node.id}`
+  nodes.push({ key, kind: 'node', id: `${page.id}/${node.id}`, path: page.path })
+  /** Resolved part unit for `node.part` (skipped for pure fragment references). */
+  const partUnit =
+    node.fragment !== undefined && (!node.part || node.part.length === 0)
+      ? undefined
+      : addPartRef(project, edges, problems, where, key, node.part, 'instance-of')
+  /** Part config when resolved. */
+  const part = partUnit?.config.kind === 'part' ? partUnit.config : undefined
+  /** Ancestor context Set extended with `node.context` when provided. */
+  const inScope: ReadonlySet<string> =
+    node.context === undefined ? contexts : new Set([...contexts, node.context])
+  if (node.context !== undefined)
+    addRef(project, edges, problems, where, key, 'context', node.context, 'provides')
+  if (node.form !== undefined)
+    addRef(project, edges, problems, where, key, 'model', node.form.model, 'reads', 'form')
+  if (node.form?.values !== undefined)
+    bindEdge(
+      project,
+      node.form.values,
+      key,
+      'form.values',
+      where,
+      inScope,
+      inTemplate,
+      edges,
+      problems
+    )
+
+  for (const storeId of sectionStoresOf(node)) {
+    addRef(project, edges, problems, where, key, 'store', storeId, 'provides', 'section-store')
+  }
+  for (const h of node.hooks ?? []) {
+    const resolvedHook = resolveHookUnit(project.units, h.use)
+    addRef(
+      project,
+      edges,
+      problems,
+      where,
+      key,
+      'hook',
+      resolvedHook ? resolvedHook.id : h.use,
+      'uses-hook',
+      h.as
+    )
+    if (h.enabled !== undefined && isBinding(h.enabled)) {
+      bindEdge(
+        project,
+        h.enabled,
+        key,
+        `hook.${h.as}.enabled`,
+        where,
+        inScope,
+        inTemplate,
+        edges,
+        problems
+      )
+    }
+  }
+
+  /** Shared step-walking context for conditions, events, and behavior refs. */
+  const stepCtx = {
+    project,
+    key,
+    where,
+    inScope,
+    inTemplate,
+    errorOwners,
+    edges,
+    problems,
+    addRef,
+    bindEdge
+  }
+  if (node.when !== undefined) walkStepCondition(stepCtx, node.when, 'when')
+  if (node.boundary?.resetOn !== undefined) {
+    for (const entry of node.boundary.resetOn) {
+      if (isBinding(entry)) {
+        bindEdge(
+          project,
+          entry,
+          key,
+          'boundary.resetOn',
+          where,
+          inScope,
+          inTemplate,
+          edges,
+          problems
+        )
+      } else if (typeof entry === 'string' && entry.includes('.')) {
+        const { store, field } = parseStoreRead(entry)
+        if (project.units.has(unitKey('store', store))) {
+          addRef(
+            project,
+            edges,
+            problems,
+            where,
+            key,
+            'store',
+            store,
+            'reads',
+            `boundary.resetOn ← ${field ?? ''}`
+          )
+        }
+      }
+    }
+  }
+  if (node.template !== undefined) {
+    bindEdge(
+      project,
+      node.template.rows,
+      key,
+      'template.rows',
+      where,
+      inScope,
+      inTemplate,
+      edges,
+      problems
+    )
+  }
+
+  for (const [prop, binding] of Object.entries(node.bind ?? {})) {
+    if (part !== undefined && !(prop in part.props)) {
+      problems.push(`${where}: part "${node.part}" has no prop "${prop}"`)
+    }
+    bindEdge(project, binding, key, prop, where, inScope, inTemplate, edges, problems)
+  }
+  for (const [name, value] of Object.entries(node.aria ?? {})) {
+    if (isBinding(value))
+      bindEdge(project, value, key, `aria-${name}`, where, inScope, inTemplate, edges, problems)
+  }
+  for (const [name, value] of Object.entries(node.data ?? {})) {
+    if (isBinding(value))
+      bindEdge(project, value, key, `data-${name}`, where, inScope, inTemplate, edges, problems)
+  }
+
+  /** O(1) Set of declared part events for this node's part. */
+  const partEventSet = part ? new Set(part.events) : undefined
+  for (const [event, wiring] of Object.entries(node.on ?? {})) {
+    /** Event name stripped of optional `.native` suffix. */
+    const baseEvent = event.endsWith('.native') ? event.slice(0, -7) : event
+    /** Custom namespaced event (e.g. `studio:drop`). */
+    const isCustom = baseEvent.includes(':')
+    if (
+      partEventSet !== undefined &&
+      !partEventSet.has(baseEvent) &&
+      !STANDARD_DOM_EVENTS.has(baseEvent) &&
+      !isCustom
+    ) {
+      problems.push(`${where}: part "${node.part}" has no event "${event}"`)
+    }
+    const chain = chainOf(wiring)
+    if (chain.enabled !== undefined && isBinding(chain.enabled)) {
+      bindEdge(
+        project,
+        chain.enabled,
+        key,
+        `on.${event}.enabled`,
+        where,
+        inScope,
+        inTemplate,
+        edges,
+        problems
+      )
+    }
+    walkEventSteps(
+      { project, key, where, inScope, inTemplate, errorOwners, edges, problems, addRef, bindEdge },
+      chain.steps,
+      event
+    )
+  }
+  if (node.behavior !== undefined) {
+    walkBehaviorRefs(
+      { project, key, where, inScope, inTemplate, errorOwners, edges, problems, addRef, bindEdge },
+      node
+    )
+  }
+  if ((node.children?.length ?? 0) > 0 && part !== undefined && part.container !== true) {
+    problems.push(`${where}: part "${node.part}" does not accept children`)
+  }
+
+  /** Table column definitions when present. */
+  const cols = columnsOf(node)
+  for (let i = 0; i < cols.length; i += 1) {
+    const col = cols[i]
+    const colLabel = col.field || col.header || String(i)
+    if (col.format === 'custom' && !col.cell) {
+      problems.push(
+        `${where}: column "${colLabel}" has format "custom" but does not name a cell part`
+      )
+    }
+    if (col.cell !== undefined) {
+      const cellUnit = addPartRef(
+        project,
+        edges,
+        problems,
+        where,
+        key,
+        col.cell,
+        'uses-cell',
+        colLabel
+      )
+      if (cellUnit?.config.kind === 'part' && cellUnit.config.role !== 'cell') {
+        problems.push(
+          `${where}: column "${colLabel}" references part "${col.cell}" which does not declare role: 'cell'`
+        )
+      }
+    }
+    if (col.template !== undefined) {
+      walkTemplateNode(
+        project,
+        col.template,
+        key,
+        `${where} › column "${colLabel}"`,
+        `template:${colLabel}`,
+        edges,
+        problems
+      )
+    }
+  }
+
+  for (const [prop, value] of Object.entries(node.props ?? {})) {
+    if (isI18nRef(value)) {
+      const ns = value.$t.includes(':') ? value.$t.split(':')[0] : 'common'
+      addRef(project, edges, problems, where, key, 'messages', ns, 'uses-i18n', prop)
+    }
+    if (!inTemplate && prop !== 'columns' && containsItemRef(value)) {
+      problems.push(`${where}: prop "${prop}" uses $item outside a template`)
+    }
+  }
+  if (!inTemplate) {
+    for (const [name, value] of Object.entries(node.aria ?? {})) {
+      if (containsItemRef(value))
+        problems.push(`${where}: aria "${name}" uses $item outside a template`)
+    }
+  }
+
+  /** Whether child nodes execute inside a list template scope. */
+  const childInTemplate = inTemplate || node.template !== undefined
+  for (const child of node.children ?? []) {
+    walkNode(project, page, child, inScope, childInTemplate, errorOwners, nodes, edges, problems)
+  }
+}
+
+/**
+ * Builds the graph and records metadata problems (unknown/ambiguous ids, props, events, missing
+ * context).
+ */
+export function buildGraph(project: IProject): IGraph {
+  /** Collected graph nodes. */
+  const nodes: IGraphNode[] = []
+  /** Collected graph edges. */
+  const edges: IEdge[] = []
+  /** Collected metadata problems. */
+  const problems: string[] = []
+  /** File-path-to-helper lookup map for recording `uses-helper` edges in O(1). */
+  const helperByFile = new Map<string, IUnit>()
+  /** O(1) map from declared application error code -> owning `errors:<id>` graph key. */
+  const errorOwners = buildErrorCodeOwnerMap(project)
+
+  for (const unit of project.units.values()) {
+    if (unit.kind === 'helper') helperByFile.set(resolve(unit.file), unit)
+  }
+
+  for (const unit of project.units.values()) {
+    const c = unit.config
+    /** Primary material export name for this unit kind. */
+    const material =
+      c.kind === 'effect'
+        ? c.run
+        : c.kind === 'derive'
+          ? c.compute
+          : c.kind === 'part' || c.kind === 'layout'
+            ? c.component
+            : c.kind === 'hook'
+              ? c.use
+              : c.kind === 'messages'
+                ? c.catalogs
+                : undefined
+    if (material !== undefined && !unit.exports.has(material)) {
+      problems.push(
+        `${unit.path}: config names material "${material}" but the module does not export it`
+      )
+    }
+    if (c.kind === 'store') {
+      if (c.emit !== undefined && c.source !== undefined)
+        problems.push(hostErrorText.storeConflictEmitSource(unit.path))
+      if (c.source !== undefined) {
+        if (!unit.exports.has(c.source))
+          problems.push(
+            `${unit.path}: store config names source "${c.source}" which is not exported`
+          )
+      } else if (c.initial === undefined || !unit.exports.has(c.initial)) {
+        problems.push(
+          `${unit.path}: store config names initial "${c.initial ?? ''}" which is not exported`
+        )
+      }
+      if (c.reducer !== undefined && !unit.exports.has(c.reducer)) {
+        problems.push(
+          `${unit.path}: store config names reducer "${c.reducer}" which is not exported`
+        )
+      }
+    }
+    if (c.kind === 'model') {
+      if (c.validate !== undefined && !unit.exports.has(c.validate)) {
+        problems.push(
+          `${unit.path}: model config names validate "${c.validate}" which is not exported`
+        )
+      }
+      for (const [fieldName, fieldSpec] of Object.entries(c.fields)) {
+        if (fieldSpec.validator !== undefined && !unit.exports.has(fieldSpec.validator)) {
+          problems.push(
+            `${unit.path}: model field "${fieldName}" names validator "${fieldSpec.validator}" which is not exported`
+          )
+        }
+      }
+    }
+    if (c.kind === 'helper' && c.exports !== undefined) {
+      for (const exp of c.exports) {
+        if (!unit.exports.has(exp))
+          problems.push(`${unit.path}: helper config names export "${exp}" which is not exported`)
+      }
+    }
+    /** Graph key of this unit. */
+    const fromKey = unitKey(unit.kind, unit.id)
+    nodes.push({
+      key: fromKey,
+      kind: unit.kind,
+      id: unit.id,
+      path: unit.path,
+      ...(material ? { material } : {})
+    })
+
+    if (c.kind === 'derive') {
+      for (const entry of c.reads) {
+        const { store, field } = parseStoreRead(entry)
+        addRef(project, edges, problems, unit.path, fromKey, 'store', store, 'reads', field)
+      }
+    }
+    if (c.kind === 'effect') {
+      for (const s of c.reads)
+        addRef(project, edges, problems, unit.path, fromKey, 'store', s, 'reads')
+      for (const s of c.writes)
+        addRef(project, edges, problems, unit.path, fromKey, 'store', s, 'writes')
+      for (const r of c.resources)
+        addRef(project, edges, problems, unit.path, fromKey, 'resource', r, 'calls')
+      for (const code of c.raises ?? []) {
+        edges.push({
+          from: fromKey,
+          to: errorCodeTargetKey(errorOwners, code),
+          type: 'raises',
+          label: code
+        })
+      }
+    }
+    if (c.kind === 'errors') {
+      for (const code of Object.keys(c.codes)) {
+        nodes.push({
+          key: `${fromKey}#${code}`,
+          kind: 'error-code',
+          id: `${unit.id}#${code}`,
+          path: unit.path
+        })
+      }
+    }
+    if (c.kind === 'context') {
+      for (const [field, src] of Object.entries(c.fields)) {
+        addRef(project, edges, problems, unit.path, fromKey, 'store', src.store, 'reads', field)
+      }
+    }
+    if (c.kind === 'resource') {
+      for (const [op, fn] of Object.entries(c.operations)) {
+        if (!unit.exports.has(fn))
+          problems.push(`${unit.path}: operation "${op}" names "${fn}" which is not exported`)
+      }
+    }
+
+    /** Record edges to any declared `helper` unit imported at runtime. */
+    const unitDir = dirname(unit.file)
+    for (const specifier of unit.runtimeImports) {
+      const targetFile = resolveLocalModule(unitDir, specifier)
+      if (targetFile === undefined) continue
+      const helper = helperByFile.get(targetFile)
+      if (helper !== undefined)
+        edges.push({ from: fromKey, to: unitKey('helper', helper.id), type: 'uses-helper' })
+    }
+  }
+
+  /** Empty context scope set reused for top-level page roots. */
+  const emptyScope: ReadonlySet<string> = new Set()
+  for (const page of project.pages) {
+    nodes.push({ key: `page:${page.id}`, kind: 'page', id: page.id, path: page.path })
+    if (page.onMount !== undefined)
+      addRef(
+        project,
+        edges,
+        problems,
+        page.path,
+        `page:${page.id}`,
+        'effect',
+        page.onMount,
+        'on-mount'
+      )
+    recordPageRouterEdges(project, page, edges)
+    walkNode(project, page, page.root, emptyScope, false, errorOwners, nodes, edges, problems)
+  }
+  return { nodes, edges, problems }
+}

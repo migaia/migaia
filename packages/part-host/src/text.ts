@@ -1,0 +1,164 @@
+/**
+ * Canonical error and diagnostic text factories for the framework host toolchain (`part.host`):
+ * scanner, static reader, graph builder, contract checker, config rewriter, and code generator.
+ */
+
+/** Canonical error and diagnostic text factories owned by `part.host`. */
+export const hostErrorText = {
+  /**
+   * Thrown when form metadata (`field`, `$field`, `$form`, `submitForm`) on `nodeId` cannot reach a
+   * form scope.
+   */
+  formScopeMissing(nodeId: string, detail: string): string {
+    return `node "${nodeId}": ${detail}`
+  },
+  /** Thrown when oxc-parser reports a syntax error in a unit or config file. */
+  parseFailed(file: string, detail: string): string {
+    return `${file}: parse error: ${detail}`
+  },
+  /** Thrown when a unit default export config is not a plain JSON-compatible literal. */
+  configNotLiteral(file: string): string {
+    return `${file}: default export config must be a plain literal; edit this config in the IDE`
+  },
+  /** Thrown when a unit module's default export does not call its required `defineXXX(...)` factory. */
+  invalidDefaultExport(relPath: string, expectedCallee: string): string {
+    return `${relPath}: default export must be ${expectedCallee}(...)`
+  },
+  /** Thrown or reported when metadata references a unit id that does not exist. */
+  unitNotFound(kind: string, id: string): string {
+    return `unknown ${kind} "${id}"`
+  },
+  /** Thrown or reported when an unqualified part id matches multiple libraries or plugins. */
+  ambiguousUnitId(kind: string, id: string, candidates: readonly string[]): string {
+    return `ambiguous ${kind} "${id}" (matches ${candidates.join(', ')}); qualify with <source>:<id>`
+  },
+  /** Thrown when a binding references a field not declared on a context unit. */
+  contextFieldNotFound(contextId: string, field: string): string {
+    return `context "${contextId}" has no field "${field}"`
+  },
+  /** Thrown when code generation is invoked with unresolved metadata graph problems. */
+  metadataProblems(problems: readonly string[]): string {
+    return `metadata problems:\n  ${problems.join('\n  ')}`
+  },
+  /** Thrown when creating a new unit file that already exists on disk. */
+  unitExists(file: string): string {
+    return `unit already exists at "${file}"`
+  },
+  /** Thrown when a plugin listed in `part.config.ts` cannot be located on disk. */
+  pluginNotFound(entry: string, projectRoot: string): string {
+    return `plugin "${entry}" referenced by "${projectRoot}" was not found`
+  },
+  /** Thrown when `plugin.json` cannot be parsed or lacks valid fields. */
+  pluginManifestInvalid(file: string): string {
+    return `${file}: invalid plugin manifest`
+  },
+  /** Thrown when a plugin `entry` module fails to load or does not export an `IPartPlugin`. */
+  pluginEntryInvalid(file: string): string {
+    return `${file}: plugin entry must default-export a valid IPartPlugin object`
+  },
+  /** Reported when config references an unregistered `http`, `router`, or `emit` extension name. */
+  unknownPluginExtension(kind: string, name: string, available: readonly string[]): string {
+    const suffix =
+      available.length > 0 ? ` (registered: ${available.join(', ')})` : ' (none registered)'
+    return `unknown ${kind} "${name}"${suffix}`
+  },
+  /**
+   * Reported when a file under `framework/` imports a disallowed external package or `plugins/`
+   * path.
+   */
+  frameworkImportForbidden(specifier: string): string {
+    return `framework module cannot import "${specifier}" (only react, react-dom, oxc-parser, node:*, and type-only vite in vite-*.ts are allowed)`
+  },
+  /** Thrown when `part.config.ts` does not default-export a plain object literal. */
+  invalidProjectConfig(file: string): string {
+    return `${file}: part.config.ts must default-export a plain config object`
+  },
+  /** Reported when a store declares both `emit` and `source`. */
+  storeConflictEmitSource(storePath: string): string {
+    return `${storePath}: store cannot declare both "emit" and "source"`
+  },
+  /**
+   * Reported when a store's `source` export does not expose `getState`, `setState`, and
+   * `subscribe`.
+   */
+  storeSourceInvalid(exportName: string, missing: readonly string[]): string {
+    return `store source "${exportName}" must expose getState, setState, and subscribe (missing: ${missing.join(', ')})`
+  },
+  /** Reported when a unit makes a runtime import to a local file that is not a declared unit. */
+  hiddenRuntimeImport(specifier: string): string {
+    return `runtime import "${specifier}" targets a file that is not a declared unit (use import type for types or register it as a unit)`
+  },
+  /** Reported when an app unit imports editor-only runtime code from `framework/studio/`. */
+  studioRuntimeForbidden(specifier: string): string {
+    return `app unit cannot import editor-only runtime "${specifier}" from framework/studio/`
+  },
+  /** Reported when a `.ts`/`.tsx` source file exceeds the maximum allowed code-line count. */
+  fileTooLong(codeLines: number, maxLines: number): string {
+    return `file has ${codeLines} code lines (max ${maxLines})`
+  },
+  /** Reported when a function or method exceeds the maximum allowed code-line count. */
+  functionTooLong(name: string, codeLines: number, maxLines: number): string {
+    return `function "${name}" has ${codeLines} code lines (max ${maxLines})`
+  },
+  /** Reported when a `.tsx` file declares more than one top-level React component. */
+  tooManyComponents(names: readonly string[]): string {
+    return `TSX file declares ${names.length} React components (${names.join(', ')}); max 1 component per .tsx file`
+  },
+  /** Reported when a `transaction` step references an external `source` store that cannot roll back. */
+  transactionExternalStore(storeId: string): string {
+    return `transaction cannot include external "source" store "${storeId}" because external stores cannot roll back`
+  },
+  /** Reported when two plugins register duplicate emitter names or qualified part ids. */
+  pluginConflict(
+    kind: string,
+    id: string,
+    existingPlugin: string,
+    conflictingPlugin: string
+  ): string {
+    return `plugin conflict on ${kind} "${id}": registered by both "${existingPlugin}" and "${conflictingPlugin}"`
+  },
+  /** Reported when a model schema fails the Standard Schema / adapter contract. */
+  invalidModelSchema(schemaExport: string, detail: string): string {
+    return `model schema "${schemaExport}" is invalid: ${detail}`
+  },
+  /** Reported when a node passes an undeclared slot name to a fragment. */
+  unknownSlot(fragmentId: string, slotName: string): string {
+    return `fragment "${fragmentId}" does not declare slot "${slotName}"`
+  },
+  /** Reported when a node omits a required named slot on a fragment. */
+  missingRequiredSlot(fragmentId: string, slotName: string): string {
+    return `fragment "${fragmentId}" requires slot "${slotName}"`
+  },
+  /** Thrown when a declared library directory cannot be located on disk. */
+  libraryNotFound(alias: string, resolvedDir: string): string {
+    return `library "${alias}" directory not found at "${resolvedDir}"`
+  },
+  /** Thrown when `part.libs.lock.json` fails JSON parsing or schema checks. */
+  libraryLockInvalid(file: string, detail: string): string {
+    return `${file}: invalid library lock file (${detail})`
+  },
+  /** Thrown when an edit command or payload is invalid. */
+  editInvalidCommand(command: string, detail: string): string {
+    return `edit command "${command}": ${detail}`
+  },
+  /** Thrown when an edit command cannot locate its target page, node, or unit. */
+  editTargetNotFound(kind: string, id: string): string {
+    return `edit target ${kind} "${id}" not found`
+  },
+  /** Thrown when a preset spec or lock file is missing or invalid. */
+  presetInvalid(pathOrId: string, detail: string): string {
+    return `preset "${pathOrId}": ${detail}`
+  },
+  /** Thrown when `initProjectFromPreset` fails at any step after rolling back targetDir. */
+  presetInitFailed(step: string, targetDir: string, detail: string): string {
+    return `preset init failed at step "${step}" for "${targetDir}" (rolled back): ${detail}`
+  },
+  /** Thrown when `initProjectFromPreset` receives an existing or disallowed target directory. */
+  presetTargetInvalid(targetDir: string, detail: string): string {
+    return `preset target "${targetDir}": ${detail}`
+  },
+  /** Thrown when `executeMcpTool` receives an unregistered tool name. */
+  mcpInvalidTool(name: string): string {
+    return `unknown MCP tool "${name}"`
+  }
+} as const

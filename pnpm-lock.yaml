@@ -676,9 +676,9 @@ importers:
 
   packages/part-host:
     dependencies:
-      '@migaia/plugin-host':
+      '@migaia/part-runtime':
         specifier: workspace:^
-        version: link:../plugin-host
+        version: link:../part-runtime
       '@migaia/utils':
         specifier: workspace:^
         version: link:../utils
@@ -845,19 +845,19 @@ importers:
 
   packages/part-plugin-dom:
     dependencies:
-      '@migaia/part-contract':
-        specifier: workspace:^
-        version: link:../part-contract
       '@migaia/part-host':
         specifier: workspace:^
         version: link:../part-host
-      '@migaia/plugin-host':
+      '@migaia/part-runtime':
         specifier: workspace:^
-        version: link:../plugin-host
+        version: link:../part-runtime
       '@migaia/utils':
         specifier: workspace:^
         version: link:../utils
     devDependencies:
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.2.18
       '@vitest/browser':
         specifier: 4.1.12
         version: 4.1.12(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.0))(vitest@4.1.12)
@@ -870,6 +870,9 @@ importers:
       playwright:
         specifier: 1.62.1
         version: 1.62.1
+      react:
+        specifier: ^19.0.0
+        version: 19.2.7
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1084,12 +1087,12 @@ importers:
       '@migaia/part-host':
         specifier: workspace:^
         version: link:../part-host
+      '@migaia/part-plugin-dom':
+        specifier: workspace:^
+        version: link:../part-plugin-dom
       '@migaia/part-runtime':
         specifier: workspace:^
         version: link:../part-runtime
-      '@migaia/plugin-host':
-        specifier: workspace:^
-        version: link:../plugin-host
       '@migaia/utils':
         specifier: workspace:^
         version: link:../utils

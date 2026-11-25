@@ -184,7 +184,7 @@ export const collectErrorRegistry = (root = repositoryRoot) => {
    * cross a closing `*\/`, so a file header comment can never be attributed to a later code.
    */
   const entryPattern =
-    /(?:\/\*\*((?:(?!\*\/)[\s\S])*?)\*\/\s*)?([A-Za-z][A-Za-z0-9]*)\s*:\s*'([A-Z][A-Z0-9_]*)'/g
+    /(?:\/\*\*((?:(?!\*\/)[\s\S])*?)\*\/\s*)?([A-Za-z][A-Za-z0-9_]*)\s*:\s*'([A-Z][A-Z0-9_]*)'/g
   for (const file of files) {
     const text = readFileSync(file, 'utf8')
     /** Re-exports and empty tables own no codes and therefore need no source declaration. */

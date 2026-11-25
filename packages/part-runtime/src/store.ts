@@ -1,399 +1,331 @@
 /**
- * Reactive store primitive with pluggable external store engine (`IStoreEngine`), scope reset,
- * versioned persistence (`local`/`session`), and structural-sharing `patch`.
+ * Core state runtime: built-in `Store` (with reducer `dispatch` + dev payload checks, State R3),
+ * structural-sharing `applyStatePatch` (State R4), and direct external `source` store helpers.
  */
+import type { IStoreHandle } from './types.ts'
+import { CoreErrorCode, createCoreError, reportError } from './error-code.ts'
+import { applyStatePatch, type IStatePatchOp } from './patch.ts'
+import { coreErrorText } from './text.ts'
 
-import { immutableSnapshot, isPlainObject } from '@migaia/utils/object'
+export { applyStatePatch, type IStatePatchOp }
 
-/** Persistence configuration for a generated store. */
-export type IStorePersistOptions = {
-  readonly key: string
+/** Persistence target of a built-in store. */
+export type IPersist = {
   readonly storage: 'local' | 'session'
+  readonly key: string
   readonly version: number
 }
 
-/** External store engine adapter (Zustand, Jotai, Redux, or custom reactive backend). */
-export type IStoreEngine<S> = {
-  get(): S
-  set(next: S): void
+/** Action dispatched to a reducer-backed store (State R3). */
+export type IStoreAction<P = unknown> = {
+  readonly type: string
+  readonly payload?: P
+}
+
+/** Pure state transition function `(state, action) => nextState` (State R3). */
+export type IStoreReducer<S> = (state: S, action: IStoreAction) => S
+
+/** Extended constructor options for a built-in `Store`. */
+export type IStoreOptions<S> = {
+  readonly persist?: IPersist
+  readonly reducer?: IStoreReducer<S>
+  /** Allowed payload keys per action type, validated in dev mode on `dispatch`. */
+  readonly actions?: Readonly<Record<string, readonly string[]>>
+}
+
+/**
+ * Minimal contract required by an external `source` store (bound directly without a `Store`
+ * wrapper).
+ */
+export type IExternalStore<S> = {
+  getState(): S
+  setState(next: S | ((current: S) => S)): void
   subscribe(listener: () => void): () => void
 }
 
-/** Built-in interchangeable store engine names supported in metadata. */
-export type IStoreEngineKind = 'builtin' | 'zustand' | 'jotai'
-
-/** Minimal `zustand/vanilla` store handle shape (`StoreApi<S>`). */
-export type IZustandStoreLike<S> = {
-  getState(): S
-  setState(partial: S | ((state: S) => S), replace?: boolean): void
-  subscribe(listener: (state: S, prevState: S) => void): () => void
+/** Storage area of a persistence target; undefined outside the browser. */
+function storageArea(persist: IPersist): Storage | undefined {
+  if (typeof window === 'undefined') return undefined
+  return persist.storage === 'local' ? window.localStorage : window.sessionStorage
 }
 
-/** Minimal `zustand/vanilla` `createStore` factory signature. */
-export type IZustandCreateStore = <S>(
-  initializer: (set: (partial: S | ((state: S) => S), replace?: boolean) => void, get: () => S) => S
-) => IZustandStoreLike<S>
-
-/** Minimal Jotai primitive atom descriptor shape. */
-export type IJotaiAtomLike<S> = {
-  readonly init?: S
+/**
+ * Restores persisted state when version matches. Reports `STATE_PERSIST_INVALID` via the runtime
+ * error hook if the stored payload is corrupt, then falls back to `initial`.
+ */
+function restore<S>(initial: S, persist: IPersist | undefined): S {
+  if (!persist) return initial
+  /** Raw serialized string fetched from Web Storage. */
+  let raw: string | null | undefined
+  try {
+    raw = storageArea(persist)?.getItem(persist.key)
+  } catch (error) {
+    reportError(
+      createCoreError(
+        CoreErrorCode.STATE_PERSIST_INVALID,
+        coreErrorText.persistInvalid(persist.key),
+        error
+      )
+    )
+    return initial
+  }
+  if (!raw) return initial
+  try {
+    /** Parsed persisted wrapper object `{ v, s }`. */
+    const saved = JSON.parse(raw) as unknown
+    if (
+      saved === null ||
+      typeof saved !== 'object' ||
+      !('v' in saved) ||
+      typeof (saved as { v: unknown }).v !== 'number' ||
+      !('s' in saved)
+    ) {
+      reportError(
+        createCoreError(
+          CoreErrorCode.STATE_PERSIST_INVALID,
+          coreErrorText.persistInvalid(persist.key)
+        )
+      )
+      return initial
+    }
+    /** Typed persisted envelope. */
+    const envelope = saved as { readonly v: number; readonly s: S }
+    return envelope.v === persist.version ? envelope.s : initial
+  } catch (error) {
+    reportError(
+      createCoreError(
+        CoreErrorCode.STATE_PERSIST_INVALID,
+        coreErrorText.persistInvalid(persist.key),
+        error
+      )
+    )
+    return initial
+  }
 }
 
-/** Minimal Jotai store handle shape (`createStore()` return value). */
-export type IJotaiStoreLike = {
-  get<T>(atom: IJotaiAtomLike<T>): T
-  set<T>(atom: IJotaiAtomLike<T>, value: T): void
-  sub<T>(atom: IJotaiAtomLike<T>, listener: () => void): () => void
+/** Writes a versioned value to Web Storage; reports write errors while keeping in-memory state. */
+function save(persist: IPersist, state: unknown): void {
+  try {
+    storageArea(persist)?.setItem(persist.key, JSON.stringify({ v: persist.version, s: state }))
+  } catch (error) {
+    reportError(
+      createCoreError(
+        CoreErrorCode.STATE_PERSIST_WRITE_FAILED,
+        coreErrorText.persistWriteFailed(persist.key),
+        error
+      )
+    )
+  }
 }
 
-/** Minimal Jotai factory pair (`atom` + `createStore`). */
-export type IJotaiFactory = {
-  readonly atom: <T>(initialValue: T) => IJotaiAtomLike<T>
-  readonly createStore: () => IJotaiStoreLike
+/** Returns true when `arg` is a legacy `IPersist` descriptor rather than `IStoreOptions`. */
+function isPersistArg<S>(arg: IPersist | IStoreOptions<S> | undefined): arg is IPersist {
+  return arg !== undefined && 'storage' in arg && 'key' in arg
 }
 
-/** Spec-compliant vanilla Zustand store used when no external `zustand/vanilla` factory is passed. */
-class ZustandVanillaStore<S> implements IZustandStoreLike<S> {
-  /** Current state snapshot. */
+/** Builds an O(1) allowed-key lookup map per action type from `actions` config. */
+function buildActionKeyMap(
+  actions: Readonly<Record<string, readonly string[]>> | undefined
+): ReadonlyMap<string, ReadonlySet<string>> | undefined {
+  if (actions === undefined) return undefined
+  /** Action type -> Set of allowed payload property names. */
+  const map = new Map<string, ReadonlySet<string>>()
+  for (const [type, keys] of Object.entries(actions)) {
+    map.set(type, new Set(keys))
+  }
+  return map
+}
+
+/** Validates dispatched action type and payload keys in dev mode (throws coded error on mismatch). */
+function validateDevAction(
+  actionMap: ReadonlyMap<string, ReadonlySet<string>> | undefined,
+  action: IStoreAction
+): void {
+  if (actionMap === undefined) return
+  /** Build-time Vite environment metadata when available. */
+  const env = (import.meta as { readonly env?: { readonly PROD?: boolean } }).env
+  if (env?.PROD) return
+  /** Allowed payload keys declared for `action.type`. */
+  const allowed = actionMap.get(action.type)
+  if (allowed === undefined) {
+    throw createCoreError(
+      CoreErrorCode.STORE_DISPATCH_INVALID,
+      coreErrorText.storeDispatchInvalid(`unknown action type "${action.type}"`)
+    )
+  }
+  if (action.payload === undefined || action.payload === null || typeof action.payload !== 'object')
+    return
+  for (const key of Object.keys(action.payload as Record<string, unknown>)) {
+    if (!allowed.has(key)) {
+      throw createCoreError(
+        CoreErrorCode.STORE_DISPATCH_INVALID,
+        coreErrorText.storeDispatchInvalid(
+          `unexpected payload key "${key}" for action "${action.type}"`
+        )
+      )
+    }
+  }
+}
+
+/** Built-in store holding state, optional persistence, patch, reducer `dispatch`, and subscribers. */
+export class Store<S> implements IStoreHandle<S> {
+  /** Current authoritative state snapshot. */
   #state: S
-  /** Active Zustand-style listeners receiving `(state, prevState)`. */
-  readonly #listeners = new Set<(state: S, prevState: S) => void>()
+  /** Initial state snapshot used by `reset`. */
+  readonly #initial: S
+  /** Optional persistence descriptor for localStorage or sessionStorage. */
+  readonly #persist: IPersist | undefined
+  /** Optional pure reducer function for `dispatch` (State R3). */
+  readonly #reducer: IStoreReducer<S> | undefined
+  /** Optional O(1) map of allowed payload keys per action type for dev validation. */
+  readonly #actionKeys: ReadonlyMap<string, ReadonlySet<string>> | undefined
+  /** Active subscriber callbacks notified synchronously after state changes. */
+  readonly #listeners = new Set<() => void>()
+  /**
+   * Nesting depth of active `beginBatch()` transaction scopes (`> 0` suppresses intermediate
+   * notifies).
+   */
+  #batchDepth = 0
+  /** Whether state changed at least once while inside a batched transaction scope. */
+  #dirtyInBatch = false
+  /** Baseline state snapshot captured when the outermost batch began. */
+  #batchInitial: S | undefined
 
-  /** Creates a vanilla Zustand store with an initial snapshot. */
-  constructor(initial: S) {
-    this.#state = initial
+  /** Creates a built-in store with optional persistence, reducer, and action payload schema. */
+  constructor(initial: S, persistOrOptions?: IPersist | IStoreOptions<S>) {
+    this.#initial = initial
+    if (isPersistArg(persistOrOptions)) {
+      this.#persist = persistOrOptions
+      this.#reducer = undefined
+      this.#actionKeys = undefined
+    } else {
+      this.#persist = persistOrOptions?.persist
+      this.#reducer = persistOrOptions?.reducer
+      this.#actionKeys = buildActionKeyMap(persistOrOptions?.actions)
+    }
+    this.#state = restore(initial, this.#persist)
   }
 
   /** Returns the current state snapshot. */
-  getState(): S {
+  get(): S {
     return this.#state
   }
 
-  /** Replaces or merges the next state and notifies listeners on `Object.is` change. */
-  setState(partial: S | ((state: S) => S), replace?: boolean): void {
-    /** Previous snapshot before mutation. */
-    const prev = this.#state
-    /** Resolved next value from updater function or object. */
-    const resolved = typeof partial === 'function' ? (partial as (state: S) => S)(prev) : partial
-    /** Next state respecting Zustand `replace` semantics. */
-    const next =
-      replace || !isPlainObject(prev) || !isPlainObject(resolved)
-        ? resolved
-        : ({ ...(prev as Record<string, unknown>), ...(resolved as Record<string, unknown>) } as S)
-    if (Object.is(next, prev)) return
+  /** Starts a batched transaction scope, returning the current snapshot for rollback. */
+  beginBatch(): S {
+    if (this.#batchDepth === 0) {
+      this.#batchInitial = this.#state
+      this.#dirtyInBatch = false
+    }
+    this.#batchDepth += 1
+    return this.#state
+  }
+
+  /** Commits the active transaction scope, emitting EXACTLY ONE notification if state changed. */
+  commitBatch(): void {
+    if (this.#batchDepth === 0) return
+    this.#batchDepth -= 1
+    if (this.#batchDepth > 0) return
+    /** True when the final committed state differs from the pre-batch baseline. */
+    const changed = this.#dirtyInBatch && !Object.is(this.#state, this.#batchInitial)
+    this.#dirtyInBatch = false
+    this.#batchInitial = undefined
+    if (!changed) return
+    if (this.#persist) save(this.#persist, this.#state)
+    for (const listener of this.#listeners) listener()
+  }
+
+  /** Rolls back state to `snapshot` without emitting any notifications for aborted mutations. */
+  rollbackBatch(snapshot: S): void {
+    this.#state = snapshot
+    if (this.#batchDepth > 0) this.#batchDepth -= 1
+    if (this.#batchDepth === 0) {
+      this.#dirtyInBatch = false
+      this.#batchInitial = undefined
+    }
+  }
+
+  /** Replaces state, persists when configured, and notifies subscribers when the value changed. */
+  set(next: S): void {
+    if (Object.is(next, this.#state)) return
     this.#state = next
-    for (const listener of this.#listeners) listener(next, prev)
-  }
-
-  /** Subscribes a listener and returns an unsubscribe disposer. */
-  subscribe(listener: (state: S, prevState: S) => void): () => void {
-    this.#listeners.add(listener)
-    return () => {
-      this.#listeners.delete(listener)
+    if (this.#batchDepth > 0) {
+      this.#dirtyInBatch = true
+      return
     }
-  }
-}
-
-/** `IStoreEngine<S>` adapter backed by a Zustand vanilla store. */
-class ZustandStoreEngine<S> implements IStoreEngine<S> {
-  /** Underlying Zustand `StoreApi<S>`. */
-  readonly #api: IZustandStoreLike<S>
-
-  /** Wraps a `zustand/vanilla` store handle. */
-  constructor(api: IZustandStoreLike<S>) {
-    this.#api = api
+    if (this.#persist) save(this.#persist, next)
+    for (const listener of this.#listeners) listener()
   }
 
-  /** Reads the current state snapshot from Zustand. */
-  get(): S {
-    return this.#api.getState()
-  }
-
-  /** Replaces the Zustand state snapshot when `Object.is` unequal. */
-  set(next: S): void {
-    if (Object.is(this.#api.getState(), next)) return
-    this.#api.setState(next, true)
-  }
-
-  /** Subscribes to Zustand state transitions. */
-  subscribe(listener: () => void): () => void {
-    return this.#api.subscribe(() => {
-      listener()
-    })
-  }
-}
-
-/** Spec-compliant vanilla Jotai store used when no external `jotai` factory is passed. */
-class JotaiVanillaStore implements IJotaiStoreLike {
-  /** Atom value map keyed by atom object identity. */
-  readonly #values = new WeakMap<object, unknown>()
-  /** Atom subscriber sets keyed by atom object identity. */
-  readonly #listeners = new WeakMap<object, Set<() => void>>()
-
-  /** Reads an atom's current value or its initial value. */
-  get<T>(atom: IJotaiAtomLike<T>): T {
-    return this.#values.has(atom) ? (this.#values.get(atom) as T) : (atom.init as T)
-  }
-
-  /** Writes a new atom value and notifies subscribers on `Object.is` change. */
-  set<T>(atom: IJotaiAtomLike<T>, value: T): void {
-    /** Previous atom value. */
-    const prev = this.get(atom)
-    if (Object.is(prev, value)) return
-    this.#values.set(atom, value)
-    /** Subscribers attached to this atom. */
-    const subs = this.#listeners.get(atom)
-    if (!subs) return
-    for (const listener of subs) listener()
-  }
-
-  /** Subscribes to updates of one atom and returns an unsubscribe disposer. */
-  sub<T>(atom: IJotaiAtomLike<T>, listener: () => void): () => void {
-    /** Existing subscriber set for this atom. */
-    let subs = this.#listeners.get(atom)
-    if (!subs) {
-      subs = new Set()
-      this.#listeners.set(atom, subs)
-    }
-    subs.add(listener)
-    return () => {
-      subs.delete(listener)
-    }
-  }
-}
-
-/** `IStoreEngine<S>` adapter backed by a Jotai store + primitive atom. */
-class JotaiStoreEngine<S> implements IStoreEngine<S> {
-  /** Underlying Jotai store handle. */
-  readonly #store: IJotaiStoreLike
-  /** Primitive atom holding the state snapshot. */
-  readonly #atom: IJotaiAtomLike<S>
-
-  /** Wraps a Jotai store and primitive atom. */
-  constructor(store: IJotaiStoreLike, atom: IJotaiAtomLike<S>) {
-    this.#store = store
-    this.#atom = atom
-  }
-
-  /** Reads the atom value from the Jotai store. */
-  get(): S {
-    return this.#store.get(this.#atom)
-  }
-
-  /** Writes the next state snapshot into the Jotai atom when `Object.is` unequal. */
-  set(next: S): void {
-    if (Object.is(this.#store.get(this.#atom), next)) return
-    this.#store.set(this.#atom, next)
-  }
-
-  /** Subscribes to Jotai atom updates. */
-  subscribe(listener: () => void): () => void {
-    return this.#store.sub(this.#atom, listener)
-  }
-}
-
-/**
- * Creates a Zustand-backed `IStoreEngine<S>` with zero behavioral divergence from `Store`. Uses
- * `zustandFactory` (`zustand/vanilla` `createStore`) when supplied, or the built-in spec-compliant
- * vanilla Zustand engine otherwise.
- */
-export function createZustandStoreEngine<S>(
-  initial: S,
-  zustandFactory?: IZustandCreateStore
-): IStoreEngine<S> {
-  /** Deep-cloned initial state snapshot. */
-  const snapshot = immutableSnapshot(initial)
-  /** Underlying Zustand store handle. */
-  const api = zustandFactory ? zustandFactory(() => snapshot) : new ZustandVanillaStore(snapshot)
-  return new ZustandStoreEngine(api)
-}
-
-/**
- * Creates a Jotai-backed `IStoreEngine<S>` with zero behavioral divergence from `Store`. Uses
- * `jotaiFactory` (`{ atom, createStore }` from `jotai`) when supplied, or the built-in
- * spec-compliant Jotai atom store otherwise.
- */
-export function createJotaiStoreEngine<S>(
-  initial: S,
-  jotaiFactory?: IJotaiFactory
-): IStoreEngine<S> {
-  /** Deep-cloned initial state snapshot. */
-  const snapshot = immutableSnapshot(initial)
-  /** Primitive atom seeded with the initial snapshot. */
-  const atom = jotaiFactory
-    ? jotaiFactory.atom(snapshot)
-    : ({ init: snapshot } as IJotaiAtomLike<S>)
-  /** Underlying Jotai store instance. */
-  const store = jotaiFactory ? jotaiFactory.createStore() : new JotaiVanillaStore()
-  return new JotaiStoreEngine(store, atom)
-}
-
-/** Creates an interchangeable `IStoreEngine<S>` by engine name (`undefined` for `'builtin'`). */
-export function createStoreEngine<S>(
-  engine: IStoreEngineKind,
-  initial: S
-): IStoreEngine<S> | undefined {
-  if (engine === 'zustand') return createZustandStoreEngine(initial)
-  if (engine === 'jotai') return createJotaiStoreEngine(initial)
-  return undefined
-}
-
-/** Creation options for `Store`. */
-export type IStoreOptions<S> = {
-  readonly persist?: IStorePersistOptions
-  readonly engine?: IStoreEngine<S>
-}
-
-/** One structural-sharing state patch operation. */
-export type IStatePatchOp =
-  | { readonly op: 'set'; readonly path: readonly string[]; readonly value: unknown }
-  | { readonly op: 'delete'; readonly path: readonly string[] }
-  | { readonly op: 'push'; readonly path: readonly string[]; readonly item: unknown }
-
-/** Resolves browser Web Storage safely (returns undefined outside DOM/sandboxed frames). */
-function resolveStorage(kind: 'local' | 'session'): Storage | undefined {
-  try {
-    return kind === 'local' ? globalThis.localStorage : globalThis.sessionStorage
-  } catch {
-    return undefined
-  }
-}
-
-/** Reads a persisted state value when its stored version matches. */
-function readPersisted<S>(persist: IStorePersistOptions): S | undefined {
-  /** Browser storage handle. */
-  const bag = resolveStorage(persist.storage)
-  if (!bag) return undefined
-  try {
-    /** Raw JSON payload. */
-    const raw = bag.getItem(persist.key)
-    if (!raw) return undefined
-    /** Parsed versioned envelope. */
-    const parsed = JSON.parse(raw) as { v?: unknown; value?: S }
-    return parsed && parsed.v === persist.version ? parsed.value : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/** Writes a versioned state envelope to Web Storage, ignoring quota/privacy failures. */
-function writePersisted<S>(persist: IStorePersistOptions, value: S): void {
-  /** Browser storage handle. */
-  const bag = resolveStorage(persist.storage)
-  if (!bag) return
-  try {
-    bag.setItem(persist.key, JSON.stringify({ v: persist.version, value }))
-  } catch {
-    // Storage unavailable or quota exceeded; keep in-memory state.
-  }
-}
-
-/** Applies one immutable path write/delete/push step via structural sharing. */
-function applyPathStep(
-  node: unknown,
-  path: readonly string[],
-  depth: number,
-  op: IStatePatchOp
-): unknown {
-  if (depth === path.length) {
-    if (op.op === 'set') return op.value
-    if (op.op === 'push') return Array.isArray(node) ? [...node, op.item] : [op.item]
-    return undefined
-  }
-  /** Current path segment. */
-  const key = path[depth]
-  /** Shallow copy of the object at this path depth. */
-  const base = isPlainObject(node) ? { ...(node as Record<string, unknown>) } : {}
-  if (depth === path.length - 1 && op.op === 'delete') {
-    delete base[key]
-    return base
-  }
-  base[key] = applyPathStep(base[key], path, depth + 1, op)
-  return base
-}
-
-/** Applies an ordered batch of immutable structural-sharing state patch operations. */
-export function applyStatePatch<S extends Record<string, unknown>>(
-  state: S,
-  ops: readonly IStatePatchOp[]
-): S {
-  /** Running patched state. */
-  let current: unknown = state
-  for (const op of ops) current = applyPathStep(current, op.path, 0, op)
-  return current as S
-}
-
-/** Framework-neutral reactive store backing generated code. */
-export class Store<S extends Record<string, unknown>> {
-  /** Deep-cloned initial value retained for `reset()`. */
-  readonly #initial: S
-  /** Optional Web Storage persistence config. */
-  readonly #persist: IStorePersistOptions | undefined
-  /** Optional external store engine (e.g. Zustand/Jotai/Redux adapter). */
-  readonly #engine: IStoreEngine<S> | undefined
-  /** Active listener set when using the built-in engine. */
-  readonly #listeners = new Set<() => void>()
-  /** Current state snapshot when using the built-in engine. */
-  #state: S
-
-  /** Creates a store with optional persistence and external store engine. */
-  constructor(initial: S, options?: IStoreOptions<S>) {
-    this.#initial = immutableSnapshot(initial)
-    this.#persist = options?.persist
-    this.#engine = options?.engine
-    /** Restored value from Web Storage, if present and matching version. */
-    const restored = this.#persist ? readPersisted<S>(this.#persist) : undefined
-    this.#state = restored ?? immutableSnapshot(initial)
-    if (this.#engine && restored !== undefined) this.#engine.set(restored)
-  }
-
-  /** Returns the current state snapshot. */
-  get(): S {
-    return this.#engine ? this.#engine.get() : this.#state
-  }
-
-  /** Replaces the state snapshot when changed and notifies subscribers. */
-  set(next: S): void {
-    if (Object.is(this.get(), next)) return
-    if (this.#engine) {
-      this.#engine.set(next)
-    } else {
-      this.#state = next
-      for (const listener of this.#listeners) listener()
-    }
-    if (this.#persist) writePersisted(this.#persist, next)
-  }
-
-  /** Updates the state using a pure projection of the current snapshot. */
+  /** Applies an updater function to the current state. */
   update(change: (current: S) => S): void {
-    this.set(change(this.get()))
+    this.set(change(this.#state))
   }
 
-  /** Sets one top-level field (no-op when `Object.is` equal). */
-  setField<K extends keyof S>(field: K, value: S[K]): void {
-    /** Current snapshot before update. */
-    const current = this.get()
-    if (Object.is(current[field], value)) return
-    this.set({ ...current, [field]: value })
+  /** Sets one top-level field on an object state (used by event-chain `set` steps). */
+  setField(field: string, value: unknown): void {
+    this.set({ ...(this.#state as object), [field]: value } as S)
   }
 
-  /** Applies a batch of structural-sharing patch operations as one notification. */
+  /** Applies transactional structural-sharing patch operations to the current state. */
   patch(ops: readonly IStatePatchOp[]): void {
-    if (ops.length === 0) return
-    this.set(applyStatePatch(this.get(), ops))
+    this.set(applyStatePatch(this.#state, ops))
   }
 
-  /** Resets the store back to its cloned initial value. */
+  /**
+   * Dispatches a reducer action, validating payload keys in dev, and emits state updates (State
+   * R3).
+   */
+  dispatch(action: IStoreAction): void {
+    if (this.#reducer === undefined) {
+      throw createCoreError(
+        CoreErrorCode.STORE_DISPATCH_INVALID,
+        coreErrorText.storeDispatchInvalid(`no reducer registered for action "${action.type}"`)
+      )
+    }
+    validateDevAction(this.#actionKeys, action)
+    this.set(this.#reducer(this.#state, action))
+  }
+
+  /** Resets the store back to its initial state. */
   reset(): void {
-    this.set(immutableSnapshot(this.#initial))
+    this.set(this.#initial)
   }
 
-  /** Subscribes to state changes and returns an unsubscribe function. */
-  subscribe(listener: () => void): () => void {
-    if (this.#engine) return this.#engine.subscribe(listener)
+  /** Subscribes a listener and returns an unsubscribe function. */
+  subscribe = (listener: () => void): (() => void) => {
     this.#listeners.add(listener)
     return () => {
       this.#listeners.delete(listener)
     }
+  }
+}
+
+/** Sets one top-level field directly on an external `source` store without wrapping it in `Store`. */
+export function setExternalField<S>(store: IExternalStore<S>, field: string, value: unknown): void {
+  /** Current external state snapshot. */
+  const current = store.getState()
+  store.setState({ ...(current as object), [field]: value } as S)
+}
+
+/** Applies structural-sharing patch operations directly on an external `source` store. */
+export function patchExternalStore<S>(
+  store: IExternalStore<S>,
+  ops: readonly IStatePatchOp[]
+): void {
+  store.setState(applyStatePatch(store.getState(), ops))
+}
+
+/**
+ * Builds a lightweight `IStoreHandle` forwarding effect calls directly to an external `source`
+ * store without creating a `Store` instance.
+ */
+export function createExternalStoreHandle<S>(store: IExternalStore<S>): IStoreHandle<S> {
+  return {
+    get: () => store.getState(),
+    set: (next: S) => store.setState(next),
+    update: (change: (current: S) => S) => store.setState(change(store.getState())),
+    setField: (field: string, value: unknown) => setExternalField(store, field, value),
+    patch: (ops: readonly IStatePatchOp[]) => patchExternalStore(store, ops)
   }
 }

@@ -2,7 +2,7 @@
   "name": "@migaia/part-runtime",
   "version": "0.0.1",
   "private": true,
-  "description": "Framework-neutral browser runtime for generated part apps: stores, external store engines, fetch/XHR/WS/SSE resources, i18n, event modifiers, scheduler, and observers.",
+  "description": "Framework-neutral runtime for generated Tianshu apps: stores, derives, resources, HTTP, forms, transactions, pagination, app errors, and shell i18n/sinks.",
   "license": "MIT",
   "files": [
     "dist",
@@ -16,6 +16,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./shell": {
+      "types": "./dist/shell/index.d.ts",
+      "default": "./dist/shell/index.js"
     }
   },
   "scripts": {

@@ -1,0 +1,40 @@
+/**
+ * Generator orchestrator (`@migaia/part-host`): Delegates code emission to an injected
+ * `IGenerateTarget` (e.g. `reactTarget` from `@migaia/part-plugin-react`) and incrementally writes
+ * only files whose contents changed.
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+import type { IGenerateOptions, IGenerateTarget } from './emit/kit.ts'
+import { createHostError, HostErrorCode } from './error-code.ts'
+import type { IGraph } from './graph.ts'
+import type { IProject } from './scan.ts'
+import { hostErrorText } from './text.ts'
+
+export type { IGenerateOptions, IGenerateTarget }
+
+/** Generates every file using `target`; returns paths written (unchanged files skipped). */
+export function generate(
+  project: IProject,
+  graph: IGraph,
+  options: IGenerateOptions,
+  target: IGenerateTarget
+): string[] {
+  if (graph.problems.length > 0) {
+    throw createHostError(
+      HostErrorCode.METADATA_PROBLEMS,
+      hostErrorText.metadataProblems(graph.problems)
+    )
+  }
+  /** Emitted virtual file map from the selected target. */
+  const files = target.emit(project, graph, options)
+  /** File paths actually written to disk (unchanged files are skipped). */
+  const written: string[] = []
+  for (const [file, text] of files) {
+    if (existsSync(file) && readFileSync(file, 'utf8') === text) continue
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, text)
+    written.push(file)
+  }
+  return written
+}
