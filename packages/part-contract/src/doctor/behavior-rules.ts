@@ -2,8 +2,19 @@ import { eventEntries, modifierId } from '../event-key.ts'
 import { defineRule, type IRuleContext } from '../rules.ts'
 import type { IEventDeclaration, IEventSubscription, IPartAddress } from '../types.ts'
 import { isDeriveBinding, isStateBinding, partOf, propValues, target } from './shared.ts'
-import { DOM_EVENTS, NAMESPACED_EVENT, STATE_PATH, Z_INDEX_KEYS } from './tables.ts'
+import { NAMESPACED_EVENT, STATE_PATH, Z_INDEX_KEYS } from './tables.ts'
+import {
+  isBindableDerive,
+  isEffectHandler,
+  isSubscribableEvent,
+  modifierAppliesTo,
+  placementAllowed
+} from './predicates.ts'
+import { COMMAND_META_KEY } from '../platform/command-descriptors.ts'
+import { isRecord } from '../record.ts'
 import { stateNamespaceOf } from '../platform/stores.ts'
+import { checkJsonValue } from '../json-check.ts'
+import { eventSourceOf } from './event-sources.ts'
 
 /** Both built-in phases. */
 const BOTH = ['authored', 'resolved'] as const
@@ -52,11 +63,48 @@ function reportEvent(
   context.report({ address: context.address as string, facet: 'events', path, messageKey })
 }
 
-/** Subscriptions to events the part does not declare and the DOM does not define. */
+/**
+ * Subscriptions to events the part does not declare, the DOM does not define and no `event-source`
+ * definition in the catalog emits.
+ */
 function checkDeclared(context: IRuleContext<unknown>): void {
   for (const view of subscriptionsOf(context))
-    if (view.declaration === undefined && !DOM_EVENTS.has(view.name))
+    if (
+      view.declaration === undefined &&
+      !isSubscribableEvent(context.catalog, undefined, view.name)
+    )
       reportEvent(context, view.key, 'event.declared')
+}
+
+/**
+ * Subscription options must match the `options` schema of the event source that emits the event; an
+ * event without an event source takes no options (`path` is `<key>.options[.<field>]`).
+ */
+function checkSourceOptions(context: IRuleContext<unknown>): void {
+  for (const view of subscriptionsOf(context)) {
+    /** Options written on the subscription. */
+    const options = view.subscription.options
+    if (options === undefined) continue
+    /** Event source of the subscribed event, if any. */
+    const source =
+      view.declaration === undefined ? eventSourceOf(context.catalog, view.name) : undefined
+    /** Path of the options inside the events facet. */
+    const base = `${view.key}.options`
+    if (source === undefined) {
+      reportEvent(context, view.key, 'events.source-options', base)
+      continue
+    }
+    /** First mismatch against the source's options schema. */
+    const mismatch =
+      source.options === undefined ? { path: '' } : checkJsonValue(source.options, options)
+    if (mismatch !== undefined)
+      reportEvent(
+        context,
+        view.key,
+        'events.source-options',
+        mismatch.path === '' ? base : `${base}.${mismatch.path}`
+      )
+  }
 }
 
 /**
@@ -105,12 +153,12 @@ function checkCustomNamespace(context: IRuleContext<unknown>): void {
       reportEvent(context, view.key, 'event.custom-namespace')
 }
 
-/** `prevent` has no effect on a custom event that is not cancelable. */
+/** `prevent` has no effect on a custom or component event that is not cancelable. */
 function checkPreventCancelable(context: IRuleContext<unknown>): void {
   for (const view of subscriptionsOf(context))
     if (
       (view.subscription.modifiers ?? []).some((ref) => modifierId(ref) === PREVENT_MODIFIER) &&
-      view.declaration?.kind === 'custom' &&
+      (view.declaration?.kind === 'custom' || view.declaration?.kind === 'component') &&
       view.declaration.cancelable !== true
     )
       reportEvent(context, view.key, 'event.prevent-cancelable')
@@ -151,11 +199,9 @@ function checkModifierExists(context: IRuleContext<unknown>): void {
 function checkModifierKind(context: IRuleContext<unknown>): void {
   for (const view of subscriptionsOf(context))
     (view.subscription.modifiers ?? []).forEach((ref, position) => {
-      /** Event kinds the modifier declares, when it exists. */
-      const kinds = context.catalog.get(modifierId(ref))?.eventKinds
-      /** Kind of the subscribed event. */
-      const kind = kindOf(view)
-      if (kinds !== undefined && (kind === 'component' || !kinds.includes(kind)))
+      /** Modifier definition, when it exists. */
+      const modifier = context.catalog.get(modifierId(ref))
+      if (modifier !== undefined && !modifierAppliesTo(modifier, kindOf(view)))
         reportEvent(context, view.key, 'event.modifier-kind', modifierPath(view.key, position))
     })
 }
@@ -164,7 +210,7 @@ function checkModifierKind(context: IRuleContext<unknown>): void {
  * True when the node lies in a template subtree: some ancestor's `template.node` is on its path.
  * The walk follows parent links, so it is bounded by the tree depth.
  */
-function inTemplate(context: IRuleContext<unknown>, address: IPartAddress): boolean {
+export function inTemplate(context: IRuleContext<unknown>, address: IPartAddress): boolean {
   /** Current entry on the walk up. */
   let current = context.index.get(address)
   while (current?.parent !== undefined) {
@@ -184,13 +230,14 @@ function checkModifierPlacement(context: IRuleContext<unknown>): void {
   /** Whether the node under check is delegated by a template host. */
   const delegated = inTemplate(context, context.address as string)
   for (const view of subscriptionsOf(context)) {
-    /** Placement modifiers seen so far in this subscription. */
-    let seen = 0
+    /** Whether a placement modifier was seen earlier in this subscription. */
+    let seen = false
     ;(view.subscription.modifiers ?? []).forEach((ref, position) => {
-      if (context.catalog.get(modifierId(ref))?.placement !== true) return
-      seen += 1
-      if (delegated || seen > 1)
+      /** Modifier definition. */
+      const modifier = context.catalog.get(modifierId(ref))
+      if (!placementAllowed(modifier, seen, delegated))
         reportEvent(context, view.key, 'event.modifier-placement', modifierPath(view.key, position))
+      if (modifier?.placement === true) seen = true
     })
   }
 }
@@ -210,12 +257,27 @@ function checkModifierDuplicate(context: IRuleContext<unknown>): void {
   }
 }
 
-/** Handlers must be effects, not derives or other kinds. */
+/**
+ * True for a generated resource whose command meta declares paging; it may be a "load more"
+ * handler.
+ */
+export function isPagingResource(
+  descriptor:
+    | { readonly kind: string; readonly meta?: Readonly<Record<string, unknown>> }
+    | undefined
+): boolean {
+  /** Command meta of the descriptor. */
+  const meta = descriptor?.meta?.[COMMAND_META_KEY]
+  return descriptor?.kind === 'resource' && isRecord(meta) && meta.paging !== undefined
+}
+
+/** Handlers must be effects (or paging resources), not derives or other kinds. */
 function checkCallTarget(context: IRuleContext<unknown>): void {
   for (const view of subscriptionsOf(context)) {
-    /** Kind of the handler, if it exists. */
-    const kind = context.catalog.get(view.subscription.handler)?.kind
-    if (kind !== undefined && kind !== 'effect') reportEvent(context, view.key, 'flow.call-target')
+    /** Handler descriptor, if it exists. */
+    const handler = context.catalog.get(view.subscription.handler)
+    if (!isEffectHandler(handler) && !isPagingResource(handler))
+      reportEvent(context, view.key, 'flow.call-target')
   }
 }
 
@@ -224,7 +286,7 @@ function checkDeriveNoWrite(context: IRuleContext<unknown>): void {
   /** Node under check. */
   const { node, address } = target(context)
   for (const [key, value] of Object.entries(node.facets?.props ?? {}))
-    if (isDeriveBinding(value) && (context.catalog.get(value.$derive)?.writes?.length ?? 0) > 0)
+    if (isDeriveBinding(value) && !isBindableDerive(context.catalog.get(value.$derive)))
       context.report({ address, facet: 'props', path: key, messageKey: 'flow.derive-no-write' })
 }
 
@@ -280,34 +342,6 @@ function checkScope(context: IRuleContext<unknown>): void {
     if (!lineage.has(section))
       context.report({ address, facet: 'props', path, messageKey: 'flow.scope' })
   }
-}
-
-/** Derives referenced by the blueprint must not depend on each other in a cycle. */
-function checkDeriveAcyclic(context: IRuleContext<unknown>): void {
-  /** Visit state per derive id: 1 while on the stack, 2 when finished. */
-  const state = new Map<string, 1 | 2>()
-  for (const entry of context.index.entries())
-    for (const [key, value] of Object.entries(entry.node.facets?.props ?? {}))
-      if (isDeriveBinding(value) && hasCycle(context, value.$derive, state))
-        context.report({
-          address: entry.address,
-          facet: 'props',
-          path: key,
-          messageKey: 'flow.derive-acyclic'
-        })
-}
-
-/** Depth-first search over derive `inputs`; each derive is finished once, so total work is linear. */
-function hasCycle(context: IRuleContext<unknown>, id: string, state: Map<string, 1 | 2>): boolean {
-  /** Visit state of this derive. */
-  const seen = state.get(id)
-  if (seen === 1) return true
-  if (seen === 2) return false
-  state.set(id, 1)
-  for (const input of context.catalog.get(id)?.inputs ?? [])
-    if (hasCycle(context, input, state)) return true
-  state.set(id, 2)
-  return false
 }
 
 /** Tabindex may only be 0 or -1. */
@@ -366,7 +400,7 @@ function checkOpenStateBinding(context: IRuleContext<unknown>): void {
     })
 }
 
-/** Event, flow and behavior rules; twenty rules in total. */
+/** Event, flow and behavior rules; twenty-one rules in total. */
 export const behaviorRules = [
   defineRule({
     id: 'event.component-no-capture',
@@ -381,6 +415,13 @@ export const behaviorRules = [
     phase: BOTH,
     severity: 'error',
     check: checkDeclared
+  }),
+  defineRule({
+    id: 'events.source-options',
+    scope: 'part',
+    phase: BOTH,
+    severity: 'error',
+    check: checkSourceOptions
   }),
   defineRule({
     id: 'event.filter-fields',
@@ -465,13 +506,6 @@ export const behaviorRules = [
     phase: BOTH,
     severity: 'error',
     check: checkCallTarget
-  }),
-  defineRule({
-    id: 'flow.derive-acyclic',
-    scope: 'blueprint',
-    phase: BOTH,
-    severity: 'error',
-    check: checkDeriveAcyclic
   }),
   defineRule({
     id: 'flow.scope',

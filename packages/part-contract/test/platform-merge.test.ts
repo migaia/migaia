@@ -29,7 +29,7 @@ const base: IBlueprint = {
       {
         tag: 'list@1',
         id: 'list',
-        template: { rowKey: 'id', rows: [], node: { tag: 'row@1', id: 'row' } }
+        template: { itemKey: 'id', items: [], node: { tag: 'row@1', id: 'row' } }
       }
     ]
   }
@@ -151,12 +151,12 @@ describe('mergeBlueprint', () => {
     /** Merge result. */
     const result = mergeWith(
       () => undefined,
-      (b) => void (rootOf(b).children[1]!.template.rowKey = 'key')
+      (b) => void (rootOf(b).children[1]!.template.itemKey = 'key')
     )
     expect(result.conflicts).toEqual([])
     expect(rootOf(result.merged).children[1]!.template).toEqual({
-      rowKey: 'key',
-      rows: [],
+      itemKey: 'key',
+      items: [],
       node: { tag: 'row@1', id: 'row' }
     })
   })

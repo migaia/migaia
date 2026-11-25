@@ -31,7 +31,7 @@ describe('blueprint and address grammar', () => {
           {
             tag: 'table@1',
             id: 'rows',
-            template: { rowKey: 'id', node: { tag: 'cell@1', id: 'status' } }
+            template: { itemKey: 'id', node: { tag: 'cell@1', id: 'status' } }
           },
           { tag: 'acme.button@1' },
           { tag: 'slot.x@1' }
@@ -51,16 +51,16 @@ describe('blueprint and address grammar', () => {
       'orders/slot-x'
     ])
     for (const address of addresses) expect(formatAddress(parseAddress(address))).toBe(address)
-    const resolved = resolveAddress(index, 'orders/rows/status@row:1')
+    const resolved = resolveAddress(index, 'orders/rows/status@item:1')
     expect(resolved?.node.id).toBe('status')
-    expect(resolved?.rowKey).toBe('1')
+    expect(resolved?.itemKey).toBe('1')
   })
 
   it('round-trips row keys that contain grammar characters', () => {
-    const address = formatAddress({ segments: ['orders', 'rows', 'status'], rowKey: 'a/b#c@d.e%' })
+    const address = formatAddress({ segments: ['orders', 'rows', 'status'], itemKey: 'a/b#c@d.e%' })
     expect(parseAddress(address)).toEqual({
       segments: ['orders', 'rows', 'status'],
-      rowKey: 'a/b#c@d.e%'
+      itemKey: 'a/b#c@d.e%'
     })
   })
 

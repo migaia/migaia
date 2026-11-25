@@ -1,20 +1,66 @@
-import { isResourceBinding } from '../data.ts'
 import { splitDescriptorId } from '../descriptor-id.ts'
 import { PartContractErrorCode } from '../error-code.ts'
 import { PartContractErrorText } from '../error-text.ts'
 import { createPartContractError } from '../errors.ts'
-import { eventEntries, modifierId } from '../event-key.ts'
 import type { IBlueprint, ICatalogView, IDescriptor, IPartNode } from '../types.ts'
+import {
+  locatedReferences,
+  nodeReferences,
+  type IDefinitionReference,
+  type IReferenceSink,
+  type ReferenceKind
+} from './references.ts'
 
 /** Kinds of definitions a remote module may export; the only kinds remote code can supply. */
 export const RemoteExportKind = {
   enhancer: 'enhancer',
   effect: 'effect',
-  derive: 'derive'
+  derive: 'derive',
+  resource: 'resource',
+  /** A `defineHook` definition (restricted tier, no `deps`). */
+  hook: 'hook',
+  /** A `defineReducer` definition (restricted tier, no `deps`). */
+  reducer: 'reducer'
 } as const
 
 /** One remote export kind. */
 export type RemoteExportKind = keyof typeof RemoteExportKind
+
+/**
+ * Kinds of online definitions that carry no code: their descriptor ships in `snapshot.descriptors`
+ * and `lock.data` references it.
+ */
+export const DataDefinitionKind = {
+  fragment: 'fragment',
+  model: 'model',
+  'motion-preset': 'motion-preset',
+  /** Interface table: HTTP operations the host turns into resources and write effects. */
+  'http-api': 'http-api'
+} as const
+
+/** One data definition kind. */
+export type DataDefinitionKind = keyof typeof DataDefinitionKind
+
+/** Reference to one online data definition: id, kind and the content hash of its revision. */
+export type IDataDefinitionRef = {
+  readonly id: string
+  readonly kind: DataDefinitionKind
+  readonly revision: string
+}
+
+/**
+ * JSON Schema `pattern` of content hashes (`hashBytes` output): `sha256-` and 43 base64url
+ * characters. Revision, checkpoint and snapshot ids use it.
+ */
+export const CONTENT_HASH_PATTERN = '^sha256-[A-Za-z0-9_-]{43}$'
+
+/** Compiled content hash grammar. */
+const CONTENT_HASH = new RegExp(CONTENT_HASH_PATTERN, 'u')
+
+/** True when the text has the content hash form. */
+export function isContentHash(text: string): boolean {
+  return CONTENT_HASH.test(text)
+}
 
 /**
  * Reference to one built remote module carried by a snapshot. `name` is the source path relative to
@@ -47,6 +93,8 @@ export type IPartLock = {
   }[]
   readonly definitions: readonly string[]
   readonly modules: readonly IRemoteModuleRef[]
+  /** Online data definitions shipped with the snapshot; optional, `format` stays 1. */
+  readonly data?: readonly IDataDefinitionRef[]
 }
 
 /**
@@ -102,61 +150,48 @@ export async function hashBytes(bytes: Uint8Array): Promise<string> {
   return `sha256-${base64Url(digest)}`
 }
 
-/** Binding values a facet entry may hold that reference a definition. */
-function bindingReference(value: unknown): string | undefined {
-  if (isResourceBinding(value)) return value.$resource
-  if (typeof value === 'object' && value !== null) {
-    /** Derive id of a `{ $derive }` binding. */
-    const derive = (value as { readonly $derive?: unknown }).$derive
-    if (typeof derive === 'string') return derive
-  }
-  return undefined
-}
-
 /**
  * Walk state of `collectDefinitions`: ids found so far (insertion order is first occurrence),
- * fragment ids whose bodies were already walked, and the catalog consulted for fragments.
+ * fragment ids whose bodies were already walked, the catalog consulted for fragments, and the
+ * pending node queue. It is also the sink of each node's references.
  */
-type ICollectState = {
-  readonly found: Set<string>
-  readonly walkedFragments: Set<string>
+class CollectState implements IReferenceSink {
+  /** Ids found so far in first-occurrence order. */
+  readonly found = new Set<string>()
+  /** Fragment ids whose bodies were queued. */
+  readonly walkedFragments = new Set<string>()
+  /** Pending nodes of the breadth-first walk. */
+  readonly pending: IPartNode[] = []
+  /** Catalog consulted for fragment bodies, relations and enhancers. */
   readonly catalog: ICatalogView
-  readonly pending: IPartNode[]
+
+  /** Captures the catalog of the walk. */
+  constructor(catalog: ICatalogView) {
+    this.catalog = catalog
+  }
+
+  /** Records a definition reference; state namespaces and asset hashes are not definitions. */
+  add(kind: ReferenceKind, id: string): void {
+    if (kind !== 'state' && kind !== 'asset') this.found.add(id)
+  }
 }
 
 /** Records one node's references and queues its child nodes; each node is visited once. */
-function visitNode(state: ICollectState, node: IPartNode): void {
-  state.found.add(node.tag)
+function visitNode(state: CollectState, node: IPartNode): void {
   /** Descriptor of the tag, to expand fragment bodies once. */
   const descriptor = state.catalog.get(node.tag)
   if (descriptor?.fragment !== undefined && !state.walkedFragments.has(node.tag)) {
     state.walkedFragments.add(node.tag)
     state.pending.push(descriptor.fragment.node)
   }
-  /** Facets of the node. */
-  const facets = node.facets ?? {}
-  for (const group of [facets.props, facets.attrs, facets.aria, facets.data, facets.style])
-    for (const value of Object.values(group ?? {})) {
-      /** Referenced definition, if the value is a binding. */
-      const reference = bindingReference(value)
-      if (reference !== undefined) state.found.add(reference)
-    }
-  for (const entry of eventEntries(facets.events)) {
-    state.found.add(entry.subscription.handler)
-    for (const modifier of entry.subscription.modifiers ?? []) state.found.add(modifierId(modifier))
-  }
-  for (const nodes of Object.values(facets.slots ?? {})) state.pending.push(...nodes)
+  nodeReferences(state, node, undefined, state.catalog)
+  for (const nodes of Object.values(node.facets?.slots ?? {})) state.pending.push(...nodes)
   for (const child of node.children ?? []) state.pending.push(child)
-  if (node.template !== undefined) {
-    /** Rows binding of the template, if any. */
-    const rows = bindingReference(node.template.rows)
-    if (rows !== undefined) state.found.add(rows)
-    state.pending.push(node.template.node)
-  }
+  if (node.template !== undefined) state.pending.push(node.template.node)
 }
 
 /** Adds model relation targets of every found model, following relations transitively, once each. */
-function addModelRelations(state: ICollectState): void {
+function addModelRelations(state: CollectState): void {
   /** Ids to inspect, walked with a cursor so the list grows without re-scanning. */
   const queue = [...state.found]
   for (let cursor = 0; cursor < queue.length; cursor += 1) {
@@ -171,7 +206,7 @@ function addModelRelations(state: ICollectState): void {
 }
 
 /** Adds every enhancer whose `targets` name a part found so far; one pass over the catalog. */
-function addEnhancers(state: ICollectState): void {
+function addEnhancers(state: CollectState): void {
   /** Part names (without major) referenced by the blueprints. */
   const names = new Set<string>()
   for (const id of state.found) names.add(splitDescriptorId(id).name)
@@ -184,21 +219,34 @@ function addEnhancers(state: ICollectState): void {
 
 /**
  * Every definition id the blueprints reference: node tags, fragment bodies (each fragment once),
- * event handlers and modifiers, `$derive` and `$resource` bindings, model relation targets, and
- * enhancers targeting a referenced part. First-occurrence order, each id once; each node is visited
- * once.
+ * event handlers, chain steps and modifiers, event sources, `$derive` and `$resource` bindings
+ * (layer values, conditions, args, motion `state` bindings, template rows), model relation targets,
+ * and enhancers targeting a referenced part. First-occurrence order of a breadth-first walk, each
+ * id once; each node is visited once.
+ *
+ * With `{ located: true }` the result is every reference written on a node with its blueprint,
+ * address and JSON Pointer, in depth-first document order; fragment bodies, model relations and
+ * enhancers are not node references and are not reported, and `state` references are left to
+ * `collectStores`.
  */
 export function collectDefinitions(
   blueprints: readonly IBlueprint[],
   catalog: ICatalogView
-): string[] {
+): string[]
+export function collectDefinitions(
+  blueprints: readonly IBlueprint[],
+  catalog: ICatalogView,
+  options: { readonly located: true }
+): readonly IDefinitionReference[]
+export function collectDefinitions(
+  blueprints: readonly IBlueprint[],
+  catalog: ICatalogView,
+  options?: { readonly located: true }
+): string[] | readonly IDefinitionReference[] {
+  if (options?.located === true)
+    return locatedReferences(blueprints, catalog).filter((ref) => ref.kind !== 'state')
   /** Walk state shared by the visit helpers. */
-  const state: ICollectState = {
-    found: new Set(),
-    walkedFragments: new Set(),
-    catalog,
-    pending: []
-  }
+  const state = new CollectState(catalog)
   for (const blueprint of blueprints) {
     state.pending.push(blueprint.root)
     for (let cursor = 0; cursor < state.pending.length; cursor += 1)
@@ -232,7 +280,11 @@ export const SnapshotInvalidReason = {
   string: 'must be a string',
   format: 'must be 1',
   moduleName: 'must be a relative .ts or .tsx path without . or .. segments',
-  exportKind: 'must be enhancer, effect or derive'
+  exportKind: 'must be enhancer, effect, derive or resource',
+  dataKind: 'must be fragment, model or motion-preset',
+  hash: 'must be a sha256- content hash',
+  dataDuplicate: 'must not repeat an earlier data definition id',
+  dataDescriptor: 'must match a descriptor with the same id and kind'
 } as const
 
 /** Checks that `value[key]` is a string, reporting at `pointer/key`. */
@@ -267,6 +319,38 @@ function checkModule(module: unknown, pointer: string): void {
   }
 }
 
+/**
+ * Checks `lock.data`: an array of `{ id, kind, revision }` with known kinds, hash revisions, unique
+ * ids and a descriptor of the same id and kind in `descriptors`. One pass; descriptors are indexed
+ * once.
+ */
+function checkData(data: unknown, descriptors: unknown): void {
+  if (data === undefined) return
+  if (!Array.isArray(data)) return invalid('/lock/data', SnapshotInvalidReason.array)
+  /** Descriptor kinds by id. */
+  const kinds = new Map<string, unknown>()
+  for (const descriptor of Array.isArray(descriptors) ? descriptors : [])
+    if (isObject(descriptor) && typeof descriptor.id === 'string')
+      kinds.set(descriptor.id, descriptor.kind)
+  /** Ids seen so far. */
+  const seen = new Set<string>()
+  for (let index = 0; index < data.length; index += 1) {
+    /** Pointer and value of the entry. */
+    const pointer = `/lock/data/${index}`
+    const entry = data[index]
+    if (!isObject(entry)) return invalid(pointer, SnapshotInvalidReason.object)
+    for (const key of ['id', 'kind', 'revision']) requireString(entry, key, pointer)
+    if (!Object.hasOwn(DataDefinitionKind, entry.kind as string))
+      invalid(`${pointer}/kind`, SnapshotInvalidReason.dataKind)
+    if (!isContentHash(entry.revision as string))
+      invalid(`${pointer}/revision`, SnapshotInvalidReason.hash)
+    if (seen.has(entry.id as string)) invalid(`${pointer}/id`, SnapshotInvalidReason.dataDuplicate)
+    seen.add(entry.id as string)
+    if (kinds.get(entry.id as string) !== entry.kind)
+      invalid(`${pointer}/id`, SnapshotInvalidReason.dataDescriptor)
+  }
+}
+
 /** Checks the lock object at `/lock`. */
 function checkLock(lock: unknown): void {
   if (!isObject(lock)) return invalid('/lock', SnapshotInvalidReason.object)
@@ -282,9 +366,9 @@ function checkLock(lock: unknown): void {
 }
 
 /**
- * Decodes snapshot bytes (UTF-8 JSON) and checks their shape, including every module name. Throws
- * SNAPSHOT_INVALID with the JSON Pointer of the first problem on `cause`. Blueprint documents are
- * checked by `parseBlueprint` when loaded, not here.
+ * Decodes snapshot bytes (UTF-8 JSON) and checks their shape, including every module name and the
+ * `lock.data` entries. Throws SNAPSHOT_INVALID with the JSON Pointer of the first problem on
+ * `cause`. Blueprint documents are checked by `parseBlueprint` when loaded, not here.
  */
 export function parseSnapshot(bytes: Uint8Array): IPartSnapshot {
   /** Parsed JSON value. */
@@ -302,5 +386,6 @@ export function parseSnapshot(bytes: Uint8Array): IPartSnapshot {
   checkLock(parsed.lock)
   requireArray(parsed, 'blueprints', '')
   requireArray(parsed, 'descriptors', '')
+  checkData((parsed.lock as Record<string, unknown>).data, parsed.descriptors)
   return parsed as unknown as IPartSnapshot
 }

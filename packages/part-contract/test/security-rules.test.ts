@@ -63,19 +63,19 @@ describe('budget and virtual fields', () => {
     ).toEqual({ size: 1000, render: 5 })
   })
 
-  it('rejects a zero row height', () => {
+  it('rejects a zero item height', () => {
     /** Blueprint with a virtual template. */
-    const blueprint = (rowHeight: number) => ({
+    const blueprint = (itemHeight: number) => ({
       id: 'bp',
       version: 1,
       root: {
         tag: 'box@1',
-        template: { rowKey: 'id', virtual: { rowHeight }, node: { tag: 'box@1' } }
+        template: { itemKey: 'id', virtual: { itemHeight }, node: { tag: 'box@1' } }
       }
     })
     expect(() => parseBlueprint(blueprint(0))).toThrow(
       expect.objectContaining({ code: 'BLUEPRINT_INVALID' })
     )
-    expect(parseBlueprint(blueprint(20)).root.template?.virtual).toEqual({ rowHeight: 20 })
+    expect(parseBlueprint(blueprint(20)).root.template?.virtual).toEqual({ itemHeight: 20 })
   })
 })

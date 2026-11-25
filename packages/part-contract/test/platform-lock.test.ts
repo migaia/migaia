@@ -50,7 +50,7 @@ const first: IBlueprint = {
         tag: 'table@1',
         facets: { props: { rows: { $resource: 'orders@1' }, model: 'x' } },
         template: {
-          rowKey: 'id',
+          itemKey: 'id',
           node: {
             tag: 'cell@1',
             facets: { events: { click: { handler: 'save@1', modifiers: ['stop@1'] } } }

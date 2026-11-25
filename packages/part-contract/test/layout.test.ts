@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { checkLayoutBehavior } from '../src/layout.ts'
 import {
   createRuleEngine,
   LandmarkElement,
@@ -79,7 +80,7 @@ describe('layout descriptor validation', () => {
   it('declares the landmark table and layout props once', () => {
     expect(LandmarkElement.complementary).toBe('aside')
     expect(Object.keys(LandmarkElement)).toHaveLength(6)
-    expect(Object.keys(LayoutProp).sort()).toEqual(['labels', 'sizes', 'skipLabel'])
+    expect(Object.keys(LayoutProp).sort()).toEqual(['collapsed', 'labels', 'sizes', 'skipLabel'])
   })
 })
 
@@ -145,7 +146,45 @@ describe('layout rules', () => {
     ).toEqual([])
   })
 
-  it('has thirty-seven built-in rules', () => {
-    expect(builtinRules).toHaveLength(37)
+  it('has ninety-six built-in rules', () => {
+    expect(builtinRules).toHaveLength(96)
+  })
+})
+
+describe('nested layouts', () => {
+  it('accept no main region when nested and reject a non-boolean flag', () => {
+    expect(() =>
+      checkLayoutBehavior({
+        direction: 'row',
+        nested: true,
+        regions: [{ name: 'side', landmark: 'complementary', label: 'Side' }]
+      })
+    ).not.toThrow()
+    expect(() =>
+      checkLayoutBehavior({
+        direction: 'row',
+        nested: 'yes',
+        regions: [{ name: 'body', landmark: 'main' }]
+      })
+    ).toThrow(expect.objectContaining({ code: 'DESCRIPTOR_INVALID' }))
+  })
+
+  it('still require exactly one main region when not nested and allow at most one when nested', () => {
+    expect(() =>
+      checkLayoutBehavior({
+        direction: 'row',
+        regions: [{ name: 'side', landmark: 'complementary', label: 'Side' }]
+      })
+    ).toThrow(expect.objectContaining({ code: 'DESCRIPTOR_INVALID' }))
+    expect(() =>
+      checkLayoutBehavior({
+        direction: 'row',
+        nested: true,
+        regions: [
+          { name: 'a', landmark: 'main' },
+          { name: 'b', landmark: 'main' }
+        ]
+      })
+    ).toThrow(expect.objectContaining({ code: 'DESCRIPTOR_INVALID' }))
   })
 })

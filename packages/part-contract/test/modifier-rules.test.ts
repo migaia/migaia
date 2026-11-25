@@ -71,7 +71,7 @@ describe('modifier rules', () => {
       tag: 'box@1',
       id: 'root',
       template: {
-        rowKey: 'id',
+        itemKey: 'id',
         node: {
           tag: 'chip@1',
           id: 'row',
@@ -122,8 +122,8 @@ describe('modifier rules', () => {
     )
   })
 
-  it('ships twenty-nine engine rules without event.outside-dom', () => {
-    expect(builtinRules).toHaveLength(37)
+  it('ships the engine rules without event.outside-dom', () => {
+    expect(builtinRules).toHaveLength(96)
     expect(builtinRules.map((rule) => rule.id)).not.toContain('event.outside-dom')
   })
 
@@ -132,10 +132,19 @@ describe('modifier rules', () => {
       validateDescriptor({
         kind: 'modifier',
         id: 'x@1',
-        eventKinds: ['component'],
+        eventKinds: ['native'],
         placement: false
       })
     ).toThrow(expect.objectContaining({ code: 'DESCRIPTOR_INVALID' }))
+    // Component events take modifiers that list them.
+    expect(
+      validateDescriptor({
+        kind: 'modifier',
+        id: 'x@1',
+        eventKinds: ['component'],
+        placement: false
+      }).id
+    ).toBe('x@1')
     expect(
       validateDescriptor({ kind: 'modifier', id: 'x@1', eventKinds: ['dom'], placement: false }).id
     ).toBe('x@1')

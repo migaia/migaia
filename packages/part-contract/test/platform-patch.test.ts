@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  affectedAddresses,
-  applyPatch,
-  createAddressIndex,
-  parseBlueprint,
-  type IJsonPatchOperation
-} from '../src/index.ts'
+import { applyPatch, type IJsonPatchOperation } from '../src/index.ts'
 
 /** Document with three children under the root. */
 const document = {
@@ -21,9 +15,6 @@ const document = {
     ]
   }
 }
-
-/** Address index of the document. */
-const index = createAddressIndex(parseBlueprint(document))
 
 describe('applyPatch', () => {
   it.each<[string, IJsonPatchOperation, unknown]>([
@@ -56,32 +47,5 @@ describe('applyPatch', () => {
       expect.objectContaining({ code: 'PATCH_OP_UNSUPPORTED', cause: { index: 1, op } })
     )
     expect(JSON.stringify(document)).not.toContain('changed')
-  })
-})
-
-describe('affectedAddresses', () => {
-  it('counts a move as a change of the parent, not of the node at the target position', () => {
-    expect([
-      ...affectedAddresses(index.entries(), [
-        { op: 'move', from: '/root/children/2', path: '/root/children/0' }
-      ])
-    ]).toEqual(['root'])
-  })
-
-  it('counts a move between parents as a change of both parents', () => {
-    expect([
-      ...affectedAddresses(index.entries(), [
-        { op: 'move', from: '/root/children/2/children/0', path: '/root/children/0' }
-      ])
-    ]).toEqual(['root/c', 'root'])
-  })
-
-  it('keeps add, remove and replace attribution', () => {
-    expect([
-      ...affectedAddresses(index.entries(), [
-        { op: 'replace', path: '/root/children/0/facets/props/label', value: 'x' },
-        { op: 'remove', path: '/root/children/1' }
-      ])
-    ]).toEqual(['root/a', 'root'])
   })
 })

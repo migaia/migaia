@@ -44,7 +44,7 @@ export const PartContractErrorText = {
     `fragment usage at ${path} may only carry id, props and slots`,
   /** A fragment descriptor's subtree is malformed. */
   fragmentBody: (id: string): string =>
-    `fragment ${id} must carry a node; $param may not appear in id, tag or slot names; each $slot once`,
+    `fragment ${id} must carry a node; $prop may not appear in id, tag or slot names; each $slot once`,
   /** A model descriptor breaks a structural rule; `reason` comes from `DataInvalidReason`. */
   modelInvalid: (id: string, reason: string): string => `model ${id} is invalid: ${reason}`,
   /** A part's resource or field behaviour group is malformed; `reason` from `DataInvalidReason`. */
@@ -56,9 +56,24 @@ export const PartContractErrorText = {
   /** Fragment expansion produced too many nodes. */
   fragmentTooLarge: (limit: number): string =>
     `fragment expansion produced more than ${limit} nodes`,
+  /** A node's `hooks` layer is not a list of `{ as, use, args? }` records. */
+  hooksShape: (path: string): string =>
+    `hooks at ${path} must be a list of { as, use, args? } with string as and use`,
+  /** A subscription names a concurrency mode outside `SubscriptionConcurrency`. */
+  concurrencyInvalid: (path: string): string =>
+    `concurrency at ${path} must be parallel, exhaust, restart or queue`,
+  /** A subscription's `transition` is not a hook name. */
+  transitionInvalid: (path: string): string =>
+    `transition at ${path} must name a react.transition@1 hook of this node or an ancestor`,
+  /** A node `state` is not `{ reducer?: string, initial?: object }`. */
+  stateShape: (path: string): string =>
+    `state at ${path} must be { reducer?: string, initial?: object }`,
+  /** A node `boundary` layer is not `{ fallback?: { fragment, props? }, resetOn?: [] }`. */
+  boundaryShape: (path: string): string =>
+    `boundary at ${path} must be { fallback?: { fragment: string, props?: object }, resetOn?: array }`,
   /** A template's virtual settings are malformed. */
   virtualInvalid: (path: string): string =>
-    `template virtual settings at ${path} need a positive rowHeight and a non-negative integer overscan`,
+    `template virtual settings at ${path} need a positive itemHeight and a non-negative integer overscan`,
   /** A descriptor budget is malformed. */
   budgetInvalid: 'descriptor budget size and render must be positive finite numbers',
   /** A JSON Patch carries an operation `applyPatch` does not support. */
@@ -66,7 +81,39 @@ export const PartContractErrorText = {
     `patch operation ${index} uses unsupported op "${op}"; only add, remove, replace and move are allowed`,
   /** Snapshot bytes are not a valid version snapshot; `pointer` names the first problem. */
   snapshotInvalid: (pointer: string, reason: string): string =>
-    `snapshot is invalid at ${pointer === '' ? '/' : pointer}: ${reason}`
+    `snapshot is invalid at ${pointer === '' ? '/' : pointer}: ${reason}`,
+  /** A part descriptor declares command or resource dependencies; parts are primitives. */
+  partDependency: (id: string): string =>
+    `part ${id} must not declare reads, writes or part.command meta; compose with fragments`,
+  /** A remote data definition is malformed; `reason` comes from `DataDefinitionInvalidReason`. */
+  dataDefinitionInvalid: (id: string, reason: string): string =>
+    `remote data definition ${id} is invalid: ${reason}`,
+  /** A descriptor's `meta['part.i18n']` entry fails shape or message-name validation. */
+  messageMetaInvalid: (id: string, metaKey: string, reason: string): string =>
+    `descriptor ${id} has invalid ${metaKey} metadata: ${reason}`,
+  /** A `kind: 'messages'` catalog descriptor fails id, locale or key validation. */
+  messagesDescriptorInvalid: (id: string, reason: string): string =>
+    `messages descriptor ${id} is invalid: ${reason}`
+} as const
+
+/**
+ * Messages of `IDescriptor.editor` problems. Contract text: the key named in the message tells
+ * authors which hint to fix; tests match it.
+ */
+export const EditorHintsText = {
+  /** A hint key is unknown or its value has the wrong shape. */
+  invalid: (id: string, key: string): string =>
+    `descriptor ${id} has an invalid editor hint: ${key}`
+} as const
+
+/**
+ * Issue message of `JsonStandardSchema.validate`, naming the first mismatching value path. Command
+ * engines show it inside `COMMAND_INPUT_INVALID` details.
+ */
+export const JsonSchemaText = {
+  /** The value at `path` does not match the schema. */
+  mismatch: (path: string): string =>
+    path === '' ? 'value does not match the schema' : `value at ${path} does not match the schema`
 } as const
 
 /**
@@ -99,7 +146,13 @@ export const LayoutInvalidReason = {
   /** A collapsible region has no label for its toggle. */
   collapseLabel: 'a collapsible region needs a label',
   /** A landmark appears more than once and this region has no label. */
-  landmarkLabel: 'a repeated landmark needs a label on each region'
+  landmarkLabel: 'a repeated landmark needs a label on each region',
+  /**
+   * `collapsible` is not a boolean, or a collapsible region lacks a label, is main or collapses
+   * below.
+   */
+  collapsible:
+    'collapsible must be a boolean; a collapsible region needs a label, cannot be main and cannot also set collapseBelow'
 } as const
 
 /**
@@ -119,4 +172,38 @@ export const DataInvalidReason = {
   resource: 'resource behavior needs a prop and may map statuses only to declared slots',
   /** `behavior.field` lacks value/change, names an undeclared change event or an unknown read. */
   field: 'field behavior needs a value prop, a declared change event and a known read mode'
+} as const
+
+/**
+ * Reasons appended to `PartContractErrorText.messageMetaInvalid`. Contract text: tests and tooling
+ * match them to identify malformed `meta['part.i18n']` entries.
+ */
+export const MessageMetaInvalidReason = {
+  /** Top-level `meta['part.i18n']` value is not a plain object. */
+  notObject: 'value must be an object',
+  /** Top-level `meta['part.i18n']` carries an unrecognized key. */
+  unknownKey: (key: string): string => `unknown key "${key}"`,
+  /** A text field value is not a valid `<namespace>:<key>` message name. */
+  invalidMessageName: (field: string): string => `${field} must be a valid message name`,
+  /** `examples` is not an array. */
+  examplesNotArray: 'examples must be an array',
+  /** A nested map (`regions`, `args`, or a text-pair entry) is not a plain object. */
+  fieldNotObject: (label: string): string => `${label} must be an object`,
+  /** A text-pair entry contains a key other than `title` or `description`. */
+  fieldKeyNotAllowed: (label: string, key: string): string => `${label}.${key} is not allowed`
+} as const
+
+/**
+ * Reasons appended to `PartContractErrorText.messagesDescriptorInvalid`. Contract text: tests and
+ * tooling match them to diagnose malformed `kind: 'messages'` catalog descriptors.
+ */
+export const MessagesDescriptorInvalidReason = {
+  /** Descriptor id does not match `messages.<namespace>@1` with a valid namespace. */
+  idFormat: 'id must match messages.<namespace>@1',
+  /** `default` locale tag is missing or empty. */
+  defaultLocale: 'requires a non-empty default locale',
+  /** `locales` is empty, has non-string/empty tags, or omits `default`. */
+  locales: 'locales must be a non-empty string list containing default',
+  /** `keys` is not an array of valid message keys. */
+  keys: 'keys must be a list of valid message keys'
 } as const

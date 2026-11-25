@@ -20,20 +20,32 @@ export const LandmarkElement = {
 
 /**
  * Prop names a layout node accepts in a blueprint. `sizes` gives initial pixel sizes of resizable
- * regions, `labels` overrides region labels (localisation), `skipLabel` is the skip link text. The
- * DOM plugin, the renderer and the layout rules read the names from here only.
+ * regions, `labels` overrides region labels (localisation), `skipLabel` is the skip link text and
+ * `collapsed` the initial collapsed state of collapsible regions (values may be bindings). The DOM
+ * plugin, the renderer and the layout rules read the names from here only.
  */
 export const LayoutProp = {
   sizes: 'sizes',
   labels: 'labels',
-  skipLabel: 'skipLabel'
+  skipLabel: 'skipLabel',
+  collapsed: 'collapsed'
 } as const
+
+/**
+ * Component event a layout with `collapsible` regions declares: the collapse button of a region
+ * asks the blueprint to change the node's `collapsed` prop (detail `{ region, collapsed }`). The
+ * name is shared by `defineLayout` (declaration), the React renderer (emission) and blueprints
+ * (subscription).
+ */
+export const LAYOUT_COLLAPSE_EVENT = 'layout-collapse'
 
 /** Props a layout node accepts; keys are the values of `LayoutProp`. */
 export type ILayoutProps = {
   readonly sizes?: Readonly<Record<string, number>>
   readonly labels?: Readonly<Record<string, string>>
   readonly skipLabel?: string
+  /** Collapsed state per collapsible region name; unlisted regions start expanded. */
+  readonly collapsed?: Readonly<Record<string, boolean>>
 }
 
 /** Grammar of a fractional track size such as `1fr` or `2.5fr`. */
@@ -90,11 +102,29 @@ function checkRegionSize(name: string, region: Record<string, unknown>): void {
       !isFiniteNumber(size.max))
   )
     layoutInvalid(name, LayoutInvalidReason.resizable)
+  checkCollapsible(name, region)
   if (region.collapseBelow === undefined) return
   if (!isFiniteNumber(region.collapseBelow)) layoutInvalid(name, LayoutInvalidReason.collapseBelow)
   if (region.landmark === 'main') layoutInvalid(name, LayoutInvalidReason.mainCollapse)
   if (typeof region.label !== 'string' || region.label === '')
     layoutInvalid(name, LayoutInvalidReason.collapseLabel)
+}
+
+/**
+ * Checks `collapsible`: a boolean; when true the region needs a label, is not main and does not
+ * also set `collapseBelow`.
+ */
+function checkCollapsible(name: string, region: Record<string, unknown>): void {
+  if (region.collapsible === undefined) return
+  if (typeof region.collapsible !== 'boolean') layoutInvalid(name, LayoutInvalidReason.collapsible)
+  if (
+    region.collapsible &&
+    (typeof region.label !== 'string' ||
+      region.label === '' ||
+      region.landmark === 'main' ||
+      region.collapseBelow !== undefined)
+  )
+    layoutInvalid(name, LayoutInvalidReason.collapsible)
 }
 
 /** True when a value names one of the six landmarks. */
@@ -103,9 +133,10 @@ function isLandmark(value: unknown): value is ILandmark {
 }
 
 /**
- * Validates a `behavior.layout` group: shape, unique region names, exactly one `main`, sizes,
- * resizability, collapse rules and labels on repeated landmarks. Throws `DESCRIPTOR_INVALID`. One
- * pass over the regions plus one pass over the landmark counts; O(regions).
+ * Validates a `behavior.layout` group: shape, unique region names, exactly one `main` (at most one
+ * when `nested`), sizes, resizability, collapse rules and labels on repeated landmarks. Throws
+ * `DESCRIPTOR_INVALID`. One pass over the regions plus one pass over the landmark counts;
+ * O(regions).
  */
 export function checkLayoutBehavior(layout: unknown): void {
   if (
@@ -113,7 +144,8 @@ export function checkLayoutBehavior(layout: unknown): void {
     (layout.direction !== 'row' && layout.direction !== 'column') ||
     !Array.isArray(layout.regions) ||
     layout.regions.length === 0 ||
-    (layout.skipLink !== undefined && typeof layout.skipLink !== 'boolean')
+    (layout.skipLink !== undefined && typeof layout.skipLink !== 'boolean') ||
+    (layout.nested !== undefined && typeof layout.nested !== 'boolean')
   )
     layoutInvalid('', LayoutInvalidReason.shape)
   /** Region names seen so far. */
@@ -135,7 +167,10 @@ export function checkLayoutBehavior(layout: unknown): void {
     landmarks.set(region.landmark, (landmarks.get(region.landmark) ?? 0) + 1)
     checkRegionSize(region.name, region)
   }
-  if (landmarks.get('main') !== 1) layoutInvalid('', LayoutInvalidReason.mainCount)
+  /** Number of main regions; a nested layout sits inside another layout's main and may have none. */
+  const mains = landmarks.get('main') ?? 0
+  if (layout.nested === true ? mains > 1 : mains !== 1)
+    layoutInvalid('', LayoutInvalidReason.mainCount)
   for (const region of layout.regions as Record<string, unknown>[])
     if (
       (landmarks.get(region.landmark as ILandmark) ?? 0) > 1 &&

@@ -12,7 +12,7 @@ import {
 import { builtinRules } from '../src/doctor/index.ts'
 import { createTestCatalog, ruleDescriptors } from './fixtures/catalog.ts'
 
-/** Bound paths of the A6 blueprint, one prop each. */
+/** Bound paths of the test blueprint, one prop each. */
 const paths = [
   'cart.items',
   'wish.items',
@@ -32,7 +32,7 @@ const root: IPartNode = {
   facets: { props: Object.fromEntries(paths.map((path, index) => [`p${index}`, { $state: path }])) }
 }
 
-/** Parsed A6 blueprint. */
+/** Parsed test blueprint. */
 const blueprint = parseBlueprint({ id: 'bp', version: 1, root })
 
 /**
@@ -43,10 +43,10 @@ function hostView(): ICatalogView {
   return {
     ...createTestCatalog(ruleDescriptors),
     stores: () => [
-      { namespace: 'page' },
-      { namespace: 'section' },
-      { namespace: 'part' },
-      { namespace: 'cart', schema: { type: 'object' } }
+      { namespace: 'page', source: 'context' },
+      { namespace: 'section', source: 'context' },
+      { namespace: 'part', source: 'signals' },
+      { namespace: 'cart', source: 'context', schema: { type: 'object' } }
     ]
   }
 }
@@ -61,19 +61,19 @@ function reportedPaths(view: ICatalogView): string[] {
     .map((issue) => paths[Number(issue.path.slice(1))] as string)
 }
 
-/** Snapshot carrying the A6 blueprint and no definitions. */
+/** Snapshot carrying the test blueprint and no definitions. */
 const snapshot: IPartSnapshot = {
   lock: { format: 1, project: 'p', tag: 'v1', blueprints: [], definitions: [], modules: [] },
   blueprints: [blueprint],
   descriptors: []
 }
 
-describe('state namespaces in the contract (A6)', () => {
+describe('state namespaces in the contract', () => {
   it('checks syntax everywhere and registration only on a host view', () => {
     expect(reportedPaths(hostView()).sort()).toEqual(
       ['wish.items', 'cart', 'global.x', 'cart..x', 'cart.a b', 'Page.x', 'my-store.x'].sort()
     )
-    /** Syntax-only refusals (BC1: unknown namespaces pass offline). */
+    /** Syntax-only refusals (unknown namespaces pass offline). */
     const syntax = ['cart', 'cart..x', 'cart.a b', 'Page.x', 'my-store.x'].sort()
     expect(reportedPaths(descriptorView(ruleDescriptors)).sort()).toEqual(syntax)
     expect(reportedPaths(createTestCatalog(ruleDescriptors)).sort()).toEqual(syntax)

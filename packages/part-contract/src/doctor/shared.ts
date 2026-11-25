@@ -4,8 +4,16 @@ import type { IDescriptor, IPartNode } from '../types.ts'
 
 /** Binding object referencing a scope state path. */
 export type IStateBinding = { readonly $state: string }
-/** Binding object referencing a derive by id. */
-export type IDeriveBinding = { readonly $derive: string }
+/**
+ * Binding object referencing a derive by id; `args` are value references evaluated by the reader,
+ * `path` reads a field of the derive value (dot path, same syntax as `$resource.path`), checked by
+ * `binding.derive-path`.
+ */
+export type IDeriveBinding = {
+  readonly $derive: string
+  readonly args?: unknown
+  readonly path?: string
+}
 
 /** True when a facet value is a state binding. */
 export function isStateBinding(value: unknown): value is IStateBinding {

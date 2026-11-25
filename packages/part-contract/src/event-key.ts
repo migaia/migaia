@@ -1,5 +1,6 @@
 import { isDescriptorId } from './descriptor-id.ts'
-import type { IEventSubscription, IModifierRef } from './types.ts'
+import { HOOK_EVENT_PREFIX } from './hooks.ts'
+import type { IChainStep, IEventSubscription, IModifierRef } from './types.ts'
 
 /**
  * Key segments that set a native listener option or `native` instead of naming a modifier. The set
@@ -21,14 +22,22 @@ export type IEventEntry = {
   readonly subscription: IEventSubscription
 }
 
-/** Splits a key into the event name and its shorthand segments. */
+/**
+ * Splits a key into the event name and its shorthand segments. Event names contain no dots, except
+ * hook events `hook:<as>.<event>`, whose name spans the first two segments.
+ */
 function splitKey(key: string): { readonly name: string; readonly segments: readonly string[] } {
-  /** Dot-separated parts; event names never contain dots. */
+  /** Dot-separated parts. */
   const parts = key.split('.')
-  return { name: parts[0] as string, segments: parts.slice(1) }
+  /** Number of leading parts forming the name. */
+  const nameParts = key.startsWith(HOOK_EVENT_PREFIX) && parts.length > 1 ? 2 : 1
+  return { name: parts.slice(0, nameParts).join('.'), segments: parts.slice(nameParts) }
 }
 
-/** Event name of an events record key: its first dot-separated segment (`click.once` → `click`). */
+/**
+ * Event name of an events record key: its first dot-separated segment (`click.once` → `click`), or
+ * the first two for a hook event (`hook:timer.tick.once` → `hook:timer.tick`).
+ */
 export function eventNameOf(key: string): string {
   return splitKey(key).name
 }
@@ -93,6 +102,41 @@ export function normalizeEventEntry(key: string, subscription: IEventSubscriptio
       modifiers: [...keyModifiers, ...(subscription.modifiers ?? [])]
     }
   }
+}
+
+/**
+ * Catch steps of a subscription as a list, in run order: none, the single step, or the authored
+ * list. Values that are neither a record nor an array give no steps; shape checks report them
+ * (`events.chain`).
+ */
+export function catchSteps(subscription: IEventSubscription): readonly IChainStep[] {
+  /** The authored catch value. */
+  const value: unknown = subscription.catch
+  if (Array.isArray(value)) return value as readonly IChainStep[]
+  return typeof value === 'object' && value !== null ? [value as IChainStep] : []
+}
+
+/**
+ * Catch steps with their location suffix (`catch` for a single step, `catch/<index>` for a list
+ * item, joined with `separator`), in run order; for issue and reference paths.
+ */
+export function catchEntries(
+  subscription: IEventSubscription,
+  separator = '/'
+): readonly { readonly step: IChainStep; readonly suffix: string }[] {
+  /** The authored catch value. */
+  const value: unknown = subscription.catch
+  if (!Array.isArray(value))
+    return catchSteps(subscription).map((step) => ({ step, suffix: 'catch' }))
+  /** Located steps; items that are not records are skipped (shape checks report them). */
+  const located: { readonly step: IChainStep; readonly suffix: string }[] = []
+  for (let index = 0; index < value.length; index += 1) {
+    /** Item as written. */
+    const step: unknown = value[index]
+    if (typeof step === 'object' && step !== null)
+      located.push({ step: step as IChainStep, suffix: `catch${separator}${index}` })
+  }
+  return located
 }
 
 /** Normalized entries of an events record in authored key order. */

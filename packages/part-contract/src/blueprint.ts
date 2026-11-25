@@ -4,6 +4,7 @@ import { eventKeyProblem, isModifierRef } from './event-key.ts'
 import { PartContractErrorCode } from './error-code.ts'
 import { PartContractErrorText } from './error-text.ts'
 import { createPartContractError } from './errors.ts'
+import { isHookName, SubscriptionConcurrency } from './hooks.ts'
 import type { IBlueprint, IPartNode } from './types.ts'
 
 /** Throws `BLUEPRINT_INVALID` with the structural problem as cause. */
@@ -24,6 +25,13 @@ function checkEvents(events: unknown, path: string): void {
     const problem = eventKeyProblem(key)
     if (problem !== undefined) invalid(PartContractErrorText.eventKey(key, problem))
     if (!isRecord(subscription)) invalid(PartContractErrorText.nodeShape(`${path}/${key}`))
+    if (
+      subscription.concurrency !== undefined &&
+      !Object.hasOwn(SubscriptionConcurrency, String(subscription.concurrency))
+    )
+      invalid(PartContractErrorText.concurrencyInvalid(`${path}/${key}`))
+    if (subscription.transition !== undefined && !isHookName(subscription.transition))
+      invalid(PartContractErrorText.transitionInvalid(`${path}/${key}`))
     /** Explicit modifier references. */
     const modifiers = subscription.modifiers
     if (modifiers === undefined) continue
@@ -44,6 +52,9 @@ function checkNode(value: unknown, path: string): void {
   if (value.facets !== undefined && !isRecord(value.facets))
     invalid(PartContractErrorText.nodeShape(path))
   if (isRecord(value.facets)) checkEvents(value.facets.events, `${path}/facets/events`)
+  if (value.hooks !== undefined) checkHooks(value.hooks, `${path}/hooks`)
+  if (value.state !== undefined) checkState(value.state, `${path}/state`)
+  if (value.boundary !== undefined) checkBoundary(value.boundary, `${path}/boundary`)
   /** Slot map of the node, if any. */
   const slots = isRecord(value.facets) ? value.facets.slots : undefined
   if (slots !== undefined) {
@@ -62,7 +73,7 @@ function checkNode(value: unknown, path: string): void {
     value.children.forEach((child, position) => checkNode(child, `${path}/children/${position}`))
   }
   if (value.template !== undefined) {
-    if (!isRecord(value.template) || typeof value.template.rowKey !== 'string')
+    if (!isRecord(value.template) || typeof value.template.itemKey !== 'string')
       invalid(PartContractErrorText.nodeShape(`${path}/template`))
     if (value.template.virtual !== undefined)
       checkVirtual(value.template.virtual, `${path}/template/virtual`)
@@ -71,15 +82,60 @@ function checkNode(value: unknown, path: string): void {
 }
 
 /**
- * A template's virtual settings need a positive finite `rowHeight` and a non-negative integer
+ * A node's hook layer is a list of records with string `as` and `use`; names, order, scope and
+ * `when` are rule checks (`hook.*`), not structure.
+ */
+function checkHooks(hooks: unknown, path: string): void {
+  if (!Array.isArray(hooks)) invalid(PartContractErrorText.hooksShape(path))
+  for (const item of hooks)
+    if (
+      !isRecord(item) ||
+      typeof item.as !== 'string' ||
+      typeof item.use !== 'string' ||
+      (item.args !== undefined && !isRecord(item.args))
+    )
+      invalid(PartContractErrorText.hooksShape(path))
+}
+
+/** A node `state` is a record with an optional string `reducer` and an optional `initial` record. */
+function checkState(state: unknown, path: string): void {
+  if (
+    !isRecord(state) ||
+    (state.reducer !== undefined && typeof state.reducer !== 'string') ||
+    (state.initial !== undefined && !isRecord(state.initial))
+  )
+    invalid(PartContractErrorText.stateShape(path))
+}
+
+/**
+ * A node `boundary` is a record whose `fallback` (when present) names a fragment with a string and
+ * carries an optional props record, and whose `resetOn` (when present) is an array. Whether the
+ * fragment exists and each `resetOn` item is a value reference are rule checks (`boundary.*`).
+ */
+function checkBoundary(boundary: unknown, path: string): void {
+  /** Fallback of the layer. */
+  const fallback = isRecord(boundary) ? boundary.fallback : undefined
+  if (
+    !isRecord(boundary) ||
+    (fallback !== undefined &&
+      (!isRecord(fallback) ||
+        typeof fallback.fragment !== 'string' ||
+        (fallback.props !== undefined && !isRecord(fallback.props)))) ||
+    (boundary.resetOn !== undefined && !Array.isArray(boundary.resetOn))
+  )
+    invalid(PartContractErrorText.boundaryShape(path))
+}
+
+/**
+ * A template's virtual settings need a positive finite `itemHeight` and a non-negative integer
  * `overscan`.
  */
 function checkVirtual(virtual: unknown, path: string): void {
   if (
     !isRecord(virtual) ||
-    typeof virtual.rowHeight !== 'number' ||
-    !Number.isFinite(virtual.rowHeight) ||
-    virtual.rowHeight <= 0 ||
+    typeof virtual.itemHeight !== 'number' ||
+    !Number.isFinite(virtual.itemHeight) ||
+    virtual.itemHeight <= 0 ||
     (virtual.overscan !== undefined &&
       (!Number.isInteger(virtual.overscan) || (virtual.overscan as number) < 0))
   )

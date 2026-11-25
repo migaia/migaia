@@ -9,13 +9,22 @@ const NAME_PATTERN = /^[A-Za-z0-9_-]+$/
 const SEGMENT_PATTERN = /^(?:slot\.[A-Za-z0-9_-]+|[A-Za-z0-9_-]+(?:#\d+)?)$/
 /** Characters outside the name alphabet, replaced when a tag becomes a segment name. */
 const INVALID_NAME_CHAR = /[^A-Za-z0-9_-]/g
-/** Separator between the static address and the template row key. */
-const ROW_MARKER = '@row:'
+/** Separator between the static address and the template item key. */
+const ITEM_MARKER = '@item:'
 /** Prefix that marks a slot segment. */
 const SLOT_PREFIX = 'slot.'
 
-/** Parsed form of an address: static segments plus an optional template row key. */
-export type IParsedAddress = { readonly segments: readonly string[]; readonly rowKey?: string }
+/**
+ * Parsed form of an address: static segments plus an optional template item key. Inside nested
+ * templates `itemPath` holds every item key from the outermost item to the innermost (`itemKey` is
+ * its last item); the address writes them as `@item:<outer>/<inner>`, each key percent-encoded.
+ * Single-level addresses carry `itemKey` only.
+ */
+export type IParsedAddress = {
+  readonly segments: readonly string[]
+  readonly itemKey?: string
+  readonly itemPath?: readonly string[]
+}
 
 /** One node in an address index with its address and its JSON Pointer inside the blueprint. */
 export type IIndexedNode = {
@@ -45,25 +54,29 @@ export function tagSegmentName(tag: string): string {
 }
 
 /** Percent-encodes the row-key characters that carry meaning in the address grammar. */
-function encodeRowKey(rowKey: string): string {
-  return rowKey.replace(/[%/#@.]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)
+function encodeItemKey(itemKey: string): string {
+  return itemKey.replace(/[%/#@.]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)
 }
 
 /** Formats a parsed address; the exact inverse of `parseAddress`. */
 export function formatAddress(parsed: IParsedAddress): IPartAddress {
   /** Static part joined by slashes. */
   const base = parsed.segments.join('/')
-  return parsed.rowKey === undefined ? base : `${base}${ROW_MARKER}${encodeRowKey(parsed.rowKey)}`
+  if (parsed.itemKey === undefined) return base
+  /** Item keys outer to inner; one key outside nested templates. */
+  const keys =
+    parsed.itemPath !== undefined && parsed.itemPath.length > 1 ? parsed.itemPath : [parsed.itemKey]
+  return `${base}${ITEM_MARKER}${keys.map(encodeItemKey).join('/')}`
 }
 
 /** Parses an address string; throws `ADDRESS_INVALID` when it breaks the grammar. */
 export function parseAddress(address: IPartAddress): IParsedAddress {
-  /** Position of the row marker, or -1 for a static address. */
-  const marker = address.indexOf(ROW_MARKER)
+  /** Position of the item marker, or -1 for a static address. */
+  const marker = address.indexOf(ITEM_MARKER)
   /** Static part of the address. */
   const base = marker === -1 ? address : address.slice(0, marker)
-  /** Raw encoded row key, if present. */
-  const encoded = marker === -1 ? undefined : address.slice(marker + ROW_MARKER.length)
+  /** Raw encoded item key, if present. */
+  const encoded = marker === -1 ? undefined : address.slice(marker + ITEM_MARKER.length)
   /** Static segments in order. */
   const segments = base.split('/')
   for (const segment of segments)
@@ -79,7 +92,16 @@ export function parseAddress(address: IPartAddress): IParsedAddress {
       PartContractErrorText.addressInvalid(address)
     )
   try {
-    return { segments, rowKey: decodeURIComponent(encoded) }
+    /** Decoded item keys, outer to inner (`/` never occurs inside an encoded key). */
+    const keys = encoded.split('/').map((key) => decodeURIComponent(key))
+    if (keys.some((key) => key === ''))
+      throw createPartContractError(
+        PartContractErrorCode.addressInvalid,
+        PartContractErrorText.addressInvalid(address)
+      )
+    return keys.length === 1
+      ? { segments, itemKey: keys[0] as string }
+      : { segments, itemKey: keys.at(-1) as string, itemPath: keys }
   } catch (cause) {
     throw createPartContractError(
       PartContractErrorCode.addressInvalid,
@@ -277,17 +299,17 @@ export function createAddressIndex(blueprint: IBlueprint): IAddressIndex {
   return index
 }
 
-/** Resolves a static or template-instance address to its static node and row key. */
+/** Resolves a static or template-instance address to its static node and item key. */
 export function resolveAddress(
   index: IAddressIndex,
   address: IPartAddress
-): { readonly node: IPartNode; readonly rowKey?: string } | undefined {
-  /** Parsed address separating the row key. */
+): { readonly node: IPartNode; readonly itemKey?: string } | undefined {
+  /** Parsed address separating the item key. */
   const parsed = parseAddress(address)
   /** Static entry of the address. */
   const entry = index.get(parsed.segments.join('/'))
   if (!entry) return undefined
-  return parsed.rowKey === undefined
+  return parsed.itemKey === undefined
     ? { node: entry.node }
-    : { node: entry.node, rowKey: parsed.rowKey }
+    : { node: entry.node, itemKey: parsed.itemKey }
 }

@@ -5,24 +5,69 @@ import { createPartContractError } from './errors.ts'
 import { checkLayoutBehavior } from './layout.ts'
 import { checkDataBehavior, checkModelBody } from './data-checks.ts'
 import { isDescriptorId } from './descriptor-id.ts'
+import { BuiltinKind, checkEditorHints } from './editor-hints.ts'
+import { HookType } from './hooks.ts'
+import { checkMessageMeta, checkMessagesDescriptor, MESSAGE_META_KEY } from './i18n.ts'
+import { HTTP_API_KIND } from './request-layer.ts'
 import type { IDescriptor, IKindSchema } from './types.ts'
 
-/** Built-in kinds; this list has a fixed size of nine, so membership checks are constant time. */
-const BUILTIN_KINDS: ReadonlySet<string> = new Set([
-  'part',
-  'enhancer',
-  'derive',
-  'resource',
-  'effect',
-  'rule',
-  'modifier',
-  'fragment',
-  'model'
-])
-/** Event kinds a modifier may name; fixed size two. */
-const MODIFIER_EVENT_KINDS: ReadonlySet<string> = new Set(['dom', 'custom'])
+/** Event kinds a modifier may name; fixed size three. */
+const MODIFIER_EVENT_KINDS: ReadonlySet<string> = new Set(['dom', 'custom', 'component'])
+/** Meta key of generated command descriptors; a part carrying it depends on a command. */
+const COMMAND_META_KEY = 'part.command'
+
+/** True when a kind is one of the ten built-in kinds (fixed-size constant object lookup). */
+function isBuiltinKind(kind: string): boolean {
+  return Object.hasOwn(BuiltinKind, kind)
+}
+
+/** True for a non-empty array. */
+function isNonEmptyList(value: unknown): boolean {
+  return Array.isArray(value) && value.length > 0
+}
+
+/**
+ * Parts are primitives: a part declaring `reads`, `writes` or command meta depends on a command or
+ * resource and is rejected. `behavior.resource` only says how the part receives a snapshot.
+ */
+function checkPartDependency(descriptor: Record<string, unknown>): void {
+  if (
+    isNonEmptyList(descriptor.reads) ||
+    isNonEmptyList(descriptor.writes) ||
+    (isRecord(descriptor.meta) && descriptor.meta[COMMAND_META_KEY] !== undefined)
+  )
+    invalid(PartContractErrorText.partDependency(String(descriptor.id)))
+}
 /** Namespaced meta key grammar: at least one dot between non-empty parts. */
 const META_KEY_PATTERN = /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$/
+
+/** True for `false` or `{ key?: string[], ttl?: number ≥ 0 }`. */
+function isDeriveCache(value: unknown): boolean {
+  if (value === false) return true
+  if (!isRecord(value)) return false
+  if (
+    value.key !== undefined &&
+    !(Array.isArray(value.key) && value.key.every((name) => typeof name === 'string'))
+  )
+    return false
+  return (
+    value.ttl === undefined ||
+    (typeof value.ttl === 'number' && Number.isFinite(value.ttl) && value.ttl >= 0)
+  )
+}
+
+/** Derive fields: `async` a boolean, `cache` a cache policy, `deps` a list of names. */
+function checkDerive(descriptor: Record<string, unknown>): void {
+  if (descriptor.async !== undefined && typeof descriptor.async !== 'boolean')
+    invalid(PartContractErrorText.descriptorShape)
+  if (descriptor.cache !== undefined && !isDeriveCache(descriptor.cache))
+    invalid(PartContractErrorText.descriptorShape)
+  if (
+    descriptor.deps !== undefined &&
+    !(Array.isArray(descriptor.deps) && descriptor.deps.every((name) => typeof name === 'string'))
+  )
+    invalid(PartContractErrorText.descriptorShape)
+}
 
 /** Throws `DESCRIPTOR_INVALID` with the problem message. */
 function invalid(message: string): never {
@@ -45,21 +90,31 @@ export function validateDescriptor(
     invalid(PartContractErrorText.descriptorShape)
   if (!isDescriptorId(descriptor.id)) invalid(PartContractErrorText.descriptorId(descriptor.id))
   /** Extension kind schema, when the kind is not built in. */
-  const extension = BUILTIN_KINDS.has(descriptor.kind)
+  const extension = isBuiltinKind(descriptor.kind)
     ? undefined
     : options?.kinds?.get(descriptor.kind)
-  if (!BUILTIN_KINDS.has(descriptor.kind) && extension === undefined)
+  if (!isBuiltinKind(descriptor.kind) && extension === undefined)
     invalid(PartContractErrorText.descriptorKind(descriptor.kind))
   for (const field of extension?.required ?? [])
     if (descriptor[field] === undefined) invalid(PartContractErrorText.descriptorShape)
-  if (descriptor.meta !== undefined) {
+  // An interface table's `meta` is request data for interceptors (any JSON value), not descriptor
+  // metadata, so the namespaced-key rule does not apply to it.
+  if (descriptor.meta !== undefined && descriptor.kind !== HTTP_API_KIND) {
     if (!isRecord(descriptor.meta)) invalid(PartContractErrorText.descriptorShape)
     for (const key of Object.keys(descriptor.meta))
       if (!META_KEY_PATTERN.test(key)) invalid(PartContractErrorText.descriptorMeta(key))
+    if (descriptor.meta[MESSAGE_META_KEY] !== undefined)
+      checkMessageMeta(descriptor.id, descriptor.meta[MESSAGE_META_KEY])
   }
   if (descriptor.budget !== undefined) checkBudget(descriptor.budget)
+  if (descriptor.editor !== undefined) checkEditorHints(descriptor)
+  if (descriptor.kind === 'part') checkPartDependency(descriptor)
   if (descriptor.kind === 'modifier') checkModifier(descriptor)
   if (descriptor.kind === 'fragment') checkFragment(descriptor)
+  if (descriptor.kind === 'derive') checkDerive(descriptor)
+  if (descriptor.kind === 'hook') checkHook(descriptor)
+  if (descriptor.kind === 'reducer') checkReducer(descriptor)
+  if (descriptor.kind === 'messages') checkMessagesDescriptor(descriptor)
   if (
     descriptor.kind === 'part' &&
     isRecord(descriptor.behavior) &&
@@ -69,6 +124,44 @@ export function validateDescriptor(
   if (descriptor.kind === 'part') checkDataBehavior(descriptor)
   if (descriptor.kind === 'model') checkModelBody(descriptor)
   return descriptor as unknown as IDescriptor
+}
+
+/**
+ * A hook declares a known `type`, a boolean `async`, `deps` as names, `actions` as a record of
+ * argument schemas and `events` as custom event declarations.
+ */
+function checkHook(descriptor: Record<string, unknown>): void {
+  if (descriptor.type !== undefined && !Object.hasOwn(HookType, String(descriptor.type)))
+    invalid(PartContractErrorText.descriptorShape)
+  if (descriptor.async !== undefined && typeof descriptor.async !== 'boolean')
+    invalid(PartContractErrorText.descriptorShape)
+  if (
+    descriptor.deps !== undefined &&
+    !(Array.isArray(descriptor.deps) && descriptor.deps.every((name) => typeof name === 'string'))
+  )
+    invalid(PartContractErrorText.descriptorShape)
+  if (
+    descriptor.actions !== undefined &&
+    (!isRecord(descriptor.actions) || !Object.values(descriptor.actions).every(isRecord))
+  )
+    invalid(PartContractErrorText.descriptorShape)
+  if (
+    descriptor.events !== undefined &&
+    (!isRecord(descriptor.events) ||
+      !Object.values(descriptor.events).every(
+        (declaration) => isRecord(declaration) && declaration.kind === 'custom'
+      ))
+  )
+    invalid(PartContractErrorText.descriptorShape)
+}
+
+/** A reducer declares `actions` as a record of payload schemas. */
+function checkReducer(descriptor: Record<string, unknown>): void {
+  if (
+    descriptor.actions !== undefined &&
+    (!isRecord(descriptor.actions) || !Object.values(descriptor.actions).every(isRecord))
+  )
+    invalid(PartContractErrorText.descriptorShape)
 }
 
 /** True for a positive finite number. */
@@ -99,9 +192,9 @@ function checkModifier(descriptor: Record<string, unknown>): void {
     invalid(PartContractErrorText.descriptorShape)
 }
 
-/** True for a `{ $param }` placeholder. */
+/** True for a `{ $prop }` placeholder. */
 function isParam(value: unknown): boolean {
-  return isRecord(value) && typeof value.$param === 'string'
+  return isRecord(value) && typeof value.$prop === 'string'
 }
 
 /** True for a `{ $slot }` placeholder. */

@@ -88,7 +88,7 @@ function isBindingValue(value: unknown): boolean {
     isRecord(value) &&
     (typeof value.$state === 'string' ||
       typeof value.$derive === 'string' ||
-      typeof value.$row === 'string')
+      typeof value.$item === 'string')
   )
 }
 

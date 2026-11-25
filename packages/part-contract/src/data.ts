@@ -1,5 +1,6 @@
 /** Data-layer contract shapes: resource snapshots and bindings, model bodies and field protocol. */
 import { isRecord } from './record.ts'
+import type { IQueryOptions } from './request-layer.ts'
 import type { IJsonSchema } from './types.ts'
 
 /**
@@ -29,16 +30,46 @@ export type IResourceSnapshot<TData = unknown> = {
   readonly error?: { readonly code?: string; readonly message: string }
   readonly refreshing: boolean
   readonly page?: { readonly index: number; readonly size: number; readonly total?: number }
+  /** A read is running (first load or refresh). */
+  readonly fetching?: boolean
+  /** The data is older than the entry's `staleTime`. */
+  readonly stale?: boolean
+  /** Time (ms since epoch) of the latest successful read. */
+  readonly updatedAt?: number
+  /** Time (ms since epoch) of the latest failed read. */
+  readonly errorUpdatedAt?: number
+  /** Failed attempts of the current read (retries included). */
+  readonly failureCount?: number
+  /** Error of the latest failed attempt, as on `error`. */
+  readonly failureReason?: { readonly code?: string; readonly message: string }
+  /** The read waits for the network. */
+  readonly paused?: boolean
+  /** `data` is placeholder data, not a read result. */
+  readonly placeholder?: boolean
+  /** A read finished after the current observer started. */
+  readonly fetchedAfterMount?: boolean
+  /** Infinite reads: a next or previous page exists, or is being read. */
+  readonly hasNext?: boolean
+  readonly hasPrevious?: boolean
+  readonly fetchingNext?: boolean
+  readonly fetchingPrevious?: boolean
+  /**
+   * Engine-specific result fields as a JSON snapshot, keyed by the library's own field names
+   * (fields without a core name).
+   */
+  readonly engine?: Readonly<Record<string, unknown>>
 }
 
 /**
  * Blueprint binding of a resource: the resource id and its parameters. Parameter values are
- * literals or `$state` / `$derive` / `$row` bindings. Allowed only on the prop a part names in
+ * literals or `$state` / `$derive` / `$item` bindings. Allowed only on the prop a part names in
  * `behavior.resource.prop`.
  */
 export type IResourceBinding = {
   readonly $resource: string
   readonly params?: Readonly<Record<string, unknown>>
+  /** Engine options of this read: core query fields and engine namespaces. */
+  readonly query?: IQueryOptions
 }
 
 /** True for a `{ $resource }` binding with a string id and an optional object of parameters. */
@@ -66,12 +97,15 @@ export type ModelFieldFormat = keyof typeof ModelFieldFormat
 
 /**
  * How a field part's change callback carries the new value: `detail` is the first callback argument
- * itself, `target-value` and `target-checked` read `event.target.value` / `.checked`.
+ * itself, `target-value` and `target-checked` read `event.target.value` / `.checked`, and
+ * `detail-value` / `detail-checked` read `detail.value` / `detail.checked` of a normalized detail.
  */
 export const FieldRead = {
   detail: 'detail',
   targetValue: 'target-value',
-  targetChecked: 'target-checked'
+  targetChecked: 'target-checked',
+  detailValue: 'detail-value',
+  detailChecked: 'detail-checked'
 } as const
 
 /** One field read mode. */

@@ -29,10 +29,10 @@ export type IDeliveryResult =
 
 /**
  * Delivery check run by the client before installing a snapshot: every id in `lock.definitions`
- * must be in the manifest or exported by one of the snapshot's remote modules, and every
- * non-default namespace the snapshot's blueprints bind (`collectStores`) must be in the manifest's
- * `stores`. Reports every missing id in lock order and every missing namespace in first-binding
- * order. Each reference is one Set lookup.
+ * must be in the manifest, exported by one of the snapshot's remote modules or shipped as a data
+ * definition (`lock.data`), and every non-default namespace the snapshot's blueprints bind
+ * (`collectStores`) must be in the manifest's `stores`. Reports every missing id in lock order and
+ * every missing namespace in first-binding order. Each reference is one Set lookup.
  */
 export function checkDelivery(
   snapshot: IPartSnapshot,
@@ -42,6 +42,7 @@ export function checkDelivery(
   const available = new Set(manifest.definitions)
   for (const module of snapshot.lock.modules)
     for (const entry of module.exports) available.add(entry.id)
+  for (const entry of snapshot.lock.data ?? []) available.add(entry.id)
   /** Referenced ids nobody provides. */
   const missing = snapshot.lock.definitions.filter((id) => !available.has(id))
   /** Namespaces the client registers. */

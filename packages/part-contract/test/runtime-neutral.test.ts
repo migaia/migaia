@@ -25,4 +25,8 @@ describe('runtime neutrality', () => {
     )
     expect(offenders).toEqual([])
   })
+
+  it('scans the commands subentry as part of the source tree', () => {
+    expect(sourceFiles(SOURCE).some((file) => file.includes(join('src', 'commands')))).toBe(true)
+  })
 })

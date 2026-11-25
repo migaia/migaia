@@ -7,7 +7,7 @@ import { DataInvalidReason, PartContractErrorText } from './error-text.ts'
 import { createPartContractError } from './errors.ts'
 import { isRecord } from './record.ts'
 
-/** Allowed field read modes; three fixed values. */
+/** Allowed field read modes; five fixed values derived from `FieldRead`. */
 const FIELD_READS: ReadonlySet<string> = new Set(Object.values(FieldRead))
 /** Allowed display formats; seven fixed values. */
 const FORMATS: ReadonlySet<string> = new Set(Object.values(ModelFieldFormat))

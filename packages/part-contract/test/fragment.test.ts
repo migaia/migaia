@@ -21,7 +21,7 @@ const card: IDescriptor = {
       tag: 'box@1',
       id: 'inner',
       children: [
-        { tag: 'chip@1', id: 'heading', facets: { props: { text: { $param: 'title' } } } },
+        { tag: 'chip@1', id: 'heading', facets: { props: { text: { $prop: 'title' } } } },
         { $slot: 'body' } as unknown as IPartNode
       ]
     }
@@ -114,7 +114,7 @@ describe('expandFragments', () => {
     /** Expansion result. */
     const result = expandFragments(blueprintOf([bad]), catalogWith(card))
     expect(result.issues.map((issue) => `${issue.rule} ${issue.address} ${issue.path}`)).toEqual([
-      'fragment.param-missing root/summary title',
+      'fragment.prop-missing root/summary title',
       'fragment.slot-unknown root/summary footer'
     ])
     /** Expansion of a usage whose fragment nests a card without title. */
@@ -123,7 +123,7 @@ describe('expandFragments', () => {
       catalogWith(card, outer)
     )
     expect(nested.issues.map((issue) => `${issue.rule} ${issue.address}`)).toEqual([
-      'fragment.param-missing root/wrap/nested'
+      'fragment.prop-missing root/wrap/nested'
     ])
     expect(nested.usages.map((entry) => entry.address)).toEqual(['root/wrap/nested', 'root/wrap'])
   })
@@ -185,7 +185,7 @@ describe('expandFragments', () => {
       validateDescriptor({
         kind: 'fragment',
         id: 'f@1',
-        fragment: { node: { tag: 'box@1', id: { $param: 'x' } } }
+        fragment: { node: { tag: 'box@1', id: { $prop: 'x' } } }
       })
     ).toThrow(expect.objectContaining({ code: 'DESCRIPTOR_INVALID' }))
   })

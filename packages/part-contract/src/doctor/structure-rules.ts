@@ -1,4 +1,4 @@
-import { parseAddress, tagSegmentName } from '../address.ts'
+import { parseAddress } from '../address.ts'
 import { isDescriptorId, splitDescriptorId } from '../descriptor-id.ts'
 import { defineRule, type IRuleContext } from '../rules.ts'
 import type { IStyleHookType } from '../types.ts'
@@ -7,11 +7,10 @@ import {
   ELEMENT_ATTRIBUTES,
   GLOBAL_ATTRIBUTES,
   IDREF_ARIA,
-  INTERACTIVE_ELEMENTS,
-  INTERACTIVE_ROLES,
   NAMED_PATTERNS,
   Z_INDEX_KEYS
 } from './tables.ts'
+import { slotAccepts, slotAllowsMember, slotHasRoom } from './predicates.ts'
 
 /** Both built-in phases; structural rules hold before and after enhancement. */
 const BOTH = ['authored', 'resolved'] as const
@@ -100,11 +99,8 @@ function checkSlotAccepts(context: IRuleContext<unknown>): void {
   /** Slot declarations of the part. */
   const declarations = partOf(context, node)?.slots ?? {}
   for (const [slot, members] of Object.entries(node.facets?.slots ?? {})) {
-    /** Accepted part names for the slot. */
-    const accepts = declarations[slot]?.accepts
-    if (accepts === undefined) continue
     for (const member of members)
-      if (!accepts.includes(tagSegmentName(member.tag)))
+      if (!slotAccepts(declarations[slot], member.tag))
         context.report({ address, facet: 'slots', path: slot, messageKey: 'slot.accepts' })
   }
 }
@@ -116,9 +112,7 @@ function checkSlotMax(context: IRuleContext<unknown>): void {
   /** Slot declarations of the part. */
   const declarations = partOf(context, node)?.slots ?? {}
   for (const [slot, members] of Object.entries(node.facets?.slots ?? {})) {
-    /** Maximum member count for the slot. */
-    const max = declarations[slot]?.max
-    if (max !== undefined && members.length > max)
+    if (members.length > 0 && !slotHasRoom(declarations[slot], members.length - 1))
       context.report({ address, facet: 'slots', path: slot, messageKey: 'slot.max' })
   }
 }
@@ -130,16 +124,9 @@ function checkSlotInteractive(context: IRuleContext<unknown>): void {
   /** Slot declarations of the part. */
   const declarations = partOf(context, node)?.slots ?? {}
   for (const [slot, members] of Object.entries(node.facets?.slots ?? {})) {
-    if (declarations[slot]?.interactive !== false) continue
-    for (const member of members) {
-      /** Semantics of the member's definition. */
-      const semantics = partOf(context, member)?.behavior?.semantics
-      if (
-        (semantics?.role !== undefined && INTERACTIVE_ROLES.has(semantics.role)) ||
-        (semantics?.element !== undefined && INTERACTIVE_ELEMENTS.has(semantics.element))
-      )
+    for (const member of members)
+      if (!slotAllowsMember(declarations[slot], partOf(context, member)))
         context.report({ address, facet: 'slots', path: slot, messageKey: 'slot.non-interactive' })
-    }
   }
 }
 

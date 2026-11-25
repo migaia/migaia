@@ -23,6 +23,10 @@
     "./doctor": {
       "types": "./dist/doctor/index.d.ts",
       "default": "./dist/doctor/index.js"
+    },
+    "./commands": {
+      "types": "./dist/commands/index.d.ts",
+      "default": "./dist/commands/index.js"
     }
   },
   "scripts": {
@@ -39,7 +43,7 @@
   },
   "devDependencies": {
     "typescript": "^7.0.2",
-    "vitest": "4.1.10",
+    "vitest": "4.1.12",
     "zod": "^4.2.0"
   }
 }

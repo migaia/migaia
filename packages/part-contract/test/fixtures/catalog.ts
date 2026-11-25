@@ -76,6 +76,6 @@ export const ruleDescriptors: readonly IDescriptor[] = [
   { kind: 'effect', id: 'iso@1', tier: 'isolated' },
   { kind: 'derive', id: 'drv@1' },
   { kind: 'derive', id: 'wdrv@1', writes: ['page.x'] },
-  { kind: 'derive', id: 'cyc-a@1', inputs: ['cyc-b@1'] },
-  { kind: 'derive', id: 'cyc-b@1', inputs: ['cyc-a@1'] }
+  { kind: 'derive', id: 'cyc-a@1' },
+  { kind: 'derive', id: 'cyc-b@1' }
 ]

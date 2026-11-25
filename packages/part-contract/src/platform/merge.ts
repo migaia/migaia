@@ -13,6 +13,7 @@ export const NODE_GROUPS = [
   'data',
   'style',
   'events',
+  'motion',
   'template'
 ] as const
 
@@ -79,7 +80,7 @@ export function indexSide(blueprint: IBlueprint): IIndexedSide {
 
 /** Template configuration without its node, compared as the `template` group. */
 function templateConfig(template: IPartTemplate | undefined): unknown {
-  return template === undefined ? undefined : { rowKey: template.rowKey, rows: template.rows }
+  return template === undefined ? undefined : { itemKey: template.itemKey, items: template.items }
 }
 
 /** Value of one configuration group of a node. */
@@ -208,7 +209,7 @@ function mergeFacets(
 ): IPartFacets {
   /** Merged facets under construction. */
   const facets: Record<string, unknown> = {}
-  for (const group of ['attrs', 'props', 'aria', 'data', 'style', 'events'] as const) {
+  for (const group of ['attrs', 'props', 'aria', 'data', 'style', 'events', 'motion'] as const) {
     /** Chosen value of the group. */
     const value = pickGroup(state, address, group, nodes)
     if (value !== undefined) facets[group] = value
@@ -248,7 +249,7 @@ function mergeNode(state: IMergeState, address: string): IPartNode {
     else if (key === TEMPLATE_NODE_GROUP) {
       /** Template configuration chosen three-way. */
       const config = pickGroup(state, address, 'template', nodes) as
-        | { rowKey: string; rows?: unknown }
+        | { itemKey: string; items?: unknown }
         | undefined
       if (config !== undefined && members[0] !== undefined)
         merged.template = { ...config, node: members[0] }

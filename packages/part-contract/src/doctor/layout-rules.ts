@@ -40,7 +40,10 @@ function checkSingleMain(context: IRuleContext<unknown>): void {
   }
 }
 
-/** Reports slot names on a layout node that are not regions of the layout. */
+/**
+ * Reports slot names that are not regions and `props.collapsed` keys that are not collapsible
+ * regions.
+ */
 function checkRegionUnknown(context: IRuleContext<unknown>): void {
   /** Node under check. */
   const { node, address } = target(context)
@@ -52,6 +55,34 @@ function checkRegionUnknown(context: IRuleContext<unknown>): void {
   for (const slot of Object.keys(node.facets?.slots ?? {}))
     if (!names.has(slot))
       context.report({ address, facet: 'slots', path: slot, messageKey: 'layout.region-unknown' })
+  checkCollapsed(context, layout)
+}
+
+/**
+ * Checks `props.collapsed` of a layout node: each key names a collapsible region and each value is
+ * a boolean or a state/derive binding. A binding of the whole record is left to runtime.
+ */
+function checkCollapsed(context: IRuleContext<unknown>, layout: ILayoutBehavior): void {
+  /** Node under check. */
+  const { node, address } = target(context)
+  /** Authored collapsed state. */
+  const collapsed = node.facets?.props?.[LayoutProp.collapsed]
+  if (!isRecord(collapsed) || isStateBinding(collapsed) || isDeriveBinding(collapsed)) return
+  /** Collapsible region names. */
+  const collapsible = new Set(
+    layout.regions.filter((region) => region.collapsible === true).map((region) => region.name)
+  )
+  for (const [name, value] of Object.entries(collapsed))
+    if (
+      !collapsible.has(name) ||
+      (typeof value !== 'boolean' && !isStateBinding(value) && !isDeriveBinding(value))
+    )
+      context.report({
+        address,
+        facet: 'props',
+        path: `${LayoutProp.collapsed}/${name}`,
+        messageKey: 'layout.region-unknown'
+      })
 }
 
 /**

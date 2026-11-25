@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { createRuleEngine, parseBlueprint, type IPartFacets, type IPartNode } from '../src/index.ts'
-import { builtinRules, dataRules, securityRules } from '../src/doctor/index.ts'
+import {
+  appShellRules,
+  builtinRules,
+  dataRules,
+  granularityRules,
+  hookRules,
+  messageRules,
+  metadataRules,
+  reactHookRules,
+  requestRules,
+  securityRules,
+  stateScheduleRules
+} from '../src/doctor/index.ts'
 import { createTestCatalog, ruleDescriptors } from './fixtures/catalog.ts'
 
 /** Engine over every built-in rule and the shared fixture catalog. */
@@ -74,10 +86,9 @@ const cases: readonly (readonly [string, IPartNode, string])[] = [
     'root'
   ],
   ['flow.derive-no-write', rootWith({ props: { v: { $derive: 'wdrv@1' } } }), 'root'],
-  // Offline views check syntax only; `global.x` is accepted here and refused by a host view (A6).
+  // Offline views check syntax only; `global.x` is accepted here and refused by a host view.
   ['flow.bind-path', rootWith({ props: { v: { $state: 'global' } } }), 'root'],
   ['flow.call-target', rootWith({ events: { click: { handler: 'drv@1' } } }), 'root'],
-  ['flow.derive-acyclic', rootWith({ props: { v: { $derive: 'cyc-a@1' } } }), 'root'],
   ['flow.scope', rootWith({ props: { v: { $state: 'section.zone.x' } } }), 'root'],
   ['behavior.tabindex', rootWith({ attrs: { tabindex: 3 } }), 'root'],
   ['behavior.no-aria-override', rootWith({ aria: { expanded: true } }), 'root'],
@@ -104,17 +115,39 @@ const cases: readonly (readonly [string, IPartNode, string])[] = [
     'layout.size-range',
     { tag: 'shell@1', id: 'root', facets: { props: { sizes: { nav: 9 } } } },
     'root'
+  ],
+  [
+    'motion.schema',
+    rootWith({ motion: { focus: { keyframes: [{ opacity: 0 }] } } as never }),
+    'root'
+  ],
+  ['motion.preset-exists', rootWith({ motion: { enter: { preset: 'nope@1' } } }), 'root'],
+  [
+    'events.source-options',
+    rootWith({ events: { click: { handler: 'eff@1', options: { threshold: 1 } } } }),
+    'root'
   ]
 ]
 
 describe('built-in rules', () => {
-  it('ships exactly the thirty-seven documented rules', () => {
+  it('ships exactly the documented rules', () => {
     // Data and security rules run only on authored blueprints; their cases live in their own tests.
     expect(builtinRules.map((rule) => rule.id).sort()).toEqual(
       [
         ...cases.map(([id]) => id),
         ...dataRules.map((rule) => rule.id),
-        ...securityRules.map((rule) => rule.id)
+        ...securityRules.map((rule) => rule.id),
+        ...metadataRules.map((rule) => rule.id),
+        ...requestRules.map((rule) => rule.id),
+        ...granularityRules.map((rule) => rule.id),
+        ...hookRules.map((rule) => rule.id),
+        ...reactHookRules.map((rule) => rule.id),
+        // App-shell rules have their own cases in app-shell-rules.test.ts.
+        ...appShellRules.map((rule) => rule.id),
+        // State patch and schedule rules: state-schedule-contract.test.ts.
+        ...stateScheduleRules.map((rule) => rule.id),
+        // Message rules: i18n-check.test.ts.
+        ...messageRules.map((rule) => rule.id)
       ].sort()
     )
   })

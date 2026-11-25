@@ -1,4 +1,3 @@
-import type { IIndexedNode } from '../address.ts'
 import { PartContractErrorCode } from '../error-code.ts'
 import { PartContractErrorText } from '../error-text.ts'
 import { createPartContractError } from '../errors.ts'
@@ -105,54 +104,4 @@ export function applyPatch(document: unknown, operations: readonly IJsonPatchOpe
   let current = document
   for (const operation of operations) current = applyOne(current, operation)
   return current
-}
-
-/**
- * Address of the node a pointer changes: the deepest node whose pointer prefixes it; a pointer that
- * names a whole node changes that node's parent when `asChildList` is true (removal, insertion or
- * reordering among siblings). `undefined` when no indexed node prefixes the pointer.
- */
-function addressOf(
-  byPointer: ReadonlyMap<string, IIndexedNode>,
-  pointer: string,
-  asChildList: boolean
-): string | undefined {
-  /** Pointer being walked up toward the root. */
-  let current = pointer
-  /** Whether the next exact match should resolve to its parent. */
-  let parentOfExact = asChildList
-  while (current !== '') {
-    /** Node at this exact pointer. */
-    const entry = byPointer.get(current)
-    if (entry !== undefined && !parentOfExact) return entry.address
-    if (entry !== undefined && parentOfExact && entry.parent !== undefined) return entry.parent
-    parentOfExact = false
-    current = current.slice(0, current.lastIndexOf('/'))
-  }
-  return undefined
-}
-
-/**
- * Affected addresses of a patch: for each operation, the deepest node whose pointer prefixes the
- * operation path; a removed node counts as a change of its parent, and a `move` counts as a change
- * of the parents at both `from` and `path` (sibling order belongs to the parent's children).
- */
-export function affectedAddresses(
-  entries: Iterable<IIndexedNode>,
-  operations: readonly IJsonPatchOperation[]
-): ReadonlySet<string> {
-  /** Address by node pointer. */
-  const byPointer = new Map<string, IIndexedNode>()
-  for (const entry of entries) byPointer.set(entry.pointer, entry)
-  /** Collected addresses. */
-  const affected = new Set<string>()
-  for (const operation of operations) {
-    /** Addresses this operation changes. */
-    const found =
-      operation.op === 'move'
-        ? [addressOf(byPointer, operation.from, true), addressOf(byPointer, operation.path, true)]
-        : [addressOf(byPointer, operation.path, operation.op === 'remove')]
-    for (const address of found) if (address !== undefined) affected.add(address)
-  }
-  return affected
 }

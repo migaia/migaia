@@ -1,5 +1,11 @@
-import { isResourceBinding } from '../data.ts'
-import type { IBlueprint, IPartNode } from '../types.ts'
+import type { IBlueprint, ICatalogView, IPartNode } from '../types.ts'
+import {
+  locatedReferences,
+  nodeReferences,
+  type IDefinitionReference,
+  type IReferenceSink,
+  type ReferenceKind
+} from './references.ts'
 
 /**
  * Namespaces served by every host's default store. They are always registered, never listed in a
@@ -21,51 +27,60 @@ export function stateNamespaceOf(path: string): string {
   return dot < 0 ? path : path.slice(0, dot)
 }
 
+/**
+ * Catalog view without definitions, used where the store walk needs a view for the shared node
+ * extraction (event sources are definition references and are ignored here).
+ */
+const EMPTY_VIEW: ICatalogView = Object.freeze({
+  get: () => undefined,
+  majors: () => [],
+  writesFor: () => [],
+  all: () => []
+})
+
 /** Walk state of `collectStores`: namespaces found in first-occurrence order and pending nodes. */
-type IStoreWalk = { readonly found: Set<string>; readonly pending: IPartNode[] }
+class StoreWalk implements IReferenceSink {
+  /** Non-default namespaces found so far. */
+  readonly found = new Set<string>()
+  /** Pending nodes of the breadth-first walk. */
+  readonly pending: IPartNode[] = []
 
-/** Records the namespace of a `{ $state }` binding that is not a default namespace. */
-function addBinding(walk: IStoreWalk, value: unknown): void {
-  if (typeof value !== 'object' || value === null) return
-  /** Path of a `{ $state }` binding. */
-  const path = (value as { readonly $state?: unknown }).$state
-  if (typeof path !== 'string') return
-  /** Namespace of the path. */
-  const namespace = stateNamespaceOf(path)
-  if (!DEFAULT_SET.has(namespace)) walk.found.add(namespace)
-}
-
-/** Records one facet value: a `$state` binding, or the `$state` parameters of a resource binding. */
-function addValue(walk: IStoreWalk, value: unknown): void {
-  if (isResourceBinding(value)) {
-    for (const parameter of Object.values(value.params ?? {})) addBinding(walk, parameter)
-    return
+  /** Records the namespace of a state reference that is not a default namespace. */
+  add(kind: ReferenceKind, id: string): void {
+    if (kind === 'state' && !DEFAULT_SET.has(id)) this.found.add(id)
   }
-  addBinding(walk, value)
 }
 
-/** Records one node's bindings and queues its child nodes. */
-function visitStoreNode(walk: IStoreWalk, node: IPartNode): void {
-  /** Facets of the node. */
-  const facets = node.facets ?? {}
-  for (const group of [facets.props, facets.attrs, facets.aria, facets.data, facets.style])
-    for (const value of Object.values(group ?? {})) addValue(walk, value)
-  for (const nodes of Object.values(facets.slots ?? {})) walk.pending.push(...nodes)
+/** Records one node's state references and queues its child nodes. */
+function visitStoreNode(walk: StoreWalk, node: IPartNode): void {
+  nodeReferences(walk, node, undefined, EMPTY_VIEW)
+  for (const nodes of Object.values(node.facets?.slots ?? {})) walk.pending.push(...nodes)
   for (const child of node.children ?? []) walk.pending.push(child)
-  if (node.template !== undefined) {
-    addValue(walk, node.template.rows)
-    walk.pending.push(node.template.node)
-  }
+  if (node.template !== undefined) walk.pending.push(node.template.node)
 }
 
 /**
- * Every non-default state namespace the blueprints bind (`$state` paths, including resource
- * parameters and template rows), in first-occurrence order, each once. Registration is not checked:
- * delivery compares the result with a client's manifest. Each node is visited once.
+ * Every non-default state namespace the blueprints bind (`$state` paths in layer values, resource
+ * parameters, template rows, motion `state` bindings, conditions and args), in first-occurrence
+ * order, each once. Registration is not checked: delivery compares the result with a client's
+ * manifest. Each node is visited once.
+ *
+ * With `{ located: true }` the result is every `state` reference with its location and full
+ * `statePath`, default namespaces (`page`, `section`, `part`) included, in document order.
  */
-export function collectStores(blueprints: readonly IBlueprint[]): string[] {
+export function collectStores(blueprints: readonly IBlueprint[]): string[]
+export function collectStores(
+  blueprints: readonly IBlueprint[],
+  options: { readonly located: true }
+): readonly IDefinitionReference[]
+export function collectStores(
+  blueprints: readonly IBlueprint[],
+  options?: { readonly located: true }
+): string[] | readonly IDefinitionReference[] {
+  if (options?.located === true)
+    return locatedReferences(blueprints, EMPTY_VIEW).filter((ref) => ref.kind === 'state')
   /** Walk state shared by the visit helpers. */
-  const walk: IStoreWalk = { found: new Set(), pending: [] }
+  const walk = new StoreWalk()
   for (const blueprint of blueprints) {
     walk.pending.push(blueprint.root)
     for (let cursor = 0; cursor < walk.pending.length; cursor += 1)
