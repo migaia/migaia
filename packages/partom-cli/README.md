@@ -19,8 +19,18 @@ partom --version
 
 ```ts
 // partom.config.ts
-export default { plugins: [appPlugin], blueprints: ['*.blueprint.json'] }
+import { defineProject } from '@migaia/part-host'
+import type { IPartomSettings } from '@migaia/partom-cli'
+
+export default defineProject({
+  name: 'orders',
+  plugins: [appPlugin], // 往目录提交内容的插件
+  dev: [studioPlugin()], // 只在开发与演示环境安装的插件，可省略
+  partom: { blueprints: ['src/blueprints/*.blueprint.json5'] } satisfies IPartomSettings
+})
 ```
+
+`partom.config.ts` 默认导出 `defineProject` 的结果。客户端入口装的是同一个定义（`project.plugin()`），所以 CLI 检查、构建时看到的目录与浏览器里的宿主一致。CLI 设置放在 `partom` 键里：`blueprints`（蓝图文件的 glob）、`release`（发布）、`extract`（提取）。蓝图文件可以是 `.blueprint.json`，也可以是 `.blueprint.json5`（允许注释、尾逗号和不带引号的键）。
 
 `@migaia/part-*`、`react`、`react-dom` 和 `@ui-sdk/core`（`0.1.0-beta.7`）都从被检查的项目解析，可执行文件里不打包它们，从而保证 plugin-host 与 React 各只有一份。
 
@@ -42,11 +52,21 @@ export default { plugins: [appPlugin], blueprints: ['*.blueprint.json'] }
 
 ## import 与 types
 
-`import` 从 OpenAPI 3.x 生成模型、资源与 HTTP 插件；`types` 生成 `partom-env.d.ts`。生成文件带归属标记，改过的文件不会被覆盖。
+`import` 从 OpenAPI 3.x 写出 JSON 数据：每个标签一份接口表 `resources/<标签>.http-api.json`，每个模型一份 `models/<名字>.json`，不生成代码。项目在插件体里用 `httpApis: [defineHttpApi(表)]` 装接口表、用 `models` 装模型，再装一个 HTTP 传输（如 `httpFetchPlugin()`），见 [USEGUIDE](./USEGUIDE.md#从-openapi-生成数据层)。`types` 生成 `partom-env.d.ts`。生成文件带归属标记，改过的文件不会被覆盖。
+
+## 请求层
+
+`partom` 在三处接触请求层：
+
+- **导入：** `partom import` 把 OpenAPI 写成 `http-api` 接口表与模型 JSON（上一节），请求由宿主组装、经传输插件发出，项目里不出现生成的请求代码。
+- **检查：** `partom doctor` 对目录里的每张接口表运行契约的接口表检查（`http-api.operation`：`params` 名不在 `args` 里、路径占位缺参数、读带 `invalidates` 或写带 `tags`；引擎块里未登记或不属于当前引擎的命名空间字段报 `query.engine-field`），蓝图里的 `query` 块与 `$request` 引用由 `query.engine-field`、`query.callback-ref`、`request.ref-scope` 等规则检查。
+- **远端模块：** 请求拦截器只能在应用装配时注册；`partom remote build` 遇到 `defineRequestInterceptor` 的导入或调用报 `remote.interceptor`，入口构建失败。远端 reducer（`defineReducer`）按种类 `reducer` 列出，契约测试对每个声明的 action 类型双调 `reduce` 检查纯度（`remote.impure`）。
+
+写法见 [USEGUIDE 的请求层一节](./USEGUIDE.md#请求层)。
 
 ## build、manifest、publish、pull
 
-`release` 配置启用发布链路：`partom build` 从打了 tag 的提交构建版本快照与远端模块；`partom manifest` 生成客户端模块（能力清单、共享运行时、按需加载的 part 与内联蓝图，可检查体积预算）；`publish`、`promote`、`rollback`、`history` 操作目录服务的环境；`pull`、`push` 与编辑器草稿同步。令牌只从 `PARTOM_TOKEN` 读取。见 [USEGUIDE](./USEGUIDE.md#发布与同步)。
+`partom.release` 启用发布链路：`partom build` 从打了 tag 的提交构建版本快照与远端模块；`partom manifest` 生成客户端模块（能力清单、共享运行时、按需加载的 part 与内联蓝图，可检查体积预算）；`publish`、`promote`、`rollback`、`history` 操作目录服务的环境；`pull`、`push` 与编辑器草稿同步。`build` 与 `manifest` 默认只装项目的 `plugins`，加 `--dev` 时连同 `dev` 成员一起装（演示站这样构建）。发布配置需要 `release.tenant`、`release.workspace` 与 `release.project`，命令经目录服务的命令出口执行；`partom build` 另写出完整描述清单 `descriptors.json`，由 `publish` 上传；`partom env set --env <env> --public-read true|false` 调用 `release.setPublicRead`；`partom skill --out <文件>` 不连目录服务，写出全部命令的 Markdown 说明。令牌（个人访问令牌）只从 `PARTOM_TOKEN` 读取。见 [USEGUIDE](./USEGUIDE.md#发布与同步)。
 
 ## 单文件可执行
 

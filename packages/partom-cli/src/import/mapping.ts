@@ -1,4 +1,15 @@
-/** Mapping of an OpenAPI document to models, resources and commands, in document order. */
+/**
+ * Mapping of an OpenAPI document to model descriptions and one interface table (`http-api`) per
+ * tag, in document order. Every schema is inlined (no `$ref` is left), so the output is plain data
+ * the contract checks and the host's request layer read directly.
+ */
+import {
+  HttpBodyEncoding,
+  HttpOperationKind,
+  type IHttpOperation,
+  type IJsonSchema,
+  type IJsonValue
+} from '@migaia/part-contract'
 import { camel, kebab, NameSpace } from './names.ts'
 import {
   isObject,
@@ -9,64 +20,51 @@ import {
 } from './openapi.ts'
 import { GeneratedText, ImportReason } from './text.ts'
 
-/** Prefix of schema references that can name models. */
-const SCHEMA_PREFIX = '#/components/schemas/'
-/** HTTP methods mapped to commands; fixed size four. */
+/** HTTP methods mapped to write operations; fixed size four. */
 const MUTATIONS = ['post', 'put', 'patch', 'delete'] as const
 
-/** One model to generate. */
+/** Body media types by encoding, in preference order; fixed size three. */
+const BODY_MEDIA = [
+  ['application/json', HttpBodyEncoding.json],
+  ['application/x-www-form-urlencoded', HttpBodyEncoding.form],
+  ['text/plain', HttpBodyEncoding.text]
+] as const
+
+/** Successful response status keys (`200`–`299` and `2XX`). */
+const SUCCESS_STATUS = /^2(?:\d\d|XX)$/u
+
+/** One model to write as a `model` description. */
 export type IModelPlan = {
+  /** Internal reference of the source schema (`#/components/schemas/<name>`). */
+  readonly ref: string
   readonly id: string
   readonly file: string
-  readonly constant: string
-  readonly pointer: string
-  readonly schema: IJsonObject
-  readonly jsonSchema: unknown
+  readonly jsonSchema: IJsonSchema
   readonly key: readonly string[]
   readonly display: Readonly<Record<string, Readonly<Record<string, string>>>>
 }
 
-/** Path and query parameter names of an operation. */
-export type IParameterPlan = { readonly path: readonly string[]; readonly query: readonly string[] }
-
-/** One command to generate. */
-export type ICommandPlan = {
+/** One operation of a table, with the `operationId` it came from when the document named one. */
+export type IOperationPlan = {
   readonly name: string
-  readonly method: string
-  readonly path: string
-  readonly parameters: IParameterPlan
-  readonly hasBody: boolean
-  readonly pointer: string
-  readonly args: IJsonObject
+  readonly operationId?: string
+  readonly operation: IHttpOperation
 }
 
-/** One resource to generate. */
-export type IResourcePlan = {
+/** Operations of one tag, written to one `http-api` file. */
+export type ITablePlan = {
   readonly id: string
-  readonly constant: string
-  readonly path: string
-  readonly parameters: IParameterPlan
-  readonly pointer: string
-  readonly params: IJsonObject
-  readonly result: unknown
-  readonly commands: ICommandPlan[]
-}
-
-/** Resources of one tag, written to one file. */
-export type ITagPlan = {
-  readonly tag: string
   readonly file: string
-  readonly resources: IResourcePlan[]
+  readonly operations: IOperationPlan[]
 }
 
 /** Everything an import generates. */
 export type IImportPlan = {
+  readonly title?: string
+  readonly baseUrl: string
   readonly models: readonly IModelPlan[]
-  readonly tags: readonly ITagPlan[]
+  readonly tables: readonly ITablePlan[]
   readonly uncertain: IUncertain[]
-  readonly resolver: RefResolver
-  /** Model constant by schema reference, for zod generation. */
-  readonly modelByRef: ReadonlyMap<string, IModelPlan>
 }
 
 /** Primary key of an object schema: `id`, or a guessed required `…Id` / `…_id` field. */
@@ -91,19 +89,23 @@ function keyOf(
   return guess === undefined ? undefined : [guess]
 }
 
-/** Display hints of a model's properties. */
-function displayOf(
-  schema: IJsonObject,
-  resolver: RefResolver,
-  pointer: string
-): Record<string, Record<string, string>> {
+/** Defines an own enumerable data property safely (avoids invoking `Object.prototype.__proto__`). */
+function setOwn(target: Record<string, unknown>, key: string, value: unknown): void {
+  Object.defineProperty(target, key, {
+    value,
+    enumerable: true,
+    writable: true,
+    configurable: true
+  })
+}
+
+/** Display hints of a model's properties, read from its inlined schema. */
+function displayOf(schema: IJsonObject): Record<string, Record<string, string>> {
   /** Hints by field. */
   const display: Record<string, Record<string, string>> = {}
   /** Declared properties. */
   const properties = isObject(schema.properties) ? schema.properties : {}
-  for (const [field, raw] of Object.entries(properties)) {
-    /** Property schema with references inlined. */
-    const property = resolver.inline(raw, `${pointer}/properties/${pointerSegment(field)}`)
+  for (const [field, property] of Object.entries(properties)) {
     if (!isObject(property)) continue
     /** Hint of the field. */
     const hint: Record<string, string> = {}
@@ -111,7 +113,7 @@ function displayOf(
     /** Display format. */
     const format = formatOf(property)
     if (format !== undefined) hint.format = format
-    if (Object.keys(hint).length > 0) display[field] = hint
+    if (Object.keys(hint).length > 0) setOwn(display, field, hint)
   }
   return display
 }
@@ -143,89 +145,153 @@ function modelPlans(
   for (const [name, schema] of Object.entries(schemas)) {
     /** Pointer of the schema. */
     const pointer = `/components/schemas/${pointerSegment(name)}`
-    if (!isObject(schema) || (schema.type !== 'object' && !isObject(schema.properties))) continue
-    /** Primary key. */
-    const key = keyOf(schema, pointer, uncertain)
+    if (
+      !isObject(schema) ||
+      (typeof schema.$ref !== 'string' && schema.type !== 'object' && !isObject(schema.properties))
+    )
+      continue
+    /** Inlined schema. */
+    const inlined = resolver.inline(schema, pointer)
+    if (!isObject(inlined) || (inlined.type !== 'object' && !isObject(inlined.properties))) continue
+    /** Primary key inferred from the inlined schema. */
+    const key = keyOf(inlined, pointer, uncertain)
     if (key === undefined) continue
     /** Unique kebab name. */
     const base = ids.claim(kebab(name), pointer)
     plans.push({
+      ref: `#${pointer}`,
       id: `${base}@1`,
-      file: `models/${base}.ts`,
-      constant: `${camel(base)}Schema`,
-      pointer: `${SCHEMA_PREFIX}${pointerSegment(name)}`,
-      schema,
-      jsonSchema: resolver.inline(schema, pointer),
+      file: `models/${base}.json`,
+      jsonSchema: inlined as IJsonSchema,
       key,
-      display: displayOf(schema, resolver, pointer)
+      display: displayOf(inlined)
     })
   }
   return plans
 }
 
-/** Resolved parameters of an operation: path and query names plus an object schema. */
+/** Parameter lists of an operation by location, with the argument schema they make up. */
+type IParameters = {
+  readonly path: string[]
+  readonly query: string[]
+  readonly header: string[]
+  readonly properties: Record<string, unknown>
+  readonly required: string[]
+  readonly requiredSet: Set<string>
+}
+
+/** Adds one resolved parameter object to its location list and the argument schema. */
+function addParameter(
+  parameters: IParameters,
+  requiredSet: Set<string>,
+  parameter: IJsonObject
+): void {
+  if (typeof parameter.name !== 'string') return
+  if (parameter.in !== 'path' && parameter.in !== 'query' && parameter.in !== 'header') return
+  parameters[parameter.in].push(parameter.name)
+  setOwn(parameters.properties, parameter.name, parameter.schema ?? {})
+  if (
+    (parameter.required === true || parameter.in === 'path') &&
+    !requiredSet.has(parameter.name)
+  ) {
+    requiredSet.add(parameter.name)
+    parameters.required.push(parameter.name)
+  }
+}
+
+/**
+ * Path, query and header parameters of an operation, deduplicated by `(in, name)` with operation
+ * winning.
+ */
 function parametersOf(
   operation: IJsonObject,
   shared: unknown,
   resolver: RefResolver,
   pointer: string
-): {
-  readonly plan: IParameterPlan
-  readonly properties: Record<string, unknown>
-  readonly required: string[]
-} {
-  /** Path names. */
-  const path: string[] = []
-  /** Query names. */
-  const query: string[] = []
-  /** Schema properties. */
-  const properties: Record<string, unknown> = {}
-  /** Required names. */
-  const required: string[] = []
-  /** Raw parameter list: path-level first, then the operation's. */
+): IParameters {
+  /** Required parameter names already recorded. */
+  const requiredSet = new Set<string>()
+  /** Collected parameters. */
+  const parameters: IParameters = {
+    path: [],
+    query: [],
+    header: [],
+    properties: {},
+    required: [],
+    requiredSet
+  }
+  /** Deduplicated resolved parameters keyed by `${in}\0${name}` in first-seen order. */
+  const byKey = new Map<string, IJsonObject>()
+  /** Raw parameter list: path-level first, then the operation's overriding definitions. */
   const raw = [
     ...(Array.isArray(shared) ? shared : []),
     ...(Array.isArray(operation.parameters) ? operation.parameters : [])
   ]
-  raw.forEach((entry, index) => {
+  for (let index = 0; index < raw.length; index += 1) {
+    /** Raw parameter entry. */
+    const entry = raw[index]
     /** Parameter object, resolved when it is a reference. */
     const parameter =
       isObject(entry) && typeof entry.$ref === 'string'
         ? resolver.target(entry.$ref, `${pointer}/parameters/${index}`)
         : entry
-    if (!isObject(parameter) || typeof parameter.name !== 'string') return
-    if (parameter.in === 'path') path.push(parameter.name)
-    else if (parameter.in === 'query') query.push(parameter.name)
-    else return
-    properties[parameter.name] = parameter.schema ?? {}
-    if (parameter.required === true || parameter.in === 'path') required.push(parameter.name)
-  })
-  return { plan: { path, query }, properties, required }
+    if (
+      !isObject(parameter) ||
+      typeof parameter.name !== 'string' ||
+      (parameter.in !== 'path' && parameter.in !== 'query' && parameter.in !== 'header')
+    )
+      continue
+    byKey.set(`${parameter.in}\u0000${parameter.name}`, parameter)
+  }
+  for (const parameter of byKey.values()) addParameter(parameters, requiredSet, parameter)
+  return parameters
 }
 
-/** JSON request body schema of an operation, when it has one. */
-function bodyOf(operation: IJsonObject, resolver: RefResolver, pointer: string): unknown {
+/** Request body schema, encoding and required flag of an operation, when it has a supported one. */
+function bodyOf(
+  operation: IJsonObject,
+  resolver: RefResolver,
+  pointer: string
+):
+  | {
+      readonly schema: unknown
+      readonly encoding: HttpBodyEncoding
+      readonly required: boolean
+    }
+  | undefined {
   /** Request body, resolved when it is a reference. */
   const body =
     isObject(operation.requestBody) && typeof operation.requestBody.$ref === 'string'
       ? resolver.target(operation.requestBody.$ref, `${pointer}/requestBody`)
       : operation.requestBody
   if (!isObject(body) || !isObject(body.content)) return undefined
-  /** JSON media type entry. */
-  const json = body.content['application/json']
-  return isObject(json) ? json.schema : undefined
+  // BODY_MEDIA has a fixed size of three.
+  for (const [media, encoding] of BODY_MEDIA) {
+    /** Media type entry. */
+    const entry = body.content[media]
+    if (isObject(entry))
+      return { schema: entry.schema ?? {}, encoding, required: body.required === true }
+  }
+  return undefined
 }
 
-/** Successful JSON response schema of an operation. */
-function resultOf(operation: IJsonObject): unknown {
+/** JSON schema of the first successful JSON response (resolving `$ref`), in document order. */
+function resultOf(operation: IJsonObject, resolver: RefResolver, pointer: string): unknown {
   /** Responses of the operation. */
   const responses = isObject(operation.responses) ? operation.responses : {}
-  /** 200 or 201 response. */
-  const response = responses['200'] ?? responses['201']
-  if (!isObject(response) || !isObject(response.content)) return undefined
-  /** JSON media type entry. */
-  const json = response.content['application/json']
-  return isObject(json) ? json.schema : undefined
+  for (const [status, raw] of Object.entries(responses)) {
+    if (!SUCCESS_STATUS.test(status)) continue
+    /** Response object, resolved when it is a reference. */
+    const response =
+      isObject(raw) && typeof raw.$ref === 'string'
+        ? resolver.target(raw.$ref, `${pointer}/responses/${pointerSegment(status)}`)
+        : raw
+    if (!isObject(response) || !isObject(response.content)) continue
+    /** JSON media type entry. */
+    const json = response.content['application/json']
+    if (isObject(json) && json.schema !== undefined) return json.schema
+  }
+  return undefined
 }
 
 /** One operation found in `paths`, in document order. */
@@ -238,7 +304,7 @@ type IOperation = {
   readonly tag: string
 }
 
-/** Every operation of the document, in document order. */
+/** Every read or write operation of the document, in document order. */
 function operationsOf(document: IJsonObject): IOperation[] {
   /** Collected operations. */
   const operations: IOperation[] = []
@@ -275,90 +341,121 @@ function operationName(entry: IOperation): string {
     : `${entry.method}-${entry.path.replaceAll(/[{}]/g, '')}`
 }
 
+/** `params` of an operation with empty lists left out. */
+function paramsOf(
+  parameters: IParameters,
+  encoding: HttpBodyEncoding | undefined
+): IHttpOperation['params'] {
+  /** Present lists. */
+  const params: { -readonly [K in keyof NonNullable<IHttpOperation['params']>]?: unknown } = {}
+  if (parameters.path.length > 0) params.path = parameters.path
+  if (parameters.query.length > 0) params.query = parameters.query
+  if (parameters.header.length > 0) params.header = parameters.header
+  if (encoding !== undefined) params.body = encoding
+  return params as IHttpOperation['params']
+}
+
+/** Security requirements of an operation (its own, else the document's) as interceptor data. */
+function metaOf(document: IJsonObject, operation: IJsonObject): IJsonValue | undefined {
+  /** Requirements in effect. */
+  const security = operation.security ?? document.security
+  return Array.isArray(security) ? { security: security as IJsonValue } : undefined
+}
+
+/**
+ * The interface table operation of one OpenAPI operation: `GET` without a body is a read tagged
+ * with the tag, anything else a write invalidating it. Parameters become `params`, the body
+ * `params.body` plus `args.properties.body`, the first 2xx JSON schema `result`.
+ */
+function operationOf(
+  document: IJsonObject,
+  entry: IOperation,
+  resolver: RefResolver
+): IHttpOperation {
+  /** Parameters. */
+  const parameters = parametersOf(entry.operation, entry.shared, resolver, entry.pointer)
+  /** Body schema and encoding. */
+  const body = bodyOf(entry.operation, resolver, entry.pointer)
+  /** Whether the operation reads. */
+  const read = entry.method === 'get' && body === undefined
+  /** Argument schema with every reference inlined. */
+  const args = resolver.inline(
+    {
+      type: 'object',
+      properties: {
+        ...parameters.properties,
+        ...(body === undefined ? {} : { body: body.schema })
+      },
+      required: [
+        ...parameters.required,
+        ...(body?.required === true && !parameters.requiredSet.has('body') ? ['body'] : [])
+      ]
+    },
+    entry.pointer
+  ) as IJsonSchema
+  /** Result schema. */
+  const result = resultOf(entry.operation, resolver, entry.pointer)
+  /** Interceptor data. */
+  const meta = metaOf(document, entry.operation)
+  return {
+    kind: read ? HttpOperationKind.read : HttpOperationKind.write,
+    method: entry.method.toUpperCase() as IHttpOperation['method'],
+    path: entry.path,
+    params: paramsOf(parameters, body?.encoding),
+    args,
+    ...(result === undefined
+      ? {}
+      : { result: resolver.inline(result, `${entry.pointer}/responses`) as IJsonSchema }),
+    ...(read ? { tags: [entry.tag] } : { invalidates: [entry.tag] }),
+    ...(meta === undefined ? {} : { meta })
+  }
+}
+
+/** Base URL of the tables: the first server URL, or empty when the document names none. */
+function baseUrlOf(document: IJsonObject): string {
+  /** First server. */
+  const server = Array.isArray(document.servers) ? document.servers[0] : undefined
+  return isObject(server) && typeof server.url === 'string' ? server.url : ''
+}
+
 /** Builds the full import plan. */
 export function planImport(document: IJsonObject): IImportPlan {
   /** Report list. */
   const uncertain: IUncertain[] = []
   /** Reference resolver. */
   const resolver = new RefResolver(document, uncertain)
-  /** Catalog id space shared by models and resources. */
+  /** Catalog id space shared by models and tables. */
   const ids = new NameSpace(uncertain, '-')
-  /** Tag file names. */
-  const tagNames = new NameSpace(uncertain, '-')
+  /** Operation names, unique across the document so tables can be merged. */
+  const names = new NameSpace(uncertain, '')
   /** Models. */
   const models = modelPlans(document, resolver, ids, uncertain)
-  /** Tags by tag text, in first-seen order. */
-  const tags = new Map<string, ITagPlan>()
-  /** Command name spaces per resource id. */
-  const commandNames = new Map<string, NameSpace>()
-  /** Every operation. */
-  const operations = operationsOf(document)
-  for (const entry of operations) {
-    if (entry.method !== 'get') continue
-    /** Tag plan. */
-    let tag = tags.get(entry.tag)
-    if (tag === undefined) {
-      tag = {
-        tag: entry.tag,
-        file: `resources/${tagNames.claim(kebab(entry.tag), entry.pointer)}.ts`,
-        resources: []
-      }
-      tags.set(entry.tag, tag)
+  /** Tables by tag text, in first-seen order. */
+  const tables = new Map<string, ITablePlan>()
+  for (const entry of operationsOf(document)) {
+    /** Table of the tag. */
+    let table = tables.get(entry.tag)
+    if (table === undefined) {
+      /** Unique kebab name of the table. */
+      const base = ids.claim(kebab(entry.tag), entry.pointer)
+      table = { id: `${base}@1`, file: `resources/${base}.http-api.json`, operations: [] }
+      tables.set(entry.tag, table)
     }
-    /** Parameters. */
-    const parameters = parametersOf(entry.operation, entry.shared, resolver, entry.pointer)
-    /** Unique resource name. */
-    const name = ids.claim(kebab(operationName(entry)), entry.pointer)
-    /** Parameter schema. */
-    const params = {
-      type: 'object',
-      properties: parameters.properties,
-      required: parameters.required
-    }
-    tag.resources.push({
-      id: `${name}@1`,
-      constant: camel(name),
-      path: entry.path,
-      parameters: parameters.plan,
-      pointer: entry.pointer,
-      params,
-      result: resultOf(entry.operation),
-      commands: []
-    })
-    commandNames.set(`${name}@1`, new NameSpace(uncertain, ''))
-  }
-  for (const entry of operations) {
-    if (entry.method === 'get') continue
-    /** First resource of the tag. */
-    const resource = tags.get(entry.tag)?.resources[0]
-    if (resource === undefined) {
-      uncertain.push({ pointer: entry.pointer, reason: ImportReason.commandOrphan })
-      continue
-    }
-    /** Parameters. */
-    const parameters = parametersOf(entry.operation, entry.shared, resolver, entry.pointer)
-    /** Body schema. */
-    const body = bodyOf(entry.operation, resolver, entry.pointer)
-    /** Argument properties. */
-    const properties = { ...parameters.properties, ...(body === undefined ? {} : { body }) }
-    resource.commands.push({
-      name: (commandNames.get(resource.id) as NameSpace).claim(
-        camel(operationName(entry)),
-        entry.pointer
-      ),
-      method: entry.method.toUpperCase(),
-      path: entry.path,
-      parameters: parameters.plan,
-      hasBody: body !== undefined,
-      pointer: entry.pointer,
-      args: {
-        type: 'object',
-        properties,
-        required: [...parameters.required, ...(body === undefined ? [] : ['body'])]
-      }
+    /** OpenAPI operation id. */
+    const operationId = entry.operation.operationId
+    table.operations.push({
+      name: names.claim(camel(operationName(entry)), entry.pointer),
+      ...(typeof operationId === 'string' ? { operationId } : {}),
+      operation: operationOf(document, entry, resolver)
     })
   }
-  /** Models by reference. */
-  const modelByRef = new Map(models.map((model) => [model.pointer, model]))
-  return { models, tags: [...tags.values()], uncertain, resolver, modelByRef }
+  /** Document title. */
+  const title = isObject(document.info) ? document.info.title : undefined
+  return {
+    ...(typeof title === 'string' ? { title } : {}),
+    baseUrl: baseUrlOf(document),
+    models,
+    tables: [...tables.values()],
+    uncertain
+  }
 }

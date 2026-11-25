@@ -31,6 +31,8 @@ export function camel(name: string): string {
 export class NameSpace {
   /** Names already handed out. */
   readonly #taken = new Set<string>()
+  /** Next numeric suffix to try per base name so collisions stay O(n) overall. */
+  readonly #next = new Map<string, number>()
   /** Report list. */
   readonly #uncertain: IUncertain[]
   /** Separator before the numeric suffix. */
@@ -46,11 +48,14 @@ export class NameSpace {
   claim(name: string, pointer: string): string {
     /** Candidate name. */
     let candidate = name
-    /** Next numeric suffix. */
-    let suffix = 2
-    while (this.#taken.has(candidate)) {
-      candidate = `${name}${this.#separator}${suffix}`
-      suffix += 1
+    if (this.#taken.has(candidate)) {
+      /** Next numeric suffix for this base name. */
+      let suffix = this.#next.get(name) ?? 2
+      do {
+        candidate = `${name}${this.#separator}${suffix}`
+        suffix += 1
+      } while (this.#taken.has(candidate))
+      this.#next.set(name, suffix)
     }
     if (candidate !== name) this.#uncertain.push({ pointer, reason: ImportReason.nameCollision })
     this.#taken.add(candidate)

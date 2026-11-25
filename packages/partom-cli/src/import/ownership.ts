@@ -3,8 +3,20 @@
  * the rest; a file whose body no longer matches was edited by hand and is never overwritten.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  writeFileSync
+} from 'node:fs'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+
+/** Maximum symlink hops allowed while canonicalizing a dangling path (matches POSIX SYMLOOP_MAX). */
+const MAX_SYMLINK_HOPS = 40
 
 /** Prefix of the ownership line. */
 export const GENERATED_MARKER = '// @partom-generated sha256:'
@@ -79,10 +91,60 @@ export function isGenerated(text: string): boolean {
   return text.startsWith(GENERATED_MARKER)
 }
 
+/** Reads a symlink's raw target when `path` itself is a symbolic link, else undefined. */
+function symlinkTarget(path: string): string | undefined {
+  try {
+    return lstatSync(path).isSymbolicLink() ? readlinkSync(path) : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /**
- * Writes a generated file under `out`. A path that resolves outside `out` is refused; a file edited
- * by hand (or never generated) is taken over and left alone; identical text is not rewritten. A
- * `.json` path takes a JSON object text as `body` and records ownership in `$partom`.
+ * Canonical absolute path of `input` with existing ancestors and dangling symlinks resolved.
+ * Returns undefined if a symlink cycle or excessive indirection is encountered.
+ */
+export function canonicalPath(input: string): string | undefined {
+  /** Non-existent trailing path segments collected while walking up (deepest first). */
+  const tail: string[] = []
+  /** Symlinks already expanded during this canonicalization to detect cycles. */
+  const seen = new Set<string>()
+  /** Current path being resolved. */
+  let current = resolve(input)
+  /** Number of dangling symlink hops taken so far. */
+  let hops = 0
+  while (true) {
+    try {
+      return join(realpathSync(current), ...tail.reverse())
+    } catch {
+      /** Raw target if `current` itself is a dangling symlink. */
+      const target = symlinkTarget(current)
+      if (target !== undefined) {
+        if (seen.has(current) || hops >= MAX_SYMLINK_HOPS) return undefined
+        seen.add(current)
+        hops += 1
+        current = resolve(dirname(current), target)
+        continue
+      }
+      /** Parent directory of `current`. */
+      const parent = dirname(current)
+      if (parent === current) return join(current, ...tail.reverse())
+      tail.push(basename(current))
+      current = parent
+    }
+  }
+}
+
+/** Normalizes platform path separators to forward slashes so relative keys match generated paths. */
+function toPosixPath(path: string): string {
+  return path.replaceAll('\\', '/')
+}
+
+/**
+ * Writes a generated file under `out`. A path that resolves outside `out` (lexically or through a
+ * symlink) is refused; a file edited by hand (or never generated) is taken over and left alone;
+ * identical text is not rewritten. A `.json` path takes a JSON object text as `body` and records
+ * ownership in `$partom`.
  */
 export function writeGenerated(out: string, path: string, body: string): WriteOutcome {
   /** Absolute output root. */
@@ -90,6 +152,16 @@ export function writeGenerated(out: string, path: string, body: string): WriteOu
   /** Absolute target. */
   const target = resolve(root, path)
   if (!target.startsWith(`${root}${sep}`)) return WriteOutcome.outside
+  /** Canonical output root. */
+  const realRoot = canonicalPath(root)
+  /** Canonical target path after resolving symlinks. */
+  const realTarget = canonicalPath(target)
+  if (
+    realRoot === undefined ||
+    realTarget === undefined ||
+    !realTarget.startsWith(`${realRoot}${sep}`)
+  )
+    return WriteOutcome.outside
   /** Whether the file is a JSON document. */
   const json = target.endsWith('.json')
   /** Full text to write. */
@@ -105,26 +177,51 @@ export function writeGenerated(out: string, path: string, body: string): WriteOu
   return WriteOutcome.written
 }
 
-/** Every file under a directory, as paths relative to it; recursion depth is the tree depth. */
+/**
+ * Every regular file under a directory, as `/`-separated paths relative to `root`; symlinks are
+ * skipped so broken or circular links never crash or loop.
+ */
 function filesUnder(root: string, directory: string, found: string[]): void {
   if (!existsSync(directory)) return
   for (const name of readdirSync(directory)) {
     /** Absolute path of the entry. */
     const path = join(directory, name)
-    if (statSync(path).isDirectory()) filesUnder(root, path, found)
-    else found.push(relative(root, path))
+    /** Entry metadata without following symlinks. */
+    const info = lstatSync(path)
+    if (info.isSymbolicLink()) continue
+    if (info.isDirectory()) filesUnder(root, path, found)
+    else if (info.isFile()) found.push(toPosixPath(relative(root, path)))
   }
 }
 
-/** Generated files under `out` (by marker) that are not in `current`, as relative paths. */
+/** Whether existing JSON text carries the ownership key at all. */
+function isGeneratedJson(text: string): boolean {
+  try {
+    /** Parsed value. */
+    const parsed: unknown = JSON.parse(text)
+    /** Ownership value. */
+    const marker = (parsed as Record<string, unknown> | null)?.[JSON_MARKER_KEY]
+    return typeof marker === 'string' && marker.startsWith(JSON_MARKER)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Generated files under `out` (by marker) that are not in `current`, as `/`-separated relative
+ * paths: JSON files with the ownership key and TypeScript files with the ownership line (outputs of
+ * earlier generator versions included).
+ */
 export function staleFiles(out: string, current: ReadonlySet<string>): string[] {
+  /** Absolute output directory. */
+  const root = resolve(out)
   /** Every file under the output directory. */
   const found: string[] = []
-  filesUnder(resolve(out), resolve(out), found)
-  return found.filter(
-    (path) =>
-      path.endsWith('.ts') &&
-      !current.has(path) &&
-      isGenerated(readFileSync(join(resolve(out), path), 'utf8'))
-  )
+  filesUnder(root, root, found)
+  return found.filter((path) => {
+    if (current.has(path) || !(path.endsWith('.ts') || path.endsWith('.json'))) return false
+    /** File text. */
+    const text = readFileSync(join(root, path), 'utf8')
+    return path.endsWith('.json') ? isGeneratedJson(text) : isGenerated(text)
+  })
 }

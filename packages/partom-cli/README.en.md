@@ -19,8 +19,18 @@ Exit codes: 0 no error; 1 errors or differences; 2 configuration, project depend
 
 ```ts
 // partom.config.ts
-export default { plugins: [appPlugin], blueprints: ['*.blueprint.json'] }
+import { defineProject } from '@migaia/part-host'
+import type { IPartomSettings } from '@migaia/partom-cli'
+
+export default defineProject({
+  name: 'orders',
+  plugins: [appPlugin], // plugins contributing catalog content
+  dev: [studioPlugin()], // plugins installed only in development and demo environments; optional
+  partom: { blueprints: ['src/blueprints/*.blueprint.json5'] } satisfies IPartomSettings
+})
 ```
+
+`partom.config.ts` default-exports the result of `defineProject`. The client entry installs the same definition (`project.plugin()`), so the catalog the CLI sees when checking and building is the one the host in the browser sees. CLI settings live under the `partom` key: `blueprints` (globs of blueprint files), `release` (releases) and `extract` (extraction). Blueprint files may be `.blueprint.json` or `.blueprint.json5` (comments, trailing commas and unquoted keys allowed).
 
 `@migaia/part-*`, `react`, `react-dom` and `@ui-sdk/core` (`0.1.0-beta.7`) are resolved from the checked project, never bundled into the executable, so there is one plugin-host and one React.
 
@@ -42,11 +52,21 @@ It parses shadcn-style components with oxc: exported components, props, `cva` va
 
 ## import and types
 
-`import` generates models, resources and an HTTP plugin from OpenAPI 3.x; `types` generates `partom-env.d.ts`. Generated files carry an ownership marker, so files edited by hand are never overwritten.
+`import` writes JSON data from OpenAPI 3.x: one interface table `resources/<tag>.http-api.json` per tag and one `models/<name>.json` per model, with no generated code. A project installs the tables with `httpApis: [defineHttpApi(table)]` and the models with `models` in a plugin body, plus an HTTP transport such as `httpFetchPlugin()`; see [USEGUIDE](./USEGUIDE.en.md#generate-the-data-layer-from-openapi). `types` generates `partom-env.d.ts`. Generated files carry an ownership marker, so files edited by hand are never overwritten.
+
+## Request layer
+
+`partom` touches the request layer in three places:
+
+- **Import:** `partom import` writes OpenAPI as `http-api` interface tables and model JSON (previous section); the host assembles requests and a transport plugin sends them, so a project holds no generated request code.
+- **Checks:** `partom doctor` runs the contract's interface-table check on every table in the catalog (`http-api.operation`: a `params` name missing from `args`, a path placeholder without a parameter, a read with `invalidates` or a write with `tags`; a namespace field in an engine block that is unregistered or belongs to another engine reports `query.engine-field`). `query` blocks and `$request` references in blueprints are checked by rules such as `query.engine-field`, `query.callback-ref` and `request.ref-scope`.
+- **Remote modules:** request interceptors are registered only when the application is assembled; `partom remote build` reports `remote.interceptor` for an import or a call of `defineRequestInterceptor`, and that entry fails. A remote reducer (`defineReducer`) is listed with kind `reducer`; the contract test runs `reduce` twice per declared action type to check that it is pure (`remote.impure`).
+
+See the [request layer section of the USEGUIDE](./USEGUIDE.en.md#request-layer).
 
 ## build, manifest, publish, pull
 
-The `release` config enables the release chain: `partom build` builds the version snapshot and remote modules from a tagged commit; `partom manifest` generates the client module (capability manifest, shared runtime, on-demand parts and inlined blueprints, with optional size budgets); `publish`, `promote`, `rollback` and `history` work on catalog environments; `pull` and `push` sync with the editor draft. The token comes only from `PARTOM_TOKEN`. See the [guide](./USEGUIDE.en.md#release-and-sync).
+`partom.release` enables the release chain: `partom build` builds the version snapshot and remote modules from a tagged commit; `partom manifest` generates the client module (capability manifest, shared runtime, on-demand parts and inlined blueprints, with optional size budgets); `publish`, `promote`, `rollback` and `history` work on catalog environments; `pull` and `push` sync with the editor draft. `build` and `manifest` install only the project's `plugins` by default and add the `dev` members with `--dev` (as a demo site builds). The release config needs `release.tenant`, `release.workspace` and `release.project`, and the commands go through the catalog's command exit; `partom build` also writes the complete descriptor manifest `descriptors.json`, which `publish` uploads; `partom env set --env <env> --public-read true|false` calls `release.setPublicRead`; `partom skill --out <file>` writes a Markdown description of every command without contacting the catalog. The token (a personal access token) comes only from `PARTOM_TOKEN`. See the [guide](./USEGUIDE.en.md#release-and-sync).
 
 ## Single executable
 

@@ -11,19 +11,22 @@ export const PartCliText = {
     '       partom import <openapi.json|yaml> --out <dir>\n' +
     '       partom types [--out <file>] [--check] [--config <path>]\n' +
     '       partom remote build <entries...> --out <dir> --root <dir> [--project <dir>]\n' +
-    '       partom build [--tag <tag>] [--out partom-build]\n' +
-    '       partom manifest [--out <file>] [--build <name>] [--inline <id,...>] [--budgets]\n' +
+    '       partom build [--tag <tag>] [--out partom-build] [--dev]\n' +
+    '       partom manifest [--out <file>] [--build <name>] [--inline <id,...>] [--budgets] [--dev]\n' +
     '       partom publish --service <url> [--env dev] [--dir partom-build]\n' +
     '       partom promote --service <url> --env <env> --from <env>\n' +
-    '       partom rollback --service <url> --env <env> --to <tag|snapshot>\n' +
+    '       partom rollback --service <url> --env <env> --to <ref|snapshot|label>\n' +
     '       partom history --service <url> --env <env>\n' +
+    '       partom env set --service <url> --env <env> --public-read true|false\n' +
+    '       partom skill --out <file>\n' +
     '       partom pull|push --service <url>\n' +
     '       partom browser install\n' +
     '       partom --version',
   /** Missing config. */
   configNotFound: (dir: string): string => `no partom.config.ts in ${dir}; pass --config <path>`,
   /** Invalid config. */
-  configInvalid: 'partom.config.ts must export default { plugins: [...], blueprints: [...] }',
+  configInvalid:
+    'partom.config.ts must export default defineProject({ name, plugins: [...], partom: { blueprints: [...] } })',
   /** Missing project dependency. */
   projectDependencyMissing: (name: string): string =>
     `the project cannot resolve ${name}; install it in the project`,
@@ -84,3 +87,13 @@ export function serializeCause(cause: unknown): Record<string, unknown> | undefi
     ...(typeof value.code === 'string' ? { code: value.code } : {})
   }
 }
+
+/** Messages about blueprint files, shown on parse failures and pull warnings. */
+export const BlueprintFileText = {
+  /** A blueprint file failed to parse; `message` is the parser's own message. */
+  parseFailed: (path: string, message: string): string =>
+    `cannot parse blueprint ${path}: ${message}`,
+  /** `partom pull` rewrote a JSON5 blueprint as JSON, so its comments are gone. */
+  json5Rewritten: (path: string): string =>
+    `warning: ${path} was rewritten as formatted JSON; its JSON5 comments were lost`
+} as const

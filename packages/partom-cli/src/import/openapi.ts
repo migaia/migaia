@@ -105,10 +105,15 @@ export class RefResolver {
       return schema.map((item, index) => this.inline(item, `${at}/${index}`))
     if (!isObject(schema)) return schema
     if (typeof schema.$ref === 'string') return this.#inlineRef(schema.$ref, at)
-    /** Copy with inlined members. */
+    /** Copy with inlined members; defineProperty avoids invoking Object.prototype.**proto**. */
     const copy: Record<string, unknown> = {}
     for (const [key, value] of Object.entries(schema))
-      copy[key] = this.inline(value, `${at}/${pointerSegment(key)}`)
+      Object.defineProperty(copy, key, {
+        value: this.inline(value, `${at}/${pointerSegment(key)}`),
+        enumerable: true,
+        writable: true,
+        configurable: true
+      })
     return copy
   }
 
