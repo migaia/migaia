@@ -1,0 +1,303 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
+import {
+  findProjectDir,
+  hashBytesHex,
+  mergeJsonThreeWay,
+  syncPromote,
+  syncPublish,
+  syncPull,
+  syncPush,
+  syncRollback,
+  type IProjectManifest,
+  type ISyncTransport
+} from '../src/sync/index.ts'
+
+/** Temp directories cleaned up after each test. */
+const tempDirs: string[] = []
+
+afterEach(() => {
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
+})
+
+/** Creates a temp directory tracked for cleanup. */
+function makeDir(prefix: string): string {
+  /** Created dir path. */
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
+
+/** In-memory server double mimicking `ProjectTreeStore` + `DeliveryBuildService` for sync tests. */
+class MemorySyncServer implements ISyncTransport {
+  /** Current server revision. */
+  rev = 0
+  /** Path -> file bytes. */
+  readonly files = new Map<string, Uint8Array>()
+  /** Upstream path -> bytes for `--upstream` pull tests. */
+  readonly upstreamFiles = new Map<string, Uint8Array>()
+  /** Library id -> latest rev for `--update-libs` tests. */
+  readonly libLatest = new Map<string, number>()
+  /** Environment -> build stack for publish/promote/rollback tests. */
+  readonly envStacks = new Map<
+    string,
+    { readonly buildId: string; readonly artifactHash: string }[]
+  >()
+  /** Blob table by hash. */
+  readonly #blobs = new Map<string, Uint8Array>()
+
+  /** Seeds a file directly on the remote tree (bumping `rev`). */
+  seedFile(path: string, content: string): void {
+    /** Encoded bytes. */
+    const bytes = new TextEncoder().encode(content)
+    this.#blobs.set(hashBytesHex(bytes), bytes)
+    this.files.set(path, bytes)
+    this.rev += 1
+  }
+
+  /** Seeds an upstream file for `--upstream` tests. */
+  seedUpstream(path: string, content: string): void {
+    /** Encoded bytes. */
+    const bytes = new TextEncoder().encode(content)
+    this.#blobs.set(hashBytesHex(bytes), bytes)
+    this.upstreamFiles.set(path, bytes)
+  }
+
+  async getTree(_project: IProjectManifest, _since?: number, upstream?: boolean) {
+    /** Target file map. */
+    const map = upstream ? this.upstreamFiles : this.files
+    return {
+      rev: this.rev,
+      files: [...map.entries()].map(([path, bytes]) => ({
+        path,
+        hash: hashBytesHex(bytes),
+        size: bytes.byteLength
+      })),
+      deleted: []
+    }
+  }
+
+  async getBlob(_project: IProjectManifest, hash: string): Promise<Uint8Array> {
+    /** Stored bytes. */
+    const bytes = this.#blobs.get(hash)
+    if (!bytes) throw new Error(`missing blob ${hash}`)
+    return bytes
+  }
+
+  async putTree(
+    _project: IProjectManifest,
+    input: {
+      readonly base: number
+      readonly changes: readonly {
+        readonly path: string
+        readonly hash: string
+        readonly bytes: Uint8Array
+      }[]
+      readonly deletes: readonly string[]
+    }
+  ) {
+    if (input.base !== this.rev) {
+      return {
+        ok: false as const,
+        code: 'PROJECT_REVISION_CONFLICT' as const,
+        currentRev: this.rev,
+        conflicts: input.changes.map((c) => c.path)
+      }
+    }
+    for (const change of input.changes) {
+      this.#blobs.set(change.hash, change.bytes)
+      this.files.set(change.path, change.bytes)
+    }
+    for (const del of input.deletes) this.files.delete(del)
+    this.rev += 1
+    return {
+      ok: true as const,
+      rev: this.rev,
+      changed: input.changes.map((c) => c.path),
+      deleted: input.deletes
+    }
+  }
+
+  async resolveLibraryLatest(libId: string): Promise<number | undefined> {
+    return this.libLatest.get(libId)
+  }
+
+  async publishEnv(_project: IProjectManifest, env: string, rev: number) {
+    /** Published build ref. */
+    const entry = { buildId: `b-rev-${rev}`, artifactHash: `sha-rev-${rev}` }
+    const stack = this.envStacks.get(env) ?? []
+    stack.push(entry)
+    this.envStacks.set(env, stack)
+    return entry
+  }
+
+  async promoteEnv(_project: IProjectManifest, fromEnv: string, toEnv: string) {
+    /** Source environment head build. */
+    const source = this.envStacks.get(fromEnv)?.at(-1)
+    if (!source) throw new Error('ENV_UNPUBLISHED')
+    const stack = this.envStacks.get(toEnv) ?? []
+    stack.push(source)
+    this.envStacks.set(toEnv, stack)
+    return source
+  }
+
+  async rollbackEnv(_project: IProjectManifest, env: string) {
+    /** Environment history stack. */
+    const stack = this.envStacks.get(env) ?? []
+    if (stack.length < 2) throw new Error('ENV_NO_PREVIOUS_BUILD')
+    stack.pop()
+    return stack.at(-1)!
+  }
+}
+
+describe('Batch D2 partom sync (pull, push, 3-way merge, --upstream, --update-libs, publish/promote/rollback)', () => {
+  it('A2: throws PROJECT_DIR_REQUIRED outside a project dir and merges non-conflicting JSON metadata', () => {
+    /** Empty directory with no `part.project.json`. */
+    const empty = makeDir('partom-no-proj-')
+    expect(() => findProjectDir(empty)).toThrowError(/part\.project\.json/)
+
+    /** Structured 3-way JSON merge keeps both non-overlapping edits cleanly. */
+    const merged = mergeJsonThreeWay(
+      { id: 'home', title: 'Old', props: { a: 1, b: 2 } },
+      { id: 'home', title: 'Local Title', props: { a: 1, b: 2 } },
+      { id: 'home', title: 'Old', props: { a: 1, b: 99 } }
+    )
+    expect(merged.conflicts).toEqual([])
+    expect(merged.merged).toEqual({ id: 'home', title: 'Local Title', props: { a: 1, b: 99 } })
+  })
+
+  it('A2: blocks push when PartHost contract check finds hidden store imports', async () => {
+    /** Local project with an invalid effect importing a store directly. */
+    const dir = makeDir('partom-bad-push-')
+    const server = new MemorySyncServer()
+    mkdirSync(join(dir, 'stores'), { recursive: true })
+    mkdirSync(join(dir, 'effects'), { recursive: true })
+    writeFileSync(join(dir, 'part.project.json'), JSON.stringify({ org: 'acme', project: 'bad' }))
+    writeFileSync(
+      join(dir, 'stores', 'x.ts'),
+      `export const initial = { v: 1 }\nexport default defineStore({ initial: 'initial' })\n`
+    )
+    writeFileSync(
+      join(dir, 'effects', 'oops.ts'),
+      `import { initial } from '../stores/x.ts'\nexport function run() { return initial }\nexport default defineEffect({ run: 'run' })\n`
+    )
+
+    /** Push must fail at pre-push check before contacting remote server. */
+    const res = await syncPush({ cwd: dir, transport: server })
+    expect(res.ok).toBe(false)
+    if (!res.ok) expect(res.reason).toBe('check-failed')
+    expect(server.rev).toBe(0)
+  })
+
+  it('A2, A4, A6, A12: handles push -> conflict -> 3-way pull merge, --upstream, --update-libs, and publish/promote/rollback', async () => {
+    /** Shared server and two local checkouts (`alice`, `bob`). */
+    const server = new MemorySyncServer()
+    server.seedFile(
+      'part.project.json',
+      JSON.stringify({ org: 'acme', project: 'orders' }, null, 2)
+    )
+    server.seedFile(
+      'pages/home.json',
+      JSON.stringify(
+        { id: 'home', title: 'Orders', root: { id: 'r', part: 'layout:shell' } },
+        null,
+        2
+      )
+    )
+    server.seedFile(
+      'part.libs.lock.json',
+      JSON.stringify({ libs: { 'acme/ui': { ref: 'latest', rev: 1 } } }, null, 2)
+    )
+
+    const aliceDir = makeDir('partom-alice-')
+    const bobDir = makeDir('partom-bob-')
+    writeFileSync(
+      join(aliceDir, 'part.project.json'),
+      JSON.stringify({ org: 'acme', project: 'orders' })
+    )
+    writeFileSync(
+      join(bobDir, 'part.project.json'),
+      JSON.stringify({ org: 'acme', project: 'orders' })
+    )
+
+    await syncPull({ cwd: aliceDir, transport: server })
+    await syncPull({ cwd: bobDir, transport: server })
+
+    // Alice edits `title` and pushes rev 3 -> 4
+    writeFileSync(
+      join(aliceDir, 'pages/home.json'),
+      JSON.stringify(
+        { id: 'home', title: 'Orders v2', root: { id: 'r', part: 'layout:shell' } },
+        null,
+        2
+      )
+    )
+    const alicePush = await syncPush({
+      cwd: aliceDir,
+      transport: server,
+      plugins: []
+    })
+    // Use layout plugin via default empty check? Let's pass layoutsPlugin so `layout:shell` resolves!
+    expect(alicePush.ok).toBe(false) // layout:shell unknown when plugins=[]!
+
+    // Now push with real PartHost plugins (dom + react + layouts)
+    const { layoutsPlugin } = await import('@migaia/part-layouts')
+    const { domPlugin } = await import('@migaia/part-plugin-dom')
+    const { reactPlugin } = await import('@migaia/part-plugin-react')
+    const plugins = [domPlugin(), reactPlugin(), layoutsPlugin()]
+
+    const alicePushOk = await syncPush({ cwd: aliceDir, transport: server, plugins })
+    expect(alicePushOk.ok).toBe(true)
+
+    // Bob edits a different field on `pages/home.json` and hits 409 conflict
+    writeFileSync(
+      join(bobDir, 'pages/home.json'),
+      JSON.stringify(
+        { id: 'home', title: 'Orders', extra: 'bob-note', root: { id: 'r', part: 'layout:shell' } },
+        null,
+        2
+      )
+    )
+    const bobConflict = await syncPush({ cwd: bobDir, transport: server, plugins })
+    expect(bobConflict.ok).toBe(false)
+    if (!bobConflict.ok) expect(bobConflict.reason).toBe('conflict')
+
+    // Bob pulls: structured 3-way merge combines Alice's `title` and Bob's `extra` with zero conflicts!
+    const bobPull = await syncPull({ cwd: bobDir, transport: server })
+    expect(bobPull.conflicts).toEqual([])
+    expect(bobPull.merged).toEqual(['pages/home.json'])
+    const mergedHome = JSON.parse(readFileSync(join(bobDir, 'pages/home.json'), 'utf8')) as {
+      title: string
+      extra: string
+    }
+    expect(mergedHome.title).toBe('Orders v2')
+    expect(mergedHome.extra).toBe('bob-note')
+
+    // `--update-libs` updates `acme/ui` from rev 1 -> rev 5 in `part.libs.lock.json`
+    server.libLatest.set('acme/ui', 5)
+    const libPull = await syncPull({ cwd: bobDir, transport: server, updateLibs: true })
+    expect(libPull.updatedLibs).toEqual(['acme/ui'])
+    expect(
+      (
+        JSON.parse(readFileSync(join(bobDir, 'part.libs.lock.json'), 'utf8')) as {
+          libs: Record<string, { rev: number }>
+        }
+      ).libs['acme/ui']?.rev
+    ).toBe(5)
+
+    // `--upstream` pulls new file from upstream template project
+    server.seedUpstream('pages/upstream-notice.json', JSON.stringify({ id: 'upstream-notice' }))
+    const upstreamPull = await syncPull({ cwd: bobDir, transport: server, upstream: true })
+    expect(upstreamPull.updated).toContain('pages/upstream-notice.json')
+
+    // publish -> promote -> rollback
+    const p1 = await syncPublish(aliceDir, 'dev', server)
+    const p2 = await syncPublish(bobDir, 'dev', server)
+    const promoted = await syncPromote(bobDir, 'dev', 'prod', server)
+    expect(promoted.artifactHash).toBe(p2.artifactHash)
+    const rolled = await syncRollback(bobDir, 'dev', server)
+    expect(rolled.artifactHash).toBe(p1.artifactHash)
+  })
+})

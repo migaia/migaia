@@ -12,6 +12,10 @@
   "bin": {
     "partom": "./src/cli.ts"
   },
+  "exports": {
+    ".": "./src/cli.ts",
+    "./package.json": "./package.json"
+  },
   "files": [
     "README.md",
     "README.en.md",
@@ -43,13 +47,17 @@
     "@migaia/part-contract": "workspace:^",
     "@migaia/part-host": "workspace:^",
     "@migaia/part-layouts": "workspace:^",
+    "@migaia/part-plugin-chart": "workspace:^",
     "@migaia/part-plugin-devtools": "workspace:^",
     "@migaia/part-plugin-dom": "workspace:^",
+    "@migaia/part-plugin-graphics": "workspace:^",
     "@migaia/part-plugin-react": "workspace:^",
-    "@migaia/part-plugin-remote": "workspace:^",
+    "@migaia/part-plugin-router": "workspace:^",
+    "@migaia/part-plugin-studio": "workspace:^",
     "@migaia/plugin-host": "workspace:^",
     "@migaia/storage-host": "workspace:^",
     "@migaia/storage-plugin-browser": "workspace:^",
+    "@migaia/store-react": "workspace:^",
     "@radix-ui/react-checkbox": "^1.4.1",
     "@radix-ui/react-dialog": "^1.1.0",
     "@radix-ui/react-select": "^2.4.1",
@@ -59,11 +67,18 @@
     "@ui-sdk/core": "0.1.0-beta.7",
     "bun": "1.4.4",
     "class-variance-authority": "^0.7.0",
+    "echarts": "^6.1.0",
+    "gsap": "3.13.0",
+    "lightweight-charts": "^5.3.0",
     "lucide-react": "^1.74.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "recharts": "^3.11.0",
     "typescript": "^7.0.2",
-    "vitest": "4.1.10",
+    "vega": "^6.4.0",
+    "vega-embed": "^7.4.0",
+    "vega-lite": "^6.5.0",
+    "vitest": "4.1.12",
     "zod": "^4.2.0"
   }
 }
