@@ -1,0 +1,140 @@
+{
+  "id": "top-nav",
+  "props": {
+    "items": "array",
+    "activeValue": "string",
+    "mobileTitle": "string",
+    "userMenuLabel": "string",
+    "userMenuItems": "array",
+    "testId": "string"
+  },
+  "slots": {
+    "brand": {
+      "required": true,
+      "description": "Leading brand logo or application title rendered on the left side of the top bar."
+    },
+    "rightActions": {
+      "required": false,
+      "description": "Optional trailing toolbar controls placed beside the account dropdown menu."
+    }
+  },
+  "root": {
+    "id": "top-nav-bar",
+    "part": "shadcn:stack",
+    "className": "w-full border-b bg-background px-4 py-2",
+    "props": {
+      "direction": "row",
+      "align": "center",
+      "justify": "between",
+      "gap": "3",
+      "testId": "top-nav"
+    },
+    "children": [
+      {
+        "id": "top-nav-left",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "top-nav-mobile-sheet",
+            "part": "shadcn:sheet",
+            "className": "md:hidden",
+            "props": {
+              "side": "left",
+              "title": "Navigation",
+              "triggerLabel": "Menu",
+              "triggerVariant": "ghost",
+              "testId": "top-nav-mobile-sheet"
+            },
+            "children": [
+              {
+                "id": "top-nav-mobile-links",
+                "part": "shadcn:navigation-menu",
+                "props": {
+                  "orientation": "vertical",
+                  "items": [
+                    { "value": "home", "label": "Home" },
+                    { "value": "orders", "label": "Orders" }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "top-nav-brand",
+            "part": "shadcn:stack",
+            "slot": "brand",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "2"
+            }
+          }
+        ]
+      },
+      {
+        "id": "top-nav-desktop-menu",
+        "part": "shadcn:navigation-menu",
+        "className": "hidden md:flex",
+        "props": {
+          "orientation": "horizontal",
+          "items": [
+            { "value": "home", "label": "Home" },
+            { "value": "orders", "label": "Orders" }
+          ],
+          "testId": "top-nav-menu"
+        }
+      },
+      {
+        "id": "top-nav-right",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "top-nav-right-actions",
+            "part": "shadcn:stack",
+            "slot": "rightActions",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "2"
+            }
+          },
+          {
+            "id": "top-nav-quick-action",
+            "part": "shadcn:button",
+            "props": {
+              "label": "Help",
+              "variant": "ghost",
+              "size": "sm"
+            }
+          },
+          {
+            "id": "top-nav-user-menu",
+            "part": "shadcn:dropdown-menu",
+            "props": {
+              "triggerLabel": "Account",
+              "triggerVariant": "outline",
+              "triggerSize": "sm",
+              "align": "end",
+              "items": [
+                { "value": "profile", "label": "Profile" },
+                { "value": "settings", "label": "Settings" },
+                { "value": "sign-out", "label": "Sign out", "destructive": true }
+              ],
+              "testId": "top-nav-user-menu"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

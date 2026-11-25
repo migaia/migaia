@@ -1,0 +1,58 @@
+/** Shared shadcn Badge part (`shadcn:badge`) displaying short status labels or metadata pills. */
+import { Badge } from '../../ui/badge.tsx'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import type { IShadcnPartInput } from '../../helpers.ts'
+
+/** Allowed shadcn badge visual variants. */
+type IBadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'ghost' | 'link'
+
+/** Props accepted by `ShadcnBadge`. */
+type IShadcnBadgeProps = {
+  readonly text?: string
+  readonly prefix?: string
+  readonly variant?: IBadgeVariant
+  readonly testId?: string
+} & IRootProps
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnBadge',
+  props: {
+    text: 'string',
+    prefix: 'string',
+    variant: {
+      type: 'string',
+      options: ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link']
+    },
+    testId: 'string'
+  },
+  events: [],
+  editor: {
+    category: 'display',
+    label: 'Badge',
+    description: 'Compact status pill or metadata tag.',
+    examples: [{ text: 'Active', variant: 'secondary' }],
+    dropConstraints: { maxChildren: 0 }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/** Shared shadcn Badge pill displaying `text` with optional `prefix` and `variant`. */
+export function ShadcnBadge(props: IShadcnBadgeProps) {
+  /** Combined display label with optional leading prefix. */
+  const content = props.prefix ? `${props.prefix} ${props.text ?? ''}` : (props.text ?? '')
+  if (!content) return null
+  /** Optional explicit `data-testid` override when `testId` prop is supplied. */
+  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
+
+  return (
+    <Badge
+      variant={props.variant ?? 'default'}
+      className={props.className}
+      {...(props.attrs as object)}
+      {...testAttr}
+      style={props.style}
+    >
+      {content}
+    </Badge>
+  )
+}

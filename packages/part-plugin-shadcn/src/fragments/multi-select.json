@@ -1,0 +1,85 @@
+{
+  "id": "multi-select",
+  "props": {
+    "triggerLabel": "string",
+    "placeholder": "string",
+    "options": "array",
+    "selectedValues": "array",
+    "selectedSummary": "string",
+    "emptyText": "string",
+    "testId": "string"
+  },
+  "slots": {
+    "selectedTags": {
+      "required": false,
+      "description": "Optional custom badges container displaying currently selected values."
+    }
+  },
+  "root": {
+    "id": "multi-select-root",
+    "part": "shadcn:stack",
+    "props": {
+      "direction": "column",
+      "gap": "2",
+      "testId": "multi-select"
+    },
+    "children": [
+      {
+        "id": "multi-select-popover",
+        "part": "shadcn:popover",
+        "props": {
+          "triggerLabel": "Select options...",
+          "triggerVariant": "outline",
+          "align": "start",
+          "testId": "multi-select-popover"
+        },
+        "children": [
+          {
+            "id": "multi-select-command",
+            "part": "shadcn:command",
+            "props": {
+              "placeholder": "Filter options...",
+              "emptyText": "No matching options.",
+              "items": [
+                { "value": "alpha", "label": "Alpha" },
+                { "value": "beta", "label": "Beta" },
+                { "value": "gamma", "label": "Gamma" }
+              ],
+              "testId": "multi-select-command"
+            }
+          }
+        ]
+      },
+      {
+        "id": "multi-select-badges",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "wrap": true,
+          "gap": "1.5"
+        },
+        "children": [
+          {
+            "id": "multi-select-summary-badge",
+            "part": "shadcn:badge",
+            "props": {
+              "text": "0 selected",
+              "variant": "secondary",
+              "testId": "multi-select-badge"
+            }
+          },
+          {
+            "id": "multi-select-tags-slot",
+            "part": "shadcn:stack",
+            "slot": "selectedTags",
+            "props": {
+              "direction": "row",
+              "wrap": true,
+              "gap": "1"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

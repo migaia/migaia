@@ -1,0 +1,51 @@
+/**
+ * Field error message part (`shadcn:field-error`): the element a control's `aria-describedby`
+ * points at. Bind `message` to `{ "$field": "<name>", "select": "error" }` and `errorId` to `{ ...,
+ * "select": "errorId" }`.
+ */
+import { definePart, type IRootProps } from '@migaia/part-host'
+import type { IShadcnPartInput } from '../../helpers.ts'
+
+/** Props accepted by `ShadcnFieldError`. */
+type IShadcnFieldErrorProps = {
+  readonly message?: string
+  readonly errorId?: string
+  readonly testId?: string
+} & IRootProps
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnFieldError',
+  props: {
+    message: 'string',
+    errorId: 'string',
+    testId: 'string'
+  },
+  events: [],
+  editor: {
+    category: 'form',
+    label: 'Field error',
+    description:
+      'Validation message referenced by the control aria-describedby; hidden while valid.',
+    examples: [{ message: 'Product name must be at least 2 characters' }],
+    dropConstraints: { maxChildren: 0 }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/** Renders the current validation message with the id the control's `aria-describedby` references. */
+export function ShadcnFieldError(props: IShadcnFieldErrorProps) {
+  if (!props.message) return null
+  /** Optional explicit `data-testid` override when `testId` prop is supplied. */
+  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
+  return (
+    <p
+      {...(props.attrs as object)}
+      {...testAttr}
+      id={props.errorId}
+      style={props.style}
+      className={`text-xs font-medium text-destructive ${props.className ?? ''}`}
+    >
+      {props.message}
+    </p>
+  )
+}

@@ -1,0 +1,138 @@
+{
+  "id": "transfer-list",
+  "props": {
+    "leftTitle": "string",
+    "rightTitle": "string",
+    "leftLabel": "string",
+    "rightLabel": "string",
+    "testId": "string"
+  },
+  "slots": {
+    "leftItems": {
+      "required": false,
+      "description": "Custom selectable items rendered inside the available (left) scroll list."
+    },
+    "rightItems": {
+      "required": false,
+      "description": "Custom selectable items rendered inside the chosen (right) scroll list."
+    }
+  },
+  "root": {
+    "id": "transfer-list-root",
+    "part": "shadcn:stack",
+    "props": {
+      "direction": "row",
+      "align": "stretch",
+      "gap": "3",
+      "testId": "transfer-list"
+    },
+    "children": [
+      {
+        "id": "transfer-left-card",
+        "part": "shadcn:card",
+        "className": "flex-1",
+        "props": {
+          "title": "Available",
+          "size": "sm",
+          "testId": "transfer-left-card"
+        },
+        "children": [
+          {
+            "id": "transfer-left-scroll",
+            "part": "shadcn:scroll-area",
+            "className": "h-48",
+            "children": [
+              {
+                "id": "transfer-left-check",
+                "part": "shadcn:checkbox",
+                "props": {
+                  "label": "Select all available",
+                  "testId": "transfer-left-checkbox"
+                }
+              },
+              {
+                "id": "transfer-left-items",
+                "part": "shadcn:stack",
+                "slot": "leftItems",
+                "props": {
+                  "direction": "column",
+                  "gap": "1"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "transfer-controls",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "align": "center",
+          "justify": "center",
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "transfer-move-right",
+            "part": "shadcn:button",
+            "props": {
+              "label": ">",
+              "variant": "outline",
+              "size": "sm",
+              "title": "Move selected right",
+              "testId": "transfer-move-right"
+            }
+          },
+          {
+            "id": "transfer-move-left",
+            "part": "shadcn:button",
+            "props": {
+              "label": "<",
+              "variant": "outline",
+              "size": "sm",
+              "title": "Move selected left",
+              "testId": "transfer-move-left"
+            }
+          }
+        ]
+      },
+      {
+        "id": "transfer-right-card",
+        "part": "shadcn:card",
+        "className": "flex-1",
+        "props": {
+          "title": "Selected",
+          "size": "sm",
+          "testId": "transfer-right-card"
+        },
+        "children": [
+          {
+            "id": "transfer-right-scroll",
+            "part": "shadcn:scroll-area",
+            "className": "h-48",
+            "children": [
+              {
+                "id": "transfer-right-check",
+                "part": "shadcn:checkbox",
+                "props": {
+                  "label": "Select all chosen",
+                  "testId": "transfer-right-checkbox"
+                }
+              },
+              {
+                "id": "transfer-right-items",
+                "part": "shadcn:stack",
+                "slot": "rightItems",
+                "props": {
+                  "direction": "column",
+                  "gap": "1"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

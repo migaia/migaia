@@ -1,0 +1,63 @@
+/** Shared shadcn Card container part (`shadcn:card`) with optional title and description header. */
+import type { ReactNode } from 'react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card.tsx'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import type { IShadcnPartInput } from '../../helpers.ts'
+
+/** Props accepted by `ShadcnCard`. */
+type IShadcnCardProps = {
+  readonly title?: string
+  readonly description?: string
+  readonly size?: 'default' | 'sm'
+  readonly contentClassName?: string
+  readonly testId?: string
+  readonly children?: ReactNode
+} & IRootProps
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnCard',
+  container: true,
+  props: {
+    title: 'string',
+    description: 'string',
+    size: { type: 'string', options: ['default', 'sm'] },
+    contentClassName: 'string',
+    className: 'string',
+    testId: 'string'
+  },
+  events: [],
+  editor: {
+    category: 'display',
+    label: 'Card',
+    description: 'Surface container with optional header title, description, and body slot.',
+    examples: [{ title: 'Summary', description: 'Key metrics' }],
+    dropConstraints: { accepts: ['*'] }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/** Shared shadcn Card container rendering an optional title/description header and child content. */
+export function ShadcnCard(props: IShadcnCardProps) {
+  /** Optional explicit `data-testid` override when `testId` prop is supplied. */
+  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
+  /** Whether the card header block should be rendered. */
+  const hasHeader = Boolean(props.title || props.description)
+
+  return (
+    <Card
+      {...(props.attrs as object)}
+      {...testAttr}
+      size={props.size ?? 'default'}
+      style={props.style}
+      className={props.className}
+    >
+      {hasHeader ? (
+        <CardHeader>
+          {props.title ? <CardTitle>{props.title}</CardTitle> : null}
+          {props.description ? <CardDescription>{props.description}</CardDescription> : null}
+        </CardHeader>
+      ) : null}
+      <CardContent className={props.contentClassName}>{props.children}</CardContent>
+    </Card>
+  )
+}

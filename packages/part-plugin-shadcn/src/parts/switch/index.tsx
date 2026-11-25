@@ -1,0 +1,70 @@
+/** Shared shadcn Switch part (`shadcn:switch`) backed by Radix Switch with optional inline label. */
+import { Switch } from '../../ui/switch.tsx'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import type { IShadcnPartInput } from '../../helpers.ts'
+
+/** Props accepted by `ShadcnSwitch`. */
+type IShadcnSwitchProps = {
+  readonly checked?: boolean
+  readonly label?: string
+  readonly disabled?: boolean
+  readonly size?: 'default' | 'sm'
+  readonly testId?: string
+  readonly onChange?: (checked: boolean) => void
+} & IRootProps
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnSwitch',
+  props: {
+    checked: 'boolean',
+    label: 'string',
+    disabled: 'boolean',
+    size: { type: 'string', options: ['default', 'sm'] },
+    testId: 'string'
+  },
+  events: ['change'],
+  editor: {
+    category: 'form',
+    label: 'Switch',
+    description: 'On/off toggle switch with optional inline label.',
+    examples: [{ label: 'Enable notifications', checked: true }],
+    dropConstraints: { maxChildren: 0 }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/** Shared shadcn Radix Switch toggle emitting boolean values on `change`. */
+export function ShadcnSwitch(props: IShadcnSwitchProps) {
+  /** Optional explicit `data-testid` override when `testId` prop is supplied. */
+  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
+  if (!props.label) {
+    return (
+      <Switch
+        {...(props.attrs as object)}
+        {...testAttr}
+        style={props.style}
+        className={props.className}
+        size={props.size ?? 'default'}
+        checked={Boolean(props.checked)}
+        disabled={props.disabled}
+        onCheckedChange={(next) => props.onChange?.(Boolean(next))}
+      />
+    )
+  }
+  return (
+    <label
+      {...(props.attrs as object)}
+      {...testAttr}
+      style={props.style}
+      className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground ${props.className ?? ''}`}
+    >
+      <Switch
+        size={props.size ?? 'default'}
+        checked={Boolean(props.checked)}
+        disabled={props.disabled}
+        onCheckedChange={(next) => props.onChange?.(Boolean(next))}
+      />
+      <span className="select-none font-normal">{props.label}</span>
+    </label>
+  )
+}

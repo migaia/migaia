@@ -1,0 +1,45 @@
+/** Shared shadcn ScrollArea container part (`shadcn:scroll-area`) backed by Radix ScrollArea. */
+import type { ReactNode } from 'react'
+import { ScrollArea } from '../../ui/scroll-area.tsx'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import type { IShadcnPartInput } from '../../helpers.ts'
+
+/** Props accepted by `ShadcnScrollArea`. */
+type IShadcnScrollAreaProps = {
+  readonly testId?: string
+  readonly children?: ReactNode
+} & IRootProps
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnScrollArea',
+  container: true,
+  props: {
+    className: 'string',
+    testId: 'string'
+  },
+  events: [],
+  editor: {
+    category: 'layout',
+    label: 'Scroll Area',
+    description: 'Styled scrollable viewport container.',
+    examples: [{ className: 'h-48' }],
+    dropConstraints: { accepts: ['*'] }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/** Shared shadcn scrollable container wrapping child content in a styled viewport. */
+export function ShadcnScrollArea(props: IShadcnScrollAreaProps) {
+  /** Optional explicit `data-testid` override when `testId` prop is supplied. */
+  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
+  return (
+    <ScrollArea
+      {...(props.attrs as object)}
+      {...testAttr}
+      style={props.style}
+      className={props.className}
+    >
+      {props.children}
+    </ScrollArea>
+  )
+}

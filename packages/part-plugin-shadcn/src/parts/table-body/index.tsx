@@ -1,0 +1,48 @@
+/**
+ * Shadcn table primitive part (`shadcn:table-body`): Table body section (<tbody>); put a `template`
+ * here to render one row per record.
+ */
+import type { ReactNode } from 'react'
+import { TableBody } from '../../ui/table.tsx'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import type { IShadcnPartInput } from '../../helpers.ts'
+
+/** Props accepted by `ShadcnTableBody`. */
+type IShadcnTableBodyProps = {
+  readonly testId?: string
+  readonly children?: ReactNode
+} & IRootProps
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnTableBody',
+  container: true,
+  marker: 'attrs',
+  props: {
+    testId: 'string'
+  },
+  events: [],
+  editor: {
+    category: 'display',
+    label: 'Table body',
+    description:
+      'Table body section (<tbody>); put a `template` here to render one row per record. Parent: shadcn:table.',
+    dropConstraints: { accepts: ['*'] }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/** Renders the shadcn `TableBody` element with root attrs, style and children. */
+export function ShadcnTableBody(props: IShadcnTableBodyProps) {
+  /** Optional explicit `data-testid` override when `testId` prop is supplied. */
+  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
+  return (
+    <TableBody
+      {...(props.attrs as object)}
+      {...testAttr}
+      style={props.style}
+      className={props.className}
+    >
+      {props.children}
+    </TableBody>
+  )
+}

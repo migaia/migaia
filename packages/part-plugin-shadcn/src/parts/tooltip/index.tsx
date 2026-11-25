@@ -1,0 +1,64 @@
+/**
+ * Shared shadcn Tooltip part (`shadcn:tooltip`) backed by Radix Tooltip with self-contained
+ * provider.
+ */
+import type { ReactNode } from 'react'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../ui/tooltip.tsx'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+
+/** Props accepted by `ShadcnTooltip`. */
+type IShadcnTooltipProps = {
+  readonly content?: string
+  readonly triggerLabel?: string
+  readonly side?: 'top' | 'right' | 'bottom' | 'left'
+  readonly delayDuration?: number
+  readonly testId?: string
+  readonly children?: ReactNode
+} & IRootProps
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnTooltip',
+  container: true,
+  props: {
+    content: 'string',
+    triggerLabel: 'string',
+    side: { type: 'string', options: ['top', 'right', 'bottom', 'left'] },
+    delayDuration: 'number',
+    testId: 'string'
+  },
+  events: [],
+  editor: {
+    category: 'overlay',
+    label: 'Tooltip',
+    description: 'Accessible hover/focus tooltip wrapping child content or trigger text.',
+    examples: [{ triggerLabel: 'Hover me', content: 'Helpful hint', side: 'top' }],
+    dropConstraints: { accepts: ['*'] }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/** Shared shadcn Radix Tooltip wrapping children or trigger label with a floating hint. */
+export function ShadcnTooltip(props: IShadcnTooltipProps) {
+  /** Optional explicit `data-testid` attribute. */
+  const testAttr = testIdAttr(props.testId)
+  return (
+    <TooltipProvider delayDuration={props.delayDuration ?? 200}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span
+            className={`inline-flex items-center ${props.className ?? ''}`}
+            style={props.style}
+            {...(props.attrs as object)}
+            {...testAttr}
+          >
+            {props.children ?? props.triggerLabel}
+          </span>
+        </TooltipTrigger>
+        {props.content ? (
+          <TooltipContent side={props.side ?? 'top'}>{props.content}</TooltipContent>
+        ) : null}
+      </Tooltip>
+    </TooltipProvider>
+  )
+}

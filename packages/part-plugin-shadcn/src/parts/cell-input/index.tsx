@@ -1,0 +1,80 @@
+/**
+ * Editable text table cell part (`shadcn:cell-input`) emitting `{ rowKey, column, value }` on
+ * change.
+ */
+import { Input } from '../../ui/input.tsx'
+import { definePart, type IColumn, type IRootProps } from '@migaia/part-host'
+import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+
+/** Detail payload emitted when an editable cell changes value. */
+export type ICellChangeDetail<T = string> = {
+  readonly rowKey: string | number
+  readonly column: string
+  readonly value: T
+}
+
+/** Props accepted by `ShadcnCellInput`. */
+type IShadcnCellInputProps = {
+  readonly rowKey?: string | number
+  readonly row?: Readonly<Record<string, unknown>>
+  readonly column?: string | IColumn
+  readonly value?: string | number
+  readonly placeholder?: string
+  readonly disabled?: boolean
+  readonly testId?: string
+  readonly onChange?: (detail: ICellChangeDetail<string>) => void
+} & IRootProps
+
+/** Resolves a canonical column key from either a string name or an `IColumn` descriptor. */
+function resolveColumnKey(column: string | IColumn | undefined): string {
+  if (typeof column === 'string') return column
+  return column?.field ?? ''
+}
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnCellInput',
+  role: 'cell',
+  props: {
+    rowKey: 'any',
+    column: 'string',
+    value: 'string',
+    placeholder: 'string',
+    disabled: 'boolean',
+    testId: 'string'
+  },
+  events: ['change'],
+  editor: {
+    category: 'table-cell',
+    label: 'Cell Input',
+    description: 'Inline editable text table cell emitting { rowKey, column, value } on change.',
+    examples: [{ rowKey: 'sku-1', column: 'name', value: 'Widget' }],
+    dropConstraints: { maxChildren: 0 }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/** Inline editable text cell for data tables and SKU grids. */
+export function ShadcnCellInput(props: IShadcnCellInputProps) {
+  /** Stable row identifier falling back to `row.id` when used as a DataTable cell renderer. */
+  const rowKey = props.rowKey ?? (props.row?.id as string | number | undefined) ?? ''
+  /** Stable column field key. */
+  const colKey = resolveColumnKey(props.column)
+  /** Optional explicit `data-testid` attribute. */
+  const testAttr = testIdAttr(props.testId)
+  return (
+    <Input
+      type="text"
+      value={props.value !== undefined && props.value !== null ? String(props.value) : ''}
+      placeholder={props.placeholder}
+      disabled={props.disabled}
+      data-slot="cell-input"
+      data-row-key={String(rowKey)}
+      data-column={colKey}
+      onChange={(e) => props.onChange?.({ rowKey, column: colKey, value: e.target.value })}
+      className={`h-7 px-2 text-xs ${props.className ?? ''}`}
+      style={props.style}
+      {...(props.attrs as object)}
+      {...testAttr}
+    />
+  )
+}

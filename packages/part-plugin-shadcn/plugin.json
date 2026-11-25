@@ -1,0 +1,5 @@
+{
+  "name": "shadcn",
+  "partsDir": "./src/parts",
+  "fragmentsDir": "./src/fragments"
+}

@@ -1,0 +1,124 @@
+/** Shared shadcn Calendar part (`shadcn:calendar`) providing an accessible month grid date picker. */
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { readDelegatedAttr, testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+import { buildMonthGrid, parseYearMonth, stepMonth } from './date-grid.ts'
+
+/** Compile-time fixed weekday headings starting Sunday. */
+const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const
+
+/** Props accepted by `ShadcnCalendar`. */
+type IShadcnCalendarProps = {
+  readonly value?: string
+  readonly month?: string
+  readonly minDate?: string
+  readonly maxDate?: string
+  readonly disabled?: boolean
+  readonly testId?: string
+  readonly onChange?: (value: string) => void
+} & IRootProps
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnCalendar',
+  props: {
+    value: 'string',
+    month: 'string',
+    minDate: 'string',
+    maxDate: 'string',
+    disabled: 'boolean',
+    testId: 'string'
+  },
+  events: ['change'],
+  editor: {
+    category: 'form',
+    label: 'Calendar',
+    description: 'Interactive monthly date picker emitting YYYY-MM-DD strings on change.',
+    examples: [{ value: '2026-11-25' }],
+    dropConstraints: { maxChildren: 0 }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/** Shared shadcn monthly calendar grid emitting ISO `YYYY-MM-DD` values on `change`. */
+export function ShadcnCalendar(props: IShadcnCalendarProps) {
+  /** Active displayed `{ year, month }` controlled locally with month navigation. */
+  const [cursor, setCursor] = useState(() => parseYearMonth(props.month ?? props.value))
+  /** 42-day grid cells for the active month. */
+  const cells = buildMonthGrid(cursor.year, cursor.month)
+  /** Readable month-year header label. */
+  const heading = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`
+  /** Optional explicit `data-testid` attribute. */
+  const testAttr = testIdAttr(props.testId)
+  return (
+    <div
+      data-slot="calendar"
+      className={`w-fit rounded-lg border bg-card p-3 text-card-foreground ${props.className ?? ''}`}
+      style={props.style}
+      {...(props.attrs as object)}
+      {...testAttr}
+      onClick={(e) => {
+        if (props.disabled) return
+        const iso = readDelegatedAttr(e.target, 'calendar-iso')
+        if (iso === undefined) return
+        if ((props.minDate && iso < props.minDate) || (props.maxDate && iso > props.maxDate)) return
+        props.onChange?.(iso)
+      }}
+    >
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          aria-label="Previous month"
+          disabled={props.disabled}
+          onClick={() => setCursor(stepMonth(cursor, -1))}
+          className="inline-flex size-7 items-center justify-center rounded-md border hover:bg-accent disabled:opacity-50"
+        >
+          <ChevronLeft className="size-4" />
+        </button>
+        <span className="text-xs font-medium tabular-nums">{heading}</span>
+        <button
+          type="button"
+          aria-label="Next month"
+          disabled={props.disabled}
+          onClick={() => setCursor(stepMonth(cursor, 1))}
+          className="inline-flex size-7 items-center justify-center rounded-md border hover:bg-accent disabled:opacity-50"
+        >
+          <ChevronRight className="size-4" />
+        </button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-muted-foreground">
+        {WEEKDAYS.map((wd) => (
+          <div key={wd} className="size-7 leading-7 font-medium">
+            {wd}
+          </div>
+        ))}
+        {cells.map((cell) => {
+          const selected = props.value === cell.iso
+          const blocked = Boolean(
+            props.disabled ||
+            (props.minDate && cell.iso < props.minDate) ||
+            (props.maxDate && cell.iso > props.maxDate)
+          )
+          return (
+            <button
+              key={cell.iso}
+              type="button"
+              data-calendar-iso={cell.iso}
+              disabled={blocked}
+              aria-pressed={selected}
+              className={`size-7 rounded-md text-xs tabular-nums transition-colors ${
+                selected
+                  ? 'bg-primary text-primary-foreground'
+                  : cell.inMonth
+                    ? 'hover:bg-accent text-foreground'
+                    : 'text-muted-foreground/50 hover:bg-accent/50'
+              } disabled:pointer-events-none disabled:opacity-40`}
+            >
+              {cell.day}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

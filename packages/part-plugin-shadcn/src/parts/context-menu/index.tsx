@@ -1,0 +1,99 @@
+/** Shared shadcn ContextMenu part (`shadcn:context-menu`) backed by Radix ContextMenu. */
+import type { ReactNode } from 'react'
+import * as ContextMenuPrimitive from '@radix-ui/react-context-menu'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import {
+  normalizeNamedOptions,
+  testIdAttr,
+  type IRawOption,
+  type IShadcnPartInput
+} from '../../helpers.ts'
+
+/** Props accepted by `ShadcnContextMenu`. */
+type IShadcnContextMenuProps = {
+  readonly items?: readonly IRawOption[]
+  readonly triggerLabel?: string
+  readonly testId?: string
+  readonly children?: ReactNode
+  readonly onSelect?: (value: string) => void
+} & IRootProps
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnContextMenu',
+  container: true,
+  props: {
+    items: 'array',
+    triggerLabel: 'string',
+    testId: 'string'
+  },
+  events: ['select'],
+  editor: {
+    category: 'menu',
+    label: 'Context Menu',
+    description: 'Right-click context menu backed by Radix ContextMenu.',
+    examples: [{ triggerLabel: 'Right click here', items: ['Rename', 'Duplicate', 'Delete'] }],
+    dropConstraints: { accepts: ['*'] }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/** Shared shadcn Radix ContextMenu emitting item values on `select`. */
+export function ShadcnContextMenu(props: IShadcnContextMenuProps) {
+  /** Normalized menu entries. */
+  const items = normalizeNamedOptions(props.items)
+  /** Rendered menu item elements constructed in a 1-level loop. */
+  const itemNodes: ReactNode[] = []
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i]
+    if (item.separator) {
+      itemNodes.push(
+        <ContextMenuPrimitive.Separator key={`sep-${i}`} className="-mx-1 my-1 h-px bg-border" />
+      )
+      continue
+    }
+    itemNodes.push(
+      <ContextMenuPrimitive.Item
+        key={`${i}-${item.value}`}
+        disabled={item.disabled}
+        onSelect={() => props.onSelect?.(item.value)}
+        className={`relative flex cursor-default items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:opacity-50 ${
+          item.destructive ? 'text-destructive focus:text-destructive' : ''
+        }`}
+      >
+        <span>{item.label}</span>
+        {item.shortcut ? (
+          <span className="text-xs text-muted-foreground">{item.shortcut}</span>
+        ) : null}
+      </ContextMenuPrimitive.Item>
+    )
+  }
+  /** Optional explicit `data-testid` attribute. */
+  const testAttr = testIdAttr(props.testId)
+  return (
+    <ContextMenuPrimitive.Root>
+      <ContextMenuPrimitive.Trigger asChild>
+        <div
+          data-slot="context-menu-trigger"
+          className={props.className}
+          style={props.style}
+          {...(props.attrs as object)}
+          {...testAttr}
+        >
+          {props.children ?? (
+            <span className="text-sm text-muted-foreground">
+              {props.triggerLabel ?? 'Right-click'}
+            </span>
+          )}
+        </div>
+      </ContextMenuPrimitive.Trigger>
+      <ContextMenuPrimitive.Portal>
+        <ContextMenuPrimitive.Content
+          data-slot="context-menu-content"
+          className="z-50 min-w-36 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
+        >
+          {itemNodes}
+        </ContextMenuPrimitive.Content>
+      </ContextMenuPrimitive.Portal>
+    </ContextMenuPrimitive.Root>
+  )
+}

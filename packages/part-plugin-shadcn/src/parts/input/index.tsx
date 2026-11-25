@@ -1,0 +1,60 @@
+/** Shared shadcn Input part (`shadcn:input`) emitting `change` (string) and `submit` (Enter key). */
+import { Input } from '../../ui/input.tsx'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import type { IShadcnPartInput } from '../../helpers.ts'
+
+/** Props accepted by `ShadcnInput`. */
+type IShadcnInputProps = {
+  readonly value?: string
+  readonly placeholder?: string
+  readonly type?: string
+  readonly disabled?: boolean
+  readonly readOnly?: boolean
+  readonly testId?: string
+  readonly onChange?: (value: string) => void
+  readonly onSubmit?: () => void
+} & IRootProps
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnInput',
+  props: {
+    value: 'string',
+    placeholder: 'string',
+    type: { type: 'string', options: ['text', 'number', 'password', 'email', 'search', 'url'] },
+    disabled: 'boolean',
+    readOnly: 'boolean',
+    testId: 'string'
+  },
+  events: ['change', 'submit'],
+  editor: {
+    category: 'form',
+    label: 'Input',
+    description: 'Single-line text input emitting change and submit events.',
+    examples: [{ placeholder: 'Search...' }],
+    dropConstraints: { maxChildren: 0 }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/** Shared shadcn single-line input emitting string values on `change` and firing `submit` on Enter. */
+export function ShadcnInput(props: IShadcnInputProps) {
+  /** Optional explicit `data-testid` override when `testId` prop is supplied. */
+  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
+  return (
+    <Input
+      {...(props.attrs as object)}
+      {...testAttr}
+      style={props.style}
+      type={props.type}
+      value={props.value ?? ''}
+      placeholder={props.placeholder}
+      disabled={props.disabled}
+      readOnly={props.readOnly}
+      onChange={(e) => props.onChange?.(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') props.onSubmit?.()
+      }}
+      className={props.className}
+    />
+  )
+}

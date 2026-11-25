@@ -1,0 +1,158 @@
+/**
+ * Shared shadcn Toast part (`shadcn:toast`) supporting variant, duration, actionLabel, position,
+ * and dismissible options.
+ */
+import { useEffect } from 'react'
+import { X } from 'lucide-react'
+import { Button } from '../../ui/button.tsx'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+
+/** Allowed toast visual variants. */
+type IToastVariant = 'default' | 'success' | 'warning' | 'destructive'
+
+/** Allowed toast viewport positions. */
+type IToastPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+
+/** Props accepted by `ShadcnToast`. */
+type IShadcnToastProps = {
+  readonly open?: boolean
+  readonly title?: string
+  readonly description?: string
+  readonly variant?: IToastVariant
+  readonly duration?: number
+  readonly actionLabel?: string
+  readonly position?: IToastPosition
+  readonly dismissible?: boolean
+  readonly testId?: string
+  readonly onAction?: () => void
+  readonly onDismiss?: () => void
+  readonly onOpenChange?: (open: boolean) => void
+} & IRootProps
+
+/** Border and surface classes keyed by toast variant. */
+const VARIANT_CLASSES: Readonly<Record<IToastVariant, string>> = {
+  default: 'border-border bg-background text-foreground',
+  success:
+    'border-emerald-500/40 bg-emerald-50 text-emerald-950 dark:bg-emerald-950/60 dark:text-emerald-100',
+  warning:
+    'border-amber-500/40 bg-amber-50 text-amber-950 dark:bg-amber-950/60 dark:text-amber-100',
+  destructive: 'border-destructive/50 bg-destructive/10 text-destructive'
+}
+
+/** Fixed viewport positioning classes keyed by toast corner. */
+const POSITION_CLASSES: Readonly<Record<IToastPosition, string>> = {
+  'top-left': 'top-4 left-4',
+  'top-right': 'top-4 right-4',
+  'bottom-left': 'bottom-4 left-4',
+  'bottom-right': 'bottom-4 right-4'
+}
+
+/** Schedules an auto-dismiss timer when `duration > 0` and returns its cleanup function. */
+function scheduleToastDismiss(
+  duration: number,
+  onDismiss: (() => void) | undefined,
+  onOpenChange: ((open: boolean) => void) | undefined
+): (() => void) | undefined {
+  if (duration <= 0) return undefined
+  /** Active timeout handle cleared on cleanup. */
+  const timer = setTimeout(() => {
+    onDismiss?.()
+    onOpenChange?.(false)
+  }, duration)
+  return () => clearTimeout(timer)
+}
+
+export default definePart({
+  library: 'shadcn',
+  component: 'ShadcnToast',
+  props: {
+    open: 'boolean',
+    title: 'string',
+    description: 'string',
+    variant: { type: 'string', options: ['default', 'success', 'warning', 'destructive'] },
+    duration: 'number',
+    actionLabel: 'string',
+    position: { type: 'string', options: ['top-left', 'top-right', 'bottom-left', 'bottom-right'] },
+    dismissible: 'boolean',
+    testId: 'string'
+  },
+  events: ['action', 'dismiss', 'openChange'],
+  editor: {
+    category: 'feedback',
+    label: 'Toast',
+    description:
+      'Non-blocking notification toast with variant, duration, action button, position, and dismissible toggle.',
+    examples: [
+      {
+        open: true,
+        title: 'Saved',
+        description: 'Changes stored.',
+        variant: 'success',
+        duration: 4000,
+        position: 'bottom-right',
+        dismissible: true
+      }
+    ],
+    dropConstraints: { maxChildren: 0 }
+  }
+} satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
+
+/**
+ * Shared shadcn Toast notification honoring variant, auto-dismiss duration, action, position, and
+ * dismissible flag.
+ */
+export function ShadcnToast(props: IShadcnToastProps) {
+  /** Whether the toast is visible (defaults to true when `open` is omitted). */
+  const isOpen = props.open !== false
+  /** Auto-dismiss timeout in ms (0 disables auto-dismiss). */
+  const duration = props.duration ?? 0
+  useEffect(
+    () =>
+      isOpen ? scheduleToastDismiss(duration, props.onDismiss, props.onOpenChange) : undefined,
+    [isOpen, duration, props.onDismiss, props.onOpenChange]
+  )
+  if (!isOpen) return null
+  /** Active toast visual variant. */
+  const variant = props.variant ?? 'default'
+  /** Active viewport anchor corner. */
+  const position = props.position ?? 'bottom-right'
+  /** Optional explicit `data-testid` attribute. */
+  const testAttr = testIdAttr(props.testId)
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      data-slot="toast"
+      data-variant={variant}
+      data-position={position}
+      className={`fixed z-50 flex w-80 items-start gap-3 rounded-lg border p-3 shadow-lg ${POSITION_CLASSES[position]} ${VARIANT_CLASSES[variant]} ${props.className ?? ''}`}
+      style={props.style}
+      {...(props.attrs as object)}
+      {...testAttr}
+    >
+      <div className="min-w-0 flex-1 space-y-0.5">
+        {props.title ? <div className="text-sm font-semibold">{props.title}</div> : null}
+        {props.description ? <div className="text-xs opacity-90">{props.description}</div> : null}
+      </div>
+      {props.actionLabel ? (
+        <Button size="xs" variant="outline" onClick={() => props.onAction?.()}>
+          {props.actionLabel}
+        </Button>
+      ) : null}
+      {props.dismissible !== false ? (
+        <button
+          type="button"
+          aria-label="Dismiss"
+          onClick={() => {
+            props.onDismiss?.()
+            props.onOpenChange?.(false)
+          }}
+          className="rounded-md p-0.5 opacity-70 hover:opacity-100"
+        >
+          <X className="size-3.5" />
+        </button>
+      ) : null}
+    </div>
+  )
+}

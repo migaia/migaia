@@ -1,0 +1,91 @@
+{
+  "id": "download-button",
+  "props": {
+    "label": "string",
+    "formats": "array",
+    "progress": "number",
+    "downloading": "boolean",
+    "statusLabel": "string",
+    "testId": "string"
+  },
+  "slots": {
+    "extraActions": {
+      "required": false,
+      "description": "Optional trailing controls displayed alongside the download button and format menu."
+    }
+  },
+  "root": {
+    "id": "download-button-root",
+    "part": "shadcn:stack",
+    "props": {
+      "direction": "column",
+      "gap": "2",
+      "testId": "download-button"
+    },
+    "children": [
+      {
+        "id": "download-button-controls",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "gap": "1.5"
+        },
+        "children": [
+          {
+            "id": "download-button-trigger",
+            "part": "shadcn:button",
+            "props": {
+              "label": "Download",
+              "variant": "default",
+              "testId": "download-trigger"
+            }
+          },
+          {
+            "id": "download-button-formats",
+            "part": "shadcn:dropdown-menu",
+            "props": {
+              "triggerLabel": "Format",
+              "triggerVariant": "outline",
+              "items": [
+                { "value": "csv", "label": "CSV (.csv)" },
+                { "value": "json", "label": "JSON (.json)" },
+                { "value": "pdf", "label": "PDF (.pdf)" }
+              ],
+              "testId": "download-format-menu"
+            }
+          },
+          {
+            "id": "download-button-spinner",
+            "part": "shadcn:spinner",
+            "props": {
+              "size": "sm",
+              "label": "Downloading...",
+              "testId": "download-spinner"
+            }
+          },
+          {
+            "id": "download-button-extra",
+            "part": "shadcn:stack",
+            "slot": "extraActions",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "1"
+            }
+          }
+        ]
+      },
+      {
+        "id": "download-button-progress",
+        "part": "shadcn:progress",
+        "props": {
+          "value": 0,
+          "max": 100,
+          "label": "Progress",
+          "testId": "download-progress"
+        }
+      }
+    ]
+  }
+}

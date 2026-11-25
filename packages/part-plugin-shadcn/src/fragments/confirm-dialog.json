@@ -1,0 +1,69 @@
+{
+  "id": "confirm-dialog",
+  "props": {
+    "open": "boolean",
+    "title": "string",
+    "description": "string",
+    "triggerLabel": "string",
+    "confirmLabel": "string",
+    "cancelLabel": "string",
+    "confirmVariant": "string",
+    "testId": "string"
+  },
+  "slots": {
+    "body": {
+      "required": false,
+      "description": "Optional dialog body content rendered between the description and confirm/cancel footer."
+    }
+  },
+  "root": {
+    "id": "confirm-dialog-root",
+    "part": "shadcn:dialog",
+    "props": {
+      "title": "Confirm Action",
+      "description": "Please confirm that you want to continue.",
+      "triggerLabel": "Confirm",
+      "testId": "confirm-dialog"
+    },
+    "children": [
+      {
+        "id": "confirm-dialog-body",
+        "part": "shadcn:stack",
+        "slot": "body",
+        "props": {
+          "direction": "column",
+          "gap": "2"
+        }
+      },
+      {
+        "id": "confirm-dialog-footer",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "justify": "end",
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "confirm-dialog-cancel",
+            "part": "shadcn:button",
+            "props": {
+              "label": "Cancel",
+              "variant": "outline",
+              "testId": "confirm-dialog-cancel"
+            }
+          },
+          {
+            "id": "confirm-dialog-confirm",
+            "part": "shadcn:button",
+            "props": {
+              "label": "Confirm",
+              "variant": "default",
+              "testId": "confirm-dialog-confirm"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

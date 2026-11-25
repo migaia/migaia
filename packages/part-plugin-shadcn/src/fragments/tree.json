@@ -1,0 +1,33 @@
+{
+  "id": "tree",
+  "recursive": true,
+  "maxDepth": 12,
+  "slots": {
+    "node": {
+      "required": true,
+      "description": "Row content for one tree item; read the item with { \"$item\": \"<field>\" }. Items nest through their `children` array and set `hasChildren`."
+    }
+  },
+  "root": {
+    "id": "tree-item",
+    "part": "shadcn:stack",
+    "props": { "direction": "column", "gap": "1" },
+    "children": [
+      {
+        "id": "tree-item-row",
+        "part": "shadcn:stack",
+        "slot": "node",
+        "props": { "direction": "row", "align": "center", "gap": "1" }
+      },
+      {
+        "id": "tree-item-children",
+        "part": "shadcn:stack",
+        "className": "ml-3 border-l border-border/60 pl-3",
+        "props": { "direction": "column", "gap": "1" },
+        "when": { "$item": "hasChildren" },
+        "template": { "rows": { "$item": "children" }, "itemKey": "id" },
+        "children": [{ "id": "tree-subtree", "part": "", "fragment": "shadcn:tree" }]
+      }
+    ]
+  }
+}
