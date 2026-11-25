@@ -1,6 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc"
+  ],
   "categories": {
     "correctness": "error"
   },
@@ -9,5 +13,119 @@
   },
   "env": {
     "builtin": true
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "packages/part-plugin-workbench/src/**",
+        "apps/part-editor/src/**",
+        "apps/part-console/src/**"
+      ],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Browser code requests only through the workbench command transport."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "Browser code requests only through the workbench command transport."
+          },
+          {
+            "name": "WebSocket",
+            "message": "Browser code requests only through the workbench command transport."
+          },
+          {
+            "name": "EventSource",
+            "message": "Browser code requests only through the workbench command transport."
+          },
+          {
+            "name": "open",
+            "message": "Windows open only through the part.window.open@1 effect inside the user activation (app-shell AS42)."
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@migaia/part-plugin-studio/client",
+                "message": "Canvas sessions are reached through studio effects only."
+              }
+            ]
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "window",
+            "property": "open",
+            "message": "Windows open only through the part.window.open@1 effect inside the user activation (app-shell AS42)."
+          },
+          {
+            "object": "globalThis",
+            "property": "open",
+            "message": "Windows open only through the part.window.open@1 effect inside the user activation (app-shell AS42)."
+          },
+          {
+            "object": "self",
+            "property": "open",
+            "message": "Windows open only through the part.window.open@1 effect inside the user activation (app-shell AS42)."
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/part-plugin-studio/src/**"
+      ],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "open",
+            "message": "Windows open only through the part.window.open@1 effect inside the user activation (app-shell AS42)."
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "window",
+            "property": "open",
+            "message": "Windows open only through the part.window.open@1 effect inside the user activation (app-shell AS42)."
+          },
+          {
+            "object": "globalThis",
+            "property": "open",
+            "message": "Windows open only through the part.window.open@1 effect inside the user activation (app-shell AS42)."
+          },
+          {
+            "object": "self",
+            "property": "open",
+            "message": "Windows open only through the part.window.open@1 effect inside the user activation (app-shell AS42)."
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/part-plugin-workbench/src/command-client.ts",
+        "apps/part-editor/src/server.ts",
+        "apps/part-editor/src/launch.ts",
+        "apps/part-editor/src/forward.ts",
+        "apps/part-editor/src/asset-url.ts",
+        "apps/part-editor/src/session.ts",
+        "apps/part-editor/src/app-client.ts",
+        "apps/part-editor/src/not-found.ts",
+        "apps/part-editor/src/main.ts",
+        "apps/part-console/src/server.ts",
+        "apps/part-console/src/relay.ts",
+        "apps/part-console/src/main.ts"
+      ],
+      "rules": {
+        "no-restricted-globals": "off"
+      }
+    }
+  ]
 }
