@@ -1,0 +1,271 @@
+/**
+ * Versioned project presets (`codegen-delivery.sdd.md` R11).
+ *
+ * Manages platform-level and tenant-level presets defining shadcn options, Tailwind theme tokens
+ * (light & dark), preinstalled UI components, and default plugins. Updating a preset increments its
+ * version without mutating existing projects; projects explicitly preview diffs before applying a
+ * newer preset version.
+ */
+import { CatalogFailure, Code } from '../failure.ts'
+import { prefixOf, readProject, writeProject, type IProjectRef } from '../project-core.ts'
+import { ProjectTreeStore, sha256Bytes, type ITreePushResult } from '../project-tree/index.ts'
+import type { CatalogStore } from '../store.ts'
+
+/** Scope where a preset is owned (platform-wide or tenant-specific). */
+export type IPresetScope =
+  | { readonly level: 'platform' }
+  | { readonly level: 'tenant'; readonly tenant: string }
+
+/** Shadcn initialization configuration stored in a preset. */
+export type IPresetShadcnConfig = {
+  readonly style: string
+  readonly base: 'radix' | 'base' | 'aria'
+  readonly baseColor: string
+  readonly iconLibrary: string
+  readonly radius: string
+  readonly font?: string
+  readonly menuColor?: string
+  readonly menuAccent?: string
+  readonly rtl?: boolean
+}
+
+/** Tailwind theme token overrides stored in a preset. */
+export type IPresetTailwindConfig = {
+  readonly lightVars: Readonly<Record<string, string>>
+  readonly darkVars: Readonly<Record<string, string>>
+  readonly themeTokens?: Readonly<Record<string, string>>
+  readonly plugins?: readonly string[]
+}
+
+/** Versioned preset record stored in `CatalogStore`. */
+export type IPresetRecord = {
+  readonly id: string
+  readonly name: string
+  readonly scope: IPresetScope
+  readonly version: number
+  readonly active: boolean
+  readonly shadcn: IPresetShadcnConfig
+  readonly tailwind: IPresetTailwindConfig
+  readonly components: readonly string[]
+  readonly defaultPlugins: readonly string[]
+  readonly updatedAt: string
+}
+
+/** One file entry in a preset update diff preview. */
+export type IPresetFileDiff = {
+  readonly path: string
+  readonly status: 'added' | 'modified' | 'unchanged'
+  readonly before?: string
+  readonly after: string
+}
+
+/** Key helpers for platform and tenant presets. */
+const PresetKey = {
+  platformPrefix: (): string => 'preset/platform/',
+  platform: (id: string): string => `preset/platform/${id}`,
+  tenantPrefix: (tenant: string): string => `t/${tenant}/preset/`,
+  tenant: (tenant: string, id: string): string => `t/${tenant}/preset/${id}`
+} as const
+
+/** Resolves the storage key for `scope` + `id`. */
+function keyOf(scope: IPresetScope, id: string): string {
+  return scope.level === 'platform' ? PresetKey.platform(id) : PresetKey.tenant(scope.tenant, id)
+}
+
+/** Renders the deterministic project files generated from `preset`. */
+export function renderPresetFiles(preset: IPresetRecord): Readonly<Record<string, string>> {
+  /** Generated shadcn `components.json`. */
+  const componentsJson = `${JSON.stringify(
+    {
+      $schema: 'https://ui.shadcn.com/schema.json',
+      style: preset.shadcn.style,
+      base: preset.shadcn.base,
+      tailwind: { baseColor: preset.shadcn.baseColor, css: 'src/theme.css' },
+      iconLibrary: preset.shadcn.iconLibrary,
+      rtl: preset.shadcn.rtl ?? false
+    },
+    null,
+    2
+  )}\n`
+
+  /** Light theme CSS variable declarations. */
+  const lightLines = Object.entries({
+    '--radius': preset.shadcn.radius,
+    ...preset.tailwind.lightVars
+  }).map(([k, v]) => `  ${k}: ${v};`)
+  /** Dark theme CSS variable declarations. */
+  const darkLines = Object.entries(preset.tailwind.darkVars).map(([k, v]) => `  ${k}: ${v};`)
+  /** Extra `@theme` declarations. */
+  const themeLines = Object.entries(preset.tailwind.themeTokens ?? {}).map(
+    ([k, v]) => `  ${k}: ${v};`
+  )
+  /** Generated `src/theme.css`. */
+  const themeCss =
+    [
+      `:root {\n${lightLines.join('\n')}\n}`,
+      `.dark {\n${darkLines.join('\n')}\n}`,
+      ...(themeLines.length > 0 ? [`@theme {\n${themeLines.join('\n')}\n}`] : [])
+    ].join('\n\n') + '\n'
+
+  /** Generated `part.config.ts`. */
+  const partConfig = `// Generated from preset ${preset.id}@v${preset.version}\nexport default {\n  preset: { id: ${JSON.stringify(preset.id)}, version: ${preset.version} },\n  components: ${JSON.stringify(preset.components)},\n  plugins: ${JSON.stringify(preset.defaultPlugins)}\n} as const\n`
+
+  return {
+    'components.json': componentsJson,
+    'src/theme.css': themeCss,
+    'part.config.ts': partConfig
+  }
+}
+
+/** Manages platform- and tenant-scoped versioned presets and project preset application. */
+export class PresetService {
+  /** Backing catalog store. */
+  readonly #store: CatalogStore
+  /** Shared tree store for applying preset files to project trees. */
+  readonly #tree = new ProjectTreeStore()
+
+  /** Binds the service to `store`. */
+  constructor(store: CatalogStore) {
+    this.#store = store
+  }
+
+  /** Creates a new version-1 preset in `scope`. */
+  async create(input: Omit<IPresetRecord, 'version' | 'active'>): Promise<IPresetRecord> {
+    /** Storage key. */
+    const key = keyOf(input.scope, input.id)
+    return this.#store.transaction(async (tx) => {
+      if ((await tx.json<IPresetRecord>(key)) !== undefined) {
+        throw new CatalogFailure(Code.materialExists)
+      }
+      /** Version-1 preset record. */
+      const record: IPresetRecord = { ...input, version: 1, active: true }
+      await tx.put(key, record)
+      return record
+    })
+  }
+
+  /** Updates a preset, bumping its `version` without modifying any existing project. */
+  async update(
+    scope: IPresetScope,
+    id: string,
+    patch: Partial<
+      Pick<
+        IPresetRecord,
+        'name' | 'shadcn' | 'tailwind' | 'components' | 'defaultPlugins' | 'active'
+      >
+    >,
+    now: string
+  ): Promise<IPresetRecord> {
+    /** Storage key. */
+    const key = keyOf(scope, id)
+    return this.#store.transaction(async (tx) => {
+      /** Existing preset record. */
+      const current = await tx.json<IPresetRecord>(key)
+      if (current === undefined) throw new CatalogFailure(Code.materialNotFound)
+      /** Next bumped version record. */
+      const next: IPresetRecord = {
+        ...current,
+        ...patch,
+        version: current.version + 1,
+        updatedAt: now
+      }
+      await tx.put(key, next)
+      return next
+    })
+  }
+
+  /** Lists all visible presets (platform presets plus optional tenant presets). */
+  async list(tenant?: string): Promise<readonly IPresetRecord[]> {
+    /** Platform presets. */
+    const platform = await this.#store.kv.scan<IPresetRecord>(PresetKey.platformPrefix())
+    /** Tenant presets when `tenant` is specified. */
+    const scoped =
+      tenant === undefined
+        ? []
+        : await this.#store.kv.scan<IPresetRecord>(PresetKey.tenantPrefix(tenant))
+    return [...platform.map((e) => e.value), ...scoped.map((e) => e.value)]
+  }
+
+  /** Reads one preset by scope and id. */
+  async get(scope: IPresetScope, id: string): Promise<IPresetRecord | undefined> {
+    return this.#store.kv.json<IPresetRecord>(keyOf(scope, id))
+  }
+
+  /** Computes a non-mutating file diff preview before applying `preset` to `ref`. */
+  async previewDiff(ref: IProjectRef, preset: IPresetRecord): Promise<readonly IPresetFileDiff[]> {
+    /** Project prefix. */
+    const prefix = prefixOf(ref)
+    /** Current tree head. */
+    const head = await this.#tree.readHead(this.#store.kv, prefix)
+    /** Rendered files for `preset`. */
+    const rendered = renderPresetFiles(preset)
+    /** Computed diff list. */
+    const diffs: IPresetFileDiff[] = []
+    for (const [path, after] of Object.entries(rendered)) {
+      /** Existing tree entry, if any. */
+      const existing = head.files[path]
+      if (existing === undefined) {
+        diffs.push({ path, status: 'added', after })
+        continue
+      }
+      /** Existing file bytes. */
+      const bytes = await this.#tree.readBlob(this.#store.kv, prefix, existing.hash)
+      /** Decoded existing UTF-8 content. */
+      const before = bytes === null ? '' : new TextDecoder().decode(bytes)
+      diffs.push({
+        path,
+        status: before === after ? 'unchanged' : 'modified',
+        before,
+        after
+      })
+    }
+    return diffs
+  }
+
+  /**
+   * Applies `preset` to `ref`, writing generated files into the project tree and updating
+   * `project.preset`.
+   */
+  async applyToProject(
+    ref: IProjectRef,
+    preset: IPresetRecord,
+    actor: string,
+    now: string
+  ): Promise<{
+    readonly push: ITreePushResult
+    readonly preset: { readonly id: string; readonly version: number }
+  }> {
+    /** Project prefix. */
+    const prefix = prefixOf(ref)
+    /** Rendered files for `preset`. */
+    const rendered = renderPresetFiles(preset)
+    /** UTF-8 encoder. */
+    const encoder = new TextEncoder()
+    return this.#store.transaction(async (tx) => {
+      /** Target project record. */
+      const project = await readProject(tx, prefix)
+      if (project === undefined || project.deletedAt !== undefined) {
+        throw new CatalogFailure(Code.scopeNotFound)
+      }
+      /** Current tree head for base rev. */
+      const head = await this.#tree.readHead(tx, prefix)
+      /** Encoded changes ready for `putTree`. */
+      const changes = Object.entries(rendered).map(([path, text]) => {
+        /** Encoded UTF-8 bytes. */
+        const bytes = encoder.encode(text)
+        return { path, bytes, hash: sha256Bytes(bytes) }
+      })
+      /** Committed tree push. */
+      const push = await this.#tree.putTree(tx, prefix, {
+        base: head.rev,
+        changes,
+        actor,
+        now
+      })
+      /** Updated preset stamp on the project record. */
+      const stamp = { id: preset.id, version: preset.version }
+      await writeProject(tx, ref, { ...project, preset: stamp, version: project.version + 1 })
+      return { push, preset: stamp }
+    })
+  }
+}

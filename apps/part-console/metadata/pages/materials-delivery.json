@@ -1,0 +1,174 @@
+{
+  "id": "materials-delivery",
+  "route": "/t/:tenant/w/:workspace/p/:project/materials",
+  "dynamic": true,
+  "root": {
+    "id": "md-shell",
+    "part": "layout:shell",
+    "children": [
+      {
+        "id": "md-scope-badge",
+        "part": "shadcn:badge",
+        "bind": { "text": { "$route": "project" } }
+      },
+      {
+        "id": "md-governance-status",
+        "part": "status-pill",
+        "bind": { "value": { "queries": "catalog.governance" } }
+      },
+      {
+        "id": "md-grid",
+        "part": "layout:grid",
+        "props": { "columns": 2, "gap": 16 },
+        "children": [
+          {
+            "id": "materials-card",
+            "part": "shadcn:card",
+            "props": { "title": { "$t": "console:material.title" } },
+            "children": [
+              {
+                "id": "materials-stack",
+                "part": "layout:stack",
+                "props": { "direction": "column", "gap": 12 },
+                "children": [
+                  {
+                    "id": "new-library-id",
+                    "part": "shadcn:input",
+                    "props": { "placeholder": "shared-ui-lib" },
+                    "bind": { "value": { "store": "forms", "select": "newLibraryId" } },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": { "store": "forms", "select": "newLibraryId" },
+                            "value": { "$event": true }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "new-library-scope",
+                    "part": "shadcn:select",
+                    "props": { "options": ["platform", "tenant", "workspace", "project"] },
+                    "bind": { "value": { "store": "forms", "select": "newLibraryScope" } },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": { "store": "forms", "select": "newLibraryScope" },
+                            "value": { "$event": true }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-library-btn",
+                    "part": "shadcn:button",
+                    "props": { "label": { "$t": "console:material.createLibBtn" } },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          { "effect": "console-action", "args": { "action": "create-library" } }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "material-library-browser",
+                    "part": "workbench:library-browser",
+                    "bind": { "materials": { "resource": "catalog.materials" } }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "delivery-card",
+            "part": "shadcn:card",
+            "props": { "title": { "$t": "console:delivery.title" } },
+            "children": [
+              {
+                "id": "delivery-stack",
+                "part": "layout:stack",
+                "props": { "direction": "column", "gap": 12 },
+                "children": [
+                  {
+                    "id": "delivery-actions",
+                    "part": "layout:stack",
+                    "props": { "direction": "row", "gap": 8 },
+                    "children": [
+                      {
+                        "id": "enqueue-build-btn",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": { "$t": "console:delivery.buildBtn" },
+                          "variant": "default"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "effect": "console-action", "args": { "action": "enqueue-build" } }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "promote-env-btn",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": { "$t": "console:delivery.promoteBtn" },
+                          "variant": "outline"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "effect": "console-action", "args": { "action": "promote-env" } }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "rollback-env-btn",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": { "$t": "console:delivery.rollbackBtn" },
+                          "variant": "destructive"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "effect": "console-action", "args": { "action": "rollback-env" } }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "release-pipeline",
+                    "part": "workbench:release-pipeline",
+                    "bind": { "channels": { "resource": "catalog.builds" } },
+                    "on": {
+                      "promote": {
+                        "steps": [
+                          { "effect": "console-action", "args": { "action": "promote-env" } }
+                        ]
+                      },
+                      "rollback": {
+                        "steps": [
+                          { "effect": "console-action", "args": { "action": "rollback-env" } }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

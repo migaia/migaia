@@ -1,0 +1,45 @@
+{
+  "name": "@migaia/part-console",
+  "version": "0.0.1",
+  "private": true,
+  "description": "The 5176 workshop console: a part-host application of workbench fragments and shadcn parts, with a stateless server that forwards a whitelist to the catalog and keeps the session in an HttpOnly cookie.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "fmt": "oxfmt src test",
+    "typecheck": "bun check -p tsconfig.json",
+    "typecheck:test": "bun check -p tsconfig.test.json",
+    "lint": "oxlint src test",
+    "test": "bun --bun x vitest run test",
+    "serve": "bun src/main.ts serve"
+  },
+  "dependencies": {
+    "@migaia/part-contract": "workspace:^",
+    "@migaia/part-host": "workspace:^",
+    "@migaia/part-layouts": "workspace:^",
+    "@migaia/part-plugin-devtools": "workspace:^",
+    "@migaia/part-plugin-dom": "workspace:^",
+    "@migaia/part-plugin-query-ahooks": "workspace:^",
+    "@migaia/part-plugin-query-tanstack": "workspace:^",
+    "@migaia/part-plugin-react": "workspace:^",
+    "@migaia/part-plugin-router": "workspace:^",
+    "@migaia/part-plugin-router-react-router": "workspace:^",
+    "@migaia/part-plugin-router-tanstack": "workspace:^",
+    "@migaia/part-plugin-shadcn": "workspace:^",
+    "@migaia/part-plugin-workbench": "workspace:^",
+    "@migaia/part-runtime": "workspace:^",
+    "@migaia/plugin-host": "workspace:^",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@migaia/part-catalog": "workspace:^",
+    "@migaia/part-editor": "workspace:^",
+    "@types/bun": "1.4.4",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "playwright": "1.62.1",
+    "typescript": "^7.0.2",
+    "vitest": "4.1.12"
+  }
+}

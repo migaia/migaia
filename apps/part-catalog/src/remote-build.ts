@@ -1,23 +1,31 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import type { IIssue, IRemoteModuleRef } from '@migaia/part-contract'
-import { CatalogRule, REMOTE_BUILD_TIMEOUT_MS } from './text.ts'
+/**
+ * Draft module validation boundary for `apps/part-catalog`.
+ *
+ * Runtime remote module bundles (`@migaia/part-plugin-remote` / `partom remote build`) are retired
+ * in favor of build-time codegen (`partom codegen`). Path-traversal checks remain enforced and
+ * draft-module build attempts return a deterministic `remote.build` issue without spawning any
+ * removed remote subcommand.
+ */
+import { join, resolve, sep } from 'node:path'
+import { isModuleName, type IIssue, type IRemoteModuleRef } from '@migaia/part-contract'
+import { CatalogRule } from './text.ts'
 
-/** Outcome of building one draft module. */
+export {
+  dropRequestDir,
+  partomCommand,
+  requestDir,
+  runPartom,
+  type IChildRun
+} from './partom-runner.ts'
+
+/** Outcome of validating/building one draft module. */
 export type IDraftBuild = {
   readonly module?: IRemoteModuleRef
   readonly bytes?: Uint8Array
   readonly issues: readonly IIssue[]
 }
 
-/** Command that runs `partom`: `bun <partom-cli>/src/cli.ts`, resolved from this app's packages. */
-export function partomCommand(): string[] {
-  /** Package manifest of the CLI. */
-  const manifest = Bun.resolveSync('@migaia/partom-cli/package.json', import.meta.dir)
-  return [process.execPath, join(dirname(manifest), 'src', 'cli.ts')]
-}
-
-/** Issue for a build that did not report, keeping the child's output as basis. */
+/** Issue reported when a draft module cannot be built. */
 function buildIssue(name: string, rule: string, basis: string): IIssue {
   return {
     address: '',
@@ -32,96 +40,30 @@ function buildIssue(name: string, rule: string, basis: string): IIssue {
 }
 
 /**
- * Builds one draft module with `partom remote build` in a request directory under
- * `<project>/.partom-tmp/drafts/`, with only `PATH` in the child environment and a 60-second limit.
- * The request directory is removed on every path.
+ * Validates draft module naming and containment, then reports that runtime remote module builds are
+ * retired in favor of build-time `partom codegen`.
  */
 export async function buildDraftModule(
   projectDir: string,
   name: string,
-  source: string
+  _source: string,
+  _signal?: AbortSignal
 ): Promise<IDraftBuild> {
-  /** Parent of request directories. */
-  const parent = join(projectDir, '.partom-tmp', 'drafts')
-  mkdirSync(parent, { recursive: true })
-  /** Request directory. */
-  const dir = mkdtempSync(join(parent, 'request-'))
-  try {
-    /** Source root and output directory. */
-    const root = join(dir, 'src')
-    /** Entry file of the module. */
-    const entry = join(root, name)
-    mkdirSync(dirname(entry), { recursive: true })
-    writeFileSync(entry, source)
-    /** Output directory. */
-    const out = join(dir, 'out')
-    /** Child process. */
-    const child = Bun.spawn(
-      [
-        ...partomCommand(),
-        'remote',
-        'build',
-        entry,
-        '--out',
-        out,
-        '--root',
-        root,
-        '--project',
-        projectDir
-      ],
-      {
-        cwd: projectDir,
-        env: { PATH: process.env.PATH ?? '' },
-        stdout: 'pipe',
-        stderr: 'pipe'
-      }
-    )
-    /** Kill timer. */
-    const timer = setTimeout(() => child.kill(), REMOTE_BUILD_TIMEOUT_MS)
-    /** Child output. */
-    const stdout = await new Response(child.stdout).text()
-    /** Exit code; a killed child has a signal and no report. */
-    const code = await child.exited
-    clearTimeout(timer)
-    if (child.signalCode !== null)
-      return { issues: [buildIssue(name, CatalogRule.buildTimeout, '')] }
-    /** Parsed report. */
-    let report: { modules: IRemoteModuleRef[]; issues: IIssue[] }
-    try {
-      report = JSON.parse(stdout) as typeof report
-    } catch {
-      return {
-        issues: [
-          buildIssue(
-            name,
-            CatalogRule.remoteBuild,
-            `${code}: ${(await new Response(child.stderr).text()).slice(0, 500)}`
-          )
-        ]
-      }
-    }
-    /** Built module of the entry. */
-    const module = report.modules[0]
-    if (module === undefined) return { issues: report.issues }
-    return { module, bytes: readFileSync(join(out, module.url)), issues: [] }
-  } finally {
-    rmSync(dir, { recursive: true, force: true })
-    removeIfEmpty(parent)
-    removeIfEmpty(dirname(parent))
+  if (!isModuleName(name)) return { issues: [buildIssue(name, CatalogRule.moduleName, name)] }
+  /** Containment check root. */
+  const root = resolve(projectDir, '.partom-tmp', 'drafts', 'src')
+  /** Candidate resolved path, verified to stay inside `root`. */
+  const file = resolve(root, name)
+  if (!file.startsWith(`${root}${sep}`)) {
+    return { issues: [buildIssue(name, CatalogRule.moduleName, name)] }
   }
-}
-
-/**
- * Removes a temporary parent directory when no other request still uses it, so builds leave the
- * project directory as they found it. A concurrent request may refill it; then it stays.
- */
-function removeIfEmpty(path: string): void {
-  try {
-    rmdirSync(path)
-  } catch (error) {
-    // Not empty (another request is building) or already gone: both leave nothing to clean.
-    /** Errno code of the failure. */
-    const code = (error as { code?: unknown }).code
-    if (code !== 'ENOTEMPTY' && code !== 'ENOENT') throw error
+  return {
+    issues: [
+      buildIssue(
+        join(name),
+        CatalogRule.remoteBuild,
+        'runtime remote module bundles are retired; use build-time partom codegen'
+      )
+    ]
   }
 }

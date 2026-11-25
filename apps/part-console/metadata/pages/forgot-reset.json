@@ -1,0 +1,99 @@
+{
+  "id": "forgot-reset",
+  "route": "/forgot-reset",
+  "root": {
+    "id": "forgot-shell",
+    "part": "layout:shell",
+    "children": [
+      {
+        "id": "forgot-card",
+        "part": "shadcn:card",
+        "props": {
+          "title": { "$t": "console:auth.forgotTitle" }
+        },
+        "children": [
+          {
+            "id": "forgot-stack",
+            "part": "layout:stack",
+            "props": { "direction": "column", "gap": 12 },
+            "children": [
+              {
+                "id": "forgot-email",
+                "part": "shadcn:input",
+                "props": { "type": "email", "placeholder": "name@company.com" },
+                "bind": { "value": { "store": "session", "select": "loginEmail" } },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": { "store": "session", "select": "loginEmail" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "request-reset-btn",
+                "part": "shadcn:button",
+                "props": { "label": { "$t": "console:auth.forgotTitle" }, "variant": "outline" },
+                "on": {
+                  "press": {
+                    "steps": [{ "effect": "auth-action", "args": { "action": "forgot" } }]
+                  }
+                }
+              },
+              {
+                "id": "reset-token-input",
+                "part": "shadcn:input",
+                "props": { "type": "text", "placeholder": "Reset Token" },
+                "bind": { "value": { "store": "session", "select": "resetToken" } },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": { "store": "session", "select": "resetToken" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "reset-password-input",
+                "part": "shadcn:input",
+                "props": { "type": "password", "placeholder": "New Password" },
+                "bind": { "value": { "store": "session", "select": "resetPassword" } },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": { "store": "session", "select": "resetPassword" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "reset-submit-btn",
+                "part": "shadcn:button",
+                "props": { "label": { "$t": "console:auth.resetBtn" }, "variant": "default" },
+                "on": {
+                  "press": {
+                    "steps": [{ "effect": "auth-action", "args": { "action": "reset" } }]
+                  }
+                }
+              },
+              {
+                "id": "forgot-status",
+                "part": "shadcn:text",
+                "bind": { "text": { "store": "session", "select": "statusMessage" } }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

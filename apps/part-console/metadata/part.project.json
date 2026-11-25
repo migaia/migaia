@@ -1,0 +1,11 @@
+{
+  "org": "migaia",
+  "project": "part-console",
+  "title": "Part Console (PF1-PF9 + Delivery)",
+  "engines": {
+    "router": "tanstack",
+    "context": "react",
+    "store": "zustand",
+    "resource": "tanstack"
+  }
+}

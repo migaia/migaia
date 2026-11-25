@@ -1,0 +1,95 @@
+{
+  "id": "profile-outbox",
+  "route": "/me",
+  "root": {
+    "id": "profile-shell",
+    "part": "layout:shell",
+    "children": [
+      {
+        "id": "profile-card",
+        "part": "shadcn:card",
+        "props": { "title": { "$t": "console:profile.title" } },
+        "children": [
+          {
+            "id": "profile-stack",
+            "part": "layout:stack",
+            "props": { "direction": "column", "gap": 12 },
+            "children": [
+              {
+                "id": "pat-row",
+                "part": "layout:stack",
+                "props": { "direction": "row", "gap": 8 },
+                "children": [
+                  {
+                    "id": "pat-name-input",
+                    "part": "shadcn:input",
+                    "props": { "placeholder": "CLI / Agent Token Name" },
+                    "bind": { "value": { "store": "forms", "select": "tokenName" } },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": { "store": "forms", "select": "tokenName" },
+                            "value": { "$event": true }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-pat-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": { "$t": "console:profile.createPatBtn" },
+                      "variant": "default"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [{ "effect": "auth-action", "args": { "action": "create-pat" } }]
+                      }
+                    }
+                  },
+                  {
+                    "id": "logout-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": { "$t": "console:profile.logoutBtn" },
+                      "variant": "outline"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [{ "effect": "auth-action", "args": { "action": "logout" } }]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "audit-table",
+                "part": "workbench:audit-table",
+                "bind": { "entries": { "resource": "catalog.audit" } }
+              },
+              {
+                "id": "dev-outbox-table",
+                "part": "shadcn:data-table",
+                "when": {
+                  "$not": {
+                    "$eq": [{ "store": "session", "select": "locale" }, "disabled"]
+                  }
+                },
+                "props": {
+                  "columns": [
+                    { "field": "to", "header": "Recipient" },
+                    { "field": "subject", "header": "Subject" },
+                    { "field": "kind", "header": "Kind", "cell": "status-pill" }
+                  ]
+                },
+                "bind": { "rows": { "resource": "catalog.outbox" } }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

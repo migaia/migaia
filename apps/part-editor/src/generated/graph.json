@@ -1,0 +1,1519 @@
+{
+  "nodes": [
+    {
+      "key": "effect:dom:copy-clipboard",
+      "kind": "effect",
+      "id": "dom:copy-clipboard",
+      "path": "@migaia/part-plugin-dom",
+      "material": "copyToClipboard"
+    },
+    {
+      "key": "effect:dom:scroll-to",
+      "kind": "effect",
+      "id": "dom:scroll-to",
+      "path": "@migaia/part-plugin-dom",
+      "material": "scrollToTarget"
+    },
+    {
+      "key": "effect:dom:set-title",
+      "kind": "effect",
+      "id": "dom:set-title",
+      "path": "@migaia/part-plugin-dom",
+      "material": "setDocumentTitle"
+    },
+    {
+      "key": "effect:dom:focus-node",
+      "kind": "effect",
+      "id": "dom:focus-node",
+      "path": "@migaia/part-plugin-dom",
+      "material": "focusNode"
+    },
+    {
+      "key": "effect:dom:open-window",
+      "kind": "effect",
+      "id": "dom:open-window",
+      "path": "@migaia/part-plugin-dom",
+      "material": "openWindow"
+    },
+    {
+      "key": "effect:dom:animate",
+      "kind": "effect",
+      "id": "dom:animate",
+      "path": "@migaia/part-plugin-dom",
+      "material": "runMotionEffect"
+    },
+    {
+      "key": "hook:dom:use-media-query",
+      "kind": "hook",
+      "id": "dom:use-media-query",
+      "path": "@migaia/part-plugin-dom",
+      "material": "useMediaQuery"
+    },
+    {
+      "key": "hook:dom:use-environment",
+      "kind": "hook",
+      "id": "dom:use-environment",
+      "path": "@migaia/part-plugin-dom",
+      "material": "useEnvironment"
+    },
+    {
+      "key": "hook:dom:use-observer",
+      "kind": "hook",
+      "id": "dom:use-observer",
+      "path": "@migaia/part-plugin-dom",
+      "material": "useDomObserver"
+    },
+    {
+      "key": "hook:dom:use-scheduler",
+      "kind": "hook",
+      "id": "dom:use-scheduler",
+      "path": "@migaia/part-plugin-dom",
+      "material": "useDomScheduler"
+    },
+    {
+      "key": "part:layout:shell",
+      "kind": "part",
+      "id": "layout:shell",
+      "path": "@migaia/part-layouts",
+      "material": "LayoutShell",
+      "library": "layout"
+    },
+    {
+      "key": "part:layout:sidebar",
+      "kind": "part",
+      "id": "layout:sidebar",
+      "path": "@migaia/part-layouts",
+      "material": "LayoutSidebar",
+      "library": "layout"
+    },
+    {
+      "key": "part:layout:stack",
+      "kind": "part",
+      "id": "layout:stack",
+      "path": "@migaia/part-layouts",
+      "material": "LayoutStack",
+      "library": "layout"
+    },
+    {
+      "key": "part:layout:grid",
+      "kind": "part",
+      "id": "layout:grid",
+      "path": "@migaia/part-layouts",
+      "material": "LayoutGrid",
+      "library": "layout"
+    },
+    {
+      "key": "part:layout:free-canvas",
+      "kind": "part",
+      "id": "layout:free-canvas",
+      "path": "@migaia/part-layouts",
+      "material": "FreeCanvas",
+      "library": "layout"
+    },
+    {
+      "key": "part:layout:split",
+      "kind": "part",
+      "id": "layout:split",
+      "path": "@migaia/part-layouts",
+      "material": "LayoutSplit",
+      "library": "layout"
+    },
+    {
+      "key": "part:shadcn:button",
+      "kind": "part",
+      "id": "shadcn:button",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Button",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:input",
+      "kind": "part",
+      "id": "shadcn:input",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Input",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:textarea",
+      "kind": "part",
+      "id": "shadcn:textarea",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Textarea",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:select",
+      "kind": "part",
+      "id": "shadcn:select",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Select",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:switch",
+      "kind": "part",
+      "id": "shadcn:switch",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Switch",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:checkbox",
+      "kind": "part",
+      "id": "shadcn:checkbox",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Checkbox",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:tabs",
+      "kind": "part",
+      "id": "shadcn:tabs",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Tabs",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:card",
+      "kind": "part",
+      "id": "shadcn:card",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Card",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:badge",
+      "kind": "part",
+      "id": "shadcn:badge",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Badge",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:text",
+      "kind": "part",
+      "id": "shadcn:text",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Text",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:data-table",
+      "kind": "part",
+      "id": "shadcn:data-table",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "DataTable",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:scroll-area",
+      "kind": "part",
+      "id": "shadcn:scroll-area",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "ScrollArea",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:tooltip",
+      "kind": "part",
+      "id": "shadcn:tooltip",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Tooltip",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:dialog",
+      "kind": "part",
+      "id": "shadcn:dialog",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Dialog",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:progress",
+      "kind": "part",
+      "id": "shadcn:progress",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Progress",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:skeleton",
+      "kind": "part",
+      "id": "shadcn:skeleton",
+      "path": "@migaia/part-plugin-shadcn",
+      "material": "Skeleton",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:calendar",
+      "kind": "part",
+      "id": "shadcn:calendar",
+      "path": "@migaia/part-plugin-shadcn/calendar",
+      "material": "Calendar",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:carousel",
+      "kind": "part",
+      "id": "shadcn:carousel",
+      "path": "@migaia/part-plugin-shadcn/carousel",
+      "material": "Carousel",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:command",
+      "kind": "part",
+      "id": "shadcn:command",
+      "path": "@migaia/part-plugin-shadcn/command",
+      "material": "Command",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:code-block",
+      "kind": "part",
+      "id": "shadcn:code-block",
+      "path": "@migaia/part-plugin-shadcn/code-block",
+      "material": "CodeBlock",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:drawer",
+      "kind": "part",
+      "id": "shadcn:drawer",
+      "path": "@migaia/part-plugin-shadcn/drawer",
+      "material": "Drawer",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:input-otp",
+      "kind": "part",
+      "id": "shadcn:input-otp",
+      "path": "@migaia/part-plugin-shadcn/input-otp",
+      "material": "InputOtp",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:resizable",
+      "kind": "part",
+      "id": "shadcn:resizable",
+      "path": "@migaia/part-plugin-shadcn/resizable",
+      "material": "Resizable",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:shadcn:toast",
+      "kind": "part",
+      "id": "shadcn:toast",
+      "path": "@migaia/part-plugin-shadcn/toast",
+      "material": "Toaster",
+      "library": "shadcn"
+    },
+    {
+      "key": "part:router:outlet",
+      "kind": "part",
+      "id": "router:outlet",
+      "path": "@migaia/part-plugin-router",
+      "material": "RouterOutlet",
+      "library": "router"
+    },
+    {
+      "key": "part:router:link",
+      "kind": "part",
+      "id": "router:link",
+      "path": "@migaia/part-plugin-router",
+      "material": "RouterLink",
+      "library": "router"
+    },
+    {
+      "key": "effect:router:navigate",
+      "kind": "effect",
+      "id": "router:navigate",
+      "path": "@migaia/part-plugin-router",
+      "material": "navigateRoute"
+    },
+    {
+      "key": "hook:router:use-location",
+      "kind": "hook",
+      "id": "router:use-location",
+      "path": "@migaia/part-plugin-router",
+      "material": "useRouterLocation"
+    },
+    {
+      "key": "hook:router:use-params",
+      "kind": "hook",
+      "id": "router:use-params",
+      "path": "@migaia/part-plugin-router",
+      "material": "useRouteParams"
+    },
+    {
+      "key": "hook:router:use-context",
+      "kind": "hook",
+      "id": "router:use-context",
+      "path": "@migaia/part-plugin-router",
+      "material": "useRouteContext"
+    },
+    {
+      "key": "part:studio:canvas",
+      "kind": "part",
+      "id": "studio:canvas",
+      "path": "@migaia/part-plugin-studio",
+      "material": "StudioCanvas",
+      "library": "studio"
+    },
+    {
+      "key": "part:studio:outline",
+      "kind": "part",
+      "id": "studio:outline",
+      "path": "@migaia/part-plugin-studio",
+      "material": "StudioOutline",
+      "library": "studio"
+    },
+    {
+      "key": "part:studio:palette-item",
+      "kind": "part",
+      "id": "studio:palette-item",
+      "path": "@migaia/part-plugin-studio",
+      "material": "StudioPaletteItem",
+      "library": "studio"
+    },
+    {
+      "key": "part:studio:column-editor",
+      "kind": "part",
+      "id": "studio:column-editor",
+      "path": "@migaia/part-plugin-studio",
+      "material": "StudioColumnEditor",
+      "library": "studio"
+    },
+    {
+      "key": "part:studio:inspector-props",
+      "kind": "part",
+      "id": "studio:inspector-props",
+      "path": "@migaia/part-plugin-studio",
+      "material": "StudioInspectorProps",
+      "library": "studio"
+    },
+    {
+      "key": "part:studio:store-card",
+      "kind": "part",
+      "id": "studio:store-card",
+      "path": "@migaia/part-plugin-studio",
+      "material": "StudioStoreCard",
+      "library": "studio"
+    },
+    {
+      "key": "part:studio:source-row",
+      "kind": "part",
+      "id": "studio:source-row",
+      "path": "@migaia/part-plugin-studio",
+      "material": "StudioSourceRow",
+      "library": "studio"
+    },
+    {
+      "key": "part:studio:derive-row",
+      "kind": "part",
+      "id": "studio:derive-row",
+      "path": "@migaia/part-plugin-studio",
+      "material": "StudioDeriveRow",
+      "library": "studio"
+    },
+    {
+      "key": "hook:studio:live-tick",
+      "kind": "hook",
+      "id": "studio:live-tick",
+      "path": "@migaia/part-plugin-studio",
+      "material": "useStudioLiveTick"
+    },
+    {
+      "key": "part:chart:echarts",
+      "kind": "part",
+      "id": "chart:echarts",
+      "path": "@migaia/part-plugin-chart/echarts",
+      "material": "EChartsPart",
+      "library": "chart"
+    },
+    {
+      "key": "part:chart:lightweight",
+      "kind": "part",
+      "id": "chart:lightweight",
+      "path": "@migaia/part-plugin-chart/lightweight",
+      "material": "FinancialChartPart",
+      "library": "chart"
+    },
+    {
+      "key": "part:chart:vega",
+      "kind": "part",
+      "id": "chart:vega",
+      "path": "@migaia/part-plugin-chart/vega",
+      "material": "VegaPart",
+      "library": "chart"
+    },
+    {
+      "key": "part:chart:recharts",
+      "kind": "part",
+      "id": "chart:recharts",
+      "path": "@migaia/part-plugin-chart/recharts",
+      "material": "RechartsContainerPart",
+      "library": "chart"
+    },
+    {
+      "key": "part:chart:rc-line",
+      "kind": "part",
+      "id": "chart:rc-line",
+      "path": "@migaia/part-plugin-chart/recharts",
+      "material": "RcLinePart",
+      "library": "chart"
+    },
+    {
+      "key": "part:chart:rc-bar",
+      "kind": "part",
+      "id": "chart:rc-bar",
+      "path": "@migaia/part-plugin-chart/recharts",
+      "material": "RcBarPart",
+      "library": "chart"
+    },
+    {
+      "key": "part:chart:rc-area",
+      "kind": "part",
+      "id": "chart:rc-area",
+      "path": "@migaia/part-plugin-chart/recharts",
+      "material": "RcAreaPart",
+      "library": "chart"
+    },
+    {
+      "key": "part:chart:rc-x-axis",
+      "kind": "part",
+      "id": "chart:rc-x-axis",
+      "path": "@migaia/part-plugin-chart/recharts",
+      "material": "RcXAxisPart",
+      "library": "chart"
+    },
+    {
+      "key": "part:chart:rc-y-axis",
+      "kind": "part",
+      "id": "chart:rc-y-axis",
+      "path": "@migaia/part-plugin-chart/recharts",
+      "material": "RcYAxisPart",
+      "library": "chart"
+    },
+    {
+      "key": "part:chart:rc-tooltip",
+      "kind": "part",
+      "id": "chart:rc-tooltip",
+      "path": "@migaia/part-plugin-chart/recharts",
+      "material": "RcTooltipPart",
+      "library": "chart"
+    },
+    {
+      "key": "part:chart:rc-legend",
+      "kind": "part",
+      "id": "chart:rc-legend",
+      "path": "@migaia/part-plugin-chart/recharts",
+      "material": "RcLegendPart",
+      "library": "chart"
+    },
+    {
+      "key": "part:chart:rc-grid",
+      "kind": "part",
+      "id": "chart:rc-grid",
+      "path": "@migaia/part-plugin-chart/recharts",
+      "material": "RcGridPart",
+      "library": "chart"
+    },
+    {
+      "key": "part:graphics:shader",
+      "kind": "part",
+      "id": "graphics:shader",
+      "path": "@migaia/part-plugin-graphics",
+      "material": "ShaderView",
+      "library": "graphics"
+    },
+    {
+      "key": "part:graphics:scene",
+      "kind": "part",
+      "id": "graphics:scene",
+      "path": "@migaia/part-plugin-graphics",
+      "material": "ScenePreview",
+      "library": "graphics"
+    },
+    {
+      "key": "hook:graphics:use-canvas",
+      "kind": "hook",
+      "id": "graphics:use-canvas",
+      "path": "@migaia/part-plugin-graphics",
+      "material": "useCanvas"
+    },
+    {
+      "key": "part:router:tanstack-link",
+      "kind": "part",
+      "id": "router:tanstack-link",
+      "path": "@migaia/part-plugin-router-tanstack/runtime",
+      "material": "RouterLink",
+      "library": "router"
+    },
+    {
+      "key": "part:router:tanstack-outlet",
+      "kind": "part",
+      "id": "router:tanstack-outlet",
+      "path": "@migaia/part-plugin-router-tanstack/runtime",
+      "material": "RouterOutlet",
+      "library": "router"
+    },
+    {
+      "key": "hook:query:use-query",
+      "kind": "hook",
+      "id": "query:use-query",
+      "path": "@tanstack/react-query",
+      "material": "useQuery"
+    },
+    {
+      "key": "hook:query:use-mutation",
+      "kind": "hook",
+      "id": "query:use-mutation",
+      "path": "@tanstack/react-query",
+      "material": "useMutation"
+    },
+    {
+      "key": "hook:query:use-queries",
+      "kind": "hook",
+      "id": "query:use-queries",
+      "path": "@tanstack/react-query",
+      "material": "useQueries"
+    },
+    {
+      "key": "store:editor",
+      "kind": "store",
+      "id": "editor",
+      "path": "stores/editor.ts"
+    },
+    {
+      "key": "derive:studio-summary",
+      "kind": "derive",
+      "id": "studio-summary",
+      "path": "derives/studio-summary.ts",
+      "material": "computeStudioSummary"
+    },
+    {
+      "key": "resource:studio-api",
+      "kind": "resource",
+      "id": "studio-api",
+      "path": "resources/studio-api.ts"
+    },
+    {
+      "key": "effect:studio-action",
+      "kind": "effect",
+      "id": "studio-action",
+      "path": "effects/studio-action.ts",
+      "material": "runStudioAction"
+    },
+    {
+      "key": "messages:studio",
+      "kind": "messages",
+      "id": "studio",
+      "path": "messages/studio.ts",
+      "material": "studioMessages"
+    },
+    {
+      "key": "form:inspector-form",
+      "kind": "form",
+      "id": "inspector-form",
+      "path": "forms/inspector-form.ts"
+    },
+    {
+      "key": "page:studio-palette",
+      "kind": "page",
+      "id": "studio-palette",
+      "path": "pages/studio-palette.json",
+      "route": "/t/:tenant/w/:workspace/p/:project/studio/palette"
+    },
+    {
+      "key": "node:studio-palette/palette-shell",
+      "kind": "node",
+      "id": "studio-palette/palette-shell",
+      "path": "pages/studio-palette.json"
+    },
+    {
+      "key": "node:studio-palette/palette-back-link",
+      "kind": "node",
+      "id": "studio-palette/palette-back-link",
+      "path": "pages/studio-palette.json"
+    },
+    {
+      "key": "node:studio-palette/palette-project-badge",
+      "kind": "node",
+      "id": "studio-palette/palette-project-badge",
+      "path": "pages/studio-palette.json"
+    },
+    {
+      "key": "node:studio-palette/palette-item-chart",
+      "kind": "node",
+      "id": "studio-palette/palette-item-chart",
+      "path": "pages/studio-palette.json"
+    },
+    {
+      "key": "node:studio-palette/palette-derive-row",
+      "kind": "node",
+      "id": "studio-palette/palette-derive-row",
+      "path": "pages/studio-palette.json"
+    },
+    {
+      "key": "node:studio-palette/palette-scene-preview",
+      "kind": "node",
+      "id": "studio-palette/palette-scene-preview",
+      "path": "pages/studio-palette.json"
+    },
+    {
+      "key": "page:studio-workbench",
+      "kind": "page",
+      "id": "studio-workbench",
+      "path": "pages/studio-workbench.json",
+      "route": "/t/:tenant/w/:workspace/p/:project/studio"
+    },
+    {
+      "key": "node:studio-workbench/studio-shell",
+      "kind": "node",
+      "id": "studio-workbench/studio-shell",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-toolbar",
+      "kind": "node",
+      "id": "studio-workbench/studio-toolbar",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-title",
+      "kind": "node",
+      "id": "studio-workbench/studio-title",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-tenant-badge",
+      "kind": "node",
+      "id": "studio-workbench/studio-tenant-badge",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-workspace-badge",
+      "kind": "node",
+      "id": "studio-workbench/studio-workspace-badge",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-project-badge",
+      "kind": "node",
+      "id": "studio-workbench/studio-project-badge",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-scope-badge",
+      "kind": "node",
+      "id": "studio-workbench/studio-scope-badge",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-layout-toggle-btn",
+      "kind": "node",
+      "id": "studio-workbench/studio-layout-toggle-btn",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-split-toggle-btn",
+      "kind": "node",
+      "id": "studio-workbench/studio-split-toggle-btn",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-inspector-toggle-btn",
+      "kind": "node",
+      "id": "studio-workbench/studio-inspector-toggle-btn",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-chart-select",
+      "kind": "node",
+      "id": "studio-workbench/studio-chart-select",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-save-draft-btn",
+      "kind": "node",
+      "id": "studio-workbench/studio-save-draft-btn",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-palette-link",
+      "kind": "node",
+      "id": "studio-workbench/studio-palette-link",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-main-split",
+      "kind": "node",
+      "id": "studio-workbench/studio-main-split",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-left-sidebar",
+      "kind": "node",
+      "id": "studio-workbench/studio-left-sidebar",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-outline",
+      "kind": "node",
+      "id": "studio-workbench/studio-outline",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-store-card",
+      "kind": "node",
+      "id": "studio-workbench/studio-store-card",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-source-row",
+      "kind": "node",
+      "id": "studio-workbench/studio-source-row",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-stage-layout",
+      "kind": "node",
+      "id": "studio-workbench/studio-stage-layout",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-canvas",
+      "kind": "node",
+      "id": "studio-workbench/studio-canvas",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-chart-card",
+      "kind": "node",
+      "id": "studio-workbench/studio-chart-card",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-chart-preview",
+      "kind": "node",
+      "id": "studio-workbench/studio-chart-preview",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-graphics-card",
+      "kind": "node",
+      "id": "studio-workbench/studio-graphics-card",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-shader-preview",
+      "kind": "node",
+      "id": "studio-workbench/studio-shader-preview",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-inspector-panel",
+      "kind": "node",
+      "id": "studio-workbench/studio-inspector-panel",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/inspector-prop-form",
+      "kind": "node",
+      "id": "studio-workbench/inspector-prop-form",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/inspector-node-id-input",
+      "kind": "node",
+      "id": "studio-workbench/inspector-node-id-input",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/inspector-node-id-error",
+      "kind": "node",
+      "id": "studio-workbench/inspector-node-id-error",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/inspector-title-input",
+      "kind": "node",
+      "id": "studio-workbench/inspector-title-input",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/inspector-title-error",
+      "kind": "node",
+      "id": "studio-workbench/inspector-title-error",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/inspector-height-input",
+      "kind": "node",
+      "id": "studio-workbench/inspector-height-input",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/inspector-height-error",
+      "kind": "node",
+      "id": "studio-workbench/inspector-height-error",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/inspector-apply-btn",
+      "kind": "node",
+      "id": "studio-workbench/inspector-apply-btn",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/inspector-valid-badge",
+      "kind": "node",
+      "id": "studio-workbench/inspector-valid-badge",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-inspector-props",
+      "kind": "node",
+      "id": "studio-workbench/studio-inspector-props",
+      "path": "pages/studio-workbench.json"
+    },
+    {
+      "key": "node:studio-workbench/studio-outlet",
+      "kind": "node",
+      "id": "studio-workbench/studio-outlet",
+      "path": "pages/studio-workbench.json"
+    }
+  ],
+  "edges": [
+    {
+      "from": "derive:studio-summary",
+      "to": "store:editor",
+      "type": "reads"
+    },
+    {
+      "from": "effect:studio-action",
+      "to": "store:editor",
+      "type": "reads"
+    },
+    {
+      "from": "effect:studio-action",
+      "to": "store:editor",
+      "type": "writes"
+    },
+    {
+      "from": "effect:studio-action",
+      "to": "resource:studio-api",
+      "type": "calls"
+    },
+    {
+      "from": "form:inspector-form",
+      "to": "store:editor",
+      "type": "writes"
+    },
+    {
+      "from": "form:inspector-form",
+      "to": "effect:studio-action",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:studio-palette/palette-shell",
+      "to": "part:layout:shell",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-palette/palette-back-link",
+      "to": "part:router:link",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-palette/palette-back-link",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:studio-palette/palette-project-badge",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-palette/palette-project-badge",
+      "to": "page:studio-palette",
+      "type": "reads-route",
+      "label": "text ← :project"
+    },
+    {
+      "from": "node:studio-palette/palette-item-chart",
+      "to": "part:studio:palette-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-palette/palette-derive-row",
+      "to": "part:studio:derive-row",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-palette/palette-derive-row",
+      "to": "derive:studio-summary",
+      "type": "reads",
+      "label": "previewValue"
+    },
+    {
+      "from": "node:studio-palette/palette-scene-preview",
+      "to": "part:graphics:scene",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-shell",
+      "to": "part:layout:shell",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-toolbar",
+      "to": "part:layout:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-title",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:studio-workbench/studio-tenant-badge",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-tenant-badge",
+      "to": "page:studio-workbench",
+      "type": "reads-route",
+      "label": "text ← :tenant"
+    },
+    {
+      "from": "node:studio-workbench/studio-workspace-badge",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-workspace-badge",
+      "to": "page:studio-workbench",
+      "type": "reads-route",
+      "label": "text ← :workspace"
+    },
+    {
+      "from": "node:studio-workbench/studio-project-badge",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-project-badge",
+      "to": "page:studio-workbench",
+      "type": "reads-route",
+      "label": "text ← :project"
+    },
+    {
+      "from": "node:studio-workbench/studio-scope-badge",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-scope-badge",
+      "to": "derive:studio-summary",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:studio-workbench/studio-layout-toggle-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-layout-toggle-btn",
+      "to": "effect:studio-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:studio-workbench/studio-layout-toggle-btn",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:studio-workbench/studio-split-toggle-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-split-toggle-btn",
+      "to": "effect:studio-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:studio-workbench/studio-split-toggle-btn",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:studio-workbench/studio-inspector-toggle-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-inspector-toggle-btn",
+      "to": "effect:studio-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:studio-workbench/studio-inspector-toggle-btn",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:studio-workbench/studio-chart-select",
+      "to": "part:shadcn:select",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-chart-select",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:studio-workbench/studio-chart-select",
+      "to": "store:editor",
+      "type": "writes",
+      "label": "change → chartEngine"
+    },
+    {
+      "from": "node:studio-workbench/studio-save-draft-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-save-draft-btn",
+      "to": "effect:studio-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:studio-workbench/studio-save-draft-btn",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:studio-workbench/studio-palette-link",
+      "to": "part:router:link",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-main-split",
+      "to": "part:layout:split",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-main-split",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "direction"
+    },
+    {
+      "from": "node:studio-workbench/studio-left-sidebar",
+      "to": "part:layout:sidebar",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-outline",
+      "to": "part:studio:outline",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-outline",
+      "to": "resource:studio-api",
+      "type": "reads",
+      "label": "nodes ← studio-api.tree"
+    },
+    {
+      "from": "node:studio-workbench/studio-outline",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "selectedNodeId"
+    },
+    {
+      "from": "node:studio-workbench/studio-outline",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "hoveredNodeId"
+    },
+    {
+      "from": "node:studio-workbench/studio-outline",
+      "to": "effect:studio-action",
+      "type": "handled-by",
+      "label": "select"
+    },
+    {
+      "from": "node:studio-workbench/studio-store-card",
+      "to": "part:studio:store-card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-store-card",
+      "to": "resource:studio-api",
+      "type": "reads",
+      "label": "liveState ← queries:studio-api.workspace"
+    },
+    {
+      "from": "node:studio-workbench/studio-source-row",
+      "to": "part:studio:source-row",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-source-row",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "status"
+    },
+    {
+      "from": "node:studio-workbench/studio-stage-layout",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "dynamicPart.source"
+    },
+    {
+      "from": "node:studio-workbench/studio-stage-layout",
+      "to": "part:layout:split",
+      "type": "instance-of",
+      "label": "dynamic:split"
+    },
+    {
+      "from": "node:studio-workbench/studio-stage-layout",
+      "to": "part:layout:free-canvas",
+      "type": "instance-of",
+      "label": "dynamic:free"
+    },
+    {
+      "from": "node:studio-workbench/studio-canvas",
+      "to": "part:studio:canvas",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-canvas",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "selectedNodeId"
+    },
+    {
+      "from": "node:studio-workbench/studio-canvas",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "hoveredNodeId"
+    },
+    {
+      "from": "node:studio-workbench/studio-canvas",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "viewport"
+    },
+    {
+      "from": "node:studio-workbench/studio-canvas",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "zoom"
+    },
+    {
+      "from": "node:studio-workbench/studio-canvas",
+      "to": "effect:studio-action",
+      "type": "handled-by",
+      "label": "selectNode"
+    },
+    {
+      "from": "node:studio-workbench/studio-chart-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-chart-card",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:studio-workbench/studio-chart-preview",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "dynamicPart.source"
+    },
+    {
+      "from": "node:studio-workbench/studio-chart-preview",
+      "to": "part:chart:echarts",
+      "type": "instance-of",
+      "label": "dynamic:echarts"
+    },
+    {
+      "from": "node:studio-workbench/studio-chart-preview",
+      "to": "part:chart:lightweight",
+      "type": "instance-of",
+      "label": "dynamic:lightweight"
+    },
+    {
+      "from": "node:studio-workbench/studio-chart-preview",
+      "to": "part:chart:vega",
+      "type": "instance-of",
+      "label": "dynamic:vega"
+    },
+    {
+      "from": "node:studio-workbench/studio-chart-preview",
+      "to": "part:chart:recharts",
+      "type": "instance-of",
+      "label": "dynamic:recharts"
+    },
+    {
+      "from": "node:studio-workbench/studio-graphics-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-graphics-card",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:studio-workbench/studio-graphics-card",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:studio-workbench/studio-shader-preview",
+      "to": "part:graphics:shader",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-inspector-panel",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-inspector-panel",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:studio-workbench/studio-inspector-panel",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:studio-workbench/studio-inspector-panel",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:studio-workbench/inspector-prop-form",
+      "to": "part:layout:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/inspector-prop-form",
+      "to": "form:inspector-form",
+      "type": "uses-form"
+    },
+    {
+      "from": "node:studio-workbench/inspector-prop-form",
+      "to": "store:editor",
+      "type": "writes",
+      "label": "form.store"
+    },
+    {
+      "from": "node:studio-workbench/inspector-prop-form",
+      "to": "effect:studio-action",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:studio-workbench/inspector-node-id-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/inspector-node-id-input",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:studio-workbench/inspector-node-id-input",
+      "to": "store:editor",
+      "type": "writes",
+      "label": "change → propNodeId"
+    },
+    {
+      "from": "node:studio-workbench/inspector-node-id-input",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:studio-workbench/inspector-node-id-error",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/inspector-node-id-error",
+      "to": "node:studio-workbench/inspector-prop-form",
+      "type": "reads",
+      "label": "when ← $error:propNodeId"
+    },
+    {
+      "from": "node:studio-workbench/inspector-node-id-error",
+      "to": "node:studio-workbench/inspector-prop-form",
+      "type": "reads",
+      "label": "text ← $error:propNodeId"
+    },
+    {
+      "from": "node:studio-workbench/inspector-title-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/inspector-title-input",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:studio-workbench/inspector-title-input",
+      "to": "store:editor",
+      "type": "writes",
+      "label": "change → propTitle"
+    },
+    {
+      "from": "node:studio-workbench/inspector-title-input",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:studio-workbench/inspector-title-error",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/inspector-title-error",
+      "to": "node:studio-workbench/inspector-prop-form",
+      "type": "reads",
+      "label": "when ← $error:propTitle"
+    },
+    {
+      "from": "node:studio-workbench/inspector-title-error",
+      "to": "node:studio-workbench/inspector-prop-form",
+      "type": "reads",
+      "label": "text ← $error:propTitle"
+    },
+    {
+      "from": "node:studio-workbench/inspector-height-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/inspector-height-input",
+      "to": "store:editor",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:studio-workbench/inspector-height-input",
+      "to": "store:editor",
+      "type": "writes",
+      "label": "change → propHeight"
+    },
+    {
+      "from": "node:studio-workbench/inspector-height-input",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:studio-workbench/inspector-height-error",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/inspector-height-error",
+      "to": "node:studio-workbench/inspector-prop-form",
+      "type": "reads",
+      "label": "when ← $error:propHeight"
+    },
+    {
+      "from": "node:studio-workbench/inspector-height-error",
+      "to": "node:studio-workbench/inspector-prop-form",
+      "type": "reads",
+      "label": "text ← $error:propHeight"
+    },
+    {
+      "from": "node:studio-workbench/inspector-apply-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/inspector-apply-btn",
+      "to": "effect:studio-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:studio-workbench/inspector-apply-btn",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:studio-workbench/inspector-valid-badge",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/inspector-valid-badge",
+      "to": "node:studio-workbench/inspector-prop-form",
+      "type": "reads",
+      "label": "text ← $valid"
+    },
+    {
+      "from": "node:studio-workbench/studio-inspector-props",
+      "to": "part:studio:inspector-props",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:studio-workbench/studio-inspector-props",
+      "to": "resource:studio-api",
+      "type": "reads",
+      "label": "resources ← studio-api.materials"
+    },
+    {
+      "from": "node:studio-workbench/studio-outlet",
+      "to": "part:router:outlet",
+      "type": "instance-of"
+    }
+  ],
+  "problems": []
+}

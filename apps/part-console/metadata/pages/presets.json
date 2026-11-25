@@ -1,0 +1,189 @@
+{
+  "id": "presets",
+  "route": "/t/:tenant/presets",
+  "dynamic": true,
+  "root": {
+    "id": "presets-shell",
+    "part": "layout:shell",
+    "children": [
+      {
+        "id": "presets-tenant-badge",
+        "part": "shadcn:badge",
+        "bind": { "text": { "$route": "tenant" } }
+      },
+      {
+        "id": "presets-card",
+        "part": "shadcn:card",
+        "props": { "title": { "$t": "console:preset.title" } },
+        "children": [
+          {
+            "id": "presets-stack",
+            "part": "layout:stack",
+            "props": { "direction": "column", "gap": 12 },
+            "children": [
+              {
+                "id": "preset-id-input",
+                "part": "shadcn:input",
+                "props": { "placeholder": "preset-id" },
+                "bind": { "value": { "store": "forms", "select": "presetId" } },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": { "store": "forms", "select": "presetId" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "preset-name-input",
+                "part": "shadcn:input",
+                "props": { "placeholder": "Preset Name" },
+                "bind": { "value": { "store": "forms", "select": "presetName" } },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": { "store": "forms", "select": "presetName" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "preset-style-input",
+                "part": "shadcn:input",
+                "props": { "placeholder": "radix-nova" },
+                "bind": { "value": { "store": "forms", "select": "presetStyle" } },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": { "store": "forms", "select": "presetStyle" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "preset-color-input",
+                "part": "shadcn:input",
+                "props": { "placeholder": "zinc" },
+                "bind": { "value": { "store": "forms", "select": "presetBaseColor" } },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": { "store": "forms", "select": "presetBaseColor" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "preset-radius-input",
+                "part": "shadcn:input",
+                "props": { "placeholder": "0.5rem" },
+                "bind": { "value": { "store": "forms", "select": "presetRadius" } },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": { "store": "forms", "select": "presetRadius" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "preset-dynamic-actions",
+                "part": "layout:stack",
+                "props": { "direction": "row", "gap": 8 },
+                "children": [
+                  {
+                    "id": "add-preset-field-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": { "$t": "console:preset.addFieldBtn" },
+                      "variant": "outline"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          { "effect": "console-action", "args": { "action": "add-preset-field" } }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "remove-preset-field-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": { "$t": "console:preset.removeFieldBtn" },
+                      "variant": "ghost"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "console-action",
+                            "args": { "action": "remove-preset-field" }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "dynamic-preset-fields",
+                "part": "layout:stack",
+                "props": { "direction": "column", "gap": 6 },
+                "template": {
+                  "rows": { "store": "forms", "select": "presetFields" },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "preset-field-pill",
+                    "part": "status-pill",
+                    "props": { "label": { "$item": "key" } }
+                  }
+                ]
+              },
+              {
+                "id": "create-preset-btn",
+                "part": "shadcn:button",
+                "props": { "label": { "$t": "console:preset.createBtn" }, "variant": "default" },
+                "on": {
+                  "press": {
+                    "steps": [{ "effect": "console-action", "args": { "action": "create-preset" } }]
+                  }
+                }
+              },
+              {
+                "id": "presets-table",
+                "part": "shadcn:data-table",
+                "props": {
+                  "columns": [
+                    { "field": "id", "header": "Preset ID" },
+                    { "field": "name", "header": "Name" },
+                    { "field": "version", "header": "Version" },
+                    { "field": "scope", "header": "Scope", "cell": "status-pill" }
+                  ]
+                },
+                "bind": { "rows": { "resource": "catalog.presets" } }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

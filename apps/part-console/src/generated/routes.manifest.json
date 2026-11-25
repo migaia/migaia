@@ -1,0 +1,58 @@
+[
+  {
+    "id": "forgot-reset",
+    "path": "/forgot-reset",
+    "module": "./pages/forgot-reset.tsx"
+  },
+  {
+    "id": "invite-accept",
+    "path": "/invite/:token",
+    "module": "./pages/invite-accept.tsx",
+    "dynamic": true
+  },
+  {
+    "id": "login",
+    "path": "/login",
+    "module": "./pages/login.tsx"
+  },
+  {
+    "id": "materials-delivery",
+    "path": "/t/:tenant/w/:workspace/p/:project/materials",
+    "module": "./pages/materials-delivery.tsx",
+    "dynamic": true
+  },
+  {
+    "id": "members",
+    "path": "/t/:tenant/members",
+    "module": "./pages/members.tsx",
+    "dynamic": true
+  },
+  {
+    "id": "presets",
+    "path": "/t/:tenant/presets",
+    "module": "./pages/presets.tsx",
+    "dynamic": true
+  },
+  {
+    "id": "profile-outbox",
+    "path": "/me",
+    "module": "./pages/profile-outbox.tsx"
+  },
+  {
+    "id": "signup",
+    "path": "/signup",
+    "module": "./pages/signup.tsx"
+  },
+  {
+    "id": "tenants",
+    "path": "/t/:tenant",
+    "module": "./pages/tenants.tsx",
+    "dynamic": true
+  },
+  {
+    "id": "workspaces-projects",
+    "path": "/t/:tenant/w/:workspace/p/:project",
+    "module": "./pages/workspaces-projects.tsx",
+    "dynamic": true
+  }
+]

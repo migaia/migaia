@@ -1,0 +1,140 @@
+{
+  "id": "members",
+  "route": "/t/:tenant/members",
+  "dynamic": true,
+  "root": {
+    "id": "members-shell",
+    "part": "layout:shell",
+    "children": [
+      {
+        "id": "members-tenant-badge",
+        "part": "shadcn:badge",
+        "bind": { "text": { "$route": "tenant" } }
+      },
+      {
+        "id": "members-card",
+        "part": "shadcn:card",
+        "props": { "title": { "$t": "console:member.title" } },
+        "children": [
+          {
+            "id": "members-stack",
+            "part": "layout:stack",
+            "props": { "direction": "column", "gap": 16 },
+            "children": [
+              {
+                "id": "invite-row",
+                "part": "layout:stack",
+                "props": { "direction": "row", "gap": 8 },
+                "children": [
+                  {
+                    "id": "invite-email-input",
+                    "part": "shadcn:input",
+                    "props": { "type": "email", "placeholder": "teammate@company.com" },
+                    "bind": { "value": { "store": "forms", "select": "inviteEmail" } },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": { "store": "forms", "select": "inviteEmail" },
+                            "value": { "$event": true }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "invite-role-select",
+                    "part": "shadcn:select",
+                    "props": { "options": ["admin", "member", "viewer"] },
+                    "bind": { "value": { "store": "forms", "select": "inviteRole" } },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": { "store": "forms", "select": "inviteRole" },
+                            "value": { "$event": true }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "add-invite-row-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": { "$t": "console:member.addRowBtn" },
+                      "variant": "outline"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          { "effect": "console-action", "args": { "action": "add-invite-row" } }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "remove-invite-row-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": { "$t": "console:member.removeRowBtn" },
+                      "variant": "ghost"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          { "effect": "console-action", "args": { "action": "remove-invite-row" } }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "invite-member-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": { "$t": "console:member.inviteBtn" },
+                      "variant": "default"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          { "effect": "console-action", "args": { "action": "invite-member" } }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "dynamic-invite-list",
+                "part": "layout:stack",
+                "props": { "direction": "column", "gap": 6 },
+                "template": {
+                  "rows": { "store": "forms", "select": "inviteRows" },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "dynamic-invite-pill",
+                    "part": "status-pill",
+                    "props": { "label": { "$item": "role" } }
+                  }
+                ]
+              },
+              {
+                "id": "tenant-member-list",
+                "part": "workbench:member-list",
+                "bind": { "members": { "resource": "catalog.members" } },
+                "on": {
+                  "invite": {
+                    "steps": [{ "effect": "console-action", "args": { "action": "invite-member" } }]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

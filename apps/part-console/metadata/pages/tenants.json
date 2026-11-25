@@ -1,0 +1,128 @@
+{
+  "id": "tenants",
+  "route": "/t/:tenant",
+  "dynamic": true,
+  "root": {
+    "id": "tenants-shell",
+    "part": "layout:shell",
+    "children": [
+      {
+        "id": "tenants-command-bar",
+        "part": "workbench:command-bar",
+        "bind": {
+          "tenant": { "$route": "tenant" },
+          "workspace": { "store": "session", "select": "activeWorkspace" },
+          "project": { "store": "session", "select": "activeProject" }
+        }
+      },
+      {
+        "id": "tenants-scope-badge",
+        "part": "shadcn:badge",
+        "bind": { "text": { "derive": "session-summary", "select": "scopeLabel" } }
+      },
+      {
+        "id": "tenants-status-pill",
+        "part": "status-pill",
+        "bind": { "status": { "store": "session", "select": "statusMessage" } }
+      },
+      {
+        "id": "tenants-grid",
+        "part": "layout:grid",
+        "props": { "gap": 16 },
+        "bind": { "columns": { "store": "session", "select": "gridColumns" } },
+        "children": [
+          {
+            "id": "create-tenant-card",
+            "part": "shadcn:card",
+            "props": { "title": { "$t": "console:tenant.title" } },
+            "children": [
+              {
+                "id": "create-tenant-stack",
+                "part": "layout:stack",
+                "props": { "direction": "column", "gap": 12 },
+                "children": [
+                  {
+                    "id": "new-tenant-name",
+                    "part": "shadcn:input",
+                    "props": { "placeholder": "Team Tenant Name" },
+                    "bind": { "value": { "store": "forms", "select": "newTenantName" } },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": { "store": "forms", "select": "newTenantName" },
+                            "value": { "$event": true }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-tenant-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": { "$t": "console:tenant.createBtn" },
+                      "variant": "default"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          { "effect": "console-action", "args": { "action": "create-tenant" } }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "promote-shadow-card",
+            "part": "shadcn:card",
+            "props": { "title": { "$t": "console:tenant.renameBtn" } },
+            "children": [
+              {
+                "id": "rename-tenant-stack",
+                "part": "layout:stack",
+                "props": { "direction": "column", "gap": 12 },
+                "children": [
+                  {
+                    "id": "rename-tenant-name",
+                    "part": "shadcn:input",
+                    "props": { "placeholder": "Promoted Team Name" },
+                    "bind": { "value": { "store": "forms", "select": "renameTenantName" } },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": { "store": "forms", "select": "renameTenantName" },
+                            "value": { "$event": true }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "rename-tenant-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": { "$t": "console:tenant.renameBtn" },
+                      "variant": "outline"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          { "effect": "console-action", "args": { "action": "rename-tenant" } }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

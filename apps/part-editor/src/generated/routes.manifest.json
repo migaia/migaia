@@ -1,0 +1,14 @@
+[
+  {
+    "id": "studio-palette",
+    "path": "/t/:tenant/w/:workspace/p/:project/studio/palette",
+    "module": "./pages/studio-palette.tsx",
+    "dynamic": true
+  },
+  {
+    "id": "studio-workbench",
+    "path": "/t/:tenant/w/:workspace/p/:project/studio",
+    "module": "./pages/studio-workbench.tsx",
+    "dynamic": true
+  }
+]

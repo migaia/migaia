@@ -1,0 +1,101 @@
+{
+  "id": "signup",
+  "route": "/signup",
+  "root": {
+    "id": "signup-shell",
+    "part": "layout:shell",
+    "children": [
+      {
+        "id": "signup-card",
+        "part": "shadcn:card",
+        "props": {
+          "title": { "$t": "console:auth.signupTitle" },
+          "description": { "$t": "console:app.title" }
+        },
+        "children": [
+          {
+            "id": "signup-stack",
+            "part": "layout:stack",
+            "props": { "direction": "column", "gap": 12 },
+            "children": [
+              {
+                "id": "signup-email",
+                "part": "shadcn:input",
+                "props": { "type": "email", "placeholder": "name@company.com" },
+                "bind": { "value": { "store": "session", "select": "signupEmail" } },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": { "store": "session", "select": "signupEmail" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "signup-name",
+                "part": "shadcn:input",
+                "props": { "type": "text", "placeholder": "Display Name" },
+                "bind": { "value": { "store": "session", "select": "signupName" } },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": { "store": "session", "select": "signupName" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "signup-password",
+                "part": "shadcn:input",
+                "props": { "type": "password", "placeholder": "Password" },
+                "bind": { "value": { "store": "session", "select": "signupPassword" } },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": { "store": "session", "select": "signupPassword" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "signup-error-alert",
+                "part": "shadcn:text",
+                "when": { "derive": "session-summary", "select": "hasError" },
+                "bind": { "text": { "store": "session", "select": "errorMessage" } }
+              },
+              {
+                "id": "signup-submit-btn",
+                "part": "shadcn:button",
+                "props": { "label": { "$t": "console:auth.signupBtn" }, "variant": "default" },
+                "on": {
+                  "press": {
+                    "steps": [{ "effect": "auth-action", "args": { "action": "signup" } }]
+                  }
+                }
+              },
+              {
+                "id": "signup-status",
+                "part": "shadcn:text",
+                "bind": { "text": { "store": "session", "select": "statusMessage" } }
+              },
+              {
+                "id": "signup-back-login",
+                "part": "router:link",
+                "props": { "to": "/login", "label": { "$t": "console:auth.loginTitle" } }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

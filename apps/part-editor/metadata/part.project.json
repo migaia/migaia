@@ -1,0 +1,12 @@
+{
+  "org": "migaia",
+  "project": "part-editor",
+  "title": "Part Self-Hosted Studio",
+  "studio": true,
+  "engines": {
+    "router": "tanstack",
+    "context": "react",
+    "store": "zustand",
+    "resource": "tanstack"
+  }
+}

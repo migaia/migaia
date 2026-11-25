@@ -1,0 +1,347 @@
+{
+  "id": "studio-workbench",
+  "route": "/t/:tenant/w/:workspace/p/:project/studio",
+  "dynamic": true,
+  "root": {
+    "id": "studio-shell",
+    "part": "layout:shell",
+    "children": [
+      {
+        "id": "studio-toolbar",
+        "part": "layout:stack",
+        "props": { "direction": "row", "gap": 8 },
+        "children": [
+          {
+            "id": "studio-title",
+            "part": "shadcn:text",
+            "props": { "text": { "$t": "studio:studio.title" } }
+          },
+          {
+            "id": "studio-tenant-badge",
+            "part": "shadcn:badge",
+            "bind": { "text": { "$route": "tenant" } }
+          },
+          {
+            "id": "studio-workspace-badge",
+            "part": "shadcn:badge",
+            "bind": { "text": { "$route": "workspace" } }
+          },
+          {
+            "id": "studio-project-badge",
+            "part": "shadcn:badge",
+            "bind": { "text": { "$route": "project" } }
+          },
+          {
+            "id": "studio-scope-badge",
+            "part": "shadcn:badge",
+            "bind": { "text": { "derive": "studio-summary", "select": "scopeLabel" } }
+          },
+          {
+            "id": "studio-layout-toggle-btn",
+            "part": "shadcn:button",
+            "props": { "label": { "$t": "studio:studio.layoutToggle" }, "variant": "outline" },
+            "on": {
+              "press": {
+                "steps": [{ "effect": "studio-action", "args": { "action": "toggle-layout" } }]
+              }
+            }
+          },
+          {
+            "id": "studio-split-toggle-btn",
+            "part": "shadcn:button",
+            "props": { "label": { "$t": "studio:studio.splitToggle" }, "variant": "ghost" },
+            "on": {
+              "press": {
+                "steps": [
+                  { "effect": "studio-action", "args": { "action": "toggle-split-direction" } }
+                ]
+              }
+            }
+          },
+          {
+            "id": "studio-inspector-toggle-btn",
+            "part": "shadcn:button",
+            "props": { "label": { "$t": "studio:studio.inspectorToggle" }, "variant": "secondary" },
+            "on": {
+              "press": {
+                "steps": [{ "effect": "studio-action", "args": { "action": "toggle-inspector" } }]
+              }
+            }
+          },
+          {
+            "id": "studio-chart-select",
+            "part": "shadcn:select",
+            "props": { "options": ["echarts", "lightweight", "vega", "recharts"] },
+            "bind": { "value": { "store": "editor", "select": "chartEngine" } },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": { "store": "editor", "select": "chartEngine" },
+                    "value": { "$event": true }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "studio-save-draft-btn",
+            "part": "shadcn:button",
+            "props": { "label": { "$t": "studio:studio.saveDraft" }, "variant": "default" },
+            "on": {
+              "press": {
+                "steps": [{ "effect": "studio-action", "args": { "action": "save-draft" } }]
+              }
+            }
+          },
+          {
+            "id": "studio-palette-link",
+            "part": "router:link",
+            "props": { "to": "/t/acme/w/main/p/demo-app/studio/palette", "label": "Palette" }
+          }
+        ]
+      },
+      {
+        "id": "studio-main-split",
+        "part": "layout:split",
+        "bind": { "direction": { "store": "editor", "select": "splitDirection" } },
+        "children": [
+          {
+            "id": "studio-left-sidebar",
+            "part": "layout:sidebar",
+            "props": { "side": "left" },
+            "children": [
+              {
+                "id": "studio-outline",
+                "part": "studio:outline",
+                "bind": {
+                  "nodes": { "resource": "studio-api.tree" },
+                  "selectedNodeId": { "store": "editor", "select": "selectedNodeId" },
+                  "hoveredNodeId": { "store": "editor", "select": "hoveredNodeId" }
+                },
+                "on": {
+                  "select": {
+                    "steps": [
+                      {
+                        "effect": "studio-action",
+                        "args": { "action": "select-node", "nodeId": { "$event": true } }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "studio-store-card",
+                "part": "studio:store-card",
+                "props": { "storeId": "editor" },
+                "bind": { "liveState": { "queries": "studio-api.workspace" } }
+              },
+              {
+                "id": "studio-source-row",
+                "part": "studio:source-row",
+                "props": {
+                  "resourceId": "studio-api",
+                  "protocol": "fetch",
+                  "endpoint": "/api/session"
+                },
+                "bind": { "status": { "store": "editor", "select": "statusMessage" } }
+              }
+            ]
+          },
+          {
+            "id": "studio-stage-layout",
+            "part": "dynamic",
+            "dynamicPart": {
+              "source": { "store": "editor", "select": "layoutMode" },
+              "map": {
+                "split": "layout:split",
+                "free": "layout:free-canvas"
+              },
+              "fallback": "layout:split"
+            },
+            "children": [
+              {
+                "id": "studio-canvas",
+                "part": "studio:canvas",
+                "props": { "targetUrl": "/preview" },
+                "bind": {
+                  "selectedNodeId": { "store": "editor", "select": "selectedNodeId" },
+                  "hoveredNodeId": { "store": "editor", "select": "hoveredNodeId" },
+                  "viewport": { "store": "editor", "select": "viewport" },
+                  "zoom": { "store": "editor", "select": "zoom" }
+                },
+                "on": {
+                  "selectNode": {
+                    "steps": [
+                      {
+                        "effect": "studio-action",
+                        "args": { "action": "select-node", "nodeId": { "$event": true } }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "studio-chart-card",
+                "part": "shadcn:card",
+                "props": { "title": { "$t": "studio:studio.charts" } },
+                "children": [
+                  {
+                    "id": "studio-chart-preview",
+                    "part": "dynamic",
+                    "dynamicPart": {
+                      "source": { "store": "editor", "select": "chartEngine" },
+                      "map": {
+                        "echarts": "chart:echarts",
+                        "lightweight": "chart:lightweight",
+                        "vega": "chart:vega",
+                        "recharts": "chart:recharts"
+                      },
+                      "fallback": "chart:echarts"
+                    },
+                    "props": { "height": 280 }
+                  }
+                ]
+              },
+              {
+                "id": "studio-graphics-card",
+                "part": "shadcn:card",
+                "when": { "store": "editor", "select": "showGraphicsPreview" },
+                "props": { "title": { "$t": "studio:studio.graphics" } },
+                "children": [
+                  {
+                    "id": "studio-shader-preview",
+                    "part": "graphics:shader",
+                    "props": {
+                      "fragment": "void main(){ gl_FragColor = vec4(0.2, 0.5, 0.9, 1.0); }",
+                      "width": 320,
+                      "height": 180,
+                      "animate": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "studio-inspector-panel",
+            "part": "shadcn:card",
+            "when": {
+              "$and": [
+                { "store": "editor", "select": "showInspector" },
+                { "$ne": [{ "store": "editor", "select": "selectedNodeId" }, ""] }
+              ]
+            },
+            "props": { "title": { "$t": "studio:studio.inspector" } },
+            "children": [
+              {
+                "id": "inspector-prop-form",
+                "part": "layout:stack",
+                "props": { "direction": "column", "gap": 10 },
+                "form": {
+                  "id": "inspector-form",
+                  "ref": "inspector-form",
+                  "store": "editor",
+                  "onSubmit": "studio-action"
+                },
+                "children": [
+                  {
+                    "id": "inspector-node-id-input",
+                    "part": "shadcn:input",
+                    "props": { "placeholder": { "$t": "studio:studio.nodeIdLabel" } },
+                    "bind": { "value": { "store": "editor", "select": "propNodeId" } },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": { "store": "editor", "select": "propNodeId" },
+                            "value": { "$event": true }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "inspector-node-id-error",
+                    "part": "shadcn:text",
+                    "when": { "$error": "propNodeId", "form": "inspector-form" },
+                    "bind": { "text": { "$error": "propNodeId", "form": "inspector-form" } }
+                  },
+                  {
+                    "id": "inspector-title-input",
+                    "part": "shadcn:input",
+                    "props": { "placeholder": { "$t": "studio:studio.titleLabel" } },
+                    "bind": { "value": { "store": "editor", "select": "propTitle" } },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": { "store": "editor", "select": "propTitle" },
+                            "value": { "$event": true }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "inspector-title-error",
+                    "part": "shadcn:text",
+                    "when": { "$error": "propTitle", "form": "inspector-form" },
+                    "bind": { "text": { "$error": "propTitle", "form": "inspector-form" } }
+                  },
+                  {
+                    "id": "inspector-height-input",
+                    "part": "shadcn:input",
+                    "props": { "placeholder": { "$t": "studio:studio.heightLabel" } },
+                    "bind": { "value": { "store": "editor", "select": "propHeight" } },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": { "store": "editor", "select": "propHeight" },
+                            "value": { "$event": true }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "inspector-height-error",
+                    "part": "shadcn:text",
+                    "when": { "$error": "propHeight", "form": "inspector-form" },
+                    "bind": { "text": { "$error": "propHeight", "form": "inspector-form" } }
+                  },
+                  {
+                    "id": "inspector-apply-btn",
+                    "part": "shadcn:button",
+                    "props": { "label": { "$t": "studio:studio.saveProp" }, "variant": "default" },
+                    "on": {
+                      "press": {
+                        "steps": [{ "effect": "studio-action", "args": { "action": "save-prop" } }]
+                      }
+                    }
+                  },
+                  {
+                    "id": "inspector-valid-badge",
+                    "part": "shadcn:badge",
+                    "bind": { "text": { "$valid": true, "form": "inspector-form" } }
+                  },
+                  {
+                    "id": "studio-inspector-props",
+                    "part": "studio:inspector-props",
+                    "bind": { "resources": { "resource": "studio-api.materials" } }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "studio-outlet",
+        "part": "router:outlet",
+        "props": { "name": "studio-sub" }
+      }
+    ]
+  }
+}
