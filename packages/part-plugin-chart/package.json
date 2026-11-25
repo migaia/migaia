@@ -12,9 +12,13 @@
   "exports": {
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
     "./echarts": { "types": "./dist/echarts/index.d.ts", "default": "./dist/echarts/index.js" },
+    "./echarts/parts/*": { "types": "./dist/echarts/parts/*/index.d.ts", "default": "./dist/echarts/parts/*/index.js" },
     "./lightweight": { "types": "./dist/lightweight/index.d.ts", "default": "./dist/lightweight/index.js" },
+    "./lightweight/parts/*": { "types": "./dist/lightweight/parts/*/index.d.ts", "default": "./dist/lightweight/parts/*/index.js" },
     "./recharts": { "types": "./dist/recharts/index.d.ts", "default": "./dist/recharts/index.js" },
-    "./vega": { "types": "./dist/vega/index.d.ts", "default": "./dist/vega/index.js" }
+    "./recharts/parts/*": { "types": "./dist/recharts/parts/*/index.d.ts", "default": "./dist/recharts/parts/*/index.js" },
+    "./vega": { "types": "./dist/vega/index.d.ts", "default": "./dist/vega/index.js" },
+    "./vega/parts/*": { "types": "./dist/vega/parts/*/index.d.ts", "default": "./dist/vega/parts/*/index.js" }
   },
   "scripts": {
     "fmt": "oxfmt src test",

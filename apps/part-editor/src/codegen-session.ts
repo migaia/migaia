@@ -1,27 +1,23 @@
 /**
- * Studio session for `apps/part-editor`: assembles the unified `@migaia/part-host/sdk` `PartHost`
- * with configurable plugins (`domCodegenPlugin({...})`, `reactCodegenPlugin({...})`,
- * `layoutsCodegenPlugin({...})`, `shadcnCodegenPlugin({...})`, `routerCodegenPlugin({...})`,
- * `studioCodegenPlugin({...})`) for `<org|tenant>/<project>` and `<org|tenant>/<project>/studio`.
+ * Studio session for `apps/part-editor`: inspects, queries, and generates `<org|tenant>/<project>`
+ * and `<org|tenant>/<project>/studio` via `@migaia/part-host` and `@migaia/part-plugin-react`.
  */
 import { join, resolve, sep } from 'node:path'
 import {
-  createPartHost,
+  buildGraph,
+  checkProject,
+  generate,
+  queryImpact,
+  queryNode,
   queryOverview,
-  type ICodegenFinding,
-  type ICodegenGraph,
-  type ICodegenProject,
+  queryTrace,
+  scanProject,
+  type IFinding,
   type IGenerateOptions,
-  type IPartGraphQuery,
-  type IPartHost,
-  type IPartHostPlugin
+  type IGraph,
+  type IProject
 } from '@migaia/part-host'
-import { layoutsPlugin } from '@migaia/part-layouts'
-import { domPlugin } from '@migaia/part-plugin-dom'
-import { reactPlugin } from '@migaia/part-plugin-react'
-import { routerPlugin } from '@migaia/part-plugin-router'
-import { shadcnPlugin } from '@migaia/part-plugin-shadcn'
-import { studioPlugin } from '@migaia/part-plugin-studio'
+import { reactTarget } from '@migaia/part-plugin-react'
 
 /** Valid single path segment pattern for `<org|tenant>` and `<project>` slugs. */
 const SAFE_SLUG = /^[a-z0-9][a-z0-9_-]*$/i
@@ -37,13 +33,25 @@ export type IStudioWorkspacePaths = {
 /** Which metadata tree an editor session operation targets. */
 export type IEditorTargetMode = 'app' | 'studio'
 
+/** Supported Agent/editor capability graph query requests. */
+export type IEditorGraphQuery =
+  | { readonly kind: 'overview' }
+  | { readonly kind: 'node'; readonly pageId: string; readonly nodeId: string }
+  | {
+      readonly kind: 'trace'
+      readonly pageId: string
+      readonly nodeId: string
+      readonly event: string
+    }
+  | { readonly kind: 'impact'; readonly unitKey: string }
+
 /** Complete inspection snapshot returned for either the target app or its self-hosted studio. */
 export type IEditorInspectionResult = {
   readonly mode: IEditorTargetMode
   readonly root: string
-  readonly project: ICodegenProject
-  readonly graph: ICodegenGraph
-  readonly findings: readonly ICodegenFinding[]
+  readonly project: IProject
+  readonly graph: IGraph
+  readonly findings: readonly IFinding[]
   readonly overview: ReturnType<typeof queryOverview>
 }
 
@@ -78,55 +86,23 @@ export function resolveStudioWorkspace(
 }
 
 /**
- * Creates a unified `PartHost` preloaded with configurable core plugins (`domCodegenPlugin`,
- * `reactCodegenPlugin`, `layoutsCodegenPlugin`, `shadcnCodegenPlugin`, `routerCodegenPlugin`,
- * `studioCodegenPlugin`). Extra library plugins (charts, graphics, antd, formily, antv, element)
- * can be passed via `extraPlugins`.
- */
-export function createEditorPartHost(
-  extraPlugins: readonly IPartHostPlugin[] = []
-): Promise<IPartHost> {
-  return createPartHost({
-    plugins: [
-      domPlugin({ strictObserverThreshold: true }),
-      reactPlugin({ devMarkers: true }),
-      layoutsPlugin(),
-      shadcnPlugin({ heavySubpaths: true }),
-      routerPlugin(),
-      studioPlugin({ enforceNamespace: true }),
-      ...extraPlugins
-    ]
-  })
-}
-
-/**
  * Stateful editor session managing both `<org>/<project>` (target app) and `<org>/<project>/studio`
- * (self-hosted editor) through the single unified `PartHost`.
+ * (self-hosted editor) through `@migaia/part-host`.
  */
 export class EditorCodegenSession {
   /** Resolved `<org>/<project>` and `<org>/<project>/studio` paths. */
   readonly #paths: IStudioWorkspacePaths
-  /** Underlying unified `PartHost`. */
-  readonly #host: IPartHost
 
-  /** Creates a session bound to `paths` and an initialized `PartHost`. */
-  constructor(paths: IStudioWorkspacePaths, host: IPartHost) {
+  /** Creates a session bound to validated workspace paths. */
+  constructor(paths: IStudioWorkspacePaths) {
     this.#paths = paths
-    this.#host = host
   }
 
   /** Opens a new editor session for `<workspaceRoot>/<org>/<project>`. */
-  static async open(
-    workspaceRoot: string,
-    org: string,
-    project: string,
-    extraPlugins: readonly IPartHostPlugin[] = []
-  ): Promise<EditorCodegenSession> {
+  static open(workspaceRoot: string, org: string, project: string): EditorCodegenSession {
     /** Validated workspace paths. */
     const paths = resolveStudioWorkspace(workspaceRoot, org, project)
-    /** Assembled unified PartHost with DOM + React + UI + Studio plugins. */
-    const host = await createEditorPartHost(extraPlugins)
-    return new EditorCodegenSession(paths, host)
+    return new EditorCodegenSession(paths)
   }
 
   /** Returns the validated `<org>/<project>` and `<org>/<project>/studio` workspace paths. */
@@ -140,15 +116,15 @@ export class EditorCodegenSession {
   }
 
   /** Scans, graphs, and checks either the target app or its self-hosted studio metadata. */
-  inspect(mode: IEditorTargetMode): IEditorInspectionResult {
+  async inspect(mode: IEditorTargetMode): Promise<IEditorInspectionResult> {
     /** Metadata root directory for `mode`. */
     const root = this.rootFor(mode)
     /** Scanned project metadata. */
-    const project = this.#host.scan(root)
+    const project = await scanProject(root)
     /** Point-line-surface capability graph. */
-    const graph = this.#host.graph(project)
-    /** Built-in AST findings + plugin `check` pipeline findings. */
-    const findings = this.#host.check(project, graph)
+    const graph = buildGraph(project)
+    /** Built-in AST findings and plugin checks. */
+    const findings = checkProject(project)
     return {
       mode,
       root,
@@ -160,27 +136,32 @@ export class EditorCodegenSession {
   }
 
   /** Executes an Agent/developer capability graph query against `app` or `studio`. */
-  query(mode: IEditorTargetMode, request: IPartGraphQuery): unknown {
+  async query(mode: IEditorTargetMode, request: IEditorGraphQuery): Promise<unknown> {
     /** Scanned project for `mode`. */
-    const project = this.#host.scan(this.rootFor(mode))
+    const project = await scanProject(this.rootFor(mode))
     /** Capability graph for `mode`. */
-    const graph = this.#host.graph(project)
-    return this.#host.query(graph, request)
+    const graph = buildGraph(project)
+    if (request.kind === 'overview') return queryOverview(graph)
+    if (request.kind === 'node') return queryNode(graph, request.pageId, request.nodeId)
+    if (request.kind === 'trace') {
+      return queryTrace(graph, request.pageId, request.nodeId, request.event)
+    }
+    return queryImpact(graph, request.unitKey)
   }
 
-  /** Emits generated TSX + manifest files for `mode` when contract checks have zero errors. */
-  generate(
+  /** Emits generated TSX files for `mode` when contract checks have zero errors. */
+  async generate(
     mode: IEditorTargetMode,
-    options: Partial<IGenerateOptions> & { readonly target?: string } = {}
-  ): {
+    options: Partial<IGenerateOptions> = {}
+  ): Promise<{
     readonly ok: boolean
-    readonly findings: readonly ICodegenFinding[]
+    readonly findings: readonly IFinding[]
     readonly written: string[]
-  } {
+  }> {
     /** Full inspection result before code emission. */
-    const inspected = this.inspect(mode)
+    const inspected = await this.inspect(mode)
     /** Blocking errors across graph consistency and check pipelines. */
-    const errors: ICodegenFinding[] = [
+    const errors: IFinding[] = [
       ...inspected.graph.problems.map((message) => ({
         level: 'error' as const,
         path: inspected.root,
@@ -197,17 +178,13 @@ export class EditorCodegenSession {
     }
     /** Resolved output directory (defaults to `<root>/.generated`). */
     const outDir = options.outDir ?? join(inspected.root, '.generated')
-    /** Written file paths returned by `PartHost.codegen.generate`. */
-    const written = this.#host.codegen.generate(inspected.project, inspected.graph, {
-      ...options,
-      outDir,
-      dev: options.dev ?? true
-    })
+    /** Written file paths returned by `@migaia/part-host` `generate`. */
+    const written = generate(
+      inspected.project,
+      inspected.graph,
+      { ...options, outDir, dev: options.dev ?? true },
+      reactTarget
+    )
     return { ok: true, findings: inspected.findings, written }
-  }
-
-  /** Disposes the underlying unified `PartHost` and all plugins. */
-  async dispose(): Promise<void> {
-    await this.#host.dispose()
   }
 }

@@ -10,7 +10,8 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./hooks/*": { "types": "./dist/hooks/*.d.ts", "default": "./dist/hooks/*.js" }
   },
   "scripts": {
     "fmt": "oxfmt src test",

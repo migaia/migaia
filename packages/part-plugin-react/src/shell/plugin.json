@@ -1,0 +1,4 @@
+{
+  "name": "shell",
+  "entry": "../../dist/shell/plugin.js"
+}

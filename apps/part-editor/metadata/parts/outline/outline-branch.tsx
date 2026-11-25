@@ -1,0 +1,99 @@
+/**
+ * Recursive outline tree branch component used by `StudioOutline`.
+ */
+import { useState, type DragEvent } from 'react'
+import { lookupPart, type IPartLookup } from '../../helpers/tree.ts'
+import type { IColumn, INode } from '../../types.ts'
+
+/** Props for one recursive tree branch. */
+export type IOutlineBranchProps = {
+  readonly node: INode
+  readonly depth: number
+  readonly selected?: string
+  readonly hovered?: string
+  readonly dragPart?: string
+  readonly partLookup: IPartLookup
+  readonly badge?: string
+  readonly onSelect?: (detail: { id: string; scroll: boolean }) => void
+  readonly onHover?: (id: string) => void
+  readonly onDropPart?: (detail: { partId: string; parentId: string }) => void
+}
+
+/** Handles drag-over on a container outline row. */
+function onBranchDragOver(e: DragEvent<HTMLDivElement>, isContainer: boolean, setOver: (v: boolean) => void): void {
+  if (!isContainer) return
+  e.preventDefault()
+  e.stopPropagation()
+  setOver(true)
+}
+
+/** Handles part drop onto a container outline row. */
+function onBranchDrop(
+  e: DragEvent<HTMLDivElement>,
+  isContainer: boolean,
+  props: IOutlineBranchProps,
+  setOver: (v: boolean) => void
+): void {
+  if (!isContainer) return
+  e.preventDefault()
+  e.stopPropagation()
+  setOver(false)
+  const partId = e.dataTransfer.getData('text/part') || props.dragPart
+  if (partId) props.onDropPart?.({ partId, parentId: props.node.id })
+}
+
+/** Computes highlight Tailwind classes for an outline row. */
+function rowClassName(over: boolean, isSelected: boolean, isHovered: boolean): string {
+  const base = 'flex cursor-pointer items-center justify-between rounded px-1.5 py-1 text-xs transition-colors'
+  if (over) return `${base} bg-emerald-500/20 ring-1 ring-emerald-500`
+  if (isSelected) return `${base} bg-primary text-primary-foreground font-medium`
+  if (isHovered) return `${base} bg-sky-500/15 text-foreground`
+  return `${base} text-foreground hover:bg-muted`
+}
+
+/** Recursive node row + children + DataTable column template branches. */
+export function OutlineBranch(props: IOutlineBranchProps) {
+  /** Tracks active drag-over highlight for this container row. */
+  const [over, setOver] = useState(false)
+  const { node, depth } = props
+  /** True when this node's part accepts dropped child nodes. */
+  const isContainer = lookupPart(props.partLookup, node.part)?.config?.container === true
+  const isSelected = props.selected === node.id
+  const isHovered = props.hovered === node.id && !isSelected
+  const columns = Array.isArray(node.props?.columns) ? (node.props.columns as IColumn[]) : []
+
+  return (
+    <div>
+      <div
+        data-outline-node={node.id}
+        style={{ paddingLeft: `${depth * 12 + 6}px` }}
+        onClick={() => props.onSelect?.({ id: node.id, scroll: true })}
+        onMouseEnter={() => props.onHover?.(node.id)}
+        onMouseLeave={() => props.onHover?.('')}
+        onDragOver={(e) => onBranchDragOver(e, isContainer, setOver)}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => onBranchDrop(e, isContainer, props, setOver)}
+        className={rowClassName(over, isSelected, isHovered)}
+      >
+        <span className="truncate font-mono text-[11px]">{node.id}</span>
+        <span className={`ml-1 shrink-0 font-mono text-[10px] ${isSelected ? 'opacity-80' : 'text-muted-foreground'}`}>
+          {props.badge ?? node.part}
+        </span>
+      </div>
+      {columns.map((col, idx) =>
+        col.template ? (
+          <OutlineBranch
+            key={`tpl-${node.id}-${idx}-${col.template.id}`}
+            {...props}
+            node={col.template}
+            depth={depth + 1}
+            badge={`tpl:${col.field || idx}`}
+          />
+        ) : null
+      )}
+      {(node.children ?? []).map((child) => (
+        <OutlineBranch key={child.id} {...props} node={child} depth={depth + 1} badge={undefined} />
+      ))}
+    </div>
+  )
+}

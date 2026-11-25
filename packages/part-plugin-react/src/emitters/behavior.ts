@@ -72,8 +72,12 @@ function emitDismissHandler(
   ctx.imports.add('react', 'useCallback')
   /** Dependency list for `useCallback`. */
   const deps = `[${[...handlerDeps].join(', ')}]`
+  const dismissBody = stmts.join('; ')
+  const dismissDetailParam = /\bdetail\b/.test(dismissBody)
+    ? 'detail?: unknown'
+    : '_detail?: unknown'
   state.lines.push(
-    `  const onBehaviorDismiss = useCallback(async (detail?: unknown) => { try { ${stmts.join('; ')} } catch (__unhandled) { ${reportCall} } }, ${deps})`
+    `  const onBehaviorDismiss = useCallback(async (${dismissDetailParam}) => { try { ${dismissBody} } catch (__unhandled) { ${reportCall} } }, ${deps})`
   )
   return 'onBehaviorDismiss'
 }

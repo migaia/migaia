@@ -210,7 +210,9 @@ export const eventsLayerEmitter: ILayerEmitter = {
         genRefName !== undefined
           ? `if (!mountedRef.current || ${genRefName}.current !== __gen) return; `
           : ''
-      let handler = `async (detail?: unknown) => { ${enabledGuard}${preamble}try { ${stepStmts.join('; ')} } catch (__unhandled) { ${catchGuard}${reportCall} } }`
+      const stepBody = stepStmts.join('; ')
+      const detailParam = /\bdetail\b/.test(stepBody) ? 'detail?: unknown' : '_detail?: unknown'
+      let handler = `async (${detailParam}) => { ${enabledGuard}${preamble}try { ${stepBody} } catch (__unhandled) { ${catchGuard}${reportCall} } }`
 
       for (const m of wrapperMods) {
         const fnName =

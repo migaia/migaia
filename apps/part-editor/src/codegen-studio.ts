@@ -1,34 +1,24 @@
 /**
  * Self-hosted Studio codegen driver for `apps/part-editor`: scans, graphs, checks, and emits the
- * Studio application from `apps/part-editor/metadata/` via the unified `@migaia/part-host`
- * `PartHost` with `studio:*`, `layout:*`, `shadcn:*`, `chart:*`, `graphics:*`, `router:*`, and
- * interchangeable router/store/resource engine plugins.
+ * Tianshu Studio application from `apps/part-editor/metadata/` via `@migaia/part-host` and
+ * `reactTarget` from `@migaia/part-plugin-react`.
  */
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { rmSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  createPartHost,
-  type ICodegenFinding,
-  type ICodegenGraph,
-  type ICodegenProject,
-  type IPartHost,
-  type IPartHostPlugin,
-  type IProjectEngines
+  buildGraph,
+  checkProject,
+  createHostError,
+  generate,
+  HostErrorCode,
+  scanProject,
+  type IFinding,
+  type IGraph,
+  type IProject,
+  type IProjectConfig
 } from '@migaia/part-host'
-import { layoutsPlugin } from '@migaia/part-layouts'
-import { chartPlugins } from '@migaia/part-plugin-chart'
-import { devtoolsCodegenPlugin as devtoolsPlugin } from '@migaia/part-plugin-devtools/codegen'
-import { domPlugin } from '@migaia/part-plugin-dom'
-import { graphicsPlugin } from '@migaia/part-plugin-graphics'
-import { ahooksQueryPlugin } from '@migaia/part-plugin-query-ahooks'
-import { tanstackQueryPlugin } from '@migaia/part-plugin-query-tanstack'
-import { reactPlugin } from '@migaia/part-plugin-react'
-import { routerPlugin } from '@migaia/part-plugin-router'
-import { reactRouterPlugin } from '@migaia/part-plugin-router-react-router'
-import { tanstackRouterPlugin } from '@migaia/part-plugin-router-tanstack'
-import { shadcnPlugin } from '@migaia/part-plugin-shadcn'
-import { studioPlugin } from '@migaia/part-plugin-studio'
+import { reactTarget } from '@migaia/part-plugin-react'
 
 /**
  * Canonical root directory of the self-hosted Studio metadata project
@@ -41,106 +31,61 @@ export const STUDIO_GENERATED_DIR = resolve(fileURLToPath(new URL('./generated',
 
 /** Options accepted by `emitStudioMetadata` and `generateStudioMetadata`. */
 export type IStudioEmitOptions = {
+  /** Override metadata project directory (defaults to `STUDIO_METADATA_ROOT`). */
   readonly metadataRoot?: string
+  /** Target output directory (defaults to `STUDIO_GENERATED_DIR`). */
   readonly outDir?: string
+  /** Emit development instrumentation and devmap (`default: false`). */
   readonly dev?: boolean
-  readonly engines?: IProjectEngines
-  readonly extraPlugins?: readonly IPartHostPlugin[]
+  /** Optional router engine override applied without mutating page JSONs. */
+  readonly router?: IProjectConfig['router']
 }
 
-/** Result of emitting the self-hosted Studio metadata project through `PartHost`. */
+/** Result of emitting the self-hosted Studio metadata project through `@migaia/part-host`. */
 export type IStudioMetadataEmitResult = {
-  readonly project: ICodegenProject
-  readonly graph: ICodegenGraph
-  readonly findings: readonly ICodegenFinding[]
+  readonly project: IProject
+  readonly graph: IGraph
+  readonly findings: readonly IFinding[]
   readonly files: ReadonlyMap<string, string>
 }
 
-/** Selects the interchangeable router & query engine plugins matching `engines`. */
-function studioEnginePluginsFor(engines: IProjectEngines | undefined): readonly IPartHostPlugin[] {
-  /** Active engine plugins for this emit run. */
-  const list: IPartHostPlugin[] = []
-  if (engines?.router === 'react-router') {
-    list.push(reactRouterPlugin())
-  } else if (engines?.router === 'tanstack' || engines?.router === undefined) {
-    list.push(tanstackRouterPlugin())
+/** Applies optional non-destructive config overrides (such as router engine switching). */
+function applyStudioOverrides(project: IProject, options?: IStudioEmitOptions): IProject {
+  if (options?.router === undefined) return project
+  return {
+    ...project,
+    config: {
+      ...project.config,
+      router: options.router
+    }
   }
-  if (engines?.resource === 'ahooks') {
-    list.push(ahooksQueryPlugin())
-  } else if (engines?.resource === 'tanstack' || engines?.resource === undefined) {
-    list.push(tanstackQueryPlugin())
-  }
-  return list
 }
 
 /**
- * Creates a unified `PartHost` preloaded with all Studio plugins (`dom`, `layouts`, `shadcn`,
- * `router`, `studio`, all 4 `chart:*` plugins, and `graphics:*`).
- */
-export function createStudioPartHost(
-  extraPlugins: readonly IPartHostPlugin[] = []
-): Promise<IPartHost> {
-  return createPartHost({
-    plugins: [
-      domPlugin({ strictObserverThreshold: true }),
-      layoutsPlugin(),
-      shadcnPlugin({ heavySubpaths: true }),
-      routerPlugin(),
-      studioPlugin({ enforceNamespace: true }),
-      ...chartPlugins({ echarts: true, lightweight: true, vega: true, recharts: true }),
-      graphicsPlugin({ shader: true, scene: true, useCanvas: true }),
-      ...extraPlugins
-    ]
-  })
-}
-
-/**
- * Scans, graphs, checks, and emits React TSX for `apps/part-editor/metadata/` via `PartHost` +
- * `reactPlugin` and the requested interchangeable engine matrix.
+ * Scans, graphs, checks, and emits React TSX for `apps/part-editor/metadata/` via
+ * `@migaia/part-host` and `reactTarget`.
  */
 export async function emitStudioMetadata(
   options?: IStudioEmitOptions
 ): Promise<IStudioMetadataEmitResult> {
-  /** Target output directory for emitted Studio files. */
-  const outDir = options?.outDir ?? 'src/generated'
-  /** Active interchangeable router/query engine plugins. */
-  const activeEnginePlugins = studioEnginePluginsFor(options?.engines)
-  /** Studio `PartHost` with React target, engine plugins, and optional devtools. */
-  const host = await createStudioPartHost([
-    reactPlugin({ devMarkers: options?.dev ?? false }),
-    ...activeEnginePlugins,
-    devtoolsPlugin({ enabled: options?.dev === true }),
-    ...(options?.extraPlugins ?? [])
-  ])
-  try {
-    /** Raw scanned Studio metadata project. */
-    const scanned = host.scan(options?.metadataRoot ?? STUDIO_METADATA_ROOT)
-    /** Project with optional in-place `engines` override applied without changing page JSONs. */
-    const project: ICodegenProject = options?.engines
-      ? {
-          ...scanned,
-          info: {
-            ...scanned.info,
-            engines: {
-              ...scanned.info.engines,
-              ...options.engines
-            }
-          }
-        }
-      : scanned
-    /** Capability graph covering studio primitives, dynamic layouts, and chart switchers. */
-    const graph = host.graph(project)
-    /** Static AST & plugin contract findings. */
-    const findings = host.check(project, graph)
-    /** Emitted virtual Studio source files. */
-    const files = host.codegen.emit(project, graph, {
-      outDir,
-      dev: options?.dev ?? false
-    })
-    return { project, graph, findings, files }
-  } finally {
-    await host.dispose()
-  }
+  /** Metadata root directory to scan. */
+  const metadataRoot = options?.metadataRoot ?? STUDIO_METADATA_ROOT
+  /** Target output directory used for relative module specifiers. */
+  const outDir = resolve(options?.outDir ?? STUDIO_GENERATED_DIR)
+  /** Scanned project metadata and resolved plugins. */
+  const scanned = await scanProject(metadataRoot)
+  /** Project with optional in-memory router override applied. */
+  const project = applyStudioOverrides(scanned, options)
+  /** Point-line-surface capability graph. */
+  const graph = buildGraph(project)
+  /** Static AST and contract findings. */
+  const findings = checkProject(project)
+  /** Emitted virtual Studio source files. */
+  const files = reactTarget.emit(project, graph, {
+    outDir,
+    dev: options?.dev ?? false
+  })
+  return { project, graph, findings, files }
 }
 
 /**
@@ -160,15 +105,15 @@ export async function generateStudioMetadata(
     ...result.findings.filter((f) => f.level === 'error').map((f) => f.message)
   ]
   if (errors.length > 0) {
-    throw new Error(`Studio metadata generation failed:\n${errors.join('\n')}`)
+    throw createHostError(HostErrorCode.METADATA_PROBLEMS, errors.join('\n'))
   }
   rmSync(outDir, { recursive: true, force: true })
   /** Written absolute file paths. */
-  const written: string[] = []
-  for (const [filePath, content] of result.files) {
-    mkdirSync(dirname(filePath), { recursive: true })
-    writeFileSync(filePath, content, 'utf8')
-    written.push(filePath)
-  }
+  const written = generate(
+    result.project,
+    result.graph,
+    { outDir, dev: options?.dev ?? false },
+    reactTarget
+  )
   return { ...result, written }
 }

@@ -32,12 +32,12 @@ export function emitCondition(
 ): string {
   if (isItemRef(cond)) {
     const expr = cond.$item === true ? 'item' : `(item as any)?.[${JSON.stringify(cond.$item)}]`
-    return `Boolean(${expr})`
+    return expr
   }
   if (isBinding(cond)) {
     const varName = `cond_${counter.n++}`
     state.lines.push(`  const ${varName} = ${bindingExpr(ctx, state, cond)}`)
-    return `Boolean(${varName})`
+    return varName
   }
   if ('$not' in cond) return `!(${emitCondition(ctx, state, cond.$not, counter)})`
   if ('$and' in cond) {

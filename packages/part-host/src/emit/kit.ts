@@ -4,7 +4,8 @@
  * and plugin. Generated code imports runtime packages by bare specifier; `spec` only relativizes
  * absolute paths.
  */
-import { dirname, isAbsolute, relative } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { createHostError, HostErrorCode } from '../error-code.ts'
 import type { IGraph } from '../graph.ts'
 import type { IContextEmitter, IResourceEmitter, IStoreEmitter } from '../plugin-registry.ts'
@@ -149,10 +150,116 @@ export type IStepEmission = {
 /** Converts an id like `shadcn:button` or `order-list` into a valid JS identifier. */
 export const ident = (id: string): string => id.replace(/[^a-zA-Z0-9]/g, '_')
 
-/** Computes a relative module specifier from one generated file to a target source file. */
+/** Cached parsed package metadata for bare-specifier resolution. */
+type IPackageExportMeta = {
+  readonly name: string
+  readonly exports: Readonly<Record<string, unknown>>
+}
+
+/** Module-level cache mapping package root directories to their parsed `package.json` exports. */
+const packageMetaCache = new Map<string, IPackageExportMeta | null>()
+
+/** Reads and caches `{ name, exports }` from `<dir>/package.json` if present. */
+function readPackageMeta(dir: string): IPackageExportMeta | null {
+  /** Cached lookup result. */
+  const cached = packageMetaCache.get(dir)
+  if (cached !== undefined) return cached
+  /** Manifest path inside `dir`. */
+  const pkgPath = join(dir, 'package.json')
+  if (!existsSync(pkgPath)) {
+    packageMetaCache.set(dir, null)
+    return null
+  }
+  try {
+    /** Parsed package manifest. */
+    const raw = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
+      readonly name?: unknown
+      readonly exports?: unknown
+    }
+    if (
+      typeof raw.name !== 'string' ||
+      raw.name.length === 0 ||
+      raw.exports === null ||
+      typeof raw.exports !== 'object'
+    ) {
+      packageMetaCache.set(dir, null)
+      return null
+    }
+    /** Normalized package export metadata. */
+    const meta: IPackageExportMeta = {
+      name: raw.name,
+      exports: raw.exports as Readonly<Record<string, unknown>>
+    }
+    packageMetaCache.set(dir, meta)
+    return meta
+  } catch {
+    packageMetaCache.set(dir, null)
+    return null
+  }
+}
+
+/** Extracts the `default` target path string from a package `exports` entry. */
+function exportDefaultTarget(entry: unknown): string | undefined {
+  if (typeof entry === 'string') return entry
+  if (entry !== null && typeof entry === 'object' && 'default' in entry) {
+    /** Default conditional export value. */
+    const val = (entry as { readonly default?: unknown }).default
+    if (typeof val === 'string') return val
+  }
+  return undefined
+}
+
+/**
+ * Resolves an absolute source file inside a package's `src/` tree to its bare package export
+ * specifier (e.g. `@migaia/part-plugin-shadcn/parts/text`) when the owning `package.json` exports
+ * the corresponding `dist/` entry.
+ */
+function resolvePackageBareSpecifier(toFile: string): string | undefined {
+  /** Normalized absolute path using POSIX separators. */
+  const norm = resolve(toFile).replace(/\\/g, '/')
+  /** Index of `/src/` separating package root from source-relative path. */
+  const srcIdx = norm.lastIndexOf('/src/')
+  if (srcIdx < 0) return undefined
+  /** Owning package root directory. */
+  const pkgDir = norm.slice(0, srcIdx)
+  /** Package export metadata if `pkgDir` is an exported workspace package. */
+  const meta = readPackageMeta(pkgDir)
+  if (meta === null) return undefined
+  /** Corresponding emitted `dist/` target path (`./dist/<rel>.js`). */
+  const distRel = `./dist/${norm.slice(srcIdx + '/src/'.length).replace(/\.tsx?$/, '.js')}`
+  for (const [subpath, entry] of Object.entries(meta.exports)) {
+    /** Target string declared under this export key. */
+    const target = exportDefaultTarget(entry)
+    if (target === undefined) continue
+    if (target === distRel) {
+      return subpath === '.' ? meta.name : `${meta.name}/${subpath.replace(/^\.\//, '')}`
+    }
+    /** Position of wildcard `*` in both export key and target path. */
+    const starIdx = target.indexOf('*')
+    if (starIdx >= 0 && subpath.includes('*')) {
+      /** Prefix before wildcard in target. */
+      const prefix = target.slice(0, starIdx)
+      /** Suffix after wildcard in target. */
+      const suffix = target.slice(starIdx + 1)
+      if (distRel.startsWith(prefix) && distRel.endsWith(suffix)) {
+        /** Matched wildcard capture. */
+        const matched = distRel.slice(prefix.length, distRel.length - suffix.length)
+        /** Expanded subpath with wildcard substituted. */
+        const resolvedSub = subpath.replace('*', matched).replace(/^\.\//, '')
+        return `${meta.name}/${resolvedSub}`
+      }
+    }
+  }
+  return undefined
+}
+
+/** Computes a module specifier from one generated file to a target source file or package export. */
 export function spec(fromFile: string, toFile: string): string {
   // Bare package specifiers (`@migaia/part-runtime`) are emitted as-is.
   if (!isAbsolute(toFile)) return toFile
+  /** Prefer bare package specifier when `toFile` belongs to an exported package outside the app. */
+  const bare = resolvePackageBareSpecifier(toFile)
+  if (bare !== undefined) return bare
   /** Relative path from `fromFile`'s directory to `toFile`. */
   const rel = relative(dirname(fromFile), toFile)
   return rel.startsWith('.') ? rel : `./${rel}`

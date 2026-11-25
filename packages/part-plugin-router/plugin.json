@@ -1,5 +1,6 @@
 {
   "name": "router",
   "entry": "./dist/plugin.js",
-  "partsDir": "./src/parts"
+  "partsDir": "./src/parts",
+  "plugins": ["router-react-router", "router-tanstack"]
 }

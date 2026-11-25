@@ -35,6 +35,10 @@
     "./hooks-react": {
       "types": "./dist/hooks-react/index.d.ts",
       "default": "./dist/hooks-react/index.js"
+    },
+    "./hooks-react/hooks/*": {
+      "types": "./dist/hooks-react/hooks/*.d.ts",
+      "default": "./dist/hooks-react/hooks/*.js"
     }
   },
   "scripts": {

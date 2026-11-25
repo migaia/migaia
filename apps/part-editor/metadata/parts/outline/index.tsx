@@ -1,0 +1,47 @@
+/**
+ * Page outline tree primitive (`studio:outline`): shows every node and DataTable column template
+ * subtree, supporting bidirectional hover/select highlights and drag-drop onto containers.
+ */
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { buildPartLookup } from '../../helpers/tree.ts'
+import type { IPage, IUnit } from '../../types.ts'
+import { OutlineBranch } from './outline-branch.tsx'
+
+export default definePart({
+  library: 'studio',
+  component: 'StudioOutline',
+  props: { page: 'object', units: 'array', selected: 'string', hovered: 'string', dragPart: 'string' },
+  events: ['select', 'hover', 'dropPart']
+})
+
+/** Page node tree outline with bidirectional highlight and drag-drop insertion. */
+export function StudioOutline(
+  props: {
+    readonly page?: IPage
+    readonly units?: readonly IUnit[]
+    readonly selected?: string
+    readonly hovered?: string
+    readonly dragPart?: string
+    readonly onSelect?: (detail: { id: string; scroll: boolean }) => void
+    readonly onHover?: (id: string) => void
+    readonly onDropPart?: (detail: { partId: string; parentId: string }) => void
+  } & IRootProps
+) {
+  if (!props.page) return <div className="text-xs text-muted-foreground">Loading…</div>
+  const partLookup = buildPartLookup(props.units)
+  return (
+    <div {...(props.attrs as object)} style={props.style} className="flex flex-col gap-0.5">
+      <OutlineBranch
+        node={props.page.root}
+        depth={0}
+        selected={props.selected}
+        hovered={props.hovered}
+        dragPart={props.dragPart}
+        partLookup={partLookup}
+        onSelect={props.onSelect}
+        onHover={props.onHover}
+        onDropPart={props.onDropPart}
+      />
+    </div>
+  )
+}

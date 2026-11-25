@@ -81,16 +81,30 @@ function findWorkspaceDir(startDir: string, subdir: string): string | undefined 
   return undefined
 }
 
+/** Workspace sub-plugin aliases mapping logical plugin names to monorepo package paths. */
+const WORKSPACE_PLUGIN_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  layout: ['part-layouts', 'part-plugin-layout'],
+  motion: ['part-plugin-dom'],
+  shell: ['part-plugin-react/src/shell'],
+  'context-react': ['part-plugin-react/src/context-react'],
+  'hooks-react': ['part-plugin-react/src/hooks-react'],
+  'chart-echarts': ['part-plugin-chart/src/echarts'],
+  'chart-lightweight': ['part-plugin-chart/src/lightweight'],
+  'chart-recharts': ['part-plugin-chart/src/recharts'],
+  'chart-vega': ['part-plugin-chart/src/vega']
+}
+
 /**
  * Resolves a named plugin inside a monorepo `packages/` root (`part-plugin-<name>`, `part-layouts`,
- * etc.).
+ * or subpath plugin manifests inside multi-plugin workspace packages).
  */
 function resolveWorkspacePackagePlugin(packagesDir: string, entry: string): string | undefined {
-  /** Candidate directory names for a workspace plugin entry. */
-  const candidates =
-    entry === 'layout'
-      ? ['part-layouts', 'part-plugin-layout']
-      : [`part-plugin-${entry}`, `part-${entry}`, entry]
+  /** Candidate directory paths relative to `packagesDir` for a workspace plugin entry. */
+  const candidates = WORKSPACE_PLUGIN_ALIASES[entry] ?? [
+    `part-plugin-${entry}`,
+    `part-${entry}`,
+    entry
+  ]
   for (const name of candidates) {
     /** Candidate absolute package directory. */
     const full = join(packagesDir, name)

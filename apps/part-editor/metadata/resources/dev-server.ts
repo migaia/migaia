@@ -1,0 +1,247 @@
+/**
+ * Dev-server resource unit (`defineResource`): models EVERY studio HTTP operation
+ * (`listProjects`, `getState`, `writePage`, `writeStore`, `getNodeCode`, `openSource`)
+ * with explicit `project` arguments and per-project `DraftWriter` single-flight coalescing.
+ * ZERO module-level `let` targets or listener globals.
+ */
+import { defineResource, type IResourceOpContext } from '@migaia/part-host'
+import { DraftWriter, type IDraftWriteStatus } from '@migaia/part-plugin-studio'
+import type { IPage, IProjectsResponse, IState, IWritePageResult } from '../types.ts'
+import type { IPresetRenderedFile, IPresetSpec } from '../types-ext.ts'
+
+/** Per-project write queue slot wrapping one `DraftWriter<IPage>` and its pending callers. */
+class ProjectWriteSlot {
+  /** Target project id (`<org>/<name>`). */
+  readonly #projectId: string
+  /** Underlying debounced single-flight writer from `framework/studio/`. */
+  readonly #writer: DraftWriter<IPage>
+  /** Pending promise resolvers waiting for the current coalesced write cycle. */
+  #waiters: ((result: IWritePageResult) => void)[] = []
+  /** Most recent status reported by `DraftWriter`. */
+  #lastStatus: IDraftWriteStatus = { phase: 'idle' }
+
+  /** Creates a single-flight debounced page writer bound to `projectId`. */
+  constructor(projectId: string) {
+    this.#projectId = projectId
+    this.#writer = new DraftWriter<IPage>({
+      debounceMs: 120,
+      urlFor: (page) => `/__poc/page/${encodeURIComponent(page.id)}?project=${encodeURIComponent(this.#projectId)}`,
+      onStatus: this.#handleStatus,
+      onWritten: this.#handleWritten
+    })
+  }
+
+  /** Tracks `DraftWriter` status transitions and resolves waiters on transport exceptions. */
+  #handleStatus = (status: IDraftWriteStatus): void => {
+    this.#lastStatus = status
+    if (status.phase === 'error' && status.lastWriteMs === undefined) {
+      this.#resolveWaiters({ ok: false, error: status.error })
+    }
+  }
+
+  /** Resolves all pending waiters once a disk write finishes. */
+  #handleWritten = (ok: boolean): void => {
+    this.#resolveWaiters({
+      ok,
+      lastWriteMs: this.#lastStatus.lastWriteMs,
+      error: ok ? undefined : this.#lastStatus.error
+    })
+  }
+
+  /** Flushes and notifies all accumulated promise resolvers. */
+  #resolveWaiters(result: IWritePageResult): void {
+    /** Snapshot of waiters to notify for this completed cycle. */
+    const list = this.#waiters
+    this.#waiters = []
+    for (const resolve of list) resolve(result)
+  }
+
+  /** Enqueues a debounced or immediate page write, resolving superseded waiters as coalesced. */
+  write(page: IPage, immediate: boolean): Promise<IWritePageResult> {
+    if (this.#waiters.length > 0) {
+      this.#resolveWaiters({ ok: true, coalesced: true })
+    }
+    return new Promise<IWritePageResult>((resolve) => {
+      this.#waiters.push(resolve)
+      if (immediate) this.#writer.flush(page)
+      else this.#writer.schedule(page)
+    })
+  }
+}
+
+/** Registry mapping each `<org>/<name>` project id to its own `ProjectWriteSlot`. */
+class ProjectWriterPool {
+  /** Per-project write slots keyed by project id. */
+  readonly #slots = new Map<string, ProjectWriteSlot>()
+
+  /** Dispatches a serialized page write for `projectId`. */
+  write(projectId: string, page: IPage, immediate: boolean): Promise<IWritePageResult> {
+    /** Existing or newly created write slot for `projectId`. */
+    let slot = this.#slots.get(projectId)
+    if (slot === undefined) {
+      slot = new ProjectWriteSlot(projectId)
+      this.#slots.set(projectId, slot)
+    }
+    return slot.write(page, immediate)
+  }
+}
+
+/** Stateless pool allocating one `DraftWriter` slot per opened project id. */
+const writerPool = new ProjectWriterPool()
+
+/** Lists all projects discovered by the dev server (`GET /__poc/projects`). */
+export async function listProjects(_args: unknown, opCtx: IResourceOpContext): Promise<IProjectsResponse> {
+  const res = await opCtx.http.request<IProjectsResponse>('/__poc/projects', { signal: opCtx.signal })
+  return res.data
+}
+
+/** Fetches scanned project state, graph, units, pages, and store shapes (`GET /__poc/state`). */
+export async function getState(args: { readonly project: string }, opCtx: IResourceOpContext): Promise<IState> {
+  const url = `/__poc/state?project=${encodeURIComponent(args.project)}`
+  const res = await opCtx.http.request<IState>(url, { signal: opCtx.signal })
+  return res.data
+}
+
+/** Persists a page draft through per-project debounced single-flight `DraftWriter` (`POST /__poc/page/:id`). */
+export function writePage(args: {
+  readonly project: string
+  readonly page: IPage
+  readonly immediate?: boolean
+}): Promise<IWritePageResult> {
+  return writerPool.write(args.project, args.page, args.immediate === true)
+}
+
+/** Persists a store config rewrite or creates a new store file (`POST /__poc/store/:id`). */
+export async function writeStore(
+  args: { readonly project: string; readonly id: string; readonly config: unknown; readonly create?: boolean },
+  opCtx: IResourceOpContext
+): Promise<{ readonly ok: boolean; readonly error?: string }> {
+  const url = `/__poc/store/${encodeURIComponent(args.id)}?project=${encodeURIComponent(args.project)}`
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ config: args.config, create: args.create === true }),
+    signal: opCtx.signal
+  })
+  return (await res.json()) as { readonly ok: boolean; readonly error?: string }
+}
+
+/** Fetches selected node metadata and generated React TSX snippet (`GET /__poc/node-code`). */
+export async function getNodeCode(
+  args: { readonly project: string; readonly pageId: string; readonly nodeId: string },
+  opCtx: IResourceOpContext
+): Promise<{ readonly metadata?: unknown; readonly code: string }> {
+  const url = `/__poc/node-code?project=${encodeURIComponent(args.project)}&page=${encodeURIComponent(args.pageId)}&node=${encodeURIComponent(args.nodeId)}`
+  const res = await opCtx.http.request<{ readonly metadata?: unknown; readonly code: string }>(url, {
+    signal: opCtx.signal
+  })
+  return res.data
+}
+
+/** Resolves a `vscode://file...` URL for a unit file and opens it (`GET /__poc/open`). */
+export async function openSource(
+  args: { readonly project: string; readonly relPath: string },
+  opCtx: IResourceOpContext
+): Promise<{ readonly url?: string }> {
+  const url = `/__poc/open?project=${encodeURIComponent(args.project)}&file=${encodeURIComponent(args.relPath)}`
+  const res = await opCtx.http.request<{ readonly url?: string }>(url, { signal: opCtx.signal })
+  if (res.data.url && typeof window !== 'undefined') window.open(res.data.url)
+  return res.data
+}
+
+/** Dispatches a shared edit command (`POST /__part/edit`) for node or unit-config mutations. */
+export async function runEditCommand(
+  args: { readonly project: string; readonly command: string; readonly payload: Readonly<Record<string, unknown>> },
+  opCtx: IResourceOpContext
+): Promise<{ readonly ok: boolean; readonly error?: string; readonly affectedIds?: readonly string[]; readonly status?: number }> {
+  const url = `/__part/edit?project=${encodeURIComponent(args.project)}`
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ command: args.command, payload: args.payload, project: args.project }),
+      signal: opCtx.signal
+    })
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { readonly error?: string }
+      return { ok: false, status: res.status, error: body.error ?? `HTTP ${res.status}` }
+    }
+    return (await res.json()) as { readonly ok: boolean; readonly error?: string; readonly affectedIds?: readonly string[] }
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+/** Lists all local presets (`GET /__part/presets`) with their specs and rendered files. */
+export async function listPresets(
+  _args: unknown,
+  opCtx: IResourceOpContext
+): Promise<{
+  readonly presets: readonly {
+    readonly id: string
+    readonly name: string
+    readonly version?: string
+    readonly description?: string
+    readonly spec: IPresetSpec
+    readonly files: readonly IPresetRenderedFile[]
+  }[]
+}> {
+  const res = await fetch('/__part/presets', { signal: opCtx.signal })
+  if (!res.ok) return { presets: [] }
+  return (await res.json()) as {
+    readonly presets: readonly {
+      readonly id: string
+      readonly name: string
+      readonly version?: string
+      readonly description?: string
+      readonly spec: IPresetSpec
+      readonly files: readonly IPresetRenderedFile[]
+    }[]
+  }
+}
+
+/** Fetches one preset spec and its rendered preview files (`GET /__part/presets/:id`). */
+export async function getPreset(
+  args: { readonly id: string },
+  opCtx: IResourceOpContext
+): Promise<{ readonly ok: boolean; readonly spec?: IPresetSpec; readonly files?: readonly IPresetRenderedFile[] }> {
+  const res = await fetch(`/__part/presets/${encodeURIComponent(args.id)}`, { signal: opCtx.signal })
+  if (!res.ok) return { ok: false }
+  const data = (await res.json()) as { readonly spec?: IPresetSpec; readonly files?: readonly IPresetRenderedFile[] }
+  return { ok: true, spec: data.spec, files: data.files }
+}
+
+/** Saves a preset spec (`POST /__part/presets/:id`) or requests a live preview (`POST /__part/presets/preview`). */
+export async function savePreset(
+  args: { readonly id: string; readonly spec: IPresetSpec; readonly previewOnly?: boolean },
+  opCtx: IResourceOpContext
+): Promise<{ readonly ok: boolean; readonly spec?: IPresetSpec; readonly files?: readonly IPresetRenderedFile[]; readonly error?: string }> {
+  const url = args.previewOnly ? '/__part/presets/preview' : `/__part/presets/${encodeURIComponent(args.id)}`
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ spec: args.spec, previewOnly: args.previewOnly === true }),
+      signal: opCtx.signal
+    })
+    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
+    return (await res.json()) as { readonly ok: boolean; readonly spec?: IPresetSpec; readonly files?: readonly IPresetRenderedFile[] }
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+export default defineResource({
+  operations: {
+    listProjects: 'listProjects',
+    getState: 'getState',
+    writePage: 'writePage',
+    writeStore: 'writeStore',
+    getNodeCode: 'getNodeCode',
+    openSource: 'openSource',
+    runEditCommand: 'runEditCommand',
+    listPresets: 'listPresets',
+    getPreset: 'getPreset',
+    savePreset: 'savePreset'
+  }
+})

@@ -1,0 +1,119 @@
+/**
+ * Thin studio preview canvas primitive (<130 lines): renders only the preview iframe,
+ * optional 8px grid, highlight/drop/guide overlays, and `data-testid="drop-overlay"`.
+ * All hit-testing, HighlightTracker measurement, snapping, and guides live in `hooks/canvas-overlay.ts`.
+ */
+import { useEffect } from 'react'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { BASELINE, GRID } from '../../helpers/tree.ts'
+import type { ICanvasOverlayApi, ICanvasOverlayContext } from '../../types.ts'
+import { OverlayBox } from './overlay-box.tsx'
+
+/** Props accepted by `StudioCanvas`. */
+type IStudioCanvasProps = {
+  readonly src?: string
+  readonly frameKey?: number
+  readonly selectMode?: boolean
+  readonly showGrid?: boolean
+  readonly overlay?: ICanvasOverlayApi
+} & ICanvasOverlayContext &
+  IRootProps
+
+/** True when the current page URL has `?preview=1` (prevents nested self-hosting iframe loops). */
+function isNestedPreview(): boolean {
+  if (typeof window === 'undefined') return false
+  return new URLSearchParams(window.location.search).get('preview') === '1'
+}
+
+/** Static 8px snap grid + 24px baseline background style. */
+const GRID_STYLE = {
+  backgroundImage:
+    'linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(59,130,246,0.09) 1px, transparent 1px)',
+  backgroundSize: `${GRID}px ${GRID}px, ${GRID}px ${GRID}px, 100% ${BASELINE}px`
+} as const
+
+export default definePart({
+  library: 'studio',
+  component: 'StudioCanvas',
+  props: {
+    src: 'string',
+    frameKey: 'number',
+    selectMode: 'boolean',
+    showGrid: 'boolean',
+    dragPart: 'string',
+    selected: 'string',
+    hovered: 'string',
+    page: 'object',
+    units: 'array',
+    overlay: 'object'
+  },
+  events: ['select', 'hover', 'dropPart', 'moveFree', 'paint']
+})
+
+/** Thin preview canvas delegating all overlay measurement and interaction logic to `hooks/canvas-overlay.ts`. */
+export function StudioCanvas(props: IStudioCanvasProps) {
+  const { overlay, selected, hovered, page, units, dragPart, onSelect, onHover, onDropPart, onMoveFree, onPaint } = props
+
+  useEffect(() => {
+    overlay?.sync({ selected, hovered, page, units, dragPart, onSelect, onHover, onDropPart, onMoveFree, onPaint })
+  }, [overlay, selected, hovered, page, units, dragPart, onSelect, onHover, onDropPart, onMoveFree, onPaint])
+
+  if (isNestedPreview()) {
+    return (
+      <main {...(props.attrs as object)} style={props.style} className="flex items-center justify-center bg-muted/40 p-6 text-center text-xs text-muted-foreground">
+        <div className="rounded-lg border border-dashed border-border bg-background px-6 py-8">
+          <div className="font-semibold text-foreground">Studio Canvas (Self-Hosted Preview)</div>
+          <div className="mt-1 font-mono text-[11px]">Nested preview iframe paused to prevent recursion</div>
+        </div>
+      </main>
+    )
+  }
+
+  const highlights = overlay?.highlights ?? {}
+  const dropHint = overlay?.dropHint
+  const guides = overlay?.guides ?? []
+  const showOverlay = Boolean(props.selectMode || dragPart)
+
+  return (
+    <main {...(props.attrs as object)} style={props.style} className="relative flex min-h-0 flex-1 overflow-hidden bg-muted/30">
+      <iframe
+        key={`${props.src ?? '/'}-${props.frameKey ?? 0}`}
+        ref={overlay?.iframeRef}
+        src={props.src ?? '/'}
+        title="Live preview"
+        onLoad={overlay?.onIframeLoad}
+        className="h-full w-full border-0 bg-background"
+      />
+      {props.showGrid ? <div className="pointer-events-none absolute inset-0" style={GRID_STYLE} /> : null}
+      {highlights.hovered ? (
+        <OverlayBox highlightKind="hover" box={highlights.hovered.box} label={`${highlights.hovered.id} · ${highlights.hovered.part}`} frameClass="z-20 border border-dashed border-sky-500/80 bg-sky-500/5" tagClass="bg-sky-600" />
+      ) : null}
+      {highlights.selected ? (
+        <OverlayBox highlightKind="select" box={highlights.selected.box} label={`${highlights.selected.id} · ${highlights.selected.part}`} frameClass="z-20 border-2 border-blue-600 bg-blue-500/5" tagClass="bg-blue-600" />
+      ) : null}
+      {dropHint ? (
+        <OverlayBox box={dropHint.box} label={dropHint.label} frameClass="z-30 border-2 border-dashed border-emerald-500 bg-emerald-500/10" tagClass="bg-emerald-600" />
+      ) : null}
+      {guides.map((g, idx) => (
+        <div
+          key={`g-${g.axis}-${idx}`}
+          className={g.axis === 'x' ? 'pointer-events-none absolute top-0 bottom-0 z-30 w-px bg-rose-500' : 'pointer-events-none absolute right-0 left-0 z-30 h-px bg-rose-500'}
+          style={g.axis === 'x' ? { left: g.at } : { top: g.at }}
+        />
+      ))}
+      {showOverlay ? (
+        <div
+          data-testid="drop-overlay"
+          onMouseMove={overlay?.onOverlayMove}
+          onMouseLeave={overlay?.onOverlayLeave}
+          onMouseDown={overlay?.onOverlayDown}
+          onMouseUp={overlay?.onOverlayUp}
+          onDragOver={overlay?.onDragOver}
+          onDragLeave={overlay?.onDragLeave}
+          onDrop={overlay?.onDrop}
+          className="absolute inset-0 z-10 cursor-crosshair"
+        />
+      ) : null}
+    </main>
+  )
+}

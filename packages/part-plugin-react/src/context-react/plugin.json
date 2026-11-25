@@ -1,0 +1,4 @@
+{
+  "name": "context-react",
+  "entry": "../../dist/context-react/plugin.js"
+}

@@ -18,7 +18,10 @@ import { bindingExpr } from './bindings.ts'
 export const hooksLayerEmitter: ILayerEmitter = {
   name: 'hooks',
   beforeRender(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode): void {
-    if (state.inTemplate) state.lines.push('  const { item, itemIndex } = nodeProps')
+    if (state.inTemplate) {
+      state.lines.push('  const { item, itemIndex } = nodeProps')
+      state.lines.push('  void item; void itemIndex')
+    }
 
     for (const storeId of sectionStoresOf(node)) {
       const sid = ident(storeId)

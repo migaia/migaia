@@ -1,8 +1,6 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { chartPlugins } from '@migaia/part-plugin-chart'
-import { graphicsPlugin } from '@migaia/part-plugin-graphics'
 import { afterEach, describe, expect, it } from 'vitest'
 import { EditorCodegenSession, resolveStudioWorkspace } from '../src/codegen-session.ts'
 
@@ -32,8 +30,12 @@ function createSampleWorkspace(): string {
     JSON.stringify({ org: 'acme', project: 'orders-app', title: 'Orders App' })
   )
   writeFileSync(
+    join(appRoot, 'part.config.ts'),
+    `import { defineProjectConfig } from '@migaia/part-host'\nexport default defineProjectConfig({ plugins: ['layout', 'chart-lightweight', 'graphics'] })\n`
+  )
+  writeFileSync(
     join(appRoot, 'stores', 'filters.ts'),
-    `import { defineCodegenStore } from '@migaia/part-host/sdk'\nexport const initial = { symbol: 'AAPL' }\nexport default defineCodegenStore({ initial: 'initial', scope: 'page' })\n`
+    `import { defineStore } from '@migaia/part-host'\nexport const initial = { symbol: 'AAPL' }\nexport default defineStore({ initial: 'initial', scope: 'page' })\n`
   )
   writeFileSync(
     join(appRoot, 'pages', 'orders.json'),
@@ -41,13 +43,21 @@ function createSampleWorkspace(): string {
       id: 'orders',
       root: {
         id: 'shell',
-        part: 'layout:shell',
+        part: 'layout:shell-grid',
         children: [
-          { id: 'kline', part: 'chart:lightweight', props: { height: 320 } },
+          { id: 'kline', part: 'chart-lightweight:chart', props: { height: 320 } },
           { id: 'hero-shader', part: 'graphics:shader', props: { fragment: 'void main(){}' } }
         ]
       }
     })
+  )
+  writeFileSync(
+    join(studioRoot, 'part.project.json'),
+    JSON.stringify({ org: 'acme', project: 'orders-app-studio', title: 'Studio', studio: true })
+  )
+  writeFileSync(
+    join(studioRoot, 'part.config.ts'),
+    `import { defineProjectConfig } from '@migaia/part-host'\nexport default defineProjectConfig({ plugins: ['layout', 'shadcn', 'studio'] })\n`
   )
   writeFileSync(
     join(studioRoot, 'pages', 'editor.json'),
@@ -55,7 +65,7 @@ function createSampleWorkspace(): string {
       id: 'editor',
       root: {
         id: 'studio-shell',
-        part: 'layout:shell',
+        part: 'layout:shell-grid',
         children: [
           { id: 'save-btn', part: 'shadcn:button', props: { label: 'Save' } },
           { id: 'canvas', part: 'studio:canvas', props: { targetUrl: '/preview' } }
@@ -78,42 +88,34 @@ describe('EditorCodegenSession (<org>/<project> + <org>/<project>/studio)', () =
   it('inspects, queries, and generates both target app (with charts/graphics) and self-hosted studio', async () => {
     /** Temporary workspace root. */
     const ws = createSampleWorkspace()
-    /** Open editor session with configurable chart & graphics plugins attached. */
-    const session = await EditorCodegenSession.open(ws, 'acme', 'orders-app', [
-      ...chartPlugins({ echarts: true, lightweight: true, vega: true, recharts: true }),
-      graphicsPlugin({ shader: true, scene: true, useCanvas: true })
-    ])
-    try {
-      /** Inspection of target app `acme/orders-app`. */
-      const appInfo = session.inspect('app')
-      expect(appInfo.project.info.org).toBe('acme')
-      expect(appInfo.project.info.project).toBe('orders-app')
-      expect(appInfo.findings.filter((f) => f.level === 'error')).toEqual([])
+    /** Open editor session. */
+    const session = EditorCodegenSession.open(ws, 'acme', 'orders-app')
 
-      /** Agent query on financial chart node in app. */
-      const klineNode = session.query('app', {
-        kind: 'node',
-        pageId: 'orders',
-        nodeId: 'kline'
-      }) as {
-        readonly part?: { readonly id: string; readonly library?: string; readonly path: string }
-      }
-      expect(klineNode.part?.id).toBe('chart:lightweight')
-      expect(klineNode.part?.library).toBe('chart')
-      expect(klineNode.part?.path).toBe('@migaia/part-plugin-chart/lightweight')
+    /** Inspection of target app `acme/orders-app`. */
+    const appInfo = await session.inspect('app')
+    expect(appInfo.project.info.org).toBe('acme')
+    expect(appInfo.project.info.project).toBe('orders-app')
+    expect(appInfo.graph.problems).toEqual([])
+    expect(appInfo.findings.filter((f) => f.level === 'error')).toEqual([])
 
-      /** Inspection and codegen of self-hosted studio `acme/orders-app/studio`. */
-      const studioInfo = session.inspect('studio')
-      expect(studioInfo.project.info.studio).toBe(true)
-      expect(studioInfo.findings.filter((f) => f.level === 'error')).toEqual([])
+    /** Agent query on financial chart node in app. */
+    const klineNode = (await session.query('app', {
+      kind: 'node',
+      pageId: 'orders',
+      nodeId: 'kline'
+    })) as { readonly part?: { readonly key: string } }
+    expect(klineNode.part?.key).toBe('part:chart-lightweight:chart')
 
-      /** Generated studio TSX files. */
-      const generated = session.generate('studio', { dev: true })
-      expect(generated.ok).toBe(true)
-      expect(generated.written.length).toBeGreaterThan(0)
-      expect(existsSync(join(session.paths.studioRoot, '.generated', 'app.tsx'))).toBe(true)
-    } finally {
-      await session.dispose()
-    }
+    /** Inspection and codegen of self-hosted studio `acme/orders-app/studio`. */
+    const studioInfo = await session.inspect('studio')
+    expect(studioInfo.project.info.studio).toBe(true)
+    expect(studioInfo.graph.problems).toEqual([])
+    expect(studioInfo.findings.filter((f) => f.level === 'error')).toEqual([])
+
+    /** Generated studio TSX files. */
+    const generated = await session.generate('studio', { dev: true })
+    expect(generated.ok).toBe(true)
+    expect(generated.written.length).toBeGreaterThan(0)
+    expect(existsSync(join(session.paths.studioRoot, '.generated', 'app.tsx'))).toBe(true)
   })
 })
