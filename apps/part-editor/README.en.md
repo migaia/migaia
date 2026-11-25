@@ -1,40 +1,32 @@
 # apps/part-editor
 
-The browser editor of the part platform. It runs locally and is not deployed. It reads a project's draft from the catalog service, edits blueprints and the TS source of remote modules, shows the result at once in an embedded preview, and saves every change back to the draft as one atomic changeset. Saving is not publishing: `partom pull`, `build` and `publish` still do that.
+The part platform page editor (5174). The browser page is a part-host application: its entry has three assembly statements, the interface comes from the parts and fragments of `@migaia/part-plugin-workbench`, and the application ships three blueprints (`workbench`, `editor`, `editor-empty`). The server only serves the page, the session cookie, command forwarding and signed asset addresses; it holds no business rule.
 
 ## Run
 
-The editor needs a running catalog service (see `apps/part-catalog`) and a preview running in bridge mode inside the application repository:
-
 ```bash
-partom preview --editor --editor-origin http://127.0.0.1:5174 --port 5175
+PART_APP_CLIENT=<editor app client credential> bun src/main.ts serve --service http://127.0.0.1:5173 --editor-origin http://127.0.0.1:5174 --port 5174
 ```
 
-```bash
-bun src/main.ts serve --service http://127.0.0.1:5173 --preview http://127.0.0.1:5175/ --port 5174
-```
+- The credential comes from `PART_APP_CLIENT`, else from `--app-client-file <file>`; it stays in process memory and is never written or printed. Create it with the catalog's `app-client create --app editor`.
+- Start the catalog with `--app-origin editor=<editor origin>` so `editor.launch` hands out entry links.
 
-- It listens on `127.0.0.1` only and prints `{ "url": … }` once started. The catalog's `--allow-origin` must include the editor's and the preview's origins.
-- Open the page and sign in with a catalog token and the project name. The token is sent only to the catalog and to the preview page's origin.
+## Entry and session
 
-## Editing
+- The editor has no login page. The workshop's "open page management" gives `<editor origin>/launch#ticket=…`.
+- Without a session every address answers the same 404 page (identical bytes). Its inline script acts only when the address carries `#ticket=`: it removes the ticket from the address, posts it to `/launch` and goes to the project's editor page.
+- A redeemed ticket sets the `part_editor_sid` cookie (`HttpOnly; Secure; SameSite=Strict; Path=/`) with the lifetime the catalog gives. Page scripts cannot read it and the page never holds a catalog token.
+- Before any page or bundle the server calls `auth.me` with the cookie. When identity says the session ended it clears the cookie and answers 404; when the catalog is unreachable it answers 404 without clearing the cookie.
 
-- **Blueprints:** the node tree on the left lets you select, move up and delete nodes. The property panel is generated from the part descriptor: fields with a props schema follow the schema, variants are drop-downs, and there is an `aria` group.
-- **Issues:** issues from local rules and those the preview sends back (including the project's own rule plugins) appear next to both the node and the field. Issues with a suggested fix carry a "Fix" button.
-- **Preview:** after every change the blueprint goes to the preview page at once, without reloading it. Remote modules are hot-replaced by module name. Press `Alt+Shift+D` in the preview to open devtools, pick a node and see its enhancement steps.
-- **Remote modules:** in the module list, modules that have only build output and no source are read-only. New modules can start from a template. Issues after a save are listed as "file:line:column"; clicking one selects that line. After a successful save, the effects a new module exports appear in the handler drop-down.
+## Forwarding
 
-## Saving and conflicts
+The browser only calls same-origin `/api`. Forwarded paths are the command exit `POST /api/t/:tenant/w/:workspace/cmd/:name`, the two command lists, draft module bytes, project asset bytes and `auth.me`; any other `/api` path answers 404. Writes need `Origin` equal to `--editor-origin`. Browser `Authorization`, `Cookie` and `Part-*` headers are dropped and replaced by the three on-behalf headers.
 
-Saving submits the changed blueprints and modules as one changeset and returns a result for each artifact (`accepted`, `rejected`, `conflict`, or `skipped` when another artifact failed). If any artifact is not accepted, nothing in the changeset is written.
+Local endpoints:
 
-- If someone changed another part of the same blueprint after you read the draft, the first save returns `conflict`; the editor merges automatically and asks you to save again.
-- If someone changed the same field you changed, the editor lists the node address and configuration group of each conflict. Choose to keep your value or the server's, then save.
+- `GET /api/session`: the user and the editor scope `{ user, editor: { tenant, workspace, project, access } }`, never a credential.
+- `POST /api/asset-urls`: signed addresses for `{ hashes }`.
 
-## Verification
+## Signed asset addresses
 
-```bash
-bun run fmt && bun run lint && bun run typecheck && bun run typecheck:test && bun run test
-```
-
-The tests start the catalog, the preview and the editor as child processes and drive the pages with Playwright Chromium. `test/integration.test.ts` is the whole-program acceptance of platform stage 4: it compiles the `partom` executable, then runs through release, editing, pull, delivery, rejection, rollback, offline start and devtools. Run the heavy tests inside the repository exclusive window.
+The canvas and Preview windows send no cookie, so draft assets use `/a/<token>` addresses. A token is the encrypted scope, asset hash, session, preview origin and expiry, with keys derived from the app client credential: the same asset gets the same address within an hour and addresses survive restarts. Expired, forged or malformed tokens get the 404 page.

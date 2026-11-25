@@ -1,40 +1,32 @@
 # apps/part-editor
 
-part 平台的浏览器编辑器，只在本机运行，不部署。它从目录服务读取项目草稿，编辑蓝图与远端模块的 TS 源码，在嵌入的预览中即时看到效果，再把所有修改作为一个原子变更集保存回草稿。保存不等于发布：发布仍由 `partom pull`、`build`、`publish` 完成。
+part 平台的页面编辑器（5174）。浏览器里的页面是一个 part-host 应用：入口只有三条装配语句，界面全部来自 `@migaia/part-plugin-workbench` 的部件与片段，以及应用自带的三个蓝图（`workbench`、`editor`、`editor-empty`）。服务端只做静态页面、会话 Cookie、命令转发和素材签名地址，不写业务规则。
 
 ## 运行
 
-编辑器需要一个运行中的目录服务（见 `apps/part-catalog`），以及在应用仓库里以桥接模式运行的预览：
-
 ```bash
-partom preview --editor --editor-origin http://127.0.0.1:5174 --port 5175
+PART_APP_CLIENT=<editor 应用客户端凭据> bun src/main.ts serve --service http://127.0.0.1:5173 --editor-origin http://127.0.0.1:5174 --port 5174
 ```
 
-```bash
-bun src/main.ts serve --service http://127.0.0.1:5173 --preview http://127.0.0.1:5175/ --port 5174
-```
+- 凭据先读环境变量 `PART_APP_CLIENT`，没有时读 `--app-client-file <文件>`；它只在进程内存里，不写盘、不打印。凭据由目录服务的 `app-client create --app editor` 生成。
+- 目录服务要以 `--app-origin editor=<编辑器源>` 启动，`editor.launch` 才会给出进入链接。
 
-- 只监听 `127.0.0.1`，启动后打印 `{ "url": … }`。目录服务的 `--allow-origin` 需要包含编辑器与预览的源。
-- 打开页面后输入目录服务令牌与项目名登录。令牌只发给目录服务与预览页的源。
+## 进入与会话
 
-## 编辑
+- 编辑器没有登录页。用户在工作坊点“打开页面管理”，目录服务给出 `<编辑器源>/launch#ticket=…`。
+- 没有会话时，任何地址都返回同一份 404 页面（字节相同）。页面里内联的脚本只在地址带 `#ticket=` 时工作：先从地址里去掉凭证，再 `POST /launch` 兑换，成功后跳到项目的编辑页。
+- 兑换成功后，服务端下发 `part_editor_sid` Cookie（`HttpOnly; Secure; SameSite=Strict; Path=/`），有效期取目录服务给出的秒数。浏览器脚本读不到它，页面也从不持有目录服务令牌。
+- 每次返回页面或脚本包之前，服务端先用这个 Cookie 调一次 `auth.me`。目录服务说会话已结束时清除 Cookie 并返回 404；目录服务不可达时也返回 404，但不清 Cookie。
 
-- **蓝图：** 左侧是节点树，可选中、上移、删除节点。属性面板由 part 描述符生成：有 props schema 的字段按 schema 生成，变体是下拉框，另有 `aria` 分组。
-- **问题：** 本地规则与预览回发的问题（包括项目自己的规则插件）同时显示在节点和字段旁边；有修复建议的问题带“修复”按钮。
-- **预览：** 每次修改后蓝图立刻发给预览页，页面不重新加载。远端模块按模块名热替换。在预览中按 `Alt+Shift+D` 打开 devtools，可选取节点并查看它的增强阶段。
-- **远端模块：** 模块列表中，只有构建结果、没有源码的模块是只读的。可以从模板新建模块。保存后的问题按“文件:行:列”列出，点击问题会选中对应行。保存成功后，新模块导出的 effect 出现在处理函数的下拉框中。
+## 转发
 
-## 保存与冲突
+浏览器只请求同源的 `/api`。允许转发的路径只有：命令出口 `POST /api/t/:tenant/w/:workspace/cmd/:name`、两级命令清单、草稿模块字节、项目素材字节，以及 `auth.me`。其余 `/api` 路径一律返回 404。写请求的 `Origin` 必须等于 `--editor-origin`。浏览器带来的 `Authorization`、`Cookie` 和 `Part-*` 头都会被删掉，换成代用户的三个头。
 
-保存会把改动过的蓝图与模块组成一个变更集提交，返回每个产物的结果（`accepted`、`rejected`、`conflict`，或因其他产物失败而未写入的 `skipped`）。只要有一个产物没被接受，整个变更集都不写入。
+本地端点：
 
-- 如果别人在你读取草稿之后改了同一蓝图的其他地方，第一次保存返回 `conflict`，编辑器自动合并并提示再次保存。
-- 如果别人改了你也改过的同一字段，编辑器列出冲突的节点地址与配置组，由你选择保留本地值或服务端的值，再保存。
+- `GET /api/session`：当前用户与编辑器范围 `{ user, editor: { tenant, workspace, project, access } }`，不含凭据。
+- `POST /api/asset-urls`：为 `{ hashes }` 签发素材地址。
 
-## 验证
+## 素材签名地址
 
-```bash
-bun run fmt && bun run lint && bun run typecheck && bun run typecheck:test && bun run test
-```
-
-测试会以子进程启动目录服务、预览与编辑器，并用 Playwright Chromium 驱动页面。`test/integration.test.ts` 是平台阶段 4 的整体验收：它先编译 `partom` 可执行文件，再走完发布、编辑、拉取、下发、拒绝、回滚、离线启动与 devtools。重的测试应在仓库独占窗口中运行。
+画布和 Preview 窗口不带 Cookie，所以草稿素材用 `/a/<令牌>` 地址。令牌是加密后的范围、素材哈希、会话、预览来源与到期时刻，密钥由应用客户端凭据派生；同一小时内同一素材得到同一地址，重启后地址仍然有效。过期、伪造或格式错误的令牌得到 404 页面。

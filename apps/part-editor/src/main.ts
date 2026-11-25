@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+import { readAppClient } from './app-client.ts'
 import { EditorServer } from './server.ts'
 import { USAGE } from './text.ts'
 
@@ -9,18 +10,25 @@ function flag(argv: readonly string[], name: string): string | undefined {
   return index === -1 ? undefined : argv[index + 1]
 }
 
-/** Runs `serve --service <url> --preview <url> [--port 0]` and prints `{ url }`. */
+/**
+ * Runs `serve --service <url> --editor-origin <url> [--app-client-file <path>] [--port 0]` and
+ * prints `{ url }`. The credential comes from `PART_APP_CLIENT` first.
+ */
 async function main(argv: readonly string[]): Promise<number> {
   /** Catalog URL. */
   const service = flag(argv, '--service')
-  /** Preview URL. */
-  const preview = flag(argv, '--preview')
-  if (argv[0] !== 'serve' || service === undefined || preview === undefined) {
+  /** Public origin of this server. */
+  const editorOrigin = flag(argv, '--editor-origin')
+  if (argv[0] !== 'serve' || service === undefined || editorOrigin === undefined) {
     console.error(USAGE)
     return 2
   }
   /** Started server URL. */
-  const url = await new EditorServer({ service, preview }).start(Number(flag(argv, '--port') ?? 0))
+  const url = await new EditorServer({
+    service,
+    editorOrigin: editorOrigin.replace(/\/$/, ''),
+    appClient: readAppClient(flag(argv, '--app-client-file'))
+  }).start(Number(flag(argv, '--port') ?? 0))
   console.log(JSON.stringify({ url }))
   return 0
 }
