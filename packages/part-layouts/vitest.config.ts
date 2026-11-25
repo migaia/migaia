@@ -1,5 +1,28 @@
+import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
-import { withDistFreshness } from '../../scripts/vitest-dist-freshness.mjs'
+import { FRESH_DEPENDENCY_SCAN } from '../../scripts/vitest-dist-freshness.mjs'
 
-/** Test config: defaults plus the dist-freshness guard shared by every workspace package. */
-export default defineConfig(withDistFreshness())
+/**
+ * Browser tests (`*.test.tsx`) run in real Chromium; Node tests (`*.test.ts`) run in Node.
+ */
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        optimizeDeps: { ...FRESH_DEPENDENCY_SCAN },
+        test: {
+          name: 'browser',
+          include: ['test/**/*.test.tsx'],
+          fileParallelism: false,
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: 'chromium' }]
+          }
+        }
+      },
+      { test: { name: 'node', include: ['test/**/*.test.ts'], environment: 'node' } }
+    ]
+  }
+})

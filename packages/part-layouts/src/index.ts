@@ -1,10 +1,28 @@
-/** Public entry of the part layouts: `defineLayout`, the built-in layouts and their plugin. */
-export { defineLayout, type ILayoutSpec } from './define-layout.ts'
+/**
+ * Public entry of `@migaia/part-layouts`: configurable layout primitives plugin (`layout:*`), pure
+ * React layout components, and error identity.
+ */
 export {
-  headerContentFooterLayout,
-  navContentLayout,
-  navTreeContentLayout,
-  singleLayout
-} from './builtins.ts'
-export { layoutsPlugin } from './plugin.ts'
-export { PartLayoutsErrorCode, type IPartLayoutsErrorCode } from './error-code.ts'
+  layoutsCodegenPlugin as layoutsPlugin,
+  layoutsCodegenPlugin,
+  type ILayoutsCodegenPluginOptions as ILayoutsPluginOptions,
+  type ILayoutsCodegenPluginOptions
+} from './codegen.ts'
+export {
+  FreeCanvas,
+  LayoutGrid,
+  LayoutShell,
+  LayoutSidebar,
+  LayoutSplit,
+  LayoutStack,
+  PartLayoutsErrorCode,
+  type IFreeCanvasProps,
+  type ILayoutAttrs,
+  type ILayoutBaseProps,
+  type ILayoutGridProps,
+  type ILayoutShellProps,
+  type ILayoutSidebarProps,
+  type ILayoutSplitProps,
+  type ILayoutStackProps,
+  type IPartLayoutsErrorCode
+} from './runtime-entry.ts'
