@@ -11,7 +11,7 @@ import {
   useRouterLocation,
   type IAppRouterProps,
   type IRouteRecord
-} from "@migaia/part-plugin-router-tanstack/runtime"
+} from '@migaia/part-plugin-router-tanstack/runtime'
 import { Page_forgot_reset } from './pages/forgot-reset.tsx'
 import { Page_invite_accept } from './pages/invite-accept.tsx'
 import { Page_login } from './pages/login.tsx'
@@ -25,16 +25,26 @@ import { Page_workspaces_projects } from './pages/workspaces-projects.tsx'
 
 /** Generated route table from project page metadata. */
 export const ROUTES: readonly IRouteRecord[] = [
-  { id: "forgot-reset", path: "/forgot-reset", component: Page_forgot_reset },
-  { id: "invite-accept", path: "/invite/:token", component: Page_invite_accept, dynamic: true },
-  { id: "login", path: "/login", component: Page_login },
-  { id: "materials-delivery", path: "/t/:tenant/w/:workspace/p/:project/materials", component: Page_materials_delivery, dynamic: true },
-  { id: "members", path: "/t/:tenant/members", component: Page_members, dynamic: true },
-  { id: "presets", path: "/t/:tenant/presets", component: Page_presets, dynamic: true },
-  { id: "profile-outbox", path: "/me", component: Page_profile_outbox },
-  { id: "signup", path: "/signup", component: Page_signup },
-  { id: "tenants", path: "/t/:tenant", component: Page_tenants, dynamic: true },
-  { id: "workspaces-projects", path: "/t/:tenant/w/:workspace/p/:project", component: Page_workspaces_projects, dynamic: true }
+  { id: 'forgot-reset', path: '/forgot-reset', component: Page_forgot_reset },
+  { id: 'invite-accept', path: '/invite/:token', component: Page_invite_accept, dynamic: true },
+  { id: 'login', path: '/login', component: Page_login },
+  {
+    id: 'materials-delivery',
+    path: '/t/:tenant/w/:workspace/p/:project/materials',
+    component: Page_materials_delivery,
+    dynamic: true
+  },
+  { id: 'members', path: '/t/:tenant/members', component: Page_members, dynamic: true },
+  { id: 'presets', path: '/t/:tenant/presets', component: Page_presets, dynamic: true },
+  { id: 'profile-outbox', path: '/me', component: Page_profile_outbox },
+  { id: 'signup', path: '/signup', component: Page_signup },
+  { id: 'tenants', path: '/t/:tenant', component: Page_tenants, dynamic: true },
+  {
+    id: 'workspaces-projects',
+    path: '/t/:tenant/w/:workspace/p/:project',
+    component: Page_workspaces_projects,
+    dynamic: true
+  }
 ]
 
 /** Props accepted by the generated `AppRouter` component. */
@@ -46,7 +56,7 @@ export function AppRouter(props: IGeneratedAppRouterProps = {}) {
     <TanstackAppRouter
       {...props}
       routes={props.routes ?? ROUTES}
-      contextEngine={props.contextEngine ?? "react"}
+      contextEngine={props.contextEngine ?? 'react'}
     />
   )
 }

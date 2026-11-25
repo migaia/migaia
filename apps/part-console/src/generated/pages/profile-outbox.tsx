@@ -2,71 +2,116 @@
 import { LayoutShell, LayoutStack } from '@migaia/part-layouts'
 import { Card, Input, Button, DataTable } from '@migaia/part-plugin-shadcn'
 import { useSelect, useT } from '@migaia/part-plugin-react/runtime'
-import { store_forms, run_auth_action, i18n, useRead_catalog_audit, store_session, useRead_catalog_outbox } from '../wiring.ts'
+import {
+  store_forms,
+  run_auth_action,
+  i18n,
+  useRead_catalog_audit,
+  store_session,
+  useRead_catalog_outbox
+} from '../wiring.ts'
 import { useCallback, memo, useState } from 'react'
 import { WorkbenchAuditTable } from '@migaia/part-plugin-workbench'
 import { StatusPill } from '../../../metadata/parts/status-pill.tsx'
 
-/** node "pat-name-input" · part shadcn:input · pages/profile-outbox.json */
+/** Node "pat-name-input" · part shadcn:input · pages/profile-outbox.json */
 const Node_pat_name_input = memo(function Node_pat_name_input() {
-  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)["tokenName"])
-  const onChange = useCallback(async (detail?: unknown) => { store_forms.setField("tokenName", detail as never) }, [])
-  return <Input placeholder={"CLI / Agent Token Name"} value={value as never} onChange={onChange} />
+  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)['tokenName'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_forms.setField('tokenName', detail as never)
+  }, [])
+  return <Input placeholder={'CLI / Agent Token Name'} value={value as never} onChange={onChange} />
 })
 
-/** node "create-pat-btn" · part shadcn:button · pages/profile-outbox.json */
+/** Node "create-pat-btn" · part shadcn:button · pages/profile-outbox.json */
 const Node_create_pat_btn = memo(function Node_create_pat_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_auth_action({ "action": "create-pat" }) }, [])
-  return <Button label={t("console:profile.createPatBtn")} variant={"default"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_auth_action({ action: 'create-pat' })
+  }, [])
+  return <Button label={t('console:profile.createPatBtn')} variant={'default'} onPress={onPress} />
 })
 
-/** node "logout-btn" · part shadcn:button · pages/profile-outbox.json */
+/** Node "logout-btn" · part shadcn:button · pages/profile-outbox.json */
 const Node_logout_btn = memo(function Node_logout_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_auth_action({ "action": "logout" }) }, [])
-  return <Button label={t("console:profile.logoutBtn")} variant={"outline"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_auth_action({ action: 'logout' })
+  }, [])
+  return <Button label={t('console:profile.logoutBtn')} variant={'outline'} onPress={onPress} />
 })
 
-/** node "pat-row" · part layout:stack · pages/profile-outbox.json */
+/** Node "pat-row" · part layout:stack · pages/profile-outbox.json */
 const Node_pat_row = memo(function Node_pat_row() {
-  return <LayoutStack direction={"row"} gap={8}><Node_pat_name_input /><Node_create_pat_btn /><Node_logout_btn /></LayoutStack>
+  return (
+    <LayoutStack direction={'row'} gap={8}>
+      <Node_pat_name_input />
+      <Node_create_pat_btn />
+      <Node_logout_btn />
+    </LayoutStack>
+  )
 })
 
-/** node "audit-table" · part workbench:audit-table · pages/profile-outbox.json */
+/** Node "audit-table" · part workbench:audit-table · pages/profile-outbox.json */
 const Node_audit_table = memo(function Node_audit_table() {
   const entries = useRead_catalog_audit()
   return <WorkbenchAuditTable entries={entries as never} />
 })
 
-const PROP_dev_outbox_table_columns = [{"field":"to","header":"Recipient"},{"field":"subject","header":"Subject"},{"field":"kind","header":"Kind"}] as const
+const PROP_dev_outbox_table_columns = [
+  { field: 'to', header: 'Recipient' },
+  { field: 'subject', header: 'Subject' },
+  { field: 'kind', header: 'Kind' }
+] as const
 const CELLS_dev_outbox_table = { 2: StatusPill } as const
-/** node "dev-outbox-table" · part shadcn:data-table · pages/profile-outbox.json */
+/** Node "dev-outbox-table" · part shadcn:data-table · pages/profile-outbox.json */
 const Node_dev_outbox_table = memo(function Node_dev_outbox_table() {
-  const cond_0 = useSelect(store_session, (s) => (s as Record<string, unknown>)["locale"])
+  const cond_0 = useSelect(store_session, (s) => (s as Record<string, unknown>)['locale'])
   const rows = useRead_catalog_outbox()
-  if ((cond_0 === "disabled")) return null
-  return <DataTable columns={PROP_dev_outbox_table_columns} cells={CELLS_dev_outbox_table} rows={rows as never} />
+  if (cond_0 === 'disabled') return null
+  return (
+    <DataTable
+      columns={PROP_dev_outbox_table_columns}
+      cells={CELLS_dev_outbox_table}
+      rows={rows as never}
+    />
+  )
 })
 
-/** node "profile-stack" · part layout:stack · pages/profile-outbox.json */
+/** Node "profile-stack" · part layout:stack · pages/profile-outbox.json */
 const Node_profile_stack = memo(function Node_profile_stack() {
-  return <LayoutStack direction={"column"} gap={12}><Node_pat_row /><Node_audit_table /><Node_dev_outbox_table /></LayoutStack>
+  return (
+    <LayoutStack direction={'column'} gap={12}>
+      <Node_pat_row />
+      <Node_audit_table />
+      <Node_dev_outbox_table />
+    </LayoutStack>
+  )
 })
 
-/** node "profile-card" · part shadcn:card · pages/profile-outbox.json */
+/** Node "profile-card" · part shadcn:card · pages/profile-outbox.json */
 const Node_profile_card = memo(function Node_profile_card() {
   const t = useT(i18n)
-  return <Card title={t("console:profile.title")}><Node_profile_stack /></Card>
+  return (
+    <Card title={t('console:profile.title')}>
+      <Node_profile_stack />
+    </Card>
+  )
 })
 
-/** node "profile-shell" · part layout:shell · pages/profile-outbox.json */
+/** Node "profile-shell" · part layout:shell · pages/profile-outbox.json */
 const Node_profile_shell = memo(function Node_profile_shell() {
-  return <LayoutShell><Node_profile_card /></LayoutShell>
+  return (
+    <LayoutShell>
+      <Node_profile_card />
+    </LayoutShell>
+  )
 })
 
 /** Page "profile-outbox" (pages/profile-outbox.json). */
 export function Page_profile_outbox() {
-  useState(() => { store_forms.reset() })
+  useState(() => {
+    store_forms.reset()
+  })
   return <Node_profile_shell />
 }

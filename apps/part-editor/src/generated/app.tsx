@@ -8,5 +8,14 @@ export type IAppProps = IGeneratedAppRouterProps
 
 /** Generated root application component. */
 export function App(props: IAppProps = {}) {
-  return <QueryClientProvider client={tanstackQueryClient}><AppRouter {...props} routes={props.routes} context={props.context} contextEngine={props.contextEngine ?? "react"} /></QueryClientProvider>
+  return (
+    <QueryClientProvider client={tanstackQueryClient}>
+      <AppRouter
+        {...props}
+        routes={props.routes}
+        context={props.context}
+        contextEngine={props.contextEngine ?? 'react'}
+      />
+    </QueryClientProvider>
+  )
 }

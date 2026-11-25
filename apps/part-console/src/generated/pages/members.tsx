@@ -8,91 +8,150 @@ import { store_forms, run_console_action, i18n, useRead_catalog_members } from '
 import { StatusPill } from '../../../metadata/parts/status-pill.tsx'
 import { WorkbenchMemberList } from '@migaia/part-plugin-workbench'
 
-/** node "members-tenant-badge" · part shadcn:badge · pages/members.json */
+/** Node "members-tenant-badge" · part shadcn:badge · pages/members.json */
 const Node_members_tenant_badge = memo(function Node_members_tenant_badge() {
   const routeParams = useRouteParams()
-  const text = routeParams["tenant"]
+  const text = routeParams['tenant']
   return <Badge text={text as never} />
 })
 
-/** node "invite-email-input" · part shadcn:input · pages/members.json */
+/** Node "invite-email-input" · part shadcn:input · pages/members.json */
 const Node_invite_email_input = memo(function Node_invite_email_input() {
-  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)["inviteEmail"])
-  const onChange = useCallback(async (detail?: unknown) => { store_forms.setField("inviteEmail", detail as never) }, [])
-  return <Input type={"email"} placeholder={"teammate@company.com"} value={value as never} onChange={onChange} />
+  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)['inviteEmail'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_forms.setField('inviteEmail', detail as never)
+  }, [])
+  return (
+    <Input
+      type={'email'}
+      placeholder={'teammate@company.com'}
+      value={value as never}
+      onChange={onChange}
+    />
+  )
 })
 
-const PROP_invite_role_select_options = ["admin","member","viewer"] as const
-/** node "invite-role-select" · part shadcn:select · pages/members.json */
+const PROP_invite_role_select_options = ['admin', 'member', 'viewer'] as const
+/** Node "invite-role-select" · part shadcn:select · pages/members.json */
 const Node_invite_role_select = memo(function Node_invite_role_select() {
-  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)["inviteRole"])
-  const onChange = useCallback(async (detail?: unknown) => { store_forms.setField("inviteRole", detail as never) }, [])
-  return <Select options={PROP_invite_role_select_options} value={value as never} onChange={onChange} />
+  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)['inviteRole'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_forms.setField('inviteRole', detail as never)
+  }, [])
+  return (
+    <Select options={PROP_invite_role_select_options} value={value as never} onChange={onChange} />
+  )
 })
 
-/** node "add-invite-row-btn" · part shadcn:button · pages/members.json */
+/** Node "add-invite-row-btn" · part shadcn:button · pages/members.json */
 const Node_add_invite_row_btn = memo(function Node_add_invite_row_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_console_action({ "action": "add-invite-row" }) }, [])
-  return <Button label={t("console:member.addRowBtn")} variant={"outline"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_console_action({ action: 'add-invite-row' })
+  }, [])
+  return <Button label={t('console:member.addRowBtn')} variant={'outline'} onPress={onPress} />
 })
 
-/** node "remove-invite-row-btn" · part shadcn:button · pages/members.json */
+/** Node "remove-invite-row-btn" · part shadcn:button · pages/members.json */
 const Node_remove_invite_row_btn = memo(function Node_remove_invite_row_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_console_action({ "action": "remove-invite-row" }) }, [])
-  return <Button label={t("console:member.removeRowBtn")} variant={"ghost"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_console_action({ action: 'remove-invite-row' })
+  }, [])
+  return <Button label={t('console:member.removeRowBtn')} variant={'ghost'} onPress={onPress} />
 })
 
-/** node "invite-member-btn" · part shadcn:button · pages/members.json */
+/** Node "invite-member-btn" · part shadcn:button · pages/members.json */
 const Node_invite_member_btn = memo(function Node_invite_member_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_console_action({ "action": "invite-member" }) }, [])
-  return <Button label={t("console:member.inviteBtn")} variant={"default"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_console_action({ action: 'invite-member' })
+  }, [])
+  return <Button label={t('console:member.inviteBtn')} variant={'default'} onPress={onPress} />
 })
 
-/** node "invite-row" · part layout:stack · pages/members.json */
+/** Node "invite-row" · part layout:stack · pages/members.json */
 const Node_invite_row = memo(function Node_invite_row() {
-  return <LayoutStack direction={"row"} gap={8}><Node_invite_email_input /><Node_invite_role_select /><Node_add_invite_row_btn /><Node_remove_invite_row_btn /><Node_invite_member_btn /></LayoutStack>
+  return (
+    <LayoutStack direction={'row'} gap={8}>
+      <Node_invite_email_input />
+      <Node_invite_role_select />
+      <Node_add_invite_row_btn />
+      <Node_remove_invite_row_btn />
+      <Node_invite_member_btn />
+    </LayoutStack>
+  )
 })
 
-/** node "dynamic-invite-pill" · part status-pill · pages/members.json */
-const Node_dynamic_invite_pill = memo(function Node_dynamic_invite_pill(nodeProps: { readonly item: unknown; readonly itemIndex: number }) {
+/** Node "dynamic-invite-pill" · part status-pill · pages/members.json */
+const Node_dynamic_invite_pill = memo(function Node_dynamic_invite_pill(nodeProps: {
+  readonly item: unknown
+  readonly itemIndex: number
+}) {
   const { item } = nodeProps
-  return <StatusPill label={(item as Record<string, unknown>)?.["role"] as never} />
+  return <StatusPill label={(item as Record<string, unknown>)?.['role'] as never} />
 })
 
-/** node "dynamic-invite-list" · part layout:stack · pages/members.json */
+/** Node "dynamic-invite-list" · part layout:stack · pages/members.json */
 const Node_dynamic_invite_list = memo(function Node_dynamic_invite_list() {
-  const tplRows = useSelect(store_forms, (s) => (s as Record<string, unknown>)["inviteRows"])
-  return <LayoutStack direction={"column"} gap={6}>{((Array.isArray(tplRows) ? tplRows : []) as unknown[]).map((item, itemIndex) => <Node_dynamic_invite_pill key={String((item as Record<string, unknown>)?.["id"] ?? itemIndex)} item={item} itemIndex={itemIndex} />)}</LayoutStack>
+  const tplRows = useSelect(store_forms, (s) => (s as Record<string, unknown>)['inviteRows'])
+  return (
+    <LayoutStack direction={'column'} gap={6}>
+      {((Array.isArray(tplRows) ? tplRows : []) as unknown[]).map((item, itemIndex) => (
+        <Node_dynamic_invite_pill
+          key={String((item as Record<string, unknown>)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </LayoutStack>
+  )
 })
 
-/** node "tenant-member-list" · part workbench:member-list · pages/members.json */
+/** Node "tenant-member-list" · part workbench:member-list · pages/members.json */
 const Node_tenant_member_list = memo(function Node_tenant_member_list() {
   const members = useRead_catalog_members()
-  const onInvite = useCallback(async () => { await run_console_action({ "action": "invite-member" }) }, [])
+  const onInvite = useCallback(async () => {
+    await run_console_action({ action: 'invite-member' })
+  }, [])
   return <WorkbenchMemberList members={members as never} onInvite={onInvite} />
 })
 
-/** node "members-stack" · part layout:stack · pages/members.json */
+/** Node "members-stack" · part layout:stack · pages/members.json */
 const Node_members_stack = memo(function Node_members_stack() {
-  return <LayoutStack direction={"column"} gap={16}><Node_invite_row /><Node_dynamic_invite_list /><Node_tenant_member_list /></LayoutStack>
+  return (
+    <LayoutStack direction={'column'} gap={16}>
+      <Node_invite_row />
+      <Node_dynamic_invite_list />
+      <Node_tenant_member_list />
+    </LayoutStack>
+  )
 })
 
-/** node "members-card" · part shadcn:card · pages/members.json */
+/** Node "members-card" · part shadcn:card · pages/members.json */
 const Node_members_card = memo(function Node_members_card() {
   const t = useT(i18n)
-  return <Card title={t("console:member.title")}><Node_members_stack /></Card>
+  return (
+    <Card title={t('console:member.title')}>
+      <Node_members_stack />
+    </Card>
+  )
 })
 
-/** node "members-shell" · part layout:shell · pages/members.json */
+/** Node "members-shell" · part layout:shell · pages/members.json */
 const Node_members_shell = memo(function Node_members_shell() {
-  return <LayoutShell><Node_members_tenant_badge /><Node_members_card /></LayoutShell>
+  return (
+    <LayoutShell>
+      <Node_members_tenant_badge />
+      <Node_members_card />
+    </LayoutShell>
+  )
 })
 
 /** Page "members" (pages/members.json). */
 export function Page_members() {
-  useState(() => { store_forms.reset() })
+  useState(() => {
+    store_forms.reset()
+  })
   return <Node_members_shell />
 }

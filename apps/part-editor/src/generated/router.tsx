@@ -11,14 +11,24 @@ import {
   useRouterLocation,
   type IAppRouterProps,
   type IRouteRecord
-} from "@migaia/part-plugin-router-tanstack/runtime"
+} from '@migaia/part-plugin-router-tanstack/runtime'
 import { Page_studio_palette } from './pages/studio-palette.tsx'
 import { Page_studio_workbench } from './pages/studio-workbench.tsx'
 
 /** Generated route table from project page metadata. */
 export const ROUTES: readonly IRouteRecord[] = [
-  { id: "studio-palette", path: "/t/:tenant/w/:workspace/p/:project/studio/palette", component: Page_studio_palette, dynamic: true },
-  { id: "studio-workbench", path: "/t/:tenant/w/:workspace/p/:project/studio", component: Page_studio_workbench, dynamic: true }
+  {
+    id: 'studio-palette',
+    path: '/t/:tenant/w/:workspace/p/:project/studio/palette',
+    component: Page_studio_palette,
+    dynamic: true
+  },
+  {
+    id: 'studio-workbench',
+    path: '/t/:tenant/w/:workspace/p/:project/studio',
+    component: Page_studio_workbench,
+    dynamic: true
+  }
 ]
 
 /** Props accepted by the generated `AppRouter` component. */
@@ -30,7 +40,7 @@ export function AppRouter(props: IGeneratedAppRouterProps = {}) {
     <TanstackAppRouter
       {...props}
       routes={props.routes ?? ROUTES}
-      contextEngine={props.contextEngine ?? "react"}
+      contextEngine={props.contextEngine ?? 'react'}
     />
   )
 }

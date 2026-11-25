@@ -11,10 +11,56 @@ export type IAppProps = IGeneratedAppRouterProps
 
 /** Generated root application component. */
 export function App(props: IAppProps = {}) {
-  const ctx_workbench_session_context_tenant = useSelect(store_workbench_session, (s) => (s as Record<string, unknown>)["tenant"])
-  const ctx_workbench_session_context_workspace = useSelect(store_workbench_session, (s) => (s as Record<string, unknown>)["workspace"])
-  const ctx_workbench_session_context_principal = useSelect(store_workbench_session, (s) => (s as Record<string, unknown>)["principal"])
-  const ctxVal_workbench_session_context = useMemo(() => ({ "tenant": ctx_workbench_session_context_tenant, "workspace": ctx_workbench_session_context_workspace, "principal": ctx_workbench_session_context_principal, ...props.context }), [ctx_workbench_session_context_tenant, ctx_workbench_session_context_workspace, ctx_workbench_session_context_principal, props.context])
-  const mergedContext = useMemo(() => ({ "tenant": ctx_workbench_session_context_tenant, "workspace": ctx_workbench_session_context_workspace, "principal": ctx_workbench_session_context_principal, ...props.context }), [props.context, ctx_workbench_session_context_tenant, ctx_workbench_session_context_workspace, ctx_workbench_session_context_principal])
-  return <QueryClientProvider client={tanstackQueryClient}><Context_workbench_session_context.Provider value={ctxVal_workbench_session_context}><AppRouter {...props} routes={props.routes} context={mergedContext} contextEngine={props.contextEngine ?? "react"} /></Context_workbench_session_context.Provider></QueryClientProvider>
+  const ctx_workbench_session_context_tenant = useSelect(
+    store_workbench_session,
+    (s) => (s as Record<string, unknown>)['tenant']
+  )
+  const ctx_workbench_session_context_workspace = useSelect(
+    store_workbench_session,
+    (s) => (s as Record<string, unknown>)['workspace']
+  )
+  const ctx_workbench_session_context_principal = useSelect(
+    store_workbench_session,
+    (s) => (s as Record<string, unknown>)['principal']
+  )
+  const ctxVal_workbench_session_context = useMemo(
+    () => ({
+      tenant: ctx_workbench_session_context_tenant,
+      workspace: ctx_workbench_session_context_workspace,
+      principal: ctx_workbench_session_context_principal,
+      ...props.context
+    }),
+    [
+      ctx_workbench_session_context_tenant,
+      ctx_workbench_session_context_workspace,
+      ctx_workbench_session_context_principal,
+      props.context
+    ]
+  )
+  const mergedContext = useMemo(
+    () => ({
+      tenant: ctx_workbench_session_context_tenant,
+      workspace: ctx_workbench_session_context_workspace,
+      principal: ctx_workbench_session_context_principal,
+      ...props.context
+    }),
+    [
+      props.context,
+      ctx_workbench_session_context_tenant,
+      ctx_workbench_session_context_workspace,
+      ctx_workbench_session_context_principal
+    ]
+  )
+  return (
+    <QueryClientProvider client={tanstackQueryClient}>
+      <Context_workbench_session_context.Provider value={ctxVal_workbench_session_context}>
+        <AppRouter
+          {...props}
+          routes={props.routes}
+          context={mergedContext}
+          contextEngine={props.contextEngine ?? 'react'}
+        />
+      </Context_workbench_session_context.Provider>
+    </QueryClientProvider>
+  )
 }

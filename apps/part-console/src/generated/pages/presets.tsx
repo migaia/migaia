@@ -7,112 +7,180 @@ import { useSelect, useT } from '@migaia/part-plugin-react/runtime'
 import { store_forms, run_console_action, i18n, useRead_catalog_presets } from '../wiring.ts'
 import { StatusPill } from '../../../metadata/parts/status-pill.tsx'
 
-/** node "presets-tenant-badge" · part shadcn:badge · pages/presets.json */
+/** Node "presets-tenant-badge" · part shadcn:badge · pages/presets.json */
 const Node_presets_tenant_badge = memo(function Node_presets_tenant_badge() {
   const routeParams = useRouteParams()
-  const text = routeParams["tenant"]
+  const text = routeParams['tenant']
   return <Badge text={text as never} />
 })
 
-/** node "preset-id-input" · part shadcn:input · pages/presets.json */
+/** Node "preset-id-input" · part shadcn:input · pages/presets.json */
 const Node_preset_id_input = memo(function Node_preset_id_input() {
-  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)["presetId"])
-  const onChange = useCallback(async (detail?: unknown) => { store_forms.setField("presetId", detail as never) }, [])
-  return <Input placeholder={"preset-id"} value={value as never} onChange={onChange} />
+  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)['presetId'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_forms.setField('presetId', detail as never)
+  }, [])
+  return <Input placeholder={'preset-id'} value={value as never} onChange={onChange} />
 })
 
-/** node "preset-name-input" · part shadcn:input · pages/presets.json */
+/** Node "preset-name-input" · part shadcn:input · pages/presets.json */
 const Node_preset_name_input = memo(function Node_preset_name_input() {
-  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)["presetName"])
-  const onChange = useCallback(async (detail?: unknown) => { store_forms.setField("presetName", detail as never) }, [])
-  return <Input placeholder={"Preset Name"} value={value as never} onChange={onChange} />
+  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)['presetName'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_forms.setField('presetName', detail as never)
+  }, [])
+  return <Input placeholder={'Preset Name'} value={value as never} onChange={onChange} />
 })
 
-/** node "preset-style-input" · part shadcn:input · pages/presets.json */
+/** Node "preset-style-input" · part shadcn:input · pages/presets.json */
 const Node_preset_style_input = memo(function Node_preset_style_input() {
-  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)["presetStyle"])
-  const onChange = useCallback(async (detail?: unknown) => { store_forms.setField("presetStyle", detail as never) }, [])
-  return <Input placeholder={"radix-nova"} value={value as never} onChange={onChange} />
+  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)['presetStyle'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_forms.setField('presetStyle', detail as never)
+  }, [])
+  return <Input placeholder={'radix-nova'} value={value as never} onChange={onChange} />
 })
 
-/** node "preset-color-input" · part shadcn:input · pages/presets.json */
+/** Node "preset-color-input" · part shadcn:input · pages/presets.json */
 const Node_preset_color_input = memo(function Node_preset_color_input() {
-  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)["presetBaseColor"])
-  const onChange = useCallback(async (detail?: unknown) => { store_forms.setField("presetBaseColor", detail as never) }, [])
-  return <Input placeholder={"zinc"} value={value as never} onChange={onChange} />
+  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)['presetBaseColor'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_forms.setField('presetBaseColor', detail as never)
+  }, [])
+  return <Input placeholder={'zinc'} value={value as never} onChange={onChange} />
 })
 
-/** node "preset-radius-input" · part shadcn:input · pages/presets.json */
+/** Node "preset-radius-input" · part shadcn:input · pages/presets.json */
 const Node_preset_radius_input = memo(function Node_preset_radius_input() {
-  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)["presetRadius"])
-  const onChange = useCallback(async (detail?: unknown) => { store_forms.setField("presetRadius", detail as never) }, [])
-  return <Input placeholder={"0.5rem"} value={value as never} onChange={onChange} />
+  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)['presetRadius'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_forms.setField('presetRadius', detail as never)
+  }, [])
+  return <Input placeholder={'0.5rem'} value={value as never} onChange={onChange} />
 })
 
-/** node "add-preset-field-btn" · part shadcn:button · pages/presets.json */
+/** Node "add-preset-field-btn" · part shadcn:button · pages/presets.json */
 const Node_add_preset_field_btn = memo(function Node_add_preset_field_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_console_action({ "action": "add-preset-field" }) }, [])
-  return <Button label={t("console:preset.addFieldBtn")} variant={"outline"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_console_action({ action: 'add-preset-field' })
+  }, [])
+  return <Button label={t('console:preset.addFieldBtn')} variant={'outline'} onPress={onPress} />
 })
 
-/** node "remove-preset-field-btn" · part shadcn:button · pages/presets.json */
+/** Node "remove-preset-field-btn" · part shadcn:button · pages/presets.json */
 const Node_remove_preset_field_btn = memo(function Node_remove_preset_field_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_console_action({ "action": "remove-preset-field" }) }, [])
-  return <Button label={t("console:preset.removeFieldBtn")} variant={"ghost"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_console_action({ action: 'remove-preset-field' })
+  }, [])
+  return <Button label={t('console:preset.removeFieldBtn')} variant={'ghost'} onPress={onPress} />
 })
 
-/** node "preset-dynamic-actions" · part layout:stack · pages/presets.json */
+/** Node "preset-dynamic-actions" · part layout:stack · pages/presets.json */
 const Node_preset_dynamic_actions = memo(function Node_preset_dynamic_actions() {
-  return <LayoutStack direction={"row"} gap={8}><Node_add_preset_field_btn /><Node_remove_preset_field_btn /></LayoutStack>
+  return (
+    <LayoutStack direction={'row'} gap={8}>
+      <Node_add_preset_field_btn />
+      <Node_remove_preset_field_btn />
+    </LayoutStack>
+  )
 })
 
-/** node "preset-field-pill" · part status-pill · pages/presets.json */
-const Node_preset_field_pill = memo(function Node_preset_field_pill(nodeProps: { readonly item: unknown; readonly itemIndex: number }) {
+/** Node "preset-field-pill" · part status-pill · pages/presets.json */
+const Node_preset_field_pill = memo(function Node_preset_field_pill(nodeProps: {
+  readonly item: unknown
+  readonly itemIndex: number
+}) {
   const { item } = nodeProps
-  return <StatusPill label={(item as Record<string, unknown>)?.["key"] as never} />
+  return <StatusPill label={(item as Record<string, unknown>)?.['key'] as never} />
 })
 
-/** node "dynamic-preset-fields" · part layout:stack · pages/presets.json */
+/** Node "dynamic-preset-fields" · part layout:stack · pages/presets.json */
 const Node_dynamic_preset_fields = memo(function Node_dynamic_preset_fields() {
-  const tplRows = useSelect(store_forms, (s) => (s as Record<string, unknown>)["presetFields"])
-  return <LayoutStack direction={"column"} gap={6}>{((Array.isArray(tplRows) ? tplRows : []) as unknown[]).map((item, itemIndex) => <Node_preset_field_pill key={String((item as Record<string, unknown>)?.["id"] ?? itemIndex)} item={item} itemIndex={itemIndex} />)}</LayoutStack>
+  const tplRows = useSelect(store_forms, (s) => (s as Record<string, unknown>)['presetFields'])
+  return (
+    <LayoutStack direction={'column'} gap={6}>
+      {((Array.isArray(tplRows) ? tplRows : []) as unknown[]).map((item, itemIndex) => (
+        <Node_preset_field_pill
+          key={String((item as Record<string, unknown>)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </LayoutStack>
+  )
 })
 
-/** node "create-preset-btn" · part shadcn:button · pages/presets.json */
+/** Node "create-preset-btn" · part shadcn:button · pages/presets.json */
 const Node_create_preset_btn = memo(function Node_create_preset_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_console_action({ "action": "create-preset" }) }, [])
-  return <Button label={t("console:preset.createBtn")} variant={"default"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_console_action({ action: 'create-preset' })
+  }, [])
+  return <Button label={t('console:preset.createBtn')} variant={'default'} onPress={onPress} />
 })
 
-const PROP_presets_table_columns = [{"field":"id","header":"Preset ID"},{"field":"name","header":"Name"},{"field":"version","header":"Version"},{"field":"scope","header":"Scope"}] as const
+const PROP_presets_table_columns = [
+  { field: 'id', header: 'Preset ID' },
+  { field: 'name', header: 'Name' },
+  { field: 'version', header: 'Version' },
+  { field: 'scope', header: 'Scope' }
+] as const
 const CELLS_presets_table = { 3: StatusPill } as const
-/** node "presets-table" · part shadcn:data-table · pages/presets.json */
+/** Node "presets-table" · part shadcn:data-table · pages/presets.json */
 const Node_presets_table = memo(function Node_presets_table() {
   const rows = useRead_catalog_presets()
-  return <DataTable columns={PROP_presets_table_columns} cells={CELLS_presets_table} rows={rows as never} />
+  return (
+    <DataTable
+      columns={PROP_presets_table_columns}
+      cells={CELLS_presets_table}
+      rows={rows as never}
+    />
+  )
 })
 
-/** node "presets-stack" · part layout:stack · pages/presets.json */
+/** Node "presets-stack" · part layout:stack · pages/presets.json */
 const Node_presets_stack = memo(function Node_presets_stack() {
-  return <LayoutStack direction={"column"} gap={12}><Node_preset_id_input /><Node_preset_name_input /><Node_preset_style_input /><Node_preset_color_input /><Node_preset_radius_input /><Node_preset_dynamic_actions /><Node_dynamic_preset_fields /><Node_create_preset_btn /><Node_presets_table /></LayoutStack>
+  return (
+    <LayoutStack direction={'column'} gap={12}>
+      <Node_preset_id_input />
+      <Node_preset_name_input />
+      <Node_preset_style_input />
+      <Node_preset_color_input />
+      <Node_preset_radius_input />
+      <Node_preset_dynamic_actions />
+      <Node_dynamic_preset_fields />
+      <Node_create_preset_btn />
+      <Node_presets_table />
+    </LayoutStack>
+  )
 })
 
-/** node "presets-card" · part shadcn:card · pages/presets.json */
+/** Node "presets-card" · part shadcn:card · pages/presets.json */
 const Node_presets_card = memo(function Node_presets_card() {
   const t = useT(i18n)
-  return <Card title={t("console:preset.title")}><Node_presets_stack /></Card>
+  return (
+    <Card title={t('console:preset.title')}>
+      <Node_presets_stack />
+    </Card>
+  )
 })
 
-/** node "presets-shell" · part layout:shell · pages/presets.json */
+/** Node "presets-shell" · part layout:shell · pages/presets.json */
 const Node_presets_shell = memo(function Node_presets_shell() {
-  return <LayoutShell><Node_presets_tenant_badge /><Node_presets_card /></LayoutShell>
+  return (
+    <LayoutShell>
+      <Node_presets_tenant_badge />
+      <Node_presets_card />
+    </LayoutShell>
+  )
 })
 
 /** Page "presets" (pages/presets.json). */
 export function Page_presets() {
-  useState(() => { store_forms.reset() })
+  useState(() => {
+    store_forms.reset()
+  })
   return <Node_presets_shell />
 }

@@ -6,68 +6,105 @@ import { store_session, useDerive_session_summary, run_auth_action, i18n } from 
 import { useCallback, memo } from 'react'
 import { RouterLink } from '@migaia/part-plugin-router'
 
-/** node "signup-email" · part shadcn:input · pages/signup.json */
+/** Node "signup-email" · part shadcn:input · pages/signup.json */
 const Node_signup_email = memo(function Node_signup_email() {
-  const value = useSelect(store_session, (s) => (s as Record<string, unknown>)["signupEmail"])
-  const onChange = useCallback(async (detail?: unknown) => { store_session.setField("signupEmail", detail as never) }, [])
-  return <Input type={"email"} placeholder={"name@company.com"} value={value as never} onChange={onChange} />
+  const value = useSelect(store_session, (s) => (s as Record<string, unknown>)['signupEmail'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_session.setField('signupEmail', detail as never)
+  }, [])
+  return (
+    <Input
+      type={'email'}
+      placeholder={'name@company.com'}
+      value={value as never}
+      onChange={onChange}
+    />
+  )
 })
 
-/** node "signup-name" · part shadcn:input · pages/signup.json */
+/** Node "signup-name" · part shadcn:input · pages/signup.json */
 const Node_signup_name = memo(function Node_signup_name() {
-  const value = useSelect(store_session, (s) => (s as Record<string, unknown>)["signupName"])
-  const onChange = useCallback(async (detail?: unknown) => { store_session.setField("signupName", detail as never) }, [])
-  return <Input type={"text"} placeholder={"Display Name"} value={value as never} onChange={onChange} />
+  const value = useSelect(store_session, (s) => (s as Record<string, unknown>)['signupName'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_session.setField('signupName', detail as never)
+  }, [])
+  return (
+    <Input type={'text'} placeholder={'Display Name'} value={value as never} onChange={onChange} />
+  )
 })
 
-/** node "signup-password" · part shadcn:input · pages/signup.json */
+/** Node "signup-password" · part shadcn:input · pages/signup.json */
 const Node_signup_password = memo(function Node_signup_password() {
-  const value = useSelect(store_session, (s) => (s as Record<string, unknown>)["signupPassword"])
-  const onChange = useCallback(async (detail?: unknown) => { store_session.setField("signupPassword", detail as never) }, [])
-  return <Input type={"password"} placeholder={"Password"} value={value as never} onChange={onChange} />
+  const value = useSelect(store_session, (s) => (s as Record<string, unknown>)['signupPassword'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_session.setField('signupPassword', detail as never)
+  }, [])
+  return (
+    <Input type={'password'} placeholder={'Password'} value={value as never} onChange={onChange} />
+  )
 })
 
-/** node "signup-error-alert" · part shadcn:text · pages/signup.json */
+/** Node "signup-error-alert" · part shadcn:text · pages/signup.json */
 const Node_signup_error_alert = memo(function Node_signup_error_alert() {
-  const cond_0 = (useDerive_session_summary() as Record<string, unknown>)?.["hasError"]
-  const text = useSelect(store_session, (s) => (s as Record<string, unknown>)["errorMessage"])
+  const cond_0 = (useDerive_session_summary() as Record<string, unknown>)?.['hasError']
+  const text = useSelect(store_session, (s) => (s as Record<string, unknown>)['errorMessage'])
   if (!cond_0) return null
   return <Text text={text as never} />
 })
 
-/** node "signup-submit-btn" · part shadcn:button · pages/signup.json */
+/** Node "signup-submit-btn" · part shadcn:button · pages/signup.json */
 const Node_signup_submit_btn = memo(function Node_signup_submit_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_auth_action({ "action": "signup" }) }, [])
-  return <Button label={t("console:auth.signupBtn")} variant={"default"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_auth_action({ action: 'signup' })
+  }, [])
+  return <Button label={t('console:auth.signupBtn')} variant={'default'} onPress={onPress} />
 })
 
-/** node "signup-status" · part shadcn:text · pages/signup.json */
+/** Node "signup-status" · part shadcn:text · pages/signup.json */
 const Node_signup_status = memo(function Node_signup_status() {
-  const text = useSelect(store_session, (s) => (s as Record<string, unknown>)["statusMessage"])
+  const text = useSelect(store_session, (s) => (s as Record<string, unknown>)['statusMessage'])
   return <Text text={text as never} />
 })
 
-/** node "signup-back-login" · part router:link · pages/signup.json */
+/** Node "signup-back-login" · part router:link · pages/signup.json */
 const Node_signup_back_login = memo(function Node_signup_back_login() {
   const t = useT(i18n)
-  return <RouterLink to={"/login"} label={t("console:auth.loginTitle")} />
+  return <RouterLink to={'/login'} label={t('console:auth.loginTitle')} />
 })
 
-/** node "signup-stack" · part layout:stack · pages/signup.json */
+/** Node "signup-stack" · part layout:stack · pages/signup.json */
 const Node_signup_stack = memo(function Node_signup_stack() {
-  return <LayoutStack direction={"column"} gap={12}><Node_signup_email /><Node_signup_name /><Node_signup_password /><Node_signup_error_alert /><Node_signup_submit_btn /><Node_signup_status /><Node_signup_back_login /></LayoutStack>
+  return (
+    <LayoutStack direction={'column'} gap={12}>
+      <Node_signup_email />
+      <Node_signup_name />
+      <Node_signup_password />
+      <Node_signup_error_alert />
+      <Node_signup_submit_btn />
+      <Node_signup_status />
+      <Node_signup_back_login />
+    </LayoutStack>
+  )
 })
 
-/** node "signup-card" · part shadcn:card · pages/signup.json */
+/** Node "signup-card" · part shadcn:card · pages/signup.json */
 const Node_signup_card = memo(function Node_signup_card() {
   const t = useT(i18n)
-  return <Card title={t("console:auth.signupTitle")} description={t("console:app.title")}><Node_signup_stack /></Card>
+  return (
+    <Card title={t('console:auth.signupTitle')} description={t('console:app.title')}>
+      <Node_signup_stack />
+    </Card>
+  )
 })
 
-/** node "signup-shell" · part layout:shell · pages/signup.json */
+/** Node "signup-shell" · part layout:shell · pages/signup.json */
 const Node_signup_shell = memo(function Node_signup_shell() {
-  return <LayoutShell><Node_signup_card /></LayoutShell>
+  return (
+    <LayoutShell>
+      <Node_signup_card />
+    </LayoutShell>
+  )
 })
 
 /** Page "signup" (pages/signup.json). */

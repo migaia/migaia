@@ -4,119 +4,191 @@ import { Badge, Card, Input, Select, Button } from '@migaia/part-plugin-shadcn'
 import { useRouteParams } from '../router.tsx'
 import { memo, useCallback, useState } from 'react'
 import { StatusPill } from '../../../metadata/parts/status-pill.tsx'
-import { useQueries_catalog_governance, store_forms, run_console_action, i18n, useRead_catalog_materials, useRead_catalog_builds } from '../wiring.ts'
+import {
+  useQueries_catalog_governance,
+  store_forms,
+  run_console_action,
+  i18n,
+  useRead_catalog_materials,
+  useRead_catalog_builds
+} from '../wiring.ts'
 import { useSelect, useT } from '@migaia/part-plugin-react/runtime'
 import { WorkbenchLibraryBrowser, WorkbenchReleasePipeline } from '@migaia/part-plugin-workbench'
 
-/** node "md-scope-badge" · part shadcn:badge · pages/materials-delivery.json */
+/** Node "md-scope-badge" · part shadcn:badge · pages/materials-delivery.json */
 const Node_md_scope_badge = memo(function Node_md_scope_badge() {
   const routeParams = useRouteParams()
-  const text = routeParams["project"]
+  const text = routeParams['project']
   return <Badge text={text as never} />
 })
 
-/** node "md-governance-status" · part status-pill · pages/materials-delivery.json */
+/** Node "md-governance-status" · part status-pill · pages/materials-delivery.json */
 const Node_md_governance_status = memo(function Node_md_governance_status() {
   const value = useQueries_catalog_governance()
   return <StatusPill value={value as never} />
 })
 
-/** node "new-library-id" · part shadcn:input · pages/materials-delivery.json */
+/** Node "new-library-id" · part shadcn:input · pages/materials-delivery.json */
 const Node_new_library_id = memo(function Node_new_library_id() {
-  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)["newLibraryId"])
-  const onChange = useCallback(async (detail?: unknown) => { store_forms.setField("newLibraryId", detail as never) }, [])
-  return <Input placeholder={"shared-ui-lib"} value={value as never} onChange={onChange} />
+  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)['newLibraryId'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_forms.setField('newLibraryId', detail as never)
+  }, [])
+  return <Input placeholder={'shared-ui-lib'} value={value as never} onChange={onChange} />
 })
 
-const PROP_new_library_scope_options = ["platform","tenant","workspace","project"] as const
-/** node "new-library-scope" · part shadcn:select · pages/materials-delivery.json */
+const PROP_new_library_scope_options = ['platform', 'tenant', 'workspace', 'project'] as const
+/** Node "new-library-scope" · part shadcn:select · pages/materials-delivery.json */
 const Node_new_library_scope = memo(function Node_new_library_scope() {
-  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)["newLibraryScope"])
-  const onChange = useCallback(async (detail?: unknown) => { store_forms.setField("newLibraryScope", detail as never) }, [])
-  return <Select options={PROP_new_library_scope_options} value={value as never} onChange={onChange} />
+  const value = useSelect(store_forms, (s) => (s as Record<string, unknown>)['newLibraryScope'])
+  const onChange = useCallback(async (detail?: unknown) => {
+    store_forms.setField('newLibraryScope', detail as never)
+  }, [])
+  return (
+    <Select options={PROP_new_library_scope_options} value={value as never} onChange={onChange} />
+  )
 })
 
-/** node "create-library-btn" · part shadcn:button · pages/materials-delivery.json */
+/** Node "create-library-btn" · part shadcn:button · pages/materials-delivery.json */
 const Node_create_library_btn = memo(function Node_create_library_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_console_action({ "action": "create-library" }) }, [])
-  return <Button label={t("console:material.createLibBtn")} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_console_action({ action: 'create-library' })
+  }, [])
+  return <Button label={t('console:material.createLibBtn')} onPress={onPress} />
 })
 
-/** node "material-library-browser" · part workbench:library-browser · pages/materials-delivery.json */
+/** Node "material-library-browser" · part workbench:library-browser · pages/materials-delivery.json */
 const Node_material_library_browser = memo(function Node_material_library_browser() {
   const materials = useRead_catalog_materials()
   return <WorkbenchLibraryBrowser materials={materials as never} />
 })
 
-/** node "materials-stack" · part layout:stack · pages/materials-delivery.json */
+/** Node "materials-stack" · part layout:stack · pages/materials-delivery.json */
 const Node_materials_stack = memo(function Node_materials_stack() {
-  return <LayoutStack direction={"column"} gap={12}><Node_new_library_id /><Node_new_library_scope /><Node_create_library_btn /><Node_material_library_browser /></LayoutStack>
+  return (
+    <LayoutStack direction={'column'} gap={12}>
+      <Node_new_library_id />
+      <Node_new_library_scope />
+      <Node_create_library_btn />
+      <Node_material_library_browser />
+    </LayoutStack>
+  )
 })
 
-/** node "materials-card" · part shadcn:card · pages/materials-delivery.json */
+/** Node "materials-card" · part shadcn:card · pages/materials-delivery.json */
 const Node_materials_card = memo(function Node_materials_card() {
   const t = useT(i18n)
-  return <Card title={t("console:material.title")}><Node_materials_stack /></Card>
+  return (
+    <Card title={t('console:material.title')}>
+      <Node_materials_stack />
+    </Card>
+  )
 })
 
-/** node "enqueue-build-btn" · part shadcn:button · pages/materials-delivery.json */
+/** Node "enqueue-build-btn" · part shadcn:button · pages/materials-delivery.json */
 const Node_enqueue_build_btn = memo(function Node_enqueue_build_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_console_action({ "action": "enqueue-build" }) }, [])
-  return <Button label={t("console:delivery.buildBtn")} variant={"default"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_console_action({ action: 'enqueue-build' })
+  }, [])
+  return <Button label={t('console:delivery.buildBtn')} variant={'default'} onPress={onPress} />
 })
 
-/** node "promote-env-btn" · part shadcn:button · pages/materials-delivery.json */
+/** Node "promote-env-btn" · part shadcn:button · pages/materials-delivery.json */
 const Node_promote_env_btn = memo(function Node_promote_env_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_console_action({ "action": "promote-env" }) }, [])
-  return <Button label={t("console:delivery.promoteBtn")} variant={"outline"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_console_action({ action: 'promote-env' })
+  }, [])
+  return <Button label={t('console:delivery.promoteBtn')} variant={'outline'} onPress={onPress} />
 })
 
-/** node "rollback-env-btn" · part shadcn:button · pages/materials-delivery.json */
+/** Node "rollback-env-btn" · part shadcn:button · pages/materials-delivery.json */
 const Node_rollback_env_btn = memo(function Node_rollback_env_btn() {
   const t = useT(i18n)
-  const onPress = useCallback(async () => { await run_console_action({ "action": "rollback-env" }) }, [])
-  return <Button label={t("console:delivery.rollbackBtn")} variant={"destructive"} onPress={onPress} />
+  const onPress = useCallback(async () => {
+    await run_console_action({ action: 'rollback-env' })
+  }, [])
+  return (
+    <Button label={t('console:delivery.rollbackBtn')} variant={'destructive'} onPress={onPress} />
+  )
 })
 
-/** node "delivery-actions" · part layout:stack · pages/materials-delivery.json */
+/** Node "delivery-actions" · part layout:stack · pages/materials-delivery.json */
 const Node_delivery_actions = memo(function Node_delivery_actions() {
-  return <LayoutStack direction={"row"} gap={8}><Node_enqueue_build_btn /><Node_promote_env_btn /><Node_rollback_env_btn /></LayoutStack>
+  return (
+    <LayoutStack direction={'row'} gap={8}>
+      <Node_enqueue_build_btn />
+      <Node_promote_env_btn />
+      <Node_rollback_env_btn />
+    </LayoutStack>
+  )
 })
 
-/** node "release-pipeline" · part workbench:release-pipeline · pages/materials-delivery.json */
+/** Node "release-pipeline" · part workbench:release-pipeline · pages/materials-delivery.json */
 const Node_release_pipeline = memo(function Node_release_pipeline() {
   const channels = useRead_catalog_builds()
-  const onPromote = useCallback(async () => { await run_console_action({ "action": "promote-env" }) }, [])
-  const onRollback = useCallback(async () => { await run_console_action({ "action": "rollback-env" }) }, [])
-  return <WorkbenchReleasePipeline channels={channels as never} onPromote={onPromote} onRollback={onRollback} />
+  const onPromote = useCallback(async () => {
+    await run_console_action({ action: 'promote-env' })
+  }, [])
+  const onRollback = useCallback(async () => {
+    await run_console_action({ action: 'rollback-env' })
+  }, [])
+  return (
+    <WorkbenchReleasePipeline
+      channels={channels as never}
+      onPromote={onPromote}
+      onRollback={onRollback}
+    />
+  )
 })
 
-/** node "delivery-stack" · part layout:stack · pages/materials-delivery.json */
+/** Node "delivery-stack" · part layout:stack · pages/materials-delivery.json */
 const Node_delivery_stack = memo(function Node_delivery_stack() {
-  return <LayoutStack direction={"column"} gap={12}><Node_delivery_actions /><Node_release_pipeline /></LayoutStack>
+  return (
+    <LayoutStack direction={'column'} gap={12}>
+      <Node_delivery_actions />
+      <Node_release_pipeline />
+    </LayoutStack>
+  )
 })
 
-/** node "delivery-card" · part shadcn:card · pages/materials-delivery.json */
+/** Node "delivery-card" · part shadcn:card · pages/materials-delivery.json */
 const Node_delivery_card = memo(function Node_delivery_card() {
   const t = useT(i18n)
-  return <Card title={t("console:delivery.title")}><Node_delivery_stack /></Card>
+  return (
+    <Card title={t('console:delivery.title')}>
+      <Node_delivery_stack />
+    </Card>
+  )
 })
 
-/** node "md-grid" · part layout:grid · pages/materials-delivery.json */
+/** Node "md-grid" · part layout:grid · pages/materials-delivery.json */
 const Node_md_grid = memo(function Node_md_grid() {
-  return <LayoutGrid columns={2} gap={16}><Node_materials_card /><Node_delivery_card /></LayoutGrid>
+  return (
+    <LayoutGrid columns={2} gap={16}>
+      <Node_materials_card />
+      <Node_delivery_card />
+    </LayoutGrid>
+  )
 })
 
-/** node "md-shell" · part layout:shell · pages/materials-delivery.json */
+/** Node "md-shell" · part layout:shell · pages/materials-delivery.json */
 const Node_md_shell = memo(function Node_md_shell() {
-  return <LayoutShell><Node_md_scope_badge /><Node_md_governance_status /><Node_md_grid /></LayoutShell>
+  return (
+    <LayoutShell>
+      <Node_md_scope_badge />
+      <Node_md_governance_status />
+      <Node_md_grid />
+    </LayoutShell>
+  )
 })
 
 /** Page "materials-delivery" (pages/materials-delivery.json). */
 export function Page_materials_delivery() {
-  useState(() => { store_forms.reset() })
+  useState(() => {
+    store_forms.reset()
+  })
   return <Node_md_shell />
 }
