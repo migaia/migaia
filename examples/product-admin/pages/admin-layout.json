@@ -1,0 +1,414 @@
+{
+  "id": "admin-layout",
+  "route": "/",
+  "title": "Acme Commerce Back Office",
+  "lazy": false,
+  "root": {
+    "id": "admin-prefs-ctx",
+    "part": "shadcn:stack",
+    "context": "operator-prefs",
+    "props": {
+      "direction": "column",
+      "gap": "0",
+      "className": "min-h-screen bg-background text-foreground",
+      "testId": "admin-shell-root"
+    },
+    "children": [
+      {
+        "id": "admin-brand-ctx",
+        "part": "shadcn:stack",
+        "context": "compat-brand",
+        "props": { "direction": "column", "gap": "0", "className": "flex-1" },
+        "children": [
+          {
+            "id": "admin-density-ctx",
+            "part": "shadcn:stack",
+            "context": "density-prefs",
+            "props": { "direction": "column", "gap": "0", "className": "flex-1" },
+            "children": [
+              {
+                "id": "admin-top-nav",
+                "part": "shadcn:stack",
+                "fragment": "shadcn:top-nav",
+                "props": { "testId": "admin-top-nav" },
+                "slots": {
+                  "brand": {
+                    "id": "admin-brand-slot",
+                    "part": "shadcn:stack",
+                    "props": { "direction": "row", "align": "center", "gap": "2" },
+                    "children": [
+                      {
+                        "id": "admin-brand-title",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": { "$t": "admin:brandTitle" },
+                          "variant": "brand",
+                          "testId": "admin-brand-title"
+                        }
+                      },
+                      {
+                        "id": "env-online-banner",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "gap": "1",
+                          "testId": "env-online-banner"
+                        },
+                        "data": { "online": { "$env": "online" } },
+                        "children": [
+                          {
+                            "id": "env-online-badge",
+                            "part": "shadcn:badge",
+                            "when": { "$env": "online" },
+                            "props": {
+                              "text": { "$t": "admin:onlineLabel" },
+                              "variant": "secondary",
+                              "testId": "env-online-badge"
+                            }
+                          },
+                          {
+                            "id": "env-offline-badge",
+                            "part": "shadcn:badge",
+                            "when": { "$not": { "$env": "online" } },
+                            "props": {
+                              "text": { "$t": "admin:offlineLabel" },
+                              "variant": "destructive",
+                              "testId": "env-offline-badge"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "rightActions": {
+                    "id": "admin-header-controls",
+                    "part": "shadcn:stack",
+                    "props": { "direction": "row", "align": "center", "wrap": true, "gap": "1.5" },
+                    "children": [
+                      {
+                        "id": "btn-locale-en",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": "EN",
+                          "variant": "outline",
+                          "size": "xs",
+                          "testId": "btn-locale-en"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "locale": "en" },
+                              {
+                                "effect": "admin-actions",
+                                "args": { "op": "setLocale", "value": "en" }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "btn-locale-zh",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": "中文",
+                          "variant": "outline",
+                          "size": "xs",
+                          "testId": "btn-locale-zh"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "locale": "zh" },
+                              {
+                                "effect": "admin-actions",
+                                "args": { "op": "setLocale", "value": "zh" }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "btn-theme-light",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": "Light",
+                          "variant": "ghost",
+                          "size": "xs",
+                          "testId": "btn-theme-light"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "theme": "light" },
+                              {
+                                "set": { "store": "admin-ui", "select": "theme" },
+                                "value": "light"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "btn-theme-dark",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": "Dark",
+                          "variant": "ghost",
+                          "size": "xs",
+                          "testId": "btn-theme-dark"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "theme": "dark" },
+                              { "set": { "store": "admin-ui", "select": "theme" }, "value": "dark" }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "btn-theme-ocean",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": "Ocean",
+                          "variant": "ghost",
+                          "size": "xs",
+                          "testId": "btn-theme-ocean"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "theme": "ocean" },
+                              {
+                                "set": { "store": "admin-ui", "select": "theme" },
+                                "value": "ocean"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "btn-toggle-currency",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": "$/€/£",
+                          "variant": "outline",
+                          "size": "xs",
+                          "testId": "btn-toggle-currency"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "effect": "admin-actions", "args": { "op": "toggleCurrency" } }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "btn-cycle-density",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": "Density",
+                          "variant": "outline",
+                          "size": "xs",
+                          "testId": "btn-cycle-density"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "effect": "admin-actions", "args": { "op": "cycleDensity" } }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "ctx-operator-currency",
+                        "part": "operator-currency-badge",
+                        "props": {
+                          "label": "Currency",
+                          "testId": "operator-currency-badge",
+                          "renderTestId": "operator-currency-renders"
+                        },
+                        "bind": {
+                          "currency": { "context": "operator-prefs", "field": "currency" }
+                        }
+                      },
+                      {
+                        "id": "ctx-operator-locale",
+                        "part": "operator-locale-badge",
+                        "props": {
+                          "label": "Locale",
+                          "testId": "operator-locale-badge",
+                          "renderTestId": "operator-locale-renders"
+                        },
+                        "bind": {
+                          "locale": { "context": "operator-prefs", "field": "locale" }
+                        }
+                      },
+                      {
+                        "id": "ctx-compat-brand",
+                        "part": "operator-currency-badge",
+                        "props": {
+                          "label": "Brand",
+                          "testId": "compat-brand-badge",
+                          "renderTestId": "compat-brand-renders"
+                        },
+                        "bind": {
+                          "currency": { "context": "compat-brand", "field": "brandName" }
+                        }
+                      },
+                      {
+                        "id": "ctx-density-prefs",
+                        "part": "operator-currency-badge",
+                        "props": {
+                          "label": "Density",
+                          "testId": "density-prefs-badge",
+                          "renderTestId": "density-prefs-renders"
+                        },
+                        "bind": {
+                          "currency": { "context": "density-prefs", "field": "density" }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "admin-workspace-grid",
+                "part": "layout:shell-grid",
+                "props": {
+                  "layoutId": "acme-admin",
+                  "defaultSidebarWidth": 220,
+                  "minSidebarWidth": 150,
+                  "maxSidebarWidth": 360,
+                  "className": "flex-1 rounded-none border-0",
+                  "testId": "acme-admin-grid"
+                },
+                "children": [
+                  {
+                    "id": "admin-sidebar-region",
+                    "part": "layout:region",
+                    "props": {
+                      "regionId": "sidebar",
+                      "title": "Back Office",
+                      "collapsible": true,
+                      "testId": "admin-sidebar"
+                    },
+                    "children": [
+                      {
+                        "id": "sidebar-nav-stack",
+                        "part": "shadcn:stack",
+                        "props": { "direction": "column", "gap": "1.5", "testId": "sidebar-nav" },
+                        "children": [
+                          {
+                            "id": "nav-dashboard",
+                            "part": "router:link",
+                            "props": {
+                              "to": "/dashboard",
+                              "label": { "$t": "admin:navDashboard" },
+                              "className": "rounded-md px-2.5 py-1.5 text-xs font-medium hover:bg-accent",
+                              "testId": "nav-dashboard"
+                            }
+                          },
+                          {
+                            "id": "nav-products",
+                            "part": "router:link",
+                            "props": {
+                              "to": "/products",
+                              "label": { "$t": "admin:navProducts" },
+                              "prefetch": "intent",
+                              "className": "rounded-md px-2.5 py-1.5 text-xs font-medium hover:bg-accent",
+                              "testId": "nav-products"
+                            }
+                          },
+                          {
+                            "id": "nav-categories",
+                            "part": "router:link",
+                            "props": {
+                              "to": "/categories",
+                              "label": { "$t": "admin:navCategories" },
+                              "className": "rounded-md px-2.5 py-1.5 text-xs font-medium hover:bg-accent",
+                              "testId": "nav-categories"
+                            }
+                          },
+                          {
+                            "id": "nav-product-detail",
+                            "part": "router:link",
+                            "props": {
+                              "to": "/products/prod-1001",
+                              "label": { "$t": "admin:navProductDetail" },
+                              "prefetch": "intent",
+                              "className": "rounded-md px-2.5 py-1.5 text-xs font-medium hover:bg-accent",
+                              "testId": "nav-product-detail"
+                            }
+                          },
+                          {
+                            "id": "nav-promotions",
+                            "part": "router:link",
+                            "props": {
+                              "to": "/promotions",
+                              "label": { "$t": "admin:navPromotions" },
+                              "className": "rounded-md px-2.5 py-1.5 text-xs font-medium hover:bg-accent",
+                              "testId": "nav-promotions"
+                            }
+                          },
+                          {
+                            "id": "nav-orders",
+                            "part": "router:link",
+                            "props": {
+                              "to": "/orders",
+                              "label": { "$t": "admin:navOrders" },
+                              "className": "rounded-md px-2.5 py-1.5 text-xs font-medium hover:bg-accent",
+                              "testId": "nav-orders"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "sidebar-theme-badge",
+                        "part": "shadcn:badge",
+                        "props": {
+                          "prefix": "Theme:",
+                          "variant": "outline",
+                          "testId": "admin-active-theme"
+                        },
+                        "bind": { "text": { "store": "admin-ui", "select": "theme" } }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "admin-sidebar-splitter",
+                    "part": "layout:splitter",
+                    "props": {
+                      "regionId": "sidebar",
+                      "step": 20,
+                      "label": "Resize navigation sidebar",
+                      "testId": "admin-splitter"
+                    }
+                  },
+                  {
+                    "id": "admin-main-region",
+                    "part": "layout:region",
+                    "props": {
+                      "regionId": "main",
+                      "className": "min-h-[calc(100vh-110px)] p-4",
+                      "testId": "admin-main"
+                    },
+                    "children": [
+                      {
+                        "id": "admin-outlet",
+                        "part": "router:outlet",
+                        "props": {}
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

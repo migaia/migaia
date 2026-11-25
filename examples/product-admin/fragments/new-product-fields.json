@@ -1,0 +1,1168 @@
+{
+  "id": "new-product-fields",
+  "root": {
+    "id": "np-body",
+    "part": "shadcn:stack",
+    "props": {
+      "direction": "column",
+      "gap": "4"
+    },
+    "children": [
+      {
+        "id": "grp-productType",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": "1.5"
+        },
+        "children": [
+          {
+            "id": "lbl-productType",
+            "part": "shadcn:label",
+            "props": {
+              "text": "Product type"
+            },
+            "bind": {
+              "htmlFor": {
+                "$field": "productType",
+                "select": "controlId"
+              },
+              "required": {
+                "$field": "productType",
+                "select": "ariaRequired"
+              }
+            }
+          },
+          {
+            "id": "ctl-productType",
+            "field": "productType",
+            "part": "shadcn:radio-group",
+            "props": {
+              "orientation": "horizontal",
+              "options": [
+                {
+                  "value": "physical",
+                  "label": "Physical goods"
+                },
+                {
+                  "value": "digital",
+                  "label": "Digital license"
+                },
+                {
+                  "value": "service",
+                  "label": "Service"
+                },
+                {
+                  "value": "bundle",
+                  "label": "Bundle"
+                }
+              ]
+            },
+            "data": {
+              "testid": "np-productType"
+            }
+          },
+          {
+            "id": "err-productType",
+            "part": "shadcn:field-error",
+            "bind": {
+              "message": {
+                "$field": "productType",
+                "select": "error"
+              },
+              "errorId": {
+                "$field": "productType",
+                "select": "errorId"
+              }
+            },
+            "data": {
+              "testid": "np-productType-error"
+            }
+          }
+        ]
+      },
+      {
+        "id": "np-base-row-1",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "3",
+          "wrap": true
+        },
+        "className": "[&>*]:min-w-48 [&>*]:flex-1",
+        "children": [
+          {
+            "id": "grp-name",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "lbl-name",
+                "part": "shadcn:label",
+                "props": {
+                  "text": "Product name"
+                },
+                "bind": {
+                  "htmlFor": {
+                    "$field": "name",
+                    "select": "controlId"
+                  },
+                  "required": {
+                    "$field": "name",
+                    "select": "ariaRequired"
+                  }
+                }
+              },
+              {
+                "id": "ctl-name",
+                "field": "name",
+                "part": "shadcn:input",
+                "props": {
+                  "placeholder": "Aurora Studio ANC Headphones"
+                },
+                "data": {
+                  "testid": "np-name"
+                }
+              },
+              {
+                "id": "err-name",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": {
+                    "$field": "name",
+                    "select": "error"
+                  },
+                  "errorId": {
+                    "$field": "name",
+                    "select": "errorId"
+                  }
+                },
+                "data": {
+                  "testid": "np-name-error"
+                }
+              }
+            ]
+          },
+          {
+            "id": "grp-sku",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "lbl-sku",
+                "part": "shadcn:label",
+                "props": {
+                  "text": "SKU code"
+                },
+                "bind": {
+                  "htmlFor": {
+                    "$field": "sku",
+                    "select": "controlId"
+                  },
+                  "required": {
+                    "$field": "sku",
+                    "select": "ariaRequired"
+                  }
+                }
+              },
+              {
+                "id": "ctl-sku",
+                "field": "sku",
+                "part": "shadcn:input",
+                "props": {
+                  "placeholder": "AUR-1001"
+                },
+                "data": {
+                  "testid": "np-sku"
+                }
+              },
+              {
+                "id": "err-sku",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": {
+                    "$field": "sku",
+                    "select": "error"
+                  },
+                  "errorId": {
+                    "$field": "sku",
+                    "select": "errorId"
+                  }
+                },
+                "data": {
+                  "testid": "np-sku-error"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "np-base-row-2",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "3",
+          "wrap": true
+        },
+        "className": "[&>*]:min-w-48 [&>*]:flex-1",
+        "children": [
+          {
+            "id": "grp-categoryId",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "lbl-categoryId",
+                "part": "shadcn:label",
+                "props": {
+                  "text": "Category"
+                },
+                "bind": {
+                  "htmlFor": {
+                    "$field": "categoryId",
+                    "select": "controlId"
+                  },
+                  "required": {
+                    "$field": "categoryId",
+                    "select": "ariaRequired"
+                  }
+                }
+              },
+              {
+                "id": "ctl-categoryId",
+                "field": "categoryId",
+                "part": "shadcn:select",
+                "props": {
+                  "valueKey": "id",
+                  "labelKey": "name",
+                  "placeholder": "Choose a category"
+                },
+                "bind": {
+                  "options": {
+                    "resource": "categories-api.list",
+                    "select": "data.items"
+                  }
+                },
+                "data": {
+                  "testid": "np-categoryId"
+                }
+              },
+              {
+                "id": "err-categoryId",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": {
+                    "$field": "categoryId",
+                    "select": "error"
+                  },
+                  "errorId": {
+                    "$field": "categoryId",
+                    "select": "errorId"
+                  }
+                },
+                "data": {
+                  "testid": "np-categoryId-error"
+                }
+              }
+            ]
+          },
+          {
+            "id": "grp-price",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "lbl-price",
+                "part": "shadcn:label",
+                "props": {
+                  "text": "Price (USD)"
+                },
+                "bind": {
+                  "htmlFor": {
+                    "$field": "price",
+                    "select": "controlId"
+                  },
+                  "required": {
+                    "$field": "price",
+                    "select": "ariaRequired"
+                  }
+                }
+              },
+              {
+                "id": "ctl-price",
+                "field": "price",
+                "part": "shadcn:input",
+                "props": {
+                  "type": "number"
+                },
+                "data": {
+                  "testid": "np-price"
+                }
+              },
+              {
+                "id": "err-price",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": {
+                    "$field": "price",
+                    "select": "error"
+                  },
+                  "errorId": {
+                    "$field": "price",
+                    "select": "errorId"
+                  }
+                },
+                "data": {
+                  "testid": "np-price-error"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "np-branch-physical",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": "3"
+        },
+        "className": "rounded-md border border-dashed p-3",
+        "when": {
+          "$eq": [
+            {
+              "$field": "productType"
+            },
+            "physical"
+          ]
+        },
+        "children": [
+          {
+            "id": "grp-shippingMethod",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "lbl-shippingMethod",
+                "part": "shadcn:label",
+                "props": {
+                  "text": "Shipping"
+                },
+                "bind": {
+                  "htmlFor": {
+                    "$field": "shippingMethod",
+                    "select": "controlId"
+                  },
+                  "required": {
+                    "$field": "shippingMethod",
+                    "select": "ariaRequired"
+                  }
+                }
+              },
+              {
+                "id": "ctl-shippingMethod",
+                "field": "shippingMethod",
+                "part": "shadcn:radio-group",
+                "props": {
+                  "orientation": "horizontal",
+                  "options": [
+                    {
+                      "value": "free",
+                      "label": "Free shipping"
+                    },
+                    {
+                      "value": "paid",
+                      "label": "Paid shipping"
+                    }
+                  ]
+                },
+                "data": {
+                  "testid": "np-shippingMethod"
+                }
+              },
+              {
+                "id": "err-shippingMethod",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": {
+                    "$field": "shippingMethod",
+                    "select": "error"
+                  },
+                  "errorId": {
+                    "$field": "shippingMethod",
+                    "select": "errorId"
+                  }
+                },
+                "data": {
+                  "testid": "np-shippingMethod-error"
+                }
+              }
+            ]
+          },
+          {
+            "id": "np-paid-shipping",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "3",
+              "wrap": true
+            },
+            "className": "[&>*]:min-w-48 [&>*]:flex-1",
+            "children": [
+              {
+                "id": "grp-weight",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": "1.5"
+                },
+                "children": [
+                  {
+                    "id": "lbl-weight",
+                    "part": "shadcn:label",
+                    "props": {
+                      "text": "Parcel weight (g)"
+                    },
+                    "bind": {
+                      "htmlFor": {
+                        "$field": "weight",
+                        "select": "controlId"
+                      },
+                      "required": {
+                        "$field": "weight",
+                        "select": "ariaRequired"
+                      }
+                    }
+                  },
+                  {
+                    "id": "ctl-weight",
+                    "field": "weight",
+                    "part": "shadcn:input",
+                    "props": {
+                      "type": "number",
+                      "placeholder": "450"
+                    },
+                    "data": {
+                      "testid": "np-weight"
+                    }
+                  },
+                  {
+                    "id": "err-weight",
+                    "part": "shadcn:field-error",
+                    "bind": {
+                      "message": {
+                        "$field": "weight",
+                        "select": "error"
+                      },
+                      "errorId": {
+                        "$field": "weight",
+                        "select": "errorId"
+                      }
+                    },
+                    "data": {
+                      "testid": "np-weight-error"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "grp-carrierId",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": "1.5"
+                },
+                "children": [
+                  {
+                    "id": "lbl-carrierId",
+                    "part": "shadcn:label",
+                    "props": {
+                      "text": "Carrier"
+                    },
+                    "bind": {
+                      "htmlFor": {
+                        "$field": "carrierId",
+                        "select": "controlId"
+                      },
+                      "required": {
+                        "$field": "carrierId",
+                        "select": "ariaRequired"
+                      }
+                    }
+                  },
+                  {
+                    "id": "ctl-carrierId",
+                    "field": "carrierId",
+                    "part": "shadcn:select",
+                    "props": {
+                      "valueKey": "id",
+                      "labelKey": "name",
+                      "placeholder": "Choose a carrier"
+                    },
+                    "bind": {
+                      "options": {
+                        "resource": "categories-api.carriers",
+                        "select": "data.items"
+                      }
+                    },
+                    "data": {
+                      "testid": "np-carrierId"
+                    }
+                  },
+                  {
+                    "id": "err-carrierId",
+                    "part": "shadcn:field-error",
+                    "bind": {
+                      "message": {
+                        "$field": "carrierId",
+                        "select": "error"
+                      },
+                      "errorId": {
+                        "$field": "carrierId",
+                        "select": "errorId"
+                      }
+                    },
+                    "data": {
+                      "testid": "np-carrierId-error"
+                    }
+                  }
+                ]
+              }
+            ],
+            "when": {
+              "$eq": [
+                {
+                  "$field": "shippingMethod"
+                },
+                "paid"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "np-branch-digital",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": "3"
+        },
+        "className": "rounded-md border border-dashed p-3",
+        "when": {
+          "$eq": [
+            {
+              "$field": "productType"
+            },
+            "digital"
+          ]
+        },
+        "children": [
+          {
+            "id": "grp-licenseType",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "lbl-licenseType",
+                "part": "shadcn:label",
+                "props": {
+                  "text": "License"
+                },
+                "bind": {
+                  "htmlFor": {
+                    "$field": "licenseType",
+                    "select": "controlId"
+                  },
+                  "required": {
+                    "$field": "licenseType",
+                    "select": "ariaRequired"
+                  }
+                }
+              },
+              {
+                "id": "ctl-licenseType",
+                "field": "licenseType",
+                "part": "shadcn:radio-group",
+                "props": {
+                  "orientation": "horizontal",
+                  "options": [
+                    {
+                      "value": "single",
+                      "label": "Single seat"
+                    },
+                    {
+                      "value": "team",
+                      "label": "Team"
+                    }
+                  ]
+                },
+                "data": {
+                  "testid": "np-licenseType"
+                }
+              },
+              {
+                "id": "err-licenseType",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": {
+                    "$field": "licenseType",
+                    "select": "error"
+                  },
+                  "errorId": {
+                    "$field": "licenseType",
+                    "select": "errorId"
+                  }
+                },
+                "data": {
+                  "testid": "np-licenseType-error"
+                }
+              }
+            ]
+          },
+          {
+            "id": "grp-downloadUrl",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "lbl-downloadUrl",
+                "part": "shadcn:label",
+                "props": {
+                  "text": "Download URL"
+                },
+                "bind": {
+                  "htmlFor": {
+                    "$field": "downloadUrl",
+                    "select": "controlId"
+                  },
+                  "required": {
+                    "$field": "downloadUrl",
+                    "select": "ariaRequired"
+                  }
+                }
+              },
+              {
+                "id": "ctl-downloadUrl",
+                "field": "downloadUrl",
+                "part": "shadcn:input",
+                "props": {
+                  "type": "url"
+                },
+                "data": {
+                  "testid": "np-downloadUrl"
+                }
+              },
+              {
+                "id": "err-downloadUrl",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": {
+                    "$field": "downloadUrl",
+                    "select": "error"
+                  },
+                  "errorId": {
+                    "$field": "downloadUrl",
+                    "select": "errorId"
+                  }
+                },
+                "data": {
+                  "testid": "np-downloadUrl-error"
+                }
+              }
+            ]
+          },
+          {
+            "id": "np-team-license",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "3",
+              "wrap": true
+            },
+            "className": "[&>*]:min-w-48 [&>*]:flex-1",
+            "children": [
+              {
+                "id": "grp-seatCount",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": "1.5"
+                },
+                "children": [
+                  {
+                    "id": "lbl-seatCount",
+                    "part": "shadcn:label",
+                    "props": {
+                      "text": "Seats"
+                    },
+                    "bind": {
+                      "htmlFor": {
+                        "$field": "seatCount",
+                        "select": "controlId"
+                      },
+                      "required": {
+                        "$field": "seatCount",
+                        "select": "ariaRequired"
+                      }
+                    }
+                  },
+                  {
+                    "id": "ctl-seatCount",
+                    "field": "seatCount",
+                    "part": "shadcn:input",
+                    "props": {
+                      "type": "number"
+                    },
+                    "data": {
+                      "testid": "np-seatCount"
+                    }
+                  },
+                  {
+                    "id": "err-seatCount",
+                    "part": "shadcn:field-error",
+                    "bind": {
+                      "message": {
+                        "$field": "seatCount",
+                        "select": "error"
+                      },
+                      "errorId": {
+                        "$field": "seatCount",
+                        "select": "errorId"
+                      }
+                    },
+                    "data": {
+                      "testid": "np-seatCount-error"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "grp-expiryDate",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": "1.5"
+                },
+                "children": [
+                  {
+                    "id": "lbl-expiryDate",
+                    "part": "shadcn:label",
+                    "props": {
+                      "text": "License expiry"
+                    },
+                    "bind": {
+                      "htmlFor": {
+                        "$field": "expiryDate",
+                        "select": "controlId"
+                      },
+                      "required": {
+                        "$field": "expiryDate",
+                        "select": "ariaRequired"
+                      }
+                    }
+                  },
+                  {
+                    "id": "ctl-expiryDate",
+                    "field": "expiryDate",
+                    "part": "shadcn:input",
+                    "props": {
+                      "type": "date"
+                    },
+                    "data": {
+                      "testid": "np-expiryDate"
+                    }
+                  },
+                  {
+                    "id": "err-expiryDate",
+                    "part": "shadcn:field-error",
+                    "bind": {
+                      "message": {
+                        "$field": "expiryDate",
+                        "select": "error"
+                      },
+                      "errorId": {
+                        "$field": "expiryDate",
+                        "select": "errorId"
+                      }
+                    },
+                    "data": {
+                      "testid": "np-expiryDate-error"
+                    }
+                  }
+                ]
+              }
+            ],
+            "when": {
+              "$eq": [
+                {
+                  "$field": "licenseType"
+                },
+                "team"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "np-branch-service",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": "3"
+        },
+        "className": "rounded-md border border-dashed p-3",
+        "when": {
+          "$eq": [
+            {
+              "$field": "productType"
+            },
+            "service"
+          ]
+        },
+        "children": [
+          {
+            "id": "np-service-row",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "3",
+              "wrap": true
+            },
+            "className": "[&>*]:min-w-48 [&>*]:flex-1",
+            "children": [
+              {
+                "id": "grp-durationMinutes",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": "1.5"
+                },
+                "children": [
+                  {
+                    "id": "lbl-durationMinutes",
+                    "part": "shadcn:label",
+                    "props": {
+                      "text": "Session length (min)"
+                    },
+                    "bind": {
+                      "htmlFor": {
+                        "$field": "durationMinutes",
+                        "select": "controlId"
+                      },
+                      "required": {
+                        "$field": "durationMinutes",
+                        "select": "ariaRequired"
+                      }
+                    }
+                  },
+                  {
+                    "id": "ctl-durationMinutes",
+                    "field": "durationMinutes",
+                    "part": "shadcn:input",
+                    "props": {
+                      "type": "number"
+                    },
+                    "data": {
+                      "testid": "np-durationMinutes"
+                    }
+                  },
+                  {
+                    "id": "err-durationMinutes",
+                    "part": "shadcn:field-error",
+                    "bind": {
+                      "message": {
+                        "$field": "durationMinutes",
+                        "select": "error"
+                      },
+                      "errorId": {
+                        "$field": "durationMinutes",
+                        "select": "errorId"
+                      }
+                    },
+                    "data": {
+                      "testid": "np-durationMinutes-error"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "grp-supportTier",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": "1.5"
+                },
+                "children": [
+                  {
+                    "id": "lbl-supportTier",
+                    "part": "shadcn:label",
+                    "props": {
+                      "text": "Support tier"
+                    },
+                    "bind": {
+                      "htmlFor": {
+                        "$field": "supportTier",
+                        "select": "controlId"
+                      },
+                      "required": {
+                        "$field": "supportTier",
+                        "select": "ariaRequired"
+                      }
+                    }
+                  },
+                  {
+                    "id": "ctl-supportTier",
+                    "field": "supportTier",
+                    "part": "shadcn:select",
+                    "props": {
+                      "options": [
+                        {
+                          "value": "standard",
+                          "label": "Standard (48h)"
+                        },
+                        {
+                          "value": "priority",
+                          "label": "Priority (8h)"
+                        },
+                        {
+                          "value": "enterprise",
+                          "label": "Enterprise (1h)"
+                        }
+                      ]
+                    },
+                    "data": {
+                      "testid": "np-supportTier"
+                    }
+                  },
+                  {
+                    "id": "err-supportTier",
+                    "part": "shadcn:field-error",
+                    "bind": {
+                      "message": {
+                        "$field": "supportTier",
+                        "select": "error"
+                      },
+                      "errorId": {
+                        "$field": "supportTier",
+                        "select": "errorId"
+                      }
+                    },
+                    "data": {
+                      "testid": "np-supportTier-error"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "np-branch-bundle",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": "3"
+        },
+        "className": "rounded-md border border-dashed p-3",
+        "when": {
+          "$eq": [
+            {
+              "$field": "productType"
+            },
+            "bundle"
+          ]
+        },
+        "children": [
+          {
+            "id": "grp-bundleSkus",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "lbl-bundleSkus",
+                "part": "shadcn:label",
+                "props": {
+                  "text": "Bundled SKUs"
+                },
+                "bind": {
+                  "htmlFor": {
+                    "$field": "bundleSkus",
+                    "select": "controlId"
+                  },
+                  "required": {
+                    "$field": "bundleSkus",
+                    "select": "ariaRequired"
+                  }
+                }
+              },
+              {
+                "id": "ctl-bundleSkus",
+                "field": "bundleSkus",
+                "part": "sku-picker-control",
+                "props": {},
+                "data": {
+                  "testid": "np-bundleSkus"
+                }
+              },
+              {
+                "id": "err-bundleSkus",
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": {
+                    "$field": "bundleSkus",
+                    "select": "error"
+                  },
+                  "errorId": {
+                    "$field": "bundleSkus",
+                    "select": "errorId"
+                  }
+                },
+                "data": {
+                  "testid": "np-bundleSkus-error"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "np-error-summary",
+        "part": "shadcn:live-region",
+        "props": {
+          "tone": "error"
+        },
+        "bind": {
+          "message": {
+            "$form": "announcement"
+          }
+        },
+        "data": {
+          "testid": "new-product-error-summary"
+        }
+      },
+      {
+        "id": "np-footer",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "justify": "between",
+          "align": "center",
+          "gap": "2"
+        },
+        "className": "border-t pt-3",
+        "children": [
+          {
+            "id": "np-status",
+            "part": "shadcn:text",
+            "props": {
+              "variant": "muted"
+            },
+            "bind": {
+              "text": {
+                "$form": "statusText"
+              }
+            },
+            "data": {
+              "testid": "new-product-disabled-reason"
+            }
+          },
+          {
+            "id": "np-actions",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "np-cancel",
+                "part": "shadcn:button",
+                "props": {
+                  "label": "Cancel",
+                  "variant": "outline",
+                  "size": "sm",
+                  "testId": "new-product-cancel"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "product-actions",
+                        "args": {
+                          "op": "closeDialog"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "np-submit",
+                "part": "shadcn:button",
+                "props": {
+                  "label": "Create product",
+                  "size": "sm",
+                  "testId": "new-product-submit"
+                },
+                "aria": {
+                  "disabled": {
+                    "$form": "submitBlocked"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "submitForm": true,
+                        "then": [
+                          {
+                            "when": {
+                              "$result": "ok"
+                            },
+                            "effect": "product-actions",
+                            "args": {
+                              "op": "createProduct",
+                              "payload": {
+                                "$result": "values"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

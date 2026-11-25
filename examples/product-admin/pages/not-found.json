@@ -1,0 +1,51 @@
+{
+  "id": "not-found",
+  "route": "*",
+  "title": "Page Not Found",
+  "root": {
+    "id": "not-found-root",
+    "part": "shadcn:stack",
+    "props": {
+      "direction": "column",
+      "align": "center",
+      "justify": "center",
+      "gap": "4",
+      "padding": "6",
+      "className": "min-h-screen bg-background",
+      "testId": "not-found-page"
+    },
+    "children": [
+      {
+        "id": "not-found-card",
+        "part": "shadcn:card",
+        "props": {
+          "title": "404 — Back-Office Screen Not Found",
+          "description": "The requested Acme Commerce route does not exist.",
+          "className": "w-full max-w-md",
+          "contentClassName": "flex flex-col gap-3"
+        },
+        "children": [
+          {
+            "id": "not-found-badge",
+            "part": "shadcn:badge",
+            "props": {
+              "text": "404 NOT FOUND",
+              "variant": "destructive",
+              "testId": "not-found-badge"
+            }
+          },
+          {
+            "id": "not-found-return-link",
+            "part": "router:link",
+            "props": {
+              "to": "/dashboard",
+              "label": "Return to Commerce Dashboard",
+              "className": "text-sm font-medium text-primary hover:underline",
+              "testId": "not-found-home"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

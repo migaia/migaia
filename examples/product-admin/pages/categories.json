@@ -1,0 +1,795 @@
+{
+  "id": "categories",
+  "route": "/categories",
+  "parent": "admin-layout",
+  "title": "Categories & Variations",
+  "root": {
+    "id": "categories-root",
+    "part": "shadcn:stack",
+    "props": {
+      "direction": "column",
+      "gap": "4",
+      "testId": "categories-page"
+    },
+    "children": [
+      {
+        "id": "categories-header",
+        "part": "shadcn:card",
+        "props": {
+          "title": "Categories, Attributes & Variations",
+          "description": "Manage catalog hierarchy (add/rename/move via patch), Valibot category schema, and linked products transfer list.",
+          "contentClassName": "flex flex-wrap items-center gap-2"
+        },
+        "children": [
+          {
+            "id": "cat-selected-badge",
+            "part": "shadcn:badge",
+            "props": {
+              "prefix": "Selected:",
+              "variant": "default",
+              "testId": "cat-selected-badge"
+            },
+            "bind": {
+              "text": {
+                "store": "categories-view",
+                "select": "selectedName"
+              }
+            }
+          },
+          {
+            "id": "cat-save-status-badge",
+            "part": "shadcn:badge",
+            "props": {
+              "prefix": "Status:",
+              "variant": "secondary",
+              "testId": "cat-status-badge"
+            },
+            "bind": {
+              "text": {
+                "store": "categories-view",
+                "select": "saveNote"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "categories-main-grid",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "4",
+          "className": "grid grid-cols-1 gap-4 lg:grid-cols-2"
+        },
+        "children": [
+          {
+            "id": "categories-left-col",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "4"
+            },
+            "children": [
+              {
+                "id": "categories-tree-card",
+                "part": "shadcn:card",
+                "props": {
+                  "title": "Category tree",
+                  "testId": "category-tree-panel"
+                },
+                "children": [
+                  {
+                    "id": "cat-tree-toolbar",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "gap": "2",
+                      "align": "center"
+                    },
+                    "className": "mb-3",
+                    "children": [
+                      {
+                        "id": "cat-draft-input",
+                        "part": "shadcn:input",
+                        "props": {
+                          "placeholder": "Category name…",
+                          "testId": "cat-add-input"
+                        },
+                        "className": "h-8 flex-1",
+                        "aria": {
+                          "label": "Category name"
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "categories-view",
+                            "select": "draftName"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "categories-view",
+                                  "select": "draftName"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "cat-add-child",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": "Add child",
+                          "size": "sm",
+                          "testId": "cat-add-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "category-actions",
+                                "args": {
+                                  "op": "add"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "cat-rename",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": "Rename selected",
+                          "size": "sm",
+                          "variant": "outline",
+                          "testId": "cat-rename-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "category-actions",
+                                "args": {
+                                  "op": "rename"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "cat-tree",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "column",
+                      "gap": "1",
+                      "testId": "category-tree"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "category-tree"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "cat-tree-item",
+                        "part": "",
+                        "fragment": "shadcn:tree",
+                        "slots": {
+                          "node": {
+                            "id": "cat-node-row",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "gap": "1"
+                            },
+                            "className": "group rounded-md px-1 hover:bg-muted/50",
+                            "data": {
+                              "category-id": {
+                                "$item": "id"
+                              }
+                            },
+                            "children": [
+                              {
+                                "id": "cat-node-select",
+                                "part": "shadcn:button",
+                                "props": {
+                                  "label": {
+                                    "$item": "name"
+                                  },
+                                  "variant": "ghost",
+                                  "size": "sm"
+                                },
+                                "className": "justify-start",
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "category-actions",
+                                        "args": {
+                                          "op": "select",
+                                          "id": {
+                                            "$item": "id"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "cat-node-count",
+                                "part": "shadcn:badge",
+                                "props": {
+                                  "text": {
+                                    "$item": "productCount"
+                                  },
+                                  "prefix": "Products",
+                                  "variant": "outline"
+                                }
+                              },
+                              {
+                                "id": "cat-node-selected",
+                                "part": "shadcn:badge",
+                                "props": {
+                                  "text": "Selected",
+                                  "variant": "default"
+                                },
+                                "when": {
+                                  "$eq": [
+                                    {
+                                      "$item": "id"
+                                    },
+                                    {
+                                      "store": "categories-view",
+                                      "select": "selectedId"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "id": "cat-node-up",
+                                "part": "shadcn:button",
+                                "props": {
+                                  "label": "↑",
+                                  "variant": "ghost",
+                                  "size": "icon-xs",
+                                  "title": "Move up"
+                                },
+                                "aria": {
+                                  "label": "Move up"
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "category-actions",
+                                        "args": {
+                                          "op": "moveUp",
+                                          "id": {
+                                            "$item": "id"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "cat-node-down",
+                                "part": "shadcn:button",
+                                "props": {
+                                  "label": "↓",
+                                  "variant": "ghost",
+                                  "size": "icon-xs",
+                                  "title": "Move down"
+                                },
+                                "aria": {
+                                  "label": "Move down"
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "category-actions",
+                                        "args": {
+                                          "op": "moveDown",
+                                          "id": {
+                                            "$item": "id"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "categories-right-col",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "4"
+            },
+            "children": [
+              {
+                "id": "category-form",
+                "part": "shadcn:card",
+                "props": {
+                  "title": "Category details",
+                  "testId": "category-form-panel"
+                },
+                "form": {
+                  "model": "category-valibot",
+                  "values": {
+                    "derive": "category-form-values"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "cf-body",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "column",
+                      "gap": "3"
+                    },
+                    "children": [
+                      {
+                        "id": "cf-row",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "gap": "3"
+                        },
+                        "className": "[&>*]:flex-1",
+                        "children": [
+                          {
+                            "id": "cf-grp-id",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "column",
+                              "gap": "1.5"
+                            },
+                            "children": [
+                              {
+                                "id": "cf-lbl-id",
+                                "part": "shadcn:label",
+                                "props": {
+                                  "text": "Category ID"
+                                },
+                                "bind": {
+                                  "htmlFor": {
+                                    "$field": "id",
+                                    "select": "controlId"
+                                  },
+                                  "required": {
+                                    "$field": "id",
+                                    "select": "ariaRequired"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "cf-ctl-id",
+                                "field": "id",
+                                "part": "shadcn:input",
+                                "props": {
+                                  "testId": "cat-id-input"
+                                },
+                                "className": "font-mono"
+                              },
+                              {
+                                "id": "cf-err-id",
+                                "part": "shadcn:field-error",
+                                "bind": {
+                                  "message": {
+                                    "$field": "id",
+                                    "select": "error"
+                                  },
+                                  "errorId": {
+                                    "$field": "id",
+                                    "select": "errorId"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "cf-grp-name",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "column",
+                              "gap": "1.5"
+                            },
+                            "children": [
+                              {
+                                "id": "cf-lbl-name",
+                                "part": "shadcn:label",
+                                "props": {
+                                  "text": "Category name"
+                                },
+                                "bind": {
+                                  "htmlFor": {
+                                    "$field": "name",
+                                    "select": "controlId"
+                                  },
+                                  "required": {
+                                    "$field": "name",
+                                    "select": "ariaRequired"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "cf-ctl-name",
+                                "field": "name",
+                                "part": "shadcn:input",
+                                "props": {
+                                  "testId": "cat-name-input"
+                                }
+                              },
+                              {
+                                "id": "cf-err-name",
+                                "part": "shadcn:field-error",
+                                "bind": {
+                                  "message": {
+                                    "$field": "name",
+                                    "select": "error"
+                                  },
+                                  "errorId": {
+                                    "$field": "name",
+                                    "select": "errorId"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "cf-grp-attributesText",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "column",
+                          "gap": "1.5"
+                        },
+                        "children": [
+                          {
+                            "id": "cf-lbl-attributesText",
+                            "part": "shadcn:label",
+                            "props": {
+                              "text": "Attributes (comma-separated)"
+                            },
+                            "bind": {
+                              "htmlFor": {
+                                "$field": "attributesText",
+                                "select": "controlId"
+                              },
+                              "required": {
+                                "$field": "attributesText",
+                                "select": "ariaRequired"
+                              }
+                            }
+                          },
+                          {
+                            "id": "cf-ctl-attributesText",
+                            "field": "attributesText",
+                            "part": "shadcn:input",
+                            "props": {
+                              "placeholder": "Driver Size, ANC Rating",
+                              "testId": "cat-attrs-input"
+                            }
+                          },
+                          {
+                            "id": "cf-err-attributesText",
+                            "part": "shadcn:field-error",
+                            "bind": {
+                              "message": {
+                                "$field": "attributesText",
+                                "select": "error"
+                              },
+                              "errorId": {
+                                "$field": "attributesText",
+                                "select": "errorId"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "cf-grp-variationsText",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "column",
+                          "gap": "1.5"
+                        },
+                        "children": [
+                          {
+                            "id": "cf-lbl-variationsText",
+                            "part": "shadcn:label",
+                            "props": {
+                              "text": "Variation axes (comma-separated)"
+                            },
+                            "bind": {
+                              "htmlFor": {
+                                "$field": "variationsText",
+                                "select": "controlId"
+                              },
+                              "required": {
+                                "$field": "variationsText",
+                                "select": "ariaRequired"
+                              }
+                            }
+                          },
+                          {
+                            "id": "cf-ctl-variationsText",
+                            "field": "variationsText",
+                            "part": "shadcn:input",
+                            "props": {
+                              "placeholder": "Color, Edition",
+                              "testId": "cat-vars-input"
+                            }
+                          },
+                          {
+                            "id": "cf-err-variationsText",
+                            "part": "shadcn:field-error",
+                            "bind": {
+                              "message": {
+                                "$field": "variationsText",
+                                "select": "error"
+                              },
+                              "errorId": {
+                                "$field": "variationsText",
+                                "select": "errorId"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "cf-errors",
+                        "part": "shadcn:live-region",
+                        "props": {
+                          "tone": "error"
+                        },
+                        "bind": {
+                          "message": {
+                            "$form": "announcement"
+                          }
+                        }
+                      },
+                      {
+                        "id": "cf-footer",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center"
+                        },
+                        "children": [
+                          {
+                            "id": "cf-note",
+                            "part": "shadcn:badge",
+                            "props": {
+                              "prefix": "Status:",
+                              "variant": "outline",
+                              "testId": "category-save-note"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "categories-view",
+                                "select": "saveNote"
+                              }
+                            }
+                          },
+                          {
+                            "id": "cf-save",
+                            "part": "shadcn:button",
+                            "props": {
+                              "label": "Save category",
+                              "size": "sm",
+                              "testId": "category-form-submit"
+                            },
+                            "aria": {
+                              "disabled": {
+                                "$form": "submitBlocked"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "submitForm": true,
+                                    "then": [
+                                      {
+                                        "when": {
+                                          "$result": "ok"
+                                        },
+                                        "effect": "category-actions",
+                                        "args": {
+                                          "op": "saveDetails",
+                                          "id": {
+                                            "$result": "values.id"
+                                          },
+                                          "name": {
+                                            "$result": "values.name"
+                                          },
+                                          "attributesText": {
+                                            "$result": "values.attributesText"
+                                          },
+                                          "variationsText": {
+                                            "$result": "values.variationsText"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "categories-attrs-vars-card",
+                "part": "shadcn:card",
+                "props": {
+                  "title": "Active Attributes & Variation Axes",
+                  "contentClassName": "flex flex-col gap-3"
+                },
+                "children": [
+                  {
+                    "id": "categories-attr-list",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "wrap": true,
+                      "gap": "1.5",
+                      "testId": "category-attr-list"
+                    },
+                    "template": {
+                      "rows": {
+                        "store": "categories-view",
+                        "select": "attributes"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "category-attr-badge",
+                        "part": "shadcn:badge",
+                        "props": {
+                          "prefix": "Attr:",
+                          "variant": "secondary"
+                        },
+                        "bind": {
+                          "text": {
+                            "$item": true
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "categories-var-list",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "wrap": true,
+                      "gap": "1.5",
+                      "testId": "category-var-list"
+                    },
+                    "template": {
+                      "rows": {
+                        "store": "categories-view",
+                        "select": "variations"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "category-var-badge",
+                        "part": "shadcn:badge",
+                        "props": {
+                          "prefix": "Axis:",
+                          "variant": "outline"
+                        },
+                        "bind": {
+                          "text": {
+                            "$item": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "categories-transfer-card",
+                "part": "shadcn:card",
+                "props": {
+                  "title": "Linked Products (shadcn:transfer-list Fragment)",
+                  "description": "Assign catalog products to or remove them from the selected category."
+                },
+                "children": [
+                  {
+                    "id": "categories-transfer-list",
+                    "part": "shadcn:stack",
+                    "fragment": "shadcn:transfer-list",
+                    "props": {
+                      "testId": "categories-transfer-list"
+                    },
+                    "slots": {
+                      "leftItems": {
+                        "id": "transfer-available-slot",
+                        "part": "category-transfer-slot",
+                        "props": {
+                          "mode": "available",
+                          "testId": "transfer-slot-available"
+                        },
+                        "bind": {
+                          "availableProducts": {
+                            "store": "categories-view",
+                            "select": "availableProducts"
+                          },
+                          "linkedProductIds": {
+                            "store": "categories-view",
+                            "select": "linkedProductIds"
+                          }
+                        },
+                        "on": {
+                          "toggleLink": "category-actions"
+                        }
+                      },
+                      "rightItems": {
+                        "id": "transfer-linked-slot",
+                        "part": "category-transfer-slot",
+                        "props": {
+                          "mode": "linked",
+                          "testId": "transfer-slot-linked"
+                        },
+                        "bind": {
+                          "availableProducts": {
+                            "store": "categories-view",
+                            "select": "availableProducts"
+                          },
+                          "linkedProductIds": {
+                            "store": "categories-view",
+                            "select": "linkedProductIds"
+                          }
+                        },
+                        "on": {
+                          "toggleLink": "category-actions"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

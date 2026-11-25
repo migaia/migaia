@@ -1,0 +1,1387 @@
+{
+  "id": "products",
+  "route": "/products",
+  "parent": "admin-layout",
+  "title": "Products Catalog",
+  "root": {
+    "id": "products-root",
+    "part": "shadcn:stack",
+    "context": "operator-prefs",
+    "props": {
+      "direction": "column",
+      "gap": "4",
+      "testId": "products-page"
+    },
+    "children": [
+      {
+        "id": "products-toolbar-card",
+        "part": "shadcn:card",
+        "props": {
+          "title": "Products Catalog",
+          "description": "Filterable TanStack Query catalog with CSV download, Zustand bulk tray, and Jotai-backed D22 New-Product dialogs.",
+          "contentClassName": "flex flex-wrap items-center justify-between gap-3"
+        },
+        "children": [
+          {
+            "id": "products-create-actions",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "wrap": true,
+              "align": "center",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "btn-new-product-rhf",
+                "part": "shadcn:button",
+                "props": {
+                  "label": {
+                    "$t": "admin:newProductRhf"
+                  },
+                  "variant": "default",
+                  "size": "sm",
+                  "testId": "btn-new-product-rhf"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "product-actions",
+                        "args": {
+                          "op": "openDialog",
+                          "engine": "form-mini"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "btn-new-product-builtin",
+                "part": "shadcn:button",
+                "props": {
+                  "label": {
+                    "$t": "admin:newProductBuiltin"
+                  },
+                  "variant": "secondary",
+                  "size": "sm",
+                  "testId": "btn-new-product-builtin"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "product-actions",
+                        "args": {
+                          "op": "openDialog",
+                          "engine": "builtin"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "jotai-last-submitted",
+                "part": "shadcn:badge",
+                "props": {
+                  "prefix": "Created:",
+                  "variant": "outline",
+                  "testId": "jotai-last-submitted"
+                },
+                "bind": {
+                  "text": {
+                    "store": "dialog-state",
+                    "select": "lastSubmitted"
+                  }
+                }
+              },
+              {
+                "id": "flagship-shortcut",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "2",
+                  "className": "rounded-md border bg-muted/20 px-2 py-1"
+                },
+                "children": [
+                  {
+                    "id": "flagship-link",
+                    "part": "router:link",
+                    "props": {
+                      "to": "/products/prod-1001",
+                      "label": "Flagship: Aurora ANC",
+                      "prefetch": "intent",
+                      "className": "text-xs font-medium text-primary hover:underline",
+                      "testId": "flagship-prefetch-link"
+                    }
+                  },
+                  {
+                    "id": "flagship-price-tag",
+                    "part": "ui-lib:price-tag",
+                    "props": {
+                      "amount": 299,
+                      "compareAt": 349,
+                      "promo": "FLAGSHIP",
+                      "testId": "flagship-price-tag"
+                    },
+                    "bind": {
+                      "currency": {
+                        "context": "operator-prefs",
+                        "field": "currency"
+                      }
+                    }
+                  },
+                  {
+                    "id": "flagship-stock-pill",
+                    "part": "ui-lib:stock-pill",
+                    "props": {
+                      "count": 1840,
+                      "lowThreshold": 25,
+                      "showCount": true,
+                      "testId": "flagship-stock-pill"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "products-export-widget",
+            "part": "shadcn:stack",
+            "fragment": "shadcn:download-button",
+            "props": {
+              "testId": "products-download-fragment"
+            },
+            "slots": {
+              "extraActions": {
+                "id": "products-export-slot",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "btn-export-csv",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": {
+                        "$t": "admin:exportCsv"
+                      },
+                      "variant": "outline",
+                      "size": "sm",
+                      "testId": "btn-export-csv"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "products-filter",
+                              "select": "exportStatus"
+                            },
+                            "value": "downloading..."
+                          },
+                          {
+                            "download": {
+                              "url": "/__api/admin/products/export.csv",
+                              "filename": "acme-products-export.csv",
+                              "mimeType": "text/csv;charset=utf-8",
+                              "onProgressStore": {
+                                "store": "products-filter",
+                                "select": "exportProgress"
+                              }
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "products-filter",
+                              "select": "exportProgress"
+                            },
+                            "value": 100
+                          },
+                          {
+                            "set": {
+                              "store": "products-filter",
+                              "select": "exportStatus"
+                            },
+                            "value": "exported"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "export-status-badge",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "prefix": "CSV:",
+                      "variant": "secondary",
+                      "testId": "export-status-badge"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "products-filter",
+                        "select": "exportStatus"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "products-export-progress",
+        "part": "shadcn:progress",
+        "props": {
+          "label": "CSV Export Transfer Progress",
+          "max": 100,
+          "testId": "products-export-progress"
+        },
+        "bind": {
+          "value": {
+            "store": "products-filter",
+            "select": "exportProgress"
+          }
+        }
+      },
+      {
+        "id": "products-filters-card",
+        "part": "shadcn:card",
+        "props": {
+          "title": "Catalog Filters (8 Dimensions · Auto Page Reset)",
+          "contentClassName": "grid grid-cols-2 gap-3 md:grid-cols-5"
+        },
+        "children": [
+          {
+            "id": "filter-search",
+            "part": "shadcn:input",
+            "props": {
+              "placeholder": "Search title / SKU...",
+              "type": "search",
+              "testId": "filter-search"
+            },
+            "bind": {
+              "value": {
+                "store": "products-filter",
+                "select": "search"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "product-actions",
+                    "args": {
+                      "op": "setFilter",
+                      "field": "search",
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "filter-category",
+            "part": "shadcn:select",
+            "props": {
+              "placeholder": "Category",
+              "size": "sm",
+              "testId": "filter-category",
+              "options": [
+                {
+                  "value": "all",
+                  "label": "All Categories"
+                },
+                {
+                  "value": "audio",
+                  "label": "Audio"
+                },
+                {
+                  "value": "wearables",
+                  "label": "Wearables"
+                },
+                {
+                  "value": "computing",
+                  "label": "Computing"
+                },
+                {
+                  "value": "home",
+                  "label": "Smart Home"
+                },
+                {
+                  "value": "accessories",
+                  "label": "Accessories"
+                }
+              ]
+            },
+            "bind": {
+              "value": {
+                "store": "products-filter",
+                "select": "category"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "product-actions",
+                    "args": {
+                      "op": "setFilter",
+                      "field": "category",
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "filter-promotion",
+            "part": "shadcn:select",
+            "props": {
+              "placeholder": "Promotion",
+              "size": "sm",
+              "testId": "filter-promotion",
+              "options": [
+                {
+                  "value": "all",
+                  "label": "Promotion: All"
+                },
+                {
+                  "value": "true",
+                  "label": "On Promotion"
+                },
+                {
+                  "value": "false",
+                  "label": "Regular Price"
+                }
+              ]
+            },
+            "bind": {
+              "value": {
+                "store": "products-filter",
+                "select": "promotion"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "product-actions",
+                    "args": {
+                      "op": "setFilter",
+                      "field": "promotion",
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "filter-gift",
+            "part": "shadcn:select",
+            "props": {
+              "placeholder": "Gift",
+              "size": "sm",
+              "testId": "filter-gift",
+              "options": [
+                {
+                  "value": "all",
+                  "label": "Gift: All"
+                },
+                {
+                  "value": "true",
+                  "label": "Gift Eligible"
+                },
+                {
+                  "value": "false",
+                  "label": "Non-Gift"
+                }
+              ]
+            },
+            "bind": {
+              "value": {
+                "store": "products-filter",
+                "select": "gift"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "product-actions",
+                    "args": {
+                      "op": "setFilter",
+                      "field": "gift",
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "filter-stock",
+            "part": "shadcn:select",
+            "props": {
+              "placeholder": "Stock Status",
+              "size": "sm",
+              "testId": "filter-stock",
+              "options": [
+                {
+                  "value": "all",
+                  "label": "Stock: All"
+                },
+                {
+                  "value": "in-stock",
+                  "label": "In Stock"
+                },
+                {
+                  "value": "low",
+                  "label": "Low Stock"
+                },
+                {
+                  "value": "out",
+                  "label": "Out of Stock"
+                }
+              ]
+            },
+            "bind": {
+              "value": {
+                "store": "products-filter",
+                "select": "stock"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "product-actions",
+                    "args": {
+                      "op": "setFilter",
+                      "field": "stock",
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "filter-min-price",
+            "part": "shadcn:input",
+            "props": {
+              "placeholder": "Min Price ($)",
+              "type": "number",
+              "testId": "filter-min-price"
+            },
+            "bind": {
+              "value": {
+                "store": "products-filter",
+                "select": "minPrice"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "product-actions",
+                    "args": {
+                      "op": "setFilter",
+                      "field": "minPrice",
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "filter-max-price",
+            "part": "shadcn:input",
+            "props": {
+              "placeholder": "Max Price ($)",
+              "type": "number",
+              "testId": "filter-max-price"
+            },
+            "bind": {
+              "value": {
+                "store": "products-filter",
+                "select": "maxPrice"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "product-actions",
+                    "args": {
+                      "op": "setFilter",
+                      "field": "maxPrice",
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "filter-listing-time",
+            "part": "shadcn:select",
+            "props": {
+              "placeholder": "Listing Time",
+              "size": "sm",
+              "testId": "filter-listing-time",
+              "options": [
+                {
+                  "value": "all",
+                  "label": "Listing: Any Time"
+                },
+                {
+                  "value": "2026-06-01",
+                  "label": "Since Jun 2026"
+                },
+                {
+                  "value": "2026-09-01",
+                  "label": "Since Sep 2026"
+                }
+              ]
+            },
+            "bind": {
+              "value": {
+                "store": "products-filter",
+                "select": "listingTime"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "product-actions",
+                    "args": {
+                      "op": "setFilter",
+                      "field": "listingTime",
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "filter-promo-time",
+            "part": "shadcn:select",
+            "props": {
+              "placeholder": "Promo Time",
+              "size": "sm",
+              "testId": "filter-promo-time",
+              "options": [
+                {
+                  "value": "all",
+                  "label": "Promo Window: Any"
+                },
+                {
+                  "value": "2026-10-01",
+                  "label": "Oct 2026+"
+                },
+                {
+                  "value": "2026-11-01",
+                  "label": "Nov 2026+"
+                }
+              ]
+            },
+            "bind": {
+              "value": {
+                "store": "products-filter",
+                "select": "promoTime"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "product-actions",
+                    "args": {
+                      "op": "setFilter",
+                      "field": "promoTime",
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "filter-banned-and-reset",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "2",
+              "align": "center"
+            },
+            "children": [
+              {
+                "id": "filter-banned",
+                "part": "shadcn:select",
+                "props": {
+                  "placeholder": "Banned",
+                  "size": "sm",
+                  "testId": "filter-banned",
+                  "options": [
+                    {
+                      "value": "all",
+                      "label": "Banned: All"
+                    },
+                    {
+                      "value": "true",
+                      "label": "Banned Only"
+                    },
+                    {
+                      "value": "false",
+                      "label": "Active Only"
+                    }
+                  ]
+                },
+                "bind": {
+                  "value": {
+                    "store": "products-filter",
+                    "select": "banned"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "product-actions",
+                        "args": {
+                          "op": "setFilter",
+                          "field": "banned",
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "btn-reset-filters",
+                "part": "shadcn:button",
+                "props": {
+                  "label": "Reset",
+                  "variant": "ghost",
+                  "size": "sm",
+                  "testId": "btn-reset-filters"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "product-actions",
+                        "args": {
+                          "op": "resetFilters"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bulk-tray-card",
+        "part": "shadcn:card",
+        "props": {
+          "title": "Bulk Edit Tray (Zustand Store)",
+          "contentClassName": "flex flex-wrap items-center justify-between gap-3",
+          "testId": "bulk-tray-card"
+        },
+        "data": {
+          "selected-count": {
+            "store": "bulk-tray",
+            "select": "count"
+          }
+        },
+        "children": [
+          {
+            "id": "bulk-tray-status",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "3",
+              "className": "flex-1 min-w-[220px]"
+            },
+            "children": [
+              {
+                "id": "bulk-tray-progress",
+                "part": "shadcn:progress",
+                "props": {
+                  "label": "Selected Products (of 20/page)",
+                  "max": 20,
+                  "testId": "bulk-tray-count"
+                },
+                "bind": {
+                  "value": {
+                    "store": "bulk-tray",
+                    "select": "count"
+                  }
+                }
+              },
+              {
+                "id": "bulk-tray-last-action",
+                "part": "shadcn:badge",
+                "props": {
+                  "prefix": "Last Batch:",
+                  "variant": "secondary",
+                  "testId": "bulk-tray-last-action"
+                },
+                "bind": {
+                  "text": {
+                    "store": "bulk-tray",
+                    "select": "lastBulkAction"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bulk-tray-buttons",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "btn-bulk-promote",
+                "part": "shadcn:button",
+                "props": {
+                  "label": "Batch Promote Selected",
+                  "variant": "default",
+                  "size": "sm",
+                  "testId": "btn-bulk-promote"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "product-actions",
+                        "args": {
+                          "op": "bulkAction",
+                          "action": "promote"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "btn-bulk-clear",
+                "part": "shadcn:button",
+                "props": {
+                  "label": "Clear Selection",
+                  "variant": "outline",
+                  "size": "sm",
+                  "testId": "btn-bulk-clear"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "product-actions",
+                        "args": {
+                          "op": "clearSelection"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "products-table-card",
+        "part": "shadcn:card",
+        "props": {
+          "contentClassName": "p-0"
+        },
+        "children": [
+          {
+            "id": "products-table",
+            "part": "shadcn:table",
+            "props": {
+              "testId": "product-table"
+            },
+            "children": [
+              {
+                "id": "products-thead",
+                "part": "shadcn:table-header",
+                "children": [
+                  {
+                    "id": "products-head-row",
+                    "part": "shadcn:table-row",
+                    "children": [
+                      {
+                        "id": "ph-select",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": ""
+                        }
+                      },
+                      {
+                        "id": "ph-sku",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": "SKU"
+                        }
+                      },
+                      {
+                        "id": "ph-product",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": "Product"
+                        }
+                      },
+                      {
+                        "id": "ph-category",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": "Category"
+                        }
+                      },
+                      {
+                        "id": "ph-price",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": "Price",
+                          "align": "right"
+                        }
+                      },
+                      {
+                        "id": "ph-stock",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": "Inventory"
+                        }
+                      },
+                      {
+                        "id": "ph-flags",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": "Flags"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "products-tbody",
+                "part": "shadcn:table-body",
+                "template": {
+                  "rows": {
+                    "resource": "products-api.list",
+                    "select": "data.items"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "product-row",
+                    "part": "shadcn:table-row",
+                    "data": {
+                      "product-id": {
+                        "$item": "id"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "pc-select",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "product-select",
+                            "part": "shadcn:checkbox",
+                            "aria": {
+                              "label": {
+                                "$item": "name"
+                              }
+                            },
+                            "bind": {
+                              "checked": {
+                                "store": "bulk-tray",
+                                "select": "selected",
+                                "key": {
+                                  "$item": "id"
+                                }
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "effect": "product-actions",
+                                    "args": {
+                                      "op": "toggleSelect",
+                                      "id": {
+                                        "$item": "id"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "pc-sku",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "product-sku",
+                            "part": "shadcn:text",
+                            "props": {
+                              "text": {
+                                "$item": "sku"
+                              },
+                              "variant": "mono"
+                            }
+                          },
+                          {
+                            "id": "product-sku-copy",
+                            "part": "shadcn:button",
+                            "props": {
+                              "label": "Copy",
+                              "variant": "ghost",
+                              "size": "xs",
+                              "tooltip": "Copy SKU code"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "clipboard": {
+                                      "write": {
+                                        "$item": "sku"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "pc-product",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "product-link",
+                            "part": "router:link",
+                            "props": {
+                              "to": "/products/:id",
+                              "prefetch": "intent",
+                              "label": {
+                                "$item": "name"
+                              },
+                              "className": "font-medium text-primary hover:underline"
+                            },
+                            "bind": {
+                              "params": {
+                                "$item": true
+                              }
+                            }
+                          },
+                          {
+                            "id": "product-brand",
+                            "part": "shadcn:text",
+                            "props": {
+                              "text": {
+                                "$item": "brand"
+                              },
+                              "variant": "muted"
+                            },
+                            "className": "block"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "pc-category",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "product-category",
+                            "part": "shadcn:badge",
+                            "props": {
+                              "text": {
+                                "$item": "categoryId"
+                              },
+                              "variant": "outline"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "pc-price",
+                        "part": "shadcn:table-cell",
+                        "props": {
+                          "align": "right"
+                        },
+                        "children": [
+                          {
+                            "id": "product-price",
+                            "part": "ui-lib:price-tag",
+                            "props": {
+                              "amount": {
+                                "$item": "price"
+                              },
+                              "compareAt": {
+                                "$item": "compareAtPrice"
+                              }
+                            },
+                            "bind": {
+                              "currency": {
+                                "context": "operator-prefs",
+                                "field": "currency"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "pc-stock",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "product-stock",
+                            "part": "ui-lib:stock-pill",
+                            "props": {
+                              "count": {
+                                "$item": "stock"
+                              },
+                              "lowThreshold": 25,
+                              "showCount": true
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "pc-flags",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "product-flag-promo",
+                            "part": "shadcn:badge",
+                            "props": {
+                              "text": "Promo",
+                              "variant": "default"
+                            },
+                            "when": {
+                              "$item": "promotion"
+                            }
+                          },
+                          {
+                            "id": "product-flag-gift",
+                            "part": "shadcn:badge",
+                            "props": {
+                              "text": "Gift",
+                              "variant": "secondary"
+                            },
+                            "when": {
+                              "$item": "gift"
+                            }
+                          },
+                          {
+                            "id": "product-flag-banned",
+                            "part": "shadcn:badge",
+                            "props": {
+                              "text": "Banned",
+                              "variant": "destructive"
+                            },
+                            "when": {
+                              "$item": "banned"
+                            }
+                          },
+                          {
+                            "id": "product-flag-status",
+                            "part": "shadcn:text",
+                            "props": {
+                              "text": {
+                                "$item": "status"
+                              },
+                              "variant": "muted"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "products-empty",
+            "part": "shadcn:empty",
+            "props": {
+              "title": "No products match",
+              "description": "Clear a filter or widen the price range.",
+              "testId": "product-list-empty"
+            },
+            "when": {
+              "$eq": [
+                {
+                  "resource": "products-api.list",
+                  "select": "data.page.total"
+                },
+                0
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "products-pagination-bar",
+        "part": "shadcn:pagination",
+        "props": {
+          "testId": "products-pagination"
+        },
+        "bind": {
+          "page": {
+            "store": "products-filter",
+            "select": "pageIndex"
+          },
+          "pageSize": {
+            "store": "products-filter",
+            "select": "pageSize"
+          },
+          "total": {
+            "resource": "products-api.list",
+            "select": "data.page.total"
+          }
+        },
+        "on": {
+          "change": {
+            "steps": [
+              {
+                "effect": "product-actions",
+                "args": {
+                  "op": "setPage",
+                  "pageIndex": {
+                    "$event": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "products-new-dialog",
+        "part": "shadcn:dialog",
+        "props": {
+          "title": "Create new product",
+          "testId": "new-product-dialog"
+        },
+        "className": "max-w-2xl",
+        "bind": {
+          "open": {
+            "store": "dialog-state",
+            "select": "open"
+          }
+        },
+        "on": {
+          "openChange": {
+            "steps": [
+              {
+                "when": {
+                  "$eq": [
+                    {
+                      "$event": true
+                    },
+                    false
+                  ]
+                },
+                "effect": "product-actions",
+                "args": {
+                  "op": "closeDialog"
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "np-engine-switch",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "np-engine-rhf",
+                "part": "shadcn:button",
+                "props": {
+                  "label": "RHF + Zod",
+                  "size": "sm",
+                  "variant": "outline",
+                  "testId": "new-product-engine-rhf"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "product-actions",
+                        "args": {
+                          "op": "openDialog",
+                          "engine": "form-mini"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "np-engine-builtin",
+                "part": "shadcn:button",
+                "props": {
+                  "label": "Built-in + Valibot",
+                  "size": "sm",
+                  "variant": "outline",
+                  "testId": "new-product-engine-builtin"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "product-actions",
+                        "args": {
+                          "op": "openDialog",
+                          "engine": "builtin"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "np-form-rhf",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "3"
+            },
+            "when": {
+              "$eq": [
+                {
+                  "store": "dialog-state",
+                  "select": "engine"
+                },
+                "rhf"
+              ]
+            },
+            "form": {
+              "model": "new-product-zod",
+              "engine": "form-mini"
+            },
+            "children": [
+              {
+                "id": "np-form-rhf-hint",
+                "part": "shadcn:text",
+                "props": {
+                  "text": "Engine: react-hook-form + Zod (Standard Schema)",
+                  "variant": "muted"
+                }
+              },
+              {
+                "id": "np-form-rhf-body",
+                "part": "",
+                "fragment": "new-product-fields"
+              }
+            ]
+          },
+          {
+            "id": "np-form-builtin",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "3"
+            },
+            "when": {
+              "$eq": [
+                {
+                  "store": "dialog-state",
+                  "select": "engine"
+                },
+                "builtin"
+              ]
+            },
+            "form": {
+              "model": "new-product-valibot"
+            },
+            "children": [
+              {
+                "id": "np-form-builtin-hint",
+                "part": "shadcn:text",
+                "props": {
+                  "text": "Engine: built-in FormRuntime + Valibot (Standard Schema)",
+                  "variant": "muted"
+                }
+              },
+              {
+                "id": "np-form-builtin-body",
+                "part": "",
+                "fragment": "new-product-fields"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

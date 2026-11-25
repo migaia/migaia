@@ -1,0 +1,227 @@
+{
+  "id": "dashboard",
+  "route": "/dashboard",
+  "parent": "admin-layout",
+  "title": "Commerce Dashboard",
+  "root": {
+    "id": "dashboard-root",
+    "part": "shadcn:stack",
+    "props": { "direction": "column", "gap": "4", "testId": "dashboard-page" },
+    "children": [
+      {
+        "id": "dashboard-header",
+        "part": "shadcn:card",
+        "props": {
+          "title": "Commerce Operations Dashboard",
+          "description": "Live ahooks useRequest analytics wired directly to ECharts, Recharts, Lightweight Charts, and Vega-Lite.",
+          "contentClassName": "flex flex-wrap items-center justify-between gap-3"
+        },
+        "children": [
+          {
+            "id": "dashboard-kpis",
+            "part": "shadcn:stack",
+            "props": { "direction": "row", "wrap": true, "align": "center", "gap": "2" },
+            "children": [
+              {
+                "id": "kpi-revenue",
+                "part": "shadcn:badge",
+                "props": { "prefix": "Today:", "variant": "default", "testId": "kpi-revenue" },
+                "bind": {
+                  "text": {
+                    "resource": "dashboard-api.summary",
+                    "select": "data.revenueTodayLabel"
+                  }
+                }
+              },
+              {
+                "id": "kpi-orders-min",
+                "part": "shadcn:badge",
+                "props": {
+                  "prefix": "Velocity:",
+                  "variant": "secondary",
+                  "testId": "kpi-orders-min"
+                },
+                "bind": {
+                  "text": {
+                    "resource": "dashboard-api.summary",
+                    "select": "data.ordersPerMinLabel"
+                  }
+                }
+              },
+              {
+                "id": "kpi-active-carts",
+                "part": "shadcn:badge",
+                "props": { "prefix": "Carts:", "variant": "outline", "testId": "kpi-active-carts" },
+                "bind": {
+                  "text": { "resource": "dashboard-api.summary", "select": "data.activeCartsLabel" }
+                }
+              },
+              {
+                "id": "kpi-live-tick",
+                "part": "shadcn:badge",
+                "props": { "variant": "secondary", "testId": "kpi-live-tick" },
+                "bind": {
+                  "text": { "resource": "dashboard-api.summary", "select": "data.tickBadge" }
+                }
+              },
+              {
+                "id": "dash-hook-id",
+                "part": "shadcn:badge",
+                "hooks": [
+                  { "use": "hooks-react:id", "as": "dashId", "args": { "prefix": "dash" } }
+                ],
+                "props": { "prefix": "View ID:", "variant": "outline", "testId": "dash-hook-id" },
+                "bind": { "text": { "hook": "dashId", "field": "id" } }
+              }
+            ]
+          },
+          {
+            "id": "dashboard-actions",
+            "part": "shadcn:stack",
+            "props": { "direction": "row", "align": "center", "gap": "2" },
+            "children": [
+              {
+                "id": "dash-compact-indicator",
+                "part": "shadcn:switch",
+                "hooks": [
+                  {
+                    "use": "hooks-ahooks:use-boolean",
+                    "as": "compactMode",
+                    "args": { "initial": false }
+                  }
+                ],
+                "props": {
+                  "label": "Compact Hook",
+                  "disabled": true,
+                  "testId": "dash-hook-boolean"
+                },
+                "bind": { "checked": { "hook": "compactMode", "field": "value" } }
+              },
+              {
+                "id": "btn-dashboard-refresh",
+                "part": "shadcn:button",
+                "props": {
+                  "label": "Refresh Analytics",
+                  "variant": "outline",
+                  "size": "sm",
+                  "testId": "btn-dashboard-refresh"
+                },
+                "on": {
+                  "press": {
+                    "steps": [{ "resource": "dashboard-api.refresh" }]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dashboard-charts-row-1",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "wrap": true,
+          "gap": "4",
+          "className": "grid grid-cols-1 gap-4 lg:grid-cols-2"
+        },
+        "children": [
+          {
+            "id": "card-chart-echarts",
+            "part": "shadcn:card",
+            "props": {
+              "title": "Revenue & Orders Trend (ECharts)",
+              "description": "30-day GMV line and daily order volume bars."
+            },
+            "children": [
+              {
+                "id": "dashboard-echarts",
+                "part": "chart-echarts:chart",
+                "props": {
+                  "title": "Revenue Trend",
+                  "height": 260,
+                  "testId": "dashboard-chart-echarts"
+                },
+                "bind": {
+                  "option": { "resource": "dashboard-api.summary", "select": "data.echartsOption" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "card-chart-recharts",
+            "part": "shadcn:card",
+            "props": {
+              "title": "Category Revenue Share (Recharts)",
+              "description": "Revenue breakdown across active catalog departments."
+            },
+            "children": [
+              {
+                "id": "dashboard-recharts",
+                "part": "chart-recharts:chart",
+                "props": {
+                  "kind": "bar",
+                  "xKey": "name",
+                  "seriesKey": "revenue",
+                  "height": 260,
+                  "testId": "dashboard-chart-recharts"
+                },
+                "bind": {
+                  "data": { "resource": "dashboard-api.summary", "select": "data.rechartsData" }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dashboard-charts-row-2",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "wrap": true,
+          "gap": "4",
+          "className": "grid grid-cols-1 gap-4 lg:grid-cols-2"
+        },
+        "children": [
+          {
+            "id": "card-chart-lightweight",
+            "part": "shadcn:card",
+            "props": {
+              "title": "Flagship SKU Price History OHLC (Lightweight Charts)",
+              "description": "Daily open/high/low/close promotional price candles."
+            },
+            "children": [
+              {
+                "id": "dashboard-lightweight",
+                "part": "chart-lightweight:chart",
+                "props": { "height": 260, "testId": "dashboard-chart-lightweight" },
+                "bind": {
+                  "candles": { "resource": "dashboard-api.summary", "select": "data.candles" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "card-chart-vega",
+            "part": "shadcn:card",
+            "props": {
+              "title": "Warehouse × Week Stock Heatmap (Vega-Lite)",
+              "description": "Fulfillment hub capacity utilization over the last 6 weeks."
+            },
+            "children": [
+              {
+                "id": "dashboard-vega",
+                "part": "chart-vega:chart",
+                "props": { "height": 260, "testId": "dashboard-chart-vega" },
+                "bind": {
+                  "spec": { "resource": "dashboard-api.summary", "select": "data.vegaSpec" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

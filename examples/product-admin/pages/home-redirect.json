@@ -1,0 +1,11 @@
+{
+  "id": "home-redirect",
+  "route": "/",
+  "parent": "admin-layout",
+  "redirect": "/dashboard",
+  "root": {
+    "id": "home-redirect-placeholder",
+    "part": "shadcn:text",
+    "props": { "text": "Redirecting to Commerce Dashboard..." }
+  }
+}
