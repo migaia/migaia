@@ -1,3 +1,9 @@
-/** Public entry of the devtools plugin (development build). */
-export { devtoolsPlugin } from './plugin.ts'
-export type { IDevtools } from './panel.ts'
+/** Public entry of `@migaia/part-plugin-devtools`. */
+export {
+  devtoolsCodegenPlugin as devtoolsPlugin,
+  devtoolsCodegenPlugin,
+  type IDevMapEntry,
+  type IDevtoolsCodegenPluginOptions as IDevtoolsPluginOptions,
+  type IDevtoolsCodegenPluginOptions
+} from './codegen.ts'
+export * from './error-code.ts'

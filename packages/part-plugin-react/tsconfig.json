@@ -7,5 +7,5 @@
     "jsx": "react-jsx",
     "types": []
   },
-  "include": ["src", "../utils/types/host-globals.d.ts"]
+  "include": ["src", "types/node-builtins.d.ts", "../utils/types/host-globals.d.ts"]
 }

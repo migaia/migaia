@@ -20,6 +20,10 @@
       "types": "./dist/index.d.ts",
       "development": "./dist/index.js",
       "default": "./dist/noop.js"
+    },
+    "./codegen": {
+      "types": "./dist/codegen.d.ts",
+      "default": "./dist/codegen.js"
     }
   },
   "scripts": {
@@ -39,12 +43,12 @@
   "devDependencies": {
     "@migaia/part-plugin-react": "workspace:^",
     "@types/react": "^19.0.0",
-    "@vitest/browser": "4.1.10",
-    "@vitest/browser-playwright": "4.1.10",
+    "@vitest/browser": "4.1.12",
+    "@vitest/browser-playwright": "4.1.12",
     "playwright": "1.62.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^7.0.2",
-    "vitest": "4.1.10"
+    "vitest": "4.1.12"
   }
 }

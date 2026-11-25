@@ -2,7 +2,7 @@
   "name": "@migaia/part-plugin-react",
   "version": "0.0.1",
   "private": true,
-  "description": "React renderer plugin for part hosts: renders resolved trees and wraps existing React components as parts.",
+  "description": "React TSX codegen target plugin and minimal generated-code runtime hooks for PartHost.",
   "license": "MIT",
   "files": [
     "dist",
@@ -19,6 +19,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./codegen": {
+      "types": "./dist/codegen/index.d.ts",
+      "default": "./dist/codegen/index.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "default": "./dist/runtime/index.js"
     }
   },
   "scripts": {
@@ -30,12 +38,9 @@
     "test": "vitest run test"
   },
   "dependencies": {
-    "@migaia/part-contract": "workspace:^",
     "@migaia/part-host": "workspace:^",
-    "@migaia/part-plugin-dom": "workspace:^",
+    "@migaia/part-runtime": "workspace:^",
     "@migaia/plugin-host": "workspace:^",
-    "@migaia/reactive": "workspace:^",
-    "@migaia/store-react": "workspace:^",
     "@migaia/utils": "workspace:^"
   },
   "peerDependencies": {
@@ -43,17 +48,13 @@
     "react-dom": ">=19"
   },
   "devDependencies": {
-    "@migaia/part-layouts": "workspace:^",
-    "@radix-ui/react-dialog": "^1.1.0",
+    "@migaia/part-plugin-query-ahooks": "workspace:^",
+    "@migaia/part-plugin-query-tanstack": "workspace:^",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitest/browser": "4.1.10",
-    "@vitest/browser-playwright": "4.1.10",
-    "class-variance-authority": "^0.7.0",
-    "playwright": "1.62.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^7.0.2",
-    "vitest": "4.1.10"
+    "vitest": "4.1.12"
   }
 }
