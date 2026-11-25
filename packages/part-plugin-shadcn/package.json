@@ -11,7 +11,8 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./parts/*": { "types": "./dist/parts/*/index.d.ts", "default": "./dist/parts/*/index.js" }
+    "./parts/*": { "types": "./dist/parts/*/index.d.ts", "default": "./dist/parts/*/index.js" },
+    "./ui/*": { "types": "./dist/ui/*.d.ts", "default": "./dist/ui/*.js" }
   },
   "scripts": {
     "fmt": "oxfmt src test",

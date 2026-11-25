@@ -2,10 +2,11 @@
   "name": "@migaia/part-plugin-workbench",
   "version": "0.0.1",
   "private": true,
-  "description": "Editor and workshop interface for part hosts as metadata: two primitive parts, composition fragments, derives, single-step effects and the one command transport.",
+  "description": "Reusable workbench console parts and catalog command transport for Tianshu.",
   "license": "MIT",
   "files": [
     "dist",
+    "plugin.json",
     "README.md",
     "README.en.md",
     "USEGUIDE.md",
@@ -25,9 +26,9 @@
       "types": "./dist/runtime-entry.d.ts",
       "default": "./dist/runtime-entry.js"
     },
-    "./codegen": {
-      "types": "./dist/codegen.d.ts",
-      "default": "./dist/codegen.js"
+    "./parts/*": {
+      "types": "./dist/parts/*/index.d.ts",
+      "default": "./dist/parts/*/index.js"
     }
   },
   "scripts": {
@@ -36,31 +37,19 @@
     "typecheck": "bun check -p tsconfig.json",
     "typecheck:test": "bun check -p tsconfig.test.json",
     "lint": "oxlint src test",
-    "test": "vitest run"
+    "test": "vitest run test"
   },
   "dependencies": {
-    "@migaia/part-contract": "workspace:^",
-    "@migaia/part-host": "workspace:^",
-    "@migaia/part-layouts": "workspace:^",
-    "@migaia/part-plugin-dom": "workspace:^",
-    "@migaia/part-plugin-react": "workspace:^",
-    "@migaia/part-plugin-shadcn": "workspace:^",
-    "@migaia/part-plugin-studio": "workspace:^",
-    "@migaia/plugin-host": "workspace:^",
-    "@migaia/utils": "workspace:^"
+    "@migaia/part-host": "workspace:^"
   },
   "peerDependencies": {
     "react": ">=19",
     "react-dom": ">=19"
   },
   "devDependencies": {
-    "@migaia/part-plugin-router": "workspace:^",
     "@types/node": "24.13.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitest/browser": "4.1.12",
-    "@vitest/browser-playwright": "4.1.12",
-    "playwright": "1.62.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^7.0.2",

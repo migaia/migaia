@@ -2,10 +2,11 @@
   "name": "@migaia/part-plugin-studio",
   "version": "0.0.1",
   "private": true,
-  "description": "In-site editor and editor-side studio for part hosts: layer forms, structure operations, drafts, drag-and-drop hits and the part.studio canvas sync protocol.",
+  "description": "Reusable Studio parts, DraftWriter, EditHistory, and JSON5 formatter for Tianshu editors.",
   "license": "MIT",
   "files": [
     "dist",
+    "plugin.json",
     "README.md",
     "README.en.md",
     "USEGUIDE.md",
@@ -25,9 +26,9 @@
       "types": "./dist/runtime-entry.d.ts",
       "default": "./dist/runtime-entry.js"
     },
-    "./codegen": {
-      "types": "./dist/codegen.d.ts",
-      "default": "./dist/codegen.js"
+    "./parts/*": {
+      "types": "./dist/parts/*/index.d.ts",
+      "default": "./dist/parts/*/index.js"
     }
   },
   "scripts": {
@@ -40,14 +41,7 @@
   },
   "dependencies": {
     "@migaia/part-contract": "workspace:^",
-    "@migaia/part-host": "workspace:^",
-    "@migaia/part-plugin-dom": "workspace:^",
-    "@migaia/part-plugin-react": "workspace:^",
-    "@migaia/plugin-host": "workspace:^",
-    "@migaia/rpc-host": "workspace:^",
-    "@migaia/rpc-plugin-browser": "workspace:^",
-    "@migaia/store-react": "workspace:^",
-    "@migaia/utils": "workspace:^"
+    "@migaia/part-host": "workspace:^"
   },
   "peerDependencies": {
     "react": ">=19",
@@ -56,9 +50,6 @@
   "devDependencies": {
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitest/browser": "4.1.12",
-    "@vitest/browser-playwright": "4.1.12",
-    "playwright": "1.62.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^7.0.2",

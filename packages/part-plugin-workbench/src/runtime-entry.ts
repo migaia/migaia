@@ -1,39 +1,33 @@
 /**
- * Browser-safe runtime entry of `@migaia/part-plugin-workbench`: pure React workbench components,
- * `initialWorkbenchSession`, `runWorkbenchCommand`, and error identity with zero
- * `@migaia/part-host` or Node-only imports.
+ * Browser-safe runtime entry of `@migaia/part-plugin-workbench`: reusable workbench parts, session
+ * state, command transport, and error identity.
  */
+export { ERROR_SOURCE, PartWorkbenchErrorCode, type IPartWorkbenchErrorCode } from './error-code.ts'
 export {
   WorkbenchAuditTable,
-  WorkbenchCommandBar,
-  WorkbenchLibraryBrowser,
-  WorkbenchMemberList,
-  WorkbenchReleasePipeline,
-  type IWorkbenchAttrs,
   type IWorkbenchAuditEntry,
-  type IWorkbenchAuditTableProps,
-  type IWorkbenchBaseProps,
-  type IWorkbenchChangeRoleEvent,
+  type IWorkbenchAuditTableProps
+} from './parts/audit-table/index.tsx'
+export {
+  WorkbenchCommandBar,
   type IWorkbenchCommandBarProps,
-  type IWorkbenchCommandItem,
-  type IWorkbenchCreateMaterialEvent,
-  type IWorkbenchInspectEntryEvent,
-  type IWorkbenchInviteMemberEvent,
+  type IWorkbenchCommandItem
+} from './parts/command-bar/index.tsx'
+export {
+  WorkbenchLibraryBrowser,
   type IWorkbenchLibraryBrowserProps,
-  type IWorkbenchLibraryItem,
-  type IWorkbenchLoadMoreEvent,
-  type IWorkbenchMaterialItem,
+  type IWorkbenchMaterialItem
+} from './parts/library-browser/index.tsx'
+export {
+  WorkbenchMemberList,
   type IWorkbenchMemberItem,
-  type IWorkbenchMemberListProps,
-  type IWorkbenchReleaseActionEvent,
+  type IWorkbenchMemberListProps
+} from './parts/member-list/index.tsx'
+export {
+  WorkbenchReleasePipeline,
   type IWorkbenchReleaseChannel,
-  type IWorkbenchReleasePipelineProps,
-  type IWorkbenchRemoveMemberEvent,
-  type IWorkbenchRunCommandEvent,
-  type IWorkbenchSelectLibraryEvent,
-  type IWorkbenchSelectMaterialEvent,
-  type IWorkbenchSwitchScopeEvent
-} from './components.tsx'
+  type IWorkbenchReleasePipelineProps
+} from './parts/release-pipeline/index.tsx'
 export {
   initialWorkbenchSession,
   runWorkbenchCommand,
@@ -42,4 +36,3 @@ export {
   type IWorkbenchCommandResponse,
   type IWorkbenchSessionState
 } from './runtime.ts'
-export { ERROR_SOURCE, PartWorkbenchErrorCode, type IPartWorkbenchErrorCode } from './error-code.ts'
