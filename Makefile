@@ -13,10 +13,10 @@ STORE_RELEASE_PACKAGES := wasm store-light store-keyed store-shared store-ssr st
 PUBLISHABLE_PACKAGES := $(RELEASE_PACKAGES) $(STORE_RELEASE_PACKAGES)
 # Part platform packages are not released yet, but full and affected CI still gate them
 # like release packages (format, lint, types, coverage-captured tests, build freshness).
-PART_PACKAGES := part-contract part-host part-layouts part-plugin-dom part-plugin-react part-plugin-remote part-plugin-devtools partom-cli
+PART_PACKAGES := part-contract part-runtime part-host part-layouts part-plugin-dom part-plugin-react part-plugin-devtools part-plugin-router part-plugin-chart part-plugin-graphics part-plugin-studio partom-cli
 # Applications under apps/ are never built or released; CI runs their format, lint, type and
 # test scripts after the package pool drains.
-CI_APPS := part-catalog part-editor
+CI_APPS := part-catalog part-editor part-console
 # Library families with their own CI. Each covers the family's packages and apps plus their
 # workspace dependency closure; scripts/ci-run.mjs owns the prefixes.
 CI_FAMILIES := storage rpc log part
