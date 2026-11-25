@@ -1,0 +1,7 @@
+{
+  "name": "router-react-router",
+  "entry": "./dist/plugin.js",
+  "plugins": [
+    "router"
+  ]
+}

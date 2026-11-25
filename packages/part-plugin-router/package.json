@@ -2,33 +2,18 @@
   "name": "@migaia/part-plugin-router",
   "version": "0.0.1",
   "private": true,
-  "description": "Router plugin for part hosts: the router state store, router-outlet and router-link parts.",
+  "description": "Engine-neutral router codegen emitter, context/extras runtime, and router:link / router:outlet parts for Tianshu.",
   "license": "MIT",
-  "files": [
-    "dist",
-    "README.md",
-    "README.en.md",
-    "USEGUIDE.md",
-    "USEGUIDE.en.md"
-  ],
+  "files": ["dist", "plugin.json", "README.md", "README.en.md", "USEGUIDE.md", "USEGUIDE.en.md"],
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "browser": "./dist/runtime.js",
-      "default": "./dist/index.js"
-    },
-    "./runtime": {
-      "types": "./dist/runtime.d.ts",
-      "default": "./dist/runtime.js"
-    },
-    "./codegen": {
-      "types": "./dist/codegen.d.ts",
-      "default": "./dist/codegen.js"
-    }
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./runtime": { "types": "./dist/runtime.d.ts", "default": "./dist/runtime.js" },
+    "./parts/link": { "types": "./dist/parts/link/index.d.ts", "default": "./dist/parts/link/index.js" },
+    "./parts/outlet": { "types": "./dist/parts/outlet/index.d.ts", "default": "./dist/parts/outlet/index.js" }
   },
   "scripts": {
     "fmt": "oxfmt src test",
@@ -39,24 +24,15 @@
     "test": "vitest run test"
   },
   "dependencies": {
-    "@migaia/part-contract": "workspace:^",
     "@migaia/part-host": "workspace:^",
-    "@migaia/part-plugin-react": "workspace:^",
-    "@migaia/plugin-host": "workspace:^",
-    "@migaia/store-react": "workspace:^",
-    "@migaia/utils": "workspace:^"
-  },
-  "peerDependencies": {
-    "react": ">=19",
-    "react-dom": ">=19"
-  },
-  "devDependencies": {
     "@migaia/part-plugin-dom": "workspace:^",
+    "@migaia/part-plugin-react": "workspace:^",
+    "@migaia/part-runtime": "workspace:^"
+  },
+  "peerDependencies": { "react": ">=19", "react-dom": ">=19" },
+  "devDependencies": {
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitest/browser": "4.1.12",
-    "@vitest/browser-playwright": "4.1.12",
-    "playwright": "1.62.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^7.0.2",

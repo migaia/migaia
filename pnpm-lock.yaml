@@ -1104,43 +1104,25 @@ importers:
 
   packages/part-plugin-router:
     dependencies:
-      '@migaia/part-contract':
-        specifier: workspace:^
-        version: link:../part-contract
       '@migaia/part-host':
         specifier: workspace:^
         version: link:../part-host
-      '@migaia/part-plugin-react':
-        specifier: workspace:^
-        version: link:../part-plugin-react
-      '@migaia/plugin-host':
-        specifier: workspace:^
-        version: link:../plugin-host
-      '@migaia/store-react':
-        specifier: workspace:^
-        version: link:../store-react
-      '@migaia/utils':
-        specifier: workspace:^
-        version: link:../utils
-    devDependencies:
       '@migaia/part-plugin-dom':
         specifier: workspace:^
         version: link:../part-plugin-dom
+      '@migaia/part-plugin-react':
+        specifier: workspace:^
+        version: link:../part-plugin-react
+      '@migaia/part-runtime':
+        specifier: workspace:^
+        version: link:../part-runtime
+    devDependencies:
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.18
       '@types/react-dom':
         specifier: ^19.0.0
         version: 19.2.4(@types/react@19.2.18)
-      '@vitest/browser':
-        specifier: 4.1.12
-        version: 4.1.12(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.0))(vitest@4.1.12)
-      '@vitest/browser-playwright':
-        specifier: 4.1.12
-        version: 4.1.12(playwright@1.62.1)(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.0))(vitest@4.1.12)
-      playwright:
-        specifier: 1.62.1
-        version: 1.62.1
       react:
         specifier: ^19.0.0
         version: 19.2.7
@@ -1156,43 +1138,25 @@ importers:
 
   packages/part-plugin-router-react-router:
     dependencies:
-      '@migaia/part-contract':
-        specifier: workspace:^
-        version: link:../part-contract
       '@migaia/part-host':
         specifier: workspace:^
         version: link:../part-host
-      '@migaia/part-plugin-router':
-        specifier: workspace:^
-        version: link:../part-plugin-router
-      '@migaia/utils':
-        specifier: workspace:^
-        version: link:../utils
-    devDependencies:
-      '@migaia/part-plugin-dom':
-        specifier: workspace:^
-        version: link:../part-plugin-dom
       '@migaia/part-plugin-react':
         specifier: workspace:^
         version: link:../part-plugin-react
-      '@migaia/plugin-host':
+      '@migaia/part-plugin-router':
         specifier: workspace:^
-        version: link:../plugin-host
+        version: link:../part-plugin-router
+      '@migaia/part-runtime':
+        specifier: workspace:^
+        version: link:../part-runtime
+    devDependencies:
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.18
       '@types/react-dom':
         specifier: ^19.0.0
         version: 19.2.4(@types/react@19.2.18)
-      '@vitest/browser':
-        specifier: 4.1.12
-        version: 4.1.12(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.0))(vitest@4.1.12)
-      '@vitest/browser-playwright':
-        specifier: 4.1.12
-        version: 4.1.12(playwright@1.62.1)(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.0))(vitest@4.1.12)
-      playwright:
-        specifier: 1.62.1
-        version: 1.62.1
       react:
         specifier: ^19.0.0
         version: 19.2.7
@@ -1211,46 +1175,28 @@ importers:
 
   packages/part-plugin-router-tanstack:
     dependencies:
-      '@migaia/part-contract':
-        specifier: workspace:^
-        version: link:../part-contract
       '@migaia/part-host':
         specifier: workspace:^
         version: link:../part-host
+      '@migaia/part-plugin-react':
+        specifier: workspace:^
+        version: link:../part-plugin-react
       '@migaia/part-plugin-router':
         specifier: workspace:^
         version: link:../part-plugin-router
-      '@migaia/utils':
+      '@migaia/part-runtime':
         specifier: workspace:^
-        version: link:../utils
+        version: link:../part-runtime
       '@tanstack/react-router':
         specifier: 1.170.46
         version: 1.170.46(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
     devDependencies:
-      '@migaia/part-plugin-dom':
-        specifier: workspace:^
-        version: link:../part-plugin-dom
-      '@migaia/part-plugin-react':
-        specifier: workspace:^
-        version: link:../part-plugin-react
-      '@migaia/plugin-host':
-        specifier: workspace:^
-        version: link:../plugin-host
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.18
       '@types/react-dom':
         specifier: ^19.0.0
         version: 19.2.4(@types/react@19.2.18)
-      '@vitest/browser':
-        specifier: 4.1.12
-        version: 4.1.12(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.0))(vitest@4.1.12)
-      '@vitest/browser-playwright':
-        specifier: 4.1.12
-        version: 4.1.12(playwright@1.62.1)(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.0))(vitest@4.1.12)
-      playwright:
-        specifier: 1.62.1
-        version: 1.62.1
       react:
         specifier: ^19.0.0
         version: 19.2.7

@@ -1,0 +1,5 @@
+{
+  "name": "router",
+  "entry": "./dist/plugin.js",
+  "partsDir": "./src/parts"
+}
