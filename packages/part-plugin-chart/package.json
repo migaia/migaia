@@ -2,53 +2,19 @@
   "name": "@migaia/part-plugin-chart",
   "version": "0.0.1",
   "private": true,
-  "description": "Chart parts for part hosts: shared chart helpers and one plugin per chart library (ECharts, Vega-Lite, Lightweight Charts, Recharts).",
+  "description": "Chart adapter subpaths (ECharts, Lightweight Charts, Recharts, Vega-Lite) for Tianshu.",
   "license": "MIT",
-  "files": [
-    "dist",
-    "README.md",
-    "README.en.md",
-    "USEGUIDE.md",
-    "USEGUIDE.en.md"
-  ],
+  "files": ["dist", "README.md", "README.en.md", "USEGUIDE.md", "USEGUIDE.en.md"],
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "browser": "./dist/runtime-entry.js",
-      "default": "./dist/index.js"
-    },
-    "./runtime": {
-      "types": "./dist/runtime-entry.d.ts",
-      "default": "./dist/runtime-entry.js"
-    },
-    "./codegen": {
-      "types": "./dist/codegen.d.ts",
-      "default": "./dist/codegen.js"
-    },
-    "./echarts": {
-      "types": "./dist/echarts.d.ts",
-      "browser": "./dist/echarts-runtime.js",
-      "default": "./dist/echarts.js"
-    },
-    "./vega": {
-      "types": "./dist/vega.d.ts",
-      "browser": "./dist/vega-runtime.js",
-      "default": "./dist/vega.js"
-    },
-    "./lightweight": {
-      "types": "./dist/lightweight.d.ts",
-      "browser": "./dist/lightweight-runtime.js",
-      "default": "./dist/lightweight.js"
-    },
-    "./recharts": {
-      "types": "./dist/recharts.d.ts",
-      "browser": "./dist/recharts-runtime.js",
-      "default": "./dist/recharts.js"
-    }
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./echarts": { "types": "./dist/echarts/index.d.ts", "default": "./dist/echarts/index.js" },
+    "./lightweight": { "types": "./dist/lightweight/index.d.ts", "default": "./dist/lightweight/index.js" },
+    "./recharts": { "types": "./dist/recharts/index.d.ts", "default": "./dist/recharts/index.js" },
+    "./vega": { "types": "./dist/vega/index.d.ts", "default": "./dist/vega/index.js" }
   },
   "scripts": {
     "fmt": "oxfmt src test",
@@ -59,12 +25,8 @@
     "test": "vitest run test"
   },
   "dependencies": {
-    "@migaia/part-contract": "workspace:^",
     "@migaia/part-host": "workspace:^",
-    "@migaia/part-plugin-dom": "workspace:^",
-    "@migaia/part-plugin-react": "workspace:^",
-    "@migaia/plugin-host": "workspace:^",
-    "@migaia/utils": "workspace:^"
+    "@migaia/part-runtime": "workspace:^"
   },
   "peerDependencies": {
     "react": ">=19",
@@ -77,40 +39,25 @@
     "recharts": "^3.11.0"
   },
   "peerDependenciesMeta": {
-    "echarts": {
-      "optional": true
-    },
-    "vega": {
-      "optional": true
-    },
-    "vega-lite": {
-      "optional": true
-    },
-    "vega-embed": {
-      "optional": true
-    },
-    "lightweight-charts": {
-      "optional": true
-    },
-    "recharts": {
-      "optional": true
-    }
+    "echarts": { "optional": true },
+    "vega": { "optional": true },
+    "vega-lite": { "optional": true },
+    "vega-embed": { "optional": true },
+    "lightweight-charts": { "optional": true },
+    "recharts": { "optional": true }
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitest/browser": "4.1.12",
-    "@vitest/browser-playwright": "4.1.12",
-    "echarts": "^6.1.0",
-    "lightweight-charts": "^5.3.0",
-    "playwright": "1.62.1",
+    "echarts": "6.1.0",
+    "lightweight-charts": "5.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "recharts": "^3.11.0",
+    "recharts": "3.11.0",
     "typescript": "^7.0.2",
-    "vega": "^6.4.0",
-    "vega-embed": "^7.4.0",
-    "vega-lite": "^6.5.0",
+    "vega": "6.4.0",
+    "vega-embed": "7.4.0",
+    "vega-lite": "6.5.0",
     "vitest": "4.1.12"
   }
 }

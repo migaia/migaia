@@ -1,28 +1,59 @@
-/** Stable error domain owned by this code table; it names the graphics parts. */
-export const ERROR_SOURCE = 'part.graphics'
+/**
+ * Graphics plugin error codes (`part.graphics`): shader compilation/link failures, WebGL context
+ * unavailability or loss, 2D draw exceptions, and Three.js lazy load failures.
+ */
+import { reportError, type ICodedError } from '@migaia/part-runtime'
 
-/** The single declaration site for `part.graphics` error codes. Code values are public API. */
-export const PartGraphicsErrorCode = {
+/** Registered error-domain name for the graphics plugin. */
+export const ERROR_SOURCE = 'part.graphics' as const
+/** Alias for `ERROR_SOURCE`. */
+export const GRAPHICS_ERROR_SOURCE = ERROR_SOURCE
+
+/** Semantic error codes emitted by `graphics:*` parts. */
+export const GraphicsErrorCode = {
+  /** Fragment or vertex shader failed to compile or link. */
+  SHADER_FAILED: 'GRAPHICS_SHADER_FAILED',
+  /** Browser denied or could not allocate a WebGL/WebGL2 context. */
+  CONTEXT_UNAVAILABLE: 'GRAPHICS_CONTEXT_UNAVAILABLE',
+  /** Active WebGL rendering context was lost. */
+  CONTEXT_LOST: 'GRAPHICS_CONTEXT_LOST',
+  /** Frame rendering threw an unexpected exception. */
+  DRAW_FAILED: 'GRAPHICS_DRAW_FAILED',
+  /** Lazy loading or initializing Three.js failed. */
+  THREE_LOAD_FAILED: 'GRAPHICS_THREE_LOAD_FAILED',
   /**
-   * A shader failed to compile or link (the message carries the info log with line numbers), or a
-   * `u_*` prop names a uniform the shader does not declare. Reported once; the node shows its error
-   * state, or ignores the unknown uniform.
+   * `graphics:three-scene` received a `mesh` it cannot render (e.g. a legacy scan format); thrown
+   * during render so the nearest node `boundary` shows its fallback. Pick a supported mesh to
+   * recover.
    */
-  shaderFailed: 'GRAPHICS_SHADER_FAILED',
-  /** The WebGL context was lost; the shader rebuilds its program when the context is restored. */
-  contextLost: 'GRAPHICS_CONTEXT_LOST',
-  /**
-   * The browser gave no WebGL2 context for a shader canvas (no WebGL2 support, or the page reached
-   * its context limit). Reported once; the node shows its error state until its fragment changes.
-   */
-  contextUnavailable: 'GRAPHICS_CONTEXT_UNAVAILABLE',
-  /**
-   * A `useCanvas` draw (or `useSceneFrame` render) threw. Reported once; animation stops until the
-   * deps change.
-   */
-  drawFailed: 'GRAPHICS_DRAW_FAILED'
+  UNSUPPORTED_MESH: 'GRAPHICS_UNSUPPORTED_MESH'
 } as const
 
-/** Value union of every `part.graphics` error code. */
-export type IPartGraphicsErrorCode =
-  (typeof PartGraphicsErrorCode)[keyof typeof PartGraphicsErrorCode]
+/** Union of all graphics plugin error code keys. */
+export type GraphicsErrorCode = keyof typeof GraphicsErrorCode
+
+/**
+ * Creates a coded native Error tagged with `GRAPHICS_ERROR_SOURCE` and the semantic code value,
+ * preserving the original failure on `cause`.
+ */
+export function createGraphicsError(
+  code: GraphicsErrorCode,
+  message: string,
+  cause?: unknown
+): ICodedError {
+  /** Native Error instance with optional cause chain preserved. */
+  const error = cause === undefined ? new Error(message) : new Error(message, { cause })
+  return Object.assign(error, { source: GRAPHICS_ERROR_SOURCE, code: GraphicsErrorCode[code] })
+}
+
+/** Creates and reports a coded graphics error through the core runtime error channel. */
+export function reportGraphicsError(
+  code: GraphicsErrorCode,
+  message: string,
+  cause?: unknown
+): ICodedError {
+  /** Coded error reported to listeners and returned to caller. */
+  const coded = createGraphicsError(code, message, cause)
+  reportError(coded)
+  return coded
+}

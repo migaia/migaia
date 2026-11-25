@@ -1,28 +1,32 @@
-/**
- * Public entry of `@migaia/part-layouts`: configurable layout primitives plugin (`layout:*`), pure
- * React layout components, and error identity.
- */
+/** Public barrel for the Layouts & Regions plugin (`plugins/layout/index.ts`). */
 export {
-  layoutsCodegenPlugin as layoutsPlugin,
-  layoutsCodegenPlugin,
-  type ILayoutsCodegenPluginOptions as ILayoutsPluginOptions,
-  type ILayoutsCodegenPluginOptions
-} from './codegen.ts'
+  LayoutContext,
+  useLayoutController,
+  useLayoutSnapshot,
+  useOptionalLayoutController
+} from './context.ts'
 export {
-  FreeCanvas,
-  LayoutGrid,
-  LayoutShell,
-  LayoutSidebar,
-  LayoutSplit,
-  LayoutStack,
-  PartLayoutsErrorCode,
-  type IFreeCanvasProps,
-  type ILayoutAttrs,
-  type ILayoutBaseProps,
-  type ILayoutGridProps,
-  type ILayoutShellProps,
-  type ILayoutSidebarProps,
-  type ILayoutSplitProps,
-  type ILayoutStackProps,
-  type IPartLayoutsErrorCode
-} from './runtime-entry.ts'
+  SplitterDragSession,
+  type ISplitterResizeDetail,
+  type ISplitterResizeHandler
+} from './drag.ts'
+export {
+  createLayoutController,
+  createLayoutError,
+  DEFAULT_ASIDE_WIDTH,
+  DEFAULT_MAX_SIDEBAR_WIDTH,
+  DEFAULT_MIN_SIDEBAR_WIDTH,
+  DEFAULT_SIDEBAR_WIDTH,
+  LAYOUT_ERROR_SOURCE,
+  LAYOUT_REGION_ORDER,
+  LAYOUT_STORAGE_PREFIX,
+  LayoutController,
+  LayoutErrorCode,
+  LayoutRegionId,
+  LayoutStore,
+  RegionFocusKeyListener,
+  storageKeyForLayout,
+  type ILayoutControllerOptions,
+  type ILayoutSnapshot,
+  type IPersistedLayoutState
+} from './runtime.ts'

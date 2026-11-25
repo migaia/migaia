@@ -2,33 +2,18 @@
   "name": "@migaia/part-layouts",
   "version": "0.0.1",
   "private": true,
-  "description": "Runtime-neutral defineLayout and built-in page layouts for the part platform.",
+  "description": "Layout grid, region, and resizable splitter parts for Tianshu.",
   "license": "MIT",
-  "files": [
-    "dist",
-    "README.md",
-    "README.en.md",
-    "USEGUIDE.md",
-    "USEGUIDE.en.md"
-  ],
+  "files": ["dist", "plugin.json", "README.md", "README.en.md", "USEGUIDE.md", "USEGUIDE.en.md"],
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "browser": "./dist/runtime-entry.js",
-      "default": "./dist/index.js"
-    },
-    "./runtime": {
-      "types": "./dist/runtime-entry.d.ts",
-      "default": "./dist/runtime-entry.js"
-    },
-    "./codegen": {
-      "types": "./dist/codegen.d.ts",
-      "default": "./dist/codegen.js"
-    }
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./parts/region": { "types": "./dist/parts/region/index.d.ts", "default": "./dist/parts/region/index.js" },
+    "./parts/shell-grid": { "types": "./dist/parts/shell-grid/index.d.ts", "default": "./dist/parts/shell-grid/index.js" },
+    "./parts/splitter": { "types": "./dist/parts/splitter/index.d.ts", "default": "./dist/parts/splitter/index.js" }
   },
   "scripts": {
     "fmt": "oxfmt src test",
@@ -36,23 +21,16 @@
     "typecheck": "bun check -p tsconfig.json",
     "typecheck:test": "bun check -p tsconfig.test.json",
     "lint": "oxlint src test",
-    "test": "vitest run"
+    "test": "vitest run test"
   },
   "dependencies": {
-    "@migaia/part-contract": "workspace:^",
-    "@migaia/part-host": "workspace:^"
+    "@migaia/part-host": "workspace:^",
+    "@migaia/part-runtime": "workspace:^"
   },
-  "peerDependencies": {
-    "react": ">=19",
-    "react-dom": ">=19"
-  },
+  "peerDependencies": { "react": ">=19", "react-dom": ">=19" },
   "devDependencies": {
-    "@types/node": "24.13.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitest/browser": "4.1.12",
-    "@vitest/browser-playwright": "4.1.12",
-    "playwright": "1.62.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^7.0.2",
