@@ -1,10 +1,20 @@
 #!/usr/bin/env bun
 import { ExitCode, PARTOM_VERSION, failureExit, parseArgs } from './args.ts'
-import { codegenCommand, graphCommand } from './codegen/command.ts'
+import {
+  checkCommand,
+  codegenCommand,
+  editCommand,
+  extractCommand,
+  graphCommand,
+  initCommand,
+  mcpCommand,
+  presetCommand,
+  skillGenCommand,
+  usageCommand
+} from './codegen/command.ts'
 import { PartCliErrorCode } from './error-code.ts'
 import { createPartCliError, PartCliText } from './errors.ts'
 import { importCommand } from './import/command.ts'
-import { skillCommand } from './skill/command.ts'
 import {
   doctorCommand,
   promoteCommand,
@@ -15,8 +25,9 @@ import {
 } from './sync/command.ts'
 
 /**
- * Dispatches `partom` CLI commands (`graph`, `codegen`, `doctor`, `pull`, `push`, `publish`,
- * `promote`, `rollback`, `import`, `skill`).
+ * Dispatches `partom` CLI commands (`generate`, `codegen`, `check`, `graph`, `usage`, `edit`,
+ * `extract`, `mcp`, `skill`, `init`, `preset`, `doctor`, `pull`, `push`, `publish`, `promote`,
+ * `rollback`, `import`).
  */
 export async function main(argv: readonly string[]): Promise<number> {
   /** Parsed CLI arguments. */
@@ -28,8 +39,16 @@ export async function main(argv: readonly string[]): Promise<number> {
     }
     /** Subcommand name. */
     const command = args.positional[0]
+    if (command === 'generate' || command === 'codegen') return await codegenCommand(args)
+    if (command === 'check') return await checkCommand(args)
     if (command === 'graph') return await graphCommand(args)
-    if (command === 'codegen') return await codegenCommand(args)
+    if (command === 'usage') return await usageCommand(args)
+    if (command === 'edit') return editCommand(args)
+    if (command === 'extract') return extractCommand(args)
+    if (command === 'mcp') return await mcpCommand(args)
+    if (command === 'skill') return await skillGenCommand(args)
+    if (command === 'init') return initCommand(args)
+    if (command === 'preset') return presetCommand(args)
     if (command === 'doctor') return await doctorCommand(args)
     if (command === 'pull') return await pullCommand(args)
     if (command === 'push') return await pushCommand(args)
@@ -37,7 +56,6 @@ export async function main(argv: readonly string[]): Promise<number> {
     if (command === 'promote') return await promoteCommand(args)
     if (command === 'rollback') return await rollbackCommand(args)
     if (command === 'import') return importCommand(args)
-    if (command === 'skill') return skillCommand(args)
     throw createPartCliError(PartCliErrorCode.usageInvalid, PartCliText.usage)
   } catch (error) {
     return failureExit(error)

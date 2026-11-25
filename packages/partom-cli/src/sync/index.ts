@@ -10,9 +10,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { createPartHost, type ICodegenFinding, type IPartHostPlugin } from '@migaia/part-host'
-import { domPlugin } from '@migaia/part-plugin-dom'
-import { reactPlugin } from '@migaia/part-plugin-react'
+import { buildGraph, checkProject, scanProject, type IFinding } from '@migaia/part-host'
 
 /** Project manifest read from `part.project.json`. */
 export type IProjectManifest = {
@@ -360,12 +358,13 @@ export async function syncPull(options: {
     /** Lockfile path. */
     const lockPath = join(root, 'part.libs.lock.json')
     if (existsSync(lockPath)) {
-      /** Parsed library lockfile. */
+      /** Parsed library lockfile (canonical `version: 1` `libraries` map). */
       const lock = JSON.parse(readFileSync(lockPath, 'utf8')) as {
-        libs?: Record<string, { readonly ref: string; rev: number }>
+        version?: number
+        libraries?: Record<string, { readonly ref?: string; rev?: number; path?: string }>
       }
-      if (lock.libs) {
-        for (const [libId, entry] of Object.entries(lock.libs)) {
+      if (lock.libraries) {
+        for (const [libId, entry] of Object.entries(lock.libraries)) {
           if (entry.ref !== 'latest') continue
           /** Latest available revision from catalog. */
           const latest = await options.transport.resolveLibraryLatest(libId)
@@ -400,7 +399,7 @@ export type ISyncPushResult =
   | {
       readonly ok: false
       readonly reason: 'check-failed'
-      readonly findings: readonly ICodegenFinding[]
+      readonly findings: readonly IFinding[]
     }
   | {
       readonly ok: false
@@ -418,30 +417,21 @@ export async function syncPush(options: {
   readonly transport: ISyncTransport
   readonly dryRun?: boolean
   readonly paths?: readonly string[]
-  readonly plugins?: readonly IPartHostPlugin[]
 }): Promise<ISyncPushResult> {
   /** Located project root and manifest. */
   const { root, manifest } = findProjectDir(options.cwd)
-  /** Unified PartHost running mandatory pre-push contract checks. */
-  const host = await createPartHost({
-    plugins: options.plugins ?? [domPlugin(), reactPlugin()]
-  })
-  try {
-    /** Scanned project & capability graph. */
-    const project = host.scan(root)
-    const graph = host.graph(project)
-    /** Combined graph and AST/plugin contract findings. */
-    const findings: ICodegenFinding[] = [
-      ...graph.problems.map((message) => ({ level: 'error' as const, path: root, message })),
-      ...host.check(project, graph)
-    ]
-    /** Blocking errors. */
-    const errors = findings.filter((f) => f.level === 'error')
-    if (errors.length > 0) {
-      return { ok: false, reason: 'check-failed', findings: errors }
-    }
-  } finally {
-    await host.dispose()
+  /** Scanned project & capability graph. */
+  const project = await scanProject(root)
+  const graph = buildGraph(project)
+  /** Combined graph and AST/plugin contract findings. */
+  const findings: IFinding[] = [
+    ...graph.problems.map((message) => ({ level: 'error' as const, path: root, message })),
+    ...checkProject(project)
+  ]
+  /** Blocking errors. */
+  const errors = findings.filter((f) => f.level === 'error')
+  if (errors.length > 0) {
+    return { ok: false, reason: 'check-failed', findings: errors }
   }
 
   /** Local sync state and working files. */

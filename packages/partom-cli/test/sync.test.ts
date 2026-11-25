@@ -191,7 +191,7 @@ describe('Batch D2 partom sync (pull, push, 3-way merge, --upstream, --update-li
     expect(server.rev).toBe(0)
   })
 
-  it('A2, A4, A6, A12: handles push -> conflict -> 3-way pull merge, --upstream, --update-libs, and publish/promote/rollback', async () => {
+  it('handles push -> conflict -> 3-way pull merge, --upstream, --update-libs, and publish/promote/rollback', async () => {
     /** Shared server and two local checkouts (`alice`, `bob`). */
     const server = new MemorySyncServer()
     server.seedFile(
@@ -200,15 +200,21 @@ describe('Batch D2 partom sync (pull, push, 3-way merge, --upstream, --update-li
     )
     server.seedFile(
       'pages/home.json',
-      JSON.stringify(
-        { id: 'home', title: 'Orders', root: { id: 'r', part: 'layout:shell' } },
-        null,
-        2
-      )
+      JSON.stringify({ id: 'home', title: 'Orders', root: { id: 'r', part: 'shell' } }, null, 2)
+    )
+    /** Temporary library project folder referenced by `part.libs.lock.json`. */
+    const libDir = makeDir('partom-lib-')
+    writeFileSync(
+      join(libDir, 'part.project.json'),
+      JSON.stringify({ org: 'acme', project: 'ui', library: true })
     )
     server.seedFile(
       'part.libs.lock.json',
-      JSON.stringify({ libs: { 'acme/ui': { ref: 'latest', rev: 1 } } }, null, 2)
+      JSON.stringify(
+        { version: 1, libraries: { 'acme/ui': { path: libDir, ref: 'latest', rev: 1 } } },
+        null,
+        2
+      )
     )
 
     const aliceDir = makeDir('partom-alice-')
@@ -225,42 +231,35 @@ describe('Batch D2 partom sync (pull, push, 3-way merge, --upstream, --update-li
     await syncPull({ cwd: aliceDir, transport: server })
     await syncPull({ cwd: bobDir, transport: server })
 
-    // Alice edits `title` and pushes rev 3 -> 4
+    // Alice edits `title` while `shell` part is still missing -> check-failed
     writeFileSync(
       join(aliceDir, 'pages/home.json'),
-      JSON.stringify(
-        { id: 'home', title: 'Orders v2', root: { id: 'r', part: 'layout:shell' } },
-        null,
-        2
-      )
+      JSON.stringify({ id: 'home', title: 'Orders v2', root: { id: 'r', part: 'shell' } }, null, 2)
     )
-    const alicePush = await syncPush({
-      cwd: aliceDir,
-      transport: server,
-      plugins: []
-    })
-    // Use layout plugin via default empty check? Let's pass layoutsPlugin so `layout:shell` resolves!
-    expect(alicePush.ok).toBe(false) // layout:shell unknown when plugins=[]!
+    const alicePush = await syncPush({ cwd: aliceDir, transport: server })
+    expect(alicePush.ok).toBe(false)
 
-    // Now push with real PartHost plugins (dom + react + layouts)
-    const { layoutsPlugin } = await import('@migaia/part-layouts')
-    const { domPlugin } = await import('@migaia/part-plugin-dom')
-    const { reactPlugin } = await import('@migaia/part-plugin-react')
-    const plugins = [domPlugin(), reactPlugin(), layoutsPlugin()]
+    // Register local `shell` part in Alice's and Bob's checkouts, then push succeeds
+    const partSrc =
+      "import { definePart } from '@migaia/part-host'\nexport default definePart({ component: 'Shell', props: {}, events: [] })\nexport function Shell() { return null }\n"
+    mkdirSync(join(aliceDir, 'parts/shell'), { recursive: true })
+    writeFileSync(join(aliceDir, 'parts/shell/index.tsx'), partSrc)
+    mkdirSync(join(bobDir, 'parts/shell'), { recursive: true })
+    writeFileSync(join(bobDir, 'parts/shell/index.tsx'), partSrc)
 
-    const alicePushOk = await syncPush({ cwd: aliceDir, transport: server, plugins })
+    const alicePushOk = await syncPush({ cwd: aliceDir, transport: server })
     expect(alicePushOk.ok).toBe(true)
 
     // Bob edits a different field on `pages/home.json` and hits 409 conflict
     writeFileSync(
       join(bobDir, 'pages/home.json'),
       JSON.stringify(
-        { id: 'home', title: 'Orders', extra: 'bob-note', root: { id: 'r', part: 'layout:shell' } },
+        { id: 'home', title: 'Orders', extra: 'bob-note', root: { id: 'r', part: 'shell' } },
         null,
         2
       )
     )
-    const bobConflict = await syncPush({ cwd: bobDir, transport: server, plugins })
+    const bobConflict = await syncPush({ cwd: bobDir, transport: server })
     expect(bobConflict.ok).toBe(false)
     if (!bobConflict.ok) expect(bobConflict.reason).toBe('conflict')
 
@@ -282,9 +281,9 @@ describe('Batch D2 partom sync (pull, push, 3-way merge, --upstream, --update-li
     expect(
       (
         JSON.parse(readFileSync(join(bobDir, 'part.libs.lock.json'), 'utf8')) as {
-          libs: Record<string, { rev: number }>
+          libraries: Record<string, { rev: number }>
         }
-      ).libs['acme/ui']?.rev
+      ).libraries['acme/ui']?.rev
     ).toBe(5)
 
     // `--upstream` pulls new file from upstream template project

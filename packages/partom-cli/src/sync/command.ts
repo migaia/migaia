@@ -2,9 +2,7 @@
  * CLI command entrypoints for `partom pull`, `partom push`, `partom doctor`, `partom publish`,
  * `partom promote`, and `partom rollback` (`codegen-delivery.sdd.md` R2, R7).
  */
-import { createPartHost } from '@migaia/part-host'
-import { domPlugin } from '@migaia/part-plugin-dom'
-import { reactPlugin } from '@migaia/part-plugin-react'
+import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
 import { ExitCode, flag, type IArgs } from '../args.ts'
 import {
   findProjectDir,
@@ -166,24 +164,18 @@ function transportFromArgs(args: IArgs): HttpSyncTransport {
 export async function doctorCommand(args: IArgs): Promise<number> {
   /** Located project root. */
   const { root } = findProjectDir(flag(args, '--project') ?? process.cwd())
-  /** Unified PartHost. */
-  const host = await createPartHost({ plugins: [domPlugin(), reactPlugin()] })
-  try {
-    /** Scanned project & graph. */
-    const project = host.scan(root)
-    const graph = host.graph(project)
-    /** Combined findings. */
-    const findings = [
-      ...graph.problems.map((message) => ({ level: 'error' as const, path: root, message })),
-      ...host.check(project, graph)
-    ]
-    /** Blocking error count. */
-    const errorCount = findings.filter((f) => f.level === 'error').length
-    console.log(JSON.stringify({ ok: errorCount === 0, root, findings }, null, 2))
-    return errorCount === 0 ? ExitCode.ok : ExitCode.problems
-  } finally {
-    await host.dispose()
-  }
+  /** Scanned project and relationship graph. */
+  const project = await scanProject(root)
+  const graph = buildGraph(project)
+  /** Combined findings. */
+  const findings = [
+    ...graph.problems.map((message) => ({ level: 'error' as const, path: root, message })),
+    ...checkProject(project)
+  ]
+  /** Blocking error count. */
+  const errorCount = findings.filter((f) => f.level === 'error').length
+  console.log(JSON.stringify({ ok: errorCount === 0, root, findings }, null, 2))
+  return errorCount === 0 ? ExitCode.ok : ExitCode.problems
 }
 
 /** Runs `partom pull [--upstream] [--update-libs]`. */

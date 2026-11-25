@@ -1,141 +1,100 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
-import { createPartHost, queryPart, queryTrace } from '@migaia/part-host'
-import { layoutsPlugin } from '@migaia/part-layouts'
-import { chartPlugins } from '@migaia/part-plugin-chart'
-import { devtoolsPlugin } from '@migaia/part-plugin-devtools'
-import { domPlugin } from '@migaia/part-plugin-dom'
-import { graphicsPlugin } from '@migaia/part-plugin-graphics'
-import { reactPlugin } from '@migaia/part-plugin-react'
-import { routerPlugin } from '@migaia/part-plugin-router'
+import { afterEach, describe, expect, it } from 'vitest'
+import { main } from '../src/cli.ts'
+import { extractPartToDir } from '../src/extract.ts'
+import { executeMcpTool } from '../src/mcp.ts'
+import { generateProjectSkill } from '../src/skill-gen.ts'
 
-describe('end-to-end PartHost assembling configurable DOM, React, Chart, Graphics, Layouts, Router, and Devtools plugins from root entries', () => {
-  it('assembles ECharts + Lightweight Financial + Vega + Recharts + Graphics + Layouts + DOM + React on PartHost and enforces check/emit pipelines', async () => {
-    /** Temporary project root. */
-    const root = mkdtempSync(join(tmpdir(), 'partom-part-host-e2e-'))
-    /** Unified `@migaia/part-host` PartHost with configurable plugin factories. */
-    const host = await createPartHost({
-      plugins: [
-        domPlugin({ strictObserverThreshold: true }),
-        reactPlugin(),
-        layoutsPlugin(),
-        ...chartPlugins({ echarts: true, lightweight: true, vega: true, recharts: true }),
-        graphicsPlugin(),
-        routerPlugin({ emitManifest: true }),
-        devtoolsPlugin({ enabled: true })
-      ]
+/** Temp directories cleaned up after each test case. */
+const tempDirs: string[] = []
+
+afterEach(() => {
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
+})
+
+/** Creates a minimal valid Tianshu project for CLI tests. */
+function makeSampleProject(): string {
+  /** Temporary project root. */
+  const root = mkdtempSync(join(tmpdir(), 'partom-cli-test-'))
+  tempDirs.push(root)
+  mkdirSync(join(root, 'stores'), { recursive: true })
+  mkdirSync(join(root, 'parts', 'box'), { recursive: true })
+  mkdirSync(join(root, 'pages'), { recursive: true })
+  writeFileSync(join(root, 'part.project.json'), JSON.stringify({ org: 'acme', project: 'demo' }))
+  writeFileSync(
+    join(root, 'stores', 'counter.ts'),
+    `import { defineStore } from '@migaia/part-host'\nexport default defineStore({ initial: 'initial' })\nexport const initial = { count: 0 }\n`
+  )
+  writeFileSync(
+    join(root, 'parts', 'box', 'index.tsx'),
+    `import { definePart } from '@migaia/part-host'\nexport default definePart({ component: 'Box', props: { title: 'string' }, events: [], container: true })\nexport function Box(props: any) { return props.children ?? null }\n`
+  )
+  writeFileSync(
+    join(root, 'pages', 'home.json'),
+    JSON.stringify({
+      id: 'home',
+      route: '/',
+      root: { id: 'root-box', part: 'box', bind: { title: { store: 'counter', select: 'count' } } }
     })
-    try {
-      mkdirSync(join(root, 'stores'), { recursive: true })
-      mkdirSync(join(root, 'effects'), { recursive: true })
-      mkdirSync(join(root, 'pages'), { recursive: true })
-      writeFileSync(
-        join(root, 'part.project.json'),
-        JSON.stringify({ org: 'acme', project: 'quant' })
-      )
-      writeFileSync(
-        join(root, 'stores/feed.ts'),
-        `export const initial = { candles: [], option: {} }\nexport default defineStore({ initial: 'initial' })\n`
-      )
-      writeFileSync(
-        join(root, 'effects/sync.ts'),
-        `export function syncFeed(ctx: any) { ctx.stores.feed.setField('candles', ctx.detail) }\nexport default defineEffect({ run: 'syncFeed', writes: ['feed'] })\n`
-      )
-      writeFileSync(
-        join(root, 'pages/quant.json'),
-        JSON.stringify({
-          id: 'quant',
-          root: {
-            id: 'shell',
-            part: 'layout:shell',
-            children: [
-              {
-                id: 'kline',
-                part: 'chart:lightweight',
-                bind: { data: { store: 'feed', select: 'candles' } },
-                on: {
-                  visibleRangeChange: 'sync',
-                  visible: {
-                    source: 'visible',
-                    options: { threshold: 2 },
-                    steps: [{ effect: 'sync' }]
-                  }
-                }
-              },
-              {
-                id: 'bar',
-                part: 'chart:echarts',
-                bind: { option: { store: 'feed', select: 'option' } }
-              },
-              {
-                id: 'shader',
-                part: 'graphics:shader',
-                props: { fragment: 'void main(){}' }
-              },
-              {
-                id: 'bad-vega',
-                part: 'chart:vega',
-                props: { spec: { invalidKey: true } }
-              },
-              {
-                id: 'orphan-rc-line',
-                part: 'chart:rc-line',
-                props: { dataKey: 'price' }
-              }
-            ]
-          }
-        })
-      )
+  )
+  return root
+}
 
-      /** Scanned project & capability graph. */
-      const project = host.scan(root)
-      const graph = host.graph(project)
-      expect(graph.problems).toEqual([])
+describe('@migaia/partom-cli Tianshu commands', () => {
+  it('runs check, generate, graph, usage, edit, doctor, skill, extract, and MCP tool dispatch', async () => {
+    /** Temporary project directory. */
+    const root = makeSampleProject()
+    /** Output directory for codegen. */
+    const outDir = join(root, '.generated')
 
-      /** Plugin check pipeline findings across Vega, Recharts, and DOM observer thresholds. */
-      const findings = host.check(project, graph)
-      expect(findings.some((f) => f.message.includes('chart:vega spec must declare'))).toBe(true)
-      expect(
-        findings.some((f) =>
-          f.message.includes('must be placed inside a "chart:recharts" container')
-        )
-      ).toBe(true)
-      expect(
-        findings.some((f) => f.message.includes('observer threshold must be between 0 and 1'))
-      ).toBe(true)
+    expect(await main(['check', '--project', root])).toBe(0)
+    expect(await main(['doctor', '--project', root])).toBe(0)
+    expect(await main(['generate', '--project', root, '--out', outDir])).toBe(0)
+    expect(existsSync(join(outDir, 'wiring.ts'))).toBe(true)
+    expect(existsSync(join(outDir, 'pages', 'home.tsx'))).toBe(true)
+    expect(await main(['graph', 'overview', '--project', root])).toBe(0)
+    expect(await main(['usage', 'store:counter', '--project', root])).toBe(0)
 
-      expect(queryPart(graph, 'chart:lightweight')?.part.path).toBe(
-        '@migaia/part-plugin-chart/lightweight'
-      )
-      expect(queryPart(graph, 'chart:echarts')?.part.path).toBe('@migaia/part-plugin-chart/echarts')
-      expect(queryPart(graph, 'graphics:shader')?.part.path).toBe('@migaia/part-plugin-graphics')
-      /** Causal trace from K-line event through store to both charts. */
-      const trace = queryTrace(graph, 'quant', 'kline', 'visibleRangeChange')
-      expect(trace?.mutatedStores.map((s) => s.key)).toEqual(['store:feed'])
-      expect(trace?.affectedNodes.map((n) => n.node.key).sort()).toEqual([
-        'node:quant/bar',
-        'node:quant/kline'
+    // Edit command adds a child node
+    expect(
+      await main([
+        'edit',
+        'add-node',
+        JSON.stringify({ parentId: 'root-box', page: 'home', node: { id: 'c1', part: 'box' } }),
+        '--project',
+        root
       ])
+    ).toBe(0)
+    expect(
+      JSON.parse(readFileSync(join(root, 'pages', 'home.json'), 'utf8')).root.children
+    ).toHaveLength(1)
 
-      /** Emitted files in prod vs dev modes. */
-      const outDir = join(root, '.generated')
-      const prodFiles = host.codegen.emit(project, graph, { outDir, dev: false, target: 'react' })
-      const pageTsx = prodFiles.get(join(outDir, 'pages/quant.tsx')) ?? ''
-      expect(pageTsx).toContain("from '@migaia/part-plugin-chart/lightweight'")
-      expect(pageTsx).toContain("from '@migaia/part-plugin-chart/echarts'")
-      expect(pageTsx).toContain("from '@migaia/part-plugin-graphics'")
-      expect(pageTsx).toContain("from '@migaia/part-layouts'")
-      expect(prodFiles.has(`${outDir}/routes.manifest.json`)).toBe(true)
-      expect(prodFiles.has(`${outDir}/devmap.json`)).toBe(false)
-
-      const devFiles = host.codegen.emit(project, graph, { outDir, dev: true, target: 'react' })
-      expect(devFiles.has(`${outDir}/devmap.json`)).toBe(true)
-      expect(devFiles.get(`${outDir}/devmap.json`)).toContain('"chart:lightweight"')
-    } finally {
-      await host.dispose()
-      rmSync(root, { recursive: true, force: true })
+    // MCP tool dispatch works directly
+    /** MCP graph overview response. */
+    const mcpOverview = (await executeMcpTool(root, 'graph_overview', {})) as {
+      readonly surfaces?: { readonly pages?: readonly string[] }
     }
+    expect(mcpOverview.surfaces?.pages).toEqual(['home'])
+
+    // Skill markdown generation
+    /** Generated project SKILL.md contents. */
+    const skillMd = await generateProjectSkill(root)
+    expect(skillMd).toContain('partom check')
+    expect(skillMd).toContain('acme/demo')
+
+    // Component extract produces a definePart unit importing `@migaia/part-host`
+    /** Source component file to extract. */
+    const srcComp = join(root, 'raw-badge.tsx')
+    writeFileSync(
+      srcComp,
+      `export function RawBadge(props: { label: string; onClick?: () => void }) { return null }\n`
+    )
+    /** Extracted part output directory. */
+    const extractedDir = join(root, 'parts', 'raw-badge')
+    /** Extract outcome. */
+    const extracted = extractPartToDir(srcComp, extractedDir)
+    expect(readFileSync(extracted.outputFile, 'utf8')).toContain("from '@migaia/part-host'")
   })
 })

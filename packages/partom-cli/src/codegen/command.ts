@@ -1,78 +1,113 @@
 /**
- * `partom graph` and `partom codegen` commands powered by the unified `@migaia/part-host`
- * `PartHost` (`createPartHost({ plugins: [domPlugin(), reactPlugin({ ... })] })`).
+ * Tianshu CLI command implementations for `generate`/`codegen`, `check`, `graph`, `usage`, `edit`,
+ * `extract`, `mcp`, `skill`, `init`, `preset`, and `types`.
  */
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { createPartHost, type IPartGraphQuery } from '@migaia/part-host'
-import { domPlugin } from '@migaia/part-plugin-dom'
-import { reactPlugin } from '@migaia/part-plugin-react'
+import {
+  buildGraph,
+  checkProject,
+  executeEditCommand,
+  generate,
+  queryContext,
+  queryEvent,
+  queryImpact,
+  queryNode,
+  queryOverview,
+  queryPart,
+  queryResource,
+  queryStore,
+  queryTrace,
+  scanProject,
+  type IGraph
+} from '@migaia/part-host'
+import { reactTarget } from '@migaia/part-plugin-react'
 import { ExitCode, flag, type IArgs } from '../args.ts'
+import { extractPartToDir } from '../extract.ts'
+import { runMcpStdioServer } from '../mcp.ts'
+import { DEFAULT_PRESETS_DIR, loadPresetSpec } from '../presets/blocks.ts'
+import { diffPresetAgainstDir } from '../presets/diff.ts'
+import { initProjectFromPreset } from '../presets/init.ts'
+import { generateProjectSkill } from '../skill-gen.ts'
 
 /** Resolves the target project root (`--project` or cwd, plus optional `--studio` subpath). */
 function resolveTargetRoot(args: IArgs): string {
   /** Base project root. */
   const base = resolve(flag(args, '--project') ?? process.cwd())
   if (!args.flags.has('--studio')) return base
-  /** Studio directory under `<org>/<project>/studio`. */
+  /** Studio directory under `<base>/studio`. */
   const studio = join(base, 'studio')
   return existsSync(studio) ? studio : base
 }
 
-/** Converts CLI positional tokens into a typed `IPartGraphQuery`. */
-function parseGraphQuery(what: string | undefined, qArgs: readonly string[]): IPartGraphQuery {
+/** Executes one graph query subcommand against `graph`. */
+function runGraphQuery(graph: IGraph, what: string | undefined, qArgs: readonly string[]): unknown {
   switch (what) {
     case 'node':
-      return { kind: 'node', pageId: qArgs[0] ?? '', nodeId: qArgs[1] ?? '' }
+      return queryNode(graph, qArgs[0] ?? '', qArgs[1] ?? '')
     case 'part':
-      return { kind: 'part', partId: qArgs[0] ?? '' }
+      return queryPart(graph, qArgs[0] ?? '')
+    case 'resource':
+      return queryResource(graph, qArgs[0] ?? '')
     case 'store':
-      return { kind: 'store', storeId: qArgs[0] ?? '' }
+      return queryStore(graph, qArgs[0] ?? '')
     case 'context':
-      return { kind: 'context', contextId: qArgs[0] ?? '' }
+      return queryContext(graph, qArgs[0] ?? '')
     case 'event':
-      return {
-        kind: 'event',
-        pageId: qArgs[0] ?? '',
-        nodeId: qArgs[1] ?? '',
-        eventName: qArgs[2] ?? ''
-      }
+      return queryEvent(graph, qArgs[0] ?? '', qArgs[1] ?? '', qArgs[2] ?? '')
     case 'trace':
-      return {
-        kind: 'trace',
-        pageId: qArgs[0] ?? '',
-        nodeId: qArgs[1] ?? '',
-        eventName: qArgs[2] ?? ''
-      }
+      return queryTrace(graph, qArgs[0] ?? '', qArgs[1] ?? '', qArgs[2] ?? '')
     case 'impact':
-      return { kind: 'impact', unitKey: qArgs[0] ?? '' }
+      return queryImpact(graph, qArgs[0] ?? '')
     default:
-      return { kind: 'overview' }
+      return queryOverview(graph)
   }
 }
 
-/** Runs `partom graph [overview|node|part|store|context|event|trace|impact] ...`. */
+/** Runs `partom graph [overview|node|part|resource|store|context|event|trace|impact] ...`. */
 export async function graphCommand(args: IArgs): Promise<number> {
   /** Target project directory. */
   const root = resolveTargetRoot(args)
-  /** Unified PartHost backed by `@migaia/plugin-host`. */
-  const host = await createPartHost({ plugins: [domPlugin(), reactPlugin()] })
-  try {
-    /** Scanned project. */
-    const project = host.scan(root)
-    /** Built capability graph. */
-    const graph = host.graph(project)
-    const [, what, ...qArgs] = args.positional
-    /** Computed Agent/developer query response. */
-    const answer = host.query(graph, parseGraphQuery(what, qArgs))
-    console.log(JSON.stringify(answer, null, 2))
-    return ExitCode.ok
-  } finally {
-    await host.dispose()
-  }
+  /** Scanned project and relationship graph. */
+  const project = await scanProject(root)
+  const graph = buildGraph(project)
+  const [, what, ...qArgs] = args.positional
+  console.log(JSON.stringify(runGraphQuery(graph, what, qArgs), null, 2))
+  return ExitCode.ok
 }
 
-/** Runs `partom codegen [--out .generated] [--prod] [--check-only]` via PartHost. */
+/** Runs `partom usage <kind:id>` (alias over `queryImpact`). */
+export async function usageCommand(args: IArgs): Promise<number> {
+  /** Target project directory. */
+  const root = resolveTargetRoot(args)
+  /** Scanned project and relationship graph. */
+  const project = await scanProject(root)
+  const graph = buildGraph(project)
+  /** Target unit key (e.g. `store:cart` or `part:button`). */
+  const unitKey = args.positional[1] ?? ''
+  console.log(JSON.stringify(queryImpact(graph, unitKey), null, 2))
+  return ExitCode.ok
+}
+
+/** Runs `partom check [--project <dir>]`. */
+export async function checkCommand(args: IArgs): Promise<number> {
+  /** Target project directory. */
+  const root = resolveTargetRoot(args)
+  /** Scanned project and relationship graph. */
+  const project = await scanProject(root)
+  const graph = buildGraph(project)
+  /** Combined graph problems and AST/contract findings. */
+  const findings = [
+    ...graph.problems.map((p) => ({ level: 'error' as const, path: root, message: p })),
+    ...checkProject(project)
+  ]
+  /** Blocking error findings. */
+  const errors = findings.filter((f) => f.level === 'error')
+  console.log(JSON.stringify({ ok: errors.length === 0, findings }, null, 2))
+  return errors.length === 0 ? ExitCode.ok : ExitCode.problems
+}
+
+/** Runs `partom generate` / `partom codegen [--out .generated] [--prod] [--check-only]`. */
 export async function codegenCommand(args: IArgs): Promise<number> {
   /** Target project directory. */
   const root = resolveTargetRoot(args)
@@ -80,41 +115,128 @@ export async function codegenCommand(args: IArgs): Promise<number> {
   const outDir = resolve(flag(args, '--out') ?? join(root, '.generated'))
   /** Production flag strips dev markers. */
   const prod = args.flags.has('--prod')
-  /** Unified PartHost backed by `@migaia/plugin-host`. */
-  const host = await createPartHost({
-    plugins: [domPlugin(), reactPlugin({ devMarkers: !prod })]
-  })
-  try {
-    /** Scanned project. */
-    const project = host.scan(root)
-    /** Capability graph. */
-    const graph = host.graph(project)
-    /** Contract check findings from built-in AST rules + plugin `check` pipeline. */
-    const findings = host.check(project, graph)
-    /** Total errors across graph and check stages. */
-    const errors = [
-      ...graph.problems.map((p) => ({ level: 'error' as const, path: root, message: p })),
-      ...findings.filter((f) => f.level === 'error')
-    ]
-    if (errors.length > 0) {
-      console.log(
-        JSON.stringify(
-          { ok: false, findings: [...errors, ...findings.filter((f) => f.level === 'warning')] },
-          null,
-          2
-        )
+  /** Scanned project and relationship graph. */
+  const project = await scanProject(root)
+  const graph = buildGraph(project)
+  /** Contract check findings. */
+  const findings = checkProject(project)
+  /** Blocking errors across graph and check stages. */
+  const errors = [
+    ...graph.problems.map((p) => ({ level: 'error' as const, path: root, message: p })),
+    ...findings.filter((f) => f.level === 'error')
+  ]
+  if (errors.length > 0) {
+    console.log(
+      JSON.stringify(
+        { ok: false, findings: [...errors, ...findings.filter((f) => f.level === 'warning')] },
+        null,
+        2
       )
-      return ExitCode.problems
-    }
-    if (args.flags.has('--check-only')) {
-      console.log(JSON.stringify({ ok: true, warnings: findings.length }))
-      return ExitCode.ok
-    }
-    /** Written output file paths from `host.codegen.generate`. */
-    const written = host.codegen.generate(project, graph, { outDir, dev: !prod })
-    console.log(JSON.stringify({ ok: true, outDir, written }))
-    return ExitCode.ok
-  } finally {
-    await host.dispose()
+    )
+    return ExitCode.problems
   }
+  if (args.flags.has('--check-only')) {
+    console.log(JSON.stringify({ ok: true, warnings: findings.length }))
+    return ExitCode.ok
+  }
+  /** Written output file paths from `generate`. */
+  const written = generate(project, graph, { outDir, dev: !prod }, reactTarget)
+  console.log(JSON.stringify({ ok: true, outDir, written }))
+  return ExitCode.ok
+}
+
+/** Runs `partom edit <command> '<json>' [--project <dir>]`. */
+export function editCommand(args: IArgs): number {
+  /** Target project directory. */
+  const root = resolveTargetRoot(args)
+  /** Edit command name (e.g. `add-node`, `set-prop`). */
+  const commandName = args.positional[1] ?? ''
+  /** JSON payload argument. */
+  const rawPayload = args.positional[2] ?? '{}'
+  /** Parsed edit payload object. */
+  const payload = JSON.parse(rawPayload) as Record<string, unknown>
+  /** Deterministic edit command result. */
+  const result = executeEditCommand(root, commandName, payload)
+  console.log(JSON.stringify(result, null, 2))
+  return result.ok ? ExitCode.ok : ExitCode.problems
+}
+
+/** Runs `partom extract <input.tsx> <output-dir> [--library <name>]`. */
+export function extractCommand(args: IArgs): number {
+  /** Source React component path. */
+  const inputFile = args.positional[1] ?? ''
+  /** Output part directory path. */
+  const outputDir = args.positional[2] ?? ''
+  /** Optional explicit library namespace. */
+  const library = flag(args, '--library')
+  /** Extraction outcome. */
+  const result = extractPartToDir(inputFile, outputDir, library)
+  console.log(JSON.stringify({ ok: true, ...result }, null, 2))
+  return ExitCode.ok
+}
+
+/** Runs `partom mcp [--project <dir>]`. */
+export async function mcpCommand(args: IArgs): Promise<number> {
+  /** Target project directory. */
+  const root = resolveTargetRoot(args)
+  await runMcpStdioServer(root)
+  return ExitCode.ok
+}
+
+/** Runs `partom skill [--project <dir>] [--out <file>]`. */
+export async function skillGenCommand(args: IArgs): Promise<number> {
+  /** Target project directory. */
+  const root = resolveTargetRoot(args)
+  /** Generated SKILL.md markdown text. */
+  const md = await generateProjectSkill(root)
+  /** Optional destination file path. */
+  const outFile = flag(args, '--out')
+  if (outFile !== undefined) {
+    writeFileSync(resolve(outFile), md, 'utf8')
+    console.log(JSON.stringify({ ok: true, out: resolve(outFile) }))
+  } else {
+    console.log(md)
+  }
+  return ExitCode.ok
+}
+
+/** Runs `partom init <preset> <target-dir> [--install]`. */
+export function initCommand(args: IArgs): number {
+  /** Preset name or file path. */
+  const presetPath = args.positional[1] ?? 'minimal-app'
+  /** Target project directory. */
+  const targetDir = resolve(args.positional[2] ?? '.')
+  /** Initialization outcome. */
+  const result = initProjectFromPreset({
+    presetPath,
+    targetDir,
+    install: args.flags.has('--install')
+  })
+  console.log(JSON.stringify(result, null, 2))
+  return ExitCode.ok
+}
+
+/** Runs `partom preset list | diff <dir>`. */
+export function presetCommand(args: IArgs): number {
+  /** Subcommand (`list` or `diff`). */
+  const sub = args.positional[1] ?? 'list'
+  if (sub === 'diff') {
+    /** Target directory containing `.partom-preset-lock.json`. */
+    const targetDir = resolve(args.positional[2] ?? flag(args, '--project') ?? process.cwd())
+    /** Preset diff outcome. */
+    const diff = diffPresetAgainstDir({ targetDir })
+    console.log(JSON.stringify(diff, null, 2))
+    return ExitCode.ok
+  }
+  /** Discovered built-in preset summaries. */
+  const presets = existsSync(DEFAULT_PRESETS_DIR)
+    ? readdirSync(DEFAULT_PRESETS_DIR)
+        .filter((f) => f.endsWith('.preset.json'))
+        .map((f) => {
+          const { spec } = loadPresetSpec(join(DEFAULT_PRESETS_DIR, f))
+          return { id: spec.id, name: spec.name, version: spec.version }
+        })
+    : []
+  console.log(JSON.stringify({ presets }, null, 2))
+  return ExitCode.ok
 }
