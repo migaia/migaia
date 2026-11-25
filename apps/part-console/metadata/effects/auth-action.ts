@@ -1,32 +1,54 @@
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, type IEffectContext } from '@migaia/part-host'
 
 /** Simple email format matcher for client-side login/signup validation. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+/** Writes one field on a store handle regardless of whether it exposes `setField` or `update`. */
+function putField(
+  store: {
+    get(): Record<string, unknown>
+    set?(next: Record<string, unknown>): void
+    update?(fn: (cur: Record<string, unknown>) => Record<string, unknown>): void
+    setField?(key: string, value: unknown): void
+  },
+  key: string,
+  value: unknown
+): void {
+  if (typeof store.setField === 'function') {
+    store.setField(key, value)
+  } else if (typeof store.update === 'function') {
+    store.update((cur) => ({ ...cur, [key]: value }))
+  } else if (typeof store.set === 'function') {
+    store.set({ ...store.get(), [key]: value })
+  }
+}
+
 /**
- * Auth & profile mutation handler (PF1 signup, PF2 login/forgot/reset, PF3 accept invite, PF9
- * profile/tokens) with client-side validation gating.
+ * Auth & profile mutation handler with client-side validation gating.
  */
-export async function runAuthAction(ctx: {
-  readonly detail?: unknown
-  readonly stores: {
-    readonly session: {
-      get(): Record<string, unknown>
-      setField(key: string, value: unknown): void
+export async function runAuthAction(
+  ctx: IEffectContext & {
+    readonly stores: {
+      readonly session: {
+        get(): Record<string, unknown>
+        set?(next: Record<string, unknown>): void
+        update?(fn: (cur: Record<string, unknown>) => Record<string, unknown>): void
+        setField?(key: string, value: unknown): void
+      }
+      readonly forms: {
+        get(): Record<string, unknown>
+      }
     }
-    readonly forms: {
-      get(): Record<string, unknown>
+    readonly resources: {
+      readonly catalog: {
+        mutate(args: {
+          readonly path: string
+          readonly payload: Readonly<Record<string, unknown>>
+        }): Promise<unknown>
+      }
     }
   }
-  readonly resources: {
-    readonly catalog: {
-      mutate(args: {
-        readonly path: string
-        readonly payload: Readonly<Record<string, unknown>>
-      }): Promise<unknown>
-    }
-  }
-}): Promise<void> {
+): Promise<void> {
   /** Requested action discriminator passed via event args. */
   const action = String((ctx.detail as { action?: string } | undefined)?.action ?? 'login')
   /** Current session store snapshot. */
@@ -40,15 +62,15 @@ export async function runAuthAction(ctx: {
     /** Signup password. */
     const password = String(s.signupPassword ?? '')
     if (!EMAIL_PATTERN.test(email) || password.length < 8) {
-      ctx.stores.session.setField('errorMessage', 'Valid email and 8+ char password required')
+      putField(ctx.stores.session, 'errorMessage', 'Valid email and 8+ char password required')
       return
     }
-    ctx.stores.session.setField('errorMessage', '')
+    putField(ctx.stores.session, 'errorMessage', '')
     await ctx.resources.catalog.mutate({
       path: '/api/cmd/auth.signup',
       payload: { email, displayName: String(s.signupName ?? ''), password }
     })
-    ctx.stores.session.setField('statusMessage', 'signed-up')
+    putField(ctx.stores.session, 'statusMessage', 'signed-up')
     return
   }
   if (action === 'forgot') {
@@ -56,7 +78,7 @@ export async function runAuthAction(ctx: {
       path: '/api/cmd/auth.requestPasswordReset',
       payload: { email: String(s.loginEmail ?? '') }
     })
-    ctx.stores.session.setField('statusMessage', 'reset-requested')
+    putField(ctx.stores.session, 'statusMessage', 'reset-requested')
     return
   }
   if (action === 'reset') {
@@ -64,7 +86,7 @@ export async function runAuthAction(ctx: {
       path: '/api/cmd/auth.resetPassword',
       payload: { token: String(s.resetToken ?? ''), password: String(s.resetPassword ?? '') }
     })
-    ctx.stores.session.setField('statusMessage', 'password-reset')
+    putField(ctx.stores.session, 'statusMessage', 'password-reset')
     return
   }
   if (action === 'accept-invite') {
@@ -72,12 +94,12 @@ export async function runAuthAction(ctx: {
       path: '/api/cmd/org.acceptInvite',
       payload: { token: String(s.inviteToken ?? '') }
     })
-    ctx.stores.session.setField('statusMessage', 'invite-accepted')
+    putField(ctx.stores.session, 'statusMessage', 'invite-accepted')
     return
   }
   if (action === 'logout') {
     await ctx.resources.catalog.mutate({ path: '/api/cmd/auth.logout', payload: {} })
-    ctx.stores.session.setField('userId', '')
+    putField(ctx.stores.session, 'userId', '')
     return
   }
   if (action === 'create-pat') {
@@ -85,7 +107,7 @@ export async function runAuthAction(ctx: {
       path: `/api/t/${encodeURIComponent(String(s.activeTenant ?? ''))}/cmd/auth.createPersonalToken`,
       payload: { name: String(f.tokenName ?? '') }
     })
-    ctx.stores.session.setField('statusMessage', 'token-created')
+    putField(ctx.stores.session, 'statusMessage', 'token-created')
     return
   }
 
@@ -102,18 +124,18 @@ export async function runAuthAction(ctx: {
         : 'Enter a valid email address'
   /** Password field validation message. */
   const passErr = loginPassword.length < 6 ? 'Password must be at least 6 characters' : ''
-  ctx.stores.session.setField('loginEmailError', emailErr)
-  ctx.stores.session.setField('loginPasswordError', passErr)
+  putField(ctx.stores.session, 'loginEmailError', emailErr)
+  putField(ctx.stores.session, 'loginPasswordError', passErr)
   if (emailErr.length > 0 || passErr.length > 0) {
-    ctx.stores.session.setField('errorMessage', emailErr || passErr)
+    putField(ctx.stores.session, 'errorMessage', emailErr || passErr)
     return
   }
-  ctx.stores.session.setField('errorMessage', '')
+  putField(ctx.stores.session, 'errorMessage', '')
   await ctx.resources.catalog.mutate({
     path: '/api/cmd/auth.login',
     payload: { email: loginEmail, password: loginPassword }
   })
-  ctx.stores.session.setField('statusMessage', 'logged-in')
+  putField(ctx.stores.session, 'statusMessage', 'logged-in')
 }
 
 export default defineEffect({

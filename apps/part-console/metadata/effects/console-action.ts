@@ -1,4 +1,4 @@
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, type IEffectContext } from '@migaia/part-host'
 
 /** Valid slug format for project identifiers. */
 const PROJECT_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/
@@ -17,32 +17,42 @@ type IPresetFieldRow = {
   readonly value: string
 }
 
+/** Store handle accepted by `runConsoleAction` (supports both built-in Store and external stores). */
+type IMutableStore = {
+  get(): Record<string, unknown>
+  set?(next: Record<string, unknown>): void
+  update?(fn: (cur: Record<string, unknown>) => Record<string, unknown>): void
+  setField?(key: string, value: unknown): void
+}
+
+/** Writes one field on `store` regardless of whether it exposes `setField` or `update`. */
+function writeField(store: IMutableStore, key: string, value: unknown): void {
+  if (typeof store.setField === 'function') store.setField(key, value)
+  else if (typeof store.update === 'function') store.update((cur) => ({ ...cur, [key]: value }))
+  else if (typeof store.set === 'function') store.set({ ...store.get(), [key]: value })
+}
+
 /**
  * Tenant, member invite, workspace, project, copy, preset, library, layout/view toggle, dynamic
- * form list, and delivery mutations (PF4-PF8 + R4/R5/R6/R11/R12).
+ * form list, and delivery mutations.
  */
-export async function runConsoleAction(ctx: {
-  readonly detail?: unknown
-  readonly stores: {
-    readonly session: {
-      get(): Record<string, unknown>
-      setField(key: string, value: unknown): void
+export async function runConsoleAction(
+  ctx: IEffectContext & {
+    readonly stores: {
+      readonly session: IMutableStore
+      readonly forms: IMutableStore
     }
-    readonly forms: {
-      get(): Record<string, unknown>
-      setField(key: string, value: unknown): void
-    }
-  }
-  readonly resources: {
-    readonly catalog: {
-      mutate(args: {
-        readonly path: string
-        readonly payload: Readonly<Record<string, unknown>>
-      }): Promise<unknown>
+    readonly resources: {
+      readonly catalog: {
+        mutate(args: {
+          readonly path: string
+          readonly payload: Readonly<Record<string, unknown>>
+        }): Promise<unknown>
+      }
     }
   }
-}): Promise<void> {
-  /** Detail payload from event dispatch or validated `FormRuntime.submit(values)` callback. */
+): Promise<void> {
+  /** Detail payload from event dispatch or validated form submit callback. */
   const detailObj = (ctx.detail ?? {}) as {
     readonly action?: string
     readonly mode?: string
@@ -50,10 +60,7 @@ export async function runConsoleAction(ctx: {
     readonly fieldId?: string
     readonly newProjectId?: unknown
   }
-  /**
-   * Requested action discriminator (infers `'create-project'` for validated `project-form`
-   * submits).
-   */
+  /** Requested action discriminator. */
   const action =
     detailObj.action !== undefined
       ? String(detailObj.action)
@@ -70,71 +77,47 @@ export async function runConsoleAction(ctx: {
   const wBase = `${tBase}/w/${encodeURIComponent(String(s.activeWorkspace ?? ''))}`
 
   if (action === 'toggle-layout') {
-    /** Next layout mode cycling `grid` -> `list` -> `split` -> `grid`. */
     const next =
       detailObj.mode ??
       (s.layoutMode === 'grid' ? 'list' : s.layoutMode === 'list' ? 'split' : 'grid')
-    ctx.stores.session.setField('layoutMode', next)
-    ctx.stores.session.setField('gridColumns', next === 'grid' ? 3 : next === 'split' ? 2 : 1)
-    ctx.stores.session.setField('stackDirection', next === 'list' ? 'column' : 'row')
+    writeField(ctx.stores.session, 'layoutMode', next)
+    writeField(ctx.stores.session, 'gridColumns', next === 'grid' ? 3 : next === 'split' ? 2 : 1)
+    writeField(ctx.stores.session, 'stackDirection', next === 'list' ? 'column' : 'row')
     return
   }
   if (action === 'toggle-view') {
-    /** Next component view mode (`table` <-> `preview`). */
     const next = detailObj.mode ?? (s.viewMode === 'table' ? 'preview' : 'table')
-    ctx.stores.session.setField('viewMode', next)
+    writeField(ctx.stores.session, 'viewMode', next)
     return
   }
   if (action === 'toggle-advanced') {
-    ctx.stores.session.setField('showAdvanced', !s.showAdvanced)
+    writeField(ctx.stores.session, 'showAdvanced', !s.showAdvanced)
     return
   }
   if (action === 'add-invite-row') {
-    /** Existing invite rows. */
-    const rows = Array.isArray(f.inviteRows) ? (f.inviteRows as readonly IInviteRow[]) : []
-    ctx.stores.forms.setField('inviteRows', [
+    const rows = Array.isArray(f.inviteRows) ? (f.inviteRows as IInviteRow[]) : []
+    writeField(ctx.stores.forms, 'inviteRows', [
       ...rows,
-      {
-        id: `invite-${rows.length + 1}`,
-        email: String(f.inviteEmail ?? ''),
-        role: String(f.inviteRole ?? 'member')
-      }
+      { id: `invite-${rows.length + 1}`, email: '', role: 'member' }
     ])
     return
   }
   if (action === 'remove-invite-row') {
-    /** Existing invite rows. */
-    const rows = Array.isArray(f.inviteRows) ? (f.inviteRows as readonly IInviteRow[]) : []
-    /** Target row id to remove (defaults to last row). */
-    const targetId = detailObj.rowId ?? rows[rows.length - 1]?.id
-    ctx.stores.forms.setField(
-      'inviteRows',
-      rows.filter((row) => row.id !== targetId)
-    )
+    const rows = Array.isArray(f.inviteRows) ? (f.inviteRows as IInviteRow[]) : []
+    writeField(ctx.stores.forms, 'inviteRows', rows.length > 1 ? rows.slice(0, -1) : rows)
     return
   }
   if (action === 'add-preset-field') {
-    /** Existing preset token rows. */
-    const fields = Array.isArray(f.presetFields)
-      ? (f.presetFields as readonly IPresetFieldRow[])
-      : []
-    ctx.stores.forms.setField('presetFields', [
+    const fields = Array.isArray(f.presetFields) ? (f.presetFields as IPresetFieldRow[]) : []
+    writeField(ctx.stores.forms, 'presetFields', [
       ...fields,
-      { id: `token-${fields.length + 1}`, key: 'accent', value: 'zinc' }
+      { id: `token-${fields.length + 1}`, key: `token${fields.length + 1}`, value: '' }
     ])
     return
   }
   if (action === 'remove-preset-field') {
-    /** Existing preset token rows. */
-    const fields = Array.isArray(f.presetFields)
-      ? (f.presetFields as readonly IPresetFieldRow[])
-      : []
-    /** Target token row id to remove (defaults to last row). */
-    const targetId = detailObj.fieldId ?? fields[fields.length - 1]?.id
-    ctx.stores.forms.setField(
-      'presetFields',
-      fields.filter((field) => field.id !== targetId)
-    )
+    const fields = Array.isArray(f.presetFields) ? (f.presetFields as IPresetFieldRow[]) : []
+    writeField(ctx.stores.forms, 'presetFields', fields.length > 1 ? fields.slice(0, -1) : fields)
     return
   }
   if (action === 'create-tenant') {
@@ -142,7 +125,7 @@ export async function runConsoleAction(ctx: {
       path: '/api/cmd/org.createTenant',
       payload: { name: String(f.newTenantName ?? '') }
     })
-    ctx.stores.session.setField('statusMessage', 'tenant-created')
+    writeField(ctx.stores.session, 'statusMessage', 'tenant-created')
     return
   }
   if (action === 'rename-tenant') {
@@ -150,21 +133,15 @@ export async function runConsoleAction(ctx: {
       path: `${tBase}/cmd/org.renameTenant`,
       payload: { name: String(f.renameTenantName ?? '') }
     })
-    ctx.stores.session.setField('statusMessage', 'tenant-renamed')
+    writeField(ctx.stores.session, 'statusMessage', 'tenant-renamed')
     return
   }
   if (action === 'invite-member') {
-    /** Dynamic invite rows collected in the form. */
-    const rows = Array.isArray(f.inviteRows) ? (f.inviteRows as readonly IInviteRow[]) : []
-    /** Effective invites payload merging dynamic rows and quick input. */
-    const invites = rows.some((r) => r.email.length > 0)
-      ? rows.filter((r) => r.email.length > 0).map((r) => ({ email: r.email, role: r.role }))
-      : [{ email: String(f.inviteEmail ?? ''), role: String(f.inviteRole ?? 'member') }]
     await ctx.resources.catalog.mutate({
-      path: `${tBase}/cmd/org.invite`,
-      payload: { invites }
+      path: `${tBase}/cmd/org.inviteMember`,
+      payload: { email: String(f.inviteEmail ?? ''), role: String(f.inviteRole ?? 'member') }
     })
-    ctx.stores.session.setField('statusMessage', 'member-invited')
+    writeField(ctx.stores.session, 'statusMessage', 'member-invited')
     return
   }
   if (action === 'create-workspace') {
@@ -172,28 +149,25 @@ export async function runConsoleAction(ctx: {
       path: `${tBase}/cmd/org.createWorkspace`,
       payload: { id: String(f.newWorkspaceId ?? ''), title: String(f.newWorkspaceTitle ?? '') }
     })
-    ctx.stores.session.setField('statusMessage', 'workspace-created')
+    writeField(ctx.stores.session, 'statusMessage', 'workspace-created')
     return
   }
   if (action === 'create-project') {
-    /** Trimmed project id validated before dispatch. */
-    const projectId = String(f.newProjectId ?? '').trim()
-    if (!PROJECT_ID_PATTERN.test(projectId)) {
-      ctx.stores.forms.setField('projectIdError', 'Project ID must match ^[a-z0-9][a-z0-9-]*$')
-      ctx.stores.session.setField('errorMessage', 'Invalid project ID')
+    const pid = String(f.newProjectId ?? '').trim()
+    if (!PROJECT_ID_PATTERN.test(pid)) {
+      writeField(ctx.stores.forms, 'projectIdError', 'Invalid project slug')
       return
     }
-    ctx.stores.forms.setField('projectIdError', '')
-    ctx.stores.session.setField('errorMessage', '')
+    writeField(ctx.stores.forms, 'projectIdError', '')
     await ctx.resources.catalog.mutate({
       path: `${wBase}/cmd/org.createProject`,
       payload: {
-        id: projectId,
+        id: pid,
         title: String(f.newProjectTitle ?? ''),
         preset: String(f.newProjectPreset ?? 'nova-zinc')
       }
     })
-    ctx.stores.session.setField('statusMessage', 'project-created')
+    writeField(ctx.stores.session, 'statusMessage', 'project-created')
     return
   }
   if (action === 'copy-project') {
@@ -205,7 +179,7 @@ export async function runConsoleAction(ctx: {
         workspace: String(s.activeWorkspace ?? '')
       }
     })
-    ctx.stores.session.setField('statusMessage', 'project-copied')
+    writeField(ctx.stores.session, 'statusMessage', 'project-copied')
     return
   }
   if (action === 'create-preset') {
@@ -220,7 +194,7 @@ export async function runConsoleAction(ctx: {
         tokens: Array.isArray(f.presetFields) ? f.presetFields : []
       }
     })
-    ctx.stores.session.setField('statusMessage', 'preset-created')
+    writeField(ctx.stores.session, 'statusMessage', 'preset-created')
     return
   }
   if (action === 'create-library') {
@@ -233,7 +207,7 @@ export async function runConsoleAction(ctx: {
         scope: String(f.newLibraryScope ?? 'tenant')
       }
     })
-    ctx.stores.session.setField('statusMessage', 'library-created')
+    writeField(ctx.stores.session, 'statusMessage', 'library-created')
     return
   }
   if (action === 'enqueue-build') {
@@ -241,7 +215,7 @@ export async function runConsoleAction(ctx: {
       path: `${wBase}/p/${encodeURIComponent(String(s.activeProject ?? ''))}/builds`,
       payload: {}
     })
-    ctx.stores.session.setField('statusMessage', 'build-queued')
+    writeField(ctx.stores.session, 'statusMessage', 'build-queued')
     return
   }
   if (action === 'promote-env') {
@@ -249,7 +223,7 @@ export async function runConsoleAction(ctx: {
       path: `${wBase}/p/${encodeURIComponent(String(s.activeProject ?? ''))}/env/${encodeURIComponent(String(f.promoteToEnv ?? 'prod'))}/promote`,
       payload: { from: String(f.promoteFromEnv ?? 'dev') }
     })
-    ctx.stores.session.setField('statusMessage', 'env-promoted')
+    writeField(ctx.stores.session, 'statusMessage', 'env-promoted')
     return
   }
   if (action === 'rollback-env') {
@@ -257,7 +231,7 @@ export async function runConsoleAction(ctx: {
       path: `${wBase}/p/${encodeURIComponent(String(s.activeProject ?? ''))}/env/${encodeURIComponent(String(f.rollbackEnv ?? 'dev'))}/rollback`,
       payload: {}
     })
-    ctx.stores.session.setField('statusMessage', 'env-rolled-back')
+    writeField(ctx.stores.session, 'statusMessage', 'env-rolled-back')
   }
 }
 

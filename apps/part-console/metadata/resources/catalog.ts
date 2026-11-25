@@ -1,22 +1,25 @@
 import { defineResource } from '@migaia/part-host'
 
-/** Sends a JSON command to the same-origin `/api` console relay (`CatalogRelay`). */
-async function postCommand(path: string, body: unknown): Promise<unknown> {
-  /** Same-origin response with HttpOnly `part_console_sid` cookie. */
+/** Shared JSON POST helper targeting the stateless console `/api` relay. */
+async function postCommand(
+  path: string,
+  payload: Readonly<Record<string, unknown>>
+): Promise<unknown> {
+  /** Response returned by the console relay. */
   const res = await fetch(path, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body)
+    body: JSON.stringify(payload)
   })
   return res.json()
 }
 
-/** Fetches current signed-in user & visible tenants (`auth.me`). */
+/** Reads authenticated user & tenant bindings (`auth.me`). */
 export function fetchMe(): Promise<unknown> {
   return postCommand('/api/cmd/auth.me', {})
 }
 
-/** Lists workspaces in the active tenant (`org.listWorkspaces`). */
+/** Lists workspaces for the active tenant (`org.listWorkspaces`). */
 export function fetchWorkspaces(params?: { readonly tenant?: string }): Promise<unknown> {
   return postCommand(
     `/api/t/${encodeURIComponent(params?.tenant ?? '')}/cmd/org.listWorkspaces`,
@@ -40,12 +43,12 @@ export function fetchMembers(params?: { readonly tenant?: string }): Promise<unk
   return postCommand(`/api/t/${encodeURIComponent(params?.tenant ?? '')}/cmd/org.members`, {})
 }
 
-/** Lists versioned presets visible to the active tenant (`codegen-delivery` R11). */
+/** Lists versioned presets visible to the active tenant. */
 export function fetchPresets(params?: { readonly tenant?: string }): Promise<unknown> {
   return postCommand(`/api/t/${encodeURIComponent(params?.tenant ?? '')}/cmd/preset.list`, {})
 }
 
-/** Lists materials & shared libraries grouped by scope (`material.list`, R12). */
+/** Lists materials & shared libraries grouped by scope (`material.list`). */
 export function fetchMaterials(params?: {
   readonly tenant?: string
   readonly workspace?: string
@@ -57,7 +60,7 @@ export function fetchMaterials(params?: {
   )
 }
 
-/** Lists isolated builds & environment delivery pointers (`delivery.listBuilds`, R5/R6). */
+/** Lists isolated builds & environment delivery pointers (`delivery.listBuilds`). */
 export function fetchBuilds(params?: {
   readonly tenant?: string
   readonly workspace?: string
@@ -69,7 +72,7 @@ export function fetchBuilds(params?: {
   )
 }
 
-/** Lists dev outbox emails (`dev.outbox`, CN31). */
+/** Lists dev outbox emails (`dev.outbox`). */
 export function fetchOutbox(): Promise<unknown> {
   return postCommand('/api/cmd/dev.outbox', {})
 }
@@ -111,10 +114,6 @@ export default defineResource({
     'outbox',
     'audit'
   ],
-  queries: {
-    overview: ['me', 'workspaces', 'projects'],
-    governance: ['materials', 'builds']
-  },
   invalidates: {
     mutate: [
       'me',
@@ -127,6 +126,5 @@ export default defineResource({
       'outbox',
       'audit'
     ]
-  },
-  transport: 'fetch'
+  }
 })

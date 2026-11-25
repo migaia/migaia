@@ -3,38 +3,55 @@
   "route": "/login",
   "root": {
     "id": "login-shell",
-    "part": "layout:shell",
+    "part": "layout:shell-grid",
     "children": [
       {
         "id": "login-card",
         "part": "shadcn:card",
         "props": {
-          "title": { "$t": "console:auth.loginTitle" },
-          "description": { "$t": "console:app.title" }
+          "title": {
+            "$t": "console:auth.loginTitle"
+          },
+          "description": {
+            "$t": "console:app.title"
+          }
         },
         "children": [
           {
             "id": "login-form-stack",
-            "part": "layout:stack",
-            "props": { "direction": "column", "gap": 12 },
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": 12
+            },
             "form": {
-              "id": "login-form",
-              "ref": "login-form",
-              "store": "session",
-              "onSubmit": "auth-action"
+              "model": "login-model"
             },
             "children": [
               {
                 "id": "login-email",
                 "part": "shadcn:input",
-                "props": { "type": "email", "placeholder": "name@company.com" },
-                "bind": { "value": { "store": "session", "select": "loginEmail" } },
+                "props": {
+                  "type": "email",
+                  "placeholder": "name@company.com"
+                },
+                "bind": {
+                  "value": {
+                    "store": "session",
+                    "select": "loginEmail"
+                  }
+                },
                 "on": {
                   "change": {
                     "steps": [
                       {
-                        "set": { "store": "session", "select": "loginEmail" },
-                        "value": { "$event": true }
+                        "set": {
+                          "store": "session",
+                          "select": "loginEmail"
+                        },
+                        "value": {
+                          "$event": true
+                        }
                       }
                     ]
                   }
@@ -42,21 +59,42 @@
               },
               {
                 "id": "login-email-error",
-                "part": "shadcn:text",
-                "when": { "$error": "loginEmail", "form": "login-form" },
-                "bind": { "text": { "$error": "loginEmail", "form": "login-form" } }
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": {
+                    "$field": "loginEmail",
+                    "select": "error"
+                  },
+                  "errorId": {
+                    "$field": "loginEmail",
+                    "select": "errorId"
+                  }
+                }
               },
               {
                 "id": "login-password",
                 "part": "shadcn:input",
-                "props": { "type": "password", "placeholder": "Password" },
-                "bind": { "value": { "store": "session", "select": "loginPassword" } },
+                "props": {
+                  "type": "password",
+                  "placeholder": "Password"
+                },
+                "bind": {
+                  "value": {
+                    "store": "session",
+                    "select": "loginPassword"
+                  }
+                },
                 "on": {
                   "change": {
                     "steps": [
                       {
-                        "set": { "store": "session", "select": "loginPassword" },
-                        "value": { "$event": true }
+                        "set": {
+                          "store": "session",
+                          "select": "loginPassword"
+                        },
+                        "value": {
+                          "$event": true
+                        }
                       }
                     ]
                   }
@@ -64,17 +102,37 @@
               },
               {
                 "id": "login-password-error",
-                "part": "shadcn:text",
-                "when": { "$error": "loginPassword", "form": "login-form" },
-                "bind": { "text": { "$error": "loginPassword", "form": "login-form" } }
+                "part": "shadcn:field-error",
+                "bind": {
+                  "message": {
+                    "$field": "loginPassword",
+                    "select": "error"
+                  },
+                  "errorId": {
+                    "$field": "loginPassword",
+                    "select": "errorId"
+                  }
+                }
               },
               {
                 "id": "login-submit-btn",
                 "part": "shadcn:button",
-                "props": { "label": { "$t": "console:auth.loginBtn" }, "variant": "default" },
+                "props": {
+                  "label": {
+                    "$t": "console:auth.loginBtn"
+                  },
+                  "variant": "default"
+                },
                 "on": {
                   "press": {
-                    "steps": [{ "effect": "auth-action", "args": { "action": "login" } }]
+                    "steps": [
+                      {
+                        "effect": "auth-action",
+                        "args": {
+                          "action": "login"
+                        }
+                      }
+                    ]
                   }
                 }
               },
@@ -82,31 +140,51 @@
                 "id": "login-status-pill",
                 "part": "status-pill",
                 "bind": {
-                  "status": { "store": "session", "select": "statusMessage" },
-                  "value": { "$valid": true, "form": "login-form" }
+                  "status": {
+                    "store": "session",
+                    "select": "statusMessage"
+                  },
+                  "value": {
+                    "$form": "canSubmit"
+                  }
                 }
               },
               {
                 "id": "login-status",
                 "part": "shadcn:text",
-                "bind": { "text": { "store": "session", "select": "statusMessage" } }
+                "bind": {
+                  "text": {
+                    "store": "session",
+                    "select": "statusMessage"
+                  }
+                }
               },
               {
                 "id": "login-links",
-                "part": "layout:stack",
-                "props": { "direction": "row", "gap": 12 },
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "gap": 12
+                },
                 "children": [
                   {
                     "id": "goto-signup",
                     "part": "router:link",
-                    "props": { "to": "/signup", "label": { "$t": "console:auth.signupTitle" } }
+                    "props": {
+                      "to": "/signup",
+                      "label": {
+                        "$t": "console:auth.signupTitle"
+                      }
+                    }
                   },
                   {
                     "id": "goto-forgot",
                     "part": "router:link",
                     "props": {
                       "to": "/forgot-reset",
-                      "label": { "$t": "console:auth.forgotTitle" }
+                      "label": {
+                        "$t": "console:auth.forgotTitle"
+                      }
                     }
                   }
                 ]

@@ -1,65 +1,123 @@
 {
   "id": "workspaces-projects",
   "route": "/t/:tenant/w/:workspace/p/:project",
-  "dynamic": true,
   "root": {
     "id": "wp-shell",
-    "part": "layout:shell",
+    "part": "layout:shell-grid",
     "children": [
       {
         "id": "wp-command-bar",
         "part": "workbench:command-bar",
         "bind": {
-          "tenant": { "$route": "tenant" },
-          "workspace": { "$route": "workspace" },
-          "project": { "$route": "project" }
+          "tenant": {
+            "$route": "tenant"
+          },
+          "workspace": {
+            "$route": "workspace"
+          },
+          "project": {
+            "$route": "project"
+          }
         }
       },
       {
         "id": "wp-toolbar",
-        "part": "layout:stack",
-        "props": { "gap": 8 },
-        "bind": { "direction": { "store": "session", "select": "stackDirection" } },
+        "part": "shadcn:stack",
+        "props": {
+          "gap": 8
+        },
+        "bind": {
+          "direction": {
+            "store": "session",
+            "select": "stackDirection"
+          }
+        },
         "children": [
           {
             "id": "wp-layout-toggle-btn",
             "part": "shadcn:button",
-            "props": { "label": { "$t": "console:layout.toggleBtn" }, "variant": "outline" },
+            "props": {
+              "label": {
+                "$t": "console:layout.toggleBtn"
+              },
+              "variant": "outline"
+            },
             "on": {
               "press": {
-                "steps": [{ "effect": "console-action", "args": { "action": "toggle-layout" } }]
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "toggle-layout"
+                    }
+                  }
+                ]
               }
             }
           },
           {
             "id": "wp-view-toggle-btn",
             "part": "shadcn:button",
-            "props": { "label": { "$t": "console:view.toggleBtn" }, "variant": "secondary" },
+            "props": {
+              "label": {
+                "$t": "console:view.toggleBtn"
+              },
+              "variant": "secondary"
+            },
             "on": {
               "press": {
-                "steps": [{ "effect": "console-action", "args": { "action": "toggle-view" } }]
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "toggle-view"
+                    }
+                  }
+                ]
               }
             }
           },
           {
             "id": "wp-advanced-toggle-btn",
             "part": "shadcn:button",
-            "props": { "label": { "$t": "console:advanced.toggleBtn" }, "variant": "ghost" },
+            "props": {
+              "label": {
+                "$t": "console:advanced.toggleBtn"
+              },
+              "variant": "ghost"
+            },
             "on": {
               "press": {
-                "steps": [{ "effect": "console-action", "args": { "action": "toggle-advanced" } }]
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "toggle-advanced"
+                    }
+                  }
+                ]
               }
             }
           },
           {
             "id": "wp-status-pill",
             "part": "status-pill",
-            "bind": { "status": { "store": "session", "select": "statusMessage" } }
+            "bind": {
+              "status": {
+                "store": "session",
+                "select": "statusMessage"
+              }
+            }
           },
           {
             "id": "wp-status-text",
             "part": "shadcn:text",
-            "bind": { "text": { "store": "session", "select": "statusMessage" } }
+            "bind": {
+              "text": {
+                "store": "session",
+                "select": "statusMessage"
+              }
+            }
           }
         ]
       },
@@ -68,46 +126,85 @@
         "part": "shadcn:card",
         "when": {
           "$and": [
-            { "store": "session", "select": "showAdvanced" },
-            { "$ne": [{ "store": "session", "select": "layoutMode" }, "hidden"] }
+            {
+              "store": "session",
+              "select": "showAdvanced"
+            },
+            {
+              "$ne": [
+                {
+                  "store": "session",
+                  "select": "layoutMode"
+                },
+                "hidden"
+              ]
+            }
           ]
         },
-        "props": { "title": { "$t": "console:advanced.title" } },
+        "props": {
+          "title": {
+            "$t": "console:advanced.title"
+          }
+        },
         "children": [
           {
             "id": "wp-overview-badge",
             "part": "status-pill",
-            "bind": { "value": { "queries": "catalog.overview" } }
+            "bind": {
+              "value": {
+                "resource": "catalog.projects",
+                "select": "status"
+              }
+            }
           }
         ]
       },
       {
         "id": "wp-grid",
-        "part": "layout:grid",
-        "props": { "gap": 16 },
-        "bind": { "columns": { "store": "session", "select": "gridColumns" } },
+        "part": "shadcn:section",
+        "props": {},
+        "bind": {},
         "children": [
           {
             "id": "create-workspace-card",
             "part": "shadcn:card",
-            "props": { "title": { "$t": "console:workspace.title" } },
+            "props": {
+              "title": {
+                "$t": "console:workspace.title"
+              }
+            },
             "children": [
               {
                 "id": "create-ws-stack",
-                "part": "layout:stack",
-                "props": { "direction": "column", "gap": 8 },
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": 8
+                },
                 "children": [
                   {
                     "id": "new-ws-id",
                     "part": "shadcn:input",
-                    "props": { "placeholder": "workspace-id" },
-                    "bind": { "value": { "store": "forms", "select": "newWorkspaceId" } },
+                    "props": {
+                      "placeholder": "workspace-id"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "newWorkspaceId"
+                      }
+                    },
                     "on": {
                       "change": {
                         "steps": [
                           {
-                            "set": { "store": "forms", "select": "newWorkspaceId" },
-                            "value": { "$event": true }
+                            "set": {
+                              "store": "forms",
+                              "select": "newWorkspaceId"
+                            },
+                            "value": {
+                              "$event": true
+                            }
                           }
                         ]
                       }
@@ -116,14 +213,26 @@
                   {
                     "id": "new-ws-title",
                     "part": "shadcn:input",
-                    "props": { "placeholder": "Workspace Title" },
-                    "bind": { "value": { "store": "forms", "select": "newWorkspaceTitle" } },
+                    "props": {
+                      "placeholder": "Workspace Title"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "newWorkspaceTitle"
+                      }
+                    },
                     "on": {
                       "change": {
                         "steps": [
                           {
-                            "set": { "store": "forms", "select": "newWorkspaceTitle" },
-                            "value": { "$event": true }
+                            "set": {
+                              "store": "forms",
+                              "select": "newWorkspaceTitle"
+                            },
+                            "value": {
+                              "$event": true
+                            }
                           }
                         ]
                       }
@@ -132,11 +241,20 @@
                   {
                     "id": "create-ws-btn",
                     "part": "shadcn:button",
-                    "props": { "label": { "$t": "console:workspace.createBtn" } },
+                    "props": {
+                      "label": {
+                        "$t": "console:workspace.createBtn"
+                      }
+                    },
                     "on": {
                       "press": {
                         "steps": [
-                          { "effect": "console-action", "args": { "action": "create-workspace" } }
+                          {
+                            "effect": "console-action",
+                            "args": {
+                              "action": "create-workspace"
+                            }
+                          }
                         ]
                       }
                     }
@@ -148,30 +266,46 @@
           {
             "id": "create-project-card",
             "part": "shadcn:card",
-            "props": { "title": { "$t": "console:project.createBtn" } },
+            "props": {
+              "title": {
+                "$t": "console:project.createBtn"
+              }
+            },
             "children": [
               {
                 "id": "create-proj-stack",
-                "part": "layout:stack",
-                "props": { "direction": "column", "gap": 8 },
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": 8
+                },
                 "form": {
-                  "id": "project-form",
-                  "ref": "project-form",
-                  "store": "forms",
-                  "onSubmit": "console-action"
+                  "model": "project-model"
                 },
                 "children": [
                   {
                     "id": "new-proj-id",
                     "part": "shadcn:input",
-                    "props": { "placeholder": "project-id" },
-                    "bind": { "value": { "store": "forms", "select": "newProjectId" } },
+                    "props": {
+                      "placeholder": "project-id"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "newProjectId"
+                      }
+                    },
                     "on": {
                       "change": {
                         "steps": [
                           {
-                            "set": { "store": "forms", "select": "newProjectId" },
-                            "value": { "$event": true }
+                            "set": {
+                              "store": "forms",
+                              "select": "newProjectId"
+                            },
+                            "value": {
+                              "$event": true
+                            }
                           }
                         ]
                       }
@@ -179,21 +313,41 @@
                   },
                   {
                     "id": "new-proj-id-error",
-                    "part": "shadcn:text",
-                    "when": { "$error": "newProjectId", "form": "project-form" },
-                    "bind": { "text": { "$error": "newProjectId", "form": "project-form" } }
+                    "part": "shadcn:field-error",
+                    "bind": {
+                      "message": {
+                        "$field": "newProjectId",
+                        "select": "error"
+                      },
+                      "errorId": {
+                        "$field": "newProjectId",
+                        "select": "errorId"
+                      }
+                    }
                   },
                   {
                     "id": "new-proj-title",
                     "part": "shadcn:input",
-                    "props": { "placeholder": "Project Title" },
-                    "bind": { "value": { "store": "forms", "select": "newProjectTitle" } },
+                    "props": {
+                      "placeholder": "Project Title"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "newProjectTitle"
+                      }
+                    },
                     "on": {
                       "change": {
                         "steps": [
                           {
-                            "set": { "store": "forms", "select": "newProjectTitle" },
-                            "value": { "$event": true }
+                            "set": {
+                              "store": "forms",
+                              "select": "newProjectTitle"
+                            },
+                            "value": {
+                              "$event": true
+                            }
                           }
                         ]
                       }
@@ -202,14 +356,26 @@
                   {
                     "id": "new-proj-preset",
                     "part": "shadcn:input",
-                    "props": { "placeholder": "nova-zinc" },
-                    "bind": { "value": { "store": "forms", "select": "newProjectPreset" } },
+                    "props": {
+                      "placeholder": "nova-zinc"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "newProjectPreset"
+                      }
+                    },
                     "on": {
                       "change": {
                         "steps": [
                           {
-                            "set": { "store": "forms", "select": "newProjectPreset" },
-                            "value": { "$event": true }
+                            "set": {
+                              "store": "forms",
+                              "select": "newProjectPreset"
+                            },
+                            "value": {
+                              "$event": true
+                            }
                           }
                         ]
                       }
@@ -218,11 +384,20 @@
                   {
                     "id": "create-proj-btn",
                     "part": "shadcn:button",
-                    "props": { "label": { "$t": "console:project.createBtn" } },
+                    "props": {
+                      "label": {
+                        "$t": "console:project.createBtn"
+                      }
+                    },
                     "on": {
                       "press": {
                         "steps": [
-                          { "effect": "console-action", "args": { "action": "create-project" } }
+                          {
+                            "effect": "console-action",
+                            "args": {
+                              "action": "create-project"
+                            }
+                          }
                         ]
                       }
                     }
@@ -234,24 +409,43 @@
           {
             "id": "copy-project-card",
             "part": "shadcn:card",
-            "props": { "title": { "$t": "console:project.copyBtn" } },
+            "props": {
+              "title": {
+                "$t": "console:project.copyBtn"
+              }
+            },
             "children": [
               {
                 "id": "copy-proj-stack",
-                "part": "layout:stack",
-                "props": { "direction": "column", "gap": 8 },
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": 8
+                },
                 "children": [
                   {
                     "id": "copy-source-project",
                     "part": "shadcn:input",
-                    "props": { "placeholder": "source-project" },
-                    "bind": { "value": { "store": "forms", "select": "copySourceProject" } },
+                    "props": {
+                      "placeholder": "source-project"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "copySourceProject"
+                      }
+                    },
                     "on": {
                       "change": {
                         "steps": [
                           {
-                            "set": { "store": "forms", "select": "copySourceProject" },
-                            "value": { "$event": true }
+                            "set": {
+                              "store": "forms",
+                              "select": "copySourceProject"
+                            },
+                            "value": {
+                              "$event": true
+                            }
                           }
                         ]
                       }
@@ -260,14 +454,26 @@
                   {
                     "id": "copy-target-project",
                     "part": "shadcn:input",
-                    "props": { "placeholder": "target-project" },
-                    "bind": { "value": { "store": "forms", "select": "copyTargetProject" } },
+                    "props": {
+                      "placeholder": "target-project"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "copyTargetProject"
+                      }
+                    },
                     "on": {
                       "change": {
                         "steps": [
                           {
-                            "set": { "store": "forms", "select": "copyTargetProject" },
-                            "value": { "$event": true }
+                            "set": {
+                              "store": "forms",
+                              "select": "copyTargetProject"
+                            },
+                            "value": {
+                              "$event": true
+                            }
                           }
                         ]
                       }
@@ -276,14 +482,26 @@
                   {
                     "id": "copy-target-title",
                     "part": "shadcn:input",
-                    "props": { "placeholder": "Target Title" },
-                    "bind": { "value": { "store": "forms", "select": "copyTargetTitle" } },
+                    "props": {
+                      "placeholder": "Target Title"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "copyTargetTitle"
+                      }
+                    },
                     "on": {
                       "change": {
                         "steps": [
                           {
-                            "set": { "store": "forms", "select": "copyTargetTitle" },
-                            "value": { "$event": true }
+                            "set": {
+                              "store": "forms",
+                              "select": "copyTargetTitle"
+                            },
+                            "value": {
+                              "$event": true
+                            }
                           }
                         ]
                       }
@@ -292,11 +510,21 @@
                   {
                     "id": "copy-project-btn",
                     "part": "shadcn:button",
-                    "props": { "label": { "$t": "console:project.copyBtn" }, "variant": "default" },
+                    "props": {
+                      "label": {
+                        "$t": "console:project.copyBtn"
+                      },
+                      "variant": "default"
+                    },
                     "on": {
                       "press": {
                         "steps": [
-                          { "effect": "console-action", "args": { "action": "copy-project" } }
+                          {
+                            "effect": "console-action",
+                            "args": {
+                              "action": "copy-project"
+                            }
+                          }
                         ]
                       }
                     }
@@ -308,30 +536,72 @@
         ]
       },
       {
-        "id": "projects-view-switch",
-        "part": "dynamic",
-        "dynamicPart": {
-          "source": { "store": "session", "select": "viewMode" },
-          "map": {
-            "table": "shadcn:data-table",
-            "preview": "workbench:library-browser"
-          },
-          "fallback": "shadcn:data-table"
+        "id": "projects-view-switch-table",
+        "part": "shadcn:table",
+        "when": {
+          "$eq": [
+            {
+              "store": "session",
+              "select": "viewMode"
+            },
+            "table"
+          ]
         },
-        "bind": { "rows": { "resource": "catalog.projects" } }
+        "bind": {
+          "rows": {
+            "resource": "catalog.projects",
+            "select": "data"
+          }
+        }
+      },
+      {
+        "id": "projects-view-switch-preview",
+        "part": "workbench:library-browser",
+        "when": {
+          "$eq": [
+            {
+              "store": "session",
+              "select": "viewMode"
+            },
+            "preview"
+          ]
+        },
+        "bind": {
+          "items": {
+            "resource": "catalog.projects",
+            "select": "data"
+          }
+        }
       },
       {
         "id": "projects-table",
-        "part": "shadcn:data-table",
+        "part": "shadcn:table",
         "props": {
           "columns": [
-            { "field": "id", "header": "Project" },
-            { "field": "title", "header": "Title" },
-            { "field": "kind", "header": "Kind", "cell": "status-pill" },
-            { "field": "preset", "header": "Preset" }
+            {
+              "key": "id",
+              "header": "Project"
+            },
+            {
+              "key": "title",
+              "header": "Title"
+            },
+            {
+              "key": "kind",
+              "header": "Kind"
+            },
+            {
+              "key": "preset",
+              "header": "Preset"
+            }
           ]
         },
-        "bind": { "rows": { "resource": "catalog.projects" } }
+        "bind": {
+          "rows": {
+            "resource": "catalog.projects",
+            "select": "data"
+          }
+        }
       }
     ]
   }

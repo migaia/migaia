@@ -11,7 +11,7 @@ export const initialSession = {
   locale: 'zh',
   layoutMode: 'grid',
   gridColumns: 3,
-  stackDirection: 'column',
+  stackDirection: 'column' as 'row' | 'column',
   viewMode: 'table',
   showAdvanced: false,
   loginEmail: '',

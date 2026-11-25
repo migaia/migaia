@@ -3,34 +3,56 @@
   "route": "/me",
   "root": {
     "id": "profile-shell",
-    "part": "layout:shell",
+    "part": "layout:shell-grid",
     "children": [
       {
         "id": "profile-card",
         "part": "shadcn:card",
-        "props": { "title": { "$t": "console:profile.title" } },
+        "props": {
+          "title": {
+            "$t": "console:profile.title"
+          }
+        },
         "children": [
           {
             "id": "profile-stack",
-            "part": "layout:stack",
-            "props": { "direction": "column", "gap": 12 },
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": 12
+            },
             "children": [
               {
                 "id": "pat-row",
-                "part": "layout:stack",
-                "props": { "direction": "row", "gap": 8 },
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "gap": 8
+                },
                 "children": [
                   {
                     "id": "pat-name-input",
                     "part": "shadcn:input",
-                    "props": { "placeholder": "CLI / Agent Token Name" },
-                    "bind": { "value": { "store": "forms", "select": "tokenName" } },
+                    "props": {
+                      "placeholder": "CLI / Agent Token Name"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "tokenName"
+                      }
+                    },
                     "on": {
                       "change": {
                         "steps": [
                           {
-                            "set": { "store": "forms", "select": "tokenName" },
-                            "value": { "$event": true }
+                            "set": {
+                              "store": "forms",
+                              "select": "tokenName"
+                            },
+                            "value": {
+                              "$event": true
+                            }
                           }
                         ]
                       }
@@ -40,12 +62,21 @@
                     "id": "create-pat-btn",
                     "part": "shadcn:button",
                     "props": {
-                      "label": { "$t": "console:profile.createPatBtn" },
+                      "label": {
+                        "$t": "console:profile.createPatBtn"
+                      },
                       "variant": "default"
                     },
                     "on": {
                       "press": {
-                        "steps": [{ "effect": "auth-action", "args": { "action": "create-pat" } }]
+                        "steps": [
+                          {
+                            "effect": "auth-action",
+                            "args": {
+                              "action": "create-pat"
+                            }
+                          }
+                        ]
                       }
                     }
                   },
@@ -53,12 +84,21 @@
                     "id": "logout-btn",
                     "part": "shadcn:button",
                     "props": {
-                      "label": { "$t": "console:profile.logoutBtn" },
+                      "label": {
+                        "$t": "console:profile.logoutBtn"
+                      },
                       "variant": "outline"
                     },
                     "on": {
                       "press": {
-                        "steps": [{ "effect": "auth-action", "args": { "action": "logout" } }]
+                        "steps": [
+                          {
+                            "effect": "auth-action",
+                            "args": {
+                              "action": "logout"
+                            }
+                          }
+                        ]
                       }
                     }
                   }
@@ -67,24 +107,49 @@
               {
                 "id": "audit-table",
                 "part": "workbench:audit-table",
-                "bind": { "entries": { "resource": "catalog.audit" } }
+                "bind": {
+                  "entries": {
+                    "resource": "catalog.audit",
+                    "select": "data"
+                  }
+                }
               },
               {
                 "id": "dev-outbox-table",
-                "part": "shadcn:data-table",
+                "part": "shadcn:table",
                 "when": {
                   "$not": {
-                    "$eq": [{ "store": "session", "select": "locale" }, "disabled"]
+                    "$eq": [
+                      {
+                        "store": "session",
+                        "select": "locale"
+                      },
+                      "disabled"
+                    ]
                   }
                 },
                 "props": {
                   "columns": [
-                    { "field": "to", "header": "Recipient" },
-                    { "field": "subject", "header": "Subject" },
-                    { "field": "kind", "header": "Kind", "cell": "status-pill" }
+                    {
+                      "key": "to",
+                      "header": "Recipient"
+                    },
+                    {
+                      "key": "subject",
+                      "header": "Subject"
+                    },
+                    {
+                      "key": "kind",
+                      "header": "Kind"
+                    }
                   ]
                 },
-                "bind": { "rows": { "resource": "catalog.outbox" } }
+                "bind": {
+                  "rows": {
+                    "resource": "catalog.outbox",
+                    "select": "data"
+                  }
+                }
               }
             ]
           }

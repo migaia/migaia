@@ -303,7 +303,7 @@ function emitWiringModels(
       `export const model_${mid} = ${JSON.stringify(u.config)} as const`,
       `export const modelOptions_${mid} = { ${optParts.join(', ')} } as const`,
       `export function createForm_${mid}<T extends Readonly<Record<string, unknown>> = Record<string, unknown>>(options?: Record<string, unknown>): FormRuntime<T> {`,
-      `  return new FormRuntime<T>(${JSON.stringify(u.id)}, model_${mid}, { ...modelOptions_${mid}, ...(options ?? {}) } as any)`,
+      `  return new FormRuntime<T>(${JSON.stringify(u.id)}, model_${mid}, { ...modelOptions_${mid}, ...options } as any)`,
       '}'
     )
     for (const formEmitter of project.pluginRegistry.formEmitters.values()) {

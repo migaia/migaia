@@ -1,35 +1,27 @@
 /**
- * Material management console codegen & inspector for `apps/part-console`: uses the unified
- * `@migaia/part-host` `PartHost` with configurable library and interchangeable engine plugins
- * (`tanstackRouterPlugin` / `reactRouterPlugin`, `tanstackQueryPlugin` / `ahooksQueryPlugin`,
- * `domPlugin`, `layoutsPlugin`, `shadcnPlugin`, `routerPlugin`, `workbenchPlugin`) — strictly
- * separated from page-authoring `studioPlugin` (`apps/part-editor`).
+ * Material management console codegen & inspector for `apps/part-console`: scans, graphs, checks,
+ * and emits the console metadata project via `@migaia/part-host` and `reactTarget` from
+ * `@migaia/part-plugin-react`, supporting interchangeable router, store, and resource engines with
+ * zero page JSON edits while keeping Studio-only units isolated from the console.
  */
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { rmSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  createPartHost,
+  buildGraph,
+  checkProject,
+  createHostError,
+  generate,
+  HostErrorCode,
   queryOverview,
-  type ICodegenFinding,
-  type ICodegenGraph,
-  type ICodegenProject,
-  type IPartHost,
-  type IPartHostPlugin,
-  type IPluginUnitDefinition,
-  type IProjectEngines
+  scanProject,
+  type IFinding,
+  type IGraph,
+  type IProject,
+  type IProjectConfig,
+  type IUnit
 } from '@migaia/part-host'
-import { layoutsPlugin } from '@migaia/part-layouts'
-import { devtoolsCodegenPlugin as devtoolsPlugin } from '@migaia/part-plugin-devtools/codegen'
-import { domPlugin } from '@migaia/part-plugin-dom'
-import { ahooksQueryPlugin } from '@migaia/part-plugin-query-ahooks'
-import { tanstackQueryPlugin } from '@migaia/part-plugin-query-tanstack'
-import { reactPlugin } from '@migaia/part-plugin-react'
-import { routerPlugin } from '@migaia/part-plugin-router'
-import { reactRouterPlugin } from '@migaia/part-plugin-router-react-router'
-import { tanstackRouterPlugin } from '@migaia/part-plugin-router-tanstack'
-import { shadcnPlugin } from '@migaia/part-plugin-shadcn'
-import { workbenchPlugin } from '@migaia/part-plugin-workbench'
+import { reactTarget } from '@migaia/part-plugin-react'
 
 /** Canonical root directory of the console's own metadata project (`apps/part-console/metadata`). */
 export const CONSOLE_METADATA_ROOT = resolve(fileURLToPath(new URL('../metadata', import.meta.url)))
@@ -40,27 +32,33 @@ export const CONSOLE_METADATA_ROOT = resolve(fileURLToPath(new URL('../metadata'
  */
 export const CONSOLE_GENERATED_DIR = resolve(fileURLToPath(new URL('./generated', import.meta.url)))
 
+/** Interchangeable engine selection applied in-memory without editing page metadata JSON. */
+export type IConsoleEngineOverride = {
+  readonly router?: IProjectConfig['router']
+  readonly store?: 'builtin' | 'zustand'
+  readonly resource?: 'builtin' | 'tanstack' | 'ahooks'
+}
+
 /** Options accepted by `emitConsoleMetadata` and `generateConsoleMetadata`. */
 export type IConsoleEmitOptions = {
   readonly metadataRoot?: string
   readonly outDir?: string
   readonly dev?: boolean
-  readonly engines?: IProjectEngines
-  readonly extraPlugins?: readonly IPartHostPlugin[]
+  readonly engines?: IConsoleEngineOverride
 }
 
-/** Result of emitting the console's own metadata project through `PartHost`. */
+/** Result of emitting the console's own metadata project through `@migaia/part-host`. */
 export type IConsoleMetadataEmitResult = {
-  readonly project: ICodegenProject
-  readonly graph: ICodegenGraph
-  readonly findings: readonly ICodegenFinding[]
+  readonly project: IProject
+  readonly graph: IGraph
+  readonly findings: readonly IFinding[]
   readonly files: ReadonlyMap<string, string>
 }
 
-/** Registered material definitions grouped by library namespace (`shadcn`, `chart`, `antd`, etc.). */
+/** Registered material definitions grouped by library namespace (`shadcn`, `layout`, `workbench`). */
 export type ILibraryMaterialGroup = {
   readonly library: string
-  readonly definitions: readonly IPluginUnitDefinition[]
+  readonly units: readonly IUnit[]
 }
 
 /** Material audit report produced for a project in the management console. */
@@ -69,7 +67,7 @@ export type IConsoleProjectReport = {
   readonly org: string
   readonly project: string
   readonly libraryUsage: Readonly<Record<string, number>>
-  readonly findings: readonly ICodegenFinding[]
+  readonly findings: readonly IFinding[]
   readonly problems: readonly string[]
   readonly overview: ReturnType<typeof queryOverview>
 }
@@ -81,90 +79,68 @@ function libraryNamespaceOf(id: string): string {
   return colon > 0 ? id.slice(0, colon) : 'local'
 }
 
-/** Selects the interchangeable router & query engine plugins matching `engines`. */
-function enginePluginsFor(engines: IProjectEngines | undefined): readonly IPartHostPlugin[] {
-  /** Selected engine plugin list. */
-  const list: IPartHostPlugin[] = []
-  if (engines?.router === 'react-router') {
-    list.push(reactRouterPlugin())
-  } else if (engines?.router === 'tanstack' || engines?.router === undefined) {
-    list.push(tanstackRouterPlugin())
+/** Applies optional router/store/resource engine overrides in memory without mutating page JSONs. */
+function applyEngineOverrides(project: IProject, engines?: IConsoleEngineOverride): IProject {
+  if (engines === undefined) return project
+  /** Updated unit map with requested store/resource emitter tags. */
+  const units = new Map(project.units)
+  if (engines.store !== undefined) {
+    /** Store emit plugin id (`'zustand'` or omitted for built-in). */
+    const storeEmit = engines.store === 'builtin' ? undefined : engines.store
+    for (const [key, unit] of units) {
+      if (unit.config.kind !== 'store') continue
+      units.set(key, {
+        ...unit,
+        config: { ...unit.config, emit: storeEmit }
+      })
+    }
   }
-  if (engines?.resource === 'ahooks') {
-    list.push(ahooksQueryPlugin())
-  } else if (engines?.resource === 'tanstack' || engines?.resource === undefined) {
-    list.push(tanstackQueryPlugin())
+  if (engines.resource !== undefined) {
+    /** Resource emit plugin id (`'tanstack'`, `'ahooks'`, or omitted for built-in). */
+    const resEmit = engines.resource === 'builtin' ? undefined : engines.resource
+    for (const [key, unit] of units) {
+      if (unit.config.kind !== 'resource') continue
+      units.set(key, {
+        ...unit,
+        config: { ...unit.config, emit: resEmit }
+      })
+    }
   }
-  return list
+  return {
+    ...project,
+    config: {
+      ...project.config,
+      ...(engines.router !== undefined ? { router: engines.router } : {})
+    },
+    units
+  }
 }
 
 /**
- * Creates a unified `PartHost` for `apps/part-console` (material catalog & governance). Notice it
- * intentionally excludes `studioPlugin` so editor-only primitives never leak into the console.
- */
-export function createConsolePartHost(
-  extraPlugins: readonly IPartHostPlugin[] = []
-): Promise<IPartHost> {
-  return createPartHost({
-    plugins: [
-      domPlugin({ strictObserverThreshold: true }),
-      layoutsPlugin(),
-      shadcnPlugin({ heavySubpaths: true }),
-      routerPlugin(),
-      workbenchPlugin(),
-      ...extraPlugins
-    ]
-  })
-}
-
-/**
- * Scans, graphs, checks, and emits React TSX for `apps/part-console/metadata/` via `PartHost` +
- * `reactPlugin` and the requested interchangeable engine matrix. Never registers `studioPlugin`,
- * preserving the Console vs Studio boundary.
+ * Scans, graphs, checks, and emits React TSX for `apps/part-console/metadata/` via
+ * `@migaia/part-host` and `reactTarget`.
  */
 export async function emitConsoleMetadata(
   options?: IConsoleEmitOptions
 ): Promise<IConsoleMetadataEmitResult> {
-  /** Target output directory for emitted files. */
-  const outDir = options?.outDir ?? 'src/generated'
-  /** Active router & query engine plugins matching the requested engine override. */
-  const activeEnginePlugins = enginePluginsFor(options?.engines)
-  /** Console `PartHost` equipped with React TSX codegen target, active engine plugins, & devtools. */
-  const host = await createConsolePartHost([
-    reactPlugin(),
-    ...activeEnginePlugins,
-    devtoolsPlugin({ enabled: options?.dev === true }),
-    ...(options?.extraPlugins ?? [])
-  ])
-  try {
-    /** Raw scanned console metadata project. */
-    const scanned = host.scan(options?.metadataRoot ?? CONSOLE_METADATA_ROOT)
-    /** Project with optional in-place `engines` override applied without mutating page JSONs. */
-    const project: ICodegenProject = options?.engines
-      ? {
-          ...scanned,
-          info: {
-            ...scanned.info,
-            engines: {
-              ...scanned.info.engines,
-              ...options.engines
-            }
-          }
-        }
-      : scanned
-    /** Point-line-surface capability graph for all console pages and actions. */
-    const graph = host.graph(project)
-    /** Static AST & contract check findings. */
-    const findings = host.check(project, graph)
-    /** Emitted virtual source files (pages, wiring, router, query-client, app, manifests). */
-    const files = host.codegen.emit(project, graph, {
-      outDir,
-      dev: options?.dev ?? false
-    })
-    return { project, graph, findings, files }
-  } finally {
-    await host.dispose()
-  }
+  /** Metadata root directory to scan. */
+  const metadataRoot = options?.metadataRoot ?? CONSOLE_METADATA_ROOT
+  /** Resolved output directory used for relative module specifiers. */
+  const outDir = resolve(options?.outDir ?? CONSOLE_GENERATED_DIR)
+  /** Raw scanned console metadata project. */
+  const scanned = await scanProject(metadataRoot)
+  /** Project with optional in-memory engine overrides applied. */
+  const project = applyEngineOverrides(scanned, options?.engines)
+  /** Point-line-surface capability graph for all console pages and actions. */
+  const graph = buildGraph(project)
+  /** Static AST & contract check findings. */
+  const findings = checkProject(project)
+  /** Emitted virtual source files (pages, wiring, app, devmap). */
+  const files = reactTarget.emit(project, graph, {
+    outDir,
+    dev: options?.dev ?? false
+  })
+  return { project, graph, findings, files }
 }
 
 /**
@@ -184,70 +160,66 @@ export async function generateConsoleMetadata(
     ...result.findings.filter((f) => f.level === 'error').map((f) => f.message)
   ]
   if (errors.length > 0) {
-    throw new Error(`Console metadata generation failed:\n${errors.join('\n')}`)
+    throw createHostError(HostErrorCode.METADATA_PROBLEMS, errors.join('\n'))
   }
   rmSync(outDir, { recursive: true, force: true })
   /** Written absolute paths. */
-  const written: string[] = []
-  for (const [filePath, content] of result.files) {
-    mkdirSync(dirname(filePath), { recursive: true })
-    writeFileSync(filePath, content, 'utf8')
-    written.push(filePath)
-  }
+  const written = generate(
+    result.project,
+    result.graph,
+    { outDir, dev: options?.dev ?? false },
+    reactTarget
+  )
   return { ...result, written }
 }
 
 /**
- * Material management console inspector backed by the unified `PartHost`. Lists registered
+ * Material management console inspector backed by `@migaia/part-host`. Lists registered
  * multi-library materials and audits project-level material usage in O(V+E).
  */
 export class ConsoleMaterialInspector {
-  /** Underlying unified `PartHost`. */
-  readonly #host: IPartHost
+  /** Scanned baseline project holding the console's registered library plugins. */
+  readonly #baseline: IProject
 
-  /** Creates an inspector over an initialized console `PartHost`. */
-  constructor(host: IPartHost) {
-    this.#host = host
+  /** Creates an inspector over a scanned baseline project. */
+  constructor(baseline: IProject) {
+    this.#baseline = baseline
   }
 
-  /** Opens a new console inspector with optional additional library plugins (charts, antd, etc.). */
-  static async open(
-    extraPlugins: readonly IPartHostPlugin[] = []
-  ): Promise<ConsoleMaterialInspector> {
-    /** Assembled console PartHost. */
-    const host = await createConsolePartHost(extraPlugins)
-    return new ConsoleMaterialInspector(host)
+  /** Opens a new console inspector over `metadataRoot` (defaults to `CONSOLE_METADATA_ROOT`). */
+  static async open(metadataRoot = CONSOLE_METADATA_ROOT): Promise<ConsoleMaterialInspector> {
+    /** Scanned baseline project with registered console plugins. */
+    const baseline = await scanProject(metadataRoot)
+    return new ConsoleMaterialInspector(baseline)
   }
 
-  /** Groups all registered library definitions by namespace in a single linear pass. */
+  /** Groups all registered library part definitions by namespace in a single linear pass. */
   listByLibrary(): readonly ILibraryMaterialGroup[] {
     /** Grouped buckets preserving first-seen library order. */
-    const buckets = new Map<string, IPluginUnitDefinition[]>()
-    for (const def of this.#host.definitions()) {
-      /** Library namespace prefix (e.g. `shadcn`, `layout`, `dom`, `workbench`). */
-      const library =
-        def.config.kind === 'part' && def.config.library
-          ? def.config.library
-          : libraryNamespaceOf(def.id)
+    const buckets = new Map<string, IUnit[]>()
+    for (const unit of this.#baseline.units.values()) {
+      if (unit.kind !== 'part') continue
+      /** Library namespace prefix (e.g. `shadcn`, `layout`, `workbench`, `router`). */
+      const library = unit.source ?? libraryNamespaceOf(unit.id)
       /** Mutable list for this library bucket. */
       let list = buckets.get(library)
       if (list === undefined) {
         list = []
         buckets.set(library, list)
       }
-      list.push(def)
+      list.push(unit)
     }
-    return [...buckets.entries()].map(([library, definitions]) => ({ library, definitions }))
+    return [...buckets.entries()].map(([library, units]) => ({ library, units }))
   }
 
   /** Audits a target project directory for library usage counts, graph problems, and check findings. */
-  inspectProject(projectRoot: string): IConsoleProjectReport {
+  async inspectProject(projectRoot: string): Promise<IConsoleProjectReport> {
     /** Scanned project metadata. */
-    const project = this.#host.scan(projectRoot)
+    const project = await scanProject(projectRoot)
     /** Capability graph for the project. */
-    const graph = this.#host.graph(project)
+    const graph = buildGraph(project)
     /** Contract check findings. */
-    const findings = this.#host.check(project, graph)
+    const findings = checkProject(project)
     /** Count of page-node instances grouped by `<library>` namespace. */
     const usage: Record<string, number> = {}
     for (const edge of graph.edges) {
@@ -267,10 +239,5 @@ export class ConsoleMaterialInspector {
       problems: graph.problems,
       overview: queryOverview(graph)
     }
-  }
-
-  /** Disposes the underlying unified `PartHost`. */
-  async dispose(): Promise<void> {
-    await this.#host.dispose()
   }
 }

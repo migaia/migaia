@@ -64,7 +64,11 @@ export const conditionLayerEmitter: ILayerEmitter = {
   },
   afterHooks(_ctx: IPageEmitCtx, state: INodeEmitState): void {
     if (state.whenExpr !== undefined) {
-      state.lines.push(`  if (!(${state.whenExpr})) return null`)
+      /** Negated guard expression avoiding redundant double negation (`!!(...)`). */
+      const guard = state.whenExpr.startsWith('!(')
+        ? state.whenExpr.slice(1)
+        : `!(${state.whenExpr})`
+      state.lines.push(`  if (${guard}) return null`)
     }
   }
 }

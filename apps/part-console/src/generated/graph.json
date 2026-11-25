@@ -1,471 +1,6 @@
 {
   "nodes": [
     {
-      "key": "effect:dom:copy-clipboard",
-      "kind": "effect",
-      "id": "dom:copy-clipboard",
-      "path": "@migaia/part-plugin-dom",
-      "material": "copyToClipboard"
-    },
-    {
-      "key": "effect:dom:scroll-to",
-      "kind": "effect",
-      "id": "dom:scroll-to",
-      "path": "@migaia/part-plugin-dom",
-      "material": "scrollToTarget"
-    },
-    {
-      "key": "effect:dom:set-title",
-      "kind": "effect",
-      "id": "dom:set-title",
-      "path": "@migaia/part-plugin-dom",
-      "material": "setDocumentTitle"
-    },
-    {
-      "key": "effect:dom:focus-node",
-      "kind": "effect",
-      "id": "dom:focus-node",
-      "path": "@migaia/part-plugin-dom",
-      "material": "focusNode"
-    },
-    {
-      "key": "effect:dom:open-window",
-      "kind": "effect",
-      "id": "dom:open-window",
-      "path": "@migaia/part-plugin-dom",
-      "material": "openWindow"
-    },
-    {
-      "key": "effect:dom:animate",
-      "kind": "effect",
-      "id": "dom:animate",
-      "path": "@migaia/part-plugin-dom",
-      "material": "runMotionEffect"
-    },
-    {
-      "key": "hook:dom:use-media-query",
-      "kind": "hook",
-      "id": "dom:use-media-query",
-      "path": "@migaia/part-plugin-dom",
-      "material": "useMediaQuery"
-    },
-    {
-      "key": "hook:dom:use-environment",
-      "kind": "hook",
-      "id": "dom:use-environment",
-      "path": "@migaia/part-plugin-dom",
-      "material": "useEnvironment"
-    },
-    {
-      "key": "hook:dom:use-observer",
-      "kind": "hook",
-      "id": "dom:use-observer",
-      "path": "@migaia/part-plugin-dom",
-      "material": "useDomObserver"
-    },
-    {
-      "key": "hook:dom:use-scheduler",
-      "kind": "hook",
-      "id": "dom:use-scheduler",
-      "path": "@migaia/part-plugin-dom",
-      "material": "useDomScheduler"
-    },
-    {
-      "key": "part:layout:shell",
-      "kind": "part",
-      "id": "layout:shell",
-      "path": "@migaia/part-layouts",
-      "material": "LayoutShell",
-      "library": "layout"
-    },
-    {
-      "key": "part:layout:sidebar",
-      "kind": "part",
-      "id": "layout:sidebar",
-      "path": "@migaia/part-layouts",
-      "material": "LayoutSidebar",
-      "library": "layout"
-    },
-    {
-      "key": "part:layout:stack",
-      "kind": "part",
-      "id": "layout:stack",
-      "path": "@migaia/part-layouts",
-      "material": "LayoutStack",
-      "library": "layout"
-    },
-    {
-      "key": "part:layout:grid",
-      "kind": "part",
-      "id": "layout:grid",
-      "path": "@migaia/part-layouts",
-      "material": "LayoutGrid",
-      "library": "layout"
-    },
-    {
-      "key": "part:layout:free-canvas",
-      "kind": "part",
-      "id": "layout:free-canvas",
-      "path": "@migaia/part-layouts",
-      "material": "FreeCanvas",
-      "library": "layout"
-    },
-    {
-      "key": "part:layout:split",
-      "kind": "part",
-      "id": "layout:split",
-      "path": "@migaia/part-layouts",
-      "material": "LayoutSplit",
-      "library": "layout"
-    },
-    {
-      "key": "part:shadcn:button",
-      "kind": "part",
-      "id": "shadcn:button",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Button",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:input",
-      "kind": "part",
-      "id": "shadcn:input",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Input",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:textarea",
-      "kind": "part",
-      "id": "shadcn:textarea",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Textarea",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:select",
-      "kind": "part",
-      "id": "shadcn:select",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Select",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:switch",
-      "kind": "part",
-      "id": "shadcn:switch",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Switch",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:checkbox",
-      "kind": "part",
-      "id": "shadcn:checkbox",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Checkbox",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:tabs",
-      "kind": "part",
-      "id": "shadcn:tabs",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Tabs",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:card",
-      "kind": "part",
-      "id": "shadcn:card",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Card",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:badge",
-      "kind": "part",
-      "id": "shadcn:badge",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Badge",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:text",
-      "kind": "part",
-      "id": "shadcn:text",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Text",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:data-table",
-      "kind": "part",
-      "id": "shadcn:data-table",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "DataTable",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:scroll-area",
-      "kind": "part",
-      "id": "shadcn:scroll-area",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "ScrollArea",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:tooltip",
-      "kind": "part",
-      "id": "shadcn:tooltip",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Tooltip",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:dialog",
-      "kind": "part",
-      "id": "shadcn:dialog",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Dialog",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:progress",
-      "kind": "part",
-      "id": "shadcn:progress",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Progress",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:skeleton",
-      "kind": "part",
-      "id": "shadcn:skeleton",
-      "path": "@migaia/part-plugin-shadcn",
-      "material": "Skeleton",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:calendar",
-      "kind": "part",
-      "id": "shadcn:calendar",
-      "path": "@migaia/part-plugin-shadcn/calendar",
-      "material": "Calendar",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:carousel",
-      "kind": "part",
-      "id": "shadcn:carousel",
-      "path": "@migaia/part-plugin-shadcn/carousel",
-      "material": "Carousel",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:command",
-      "kind": "part",
-      "id": "shadcn:command",
-      "path": "@migaia/part-plugin-shadcn/command",
-      "material": "Command",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:code-block",
-      "kind": "part",
-      "id": "shadcn:code-block",
-      "path": "@migaia/part-plugin-shadcn/code-block",
-      "material": "CodeBlock",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:drawer",
-      "kind": "part",
-      "id": "shadcn:drawer",
-      "path": "@migaia/part-plugin-shadcn/drawer",
-      "material": "Drawer",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:input-otp",
-      "kind": "part",
-      "id": "shadcn:input-otp",
-      "path": "@migaia/part-plugin-shadcn/input-otp",
-      "material": "InputOtp",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:resizable",
-      "kind": "part",
-      "id": "shadcn:resizable",
-      "path": "@migaia/part-plugin-shadcn/resizable",
-      "material": "Resizable",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:shadcn:toast",
-      "kind": "part",
-      "id": "shadcn:toast",
-      "path": "@migaia/part-plugin-shadcn/toast",
-      "material": "Toaster",
-      "library": "shadcn"
-    },
-    {
-      "key": "part:router:outlet",
-      "kind": "part",
-      "id": "router:outlet",
-      "path": "@migaia/part-plugin-router",
-      "material": "RouterOutlet",
-      "library": "router"
-    },
-    {
-      "key": "part:router:link",
-      "kind": "part",
-      "id": "router:link",
-      "path": "@migaia/part-plugin-router",
-      "material": "RouterLink",
-      "library": "router"
-    },
-    {
-      "key": "effect:router:navigate",
-      "kind": "effect",
-      "id": "router:navigate",
-      "path": "@migaia/part-plugin-router",
-      "material": "navigateRoute"
-    },
-    {
-      "key": "hook:router:use-location",
-      "kind": "hook",
-      "id": "router:use-location",
-      "path": "@migaia/part-plugin-router",
-      "material": "useRouterLocation"
-    },
-    {
-      "key": "hook:router:use-params",
-      "kind": "hook",
-      "id": "router:use-params",
-      "path": "@migaia/part-plugin-router",
-      "material": "useRouteParams"
-    },
-    {
-      "key": "hook:router:use-context",
-      "kind": "hook",
-      "id": "router:use-context",
-      "path": "@migaia/part-plugin-router",
-      "material": "useRouteContext"
-    },
-    {
-      "key": "part:workbench:command-bar",
-      "kind": "part",
-      "id": "workbench:command-bar",
-      "path": "@migaia/part-plugin-workbench",
-      "material": "WorkbenchCommandBar",
-      "library": "workbench"
-    },
-    {
-      "key": "part:workbench:library-browser",
-      "kind": "part",
-      "id": "workbench:library-browser",
-      "path": "@migaia/part-plugin-workbench",
-      "material": "WorkbenchLibraryBrowser",
-      "library": "workbench"
-    },
-    {
-      "key": "part:workbench:audit-table",
-      "kind": "part",
-      "id": "workbench:audit-table",
-      "path": "@migaia/part-plugin-workbench",
-      "material": "WorkbenchAuditTable",
-      "library": "workbench"
-    },
-    {
-      "key": "part:workbench:release-pipeline",
-      "kind": "part",
-      "id": "workbench:release-pipeline",
-      "path": "@migaia/part-plugin-workbench",
-      "material": "WorkbenchReleasePipeline",
-      "library": "workbench"
-    },
-    {
-      "key": "part:workbench:member-list",
-      "kind": "part",
-      "id": "workbench:member-list",
-      "path": "@migaia/part-plugin-workbench",
-      "material": "WorkbenchMemberList",
-      "library": "workbench"
-    },
-    {
-      "key": "store:workbench:session",
-      "kind": "store",
-      "id": "workbench:session",
-      "path": "@migaia/part-plugin-workbench"
-    },
-    {
-      "key": "resource:workbench:command-transport",
-      "kind": "resource",
-      "id": "workbench:command-transport",
-      "path": "@migaia/part-plugin-workbench"
-    },
-    {
-      "key": "context:workbench:session-context",
-      "kind": "context",
-      "id": "workbench:session-context",
-      "path": "@migaia/part-plugin-workbench"
-    },
-    {
-      "key": "part:router:tanstack-link",
-      "kind": "part",
-      "id": "router:tanstack-link",
-      "path": "@migaia/part-plugin-router-tanstack/runtime",
-      "material": "RouterLink",
-      "library": "router"
-    },
-    {
-      "key": "part:router:tanstack-outlet",
-      "kind": "part",
-      "id": "router:tanstack-outlet",
-      "path": "@migaia/part-plugin-router-tanstack/runtime",
-      "material": "RouterOutlet",
-      "library": "router"
-    },
-    {
-      "key": "hook:query:use-query",
-      "kind": "hook",
-      "id": "query:use-query",
-      "path": "@tanstack/react-query",
-      "material": "useQuery"
-    },
-    {
-      "key": "hook:query:use-mutation",
-      "kind": "hook",
-      "id": "query:use-mutation",
-      "path": "@tanstack/react-query",
-      "material": "useMutation"
-    },
-    {
-      "key": "hook:query:use-queries",
-      "kind": "hook",
-      "id": "query:use-queries",
-      "path": "@tanstack/react-query",
-      "material": "useQueries"
-    },
-    {
-      "key": "part:antd:table",
-      "kind": "part",
-      "id": "antd:table",
-      "path": "antd",
-      "material": "Table",
-      "library": "antd"
-    },
-    {
-      "key": "part:formily:field",
-      "kind": "part",
-      "id": "formily:field",
-      "path": "@formily/react",
-      "material": "Field",
-      "library": "formily"
-    },
-    {
       "key": "store:forms",
       "kind": "store",
       "id": "forms",
@@ -491,6 +26,13 @@
       "path": "resources/catalog.ts"
     },
     {
+      "key": "effect:console-action",
+      "kind": "effect",
+      "id": "console-action",
+      "path": "effects/console-action.ts",
+      "material": "runConsoleAction"
+    },
+    {
       "key": "effect:auth-action",
       "kind": "effect",
       "id": "auth-action",
@@ -498,11 +40,16 @@
       "material": "runAuthAction"
     },
     {
-      "key": "effect:console-action",
-      "kind": "effect",
-      "id": "console-action",
-      "path": "effects/console-action.ts",
-      "material": "runConsoleAction"
+      "key": "model:project-model",
+      "kind": "model",
+      "id": "project-model",
+      "path": "models/project-model.ts"
+    },
+    {
+      "key": "model:login-model",
+      "kind": "model",
+      "id": "login-model",
+      "path": "models/login-model.ts"
     },
     {
       "key": "messages:console",
@@ -512,18 +59,6 @@
       "material": "consoleMessages"
     },
     {
-      "key": "form:login-form",
-      "kind": "form",
-      "id": "login-form",
-      "path": "forms/login-form.ts"
-    },
-    {
-      "key": "form:project-form",
-      "kind": "form",
-      "id": "project-form",
-      "path": "forms/project-form.ts"
-    },
-    {
       "key": "part:status-pill",
       "kind": "part",
       "id": "status-pill",
@@ -531,564 +66,500 @@
       "material": "StatusPill"
     },
     {
-      "key": "page:forgot-reset",
-      "kind": "page",
-      "id": "forgot-reset",
-      "path": "pages/forgot-reset.json",
-      "route": "/forgot-reset"
+      "key": "part:shadcn:tabs",
+      "kind": "part",
+      "id": "shadcn:tabs",
+      "path": "plugins/shadcn/./src/parts/tabs/index.tsx",
+      "material": "ShadcnTabs"
     },
     {
-      "key": "node:forgot-reset/forgot-shell",
-      "kind": "node",
-      "id": "forgot-reset/forgot-shell",
-      "path": "pages/forgot-reset.json"
+      "key": "part:shadcn:kbd",
+      "kind": "part",
+      "id": "shadcn:kbd",
+      "path": "plugins/shadcn/./src/parts/kbd/index.tsx",
+      "material": "ShadcnKbd"
     },
     {
-      "key": "node:forgot-reset/forgot-card",
-      "kind": "node",
-      "id": "forgot-reset/forgot-card",
-      "path": "pages/forgot-reset.json"
+      "key": "part:shadcn:live-region",
+      "kind": "part",
+      "id": "shadcn:live-region",
+      "path": "plugins/shadcn/./src/parts/live-region/index.tsx",
+      "material": "ShadcnLiveRegion"
     },
     {
-      "key": "node:forgot-reset/forgot-stack",
-      "kind": "node",
-      "id": "forgot-reset/forgot-stack",
-      "path": "pages/forgot-reset.json"
+      "key": "part:shadcn:drawer",
+      "kind": "part",
+      "id": "shadcn:drawer",
+      "path": "plugins/shadcn/./src/parts/drawer/index.tsx",
+      "material": "ShadcnDrawer"
     },
     {
-      "key": "node:forgot-reset/forgot-email",
-      "kind": "node",
-      "id": "forgot-reset/forgot-email",
-      "path": "pages/forgot-reset.json"
+      "key": "part:shadcn:pagination",
+      "kind": "part",
+      "id": "shadcn:pagination",
+      "path": "plugins/shadcn/./src/parts/pagination/index.tsx",
+      "material": "ShadcnPagination"
     },
     {
-      "key": "node:forgot-reset/request-reset-btn",
-      "kind": "node",
-      "id": "forgot-reset/request-reset-btn",
-      "path": "pages/forgot-reset.json"
+      "key": "part:shadcn:tooltip",
+      "kind": "part",
+      "id": "shadcn:tooltip",
+      "path": "plugins/shadcn/./src/parts/tooltip/index.tsx",
+      "material": "ShadcnTooltip"
     },
     {
-      "key": "node:forgot-reset/reset-token-input",
-      "kind": "node",
-      "id": "forgot-reset/reset-token-input",
-      "path": "pages/forgot-reset.json"
+      "key": "part:shadcn:input-otp",
+      "kind": "part",
+      "id": "shadcn:input-otp",
+      "path": "plugins/shadcn/./src/parts/input-otp/index.tsx",
+      "material": "ShadcnInputOtp"
     },
     {
-      "key": "node:forgot-reset/reset-password-input",
-      "kind": "node",
-      "id": "forgot-reset/reset-password-input",
-      "path": "pages/forgot-reset.json"
+      "key": "part:shadcn:section",
+      "kind": "part",
+      "id": "shadcn:section",
+      "path": "plugins/shadcn/./src/parts/section/index.tsx",
+      "material": "ShadcnSection"
     },
     {
-      "key": "node:forgot-reset/reset-submit-btn",
-      "kind": "node",
-      "id": "forgot-reset/reset-submit-btn",
-      "path": "pages/forgot-reset.json"
+      "key": "part:shadcn:calendar",
+      "kind": "part",
+      "id": "shadcn:calendar",
+      "path": "plugins/shadcn/./src/parts/calendar/index.tsx",
+      "material": "ShadcnCalendar"
     },
     {
-      "key": "node:forgot-reset/forgot-status",
-      "kind": "node",
-      "id": "forgot-reset/forgot-status",
-      "path": "pages/forgot-reset.json"
+      "key": "part:shadcn:card",
+      "kind": "part",
+      "id": "shadcn:card",
+      "path": "plugins/shadcn/./src/parts/card/index.tsx",
+      "material": "ShadcnCard"
     },
     {
-      "key": "page:invite-accept",
-      "kind": "page",
-      "id": "invite-accept",
-      "path": "pages/invite-accept.json",
-      "route": "/invite/:token"
+      "key": "part:shadcn:navigation-menu",
+      "kind": "part",
+      "id": "shadcn:navigation-menu",
+      "path": "plugins/shadcn/./src/parts/navigation-menu/index.tsx",
+      "material": "ShadcnNavigationMenu"
     },
     {
-      "key": "node:invite-accept/invite-shell",
-      "kind": "node",
-      "id": "invite-accept/invite-shell",
-      "path": "pages/invite-accept.json"
+      "key": "part:shadcn:cell-input",
+      "kind": "part",
+      "id": "shadcn:cell-input",
+      "path": "plugins/shadcn/./src/parts/cell-input/index.tsx",
+      "material": "ShadcnCellInput"
     },
     {
-      "key": "node:invite-accept/invite-card",
-      "kind": "node",
-      "id": "invite-accept/invite-card",
-      "path": "pages/invite-accept.json"
+      "key": "part:shadcn:empty",
+      "kind": "part",
+      "id": "shadcn:empty",
+      "path": "plugins/shadcn/./src/parts/empty/index.tsx",
+      "material": "ShadcnEmpty"
     },
     {
-      "key": "node:invite-accept/invite-stack",
-      "kind": "node",
-      "id": "invite-accept/invite-stack",
-      "path": "pages/invite-accept.json"
+      "key": "part:shadcn:menubar",
+      "kind": "part",
+      "id": "shadcn:menubar",
+      "path": "plugins/shadcn/./src/parts/menubar/index.tsx",
+      "material": "ShadcnMenubar"
     },
     {
-      "key": "node:invite-accept/invite-route-token",
-      "kind": "node",
-      "id": "invite-accept/invite-route-token",
-      "path": "pages/invite-accept.json"
+      "key": "part:shadcn:progress",
+      "kind": "part",
+      "id": "shadcn:progress",
+      "path": "plugins/shadcn/./src/parts/progress/index.tsx",
+      "material": "ShadcnProgress"
     },
     {
-      "key": "node:invite-accept/invite-token-input",
-      "kind": "node",
-      "id": "invite-accept/invite-token-input",
-      "path": "pages/invite-accept.json"
+      "key": "part:shadcn:alert-dialog",
+      "kind": "part",
+      "id": "shadcn:alert-dialog",
+      "path": "plugins/shadcn/./src/parts/alert-dialog/index.tsx",
+      "material": "ShadcnAlertDialog"
     },
     {
-      "key": "node:invite-accept/accept-invite-btn",
-      "kind": "node",
-      "id": "invite-accept/accept-invite-btn",
-      "path": "pages/invite-accept.json"
+      "key": "part:shadcn:input",
+      "kind": "part",
+      "id": "shadcn:input",
+      "path": "plugins/shadcn/./src/parts/input/index.tsx",
+      "material": "ShadcnInput"
     },
     {
-      "key": "node:invite-accept/invite-status",
-      "kind": "node",
-      "id": "invite-accept/invite-status",
-      "path": "pages/invite-accept.json"
+      "key": "part:shadcn:alert",
+      "kind": "part",
+      "id": "shadcn:alert",
+      "path": "plugins/shadcn/./src/parts/alert/index.tsx",
+      "material": "ShadcnAlert"
     },
     {
-      "key": "page:login",
-      "kind": "page",
-      "id": "login",
-      "path": "pages/login.json",
-      "route": "/login"
+      "key": "part:shadcn:accordion",
+      "kind": "part",
+      "id": "shadcn:accordion",
+      "path": "plugins/shadcn/./src/parts/accordion/index.tsx",
+      "material": "ShadcnAccordion"
     },
     {
-      "key": "node:login/login-shell",
-      "kind": "node",
-      "id": "login/login-shell",
-      "path": "pages/login.json"
+      "key": "part:shadcn:skeleton",
+      "kind": "part",
+      "id": "shadcn:skeleton",
+      "path": "plugins/shadcn/./src/parts/skeleton/index.tsx",
+      "material": "ShadcnSkeleton"
     },
     {
-      "key": "node:login/login-card",
-      "kind": "node",
-      "id": "login/login-card",
-      "path": "pages/login.json"
+      "key": "part:shadcn:separator",
+      "kind": "part",
+      "id": "shadcn:separator",
+      "path": "plugins/shadcn/./src/parts/separator/index.tsx",
+      "material": "ShadcnSeparator"
     },
     {
-      "key": "node:login/login-form-stack",
-      "kind": "node",
-      "id": "login/login-form-stack",
-      "path": "pages/login.json"
+      "key": "part:shadcn:toast",
+      "kind": "part",
+      "id": "shadcn:toast",
+      "path": "plugins/shadcn/./src/parts/toast/index.tsx",
+      "material": "ShadcnToast"
     },
     {
-      "key": "node:login/login-email",
-      "kind": "node",
-      "id": "login/login-email",
-      "path": "pages/login.json"
+      "key": "part:shadcn:hover-card",
+      "kind": "part",
+      "id": "shadcn:hover-card",
+      "path": "plugins/shadcn/./src/parts/hover-card/index.tsx",
+      "material": "ShadcnHoverCard"
     },
     {
-      "key": "node:login/login-email-error",
-      "kind": "node",
-      "id": "login/login-email-error",
-      "path": "pages/login.json"
+      "key": "part:shadcn:checkbox",
+      "kind": "part",
+      "id": "shadcn:checkbox",
+      "path": "plugins/shadcn/./src/parts/checkbox/index.tsx",
+      "material": "ShadcnCheckbox"
     },
     {
-      "key": "node:login/login-password",
-      "kind": "node",
-      "id": "login/login-password",
-      "path": "pages/login.json"
+      "key": "part:shadcn:table-header",
+      "kind": "part",
+      "id": "shadcn:table-header",
+      "path": "plugins/shadcn/./src/parts/table-header/index.tsx",
+      "material": "ShadcnTableHeader"
     },
     {
-      "key": "node:login/login-password-error",
-      "kind": "node",
-      "id": "login/login-password-error",
-      "path": "pages/login.json"
+      "key": "part:shadcn:label",
+      "kind": "part",
+      "id": "shadcn:label",
+      "path": "plugins/shadcn/./src/parts/label/index.tsx",
+      "material": "ShadcnLabel"
     },
     {
-      "key": "node:login/login-submit-btn",
-      "kind": "node",
-      "id": "login/login-submit-btn",
-      "path": "pages/login.json"
+      "key": "part:shadcn:dropdown-menu",
+      "kind": "part",
+      "id": "shadcn:dropdown-menu",
+      "path": "plugins/shadcn/./src/parts/dropdown-menu/index.tsx",
+      "material": "ShadcnDropdownMenu"
     },
     {
-      "key": "node:login/login-status-pill",
-      "kind": "node",
-      "id": "login/login-status-pill",
-      "path": "pages/login.json"
+      "key": "part:shadcn:slider",
+      "kind": "part",
+      "id": "shadcn:slider",
+      "path": "plugins/shadcn/./src/parts/slider/index.tsx",
+      "material": "ShadcnSlider"
     },
     {
-      "key": "node:login/login-status",
-      "kind": "node",
-      "id": "login/login-status",
-      "path": "pages/login.json"
+      "key": "part:shadcn:spinner",
+      "kind": "part",
+      "id": "shadcn:spinner",
+      "path": "plugins/shadcn/./src/parts/spinner/index.tsx",
+      "material": "ShadcnSpinner"
     },
     {
-      "key": "node:login/login-links",
-      "kind": "node",
-      "id": "login/login-links",
-      "path": "pages/login.json"
+      "key": "part:shadcn:carousel",
+      "kind": "part",
+      "id": "shadcn:carousel",
+      "path": "plugins/shadcn/./src/parts/carousel/index.tsx",
+      "material": "ShadcnCarousel"
     },
     {
-      "key": "node:login/goto-signup",
-      "kind": "node",
-      "id": "login/goto-signup",
-      "path": "pages/login.json"
+      "key": "part:shadcn:table-body",
+      "kind": "part",
+      "id": "shadcn:table-body",
+      "path": "plugins/shadcn/./src/parts/table-body/index.tsx",
+      "material": "ShadcnTableBody"
     },
     {
-      "key": "node:login/goto-forgot",
-      "kind": "node",
-      "id": "login/goto-forgot",
-      "path": "pages/login.json"
+      "key": "part:shadcn:toggle-group",
+      "kind": "part",
+      "id": "shadcn:toggle-group",
+      "path": "plugins/shadcn/./src/parts/toggle-group/index.tsx",
+      "material": "ShadcnToggleGroup"
     },
     {
-      "key": "page:materials-delivery",
-      "kind": "page",
-      "id": "materials-delivery",
-      "path": "pages/materials-delivery.json",
-      "route": "/t/:tenant/w/:workspace/p/:project/materials"
+      "key": "part:shadcn:context-menu",
+      "kind": "part",
+      "id": "shadcn:context-menu",
+      "path": "plugins/shadcn/./src/parts/context-menu/index.tsx",
+      "material": "ShadcnContextMenu"
     },
     {
-      "key": "node:materials-delivery/md-shell",
-      "kind": "node",
-      "id": "materials-delivery/md-shell",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:toggle",
+      "kind": "part",
+      "id": "shadcn:toggle",
+      "path": "plugins/shadcn/./src/parts/toggle/index.tsx",
+      "material": "ShadcnToggle"
     },
     {
-      "key": "node:materials-delivery/md-scope-badge",
-      "kind": "node",
-      "id": "materials-delivery/md-scope-badge",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:dialog",
+      "kind": "part",
+      "id": "shadcn:dialog",
+      "path": "plugins/shadcn/./src/parts/dialog/index.tsx",
+      "material": "ShadcnDialog"
     },
     {
-      "key": "node:materials-delivery/md-governance-status",
-      "kind": "node",
-      "id": "materials-delivery/md-governance-status",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:popover",
+      "kind": "part",
+      "id": "shadcn:popover",
+      "path": "plugins/shadcn/./src/parts/popover/index.tsx",
+      "material": "ShadcnPopover"
     },
     {
-      "key": "node:materials-delivery/md-grid",
-      "kind": "node",
-      "id": "materials-delivery/md-grid",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:textarea",
+      "kind": "part",
+      "id": "shadcn:textarea",
+      "path": "plugins/shadcn/./src/parts/textarea/index.tsx",
+      "material": "ShadcnTextarea"
     },
     {
-      "key": "node:materials-delivery/materials-card",
-      "kind": "node",
-      "id": "materials-delivery/materials-card",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:button",
+      "kind": "part",
+      "id": "shadcn:button",
+      "path": "plugins/shadcn/./src/parts/button/index.tsx",
+      "material": "ShadcnButton"
     },
     {
-      "key": "node:materials-delivery/materials-stack",
-      "kind": "node",
-      "id": "materials-delivery/materials-stack",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:scroll-area",
+      "kind": "part",
+      "id": "shadcn:scroll-area",
+      "path": "plugins/shadcn/./src/parts/scroll-area/index.tsx",
+      "material": "ShadcnScrollArea"
     },
     {
-      "key": "node:materials-delivery/new-library-id",
-      "kind": "node",
-      "id": "materials-delivery/new-library-id",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:table",
+      "kind": "part",
+      "id": "shadcn:table",
+      "path": "plugins/shadcn/./src/parts/table/index.tsx",
+      "material": "ShadcnTable"
     },
     {
-      "key": "node:materials-delivery/new-library-scope",
-      "kind": "node",
-      "id": "materials-delivery/new-library-scope",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:collapsible",
+      "kind": "part",
+      "id": "shadcn:collapsible",
+      "path": "plugins/shadcn/./src/parts/collapsible/index.tsx",
+      "material": "ShadcnCollapsible"
     },
     {
-      "key": "node:materials-delivery/create-library-btn",
-      "kind": "node",
-      "id": "materials-delivery/create-library-btn",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:table-head",
+      "kind": "part",
+      "id": "shadcn:table-head",
+      "path": "plugins/shadcn/./src/parts/table-head/index.tsx",
+      "material": "ShadcnTableHead"
     },
     {
-      "key": "node:materials-delivery/material-library-browser",
-      "kind": "node",
-      "id": "materials-delivery/material-library-browser",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:table-cell",
+      "kind": "part",
+      "id": "shadcn:table-cell",
+      "path": "plugins/shadcn/./src/parts/table-cell/index.tsx",
+      "material": "ShadcnTableCell"
     },
     {
-      "key": "node:materials-delivery/delivery-card",
-      "kind": "node",
-      "id": "materials-delivery/delivery-card",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:avatar",
+      "kind": "part",
+      "id": "shadcn:avatar",
+      "path": "plugins/shadcn/./src/parts/avatar/index.tsx",
+      "material": "ShadcnAvatar"
     },
     {
-      "key": "node:materials-delivery/delivery-stack",
-      "kind": "node",
-      "id": "materials-delivery/delivery-stack",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:aspect-ratio",
+      "kind": "part",
+      "id": "shadcn:aspect-ratio",
+      "path": "plugins/shadcn/./src/parts/aspect-ratio/index.tsx",
+      "material": "ShadcnAspectRatio"
     },
     {
-      "key": "node:materials-delivery/delivery-actions",
-      "kind": "node",
-      "id": "materials-delivery/delivery-actions",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:switch",
+      "kind": "part",
+      "id": "shadcn:switch",
+      "path": "plugins/shadcn/./src/parts/switch/index.tsx",
+      "material": "ShadcnSwitch"
     },
     {
-      "key": "node:materials-delivery/enqueue-build-btn",
-      "kind": "node",
-      "id": "materials-delivery/enqueue-build-btn",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:cell-number",
+      "kind": "part",
+      "id": "shadcn:cell-number",
+      "path": "plugins/shadcn/./src/parts/cell-number/index.tsx",
+      "material": "ShadcnCellNumber"
     },
     {
-      "key": "node:materials-delivery/promote-env-btn",
-      "kind": "node",
-      "id": "materials-delivery/promote-env-btn",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:resizable",
+      "kind": "part",
+      "id": "shadcn:resizable",
+      "path": "plugins/shadcn/./src/parts/resizable/index.tsx",
+      "material": "ShadcnResizable"
     },
     {
-      "key": "node:materials-delivery/rollback-env-btn",
-      "kind": "node",
-      "id": "materials-delivery/rollback-env-btn",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:cell-date",
+      "kind": "part",
+      "id": "shadcn:cell-date",
+      "path": "plugins/shadcn/./src/parts/cell-date/index.tsx",
+      "material": "ShadcnCellDate"
     },
     {
-      "key": "node:materials-delivery/release-pipeline",
-      "kind": "node",
-      "id": "materials-delivery/release-pipeline",
-      "path": "pages/materials-delivery.json"
+      "key": "part:shadcn:field-error",
+      "kind": "part",
+      "id": "shadcn:field-error",
+      "path": "plugins/shadcn/./src/parts/field-error/index.tsx",
+      "material": "ShadcnFieldError"
     },
     {
-      "key": "page:members",
-      "kind": "page",
-      "id": "members",
-      "path": "pages/members.json",
-      "route": "/t/:tenant/members"
+      "key": "part:shadcn:command",
+      "kind": "part",
+      "id": "shadcn:command",
+      "path": "plugins/shadcn/./src/parts/command/index.tsx",
+      "material": "ShadcnCommand"
     },
     {
-      "key": "node:members/members-shell",
-      "kind": "node",
-      "id": "members/members-shell",
-      "path": "pages/members.json"
+      "key": "part:shadcn:radio-group",
+      "kind": "part",
+      "id": "shadcn:radio-group",
+      "path": "plugins/shadcn/./src/parts/radio-group/index.tsx",
+      "material": "ShadcnRadioGroup"
     },
     {
-      "key": "node:members/members-tenant-badge",
-      "kind": "node",
-      "id": "members/members-tenant-badge",
-      "path": "pages/members.json"
+      "key": "part:shadcn:text",
+      "kind": "part",
+      "id": "shadcn:text",
+      "path": "plugins/shadcn/./src/parts/text/index.tsx",
+      "material": "ShadcnText"
     },
     {
-      "key": "node:members/members-card",
-      "kind": "node",
-      "id": "members/members-card",
-      "path": "pages/members.json"
+      "key": "part:shadcn:select",
+      "kind": "part",
+      "id": "shadcn:select",
+      "path": "plugins/shadcn/./src/parts/select/index.tsx",
+      "material": "ShadcnSelect"
     },
     {
-      "key": "node:members/members-stack",
-      "kind": "node",
-      "id": "members/members-stack",
-      "path": "pages/members.json"
+      "key": "part:shadcn:stack",
+      "kind": "part",
+      "id": "shadcn:stack",
+      "path": "plugins/shadcn/./src/parts/stack/index.tsx",
+      "material": "ShadcnStack"
     },
     {
-      "key": "node:members/invite-row",
-      "kind": "node",
-      "id": "members/invite-row",
-      "path": "pages/members.json"
+      "key": "part:shadcn:breadcrumb",
+      "kind": "part",
+      "id": "shadcn:breadcrumb",
+      "path": "plugins/shadcn/./src/parts/breadcrumb/index.tsx",
+      "material": "ShadcnBreadcrumb"
     },
     {
-      "key": "node:members/invite-email-input",
-      "kind": "node",
-      "id": "members/invite-email-input",
-      "path": "pages/members.json"
+      "key": "part:shadcn:sheet",
+      "kind": "part",
+      "id": "shadcn:sheet",
+      "path": "plugins/shadcn/./src/parts/sheet/index.tsx",
+      "material": "ShadcnSheet"
     },
     {
-      "key": "node:members/invite-role-select",
-      "kind": "node",
-      "id": "members/invite-role-select",
-      "path": "pages/members.json"
+      "key": "part:shadcn:table-row",
+      "kind": "part",
+      "id": "shadcn:table-row",
+      "path": "plugins/shadcn/./src/parts/table-row/index.tsx",
+      "material": "ShadcnTableRow"
     },
     {
-      "key": "node:members/add-invite-row-btn",
-      "kind": "node",
-      "id": "members/add-invite-row-btn",
-      "path": "pages/members.json"
+      "key": "part:shadcn:cell-select",
+      "kind": "part",
+      "id": "shadcn:cell-select",
+      "path": "plugins/shadcn/./src/parts/cell-select/index.tsx",
+      "material": "ShadcnCellSelect"
     },
     {
-      "key": "node:members/remove-invite-row-btn",
-      "kind": "node",
-      "id": "members/remove-invite-row-btn",
-      "path": "pages/members.json"
+      "key": "part:shadcn:badge",
+      "kind": "part",
+      "id": "shadcn:badge",
+      "path": "plugins/shadcn/./src/parts/badge/index.tsx",
+      "material": "ShadcnBadge"
     },
     {
-      "key": "node:members/invite-member-btn",
-      "kind": "node",
-      "id": "members/invite-member-btn",
-      "path": "pages/members.json"
+      "key": "part:layout:splitter",
+      "kind": "part",
+      "id": "layout:splitter",
+      "path": "plugins/layout/./src/parts/splitter/index.tsx",
+      "material": "LayoutSplitter"
     },
     {
-      "key": "node:members/dynamic-invite-list",
-      "kind": "node",
-      "id": "members/dynamic-invite-list",
-      "path": "pages/members.json"
+      "key": "part:layout:region",
+      "kind": "part",
+      "id": "layout:region",
+      "path": "plugins/layout/./src/parts/region/index.tsx",
+      "material": "LayoutRegion"
     },
     {
-      "key": "node:members/dynamic-invite-pill",
-      "kind": "node",
-      "id": "members/dynamic-invite-pill",
-      "path": "pages/members.json"
+      "key": "part:layout:shell-grid",
+      "kind": "part",
+      "id": "layout:shell-grid",
+      "path": "plugins/layout/./src/parts/shell-grid/index.tsx",
+      "material": "LayoutShellGrid"
     },
     {
-      "key": "node:members/tenant-member-list",
-      "kind": "node",
-      "id": "members/tenant-member-list",
-      "path": "pages/members.json"
+      "key": "part:router:outlet",
+      "kind": "part",
+      "id": "router:outlet",
+      "path": "plugins/router/./src/parts/outlet/index.tsx",
+      "material": "RouterOutlet"
     },
     {
-      "key": "page:presets",
-      "kind": "page",
-      "id": "presets",
-      "path": "pages/presets.json",
-      "route": "/t/:tenant/presets"
+      "key": "part:router:link",
+      "kind": "part",
+      "id": "router:link",
+      "path": "plugins/router/./src/parts/link/index.tsx",
+      "material": "RouterLink"
     },
     {
-      "key": "node:presets/presets-shell",
-      "kind": "node",
-      "id": "presets/presets-shell",
-      "path": "pages/presets.json"
+      "key": "part:workbench:library-browser",
+      "kind": "part",
+      "id": "workbench:library-browser",
+      "path": "plugins/workbench/src/parts/library-browser/index.tsx",
+      "material": "WorkbenchLibraryBrowser"
     },
     {
-      "key": "node:presets/presets-tenant-badge",
-      "kind": "node",
-      "id": "presets/presets-tenant-badge",
-      "path": "pages/presets.json"
+      "key": "part:workbench:audit-table",
+      "kind": "part",
+      "id": "workbench:audit-table",
+      "path": "plugins/workbench/src/parts/audit-table/index.tsx",
+      "material": "WorkbenchAuditTable"
     },
     {
-      "key": "node:presets/presets-card",
-      "kind": "node",
-      "id": "presets/presets-card",
-      "path": "pages/presets.json"
+      "key": "part:workbench:member-list",
+      "kind": "part",
+      "id": "workbench:member-list",
+      "path": "plugins/workbench/src/parts/member-list/index.tsx",
+      "material": "WorkbenchMemberList"
     },
     {
-      "key": "node:presets/presets-stack",
-      "kind": "node",
-      "id": "presets/presets-stack",
-      "path": "pages/presets.json"
+      "key": "part:workbench:command-bar",
+      "kind": "part",
+      "id": "workbench:command-bar",
+      "path": "plugins/workbench/src/parts/command-bar/index.tsx",
+      "material": "WorkbenchCommandBar"
     },
     {
-      "key": "node:presets/preset-id-input",
-      "kind": "node",
-      "id": "presets/preset-id-input",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "node:presets/preset-name-input",
-      "kind": "node",
-      "id": "presets/preset-name-input",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "node:presets/preset-style-input",
-      "kind": "node",
-      "id": "presets/preset-style-input",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "node:presets/preset-color-input",
-      "kind": "node",
-      "id": "presets/preset-color-input",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "node:presets/preset-radius-input",
-      "kind": "node",
-      "id": "presets/preset-radius-input",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "node:presets/preset-dynamic-actions",
-      "kind": "node",
-      "id": "presets/preset-dynamic-actions",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "node:presets/add-preset-field-btn",
-      "kind": "node",
-      "id": "presets/add-preset-field-btn",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "node:presets/remove-preset-field-btn",
-      "kind": "node",
-      "id": "presets/remove-preset-field-btn",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "node:presets/dynamic-preset-fields",
-      "kind": "node",
-      "id": "presets/dynamic-preset-fields",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "node:presets/preset-field-pill",
-      "kind": "node",
-      "id": "presets/preset-field-pill",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "node:presets/create-preset-btn",
-      "kind": "node",
-      "id": "presets/create-preset-btn",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "node:presets/presets-table",
-      "kind": "node",
-      "id": "presets/presets-table",
-      "path": "pages/presets.json"
-    },
-    {
-      "key": "page:profile-outbox",
-      "kind": "page",
-      "id": "profile-outbox",
-      "path": "pages/profile-outbox.json",
-      "route": "/me"
-    },
-    {
-      "key": "node:profile-outbox/profile-shell",
-      "kind": "node",
-      "id": "profile-outbox/profile-shell",
-      "path": "pages/profile-outbox.json"
-    },
-    {
-      "key": "node:profile-outbox/profile-card",
-      "kind": "node",
-      "id": "profile-outbox/profile-card",
-      "path": "pages/profile-outbox.json"
-    },
-    {
-      "key": "node:profile-outbox/profile-stack",
-      "kind": "node",
-      "id": "profile-outbox/profile-stack",
-      "path": "pages/profile-outbox.json"
-    },
-    {
-      "key": "node:profile-outbox/pat-row",
-      "kind": "node",
-      "id": "profile-outbox/pat-row",
-      "path": "pages/profile-outbox.json"
-    },
-    {
-      "key": "node:profile-outbox/pat-name-input",
-      "kind": "node",
-      "id": "profile-outbox/pat-name-input",
-      "path": "pages/profile-outbox.json"
-    },
-    {
-      "key": "node:profile-outbox/create-pat-btn",
-      "kind": "node",
-      "id": "profile-outbox/create-pat-btn",
-      "path": "pages/profile-outbox.json"
-    },
-    {
-      "key": "node:profile-outbox/logout-btn",
-      "kind": "node",
-      "id": "profile-outbox/logout-btn",
-      "path": "pages/profile-outbox.json"
-    },
-    {
-      "key": "node:profile-outbox/audit-table",
-      "kind": "node",
-      "id": "profile-outbox/audit-table",
-      "path": "pages/profile-outbox.json"
-    },
-    {
-      "key": "node:profile-outbox/dev-outbox-table",
-      "kind": "node",
-      "id": "profile-outbox/dev-outbox-table",
-      "path": "pages/profile-outbox.json"
+      "key": "part:workbench:release-pipeline",
+      "kind": "part",
+      "id": "workbench:release-pipeline",
+      "path": "plugins/workbench/src/parts/release-pipeline/index.tsx",
+      "material": "WorkbenchReleasePipeline"
     },
     {
       "key": "page:signup",
       "kind": "page",
       "id": "signup",
-      "path": "pages/signup.json",
-      "route": "/signup"
+      "path": "pages/signup.json"
     },
     {
       "key": "node:signup/signup-shell",
@@ -1154,8 +625,7 @@
       "key": "page:tenants",
       "kind": "page",
       "id": "tenants",
-      "path": "pages/tenants.json",
-      "route": "/t/:tenant"
+      "path": "pages/tenants.json"
     },
     {
       "key": "node:tenants/tenants-shell",
@@ -1236,11 +706,70 @@
       "path": "pages/tenants.json"
     },
     {
+      "key": "page:profile-outbox",
+      "kind": "page",
+      "id": "profile-outbox",
+      "path": "pages/profile-outbox.json"
+    },
+    {
+      "key": "node:profile-outbox/profile-shell",
+      "kind": "node",
+      "id": "profile-outbox/profile-shell",
+      "path": "pages/profile-outbox.json"
+    },
+    {
+      "key": "node:profile-outbox/profile-card",
+      "kind": "node",
+      "id": "profile-outbox/profile-card",
+      "path": "pages/profile-outbox.json"
+    },
+    {
+      "key": "node:profile-outbox/profile-stack",
+      "kind": "node",
+      "id": "profile-outbox/profile-stack",
+      "path": "pages/profile-outbox.json"
+    },
+    {
+      "key": "node:profile-outbox/pat-row",
+      "kind": "node",
+      "id": "profile-outbox/pat-row",
+      "path": "pages/profile-outbox.json"
+    },
+    {
+      "key": "node:profile-outbox/pat-name-input",
+      "kind": "node",
+      "id": "profile-outbox/pat-name-input",
+      "path": "pages/profile-outbox.json"
+    },
+    {
+      "key": "node:profile-outbox/create-pat-btn",
+      "kind": "node",
+      "id": "profile-outbox/create-pat-btn",
+      "path": "pages/profile-outbox.json"
+    },
+    {
+      "key": "node:profile-outbox/logout-btn",
+      "kind": "node",
+      "id": "profile-outbox/logout-btn",
+      "path": "pages/profile-outbox.json"
+    },
+    {
+      "key": "node:profile-outbox/audit-table",
+      "kind": "node",
+      "id": "profile-outbox/audit-table",
+      "path": "pages/profile-outbox.json"
+    },
+    {
+      "key": "node:profile-outbox/dev-outbox-table",
+      "kind": "node",
+      "id": "profile-outbox/dev-outbox-table",
+      "path": "pages/profile-outbox.json"
+    },
+    {
       "key": "page:workspaces-projects",
       "kind": "page",
       "id": "workspaces-projects",
-      "path": "pages/workspaces-projects.json",
-      "route": "/t/:tenant/w/:workspace/p/:project"
+      "path": "pages/workspaces-projects.json"
     },
     {
       "key": "node:workspaces-projects/wp-shell",
@@ -1417,9 +946,15 @@
       "path": "pages/workspaces-projects.json"
     },
     {
-      "key": "node:workspaces-projects/projects-view-switch",
+      "key": "node:workspaces-projects/projects-view-switch-table",
       "kind": "node",
-      "id": "workspaces-projects/projects-view-switch",
+      "id": "workspaces-projects/projects-view-switch-table",
+      "path": "pages/workspaces-projects.json"
+    },
+    {
+      "key": "node:workspaces-projects/projects-view-switch-preview",
+      "kind": "node",
+      "id": "workspaces-projects/projects-view-switch-preview",
       "path": "pages/workspaces-projects.json"
     },
     {
@@ -1427,53 +962,501 @@
       "kind": "node",
       "id": "workspaces-projects/projects-table",
       "path": "pages/workspaces-projects.json"
+    },
+    {
+      "key": "page:presets",
+      "kind": "page",
+      "id": "presets",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/presets-shell",
+      "kind": "node",
+      "id": "presets/presets-shell",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/presets-tenant-badge",
+      "kind": "node",
+      "id": "presets/presets-tenant-badge",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/presets-card",
+      "kind": "node",
+      "id": "presets/presets-card",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/presets-stack",
+      "kind": "node",
+      "id": "presets/presets-stack",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/preset-id-input",
+      "kind": "node",
+      "id": "presets/preset-id-input",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/preset-name-input",
+      "kind": "node",
+      "id": "presets/preset-name-input",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/preset-style-input",
+      "kind": "node",
+      "id": "presets/preset-style-input",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/preset-color-input",
+      "kind": "node",
+      "id": "presets/preset-color-input",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/preset-radius-input",
+      "kind": "node",
+      "id": "presets/preset-radius-input",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/preset-dynamic-actions",
+      "kind": "node",
+      "id": "presets/preset-dynamic-actions",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/add-preset-field-btn",
+      "kind": "node",
+      "id": "presets/add-preset-field-btn",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/remove-preset-field-btn",
+      "kind": "node",
+      "id": "presets/remove-preset-field-btn",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/dynamic-preset-fields",
+      "kind": "node",
+      "id": "presets/dynamic-preset-fields",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/preset-field-pill",
+      "kind": "node",
+      "id": "presets/preset-field-pill",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/create-preset-btn",
+      "kind": "node",
+      "id": "presets/create-preset-btn",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "node:presets/presets-table",
+      "kind": "node",
+      "id": "presets/presets-table",
+      "path": "pages/presets.json"
+    },
+    {
+      "key": "page:invite-accept",
+      "kind": "page",
+      "id": "invite-accept",
+      "path": "pages/invite-accept.json"
+    },
+    {
+      "key": "node:invite-accept/invite-shell",
+      "kind": "node",
+      "id": "invite-accept/invite-shell",
+      "path": "pages/invite-accept.json"
+    },
+    {
+      "key": "node:invite-accept/invite-card",
+      "kind": "node",
+      "id": "invite-accept/invite-card",
+      "path": "pages/invite-accept.json"
+    },
+    {
+      "key": "node:invite-accept/invite-stack",
+      "kind": "node",
+      "id": "invite-accept/invite-stack",
+      "path": "pages/invite-accept.json"
+    },
+    {
+      "key": "node:invite-accept/invite-route-token",
+      "kind": "node",
+      "id": "invite-accept/invite-route-token",
+      "path": "pages/invite-accept.json"
+    },
+    {
+      "key": "node:invite-accept/invite-token-input",
+      "kind": "node",
+      "id": "invite-accept/invite-token-input",
+      "path": "pages/invite-accept.json"
+    },
+    {
+      "key": "node:invite-accept/accept-invite-btn",
+      "kind": "node",
+      "id": "invite-accept/accept-invite-btn",
+      "path": "pages/invite-accept.json"
+    },
+    {
+      "key": "node:invite-accept/invite-status",
+      "kind": "node",
+      "id": "invite-accept/invite-status",
+      "path": "pages/invite-accept.json"
+    },
+    {
+      "key": "page:members",
+      "kind": "page",
+      "id": "members",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/members-shell",
+      "kind": "node",
+      "id": "members/members-shell",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/members-tenant-badge",
+      "kind": "node",
+      "id": "members/members-tenant-badge",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/members-card",
+      "kind": "node",
+      "id": "members/members-card",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/members-stack",
+      "kind": "node",
+      "id": "members/members-stack",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/invite-row",
+      "kind": "node",
+      "id": "members/invite-row",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/invite-email-input",
+      "kind": "node",
+      "id": "members/invite-email-input",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/invite-role-select",
+      "kind": "node",
+      "id": "members/invite-role-select",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/add-invite-row-btn",
+      "kind": "node",
+      "id": "members/add-invite-row-btn",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/remove-invite-row-btn",
+      "kind": "node",
+      "id": "members/remove-invite-row-btn",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/invite-member-btn",
+      "kind": "node",
+      "id": "members/invite-member-btn",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/dynamic-invite-list",
+      "kind": "node",
+      "id": "members/dynamic-invite-list",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/dynamic-invite-pill",
+      "kind": "node",
+      "id": "members/dynamic-invite-pill",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "node:members/tenant-member-list",
+      "kind": "node",
+      "id": "members/tenant-member-list",
+      "path": "pages/members.json"
+    },
+    {
+      "key": "page:login",
+      "kind": "page",
+      "id": "login",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/login-shell",
+      "kind": "node",
+      "id": "login/login-shell",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/login-card",
+      "kind": "node",
+      "id": "login/login-card",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/login-form-stack",
+      "kind": "node",
+      "id": "login/login-form-stack",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/login-email",
+      "kind": "node",
+      "id": "login/login-email",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/login-email-error",
+      "kind": "node",
+      "id": "login/login-email-error",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/login-password",
+      "kind": "node",
+      "id": "login/login-password",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/login-password-error",
+      "kind": "node",
+      "id": "login/login-password-error",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/login-submit-btn",
+      "kind": "node",
+      "id": "login/login-submit-btn",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/login-status-pill",
+      "kind": "node",
+      "id": "login/login-status-pill",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/login-status",
+      "kind": "node",
+      "id": "login/login-status",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/login-links",
+      "kind": "node",
+      "id": "login/login-links",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/goto-signup",
+      "kind": "node",
+      "id": "login/goto-signup",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "node:login/goto-forgot",
+      "kind": "node",
+      "id": "login/goto-forgot",
+      "path": "pages/login.json"
+    },
+    {
+      "key": "page:materials-delivery",
+      "kind": "page",
+      "id": "materials-delivery",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/md-shell",
+      "kind": "node",
+      "id": "materials-delivery/md-shell",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/md-scope-badge",
+      "kind": "node",
+      "id": "materials-delivery/md-scope-badge",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/md-governance-status",
+      "kind": "node",
+      "id": "materials-delivery/md-governance-status",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/md-grid",
+      "kind": "node",
+      "id": "materials-delivery/md-grid",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/materials-card",
+      "kind": "node",
+      "id": "materials-delivery/materials-card",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/materials-stack",
+      "kind": "node",
+      "id": "materials-delivery/materials-stack",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/new-library-id",
+      "kind": "node",
+      "id": "materials-delivery/new-library-id",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/new-library-scope",
+      "kind": "node",
+      "id": "materials-delivery/new-library-scope",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/create-library-btn",
+      "kind": "node",
+      "id": "materials-delivery/create-library-btn",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/material-library-browser",
+      "kind": "node",
+      "id": "materials-delivery/material-library-browser",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/delivery-card",
+      "kind": "node",
+      "id": "materials-delivery/delivery-card",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/delivery-stack",
+      "kind": "node",
+      "id": "materials-delivery/delivery-stack",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/delivery-actions",
+      "kind": "node",
+      "id": "materials-delivery/delivery-actions",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/enqueue-build-btn",
+      "kind": "node",
+      "id": "materials-delivery/enqueue-build-btn",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/promote-env-btn",
+      "kind": "node",
+      "id": "materials-delivery/promote-env-btn",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/rollback-env-btn",
+      "kind": "node",
+      "id": "materials-delivery/rollback-env-btn",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "node:materials-delivery/release-pipeline",
+      "kind": "node",
+      "id": "materials-delivery/release-pipeline",
+      "path": "pages/materials-delivery.json"
+    },
+    {
+      "key": "page:forgot-reset",
+      "kind": "page",
+      "id": "forgot-reset",
+      "path": "pages/forgot-reset.json"
+    },
+    {
+      "key": "node:forgot-reset/forgot-shell",
+      "kind": "node",
+      "id": "forgot-reset/forgot-shell",
+      "path": "pages/forgot-reset.json"
+    },
+    {
+      "key": "node:forgot-reset/forgot-card",
+      "kind": "node",
+      "id": "forgot-reset/forgot-card",
+      "path": "pages/forgot-reset.json"
+    },
+    {
+      "key": "node:forgot-reset/forgot-stack",
+      "kind": "node",
+      "id": "forgot-reset/forgot-stack",
+      "path": "pages/forgot-reset.json"
+    },
+    {
+      "key": "node:forgot-reset/forgot-email",
+      "kind": "node",
+      "id": "forgot-reset/forgot-email",
+      "path": "pages/forgot-reset.json"
+    },
+    {
+      "key": "node:forgot-reset/request-reset-btn",
+      "kind": "node",
+      "id": "forgot-reset/request-reset-btn",
+      "path": "pages/forgot-reset.json"
+    },
+    {
+      "key": "node:forgot-reset/reset-token-input",
+      "kind": "node",
+      "id": "forgot-reset/reset-token-input",
+      "path": "pages/forgot-reset.json"
+    },
+    {
+      "key": "node:forgot-reset/reset-password-input",
+      "kind": "node",
+      "id": "forgot-reset/reset-password-input",
+      "path": "pages/forgot-reset.json"
+    },
+    {
+      "key": "node:forgot-reset/reset-submit-btn",
+      "kind": "node",
+      "id": "forgot-reset/reset-submit-btn",
+      "path": "pages/forgot-reset.json"
+    },
+    {
+      "key": "node:forgot-reset/forgot-status",
+      "kind": "node",
+      "id": "forgot-reset/forgot-status",
+      "path": "pages/forgot-reset.json"
     }
   ],
   "edges": [
-    {
-      "from": "context:workbench:session-context",
-      "to": "store:workbench:session",
-      "type": "reads",
-      "label": "tenant"
-    },
-    {
-      "from": "context:workbench:session-context",
-      "to": "store:workbench:session",
-      "type": "reads",
-      "label": "workspace"
-    },
-    {
-      "from": "context:workbench:session-context",
-      "to": "store:workbench:session",
-      "type": "reads",
-      "label": "principal"
-    },
     {
       "from": "derive:session-summary",
       "to": "store:session",
       "type": "reads"
     },
     {
-      "from": "effect:auth-action",
-      "to": "store:session",
-      "type": "reads"
-    },
-    {
-      "from": "effect:auth-action",
-      "to": "store:forms",
-      "type": "reads"
-    },
-    {
-      "from": "effect:auth-action",
-      "to": "store:session",
-      "type": "writes"
-    },
-    {
-      "from": "effect:auth-action",
-      "to": "resource:catalog",
-      "type": "calls"
-    },
-    {
       "from": "effect:console-action",
       "to": "store:session",
       "type": "reads"
@@ -1499,1085 +1482,28 @@
       "type": "calls"
     },
     {
-      "from": "form:login-form",
+      "from": "effect:auth-action",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:auth-action",
+      "to": "store:forms",
+      "type": "reads"
+    },
+    {
+      "from": "effect:auth-action",
       "to": "store:session",
       "type": "writes"
     },
     {
-      "from": "form:login-form",
-      "to": "effect:auth-action",
-      "type": "handled-by",
-      "label": "submit"
-    },
-    {
-      "from": "form:project-form",
-      "to": "store:forms",
-      "type": "writes"
-    },
-    {
-      "from": "form:project-form",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "submit"
-    },
-    {
-      "from": "node:forgot-reset/forgot-shell",
-      "to": "part:layout:shell",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/forgot-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/forgot-card",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:forgot-reset/forgot-stack",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/forgot-email",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/forgot-email",
-      "to": "store:session",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:forgot-reset/forgot-email",
-      "to": "store:session",
-      "type": "writes",
-      "label": "change → loginEmail"
-    },
-    {
-      "from": "node:forgot-reset/request-reset-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/request-reset-btn",
-      "to": "effect:auth-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:forgot-reset/request-reset-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:forgot-reset/reset-token-input",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/reset-token-input",
-      "to": "store:session",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:forgot-reset/reset-token-input",
-      "to": "store:session",
-      "type": "writes",
-      "label": "change → resetToken"
-    },
-    {
-      "from": "node:forgot-reset/reset-password-input",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/reset-password-input",
-      "to": "store:session",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:forgot-reset/reset-password-input",
-      "to": "store:session",
-      "type": "writes",
-      "label": "change → resetPassword"
-    },
-    {
-      "from": "node:forgot-reset/reset-submit-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/reset-submit-btn",
-      "to": "effect:auth-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:forgot-reset/reset-submit-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:forgot-reset/forgot-status",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/forgot-status",
-      "to": "store:session",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:invite-accept/invite-shell",
-      "to": "part:layout:shell",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:invite-accept/invite-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:invite-accept/invite-card",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:invite-accept/invite-stack",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:invite-accept/invite-route-token",
-      "to": "part:shadcn:badge",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:invite-accept/invite-route-token",
-      "to": "page:invite-accept",
-      "type": "reads-route",
-      "label": "text ← :token"
-    },
-    {
-      "from": "node:invite-accept/invite-token-input",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:invite-accept/invite-token-input",
-      "to": "store:session",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:invite-accept/invite-token-input",
-      "to": "store:session",
-      "type": "writes",
-      "label": "change → inviteToken"
-    },
-    {
-      "from": "node:invite-accept/accept-invite-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:invite-accept/accept-invite-btn",
-      "to": "effect:auth-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:invite-accept/accept-invite-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:invite-accept/invite-status",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:invite-accept/invite-status",
-      "to": "store:session",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:login/login-shell",
-      "to": "part:layout:shell",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-card",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:login/login-card",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "description"
-    },
-    {
-      "from": "node:login/login-form-stack",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-form-stack",
-      "to": "form:login-form",
-      "type": "uses-form"
-    },
-    {
-      "from": "node:login/login-form-stack",
-      "to": "store:session",
-      "type": "writes",
-      "label": "form.store"
-    },
-    {
-      "from": "node:login/login-form-stack",
-      "to": "effect:auth-action",
-      "type": "handled-by",
-      "label": "submit"
-    },
-    {
-      "from": "node:login/login-email",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-email",
-      "to": "store:session",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:login/login-email",
-      "to": "store:session",
-      "type": "writes",
-      "label": "change → loginEmail"
-    },
-    {
-      "from": "node:login/login-email-error",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-email-error",
-      "to": "node:login/login-form-stack",
-      "type": "reads",
-      "label": "when ← $error:loginEmail"
-    },
-    {
-      "from": "node:login/login-email-error",
-      "to": "node:login/login-form-stack",
-      "type": "reads",
-      "label": "text ← $error:loginEmail"
-    },
-    {
-      "from": "node:login/login-password",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-password",
-      "to": "store:session",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:login/login-password",
-      "to": "store:session",
-      "type": "writes",
-      "label": "change → loginPassword"
-    },
-    {
-      "from": "node:login/login-password-error",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-password-error",
-      "to": "node:login/login-form-stack",
-      "type": "reads",
-      "label": "when ← $error:loginPassword"
-    },
-    {
-      "from": "node:login/login-password-error",
-      "to": "node:login/login-form-stack",
-      "type": "reads",
-      "label": "text ← $error:loginPassword"
-    },
-    {
-      "from": "node:login/login-submit-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-submit-btn",
-      "to": "effect:auth-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:login/login-submit-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:login/login-status-pill",
-      "to": "part:status-pill",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-status-pill",
-      "to": "store:session",
-      "type": "reads",
-      "label": "status"
-    },
-    {
-      "from": "node:login/login-status-pill",
-      "to": "node:login/login-form-stack",
-      "type": "reads",
-      "label": "value ← $valid"
-    },
-    {
-      "from": "node:login/login-status",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-status",
-      "to": "store:session",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:login/login-links",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/goto-signup",
-      "to": "part:router:link",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/goto-signup",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:login/goto-forgot",
-      "to": "part:router:link",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/goto-forgot",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:materials-delivery/md-shell",
-      "to": "part:layout:shell",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/md-scope-badge",
-      "to": "part:shadcn:badge",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/md-scope-badge",
-      "to": "page:materials-delivery",
-      "type": "reads-route",
-      "label": "text ← :project"
-    },
-    {
-      "from": "node:materials-delivery/md-governance-status",
-      "to": "part:status-pill",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/md-governance-status",
+      "from": "effect:auth-action",
       "to": "resource:catalog",
-      "type": "reads",
-      "label": "value ← queries:catalog.governance"
-    },
-    {
-      "from": "node:materials-delivery/md-grid",
-      "to": "part:layout:grid",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/materials-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/materials-card",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:materials-delivery/materials-stack",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/new-library-id",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/new-library-id",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:materials-delivery/new-library-id",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → newLibraryId"
-    },
-    {
-      "from": "node:materials-delivery/new-library-scope",
-      "to": "part:shadcn:select",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/new-library-scope",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:materials-delivery/new-library-scope",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → newLibraryScope"
-    },
-    {
-      "from": "node:materials-delivery/create-library-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/create-library-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:materials-delivery/create-library-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:materials-delivery/material-library-browser",
-      "to": "part:workbench:library-browser",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/material-library-browser",
-      "to": "resource:catalog",
-      "type": "reads",
-      "label": "materials ← catalog.materials"
-    },
-    {
-      "from": "node:materials-delivery/delivery-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/delivery-card",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:materials-delivery/delivery-stack",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/delivery-actions",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/enqueue-build-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/enqueue-build-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:materials-delivery/enqueue-build-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:materials-delivery/promote-env-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/promote-env-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:materials-delivery/promote-env-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:materials-delivery/rollback-env-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/rollback-env-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:materials-delivery/rollback-env-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:materials-delivery/release-pipeline",
-      "to": "part:workbench:release-pipeline",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:materials-delivery/release-pipeline",
-      "to": "resource:catalog",
-      "type": "reads",
-      "label": "channels ← catalog.builds"
-    },
-    {
-      "from": "node:materials-delivery/release-pipeline",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "promote"
-    },
-    {
-      "from": "node:materials-delivery/release-pipeline",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "rollback"
-    },
-    {
-      "from": "node:members/members-shell",
-      "to": "part:layout:shell",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/members-tenant-badge",
-      "to": "part:shadcn:badge",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/members-tenant-badge",
-      "to": "page:members",
-      "type": "reads-route",
-      "label": "text ← :tenant"
-    },
-    {
-      "from": "node:members/members-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/members-card",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:members/members-stack",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/invite-row",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/invite-email-input",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/invite-email-input",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:members/invite-email-input",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → inviteEmail"
-    },
-    {
-      "from": "node:members/invite-role-select",
-      "to": "part:shadcn:select",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/invite-role-select",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:members/invite-role-select",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → inviteRole"
-    },
-    {
-      "from": "node:members/add-invite-row-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/add-invite-row-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:members/add-invite-row-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:members/remove-invite-row-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/remove-invite-row-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:members/remove-invite-row-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:members/invite-member-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/invite-member-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:members/invite-member-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:members/dynamic-invite-list",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/dynamic-invite-list",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:members/dynamic-invite-pill",
-      "to": "part:status-pill",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/tenant-member-list",
-      "to": "part:workbench:member-list",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:members/tenant-member-list",
-      "to": "resource:catalog",
-      "type": "reads",
-      "label": "members ← catalog.members"
-    },
-    {
-      "from": "node:members/tenant-member-list",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "invite"
-    },
-    {
-      "from": "node:presets/presets-shell",
-      "to": "part:layout:shell",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/presets-tenant-badge",
-      "to": "part:shadcn:badge",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/presets-tenant-badge",
-      "to": "page:presets",
-      "type": "reads-route",
-      "label": "text ← :tenant"
-    },
-    {
-      "from": "node:presets/presets-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/presets-card",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:presets/presets-stack",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/preset-id-input",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/preset-id-input",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:presets/preset-id-input",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → presetId"
-    },
-    {
-      "from": "node:presets/preset-name-input",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/preset-name-input",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:presets/preset-name-input",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → presetName"
-    },
-    {
-      "from": "node:presets/preset-style-input",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/preset-style-input",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:presets/preset-style-input",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → presetStyle"
-    },
-    {
-      "from": "node:presets/preset-color-input",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/preset-color-input",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:presets/preset-color-input",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → presetBaseColor"
-    },
-    {
-      "from": "node:presets/preset-radius-input",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/preset-radius-input",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:presets/preset-radius-input",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → presetRadius"
-    },
-    {
-      "from": "node:presets/preset-dynamic-actions",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/add-preset-field-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/add-preset-field-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:presets/add-preset-field-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:presets/remove-preset-field-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/remove-preset-field-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:presets/remove-preset-field-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:presets/dynamic-preset-fields",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/dynamic-preset-fields",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:presets/preset-field-pill",
-      "to": "part:status-pill",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/create-preset-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/create-preset-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:presets/create-preset-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:presets/presets-table",
-      "to": "part:shadcn:data-table",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:presets/presets-table",
-      "to": "resource:catalog",
-      "type": "reads",
-      "label": "rows ← catalog.presets"
-    },
-    {
-      "from": "node:presets/presets-table",
-      "to": "part:status-pill",
-      "type": "uses-cell",
-      "label": "scope"
-    },
-    {
-      "from": "node:profile-outbox/profile-shell",
-      "to": "part:layout:shell",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:profile-outbox/profile-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:profile-outbox/profile-card",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:profile-outbox/profile-stack",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:profile-outbox/pat-row",
-      "to": "part:layout:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:profile-outbox/pat-name-input",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:profile-outbox/pat-name-input",
-      "to": "store:forms",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:profile-outbox/pat-name-input",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → tokenName"
-    },
-    {
-      "from": "node:profile-outbox/create-pat-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:profile-outbox/create-pat-btn",
-      "to": "effect:auth-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:profile-outbox/create-pat-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:profile-outbox/logout-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:profile-outbox/logout-btn",
-      "to": "effect:auth-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:profile-outbox/logout-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:profile-outbox/audit-table",
-      "to": "part:workbench:audit-table",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:profile-outbox/audit-table",
-      "to": "resource:catalog",
-      "type": "reads",
-      "label": "entries ← catalog.audit"
-    },
-    {
-      "from": "node:profile-outbox/dev-outbox-table",
-      "to": "part:shadcn:data-table",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:profile-outbox/dev-outbox-table",
-      "to": "store:session",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:profile-outbox/dev-outbox-table",
-      "to": "resource:catalog",
-      "type": "reads",
-      "label": "rows ← catalog.outbox"
-    },
-    {
-      "from": "node:profile-outbox/dev-outbox-table",
-      "to": "part:status-pill",
-      "type": "uses-cell",
-      "label": "kind"
+      "type": "calls"
     },
     {
       "from": "node:signup/signup-shell",
-      "to": "part:layout:shell",
+      "to": "part:layout:shell-grid",
       "type": "instance-of"
     },
     {
@@ -2599,7 +1525,7 @@
     },
     {
       "from": "node:signup/signup-stack",
-      "to": "part:layout:stack",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
@@ -2711,19 +1637,13 @@
     },
     {
       "from": "node:tenants/tenants-shell",
-      "to": "part:layout:shell",
+      "to": "part:layout:shell-grid",
       "type": "instance-of"
     },
     {
       "from": "node:tenants/tenants-command-bar",
       "to": "part:workbench:command-bar",
       "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/tenants-command-bar",
-      "to": "page:tenants",
-      "type": "reads-route",
-      "label": "tenant ← :tenant"
     },
     {
       "from": "node:tenants/tenants-command-bar",
@@ -2761,14 +1681,8 @@
     },
     {
       "from": "node:tenants/tenants-grid",
-      "to": "part:layout:grid",
+      "to": "part:shadcn:section",
       "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/tenants-grid",
-      "to": "store:session",
-      "type": "reads",
-      "label": "columns"
     },
     {
       "from": "node:tenants/create-tenant-card",
@@ -2783,7 +1697,7 @@
     },
     {
       "from": "node:tenants/create-tenant-stack",
-      "to": "part:layout:stack",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
@@ -2833,7 +1747,7 @@
     },
     {
       "from": "node:tenants/rename-tenant-stack",
-      "to": "part:layout:stack",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
@@ -2871,8 +1785,113 @@
       "label": "label"
     },
     {
+      "from": "node:profile-outbox/profile-shell",
+      "to": "part:layout:shell-grid",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/profile-card",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:profile-outbox/profile-stack",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/pat-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/pat-name-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/pat-name-input",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:profile-outbox/pat-name-input",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → tokenName"
+    },
+    {
+      "from": "node:profile-outbox/create-pat-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/create-pat-btn",
+      "to": "effect:auth-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:profile-outbox/create-pat-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/logout-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/logout-btn",
+      "to": "effect:auth-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:profile-outbox/logout-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:profile-outbox/audit-table",
+      "to": "part:workbench:audit-table",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/audit-table",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "entries ← catalog.audit.data"
+    },
+    {
+      "from": "node:profile-outbox/dev-outbox-table",
+      "to": "part:shadcn:table",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:profile-outbox/dev-outbox-table",
+      "to": "store:session",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:profile-outbox/dev-outbox-table",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "rows ← catalog.outbox.data"
+    },
+    {
       "from": "node:workspaces-projects/wp-shell",
-      "to": "part:layout:shell",
+      "to": "part:layout:shell-grid",
       "type": "instance-of"
     },
     {
@@ -2881,26 +1900,8 @@
       "type": "instance-of"
     },
     {
-      "from": "node:workspaces-projects/wp-command-bar",
-      "to": "page:workspaces-projects",
-      "type": "reads-route",
-      "label": "tenant ← :tenant"
-    },
-    {
-      "from": "node:workspaces-projects/wp-command-bar",
-      "to": "page:workspaces-projects",
-      "type": "reads-route",
-      "label": "workspace ← :workspace"
-    },
-    {
-      "from": "node:workspaces-projects/wp-command-bar",
-      "to": "page:workspaces-projects",
-      "type": "reads-route",
-      "label": "project ← :project"
-    },
-    {
       "from": "node:workspaces-projects/wp-toolbar",
-      "to": "part:layout:stack",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
@@ -3014,18 +2015,12 @@
       "from": "node:workspaces-projects/wp-overview-badge",
       "to": "resource:catalog",
       "type": "reads",
-      "label": "value ← queries:catalog.overview"
+      "label": "value ← catalog.projects.status"
     },
     {
       "from": "node:workspaces-projects/wp-grid",
-      "to": "part:layout:grid",
+      "to": "part:shadcn:section",
       "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/wp-grid",
-      "to": "store:session",
-      "type": "reads",
-      "label": "columns"
     },
     {
       "from": "node:workspaces-projects/create-workspace-card",
@@ -3040,7 +2035,7 @@
     },
     {
       "from": "node:workspaces-projects/create-ws-stack",
-      "to": "part:layout:stack",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
@@ -3107,25 +2102,14 @@
     },
     {
       "from": "node:workspaces-projects/create-proj-stack",
-      "to": "part:layout:stack",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
       "from": "node:workspaces-projects/create-proj-stack",
-      "to": "form:project-form",
-      "type": "uses-form"
-    },
-    {
-      "from": "node:workspaces-projects/create-proj-stack",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "form.store"
-    },
-    {
-      "from": "node:workspaces-projects/create-proj-stack",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "submit"
+      "to": "model:project-model",
+      "type": "reads",
+      "label": "form"
     },
     {
       "from": "node:workspaces-projects/new-proj-id",
@@ -3146,20 +2130,8 @@
     },
     {
       "from": "node:workspaces-projects/new-proj-id-error",
-      "to": "part:shadcn:text",
+      "to": "part:shadcn:field-error",
       "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/new-proj-id-error",
-      "to": "node:workspaces-projects/create-proj-stack",
-      "type": "reads",
-      "label": "when ← $error:newProjectId"
-    },
-    {
-      "from": "node:workspaces-projects/new-proj-id-error",
-      "to": "node:workspaces-projects/create-proj-stack",
-      "type": "reads",
-      "label": "text ← $error:newProjectId"
     },
     {
       "from": "node:workspaces-projects/new-proj-title",
@@ -3225,7 +2197,7 @@
     },
     {
       "from": "node:workspaces-projects/copy-proj-stack",
-      "to": "part:layout:stack",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
@@ -3297,45 +2269,916 @@
       "label": "label"
     },
     {
-      "from": "node:workspaces-projects/projects-view-switch",
+      "from": "node:workspaces-projects/projects-view-switch-table",
+      "to": "part:shadcn:table",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspaces-projects/projects-view-switch-table",
       "to": "store:session",
       "type": "reads",
-      "label": "dynamicPart.source"
+      "label": "when"
     },
     {
-      "from": "node:workspaces-projects/projects-view-switch",
-      "to": "part:shadcn:data-table",
-      "type": "instance-of",
-      "label": "dynamic:table"
-    },
-    {
-      "from": "node:workspaces-projects/projects-view-switch",
-      "to": "part:workbench:library-browser",
-      "type": "instance-of",
-      "label": "dynamic:preview"
-    },
-    {
-      "from": "node:workspaces-projects/projects-view-switch",
+      "from": "node:workspaces-projects/projects-view-switch-table",
       "to": "resource:catalog",
       "type": "reads",
-      "label": "rows ← catalog.projects"
+      "label": "rows ← catalog.projects.data"
+    },
+    {
+      "from": "node:workspaces-projects/projects-view-switch-preview",
+      "to": "part:workbench:library-browser",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspaces-projects/projects-view-switch-preview",
+      "to": "store:session",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:workspaces-projects/projects-view-switch-preview",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "items ← catalog.projects.data"
     },
     {
       "from": "node:workspaces-projects/projects-table",
-      "to": "part:shadcn:data-table",
+      "to": "part:shadcn:table",
       "type": "instance-of"
     },
     {
       "from": "node:workspaces-projects/projects-table",
       "to": "resource:catalog",
       "type": "reads",
-      "label": "rows ← catalog.projects"
+      "label": "rows ← catalog.projects.data"
     },
     {
-      "from": "node:workspaces-projects/projects-table",
+      "from": "node:presets/presets-shell",
+      "to": "part:layout:shell-grid",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/presets-tenant-badge",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/presets-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/presets-card",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:presets/presets-stack",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-id-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-id-input",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:presets/preset-id-input",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → presetId"
+    },
+    {
+      "from": "node:presets/preset-name-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-name-input",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:presets/preset-name-input",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → presetName"
+    },
+    {
+      "from": "node:presets/preset-style-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-style-input",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:presets/preset-style-input",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → presetStyle"
+    },
+    {
+      "from": "node:presets/preset-color-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-color-input",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:presets/preset-color-input",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → presetBaseColor"
+    },
+    {
+      "from": "node:presets/preset-radius-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/preset-radius-input",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:presets/preset-radius-input",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → presetRadius"
+    },
+    {
+      "from": "node:presets/preset-dynamic-actions",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/add-preset-field-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/add-preset-field-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:presets/add-preset-field-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:presets/remove-preset-field-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/remove-preset-field-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:presets/remove-preset-field-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:presets/dynamic-preset-fields",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/dynamic-preset-fields",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:presets/preset-field-pill",
       "to": "part:status-pill",
-      "type": "uses-cell",
-      "label": "kind"
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/create-preset-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/create-preset-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:presets/create-preset-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:presets/presets-table",
+      "to": "part:shadcn:table",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:presets/presets-table",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "rows ← catalog.presets.data"
+    },
+    {
+      "from": "node:invite-accept/invite-shell",
+      "to": "part:layout:shell-grid",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:invite-accept/invite-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:invite-accept/invite-card",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:invite-accept/invite-stack",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:invite-accept/invite-route-token",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:invite-accept/invite-token-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:invite-accept/invite-token-input",
+      "to": "store:session",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:invite-accept/invite-token-input",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → inviteToken"
+    },
+    {
+      "from": "node:invite-accept/accept-invite-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:invite-accept/accept-invite-btn",
+      "to": "effect:auth-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:invite-accept/accept-invite-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:invite-accept/invite-status",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:invite-accept/invite-status",
+      "to": "store:session",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:members/members-shell",
+      "to": "part:layout:shell-grid",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/members-tenant-badge",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/members-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/members-card",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:members/members-stack",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/invite-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/invite-email-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/invite-email-input",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:members/invite-email-input",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → inviteEmail"
+    },
+    {
+      "from": "node:members/invite-role-select",
+      "to": "part:shadcn:select",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/invite-role-select",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:members/invite-role-select",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → inviteRole"
+    },
+    {
+      "from": "node:members/add-invite-row-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/add-invite-row-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:members/add-invite-row-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:members/remove-invite-row-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/remove-invite-row-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:members/remove-invite-row-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:members/invite-member-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/invite-member-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:members/invite-member-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:members/dynamic-invite-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/dynamic-invite-list",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:members/dynamic-invite-pill",
+      "to": "part:status-pill",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/tenant-member-list",
+      "to": "part:workbench:member-list",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:members/tenant-member-list",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "members ← catalog.members.data"
+    },
+    {
+      "from": "node:members/tenant-member-list",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "removeMember"
+    },
+    {
+      "from": "node:login/login-shell",
+      "to": "part:layout:shell-grid",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-card",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:login/login-card",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "description"
+    },
+    {
+      "from": "node:login/login-form-stack",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-form-stack",
+      "to": "model:login-model",
+      "type": "reads",
+      "label": "form"
+    },
+    {
+      "from": "node:login/login-email",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-email",
+      "to": "store:session",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:login/login-email",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → loginEmail"
+    },
+    {
+      "from": "node:login/login-email-error",
+      "to": "part:shadcn:field-error",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-password",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-password",
+      "to": "store:session",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:login/login-password",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → loginPassword"
+    },
+    {
+      "from": "node:login/login-password-error",
+      "to": "part:shadcn:field-error",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-submit-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-submit-btn",
+      "to": "effect:auth-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:login/login-submit-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:login/login-status-pill",
+      "to": "part:status-pill",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-status-pill",
+      "to": "store:session",
+      "type": "reads",
+      "label": "status"
+    },
+    {
+      "from": "node:login/login-status",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-status",
+      "to": "store:session",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:login/login-links",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/goto-signup",
+      "to": "part:router:link",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/goto-signup",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:login/goto-forgot",
+      "to": "part:router:link",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/goto-forgot",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:materials-delivery/md-shell",
+      "to": "part:layout:shell-grid",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/md-scope-badge",
+      "to": "part:shadcn:badge",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/md-governance-status",
+      "to": "part:status-pill",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/md-governance-status",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "value ← catalog.builds.status"
+    },
+    {
+      "from": "node:materials-delivery/md-grid",
+      "to": "part:shadcn:section",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/materials-card",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:materials-delivery/materials-stack",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/new-library-id",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/new-library-id",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:materials-delivery/new-library-id",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newLibraryId"
+    },
+    {
+      "from": "node:materials-delivery/new-library-scope",
+      "to": "part:shadcn:select",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/new-library-scope",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:materials-delivery/new-library-scope",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newLibraryScope"
+    },
+    {
+      "from": "node:materials-delivery/create-library-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/create-library-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:materials-delivery/create-library-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:materials-delivery/material-library-browser",
+      "to": "part:workbench:library-browser",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/material-library-browser",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "items ← catalog.materials.data"
+    },
+    {
+      "from": "node:materials-delivery/delivery-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/delivery-card",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:materials-delivery/delivery-stack",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/delivery-actions",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/enqueue-build-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/enqueue-build-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:materials-delivery/enqueue-build-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:materials-delivery/promote-env-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/promote-env-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:materials-delivery/promote-env-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:materials-delivery/rollback-env-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/rollback-env-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:materials-delivery/rollback-env-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:materials-delivery/release-pipeline",
+      "to": "part:workbench:release-pipeline",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:materials-delivery/release-pipeline",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "channels ← catalog.builds.data"
+    },
+    {
+      "from": "node:materials-delivery/release-pipeline",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "releaseAction"
+    },
+    {
+      "from": "node:forgot-reset/forgot-shell",
+      "to": "part:layout:shell-grid",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:forgot-reset/forgot-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:forgot-reset/forgot-card",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:forgot-reset/forgot-stack",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:forgot-reset/forgot-email",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:forgot-reset/forgot-email",
+      "to": "store:session",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:forgot-reset/forgot-email",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → loginEmail"
+    },
+    {
+      "from": "node:forgot-reset/request-reset-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:forgot-reset/request-reset-btn",
+      "to": "effect:auth-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:forgot-reset/request-reset-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:forgot-reset/reset-token-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:forgot-reset/reset-token-input",
+      "to": "store:session",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:forgot-reset/reset-token-input",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → resetToken"
+    },
+    {
+      "from": "node:forgot-reset/reset-password-input",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:forgot-reset/reset-password-input",
+      "to": "store:session",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:forgot-reset/reset-password-input",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → resetPassword"
+    },
+    {
+      "from": "node:forgot-reset/reset-submit-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:forgot-reset/reset-submit-btn",
+      "to": "effect:auth-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:forgot-reset/reset-submit-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:forgot-reset/forgot-status",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:forgot-reset/forgot-status",
+      "to": "store:session",
+      "type": "reads",
+      "label": "text"
     }
   ],
   "problems": []
