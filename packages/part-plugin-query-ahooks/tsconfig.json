@@ -3,9 +3,16 @@
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "dist",
-    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "jsx": "react-jsx",
     "types": []
   },
-  "include": ["src", "../utils/types/host-globals.d.ts"]
+  "include": [
+    "src",
+    "../utils/types/host-globals.d.ts"
+  ]
 }

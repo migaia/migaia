@@ -1,0 +1,4 @@
+{
+  "name": "query-ahooks",
+  "entry": "./dist/plugin.js"
+}

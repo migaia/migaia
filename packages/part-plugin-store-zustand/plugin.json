@@ -1,0 +1,4 @@
+{
+  "name": "store-zustand",
+  "entry": "./dist/plugin.js"
+}

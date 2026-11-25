@@ -1,5 +1,6 @@
 /** React codegen target barrel (`@migaia/part-plugin-react`). */
 export { bindingExpr, parseResourceBinding } from './emitters/bindings.ts'
+export { emitStepValue, handlerProp } from './emitters/events.ts'
 export { emitApp, emitPage } from './emitters/page.ts'
 export { emitWiring } from './emitters/wiring.ts'
 export * from './layer-emitter.ts'

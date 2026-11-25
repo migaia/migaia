@@ -1,0 +1,4 @@
+{
+  "name": "form-mini",
+  "entry": "./dist/plugin.js"
+}
