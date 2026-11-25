@@ -10,7 +10,7 @@
     "typecheck": "bun check -p tsconfig.json",
     "typecheck:test": "bun check -p tsconfig.test.json",
     "lint": "oxlint src test",
-    "test": "vitest run test",
+    "test": "bun --bun x vitest run test",
     "serve": "bun src/main.ts serve"
   },
   "dependencies": {
@@ -23,6 +23,6 @@
   "devDependencies": {
     "@types/bun": "1.4.4",
     "typescript": "^7.0.2",
-    "vitest": "4.1.10"
+    "vitest": "4.1.12"
   }
 }

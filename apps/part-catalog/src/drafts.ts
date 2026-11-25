@@ -17,48 +17,31 @@ import {
   type IChangesetResult,
   type IDescriptor,
   type IIssue,
-  type IPartSnapshot,
-  type IRemoteModuleRef
+  type IMergeConflict,
+  type IPartSnapshot
 } from '@migaia/part-contract'
+import type { IDraftConflict, IDraftModule, IDraftRecord, IStoredContent } from './records.ts'
 import { buildDraftModule } from './remote-build.ts'
-import type { CatalogStore, ICatalogKv } from './store.ts'
+import { applySeverity, type IRuleSeverities } from './rule-policy.ts'
+import { putScopedBytes, type ICatalogKv } from './store.ts'
 import { CatalogRule, StoreKey } from './text.ts'
-import type { IProjectRecord } from './tokens.ts'
 import { blueprintIssues } from './validate.ts'
 
-/** One draft module: its source when known and its current build. */
-export type IDraftModule = {
-  readonly name: string
-  readonly source?: string
-  readonly built: IRemoteModuleRef
-}
-
-/** One conflict left by a rebase, shown to the editor. */
-export type IDraftConflict = {
-  readonly address?: string
-  readonly facet?: string
-  readonly blueprint?: string
-  readonly module?: string
-}
-
-/** Stored draft of a project. */
-export type IDraft = {
-  readonly base: { readonly snapshot: string; readonly tag: string }
-  readonly conflicts: readonly IDraftConflict[]
-  readonly blueprints: readonly { readonly id: string; readonly document: IBlueprint }[]
-  readonly modules: readonly IDraftModule[]
-}
+export type { IDraftConflict, IDraftModule } from './records.ts'
 
 /** Draft as returned to clients: every item with its catalog-computed hash. */
 export type IDraftView = {
-  readonly base: IDraft['base']
-  readonly conflicts: IDraft['conflicts']
   readonly blueprints: readonly {
     readonly id: string
     readonly hash: string
     readonly document: IBlueprint
   }[]
   readonly modules: readonly (IDraftModule & { readonly hash: string })[]
+}
+
+/** Empty draft of a new project. */
+export function emptyDraft(): IDraftRecord {
+  return { version: 0, conflicts: [], blueprints: [], modules: [], pins: {} }
 }
 
 /** UTF-8 bytes of a string. */
@@ -78,28 +61,32 @@ export function moduleHash(module: IDraftModule): Promise<string> {
     : hashBytes(utf8(module.source))
 }
 
-/** Parsed snapshot of a stored hash. */
+/** Parsed snapshot of a stored hash, or undefined when it was never stored. */
 export async function snapshotOf(
-  store: CatalogStore,
-  project: string,
+  kv: ICatalogKv,
+  prefix: string,
   hash: string
-): Promise<IPartSnapshot> {
-  return parseSnapshot((await store.bytes(StoreKey.snapshot(project, hash))) as Uint8Array)
+): Promise<IPartSnapshot | undefined> {
+  /** Stored bytes. */
+  const bytes = await kv.bytes(StoreKey.p.snapshot(prefix, hash))
+  return bytes === null ? undefined : parseSnapshot(bytes)
 }
 
-/** Draft seeded from a snapshot: its blueprints and its modules with their recorded sources. */
-async function draftFrom(store: CatalogStore, project: string, hash: string): Promise<IDraft> {
-  /** Snapshot of the base. */
-  const snapshot = await snapshotOf(store, project, hash)
+/** Content of a snapshot: its blueprints, its modules with recorded sources and no locks. */
+export async function contentFromSnapshot(
+  kv: ICatalogKv,
+  prefix: string,
+  hash: string
+): Promise<IStoredContent> {
+  /** Snapshot. */
+  const snapshot = (await snapshotOf(kv, prefix, hash)) as IPartSnapshot
   /** Recorded sources by module name. */
   const sources = new Map(
-    (await store.json<{ name: string; source: string }[]>(StoreKey.sources(project, hash), [])).map(
-      (entry) => [entry.name, entry.source]
-    )
+    (
+      (await kv.json<{ name: string; source: string }[]>(StoreKey.p.sources(prefix, hash))) ?? []
+    ).map((entry) => [entry.name, entry.source])
   )
   return {
-    base: { snapshot: hash, tag: snapshot.lock.tag },
-    conflicts: [],
     blueprints: snapshot.blueprints.map((document) => ({ id: document.id, document })),
     modules: snapshot.lock.modules.map((built) => {
       /** Recorded source of the module. */
@@ -107,30 +94,19 @@ async function draftFrom(store: CatalogStore, project: string, hash: string): Pr
       return source === undefined
         ? { name: built.name, built }
         : { name: built.name, source, built }
-    })
+    }),
+    pins: {}
   }
 }
 
-/** Current draft, created from the dev pointer on first read; undefined when dev is unpublished. */
-export async function loadDraft(store: CatalogStore, project: string): Promise<IDraft | undefined> {
-  /** Stored draft. */
-  const stored = await store.json<IDraft | null>(StoreKey.draft(project), null)
-  if (stored !== null) return stored
-  /** Dev pointer. */
-  const dev = (await store.json<IProjectRecord | null>(StoreKey.project(project), null))?.envs.dev
-    .snapshot
-  if (dev === undefined) return undefined
-  /** Seeded draft. */
-  const draft = await draftFrom(store, project, dev)
-  await store.putJson(StoreKey.draft(project), draft)
-  return draft
+/** Current draft record, or an empty one. */
+export async function loadDraft(kv: ICatalogKv, prefix: string): Promise<IDraftRecord> {
+  return (await kv.json<IDraftRecord>(StoreKey.p.draft(prefix))) ?? emptyDraft()
 }
 
 /** Draft with hashes for clients. */
-export async function draftView(draft: IDraft): Promise<IDraftView> {
+export async function draftView(draft: IStoredContent): Promise<IDraftView> {
   return {
-    base: draft.base,
-    conflicts: draft.conflicts,
     blueprints: await Promise.all(
       draft.blueprints.map(async (entry) => ({
         ...entry,
@@ -170,10 +146,13 @@ type IOutcome = { readonly status: ChangesetStatus; readonly issues: readonly II
 
 /** Context of one changeset: the draft, base descriptors and the project directory for builds. */
 type IChangesetContext = {
-  readonly draft: IDraft
   readonly descriptors: readonly IDescriptor[]
   readonly projectDir: string | undefined
+  readonly severity: IRuleSeverities
+  readonly signal?: AbortSignal
   readonly working: IWorking
+  /** Cached descriptor view invalidated whenever draft modules change. */
+  descriptorCache?: ReturnType<typeof descriptorView>
 }
 
 /** Current catalog hash of an artifact's target, or null when it does not exist. */
@@ -226,6 +205,17 @@ function patched(
   return applyPatch(before ?? null, patch)
 }
 
+/** Error-severity rule issues of one blueprint document against `view`. */
+function blueprintErrorIssues(
+  document: IBlueprint,
+  view: ReturnType<typeof descriptorView>,
+  severity: IRuleSeverities
+): IIssue[] {
+  return applySeverity(blueprintIssues(document, view), severity).filter(
+    (issue) => issue.severity === 'error'
+  )
+}
+
 /** Applies a blueprint artifact to the working copy. */
 function applyBlueprint(
   context: IChangesetContext,
@@ -238,23 +228,35 @@ function applyBlueprint(
   try {
     after = parseBlueprint(patched(before, artifact.patch)) as IBlueprint
   } catch (error) {
-    /** Code of the failure. */
-    const code = (error as { code?: unknown }).code
+    /** Code of the failure, avoiding `'undefined'` on generic patch errors. */
+    const rawCode = (error as { code?: unknown }).code
+    /** Normalized rule code for reporting. */
+    const issueCode =
+      rawCode === 'PATCH_OP_UNSUPPORTED'
+        ? CatalogRule.patchOp
+        : typeof rawCode === 'string' && rawCode.length > 0
+          ? rawCode
+          : CatalogRule.patchOp
+    return {
+      status: ChangesetStatus.rejected,
+      issues: [artifactIssue(artifact.id, issueCode, String((error as Error).message))]
+    }
+  }
+  if (after.id !== artifact.id)
     return {
       status: ChangesetStatus.rejected,
       issues: [
         artifactIssue(
           artifact.id,
-          code === 'PATCH_OP_UNSUPPORTED' ? CatalogRule.patchOp : String(code),
-          String((error as Error).message)
+          CatalogRule.patchOp,
+          `blueprint id ${after.id} != ${artifact.id}`
         )
       ]
     }
-  }
+  /** Cached descriptor view built once per module-state snapshot. */
+  const view = (context.descriptorCache ??= descriptorView(ruleDescriptors(context)))
   /** Rule errors against the base descriptors and draft modules. */
-  const issues = blueprintIssues(after, descriptorView(ruleDescriptors(context))).filter(
-    (issue) => issue.severity === 'error'
-  )
+  const issues = blueprintErrorIssues(after, view, context.severity)
   if (issues.length > 0) return { status: ChangesetStatus.rejected, issues }
   context.working.blueprints.set(artifact.id, after)
   for (const target of auditTargets(before, after))
@@ -278,7 +280,12 @@ async function applyModule(
       issues: [artifactIssue(artifact.name, CatalogRule.remoteBuild, 'no --project-dir')]
     }
   /** Build result. */
-  const built = await buildDraftModule(context.projectDir, artifact.name, artifact.source)
+  const built = await buildDraftModule(
+    context.projectDir,
+    artifact.name,
+    artifact.source,
+    context.signal
+  )
   if (built.module === undefined) return { status: ChangesetStatus.rejected, issues: built.issues }
   /** Draft reference served from the draft module route. */
   const ref = { ...built.module, url: `drafts/${built.module.url}` }
@@ -287,6 +294,7 @@ async function applyModule(
     source: artifact.source,
     built: ref
   })
+  context.descriptorCache = undefined
   context.working.bytes.set(built.module.url.slice('m/'.length), built.bytes as Uint8Array)
   context.working.targets.push({ module: artifact.name })
   return { status: ChangesetStatus.accepted, issues: [] }
@@ -302,7 +310,10 @@ async function applyArtifact(
   if (artifact.kind === 'blueprint') return applyBlueprint(context, artifact)
   if (artifact.kind === 'module') return applyModule(context, artifact)
   if (artifact.target === 'blueprint') context.working.blueprints.delete(artifact.key)
-  else context.working.modules.delete(artifact.key)
+  else {
+    context.working.modules.delete(artifact.key)
+    context.descriptorCache = undefined
+  }
   context.working.targets.push(
     artifact.target === 'blueprint' ? { blueprint: artifact.key } : { module: artifact.key }
   )
@@ -312,7 +323,7 @@ async function applyArtifact(
 /** Result of a processed changeset and, when accepted, the draft to write. */
 export type IChangesetOutcome = {
   readonly result: IChangesetResult
-  readonly draft?: IDraft
+  readonly draft?: IStoredContent
   readonly bytes: ReadonlyMap<string, Uint8Array>
   readonly targets: readonly IAuditTarget[]
 }
@@ -322,11 +333,14 @@ export type IChangesetOutcome = {
  * makes the whole changeset not apply; accepted ones are then reported as `skipped`.
  */
 export async function processChangeset(
-  store: CatalogStore,
-  project: string,
-  draft: IDraft,
-  changeset: IChangeset,
-  projectDir: string | undefined
+  draft: IStoredContent,
+  artifacts: IChangeset['artifacts'],
+  options: {
+    readonly descriptors: readonly IDescriptor[]
+    readonly projectDir: string | undefined
+    readonly severity: IRuleSeverities
+    readonly signal?: AbortSignal
+  }
 ): Promise<IChangesetOutcome> {
   /** Working copy. */
   const working: IWorking = {
@@ -337,26 +351,67 @@ export async function processChangeset(
   }
   /** Context of this changeset. */
   const context: IChangesetContext = {
-    draft,
-    descriptors: (await snapshotOf(store, project, draft.base.snapshot)).descriptors,
-    projectDir,
+    descriptors: options.descriptors,
+    projectDir: options.projectDir,
+    severity: options.severity,
+    ...(options.signal === undefined ? {} : { signal: options.signal }),
     working
+  }
+  /** Pre-existing blueprint ids with errors before this changeset (only computed if modules change). */
+  const hasModuleChange = artifacts.some(
+    (artifact) =>
+      artifact.kind === 'module' || (artifact.kind === 'remove' && artifact.target === 'module')
+  )
+  /** Blueprints already failing before this changeset when a module change forces revalidation. */
+  const preExistingBroken = new Set<string>()
+  if (hasModuleChange) {
+    /** Initial descriptor view before any artifact changes modules. */
+    const initialView = descriptorView(ruleDescriptors(context))
+    for (const entry of draft.blueprints)
+      if (blueprintErrorIssues(entry.document, initialView, options.severity).length > 0)
+        preExistingBroken.add(entry.id)
   }
   /** Outcomes in artifact order. */
   const outcomes: IOutcome[] = []
-  for (const artifact of changeset.artifacts) outcomes.push(await applyArtifact(context, artifact))
+  /** Blueprints added or updated in this changeset, and last module-changing artifact index. */
+  const touchedBlueprints = new Set<string>()
+  /** Index of the last module add/update/remove artifact, used to report broken blueprint rules. */
+  let lastModuleIndex = -1
+  for (let index = 0; index < artifacts.length; index += 1) {
+    /** Current artifact. */
+    const artifact = artifacts[index] as IChangesetArtifact
+    if (artifact.kind === 'blueprint') touchedBlueprints.add(artifact.id)
+    if (artifact.kind === 'module' || (artifact.kind === 'remove' && artifact.target === 'module'))
+      lastModuleIndex = index
+    outcomes.push(await applyArtifact(context, artifact))
+  }
+  if (
+    lastModuleIndex >= 0 &&
+    outcomes.every((outcome) => outcome.status === ChangesetStatus.accepted)
+  ) {
+    /** Final descriptor view reflecting every module addition, edit, and removal. */
+    const finalView = (context.descriptorCache ??= descriptorView(ruleDescriptors(context)))
+    /** Accumulated rule errors uncovered by the final module set. */
+    const brokenIssues: IIssue[] = []
+    for (const [id, document] of context.working.blueprints) {
+      if (!touchedBlueprints.has(id) && preExistingBroken.has(id)) continue
+      for (const issue of blueprintErrorIssues(document, finalView, context.severity))
+        brokenIssues.push(issue)
+    }
+    if (brokenIssues.length > 0)
+      outcomes[lastModuleIndex] = { status: ChangesetStatus.rejected, issues: brokenIssues }
+  }
   /** Whether every artifact was accepted. */
   const ok = outcomes.every((outcome) => outcome.status === ChangesetStatus.accepted)
   /** Next draft when accepted. */
-  const next: IDraft = {
-    base: draft.base,
-    conflicts: draft.conflicts,
+  const next: IStoredContent = {
+    pins: draft.pins,
     blueprints: [...working.blueprints].map(([id, document]) => ({ id, document })),
     modules: [...working.modules.values()]
   }
   /** Result per artifact. */
-  const artifacts = await Promise.all(
-    changeset.artifacts.map(async (artifact, index) => {
+  const results = await Promise.all(
+    artifacts.map(async (artifact, index) => {
       /** Outcome of the artifact. */
       const outcome = outcomes[index] as IOutcome
       /** Status after the all-or-nothing rule. */
@@ -375,22 +430,23 @@ export async function processChangeset(
     })
   )
   return ok
-    ? { result: { ok, artifacts }, draft: next, bytes: working.bytes, targets: working.targets }
-    : { result: { ok, artifacts }, bytes: new Map(), targets: working.targets }
+    ? {
+        result: { ok, artifacts: results },
+        draft: next,
+        bytes: working.bytes,
+        targets: working.targets
+      }
+    : { result: { ok, artifacts: results }, bytes: new Map(), targets: working.targets }
 }
 
-/** Writes an accepted draft and its module bytes in one transaction. */
-export async function writeDraft(
-  store: CatalogStore,
-  project: string,
-  draft: IDraft,
+/** Writes draft module bytes (named by content hash, so rewriting is harmless). */
+export async function writeModuleBytes(
+  kv: ICatalogKv,
+  prefix: string,
   bytes: ReadonlyMap<string, Uint8Array>
 ): Promise<void> {
-  await store.transaction(async (tx: ICatalogKv) => {
-    for (const [file, value] of bytes)
-      await store.putBytes(StoreKey.draftModule(project, file), value, tx)
-    await store.putJson(StoreKey.draft(project), draft, tx)
-  })
+  for (const [file, value] of bytes)
+    await putScopedBytes(kv, prefix, StoreKey.p.draftModule(prefix, file), value)
 }
 
 /** JSON text of a value for equality, `undefined` for absent items. */
@@ -418,6 +474,17 @@ function rebaseItem<T>(
   return { conflict: true }
 }
 
+/** JSON Pointer of one merge conflict inside the merged blueprint document. */
+function conflictPointer(conflict: IMergeConflict): string {
+  if (conflict.facet === 'node') return conflict.path
+  if (conflict.facet === 'tag' || conflict.facet === 'template' || conflict.facet === 'children')
+    return `${conflict.path}/${conflict.facet}`
+  if (conflict.facet === 'template.node') return `${conflict.path}/template/node`
+  if (conflict.facet.startsWith('slots.'))
+    return `${conflict.path}/facets/slots/${conflict.facet.slice('slots.'.length)}`
+  return `${conflict.path}/facets/${conflict.facet}`
+}
+
 /** Blueprint merge for rebase: a clean merge takes the merged document. */
 function mergeDocuments(
   base: IBlueprint,
@@ -429,7 +496,12 @@ function mergeDocuments(
   const merged = mergeBlueprint(base, draft, next)
   if (merged.conflicts.length === 0) return { value: merged.merged }
   for (const conflict of merged.conflicts)
-    conflicts.push({ blueprint: base.id, address: conflict.address, facet: conflict.facet })
+    conflicts.push({
+      blueprint: base.id,
+      address: conflict.address,
+      facet: conflict.facet,
+      pointer: conflictPointer(conflict)
+    })
   return { conflict: true }
 }
 
@@ -438,27 +510,50 @@ function moduleContent(module: IDraftModule | undefined): string | undefined {
   return module === undefined ? undefined : (module.source ?? module.built.id)
 }
 
+/** Result of a rebase: the next draft content and base, or the conflicts that kept it. */
+export type IRebaseResult = {
+  readonly content: IStoredContent
+  readonly base?: { readonly snapshot: string; readonly tag: string }
+  readonly conflicts: readonly IDraftConflict[]
+}
+
+/** Indexes one content side's blueprints by id. */
+function blueprintMapOf(side: IStoredContent): Map<string, IBlueprint> {
+  return new Map(side.blueprints.map((entry) => [entry.id, entry.document]))
+}
+
+/** Indexes one content side's modules by name. */
+function moduleMapOf(side: IStoredContent): Map<string, IDraftModule> {
+  return new Map(side.modules.map((module) => [module.name, module]))
+}
+
 /**
- * Rebases the draft when the dev pointer moves from S to S′. Clean results move the draft to S′ and
- * clear conflicts; any conflict keeps the draft on S, unchanged, with the conflicts listed.
+ * Rebases the draft when the dev pointer moves from S to S′ (a draft without a base rebases from an
+ * empty content). Clean results take S′ as base and clear conflicts; any conflict keeps the draft
+ * content and base unchanged with the conflicts listed. Linear in the three contents.
  */
 export async function rebaseDraft(
-  store: CatalogStore,
-  project: string,
+  kv: ICatalogKv,
+  prefix: string,
+  draft: IDraftRecord,
   nextHash: string
-): Promise<void> {
-  /** Stored draft; nothing to do without one. */
-  const draft = await store.json<IDraft | null>(StoreKey.draft(project), null)
-  if (draft === null || draft.base.snapshot === nextHash) return
-  /** Base and next versions as drafts. */
-  const base = await draftFrom(store, project, draft.base.snapshot)
-  const next = await draftFrom(store, project, nextHash)
+): Promise<IRebaseResult> {
+  /** Next snapshot. */
+  const nextSnapshot = (await snapshotOf(kv, prefix, nextHash)) as IPartSnapshot
+  /** Next base. */
+  const nextBase = { snapshot: nextHash, tag: nextSnapshot.lock.tag }
+  if (draft.base?.snapshot === nextHash)
+    return { content: draft, base: draft.base, conflicts: draft.conflicts }
+  /** Base and next contents. */
+  const base: IStoredContent =
+    draft.base === undefined
+      ? { blueprints: [], modules: [], pins: {} }
+      : await contentFromSnapshot(kv, prefix, draft.base.snapshot)
+  const next = await contentFromSnapshot(kv, prefix, nextHash)
   /** Conflicts found. */
   const conflicts: IDraftConflict[] = []
   /** Blueprints by id for each side. */
-  const maps = [base, draft, next].map(
-    (side) => new Map(side.blueprints.map((entry) => [entry.id, entry.document]))
-  )
+  const maps = [base, draft, next].map(blueprintMapOf)
   /** Ids in next order, then draft-only. */
   const ids = new Set([
     ...(maps[2] as Map<string, IBlueprint>).keys(),
@@ -478,9 +573,7 @@ export async function rebaseDraft(
     if (item.value !== undefined) blueprints.push({ id, document: item.value })
   }
   /** Modules by name for each side. */
-  const modules = [base, draft, next].map(
-    (side) => new Map(side.modules.map((module) => [module.name, module]))
-  )
+  const modules = [base, draft, next].map(moduleMapOf)
   /** Names in next order, then draft-only. */
   const names = new Set([
     ...(modules[2] as Map<string, IDraftModule>).keys(),
@@ -499,14 +592,15 @@ export async function rebaseDraft(
     else if (item.value !== undefined)
       rebased.push((item.value === moduleContent(d) ? d : n) as IDraftModule)
   }
-  if (conflicts.length > 0) {
-    await store.putJson(StoreKey.draft(project), { ...draft, conflicts })
-    return
+  if (conflicts.length > 0)
+    return {
+      content: draft,
+      ...(draft.base === undefined ? {} : { base: draft.base }),
+      conflicts
+    }
+  return {
+    content: { blueprints, modules: rebased, pins: draft.pins },
+    base: nextBase,
+    conflicts: []
   }
-  await store.putJson(StoreKey.draft(project), {
-    base: next.base,
-    conflicts: [],
-    blueprints,
-    modules: rebased
-  } satisfies IDraft)
 }

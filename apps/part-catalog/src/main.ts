@@ -1,11 +1,14 @@
 #!/usr/bin/env bun
 import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { AuditTrail } from './audit.ts'
-import { CatalogServer } from './server.ts'
+import { SessionApp } from '@migaia/part-contract/commands'
+import { CatalogFailure } from './failure.ts'
+import { createAppClient } from './identity/app-clients.ts'
+import { IdentityTime, isAppOrigin, parseDuration } from './identity/config.ts'
+import type { IIdentityConfig } from './identity/config.ts'
+import { CatalogService } from './service.ts'
 import { CatalogStore } from './store.ts'
-import { CatalogText, ENVIRONMENTS, StoreKey, type IEnvironment } from './text.ts'
-import { createToken, emptyProject, TokenScope, type IProjectRecord } from './tokens.ts'
+import { CatalogText, IdentityText } from './text.ts'
 
 /** Parsed command line: positional words and repeatable `--flag value` pairs. */
 type IArgs = {
@@ -13,7 +16,10 @@ type IArgs = {
   readonly flags: ReadonlyMap<string, readonly string[]>
 }
 
-/** Parses argv; every flag takes one value and may repeat. */
+/** Flags that take no value. */
+const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['--dev'])
+
+/** Parses argv; boolean flags take no value and other flags take one value and may repeat. */
 function parseArgs(argv: readonly string[]): IArgs {
   /** Positional words. */
   const positional: string[] = []
@@ -24,6 +30,10 @@ function parseArgs(argv: readonly string[]): IArgs {
     const token = argv[index] as string
     if (!token.startsWith('--')) {
       positional.push(token)
+      continue
+    }
+    if (BOOLEAN_FLAGS.has(token)) {
+      flags.set(token, ['true'])
       continue
     }
     flags.set(token, [...(flags.get(token) ?? []), argv[index + 1] ?? ''])
@@ -45,89 +55,188 @@ async function openStore(args: IArgs): Promise<CatalogStore> {
   return CatalogStore.open(join(data, 'catalog.sqlite'))
 }
 
+/** Identity settings of `serve`, or undefined when a flag is missing or invalid. */
+function identityConfig(args: IArgs): Omit<IIdentityConfig, 'mailer'> | undefined {
+  /** Origins by app. */
+  const origins: Record<string, string> = {}
+  for (const value of args.flags.get('--app-origin') ?? []) {
+    /** `app=origin`. */
+    const at = value.indexOf('=')
+    /** App name. */
+    const app = value.slice(0, at)
+    /** Origin. */
+    const origin = value.slice(at + 1)
+    if (at < 0 || !(app in SessionApp) || !isAppOrigin(origin)) return undefined
+    origins[app] = origin
+  }
+  if (origins.console === undefined) return undefined
+  /** Invite lifetime. */
+  const inviteTtlMs = parseDuration(flag(args, '--invite-ttl') ?? '7d', IdentityTime.maxInviteTtlMs)
+  /** Reset lifetime. */
+  const resetTtlMs = parseDuration(flag(args, '--reset-ttl') ?? '30m', IdentityTime.maxResetTtlMs)
+  if (inviteTtlMs === undefined || resetTtlMs === undefined) return undefined
+  return {
+    origins: {
+      console: origins.console,
+      ...(origins.editor === undefined ? {} : { editor: origins.editor })
+    },
+    inviteTtlMs,
+    resetTtlMs,
+    dev: args.flags.has('--dev'),
+    clock: Date.now
+  }
+}
+
+/**
+ * Remote build directories of `serve`: each `--project-dir <t>/<w>/<p>=<dir>` registers one
+ * project; a value without `=` is the default directory.
+ */
+function projectDirs(args: IArgs): { byProject: Map<string, string>; fallback?: string } {
+  /** Registered directories. */
+  const byProject = new Map<string, string>()
+  /** Default directory. */
+  let fallback: string | undefined
+  for (const value of args.flags.get('--project-dir') ?? []) {
+    /** Separator. */
+    const at = value.indexOf('=')
+    if (at < 0) fallback = resolve(value)
+    else byProject.set(value.slice(0, at), resolve(value.slice(at + 1)))
+  }
+  return fallback === undefined ? { byProject } : { byProject, fallback }
+}
+
+/** Service log: one JSON line per event on standard error. */
+function serviceLog(message: string, fields: Readonly<Record<string, unknown>>): void {
+  console.error(JSON.stringify({ message, ...fields }))
+}
+
 /** `serve`: starts the server on 127.0.0.1 and prints `{ url }`; stops on SIGINT/SIGTERM. */
-async function serve(args: IArgs): Promise<void> {
+async function serve(args: IArgs): Promise<number> {
+  /** Identity settings. */
+  const identity = identityConfig(args)
+  if (identity === undefined) {
+    console.error(CatalogText.usage)
+    return 2
+  }
   /** Store. */
   const store = await openStore(args)
-  /** Audit trail. */
-  const audit = new AuditTrail(store)
-  /** Project directory for remote builds. */
-  const projectDir = flag(args, '--project-dir')
-  /** Service. */
-  const service = new CatalogServer({
-    store,
-    audit,
-    projectDir: projectDir === undefined ? undefined : resolve(projectDir),
-    allowOrigins: args.flags.get('--allow-origin') ?? []
-  })
+  /** Remote build directories. */
+  const dirs = projectDirs(args)
+  /** Assembled service. */
+  let service: CatalogService
+  try {
+    service = new CatalogService({
+      store,
+      identity,
+      projectDir: dirs.fallback,
+      projectDirs: dirs.byProject,
+      ...(flag(args, '--public-base') === undefined
+        ? {}
+        : { publicBase: flag(args, '--public-base') as string }),
+      allowOrigins: args.flags.get('--allow-origin') ?? [],
+      log: serviceLog
+    })
+  } catch (error) {
+    try {
+      await store.close()
+    } catch (closeError) {
+      throw new AggregateError([error, closeError], CatalogText.requestInvalid)
+    }
+    throw error
+  }
+  service.start()
   /** HTTP server. */
   const server = Bun.serve({
     hostname: '127.0.0.1',
     port: Number(flag(args, '--port') ?? 0),
-    fetch: (request) => service.handle(request)
+    fetch: (request, bun) => service.server.handle(request, bun.requestIP(request)?.address ?? '')
   })
   console.log(JSON.stringify({ url: `http://127.0.0.1:${server.port}` }))
   for (const signal of ['SIGINT', 'SIGTERM'] as const)
-    process.once(signal, () => void stop(server, audit, store))
+    process.once(signal, () => void stop(server, service, store))
+  return 0
+}
+
+/** `app-client create`: prints a new app client credential once. */
+async function appClientCreate(args: IArgs): Promise<number> {
+  /** App. */
+  const app = flag(args, '--app')
+  if (app !== SessionApp.console && app !== SessionApp.editor) {
+    console.error(CatalogText.usage)
+    return 2
+  }
+  /** Store. */
+  const store = await openStore(args)
+  try {
+    console.log(await store.transaction((tx) => createAppClient(tx, app, new Date().toISOString())))
+  } finally {
+    await store.close()
+  }
+  return 0
+}
+
+/** `bootstrap`: the first user (password from standard input) through the command engine. */
+async function bootstrap(args: IArgs): Promise<number> {
+  /** Password from standard input. */
+  const password = (await new Response(Bun.stdin.stream()).text()).replace(/\r?\n$/, '')
+  /** Email and name. */
+  const email = flag(args, '--email')
+  /** Display name. */
+  const name = flag(args, '--name')
+  if (email === undefined || name === undefined || password === '') {
+    console.error(IdentityText.passwordMissing)
+    return 2
+  }
+  /** Store. */
+  const store = await openStore(args)
+  try {
+    /** Service (development off; no mail needed). */
+    const service = new CatalogService({
+      store,
+      identity: {
+        origins: { console: 'http://localhost' },
+        inviteTtlMs: IdentityTime.defaultInviteTtlMs,
+        resetTtlMs: IdentityTime.defaultResetTtlMs,
+        dev: false,
+        clock: Date.now
+      },
+      projectDir: undefined,
+      allowOrigins: [],
+      log: () => undefined
+    })
+    /** Tenant name. */
+    const tenantName = flag(args, '--tenant-name')
+    /** Output. */
+    const output = (await service.engine.runInProcess(
+      'org.bootstrap',
+      {
+        owner: { email, displayName: name, password },
+        ...(tenantName === undefined ? {} : { tenant: { name: tenantName } })
+      },
+      { sort: 'user', id: 'bootstrap', actor: 'bootstrap', address: '', device: '', origin: null }
+    )) as { user: { id: string }; tenant: { id: string } }
+    console.log(JSON.stringify({ user: output.user.id, tenant: output.tenant.id }))
+    await service.close()
+    return 0
+  } catch (error) {
+    if (!(error instanceof CatalogFailure)) throw error
+    console.error(JSON.stringify({ error: { code: error.code, message: error.message } }))
+    return 1
+  } finally {
+    await store.close()
+  }
 }
 
 /** Stops accepting requests, waits for running ones, then closes audit and storage. */
 async function stop(
   server: ReturnType<typeof Bun.serve>,
-  audit: AuditTrail,
+  service: CatalogService,
   store: CatalogStore
 ): Promise<void> {
   await server.stop(false)
-  await audit.close()
+  await service.close()
   await store.close()
   process.exit(0)
-}
-
-/** `token create`: prints a new token once. */
-async function tokenCreate(args: IArgs): Promise<void> {
-  /** Store. */
-  const store = await openStore(args)
-  try {
-    /** Scope. */
-    const scope = flag(args, '--scope') === 'write' ? TokenScope.write : TokenScope.read
-    /** Environments. */
-    const envs = (flag(args, '--envs') ?? 'dev')
-      .split(',')
-      .filter((env): env is IEnvironment => ENVIRONMENTS.includes(env as IEnvironment))
-    console.log(
-      await createToken(store, {
-        project: flag(args, '--project') ?? '',
-        envs,
-        scope,
-        actor: flag(args, '--actor') ?? 'unknown'
-      })
-    )
-  } finally {
-    await store.close()
-  }
-}
-
-/** `env set`: sets whether an environment's snapshot is readable without a token. */
-async function envSet(args: IArgs): Promise<void> {
-  /** Store. */
-  const store = await openStore(args)
-  try {
-    /** Project. */
-    const project = flag(args, '--project') ?? ''
-    /** Environment. */
-    const env = (flag(args, '--env') ?? 'dev') as IEnvironment
-    /** Project record. */
-    const record =
-      (await store.json<IProjectRecord | null>(StoreKey.project(project), null)) ?? emptyProject()
-    await store.putJson(StoreKey.project(project), {
-      envs: {
-        ...record.envs,
-        [env]: { ...record.envs[env], publicRead: flag(args, '--public-read') === 'true' }
-      }
-    })
-  } finally {
-    await store.close()
-  }
 }
 
 /** Dispatches a command. */
@@ -136,14 +245,11 @@ async function main(argv: readonly string[]): Promise<number> {
   const args = parseArgs(argv)
   /** Command words. */
   const [first, second] = args.positional
-  if (first === 'serve') await serve(args)
-  else if (first === 'token' && second === 'create') await tokenCreate(args)
-  else if (first === 'env' && second === 'set') await envSet(args)
-  else {
-    console.error(CatalogText.usage)
-    return 2
-  }
-  return 0
+  if (first === 'serve') return serve(args)
+  if (first === 'app-client' && second === 'create') return appClientCreate(args)
+  if (first === 'bootstrap') return bootstrap(args)
+  console.error(CatalogText.usage)
+  return 2
 }
 
 if (import.meta.main) {

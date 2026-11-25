@@ -1,64 +1,163 @@
-import { createLogHost } from '@migaia/log-host'
-import { defineOutputPlugin } from '@migaia/log-host/sdk'
 import type { IAuditRecord } from '@migaia/part-contract'
-import type { CatalogStore } from './store.ts'
+import type { IAuditScope } from './failure.ts'
+import type { ICatalogKv } from './store.ts'
 import { StoreKey } from './text.ts'
 
-/** Log message tag of audit records. */
-const AUDIT_MESSAGE = 'audit'
+/** Audit record fields the writer fills from the scope. */
+export type IAuditEntry = Omit<IAuditRecord, 'tenant' | 'workspace' | 'project'>
+
+/** Key prefix, scope segment and counter key of one tenant audit scope. */
+function tenantScopeParts(scope: {
+  readonly tenant: string
+  readonly workspace?: string
+  readonly project?: string
+}): { readonly prefix: string; readonly segment: string } {
+  if (scope.workspace !== undefined && scope.project !== undefined)
+    return {
+      prefix: StoreKey.projectScope(scope.tenant, scope.workspace, scope.project),
+      segment: `p~${encodeURIComponent(scope.workspace)}~${encodeURIComponent(scope.project)}`
+    }
+  if (scope.workspace !== undefined)
+    return {
+      prefix: StoreKey.workspaceScope(scope.tenant, scope.workspace),
+      segment: `w~${encodeURIComponent(scope.workspace)}`
+    }
+  return { prefix: StoreKey.tenant.scope(scope.tenant), segment: 't' }
+}
+
+/** Reads, increments and stores one audit sequence counter; returns the new value. */
+async function nextSeq(tx: ICatalogKv, key: string): Promise<number> {
+  /** Next sequence number. */
+  const seq = ((await tx.json<number>(key)) ?? 0) + 1
+  await tx.put(key, seq)
+  return seq
+}
+
+/** Filter of `audit.list`; times are RFC 3339 strings compared as text. */
+export type IAuditFilter = {
+  readonly project?: string
+  readonly workspace?: string
+  readonly principal?: string
+  readonly source?: string
+  readonly credential?: string
+  readonly command?: string
+  readonly from?: string
+  readonly to?: string
+}
+
+/** Scan budget per page: at most this many index keys per returned slot. */
+const SCAN_FACTOR = 4
+
+/** True when a record passes the per-entry conditions of a filter. */
+function auditMatches(record: IAuditRecord, filter: IAuditFilter): boolean {
+  return (
+    (filter.project === undefined || record.project === filter.project) &&
+    (filter.workspace === undefined || record.workspace === filter.workspace) &&
+    (filter.principal === undefined || record.principal === filter.principal) &&
+    (filter.source === undefined || record.authorKind === filter.source) &&
+    (filter.credential === undefined || record.credential === filter.credential) &&
+    (filter.command === undefined || record.command === filter.command) &&
+    (filter.from === undefined || record.at >= filter.from) &&
+    (filter.to === undefined || record.at <= filter.to)
+  )
+}
 
 /**
- * Audit trail: records go through log-host and an output plugin appends them to the store, so audit
- * delivery shares the log host's queue and shutdown. Records never carry tokens, config values or
- * source text (callers build them from targets only).
+ * Audit trail: one key per record written inside the command's own transaction, plus principal,
+ * author-kind and project indexes. Records never carry tokens, config values or source text
+ * (callers build them from targets only). The service log is separate.
  */
 export class AuditTrail {
-  /** Log host with the store output. */
-  readonly #log: ReturnType<typeof createLogHost>
-  /** Store holding the audit lists. */
-  readonly #store: CatalogStore
-
-  /** Creates the log host and its store output. */
-  constructor(store: CatalogStore) {
-    this.#store = store
-    this.#log = createLogHost({
-      plugins: [
-        defineOutputPlugin({
-          name: 'catalog-audit',
-          batchable: false,
-          defaultFormat: 'plain',
-          deliver: (records) =>
-            this.#append(records.map((record) => record.entry.args[0] as IAuditRecord))
-        })
-      ]
-    })
-  }
-
-  /** Appends delivered records to their project lists, one read-modify-write per record. */
-  async #append(records: readonly IAuditRecord[]): Promise<void> {
-    for (const record of records) {
-      /** Current list of the project. */
-      const list = await this.#store.json<IAuditRecord[]>(StoreKey.audit(record.project), [])
-      list.push(record)
-      await this.#store.putJson(StoreKey.audit(record.project), list)
+  /**
+   * Writes one audit record inside the caller's transaction: one key per record, the per-scope
+   * sequence counter read and written in the same transaction (so two scopes writing in the same
+   * millisecond never collide), and the principal, author-kind and project indexes. Account records
+   * go under the user's `id/account-audit/` prefix without a `tenant` field. O(1) writes.
+   */
+  async append(tx: ICatalogKv, scope: IAuditScope, entry: IAuditEntry): Promise<string> {
+    if ('account' in scope) {
+      /** Account sequence number. */
+      const seq = await nextSeq(tx, StoreKey.identity.accountAuditSeq(scope.account))
+      /** Account audit key. */
+      const key = StoreKey.identity.accountAudit(scope.account, entry.at, seq)
+      await tx.put(key, entry)
+      return key
     }
+    /** Scope prefix and segment. */
+    const parts = tenantScopeParts(scope)
+    /** Scope sequence number. */
+    const seq = await nextSeq(tx, StoreKey.tenant.auditSeq(parts.prefix))
+    /** Stored record. */
+    const record: IAuditRecord = { ...entry, ...scope }
+    /** Main key. */
+    const key = StoreKey.tenant.audit(scope.tenant, entry.at, parts.segment, seq)
+    await tx.put(key, record)
+    await tx.put(
+      StoreKey.tenant.auditBy(scope.tenant, entry.principal, entry.at, parts.segment, seq),
+      key
+    )
+    await tx.put(
+      StoreKey.tenant.auditKind(scope.tenant, entry.authorKind, entry.at, parts.segment, seq),
+      key
+    )
+    if (scope.workspace !== undefined && scope.project !== undefined)
+      await tx.put(
+        StoreKey.tenant.auditProject(
+          scope.tenant,
+          scope.workspace,
+          scope.project,
+          entry.at,
+          parts.segment,
+          seq
+        ),
+        key
+      )
+    return key
   }
 
-  /** Writes one record and waits until it is stored. */
-  async write(record: IAuditRecord): Promise<void> {
-    this.#log.log('info', AUDIT_MESSAGE, record)
-    await this.#log.flush()
-  }
-
-  /** Records of a project at or after `since`, oldest first. */
-  async since(project: string, since: string | undefined): Promise<IAuditRecord[]> {
-    /** Every record of the project. */
-    const list = await this.#store.json<IAuditRecord[]>(StoreKey.audit(project), [])
-    return since === undefined ? list : list.filter((record) => record.at >= since)
-  }
-
-  /** Delivers queued records and releases the log host. */
-  async close(): Promise<void> {
-    await this.#log.shutdown('manual')
+  /**
+   * One page of a tenant's audit, oldest first. The scanned index is the project, principal or
+   * source index when the filter names one, else the main key list; other conditions are compared
+   * per record. A page scans at most `4 × limit` index keys, so a sparse filter returns fewer items
+   * and a cursor.
+   */
+  async list(
+    kv: ICatalogKv,
+    tenant: string,
+    filter: IAuditFilter,
+    page: { readonly limit: number; readonly cursor?: string }
+  ): Promise<{ readonly items: readonly IAuditRecord[]; readonly next?: string }> {
+    /** Scanned prefix. */
+    const prefix =
+      filter.project !== undefined && filter.workspace !== undefined
+        ? `${StoreKey.tenant.scope(tenant)}/audit-proj/${encodeURIComponent(filter.workspace)}/${encodeURIComponent(filter.project)}/`
+        : filter.principal !== undefined
+          ? `${StoreKey.tenant.scope(tenant)}/audit-by/${encodeURIComponent(filter.principal)}/`
+          : filter.source !== undefined
+            ? `${StoreKey.tenant.scope(tenant)}/audit-kind/${filter.source}/`
+            : StoreKey.tenant.auditPrefix(tenant)
+    /** Whether index values point at main keys. */
+    const indexed = prefix !== StoreKey.tenant.auditPrefix(tenant)
+    /** Scanned entries. */
+    const entries = await kv.scan<unknown>(prefix, {
+      ...(page.cursor === undefined ? {} : { after: prefix + page.cursor }),
+      limit: page.limit * SCAN_FACTOR
+    })
+    /** Matching records. */
+    const items: IAuditRecord[] = []
+    /** Last key consumed. */
+    let last: string | undefined
+    for (const entry of entries) {
+      /** Record behind the entry. */
+      const record = indexed
+        ? await kv.json<IAuditRecord>(entry.value as string)
+        : (entry.value as IAuditRecord)
+      last = entry.key
+      if (record !== undefined && auditMatches(record, filter)) items.push(record)
+      if (items.length >= page.limit) break
+    }
+    /** Whether the scan may have more. */
+    const more = items.length >= page.limit || entries.length >= page.limit * SCAN_FACTOR
+    return more && last !== undefined ? { items, next: last.slice(prefix.length) } : { items }
   }
 }
