@@ -207,7 +207,7 @@ describe('Styled shadcn component visual baselines in Chromium', () => {
   it('matches the dark theme visual baseline', async () => {
     mountGallery('dark')
     await expect(page.getByTestId('shadcn-gallery-dark')).toMatchScreenshot('shadcn-gallery-dark', {
-      animations: 'disabled'
+      screenshotOptions: { animations: 'disabled' }
     })
   })
 
@@ -215,7 +215,7 @@ describe('Styled shadcn component visual baselines in Chromium', () => {
     mountGallery('light')
     await expect(page.getByTestId('shadcn-gallery-light')).toMatchScreenshot(
       'shadcn-gallery-light',
-      { animations: 'disabled' }
+      { screenshotOptions: { animations: 'disabled' } }
     )
   })
 })

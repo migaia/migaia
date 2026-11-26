@@ -74,7 +74,7 @@ describe('Tailwind v4 + shadcn theme CSS in real Chromium', () => {
         createElement(
           'main',
           { className: 'rounded-lg border border-border bg-card p-4' },
-          createElement(Button, { 'data-testid': 'primary-btn' }, 'Create project')
+          createElement(Button, { id: 'primary-btn' }, 'Create project')
         )
       )
     )
@@ -82,7 +82,7 @@ describe('Tailwind v4 + shadcn theme CSS in real Chromium', () => {
     /** Rendered grid shell element. */
     const grid = mount.container.querySelector<HTMLElement>('[data-testid="shell-grid"]')!
     /** Rendered primary shadcn button element. */
-    const btn = mount.container.querySelector<HTMLElement>('[data-testid="primary-btn"]')!
+    const btn = mount.container.querySelector<HTMLElement>('#primary-btn')!
 
     /** Computed light-theme styles on real Chromium elements (snapshot strings before theme toggle). */
     const gridStyle = getComputedStyle(grid)
