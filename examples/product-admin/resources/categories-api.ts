@@ -99,6 +99,11 @@ export default defineResource({
     save: 'saveCategoryOp',
     carriers: 'fetchCarriers'
   },
+  io: {
+    list: { input: 'list-query', output: 'list-response' },
+    save: { input: 'category-action-input', output: 'action-result' },
+    carriers: { input: 'list-query', output: 'list-response' }
+  },
   reads: ['list', 'carriers'],
   tags: {
     list: ['categories'],

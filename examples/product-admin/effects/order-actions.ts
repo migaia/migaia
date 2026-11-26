@@ -81,6 +81,8 @@ export async function runOrderAction(ctx: IProjectEffectContext<'order-actions'>
  */
 export default defineEffect({
   run: 'runOrderAction',
+  input: 'order-action-input',
+  result: 'action-result',
   reads: ['orders-view'],
   writes: ['orders-view'],
   resources: ['orders-api'],

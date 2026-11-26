@@ -26,6 +26,8 @@ import {
 } from '@migaia/part-host'
 import { reactTarget } from '@migaia/part-plugin-react'
 import { ExitCode, flag, type IArgs } from '../args.ts'
+import { PartCliErrorCode } from '../error-code.ts'
+import { createPartCliError, PartCliText } from '../errors.ts'
 import { extractPartToDir } from '../extract.ts'
 import { runMcpStdioServer } from '../mcp.ts'
 import { DEFAULT_PRESETS_DIR, loadPresetSpec } from '../presets/blocks.ts'
@@ -37,6 +39,9 @@ import { generateProjectSkill } from '../skill-gen.ts'
 function resolveTargetRoot(args: IArgs): string {
   /** Base project root. */
   const base = resolve(flag(args, '--project') ?? process.cwd())
+  if (!existsSync(base)) {
+    throw createPartCliError(PartCliErrorCode.configNotFound, PartCliText.configNotFound(base))
+  }
   if (!args.flags.has('--studio')) return base
   /** Studio directory under `<base>/studio`. */
   const studio = join(base, 'studio')

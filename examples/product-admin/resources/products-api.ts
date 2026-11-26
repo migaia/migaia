@@ -145,6 +145,13 @@ export default defineResource({
     save: 'saveProductOp',
     setQuery: 'syncProductsQuery'
   },
+  io: {
+    list: { input: 'list-query', output: 'list-response' },
+    detail: { input: 'list-query', output: 'list-response' },
+    create: { input: 'product-action-input', output: 'action-result' },
+    save: { input: 'product-action-input', output: 'action-result' },
+    setQuery: { input: 'list-query', output: 'list-response' }
+  },
   reads: ['list', 'detail'],
   tags: {
     list: ['products'],

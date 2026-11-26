@@ -41,6 +41,15 @@ const HIDDEN_EDGE = /\/(stores|resources|effects)\//
 /** Package prefix of the editor-only studio runtime; only studio projects may import it. */
 const STUDIO_RUNTIME_PACKAGE = '@migaia/part-plugin-studio'
 
+/** Returns true when `projectRoot` contains generated per-unit TypeScript declarations. */
+function hasGeneratedProjectTypes(projectRoot: string): boolean {
+  return (
+    existsSync(resolve(projectRoot, '.generated', 'project-types.d.ts')) ||
+    existsSync(resolve(projectRoot, 'src', 'generated', 'project-types.d.ts')) ||
+    existsSync(resolve(projectRoot, 'metadata', '.generated', 'project-types.d.ts'))
+  )
+}
+
 /** Static property name of `a.b` or `a['b']`. */
 function propName(node: any): string | undefined {
   if (node?.type !== 'MemberExpression') return undefined
@@ -466,6 +475,7 @@ function checkDeriveUnit(project: IProject, unit: IUnit, program: any, findings:
         fix: {
           command: 'set-unit-config',
           payload: {
+            address: unitKey('derive', unit.id),
             kind: 'derive',
             id: unit.id,
             merge: true,
@@ -675,7 +685,13 @@ export function checkUnit(
         related: [unitKey('store', s)],
         fix: {
           command: 'set-unit-config',
-          payload: { kind: 'effect', id: unit.id, merge: true, config: { reads: [...c.reads, s] } }
+          payload: {
+            address: effectAddress,
+            kind: 'effect',
+            id: unit.id,
+            merge: true,
+            config: { reads: [...c.reads, s] }
+          }
         },
         message: `reads store "${s}" but does not declare it`
       })
@@ -693,6 +709,7 @@ export function checkUnit(
         fix: {
           command: 'set-unit-config',
           payload: {
+            address: effectAddress,
             kind: 'effect',
             id: unit.id,
             merge: true,
@@ -715,6 +732,7 @@ export function checkUnit(
         fix: {
           command: 'set-unit-config',
           payload: {
+            address: effectAddress,
             kind: 'effect',
             id: unit.id,
             merge: true,
@@ -736,6 +754,7 @@ export function checkUnit(
         fix: {
           command: 'set-unit-config',
           payload: {
+            address: effectAddress,
             kind: 'effect',
             id: unit.id,
             merge: true,
@@ -758,6 +777,7 @@ export function checkUnit(
         fix: {
           command: 'set-unit-config',
           payload: {
+            address: effectAddress,
             kind: 'effect',
             id: unit.id,
             merge: true,
@@ -780,6 +800,7 @@ export function checkUnit(
         fix: {
           command: 'set-unit-config',
           payload: {
+            address: effectAddress,
             kind: 'effect',
             id: unit.id,
             merge: true,
@@ -810,6 +831,20 @@ export function checkUnit(
   }
   if (errorIndex !== undefined) {
     checkEffectErrors(unit, program, errorIndex, findings)
+  }
+  if (
+    unit.origin === 'project' &&
+    hasGeneratedProjectTypes(project.root) &&
+    /\bIEffectContext\b/.test(readFileSync(unit.file, 'utf8'))
+  ) {
+    findings.push({
+      level: 'error',
+      path: unit.path,
+      code: HostErrorCode.GENERIC_EFFECT_CONTEXT,
+      address: effectAddress,
+      loc: effectLoc,
+      message: hostErrorText.genericEffectContext(unit.id)
+    })
   }
 }
 

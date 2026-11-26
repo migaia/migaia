@@ -70,6 +70,11 @@ export default defineResource({
     advance: 'advanceOrderOp',
     setQuery: 'syncOrdersQuery'
   },
+  io: {
+    list: { input: 'list-query', output: 'list-response' },
+    advance: { input: 'order-action-input', output: 'action-result' },
+    setQuery: { input: 'list-query', output: 'list-response' }
+  },
   reads: ['list'],
   tags: {
     list: ['orders']

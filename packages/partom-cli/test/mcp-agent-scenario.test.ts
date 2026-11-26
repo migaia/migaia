@@ -127,8 +127,7 @@ describe('live stdio partom mcp scenario against examples/product-admin', () => 
         params: {
           name: 'create_unit',
           arguments: {
-            kind: 'effect',
-            id: 'agent-probe',
+            address: 'effect:agent-probe',
             config: { reads: ['orders-view'], writes: [], resources: [] },
             dryRun: true
           }
@@ -141,8 +140,7 @@ describe('live stdio partom mcp scenario against examples/product-admin', () => 
         params: {
           name: 'create_unit',
           arguments: {
-            kind: 'effect',
-            id: 'agent-probe',
+            address: 'effect:agent-probe',
             config: { reads: ['orders-view'], writes: [], resources: [] }
           }
         }
@@ -246,7 +244,7 @@ export default defineEffect({ run: 'run', reads: [], writes: [], resources: [] }
         method: 'tools/call',
         params: {
           name: 'rename',
-          arguments: { from: 'store:orders-view', to: 'store:orders-board' }
+          arguments: { address: 'store:orders-view', to: 'store:orders-board' }
         }
       },
       {

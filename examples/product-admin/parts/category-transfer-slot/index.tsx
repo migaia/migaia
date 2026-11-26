@@ -23,7 +23,10 @@ export default definePart({
     linkedProductIds: 'array',
     testId: 'string'
   },
-  events: ['toggleLink']
+  events: ['toggleLink'],
+  eventPayloads: {
+    toggleLink: { type: 'shape', fields: { op: 'string', productId: 'string' } }
+  }
 })
 
 /**

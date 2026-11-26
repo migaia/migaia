@@ -1,5 +1,6 @@
 import { copyClipboard, themeFeature } from '@migaia/part-plugin-dom'
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { IAdminUiState } from '../stores/admin-ui.ts'
 
 /** Supported currency rotation order (compile-time fixed 3-element tuple). */
@@ -20,7 +21,7 @@ type IAdminActionDetail = {
  * storefront preview.
  */
 export async function runAdminAction(
-  ctx: IEffectContext
+  ctx: IProjectEffectContext<'admin-actions'>
 ): Promise<{ readonly ok: true; readonly op: string }> {
   const detail = (
     ctx.detail && typeof ctx.detail === 'object' ? ctx.detail : {}
@@ -87,6 +88,8 @@ export async function runAdminAction(
 /** Shell operator actions effect reading and writing `admin-ui`. */
 export default defineEffect({
   run: 'runAdminAction',
+  input: 'admin-action-input',
+  result: 'action-result',
   reads: ['admin-ui'],
   writes: ['admin-ui'],
   resources: []

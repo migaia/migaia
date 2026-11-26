@@ -114,14 +114,14 @@ describe('MCP JSON-RPC graph_trace & edit_node plus generated project skill comm
     expect(tools.map((t) => t.name)).toContain('graph_trace')
     expect(tools.map((t) => t.name)).toContain('edit_node')
 
-    // 2. Call graph_trace for filter-btn.onClick -> returns full causal chain + file paths
+    // 2. Call graph_trace for filter-btn.onClick using unified `address` -> returns full causal chain + file paths
     const traceRes = await handleMcpJsonRpcRequest(root, {
       jsonrpc: '2.0',
       id: 3,
       method: 'tools/call',
       params: {
         name: 'graph_trace',
-        arguments: { page: 'orders', node: 'filter-btn', event: 'onClick' }
+        arguments: { address: 'node:orders/filter-btn#on.onClick' }
       }
     })
     const traceText = JSON.stringify(parseMcpToolPayload(traceRes))
@@ -131,7 +131,7 @@ describe('MCP JSON-RPC graph_trace & edit_node plus generated project skill comm
     expect(traceText).toContain('visible-orders')
     expect(traceText).toContain('orders-list')
 
-    // 3. Call edit_node (set-prop) -> updates page JSON on disk and regenerates output cleanly
+    // 3. Call edit_node (set-prop) with unified `address` -> updates page JSON on disk and regenerates output cleanly
     const editRes = await handleMcpJsonRpcRequest(root, {
       jsonrpc: '2.0',
       id: 4,
@@ -139,10 +139,9 @@ describe('MCP JSON-RPC graph_trace & edit_node plus generated project skill comm
       params: {
         name: 'edit_node',
         arguments: {
+          address: 'node:orders/filter-btn',
           command: 'set-prop',
           payload: {
-            page: 'orders',
-            nodeId: 'filter-btn',
             name: 'title',
             value: 'Filter Shipped'
           }

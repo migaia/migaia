@@ -1,6 +1,7 @@
 import { copyClipboard } from '@migaia/part-plugin-dom'
 import { httpRequest } from '@migaia/part-runtime'
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { computeSkuCartesian } from '../derives/sku-cartesian.ts'
 import type { IAdminUiState } from '../stores/admin-ui.ts'
 import type { ISkuEditorState, ISkuRow } from '../stores/sku-editor.ts'
@@ -65,7 +66,7 @@ function bulkUpdateSkuColumn(
  * Handles SKU cell edits, variation additions, bulk price/warehouse set, 3D crash toggle, XHR image
  * upload, and clipboard copy.
  */
-export async function runSkuAction(ctx: IEffectContext): Promise<unknown> {
+export async function runSkuAction(ctx: IProjectEffectContext<'sku-actions'>): Promise<unknown> {
   const detail = (
     ctx.detail && typeof ctx.detail === 'object' ? ctx.detail : {}
   ) as ISkuActionDetail
@@ -255,6 +256,8 @@ export async function runSkuAction(ctx: IEffectContext): Promise<unknown> {
  */
 export default defineEffect({
   run: 'runSkuAction',
+  input: 'sku-action-input',
+  result: 'action-result',
   reads: ['sku-editor', 'admin-ui'],
   writes: ['sku-editor', 'admin-ui'],
   resources: ['products-api'],

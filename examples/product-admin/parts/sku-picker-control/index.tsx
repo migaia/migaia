@@ -48,7 +48,10 @@ export default definePart({
     disabled: 'boolean',
     testId: 'string'
   },
-  events: ['change']
+  events: ['change'],
+  eventPayloads: {
+    change: { type: 'shape', fields: { value: { type: 'arrayOf', item: 'string' } } }
+  }
 })
 
 /**

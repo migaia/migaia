@@ -1,5 +1,6 @@
 import { downloadFeature } from '@migaia/part-plugin-dom'
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { IAdminUiState } from '../stores/admin-ui.ts'
 import type { IBulkTrayState } from '../stores/bulk-tray.ts'
 import type { IDialogState } from '../stores/dialog-state.ts'
@@ -83,7 +84,9 @@ function toggleSelected(
  * Handles catalog filters, pagination, CSV export download, dialog engine switching, product
  * creation, and bulk tray selection.
  */
-export async function runProductAction(ctx: IEffectContext): Promise<unknown> {
+export async function runProductAction(
+  ctx: IProjectEffectContext<'product-actions'>
+): Promise<unknown> {
   const detail = (
     ctx.detail && typeof ctx.detail === 'object' ? ctx.detail : {}
   ) as IProductActionDetail
@@ -210,6 +213,8 @@ export async function runProductAction(ctx: IEffectContext): Promise<unknown> {
  */
 export default defineEffect({
   run: 'runProductAction',
+  input: 'product-action-input',
+  result: 'action-result',
   reads: ['products-filter', 'bulk-tray', 'dialog-state', 'admin-ui'],
   writes: ['products-filter', 'bulk-tray', 'dialog-state', 'admin-ui'],
   resources: ['products-api']

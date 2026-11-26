@@ -392,10 +392,20 @@
             "model": {
               "type": "string",
               "enum": [
+                "dashboard-summary",
                 "new-product-zod",
+                "list-response",
+                "admin-action-input",
+                "product-action-input",
                 "spu-edit-zod",
                 "new-product-valibot",
-                "category-valibot"
+                "sku-action-input",
+                "order-action-input",
+                "list-query",
+                "category-valibot",
+                "product-save-input",
+                "category-action-input",
+                "action-result"
               ]
             },
             "engine": {

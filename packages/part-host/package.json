@@ -46,6 +46,7 @@
     "@migaia/part-runtime": "workspace:^",
     "@migaia/utils": "workspace:^",
     "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-react": "6.3.0",
     "oxc-parser": "^0.154.0",
     "tailwindcss": "4.3.5"
   },

@@ -8,6 +8,17 @@ export type IProjectEffectId = "admin-actions" | "product-save-action" | "sku-ac
 export type IProjectPartId = "operator-locale-badge" | "operator-currency-badge" | "react-bits:aurora-background" | "react-bits:spotlight-card" | "sku-picker-control" | "category-transfer-slot" | "react-bits:shiny-text" | "ui-lib:stock-pill" | "ui-lib:price-tag" | "shadcn:tabs" | "shadcn:kbd" | "shadcn:live-region" | "shadcn:drawer" | "shadcn:pagination" | "shadcn:tooltip" | "shadcn:input-otp" | "shadcn:section" | "shadcn:calendar" | "shadcn:card" | "shadcn:navigation-menu" | "shadcn:cell-input" | "shadcn:empty" | "shadcn:menubar" | "shadcn:progress" | "shadcn:alert-dialog" | "shadcn:input" | "shadcn:alert" | "shadcn:accordion" | "shadcn:skeleton" | "shadcn:separator" | "shadcn:toast" | "shadcn:hover-card" | "shadcn:checkbox" | "shadcn:table-header" | "shadcn:label" | "shadcn:dropdown-menu" | "shadcn:slider" | "shadcn:spinner" | "shadcn:carousel" | "shadcn:table-body" | "shadcn:toggle-group" | "shadcn:context-menu" | "shadcn:toggle" | "shadcn:dialog" | "shadcn:popover" | "shadcn:textarea" | "shadcn:button" | "shadcn:scroll-area" | "shadcn:table" | "shadcn:collapsible" | "shadcn:table-head" | "shadcn:table-cell" | "shadcn:avatar" | "shadcn:aspect-ratio" | "shadcn:switch" | "shadcn:cell-number" | "shadcn:resizable" | "shadcn:cell-date" | "shadcn:field-error" | "shadcn:command" | "shadcn:radio-group" | "shadcn:text" | "shadcn:select" | "shadcn:stack" | "shadcn:breadcrumb" | "shadcn:sheet" | "shadcn:table-row" | "shadcn:cell-select" | "shadcn:badge" | "layout:splitter" | "layout:region" | "layout:shell-grid" | "motion:stage" | "graphics:three-scene" | "graphics:graph-map" | "graphics:shader" | "graphics:scene" | "chart-echarts:chart" | "chart-vega:chart" | "chart-lightweight:chart" | "chart-recharts:chart" | "router:outlet" | "router:link"
 export type IProjectContextId = "compat-brand" | "density-prefs" | "operator-prefs"
 
+export type IProjectModel_dashboard_summary = {
+  readonly "echartsOption"?: Readonly<Record<string, unknown>>
+  readonly "rechartsData"?: readonly unknown[]
+  readonly "candles"?: readonly unknown[]
+  readonly "vegaSpec"?: Readonly<Record<string, unknown>>
+  readonly "revenueTodayLabel"?: string
+  readonly "ordersPerMinLabel"?: string
+  readonly "activeCartsLabel"?: string
+  readonly "tickBadge"?: string
+  readonly "refreshedAt"?: number
+}
 export type IProjectModel_new_product_zod = {
   readonly "productType": string
   readonly "name": string
@@ -24,6 +35,30 @@ export type IProjectModel_new_product_zod = {
   readonly "durationMinutes"?: number
   readonly "supportTier"?: string
   readonly "bundleSkus"?: readonly unknown[]
+}
+export type IProjectModel_list_response = {
+  readonly "items"?: readonly unknown[]
+  readonly "total"?: number
+  readonly "pageIndex"?: number
+  readonly "pageSize"?: number
+  readonly "ok"?: boolean
+}
+export type IProjectModel_admin_action_input = {
+  readonly "op"?: string
+  readonly "value"?: string
+  readonly "text"?: string
+  readonly "url"?: string
+}
+export type IProjectModel_product_action_input = {
+  readonly "op"?: string
+  readonly "field"?: string
+  readonly "value"?: string
+  readonly "pageIndex"?: number
+  readonly "pageSize"?: number
+  readonly "engine"?: string
+  readonly "id"?: string
+  readonly "action"?: string
+  readonly "payload"?: Readonly<Record<string, unknown>>
 }
 export type IProjectModel_spu_edit_zod = {
   readonly "name": string
@@ -51,11 +86,63 @@ export type IProjectModel_new_product_valibot = {
   readonly "supportTier"?: string
   readonly "bundleSkus"?: readonly unknown[]
 }
+export type IProjectModel_sku_action_input = {
+  readonly "op"?: string
+  readonly "rowKey"?: string
+  readonly "column"?: string
+  readonly "value"?: string
+  readonly "sku"?: string
+  readonly "axis"?: string
+  readonly "values"?: Readonly<Record<string, unknown>>
+  readonly "fileName"?: string
+  readonly "payloadBytes"?: number
+}
+export type IProjectModel_order_action_input = {
+  readonly "op"?: string
+  readonly "status"?: string
+  readonly "search"?: string
+  readonly "id"?: string
+  readonly "step"?: number
+  readonly "value"?: string
+}
+export type IProjectModel_list_query = {
+  readonly "status"?: string
+  readonly "search"?: string
+  readonly "category"?: string
+  readonly "stock"?: string
+  readonly "pageIndex"?: number
+  readonly "pageSize"?: number
+  readonly "id"?: string
+}
 export type IProjectModel_category_valibot = {
   readonly "id": string
   readonly "name": string
   readonly "attributesText": string
   readonly "variationsText": string
+}
+export type IProjectModel_product_save_input = {
+  readonly "skuConflict"?: boolean
+}
+export type IProjectModel_category_action_input = {
+  readonly "op"?: string
+  readonly "id"?: string
+  readonly "name"?: string
+  readonly "parentId"?: string
+  readonly "fromId"?: string
+  readonly "toId"?: string
+  readonly "position"?: string
+  readonly "productId"?: string
+  readonly "attributes"?: readonly unknown[]
+  readonly "variations"?: readonly unknown[]
+  readonly "attributesText"?: string
+  readonly "variationsText"?: string
+}
+export type IProjectModel_action_result = {
+  readonly "ok": boolean
+  readonly "op"?: string
+  readonly "id"?: string
+  readonly "count"?: number
+  readonly "status"?: string
 }
 
 export type IProjectStoreState_bulk_tray = { readonly "selected": Record<string, unknown>; readonly "count": number; readonly "lastBulkAction": string }
@@ -79,10 +166,10 @@ export type IProjectStoreStateMap = {
 }
 
 export type IProjectResourceMap = {
-  readonly "categories-api": { readonly "list": (args?: unknown) => Promise<unknown>; readonly "save": (args?: unknown) => Promise<unknown>; readonly "carriers": (args?: unknown) => Promise<unknown> }
-  readonly "orders-api": { readonly "list": (args?: unknown) => Promise<unknown>; readonly "advance": (args?: unknown) => Promise<unknown>; readonly "setQuery": (args?: unknown) => Promise<unknown> }
-  readonly "products-api": { readonly "list": (args?: unknown) => Promise<unknown>; readonly "detail": (args?: unknown) => Promise<unknown>; readonly "create": (args?: unknown) => Promise<unknown>; readonly "save": (args?: unknown) => Promise<unknown>; readonly "setQuery": (args?: unknown) => Promise<unknown> }
-  readonly "dashboard-api": { readonly "summary": (args?: unknown) => Promise<unknown>; readonly "refresh": (args?: unknown) => Promise<unknown> }
+  readonly "categories-api": { readonly "list": (args?: IProjectModel_list_query) => Promise<IProjectModel_list_response>; readonly "save": (args?: IProjectModel_category_action_input) => Promise<IProjectModel_action_result>; readonly "carriers": (args?: IProjectModel_list_query) => Promise<IProjectModel_list_response> }
+  readonly "orders-api": { readonly "list": (args?: IProjectModel_list_query) => Promise<IProjectModel_list_response>; readonly "advance": (args?: IProjectModel_order_action_input) => Promise<IProjectModel_action_result>; readonly "setQuery": (args?: IProjectModel_list_query) => Promise<IProjectModel_list_response> }
+  readonly "products-api": { readonly "list": (args?: IProjectModel_list_query) => Promise<IProjectModel_list_response>; readonly "detail": (args?: IProjectModel_list_query) => Promise<IProjectModel_list_response>; readonly "create": (args?: IProjectModel_product_action_input) => Promise<IProjectModel_action_result>; readonly "save": (args?: IProjectModel_product_action_input) => Promise<IProjectModel_action_result>; readonly "setQuery": (args?: IProjectModel_list_query) => Promise<IProjectModel_list_response> }
+  readonly "dashboard-api": { readonly "summary": (args?: IProjectModel_list_query) => Promise<IProjectModel_dashboard_summary>; readonly "refresh": (args?: IProjectModel_list_query) => Promise<IProjectModel_dashboard_summary> }
 }
 
 export type IProjectUnitExports = {
@@ -113,10 +200,20 @@ export type IProjectUnitExports = {
   readonly "context:compat-brand": never
   readonly "context:density-prefs": never
   readonly "context:operator-prefs": never
+  readonly "model:dashboard-summary": never
   readonly "model:new-product-zod": "newProductZodSchema" | "NEW_PRODUCT_BRANCH_FIELDS"
+  readonly "model:list-response": never
+  readonly "model:admin-action-input": never
+  readonly "model:product-action-input": never
   readonly "model:spu-edit-zod": "spuEditZodSchema" | "formatSpuPrice" | "parseSpuPrice"
   readonly "model:new-product-valibot": "newProductValibotSchema"
+  readonly "model:sku-action-input": never
+  readonly "model:order-action-input": never
+  readonly "model:list-query": never
   readonly "model:category-valibot": "categoryValibotSchema"
+  readonly "model:product-save-input": never
+  readonly "model:category-action-input": never
+  readonly "model:action-result": never
   readonly "messages:errors": "errorMessages"
   readonly "messages:admin": "adminMessages"
   readonly "theme:tianshu": never
@@ -225,12 +322,12 @@ export type IProjectUnitExports = {
 export type IMaterialExport<K extends keyof IProjectUnitExports> = IProjectUnitExports[K]
 
 export type IProjectEffectContextMap = {
-  readonly "admin-actions": { readonly detail: unknown; readonly stores: { readonly "admin-ui": IStoreHandle<IProjectStoreState_admin_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
-  readonly "product-save-action": { readonly detail: unknown; readonly stores: { readonly "sku-editor": IStoreHandle<IProjectStoreState_sku_editor> }; readonly resources: { readonly "products-api": IProjectResourceMap["products-api"] }; readonly features?: {  }; readonly raise: IErrorRaiser<"SKU_CONFLICT">; readonly signal?: AbortSignal }
-  readonly "sku-actions": { readonly detail: unknown; readonly stores: { readonly "sku-editor": IStoreHandle<IProjectStoreState_sku_editor>; readonly "admin-ui": IStoreHandle<IProjectStoreState_admin_ui> }; readonly resources: { readonly "products-api": IProjectResourceMap["products-api"] }; readonly features?: {  }; readonly raise: IErrorRaiser<"SKU_CONFLICT">; readonly signal?: AbortSignal }
-  readonly "product-actions": { readonly detail: unknown; readonly stores: { readonly "products-filter": IStoreHandle<IProjectStoreState_products_filter>; readonly "bulk-tray": IStoreHandle<IProjectStoreState_bulk_tray>; readonly "dialog-state": IStoreHandle<IProjectStoreState_dialog_state>; readonly "admin-ui": IStoreHandle<IProjectStoreState_admin_ui> }; readonly resources: { readonly "products-api": IProjectResourceMap["products-api"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
-  readonly "category-actions": { readonly detail: unknown; readonly stores: { readonly "categories-view": IStoreHandle<IProjectStoreState_categories_view> }; readonly resources: { readonly "categories-api": IProjectResourceMap["categories-api"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
-  readonly "order-actions": { readonly detail: unknown; readonly stores: { readonly "orders-view": IStoreHandle<IProjectStoreState_orders_view> }; readonly resources: { readonly "orders-api": IProjectResourceMap["orders-api"] }; readonly features?: {  }; readonly raise: IErrorRaiser<"ORDER_LOCKED">; readonly signal?: AbortSignal }
+  readonly "admin-actions": { readonly detail: IProjectModel_admin_action_input; readonly stores: { readonly "admin-ui": IStoreHandle<IProjectStoreState_admin_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "product-save-action": { readonly detail: IProjectModel_product_save_input; readonly stores: { readonly "sku-editor": IStoreHandle<IProjectStoreState_sku_editor> }; readonly resources: { readonly "products-api": IProjectResourceMap["products-api"] }; readonly features?: {  }; readonly raise: IErrorRaiser<"SKU_CONFLICT">; readonly signal?: AbortSignal }
+  readonly "sku-actions": { readonly detail: IProjectModel_sku_action_input; readonly stores: { readonly "sku-editor": IStoreHandle<IProjectStoreState_sku_editor>; readonly "admin-ui": IStoreHandle<IProjectStoreState_admin_ui> }; readonly resources: { readonly "products-api": IProjectResourceMap["products-api"] }; readonly features?: {  }; readonly raise: IErrorRaiser<"SKU_CONFLICT">; readonly signal?: AbortSignal }
+  readonly "product-actions": { readonly detail: IProjectModel_product_action_input; readonly stores: { readonly "products-filter": IStoreHandle<IProjectStoreState_products_filter>; readonly "bulk-tray": IStoreHandle<IProjectStoreState_bulk_tray>; readonly "dialog-state": IStoreHandle<IProjectStoreState_dialog_state>; readonly "admin-ui": IStoreHandle<IProjectStoreState_admin_ui> }; readonly resources: { readonly "products-api": IProjectResourceMap["products-api"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "category-actions": { readonly detail: IProjectModel_category_action_input; readonly stores: { readonly "categories-view": IStoreHandle<IProjectStoreState_categories_view> }; readonly resources: { readonly "categories-api": IProjectResourceMap["categories-api"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "order-actions": { readonly detail: IProjectModel_order_action_input; readonly stores: { readonly "orders-view": IStoreHandle<IProjectStoreState_orders_view> }; readonly resources: { readonly "orders-api": IProjectResourceMap["orders-api"] }; readonly features?: {  }; readonly raise: IErrorRaiser<"ORDER_LOCKED">; readonly signal?: AbortSignal }
 }
 
 export type IProjectEffectContext<Id extends keyof IProjectEffectContextMap> = IProjectEffectContextMap[Id]

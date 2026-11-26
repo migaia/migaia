@@ -115,7 +115,7 @@ describe('two-way agent-map channel (Vite HMR relay + graph_focus MCP tool)', ()
 
     /** Captured Vite HMR custom events sent on `tianshu:agent-map`. */
     const hmrEvents: unknown[] = []
-    const srvWithHot = server as typeof server & {
+    const srvWithHot = server as unknown as {
       hot: { send: (event: string, data?: unknown) => void }
     }
     const origSend = srvWithHot.hot?.send

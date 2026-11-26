@@ -1,4 +1,5 @@
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { ISkuEditorState } from '../stores/sku-editor.ts'
 
 /** Optional save action detail allowing explicit conflict override during testing. */
@@ -12,7 +13,7 @@ type IProductSaveDetail = {
  * 'SKU_CONFLICT' }]` handles the conflict in the event chain.
  */
 export async function runProductSaveAction(
-  ctx: IEffectContext
+  ctx: IProjectEffectContext<'product-save-action'>
 ): Promise<{ readonly ok: true; readonly skuCount: number }> {
   const detail = (
     ctx.detail && typeof ctx.detail === 'object' ? ctx.detail : {}
@@ -50,6 +51,8 @@ export async function runProductSaveAction(
 /** Transactional product & SKU save route action raising `SKU_CONFLICT` on duplicate/conflict state. */
 export default defineEffect({
   run: 'runProductSaveAction',
+  input: 'product-save-input',
+  result: 'action-result',
   reads: ['sku-editor'],
   writes: ['sku-editor'],
   resources: ['products-api'],

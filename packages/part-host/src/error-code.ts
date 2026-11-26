@@ -135,7 +135,12 @@ export const HostErrorCode = {
    */
   AGENT_DEV_SERVER_UNREACHABLE: 'AGENT_DEV_SERVER_UNREACHABLE',
   /** `POST /__part/agent/focus` received an address that does not exist in the project graph. */
-  AGENT_FOCUS_UNKNOWN_ADDRESS: 'AGENT_FOCUS_UNKNOWN_ADDRESS'
+  AGENT_FOCUS_UNKNOWN_ADDRESS: 'AGENT_FOCUS_UNKNOWN_ADDRESS',
+  /**
+   * An effect material uses generic `IEffectContext` in a project that has generated per-unit types
+   * (`IProjectEffectContext<'id'>`).
+   */
+  GENERIC_EFFECT_CONTEXT: 'GENERIC_EFFECT_CONTEXT'
 } as const
 
 /** Union of all host toolchain error code strings. */

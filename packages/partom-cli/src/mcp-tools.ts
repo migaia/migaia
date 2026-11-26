@@ -116,86 +116,78 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
   },
   {
     name: 'graph_node',
-    description:
-      'Inspect one page node by canonical address (`node:<page>/<id>`) or `{ page, node }`.',
+    description: 'Inspect one page node by canonical address (`node:<page>/<id>`).',
     inputSchema: {
       type: 'object',
-      properties: {
-        address: { type: 'string' },
-        page: { type: 'string' },
-        node: { type: 'string' }
-      }
+      properties: { address: { type: 'string' } },
+      required: ['address']
     }
   },
   {
     name: 'graph_part',
     description:
-      'Locate a part definition, instances, and cell usages by address (`part:<id>`) or `part`.',
+      'Locate a part definition, instances, and cell usages by canonical address (`part:<id>`).',
     inputSchema: {
       type: 'object',
-      properties: { address: { type: 'string' }, part: { type: 'string' } }
+      properties: { address: { type: 'string' } },
+      required: ['address']
     }
   },
   {
     name: 'graph_store',
-    description: 'List readers and writers for a store by address (`store:<id>`) or `store`.',
+    description: 'List readers and writers for a store by canonical address (`store:<id>`).',
     inputSchema: {
       type: 'object',
-      properties: { address: { type: 'string' }, store: { type: 'string' } }
+      properties: { address: { type: 'string' } },
+      required: ['address']
     }
   },
   {
     name: 'graph_resource',
-    description:
-      'List callers and readers for a resource by address (`resource:<id>`) or `resource`.',
+    description: 'List callers and readers for a resource by canonical address (`resource:<id>`).',
     inputSchema: {
       type: 'object',
-      properties: { address: { type: 'string' }, resource: { type: 'string' } }
+      properties: { address: { type: 'string' } },
+      required: ['address']
     }
   },
   {
     name: 'graph_context',
     description:
-      'List providers, fields, and consumers for a context by address (`context:<id>`) or `context`.',
+      'List providers, fields, and consumers for a context by canonical address (`context:<id>`).',
     inputSchema: {
       type: 'object',
-      properties: { address: { type: 'string' }, context: { type: 'string' } }
+      properties: { address: { type: 'string' } },
+      required: ['address']
     }
   },
   {
     name: 'graph_event',
     description:
-      'Inspect effects and store writes wired to a node event (`node:<page>/<id>#on.<ev>`).',
+      'Inspect effects and store writes wired to a node event by canonical address (`node:<page>/<id>#on.<event>`).',
     inputSchema: {
       type: 'object',
-      properties: {
-        address: { type: 'string' },
-        page: { type: 'string' },
-        node: { type: 'string' },
-        event: { type: 'string' }
-      }
+      properties: { address: { type: 'string' } },
+      required: ['address']
     }
   },
   {
     name: 'graph_trace',
     description:
-      'Trace causal impact from a node event through effects, stores, derives, and nodes.',
+      'Trace causal impact from a node event (`node:<page>/<id>#on.<event>`) through effects, stores, derives, and nodes.',
     inputSchema: {
       type: 'object',
-      properties: {
-        address: { type: 'string' },
-        page: { type: 'string' },
-        node: { type: 'string' },
-        event: { type: 'string' }
-      }
+      properties: { address: { type: 'string' } },
+      required: ['address']
     }
   },
   {
     name: 'graph_impact',
-    description: 'Compute reverse-BFS blast radius with grouped edges for any canonical address.',
+    description: 'Compute reverse-BFS blast radius with grouped edges for any canonical `address`.',
     inputSchema: {
       type: 'object',
-      properties: { address: { type: 'string' }, target: { type: 'string' } }
+      properties: { address: { type: 'string' } },
+      required: ['address']
     }
   },
   {
@@ -210,16 +202,17 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
       'Run contract & graph checks (optionally scoped to a canonical `address`), returning machine-actionable findings with code, loc, and fix.',
     inputSchema: {
       type: 'object',
-      properties: { address: { type: 'string' }, scope: { type: 'string' } }
+      properties: { address: { type: 'string' } }
     }
   },
   {
     name: 'edit_node',
     description:
-      'Execute a deterministic page-node edit command with optional `dryRun` returning diff + check result.',
+      'Execute a deterministic page-node edit command targeting `address` (`node:<page>/<id>` or `page:<id>`) with optional `dryRun` returning diff + check result.',
     inputSchema: {
       type: 'object',
       properties: {
+        address: { type: 'string' },
         command: {
           type: 'string',
           enum: Object.keys(EDIT_COMMANDS).filter((c) => c !== 'set-unit-config')
@@ -227,39 +220,36 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
         payload: { type: 'object' },
         dryRun: { type: 'boolean' }
       },
-      required: ['command']
+      required: ['address', 'command']
     }
   },
   {
     name: 'edit_unit_config',
     description:
-      'Rewrite the literal config of any unit (accepts `address` or `kind`+`id`), with optional `dryRun`.',
+      'Rewrite the literal config of any unit by canonical `address` (`<kind>:<id>`), with optional `dryRun`.',
     inputSchema: {
       type: 'object',
       properties: {
         address: { type: 'string' },
-        kind: { type: 'string' },
-        id: { type: 'string' },
         config: { type: 'object' },
         merge: { type: 'boolean' },
         dryRun: { type: 'boolean' }
       },
-      required: ['config']
+      required: ['address', 'config']
     }
   },
   {
     name: 'create_unit',
     description:
-      'Create a new unit file with typed material stubs from its contract, supporting `dryRun`.',
+      'Create a new unit file at canonical `address` (`<kind>:<id>`) with typed material stubs from its contract, supporting `dryRun`.',
     inputSchema: {
       type: 'object',
       properties: {
-        kind: { type: 'string' },
-        id: { type: 'string' },
+        address: { type: 'string' },
         config: { type: 'object' },
         dryRun: { type: 'boolean' }
       },
-      required: ['kind', 'id']
+      required: ['address']
     }
   },
   {
@@ -275,15 +265,15 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
   {
     name: 'rename',
     description:
-      'Atomically rename a unit address (`from` -> `to`) and update every reference across pages and units, supporting `dryRun`.',
+      'Atomically rename a unit `address` to `to` (`<kind>:<id>` -> `<kind>:<new-id>`) and update every reference across pages and units, supporting `dryRun`.',
     inputSchema: {
       type: 'object',
       properties: {
-        from: { type: 'string' },
+        address: { type: 'string' },
         to: { type: 'string' },
         dryRun: { type: 'boolean' }
       },
-      required: ['from', 'to']
+      required: ['address', 'to']
     }
   }
 ]
@@ -328,18 +318,6 @@ function groupImpactEdges(
   return [...byUnit.values()]
 }
 
-/** Resolves a canonical address from either explicit `address` or legacy shorthand fields. */
-function buildAddressFromArgs(
-  rawArgs: Readonly<Record<string, unknown>>,
-  defaultKind: string,
-  legacyKey: string
-): string {
-  const explicit = strArg(rawArgs, 'address')
-  if (explicit.length > 0) return explicit
-  const val = strArg(rawArgs, legacyKey)
-  return val.includes(':') ? val : `${defaultKind}:${val}`
-}
-
 /** Classifies an MCP tool name into an agent-map activity kind. */
 function activityKindOfTool(name: string): 'read' | 'edit' | 'check' | 'impact' {
   if (
@@ -363,19 +341,15 @@ function extractActivityAddresses(
   result: unknown
 ): { readonly addresses: readonly string[]; readonly edited?: readonly string[] } {
   const addrs: string[] = []
-  const direct = strArg(rawArgs, 'address') || strArg(rawArgs, 'target') || strArg(rawArgs, 'from')
+  const direct = strArg(rawArgs, 'address')
   if (direct.length > 0) addrs.push(direct)
   const to = strArg(rawArgs, 'to')
   if (to.length > 0) addrs.push(to)
-  const page = strArg(rawArgs, 'page')
-  const node = strArg(rawArgs, 'node')
-  if (page.length > 0 && node.length > 0) addrs.push(`node:${page}/${node}`)
   if (name === 'edit_node') {
     const resObj = result as
       | { readonly page?: string; readonly affectedIds?: readonly string[] }
       | undefined
-    const p =
-      resObj?.page ?? strArg((rawArgs.payload as Record<string, unknown>) ?? rawArgs, 'page')
+    const p = resObj?.page ?? ''
     const edited = (resObj?.affectedIds ?? []).map((id) => (p ? `node:${p}/${id}` : id))
     return { addresses: edited.length > 0 ? edited : addrs, edited }
   }
@@ -423,24 +397,33 @@ async function runMcpToolCore(
   const dryRun = rawArgs.dryRun === true
 
   if (name === 'edit_node') {
+    const addr = strArg(rawArgs, 'address')
+    const parsed = parseAddress(addr)
     const command = strArg(rawArgs, 'command')
-    const payload =
+    const basePayload =
       rawArgs.payload !== null &&
       typeof rawArgs.payload === 'object' &&
       !Array.isArray(rawArgs.payload)
         ? (rawArgs.payload as Record<string, unknown>)
-        : rawArgs
+        : {}
+    const payload: Record<string, unknown> = {
+      ...basePayload,
+      ...(parsed.kind === 'page' ? { page: parsed.id } : {}),
+      ...(parsed.pageId !== undefined ? { page: parsed.pageId } : {}),
+      ...(parsed.nodeId !== undefined ? { nodeId: parsed.nodeId } : {})
+    }
     return dryRun
       ? runDryRunEdit(projectRoot, (tmp) => executeEditCommand(tmp, command, payload))
       : executeEditCommand(projectRoot, command, payload)
   }
 
   if (name === 'edit_unit_config') {
-    let payload: Record<string, unknown> = { ...rawArgs }
-    const addr = strArg(rawArgs, 'address')
-    if (addr.length > 0) {
-      const parsed = parseAddress(addr)
-      payload = { ...payload, kind: parsed.kind, id: parsed.id }
+    const parsed = parseAddress(strArg(rawArgs, 'address'))
+    const payload: Record<string, unknown> = {
+      config: rawArgs.config,
+      merge: rawArgs.merge,
+      kind: parsed.kind,
+      id: parsed.id
     }
     return dryRun
       ? runDryRunEdit(projectRoot, (tmp) => executeEditCommand(tmp, 'set-unit-config', payload))
@@ -448,9 +431,10 @@ async function runMcpToolCore(
   }
 
   if (name === 'create_unit') {
+    const parsed = parseAddress(strArg(rawArgs, 'address'))
     const input = {
-      kind: strArg(rawArgs, 'kind'),
-      id: strArg(rawArgs, 'id'),
+      kind: parsed.kind,
+      id: parsed.id,
       config:
         rawArgs.config !== null &&
         typeof rawArgs.config === 'object' &&
@@ -471,7 +455,7 @@ async function runMcpToolCore(
   }
 
   if (name === 'rename') {
-    const from = strArg(rawArgs, 'from')
+    const from = strArg(rawArgs, 'address')
     const to = strArg(rawArgs, 'to')
     return dryRun
       ? runDryRunEdit(projectRoot, (tmp) => renameAddress(tmp, from, to))
@@ -511,51 +495,36 @@ async function runMcpToolCore(
     return buildUnitContractSchema(project, graph, strArg(rawArgs, 'address'))
   }
   if (name === 'graph_node') {
-    const addr =
-      strArg(rawArgs, 'address') || `node:${strArg(rawArgs, 'page')}/${strArg(rawArgs, 'node')}`
-    const resolved = resolveAddressOrThrow(project, graph, addr)
+    const resolved = resolveAddressOrThrow(project, graph, strArg(rawArgs, 'address'))
     return queryNode(graph, resolved.parsed.pageId ?? '', resolved.parsed.nodeId ?? '')
   }
   if (name === 'graph_part') {
-    const addr = buildAddressFromArgs(rawArgs, 'part', 'part')
-    const resolved = resolveAddressOrThrow(project, graph, addr)
+    const resolved = resolveAddressOrThrow(project, graph, strArg(rawArgs, 'address'))
     return queryPart(graph, resolved.parsed.id)
   }
   if (name === 'graph_store') {
-    const addr = buildAddressFromArgs(rawArgs, 'store', 'store')
-    const resolved = resolveAddressOrThrow(project, graph, addr)
+    const resolved = resolveAddressOrThrow(project, graph, strArg(rawArgs, 'address'))
     return queryStore(graph, resolved.parsed.id)
   }
   if (name === 'graph_resource') {
-    const addr = buildAddressFromArgs(rawArgs, 'resource', 'resource')
-    const resolved = resolveAddressOrThrow(project, graph, addr)
+    const resolved = resolveAddressOrThrow(project, graph, strArg(rawArgs, 'address'))
     return queryResource(graph, resolved.parsed.id)
   }
   if (name === 'graph_context') {
-    const addr = buildAddressFromArgs(rawArgs, 'context', 'context')
-    const resolved = resolveAddressOrThrow(project, graph, addr)
+    const resolved = resolveAddressOrThrow(project, graph, strArg(rawArgs, 'address'))
     return queryContext(graph, resolved.parsed.id)
   }
   if (name === 'graph_event' || name === 'graph_trace') {
-    const addr = strArg(rawArgs, 'address')
-    let pageId = strArg(rawArgs, 'page')
-    let nodeId = strArg(rawArgs, 'node')
-    let ev = strArg(rawArgs, 'event')
-    if (addr.length > 0) {
-      const resolved = resolveAddressOrThrow(project, graph, addr)
-      pageId = resolved.parsed.pageId ?? pageId
-      nodeId = resolved.parsed.nodeId ?? nodeId
-      if (resolved.parsed.fragment?.startsWith('on.')) ev = resolved.parsed.fragment.slice(3)
-    } else {
-      resolveAddressOrThrow(project, graph, `node:${pageId}/${nodeId}`)
-    }
+    const resolved = resolveAddressOrThrow(project, graph, strArg(rawArgs, 'address'))
+    const pageId = resolved.parsed.pageId ?? ''
+    const nodeId = resolved.parsed.nodeId ?? ''
+    const ev = resolved.parsed.fragment?.startsWith('on.') ? resolved.parsed.fragment.slice(3) : ''
     return name === 'graph_event'
       ? queryEvent(graph, pageId, nodeId, ev)
       : queryTrace(graph, pageId, nodeId, ev)
   }
   if (name === 'graph_impact') {
-    const addr = strArg(rawArgs, 'address') || strArg(rawArgs, 'target')
-    const resolved = resolveAddressOrThrow(project, graph, addr)
+    const resolved = resolveAddressOrThrow(project, graph, strArg(rawArgs, 'address'))
     const impact = queryImpact(graph, resolved.canonical)
     if (impact === undefined) return undefined
     return { ...impact, groupedDirect: groupImpactEdges(impact.direct) }
@@ -573,7 +542,7 @@ async function runMcpToolCore(
     return { focus: focusRes.focus, impacts, trail: focusRes.trail }
   }
   if (name === 'project_check') {
-    const scope = strArg(rawArgs, 'address') || strArg(rawArgs, 'scope') || undefined
+    const scope = strArg(rawArgs, 'address') || undefined
     if (scope !== undefined) resolveAddressOrThrow(project, graph, scope)
     const findings = checkProject(project, scope === undefined ? undefined : { scope })
     return {

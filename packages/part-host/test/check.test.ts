@@ -167,6 +167,33 @@ describe('checkProject contract rules', () => {
       )
     ).toBe(true)
   })
+  it('reports GENERIC_EFFECT_CONTEXT when an effect uses generic IEffectContext alongside generated types', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'part-host-generic-ctx-'))
+    try {
+      mkdirSync(join(dir, 'effects'), { recursive: true })
+      mkdirSync(join(dir, '.generated'), { recursive: true })
+      writeFileSync(
+        join(dir, 'part.project.json'),
+        JSON.stringify({ org: 'acme', project: 'demo' })
+      )
+      writeFileSync(
+        join(dir, '.generated', 'project-types.d.ts'),
+        'export type IProjectEffectContext<K extends string> = { readonly kind: K }\n'
+      )
+      writeFileSync(
+        join(dir, 'effects', 'sample.ts'),
+        `import { defineEffect, type IEffectContext } from '@migaia/part-host'
+export function run(ctx: IEffectContext) { return ctx.detail }
+export default defineEffect({ run: 'run', reads: [], writes: [], resources: [] })
+`
+      )
+      const project = await scanProject(dir)
+      const findings = checkProject(project)
+      expect(findings.some((f) => f.code === HostErrorCode.GENERIC_EFFECT_CONTEXT)).toBe(true)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
 })
 
 /** Checks whether any finding message contains `needle`. */

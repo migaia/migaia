@@ -197,5 +197,9 @@ export const hostErrorText = {
   /** Thrown when `POST /__part/agent/focus` targets an address missing from the project graph. */
   agentFocusUnknownAddress(address: string): string {
     return `agent focus target "${address}" does not exist in the project graph`
+  },
+  /** Reported when an effect material uses generic `IEffectContext` despite generated project types. */
+  genericEffectContext(effectId: string): string {
+    return `effect "${effectId}" uses generic IEffectContext; migrate to generated IProjectEffectContext<'${effectId}'>`
   }
 } as const

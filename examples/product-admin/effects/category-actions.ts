@@ -1,4 +1,5 @@
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { ICategoriesViewState, ICategoryNode } from '../stores/categories-view.ts'
 
 /** Action detail accepted by `category-actions`. */
@@ -90,7 +91,9 @@ function toggleProductId(ids: readonly string[], productId: string): readonly st
  * Handles category tree selection, add, rename, patch `move`, detail form save, and transfer-list
  * product linking.
  */
-export async function runCategoryAction(ctx: IEffectContext): Promise<unknown> {
+export async function runCategoryAction(
+  ctx: IProjectEffectContext<'category-actions'>
+): Promise<unknown> {
   const detail = (
     ctx.detail && typeof ctx.detail === 'object' ? ctx.detail : {}
   ) as ICategoryActionDetail
@@ -264,6 +267,8 @@ export async function runCategoryAction(ctx: IEffectContext): Promise<unknown> {
 /** Category hierarchy, attribute/variation editing, patch `move`, and product transfer-list effect. */
 export default defineEffect({
   run: 'runCategoryAction',
+  input: 'category-action-input',
+  result: 'action-result',
   reads: ['categories-view'],
   writes: ['categories-view'],
   resources: ['categories-api']

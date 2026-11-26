@@ -122,5 +122,8 @@ export default definePart({
     spotlightColor: 'string',
     testId: 'string'
   },
-  events: ['press']
+  events: ['press'],
+  eventPayloads: {
+    press: { type: 'shape', fields: { id: 'string' } }
+  }
 })

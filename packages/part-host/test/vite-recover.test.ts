@@ -164,7 +164,7 @@ describe('dev error overlay retention and automatic recovery', () => {
     }
     expect(errPayload.err?.message).toContain('non-existent-part')
 
-    const brokenState = await queryDevMiddleware(middlewares, '/__poc/state')
+    const brokenState = await queryDevMiddleware(middlewares, '/__part/state')
     expect(brokenState.status).toBe(200)
     expect(String(brokenState.body.error ?? '')).toContain('non-existent-part')
 
@@ -182,7 +182,7 @@ describe('dev error overlay retention and automatic recovery', () => {
 
     expect(readFileSync(generatedPage, 'utf8')).toContain('Recovered Output')
     expect(wsPayloads.some((p) => p.type === 'full-reload')).toBe(true)
-    const recoveredState = await queryDevMiddleware(middlewares, '/__poc/state')
+    const recoveredState = await queryDevMiddleware(middlewares, '/__part/state')
     expect(recoveredState.body.error).toBeUndefined()
   })
 })

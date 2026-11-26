@@ -80,9 +80,9 @@ export function emitWiringEffects(
       body.push(
         `export const run_${eid} = ${asyncPrefix}(detail?: unknown, signal?: AbortSignal) => {`,
         `${waitStmt}${runAlias}({`,
-        '    detail,',
+        '    detail: detail as never,',
         `    stores: { ${storeEntries.join(', ')} },`,
-        `    resources: { ${resourceEntries.join(', ')} },`,
+        `    resources: { ${resourceEntries.join(', ')} } as never,`,
         '    raise: raiseAppError,',
         '    signal',
         '  })',
@@ -96,9 +96,9 @@ export function emitWiringEffects(
       body.push(
         `export const run_${eid} = ${asyncPrefix}(detail: unknown, scoped: { ${scopedType} }, signal?: AbortSignal) => {`,
         `${waitStmt}${runAlias}({`,
-        '    detail,',
+        '    detail: detail as never,',
         `    stores: { ${storeEntries.join(', ')} },`,
-        `    resources: { ${resourceEntries.join(', ')} },`,
+        `    resources: { ${resourceEntries.join(', ')} } as never,`,
         '    raise: raiseAppError,',
         '    signal',
         '  })',

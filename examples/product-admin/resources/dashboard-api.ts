@@ -167,6 +167,10 @@ export default defineResource({
     summary: 'fetchDashboardSummary',
     refresh: 'refreshDashboardOp'
   },
+  io: {
+    summary: { input: 'list-query', output: 'dashboard-summary' },
+    refresh: { input: 'list-query', output: 'dashboard-summary' }
+  },
   reads: ['summary'],
   tags: {
     summary: ['dashboard']

@@ -1,8 +1,7 @@
 /**
  * Target-agnostic Vite dev/build plugin (`@migaia/part-host/vite`): Discovers projects under
  * `projectsRoot`, keeps dev output and production build output isolated, invalidates cached plugin
- * modules via `ssrLoadModule` on plugin edits, and serves `/__part/edit` and `/__poc/*` dev
- * endpoints.
+ * modules via `ssrLoadModule` on plugin edits, and serves `/__part/*` dev endpoints.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -28,6 +27,7 @@ import {
   sendJson
 } from './http.ts'
 import { attachDevHtmlMiddleware, type IViteDevServerLike } from './spa.ts'
+import { partReactRefresh } from './react-refresh.ts'
 import { injectShadcnThemeImport, partTailwind, projectUsesShadcn } from './tailwind.ts'
 
 /** Minimal structural Vite plugin contract so `@migaia/part-host/vite` requires no Vite runtime dep. */
@@ -61,7 +61,7 @@ export type IPartCodegenOptions = {
   readonly pluginsRoot?: string
   /** Optional map of dev SPA pathname prefixes to HTML entry files (e.g. `{ '/studio': ... }`). */
   readonly htmlRoutes?: Readonly<Record<string, string>>
-  /** Optional custom middleware invoked before built-in `/__part/edit` and `/__poc/*` routes. */
+  /** Optional custom middleware invoked before built-in `/__part/*` routes. */
   readonly middleware?: IDevMiddlewareHook
 }
 
@@ -158,7 +158,7 @@ class PartCodegenHost {
     return this.#slots.get(this.#defaultProjectId())
   }
 
-  /** Lists all known projects for `/__poc/projects` and `/__poc/state`. */
+  /** Lists all known projects for `/__part/projects` and `/__part/state`. */
   #projectSummaries() {
     const list: {
       readonly id: string
@@ -251,7 +251,7 @@ class PartCodegenHost {
     }
   }
 
-  /** Serializes project state payload for `/__poc/state`. */
+  /** Serializes project state payload for `/__part/state`. */
   #buildStatePayload(slot: IProjectSlot): Record<string, unknown> {
     /** Last scanned project model for this slot. */
     const project = slot.last?.project
@@ -297,7 +297,10 @@ class PartCodegenHost {
     }
   }
 
-  /** Handles all `/__poc/*` dev server HTTP endpoints. */
+  /**
+   * Handles all `/__part/*` dev server HTTP endpoints (excluding `/__part/edit` and
+   * `/__part/agent/*`).
+   */
   async handleRequest(
     req: IncomingMessage,
     res: ServerResponse,
@@ -306,7 +309,7 @@ class PartCodegenHost {
     /** Parsed request URL relative to localhost. */
     const url = new URL(req.url ?? '/', 'http://localhost')
 
-    if (url.pathname === '/__poc/upload' && req.method === 'POST') {
+    if (url.pathname === '/__part/upload' && req.method === 'POST') {
       try {
         const result = await consumeUploadBody(req)
         if (!res.writableEnded) sendJson(res, 200, { ok: !result.aborted, bytes: result.bytes })
@@ -316,7 +319,7 @@ class PartCodegenHost {
       return
     }
 
-    if (url.pathname === '/__poc/projects') {
+    if (url.pathname === '/__part/projects') {
       this.#syncDiscoveredProjects()
       sendJson(res, 200, {
         projects: this.#projectSummaries(),
@@ -332,17 +335,17 @@ class PartCodegenHost {
       return
     }
 
-    if (url.pathname === '/__poc/state') {
+    if (url.pathname === '/__part/state') {
       sendJson(res, 200, this.#buildStatePayload(slot))
       return
     }
 
-    if (url.pathname === '/__poc/check' && slot.last) {
+    if (url.pathname === '/__part/check' && slot.last) {
       sendJson(res, 200, checkProject(slot.last.project))
       return
     }
 
-    if (url.pathname === '/__poc/node-code') {
+    if (url.pathname === '/__part/node-code') {
       const pageId = url.searchParams.get('page') ?? ''
       const nodeId = url.searchParams.get('node') ?? ''
       const page = slot.last?.project.pages.find((p) => p.id === pageId)
@@ -355,7 +358,7 @@ class PartCodegenHost {
       return
     }
 
-    if (url.pathname === '/__poc/open') {
+    if (url.pathname === '/__part/open') {
       const relFile = url.searchParams.get('file') ?? ''
       sendJson(res, 200, { url: `vscode://file${join(slot.info.root, relFile)}` })
       return
@@ -364,7 +367,7 @@ class PartCodegenHost {
     await this.#handleWriteRequest(req, res, server, url, slot)
   }
 
-  /** Handles `POST /__poc/store/<id>` and `POST /__poc/page/<id>` mutations. */
+  /** Handles `POST /__part/store/<id>` and `POST /__part/page/<id>` mutations. */
   async #handleWriteRequest(
     req: IncomingMessage,
     res: ServerResponse,
@@ -372,8 +375,8 @@ class PartCodegenHost {
     url: URL,
     slot: IProjectSlot
   ): Promise<void> {
-    /** Match for `POST /__poc/store/<storeId>`. */
-    const storeWrite = /^\/__poc\/store\/([a-z0-9-]+)$/.exec(url.pathname)
+    /** Match for `POST /__part/store/<storeId>`. */
+    const storeWrite = /^\/__part\/store\/([a-z0-9-]+)$/.exec(url.pathname)
     if (storeWrite && req.method === 'POST') {
       const { config, create } = JSON.parse(await readRequestBody(req)) as {
         readonly config: Record<string, unknown>
@@ -391,8 +394,8 @@ class PartCodegenHost {
       return
     }
 
-    /** Match for `POST /__poc/page/<pageId>`. */
-    const pageWrite = /^\/__poc\/page\/([a-z0-9-]+)$/.exec(url.pathname)
+    /** Match for `POST /__part/page/<pageId>`. */
+    const pageWrite = /^\/__part\/page\/([a-z0-9-]+)$/.exec(url.pathname)
     if (pageWrite && req.method === 'POST') {
       const page = JSON.parse(await readRequestBody(req)) as Record<string, unknown>
       delete page.path
@@ -602,11 +605,11 @@ export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginL
           void host.handleAgentMapRequest(req, res, server)
           return
         }
-        if (!reqUrl.startsWith('/__poc/')) return next()
+        if (!reqUrl.startsWith('/__part/')) return next()
         void host.handleRequest(req, res, server)
       })
     }
   }
 
-  return [codegenPlugin, ...(partTailwind() as readonly IVitePluginLike[])]
+  return [codegenPlugin, ...partReactRefresh(), ...(partTailwind() as readonly IVitePluginLike[])]
 }
