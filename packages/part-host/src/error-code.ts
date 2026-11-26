@@ -140,7 +140,30 @@ export const HostErrorCode = {
    * An effect material uses generic `IEffectContext` in a project that has generated per-unit types
    * (`IProjectEffectContext<'id'>`).
    */
-  GENERIC_EFFECT_CONTEXT: 'GENERIC_EFFECT_CONTEXT'
+  GENERIC_EFFECT_CONTEXT: 'GENERIC_EFFECT_CONTEXT',
+  /** A project or app part TSX file exceeds the 150 code-line granularity ceiling. */
+  PART_TOO_LARGE: 'PART_TOO_LARGE',
+  /**
+   * A project or app part renders a literal user-facing JSX text/string, or a page JSON carries a
+   * literal user-facing string prop instead of `$t` / bound props.
+   */
+  PART_LITERAL_TEXT: 'PART_LITERAL_TEXT',
+  /** A part directly calls `fetch`, `httpRequest`, or a resource instead of using effects/stores. */
+  PART_FETCHES: 'PART_FETCHES',
+  /**
+   * A page JSON tree is a single non-library part (or shell + 1 hand-written app view blob), or
+   * references an app part exceeding the granularity ceiling.
+   */
+  PAGE_TOO_COARSE: 'PAGE_TOO_COARSE',
+  /**
+   * An app contains hand-written TSX/CSS under `src/` outside declared bootstrap files, or inlines
+   * raw GLSL shaders inside app parts.
+   */
+  APP_HANDWRITTEN_UI: 'APP_HANDWRITTEN_UI',
+  /** A message catalog key is missing from a required locale (`zh` or `en`). */
+  MESSAGE_KEY_MISSING: 'MESSAGE_KEY_MISSING',
+  /** A message catalog key is declared in `messages/` but never referenced in the project. */
+  MESSAGE_KEY_UNUSED: 'MESSAGE_KEY_UNUSED'
 } as const
 
 /** Union of all host toolchain error code strings. */

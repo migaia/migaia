@@ -145,7 +145,10 @@ export async function checkCommand(args: IArgs): Promise<number> {
   /** Combined graph problems and AST/contract findings. */
   const findings = [
     ...graph.problems.map((p) => ({ level: 'error' as const, path: root, message: p })),
-    ...checkProject(project)
+    ...checkProject(project, {
+      strict: args.flags.has('--strict'),
+      appRoot: flag(args, '--app-root')
+    })
   ]
   /** Optional external typecheck result when `--types` is requested. */
   let typecheckResult: { readonly ok: boolean; readonly output: string } | undefined

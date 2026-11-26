@@ -85,6 +85,16 @@ export {
   type IFormSubmitOutcome
 } from './form-handle.ts'
 export {
+  formatDateTime,
+  formatMessage,
+  formatNumber,
+  formatRelativeTime,
+  resolveCatalogMessage,
+  resolveErrorMessage,
+  type IMessageCatalog,
+  type IMessageParams
+} from './i18n.ts'
+export {
   IncrementalDeriveRunner,
   diffInputKeys,
   registerChunkTransitionRunner,

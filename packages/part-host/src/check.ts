@@ -11,6 +11,7 @@ import {
   checkPageFormsAndSlots,
   checkPluginConflicts
 } from './check-fragments.ts'
+import { checkMetadataDiscipline } from './check-metadata-discipline.ts'
 import { checkPageRouterExtras, checkPageTransactionStores, checkUnit } from './check-units.ts'
 import { HostErrorCode } from './error-code.ts'
 import type { ILocation } from './loc.ts'
@@ -25,6 +26,11 @@ import {
 } from './scan.ts'
 import { hostErrorText } from './text.ts'
 
+export {
+  checkMetadataDiscipline,
+  MAX_PART_CODE_LINES,
+  type IMetadataDisciplineOptions
+} from './check-metadata-discipline.ts'
 export {
   checkSourceStructure,
   classifyCodeLines,
@@ -57,6 +63,10 @@ export type IFinding = {
 export type ICheckProjectOptions = {
   /** Optional canonical address prefix/exact scope (e.g. `effect:order-actions` or `page:orders`). */
   readonly scope?: string
+  /** When true, enforces all metadata-first granularity, i18n, and app-UI checks as errors. */
+  readonly strict?: boolean
+  /** Optional app root directory containing `src/` for `APP_HANDWRITTEN_UI` checks. */
+  readonly appRoot?: string
 }
 
 /** True when a value (or nested plain object/array) contains a `{ "$item": ... }` reference. */
@@ -286,6 +296,10 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
     checkPageFormsAndSlots(project, page, page.root, findings)
     checkPageAriaIdRefs(page, findings)
   }
+  checkMetadataDiscipline(project, findings, {
+    strict: options?.strict,
+    appRoot: options?.appRoot
+  })
   const scope = options?.scope?.trim()
   if (scope === undefined || scope.length === 0) return findings
   return findings.filter((f) => {

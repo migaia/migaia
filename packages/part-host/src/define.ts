@@ -347,6 +347,8 @@ export type IProjectConfig = {
   readonly libraries?: readonly string[] | Readonly<Record<string, string>>
   /** Optional per-plugin configuration objects keyed by plugin name (e.g. `pluginOptions.shell`). */
   readonly pluginOptions?: Readonly<Record<string, Readonly<Record<string, unknown>>>>
+  /** When true, `checkProject` enforces all metadata-first granularity, i18n, and app-UI gates. */
+  readonly strictMetadata?: boolean
 }
 
 /** Any unit config. */

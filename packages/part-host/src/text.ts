@@ -201,5 +201,33 @@ export const hostErrorText = {
   /** Reported when an effect material uses generic `IEffectContext` despite generated project types. */
   genericEffectContext(effectId: string): string {
     return `effect "${effectId}" uses generic IEffectContext; migrate to generated IProjectEffectContext<'${effectId}'>`
+  },
+  /** Reported when a project or app part exceeds the 150 code-line granularity ceiling. */
+  partTooLarge(partId: string, lines: number, limit: number): string {
+    return `part "${partId}" has ${lines} code lines (limit ${limit}); split into fine-grained parts or a metadata fragment`
+  },
+  /** Reported when a part or page renders literal user-facing text instead of `$t` / bound props. */
+  partLiteralText(where: string, sample: string): string {
+    return `${where} contains literal user-facing text "${sample}"; bind via $t message keys or props`
+  },
+  /** Reported when a part calls `fetch`, `httpRequest`, or a resource directly. */
+  partFetches(partId: string, callee: string): string {
+    return `part "${partId}" performs network/resource call "${callee}"; move data fetching to resources and effects`
+  },
+  /** Reported when a page JSON delegates its UI to a single coarse non-library part blob. */
+  pageTooCoarse(pageId: string, detail: string): string {
+    return `page "${pageId}" is too coarse (${detail}); compose pages from fine-grained parts and fragments`
+  },
+  /** Reported when an app has hand-written TSX/CSS outside bootstrap or inline GLSL in app parts. */
+  appHandwrittenUi(filePath: string, reason: string): string {
+    return `${filePath}: ${reason}`
+  },
+  /** Reported when a message key is missing from `zh` or `en`. */
+  messageKeyMissing(unitId: string, key: string, missingLocale: string): string {
+    return `messages "${unitId}": key "${key}" is missing in locale "${missingLocale}"`
+  },
+  /** Reported when a message key is never referenced in the project. */
+  messageKeyUnused(unitId: string, key: string): string {
+    return `messages "${unitId}": key "${key}" is unused`
   }
 } as const
