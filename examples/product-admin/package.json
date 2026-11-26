@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "check": "partom check",
-    "generate": "partom generate"
+    "generate": "partom generate",
+    "test": "vitest run test"
   },
   "dependencies": {
     "@migaia/example-ui-lib": "workspace:^",

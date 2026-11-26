@@ -31,7 +31,9 @@ const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--from',
   '--to',
   '--editor-origin',
-  '--public-read'
+  '--public-read',
+  '--preset',
+  '--library'
 ])
 
 /** Parses argv into positional arguments and flags. */

@@ -38,12 +38,6 @@ export const PartCliErrorCode = {
    */
   importInvalid: 'IMPORT_INVALID',
   /**
-   * `partom remote build` was given an entry outside `--root`, a `--root` outside the project, or
-   * an entry whose path relative to the root is not a valid module name. That entry fails (exit 1);
-   * other entries still build. Move the file under the remote-module root.
-   */
-  remoteEntryOutside: 'REMOTE_ENTRY_OUTSIDE',
-  /**
    * `partom build` found no tag on HEAD (or `--tag` does not name HEAD), or the working tree
    * differs from the tag. Releases are built only from committed tags. Exit code 2; commit and tag
    * first.

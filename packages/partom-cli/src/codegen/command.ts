@@ -2,13 +2,14 @@
  * Tianshu CLI command implementations for `generate`/`codegen`, `check`, `graph`, `usage`, `edit`,
  * `extract`, `mcp`, `skill`, `init`, `preset`, and `types`.
  */
-import { existsSync, readdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import {
   buildGraph,
   checkProject,
   executeEditCommand,
   generate,
+  generateProjectTypes,
   queryContext,
   queryEvent,
   queryImpact,
@@ -40,6 +41,15 @@ function resolveTargetRoot(args: IArgs): string {
   return existsSync(studio) ? studio : base
 }
 
+/** Queries all graph edges referencing a declared `feature:<id>`. */
+function queryFeatureEdges(graph: IGraph, featureId: string) {
+  /** Target feature node key. */
+  const target = `feature:${featureId}`
+  /** Edges referencing this feature. */
+  const edges = graph.edges.filter((e) => e.to === target || e.from === target)
+  return { feature: featureId, consumers: edges.map((e) => e.from), edges }
+}
+
 /** Executes one graph query subcommand against `graph`. */
 function runGraphQuery(graph: IGraph, what: string | undefined, qArgs: readonly string[]): unknown {
   switch (what) {
@@ -53,6 +63,8 @@ function runGraphQuery(graph: IGraph, what: string | undefined, qArgs: readonly 
       return queryStore(graph, qArgs[0] ?? '')
     case 'context':
       return queryContext(graph, qArgs[0] ?? '')
+    case 'feature':
+      return queryFeatureEdges(graph, qArgs[0] ?? '')
     case 'event':
       return queryEvent(graph, qArgs[0] ?? '', qArgs[1] ?? '', qArgs[2] ?? '')
     case 'trace':
@@ -200,12 +212,48 @@ export async function skillGenCommand(args: IArgs): Promise<number> {
   return ExitCode.ok
 }
 
-/** Runs `partom init <preset> <target-dir> [--install]`. */
-export function initCommand(args: IArgs): number {
-  /** Preset name or file path. */
-  const presetPath = args.positional[1] ?? 'minimal-app'
+/** Runs `partom dev [--project <dir>] [--out .generated]` (dev codegen with node markers). */
+export async function devCommand(args: IArgs): Promise<number> {
+  /** Dev flags ensuring `--prod` is not enabled. */
+  const devFlags = new Map(args.flags)
+  devFlags.delete('--prod')
+  return codegenCommand({ ...args, flags: devFlags })
+}
+
+/** Runs `partom build [--project <dir>] [--out .generated]` (prod codegen without dev markers). */
+export async function buildCommand(args: IArgs): Promise<number> {
+  /** Prod flags forcing `--prod`. */
+  const prodFlags = new Map(args.flags)
+  prodFlags.set('--prod', true)
+  return codegenCommand({ ...args, flags: prodFlags })
+}
+
+/** Runs `partom types [--project <dir>] [--out <file>]` generating project `.d.ts` declarations. */
+export async function typesCommand(args: IArgs): Promise<number> {
   /** Target project directory. */
-  const targetDir = resolve(args.positional[2] ?? '.')
+  const root = resolveTargetRoot(args)
+  /** Scanned project. */
+  const project = await scanProject(root)
+  /** Generated TypeScript declaration text. */
+  const dts = generateProjectTypes(project)
+  /** Destination `.d.ts` file path. */
+  const outFile = resolve(flag(args, '--out') ?? join(root, '.generated', 'project-types.d.ts'))
+  mkdirSync(dirname(outFile), { recursive: true })
+  writeFileSync(outFile, dts, 'utf8')
+  console.log(JSON.stringify({ ok: true, out: outFile }))
+  return ExitCode.ok
+}
+
+/** Runs `partom init [--preset <id>] <target-dir> [--install]`. */
+export function initCommand(args: IArgs): number {
+  /** Explicit `--preset` flag value when provided. */
+  const presetFlag = flag(args, '--preset')
+  /** Preset name or file path. */
+  const presetPath = presetFlag ?? args.positional[1] ?? 'minimal-app'
+  /** Target project directory. */
+  const targetDir = resolve(
+    (presetFlag !== undefined ? args.positional[1] : args.positional[2]) ?? '.'
+  )
   /** Initialization outcome. */
   const result = initProjectFromPreset({
     presetPath,
@@ -216,15 +264,20 @@ export function initCommand(args: IArgs): number {
   return ExitCode.ok
 }
 
-/** Runs `partom preset list | diff <dir>`. */
+/** Runs `partom preset list | diff <dir> [--preset <path>]`. */
 export function presetCommand(args: IArgs): number {
   /** Subcommand (`list` or `diff`). */
   const sub = args.positional[1] ?? 'list'
   if (sub === 'diff') {
     /** Target directory containing `.partom-preset-lock.json`. */
     const targetDir = resolve(args.positional[2] ?? flag(args, '--project') ?? process.cwd())
+    /** Optional target preset path or id to compare against. */
+    const presetPath = flag(args, '--preset')
     /** Preset diff outcome. */
-    const diff = diffPresetAgainstDir({ targetDir })
+    const diff = diffPresetAgainstDir({
+      targetDir,
+      ...(presetPath !== undefined ? { presetPath } : {})
+    })
     console.log(JSON.stringify(diff, null, 2))
     return ExitCode.ok
   }

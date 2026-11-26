@@ -1,16 +1,32 @@
 /**
- * Bidirectional project & library sync (`codegen-delivery.sdd.md`):
+ * Bidirectional project & library sync:
  *
  * - Upward `part.project.json` detection (`PROJECT_DIR_REQUIRED` when absent)
  * - Structured 3-way JSON metadata merge + explicit TS conflict reporting
  * - Pre-push local `PartHost` (`scan` + `graph` + `check`) gate blocking errors even with `--force`
+ * - Metadata authority modes (`files` writes local files; `server` saves to catalog tree)
  * - `pull` (including `--upstream` and `--update-libs` for `part.libs.lock.json`), `push` (including
  *   `--dry-run` and partial paths), `publish`, `promote`, and `rollback`.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
-import { buildGraph, checkProject, scanProject, type IFinding } from '@migaia/part-host'
+import {
+  buildGraph,
+  checkProject,
+  executeEditCommand,
+  scanProject,
+  type IFinding
+} from '@migaia/part-host'
 import { createPartCliError, PartCliText } from '../errors.ts'
 import { PartCliErrorCode } from '../error-code.ts'
 
@@ -556,4 +572,130 @@ export async function syncRollback(
       PartCliText.syncTransportUnsupported('rollbackEnv')
     )
   return transport.rollbackEnv(manifest, env)
+}
+
+/** Result of `saveMetadataEdit` under `files` or `server` metadata authority mode. */
+export type ISaveMetadataEditResult =
+  | {
+      readonly ok: true
+      readonly mode: 'files' | 'server'
+      readonly changed: readonly string[]
+      readonly rev?: number
+    }
+  | {
+      readonly ok: false
+      readonly mode: 'files' | 'server'
+      readonly reason: 'edit-failed' | 'conflict'
+      readonly message?: string
+      readonly currentRev?: number
+      readonly conflicts?: readonly string[]
+    }
+
+/**
+ * Applies a metadata editor command honoring `part.project.json`'s `metadataMode`:
+ *
+ * - `'files'` (default): writes directly to local project files.
+ * - `'server'`: applies the edit in an isolated staging copy and persists the changed metadata to the
+ *   remote catalog via `putTree` using the current revision (leaving the local checkout untouched
+ *   until `syncPull` fetches the new revision).
+ */
+export async function saveMetadataEdit(options: {
+  readonly cwd: string
+  readonly command: string
+  readonly payload: Readonly<Record<string, unknown>>
+  readonly transport?: ISyncTransport
+  readonly baseRev?: number
+}): Promise<ISaveMetadataEditResult> {
+  /** Located project root and manifest. */
+  const { root, manifest } = findProjectDir(options.cwd)
+  /** Active metadata authority mode (`'files'` by default). */
+  const mode = manifest.metadataMode ?? 'files'
+  if (mode === 'files') {
+    /** Before-edit local snapshot for diffing changed files. */
+    const before = new Map<string, Uint8Array>()
+    walkFiles(root, root, before)
+    try {
+      executeEditCommand(root, options.command, options.payload)
+    } catch (error) {
+      return {
+        ok: false,
+        mode: 'files',
+        reason: 'edit-failed',
+        message: error instanceof Error ? error.message : String(error)
+      }
+    }
+    /** After-edit local snapshot. */
+    const after = new Map<string, Uint8Array>()
+    walkFiles(root, root, after)
+    /** Paths whose contents changed locally. */
+    const changed: string[] = []
+    for (const [path, bytes] of after) {
+      const prev = before.get(path)
+      if (prev === undefined || hashBytesHex(prev) !== hashBytesHex(bytes)) changed.push(path)
+    }
+    return { ok: true, mode: 'files', changed }
+  }
+
+  if (!options.transport) {
+    throw createPartCliError(
+      PartCliErrorCode.syncTransportUnsupported,
+      PartCliText.syncTransportUnsupported('putTree')
+    )
+  }
+
+  /** Local tracking state providing base revision when `options.baseRev` is omitted. */
+  const state = readSyncState(root)
+  /** Isolated staging directory where the metadata edit is applied before remote commit. */
+  const stageDir = mkdtempSync(join(tmpdir(), 'partom-server-edit-'))
+  try {
+    /** Current local files copied into staging directory. */
+    const before = new Map<string, Uint8Array>()
+    walkFiles(root, root, before)
+    for (const [relPath, bytes] of before) {
+      const dest = join(stageDir, relPath)
+      mkdirSync(dirname(dest), { recursive: true })
+      writeFileSync(dest, bytes)
+    }
+    try {
+      executeEditCommand(stageDir, options.command, options.payload)
+    } catch (error) {
+      return {
+        ok: false,
+        mode: 'server',
+        reason: 'edit-failed',
+        message: error instanceof Error ? error.message : String(error)
+      }
+    }
+    /** Staged files after the edit. */
+    const after = new Map<string, Uint8Array>()
+    walkFiles(stageDir, stageDir, after)
+    /** Changed metadata files to push to the server. */
+    const changes: { readonly path: string; readonly hash: string; readonly bytes: Uint8Array }[] =
+      []
+    for (const [relPath, bytes] of after) {
+      const prev = before.get(relPath)
+      const hash = hashBytesHex(bytes)
+      if (prev === undefined || hashBytesHex(prev) !== hash) {
+        changes.push({ path: relPath, hash, bytes })
+      }
+    }
+    /** Remote commit response using the shared revision number. */
+    const pushed = await options.transport.putTree(manifest, {
+      base: options.baseRev ?? state.rev,
+      changes,
+      deletes: []
+    })
+    if (!pushed.ok) {
+      return {
+        ok: false,
+        mode: 'server',
+        reason: 'conflict',
+        currentRev: pushed.currentRev,
+        conflicts: pushed.conflicts
+      }
+    }
+    return { ok: true, mode: 'server', rev: pushed.rev, changed: pushed.changed }
+  } finally {
+    rmSync(stageDir, { recursive: true, force: true })
+  }
 }

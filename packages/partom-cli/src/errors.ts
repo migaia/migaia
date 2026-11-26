@@ -12,23 +12,19 @@ export const PartCliText = {
     `preset step "${step}" failed: ${detail}`,
   /** Usage printed for invalid arguments. */
   usage:
-    'usage: partom doctor [--rendered] [--only <address>] [--browser <path>] [--json [--blueprints] [--types]] [--config <path>]\n' +
-    '       partom preview [<id|file>] [--port <n>] [--config <path>] [--editor --editor-origin <url>]\n' +
-    '       partom extract <files...> --out <dir> [--probe] [--verify] [--browser <path>]\n' +
-    '       partom extract --usage <pages...> --parts <dir> --out <dir>\n' +
+    'usage: partom doctor [--project <dir>]\n' +
+    '       partom check [--project <dir>]\n' +
+    '       partom generate|dev|build [--project <dir>] [--out <dir>] [--prod]\n' +
+    '       partom graph [overview|node|part|resource|store|context|feature|event|trace|impact] ...\n' +
+    '       partom types [--project <dir>] [--out <file>]\n' +
+    '       partom edit <command> <json> [--project <dir>]\n' +
+    '       partom extract <input.tsx> <output-dir> [--library <name>]\n' +
     '       partom import <openapi.json|yaml> --out <dir>\n' +
-    '       partom types [--out <file>] [--check] [--config <path>]\n' +
-    '       partom remote build <entries...> --out <dir> --root <dir> [--project <dir>]\n' +
-    '       partom build [--tag <tag>] [--out partom-build] [--dev]\n' +
-    '       partom manifest [--out <file>] [--build <name>] [--inline <id,...>] [--budgets] [--dev]\n' +
-    '       partom publish --service <url> [--env dev] [--dir partom-build]\n' +
-    '       partom promote --service <url> --env <env> --from <env>\n' +
-    '       partom rollback --service <url> --env <env> --to <ref|snapshot|label>\n' +
-    '       partom history --service <url> --env <env>\n' +
-    '       partom env set --service <url> --env <env> --public-read true|false\n' +
-    '       partom skill --out <file>\n' +
-    '       partom pull|push --service <url>\n' +
-    '       partom browser install\n' +
+    '       partom init [--preset <id>] <target-dir> [--install]\n' +
+    '       partom preset list|diff [<dir>] [--preset <path>]\n' +
+    '       partom pull|push|publish|promote|rollback [--service <url>] [--project <dir>]\n' +
+    '       partom skill [--project <dir>] [--out <file>]\n' +
+    '       partom mcp [--project <dir>]\n' +
     '       partom --version',
   /** Missing config. */
   configNotFound: (dir: string): string => `no partom.config.ts in ${dir}; pass --config <path>`,

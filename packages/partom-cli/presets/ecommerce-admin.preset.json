@@ -87,7 +87,6 @@
         "chart-vega",
         "graphics",
         "motion",
-        "react-bits",
         "query-tanstack",
         "query-ahooks",
         "store-zustand",

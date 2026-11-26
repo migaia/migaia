@@ -1,8 +1,10 @@
 #!/usr/bin/env bun
 import { ExitCode, PARTOM_VERSION, failureExit, parseArgs } from './args.ts'
 import {
+  buildCommand,
   checkCommand,
   codegenCommand,
+  devCommand,
   editCommand,
   extractCommand,
   graphCommand,
@@ -10,6 +12,7 @@ import {
   mcpCommand,
   presetCommand,
   skillGenCommand,
+  typesCommand,
   usageCommand
 } from './codegen/command.ts'
 import { PartCliErrorCode } from './error-code.ts'
@@ -40,6 +43,9 @@ export async function main(argv: readonly string[]): Promise<number> {
     /** Subcommand name. */
     const command = args.positional[0]
     if (command === 'generate' || command === 'codegen') return await codegenCommand(args)
+    if (command === 'dev') return await devCommand(args)
+    if (command === 'build') return await buildCommand(args)
+    if (command === 'types') return await typesCommand(args)
     if (command === 'check') return await checkCommand(args)
     if (command === 'graph') return await graphCommand(args)
     if (command === 'usage') return await usageCommand(args)
