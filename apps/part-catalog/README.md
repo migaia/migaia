@@ -23,3 +23,18 @@ printf '%s\n' "$PASSWORD" | bun src/main.ts bootstrap --data ./catalog-data --em
 | `GET /public/t/:tenant/a/:hash` | 已发布快照引用的素材的公开读取 |
 
 `…` 即 `/t/:tenant/w/:workspace`。旧的 `/p/:project/…` 路由、`token create` 与 `env set` 已删除；`partom env set` 改为调用 `release.setPublicRead`。
+
+## 演示租户（Demo）一键初始化
+
+在本地开发模式下，可以通过以下任一方式将 5 个真实示例项目（`acme/product-admin`、`acme/orders-app`、`acme/ui-lib`、`platform/studio`、`platform/presets`）经由标准 `partom push` 交付链路推送至 `Demo` 租户，并自动触发构建与发布至 `dev` 环境（可重复幂等执行）：
+
+- **方式一（启动参数）：** 在 `serve --dev` 时附加 `--seed-demo`：
+  ```bash
+  bun src/main.ts serve --dev --seed-demo --data ./data --app-origin console=http://127.0.0.1:5176
+  ```
+- **方式二（CLI 命令）：** 对已运行的本地目录服务执行：
+  ```bash
+  partom demo seed --service http://127.0.0.1:4100 --origin http://127.0.0.1:5176
+  ```
+
+初始化完成后，在 `--dev` 模式下新注册的用户会自动获得 `Demo` 租户的只读成员权限，可直接浏览项目图谱、构建、历史、审计与预设，或将演示项目复制到个人租户下编辑。

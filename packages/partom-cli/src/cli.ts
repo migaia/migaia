@@ -15,6 +15,12 @@ import {
   typesCommand,
   usageCommand
 } from './codegen/command.ts'
+import {
+  demoCommand,
+  seedDemoCatalog,
+  type ISeedDemoOptions,
+  type ISeedDemoResult
+} from './demo/seed.ts'
 import { PartCliErrorCode } from './error-code.ts'
 import { createPartCliError, PartCliText } from './errors.ts'
 import { importCommand } from './import/command.ts'
@@ -26,6 +32,8 @@ import {
   pushCommand,
   rollbackCommand
 } from './sync/command.ts'
+
+export { seedDemoCatalog, type ISeedDemoOptions, type ISeedDemoResult }
 
 /**
  * Dispatches `partom` CLI commands (`generate`, `codegen`, `check`, `graph`, `usage`, `edit`,
@@ -61,6 +69,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     if (command === 'publish') return await publishCommand(args)
     if (command === 'promote') return await promoteCommand(args)
     if (command === 'rollback') return await rollbackCommand(args)
+    if (command === 'demo') return await demoCommand(args)
     if (command === 'import') return importCommand(args)
     throw createPartCliError(PartCliErrorCode.usageInvalid, PartCliText.usage)
   } catch (error) {

@@ -23,6 +23,7 @@ export const PartCliText = {
     '       partom init [--preset <id>] <target-dir> [--install]\n' +
     '       partom preset list|diff [<dir>] [--preset <path>]\n' +
     '       partom pull|push|publish|promote|rollback [--service <url>] [--project <dir>]\n' +
+    '       partom demo seed [--service <url>] [--origin <url>] [--repo-root <dir>]\n' +
     '       partom skill [--project <dir>] [--out <file>]\n' +
     '       partom mcp [--project <dir>]\n' +
     '       partom --version',

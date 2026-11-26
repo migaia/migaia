@@ -90,7 +90,9 @@ const IdentityKey = {
   accountAudit: (user: string, at: string, seq: number): string =>
     `id/account-audit/${seg(user)}/${at}/${seqText(seq)}`,
   accountAuditPrefix: (user: string): string => `id/account-audit/${seg(user)}/`,
-  accountAuditSeq: (user: string): string => `id/account-audit-seq/${seg(user)}`
+  accountAuditSeq: (user: string): string => `id/account-audit-seq/${seg(user)}`,
+  /** Dev-mode read-only Demo tenant registry (`{ tenantId, workspaces }`). */
+  demoTenant: 'id/demo-tenant'
 } as const
 
 /** Tenant-scoped keys; every builder starts with `t/<tenant>/`. */

@@ -1,0 +1,100 @@
+{
+  "id": "ecommerce-admin",
+  "name": "E-Commerce Admin",
+  "description": "Full e-commerce backoffice workspace preset with shadcn/ui, React Router, forms, charts, and CSS motion.",
+  "version": "1.0.0",
+  "blocks": {
+    "shadcn": {
+      "version": "1.0.0",
+      "style": "new-york",
+      "baseColor": "neutral",
+      "cssVariables": true,
+      "rsc": false,
+      "iconLibrary": "lucide",
+      "aliases": {
+        "components": "@/components",
+        "utils": "@/lib/utils"
+      }
+    },
+    "tailwind": {
+      "version": "4.1.0",
+      "cssPath": "src/index.css",
+      "baseColor": "neutral",
+      "darkMode": "class",
+      "themeTokens": {
+        "radius": "0.5rem"
+      }
+    },
+    "vite": {
+      "version": "6.3.0",
+      "port": 5173,
+      "outDir": "dist"
+    },
+    "tsconfig": {
+      "version": "5.8.0",
+      "target": "ES2022",
+      "jsx": "react-jsx",
+      "strict": true,
+      "paths": {
+        "@/*": ["./src/*"]
+      }
+    },
+    "oxc": {
+      "version": "1.0.0",
+      "semi": false,
+      "singleQuote": true,
+      "printWidth": 120,
+      "rules": {
+        "no-unused-vars": "error"
+      }
+    },
+    "packageManager": {
+      "version": "1.2.0",
+      "manager": "bun",
+      "lockfile": true
+    },
+    "packageJson": {
+      "version": "1.0.0",
+      "name": "acme-ecommerce-admin",
+      "private": true,
+      "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "check": "bun framework/cli.ts check"
+      }
+    },
+    "git": {
+      "version": "1.0.0",
+      "init": true,
+      "initialBranch": "main",
+      "commitMessage": "chore: initialize project from ecommerce-admin preset",
+      "ignore": ["node_modules/", "dist/", ".generated/", ".DS_Store"]
+    },
+    "partConfig": {
+      "version": "1.0.0",
+      "org": "acme",
+      "project": "product-admin",
+      "title": "Acme E-Commerce Admin",
+      "plugins": [
+        "shadcn",
+        "layout",
+        "router",
+        "shell",
+        "form-rhf",
+        "chart-echarts",
+        "chart-recharts",
+        "chart-lightweight",
+        "chart-vega",
+        "graphics",
+        "motion",
+        "react-bits",
+        "query-tanstack",
+        "query-ahooks",
+        "store-zustand",
+        "store-jotai"
+      ],
+      "router": "react-router",
+      "http": "xhr"
+    }
+  }
+}

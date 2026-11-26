@@ -2,6 +2,7 @@
 import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { SessionApp } from '@migaia/part-contract/commands'
+import { seedDemoCatalog } from '@migaia/partom-cli'
 import { CatalogFailure } from './failure.ts'
 import { createAppClient } from './identity/app-clients.ts'
 import { IdentityTime, isAppOrigin, parseDuration } from './identity/config.ts'
@@ -17,7 +18,7 @@ type IArgs = {
 }
 
 /** Flags that take no value. */
-const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['--dev'])
+const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['--dev', '--seed-demo'])
 
 /** Parses argv; boolean flags take no value and other flags take one value and may repeat. */
 function parseArgs(argv: readonly string[]): IArgs {
@@ -151,7 +152,11 @@ async function serve(args: IArgs): Promise<number> {
     port: Number(flag(args, '--port') ?? 0),
     fetch: (request, bun) => service.server.handle(request, bun.requestIP(request)?.address ?? '')
   })
-  console.log(JSON.stringify({ url: `http://127.0.0.1:${server.port}` }))
+  const url = `http://127.0.0.1:${server.port}`
+  if (identity.dev && args.flags.has('--seed-demo')) {
+    await seedDemoCatalog({ serviceUrl: url, origin: identity.origins.console })
+  }
+  console.log(JSON.stringify({ url }))
   for (const signal of ['SIGINT', 'SIGTERM'] as const)
     process.once(signal, () => void stop(server, service, store))
   return 0

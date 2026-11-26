@@ -1,0 +1,6 @@
+{
+  "org": "platform",
+  "project": "presets",
+  "title": "Platform Presets",
+  "description": "Canonical versioned starter presets for Tianshu projects (ecommerce-admin, minimal-app)."
+}

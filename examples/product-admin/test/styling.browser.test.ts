@@ -114,7 +114,7 @@ describe('examples/product-admin Chromium styling & theme tokens', () => {
     const themeCssFile = join(genDir, 'theme.css')
     expect(existsSync(themeCssFile)).toBe(true)
     const themeCss = readFileSync(themeCssFile, 'utf8')
-    expect(themeCss).toContain('oklch(0.17 0.02 260)')
+    expect(themeCss).toContain('oklch(0.165 0.018 262)')
     expect(themeCss).toContain('oklch(0.985 0.004 250)')
     expect(themeCss).toContain('oklch(0.83 0.12 85)')
 

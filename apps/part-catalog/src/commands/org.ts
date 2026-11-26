@@ -173,6 +173,9 @@ export class OrgCommands {
       version: 1
     })
     await writeMembership(context.tx, id, context.principal.id, TenantRole.owner, context.now())
+    if (this.#services.config.dev && input.name === 'Demo') {
+      await context.tx.put(StoreKey.identity.demoTenant, { tenantId: id, workspaces: [] })
+    }
     /** Tenant. */
     const tenant = (await resolveTenant(context.tx, id)) as NonNullable<
       Awaited<ReturnType<typeof resolveTenant>>
@@ -784,6 +787,17 @@ export class OrgCommands {
       })
     if ((await this.#services.workspaces.get(context.tx, tenant, input.id)) !== undefined)
       throw new CatalogFailure(Code.workspaceExists)
+    /** Dev-mode read-only guard: non-admin members of the Demo tenant cannot create workspaces. */
+    const demo = this.#services.config.dev
+      ? await context.tx.json<{
+          readonly tenantId: string
+          readonly workspaces: readonly string[]
+        }>(StoreKey.identity.demoTenant)
+      : undefined
+    if (demo !== undefined && demo.tenantId === tenant) {
+      const callerRole = await tenantRoleOf(context.tx, tenant, context.principal.id)
+      if (callerRole === TenantRole.member) throw new CatalogFailure(Code.authForbidden)
+    }
     /** Record. */
     const record: IWorkspaceRecord = {
       id: input.id,
@@ -795,6 +809,12 @@ export class OrgCommands {
       version: 1
     }
     await this.#services.workspaces.put(context.tx, tenant, record)
+    if (demo !== undefined && demo.tenantId === tenant && !demo.workspaces.includes(input.id)) {
+      await context.tx.put(StoreKey.identity.demoTenant, {
+        tenantId: demo.tenantId,
+        workspaces: [...demo.workspaces, input.id]
+      })
+    }
     await addGrant(
       context.tx,
       tenant,

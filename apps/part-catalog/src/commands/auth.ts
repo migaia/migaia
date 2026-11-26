@@ -1,5 +1,11 @@
 import { hashBytes } from '@migaia/part-contract'
-import { MailKind, SessionApp, type ICommandInput } from '@migaia/part-contract/commands'
+import {
+  GrantAccess,
+  MailKind,
+  SessionApp,
+  TenantRole,
+  type ICommandInput
+} from '@migaia/part-contract/commands'
 import { AssetType, sniffAsset } from '../assets.ts'
 import type { IByteContext, IByteHandlers } from '../command-http.ts'
 import { CatalogFailure, Code } from '../failure.ts'
@@ -14,9 +20,10 @@ import {
   removePersonalTokensOf,
   revokePersonalToken
 } from '../identity/personal-tokens.ts'
+import { addGrant } from '../identity/grants.ts'
 import { freshPrincipalId, readUser, writeUser } from '../identity/principals.ts'
 import type { IdentityServices } from '../identity/services.ts'
-import { promoteTenant, resolveTenant, tenantRoleOf } from '../identity/tenants.ts'
+import { promoteTenant, resolveTenant, tenantRoleOf, writeMembership } from '../identity/tenants.ts'
 import type {
   IPersonalTokenRecord,
   IResetRecord,
@@ -308,6 +315,28 @@ export class AccountCommands {
       invite === undefined
         ? undefined
         : await this.#org.acceptFor(context, invite, user.id, user.displayName)
+    if (this.#services.config.dev) {
+      /** Registered dev-mode Demo tenant granted read-only to newly signed-up users. */
+      const demo = await context.tx.json<{
+        readonly tenantId: string
+        readonly workspaces: readonly string[]
+      }>(StoreKey.identity.demoTenant)
+      if (demo !== undefined && demo.tenantId !== user.id) {
+        await writeMembership(context.tx, demo.tenantId, user.id, TenantRole.member, context.now())
+        for (const ws of demo.workspaces) {
+          await addGrant(
+            context.tx,
+            demo.tenantId,
+            'user',
+            user.id,
+            { workspace: ws },
+            [GrantAccess.read],
+            demo.tenantId,
+            context.now()
+          )
+        }
+      }
+    }
     return {
       output: { user: userView(user), ...(tenant === undefined ? {} : { tenant }) },
       audit: { tenant: user.id },

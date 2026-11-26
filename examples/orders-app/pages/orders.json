@@ -1,0 +1,26 @@
+{
+  "id": "orders",
+  "route": "/",
+  "root": {
+    "id": "orders-shell",
+    "part": "status-filter",
+    "bind": {
+      "value": { "store": "filters", "field": "status" }
+    },
+    "on": {
+      "change": {
+        "steps": [{ "effect": "set-status-filter" }]
+      }
+    },
+    "children": [
+      {
+        "id": "orders-grid",
+        "part": "order-table",
+        "bind": {
+          "rows": { "store": "orders", "field": "items" },
+          "total": { "store": "orders", "field": "total" }
+        }
+      }
+    ]
+  }
+}

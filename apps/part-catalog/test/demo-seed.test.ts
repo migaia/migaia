@@ -1,0 +1,150 @@
+/**
+ * Integration test for `partom demo seed` (`seedDemoCatalog`):
+ *
+ * - Pushes all 5 playground projects (`acme/product-admin`, `acme/orders-app`, `acme/ui-lib`,
+ *   `platform/studio`, `platform/presets`) via the real `partom push` (`syncPush`) HTTP path;
+ * - Builds each project and points `dev` at a succeeded build;
+ * - Verifies idempotency on a second run;
+ * - Verifies a newly signed-up dev user automatically sees `Demo` with read-only access (200 on
+ *   project map / builds / copy to personal tenant; 403 on write to `Demo`).
+ */
+import { resolve } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
+import { seedDemoCatalog } from '@migaia/partom-cli'
+import type { IProjectMapResponse } from '../src/project-map.ts'
+import { CONSOLE, Harness, key } from './identity/harness.ts'
+
+/** Workspace root containing `examples/` and `apps/`. */
+const REPO_ROOT = resolve(import.meta.dirname, '../../..')
+
+/** Open catalog harnesses closed after each test. */
+const open: Harness[] = []
+
+/** Build an in-process `fetch` adapter routing HTTP requests straight to `h.service.server.handle`. */
+function createLocalFetch(h: Harness): typeof fetch {
+  return (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    const req = new Request(url, init)
+    return h.service.server.handle(req, '127.0.0.1')
+  }) as typeof fetch
+}
+
+afterEach(async () => {
+  for (const h of open.splice(0)) await h.close()
+})
+
+describe('Demo tenant seeding via partom push + dev read-only access', () => {
+  it('seeds all 5 projects via syncPush, builds & publishes dev, is idempotent, and grants new dev users read-only Demo access', async () => {
+    /** Dev-mode catalog harness backed by in-process `CatalogService`. */
+    const h = await Harness.open({ catalogFacts: true, dev: true })
+    open.push(h)
+
+    /** In-process `fetch` adapter for this harness. */
+    const localFetch = createLocalFetch(h)
+
+    // 1. First seed run pushes all 5 playground projects via real `syncPush` (`PUT .../tree`) + builds + publishes `dev`.
+    const first = await seedDemoCatalog({
+      serviceUrl: 'http://127.0.0.1:4100',
+      origin: CONSOLE,
+      repoRoot: REPO_ROOT,
+      fetchImpl: localFetch
+    })
+    expect(first.ok).toBe(true)
+    expect(first.workspaces).toEqual(['acme', 'platform'])
+    expect(first.projects).toHaveLength(5)
+    expect(first.projects.map((p) => `${p.workspace}/${p.project}`)).toEqual([
+      'acme/product-admin',
+      'acme/orders-app',
+      'acme/ui-lib',
+      'platform/studio',
+      'platform/presets'
+    ])
+    expect(first.presets).toEqual(['ecommerce-admin', 'minimal-app'])
+    for (const p of first.projects) {
+      expect(p.rev).toBeGreaterThanOrEqual(1)
+      expect(p.buildId.length).toBeGreaterThan(0)
+    }
+
+    // 2. Second seed run is fully idempotent: same tenant, same revs, same buildIds.
+    const second = await seedDemoCatalog({
+      serviceUrl: 'http://127.0.0.1:4100',
+      origin: CONSOLE,
+      repoRoot: REPO_ROOT,
+      fetchImpl: localFetch
+    })
+    expect(second.demoTenantId).toBe(first.demoTenantId)
+    expect(second.projects).toEqual(first.projects)
+
+    // 3. New user signing up on this dev server automatically sees `Demo` with read-only access.
+    const newcomer = await h.signup('newcomer@example.com', 'Newcomer')
+    const me = await h.call('auth.me', {}, { session: newcomer.session })
+    expect(me.status).toBe(200)
+    const tenants = (
+      me.body as {
+        readonly output: {
+          readonly tenants: readonly {
+            readonly id: string
+            readonly name: string
+            readonly role: string
+            readonly personal: boolean
+          }[]
+        }
+      }
+    ).output.tenants
+    const demoEntry = tenants.find((t) => t.id === first.demoTenantId)
+    expect(demoEntry).toBeDefined()
+    expect(demoEntry?.name).toBe('Demo')
+    expect(demoEntry?.personal).toBe(false)
+    expect(demoEntry?.role).toBe('member')
+
+    // Newcomer can read Demo project map (rich graph!) and builds.
+    const mapRes = await h.request(
+      'GET',
+      `/t/${first.demoTenantId}/w/acme/p/product-admin/map`,
+      undefined,
+      { session: newcomer.session }
+    )
+    expect(mapRes.status).toBe(200)
+    const map = mapRes.body as IProjectMapResponse
+    expect(map.overlay.rev).toBeGreaterThanOrEqual(1)
+    expect(map.overlay.envs.dev?.buildId).toBeTruthy()
+    expect(map.nodes.length).toBeGreaterThan(10)
+
+    // Newcomer CANNOT mutate Demo -> 403 AUTH_FORBIDDEN.
+    const forbiddenWs = await h.call(
+      'org.createWorkspace',
+      { idempotencyKey: key(), id: 'hack', title: 'Hack' },
+      { session: newcomer.session, tenant: first.demoTenantId }
+    )
+    expect(forbiddenWs.status).toBe(403)
+
+    const forbiddenBuild = await h.request(
+      'POST',
+      `/t/${first.demoTenantId}/w/acme/p/orders-app/builds`,
+      {},
+      { session: newcomer.session, origin: CONSOLE }
+    )
+    expect(forbiddenBuild.status).toBe(403)
+
+    // Newcomer CAN copy a Demo project into their own personal tenant workspace!
+    const myWs = await h.call(
+      'org.createWorkspace',
+      { idempotencyKey: key(), id: 'mine', title: 'My Workspace' },
+      { session: newcomer.session, tenant: newcomer.id }
+    )
+    expect(myWs.status).toBe(200)
+
+    const copyRes = await h.request(
+      'POST',
+      `/t/${first.demoTenantId}/w/acme/p/orders-app/copy`,
+      {
+        tenant: newcomer.id,
+        workspace: 'mine',
+        project: 'my-orders',
+        title: 'My Orders Copy'
+      },
+      { session: newcomer.session, origin: CONSOLE }
+    )
+    expect(copyRes.status).toBe(200)
+  }, 60_000)
+})

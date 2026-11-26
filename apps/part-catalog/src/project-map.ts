@@ -122,17 +122,48 @@ async function collectEffectiveFiles(
   return { rev, draftVersion: draft.version, files, treeHash }
 }
 
+/** Pattern matching relative sibling library paths like `'../ui-lib'` in `part.config.ts`. */
+const SIBLING_LIB_PATTERN = /['"]\.\.\/([a-zA-Z0-9._-]+)['"]/g
+
+/** Extracts unique relative sibling project ids referenced from `part.config.ts` (when present). */
+function extractSiblingLibIds(files: ReadonlyMap<string, Uint8Array>): readonly string[] {
+  /** Raw bytes of `part.config.ts` when present. */
+  const configBytes = files.get('part.config.ts')
+  if (configBytes === undefined) return []
+  /** Decoded config text. */
+  const text = new TextDecoder().decode(configBytes)
+  /** Unique sibling project ids in appearance order. */
+  const ids = new Set<string>()
+  for (const match of text.matchAll(SIBLING_LIB_PATTERN)) {
+    const id = match[1]
+    if (id !== undefined && id.length > 0 && id !== '.' && id !== '..') ids.add(id)
+  }
+  return [...ids]
+}
+
 /**
- * Materializes `files` into a temporary directory and runs `@migaia/part-host` `scanProject` +
- * `buildGraph`.
+ * Materializes `files` (and any referenced sibling workspace libraries) into a temporary workspace
+ * directory and runs `@migaia/part-host` `scanProject` + `buildGraph`.
  */
 async function compileHostGraph(
   ref: IProjectRef,
-  files: ReadonlyMap<string, Uint8Array>
+  files: ReadonlyMap<string, Uint8Array>,
+  siblings: ReadonlyMap<string, ReadonlyMap<string, Uint8Array>>
 ): Promise<ICachedHostGraph> {
-  /** Isolated temp directory scanned by `@migaia/part-host`. */
-  const dir = mkdtempSync(join(tmpdir(), 'part-catalog-map-'))
+  /** Isolated temp workspace root holding `ref.project` and any sibling libraries. */
+  const wsRoot = mkdtempSync(join(tmpdir(), 'part-catalog-map-'))
+  /** Staged project directory inside `wsRoot`. */
+  const dir = join(wsRoot, ref.project)
   try {
+    mkdirSync(dir, { recursive: true })
+    for (const [sibId, sibFiles] of siblings) {
+      const sibDir = join(wsRoot, sibId)
+      for (const [relPath, bytes] of sibFiles) {
+        const target = join(sibDir, relPath)
+        mkdirSync(dirname(target), { recursive: true })
+        writeFileSync(target, bytes)
+      }
+    }
     for (const [relPath, bytes] of files) {
       const target = join(dir, relPath)
       mkdirSync(dirname(target), { recursive: true })
@@ -170,7 +201,7 @@ async function compileHostGraph(
     }
     return { nodes, edges, problems: [...graph.problems] }
   } finally {
-    rmSync(dir, { recursive: true, force: true })
+    rmSync(wsRoot, { recursive: true, force: true })
   }
 }
 
@@ -202,14 +233,30 @@ export class ProjectMapService {
     const prefix = prefixOf(ref)
     /** Effective file set and content hash. */
     const effective = await collectEffectiveFiles(kv, this.#tree, prefix)
-    /** Scoped cache key tying tree content hash to this project. */
-    const cacheKey = `${prefix}:${effective.treeHash}`
+    /** Referenced sibling workspace libraries materialized alongside this project. */
+    const siblingIds = extractSiblingLibIds(effective.files)
+    const siblings = new Map<string, ReadonlyMap<string, Uint8Array>>()
+    const cacheKeyParts = [`${prefix}:${effective.treeHash}`]
+    for (const sibId of siblingIds) {
+      if (sibId === ref.project) continue
+      const sibEffective = await collectEffectiveFiles(
+        kv,
+        this.#tree,
+        prefixOf({ tenant: ref.tenant, workspace: ref.workspace, project: sibId })
+      )
+      if (sibEffective.files.size > 0) {
+        siblings.set(sibId, sibEffective.files)
+        cacheKeyParts.push(`${sibId}:${sibEffective.treeHash}`)
+      }
+    }
+    /** Scoped cache key tying tree content hash (and sibling libraries) to this project. */
+    const cacheKey = cacheKeyParts.join('|')
     /** Cached host graph when present. */
     let compiled = this.#cache.get(cacheKey)
     /** Whether this read was served from the content-hash cache. */
     const cached = compiled !== undefined
     if (compiled === undefined) {
-      compiled = await compileHostGraph(ref, effective.files)
+      compiled = await compileHostGraph(ref, effective.files, siblings)
       this.#rebuildCount += 1
       if (this.#cache.size >= MAX_CACHE_ENTRIES) {
         const oldestKey = this.#cache.keys().next().value

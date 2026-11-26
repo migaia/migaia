@@ -22,3 +22,18 @@ Upgrading from the project-only layout needs a new data directory; old keys are 
 | `GET /public/t/:tenant/a/:hash` | Public read of tenant assets |
 
 `…` is `/t/:tenant/w/:workspace`. The older `/p/:project/…` routes, `token create` and `env set` are gone; `partom env set` calls `release.setPublicRead`.
+
+## Demo Tenant Seeding
+
+In local development mode, you can populate the `Demo` tenant with all 5 real playground projects (`acme/product-admin`, `acme/orders-app`, `acme/ui-lib`, `platform/studio`, `platform/presets`) through the standard `partom push` delivery path, build each project, and publish to `dev` (idempotent on repeated runs):
+
+- **Option 1 (server flag):** pass `--seed-demo` alongside `--dev`:
+  ```bash
+  bun src/main.ts serve --dev --seed-demo --data ./data --app-origin console=http://127.0.0.1:5176
+  ```
+- **Option 2 (CLI command):** run against a live local catalog server:
+  ```bash
+  partom demo seed --service http://127.0.0.1:4100 --origin http://127.0.0.1:5176
+  ```
+
+Once seeded in `--dev` mode, newly signed-up users automatically see the `Demo` tenant alongside their personal tenant with read-only access (browsing maps, builds, history, audit, and presets succeeds; mutating `Demo` returns `403`, and copying a project into their own tenant succeeds).
