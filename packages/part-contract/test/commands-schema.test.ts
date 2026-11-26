@@ -11,7 +11,7 @@ import {
   type ICommandDefinition,
   type ICommandName
 } from '../src/commands/index.ts'
-import { commandExamples, H, K } from './fixtures/command-examples.ts'
+import { commandExamples, K } from './fixtures/command-examples.ts'
 
 /** Every command definition with its name. */
 const all = Object.entries(Commands) as [ICommandName, ICommandDefinition][]
@@ -27,8 +27,6 @@ const branches = (schema: Record<string, unknown>) =>
 
 /** Commands whose input carries expectedVersion. */
 const VERSIONED = [
-  'blueprint.create',
-  'blueprint.patch',
   'draft.save',
   'draft.resolve',
   'draft.pin',
@@ -90,9 +88,9 @@ describe('command input shapes', () => {
     }
   })
 
-  it('keeps draft.save to artifacts and filters audit by source', () => {
+  it('keeps draft.save to file changes and filters audit by source', () => {
     const base = { project: 'p1', idempotencyKey: K, expectedVersion: 1 }
-    expect(ok('draft.save', { ...base, artifacts: [], provenance: { authorKind: 'agent' } })).toBe(
+    expect(ok('draft.save', { ...base, changes: [], provenance: { authorKind: 'agent' } })).toBe(
       false
     )
     expect(
@@ -100,20 +98,13 @@ describe('command input shapes', () => {
         ...base,
         project: 'p1',
         provenance: { authorKind: 'agent' },
-        artifacts: []
+        changes: []
       })
     ).toBe(false)
     expect(
       ok('draft.save', {
         ...base,
-        artifacts: [
-          {
-            kind: 'blueprint',
-            id: 'home',
-            base: H,
-            patch: [{ op: 'add', path: '/x', value: { authorKind: 'human' } }]
-          }
-        ]
+        changes: [{ path: 'pages/home.json', content: '{"id":"home"}' }]
       })
     ).toBe(true)
     expect(ok('audit.list', { source: 'agent' })).toBe(true)

@@ -5,12 +5,8 @@
  */
 import type { MaterialCategory } from '../editor-hints.ts'
 import type { AuditCredential, IAuditRecord, IAuthorKind } from '../platform/audit.ts'
-import type { IChangesetArtifact, IChangesetResult } from '../platform/changeset.ts'
-import type { IRemoteDataDefinition } from '../platform/data-definitions.ts'
-import type { IDraftDiff } from '../platform/diff.ts'
-import type { IRemoteModuleRef } from '../platform/lock.ts'
-import type { IDefinitionReference, ReferenceKind } from '../platform/references.ts'
-import type { IBlueprint, IDescriptor, IIssue, IJsonPatchOperation } from '../types.ts'
+import type { IProjectTreeFile, ITreeDiff } from '../platform/delivery.ts'
+import type { IDescriptor, IIssue } from '../types.ts'
 import type {
   GrantAccess,
   InviteStatus,
@@ -197,7 +193,7 @@ export type IAsset = {
 export type IAssetUsage = {
   readonly project: string
   readonly layer: 'draft' | EnvironmentName
-  readonly reference: IDefinitionReference
+  readonly reference: IProjectFileReference
 }
 /** Environment addresses accepted by project inputs. */
 type IEnvironmentInput = { readonly clientUrl?: string; readonly previewUrl?: string }
@@ -258,10 +254,18 @@ export type IMaterialRevision = {
   readonly note: IVersionNote
   readonly createdAt: string
 }
+/** Reference location of a material or asset inside a project file. */
+export type IProjectFileReference = {
+  readonly id: string
+  readonly kind: string
+  readonly file: string
+  readonly address?: string
+  readonly path: string
+}
 /** One material usage. */
 export type IMaterialUsage = {
   readonly project: string
-  readonly reference: IDefinitionReference
+  readonly reference: IProjectFileReference
   readonly pinned?: string
 }
 /** Material dependency graph. */
@@ -277,7 +281,7 @@ export type IMaterialGraph = {
   readonly edges: readonly {
     readonly from: string
     readonly to: string
-    readonly kind: ReferenceKind | 'relation' | 'target'
+    readonly kind: string
   }[]
   readonly truncated: boolean
 }
@@ -306,25 +310,36 @@ export type IHistoryEntry = {
   readonly annotations: readonly IVersionAnnotation[]
   readonly createdAt: string
 }
-/** Draft state of a project. */
+/** Draft state of a project (server-mode working tree). */
 export type IDraftState = {
   readonly version: number
-  readonly base?: string
+  readonly baseRev: number
+  readonly treeHash: string
   readonly latestCheckpoint?: string
-  readonly blueprints: readonly {
-    readonly id: string
-    readonly version: number
-    readonly hash: string
-  }[]
-  readonly modules: readonly { readonly name: string; readonly hash: string }[]
-  readonly pins: readonly { readonly materialId: string; readonly revision: string }[]
+  readonly files: readonly IProjectTreeFile[]
   readonly environments: Partial<Record<EnvironmentName, string>>
   readonly conflicts: number
 }
-/** One release history entry. */
+/** One file change submitted to `draft.save`. */
+export type ITreeChangeInput = {
+  readonly path: string
+  readonly content?: string
+  readonly remove?: boolean
+}
+/** Outcome of `draft.save`. */
+export type ITreeChangeResult = {
+  readonly ok: boolean
+  readonly rev: number
+  readonly treeHash: string
+  readonly changed: readonly string[]
+  readonly removed: readonly string[]
+}
+/** One release history entry pointing an environment at a build artifact. */
 export type IReleaseEntry = IHistoryEntry & {
   readonly kind: 'publish' | 'promote' | 'rollback'
-  readonly snapshot: string
+  readonly buildId: string
+  readonly artifactHash: string
+  readonly rev: number
   readonly sequence: number
 }
 /** Conflicts of one project. */
@@ -632,63 +647,19 @@ export type ICommandTypes = {
       }
     output: { readonly files: readonly { readonly path: string; readonly text: string }[] }
   }
-  'blueprint.list': {
-    input: IProject & IPageInput
-    output: IPage<{
-      readonly id: string
-      readonly version: number
-      readonly title?: string
-      readonly hash: string
-    }>
-  }
-  'blueprint.get': {
-    input: IProject & { readonly id: string; readonly ref?: string }
-    output: { readonly blueprint: IBlueprint; readonly hash: string }
-  }
-  'blueprint.create': {
-    input: IKey &
-      IProject &
-      IVersioned & { readonly blueprint: IBlueprint; readonly copyOf?: string }
-    output: { readonly draftVersion: number; readonly hash: string }
-  }
-  'blueprint.patch': {
-    input: IKey &
-      IProject &
-      IVersioned & {
-        readonly id: string
-        readonly base: string
-        readonly ops: readonly IJsonPatchOperation[]
-      }
-    output: {
-      readonly draftVersion: number
-      readonly hash: string
-      readonly issues: readonly IIssue[]
-    }
-  }
-  'blueprint.check': {
-    input: IProject & { readonly id?: string; readonly blueprint?: IBlueprint }
-    output: { readonly issues: readonly IIssue[] }
-  }
   'draft.get': { input: IProject; output: { readonly draft: IDraftState } }
-  'draft.runtime': {
-    input: IProject
-    output: {
-      readonly modules: readonly IRemoteModuleRef[]
-      readonly data: readonly IRemoteDataDefinition[]
-    }
-  }
   'draft.save': {
     input: IKey &
       IProject &
       IVersioned & {
-        readonly artifacts: readonly IChangesetArtifact[]
+        readonly changes: readonly ITreeChangeInput[]
         readonly note?: IVersionNoteInput
         readonly label?: string
       }
     output: {
       readonly draftVersion: number
       readonly checkpoint?: string
-      readonly result: IChangesetResult
+      readonly result: ITreeChangeResult
     }
   }
   'draft.resolve': {
@@ -722,7 +693,7 @@ export type ICommandTypes = {
   }
   'draft.diff': {
     input: IProject & { readonly from: string; readonly to: string }
-    output: { readonly diff: IDraftDiff }
+    output: { readonly diff: ITreeDiff }
   }
   'draft.restore': {
     input: IKey & IProject & IVersioned & INote & { readonly ref: string }
@@ -772,8 +743,7 @@ export type ICommandTypes = {
       readonly draftVersion: number
       readonly checkpoint?: string
       readonly changed: readonly {
-        readonly blueprint: string
-        readonly address: string
+        readonly file: string
         readonly pointer: string
       }[]
     }

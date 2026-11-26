@@ -7,15 +7,11 @@ import type { IAssetRecord, IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
 import { OrgText, StoreKey } from './text.ts'
-import { UsageIndex } from './usage-index.ts'
 
 /**
- * Deletes every key of a project (drafts, history, snapshots, modules, asset records and the
- * project record), its usage reverse keys (with material counts), its conflict and project index
- * entries, and its asset snapshot counts and record holders. Returns the asset hashes whose bytes
- * may now be collectable. Byte values are found through the byte index records written with every
- * project byte value. Idempotent; linear in the deleted keys. It checks neither state nor
- * permission: the scheduled purge rereads the project before calling it.
+ * Deletes every key of a project (drafts, history, project tree, builds, asset records and the
+ * project record), its conflict and project index entries, and its asset record holders. Returns
+ * the asset hashes whose bytes may now be collectable.
  */
 export async function purgeProject(
   tx: ICatalogKv,
@@ -27,21 +23,11 @@ export async function purgeProject(
   const ref: IProjectRef = { tenant, workspace, project }
   /** Prefix. */
   const prefix = prefixOf(ref)
-  await new UsageIndex(tx, ref, prefix).clear()
   /** Hashes to check. */
   const hashes = new Set<string>()
-  for (const entry of await tx.scan<{ assets?: string[] }>(StoreKey.p.snapshotMetaPrefix(prefix))) {
-    for (const asset of entry.value.assets ?? []) {
-      /** Counter key. */
-      const key = StoreKey.org.assetSnapRef(tenant, asset)
-      await tx.put(key, Math.max(0, ((await tx.json<number>(key)) ?? 0) - 1))
-      hashes.add(asset)
-    }
-  }
-  // Every byte value of the project (snapshots, uploaded and draft modules, project material
-  // builds) has an index record; uploaded modules no snapshot names are found the same way.
-  for (const entry of await tx.scan<string>(StoreKey.p.byteIndexPrefix(prefix)))
+  for (const entry of await tx.scan<string>(StoreKey.p.byteIndexPrefix(prefix))) {
     await tx.removeBytes(entry.value)
+  }
   for (const entry of await tx.scan<IAssetRecord>(StoreKey.p.assetPrefix(prefix))) {
     if (entry.value.deleted !== true) await addHolder(tx, tenant, entry.value.hash, -1)
     hashes.add(entry.value.hash)

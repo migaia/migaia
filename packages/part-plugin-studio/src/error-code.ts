@@ -14,8 +14,8 @@ export const PartStudioErrorCode = {
   panelDuplicate: 'STUDIO_PANEL_DUPLICATE',
   /**
    * A structure function, `fieldOps` or a draft edit got an address (or a patch path) that is not
-   * in the current blueprint, usually because the document changed elsewhere. Nothing was changed;
-   * the caller re-reads the document and the selection, then retries.
+   * in the current page document, usually because the document changed elsewhere. Nothing was
+   * changed; the caller re-reads the document and the selection, then retries.
    */
   addressUnknown: 'STUDIO_ADDRESS_UNKNOWN',
   /**
@@ -37,7 +37,7 @@ export const PartStudioErrorCode = {
   canvasClosed: 'STUDIO_CANVAS_CLOSED',
   /**
    * The canvas could not install pushed remote modules (integrity, import or install failure); the
-   * original error is on `cause`. The waiting blueprint is not sent; the caller pushes fixed
+   * original error is on `cause`. The waiting page document is not sent; the caller pushes fixed
    * modules.
    */
   modulesFailed: 'STUDIO_MODULES_FAILED',
@@ -48,7 +48,7 @@ export const PartStudioErrorCode = {
   modulesUnsupported: 'STUDIO_MODULES_UNSUPPORTED',
   /**
    * A `part.studio` request or a studio effect argument has the wrong shape (missing field, wrong
-   * type, unknown drag session, unknown field, unopened blueprint). A caller defect; fix the call.
+   * type, unknown drag session, unknown field, unopened page). A caller defect; fix the call.
    */
   requestInvalid: 'STUDIO_REQUEST_INVALID',
   /**

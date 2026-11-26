@@ -1,4 +1,4 @@
-import { formatAssetRef, hashBytes, parseAssetRef, rewriteAssetRefs } from '@migaia/part-contract'
+import { formatAssetRef, hashBytes, parseAssetRef } from '@migaia/part-contract'
 import type { ICommandInput } from '@migaia/part-contract/commands'
 import {
   addHolder,
@@ -10,15 +10,14 @@ import {
   sniffAsset
 } from '../assets.ts'
 import type { IByteContext, IByteHandlers } from '../command-http.ts'
-import { blueprintHash } from '../drafts.ts'
+import { loadDraft } from '../drafts.ts'
 import { CatalogFailure, Code } from '../failure.ts'
 import { authorOf } from '../history-index.ts'
 import { factOf, prefixOf, type ICatalogCore, type IProjectRef } from '../project-core.ts'
-import { ProjectWork, type IDraftHooks } from '../project-work.ts'
+import { ProjectWork } from '../project-work.ts'
 import type { IAssetRecord, IProjectRecord } from '../records.ts'
 import type { CatalogStore, ICatalogKv } from '../store.ts'
 import { ByteHeader, OrgText, StoreKey, WRITE_LIMIT_PER_MINUTE } from '../text.ts'
-import type { IUsageEntry } from '../usage-index.ts'
 import type { IAfterCommit, ICommandContext, ICommandHandlers, ICommandOutcome } from './context.ts'
 import type { CommandEngine } from './engine.ts'
 
@@ -49,22 +48,25 @@ function refOf(context: IByteContext): IProjectRef {
   }
 }
 
+/** One file-level usage of a project asset inside a working tree draft. */
+type IAssetFileUsage = {
+  readonly file: string
+  readonly pointer: string
+}
+
 /**
  * Asset commands and byte routes: content-addressed uploads stored once per tenant, project-scope
  * records, list/get/describe/usages/delete/replace, the credentialed project read and the public
- * read of published assets. Byte cleanup runs after commits and only when nothing refers to the
+ * read of tenant assets. Byte cleanup runs after commits and only when nothing refers to the
  * bytes.
  */
 export class AssetCommands {
   /** Shared collaborators. */
   readonly #core: ICatalogCore
-  /** Draft hooks (usage index) for `asset.replace`. */
-  readonly #hooks: IDraftHooks
 
   /** Binds the table. */
-  constructor(core: ICatalogCore, hooks: IDraftHooks) {
+  constructor(core: ICatalogCore) {
     this.#core = core
-    this.#hooks = hooks
   }
 
   /** Handler table. */
@@ -97,13 +99,18 @@ export class AssetCommands {
     return record
   }
 
-  /** Usage entries of an asset in one project (draft and environment layers). */
-  static async #usages(kv: ICatalogKv, ref: IProjectRef, hash: string): Promise<IUsageEntry[]> {
-    return (
-      await kv.scan<IUsageEntry>(
-        `${StoreKey.org.usagePrefix(ref.tenant, `asset:${hash}`)}${encodeURIComponent(ref.workspace)}/${encodeURIComponent(ref.project)}/`
-      )
-    ).map((entry) => entry.value)
+  /** File usages of an asset in one project's working tree draft. */
+  static async #usages(kv: ICatalogKv, ref: IProjectRef, hash: string): Promise<IAssetFileUsage[]> {
+    /** Canonical asset reference string. */
+    const token = formatAssetRef(hash)
+    /** Working tree draft. */
+    const draft = await loadDraft(kv, prefixOf(ref))
+    /** Matching files. */
+    const matches: IAssetFileUsage[] = []
+    for (const [file, text] of Object.entries(draft.files)) {
+      if (text.includes(token) || text.includes(hash)) matches.push({ file, pointer: '' })
+    }
+    return matches
   }
 
   /** `asset.list`: undeleted records of the project, filtered by type and name. */
@@ -190,7 +197,7 @@ export class AssetCommands {
     return { output: { asset: assetOutput(next) } }
   }
 
-  /** `asset.usages`: draft and environment positions in the project. */
+  /** `asset.usages`: draft file references in the project. */
   async usages(
     context: ICommandContext,
     input: ICommandInput<'asset.usages'>
@@ -201,14 +208,13 @@ export class AssetCommands {
     return {
       output: {
         items: (await AssetCommands.#usages(context.tx, ref, input.id)).map((usage) => ({
-          project: usage.project,
-          layer: usage.layer === 'draft' ? 'draft' : usage.layer.slice('env:'.length),
+          project: ref.project,
+          layer: 'draft' as const,
           reference: {
             id: input.id,
-            kind: 'asset',
-            blueprint: usage.blueprint,
-            address: usage.address,
-            path: usage.path
+            kind: 'asset' as const,
+            file: usage.file,
+            pointer: usage.pointer
           }
         }))
       }
@@ -236,7 +242,6 @@ export class AssetCommands {
     /** Whether something else keeps the bytes. */
     const retained =
       ((await context.tx.json<number>(StoreKey.org.assetHolders(ref.tenant, input.id))) ?? 0) > 0 ||
-      ((await context.tx.json<number>(StoreKey.org.assetSnapRef(ref.tenant, input.id))) ?? 0) > 0 ||
       usages > 0
     /** Store. */
     const store = context.store
@@ -248,8 +253,8 @@ export class AssetCommands {
   }
 
   /**
-   * `asset.replace`: every draft position of `from` (from the usage index) rewritten to `to` as one
-   * draft edit with a save checkpoint; no position means no change.
+   * `asset.replace`: every draft file occurrence of `from` rewritten to `to` as one draft edit with
+   * a save checkpoint; no occurrence means no change.
    */
   async replace(
     context: ICommandContext,
@@ -260,56 +265,41 @@ export class AssetCommands {
         extra: { issues: [{ path: 'to', message: OrgText.sameAsset }] }
       })
     /** Work. */
-    const work = new ProjectWork(this.#core, context, input.project, this.#hooks)
+    const work = new ProjectWork(this.#core, context, input.project)
     await AssetCommands.#record(context.tx, work.ref, input.to)
     /** Draft. */
-    const draft = await work.draftAt(input.expectedVersion)
-    /** Draft positions. */
-    const positions = (await AssetCommands.#usages(context.tx, work.ref, input.from)).filter(
-      (usage) => usage.layer === 'draft'
-    )
-    if (positions.length === 0) return { output: { draftVersion: draft.version, changed: [] } }
-    /** Blueprints to rewrite. */
-    const ids = new Set(positions.map((usage) => usage.blueprint))
-    /** Artifacts. */
-    const artifacts = []
-    for (const entry of draft.blueprints) {
-      if (!ids.has(entry.id)) continue
-      artifacts.push({
-        kind: 'blueprint' as const,
-        id: entry.id,
-        base: await blueprintHash(entry.document),
-        patch: [
-          {
-            op: 'replace' as const,
-            path: '',
-            value: rewriteAssetRefs(entry.document, (hash) =>
-              formatAssetRef(hash === input.from ? input.to : hash)
-            )
-          }
-        ]
-      })
+    const draft = await work.expectDraftVersion(input.expectedVersion)
+    /** Source and destination tokens. */
+    const fromRef = formatAssetRef(input.from)
+    const toRef = formatAssetRef(input.to)
+    /** File changes to apply. */
+    const changes: { readonly path: string; readonly content: string }[] = []
+    /** Changed file positions. */
+    const changed: { readonly file: string; readonly pointer: string }[] = []
+    for (const [file, text] of Object.entries(draft.files)) {
+      if (!text.includes(fromRef) && !text.includes(input.from)) continue
+      /** Rewritten text replacing canonical refs and raw hashes. */
+      const nextText = text.replaceAll(fromRef, toRef).replaceAll(input.from, input.to)
+      changes.push({ path: file, content: nextText })
+      changed.push({ file, pointer: '' })
     }
+    if (changes.length === 0) return { output: { draftVersion: draft.version, changed: [] } }
     /** Applied edit. */
-    const applied = await work.apply(draft, artifacts, input.note)
-    if (!applied.result.ok) throw new CatalogFailure(Code.versionConflict)
+    const applied = await work.applyChanges(input.expectedVersion, changes, input.note)
     return {
       output: {
         draftVersion: applied.draft.version,
         ...(applied.checkpoint === undefined ? {} : { checkpoint: applied.checkpoint }),
-        changed: positions.map((usage) => ({
-          blueprint: usage.blueprint,
-          address: usage.address,
-          pointer: usage.path
-        }))
+        changed
       },
-      audit: work.audit,
+      audit: work.ref,
+      targets: work.audit,
       afterCommit: work.after
     }
   }
 
   /** Byte route handlers. */
-  bytes(engine: CommandEngine, store: CatalogStore): IByteHandlers {
+  bytes(store: CatalogStore, engine: CommandEngine, _clock?: () => number): IByteHandlers {
     return {
       assetUpload: (c) => this.#upload(engine, store, c),
       assetRead: (c) => this.#read(store, c),
@@ -344,7 +334,7 @@ export class AssetCommands {
     const bytes = new Uint8Array(await context.request.arrayBuffer())
     /** Hash. */
     const hash = context.params.hash as string
-    if ((await hashBytes(bytes)) !== hash) throw new CatalogFailure(Code.snapshotMismatch)
+    if ((await hashBytes(bytes)) !== hash) throw new CatalogFailure(Code.contentHashMismatch)
     /** Type. */
     const type = sniffAsset(bytes)
     if (type === undefined || context.request.headers.get('content-type') !== AssetType[type])
@@ -454,14 +444,14 @@ export class AssetCommands {
     })
   }
 
-  /** `GET /public/t/:tenant/a/:hash`: bytes of a hash some snapshot references; no credential read. */
+  /** `GET /public/t/:tenant/a/:hash`: bytes of a held tenant asset; no credential read. */
   async #publicRead(store: CatalogStore, context: IByteContext): Promise<Response> {
     /** Tenant and hash. */
     const tenant = context.params.tenant as string
     const hash = context.params.hash as string
     if (parseAssetRef(formatAssetRef(hash)) === undefined)
       throw new CatalogFailure(Code.assetNotFound)
-    if (((await store.kv.json<number>(StoreKey.org.assetSnapRef(tenant, hash))) ?? 0) <= 0)
+    if (((await store.kv.json<number>(StoreKey.org.assetHolders(tenant, hash))) ?? 0) <= 0)
       throw new CatalogFailure(Code.assetNotFound)
     /** Bytes. */
     const bytes = await store.kv.bytes(StoreKey.org.assetBlob(tenant, hash))

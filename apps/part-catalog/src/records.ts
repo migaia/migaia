@@ -1,10 +1,4 @@
-import type {
-  IAuthorKind,
-  IBlueprint,
-  ICapabilityManifest,
-  IDescriptor,
-  IRemoteModuleRef
-} from '@migaia/part-contract'
+import type { IAuthorKind, IDescriptor } from '@migaia/part-contract'
 import type {
   CheckpointOrigin,
   EnvironmentName,
@@ -50,56 +44,43 @@ export type IProjectRecord = {
   }
 }
 
-/** One environment pointer: the snapshot, its tag and how many moves the environment had. */
-export type IEnvPointer = { readonly snapshot: string; readonly tag: string; readonly seq: number }
+/** One environment pointer: the build id, artifact hash, revision, and move sequence. */
+export type IEnvPointer = {
+  readonly buildId: string
+  readonly artifactHash: string
+  readonly rev: number
+  readonly seq: number
+}
 
-/** Project run state `P/catalog-state`: pointers, public read flags and the usage index flag. */
+/** Project run state `P/catalog-state`: environment pointers and public read flags. */
 export type IProjectCatalogState = {
   readonly envs: Readonly<Partial<Record<EnvironmentName, IEnvPointer>>>
   readonly publicRead: Readonly<Partial<Record<EnvironmentName, boolean>>>
-  readonly usageStale?: boolean
 }
 
-/** One draft module: its source when known and its current build. */
-export type IDraftModule = {
-  readonly name: string
-  readonly source?: string
-  readonly built: IRemoteModuleRef
-}
-
-/** One conflict left by a rebase. */
+/** One unresolved conflict on a file path in the server-mode working tree. */
 export type IDraftConflict = {
-  readonly address?: string
-  readonly facet?: string
+  readonly path: string
   readonly pointer?: string
-  readonly blueprint?: string
-  readonly module?: string
 }
 
-/**
- * Lock entry of one online material in a draft: the revision content hash and whether it was added
- * by `draft.pin` before any reference (kept by saves until first referenced, then released).
- */
-export type ILockEntry = { readonly revision: string; readonly held?: boolean }
+/** Stored project tree content of a checkpoint or server-mode draft (`path -> UTF-8 text`). */
+export type IStoredContent = {
+  readonly rev: number
+  readonly treeHash: string
+  readonly files: Readonly<Record<string, string>>
+}
 
-/** Draft record `P/draft`; `version` is the optimistic draft version. */
+/** Draft record `P/draft`; `version` is the optimistic working-tree version. */
 export type IDraftRecord = {
   readonly version: number
-  readonly base?: { readonly snapshot: string; readonly tag: string }
+  readonly baseRev: number
+  readonly treeHash: string
+  readonly files: Readonly<Record<string, string>>
   readonly conflicts: readonly IDraftConflict[]
   readonly conflictsSince?: string
-  readonly blueprints: readonly { readonly id: string; readonly document: IBlueprint }[]
-  readonly modules: readonly IDraftModule[]
-  readonly pins: Readonly<Record<string, ILockEntry>>
   /** Reference of the checkpoint the current content was last recorded as. */
   readonly latestCheckpoint?: string
-}
-
-/** Content block of a checkpoint: blueprints, modules and the lock table. */
-export type IStoredContent = {
-  readonly blueprints: readonly { readonly id: string; readonly document: IBlueprint }[]
-  readonly modules: readonly IDraftModule[]
-  readonly pins: Readonly<Record<string, ILockEntry>>
 }
 
 /** Immutable checkpoint record; `id` is the hash of the record without `id`. */
@@ -109,6 +90,7 @@ export type ICheckpointRecord = {
   readonly origin: CheckpointOrigin
   readonly from?: string
   readonly contentHash: string
+  readonly rev: number
   readonly draftVersion: number
   readonly note: IVersionNote
   readonly label?: string
@@ -125,7 +107,9 @@ export type IVersionEvent = {
   readonly label?: string
   readonly env?: EnvironmentName
   readonly from?: string
-  readonly snapshot?: string
+  readonly buildId?: string
+  readonly artifactHash?: string
+  readonly rev?: number
   readonly sequence?: number
   readonly note: IVersionNote
   readonly at: string
@@ -135,25 +119,11 @@ export type IVersionEvent = {
 export type IReleaseRecord = {
   readonly sequence: number
   readonly kind: 'publish' | 'promote' | 'rollback'
-  readonly snapshot: string
+  readonly buildId: string
+  readonly artifactHash: string
+  readonly rev: number
   readonly ref: string
   readonly at: string
-}
-
-/** Catalog record of an assembled or uploaded snapshot. */
-export type ISnapshotMeta = {
-  readonly fromCheckpoint?: string
-  readonly manifest?: string
-  readonly assembledBy?: string
-  readonly assets?: readonly string[]
-}
-
-/** Uploaded descriptor manifest file (`descriptors.json`). */
-export type IManifestFile = {
-  readonly format: 1
-  readonly build: string
-  readonly manifest: ICapabilityManifest
-  readonly descriptors: readonly IDescriptor[]
 }
 
 /** Material record; `version` is the optimistic version of the working copy and pointers. */
@@ -181,7 +151,6 @@ export type IRevisionRecord = {
   readonly from?: string
   readonly descriptor: IDescriptor
   readonly module?: { readonly name: string; readonly source: string }
-  readonly built?: IRemoteModuleRef
   readonly author: string
   readonly authorKind: IAuthorKind
   readonly note: IVersionNote

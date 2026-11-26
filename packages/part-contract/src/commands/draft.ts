@@ -5,8 +5,6 @@ import {
   ANNOTATION_OUT,
   arr,
   ANY,
-  CHANGESET_ARTIFACT,
-  CHANGESET_RESULT,
   CONFLICT_SUMMARY,
   DESCRIPTOR_ID,
   DRAFT_DIFF,
@@ -23,10 +21,10 @@ import {
   NOTE,
   obj,
   pat,
-  REMOTE_DATA_DEFINITION,
-  REMOTE_MODULE_REF,
   str,
   TEXT,
+  TREE_CHANGE_INPUT,
+  TREE_CHANGE_RESULT,
   values,
   VERSION_REF
 } from './shapes.ts'
@@ -37,14 +35,7 @@ const READ = { kind: 'project', access: 'read' } as const
 /** Project write requirement. */
 const WRITE = { kind: 'project', access: 'write' } as const
 /** Read commands a draft content change invalidates. */
-const DRAFT_READS = [
-  'blueprint.list',
-  'blueprint.get',
-  'blueprint.check',
-  'draft.get',
-  'draft.history',
-  'draft.runtime'
-] as const
+const DRAFT_READS = ['draft.get', 'draft.history'] as const
 
 /** Draft and history commands in table order. */
 export const draftCommands = {
@@ -54,26 +45,9 @@ export const draftCommands = {
     level: 'project',
     title: 'Draft',
     description:
-      'Returns the draft state: version, blueprints, modules, pins, environments and conflicts.',
+      'Returns the server-mode working tree state: revision, files, environments and conflicts.',
     input: EMPTY,
     output: obj({ draft: DRAFT_STATE }, ['draft']),
-    requires: READ,
-    agent: true
-  }),
-  'draft.runtime': defineCommand({
-    name: 'draft.runtime',
-    kind: 'read',
-    level: 'project',
-    title: 'Draft runtime content',
-    description: 'Returns the remote modules and locked data definitions the canvas needs.',
-    input: EMPTY,
-    output: obj(
-      {
-        modules: { type: 'array', items: REMOTE_MODULE_REF },
-        data: { type: 'array', items: REMOTE_DATA_DEFINITION }
-      },
-      ['modules', 'data']
-    ),
     requires: READ,
     agent: true
   }),
@@ -83,11 +57,11 @@ export const draftCommands = {
     level: 'project',
     title: 'Save draft',
     description:
-      'Applies changeset artifacts to the draft; with a label it also names a checkpoint.',
-    input: obj({ artifacts: arr(CHANGESET_ARTIFACT, InputLimit.bulk), note: NOTE, label: LABEL }, [
-      'artifacts'
+      'Applies file changes to the server-mode working tree; with a label it also names a checkpoint.',
+    input: obj({ changes: arr(TREE_CHANGE_INPUT, InputLimit.bulk), note: NOTE, label: LABEL }, [
+      'changes'
     ]),
-    output: obj({ draftVersion: int(0), checkpoint: TEXT, result: CHANGESET_RESULT }, [
+    output: obj({ draftVersion: int(0), checkpoint: TEXT, result: TREE_CHANGE_RESULT }, [
       'draftVersion',
       'result'
     ]),

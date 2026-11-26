@@ -1,65 +1,35 @@
 import { describe, expect, it } from 'vitest'
-import {
-  AuditAction,
-  AuditOutcome,
-  auditTargets,
-  type IAuditRecord,
-  type IProvenance
-} from '../src/index.ts'
+import { AuditAction, AuditCredential, AuditOutcome, type IAuditRecord } from '../src/index.ts'
 
-describe('audit record', () => {
-  it('extends outcomes and actions', () => {
-    expect(Object.values(AuditOutcome)).toEqual(['ok', 'rejected', 'cancelled'])
-    expect(Object.values(AuditAction)).toEqual(
-      expect.arrayContaining(['command', 'prune', 'purge'])
-    )
-  })
-
-  it('requires principal and authorKind and keeps tenant optional', () => {
+describe('Audit record contract', () => {
+  it('supports account, project, and delivery audit records with required authorKind', () => {
+    /** Account-level audit record. */
     const account: IAuditRecord = {
-      at: 't',
+      at: '2026-11-26T00:00:00Z',
       principal: 'u1',
-      actor: 'u1',
+      actor: 'alice',
       authorKind: 'human',
-      action: 'command',
+      action: AuditAction.command,
+      command: 'org.createTenant',
       targets: [],
-      outcome: 'ok'
+      outcome: AuditOutcome.ok,
+      credential: AuditCredential.session
     }
-    expect(account.tenant).toBeUndefined()
-    // @ts-expect-error principal is required
-    const noPrincipal: IAuditRecord = {
-      at: 't',
-      actor: 'u',
-      authorKind: 'human',
-      action: 'command',
-      targets: [],
-      outcome: 'ok'
+    /** Project delivery audit record. */
+    const delivery: IAuditRecord = {
+      at: '2026-11-26T00:01:00Z',
+      tenant: 'acme',
+      workspace: 'shop',
+      project: 'admin',
+      principal: 'pat-1',
+      actor: 'ci-bot',
+      authorKind: 'agent',
+      action: AuditAction.publish,
+      targets: [{ file: 'pages/home.json', env: 'dev' }],
+      outcome: AuditOutcome.ok,
+      credential: AuditCredential['personal-token']
     }
-    // @ts-expect-error authorKind is required
-    const noKind: IAuditRecord = {
-      at: 't',
-      principal: 'u',
-      actor: 'u',
-      action: 'command',
-      targets: [],
-      outcome: 'ok'
-    }
-    // @ts-expect-error authorKind moved off provenance
-    const provenance: IProvenance = { authorKind: 'agent' }
-    expect([noPrincipal, noKind, provenance]).toHaveLength(3)
-  })
-
-  it('keeps auditTargets behaviour', () => {
-    const before = {
-      id: 'b',
-      version: 1,
-      root: { tag: 'box@1', id: 'r', facets: { props: { a: 1 } } }
-    }
-    const after = {
-      id: 'b',
-      version: 1,
-      root: { tag: 'box@1', id: 'r', facets: { props: { a: 2 } } }
-    }
-    expect(auditTargets(before, after)).toEqual([{ address: 'r', facet: 'props' }])
+    expect(account.authorKind).toBe('human')
+    expect(delivery.targets[0]?.file).toBe('pages/home.json')
   })
 })

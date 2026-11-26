@@ -47,7 +47,7 @@ describe('idempotency keys', () => {
           idempotencyKey: retry,
           project: 'site',
           expectedVersion: 9,
-          artifacts: []
+          changes: []
         })
       )
     ).toBe('VERSION_CONFLICT')
@@ -57,14 +57,14 @@ describe('idempotency keys', () => {
           idempotencyKey: retry,
           project: 'site',
           expectedVersion: 0,
-          artifacts: []
+          changes: []
         })
       ).status
     ).toBe(200)
     const other = await org.member('m@x.io', [{ scope: { workspace: 'shop' }, access: 'write' }])
     const byOther = await org.cmd(
       'draft.save',
-      { idempotencyKey: retry, project: 'site', expectedVersion: 1, artifacts: [] },
+      { idempotencyKey: retry, project: 'site', expectedVersion: 1, changes: [] },
       other.session
     )
     expect(byOther.status, byOther.text).toBe(200)
@@ -73,7 +73,7 @@ describe('idempotency keys', () => {
     const session = login.headers.get('part-session-set') as string
     const again = await org.cmd(
       'draft.save',
-      { idempotencyKey: retry, project: 'site', expectedVersion: 2, artifacts: [] },
+      { idempotencyKey: retry, project: 'site', expectedVersion: 2, changes: [] },
       session
     )
     expect(again.status).toBe(200)
@@ -145,13 +145,13 @@ describe('idempotency keys', () => {
     const sharedKey = key()
     const inShop = await org.cmd(
       'draft.save',
-      { idempotencyKey: sharedKey, project: 'site', expectedVersion: 0, artifacts: [] },
+      { idempotencyKey: sharedKey, project: 'site', expectedVersion: 0, changes: [] },
       org.owner.session,
       'shop'
     )
     const inOps = await org.cmd(
       'draft.save',
-      { idempotencyKey: sharedKey, project: 'site', expectedVersion: 0, artifacts: [] },
+      { idempotencyKey: sharedKey, project: 'site', expectedVersion: 0, changes: [] },
       org.owner.session,
       'ops'
     )
@@ -181,7 +181,7 @@ describe('idempotency keys', () => {
     // Replaying in each workspace succeeds independently.
     const replayShop = await org.cmd(
       'draft.save',
-      { idempotencyKey: sharedKey, project: 'site', expectedVersion: 0, artifacts: [] },
+      { idempotencyKey: sharedKey, project: 'site', expectedVersion: 0, changes: [] },
       org.owner.session,
       'shop'
     )
@@ -202,7 +202,7 @@ describe('idempotency keys', () => {
           idempotencyKey: exactKey,
           project: 'site',
           expectedVersion: 0,
-          artifacts: []
+          changes: []
         })
       ).status
     ).toBe(200)
@@ -216,7 +216,7 @@ describe('idempotency keys', () => {
       (
         await org.cmd(
           'draft.save',
-          { idempotencyKey: key(), project: 'site', expectedVersion: 1, artifacts: [] },
+          { idempotencyKey: key(), project: 'site', expectedVersion: 1, changes: [] },
           session
         )
       ).status
@@ -227,7 +227,7 @@ describe('idempotency keys', () => {
     /** Reused write response whose live record must survive sweeping the stale index entry. */
     const reusedWrite = await org.cmd(
       'draft.save',
-      { idempotencyKey: exactKey, project: 'site', expectedVersion: 2, artifacts: [] },
+      { idempotencyKey: exactKey, project: 'site', expectedVersion: 2, changes: [] },
       session
     )
     expect(reusedWrite.status).toBe(200)
@@ -246,7 +246,7 @@ describe('idempotency keys', () => {
       (
         await org.cmd(
           'draft.save',
-          { idempotencyKey: key(), project: 'site', expectedVersion: 3, artifacts: [] },
+          { idempotencyKey: key(), project: 'site', expectedVersion: 3, changes: [] },
           session
         )
       ).status
@@ -255,7 +255,7 @@ describe('idempotency keys', () => {
     /** Replay of the reused key must still return the cached live response rather than re-running. */
     const replay = await org.cmd(
       'draft.save',
-      { idempotencyKey: exactKey, project: 'site', expectedVersion: 2, artifacts: [] },
+      { idempotencyKey: exactKey, project: 'site', expectedVersion: 2, changes: [] },
       session
     )
     expect(replay.status).toBe(200)

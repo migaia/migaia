@@ -1,4 +1,3 @@
-import { hashBytes } from '@migaia/part-contract'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ExpirySweeper, registerExpiry, unregisterExpiry } from '../src/identity/expiry.ts'
 import { PurgeRunner } from '../src/purge.ts'
@@ -117,22 +116,16 @@ class ScanRefreshInterceptor {
 }
 
 describe('scheduled purge', () => {
-  it('skips a project restored between the scan and its transaction and removes orphan module bytes', async () => {
+  it('skips a project restored between the scan and its transaction and removes tree keys on purge', async () => {
     const org = await Org.open()
     open.push(org)
     await org.project('race2')
     await org.project('orphan')
-    // A module uploaded without its snapshot (the snapshot upload failed).
-    const module = new TextEncoder().encode('export default 1\n')
-    const file = `${(await hashBytes(module)).slice('sha256-'.length)}.js`
     const uploaded = await org.h.request(
       'PUT',
-      `/t/${org.tenant}/w/shop/p/orphan/m/${file}`,
-      module,
-      {
-        session: org.owner.session,
-        headers: { 'content-type': 'text/javascript' }
-      }
+      `/t/${org.tenant}/w/shop/p/orphan/tree`,
+      { base: 0, changes: [{ path: 'pages/home.json', content: '{"id":"home"}' }] },
+      { session: org.owner.session }
     )
     expect(uploaded.status).toBe(200)
     await org.ok('org.deleteProject', { project: 'race2', confirm: 'race2' })
@@ -157,7 +150,6 @@ describe('scheduled purge', () => {
       key: string
     }[]
     expect(entryKeys(after)).toEqual(entryKeys(JSON.parse(before) as { key: string }[]))
-    expect(await org.h.store.kv.bytes(`t/${org.tenant}/w/shop/p/orphan/module/${file}`)).toBeNull()
     expect(await org.keys('w/shop/p/orphan/')).toEqual([])
   })
 

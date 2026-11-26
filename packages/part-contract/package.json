@@ -2,7 +2,7 @@
   "name": "@migaia/part-contract",
   "version": "0.0.1",
   "private": true,
-  "description": "Runtime-neutral blueprint, descriptor and rule-engine contract for part-based UI assembly.",
+  "description": "Catalog command contracts, Stage 8 delivery model, and OpenAPI/HTTP descriptor types.",
   "license": "MIT",
   "files": [
     "dist",
@@ -19,10 +19,6 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    },
-    "./doctor": {
-      "types": "./dist/doctor/index.d.ts",
-      "default": "./dist/doctor/index.js"
     },
     "./commands": {
       "types": "./dist/commands/index.d.ts",

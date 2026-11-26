@@ -1,5 +1,3 @@
-import { createAddressIndex, type IBlueprint } from '@migaia/part-contract'
-
 /** Kinds of printed tokens; each has its own highlight class. */
 export const Json5Token = {
   key: 'key',
@@ -16,7 +14,7 @@ export const Json5Token = {
 /** One token kind. */
 export type Json5Token = keyof typeof Json5Token
 
-/** One printed token; `address` marks the first token of a blueprint node. */
+/** One printed token; `address` marks the first token of a page node. */
 export type IJson5Token = {
   readonly kind: Json5Token
   readonly text: string
@@ -25,7 +23,7 @@ export type IJson5Token = {
 
 /** Comment sources: part titles, binding notes and event handler origins. */
 export type IJson5Annotations = {
-  /** Title of a part tag (`button@1` → `Button`). */
+  /** Title of a part id (`shadcn:button` → `Button`). */
   title?(tag: string): string | undefined
   /** Origin of an effect id (kind and plugin). */
   handler?(id: string): string | undefined
@@ -35,12 +33,11 @@ export type IJson5Annotations = {
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/
 
 /** Binding markers and what they mean. Fixed three-entry table. */
-const BINDINGS = { $state: 'state path', $derive: 'derive', $resource: 'resource' } as const
+const BINDINGS = { store: 'store binding', derive: 'derive', resource: 'resource' } as const
 
 /**
- * Printer state: tokens, annotations and the address of every node of the printed blueprint, keyed
- * by node object. Addresses come from the contract's address index, so they match the
- * `data-part-address` of rendered elements (slot segments, generated names, ordinals).
+ * Printer state: tokens, annotations and the address of every node of the printed page document,
+ * keyed by node object.
  */
 type IPrinter = {
   readonly tokens: IJson5Token[]
@@ -68,31 +65,70 @@ function bindingOf(value: Record<string, unknown>): keyof typeof BINDINGS | unde
   return undefined
 }
 
-/** Whether a printed value is a blueprint document (an object whose `root` is a node). */
-function isBlueprint(value: unknown): value is IBlueprint {
+/** Minimal structural page node shape indexed by `addressesOf`. */
+type IIndexedPageNode = {
+  readonly id?: unknown
+  readonly part?: unknown
+  readonly children?: readonly unknown[]
+  readonly slots?: Readonly<Record<string, unknown>>
+}
+
+/** Whether a printed value is a page document (an object whose `root` is a node object). */
+function isPageDocument(
+  value: unknown
+): value is { readonly id?: string; readonly root: IIndexedPageNode } {
   if (typeof value !== 'object' || value === null) return false
   /** Root candidate. */
   const root = (value as { root?: unknown }).root
   return (
-    typeof root === 'object' && root !== null && typeof (root as { tag?: unknown }).tag === 'string'
+    typeof root === 'object' &&
+    root !== null &&
+    (typeof (root as IIndexedPageNode).id === 'string' ||
+      typeof (root as IIndexedPageNode).part === 'string')
   )
 }
 
-/**
- * Addresses of each node object of a blueprint, in index order, from one index walk; empty for any
- * other value. A node object used twice (code-built blueprints may reuse one) has two addresses,
- * taken one per printed occurrence.
- */
+/** Walks a page node tree once in pre-order to record canonical node addresses. */
+function walkPageNode(
+  node: IIndexedPageNode,
+  pageId: string,
+  addresses: Map<object, INodeAddresses>,
+  visited: Set<object>
+): void {
+  if (visited.has(node)) return
+  visited.add(node)
+  if (typeof node.id === 'string' && node.id.length > 0) {
+    /** Canonical node address (`node:<page>/<id>` or `<id>`). */
+    const address = pageId.length > 0 ? `node:${pageId}/${node.id}` : node.id
+    /** Existing address bucket for this object reference. */
+    const found = addresses.get(node)
+    if (found === undefined) addresses.set(node, { list: [address], next: 0 })
+    else found.list.push(address)
+  }
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) {
+      if (typeof child === 'object' && child !== null) {
+        walkPageNode(child as IIndexedPageNode, pageId, addresses, visited)
+      }
+    }
+  }
+  if (node.slots !== undefined && typeof node.slots === 'object' && node.slots !== null) {
+    for (const slotVal of Object.values(node.slots)) {
+      if (typeof slotVal === 'object' && slotVal !== null) {
+        walkPageNode(slotVal as IIndexedPageNode, pageId, addresses, visited)
+      }
+    }
+  }
+}
+
+/** Addresses of each node object of a page document in pre-order; empty for any other value. */
 function addressesOf(value: unknown): Map<object, INodeAddresses> {
   /** Addresses by node object. */
   const addresses = new Map<object, INodeAddresses>()
-  if (!isBlueprint(value)) return addresses
-  for (const entry of createAddressIndex(value).entries()) {
-    /** Addresses already found for this object. */
-    const found = addresses.get(entry.node)
-    if (found === undefined) addresses.set(entry.node, { list: [entry.address], next: 0 })
-    else found.list.push(entry.address)
-  }
+  if (!isPageDocument(value)) return addresses
+  /** Page identifier prefix when present. */
+  const pageId = typeof value.id === 'string' ? value.id : ''
+  walkPageNode(value.root, pageId, addresses, new Set<object>())
   return addresses
 }
 
@@ -162,8 +198,8 @@ function trailingNote(
 }
 
 /**
- * Prints an object. A blueprint node (an object with `tag`) gets a title comment line and its
- * address on the first token; bindings and event handlers get trailing comments.
+ * Prints an object. A page node (an object with `tag`) gets a title comment line and its address on
+ * the first token; bindings and event handlers get trailing comments.
  */
 function printObject(printer: IPrinter, value: Record<string, unknown>, indent: string): void {
   /** Keys in order; `undefined` entries are left out, as JSON does. */

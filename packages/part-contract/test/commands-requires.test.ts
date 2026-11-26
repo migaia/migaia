@@ -92,13 +92,7 @@ const REQUIRES: Record<string, unknown> = {
   'material.deprecate': mat('admin'),
   'material.restore': mat('write'),
   'material.proposeNative': mat('write'),
-  'blueprint.list': prj('read'),
-  'blueprint.get': prj('read'),
-  'blueprint.create': prj('write'),
-  'blueprint.patch': prj('write'),
-  'blueprint.check': prj('read'),
   'draft.get': prj('read'),
-  'draft.runtime': prj('read'),
   'draft.save': prj('write'),
   'draft.resolve': prj('write'),
   'draft.pin': prj('write'),
@@ -218,7 +212,7 @@ describe('command requirements', () => {
       'release:prod@1',
       'label:x',
       `revision:a@1#${H}`,
-      `snapshot:${H}`,
+      `tree:${H}`,
       'bad',
       'label:'
     ]

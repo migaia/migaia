@@ -91,7 +91,7 @@ const DEFAULT_BUILD_TIMEOUT_MS = 10 * 60 * 1000
 const WORKER_SCRIPT_PATH = resolve(import.meta.dirname, './worker.ts')
 
 /** Key helpers scoped under `<projectPrefix>/delivery/`. */
-const DeliveryKey = {
+export const DeliveryKey = {
   build: (prefix: string, id: string): string => `${prefix}/delivery/build/${id}`,
   buildPrefix: (prefix: string): string => `${prefix}/delivery/build/`,
   artifact: (prefix: string, hash: string): string => `${prefix}/delivery/artifact/${hash}`,
@@ -408,7 +408,7 @@ export class DeliveryBuildService {
       /** Build record to publish. */
       const build = await tx.json<IBuildRecord>(DeliveryKey.build(prefix, buildId))
       if (build === undefined || build.status !== BuildStatus.succeeded || !build.artifactHash) {
-        throw new CatalogFailure(Code.snapshotUnknown)
+        throw new CatalogFailure(Code.artifactNotFound)
       }
       return this.#moveEnvPointer(tx, prefix, env, {
         action: 'publish',

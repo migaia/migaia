@@ -1,13 +1,4 @@
-import {
-  collectDefinitions,
-  DataDefinitionKind,
-  descriptorView,
-  hashBytes,
-  isScopedMaterialId,
-  materialCategoryOf,
-  type IDescriptor,
-  type IRemoteModuleRef
-} from '@migaia/part-contract'
+import { hashBytes, isScopedMaterialId, type IDescriptor } from '@migaia/part-contract'
 import { formatVersionRef } from '@migaia/part-contract/commands'
 import type {
   IMaterialRevision,
@@ -21,10 +12,15 @@ import type { IMaterialRecord, IRevisionRecord, IWorkingCopy } from './records.t
 import { putScopedBytes, type ICatalogKv } from './store.ts'
 import { StoreKey } from './text.ts'
 
-/** Kinds that hold data only (no module): the contract's data definition kinds. */
-export const DATA_KINDS: ReadonlySet<string> = new Set(Object.keys(DataDefinitionKind))
+/** Kinds that hold data only (no module). */
+export const DATA_KINDS: ReadonlySet<string> = new Set([
+  'fragment',
+  'model',
+  'motion-preset',
+  'http-api'
+])
 
-/** Kinds that need a remote module. */
+/** Kinds that carry an optional module source alongside their descriptor. */
 export const REMOTE_KINDS: ReadonlySet<string> = new Set([
   'derive',
   'effect',
@@ -82,21 +78,14 @@ export function revisionHash(content: IWorkingCopy): Promise<string> {
   return hashBytes(new TextEncoder().encode(JSON.stringify(content)))
 }
 
-/**
- * Materials a descriptor depends on: tags and bindings of a fragment body (through
- * `collectDefinitions` on a one-node blueprint) and model relation targets; first occurrence each.
- */
+/** Materials a descriptor depends on (model relation targets); first occurrence each. */
 export function dependsOnOf(descriptor: IDescriptor): string[] {
   /** Ids found. */
   const found = new Set<string>()
-  if (descriptor.fragment !== undefined)
-    for (const id of collectDefinitions(
-      [{ id: descriptor.id, version: 1, root: descriptor.fragment.node }],
-      descriptorView([])
-    ))
-      found.add(id)
-  for (const relation of Object.values(descriptor.model?.relations ?? {}))
-    found.add(relation.target)
+  /** Optional model relation map on model descriptors. */
+  const relations = (descriptor as { model?: { relations?: Record<string, { target: string }> } })
+    .model?.relations
+  for (const relation of Object.values(relations ?? {})) found.add(relation.target)
   found.delete(descriptor.id)
   return [...found]
 }
@@ -220,7 +209,6 @@ export class Material {
       readonly from?: string
       readonly note: IVersionNote
       readonly author: IAuthor
-      readonly built?: IRemoteModuleRef
       readonly now: string
       readonly reuse: boolean
     }
@@ -242,7 +230,6 @@ export class Material {
       ...(meta.from === undefined ? {} : { from: meta.from }),
       descriptor: content.descriptor,
       ...(content.module === undefined ? {} : { module: content.module }),
-      ...(meta.built === undefined ? {} : { built: meta.built }),
       author: meta.author.id,
       authorKind: meta.author.kind,
       note: { ...meta.note, createdAt: counter.at },
@@ -288,7 +275,8 @@ export class Material {
     /** Descriptor of the active (else latest) revision. */
     const descriptor = (await this.revision(record.active ?? record.latest))?.descriptor
     /** Category. */
-    const category = descriptor === undefined ? undefined : materialCategoryOf(descriptor)
+    const category = (descriptor as { category?: IMaterialSummary['category'] } | undefined)
+      ?.category
     /** Replacement. */
     const replacedBy = (descriptor as { replacedBy?: string } | undefined)?.replacedBy
     return {

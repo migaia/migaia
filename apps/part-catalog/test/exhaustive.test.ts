@@ -22,7 +22,6 @@ const INPUT = {
 async function tenants() {
   const acme = await Org.open()
   open.push(acme)
-  await acme.manifest()
   const globex = await acme.h.signup('g@x.io', 'G')
   /** Agent of globex. */
   const created = await acme.h.call(
@@ -99,13 +98,10 @@ describe('exhaustive isolation over the contract', () => {
     const hash = `sha256-${'A'.repeat(43)}`
     /** Byte routes with the credentials they accept (editor sessions aside). */
     const routes: { method: string; path: string; accepts: string[] }[] = [
-      { method: 'PUT', path: 'm/x.js', accepts: ['session', 'pat'] },
-      { method: 'PUT', path: `snapshots/${hash}`, accepts: ['session', 'pat'] },
-      { method: 'PUT', path: `snapshots/${hash}/sources`, accepts: ['session', 'pat'] },
-      { method: 'PUT', path: `manifests/${hash}`, accepts: ['session', 'pat'] },
-      { method: 'GET', path: 'env/prod/snapshot', accepts: ['session', 'pat', 'agent'] },
-      { method: 'GET', path: 'drafts/m/x.js', accepts: ['session', 'pat', 'agent'] },
-      { method: 'GET', path: 'drafts/src/x.ts', accepts: ['session', 'pat', 'agent'] },
+      { method: 'GET', path: 'tree', accepts: ['session', 'pat', 'agent'] },
+      { method: 'PUT', path: 'tree', accepts: ['session', 'pat', 'agent'] },
+      { method: 'GET', path: 'builds', accepts: ['session', 'pat', 'agent'] },
+      { method: 'GET', path: 'env/prod/artifact', accepts: ['session', 'pat', 'agent'] },
       { method: 'PUT', path: `assets/${hash}`, accepts: ['session', 'pat'] },
       { method: 'GET', path: `assets/${hash}`, accepts: ['session', 'pat', 'agent'] }
     ]
@@ -137,17 +133,14 @@ describe('exhaustive isolation over the contract', () => {
           )
       }
     expect(mismatches).toEqual([])
-    for (const path of [
-      `/public/t/${acme.tenant}/a/${hash}`,
-      `/t/${acme.tenant}/w/shop/p/site/m/x.js`
-    ]) {
+    for (const path of [`/public/t/${acme.tenant}/a/${hash}`]) {
       const anonymous = await acme.h.request('GET', path, undefined, { origin: null })
       const invalid = await acme.h.request('GET', path, undefined, { origin: null, bearer: 'nope' })
       expect(invalid.text).toBe(anonymous.text)
     }
     expect(
       (
-        await acme.h.request('GET', `/t/${acme.tenant}/w/shop/p/site/drafts/m/x.js`, undefined, {
+        await acme.h.request('GET', `/t/${acme.tenant}/w/shop/p/site/tree`, undefined, {
           origin: null
         })
       ).status

@@ -184,7 +184,7 @@ export class LibraryLockController {
     /** Upgraded lock document. */
     const after = applyLibraryUpgrade(before, libraryId, nextRev, nextParts)
     this.#lock = after
-    this.#history.push({ blueprintId: `lib:${libraryId}`, before, after })
+    this.#history.push({ pageId: `lib:${libraryId}`, before, after })
     return after
   }
 

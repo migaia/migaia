@@ -59,11 +59,7 @@ export const assetCommands = {
         checkpoint: TEXT,
         changed: {
           type: 'array',
-          items: obj({ blueprint: TEXT, address: TEXT, pointer: TEXT }, [
-            'blueprint',
-            'address',
-            'pointer'
-          ])
+          items: obj({ file: TEXT, pointer: TEXT }, ['file', 'pointer'])
         }
       },
       ['draftVersion', 'changed']
@@ -71,7 +67,7 @@ export const assetCommands = {
     requires: WRITE,
     agent: false,
     versioned: true,
-    invalidates: ['blueprint.list', 'blueprint.get', 'draft.get', 'draft.history', 'asset.usages']
+    invalidates: ['draft.get', 'draft.history', 'asset.usages']
   }),
   'asset.usages': defineCommand({
     name: 'asset.usages',
@@ -91,7 +87,7 @@ export const assetCommands = {
     level: 'project',
     title: 'Delete asset',
     description:
-      'Deletes an asset; while referenced it needs force, and retained snapshots keep the bytes.',
+      'Deletes an asset; while referenced it needs force, and retained versions keep the bytes.',
     input: obj({ id: HASH, force: BOOL }, ['id']),
     output: obj({ deleted: BOOL, usages: int(0), retained: BOOL }, [
       'deleted',

@@ -41,15 +41,6 @@ export type IByteHandlers = Readonly<Partial<Record<ByteRouteId, IByteHandler>>>
 
 /** Ids of every byte and delivery HTTP route; handlers attach by id. */
 export const ByteRouteId = {
-  moduleUpload: 'moduleUpload',
-  snapshotUpload: 'snapshotUpload',
-  sourcesUpload: 'sourcesUpload',
-  manifestUpload: 'manifestUpload',
-  envSnapshot: 'envSnapshot',
-  moduleRead: 'moduleRead',
-  draftModuleRead: 'draftModuleRead',
-  /** Stored source of one draft module (`partom pull`). */
-  draftSourceRead: 'draftSourceRead',
   assetUpload: 'assetUpload',
   assetRead: 'assetRead',
   publicAsset: 'publicAsset',
@@ -152,57 +143,6 @@ const READERS = [
 
 /** Every byte and delivery route; a fixed table, so matching is O(1) per request. */
 const BYTE_ROUTES: readonly IByteRouteSpec[] = [
-  {
-    id: 'moduleUpload',
-    method: 'PUT',
-    pattern: [...PROJECT, 'm', ':file'],
-    accepts: WRITERS,
-    access: 'write'
-  },
-  {
-    id: 'snapshotUpload',
-    method: 'PUT',
-    pattern: [...PROJECT, 'snapshots', ':hash'],
-    accepts: WRITERS,
-    access: 'write'
-  },
-  {
-    id: 'sourcesUpload',
-    method: 'PUT',
-    pattern: [...PROJECT, 'snapshots', ':hash', 'sources'],
-    accepts: WRITERS,
-    access: 'write'
-  },
-  {
-    id: 'manifestUpload',
-    method: 'PUT',
-    pattern: [...PROJECT, 'manifests', ':hash'],
-    accepts: WRITERS,
-    access: 'write'
-  },
-  {
-    id: 'envSnapshot',
-    method: 'GET',
-    pattern: [...PROJECT, 'env', ':env', 'snapshot'],
-    accepts: TENANT_READERS,
-    anonymous: true
-  },
-  { id: 'moduleRead', method: 'GET', pattern: [...PROJECT, 'm', ':file'], accepts: 'public' },
-  {
-    id: 'draftModuleRead',
-    method: 'GET',
-    pattern: [...PROJECT, 'drafts', 'm', ':file'],
-    accepts: READERS,
-    access: 'read'
-  },
-  {
-    // The module name may contain `/`; clients send it as one encoded segment.
-    id: 'draftSourceRead',
-    method: 'GET',
-    pattern: [...PROJECT, 'drafts', 'src', ':name'],
-    accepts: READERS,
-    access: 'read'
-  },
   {
     id: 'assetUpload',
     method: 'PUT',

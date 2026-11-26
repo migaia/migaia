@@ -34,11 +34,13 @@ function no(code: IPartCatalogErrorCode): IPermissionResult {
 /** Every access value; the full set tenant owners and admins hold. */
 const ALL_ACCESS: readonly GrantAccess[] = Object.values(GrantAccess)
 
-/** Byte route ids an editor session may read (the bound project's draft modules and assets). */
+/** Byte route ids an editor session may read (the bound project's tree, builds, and assets). */
 const EDITOR_BYTE_READS: ReadonlySet<string> = new Set([
-  'draftModuleRead',
-  'draftSourceRead',
-  'assetRead'
+  'assetRead',
+  'treeRead',
+  'treeBlobRead',
+  'buildsList',
+  'libraryRead'
 ])
 
 /** Service commands an editor session may call. */
@@ -46,11 +48,16 @@ const EDITOR_SERVICE: ReadonlySet<string> = new Set(['auth.me', 'auth.logout'])
 
 /** Byte route ids that read (all others write). */
 const BYTE_READS: ReadonlySet<string> = new Set([
-  'draftModuleRead',
-  'draftSourceRead',
   'assetRead',
-  'envSnapshot',
-  'avatarRead'
+  'envArtifactRead',
+  'avatarRead',
+  'treeRead',
+  'treeBlobRead',
+  'buildsList',
+  'libraryRead',
+  'presetList',
+  'presetListCmd',
+  'deliveryListBuildsCmd'
 ])
 
 /** True for a string that matches the id syntax (anything else is "not visible"). */

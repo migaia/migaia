@@ -301,7 +301,7 @@ describe('atomic project copy, upstream merge, and rollback', () => {
       )
     )
 
-    // Initial pull establishes `.partom-sync/state.json` base snapshots for 3-way JSON merge.
+    // Initial pull establishes `.partom-sync/state.json` base revisions for 3-way JSON merge.
     const initialPull = await runPartom(
       ['pull', '--project', localCopyDir, '--service', serviceUrl],
       {

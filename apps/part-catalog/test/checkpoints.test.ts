@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { blueprintArtifact, codeOf, key, Org } from './org.ts'
+import { codeOf, fileChange, key, Org } from './org.ts'
 
 /** Fixtures to close. */
 const open: Org[] = []
@@ -8,11 +8,10 @@ afterEach(async () => {
   for (const org of open.splice(0)) await org.close()
 })
 
-/** Fixture with a manifest. */
+/** Fresh project fixture. */
 async function fixture() {
   const org = await Org.open()
   open.push(org)
-  await org.manifest()
   return org
 }
 
@@ -23,18 +22,11 @@ async function checkpoints(org: Org): Promise<any[]> {
   ).items.toReversed()
 }
 
-/** Artifact replacing `home` with a node of `tag`. */
-async function change(org: Org, tag: string) {
-  const draft = await org.draft('site')
-  const base = draft.blueprints.find((entry: { id: string }) => entry.id === 'home')?.hash ?? null
-  return blueprintArtifact('home', base, { tag })
-}
-
 describe('checkpoints and labels', () => {
   it('records save and named checkpoints sharing content blocks', async () => {
     const org = await fixture()
-    await org.save('site', [await change(org, 'ui.box@1')])
-    await org.save('site', [await change(org, 'ui.text@1')], {
+    await org.save('site', [fileChange('pages/home.json', '{"title":"v1"}')])
+    await org.save('site', [fileChange('pages/home.json', '{"title":"v2"}')], {
       note: { title: '第二次', changeType: 'content', tags: ['首页'] }
     })
     await org.save('site', [])
@@ -72,12 +64,12 @@ describe('checkpoints and labels', () => {
       from: 'label:上线前',
       to: named.checkpoint
     })
-    expect(byLabel.diff.blueprints).toEqual([])
+    expect(byLabel.diff.entries).toEqual([])
   })
 
   it('saves with a label in one transaction and refuses a taken label or a missing title', async () => {
     const org = await fixture()
-    const first = await org.save('site', [await change(org, 'ui.box@1')], {
+    const first = await org.save('site', [fileChange('pages/home.json', '{"v":1}')], {
       label: '上线前',
       note: { title: 'first' }
     })
@@ -87,7 +79,7 @@ describe('checkpoints and labels', () => {
       idempotencyKey: key(),
       project: 'site',
       expectedVersion: version,
-      artifacts: [await change(org, 'ui.text@1')],
+      changes: [fileChange('pages/home.json', '{"v":2}')],
       label: '上线前',
       note: { title: 'x' }
     })
@@ -97,11 +89,11 @@ describe('checkpoints and labels', () => {
       idempotencyKey: key(),
       project: 'site',
       expectedVersion: version,
-      artifacts: [await change(org, 'ui.text@1')],
+      changes: [fileChange('pages/home.json', '{"v":2}')],
       label: 'new'
     })
     expect(codeOf(untitled)).toBe('VERSION_NOTE_INVALID')
-    const plain = await org.save('site', [await change(org, 'ui.text@1')])
+    const plain = await org.save('site', [fileChange('pages/home.json', '{"v":2}')])
     expect(plain.checkpoint).toBeUndefined()
     expect(
       codeOf(

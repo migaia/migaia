@@ -90,13 +90,16 @@ export type {
   IPageInput,
   IPersonalTokenSummary,
   IPrincipal,
+  IProjectFileReference,
   IProjectSummary,
   IReleaseEntry,
   IRuleSetting,
   IScopeRef,
   ISessionSummary,
   ITenantSummary,
+  ITreeChangeInput,
+  ITreeChangeResult,
   IUser,
   IWorkspaceSummary
 } from './types.ts'
-export type { IDraftDiff } from '../platform/diff.ts'
+export type { ITreeDiff } from '../platform/delivery.ts'

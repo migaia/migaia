@@ -162,7 +162,7 @@ export class StudioDocumentController {
     /** Snapshot saved before applying `nextPage`. */
     const before = this.#page
     this.#page = structuredClone(nextPage)
-    this.#history.push({ blueprintId: this.#page.id, before, after: this.#page })
+    this.#history.push({ pageId: this.#page.id, before, after: this.#page })
     return this.#page
   }
 

@@ -18,16 +18,14 @@ export const PartCatalogErrorCode = {
    * email (HTTP 429). Retry later.
    */
   rateLimited: 'RATE_LIMITED',
-  /** Upload validation found errors (HTTP 422); the issues are in the body. Fix and rebuild. */
-  snapshotRejected: 'SNAPSHOT_REJECTED',
   /**
-   * Uploaded bytes do not match their hash, a referenced module is missing or does not match, or a
-   * source belongs to no module of the snapshot (HTTP 422). Upload the build output unchanged.
+   * Uploaded bytes do not match their declared SHA-256 content hash (HTTP 422). Recompute the hash
+   * and retry.
    */
-  snapshotMismatch: 'SNAPSHOT_MISMATCH',
-  /** Publish or rollback named a snapshot hash never uploaded to the project (HTTP 404). */
-  snapshotUnknown: 'SNAPSHOT_UNKNOWN',
-  /** The environment has no published snapshot yet (HTTP 404). Publish one first. */
+  contentHashMismatch: 'CONTENT_HASH_MISMATCH',
+  /** Requested build artifact or build id does not exist or has no succeeded artifact (HTTP 404). */
+  artifactNotFound: 'ARTIFACT_NOT_FOUND',
+  /** The environment has no published build yet (HTTP 404). Publish one first. */
   envUnpublished: 'ENV_UNPUBLISHED',
   /** The request does not match any route or has an unreadable body (HTTP 400 or 404). */
   requestInvalid: 'REQUEST_INVALID',
@@ -181,10 +179,7 @@ export const PartCatalogErrorCode = {
    * `partom publish` once to upload `descriptors.json`.
    */
   manifestMissing: 'MANIFEST_MISSING',
-  /**
-   * The assembled snapshot failed the delivery check, upload validation or asset resolution (HTTP
-   * 422); `missing`, `missingStores`, `missingAssets` and `issues` say why. Nothing moved.
-   */
+  /** Publish validation failed (HTTP 422); `issues` says why. Nothing moved. */
   publishRejected: 'PUBLISH_REJECTED',
   /**
    * `org.setRuleSeverity` named a locked or unknown rule (HTTP 422); `issues` names the rule. Only
@@ -210,8 +205,8 @@ export const PartCatalogErrorCode = {
    */
   projectExists: 'PROJECT_EXISTS',
   /**
-   * The asset has no undeleted record in the project, or a published asset read names a hash no
-   * snapshot references (HTTP 404).
+   * The asset has no undeleted record in the project, or a published asset read names an unknown
+   * hash (HTTP 404).
    */
   assetNotFound: 'ASSET_NOT_FOUND',
   /**

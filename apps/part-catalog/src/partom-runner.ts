@@ -4,7 +4,9 @@
  */
 import { mkdirSync, mkdtempSync, rmdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { REMOTE_BUILD_TIMEOUT_MS } from './text.ts'
+
+/** Maximum milliseconds a `partom` CLI child may run before termination. */
+const PARTOM_CHILD_TIMEOUT_MS = 60_000
 
 /** Outcome of one `partom` child: its stdout, stderr, exit code, and whether it was stopped. */
 export type IChildRun = {
@@ -36,7 +38,7 @@ export async function runPartom(
     env: { PATH: process.env.PATH ?? '' },
     stdout: 'pipe',
     stderr: 'pipe',
-    timeout: REMOTE_BUILD_TIMEOUT_MS,
+    timeout: PARTOM_CHILD_TIMEOUT_MS,
     ...(signal === undefined ? {} : { signal })
   })
   /** Drain stdout, stderr and exit concurrently so large stderr never deadlocks on pipe buffers. */

@@ -16,8 +16,8 @@ printf '%s\n' "$PASSWORD" | bun src/main.ts bootstrap --data ./catalog-data --em
 |---|---|
 | `POST /cmd/:name`、`POST /t/:tenant/cmd/:name`、`POST /t/:tenant/w/:workspace/cmd/:name` | 服务级、租户级、工作空间与项目级命令；请求体 `{ input }`，写命令带 `input.idempotencyKey` |
 | `GET /commands`、`GET /t/:tenant/commands`、`GET /t/:tenant/w/:workspace/commands` | 调用方在该出口可调用的命令及其 JSON Schema |
-| `PUT …/p/:project/m/:file`、`snapshots/:hash`、`snapshots/:hash/sources`、`manifests/:hash` | `partom publish` 的内容寻址上传（项目写权限） |
-| `GET …/p/:project/env/:env/snapshot` | 环境的快照字节（`release.setPublicRead` 打开后无需凭据） |
+| `GET/PUT …/p/:project/tree`、`GET …/tree/blobs/:hash` | 项目源码树同步与增量拉取（`partom pull` / `partom push`） |
+| `POST …/p/:project/builds`、`GET …/p/:project/env/:env/artifact` | 隔离构建与环境产物读取（`release.setPublicRead` 打开后无需凭据） |
 | `GET …/p/:project/m/:file`、`GET …/p/:project/drafts/m/:file` | 已发布（公开）与草稿的模块字节 |
 | `PUT\|GET …/p/:project/assets/:hash` | 素材上传（`X-Asset-Name`）与项目内读取 |
 | `GET /public/t/:tenant/a/:hash` | 已发布快照引用的素材的公开读取 |

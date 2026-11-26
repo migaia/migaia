@@ -149,27 +149,11 @@ export const commandExamples: { readonly [N in ICommandName]: ICommandInput<N> }
     descriptor: { kind: 'part', id: 'btn@1' },
     note: NOTE
   },
-  'blueprint.list': { ...P },
-  'blueprint.get': { ...P, id: 'home', ref: `checkpoint:${H}` },
-  'blueprint.create': {
-    ...PW,
-    expectedVersion: 1,
-    blueprint: { id: 'home', version: 1, root: { tag: 'box@1' } }
-  },
-  'blueprint.patch': {
-    ...PW,
-    expectedVersion: 1,
-    id: 'home',
-    base: H,
-    ops: [{ op: 'replace', path: '/root/tag', value: 'x@1' }]
-  },
-  'blueprint.check': { ...P, id: 'home' },
   'draft.get': { ...P },
-  'draft.runtime': { ...P },
   'draft.save': {
     ...PW,
     expectedVersion: 1,
-    artifacts: [{ kind: 'module', name: 'a.ts', base: null, source: 'x' }],
+    changes: [{ path: 'pages/home.json', content: '{"id":"home"}' }],
     label: 'v1',
     note: NOTE
   },

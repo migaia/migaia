@@ -2,7 +2,7 @@
   "name": "@migaia/part-editor",
   "version": "0.0.1",
   "private": true,
-  "description": "The 5174 page editor: a part-host application assembled from the workbench, with the entry ticket, session cookie, command forwarding and signed asset address server.",
+  "description": "The 5174 page editor: a generated Tianshu studio application with entry ticket, session cookie, command forwarding, and signed asset addresses.",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -19,6 +19,7 @@
     "@migaia/part-layouts": "workspace:^",
     "@migaia/part-plugin-devtools": "workspace:^",
     "@migaia/part-plugin-dom": "workspace:^",
+    "@migaia/part-plugin-graphics": "workspace:^",
     "@migaia/part-plugin-query-ahooks": "workspace:^",
     "@migaia/part-plugin-query-tanstack": "workspace:^",
     "@migaia/part-plugin-react": "workspace:^",
@@ -27,7 +28,6 @@
     "@migaia/part-plugin-router-tanstack": "workspace:^",
     "@migaia/part-plugin-shadcn": "workspace:^",
     "@migaia/part-plugin-studio": "workspace:^",
-    "@migaia/part-plugin-workbench": "workspace:^",
     "@migaia/part-runtime": "workspace:^",
     "@migaia/plugin-host": "workspace:^",
     "react": "^19.0.0",
@@ -36,7 +36,6 @@
   "devDependencies": {
     "@migaia/part-catalog": "workspace:^",
     "@migaia/part-plugin-chart": "workspace:^",
-    "@migaia/part-plugin-graphics": "workspace:^",
     "@migaia/partom-cli": "workspace:^",
     "@migaia/rpc-host": "workspace:^",
     "@migaia/rpc-plugin-browser": "workspace:^",

@@ -1,43 +1,30 @@
-import {
-  collectDefinitions,
-  descriptorView,
-  hashBytes,
-  isModuleName,
-  isPlatformId,
-  parseSnapshot,
-  type IAuditTarget,
-  type IPartSnapshot
-} from '@migaia/part-contract'
+import { isPlatformId, type IAuditTarget } from '@migaia/part-contract'
 import type { AuditTrail } from './audit.ts'
 import { DeliveryBuildService } from './build/index.ts'
 import type { IByteContext, IByteHandlers } from './command-http.ts'
 import type { IPermissionGate } from './commands/engine.ts'
 import { copyProject } from './copy.ts'
-import { loadDraft } from './drafts.ts'
-import { CatalogFailure, Code, type IAuditScope } from './failure.ts'
+import { CatalogFailure, Code } from './failure.ts'
 import { authorOf } from './history-index.ts'
-import type { WorkspaceRecords } from './identity/workspaces.ts'
 import { LibraryService } from './libraries.ts'
 import {
   PresetService,
   type IPresetShadcnConfig,
   type IPresetTailwindConfig
 } from './presets/index.ts'
-import { factOf, prefixOf, readState, type IProjectRef } from './project-core.ts'
+import { factOf, prefixOf, type IProjectRef } from './project-core.ts'
 import { ProjectTreeStore, type ITreeChangeInput } from './project-tree/index.ts'
-import type { IManifestFile, IProjectRecord, ISnapshotMeta } from './records.ts'
+import type { IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
-import { putScopedBytes, type CatalogStore, type ICatalogKv } from './store.ts'
+import type { CatalogStore, ICatalogKv } from './store.ts'
 import {
   ByteHeader,
-  CommandText,
   ENVIRONMENTS,
   StoreKey,
   WRITE_LIMIT_PER_MINUTE,
   type IEnvironment
 } from './text.ts'
 import type { WriteLimiter } from './tokens.ts'
-import { uploadIssues } from './validate.ts'
 
 /** Collaborators of the project byte routes. */
 export type IProjectBytesOptions = {
@@ -47,14 +34,9 @@ export type IProjectBytesOptions = {
   readonly limiter: WriteLimiter
   readonly gate: IPermissionGate
   readonly clock: () => number
-  /** Workspace records for reading ruleSeverity overrides on uploaded snapshots. */
-  readonly workspaces?: WorkspaceRecords
   /** Service log for reporting best-effort failure-audit errors. */
   readonly log?: (message: string, fields: Readonly<Record<string, unknown>>) => void
 }
-
-/** Kinds of content-addressed uploads; a fixed set of four. */
-type IUploadKind = 'module' | 'snapshot' | 'sources' | 'manifest'
 
 /** Project of a byte route. */
 function refOf(context: IByteContext): IProjectRef {
@@ -65,76 +47,11 @@ function refOf(context: IByteContext): IProjectRef {
   }
 }
 
-/** Scope queue key matching one audit target scope. */
-function auditQueueKey(scope: IAuditScope): string {
-  if ('account' in scope) return StoreKey.identity.user(scope.account)
-  if (scope.workspace !== undefined && scope.project !== undefined)
-    return StoreKey.projectScope(scope.tenant, scope.workspace, scope.project)
-  if (scope.workspace !== undefined) return StoreKey.workspaceScope(scope.tenant, scope.workspace)
-  return StoreKey.tenant.scope(scope.tenant)
-}
-
-/** Distinct asset hashes referenced across all blueprints of an uploaded snapshot. */
-function snapshotAssetHashes(snapshot: IPartSnapshot): string[] {
-  /** Deduplicated asset hashes referenced in `snapshot`. */
-  const hashes = new Set<string>()
-  for (const reference of collectDefinitions(
-    snapshot.blueprints,
-    descriptorView(snapshot.descriptors),
-    { located: true }
-  ))
-    if (reference.kind === 'asset') hashes.add(reference.id)
-  return [...hashes]
-}
-
 /** `{ ok: true, … }` JSON response. */
 function ok(extra: Record<string, unknown> = {}): Response {
   return new Response(JSON.stringify({ ok: true, ...extra }), {
     headers: { 'content-type': ByteHeader.json }
   })
-}
-
-/** SRI value of bytes. */
-function sriOf(bytes: Uint8Array): string {
-  return `sha384-${Buffer.from(new Bun.CryptoHasher('sha384').update(bytes).digest()).toString('base64')}`
-}
-
-/** Module names of a snapshot whose bytes are missing or do not match the reference. */
-async function moduleMismatches(
-  kv: ICatalogKv,
-  prefix: string,
-  snapshot: IPartSnapshot
-): Promise<string[]> {
-  /** Problems. */
-  const problems: string[] = []
-  for (const module of snapshot.lock.modules) {
-    /** File named by the URL. */
-    const file = module.url.startsWith('m/') ? module.url.slice(2) : undefined
-    /** Stored bytes. */
-    const bytes = file === undefined ? null : await kv.bytes(StoreKey.p.module(prefix, file))
-    if (
-      bytes === null ||
-      (await hashBytes(bytes)) !== module.id ||
-      sriOf(bytes) !== module.integrity
-    )
-      problems.push(module.name)
-  }
-  return problems
-}
-
-/** True for a parsed manifest file. */
-function isManifestFile(value: unknown): value is IManifestFile {
-  /** Candidate. */
-  const file = value as Partial<IManifestFile> | null
-  return (
-    typeof file === 'object' &&
-    file !== null &&
-    file.format === 1 &&
-    typeof file.manifest === 'object' &&
-    file.manifest !== null &&
-    Array.isArray(file.manifest.definitions) &&
-    Array.isArray(file.descriptors)
-  )
 }
 
 /** Valid shadcn base libraries accepted by preset creation. */
@@ -441,9 +358,8 @@ function parsePresetBody(body: Record<string, unknown>): IParsedPresetInput {
 }
 
 /**
- * Handlers of the project byte routes and delivery/preset HTTP routes: content-addressed uploads
- * (modules, snapshots, sources, descriptor manifests), environment/module/draft reads, project tree
- * sync, atomic copy, isolated builds, environment delivery pointers, and versioned presets.
+ * Handlers of the project delivery and preset HTTP routes: project tree sync, atomic copy, isolated
+ * builds, environment delivery pointers, libraries, and versioned presets.
  */
 export class ProjectBytes {
   /** Collaborators. */
@@ -468,14 +384,6 @@ export class ProjectBytes {
   /** Handlers by route id. */
   handlers(): IByteHandlers {
     return {
-      moduleUpload: (c) => this.#upload(c, 'module'),
-      snapshotUpload: (c) => this.#upload(c, 'snapshot'),
-      sourcesUpload: (c) => this.#upload(c, 'sources'),
-      manifestUpload: (c) => this.#upload(c, 'manifest'),
-      envSnapshot: (c) => this.#envSnapshot(c),
-      moduleRead: (c) => this.#moduleRead(c),
-      draftModuleRead: (c) => this.#draftModuleRead(c),
-      draftSourceRead: (c) => this.#draftSourceRead(c),
       treeRead: (c) => this.#treeRead(c),
       treeBlobRead: (c) => this.#treeBlobRead(c),
       treePush: (c) => this.#treePush(c),
@@ -495,324 +403,6 @@ export class ProjectBytes {
       presetCreateCmd: (c) => this.#presetCreate(c, true),
       deliveryListBuildsCmd: (c) => this.#deliveryListBuildsCmd(c)
     }
-  }
-
-  /** Limiter, queue, transaction and audit around one upload. */
-  async #upload(context: IByteContext, kind: IUploadKind): Promise<Response> {
-    if (
-      context.principal.credentialHash !== undefined &&
-      !this.#options.limiter.admit(
-        context.principal.credentialHash,
-        WRITE_LIMIT_PER_MINUTE,
-        this.#options.clock()
-      )
-    )
-      throw new CatalogFailure(Code.rateLimited)
-    /** Uploaded bytes. */
-    const bytes = new Uint8Array(await context.request.arrayBuffer())
-    /** Project. */
-    const ref = refOf(context)
-    try {
-      return await this.#options.queue.run([prefixOf(ref)], () =>
-        this.#storeInTx(kind, context, bytes)
-      )
-    } catch (error) {
-      if (!(error instanceof CatalogFailure)) throw error
-      /** Target audit scope; purged/missing projects fall back to the caller's home tenant. */
-      const auditScope: IAuditScope | undefined =
-        error.code === Code.scopeNotFound
-          ? context.principal.homeTenant === undefined
-            ? undefined
-            : { tenant: context.principal.homeTenant }
-          : ref
-      if (auditScope !== undefined) {
-        try {
-          await this.#options.queue.run([auditQueueKey(auditScope)], () =>
-            this.#auditRejectedInTx(context, auditScope, error.code)
-          )
-        } catch (auditError) {
-          this.#options.log?.(CommandText.auditFailed, { kind, error: String(auditError) })
-        }
-      }
-      throw error
-    }
-  }
-
-  /** Stores one queued upload inside a transaction. */
-  #storeInTx(kind: IUploadKind, context: IByteContext, bytes: Uint8Array): Promise<Response> {
-    return this.#options.store.transaction((tx) => this.#stored(tx, kind, context, bytes))
-  }
-
-  /** Records one rejected upload audit inside a transaction. */
-  #auditRejectedInTx(context: IByteContext, auditScope: IAuditScope, code: string): Promise<void> {
-    return this.#options.store.transaction((tx) =>
-      this.#audited(tx, context, auditScope, [], 'rejected', code)
-    )
-  }
-
-  /** Writes one upload and its audit record inside the transaction. */
-  async #stored(
-    tx: ICatalogKv,
-    kind: IUploadKind,
-    context: IByteContext,
-    bytes: Uint8Array
-  ): Promise<Response> {
-    /**
-     * Project record, checked inside the queued transaction so missing/purged or archived/deleted
-     * projects reject writes.
-     */
-    const record = await tx.json<IProjectRecord>(StoreKey.p.record(prefixOf(refOf(context))))
-    if (record === undefined) throw new CatalogFailure(Code.scopeNotFound)
-    if (factOf(record).state !== 'active') throw new CatalogFailure(Code.projectArchived)
-    /** Targets of the upload. */
-    const targets =
-      kind === 'module'
-        ? await this.#module(tx, context, bytes)
-        : kind === 'snapshot'
-          ? await this.#snapshot(tx, context, bytes)
-          : kind === 'sources'
-            ? await this.#sources(tx, context, bytes)
-            : await this.#manifest(tx, context, bytes)
-    await this.#audited(tx, context, refOf(context), targets, 'ok')
-    return ok()
-  }
-
-  /** Writes one upload audit record into `auditScope`. */
-  async #audited(
-    tx: ICatalogKv,
-    context: IByteContext,
-    auditScope: IAuditScope,
-    targets: readonly IAuditTarget[],
-    outcome: 'ok' | 'rejected',
-    code?: string
-  ): Promise<void> {
-    /** Author. */
-    const author = authorOf(context.principal)
-    await this.#options.audit.append(tx, auditScope, {
-      at: context.now(),
-      principal: author.id,
-      actor: context.principal.actor,
-      authorKind: author.kind,
-      action: 'upload',
-      targets,
-      outcome,
-      ...(code === undefined ? {} : { code }),
-      ...(context.principal.credential === undefined
-        ? {}
-        : { credential: context.principal.credential })
-    })
-  }
-
-  /** `PUT …/m/:file`: module bytes whose hash names the file. */
-  async #module(tx: ICatalogKv, context: IByteContext, bytes: Uint8Array): Promise<IAuditTarget[]> {
-    /** File. */
-    const file = context.params.file as string
-    if (`${(await hashBytes(bytes)).slice('sha256-'.length)}.js` !== file)
-      throw new CatalogFailure(Code.snapshotMismatch)
-    /** Key. */
-    const key = StoreKey.p.module(prefixOf(refOf(context)), file)
-    if ((await tx.bytes(key)) === null)
-      await putScopedBytes(tx, prefixOf(refOf(context)), key, bytes)
-    return [{ module: file }]
-  }
-
-  /** `PUT …/snapshots/:hash`: checked snapshot bytes, stored once. */
-  async #snapshot(
-    tx: ICatalogKv,
-    context: IByteContext,
-    bytes: Uint8Array
-  ): Promise<IAuditTarget[]> {
-    /** Hash. */
-    const hash = context.params.hash as string
-    if ((await hashBytes(bytes)) !== hash) throw new CatalogFailure(Code.snapshotMismatch)
-    /** Parsed snapshot. */
-    let snapshot: IPartSnapshot
-    try {
-      snapshot = parseSnapshot(bytes)
-    } catch (error) {
-      throw new CatalogFailure(Code.snapshotRejected, { cause: error })
-    }
-    /** Project reference and key prefix. */
-    const ref = refOf(context)
-    const prefix = prefixOf(ref)
-    /** Module problems. */
-    const mismatches = await moduleMismatches(tx, prefix, snapshot)
-    if (mismatches.length > 0)
-      throw new CatalogFailure(Code.snapshotMismatch, { extra: { modules: mismatches } })
-    /** Workspace ruleSeverity overrides applied to snapshot upload validation. */
-    const severities =
-      (await this.#options.workspaces?.get(tx, ref.tenant, ref.workspace))?.ruleSeverity ?? {}
-    /** Validation issues. */
-    const issues = uploadIssues(snapshot, severities)
-    if (issues.length > 0) throw new CatalogFailure(Code.snapshotRejected, { extra: { issues } })
-    /** Referenced tenant asset hashes preserved across snapshot lifetime. */
-    const assets = snapshotAssetHashes(snapshot)
-    if ((await tx.bytes(StoreKey.p.snapshot(prefix, hash))) === null) {
-      await putScopedBytes(tx, prefix, StoreKey.p.snapshot(prefix, hash), bytes)
-      // Uploaded snapshots get a catalog record with asset refs so purges maintain asset refcounts.
-      if ((await tx.json(StoreKey.p.snapshotMeta(prefix, hash))) === undefined) {
-        await tx.put(StoreKey.p.snapshotMeta(prefix, hash), { assets } satisfies ISnapshotMeta)
-        for (const assetHash of assets) {
-          /** Counter key. */
-          const key = StoreKey.org.assetSnapRef(ref.tenant, assetHash)
-          await tx.put(key, ((await tx.json<number>(key)) ?? 0) + 1)
-        }
-      }
-    }
-    return snapshot.blueprints.map((blueprint) => ({ blueprint: blueprint.id }))
-  }
-
-  /** `PUT …/snapshots/:hash/sources`: module sources of an uploaded snapshot. */
-  async #sources(
-    tx: ICatalogKv,
-    context: IByteContext,
-    bytes: Uint8Array
-  ): Promise<IAuditTarget[]> {
-    /** Prefix and hash. */
-    const prefix = prefixOf(refOf(context))
-    const hash = context.params.hash as string
-    /** Body. */
-    let raw: unknown
-    try {
-      raw = JSON.parse(new TextDecoder().decode(bytes))
-    } catch (error) {
-      throw new CatalogFailure(Code.requestInvalid, { status: 400, cause: error })
-    }
-    if (typeof raw !== 'object' || raw === null || Array.isArray(raw))
-      throw new CatalogFailure(Code.requestInvalid, { status: 400 })
-    /** Parsed body object. */
-    const body = raw as { modules?: unknown }
-    if (body.modules !== undefined && !Array.isArray(body.modules))
-      throw new CatalogFailure(Code.requestInvalid, { status: 400 })
-    /** Snapshot bytes. */
-    const stored = await tx.bytes(StoreKey.p.snapshot(prefix, hash))
-    if (stored === null) throw new CatalogFailure(Code.snapshotUnknown)
-    /** Module names of the snapshot. */
-    const names = new Set(parseSnapshot(stored).lock.modules.map((module) => module.name))
-    /** Raw module entries. */
-    const rawEntries = (body.modules ?? []) as unknown[]
-    /** Validated entries. */
-    const entries: { name: string; source: string }[] = []
-    for (const item of rawEntries) {
-      if (typeof item !== 'object' || item === null)
-        throw new CatalogFailure(Code.requestInvalid, { status: 400 })
-      /** Entry fields. */
-      const record = item as { name?: unknown; source?: unknown }
-      if (typeof record.name !== 'string' || typeof record.source !== 'string')
-        throw new CatalogFailure(Code.requestInvalid, { status: 400 })
-      if (!isModuleName(record.name) || !names.has(record.name))
-        throw new CatalogFailure(Code.snapshotMismatch)
-      entries.push({ name: record.name, source: record.source })
-    }
-    await tx.put(StoreKey.p.sources(prefix, hash), entries)
-    return entries.map((entry) => ({ module: entry.name }))
-  }
-
-  /** `PUT …/manifests/:hash`: the complete descriptor manifest; becomes the latest one. */
-  async #manifest(
-    tx: ICatalogKv,
-    context: IByteContext,
-    bytes: Uint8Array
-  ): Promise<IAuditTarget[]> {
-    /** Prefix and hash. */
-    const prefix = prefixOf(refOf(context))
-    const hash = context.params.hash as string
-    if ((await hashBytes(bytes)) !== hash) throw new CatalogFailure(Code.snapshotMismatch)
-    /** Parsed file. */
-    let file: unknown
-    try {
-      file = JSON.parse(new TextDecoder().decode(bytes))
-    } catch (error) {
-      throw new CatalogFailure(Code.snapshotRejected, { cause: error })
-    }
-    if (!isManifestFile(file)) throw new CatalogFailure(Code.snapshotRejected)
-    await tx.put(StoreKey.p.manifest(prefix, hash), file)
-    await tx.put(StoreKey.p.manifestLatest(prefix), hash)
-    return []
-  }
-
-  /** `GET …/env/:env/snapshot`: public environments need no credential; others need project read. */
-  async #envSnapshot(context: IByteContext): Promise<Response> {
-    /** Environment. */
-    const env = context.params.env as IEnvironment
-    if (!ENVIRONMENTS.includes(env)) throw new CatalogFailure(Code.requestInvalid)
-    /** Project. */
-    const ref = refOf(context)
-    /** Key prefix. */
-    const prefix = prefixOf(ref)
-    /** Run state. */
-    const state = await readState(this.#options.store.kv, prefix)
-    if (state.publicRead[env] !== true) {
-      if (context.principal.sort === 'none') throw new CatalogFailure(Code.authRequired)
-      /** Permission. */
-      const allowed = await this.#options.gate.check(
-        this.#options.store.kv,
-        context.principal,
-        { kind: 'project', access: 'read' },
-        {
-          level: 'workspace',
-          tenant: ref.tenant,
-          workspace: ref.workspace,
-          command: 'envSnapshot'
-        },
-        { project: ref.project }
-      )
-      if (!allowed.ok) throw new CatalogFailure(allowed.code)
-    } else {
-      /** Project record check so soft-deleted or purged projects never serve public snapshots. */
-      const project = await this.#options.store.kv.json<IProjectRecord>(StoreKey.p.record(prefix))
-      if (project === undefined || factOf(project).state === 'deleted')
-        throw new CatalogFailure(Code.scopeNotFound)
-    }
-    /** Pointer. */
-    const pointer = state.envs[env]
-    if (pointer === undefined) throw new CatalogFailure(Code.envUnpublished)
-    /** Snapshot bytes verified present before replying 200 or 304. */
-    const bytes = await this.#options.store.kv.bytes(StoreKey.p.snapshot(prefix, pointer.snapshot))
-    if (bytes === null) throw new CatalogFailure(Code.snapshotUnknown, { status: 404 })
-    /** Quoted ETag. */
-    const etag = `"${pointer.snapshot}"`
-    if (context.request.headers.get('if-none-match') === etag)
-      return new Response(null, { status: 304, headers: { etag } })
-    return new Response(bytes, { headers: { 'content-type': ByteHeader.json, etag } })
-  }
-
-  /** `GET …/m/:file`: public immutable module bytes. */
-  async #moduleRead(context: IByteContext): Promise<Response> {
-    /** Bytes. */
-    const bytes = await this.#options.store.kv.bytes(
-      StoreKey.p.module(prefixOf(refOf(context)), context.params.file as string)
-    )
-    if (bytes === null) throw new CatalogFailure(Code.requestInvalid)
-    return new Response(bytes, {
-      headers: { 'content-type': ByteHeader.javascript, 'cache-control': ByteHeader.immutable }
-    })
-  }
-
-  /**
-   * `GET …/drafts/src/:name`: the stored source of one module of the current draft, as UTF-8 text;
-   * a module without a recorded source, or an unknown name, is `404 REQUEST_INVALID`.
-   */
-  async #draftSourceRead(context: IByteContext): Promise<Response> {
-    /** Draft. */
-    const draft = await loadDraft(this.#options.store.kv, prefixOf(refOf(context)))
-    /** Module. */
-    const module = draft.modules.find((entry) => entry.name === context.params.name)
-    if (module?.source === undefined) throw new CatalogFailure(Code.requestInvalid)
-    return new Response(module.source, { headers: { 'content-type': ByteHeader.text } })
-  }
-
-  /** `GET …/drafts/m/:file`: draft module bytes, or the published module of the same file. */
-  async #draftModuleRead(context: IByteContext): Promise<Response> {
-    /** Prefix and file. */
-    const prefix = prefixOf(refOf(context))
-    const file = context.params.file as string
-    /** Bytes. */
-    const bytes =
-      (await this.#options.store.kv.bytes(StoreKey.p.draftModule(prefix, file))) ??
-      (await this.#options.store.kv.bytes(StoreKey.p.module(prefix, file)))
-    if (bytes === null) throw new CatalogFailure(Code.requestInvalid)
-    return new Response(bytes, { headers: { 'content-type': ByteHeader.javascript } })
   }
 
   /** Enforces the per-credential write rate limit for mutating delivery routes. */
@@ -1231,7 +821,7 @@ export class ProjectBytes {
     if (pointer === undefined) throw new CatalogFailure(Code.envUnpublished)
     /** Stored artifact bundle bytes. */
     const bytes = await this.#delivery.readArtifact(ref, pointer.artifactHash)
-    if (bytes === null) throw new CatalogFailure(Code.snapshotUnknown)
+    if (bytes === null) throw new CatalogFailure(Code.artifactNotFound)
     return new Response(bytes, {
       headers: {
         'content-type': 'application/octet-stream',

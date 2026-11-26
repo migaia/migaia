@@ -1,124 +1,116 @@
 import { describe, expect, it } from 'vitest'
-import {
-  applyPatch,
-  diffBlueprint,
-  diffDraftContent,
-  type IBlueprint,
-  type IPartNode
-} from '../src/index.ts'
+import { diffJsonDocument, diffProjectTrees, TreeDiffStatus } from '../src/platform/delivery.ts'
 
-/** Deep-freezes a value so a mutating diff would throw. */
-function freeze<T>(value: T): T {
-  if (typeof value === 'object' && value !== null) {
-    Object.freeze(value)
-    for (const child of Object.values(value)) freeze(child)
+/** Builds a synthetic JSON metadata document with `count` child nodes, changing index 5 to `value`. */
+function makeMetadataDoc(count: number, value: string): Record<string, unknown> {
+  /** Synthetic child node array. */
+  const children: Record<string, unknown>[] = []
+  for (let i = 0; i < count; i += 1) {
+    children.push({ id: `n-${i}`, part: 'shadcn:card', props: { v: i === 5 ? value : 'x' } })
   }
-  return value
+  return { id: 'home', route: '/', root: { id: 'root', part: 'box', children } }
 }
 
-/** Blueprint from a root node. */
-const bp = (root: IPartNode): IBlueprint => ({ id: 'b', version: 1, root })
+/** Builds a synthetic project file hash map with `count` entries, changing entry 5 to `tag`. */
+function makeTreeMap(count: number, tag: string): Record<string, string> {
+  /** Synthetic `path -> hash` record. */
+  const out: Record<string, string> = {}
+  for (let i = 0; i < count; i += 1) {
+    out[`pages/page-${i}.json`] = i === 5 ? `sha256-${tag}` : `sha256-base-${i}`
+  }
+  return out
+}
 
-/** Before/after pairs covering the documented edit shapes. */
-const pairs: [IBlueprint, IBlueprint][] = [
-  [
-    bp({ tag: 'a@1', facets: { props: { x: 1 } } }),
-    bp({ tag: 'a@1', facets: { props: { x: 2 } } })
-  ],
-  [
-    bp({ tag: 'a@1', facets: { props: { x: 1 } } }),
-    bp({ tag: 'a@1', facets: { props: { y: 1 } } })
-  ],
-  [
-    bp({ tag: 'a@1', children: [{ tag: 'b@1' }] }),
-    bp({ tag: 'a@1', children: [{ tag: 'b@1' }, { tag: 'c@1' }, { tag: 'd@1' }] })
-  ],
-  [
-    bp({ tag: 'a@1', children: [{ tag: 'b@1' }, { tag: 'c@1' }, { tag: 'd@1' }] }),
-    bp({ tag: 'a@1', children: [{ tag: 'b@1' }] })
-  ],
-  [
-    bp({ tag: 'a@1', children: [{ tag: 'b@1' }, { tag: 'c@1' }] }),
-    bp({ tag: 'a@1', children: [{ tag: 'c@1' }, { tag: 'b@1' }] })
-  ],
-  [
-    bp({ tag: 'a@1', facets: { props: { x: [1] } } }),
-    bp({ tag: 'a@1', facets: { props: { x: { y: 1 } } } })
-  ],
-  [
-    bp({
-      tag: 'a@1',
-      children: [{ tag: 'b@1', children: [{ tag: 'c@1', facets: { props: { deep: 'x' } } }] }]
-    }),
-    bp({
-      tag: 'a@1',
-      children: [{ tag: 'b@1', children: [{ tag: 'c@1', facets: { props: { deep: 'y' } } }] }]
-    })
-  ]
-]
-
-describe('diffBlueprint', () => {
-  it('produces a patch that turns before into after with add/remove/replace only', () => {
-    for (const [before, after] of pairs) {
-      const ops = diffBlueprint(freeze(before), freeze(after))
-      expect(applyPatch(before, ops)).toEqual(after)
-      expect(ops.every((op) => op.op === 'add' || op.op === 'remove' || op.op === 'replace')).toBe(
-        true
-      )
+/**
+ * Intentionally quadratic tree diff reference used to prove the deterministic linear-growth oracle
+ * rejects O(n^2) implementations (red->green proof).
+ */
+function quadraticTreeDiffWork(
+  before: Readonly<Record<string, string>>,
+  after: Readonly<Record<string, string>>
+): number {
+  /** Keys from `before` and `after`. */
+  const beforeKeys = Object.keys(before)
+  const afterKeys = Object.keys(after)
+  /** Quadratic pairwise comparison counter. */
+  let comparisons = 0
+  for (const bk of beforeKeys) {
+    for (const ak of afterKeys) {
+      comparisons += 1
+      if (bk === ak) break
     }
-    expect(diffBlueprint(pairs[0]![0], pairs[0]![0])).toEqual([])
+  }
+  return comparisons
+}
+
+/** Asserts that `work(2N) / work(N)` stays within linear O(n) growth bounds (<= 2.2x). */
+function isLinearGrowth(workN: number, work2N: number): boolean {
+  return work2N / workN <= 2.2
+}
+
+describe('diffJsonDocument & diffProjectTrees deterministic linear complexity', () => {
+  it('computes exact JSON patches and scales strictly linearly in deterministic work count', () => {
+    /** Work count at N = 500 nodes. */
+    const small = diffJsonDocument(makeMetadataDoc(500, 'a'), makeMetadataDoc(500, 'b'))
+    /** Work count at 2N = 1000 nodes. */
+    const large = diffJsonDocument(makeMetadataDoc(1000, 'a'), makeMetadataDoc(1000, 'b'))
+
+    expect(small.ops).toEqual([{ op: 'replace', path: '/root/children/5/props/v', value: 'b' }])
+    expect(large.ops).toEqual([{ op: 'replace', path: '/root/children/5/props/v', value: 'b' }])
+    expect(small.workCount).toBeGreaterThan(0)
+    // Deterministic work ratio at 2x input size must be <= 2.2 (no wall-clock flakes).
+    expect(isLinearGrowth(small.workCount, large.workCount)).toBe(true)
+    expect(large.workCount / small.workCount).toBeLessThanOrEqual(2.05)
   })
 
-  it('stays linear on large documents', () => {
-    const make = (count: number, value: string) =>
-      bp({
-        tag: 'a@1',
-        children: Array.from({ length: count }, (_, i) => ({
-          tag: 'c@1',
-          facets: { props: { v: i === 5 ? value : 'x' } }
-        }))
-      })
-    const time = (count: number) => {
-      const before = make(count, 'x')
-      const after = make(count, 'y')
-      const start = performance.now()
-      expect(diffBlueprint(before, after)).toHaveLength(1)
-      return performance.now() - start
-    }
-    time(1000)
-    const small = time(10000)
-    expect(small).toBeLessThan(200)
-    const large = time(20000)
-    expect(large).toBeLessThan(Math.max(small * 4, 50))
-  })
-})
-
-describe('diffDraftContent', () => {
-  it('lists changed blueprints, modules and locks', () => {
-    const base = bp({ tag: 'a@1' })
+  it('diffs project file trees accurately in O(n) work and rejects quadratic growth', () => {
+    /** Before/after tree hash maps with add, remove, and modify cases. */
     const before = {
-      blueprints: { home: base },
-      modules: { 'a.ts': 'x', 'b.ts': 'y' },
-      locks: { 'm@1': 'h1' }
+      'pages/home.json': 'sha256-aaa',
+      'pages/old.json': 'sha256-bbb',
+      'stores/cart.ts': 'sha256-ccc'
     }
     const after = {
-      blueprints: { home: base, next: bp({ tag: 'n@1' }) },
-      modules: { 'a.ts': 'z' },
-      locks: { 'm@1': 'h2' }
+      'pages/home.json': 'sha256-aaa',
+      'pages/new.json': 'sha256-ddd',
+      'stores/cart.ts': 'sha256-eee'
     }
-    const diff = diffDraftContent(before, after)
-    expect(diff.blueprints).toEqual(['next'])
-    expect(diff.modules).toEqual(['a.ts', 'b.ts'])
-    expect(diff.locks).toEqual(['m@1'])
-    expect(diff.patch.map((group) => group.key)).toEqual(['next', 'a.ts', 'b.ts'])
-    expect(diff.patch[0]!.ops).toEqual([{ op: 'add', path: '', value: after.blueprints.next }])
-    expect(diff.patch[1]!.ops).toEqual([{ op: 'replace', path: '', value: 'z' }])
-    expect(diff.patch[2]!.ops).toEqual([{ op: 'remove', path: '' }])
-    expect(diffDraftContent(before, before)).toEqual({
-      patch: [],
-      blueprints: [],
-      modules: [],
-      locks: []
+    /** Computed tree diff. */
+    const diff = diffProjectTrees(before, after)
+    expect(diff.added).toEqual(['pages/new.json'])
+    expect(diff.removed).toEqual(['pages/old.json'])
+    expect(diff.modified).toEqual(['stores/cart.ts'])
+    expect(diff.entries).toEqual([
+      { path: 'pages/old.json', status: TreeDiffStatus.removed, beforeHash: 'sha256-bbb' },
+      {
+        path: 'stores/cart.ts',
+        status: TreeDiffStatus.modified,
+        beforeHash: 'sha256-ccc',
+        afterHash: 'sha256-eee'
+      },
+      { path: 'pages/new.json', status: TreeDiffStatus.added, afterHash: 'sha256-ddd' }
+    ])
+    expect(diff.workCount).toBe(6)
+
+    /** Observed callback counter proving `onStep` matches `workCount`. */
+    let observedSteps = 0
+    /** Small tree diff (N = 400). */
+    const smallTree = diffProjectTrees(makeTreeMap(400, 'v1'), makeTreeMap(400, 'v2'), {
+      onStep: () => {
+        observedSteps += 1
+      }
     })
+    /** Large tree diff (2N = 800). */
+    const largeTree = diffProjectTrees(makeTreeMap(800, 'v1'), makeTreeMap(800, 'v2'))
+    expect(observedSteps).toBe(smallTree.workCount)
+    expect(isLinearGrowth(smallTree.workCount, largeTree.workCount)).toBe(true)
+
+    // Red->green proof: the same oracle rejects a quadratic implementation (~4x growth at 2N).
+    /** Quadratic work at N = 400. */
+    const quadSmall = quadraticTreeDiffWork(makeTreeMap(400, 'v1'), makeTreeMap(400, 'v2'))
+    /** Quadratic work at 2N = 800. */
+    const quadLarge = quadraticTreeDiffWork(makeTreeMap(800, 'v1'), makeTreeMap(800, 'v2'))
+    expect(isLinearGrowth(quadSmall, quadLarge)).toBe(false)
+    expect(quadLarge / quadSmall).toBeGreaterThan(3.5)
   })
 })

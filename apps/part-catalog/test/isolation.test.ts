@@ -1,6 +1,6 @@
 import { commandCatalog } from '@migaia/part-contract/commands'
 import { afterEach, describe, expect, it } from 'vitest'
-import { blueprintArtifact, codeOf, key, NOTE, Org } from './org.ts'
+import { codeOf, fileChange, key, NOTE, Org } from './org.ts'
 
 /** Fixtures to close. */
 const open: Org[] = []
@@ -18,8 +18,7 @@ describe('tenant isolation, visibility and exits', () => {
   it('answers foreign and missing scopes identically and writes nothing into them', async () => {
     const acme = await Org.open()
     open.push(acme)
-    await acme.manifest()
-    await acme.save('site', [blueprintArtifact('home', null)])
+    await acme.save('site', [fileChange('pages/home.json', '{"title":"home"}')])
     /** A second tenant owner in the same service. */
     const globex = await acme.h.signup('g@x.io', 'G')
     const before = JSON.stringify(await acme.h.store.kv.scan(`t/${acme.tenant}/`))
@@ -39,7 +38,7 @@ describe('tenant isolation, visibility and exits', () => {
       expect(codeOf(foreign)).toBe('SCOPE_NOT_FOUND')
       expect(bodyOf(foreign)).toBe(bodyOf(missing))
     }
-    for (const path of ['drafts/m/x.js', 'assets/sha256-' + 'A'.repeat(43)]) {
+    for (const path of ['tree', 'assets/sha256-' + 'A'.repeat(43)]) {
       const foreign = await acme.h.request(
         'GET',
         `/t/${acme.tenant}/w/shop/p/site/${path}`,
@@ -100,14 +99,13 @@ describe('tenant isolation, visibility and exits', () => {
   it('serializes same-scope writes with optimistic versions', async () => {
     const org = await Org.open()
     open.push(org)
-    await org.manifest()
     const saves = await Promise.all(
       [0, 1].map(() =>
         org.cmd('draft.save', {
           idempotencyKey: key(),
           project: 'site',
           expectedVersion: 0,
-          artifacts: [blueprintArtifact('home', null)]
+          changes: [fileChange('pages/home.json', '{"title":"home"}')]
         })
       )
     )
@@ -134,7 +132,6 @@ describe('tenant isolation, visibility and exits', () => {
   it('enforces the agent allow list before permissions and server-side provenance', async () => {
     const org = await Org.open()
     open.push(org)
-    await org.manifest()
     const agent = await org.agent([{ scope: { workspace: 'shop' }, access: 'write' }])
     const bot = { bearer: agent.token }
     expect(
@@ -147,12 +144,7 @@ describe('tenant isolation, visibility and exits', () => {
       {
         project: 'site',
         expectedVersion: 0,
-        artifacts: [
-          blueprintArtifact('home', null, {
-            tag: 'ui.box@1',
-            facets: { props: { authorKind: 'x' } }
-          })
-        ]
+        changes: [fileChange('pages/home.json', '{"authorKind":"x"}')]
       },
       bot
     )
@@ -162,7 +154,7 @@ describe('tenant isolation, visibility and exits', () => {
           idempotencyKey: key(),
           project: 'site',
           expectedVersion: 1,
-          artifacts: [],
+          changes: [],
           provenance: { authorKind: 'human' }
         })
       )
@@ -175,7 +167,7 @@ describe('tenant isolation, visibility and exits', () => {
             idempotencyKey: key(),
             project: 'site',
             expectedVersion: 1,
-            artifacts: [],
+            changes: [],
             provenance: { model: 'x' }
           },
           bot

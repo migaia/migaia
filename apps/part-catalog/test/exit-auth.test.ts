@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { CONSOLE } from './identity/harness.ts'
-import { blueprintArtifact, codeOf, key, NOTE, Org } from './org.ts'
+import { codeOf, fileChange, key, NOTE, Org } from './org.ts'
 
 /** Fixtures to close. */
 const open: Org[] = []
@@ -20,14 +20,13 @@ describe('exit authorization and removed routes', () => {
     open.push(org)
     await org.project('orders')
     await org.project('drafts-only')
-    await org.manifest('drafts-only')
     const alice = await org.member('a@x.io', [
       { scope: { workspace: 'shop', project: 'orders' }, access: 'read' },
       { scope: { workspace: 'shop', project: 'drafts-only' }, access: 'write' }
     ])
     const save = await org.cmd(
       'draft.save',
-      { idempotencyKey: key(), project: 'orders', expectedVersion: 0, artifacts: [] },
+      { idempotencyKey: key(), project: 'orders', expectedVersion: 0, changes: [] },
       alice.session
     )
     expect(codeOf(save)).toBe('AUTH_FORBIDDEN')
@@ -36,7 +35,7 @@ describe('exit authorization and removed routes', () => {
       {
         project: 'drafts-only',
         expectedVersion: 0,
-        artifacts: [blueprintArtifact('home', null)]
+        changes: [fileChange('pages/home.json', '{"title":"home"}')]
       },
       alice.session
     )
@@ -60,7 +59,7 @@ describe('exit authorization and removed routes', () => {
     for (const [method, path] of [
       ['GET', '/p/orders/drafts'],
       ['POST', '/p/orders/drafts/changesets'],
-      ['GET', '/p/orders/env/dev/snapshot'],
+      ['GET', '/p/orders/env/dev/artifact'],
       ['GET', `/t/${org.tenant}/w/shop/p/site/catalog`],
       ['PUT', `/t/${org.tenant}/assets/sha256-${'A'.repeat(43)}`]
     ] as const) {

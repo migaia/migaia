@@ -84,8 +84,8 @@ describe('@migaia/part-plugin-studio', () => {
 
     /** History buffer verifying undo/redo semantics. */
     const history = new EditHistory<number>(2)
-    history.push({ blueprintId: 'p', before: 0, after: 1 })
-    history.push({ blueprintId: 'p', before: 1, after: 2 })
+    history.push({ pageId: 'p', before: 0, after: 1 })
+    history.push({ pageId: 'p', before: 1, after: 2 })
     expect(history.undo()?.before).toBe(1)
     expect(history.redo()?.after).toBe(2)
 

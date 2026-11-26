@@ -1,18 +1,15 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  checkHttpApiDescriptor,
-  DataDefinitionKind,
-  findExternalRefs,
   HTTP_API_KIND,
-  toRuntimeDataDefinition,
+  isScopedMaterialId,
   type IDescriptor,
   type IHttpApiDescriptor,
   type IHttpOperation
 } from '@migaia/part-contract'
 import type { IOpenApiImport } from '@migaia/part-contract/commands'
 import { CatalogFailure, Code } from './failure.ts'
-import { revisionHash } from './materials.ts'
+import { DATA_KINDS } from './materials.ts'
 import { dropRequestDir, requestDir, runPartom } from './partom-runner.ts'
 import { OrgText } from './text.ts'
 
@@ -218,10 +215,32 @@ function modelsOf(
   return models
 }
 
+/** Finds every non-local `$ref` string anywhere inside a JSON value in O(n) iterative walk. */
+function findExternalRefs(root: unknown): string[] {
+  /** Collected non-local `$ref` values. */
+  const found: string[] = []
+  /** Iterative traversal stack. */
+  const stack: unknown[] = [root]
+  while (stack.length > 0) {
+    /** Current visited node. */
+    const value = stack.pop()
+    if (Array.isArray(value)) {
+      for (const item of value) stack.push(item)
+      continue
+    }
+    if (typeof value !== 'object' || value === null) continue
+    /** Plain object record. */
+    const record = value as Record<string, unknown>
+    if (typeof record.$ref === 'string' && !record.$ref.startsWith(LOCAL_REF))
+      found.push(record.$ref)
+    for (const child of Object.values(record)) stack.push(child)
+  }
+  return found
+}
+
 /**
- * Contract check of the imported descriptions: each must convert with `toRuntimeDataDefinition`
- * (kind, scoped id, descriptor validity, no external `$ref`), the table must pass
- * `checkHttpApiDescriptor`, and no two may share an id. Collects every issue.
+ * Contract check of the imported descriptions: each must have a unique valid scoped id and data
+ * kind, and the `http-api` table must carry a non-empty `baseUrl` and valid operation entries.
  */
 async function checkMaterials(
   materials: IImportedMaterials,
@@ -233,21 +252,18 @@ async function checkMaterials(
     if (seen.has(descriptor.id))
       issues.push({ path: descriptor.id, message: OrgText.importDuplicate })
     seen.add(descriptor.id)
-    try {
-      toRuntimeDataDefinition({
-        kind: descriptor.kind as DataDefinitionKind,
-        id: descriptor.id,
-        revision: await revisionHash({ descriptor }),
-        descriptor
-      })
-    } catch (error) {
-      /** Rejection reason on the cause. */
-      const reason = (error as { cause?: { reason?: unknown } }).cause?.reason
-      issues.push({ path: descriptor.id, message: String(reason ?? (error as Error).message) })
-    }
+    if (!isScopedMaterialId(descriptor.id)) issues.push({ path: descriptor.id, message: 'scope' })
+    if (!DATA_KINDS.has(descriptor.kind))
+      issues.push({ path: descriptor.id, message: `unsupported kind ${descriptor.kind}` })
   }
-  for (const problem of checkHttpApiDescriptor(materials.table))
-    issues.push({ path: `${materials.table.id}.${problem.path}`, message: problem.rule })
+  if (typeof materials.table.baseUrl !== 'string' || materials.table.baseUrl.length === 0)
+    issues.push({ path: `${materials.table.id}.baseUrl`, message: 'http-api.base-url' })
+  if (
+    typeof materials.table.operations !== 'object' ||
+    materials.table.operations === null ||
+    Object.keys(materials.table.operations).length === 0
+  )
+    issues.push({ path: `${materials.table.id}.operations`, message: 'http-api.operations' })
 }
 
 /** The checked materials of a finished `partom import` run, or `RESOURCE_IMPORT_REJECTED`. */

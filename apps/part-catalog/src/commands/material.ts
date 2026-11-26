@@ -15,9 +15,8 @@ import {
   statusOf,
   type IMaterialScope
 } from '../materials.ts'
-import { latestManifest, prefixOf, projectDirOf, type ICatalogCore } from '../project-core.ts'
+import { prefixOf, projectDirOf, type ICatalogCore } from '../project-core.ts'
 import type { IMaterialRecord, IWorkingCopy } from '../records.ts'
-import { buildDraftModule } from '../remote-build.ts'
 import { importResources } from '../resource-import.ts'
 import { CatalogRule, OrgText, StoreKey } from '../text.ts'
 import type { ICommandContext, ICommandHandlers, ICommandOutcome } from './context.ts'
@@ -123,9 +122,9 @@ export class MaterialCommands {
     return { material, record: await material.required() }
   }
 
-  /** Builds a remote module when the kind needs one; returns the reference and bytes. */
-  async #build(context: ICommandContext, kind: string, content: IWorkingCopy) {
-    if (!REMOTE_KINDS.has(kind)) return undefined
+  /** Validates an optional module source when the material kind carries one. */
+  #checkModule(kind: string, content: IWorkingCopy): void {
+    if (!REMOTE_KINDS.has(kind)) return
     if (content.module === undefined)
       throw new CatalogFailure(Code.commandInputInvalid, {
         extra: { issues: [{ path: 'module', message: kind }] }
@@ -134,26 +133,6 @@ export class MaterialCommands {
       throw new CatalogFailure(Code.commandInputInvalid, {
         extra: { issues: [{ path: 'module.name', message: CatalogRule.moduleName }] }
       })
-    /** Directory. */
-    const dir = projectDirOf(this.#core.dirs, {
-      tenant: context.scope.tenant as string,
-      workspace: context.scope.workspace as string,
-      project: ''
-    })
-    if (dir === undefined)
-      throw new CatalogFailure(Code.commandInputInvalid, {
-        extra: { issues: [{ path: 'module', message: OrgText.projectDirMissing }] }
-      })
-    /** Built module. */
-    const built = await buildDraftModule(
-      dir,
-      content.module.name,
-      content.module.source,
-      context.signal
-    )
-    if (built.module === undefined)
-      throw new CatalogFailure(Code.commandInputInvalid, { extra: { issues: built.issues } })
-    return { ref: built.module, bytes: built.bytes as Uint8Array }
   }
 
   /** Writes a revision of `content` and updates the record pointers. */
@@ -169,16 +148,13 @@ export class MaterialCommands {
       reuse: boolean
     }
   ) {
-    /** Build of the module. */
-    const built = await this.#build(context, record.kind, content)
-    if (built !== undefined) await material.putBytes(built.ref.url.slice('m/'.length), built.bytes)
+    this.#checkModule(record.kind, content)
     /** Revision. */
     const added = await material.addRevision(record, content, {
       origin: meta.origin,
       ...(meta.from === undefined ? {} : { from: meta.from }),
       note: versionNote(meta.note, authorOf(context.principal), context.now()),
       author: authorOf(context.principal),
-      ...(built === undefined ? {} : { built: built.ref }),
       now: context.now(),
       reuse: meta.reuse
     })
@@ -585,26 +561,13 @@ export class MaterialCommands {
     )
   }
 
-  /** Visible union: platform (latest manifest of the project), tenant, workspace, project. */
+  /** Visible union: tenant, workspace, and project materials. */
   async #union(context: ICommandContext, project: string | undefined): Promise<IMaterialSummary[]> {
     /** Route ids. */
     const tenant = context.scope.tenant as string
     const workspace = context.scope.workspace as string
     /** Summaries. */
     const items: IMaterialSummary[] = []
-    if (project !== undefined) {
-      /** Manifest. */
-      const manifest = await latestManifest(context.tx, prefixOf({ tenant, workspace, project }))
-      for (const descriptor of manifest?.file.descriptors ?? [])
-        items.push({
-          id: descriptor.id,
-          kind: descriptor.kind,
-          scope: PLATFORM,
-          status: statusOf(descriptor),
-          version: 0,
-          usageCount: 0
-        })
-    }
     /** Scope prefixes. */
     const prefixes = [
       StoreKey.tenant.scope(tenant),
@@ -696,9 +659,8 @@ export class MaterialCommands {
       workspace: string
       project: string
       layer: string
-      blueprint: string
-      address: string
-      path: string
+      file: string
+      pointer: string
       kind: string
       id: string
     }>(prefix, {
@@ -729,9 +691,8 @@ export class MaterialCommands {
         reference: {
           id: input.id,
           kind: usage.kind,
-          blueprint: usage.blueprint,
-          address: usage.address,
-          path: usage.path
+          file: usage.file,
+          pointer: usage.pointer
         }
       })
     }
@@ -756,20 +717,8 @@ export class MaterialCommands {
     /** Limits. */
     const depth = input.depth ?? GRAPH_DEFAULT.depth
     const maxNodes = input.maxNodes ?? GRAPH_DEFAULT.maxNodes
-    /** Platform descriptors by id. */
+    /** Platform descriptors by id (empty; libraries provide shared materials). */
     const platform = new Map<string, IDescriptor>()
-    if (input.project !== undefined)
-      for (const descriptor of (
-        await latestManifest(
-          context.tx,
-          prefixOf({
-            tenant: context.scope.tenant as string,
-            workspace: context.scope.workspace as string,
-            project: input.project
-          })
-        )
-      )?.file.descriptors ?? [])
-        platform.set(descriptor.id, descriptor)
     /** Queue of ids with their depth (cursor walk). */
     const queue: [string, number][] =
       input.root === undefined

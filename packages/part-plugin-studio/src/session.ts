@@ -116,7 +116,7 @@ export class StudioPreviewSession {
     const before = this.#page
     this.#page = structuredClone(nextPage)
     this.#revision += 1
-    this.#history.push({ blueprintId: this.#page.id, before, after: this.#page })
+    this.#history.push({ pageId: this.#page.id, before, after: this.#page })
 
     /** Deferred resolver settled when the coalesced flush completes. */
     const deferred = Promise.withResolvers<IPreviewSyncResult>()

@@ -10,7 +10,6 @@ import { CommandEngine } from './commands/engine.ts'
 import { AuditCommands, CommandLister, MiscHandlers } from './commands/misc.ts'
 import { OrgCommands } from './commands/org.ts'
 import { ProjectCommands, WRITABLE_EXEMPT } from './commands/project.ts'
-import { BlueprintCommands } from './commands/blueprint.ts'
 import { DraftCommands } from './commands/draft.ts'
 import { ReleaseCommands } from './commands/release.ts'
 import { ProjectBytes } from './byte-routes.ts'
@@ -40,9 +39,9 @@ function withoutNames(table: ICommandHandlers, names: ReadonlySet<string>): ICom
 export type ICatalogServiceOptions = {
   readonly store: CatalogStore
   readonly identity: Omit<IIdentityConfig, 'mailer'>
-  /** Default remote build directory. */
+  /** Default project build directory. */
   readonly projectDir: string | undefined
-  /** Remote build directories by `<tenant>/<workspace>/<project>`. */
+  /** Project build directories by `<tenant>/<workspace>/<project>`. */
   readonly projectDirs?: ReadonlyMap<string, string>
   /** Public base address of published assets (defaults to `http://127.0.0.1`). */
   readonly publicBase?: string
@@ -118,9 +117,8 @@ export class CatalogService {
     /** Catalog tables. */
     const catalog: ICommandHandlers[] = [
       new ProjectCommands(core).table(),
-      new DraftCommands(core, plugins).table(),
-      new BlueprintCommands(core, plugins).table(),
-      new ReleaseCommands(core, plugins, (c, id) => plugins.materialHistory(c, id)).table(),
+      new DraftCommands(core).table(),
+      new ReleaseCommands(core, (c, id) => plugins.materialHistory(c, id)).table(),
       new AuditCommands(this.audit).table(),
       ...plugins.tables()
     ]
@@ -176,10 +174,9 @@ export class CatalogService {
             limiter: this.engine.limiter,
             gate: this.identity.checker,
             clock: options.identity.clock,
-            workspaces: this.identity.workspaces,
             log: options.log
           }).handlers(),
-          ...plugins.bytes(this.engine, options.store)
+          ...plugins.bytes(options.store, this.engine, options.identity.clock)
         },
         clock: options.identity.clock
       })

@@ -62,7 +62,7 @@ async function readTreeText(
   ref: IProjectRef,
   path: string
 ): Promise<string | undefined> {
-  /** Tree head snapshot. */
+  /** Current tree head. */
   const head = await tree.readHead(store.kv, prefixOf(ref))
   /** File entry. */
   const entry = head.files[path]

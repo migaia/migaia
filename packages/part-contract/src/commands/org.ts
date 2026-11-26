@@ -321,7 +321,7 @@ export const orgTenantCommands = {
     output: obj({ rule: TEXT, severity: SEVERITY }, ['rule', 'severity']),
     requires: WS_ADMIN,
     agent: false,
-    invalidates: ['rules.list', 'blueprint.check']
+    invalidates: ['rules.list']
   })
 } as const
 

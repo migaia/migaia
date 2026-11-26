@@ -7,13 +7,11 @@ import {
   projectRefOf,
   projectSummary,
   readProject,
-  severitiesOf,
   writeProject,
   type ICatalogCore,
   type IProjectRef
 } from '../project-core.ts'
 import type { IProjectRecord } from '../records.ts'
-import { isAdjustable, RULE_POLICY } from '../rule-policy.ts'
 import { StoreKey, OrgText } from '../text.ts'
 import type { ICommandContext, ICommandHandlers, ICommandOutcome } from './context.ts'
 
@@ -339,12 +337,12 @@ export class ProjectCommands {
     return { output: page.cursor === undefined ? { items } : { items, next: page.cursor } }
   }
 
-  /** `org.setRuleSeverity`: adjustable rules only, written on identity's workspace record. */
+  /** `org.setRuleSeverity`: writes a workspace-scoped rule severity override. */
   async setSeverity(
     context: ICommandContext,
     input: ICommandInput<'org.setRuleSeverity'>
   ): Promise<ICommandOutcome> {
-    if (!isAdjustable(input.rule))
+    if (!input.rule.startsWith('a11y.') && !input.rule.startsWith('style.'))
       throw new CatalogFailure(Code.ruleLocked, {
         extra: { issues: [{ path: 'rule', message: input.rule }] }
       })
@@ -358,17 +356,23 @@ export class ProjectCommands {
     return { output: { rule: input.rule, severity: input.severity } }
   }
 
-  /** `rules.list`: built-in rules in definition order with the workspace overrides. */
+  /** `rules.list`: workspace rule severity overrides in key order. */
   async rules(context: ICommandContext): Promise<ICommandOutcome> {
-    /** Overrides. */
-    const overrides = await severitiesOf(this.#core, context.tx, {
-      tenant: context.scope.tenant as string,
-      workspace: context.scope.workspace as string
-    })
-    /** Rules. */
-    const rules: IRuleSetting[] = RULE_POLICY.map((rule) => ({
-      ...rule,
-      ...(overrides[rule.id] === undefined ? {} : { severity: overrides[rule.id] })
+    /** Workspace record carrying rule overrides. */
+    const workspace = await this.#core.identity.workspaces.get(
+      context.tx,
+      context.scope.tenant as string,
+      context.scope.workspace as string
+    )
+    /** Workspace severity overrides. */
+    const overrides = workspace?.ruleSeverity ?? {}
+    /** Formatted rule settings. */
+    const rules: IRuleSetting[] = Object.entries(overrides).map(([id, severity]) => ({
+      id,
+      category: id.startsWith('a11y.') ? 'a11y' : 'style',
+      defaultSeverity: 'warning',
+      severity,
+      adjustable: true
     }))
     return { output: { rules } }
   }

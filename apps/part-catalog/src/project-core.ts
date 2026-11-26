@@ -1,17 +1,9 @@
-import type { IDescriptor } from '@migaia/part-contract'
 import type { EnvironmentName, IProjectSummary } from '@migaia/part-contract/commands'
 import type { AuditTrail } from './audit.ts'
 import type { ICommandContext } from './commands/context.ts'
-import { snapshotOf } from './drafts.ts'
 import type { IdentityServices } from './identity/services.ts'
 import type { IProjectFact, IResolvedPrincipal } from './identity/types.ts'
-import type {
-  IDraftRecord,
-  IManifestFile,
-  IProjectCatalogState,
-  IProjectRecord
-} from './records.ts'
-import type { IRuleSeverities } from './rule-policy.ts'
+import type { IProjectCatalogState, IProjectRecord } from './records.ts'
 import type { ICatalogKv } from './store.ts'
 import { ENVIRONMENTS, StoreKey } from './text.ts'
 
@@ -22,26 +14,23 @@ export type IProjectRef = {
   readonly project: string
 }
 
-/**
- * Where remote builds of a project run: a directory registered for `<t>/<w>/<p>`, else the default
- * directory, else none (module artifacts are then refused).
- */
+/** Optional build directories configured per project or as a fallback. */
 export type IProjectDirs = {
   readonly byProject: ReadonlyMap<string, string>
   readonly fallback?: string
 }
 
-/** Collaborators every catalog-org handler table shares; long-lived, built once per service. */
+/** Collaborators every catalog handler table shares; long-lived, built once per service. */
 export type ICatalogCore = {
   readonly identity: IdentityServices
   readonly audit: AuditTrail
   readonly dirs: IProjectDirs
-  /** Public base address of published assets and snapshot asset URLs. */
+  /** Public base address of published assets and environment artifacts. */
   readonly publicBase: string
   readonly log: (message: string, fields: Readonly<Record<string, unknown>>) => void
 }
 
-/** Remote build directory of a project, or undefined. */
+/** Configured build directory of a project, or undefined. */
 export function projectDirOf(dirs: IProjectDirs, ref: IProjectRef): string | undefined {
   return dirs.byProject.get(`${ref.tenant}/${ref.workspace}/${ref.project}`) ?? dirs.fallback
 }
@@ -124,8 +113,9 @@ export async function projectSummary(
     EnvironmentName,
     { clientUrl?: string; previewUrl?: string; publicRead: boolean }
   >
-  for (const env of ENVIRONMENTS)
+  for (const env of ENVIRONMENTS) {
     environments[env] = { ...record.environments[env], publicRead: state.publicRead[env] === true }
+  }
   return {
     id: record.id,
     title: record.title,
@@ -145,46 +135,4 @@ export async function projectSummary(
       factOf(record)
     )
   } as IProjectSummary
-}
-
-/** Latest uploaded manifest of a project, or undefined. */
-export async function latestManifest(
-  kv: ICatalogKv,
-  prefix: string
-): Promise<{ readonly hash: string; readonly file: IManifestFile } | undefined> {
-  /** Latest hash. */
-  const hash = await kv.json<string>(StoreKey.p.manifestLatest(prefix))
-  if (hash === undefined) return undefined
-  return {
-    hash,
-    file: (await kv.json<IManifestFile>(StoreKey.p.manifest(prefix, hash))) as IManifestFile
-  }
-}
-
-/**
- * Descriptors the rules of a project see: the latest manifest's descriptors, then the draft base
- * snapshot's descriptors not already present (one Map, linear in both lists).
- */
-export async function ruleDescriptors(
-  kv: ICatalogKv,
-  prefix: string,
-  draft: IDraftRecord
-): Promise<IDescriptor[]> {
-  /** Descriptors by id. */
-  const byId = new Map<string, IDescriptor>()
-  for (const descriptor of (await latestManifest(kv, prefix))?.file.descriptors ?? [])
-    byId.set(descriptor.id, descriptor)
-  if (draft.base !== undefined)
-    for (const descriptor of (await snapshotOf(kv, prefix, draft.base.snapshot))?.descriptors ?? [])
-      if (!byId.has(descriptor.id)) byId.set(descriptor.id, descriptor)
-  return [...byId.values()]
-}
-
-/** Rule severity overrides of a workspace, read from identity's workspace record once. */
-export async function severitiesOf(
-  core: ICatalogCore,
-  kv: ICatalogKv,
-  ref: { readonly tenant: string; readonly workspace: string }
-): Promise<IRuleSeverities> {
-  return (await core.identity.workspaces.get(kv, ref.tenant, ref.workspace))?.ruleSeverity ?? {}
 }

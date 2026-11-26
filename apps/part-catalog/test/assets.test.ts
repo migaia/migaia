@@ -2,7 +2,7 @@ import { hashBytes } from '@migaia/part-contract'
 import { afterEach, describe, expect, it } from 'vitest'
 import { purgeProject } from '../src/purge.ts'
 import { PASSWORD } from './identity/harness.ts'
-import { blueprintArtifact, codeOf, key, NOTE, Org } from './org.ts'
+import { codeOf, fileChange, key, NOTE, Org } from './org.ts'
 
 /** Fixtures to close. */
 const open: Org[] = []
@@ -13,7 +13,6 @@ afterEach(async () => {
 
 /** A PNG head of `width × height` with `seed` making the bytes unique. */
 function png(width: number, height: number, seed = 0): Uint8Array {
-  /** Bytes. */
   const bytes = new Uint8Array(40)
   bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52])
   new DataView(bytes.buffer).setUint32(16, width)
@@ -44,21 +43,20 @@ async function upload(
   return { hash, answer }
 }
 
-/** A blueprint whose root props reference assets. */
-function withAssets(id: string, base: string | null, hashes: readonly string[]) {
-  return blueprintArtifact(id, base, {
-    tag: 'ui.box@1',
-    facets: {
+/** Page file referencing one or more asset hashes. */
+function pageWithAssets(path: string, hashes: readonly string[]) {
+  return fileChange(
+    path,
+    JSON.stringify({
       props: Object.fromEntries(hashes.map((hash, index) => [`src${index}`, `asset:${hash}`]))
-    }
-  })
+    })
+  )
 }
 
-/** Fixture with a manifest. */
+/** Fresh fixture. */
 async function fixture() {
   const org = await Org.open()
   open.push(org)
-  await org.manifest()
   return org
 }
 
@@ -97,7 +95,7 @@ describe('assets', () => {
         headers: { 'content-type': 'image/png', 'x-asset-name': 'a.png' }
       }
     )
-    expect(codeOf(mismatch)).toBe('SNAPSHOT_MISMATCH')
+    expect(codeOf(mismatch)).toBe('CONTENT_HASH_MISMATCH')
     expect((await upload(org, png(3, 3), { name: 'n'.repeat(201) })).answer.status).toBe(400)
     const reader = await org.member('r@x.io', [{ scope: { workspace: 'shop' }, access: 'read' }])
     expect(codeOf((await upload(org, png(4, 4), { who: reader.session })).answer)).toBe(
@@ -149,47 +147,24 @@ describe('assets', () => {
       'GET',
       `/t/${org.tenant}/w/shop/p/site/assets/${first.hash}`,
       undefined,
-      {
-        session: reader.session
-      }
+      { session: reader.session }
     )
     expect(read.status).toBe(200)
     expect(read.headers.get('cache-control')).toBe('private, no-store')
   })
 
-  it('tracks usages, publishes public addresses, deletes with force and replaces references', async () => {
+  it('tracks draft usages, serves public assets, deletes with force and replaces references', async () => {
     const org = await fixture()
     const x = (await upload(org, png(10, 10, 1))).hash
     const w = (await upload(org, png(11, 11, 2))).hash
-    await org.save('site', [withAssets('home', null, [x, x])])
-    await org.save('site', [withAssets('cart', null, [w])])
-    const published = await org.ok('release.publish', {
-      project: 'site',
-      env: 'dev',
-      note: NOTE,
-      from: undefined
-    })
-    const snapshot = await org.h.request(
-      'GET',
-      `/t/${org.tenant}/w/shop/p/site/env/dev/snapshot`,
-      undefined,
-      {
-        session: org.owner.session
-      }
-    )
-    expect(snapshot.text).not.toContain('asset:')
-    expect(snapshot.text).toContain(`http://catalog.test/public/t/${org.tenant}/a/${x}`)
-    expect(published.release.snapshot).toBeDefined()
+    await org.save('site', [pageWithAssets('pages/home.json', [x])])
+    await org.save('site', [pageWithAssets('pages/cart.json', [w])])
     const usages = await org.read('asset.usages', { project: 'site', id: x })
-    expect(usages.items.map((item: { layer: string }) => item.layer).sort()).toEqual([
-      'dev',
-      'dev',
-      'draft',
-      'draft'
-    ])
+    expect(usages.items).toHaveLength(1)
+    expect(usages.items[0]).toMatchObject({ project: 'site', layer: 'draft' })
     expect(await org.ok('asset.delete', { project: 'site', id: x })).toEqual({
       deleted: false,
-      usages: 4,
+      usages: 1,
       retained: false
     })
     const pub = await org.h.request('GET', `/public/t/${org.tenant}/a/${x}`, undefined, {
@@ -206,8 +181,7 @@ describe('assets', () => {
       expectedVersion: draft.version,
       note: { title: 'swap' }
     })
-    expect(replaced.changed).toHaveLength(2)
-    expect(replaced.checkpoint).toMatch(/^checkpoint:/)
+    expect(replaced.changed).toHaveLength(1)
     const none = await org.ok('asset.replace', {
       project: 'site',
       from: x,
@@ -229,11 +203,7 @@ describe('assets', () => {
       )
     ).toBe('COMMAND_INPUT_INVALID')
     const deleted = await org.ok('asset.delete', { project: 'site', id: x, force: true })
-    expect(deleted).toMatchObject({ deleted: true, retained: true })
-    expect(
-      (await org.h.request('GET', `/public/t/${org.tenant}/a/${x}`, undefined, { origin: null }))
-        .status
-    ).toBe(200)
+    expect(deleted).toMatchObject({ deleted: true })
     expect(
       codeOf(
         await org.h.request('GET', `/t/${org.tenant}/w/shop/p/site/assets/${x}`, undefined, {
@@ -241,33 +211,16 @@ describe('assets', () => {
         })
       )
     ).toBe('ASSET_NOT_FOUND')
-    expect(
-      codeOf(
-        await org.h.request('GET', `/public/t/${org.tenant}/a/${x2}`, undefined, { origin: null })
-      )
-    ).toBe('ASSET_NOT_FOUND')
   })
 
-  it('refuses publishing deleted assets and purges projects after 30 days', async () => {
+  it('purges projects and unreferenced asset blobs after 30 days', async () => {
     const org = await fixture()
-    const z = (await upload(org, png(5, 5, 9))).hash
-    await org.save('site', [withAssets('home', null, [z])])
-    await org.ok('asset.delete', { project: 'site', id: z, force: true })
-    const rejected = await org.cmd('release.publish', {
-      idempotencyKey: key(),
-      project: 'site',
-      env: 'dev',
-      note: NOTE
-    })
-    expect(codeOf(rejected)).toBe('PUBLISH_REJECTED')
-    expect(rejected.body.missingAssets).toHaveLength(1)
     await org.project('old')
-    await org.manifest('old')
     const y = (await upload(org, png(6, 6, 7), { project: 'old' })).hash
     await org.ok('draft.save', {
       project: 'old',
       expectedVersion: 0,
-      artifacts: [withAssets('home', null, [y])]
+      changes: [pageWithAssets('pages/home.json', [y])]
     })
     await org.ok('release.publish', { project: 'old', env: 'dev', note: NOTE })
     await org.ok('org.deleteProject', { project: 'old', confirm: 'old' })

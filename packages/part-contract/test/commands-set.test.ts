@@ -66,13 +66,7 @@ const COMMAND_NAMES = [
   'material.deprecate',
   'material.restore',
   'material.proposeNative',
-  'blueprint.list',
-  'blueprint.get',
-  'blueprint.create',
-  'blueprint.patch',
-  'blueprint.check',
   'draft.get',
-  'draft.runtime',
   'draft.save',
   'draft.resolve',
   'draft.pin',
@@ -99,8 +93,6 @@ const COMMAND_NAMES = [
 
 /** Write commands open to agents. */
 const AGENT_WRITES = [
-  'blueprint.patch',
-  'blueprint.create',
   'draft.save',
   'draft.checkpoint',
   'draft.restore',
@@ -124,8 +116,8 @@ const ok = (name: ICommandName, value: unknown) =>
   (Commands[name].input['~standard'].validate(value) as { issues?: unknown }).issues === undefined
 
 describe('command set', () => {
-  it('has exactly the 91 table commands in table order', () => {
-    expect(COMMAND_NAMES).toHaveLength(91)
+  it('has exactly the 85 table commands in table order', () => {
+    expect(COMMAND_NAMES).toHaveLength(85)
     expect(Object.keys(Commands)).toEqual(COMMAND_NAMES)
     expect(Object.keys(Commands).filter((name) => name.includes('upload'))).toEqual([])
     for (const definition of Object.values(Commands)) {

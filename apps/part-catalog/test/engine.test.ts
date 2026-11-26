@@ -10,13 +10,12 @@ import { MaterialCommands } from '../src/commands/material.ts'
 import { ReleaseCommands } from '../src/commands/release.ts'
 import { CatalogFailure } from '../src/failure.ts'
 import type { IResolvedPrincipal } from '../src/identity/types.ts'
-import { NO_HOOKS } from '../src/project-work.ts'
 import { ScopeQueue } from '../src/scope-queue.ts'
 import { CatalogStore } from '../src/store.ts'
 import { StoreKey } from '../src/text.ts'
 import { WriteLimiter } from '../src/tokens.ts'
 import { CONSOLE } from './identity/harness.ts'
-import { blueprintArtifact, codeOf as orgCodeOf, key, NOTE, Org } from './org.ts'
+import { codeOf as orgCodeOf, fileChange, key, NOTE, Org } from './org.ts'
 
 /** Open stores to close after each test. */
 const opened: { store: CatalogStore; dir: string }[] = []
@@ -140,8 +139,8 @@ function noop(): void {
   return undefined
 }
 
-/** Unused snapshot-assembly callback passed to `ReleaseCommands` in queue-key tests. */
-async function unusedAssemble(): Promise<never> {
+/** Unused material-history callback passed to `ReleaseCommands` in queue-key tests. */
+async function unusedHistory(): Promise<never> {
   throw new Error('unused')
 }
 
@@ -419,8 +418,7 @@ describe('command engine queue routing and archived project write guards', () =>
         publicBase: 'http://catalog.test',
         log: noop
       },
-      NO_HOOKS,
-      unusedAssemble
+      unusedHistory
     ).table()
     const annotateQueue = releaseTable['history.annotate']?.queue
     expect(annotateQueue).toBeDefined()
@@ -444,8 +442,7 @@ describe('command engine queue routing and archived project write guards', () =>
     /** Fixture with checkpoint and project material on archived project. */
     const org = await Org.open()
     openOrgs.push(org)
-    await org.manifest()
-    await org.save('site', [blueprintArtifact('home', null)])
+    await org.save('site', [fileChange('pages/home.json', '{"title":"home"}')])
     const ckpt = (await org.draft('site')).latestCheckpoint as string
     const boxMat = await org.ok('material.create', {
       scope: { level: 'project', id: 'site' },

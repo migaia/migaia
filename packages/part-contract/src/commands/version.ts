@@ -3,7 +3,7 @@
  * annotation schemas with their pure checks.
  */
 import { isDescriptorId } from '../descriptor-id.ts'
-import { isContentHash } from '../platform/lock.ts'
+import { isContentHash } from '../platform/delivery.ts'
 import type { IAuthorKind } from '../platform/audit.ts'
 import { isRecord } from '../record.ts'
 import type { IJsonSchema } from '../types.ts'
@@ -95,7 +95,7 @@ export type VersionNoteIssueCode = keyof typeof VersionNoteIssueCode
 /** A parsed version reference; `type` discriminates the six forms. */
 export type IVersionRef =
   | { readonly type: 'checkpoint'; readonly id: string }
-  | { readonly type: 'snapshot'; readonly hash: string }
+  | { readonly type: 'tree'; readonly hash: string }
   | { readonly type: 'env'; readonly env: EnvironmentName }
   | { readonly type: 'release'; readonly env: EnvironmentName; readonly sequence: number }
   | { readonly type: 'label'; readonly label: string }
@@ -109,8 +109,8 @@ const ENV = '(?:dev|staging|prod)'
 const LABEL = '[^\\s:\\p{Cc}]{1,64}'
 /** Material id pattern fragment (descriptor id grammar). */
 const MATERIAL = '[A-Za-z0-9_.:/-]+@\\d+'
-/** Project version forms: checkpoint, snapshot, env, release and label. */
-const PROJECT_FORMS = `checkpoint:${HASH}|snapshot:${HASH}|env:${ENV}|release:${ENV}@[1-9][0-9]{0,14}|label:${LABEL}`
+/** Project version forms: checkpoint, tree, env, release and label. */
+const PROJECT_FORMS = `checkpoint:${HASH}|tree:${HASH}|env:${ENV}|release:${ENV}@[1-9][0-9]{0,14}|label:${LABEL}`
 
 /** JSON Schema `pattern` of a label (`u` flag). */
 export const LABEL_PATTERN = `^${LABEL}$`
@@ -161,8 +161,8 @@ function parseBody(prefix: string, body: string): IVersionRef | undefined {
   switch (prefix) {
     case 'checkpoint':
       return isContentHash(body) ? { type: 'checkpoint', id: body } : undefined
-    case 'snapshot':
-      return isContentHash(body) ? { type: 'snapshot', hash: body } : undefined
+    case 'tree':
+      return isContentHash(body) ? { type: 'tree', hash: body } : undefined
     case 'env':
       return isEnvironment(body) ? { type: 'env', env: body } : undefined
     case 'release':
@@ -188,8 +188,8 @@ export function formatVersionRef(ref: IVersionRef): string {
   switch (ref.type) {
     case 'checkpoint':
       return `checkpoint:${ref.id}`
-    case 'snapshot':
-      return `snapshot:${ref.hash}`
+    case 'tree':
+      return `tree:${ref.hash}`
     case 'env':
       return `env:${ref.env}`
     case 'release':

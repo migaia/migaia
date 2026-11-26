@@ -2,7 +2,6 @@
 import { toCatalogSchema } from '../schema.ts'
 import type { IJsonSchema } from '../types.ts'
 import { assetCommands } from './asset.ts'
-import { blueprintCommands } from './blueprint.ts'
 import { draftCommands } from './draft.ts'
 import { identityCommands } from './identity.ts'
 import { materialCommands } from './material.ts'
@@ -27,7 +26,6 @@ export const Commands: {
   ...listCommands,
   ...orgProjectCommands,
   ...materialCommands,
-  ...blueprintCommands,
   ...draftCommands,
   ...releaseCommands,
   ...assetCommands,

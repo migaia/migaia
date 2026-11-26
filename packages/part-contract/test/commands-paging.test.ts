@@ -3,7 +3,7 @@ import { checkJsonValue, toCatalogSchema } from '../src/index.ts'
 import { Commands, type ICommandName } from '../src/commands/index.ts'
 import { commandExamples } from './fixtures/command-examples.ts'
 
-/** The seventeen paged commands. */
+/** The sixteen paged commands. */
 const PAGED: ICommandName[] = [
   'org.listWorkspaces',
   'org.listProjects',
@@ -11,7 +11,6 @@ const PAGED: ICommandName[] = [
   'material.list',
   'material.history',
   'material.usages',
-  'blueprint.list',
   'draft.history',
   'draft.conflicts',
   'release.history',
@@ -29,7 +28,7 @@ const ok = (name: ICommandName, value: unknown) =>
 
 describe('paging', () => {
   it('adds the page input and output to exactly the paged commands', () => {
-    expect(PAGED).toHaveLength(17)
+    expect(PAGED).toHaveLength(16)
     for (const name of PAGED) {
       const input = toCatalogSchema(Commands[name].input) as {
         properties: Record<string, { maximum?: number }>

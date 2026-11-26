@@ -96,7 +96,7 @@ describe('grants and inheritance', () => {
     const save = (workspace: string, project: string) =>
       h.call(
         'draft.save',
-        { idempotencyKey: key(), project, expectedVersion: 0, artifacts: [] },
+        { idempotencyKey: key(), project, expectedVersion: 0, changes: [] },
         { session: m.session, tenant, workspace }
       )
     expect(
@@ -175,7 +175,7 @@ describe('grants and inheritance', () => {
       codeOf(
         await h.call(
           'draft.save',
-          { idempotencyKey: key(), project: 'q1', expectedVersion: 0, artifacts: [] },
+          { idempotencyKey: key(), project: 'q1', expectedVersion: 0, changes: [] },
           { session: members.n.session, tenant, workspace: 'ops' }
         )
       )
@@ -289,7 +289,7 @@ describe('grants and inheritance', () => {
     for (const project of [undefined, {}, '1shop']) {
       const answer = await h.call(
         'draft.save',
-        { idempotencyKey: key(), project, expectedVersion: 0, artifacts: [] },
+        { idempotencyKey: key(), project, expectedVersion: 0, changes: [] },
         { session: members.m.session, tenant, workspace: 'shop' }
       )
       expect(codeOf(answer)).toBe('SCOPE_NOT_FOUND')
@@ -385,7 +385,7 @@ describe('agents and personal tokens', () => {
       passed(
         await h.call(
           'draft.save',
-          { idempotencyKey: key(), project: 'p1', expectedVersion: 0, artifacts: [] },
+          { idempotencyKey: key(), project: 'p1', expectedVersion: 0, changes: [] },
           { bearer: token, tenant, workspace: 'shop' }
         )
       )
@@ -517,7 +517,7 @@ describe('agents and personal tokens', () => {
       codeOf(
         await h.call(
           'draft.save',
-          { idempotencyKey: key(), project: 'p1', expectedVersion: 0, artifacts: [] },
+          { idempotencyKey: key(), project: 'p1', expectedVersion: 0, changes: [] },
           { bearer: B, tenant, workspace: 'shop' }
         )
       )

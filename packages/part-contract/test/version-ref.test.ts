@@ -13,7 +13,7 @@ const H = `sha256-${'A'.repeat(43)}`
 /** One valid sample per form with its parsed value. */
 const VALID: readonly [string, unknown][] = [
   [`checkpoint:${H}`, { type: 'checkpoint', id: H }],
-  [`snapshot:${H}`, { type: 'snapshot', hash: H }],
+  [`tree:${H}`, { type: 'tree', hash: H }],
   ['env:prod', { type: 'env', env: 'prod' }],
   ['release:prod@3', { type: 'release', env: 'prod', sequence: 3 }],
   ['release:prod@999999999999999', { type: 'release', env: 'prod', sequence: 999999999999999 }],

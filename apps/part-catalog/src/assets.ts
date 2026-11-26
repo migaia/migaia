@@ -112,12 +112,11 @@ export function assetOutput(record: IAssetRecord): IAsset {
 }
 
 /**
- * Deletes a tenant asset's bytes when no undeleted record, no snapshot and no usage key refers to
- * it; three key reads plus one bounded scan.
+ * Deletes a tenant asset's bytes when no undeleted record and no usage key refers to it; two key
+ * reads plus one bounded scan.
  */
 export async function collectBlob(kv: ICatalogKv, tenant: string, hash: string): Promise<boolean> {
   if (((await kv.json<number>(StoreKey.org.assetHolders(tenant, hash))) ?? 0) > 0) return false
-  if (((await kv.json<number>(StoreKey.org.assetSnapRef(tenant, hash))) ?? 0) > 0) return false
   if ((await kv.scan(StoreKey.org.usagePrefix(tenant, `asset:${hash}`), { limit: 1 })).length > 0)
     return false
   await kv.removeBytes(StoreKey.org.assetBlob(tenant, hash))

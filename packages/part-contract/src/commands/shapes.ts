@@ -3,9 +3,8 @@
  * command files only compose them. Objects are closed unless noted.
  */
 import { MaterialCategory } from '../editor-hints.ts'
-import { DataDefinitionKind, CONTENT_HASH_PATTERN, RemoteExportKind } from '../platform/lock.ts'
 import { AuditAction, AuditCredential, AuditOutcome } from '../platform/audit.ts'
-import { ReferenceKind } from '../platform/references.ts'
+import { CONTENT_HASH_PATTERN } from '../platform/delivery.ts'
 import { PLATFORM_ID_PATTERN } from '../platform-id.ts'
 import { ASSET_REF_PATTERN } from '../platform/assets.ts'
 import type { IJsonSchema } from '../types.ts'
@@ -99,7 +98,7 @@ export const NUM: IJsonSchema = { type: 'number' }
 export const TEXT: IJsonSchema = { type: 'string' }
 /** Any JSON value. */
 export const ANY: IJsonSchema = {}
-/** An open JSON object (descriptor or blueprint content). */
+/** An open JSON object (descriptor or page content). */
 export const OPEN: IJsonSchema = { type: 'object' }
 /** Empty closed input object. */
 export const EMPTY: IJsonSchema = obj({})
@@ -358,31 +357,28 @@ export const ANNOTATION_OUT: IJsonSchema = {
   type: 'object',
   required: ['ref', 'author', 'authorKind', 'createdAt']
 }
-/** `IDefinitionReference`. */
+/** Reference location of a material or asset usage inside a project file. */
 export const DEFINITION_REFERENCE: IJsonSchema = obj(
   {
     id: TEXT,
-    kind: oneOfValues(ReferenceKind),
-    blueprint: TEXT,
+    kind: TEXT,
+    file: TEXT,
     address: TEXT,
-    path: TEXT,
-    statePath: TEXT
+    path: TEXT
   },
-  ['id', 'kind', 'blueprint', 'address', 'path']
+  ['id', 'kind', 'file', 'path']
 )
 /** Module source of a material. */
 export const MODULE_INPUT: IJsonSchema = obj(
   { name: str(512, 1), source: str(InputLimit.source) },
   ['name', 'source']
 )
-/** Descriptor content (validated by `validateDescriptor` on the server). */
+/** Descriptor content. */
 export const DESCRIPTOR: IJsonSchema = {
   type: 'object',
   properties: { kind: TEXT, id: TEXT },
   required: ['kind', 'id']
 }
-/** Blueprint content (validated by `parseBlueprint` on the server). */
-export const BLUEPRINT: IJsonSchema = { type: 'object', required: ['id', 'version', 'root'] }
 /** `IMaterialSummary`. */
 export const MATERIAL_SUMMARY: IJsonSchema = obj(
   {
@@ -438,14 +434,7 @@ export const MATERIAL_GRAPH: IJsonSchema = obj(
     },
     edges: {
       type: 'array',
-      items: obj(
-        {
-          from: TEXT,
-          to: TEXT,
-          kind: values([...Object.values(ReferenceKind), 'relation', 'target'])
-        },
-        ['from', 'to', 'kind']
-      )
+      items: obj({ from: TEXT, to: TEXT, kind: TEXT }, ['from', 'to', 'kind'])
     },
     truncated: BOOL
   },
@@ -485,123 +474,83 @@ export const RELEASE_ENTRY: IJsonSchema = obj(
   {
     ...HISTORY_FIELDS,
     kind: values(['publish', 'promote', 'rollback']),
-    snapshot: TEXT,
+    buildId: TEXT,
+    artifactHash: TEXT,
+    rev: int(0),
     sequence: int(1)
   },
-  [...HISTORY_REQUIRED, 'snapshot', 'sequence']
+  [...HISTORY_REQUIRED, 'buildId', 'artifactHash', 'rev', 'sequence']
 )
-/** `IDraftState`. */
+/** `IDraftState` representing a server-mode project working tree. */
 export const DRAFT_STATE: IJsonSchema = obj(
   {
     version: int(0),
-    base: TEXT,
+    baseRev: int(0),
+    treeHash: TEXT,
     latestCheckpoint: TEXT,
-    blueprints: {
+    files: {
       type: 'array',
-      items: obj({ id: TEXT, version: int(), hash: TEXT }, ['id', 'version', 'hash'])
-    },
-    modules: { type: 'array', items: obj({ name: TEXT, hash: TEXT }, ['name', 'hash']) },
-    pins: {
-      type: 'array',
-      items: obj({ materialId: TEXT, revision: TEXT }, ['materialId', 'revision'])
+      items: obj({ path: TEXT, hash: TEXT, size: int(0) }, ['path', 'hash', 'size'])
     },
     environments: obj({ dev: TEXT, staging: TEXT, prod: TEXT }),
     conflicts: int(0)
   },
-  ['version', 'blueprints', 'modules', 'pins', 'environments', 'conflicts']
+  ['version', 'baseRev', 'treeHash', 'files', 'environments', 'conflicts']
 )
 /** One JSON Patch operation. */
 export const PATCH_OP: IJsonSchema = obj(
   { op: values(['add', 'remove', 'replace', 'move']), path: str(), from: str(), value: ANY },
   ['op', 'path']
 )
-/** `IDraftDiff`. */
+/** `ITreeDiff`. */
 export const DRAFT_DIFF: IJsonSchema = obj(
   {
-    patch: {
+    added: { type: 'array', items: TEXT },
+    removed: { type: 'array', items: TEXT },
+    modified: { type: 'array', items: TEXT },
+    entries: {
       type: 'array',
-      items: obj({ key: TEXT, ops: { type: 'array', items: OPEN } }, ['key', 'ops'])
+      items: obj(
+        {
+          path: TEXT,
+          status: values(['added', 'removed', 'modified']),
+          beforeHash: TEXT,
+          afterHash: TEXT
+        },
+        ['path', 'status']
+      )
     },
-    blueprints: { type: 'array', items: TEXT },
-    modules: { type: 'array', items: TEXT },
-    locks: { type: 'array', items: TEXT }
+    workCount: int(0)
   },
-  ['patch', 'blueprints', 'modules', 'locks']
+  ['added', 'removed', 'modified', 'entries', 'workCount']
 )
 /** `IConflictSummary`. */
 export const CONFLICT_SUMMARY: IJsonSchema = obj(
   { project: TEXT, conflicts: int(0), since: TEXT },
   ['project', 'conflicts', 'since']
 )
-/** Nullable artifact base hash. */
-const BASE = nullable(str(100))
-/** `IChangesetArtifact`. */
-export const CHANGESET_ARTIFACT: IJsonSchema = {
-  anyOf: [
-    obj(
-      {
-        kind: { const: 'blueprint' },
-        id: str(),
-        base: BASE,
-        patch: arr(PATCH_OP, InputLimit.bulk)
-      },
-      ['kind', 'id', 'base', 'patch']
-    ),
-    obj(
-      { kind: { const: 'module' }, name: str(512, 1), base: BASE, source: str(InputLimit.source) },
-      ['kind', 'name', 'base', 'source']
-    ),
-    obj(
-      {
-        kind: { const: 'remove' },
-        target: values(['blueprint', 'module']),
-        key: str(),
-        base: str(100)
-      },
-      ['kind', 'target', 'key', 'base']
-    )
-  ]
-}
-/** `IChangesetResult` (issues are open objects). */
-export const CHANGESET_RESULT: IJsonSchema = obj(
+/** One file change submitted to `draft.save`. */
+export const TREE_CHANGE_INPUT: IJsonSchema = obj(
+  {
+    path: str(512, 1),
+    content: str(InputLimit.source),
+    remove: BOOL
+  },
+  ['path']
+)
+/** Outcome of `draft.save`. */
+export const TREE_CHANGE_RESULT: IJsonSchema = obj(
   {
     ok: BOOL,
-    artifacts: {
-      type: 'array',
-      items: obj(
-        {
-          key: TEXT,
-          status: values(['accepted', 'rejected', 'conflict', 'skipped']),
-          issues: { type: 'array', items: OPEN },
-          hash: TEXT
-        },
-        ['key', 'status', 'issues']
-      )
-    }
+    rev: int(0),
+    treeHash: TEXT,
+    changed: { type: 'array', items: TEXT },
+    removed: { type: 'array', items: TEXT }
   },
-  ['ok', 'artifacts']
+  ['ok', 'rev', 'treeHash', 'changed', 'removed']
 )
 /** Issue list output. */
 export const ISSUES: IJsonSchema = { type: 'array', items: OPEN }
-/** `IRemoteModuleRef`. */
-export const REMOTE_MODULE_REF: IJsonSchema = obj(
-  {
-    name: TEXT,
-    id: TEXT,
-    url: TEXT,
-    integrity: TEXT,
-    exports: {
-      type: 'array',
-      items: obj({ id: TEXT, kind: oneOfValues(RemoteExportKind) }, ['id', 'kind'])
-    }
-  },
-  ['name', 'id', 'url', 'integrity', 'exports']
-)
-/** `IRemoteDataDefinition`. */
-export const REMOTE_DATA_DEFINITION: IJsonSchema = obj(
-  { kind: oneOfValues(DataDefinitionKind), id: TEXT, revision: TEXT, descriptor: DESCRIPTOR },
-  ['kind', 'id', 'revision', 'descriptor']
-)
 /** `IAsset`. */
 export const ASSET: IJsonSchema = obj(
   {

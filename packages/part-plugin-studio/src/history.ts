@@ -1,6 +1,6 @@
-/** One undoable step: the document before and after an edit of one blueprint. */
+/** One undoable step: the document before and after an edit of one page. */
 export type IHistoryStep<TDocument> = {
-  readonly blueprintId: string
+  readonly pageId: string
   readonly before: TDocument
   readonly after: TDocument
 }

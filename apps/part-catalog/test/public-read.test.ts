@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { StoreKey } from '../src/text.ts'
-import { blueprintArtifact, codeOf, key, NOTE, Org } from './org.ts'
+import { DeliveryBuildService, DeliveryKey } from '../src/build/index.ts'
+import { prefixOf, type IProjectRef } from '../src/project-core.ts'
+import { codeOf, key, Org } from './org.ts'
 
 /** Fixtures to close. */
 const open: Org[] = []
@@ -9,21 +10,47 @@ afterEach(async () => {
   for (const org of open.splice(0)) await org.close()
 })
 
+/** Deterministic build runner emitting a minimal static artifact bundle. */
+async function staticBuildRunner(): Promise<{
+  readonly artifactBytes: Uint8Array
+  readonly logs: readonly string[]
+}> {
+  return { artifactBytes: new TextEncoder().encode('bundle-prod-v1'), logs: ['ok'] }
+}
+
+/** Seeds one published build artifact on `env` for `site`. */
+async function seedArtifact(org: Org, env: 'dev' | 'staging' | 'prod') {
+  const ref: IProjectRef = { tenant: org.tenant, workspace: 'shop', project: 'site' }
+  const delivery = new DeliveryBuildService(org.h.store)
+  const build = await delivery.enqueueBuild(ref, {
+    rev: 0,
+    actor: org.owner.id,
+    now: '2026-11-26T00:00:00.000Z',
+    runner: staticBuildRunner
+  })
+  const move = await delivery.publishToEnv(
+    ref,
+    env,
+    build.id,
+    org.owner.id,
+    '2026-11-26T00:00:01.000Z'
+  )
+  return { ref, build, move }
+}
+
 describe('environment public read', () => {
-  it('is set by release.setPublicRead and controls anonymous snapshot reads', async () => {
+  it('is set by release.setPublicRead and controls anonymous artifact reads', async () => {
     const org = await Org.open()
     open.push(org)
-    await org.manifest()
-    await org.save('site', [blueprintArtifact('home', null)])
-    await org.ok('release.publish', { project: 'site', env: 'dev', note: NOTE })
-    await org.ok('release.promote', { project: 'site', from: 'dev', to: 'prod', note: NOTE })
-    const path = `/t/${org.tenant}/w/shop/p/site/env/prod/snapshot`
+    await seedArtifact(org, 'prod')
+    const path = `/t/${org.tenant}/w/shop/p/site/env/prod/artifact`
     expect((await org.h.request('GET', path, undefined, { origin: null })).status).toBe(401)
     expect(
       await org.ok('release.setPublicRead', { project: 'site', env: 'prod', public: true })
     ).toEqual({ env: 'prod', public: true })
     const read = await org.h.request('GET', path, undefined, { origin: null })
     expect(read.status).toBe(200)
+    expect(read.text).toBe('bundle-prod-v1')
     const state = await org.h.store.kv.json(`t/${org.tenant}/w/shop/p/site/catalog-state`)
     const audits = (await org.keys('audit/')).length
     await org.ok('release.setPublicRead', { project: 'site', env: 'prod', public: true })
@@ -51,37 +78,24 @@ describe('environment public read', () => {
     ).toBe('COMMAND_AGENT_FORBIDDEN')
     await org.ok('release.setPublicRead', { project: 'site', env: 'prod', public: false })
     expect((await org.h.request('GET', path, undefined, { origin: null })).status).toBe(401)
-    expect(
-      (await org.read('release.history', { project: 'site', env: 'prod' })).items
-    ).toHaveLength(1)
   })
 
-  it('guards envSnapshot against deleted projects and missing snapshot bytes', async () => {
-    /** Fixture with public prod snapshot. */
+  it('guards envArtifactRead against deleted projects and missing artifact bytes', async () => {
     const org = await Org.open()
     open.push(org)
-    await org.manifest()
-    await org.save('site', [blueprintArtifact('home', null)])
-    const published = await org.ok('release.publish', { project: 'site', env: 'prod', note: NOTE })
+    const { ref, move } = await seedArtifact(org, 'prod')
     await org.ok('release.setPublicRead', { project: 'site', env: 'prod', public: true })
-    const path = `/t/${org.tenant}/w/shop/p/site/env/prod/snapshot`
+    const path = `/t/${org.tenant}/w/shop/p/site/env/prod/artifact`
 
-    // Soft-deleted project must not be served publicly.
     await org.ok('org.deleteProject', { project: 'site', confirm: 'site' })
     const deletedRead = await org.h.request('GET', path, undefined, { origin: null })
     expect(deletedRead.status).toBe(404)
     expect(codeOf(deletedRead)).toBe('SCOPE_NOT_FOUND')
 
-    // Restoring project, then removing snapshot bytes -> 404 SNAPSHOT_UNKNOWN (never 200 empty body).
     await org.ok('org.restoreProject', { project: 'site' })
-    await org.h.store.kv.removeBytes(
-      StoreKey.p.snapshot(
-        StoreKey.projectScope(org.tenant, 'shop', 'site'),
-        published.release.snapshot
-      )
-    )
+    await org.h.store.kv.removeBytes(DeliveryKey.artifact(prefixOf(ref), move.artifactHash))
     const missingBytes = await org.h.request('GET', path, undefined, { origin: null })
     expect(missingBytes.status).toBe(404)
-    expect(codeOf(missingBytes)).toBe('SNAPSHOT_UNKNOWN')
+    expect(codeOf(missingBytes)).toBe('ARTIFACT_NOT_FOUND')
   })
 })

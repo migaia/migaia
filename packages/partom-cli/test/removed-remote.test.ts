@@ -27,9 +27,10 @@ function collectTsFiles(dir: string): string[] {
   return out
 }
 
-describe('Removed remote delivery artifacts', () => {
-  it('has removed packages/part-plugin-remote from the workspace', () => {
+describe('Removed remote delivery and legacy blueprint artifacts', () => {
+  it('has removed packages/part-plugin-remote and packages/part-plugin-workbench from the workspace', () => {
     expect(existsSync(join(REPO_ROOT, 'packages', 'part-plugin-remote'))).toBe(false)
+    expect(existsSync(join(REPO_ROOT, 'packages', 'part-plugin-workbench'))).toBe(false)
   })
 
   it('rejects the retired `partom remote build` command', async () => {
@@ -38,13 +39,16 @@ describe('Removed remote delivery artifacts', () => {
     expect(code).not.toBe(0)
   })
 
-  it('contains zero remote-delivery references in partom-cli source and manifest', () => {
-    /** Forbidden retired remote-delivery symbols and commands. */
+  it('contains zero retired remote-delivery or blueprint/snapshot references in owned packages', () => {
+    /** Forbidden retired remote-delivery, blueprint, snapshot, and workbench symbols. */
     const forbidden = [
       'part-plugin-remote',
+      'part-plugin-workbench',
       'remote:modules',
       'IPartSnapshot',
       'IPartLock',
+      'IRemoteModuleRef',
+      'IBlueprint',
       'remote build',
       'REMOTE_ENTRY_OUTSIDE'
     ]
@@ -53,11 +57,20 @@ describe('Removed remote delivery artifacts', () => {
     for (const token of forbidden) {
       expect(pkgText, `package.json must not reference ${token}`).not.toContain(token)
     }
-    for (const file of collectTsFiles(join(CLI_ROOT, 'src'))) {
-      /** Source file text. */
-      const text = readFileSync(file, 'utf8')
-      for (const token of forbidden) {
-        expect(text, `${file} must not reference ${token}`).not.toContain(token)
+    /** Source roots audited for zero retired references. */
+    const auditedRoots = [
+      join(CLI_ROOT, 'src'),
+      join(REPO_ROOT, 'packages', 'part-contract', 'src'),
+      join(REPO_ROOT, 'apps', 'part-catalog', 'src'),
+      join(REPO_ROOT, 'packages', 'part-plugin-studio', 'src')
+    ]
+    for (const root of auditedRoots) {
+      for (const file of collectTsFiles(root)) {
+        /** Source file text. */
+        const text = readFileSync(file, 'utf8')
+        for (const token of forbidden) {
+          expect(text, `${file} must not reference ${token}`).not.toContain(token)
+        }
       }
     }
     /** Retired remote-modules fixture directory must contain no fixture files. */

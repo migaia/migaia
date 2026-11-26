@@ -35,7 +35,7 @@ describe('project records and states', () => {
       idempotencyKey: key(),
       project: 'shop-site',
       expectedVersion: 0,
-      artifacts: []
+      changes: []
     })
     expect(codeOf(write)).toBe('PROJECT_ARCHIVED')
     expect((await org.cmd('draft.get', { project: 'shop-site' })).status).toBe(200)
@@ -56,7 +56,7 @@ describe('project records and states', () => {
           idempotencyKey: key(),
           project: 'shop-site',
           expectedVersion: 0,
-          artifacts: []
+          changes: []
         })
       ).status
     ).toBe(200)
@@ -146,7 +146,7 @@ describe('project records and states', () => {
           idempotencyKey: key(),
           project: 'old',
           expectedVersion: 0,
-          artifacts: []
+          changes: []
         })
       )
     ).toBe('PROJECT_ARCHIVED')

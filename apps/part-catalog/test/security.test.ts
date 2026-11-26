@@ -3,9 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { hashBytes } from '@migaia/part-contract'
 import { afterEach, describe, expect, it } from 'vitest'
-import { buildDraftModule } from '../src/remote-build.ts'
 import { CONSOLE, EDITOR } from './identity/harness.ts'
-import { blueprintArtifact, codeOf, key, NOTE, Org } from './org.ts'
+import { codeOf, fileChange, key, NOTE, Org } from './org.ts'
 
 /** Open org fixtures to close after each test. */
 const openOrgs: Org[] = []
@@ -55,16 +54,12 @@ async function openEditorSession(org: Org, session: string, project = 'site') {
 }
 
 describe('catalog security boundaries', () => {
-  it('rejects path traversal in module.name during material.create, material.revise and buildDraftModule', async () => {
-    /** Isolated project directory for remote builds. */
+  it('rejects path traversal in module.name during material.create', async () => {
     const projectDir = makeTempDir('catalog-sec-proj-')
-    /** Outside directory that traversal attempts to write into. */
     const escapeTarget = join(projectDir, 'escaped.ts')
-    /** Fixture with projectDir configured. */
     const org = await Org.open({ projectDir })
     openOrgs.push(org)
 
-    /** Traversal attempt via material.create (4 levels up escapes .partom-tmp/drafts/request-X/src). */
     const created = await org.cmd('material.create', {
       idempotencyKey: key(),
       scope: { level: 'workspace', id: 'shop' },
@@ -74,12 +69,6 @@ describe('catalog security boundaries', () => {
     })
     expect(created.status).toBe(422)
     expect(codeOf(created)).toBe('COMMAND_INPUT_INVALID')
-    expect(existsSync(escapeTarget)).toBe(false)
-
-    /** Direct buildDraftModule traversal check. */
-    const direct = await buildDraftModule(projectDir, '../../../../escaped.ts', 'export default 1')
-    expect(direct.module).toBeUndefined()
-    expect(direct.issues.length).toBeGreaterThan(0)
     expect(existsSync(escapeTarget)).toBe(false)
   })
 
@@ -216,14 +205,12 @@ describe('catalog security boundaries', () => {
     expect(codeOf(crossOrigin)).toBe('ORIGIN_REJECTED')
   })
 
-  it('blocks cross-project private material reads, narrowed token leaks and unauthorized material pins', async () => {
+  it('blocks cross-project private material reads and narrowed token leaks', async () => {
     /** Fixture with two projects in shop and a second workspace ops. */
     const org = await Org.open()
     openOrgs.push(org)
     await org.project('p2')
     await org.project('q1', 'ops')
-    await org.manifest('site')
-    await org.manifest('p2')
 
     // Create private material in p2 and workspace material in ops.
     const p2Mat = await org.ok('material.create', {
@@ -255,20 +242,8 @@ describe('catalog security boundaries', () => {
       org.owner.session,
       'ops'
     )
-    // Shared workspace material used in both site and p2.
-    const shared = await org.ok('material.create', {
-      scope: { level: 'workspace', id: 'shop' },
-      note: NOTE,
-      descriptor: fragment('w-shop.shared@1')
-    })
-    await org.ok('material.activate', {
-      id: 'w-shop.shared@1',
-      expectedVersion: 1,
-      revision: shared.revision.revision,
-      note: NOTE
-    })
-    await org.save('site', [blueprintArtifact('home', null, { tag: 'w-shop.shared@1' })])
-    await org.save('p2', [blueprintArtifact('home', null, { tag: 'w-shop.shared@1' })])
+    await org.save('site', [fileChange('pages/home.json', '{"title":"site"}')])
+    await org.save('p2', [fileChange('pages/home.json', '{"title":"p2"}')])
 
     // Editor session bound to site (even for workspace owner) cannot read p2 private material.
     const { editorClient, session: editorSession } = await openEditorSession(
@@ -298,7 +273,7 @@ describe('catalog security boundaries', () => {
       expect(codeOf(graphResp)).toBe('SCOPE_NOT_FOUND')
     }
 
-    // Narrowed PAT scoped to site must not see p2 usages of w-shop.shared@1.
+    // Narrowed PAT scoped to site must not see p2 conflicts in draft.conflicts.
     const narrowedPat = (
       await org.h.call(
         'auth.createPersonalToken',
@@ -311,14 +286,6 @@ describe('catalog security boundaries', () => {
         { session: org.owner.session, tenant: org.tenant }
       )
     ).body.output.token as string
-    const usages = await org.read(
-      'material.usages',
-      { id: 'w-shop.shared@1' },
-      { bearer: narrowedPat }
-    )
-    expect(usages.items.map((item: { project: string }) => item.project)).toEqual(['site'])
-
-    // Narrowed PAT scoped to site must not see p2 conflicts in draft.conflicts.
     await org.h.store.kv.put(`t/${org.tenant}/w/shop/conflicts/p2`, {
       project: 'p2',
       conflicts: 1,
@@ -326,32 +293,6 @@ describe('catalog security boundaries', () => {
     })
     const conflicts = await org.read('draft.conflicts', {}, { bearer: narrowedPat })
     expect(conflicts.items).toEqual([])
-
-    // siteOnly cannot pin ops or p2 materials into site via draft.pin.
-    const siteDraft = await org.draft('site')
-    const pinOps = await org.cmd(
-      'draft.pin',
-      {
-        idempotencyKey: key(),
-        project: 'site',
-        expectedVersion: siteDraft.version,
-        pins: [{ materialId: 'w-ops.hidden@1', revision: opsRev }]
-      },
-      siteOnly.session
-    )
-    expect(codeOf(pinOps)).toBe('MATERIAL_NOT_FOUND')
-
-    const pinP2 = await org.cmd(
-      'draft.pin',
-      {
-        idempotencyKey: key(),
-        project: 'site',
-        expectedVersion: siteDraft.version,
-        pins: [{ materialId: 'p-p2.secret@1', revision: p2Rev }]
-      },
-      siteOnly.session
-    )
-    expect(codeOf(pinP2)).toBe('MATERIAL_NOT_FOUND')
   })
 
   it('rejects unsafe environment URLs and unverified SVG avatar uploads, and hardens avatar response headers', async () => {

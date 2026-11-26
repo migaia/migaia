@@ -2,7 +2,7 @@ import { hashBytes } from '@migaia/part-contract'
 import { afterEach, describe, expect, it } from 'vitest'
 import { StoreKey } from '../src/text.ts'
 import { CONSOLE, PASSWORD } from './identity/harness.ts'
-import { blueprintArtifact, key, NOTE, Org } from './org.ts'
+import { fileChange, key, NOTE, Org } from './org.ts'
 
 /** Fixtures to close after each test. */
 const open: Org[] = []
@@ -82,7 +82,6 @@ describe('command pagination lookahead and token expiry sweeping', () => {
   it('paginates listSessions and listPersonalTokens, sweeps reset/emailChange tokens, and omits phantom cursors', async () => {
     /** Fixture with multiple sessions, PATs, assets, and releases. */
     const org = await openOrg()
-    await org.manifest()
 
     // Create 2 more sessions (total 3 including signup session).
     await org.h.call('auth.login', { email: 'o@x.io', password: PASSWORD })
@@ -144,11 +143,9 @@ describe('command pagination lookahead and token expiry sweeping', () => {
     expect(assetExact.next).toBeUndefined()
 
     // Exact multiple on release.history env branch (2 publishes, limit: 2 -> no next cursor).
-    await org.save('site', [blueprintArtifact('home', null, { tag: 'ui.box@1' })])
+    await org.save('site', [fileChange('pages/home.json', '{"v":1}')])
     await org.ok('release.publish', { project: 'site', env: 'dev', note: NOTE })
-    await org.save('site', [
-      blueprintArtifact('home', (await org.draft('site')).blueprints[0].hash, { tag: 'ui.text@1' })
-    ])
+    await org.save('site', [fileChange('pages/home.json', '{"v":2}')])
     await org.ok('release.publish', { project: 'site', env: 'dev', note: NOTE })
     const relExact = await org.read('release.history', { project: 'site', env: 'dev', limit: 2 })
     expect(relExact.items).toHaveLength(2)

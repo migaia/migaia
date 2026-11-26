@@ -77,7 +77,7 @@ describe('deadlines and cancellation', () => {
       idempotencyKey: key(),
       project: 'site',
       expectedVersion: 0,
-      artifacts: []
+      changes: []
     })
     expect(answer.status).toBe(504)
     expect(codeOf(answer)).toBe('COMMAND_DEADLINE')
@@ -101,7 +101,7 @@ describe('deadlines and cancellation', () => {
           authorization: `Session ${org.owner.session}`
         },
         body: JSON.stringify({
-          input: { idempotencyKey: key(), project: 'site', expectedVersion: 0, artifacts: [] }
+          input: { idempotencyKey: key(), project: 'site', expectedVersion: 0, changes: [] }
         })
       }),
       '10.0.0.1'

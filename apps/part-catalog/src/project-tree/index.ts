@@ -1,7 +1,7 @@
 /**
  * Project and library source tree storage.
  *
- * Stores content-addressed blobs and monotonic revision snapshots under the project's tenant-scoped
+ * Stores content-addressed blobs and monotonic revision records under the project's tenant-scoped
  * key prefix (`<prefix>/tree/...`). Supports incremental `GET /tree?since=<rev>`, optimistic `PUT
  * /tree` with `409 PROJECT_REVISION_CONFLICT`, and revision history listing.
  */
@@ -208,7 +208,7 @@ export class ProjectTreeStore {
       /** Verified SHA-256 content hash. */
       const hash = sha256Bytes(change.bytes)
       if (change.hash !== undefined && change.hash !== hash) {
-        throw new CatalogFailure(Code.snapshotMismatch, {
+        throw new CatalogFailure(Code.contentHashMismatch, {
           extra: { path, expected: change.hash, actual: hash }
         })
       }

@@ -7,9 +7,6 @@ export type IEnvironment = (typeof ENVIRONMENTS)[number]
 /** Write requests allowed per credential per minute. */
 export const WRITE_LIMIT_PER_MINUTE = 60
 
-/** Seconds a `partom remote build` child may run before its process group is killed. */
-export const REMOTE_BUILD_TIMEOUT_MS = 60000
-
 /** Encodes one variable key segment so a value containing `/` never reaches another prefix. */
 function seg(value: string): string {
   return encodeURIComponent(value)
@@ -190,16 +187,14 @@ export function invText(seq: number): string {
 }
 
 /**
- * Keys of one project, built from its prefix `P = t/<T>/w/<W>/p/<P>`. Byte values (snapshots,
- * modules, draft modules) and record values never share a key (the backend shares one key space).
- * Timeline and history keys use inverted sequences so an ascending scan lists the newest first.
+ * Keys of one project, built from its prefix `P = t/<T>/w/<W>/p/<P>`. Byte values and record values
+ * never share a key (the backend shares one key space). Timeline and history keys use inverted
+ * sequences so an ascending scan lists the newest first.
  */
 const ProjectKey = {
   record: (p: string): string => `${p}/project`,
   state: (p: string): string => `${p}/catalog-state`,
   draft: (p: string): string => `${p}/draft`,
-  draftModule: (p: string, file: string): string => `${p}/draft-module/${seg(file)}`,
-  draftModulePrefix: (p: string): string => `${p}/draft-module/`,
   draftLog: (p: string, version: number): string => `${p}/draft-log/${seqText(version)}`,
   content: (p: string, hash: string): string => `${p}/content/${hash}`,
   contentRef: (p: string, hash: string): string => `${p}/content-ref/${hash}`,
@@ -208,18 +203,8 @@ const ProjectKey = {
   saveQueue: (p: string, seq: number): string => `${p}/save-queue/${seqText(seq)}`,
   saveQueuePrefix: (p: string): string => `${p}/save-queue/`,
   label: (p: string, name: string): string => `${p}/label/${seg(name)}`,
-  snapshot: (p: string, hash: string): string => `${p}/snapshot/${hash}`,
-  snapshotMeta: (p: string, hash: string): string => `${p}/snapshot-meta/${hash}`,
-  snapshotMetaPrefix: (p: string): string => `${p}/snapshot-meta/`,
-  sources: (p: string, hash: string): string => `${p}/sources/${hash}`,
-  module: (p: string, file: string): string => `${p}/module/${seg(file)}`,
-  manifest: (p: string, hash: string): string => `${p}/manifest/${hash}`,
-  manifestLatest: (p: string): string => `${p}/manifest-latest`,
   env: (p: string, env: string, seq: number): string => `${p}/env/${env}/${invText(seq)}`,
   envPrefix: (p: string, env: string): string => `${p}/env/${env}/`,
-  refs: (p: string, blueprint: string, layer: string): string =>
-    `${p}/refs/${seg(blueprint)}/${seg(layer)}`,
-  refsPrefix: (p: string): string => `${p}/refs/`,
   asset: (p: string, hash: string): string => `${p}/asset/${hash}`,
   /** Index entry of one byte value stored below a scope prefix (purges find bytes through it). */
   byteIndex: (p: string, key: string): string => `${p}/bytes-index/${seg(key)}`,
@@ -262,8 +247,6 @@ const OrgKey = {
   /** Counter of undeleted project records of one tenant asset (bytes stay while it is above 0). */
   assetHolders: (tenant: string, hash: string): string =>
     `${tenantKey(tenant)}/asset-holders/${hash}`,
-  assetSnapRef: (tenant: string, hash: string): string =>
-    `${tenantKey(tenant)}/asset-snap-ref/${hash}`,
   usage: (tenant: string, id: string, rest: string): string =>
     `${tenantKey(tenant)}/usage/${seg(id)}/${rest}`,
   usagePrefix: (tenant: string, id: string): string => `${tenantKey(tenant)}/usage/${seg(id)}/`,
@@ -309,9 +292,7 @@ export const StoreKey = {
 /** Issue rule ids the catalog reports inside changeset results. */
 export const CatalogRule = {
   patchOp: 'changeset.patch-op',
-  moduleName: 'changeset.module-name',
-  buildTimeout: 'remote.build-timeout',
-  remoteBuild: 'remote.build'
+  moduleName: 'changeset.module-name'
 } as const
 
 /** Fixed messages of the catalog service. */
@@ -324,10 +305,9 @@ export const CatalogText = {
   authRequired: 'a valid credential is required',
   authForbidden: 'the credential does not allow this request',
   rateLimited: 'too many requests; retry later',
-  snapshotRejected: 'the snapshot failed upload validation',
-  snapshotMismatch: (what: string): string => `uploaded content does not match: ${what}`,
-  snapshotUnknown: (hash: string): string => `snapshot ${hash} was never uploaded`,
-  envUnpublished: (env: string): string => `environment ${env} has no published snapshot`,
+  contentHashMismatch: 'uploaded content does not match its declared hash',
+  artifactNotFound: 'build artifact not found',
+  envUnpublished: (env: string): string => `environment ${env} has no published build`,
   requestInvalid: 'invalid request',
   projectRevisionConflict: 'project tree revision conflict; pull and merge before pushing',
   projectDirRequired: 'part.project.json not found in current or parent directories',
@@ -452,7 +432,7 @@ export const OrgText = {
   materialIdInvalid: 'the material id does not carry the scope prefix',
   materialRevisionHidden: 'draft revisions are only visible inside their scope',
   manifestMissing: 'the project has no uploaded descriptor manifest',
-  publishRejected: 'the assembled snapshot is not deliverable',
+  publishRejected: 'the project build is not deliverable',
   ruleLocked: 'the rule is locked or unknown',
   resourceImportRejected: 'the OpenAPI import or its module build failed',
   assetTypeUnsupported: 'the asset type is not accepted',
@@ -485,12 +465,7 @@ export const OrgText = {
   pruneFailed: 'retention cleanup failed',
   purgeFailed: 'project purge failed',
   blobCheckFailed: 'asset byte cleanup failed',
-  /** Snapshot tag of an assembled snapshot. */
-  assembledTag: (seq: number): string => `c${seq}`,
-  /**
-   * Path of a project's byte routes relative to the catalog root, with a trailing `/`;
-   * `draft.runtime` prefixes module addresses with it so clients fetch through one fixed base.
-   */
+  /** Path of a project's byte routes relative to the catalog root, with a trailing `/`. */
   projectPath: (tenant: string, workspace: string, project: string): string =>
     `t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/`,
   /** Address of a published asset. */

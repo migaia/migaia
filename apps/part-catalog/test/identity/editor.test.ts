@@ -103,7 +103,7 @@ describe('editor entry', () => {
       passed(
         await h.call(
           'draft.save',
-          { idempotencyKey: key(), project: 'p1', expectedVersion: 0, artifacts: [] },
+          { idempotencyKey: key(), project: 'p1', expectedVersion: 0, changes: [] },
           { session, tenant, workspace: 'shop', origin: EDITOR }
         )
       )
@@ -239,7 +239,7 @@ describe('editor entry', () => {
       passed(
         await h.call(
           'draft.save',
-          { idempotencyKey: key(), project: 'p1', expectedVersion: 0, artifacts: [] },
+          { idempotencyKey: key(), project: 'p1', expectedVersion: 0, changes: [] },
           opts
         )
       )
@@ -310,7 +310,7 @@ describe('editor entry', () => {
     ).toBe('AUTH_FORBIDDEN')
     expect(
       (
-        await h.request('GET', `/t/${tenant}/w/shop/p/p2/drafts/m/x.js`, undefined, {
+        await h.request('GET', `/t/${tenant}/w/shop/p/p2/tree`, undefined, {
           session,
           origin: null
         })
@@ -348,7 +348,7 @@ describe('editor entry', () => {
       codeOf(
         await h.call(
           'draft.save',
-          { idempotencyKey: key(), project: 'p1', expectedVersion: 0, artifacts: [] },
+          { idempotencyKey: key(), project: 'p1', expectedVersion: 0, changes: [] },
           { ...opts, session: first.session }
         )
       )

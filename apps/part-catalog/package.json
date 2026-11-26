@@ -2,7 +2,7 @@
   "name": "@migaia/part-catalog",
   "version": "0.0.1",
   "private": true,
-  "description": "Local catalog service for part platforms: snapshots, environments, drafts, catalog queries and audit.",
+  "description": "Local catalog service for part platforms: project source trees, isolated builds, environments, drafts, presets, libraries and audit.",
   "license": "MIT",
   "type": "module",
   "scripts": {

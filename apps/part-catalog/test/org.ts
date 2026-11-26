@@ -1,4 +1,3 @@
-import { hashBytes } from '@migaia/part-contract'
 import type { ICommandHandlers } from '../src/commands/context.ts'
 import type { ICatalogKv } from '../src/store.ts'
 import { codeOf, Harness, key, type IAnswer, type ICallOptions } from './identity/harness.ts'
@@ -169,11 +168,11 @@ export class Org {
     return answer.body.output.token as string
   }
 
-  /** Saves a changeset on the draft; returns the output. */
-  async save(project: string, artifacts: readonly unknown[], extra: Record<string, unknown> = {}) {
+  /** Saves file changes on the server-mode working tree draft; returns the output. */
+  async save(project: string, changes: readonly unknown[], extra: Record<string, unknown> = {}) {
     /** Draft version. */
     const version = (await this.draft(project)).version as number
-    return this.ok('draft.save', { project, expectedVersion: version, artifacts, ...extra })
+    return this.ok('draft.save', { project, expectedVersion: version, changes, ...extra })
   }
 
   /** Current draft state. */
@@ -182,84 +181,6 @@ export class Org {
     const answer = await this.cmd('draft.get', { project })
     if (answer.status !== 200) throw new Error(answer.text)
     return answer.body.output.draft
-  }
-
-  /**
-   * Uploads a descriptor manifest for a project (descriptors `ui.box@1` and `ui.text@1` unless
-   * given) as the owner; returns its hash.
-   */
-  async manifest(
-    project = 'site',
-    descriptors: readonly Record<string, unknown>[] = [
-      { kind: 'part', id: 'ui.box@1' },
-      { kind: 'part', id: 'ui.text@1' }
-    ],
-    stores: readonly string[] = []
-  ): Promise<string> {
-    /** File bytes. */
-    const bytes = new TextEncoder().encode(
-      JSON.stringify({
-        format: 1,
-        build: 'test',
-        manifest: {
-          format: 1,
-          build: 'test',
-          definitions: descriptors.map((descriptor) => descriptor.id),
-          renderers: ['dom'],
-          stores
-        },
-        descriptors
-      })
-    )
-    /** Hash. */
-    const hash = await hashBytes(bytes)
-    /** Answer. */
-    const answer = await this.h.request(
-      'PUT',
-      `/t/${this.tenant}/w/shop/p/${project}/manifests/${hash}`,
-      bytes,
-      { session: this.owner.session }
-    )
-    if (answer.status !== 200) throw new Error(answer.text)
-    return hash
-  }
-
-  /** Uploads a snapshot made of `blueprints` (as `partom publish` would); returns its hash. */
-  async snapshot(
-    project: string,
-    blueprints: readonly Record<string, unknown>[],
-    tag = 'v1'
-  ): Promise<string> {
-    /** Snapshot bytes. */
-    const bytes = new TextEncoder().encode(
-      JSON.stringify({
-        lock: {
-          format: 1,
-          project,
-          tag,
-          blueprints: blueprints.map((blueprint) => ({
-            id: blueprint.id,
-            version: 1,
-            hash: 'sha256-' + 'A'.repeat(43)
-          })),
-          definitions: ['ui.box@1'],
-          modules: []
-        },
-        blueprints,
-        descriptors: [{ kind: 'part', id: 'ui.box@1' }]
-      })
-    )
-    /** Hash. */
-    const hash = await hashBytes(bytes)
-    /** Answer. */
-    const answer = await this.h.request(
-      'PUT',
-      `/t/${this.tenant}/w/shop/p/${project}/snapshots/${hash}`,
-      bytes,
-      { session: this.owner.session }
-    )
-    if (answer.status !== 200) throw new Error(answer.text)
-    return hash
   }
 
   /** Keys below a prefix of the tenant. */
@@ -275,18 +196,14 @@ export class Org {
   }
 }
 
-/** A blueprint artifact that creates or replaces blueprint `id` with one node of `tag`. */
-export function blueprintArtifact(
-  id: string,
-  base: string | null,
-  root: Record<string, unknown> = { tag: 'ui.box@1' }
-): Record<string, unknown> {
-  return {
-    kind: 'blueprint',
-    id,
-    base,
-    patch: [{ op: 'add', path: '', value: { id, version: 1, root } }]
-  }
+/** A file write change for `draft.save`. */
+export function fileChange(path: string, content: string): Record<string, unknown> {
+  return { path, content }
+}
+
+/** A file delete change for `draft.save`. */
+export function fileDelete(path: string): Record<string, unknown> {
+  return { path, remove: true }
 }
 
 /**

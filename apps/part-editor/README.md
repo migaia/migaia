@@ -1,6 +1,6 @@
 # apps/part-editor
 
-part 平台的页面编辑器（5174）。浏览器里的页面是一个 part-host 应用：入口只有三条装配语句，界面全部来自 `@migaia/part-plugin-workbench` 的部件与片段，以及应用自带的三个蓝图（`workbench`、`editor`、`editor-empty`）。服务端只做静态页面、会话 Cookie、命令转发和素材签名地址，不写业务规则。
+part 平台的页面编辑器（5174）。浏览器界面是由天枢生成器根据 `metadata/` 目录下的页面与单元元数据生成的 React 应用，复用 `@migaia/part-plugin-studio` 与 `@migaia/part-plugin-shadcn` 的部件。服务端只做静态页面、会话 Cookie、命令转发、开发服务器代理和素材签名地址，不写业务规则。
 
 ## 运行
 

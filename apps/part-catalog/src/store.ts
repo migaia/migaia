@@ -232,8 +232,7 @@ export class CatalogStore {
 
 /**
  * Writes a byte value that belongs to a scope (project or material owner scope) together with its
- * index record, so purging the scope can delete every byte value below it, including uploaded
- * modules no snapshot names.
+ * index record, so purging the scope can delete every byte value below it.
  */
 export async function putScopedBytes(
   kv: ICatalogKv,
