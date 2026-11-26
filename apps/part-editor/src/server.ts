@@ -3,10 +3,13 @@
  * command forwarding and signed asset addresses. Without a valid session every answer (except `POST
  * /launch` and `/a/<token>`) is the same 404 page. Identity decides validity on every request.
  */
+import { watch, type FSWatcher } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { IEditorBinding } from '@migaia/part-contract/commands'
 import { AssetSigner, expiryOf } from './asset-url.ts'
+import { CatalogWorkspaceManager } from './catalog-workspace.ts'
+import { generateStudioMetadata } from './codegen-studio.ts'
 import { compileEditorStylesheet } from './compile-css.ts'
 import { CatalogLink, isForwardable, originAllowed, type ICatalogAnswer } from './forward.ts'
 import { notFound } from './not-found.ts'
@@ -35,6 +38,8 @@ export type IEditorServerOptions = {
   readonly appClient: string
   /** Optional Vite codegen dev-server URL proxied for `/__part/*` and live preview. */
   readonly devServer?: string
+  /** Watch editor metadata/client sources and rebuild bundle + CSS on change (`--dev`). */
+  readonly dev?: boolean
 }
 
 /** Valid session of a request: its id and the `auth.me` answer. */
@@ -122,10 +127,16 @@ export class EditorServer {
   readonly #signer: AssetSigner
   /** Normalized optional Vite codegen dev-server origin. */
   readonly #devServer: string | undefined
+  /** Server-mode catalog workspace materializer & live preview bundler (when no `--dev-server`). */
+  readonly #workspaces: CatalogWorkspaceManager
   /** Built page module. */
   #bundle: Blob | undefined
   /** Compiled Tailwind v4 + shadcn theme stylesheet served at `/app.css`. */
   #stylesheet = ''
+  /** Active `--dev` filesystem watchers. */
+  readonly #watchers: FSWatcher[] = []
+  /** Debounce timer for `--dev` rebuilds. */
+  #rebuildTimer: ReturnType<typeof setTimeout> | undefined
   /** Running server. */
   #server: ReturnType<typeof Bun.serve> | undefined
 
@@ -135,20 +146,49 @@ export class EditorServer {
     this.#catalog = new CatalogLink(options.service, options.appClient)
     this.#signer = new AssetSigner(options.appClient)
     this.#devServer = options.devServer?.replace(/\/$/, '')
+    this.#workspaces = new CatalogWorkspaceManager(this.#catalog, dirname(SERVER_DIR))
   }
 
-  /** Builds the page bundle from `src/client/main.tsx` and listens; returns the page URL. */
-  async start(port: number): Promise<string> {
+  /** Rebuilds the editor JS bundle and Tailwind v4 CSS stylesheet. */
+  async #buildClientAssets(): Promise<void> {
     /** Bundler result. */
     const result = await Bun.build({
       entrypoints: [join(SERVER_DIR, 'client', 'main.tsx')],
       target: 'browser',
       format: 'esm',
-      define: { 'process.env.NODE_ENV': '"production"' }
+      define: { 'process.env.NODE_ENV': this.#options.dev ? '"development"' : '"production"' }
     })
     if (!result.success) throw new AggregateError(result.logs, BUNDLE_FAILED)
     this.#bundle = result.outputs[0]
     this.#stylesheet = await compileEditorStylesheet(dirname(SERVER_DIR))
+  }
+
+  /** Starts debounced `--dev` file watchers over editor metadata and client sources. */
+  #startDevWatchers(): void {
+    const editorRoot = dirname(SERVER_DIR)
+    const dirs = [join(editorRoot, 'metadata'), join(SERVER_DIR, 'client')]
+    for (const dir of dirs) {
+      try {
+        const w = watch(dir, { recursive: true }, () => {
+          if (this.#rebuildTimer !== undefined) clearTimeout(this.#rebuildTimer)
+          this.#rebuildTimer = setTimeout(() => {
+            this.#rebuildTimer = undefined
+            void generateStudioMetadata()
+              .then(() => this.#buildClientAssets())
+              .catch(() => undefined)
+          }, 150)
+        })
+        this.#watchers.push(w)
+      } catch {
+        // Ignore watch errors on unsupported filesystems.
+      }
+    }
+  }
+
+  /** Builds the page bundle from `src/client/main.tsx` and listens; returns the page URL. */
+  async start(port: number): Promise<string> {
+    await this.#buildClientAssets()
+    if (this.#options.dev) this.#startDevWatchers()
     this.#server = Bun.serve({
       hostname: '127.0.0.1',
       port,
@@ -157,8 +197,15 @@ export class EditorServer {
     return `http://127.0.0.1:${this.#server.port}/`
   }
 
-  /** Stops listening. */
+  /** Stops listening and disposes materialized workspaces and `--dev` watchers. */
   async stop(): Promise<void> {
+    if (this.#rebuildTimer !== undefined) {
+      clearTimeout(this.#rebuildTimer)
+      this.#rebuildTimer = undefined
+    }
+    for (const w of this.#watchers) w.close()
+    this.#watchers.length = 0
+    this.#workspaces.dispose()
     await this.#server?.stop(true)
   }
 
@@ -196,11 +243,28 @@ export class EditorServer {
     if (path.startsWith(`${API_PREFIX}/`))
       return this.#api(request, path.slice(API_PREFIX.length), session, address)
     if (this.#devServer !== undefined) return this.#proxyDevServer(request, url)
+    if (path.startsWith('/__part/')) {
+      if (
+        request.method !== 'GET' &&
+        request.method !== 'HEAD' &&
+        !originAllowed(request, this.#options.editorOrigin)
+      )
+        return notFound()
+      return this.#workspaces.handlePartRequest(request, url, session.binding, session.id, address)
+    }
     if (
       (path === PREVIEW_PREFIX || path.startsWith(`${PREVIEW_PREFIX}/`)) &&
       request.method === 'GET'
-    )
+    ) {
+      const livePreview = await this.#workspaces.handlePreview(
+        url,
+        session.binding,
+        session.id,
+        address
+      )
+      if (livePreview !== null) return livePreview
       return this.#proxyCatalogPreview(url, session, address)
+    }
     return notFound()
   }
 

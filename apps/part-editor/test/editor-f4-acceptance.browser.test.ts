@@ -478,7 +478,9 @@ describe('apps/part-editor real-Chromium comprehensive UI acceptance', () => {
       const rightW = asides[asides.length - 1]?.getBoundingClientRect().width ?? 0
       const headerH = header?.getBoundingClientRect().height ?? 0
       const toolbarButtons = [
-        ...(header?.querySelectorAll('button:not([role="switch"]), a, [role="combobox"]') ?? [])
+        ...(header?.querySelectorAll(
+          'button:not([role="switch"]):not(.ts-seg-ctl button), .ts-seg-ctl, a, [role="combobox"]'
+        ) ?? [])
       ]
       const minToolbarControlH = toolbarButtons.reduce((min, el) => {
         const h = el.getBoundingClientRect().height

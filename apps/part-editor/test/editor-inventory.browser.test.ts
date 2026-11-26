@@ -363,7 +363,10 @@ async function measureButtonContrast(page: Page, selector: string): Promise<numb
   }, selector)
 }
 
-/** Mechanical audit: visible inputs have `<label>` and whole-viewport primary count `<= 1`. */
+/**
+ * Mechanical audit: labels, single primary, control radius tokens, zero overflow/unnecessary
+ * scroll.
+ */
 async function assertInventoryMechanics(page: Page, locale: 'zh' | 'en'): Promise<void> {
   const report = await page.evaluate(() => {
     const inputs = [
@@ -382,12 +385,29 @@ async function assertInventoryMechanics(page: Page, locale: 'zh' | 'en'): Promis
     const primaryCount = document.querySelectorAll(
       '.ts-btn-primary, button[data-variant="default"], a[data-variant="default"]'
     ).length
-    const overflow = document.documentElement.scrollWidth - window.innerWidth
-    return { unlabeled, primaryCount, overflow }
+    const allowed = new Set(['0px', '4px', '6px', '8px', '9999px'])
+    const badRadii: string[] = []
+    for (const ctrl of document.querySelectorAll(
+      'button:not([role="combobox"]):not([role="switch"]), [role="tab"]'
+    )) {
+      const rect = ctrl.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) continue
+      const r = getComputedStyle(ctrl).borderRadius
+      if (!allowed.has(r)) {
+        badRadii.push(
+          `${ctrl.getAttribute('data-testid') || ctrl.textContent?.trim() || ctrl.tagName}:${r}`
+        )
+      }
+    }
+    const overflowX = document.documentElement.scrollWidth - window.innerWidth
+    const overflowY = document.documentElement.scrollHeight - window.innerHeight
+    return { unlabeled, primaryCount, overflowX, overflowY, badRadii }
   })
   expect(report.unlabeled).toEqual([])
   expect(report.primaryCount).toBeLessThanOrEqual(1)
-  expect(report.overflow).toBeLessThanOrEqual(1)
+  expect(report.overflowX).toBeLessThanOrEqual(1)
+  expect(report.overflowY).toBeLessThanOrEqual(1)
+  expect(report.badRadii).toEqual([])
   if (locale === 'zh') {
     const bodyText = (await page.locator('body').textContent()) ?? ''
     expect(bodyText).not.toContain('part studio')
@@ -434,16 +454,23 @@ describe('apps/part-editor Addendum 9 complete inventory audit', () => {
         devState.mode = 'populated'
         await switchThemeLocale(page, theme, locale)
         await assertInventoryMechanics(page, locale)
-        /** Verify primary & outline button contrast ratio >= 4.5:1 in default and hover states. */
-        const primarySel = 'header a[data-variant="default"], header button[data-variant="default"]'
+        /**
+         * Verify outline button contrast ratio >= 4.5:1 in default and hover states (no primary on
+         * E-01).
+         */
         const outlineSel = 'header button[data-variant="outline"]:not([disabled])'
-        expect(await measureButtonContrast(page, primarySel)).toBeGreaterThanOrEqual(4.5)
-        await page.locator(primarySel).first().hover()
-        expect(await measureButtonContrast(page, primarySel)).toBeGreaterThanOrEqual(4.5)
         expect(await measureButtonContrast(page, outlineSel)).toBeGreaterThanOrEqual(4.5)
         await page.locator(outlineSel).first().hover()
         expect(await measureButtonContrast(page, outlineSel)).toBeGreaterThanOrEqual(4.5)
         await page.mouse.move(0, 0)
+        /**
+         * Verify top-bar crumbs show display title (never raw tenant id) and segmented controls
+         * exist.
+         */
+        const crumbText = (await page.getByTestId('target-switch').textContent()) ?? ''
+        expect(crumbText).toContain('Product Admin')
+        expect(await page.getByTestId('seg-mode').isVisible()).toBe(true)
+        expect(await page.getByTestId('seg-snap').isVisible()).toBe(true)
         await maybeShot(page, `report-26-editor-screen-${theme}-${locale}.png`)
 
         /** ED-02 Data / Asset Picker panel. */

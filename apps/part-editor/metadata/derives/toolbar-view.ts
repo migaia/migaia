@@ -30,11 +30,19 @@ export function computeToolbarView(stores: {
   const knownProjects = project.projects.length > 0 ? project.projects : (project.state?.projects ?? [])
   /** Summary descriptor for the active opened project. */
   const activeProject = knownProjects.find((p) => p.id === projectId)
+  /** Human-readable project display title (never exposes a raw tenant id). */
+  const fallbackName = projectId.includes('/') ? (projectId.split('/').pop() ?? projectId) : projectId
+  const projectTitle = activeProject?.title || project.state?.title || fallbackName
+  /** True when the opened project is read-only (e.g. Demo tenant viewer). */
+  const readOnly = Boolean(project.state?.readOnly || activeProject?.readOnly)
   /** Select options for the open-project switcher (`data-testid="target-switch"`). */
   const projectOptions: ISelectOption[] =
     knownProjects.length > 0
-      ? knownProjects.map((p) => ({ value: p.id, label: p.isStudio ? `${p.id} (self)` : p.id }))
-      : [{ value: projectId, label: projectId }]
+      ? knownProjects.map((p) => ({
+          value: p.id,
+          label: p.isStudio ? `${p.title || p.project} (self)` : p.title || p.project
+        }))
+      : [{ value: projectId, label: projectTitle }]
 
   /** Base URL for opening the project standalone; never falls back to `'/'` (prevents studio self-embedding). */
   const baseUrl =
@@ -76,10 +84,12 @@ export function computeToolbarView(stores: {
 
   return {
     projectId,
+    projectTitle,
+    readOnly,
     projectOptions,
     pageId: draft.page?.id ?? '',
-    undoDisabled: draft.past.length === 0,
-    redoDisabled: draft.future.length === 0,
+    undoDisabled: readOnly || draft.past.length === 0,
+    redoDisabled: readOnly || draft.future.length === 0,
     units: project.state?.units ?? [],
     previewUrl,
     openUrl: baseUrl,

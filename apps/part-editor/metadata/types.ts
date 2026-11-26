@@ -103,6 +103,7 @@ export type IProjectSummary = {
   readonly title: string
   readonly isStudio: boolean
   readonly previewUrl: string
+  readonly readOnly?: boolean
 }
 
 /** Response payload of `GET /__part/projects`. */
@@ -114,6 +115,8 @@ export type IProjectsResponse = {
 /** Full state snapshot returned by `/__part/state`. */
 export type IState = {
   readonly project?: string
+  readonly title?: string
+  readonly readOnly?: boolean
   readonly previewUrl?: string
   readonly projects?: readonly IProjectSummary[]
   readonly error?: string

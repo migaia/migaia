@@ -1,7 +1,7 @@
 /**
  * Single versioned preset block card (`PresetBlockCard`) used by `StudioPresetBlockForm`.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@migaia/part-plugin-shadcn/ui/card'
@@ -32,6 +32,10 @@ export function PresetBlockCard(props: IPresetBlockCardProps) {
   const [text, setText] = useState(serialized)
   /** Validation error displayed when edited JSON is invalid. */
   const [error, setError] = useState('')
+  /** Unique error element id wired via `aria-describedby`. */
+  const errorId = useId()
+  /** Textarea ref focused on validation failure. */
+  const inputRef = useRef<HTMLTextAreaElement | null>(null)
 
   useEffect(() => {
     setText(serialized)
@@ -51,26 +55,36 @@ export function PresetBlockCard(props: IPresetBlockCardProps) {
           v{String(props.block?.version ?? '1.0.0')}
         </Badge>
       </CardHeader>
-      <CardContent className="flex flex-col gap-1.5 px-3 py-0">
+      <CardContent className="flex flex-col gap-2 px-3 py-0">
         <p className="text-[11px] text-muted-foreground">{meta.summary}</p>
         <Textarea
+          ref={inputRef}
           data-testid={`preset-block-input-${props.blockKey}`}
           value={text}
           rows={4}
-          onChange={(e) => setText(e.target.value)}
-          className="font-mono text-[11px] leading-snug"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          onChange={(e) => {
+            setText(e.target.value)
+            if (error) setError('')
+          }}
+          className={`font-mono text-[11px] leading-snug ${error ? 'border-destructive focus-visible:ring-destructive/25' : ''}`}
         />
-        <div className="flex items-center justify-between gap-2">
-          <span role="alert" className="truncate font-mono text-[11px] text-destructive">
+        {error ? (
+          <p id={errorId} className="font-mono text-[11px] text-destructive">
             {error}
-          </span>
+          </p>
+        ) : null}
+        <div className="flex items-center justify-end gap-2">
           <Button
             size="default"
             variant="outline"
+            className="rounded-[6px]"
             onClick={() => {
               const parsed = safeParseJson(text)
               if (!parsed.ok || typeof parsed.value !== 'object' || parsed.value === null || Array.isArray(parsed.value)) {
                 setError(parsed.ok ? (zh ? '配置块必须为 JSON 对象' : 'Block must be a JSON object') : parsed.error)
+                inputRef.current?.focus()
                 return
               }
               setError('')

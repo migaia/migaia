@@ -471,8 +471,8 @@ describe('apps/part-editor real-Chromium acceptance', () => {
     const previewFrame = page.frameLocator('iframe[title="Live preview"]')
     const accordionBtn = previewFrame.getByTestId('local-accordion')
     await accordionBtn.waitFor({ state: 'visible', timeout: 10000 })
-    /** Toggle `Select` mode off so pointer events reach the live preview iframe directly. */
-    await page.getByLabel(/Select|选择模式/).click()
+    /** Switch to `Drag` mode so pointer events reach the live preview iframe directly. */
+    await page.getByRole('button', { name: /^(Drag|拖放)$/ }).click()
     await accordionBtn.click()
     expect(await accordionBtn.getAttribute('data-open')).toBe('true')
     /** Trigger a prop edit via `/__part/page/home` to fire immediate codegen + Vite HMR. */

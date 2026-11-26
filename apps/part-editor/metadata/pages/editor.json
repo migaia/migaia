@@ -14,226 +14,59 @@
     "children": [
       {
         "id": "toolbar",
-        "part": "studio:toolbar",
+        "part": "studio:editor-bar",
+        "bind": {
+          "projectId": { "derive": "toolbar-view", "select": "projectId" },
+          "projectTitle": { "derive": "toolbar-view", "select": "projectTitle" },
+          "pageId": { "derive": "toolbar-view", "select": "pageId" },
+          "readOnly": { "derive": "toolbar-view", "select": "readOnly" },
+          "projectOptions": { "derive": "toolbar-view", "select": "projectOptions" },
+          "selectMode": { "store": "ui", "select": "selectMode" },
+          "showGrid": { "store": "ui", "select": "showGrid" },
+          "undoDisabled": { "derive": "toolbar-view", "select": "undoDisabled" },
+          "redoDisabled": { "derive": "toolbar-view", "select": "redoDisabled" },
+          "openUrl": { "derive": "toolbar-view", "select": "openUrl" },
+          "themeMode": { "store": "ui", "select": "themeMode" },
+          "themeOptions": { "derive": "toolbar-view", "select": "themeOptions" },
+          "locale": { "store": "ui", "select": "locale" },
+          "statusPhase": { "derive": "toolbar-view", "select": "statusPhase" },
+          "statusDetail": { "derive": "toolbar-view", "select": "statusDetail" },
+          "lastWriteMs": { "derive": "toolbar-view", "select": "lastWriteMs" },
+          "paintMs": { "derive": "toolbar-view", "select": "paintMs" },
+          "errorText": { "derive": "toolbar-view", "select": "errorText" }
+        },
+        "on": {
+          "switchTarget": "switch-target",
+          "selectModeChange": {
+            "steps": [
+              { "set": { "store": "ui", "select": "selectMode" }, "value": { "$event": true } }
+            ]
+          },
+          "showGridChange": {
+            "steps": [
+              { "set": { "store": "ui", "select": "showGrid" }, "value": { "$event": true } }
+            ]
+          },
+          "undo": "undo",
+          "redo": "redo",
+          "reload": "reload-frame",
+          "themeChange": "set-theme",
+          "localeChange": {
+            "steps": [
+              { "locale": { "$event": true } },
+              { "effect": "set-locale" }
+            ]
+          }
+        },
         "children": [
-          {
-            "id": "brand-title",
-            "part": "shadcn:text",
-            "props": {
-              "text": { "$t": "studio:brand" },
-              "variant": "brand"
-            }
-          },
-          {
-            "id": "target-switch",
-            "part": "shadcn:select",
-            "className": "h-8 w-44 text-xs",
-            "data": { "testid": "target-switch" },
-            "props": {
-              "size": "default",
-              "placeholder": { "$t": "studio:openProjectPlaceholder" }
-            },
-            "bind": {
-              "value": { "derive": "toolbar-view", "select": "projectId" },
-              "options": { "derive": "toolbar-view", "select": "projectOptions" }
-            },
-            "on": {
-              "change": "switch-target"
-            }
-          },
-          {
-            "id": "page-name",
-            "part": "shadcn:text",
-            "className": "shrink-0 whitespace-nowrap",
-            "props": {
-              "prefix": { "$t": "studio:pagePrefix" },
-              "variant": "mono"
-            },
-            "bind": {
-              "text": { "derive": "toolbar-view", "select": "pageId" }
-            }
-          },
-          {
-            "id": "select-toggle",
-            "part": "shadcn:switch",
-            "props": {
-              "label": { "$t": "studio:selectMode" },
-              "size": "sm"
-            },
-            "bind": {
-              "checked": { "store": "ui", "select": "selectMode" }
-            },
-            "on": {
-              "change": {
-                "steps": [
-                  {
-                    "set": { "store": "ui", "select": "selectMode" },
-                    "value": { "$event": true }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "grid-toggle",
-            "part": "shadcn:switch",
-            "props": {
-              "label": { "$t": "studio:gridLabel" },
-              "size": "sm"
-            },
-            "bind": {
-              "checked": { "store": "ui", "select": "showGrid" }
-            },
-            "on": {
-              "change": {
-                "steps": [
-                  {
-                    "set": { "store": "ui", "select": "showGrid" },
-                    "value": { "$event": true }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "alt-hint",
-            "part": "shadcn:text",
-            "className": "hidden 2xl:inline text-[11px]",
-            "props": {
-              "text": { "$t": "studio:altHint" },
-              "variant": "muted"
-            }
-          },
-          {
-            "id": "undo-btn",
-            "part": "shadcn:button",
-            "props": {
-              "label": { "$t": "studio:undo" },
-              "variant": "outline",
-              "size": "default"
-            },
-            "bind": {
-              "disabled": { "derive": "toolbar-view", "select": "undoDisabled" }
-            },
-            "on": {
-              "press": "undo"
-            }
-          },
-          {
-            "id": "redo-btn",
-            "part": "shadcn:button",
-            "props": {
-              "label": { "$t": "studio:redo" },
-              "variant": "outline",
-              "size": "default"
-            },
-            "bind": {
-              "disabled": { "derive": "toolbar-view", "select": "redoDisabled" }
-            },
-            "on": {
-              "press": "redo"
-            }
-          },
-          {
-            "id": "reload-btn",
-            "part": "shadcn:button",
-            "props": {
-              "label": { "$t": "studio:reload" },
-              "variant": "outline",
-              "size": "default"
-            },
-            "on": {
-              "press": "reload-frame"
-            }
-          },
-          {
-            "id": "open-app-btn",
-            "part": "shadcn:button",
-            "props": {
-              "label": { "$t": "studio:openApp" },
-              "variant": "default",
-              "size": "default"
-            },
-            "bind": {
-              "href": { "derive": "toolbar-view", "select": "openUrl" }
-            }
-          },
           {
             "id": "nav-presets-link",
             "part": "router:link",
-            "className": "inline-flex h-8 shrink-0 items-center rounded-md border border-border px-3 text-xs font-medium hover:bg-accent",
+            "className": "inline-flex h-8 shrink-0 items-center rounded-[6px] border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-secondary",
             "props": {
               "to": "/presets",
               "label": { "$t": "studio:presetsNav" },
               "testId": "nav-studio-presets"
-            }
-          },
-          {
-            "id": "theme-select",
-            "part": "shadcn:select",
-            "className": "h-8 w-24 text-xs",
-            "data": { "testid": "theme-select" },
-            "props": {
-              "size": "default"
-            },
-            "bind": {
-              "value": { "store": "ui", "select": "themeMode" },
-              "options": { "derive": "toolbar-view", "select": "themeOptions" }
-            },
-            "on": {
-              "change": "set-theme"
-            }
-          },
-          {
-            "id": "locale-select",
-            "part": "shadcn:select",
-            "className": "h-8 w-16 text-xs",
-            "data": { "testid": "locale-select" },
-            "props": {
-              "size": "default",
-              "options": [
-                { "value": "en", "label": "EN" },
-                { "value": "zh", "label": "中文" }
-              ]
-            },
-            "bind": {
-              "value": { "store": "ui", "select": "locale" }
-            },
-            "on": {
-              "change": {
-                "steps": [
-                  { "locale": { "$event": true } },
-                  { "effect": "set-locale" }
-                ]
-              }
-            }
-          },
-          {
-            "id": "error-banner",
-            "part": "shadcn:text",
-            "className": "max-w-[260px] truncate",
-            "props": {
-              "variant": "error"
-            },
-            "bind": {
-              "text": { "derive": "toolbar-view", "select": "errorText" }
-            }
-          },
-          {
-            "id": "write-status",
-            "part": "studio:status-badge",
-            "props": {
-              "idleLabel": { "$t": "studio:statusIdle" },
-              "pendingLabel": { "$t": "studio:statusPending" },
-              "savingLabel": { "$t": "studio:statusSaving" },
-              "savedLabel": { "$t": "studio:statusSaved" },
-              "errorLabel": { "$t": "studio:statusError" }
-            },
-            "bind": {
-              "phase": { "derive": "toolbar-view", "select": "statusPhase" },
-              "detail": { "derive": "toolbar-view", "select": "statusDetail" },
-              "lastWriteMs": { "derive": "toolbar-view", "select": "lastWriteMs" },
-              "paintMs": { "derive": "toolbar-view", "select": "paintMs" }
             }
           }
         ]
@@ -445,6 +278,28 @@
             "props": { "gap": "3" },
             "when": { "$eq": [{ "store": "ui", "select": "tab" }, "inspect"] },
             "children": [
+              {
+                "id": "readonly-notice",
+                "part": "shadcn:text",
+                "data": { "testid": "editor-readonly-hint" },
+                "className": "rounded-[6px] border border-border bg-muted/40 p-2.5 text-xs text-muted-foreground",
+                "when": { "derive": "toolbar-view", "select": "readOnly" },
+                "props": {
+                  "text": { "$t": "studio:readOnlyHint" },
+                  "variant": "muted"
+                }
+              },
+              {
+                "id": "empty-selection-hint",
+                "part": "shadcn:text",
+                "data": { "testid": "empty-selection-hint" },
+                "className": "rounded-[6px] border border-dashed border-border p-4 text-xs text-muted-foreground",
+                "when": { "$not": { "derive": "selection", "select": "hasSelection" } },
+                "props": {
+                  "text": { "$t": "studio:emptySelectionHint" },
+                  "variant": "muted"
+                }
+              },
               {
                 "id": "inspect-header",
                 "part": "shadcn:stack",
@@ -773,6 +628,7 @@
                 "id": "theme-tokens-section",
                 "part": "shadcn:section",
                 "props": { "title": { "$t": "studio:sectionThemeTokens" } },
+                "when": { "derive": "selection", "select": "hasSelection" },
                 "children": [
                   {
                     "id": "theme-token-editor",

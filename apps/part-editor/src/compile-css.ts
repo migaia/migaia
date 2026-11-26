@@ -10,8 +10,11 @@ import { dirname, extname, join, resolve } from 'node:path'
 /** Allowed source extensions scanned for Tailwind utility candidates. */
 const SCAN_EXTENSIONS = new Set(['.ts', '.tsx', '.json', '.html'])
 
-/** Candidate token pattern matching Tailwind v4 utility classes. */
-const TOKEN_PATTERN = /[A-Za-z0-9_:/.[\]()%!-]+/g
+/**
+ * Candidate token pattern matching Tailwind v4 utility classes (including `[&_...]` child
+ * selectors).
+ */
+const TOKEN_PATTERN = /[A-Za-z0-9_:/.[\]()%&!-]+/g
 
 /** Minimal structural shape of Tailwind v4's `compile` module API. */
 type ITailwindCompileModule = {
@@ -80,8 +83,11 @@ function resolveStylesheet(
   }
 }
 
-/** Compiles `@migaia/part-plugin-shadcn/theme.css` plus editor utility classes to CSS text. */
-export async function compileEditorStylesheet(editorDir: string): Promise<string> {
+/** Compiles `@migaia/part-plugin-shadcn/theme.css` plus utility classes from `extraRoots`. */
+export async function compileEditorStylesheet(
+  editorDir: string,
+  extraRoots: readonly string[] = []
+): Promise<string> {
   /** Require anchored at `apps/part-editor` to locate `@migaia/part-plugin-shadcn`. */
   const localRequire = createRequire(join(editorDir, 'package.json'))
   /** Package manifest path of `@migaia/part-plugin-shadcn`. */
@@ -103,11 +109,13 @@ export async function compileEditorStylesheet(editorDir: string): Promise<string
     base: dirname(themeCssPath),
     loadStylesheet: async (id, base) => resolveStylesheet(id, base, shadcnRequire)
   })
-  /** All utility class candidates scanned from studio metadata and shadcn components. */
+  /** All utility class candidates scanned from studio metadata, shadcn, and any extra project roots. */
   const candidates = collectCandidates([
     join(editorDir, 'metadata'),
     join(shadcnRoot, 'src', 'ui'),
-    join(shadcnRoot, 'src', 'parts')
+    join(shadcnRoot, 'src', 'parts'),
+    join(shadcnRoot, 'src', 'tianshu'),
+    ...extraRoots
   ])
   return compiler.build(candidates)
 }

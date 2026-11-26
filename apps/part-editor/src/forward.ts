@@ -181,4 +181,71 @@ export class CatalogLink {
   async asset(path: string, session: string): Promise<Response> {
     return fetch(`${this.#service}${path}`, { headers: this.#userHeaders(session, '') })
   }
+
+  /** Reads `GET /t/:t/w/:w/p/:p/tree` for a project scope on behalf of a session. */
+  async treeRead(
+    scope: { readonly tenant: string; readonly workspace: string; readonly project: string },
+    session: string,
+    address: string
+  ): Promise<ICatalogAnswer> {
+    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/tree`
+    return decode(
+      await fetch(`${this.#service}${path}`, {
+        method: 'GET',
+        headers: this.#userHeaders(session, address)
+      })
+    )
+  }
+
+  /** Reads raw blob bytes from `GET /t/:t/w/:w/p/:p/tree/blobs/:hash`. */
+  async treeBlob(
+    scope: { readonly tenant: string; readonly workspace: string; readonly project: string },
+    hash: string,
+    session: string,
+    address: string
+  ): Promise<Uint8Array | undefined> {
+    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/tree/blobs/${encodeURIComponent(hash)}`
+    const res = await fetch(`${this.#service}${path}`, {
+      method: 'GET',
+      headers: this.#userHeaders(session, address)
+    }).catch(() => undefined)
+    if (res === undefined || !res.ok) return undefined
+    return new Uint8Array(await res.arrayBuffer())
+  }
+
+  /** Pushes UTF-8 file changes via `PUT /t/:t/w/:w/p/:p/tree`. */
+  async treePush(
+    scope: { readonly tenant: string; readonly workspace: string; readonly project: string },
+    payload: {
+      readonly base: number
+      readonly changes: readonly { readonly path: string; readonly content: string }[]
+      readonly deletes?: readonly string[]
+    },
+    session: string,
+    address: string
+  ): Promise<ICatalogAnswer> {
+    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/tree`
+    return decode(
+      await fetch(`${this.#service}${path}`, {
+        method: 'PUT',
+        headers: { ...this.#userHeaders(session, address), 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+    )
+  }
+
+  /** Lists permitted workspace commands via `GET /t/:t/w/:w/commands`. */
+  async workspaceCommands(
+    scope: { readonly tenant: string; readonly workspace: string },
+    session: string,
+    address: string
+  ): Promise<ICatalogAnswer> {
+    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/commands`
+    return decode(
+      await fetch(`${this.#service}${path}`, {
+        method: 'GET',
+        headers: this.#userHeaders(session, address)
+      })
+    )
+  }
 }

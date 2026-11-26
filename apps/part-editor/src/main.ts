@@ -21,6 +21,8 @@ async function main(argv: readonly string[]): Promise<number> {
   const editorOrigin = flag(argv, '--editor-origin')
   /** Optional Vite codegen dev-server URL proxied for `/__part/*` and preview iframe. */
   const devServer = flag(argv, '--dev-server')
+  /** Whether `--dev` live rebuild watchers are enabled. */
+  const dev = argv.includes('--dev')
   if (argv[0] !== 'serve' || service === undefined || editorOrigin === undefined) {
     console.error(USAGE)
     return 2
@@ -30,7 +32,8 @@ async function main(argv: readonly string[]): Promise<number> {
     service,
     editorOrigin: editorOrigin.replace(/\/$/, ''),
     appClient: readAppClient(flag(argv, '--app-client-file')),
-    ...(devServer === undefined ? {} : { devServer: devServer.replace(/\/$/, '') })
+    ...(devServer === undefined ? {} : { devServer: devServer.replace(/\/$/, '') }),
+    ...(dev ? { dev: true } : {})
   }).start(Number(flag(argv, '--port') ?? 0))
   console.log(JSON.stringify({ url }))
   return 0
