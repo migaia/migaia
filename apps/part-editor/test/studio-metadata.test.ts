@@ -47,7 +47,7 @@ describe('apps/part-editor self-hosted Tianshu Studio metadata (100% metadata-dr
     const mainSource = readFileSync(join(EDITOR_SRC_ROOT, 'client', 'main.tsx'), 'utf8')
     expect(mainSource).toContain("from '../generated/app.tsx'")
     expect(mainSource).toContain('createRoot(')
-    expect(mainSource).toContain('<App />')
+    expect(mainSource).toMatch(/<App\b/)
     expect(mainSource).not.toContain('document.createElement(')
     expect(mainSource).not.toMatch(/<(div|main|section|form|button|input|table|h1|h2|p)\b/)
   })

@@ -1,85 +1,203 @@
 import { defineResource } from '@migaia/part-host'
 
+/** Catalog command names that require an `idempotencyKey` inside `{ input }`. */
+const IDEMPOTENT_COMMANDS: ReadonlySet<string> = new Set([
+  'org.createTenant',
+  'org.renameTenant',
+  'org.invite',
+  'org.acceptInvite',
+  'org.createWorkspace',
+  'org.createProject',
+  'org.updateProject',
+  'material.create',
+  'draft.save',
+  'release.publish',
+  'release.promote',
+  'release.rollback'
+])
+
+/** Extracts `/t/:tenant/w/:workspace/p/:project` coordinates from `window.location.pathname`. */
+function routeCoords(): {
+  readonly tenant?: string
+  readonly workspace?: string
+  readonly project?: string
+} {
+  /** Browser pathname when running in a browser context. */
+  const pathname = typeof globalThis.location === 'object' ? globalThis.location.pathname : ''
+  /** Route segment match. */
+  const match = /^\/t\/([^/]+)(?:\/w\/([^/]+)(?:\/p\/([^/]+))?)?/.exec(pathname)
+  if (match === null) return {}
+  return {
+    ...(match[1] ? { tenant: decodeURIComponent(match[1]) } : {}),
+    ...(match[2] ? { workspace: decodeURIComponent(match[2]) } : {}),
+    ...(match[3] ? { project: decodeURIComponent(match[3]) } : {})
+  }
+}
+
 /** Shared JSON POST helper targeting the stateless console `/api` relay. */
 async function postCommand(
   path: string,
   payload: Readonly<Record<string, unknown>>
 ): Promise<unknown> {
+  /** Match `/cmd/<name>` routes that expect an `{ input }` envelope. */
+  const cmdMatch = /\/cmd\/([^/]+)$/.exec(path)
+  /** Request body formatted for command exits vs REST delivery endpoints. */
+  let body: Record<string, unknown>
+  if (cmdMatch !== null) {
+    /** Extracted catalog command name. */
+    const cmdName = cmdMatch[1] ?? ''
+    /** Command input payload with automatic idempotencyKey for write commands. */
+    const input =
+      IDEMPOTENT_COMMANDS.has(cmdName) && payload.idempotencyKey === undefined
+        ? { idempotencyKey: crypto.randomUUID(), ...payload }
+        : payload
+    body = { input }
+  } else {
+    body = { ...payload }
+  }
   /** Response returned by the console relay. */
   const res = await fetch(path, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(body)
   })
   return res.json()
 }
 
-/** Reads authenticated user & tenant bindings (`auth.me`). */
+/** Extracts an array field from a catalog command response, defaulting to `[]`. */
+function unwrapArrayField(raw: unknown, field: string): readonly unknown[] {
+  if (Array.isArray(raw)) return raw
+  /** Candidate response object. */
+  const obj = raw as { readonly output?: Record<string, unknown> } & Record<string, unknown>
+  /** Nested field inside `output` or top-level response. */
+  const nested = obj?.output?.[field] ?? obj?.[field]
+  return Array.isArray(nested) ? nested : []
+}
+
+/** Reads authenticated user and tenant bindings (`auth.me`). */
 export function fetchMe(): Promise<unknown> {
   return postCommand('/api/cmd/auth.me', {})
 }
 
 /** Lists workspaces for the active tenant (`org.listWorkspaces`). */
-export function fetchWorkspaces(params?: { readonly tenant?: string }): Promise<unknown> {
-  return postCommand(
-    `/api/t/${encodeURIComponent(params?.tenant ?? '')}/cmd/org.listWorkspaces`,
-    {}
+export async function fetchWorkspaces(params?: {
+  readonly tenant?: string
+}): Promise<readonly unknown[]> {
+  /** Resolved tenant id from params or current URL. */
+  const tenant = params?.tenant || routeCoords().tenant || ''
+  if (tenant === '') return []
+  return unwrapArrayField(
+    await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/org.listWorkspaces`, {}),
+    'items'
   )
 }
 
 /** Lists projects in the active workspace (`org.listProjects`). */
-export function fetchProjects(params?: {
+export async function fetchProjects(params?: {
   readonly tenant?: string
   readonly workspace?: string
-}): Promise<unknown> {
-  return postCommand(
-    `/api/t/${encodeURIComponent(params?.tenant ?? '')}/w/${encodeURIComponent(params?.workspace ?? '')}/cmd/org.listProjects`,
-    {}
+}): Promise<readonly unknown[]> {
+  /** Fallback route coordinates. */
+  const coords = routeCoords()
+  /** Resolved tenant and workspace ids. */
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  if (tenant === '' || workspace === '') return []
+  return unwrapArrayField(
+    await postCommand(
+      `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/org.listProjects`,
+      {}
+    ),
+    'items'
   )
 }
 
 /** Lists tenant members and pending invites (`org.members`). */
-export function fetchMembers(params?: { readonly tenant?: string }): Promise<unknown> {
-  return postCommand(`/api/t/${encodeURIComponent(params?.tenant ?? '')}/cmd/org.members`, {})
-}
-
-/** Lists versioned presets visible to the active tenant. */
-export function fetchPresets(params?: { readonly tenant?: string }): Promise<unknown> {
-  return postCommand(`/api/t/${encodeURIComponent(params?.tenant ?? '')}/cmd/preset.list`, {})
-}
-
-/** Lists materials & shared libraries grouped by scope (`material.list`). */
-export function fetchMaterials(params?: {
+export async function fetchMembers(params?: {
   readonly tenant?: string
-  readonly workspace?: string
-  readonly project?: string
-}): Promise<unknown> {
-  return postCommand(
-    `/api/t/${encodeURIComponent(params?.tenant ?? '')}/w/${encodeURIComponent(params?.workspace ?? '')}/cmd/material.list`,
-    { project: params?.project }
+}): Promise<readonly unknown[]> {
+  /** Resolved tenant id. */
+  const tenant = params?.tenant || routeCoords().tenant || ''
+  if (tenant === '') return []
+  return unwrapArrayField(
+    await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/org.members`, {}),
+    'members'
   )
 }
 
-/** Lists isolated builds & environment delivery pointers (`delivery.listBuilds`). */
-export function fetchBuilds(params?: {
+/** Lists versioned presets visible to the active tenant. */
+export async function fetchPresets(params?: {
+  readonly tenant?: string
+}): Promise<readonly unknown[]> {
+  /** Resolved tenant id. */
+  const tenant = params?.tenant || routeCoords().tenant || ''
+  if (tenant === '') return []
+  return unwrapArrayField(
+    await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/preset.list`, {}),
+    'presets'
+  )
+}
+
+/** Lists materials and shared libraries grouped by scope (`material.list`). */
+export async function fetchMaterials(params?: {
   readonly tenant?: string
   readonly workspace?: string
   readonly project?: string
-}): Promise<unknown> {
-  return postCommand(
-    `/api/t/${encodeURIComponent(params?.tenant ?? '')}/w/${encodeURIComponent(params?.workspace ?? '')}/cmd/delivery.listBuilds`,
-    { project: params?.project }
+}): Promise<readonly unknown[]> {
+  /** Fallback route coordinates. */
+  const coords = routeCoords()
+  /** Resolved tenant, workspace, and project ids. */
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  const project = params?.project || coords.project || ''
+  if (tenant === '' || workspace === '') return []
+  return unwrapArrayField(
+    await postCommand(
+      `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/material.list`,
+      project === '' ? {} : { project }
+    ),
+    'items'
+  )
+}
+
+/** Lists isolated builds and environment delivery pointers (`delivery.listBuilds`). */
+export async function fetchBuilds(params?: {
+  readonly tenant?: string
+  readonly workspace?: string
+  readonly project?: string
+}): Promise<readonly unknown[]> {
+  /** Fallback route coordinates. */
+  const coords = routeCoords()
+  /** Resolved tenant, workspace, and project ids. */
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  const project = params?.project || coords.project || ''
+  if (tenant === '' || workspace === '' || project === '') return []
+  return unwrapArrayField(
+    await postCommand(
+      `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/delivery.listBuilds`,
+      { project }
+    ),
+    'builds'
   )
 }
 
 /** Lists dev outbox emails (`dev.outbox`). */
-export function fetchOutbox(): Promise<unknown> {
-  return postCommand('/api/cmd/dev.outbox', {})
+export async function fetchOutbox(): Promise<readonly unknown[]> {
+  return unwrapArrayField(await postCommand('/api/cmd/dev.outbox', {}), 'items')
 }
 
 /** Lists tenant/project audit entries (`audit.list`). */
-export function fetchAudit(params?: { readonly tenant?: string }): Promise<unknown> {
-  return postCommand(`/api/t/${encodeURIComponent(params?.tenant ?? '')}/cmd/audit.list`, {})
+export async function fetchAudit(params?: {
+  readonly tenant?: string
+}): Promise<readonly unknown[]> {
+  /** Resolved tenant id. */
+  const tenant = params?.tenant || routeCoords().tenant || ''
+  if (tenant === '') return []
+  return unwrapArrayField(
+    await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/audit.list`, {}),
+    'items'
+  )
 }
 
 /** Executes any catalog mutation command through `/api`. */

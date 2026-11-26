@@ -27,7 +27,7 @@ export const initialConsoleForms = {
   materialView: 'browser',
   promoteFromEnv: 'dev',
   promoteToEnv: 'prod',
-  rollbackEnv: 'dev',
+  rollbackEnv: 'prod',
   tokenName: ''
 }
 

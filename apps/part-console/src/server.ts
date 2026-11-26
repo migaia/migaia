@@ -4,7 +4,8 @@
  * catalog's session for the console's own cookie. It holds the start options, the bundle and the
  * HTTP server; sessions live only in the cookie and in the catalog.
  */
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { ERROR_SOURCE, PartConsoleErrorCode } from './error-code.ts'
 import { CatalogRelay } from './relay.ts'
 import { API_PREFIX, APP_PATH, ConsoleServerText, PAGE_HEADERS, pageHtml } from './text.ts'
@@ -22,7 +23,7 @@ export type IConsoleServerOptions = {
 }
 
 /** Default page entry. */
-const DEFAULT_ENTRY = join(import.meta.dir, 'client', 'main.tsx')
+const DEFAULT_ENTRY = join(dirname(fileURLToPath(import.meta.url)), 'client', 'main.tsx')
 
 /**
  * Attaches the console code and domain to a native error without replacing it, so the native type
@@ -107,12 +108,10 @@ export class ConsoleServer {
     await server.stop(true)
   }
 
-  /** Routes one request: page, bundle, `/api` relay, or an empty 404. */
+  /** Routes one request: page (root or SPA history route), bundle, `/api` relay, or an empty 404. */
   async #respond(request: Request, address: string): Promise<Response> {
     /** Request path. */
     const path = new URL(request.url).pathname
-    if (path === '/' && request.method === 'GET')
-      return new Response(pageHtml({ dev: this.#options.dev }), { headers: PAGE_HEADERS })
     if (path === APP_PATH && request.method === 'GET')
       return new Response(this.#bundle, {
         headers: { 'content-type': 'text/javascript', 'x-content-type-options': 'nosniff' }
@@ -123,6 +122,10 @@ export class ConsoleServer {
         { address },
         AbortSignal.any([request.signal, this.#stopping.signal])
       )
+    /** Last path segment checked for a static file extension. */
+    const lastSegment = path.split('/').at(-1) ?? ''
+    if (request.method === 'GET' && !lastSegment.includes('.'))
+      return new Response(pageHtml({ dev: this.#options.dev }), { headers: PAGE_HEADERS })
     return new Response(null, { status: 404 })
   }
 }

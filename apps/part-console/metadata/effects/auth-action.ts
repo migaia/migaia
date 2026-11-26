@@ -66,10 +66,26 @@ export async function runAuthAction(
       return
     }
     putField(ctx.stores.session, 'errorMessage', '')
-    await ctx.resources.catalog.mutate({
+    /** Catalog signup response. */
+    const res = (await ctx.resources.catalog.mutate({
       path: '/api/cmd/auth.signup',
       payload: { email, displayName: String(s.signupName ?? ''), password }
-    })
+    })) as {
+      readonly error?: { readonly code?: string; readonly message?: string }
+      readonly output?: { readonly user?: { readonly id?: string; readonly displayName?: string } }
+    }
+    if (res?.error !== undefined) {
+      putField(ctx.stores.session, 'errorMessage', res.error.message ?? res.error.code ?? 'error')
+      return
+    }
+    /** Newly created user id. */
+    const uid = res?.output?.user?.id ?? ''
+    if (uid !== '') {
+      putField(ctx.stores.session, 'userId', uid)
+      putField(ctx.stores.session, 'activeTenant', uid)
+      putField(ctx.stores.session, 'email', email)
+      putField(ctx.stores.session, 'displayName', res?.output?.user?.displayName ?? '')
+    }
     putField(ctx.stores.session, 'statusMessage', 'signed-up')
     return
   }
@@ -100,6 +116,7 @@ export async function runAuthAction(
   if (action === 'logout') {
     await ctx.resources.catalog.mutate({ path: '/api/cmd/auth.logout', payload: {} })
     putField(ctx.stores.session, 'userId', '')
+    putField(ctx.stores.session, 'statusMessage', 'logged-out')
     return
   }
   if (action === 'create-pat') {
@@ -131,10 +148,32 @@ export async function runAuthAction(
     return
   }
   putField(ctx.stores.session, 'errorMessage', '')
-  await ctx.resources.catalog.mutate({
+  /** Catalog login response. */
+  const loginRes = (await ctx.resources.catalog.mutate({
     path: '/api/cmd/auth.login',
     payload: { email: loginEmail, password: loginPassword }
-  })
+  })) as {
+    readonly error?: { readonly code?: string; readonly message?: string }
+    readonly output?: { readonly user?: { readonly id?: string; readonly displayName?: string } }
+  }
+  if (loginRes?.error !== undefined) {
+    putField(
+      ctx.stores.session,
+      'errorMessage',
+      loginRes.error.message ?? loginRes.error.code ?? 'error'
+    )
+    return
+  }
+  /** Signed-in user id. */
+  const signedInId = loginRes?.output?.user?.id ?? ''
+  if (signedInId !== '') {
+    putField(ctx.stores.session, 'userId', signedInId)
+    if (String(s.activeTenant ?? '') === '') {
+      putField(ctx.stores.session, 'activeTenant', signedInId)
+    }
+    putField(ctx.stores.session, 'email', loginEmail)
+    putField(ctx.stores.session, 'displayName', loginRes?.output?.user?.displayName ?? '')
+  }
   putField(ctx.stores.session, 'statusMessage', 'logged-in')
 }
 

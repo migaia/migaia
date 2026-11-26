@@ -32,6 +32,24 @@ function writeField(store: IMutableStore, key: string, value: unknown): void {
   else if (typeof store.set === 'function') store.set({ ...store.get(), [key]: value })
 }
 
+/** Extracts `/t/:tenant/w/:workspace/p/:project` coordinates from the browser URL when present. */
+function routeCoordsFromLocation(): {
+  readonly tenant?: string
+  readonly workspace?: string
+  readonly project?: string
+} {
+  /** Browser pathname when running in a window environment. */
+  const pathname = typeof globalThis.location === 'object' ? globalThis.location.pathname : ''
+  /** Route segment match. */
+  const match = /^\/t\/([^/]+)(?:\/w\/([^/]+)(?:\/p\/([^/]+))?)?/.exec(pathname)
+  if (match === null) return {}
+  return {
+    ...(match[1] ? { tenant: decodeURIComponent(match[1]) } : {}),
+    ...(match[2] ? { workspace: decodeURIComponent(match[2]) } : {}),
+    ...(match[3] ? { project: decodeURIComponent(match[3]) } : {})
+  }
+}
+
 /**
  * Tenant, member invite, workspace, project, copy, preset, library, layout/view toggle, dynamic
  * form list, and delivery mutations.
@@ -71,10 +89,16 @@ export async function runConsoleAction(
   const s = ctx.stores.session.get()
   /** Form snapshot. */
   const f = ctx.stores.forms.get()
+  /** Fallback route coordinates from the current browser pathname. */
+  const routeCoords = routeCoordsFromLocation()
+  /** Active tenant, workspace, and project ids. */
+  const activeTenant = String(s.activeTenant || routeCoords.tenant || '')
+  const activeWorkspace = String(s.activeWorkspace || routeCoords.workspace || '')
+  const activeProject = String(s.activeProject || routeCoords.project || '')
   /** Tenant URL prefix. */
-  const tBase = `/api/t/${encodeURIComponent(String(s.activeTenant ?? ''))}`
+  const tBase = `/api/t/${encodeURIComponent(activeTenant)}`
   /** Workspace URL prefix. */
-  const wBase = `${tBase}/w/${encodeURIComponent(String(s.activeWorkspace ?? ''))}`
+  const wBase = `${tBase}/w/${encodeURIComponent(activeWorkspace)}`
 
   if (action === 'toggle-layout') {
     const next =
@@ -121,10 +145,14 @@ export async function runConsoleAction(
     return
   }
   if (action === 'create-tenant') {
-    await ctx.resources.catalog.mutate({
+    /** Catalog tenant creation response. */
+    const res = (await ctx.resources.catalog.mutate({
       path: '/api/cmd/org.createTenant',
       payload: { name: String(f.newTenantName ?? '') }
-    })
+    })) as { readonly output?: { readonly tenant?: { readonly id?: string } } }
+    if (res?.output?.tenant?.id) {
+      writeField(ctx.stores.session, 'activeTenant', res.output.tenant.id)
+    }
     writeField(ctx.stores.session, 'statusMessage', 'tenant-created')
     return
   }
@@ -145,10 +173,13 @@ export async function runConsoleAction(
     return
   }
   if (action === 'create-workspace') {
+    /** Workspace id being created. */
+    const wsId = String(f.newWorkspaceId ?? '')
     await ctx.resources.catalog.mutate({
       path: `${tBase}/cmd/org.createWorkspace`,
-      payload: { id: String(f.newWorkspaceId ?? ''), title: String(f.newWorkspaceTitle ?? '') }
+      payload: { id: wsId, title: String(f.newWorkspaceTitle || wsId) }
     })
+    if (wsId !== '') writeField(ctx.stores.session, 'activeWorkspace', wsId)
     writeField(ctx.stores.session, 'statusMessage', 'workspace-created')
     return
   }
@@ -163,20 +194,20 @@ export async function runConsoleAction(
       path: `${wBase}/cmd/org.createProject`,
       payload: {
         id: pid,
-        title: String(f.newProjectTitle ?? ''),
-        preset: String(f.newProjectPreset ?? 'nova-zinc')
+        title: String(f.newProjectTitle || pid)
       }
     })
+    writeField(ctx.stores.session, 'activeProject', pid)
     writeField(ctx.stores.session, 'statusMessage', 'project-created')
     return
   }
   if (action === 'copy-project') {
     await ctx.resources.catalog.mutate({
-      path: `${wBase}/p/${encodeURIComponent(String(f.copySourceProject ?? ''))}/copy`,
+      path: `${wBase}/p/${encodeURIComponent(String(f.copySourceProject || activeProject))}/copy`,
       payload: {
         name: String(f.copyTargetProject ?? ''),
-        title: String(f.copyTargetTitle ?? ''),
-        workspace: String(s.activeWorkspace ?? '')
+        title: String(f.copyTargetTitle || f.copyTargetProject || ''),
+        workspace: activeWorkspace
       }
     })
     writeField(ctx.stores.session, 'statusMessage', 'project-copied')
@@ -211,24 +242,31 @@ export async function runConsoleAction(
     return
   }
   if (action === 'enqueue-build') {
-    await ctx.resources.catalog.mutate({
-      path: `${wBase}/p/${encodeURIComponent(String(s.activeProject ?? ''))}/builds`,
+    /** Build response from isolated build endpoint. */
+    const buildRes = (await ctx.resources.catalog.mutate({
+      path: `${wBase}/p/${encodeURIComponent(activeProject)}/builds`,
       payload: {}
-    })
+    })) as { readonly build?: { readonly id?: string } }
+    if (buildRes?.build?.id) {
+      await ctx.resources.catalog.mutate({
+        path: `${wBase}/p/${encodeURIComponent(activeProject)}/env/dev/publish`,
+        payload: { buildId: buildRes.build.id }
+      })
+    }
     writeField(ctx.stores.session, 'statusMessage', 'build-queued')
     return
   }
   if (action === 'promote-env') {
     await ctx.resources.catalog.mutate({
-      path: `${wBase}/p/${encodeURIComponent(String(s.activeProject ?? ''))}/env/${encodeURIComponent(String(f.promoteToEnv ?? 'prod'))}/promote`,
-      payload: { from: String(f.promoteFromEnv ?? 'dev') }
+      path: `${wBase}/p/${encodeURIComponent(activeProject)}/env/${encodeURIComponent(String(f.promoteToEnv || 'prod'))}/promote`,
+      payload: { from: String(f.promoteFromEnv || 'dev') }
     })
     writeField(ctx.stores.session, 'statusMessage', 'env-promoted')
     return
   }
   if (action === 'rollback-env') {
     await ctx.resources.catalog.mutate({
-      path: `${wBase}/p/${encodeURIComponent(String(s.activeProject ?? ''))}/env/${encodeURIComponent(String(f.rollbackEnv ?? 'dev'))}/rollback`,
+      path: `${wBase}/p/${encodeURIComponent(activeProject)}/env/${encodeURIComponent(String(f.rollbackEnv || 'prod'))}/rollback`,
       payload: {}
     })
     writeField(ctx.stores.session, 'statusMessage', 'env-rolled-back')
