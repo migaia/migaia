@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openHarness } from './open-harness.ts'
 
 test('native Web Locks protect a persistent journal index across pages and hand it off after disposal', async ({
   context,
@@ -6,7 +7,7 @@ test('native Web Locks protect a persistent journal index across pages and hand 
 }) => {
   const peer = await context.newPage()
   const dbName = 'native-journal-' + crypto.randomUUID()
-  await page.goto('/')
+  await openHarness(page)
   await peer.goto('/')
   try {
     expect(await page.evaluate((name) => window.openIndexedDbJournal(name), dbName)).toBe(0)
@@ -33,7 +34,7 @@ test('native Web Locks protect a persistent journal index across pages and hand 
 test('native business changes, logs and undo share the actual IndexedDB terminal in a fixed org', async ({
   page
 }) => {
-  await page.goto('/')
+  await openHarness(page)
   expect(
     await page.evaluate(
       (name) => window.runIndexedDbGlobalJournal(name),

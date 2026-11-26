@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test'
 import { NativeTransactionActivity } from './native-transaction-cases.ts'
+import { openHarness } from './open-harness.ts'
 
 for (const mode of Object.values(NativeTransactionActivity))
   test(`真实原生事务活跃窗口 ${mode}`, async ({ page }) => {
-    await page.goto('/')
+    await openHarness(page)
     const result = await page.evaluate(
       (mode) => window.runIndexedDbNativeActivityScenario(mode),
       mode
@@ -31,7 +32,7 @@ for (const mode of Object.values(NativeTransactionActivity))
   })
 
 test('真实 IndexedDB 的基本 put/get 冒烟测试', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbSmokeScenario())
   expect(result.ok).toBe(true)
   expect(result.value).toEqual({ a: 1 })
@@ -41,7 +42,7 @@ test('真实 IndexedDB 的基本 put/get 冒烟测试', async ({ page }) => {
 test('persistTransaction commits native entity and snapshot together and restores mirroring after rollback', async ({
   page
 }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbPersistNativeScenario())
   expect(result.committed).toEqual({
     result: 'committed',
@@ -81,7 +82,7 @@ test('persistTransaction commits native entity and snapshot together and restore
 test('persistTransaction rolls back the native snapshot when its codec crosses a task boundary', async ({
   page
 }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbPersistCrossTaskCodecScenario())
   expect(result).toEqual({
     failed: true,
@@ -131,7 +132,7 @@ test('distinct pages receive a BroadcastChannel hint then reread authoritative I
 })
 
 test('真实浏览器 IndexedDB options 非法容器统一返回 INVALID_CONFIG', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbOptionsGuardScenario())
   expect(result).toEqual([
     'INVALID_CONFIG',
@@ -148,7 +149,7 @@ test('真实浏览器 IndexedDB options 非法容器统一返回 INVALID_CONFIG'
 })
 
 test('版本升级被另一个存活连接阻塞时 onblocked 触发，连接关闭后可重新打开', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbBlockedScenario())
   expect(result.blockedErrorCode).toBe('BACKEND_UNAVAILABLE')
   expect(result.freshInstallationRetrySucceeded).toBe(true)
@@ -163,14 +164,14 @@ test('版本升级被另一个存活连接阻塞时 onblocked 触发，连接关
 })
 
 test('跨 IndexedDB connection 的原生 transaction 串行后保留独立写入', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbTransactionConflictScenario())
   expect(result.code).toBeUndefined()
   expect(result.value).toEqual({ value: 2 })
 })
 
 test('真实 IndexedDB transaction scope 逃逸 callback 后拒绝读写', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbEscapedTransactionScopeScenario())
   expect(result.getCode).toBe('TRANSACTION_FAILED')
   expect(result.putCode).toBe('TRANSACTION_FAILED')
@@ -179,7 +180,7 @@ test('真实 IndexedDB transaction scope 逃逸 callback 后拒绝读写', async
 })
 
 test('真实 IndexedDB root KV batch 保持结构键、顺序与整批回滚', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbNativeBatchScenario())
   expect(result).toEqual({
     ordered: ['tuple', 'date', undefined, 'date', 'string'],
@@ -193,7 +194,7 @@ test('真实 IndexedDB root KV batch 保持结构键、顺序与整批回滚', a
 })
 
 test('真实 IndexedDB 小页分页扫描完整且提前停止', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbPagedScanScenario())
   expect(result.count).toBe(257)
   expect(result.first).toBe('record-000')
@@ -229,7 +230,7 @@ test('真实 IndexedDB 小页分页扫描完整且提前停止', async ({ page }
 })
 
 test('三个连接的双原生 transaction 串行提交全部递增', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbDualTransactionScenario())
   expect(result.committed).toBe(2)
   expect(result.conflicts).toBe(0)
@@ -237,7 +238,7 @@ test('三个连接的双原生 transaction 串行提交全部递增', async ({ p
 })
 
 test('真实浏览器升级会迁移 legacy documents record 并写入 checkpoint', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbLegacyRecordsMigrationScenario())
   expect(result.value).toEqual({ migrated: true })
   expect(result.checkpoint).toMatchObject({ status: 'complete', from: 'documents', to: 'records' })
@@ -254,7 +255,7 @@ test('真实浏览器升级会迁移 legacy documents record 并写入 checkpoin
 })
 
 test('四个连接同时原生 transaction 保留全部递增', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbFourWayTransactionScenario())
   expect(result.committed).toBe(4)
   expect(result.conflicts).toBe(0)
@@ -262,7 +263,7 @@ test('四个连接同时原生 transaction 保留全部递增', async ({ page })
 })
 
 test('真实 IndexedDB 失败 transaction 回滚且 pre-abort 不写入', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbFailureScenario())
   expect(result.transactionCode).toBe('TRANSACTION_FAILED')
   expect(result.rolledBack).toBe(true)
@@ -281,7 +282,7 @@ test('真实 IndexedDB 失败 transaction 回滚且 pre-abort 不写入', async 
 })
 
 test('真实 IndexedDB commit 后 listener/report failure 不反转 write', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbPostCommitFailureScenario())
   expect(result).toEqual({
     syncResolved: true,
@@ -298,7 +299,7 @@ test('真实 IndexedDB commit 后 listener/report failure 不反转 write', asyn
 })
 
 test('真实 IndexedDB clear 被取消后不提交部分清理', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbClearAbortScenario())
   expect(result.recordsCode).toBe('ABORTED')
   expect(result.recordsValue).toEqual({ keep: true })
@@ -308,21 +309,21 @@ test('真实 IndexedDB clear 被取消后不提交部分清理', async ({ page }
 })
 
 test('真实 IndexedDB deleteRecord 被取消后不提交删除', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbDeleteAbortScenario())
   expect(result.code).toBe('ABORTED')
   expect(result.value).toEqual({ keep: true })
 })
 
 test('真实 IndexedDB putRecord 被取消后不提交部分写入', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbPutAbortScenario())
   expect(result.code).toBe('ABORTED')
   expect(result.value).toBeUndefined()
 })
 
 test('真实 IndexedDB entity migrate 分批迁移并清理 legacy record', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbEntityMigrationScenario())
   expect(result.result).toMatchObject({ scanned: 1, eligible: 1, migrated: 1 })
   expect(result.value).toEqual({ id: 'a', displayName: 'Ada' })
@@ -345,7 +346,7 @@ test('真实 IndexedDB entity migrate 分批迁移并清理 legacy record', asyn
 })
 
 test('真实 IndexedDB 两连接并发 entity migrate 不留下 legacy 数据', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbConcurrentEntityMigrationScenario())
   expect(result.results).toHaveLength(2)
   expect(result.results.reduce((sum, item) => sum + item.migrated, 0)).toBe(2)
@@ -357,7 +358,7 @@ test('真实 IndexedDB 两连接并发 entity migrate 不留下 legacy 数据', 
 })
 
 test('真实 IndexedDB 支持 iframe realm 的 Date/ArrayBuffer/复合 key', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbCrossRealmKeyScenario())
   expect(result.dateValue).toEqual({ kind: 'date' })
   expect(result.bytesValue).toEqual({ kind: 'bytes' })
@@ -367,7 +368,7 @@ test('真实 IndexedDB 支持 iframe realm 的 Date/ArrayBuffer/复合 key', asy
 test('真实浏览器 raw index firewall 覆盖所有 key 域并保留 rollback generation', async ({
   page
 }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbRawIndexFirewallScenario())
   expect(result.rollbackPreserved).toBe(true)
   for (const domain of Object.values(result.domains)) {
@@ -379,7 +380,7 @@ test('真实浏览器跨 connection backfill lease 忽略 wall-clock 跳变并�
   page
 }) => {
   test.setTimeout(60_000)
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbBackfillLeaseScenario())
   const contended = { rows: [{ id: 'seed', value: 1 }], readiness: 'running' }
   expect(result.initial).toEqual(contended)
@@ -438,7 +439,7 @@ test('真实浏览器跨 page/reload 不复用 monotonic takeover observation', 
 })
 
 test('真实浏览器统一执行 timeoutMs=0 与 dispose lifecycle', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runOperationLifecycleScenario())
   expect(result.memoryTimeoutCode).toBe('ABORTED')
   expect(result.indexedTimeoutCode).toBe('ABORTED')
@@ -490,14 +491,14 @@ test('真实浏览器统一执行 timeoutMs=0 与 dispose lifecycle', async ({ p
 })
 
 test('真实 IndexedDB codec 异常不会提交半条 entity record', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbExtensionFailureScenario())
   expect(result.code).toBe('EXTENSION_FAILED')
   expect(result.value).toBeUndefined()
 })
 
 test('真实 IndexedDB 旧 entity 客户端拒绝 future version 且不覆盖原数据', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbFutureVersionScenario())
   expect(result.getCode).toBe('VERSION_UNSUPPORTED')
   expect(result.skippedCount).toBe(0)
@@ -507,14 +508,14 @@ test('真实 IndexedDB 旧 entity 客户端拒绝 future version 且不覆盖原
 })
 
 test('真实 IndexedDB hanging codec 在 abort 后结束等待且不写入', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbHangingExtensionAbortScenario())
   expect(result.code).toBe('ABORTED')
   expect(result.value).toBeUndefined()
 })
 
 test('真实 IndexedDB hanging migration 在 abort 后结束等待且不改写 legacy', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbHangingMigrationAbortScenario())
   expect(result.code).toBe('ABORTED')
   expect(result.receivedSignal).toBe(true)
@@ -522,27 +523,27 @@ test('真实 IndexedDB hanging migration 在 abort 后结束等待且不改写 l
 })
 
 test('真实 IndexedDB pre-abort 不调用 custom codec', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbPreAbortExtensionScenario())
   expect(result.code).toBe('ABORTED')
   expect(result.calls).toBe(0)
 })
 
 test('真实 IndexedDB pre-abort entity read 稳定返回 ABORTED', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbPreAbortMigrationScenario())
   expect(result.code).toBe('ABORTED')
 })
 
 test('真实 IndexedDB schema validation failure 不提交 raw entity record', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runIndexedDbSchemaFailureScenario())
   expect(result.code).toBe('EXTENSION_FAILED')
   expect(result.value).toBeUndefined()
 })
 
 test('真实浏览器 entity definition 非对象入口统一返回 INVALID_CONFIG', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runEntityDefinitionGuardScenario())
   expect(result.codes).toEqual([
     'INVALID_CONFIG',
@@ -616,7 +617,7 @@ test('真实浏览器 entity definition 非对象入口统一返回 INVALID_CONF
 })
 
 test('真实浏览器 orderBy comparator 返回非法类型时拒绝静默排序', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runEntityComparatorGuardScenario())
   expect(result.codes).toEqual(['EXTENSION_FAILED', 'EXTENSION_FAILED'])
   expect(result.nullCode).toBe('INVALID_CONFIG')
@@ -645,7 +646,7 @@ test('真实浏览器 orderBy comparator 返回非法类型时拒绝静默排序
 })
 
 test('native IndexedDB TTL keeps expiry, rollback and reopened deadlines', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   await expect(page.evaluate(() => window.runIndexedDbNativeTtlScenario())).resolves.toEqual({
     expired: true,
     rolledBack: true,

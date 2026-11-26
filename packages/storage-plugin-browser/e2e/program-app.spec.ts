@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test'
+import { openHarness } from './open-harness.ts'
 
 test('reads six native IndexedDB candidates through the automatic entity equality index', async ({
   page
 }) => {
-  await page.goto('/')
+  await openHarness(page)
   expect(await page.evaluate(() => window.runStorageProgramAutomaticIndex())).toEqual({
     ids: ['1', '11', '3', '5', '7', '9'],
     groups: ['one', 'one', 'one', 'one', 'one', 'one'],
@@ -18,7 +19,7 @@ test('reads six native IndexedDB candidates through the automatic entity equalit
 test('runs the unchanged program application with native IndexedDB and binlog', async ({
   page
 }) => {
-  await page.goto('/')
+  await openHarness(page)
   expect(await page.evaluate(() => window.runStorageProgramApplication())).toEqual({
     application: {
       rows: [

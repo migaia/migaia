@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { openHarness } from './open-harness.ts'
 
 test('native Blob File clone retains metadata and shares record rollback after reopen', async ({
   page
 }) => {
-  await page.goto('/')
+  await openHarness(page)
   /** A direct native File write distinguishes unavailable engine support from backend failures. */
   const nativeFailure = await page.evaluate(async () => {
     const name = 'native-file-admission-' + crypto.randomUUID()

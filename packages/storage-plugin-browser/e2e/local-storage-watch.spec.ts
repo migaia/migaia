@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
+import { openHarness } from './open-harness.ts'
 
 test('native localStorage events isolate namespaces and organizations across pages', async ({
   context,
   page
 }) => {
   const peer = await context.newPage()
-  await page.goto('/')
+  await openHarness(page)
   await peer.goto('/')
   const namespace = 'native-watch-' + crypto.randomUUID()
   const org = crypto.randomUUID()

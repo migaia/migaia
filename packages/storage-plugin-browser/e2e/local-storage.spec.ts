@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test'
+import { openHarness } from './open-harness.ts'
 
 test('localStorageHost 写满真实配额时抛 QUOTA_EXCEEDED', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runLocalStorageQuotaScenario())
   expect(result.wroteCount).toBeGreaterThan(0)
   expect(result.quotaErrorCode).toBe('QUOTA_EXCEEDED')
@@ -9,7 +10,7 @@ test('localStorageHost 写满真实配额时抛 QUOTA_EXCEEDED', async ({ page }
 })
 
 test('真实浏览器页面中的 Storage 异常归一化并保留 cause', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   await expect(page.evaluate(() => window.runStorageFailureScenario())).resolves.toEqual({
     code: 'BACKEND_UNAVAILABLE',
     hasCause: true,
@@ -35,7 +36,7 @@ test('真实浏览器页面中的 Storage 异常归一化并保留 cause', async
 test('native text backends isolate configured organization targets and preserve unique writers', async ({
   page
 }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runBrowserTextOrgScenario())
   expect(result).toEqual({
     combinations: 6,

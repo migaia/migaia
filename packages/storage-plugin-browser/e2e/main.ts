@@ -485,6 +485,8 @@ declare global {
       idbDestructiveSetterRolledBack: boolean
       syncOptionCodes: Array<string | undefined>
     }>
+    /** Readiness sentinel set after every scenario function is registered on `window`. */
+    __e2eReady?: boolean
     runIndexedDbExtensionFailureScenario(): Promise<{
       code: string | undefined
       value: unknown
@@ -4985,3 +4987,6 @@ window.runWorkerScenario = (): Promise<{
     }
     worker.postMessage(undefined)
   })
+
+/** Marks the E2E module entry completely evaluated so Playwright specs never race module loading. */
+window.__e2eReady = true

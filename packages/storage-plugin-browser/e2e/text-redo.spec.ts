@@ -1,16 +1,18 @@
 import { expect, test } from '@playwright/test'
+import { openHarness, waitForHarnessReady } from './open-harness.ts'
 
 for (const kind of ['local', 'cookies'] as const) {
   test(`${kind} popup borrows the exact persistent opener WAL and recovers its failed native text draft`, async ({
     page
   }) => {
-    await page.goto('/')
+    await openHarness(page)
     const namespace = 'text-redo-' + kind + '-' + crypto.randomUUID()
     const dbName = namespace + '-carrier'
     const popupPromise = page.waitForEvent('popup')
     await page.evaluate(() => window.open('/', 'text-redo-peer'))
     const popup = await popupPromise
     await popup.waitForLoadState()
+    await waitForHarnessReady(popup)
     try {
       expect(
         await page.evaluate(
@@ -46,7 +48,7 @@ for (const kind of ['local', 'cookies'] as const) {
 test('session Storage recovers its failed native draft inside its original page', async ({
   page
 }) => {
-  await page.goto('/')
+  await openHarness(page)
   const namespace = 'text-redo-session-' + crypto.randomUUID(),
     dbName = namespace + '-carrier'
   try {

@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test'
+import { openHarness } from './open-harness.ts'
 
 /** Compare library writes with the native loopback policy, which varies by WebKit platform/version. */
 test('Secure cookie 遵循真实浏览器的 loopback 语义，普通 cookie 也正常', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   /** Native cookie control isolates browser policy from the storage-plugin-browser implementation. */
   const nativeSecureVisible = await page.evaluate(() => {
     document.cookie = 'secure-control=value; Path=/; Secure'
@@ -28,7 +29,7 @@ test('Secure cookie 在普通 HTTP 主机不可见，普通 cookie 保持可用'
     })
     await route.fulfill({ response })
   })
-  await page.goto('http://storage-plugin-browser.test:4180/')
+  await openHarness(page, 'http://storage-plugin-browser.test:4180/')
   /** Secure writes must be rejected here in every engine; missing Secure attributes fail this case. */
   const result = await page.evaluate(() => window.runCookieSecureScenario())
   expect(result.insecureVisible).toBe(true)
@@ -36,13 +37,13 @@ test('Secure cookie 在普通 HTTP 主机不可见，普通 cookie 保持可用'
 })
 
 test('超过约 4KB 的 cookie 值触发 VALUE_TOO_LARGE（应用层先行拦截）', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runCookieSizeLimitScenario())
   expect(result.code).toBe('VALUE_TOO_LARGE')
 })
 
 test('同名不同 path 的真实 cookie 不会被静默折叠为单一 scope', async ({ page }) => {
-  await page.goto('/nested/')
+  await openHarness(page, '/nested/')
   await expect(page.evaluate(() => window.runCookieDuplicateScopeScenario())).resolves.toEqual({
     duplicateVisible: true,
     codes: Array.from({ length: 7 }, () => 'COOKIE_SCOPE_AMBIGUOUS')
@@ -50,7 +51,7 @@ test('同名不同 path 的真实 cookie 不会被静默折叠为单一 scope', 
 })
 
 test('真实浏览器 cookie scope 数组配置被拒绝', async ({ page }) => {
-  await page.goto('/')
+  await openHarness(page)
   const result = await page.evaluate(() => window.runCookieScopeGuardScenario())
   expect(result.scopeCode).toBe('INVALID_CONFIG')
   expect(result.codecCode).toBe('INVALID_CONFIG')
