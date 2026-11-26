@@ -43,7 +43,16 @@ export function moduleFile(
 ): { readonly id: string; readonly file: string } | undefined {
   /** Absolute entry path inside the kind folder. */
   const full = join(folder, entry)
-  if (statSync(full).isDirectory()) {
+  /** True for a part folder or a TypeScript module; other files (notes, assets) are not units. */
+  const isDir = statSync(full).isDirectory()
+  if (
+    (isDir || /\.tsx?$/.test(entry)) &&
+    !entry.endsWith('.d.ts') &&
+    !/^[a-z0-9][a-z0-9-]*(\.tsx?)?$/.test(entry)
+  ) {
+    throw createHostError(HostErrorCode.INVALID_UNIT_ID, hostErrorText.invalidUnitId(full))
+  }
+  if (isDir) {
     for (const index of ['index.tsx', 'index.ts']) {
       if (existsSync(join(full, index))) return { id: entry, file: join(full, index) }
     }

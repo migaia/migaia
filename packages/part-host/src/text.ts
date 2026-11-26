@@ -24,6 +24,10 @@ export const hostErrorText = {
   invalidDefaultExport(relPath: string, expectedCallee: string): string {
     return `${relPath}: default export must be ${expectedCallee}(...)`
   },
+  /** Thrown when a unit file or part folder name is not a lowercase kebab-case id. */
+  invalidUnitId(file: string): string {
+    return `${file}: unit file names must be lowercase kebab-case ids (a-z, 0-9, -)`
+  },
   /** Thrown or reported when metadata references a unit id that does not exist. */
   unitNotFound(kind: string, id: string): string {
     return `unknown ${kind} "${id}"`

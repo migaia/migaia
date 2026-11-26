@@ -19,6 +19,11 @@ export const HostErrorCode = {
   CONFIG_NOT_LITERAL: 'CONFIG_NOT_LITERAL',
   /** Unit module default export does not call the expected `defineXXX` factory. */
   INVALID_DEFAULT_EXPORT: 'INVALID_DEFAULT_EXPORT',
+  /**
+   * A unit module file or part folder name is not a lowercase kebab-case id (`[a-z0-9][a-z0-9-]*`);
+   * the message names the file. Rename it; ids are derived from file names.
+   */
+  INVALID_UNIT_ID: 'INVALID_UNIT_ID',
   /** Referenced unit id does not exist in the project or registered plugins. */
   UNIT_NOT_FOUND: 'UNIT_NOT_FOUND',
   /** Unqualified part id matches multiple libraries or plugins and requires `<source>:<id>`. */
