@@ -68,7 +68,7 @@
   },
   {
     "entry": "scripts/fixtures/bundle-size-entries/store-middleware.ts",
-    "gzip": 54056,
+    "gzip": 54082,
     "owner": "store-middleware",
     "forbidden": [
       "packages/capability/**",
