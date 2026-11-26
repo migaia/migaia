@@ -206,12 +206,12 @@ describe('password reset', () => {
     same(first, repeat)
     let mails = await h.outbox()
     expect(mails).toHaveLength(1)
-    expect(mails[0]?.link?.startsWith(`${CONSOLE}/#/reset/`)).toBe(true)
+    expect(mails[0]?.link?.startsWith(`${CONSOLE}/reset/`)).toBe(true)
     h.advance(61000)
     await h.call('auth.requestPasswordReset', { email: 'r@x.io' })
     mails = await h.outbox()
-    const oldToken = mails[0]?.link?.split('/#/reset/')[1] as string
-    const newToken = mails[1]?.link?.split('/#/reset/')[1] as string
+    const oldToken = mails[0]?.link?.split('/reset/')[1] as string
+    const newToken = mails[1]?.link?.split('/reset/')[1] as string
     expect(
       codeOf(await h.call('auth.resetPassword', { token: oldToken, password: 'new password 123' }))
     ).toBe('RESET_LINK_INVALID')
@@ -242,7 +242,7 @@ describe('password reset', () => {
     const h = await harness()
     await h.signup('e@x.io')
     await h.call('auth.requestPasswordReset', { email: 'e@x.io' })
-    const token = (await h.outbox())[0]?.link?.split('/#/reset/')[1] as string
+    const token = (await h.outbox())[0]?.link?.split('/reset/')[1] as string
     h.advance(31 * 60000)
     expect(
       codeOf(await h.call('auth.resetPassword', { token, password: 'new password 123' }))

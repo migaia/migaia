@@ -97,7 +97,7 @@ The plugin also ships the effect `router.navigate@1`: it reads the event's `deta
 
 ## Two address modes
 
-- `hash` (default): addresses look like `https://example.com/#/orders/42`. No server support is needed, which suits static hosting.
+- `hash` (default): addresses use hash fragment URLs (`#orders/42`). No server support is needed, which suits static hosting.
 - `history`: addresses look like `https://example.com/app/orders/42`, with `base` as the prefix (`/app/` here). The server must answer every path under `base` with the same page, or a reload gets a 404.
 
 Both modes follow browser back and forward (`popstate`, `hashchange`); `router.path` and `router.query` update and the nodes reading them re-render.

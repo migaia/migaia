@@ -18,7 +18,7 @@ async function harness(options?: Parameters<typeof Harness.open>[0]): Promise<Ha
 /** Accepts the newest invite mail of `email` with an existing session. */
 async function acceptLatest(h: Harness, email: string, session: string) {
   const mail = (await h.outbox()).filter((item) => item.to === email).at(-1)
-  const token = mail?.link?.split('/#/invite/')[1] as string
+  const token = mail?.link?.split('/invite/')[1] as string
   return h.call('org.acceptInvite', { idempotencyKey: key(), token }, { session })
 }
 
@@ -396,8 +396,8 @@ describe('invites', () => {
     // The first invite promoted the shadow tenant.
     expect(await h.store.kv.json(`id/principal/org/${tenant}`)).toBeDefined()
     const mails = await h.outbox()
-    expect(mails[0]?.link?.startsWith(`${CONSOLE}/#/invite/`)).toBe(true)
-    const token = mails[0]?.link?.split('/#/invite/')[1] as string
+    expect(mails[0]?.link?.startsWith(`${CONSOLE}/invite/`)).toBe(true)
+    const token = mails[0]?.link?.split('/invite/')[1] as string
     const [record] = await h.store.kv.scan<Record<string, unknown>>(`t/${tenant}/invite/`)
     expect(JSON.stringify(record?.value)).not.toContain(token)
     expect(
@@ -468,13 +468,13 @@ describe('invites', () => {
         { session: owner.session, tenant }
       )
     ).body.output.invites[0]
-    const oldToken = (await h.outbox())[0]?.link?.split('/#/invite/')[1] as string
+    const oldToken = (await h.outbox())[0]?.link?.split('/invite/')[1] as string
     await h.call(
       'org.resendInvite',
       { idempotencyKey: key(), invite: first.id },
       { session: owner.session, tenant }
     )
-    const newToken = (await h.outbox())[1]?.link?.split('/#/invite/')[1] as string
+    const newToken = (await h.outbox())[1]?.link?.split('/invite/')[1] as string
     expect((await h.call('auth.inviteInfo', { token: oldToken })).body.output).toEqual({
       status: 'revoked'
     })
@@ -571,7 +571,7 @@ describe('invites', () => {
       },
       { session: owner.session, tenant }
     )
-    const token = (await h.outbox())[0]?.link?.split('/#/invite/')[1] as string
+    const token = (await h.outbox())[0]?.link?.split('/invite/')[1] as string
     expect(
       codeOf(
         await h.call('auth.signup', {
@@ -619,7 +619,7 @@ describe('invites', () => {
       { session: owner.session, tenant: owner.id }
     )
     const user = await h.signup('b@x.io', 'B')
-    const token = (await h.outbox())[0]?.link?.split('/#/invite/')[1] as string
+    const token = (await h.outbox())[0]?.link?.split('/invite/')[1] as string
     const answers = await Promise.all(
       [1, 2].map(() =>
         h.call('org.acceptInvite', { idempotencyKey: key(), token }, { session: user.session })

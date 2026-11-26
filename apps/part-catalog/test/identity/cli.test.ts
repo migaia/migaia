@@ -124,7 +124,7 @@ describe('serve configuration', () => {
     const inviteInfo = await fetch(`${catalog.url}/cmd/auth.inviteInfo`, {
       method: 'POST',
       headers: { origin: 'http://localhost:5176', 'content-type': 'application/json' },
-      body: JSON.stringify({ input: { token: inviteLink.split('/#/invite/')[1] } })
+      body: JSON.stringify({ input: { token: inviteLink.split('/invite/')[1] } })
     })
     expect(((await inviteInfo.json()) as { output: { status: string } }).output.status).toBe(
       'expired'
@@ -133,7 +133,7 @@ describe('serve configuration', () => {
       method: 'POST',
       headers: { origin: 'http://localhost:5176', 'content-type': 'application/json' },
       body: JSON.stringify({
-        input: { token: resetLink.split('/#/reset/')[1], password: 'another password' }
+        input: { token: resetLink.split('/reset/')[1], password: 'another password' }
       })
     })
     expect(((await reset.json()) as { error: { code: string } }).error.code).toBe(

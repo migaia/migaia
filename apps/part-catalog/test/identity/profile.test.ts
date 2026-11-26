@@ -136,10 +136,10 @@ describe('email change, password change and sessions', () => {
     const confirm = mails.find((mail) => mail.kind === 'emailChange')
     const notice = mails.find((mail) => mail.kind === 'emailChangeNotice')
     expect(confirm?.to).toBe('new@x.io')
-    expect(confirm?.link?.startsWith(`${CONSOLE}/#/email/`)).toBe(true)
+    expect(confirm?.link?.startsWith(`${CONSOLE}/email/`)).toBe(true)
     expect(notice?.to).toBe('old@x.io')
     expect(notice?.link).toBeUndefined()
-    const token = confirm?.link?.split('/#/email/')[1] as string
+    const token = confirm?.link?.split('/email/')[1] as string
     expect(codeOf(await h.call('auth.login', { email: 'new@x.io', password: PASSWORD }))).toBe(
       'CREDENTIALS_INVALID'
     )
@@ -162,7 +162,7 @@ describe('email change, password change and sessions', () => {
     const late = (await h.outbox())
       .filter((mail) => mail.kind === 'emailChange')
       .at(-1)
-      ?.link?.split('/#/email/')[1] as string
+      ?.link?.split('/email/')[1] as string
     h.advance(3000)
     expect(codeOf(await h.call('auth.confirmEmailChange', { token: late }))).toBe(
       'EMAIL_CHANGE_LINK_INVALID'
@@ -176,7 +176,7 @@ describe('email change, password change and sessions', () => {
     const race = (await h.outbox())
       .filter((mail) => mail.kind === 'emailChange')
       .at(-1)
-      ?.link?.split('/#/email/')[1] as string
+      ?.link?.split('/email/')[1] as string
     await h.signup('race@x.io', 'R')
     expect(codeOf(await h.call('auth.confirmEmailChange', { token: race }))).toBe('EMAIL_TAKEN')
     // Origin rule for this public command.

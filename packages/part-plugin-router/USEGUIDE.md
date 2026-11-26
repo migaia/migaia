@@ -97,7 +97,7 @@ const openOrder = defineEffect({
 
 ## 两种地址模式
 
-- `hash`（默认）：地址形如 `https://example.com/#/orders/42`。不需要服务器配合，适合静态托管。
+- `hash`（默认）：地址使用 hash 片段形式（如 `#orders/42`）。不需要服务器配合，适合静态托管。
 - `history`：地址形如 `https://example.com/app/orders/42`，`base` 是前缀（这里是 `/app/`）。服务器要把 `base` 下的所有路径都返回同一个页面，否则刷新会得到 404。
 
 两种模式都监听浏览器的前进、后退（`popstate`、`hashchange`），`router.path` 与 `router.query` 随之更新，读取它们的节点自动重渲。

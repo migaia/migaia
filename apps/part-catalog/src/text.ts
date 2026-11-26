@@ -391,9 +391,9 @@ export const IdentityText = {
   emailChangeNoticeBody: (newEmail: string): string =>
     `有人请求把你的账号邮箱改为 ${newEmail}。如果不是你本人，请修改密码。`,
   /** Link paths of the console hash routes. */
-  inviteLink: (origin: string, token: string): string => `${origin}/#/invite/${token}`,
-  resetLink: (origin: string, token: string): string => `${origin}/#/reset/${token}`,
-  emailChangeLink: (origin: string, token: string): string => `${origin}/#/email/${token}`,
+  inviteLink: (origin: string, token: string): string => `${origin}/invite/${token}`,
+  resetLink: (origin: string, token: string): string => `${origin}/reset/${token}`,
+  emailChangeLink: (origin: string, token: string): string => `${origin}/email/${token}`,
   launchLink: (origin: string, ticket: string): string => `${origin}/launch#ticket=${ticket}`,
   /** CLI messages. */
   ttlInvalid: 'invalid --invite-ttl or --reset-ttl',

@@ -109,7 +109,7 @@ export class Org {
       { session: this.owner.session, tenant: this.tenant }
     )
     /** Invite token from the outbox. */
-    const token = (await this.h.outbox()).at(-1)?.link?.split('/#/invite/')[1] as string
+    const token = (await this.h.outbox()).at(-1)?.link?.split('/invite/')[1] as string
     await this.h.call(
       'org.acceptInvite',
       { idempotencyKey: key(), token },

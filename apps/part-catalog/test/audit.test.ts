@@ -76,7 +76,7 @@ describe('audit listing', () => {
     // Expired password reset must leave an account failure audit with the resolved user id.
     await org.h.call('auth.requestPasswordReset', { email: 'o@x.io' })
     const resetLink = (await org.h.outbox()).at(-1)?.link as string
-    const resetToken = resetLink.split('/#/reset/')[1] as string
+    const resetToken = resetLink.split('/reset/')[1] as string
     org.h.advance(31 * 60000)
     const expiredReset = await org.h.call('auth.resetPassword', {
       token: resetToken,
@@ -105,7 +105,7 @@ describe('audit listing', () => {
     // Successful password reset must record the resolved user id and actor.
     await org.h.call('auth.requestPasswordReset', { email: 'o@x.io' })
     const validResetLink = (await org.h.outbox()).at(-1)?.link as string
-    const validResetToken = validResetLink.split('/#/reset/')[1] as string
+    const validResetToken = validResetLink.split('/reset/')[1] as string
     const okReset = await org.h.call('auth.resetPassword', {
       token: validResetToken,
       password: 'brand new password'

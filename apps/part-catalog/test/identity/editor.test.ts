@@ -46,7 +46,7 @@ async function fixture() {
     { idempotencyKey: key(), invites: [{ email: 'u@x.io', role: 'member' }] },
     { session: owner.session, tenant }
   )
-  const token = (await h.outbox()).at(-1)?.link?.split('/#/invite/')[1] as string
+  const token = (await h.outbox()).at(-1)?.link?.split('/invite/')[1] as string
   await h.call('org.acceptInvite', { idempotencyKey: key(), token }, { session: user.session })
   for (const workspace of ['shop', 'ops'])
     await h.call(
