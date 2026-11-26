@@ -1,0 +1,46 @@
+/** Slow token-coloured ambient gradient mesh material (`graphics:gradient-field`). */
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { MaterialSurface, type IMaterialCommonProps } from '../../material-host.tsx'
+import { GRADIENT_FIELD_SPEC } from '../../materials.ts'
+
+/** Props accepted by `GraphicsGradientField`. */
+export type IGraphicsGradientFieldProps = {
+  readonly speed?: number
+  readonly intensity?: number
+} & IMaterialCommonProps &
+  IRootProps
+
+export default definePart({
+  library: 'graphics',
+  component: 'GraphicsGradientField',
+  props: {
+    speed: 'number',
+    intensity: 'number',
+    width: 'number',
+    height: 'number',
+    animate: 'boolean',
+    testId: 'string'
+  }
+})
+
+/** Slow token-coloured gradient mesh for large ambient backgrounds. */
+export function GraphicsGradientField(props: IGraphicsGradientFieldProps) {
+  return (
+    <MaterialSurface
+      spec={GRADIENT_FIELD_SPEC}
+      params={{
+        speed: props.speed,
+        intensity: props.intensity,
+        width: props.width,
+        height: props.height,
+        animate: props.animate
+      }}
+      width={props.width}
+      height={props.height}
+      testId={props.testId}
+      className={props.className}
+      style={props.style}
+      attrs={props.attrs as Readonly<Record<string, unknown>> | undefined}
+    />
+  )
+}

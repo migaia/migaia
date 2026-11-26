@@ -4,6 +4,7 @@
  * edge navigation, reduced-motion / hidden-tab animation pausing, and theme palette selection.
  */
 import { frames, prefersReducedMotion } from '../../scheduler.ts'
+import { resolveTokenPalette, subscribeThemeChange } from '../../material-runtime.ts'
 import { computeRadialGraphLayout, SpatialPickGrid } from './layout.ts'
 import {
   DARK_GRAPH_PALETTE,
@@ -135,6 +136,7 @@ export class GraphMapController {
   start(): () => void {
     this.#initContext()
     this.#attachEvents()
+    this.#cleanups.push(subscribeThemeChange(() => this.#renderOnce()))
     this.#syncCanvasSize()
     this.#renderOnce()
     this.#syncAnimationLoop()
@@ -370,8 +372,11 @@ export class GraphMapController {
       )
       drawCalls = 1
     }
+    const tokens = resolveTokenPalette(this.#host)
     this.#host.dataset.graphNodes = String(this.#layout.nodes.length)
     this.#host.dataset.graphDrawCalls = String(drawCalls)
+    this.#host.dataset.graphicsTokenAccent = tokens.accentCss
+    this.#host.dataset.graphicsTokenBg = tokens.bgCss
   }
 }
 

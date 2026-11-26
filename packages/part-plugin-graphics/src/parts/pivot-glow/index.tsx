@@ -1,0 +1,50 @@
+/** Soft radial focal ambient glow material (`graphics:pivot-glow`). */
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { MaterialSurface, type IMaterialCommonProps } from '../../material-host.tsx'
+import { PIVOT_GLOW_SPEC } from '../../materials.ts'
+
+/** Props accepted by `GraphicsPivotGlow`. */
+export type IGraphicsPivotGlowProps = {
+  readonly x?: number
+  readonly y?: number
+  readonly radius?: number
+  readonly intensity?: number
+} & IMaterialCommonProps &
+  IRootProps
+
+export default definePart({
+  library: 'graphics',
+  component: 'GraphicsPivotGlow',
+  props: {
+    x: 'number',
+    y: 'number',
+    radius: 'number',
+    intensity: 'number',
+    width: 'number',
+    height: 'number',
+    testId: 'string'
+  }
+})
+
+/** Soft token-accent radial light placed behind a focal pivot or hero surface. */
+export function GraphicsPivotGlow(props: IGraphicsPivotGlowProps) {
+  return (
+    <MaterialSurface
+      spec={PIVOT_GLOW_SPEC}
+      params={{
+        x: props.x,
+        y: props.y,
+        radius: props.radius,
+        intensity: props.intensity,
+        width: props.width,
+        height: props.height
+      }}
+      width={props.width}
+      height={props.height}
+      testId={props.testId}
+      className={props.className}
+      style={props.style}
+      attrs={props.attrs as Readonly<Record<string, unknown>> | undefined}
+    />
+  )
+}
