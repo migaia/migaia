@@ -51,10 +51,35 @@ export type IGraphStepCtx = {
   readonly inScope: ReadonlySet<string>
   readonly inTemplate: boolean
   readonly errorOwners: ReadonlyMap<string, string>
+  readonly resourceTagOwners: ReadonlyMap<string, readonly string[]>
   readonly edges: IEdge[]
   readonly problems: string[]
   readonly addRef: IAddRefFn
   readonly bindEdge: IBindEdgeFn
+}
+
+/** Builds an O(1) map from resource cache tag -> resource unit ids declaring that tag. */
+export function buildResourceTagOwnerMap(
+  project: IProject
+): ReadonlyMap<string, readonly string[]> {
+  /** Tag string -> ordered unique list of owning resource ids. */
+  const owners = new Map<string, string[]>()
+  /** Tracks `(tag, resId)` pairs for O(1) dedup. */
+  const seen = new Set<string>()
+  for (const unit of project.units.values()) {
+    if (unit.config.kind !== 'resource' || unit.config.tags === undefined) continue
+    for (const tags of Object.values(unit.config.tags)) {
+      for (const tag of tags) {
+        const pair = `${tag}\0${unit.id}`
+        if (seen.has(pair)) continue
+        seen.add(pair)
+        const list = owners.get(tag)
+        if (list !== undefined) list.push(unit.id)
+        else owners.set(tag, [unit.id])
+      }
+    }
+  }
+  return owners
 }
 
 /** Builds an O(1) map from declared application error code -> owning `errors:<id>` graph key. */
@@ -183,6 +208,38 @@ export function walkEventSteps(gctx: IGraphStepCtx, steps: readonly IStep[], eve
         'calls',
         `${event} → ${step.resource}`
       )
+    } else if ('invalidate' in step) {
+      for (const tag of step.invalidate) {
+        /** Resources owning this cache tag, if any. */
+        const taggedResources = gctx.resourceTagOwners.get(tag)
+        if (taggedResources !== undefined && taggedResources.length > 0) {
+          for (const resId of taggedResources) {
+            addRef(
+              project,
+              edges,
+              problems,
+              where,
+              key,
+              'resource',
+              resId,
+              'calls',
+              `${event} → invalidate:${tag}`
+            )
+          }
+        } else if (project.units.has(unitKey('resource', tag))) {
+          addRef(
+            project,
+            edges,
+            problems,
+            where,
+            key,
+            'resource',
+            tag,
+            'calls',
+            `${event} → invalidate:${tag}`
+          )
+        }
+      }
     } else if ('download' in step) {
       if (step.download.resource !== undefined) {
         const resId = step.download.resource.split('.')[0]

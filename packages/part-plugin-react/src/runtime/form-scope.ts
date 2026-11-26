@@ -46,6 +46,26 @@ export function useFormScope(): IFormScopeRef {
 type IBuiltinScope = {
   readonly runtime: FormRuntime<Record<string, unknown>>
   readonly formId: string
+  readonly discriminator?: string
+  readonly branches?: Readonly<Record<string, readonly string[]>>
+}
+
+/** Unregisters fields belonging to inactive discriminated-union branches on `runtime`. */
+function pruneInactiveBranches(
+  runtime: FormRuntime<Record<string, unknown>>,
+  discriminator: string,
+  branches: Readonly<Record<string, readonly string[]>>
+): void {
+  /** Active branch key currently selected by the discriminator field. */
+  const activeKey = String(runtime.getSnapshot().values[discriminator] ?? '')
+  /** Active field names retained for the selected branch. */
+  const activeSet = new Set(branches[activeKey] ?? [])
+  for (const [branchName, fields] of Object.entries(branches)) {
+    if (branchName === activeKey) continue
+    for (const field of fields) {
+      if (!activeSet.has(field)) runtime.unregisterField(field)
+    }
+  }
 }
 
 /** Registers `name` now and returns the cleanup that unregisters it when the field node unmounts. */
@@ -63,10 +83,13 @@ function registerWhileMounted(
  */
 export function useBuiltinFieldHandle(scope: IFormScopeRef, name: string): IFormFieldHandle {
   /** Built-in controller published by the owning form node. */
-  const { runtime, formId } = scope.current as IBuiltinScope
+  const { runtime, formId, discriminator, branches } = scope.current as IBuiltinScope
   /** Isolated snapshot of this field only. */
   const snap = useFormField(runtime, name)
   useEffect(() => registerWhileMounted(runtime, name), [runtime, name])
+  /** True when this field controls a discriminated-union branch map. */
+  const isDiscriminator =
+    discriminator !== undefined && branches !== undefined && name === discriminator
   return {
     name,
     value: snap.value,
@@ -78,8 +101,12 @@ export function useBuiltinFieldHandle(scope: IFormScopeRef, name: string): IForm
     ariaInvalid: snap.aria['aria-invalid'],
     ariaDescribedBy: snap.aria['aria-describedby'],
     ariaRequired: snap.aria['aria-required'],
-    onValueChange: (value) => runtime.setValue(name, value),
-    onInputChange: (raw) => runtime.setInputValue(name, raw),
+    onValueChange: isDiscriminator
+      ? (value) => runtime.switchBranch(discriminator, String(value), branches)
+      : (value) => runtime.setValue(name, value),
+    onInputChange: isDiscriminator
+      ? (raw) => runtime.switchBranch(discriminator, raw, branches)
+      : (raw) => runtime.setInputValue(name, raw),
     onBlur: () => undefined
   }
 }
@@ -111,7 +138,10 @@ export function useBuiltinFormState(scope: IFormScopeRef): IFormStateHandle {
  */
 export async function submitBuiltinForm(scope: IFormScopeRef): Promise<IFormSubmitOutcome> {
   /** Built-in controller published by the owning form node. */
-  const { runtime, formId } = scope.current as IBuiltinScope
+  const { runtime, formId, discriminator, branches } = scope.current as IBuiltinScope
+  if (discriminator !== undefined && branches !== undefined) {
+    pruneInactiveBranches(runtime, discriminator, branches)
+  }
   /** Submittable values captured before `submit` resets the dirty baseline. */
   const values = runtime.getSubmittableValues()
   const ok = await runtime.submit()

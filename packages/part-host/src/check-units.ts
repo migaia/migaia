@@ -377,6 +377,89 @@ function checkStoreSourceExport(
   }
 }
 
+/** Collects top-level store keys accessed via the first parameter of a derive compute function. */
+function deriveStoreReads(program: any, computeName: string): ReadonlySet<string> {
+  /** Store keys read from the derive's first parameter. */
+  const used = new Set<string>()
+  /** Target function/arrow AST node for `computeName`. */
+  let fnNode: any
+  for (const stmt of program.body ?? []) {
+    const decl = stmt.type === 'ExportNamedDeclaration' ? stmt.declaration : stmt
+    if (decl?.type === 'FunctionDeclaration' && decl.id?.name === computeName) {
+      fnNode = decl
+      break
+    }
+    if (decl?.type === 'VariableDeclaration') {
+      for (const v of decl.declarations ?? []) {
+        if (v.id?.type === 'Identifier' && v.id.name === computeName && v.init) {
+          fnNode = unwrapExpr(v.init)
+          break
+        }
+      }
+      if (fnNode !== undefined) break
+    }
+  }
+  const firstParam = fnNode?.params?.[0]
+  if (firstParam === undefined) return used
+  if (firstParam.type === 'ObjectPattern') {
+    for (const prop of firstParam.properties ?? []) {
+      if (prop.type === 'Property' && !prop.computed) {
+        const key = prop.key?.type === 'Identifier' ? prop.key.name : prop.key?.value
+        if (typeof key === 'string') used.add(key)
+      }
+    }
+    return used
+  }
+  if (firstParam.type === 'Identifier' && typeof firstParam.name === 'string') {
+    const paramName = firstParam.name
+    walkAst(fnNode.body, (n) => {
+      if (
+        n.type === 'MemberExpression' &&
+        n.object?.type === 'Identifier' &&
+        n.object.name === paramName
+      ) {
+        const key = propName(n)
+        if (key !== undefined) used.add(key)
+      }
+    })
+  }
+  return used
+}
+
+/** Checks that a derive unit declares every store it reads in its compute function. */
+function checkDeriveUnit(project: IProject, unit: IUnit, program: any, findings: IFinding[]): void {
+  if (unit.config.kind !== 'derive') return
+  /** Declared store ids extracted from `reads` entries. */
+  const declared = new Set<string>()
+  for (const entry of unit.config.reads) {
+    const { store } = parseStoreRead(entry)
+    declared.add(store)
+    const resolved = resolveStoreId(project, store)
+    if (resolved.status === 'missing') {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: `[${HostErrorCode.UNIT_NOT_FOUND}] derive reads "${entry}": ${hostErrorText.unitNotFound('store', store)}`
+      })
+    } else if (resolved.status === 'ambiguous') {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: `[${HostErrorCode.AMBIGUOUS_UNIT_ID}] derive reads "${entry}": ${hostErrorText.ambiguousUnitId('store', store, resolved.candidates)}`
+      })
+    }
+  }
+  for (const store of deriveStoreReads(program, unit.config.compute)) {
+    if (!declared.has(store)) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: `derive reads store "${store}" but does not declare it in reads`
+      })
+    }
+  }
+}
+
 /**
  * Checks one unit module for syntax, hidden runtime imports, store `emit`/`source`, and effect
  * contracts.
@@ -488,6 +571,11 @@ export function checkUnit(
 
   if (unit.config.kind === 'model') {
     checkModelSchemaContract(project, unit, program, findings)
+    return
+  }
+
+  if (unit.config.kind === 'derive') {
+    checkDeriveUnit(project, unit, program, findings)
     return
   }
 

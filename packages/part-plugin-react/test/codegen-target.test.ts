@@ -10,9 +10,9 @@ import {
   type IMutablePluginRegistry
 } from '@migaia/part-host'
 import { reactTarget } from '../src/index.ts'
-import contextReactPlugin from '../src/context-react/index.ts'
+import contextReactPlugin from '../src/context-react/plugin.ts'
 import { ReactHookErrorCode, assertValueRefDeps } from '../src/hooks-react/index.ts'
-import shellPlugin from '../src/shell/index.ts'
+import shellPlugin from '../src/shell/plugin.ts'
 
 /** Temporary directories cleaned up after each test case. */
 const tempDirs: string[] = []

@@ -9,6 +9,7 @@ import type { IColumnTemplateNode } from './define.ts'
 import { HostErrorCode } from './error-code.ts'
 import {
   buildErrorCodeOwnerMap,
+  buildResourceTagOwnerMap,
   errorCodeTargetKey,
   recordPageRouterEdges,
   walkBehaviorRefs,
@@ -240,6 +241,7 @@ function walkNode(
   contexts: ReadonlySet<string>,
   inTemplate: boolean,
   errorOwners: ReadonlyMap<string, string>,
+  resourceTagOwners: ReadonlyMap<string, readonly string[]>,
   nodes: IGraphNode[],
   edges: IEdge[],
   problems: string[]
@@ -315,6 +317,7 @@ function walkNode(
     inScope,
     inTemplate,
     errorOwners,
+    resourceTagOwners,
     edges,
     problems,
     addRef,
@@ -411,17 +414,10 @@ function walkNode(
         problems
       )
     }
-    walkEventSteps(
-      { project, key, where, inScope, inTemplate, errorOwners, edges, problems, addRef, bindEdge },
-      chain.steps,
-      event
-    )
+    walkEventSteps(stepCtx, chain.steps, event)
   }
   if (node.behavior !== undefined) {
-    walkBehaviorRefs(
-      { project, key, where, inScope, inTemplate, errorOwners, edges, problems, addRef, bindEdge },
-      node
-    )
+    walkBehaviorRefs(stepCtx, node)
   }
   if ((node.children?.length ?? 0) > 0 && part !== undefined && part.container !== true) {
     problems.push(`${where}: part "${node.part}" does not accept children`)
@@ -486,7 +482,18 @@ function walkNode(
   /** Whether child nodes execute inside a list template scope. */
   const childInTemplate = inTemplate || node.template !== undefined
   for (const child of node.children ?? []) {
-    walkNode(project, page, child, inScope, childInTemplate, errorOwners, nodes, edges, problems)
+    walkNode(
+      project,
+      page,
+      child,
+      inScope,
+      childInTemplate,
+      errorOwners,
+      resourceTagOwners,
+      nodes,
+      edges,
+      problems
+    )
   }
 }
 
@@ -505,6 +512,8 @@ export function buildGraph(project: IProject): IGraph {
   const helperByFile = new Map<string, IUnit>()
   /** O(1) map from declared application error code -> owning `errors:<id>` graph key. */
   const errorOwners = buildErrorCodeOwnerMap(project)
+  /** O(1) map from resource cache tag -> owning resource unit ids. */
+  const resourceTagOwners = buildResourceTagOwnerMap(project)
 
   for (const unit of project.units.values()) {
     if (unit.kind === 'helper') helperByFile.set(resolve(unit.file), unit)
@@ -657,7 +666,18 @@ export function buildGraph(project: IProject): IGraph {
         'on-mount'
       )
     recordPageRouterEdges(project, page, edges)
-    walkNode(project, page, page.root, emptyScope, false, errorOwners, nodes, edges, problems)
+    walkNode(
+      project,
+      page,
+      page.root,
+      emptyScope,
+      false,
+      errorOwners,
+      resourceTagOwners,
+      nodes,
+      edges,
+      problems
+    )
   }
   return { nodes, edges, problems }
 }

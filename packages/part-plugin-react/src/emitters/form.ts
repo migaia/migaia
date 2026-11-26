@@ -49,7 +49,15 @@ function emitBuiltinController(
   state.lines.push(
     `  const ${formVar} = useFormModel(${JSON.stringify(modelId)}, model_${mid}, { ${extras.join(', ')} })`
   )
-  return `{ runtime: ${formVar}.runtime, formId: ${JSON.stringify(node.id)} }`
+  /** Scope object fields published to `FormScopeContext`. */
+  const scopeFields = [`runtime: ${formVar}.runtime`, `formId: ${JSON.stringify(node.id)}`]
+  if (node.form?.discriminator !== undefined && node.form?.branches !== undefined) {
+    scopeFields.push(
+      `discriminator: ${JSON.stringify(node.form.discriminator)}`,
+      `branches: ${JSON.stringify(node.form.branches)}`
+    )
+  }
+  return `{ ${scopeFields.join(', ')} }`
 }
 
 /** Emits `useFormValues(...)` so the form resets to `values` whenever that binding changes. */

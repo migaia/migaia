@@ -39,4 +39,3 @@ export {
   type IShellErrorOutletProviderProps,
   type IShellErrorVariant
 } from './error-outlet-provider.tsx'
-export { boundaryLayerEmitter, default, type IShellPluginOptions } from './plugin.ts'
