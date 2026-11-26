@@ -128,7 +128,14 @@ export const HostErrorCode = {
    */
   CONTRACT_DRIFT: 'CONTRACT_DRIFT',
   /** A project or library part declared an `any` prop without an explicit opt-out reason. */
-  PROP_ANY_FORBIDDEN: 'PROP_ANY_FORBIDDEN'
+  PROP_ANY_FORBIDDEN: 'PROP_ANY_FORBIDDEN',
+  /**
+   * Dev server for the project is not running or unreachable for agent-map reporting or
+   * `graph_focus`.
+   */
+  AGENT_DEV_SERVER_UNREACHABLE: 'AGENT_DEV_SERVER_UNREACHABLE',
+  /** `POST /__part/agent/focus` received an address that does not exist in the project graph. */
+  AGENT_FOCUS_UNKNOWN_ADDRESS: 'AGENT_FOCUS_UNKNOWN_ADDRESS'
 } as const
 
 /** Union of all host toolchain error code strings. */

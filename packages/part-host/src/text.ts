@@ -189,5 +189,13 @@ export const hostErrorText = {
   /** Reported when a project or library part uses an `any` prop without an explicit reason. */
   propAnyForbidden(partId: string, propName: string): string {
     return `part "${partId}" prop "${propName}" uses "any" without an opt-out reason`
+  },
+  /** Reported or thrown when the project dev server cannot be reached for agent-map sync. */
+  agentDevServerUnreachable(url: string): string {
+    return `agent-map dev server unreachable at "${url}"`
+  },
+  /** Thrown when `POST /__part/agent/focus` targets an address missing from the project graph. */
+  agentFocusUnknownAddress(address: string): string {
+    return `agent focus target "${address}" does not exist in the project graph`
   }
 } as const

@@ -16,6 +16,11 @@ import { buildGraph } from '../graph.ts'
 import { setPluginModuleLoader } from '../scan-plugins.ts'
 import { discoverProjects, scanProject, type IDiscoveredProject } from '../scan.ts'
 import {
+  AgentMapController,
+  removeDevServerDiscovery,
+  writeDevServerDiscovery
+} from './agent-map.ts'
+import {
   consumeUploadBody,
   extractNodeSnippet,
   findNode,
@@ -452,6 +457,43 @@ class PartCodegenHost {
       })
     }
   }
+  /** Per-project agent-map activity trail and focus controller. */
+  readonly #agentMap = new AgentMapController()
+
+  /** Handles `POST /__part/agent/event` and `GET|POST /__part/agent/focus`. */
+  async handleAgentMapRequest(
+    req: IncomingMessage,
+    res: ServerResponse,
+    server: IViteDevServerLike
+  ): Promise<void> {
+    const url = new URL(req.url ?? '/', 'http://localhost')
+    const slot = this.#resolveSlot(url)
+    if (slot === undefined) {
+      sendJson(res, 404, { ok: false, code: 'EDIT_TARGET_NOT_FOUND', error: 'unknown project' })
+      return
+    }
+    await this.#agentMap.handleHttpRequest(req, res, server, slot.info.id, () =>
+      slot.last === undefined ? undefined : { project: slot.last.project, graph: slot.last.graph }
+    )
+  }
+
+  /**
+   * Writes `.part/dev-server.json` in every discovered project root so `partom mcp` finds this
+   * server.
+   */
+  registerDevServerDiscovery(url: string): void {
+    for (const slot of this.#slots.values()) {
+      writeDevServerDiscovery(slot.info.root, url)
+    }
+  }
+
+  /** Cleans up `.part/dev-server.json` in every discovered project root on server close. */
+  cleanupDevServerDiscovery(): void {
+    for (const slot of this.#slots.values()) {
+      removeDevServerDiscovery(slot.info.root)
+    }
+  }
+
   /** Returns true when `modulePath` is the generated `app.tsx` of a `shadcn`-enabled project. */
   shouldInjectShadcnTheme(modulePath: string): boolean {
     if (!modulePath.endsWith('/app.tsx')) return false
@@ -526,10 +568,38 @@ export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginL
           void customMiddleware(req, res, next)
         })
       }
+      const httpSrv = (
+        server as IViteDevServerLike & {
+          readonly httpServer?: {
+            address(): { readonly address: string; readonly port: number } | string | null
+            once(event: string, listener: () => void): void
+          }
+        }
+      ).httpServer
+      if (httpSrv !== undefined) {
+        httpSrv.once('listening', () => {
+          const addr = httpSrv.address()
+          if (addr !== null && typeof addr === 'object' && addr.port > 0) {
+            host.registerDevServerDiscovery(`http://127.0.0.1:${addr.port}`)
+          }
+        })
+        httpSrv.once('close', () => {
+          host.cleanupDevServerDiscovery()
+        })
+      }
       server.middlewares.use((req, res, next) => {
         const reqUrl = req.url ?? ''
         if (reqUrl === '/__part/edit' || reqUrl.startsWith('/__part/edit?')) {
           void host.handleEditRequest(req, res, server)
+          return
+        }
+        if (
+          reqUrl === '/__part/agent/event' ||
+          reqUrl.startsWith('/__part/agent/event?') ||
+          reqUrl === '/__part/agent/focus' ||
+          reqUrl.startsWith('/__part/agent/focus?')
+        ) {
+          void host.handleAgentMapRequest(req, res, server)
           return
         }
         if (!reqUrl.startsWith('/__poc/')) return next()

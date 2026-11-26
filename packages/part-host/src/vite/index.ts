@@ -1,5 +1,17 @@
 /** Vite dev/build plugin barrel (`@migaia/part-host/vite`). */
 export {
+  AGENT_MAP_HMR_EVENT,
+  AgentMapController,
+  DEV_SERVER_DISCOVERY_REL,
+  removeDevServerDiscovery,
+  writeDevServerDiscovery,
+  type IAgentMapActivityEvent,
+  type IAgentMapActivityKind,
+  type IAgentMapFocus,
+  type IAgentMapFocusEvent,
+  type IAgentMapHmrPayload
+} from './agent-map.ts'
+export {
   consumeUploadBody,
   extractNodeSnippet,
   findNode,

@@ -38,6 +38,7 @@ import {
   scanProject,
   unitKey
 } from '@migaia/part-host'
+import { fetchDevServerFocus, reportMcpActivity } from './agent-report.ts'
 
 /** Declarative MCP tool specification returned by `tools/list`. */
 export type IMcpToolDef = {
@@ -198,6 +199,12 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
     }
   },
   {
+    name: 'graph_focus',
+    description:
+      'Read the user-selected "point agent here" focus target from the running dev server, enriched with impact.',
+    inputSchema: { type: 'object', properties: {} }
+  },
+  {
     name: 'project_check',
     description:
       'Run contract & graph checks (optionally scoped to a canonical `address`), returning machine-actionable findings with code, loc, and fix.',
@@ -333,11 +340,85 @@ function buildAddressFromArgs(
   return val.includes(':') ? val : `${defaultKind}:${val}`
 }
 
-/** Executes one named MCP tool against `projectRoot`. */
+/** Classifies an MCP tool name into an agent-map activity kind. */
+function activityKindOfTool(name: string): 'read' | 'edit' | 'check' | 'impact' {
+  if (
+    name === 'edit_node' ||
+    name === 'edit_unit_config' ||
+    name === 'create_unit' ||
+    name === 'remove_unit' ||
+    name === 'rename'
+  ) {
+    return 'edit'
+  }
+  if (name === 'project_check') return 'check'
+  if (name === 'graph_impact' || name === 'graph_trace') return 'impact'
+  return 'read'
+}
+
+/** Extracts touched canonical addresses from an MCP tool invocation for agent-map trail reporting. */
+function extractActivityAddresses(
+  name: string,
+  rawArgs: Readonly<Record<string, unknown>>,
+  result: unknown
+): { readonly addresses: readonly string[]; readonly edited?: readonly string[] } {
+  const addrs: string[] = []
+  const direct = strArg(rawArgs, 'address') || strArg(rawArgs, 'target') || strArg(rawArgs, 'from')
+  if (direct.length > 0) addrs.push(direct)
+  const to = strArg(rawArgs, 'to')
+  if (to.length > 0) addrs.push(to)
+  const page = strArg(rawArgs, 'page')
+  const node = strArg(rawArgs, 'node')
+  if (page.length > 0 && node.length > 0) addrs.push(`node:${page}/${node}`)
+  if (name === 'edit_node') {
+    const resObj = result as
+      | { readonly page?: string; readonly affectedIds?: readonly string[] }
+      | undefined
+    const p =
+      resObj?.page ?? strArg((rawArgs.payload as Record<string, unknown>) ?? rawArgs, 'page')
+    const edited = (resObj?.affectedIds ?? []).map((id) => (p ? `node:${p}/${id}` : id))
+    return { addresses: edited.length > 0 ? edited : addrs, edited }
+  }
+  if (name === 'create_unit' || name === 'remove_unit' || name === 'edit_unit_config') {
+    const resObj = result as
+      | { readonly address?: string; readonly kind?: string; readonly id?: string }
+      | undefined
+    const a =
+      resObj?.address ?? (resObj?.kind && resObj?.id ? `${resObj.kind}:${resObj.id}` : undefined)
+    if (a !== undefined && !addrs.includes(a)) addrs.push(a)
+    return { addresses: addrs, edited: addrs }
+  }
+  return { addresses: addrs }
+}
+
+/**
+ * Executes one named MCP tool against `projectRoot` and reports activity fire-and-forget when a dev
+ * server is active.
+ */
 export async function executeMcpTool(
   projectRoot: string,
   name: string,
   rawArgs: Readonly<Record<string, unknown>> = {}
+): Promise<unknown> {
+  const out = await runMcpToolCore(projectRoot, name, rawArgs)
+  if (name !== 'graph_focus' && rawArgs.dryRun !== true) {
+    const extracted = extractActivityAddresses(name, rawArgs, out)
+    reportMcpActivity(projectRoot, {
+      type: activityKindOfTool(name),
+      tool: name,
+      addresses: extracted.addresses,
+      ...(extracted.edited === undefined ? {} : { edited: extracted.edited }),
+      ts: Date.now()
+    })
+  }
+  return out
+}
+
+/** Core MCP tool dispatcher invoked by `executeMcpTool`. */
+async function runMcpToolCore(
+  projectRoot: string,
+  name: string,
+  rawArgs: Readonly<Record<string, unknown>>
 ): Promise<unknown> {
   const dryRun = rawArgs.dryRun === true
 
@@ -478,6 +559,18 @@ export async function executeMcpTool(
     const impact = queryImpact(graph, resolved.canonical)
     if (impact === undefined) return undefined
     return { ...impact, groupedDirect: groupImpactEdges(impact.direct) }
+  }
+  if (name === 'graph_focus') {
+    const focusRes = await fetchDevServerFocus(projectRoot)
+    if (focusRes.focus === null) return { focus: null, trail: focusRes.trail }
+    const impacts: Record<string, unknown> = {}
+    for (const addr of focusRes.focus.addresses) {
+      const imp = queryImpact(graph, addr)
+      if (imp !== undefined) {
+        impacts[addr] = { ...imp, groupedDirect: groupImpactEdges(imp.direct) }
+      }
+    }
+    return { focus: focusRes.focus, impacts, trail: focusRes.trail }
   }
   if (name === 'project_check') {
     const scope = strArg(rawArgs, 'address') || strArg(rawArgs, 'scope') || undefined

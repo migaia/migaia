@@ -31,7 +31,7 @@ export function renderProjectSkillMarkdown(project: IProject): string {
     '- Pages & Nodes: `page:<id>`, `node:<page>/<id>`, `node:<page>/<id>#on.<event>`, `node:<page>/<id>#bind.<prop>`, `node:<page>/<id>#col.<field>`',
     '',
     '## Progressive-Disclosure Workflow',
-    '1. **Locate:** Call `graph_find` (text/kind filter) or `catalog_parts` / `catalog_units` (paginated with `limit`/`cursor`) to get exact canonical addresses and `loc`.',
+    '1. **Check Focus & Locate:** Call `graph_focus` first if the user pointed you at a node on the editor map; otherwise call `graph_find` (text/kind filter) or `catalog_parts` / `catalog_units` (paginated with `limit`/`cursor`) to get canonical addresses and exact `loc`.',
     '2. **Read Contract:** Call `contract_get <address>` or `resources/read` (`partom://contract/<address>`, `partom://source/<address>`, `partom://types`, `partom://page-schema`).',
     '3. **Dry-Run Edit:** Call `edit_node`, `edit_unit_config`, `create_unit`, `remove_unit`, or `rename` with `dryRun: true` to inspect exact diffs and `check` findings before writing.',
     '4. **Apply & Verify:** Re-run without `dryRun`, then run `project_check` (optionally scoped by `address`) and `partom check --types`.',
