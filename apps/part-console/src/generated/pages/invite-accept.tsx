@@ -3,7 +3,15 @@ import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/par
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 import { memo, useCallback, useRef, useEffect } from 'react'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
-import { store_session, type IState_session, i18n, run_auth_action, useStore_forms, createStore_forms, StoreContext_forms } from '../wiring.ts'
+import {
+  store_session,
+  type IState_session,
+  i18n,
+  run_auth_action,
+  useStore_forms,
+  createStore_forms,
+  StoreContext_forms
+} from '../wiring.ts'
 import { useSelect, useT, useStoreInstance } from '@migaia/part-plugin-react/runtime'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
@@ -15,54 +23,109 @@ import { LayoutShellGrid as Part_layout_shell_grid } from '@migaia/part-layouts/
 const sel_session_inviteToken = (s: IState_session) => s.inviteToken
 const sel_session_statusMessage = (s: IState_session) => s.statusMessage
 
-/** node "invite-route-token" · part shadcn:badge · pages/invite-accept.json */
+/** Node "invite-route-token" · part shadcn:badge · pages/invite-accept.json */
 const Node_invite_route_token = memo(function Node_invite_route_token() {
-  const text = useRouteParam("token")
+  const text = useRouteParam('token')
   return <Part_shadcn_badge text={text} />
 })
 
-/** node "invite-token-input" · part shadcn:input · pages/invite-accept.json */
+/** Node "invite-token-input" · part shadcn:input · pages/invite-accept.json */
 const Node_invite_token_input = memo(function Node_invite_token_input() {
   const value = useSelect(store_session, sel_session_inviteToken)
-  const onChange = useCallback(async (detail?: unknown) => { try { store_session.setField('inviteToken', detail) } catch (__unhandled) { reportAppError(__unhandled, i18n) } }, [])
-  return <Part_shadcn_input type={"text"} placeholder={"Invite Token"} value={value} onChange={onChange} />
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_session.setField('inviteToken', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      type={'text'}
+      placeholder={'Invite Token'}
+      value={value}
+      onChange={onChange}
+    />
+  )
 })
 
-/** node "accept-invite-btn" · part shadcn:button · pages/invite-accept.json */
+/** Node "accept-invite-btn" · part shadcn:button · pages/invite-accept.json */
 const Node_accept_invite_btn = memo(function Node_accept_invite_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
-  const onPress = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_press.current; try { await run_auth_action({ "action": "accept-invite" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_press.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_press.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_button label={t("console:auth.acceptInviteBtn")} variant={"default"} onPress={onPress} />
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_auth_action({ action: 'accept-invite' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('console:auth.acceptInviteBtn')}
+      variant={'default'}
+      onPress={onPress}
+    />
+  )
 })
 
-/** node "invite-status" · part shadcn:text · pages/invite-accept.json */
+/** Node "invite-status" · part shadcn:text · pages/invite-accept.json */
 const Node_invite_status = memo(function Node_invite_status() {
   const text = useSelect(store_session, sel_session_statusMessage)
   return <Part_shadcn_text text={text} />
 })
 
-/** node "invite-stack" · part shadcn:stack · pages/invite-accept.json */
+/** Node "invite-stack" · part shadcn:stack · pages/invite-accept.json */
 const Node_invite_stack = memo(function Node_invite_stack() {
-  return <Part_shadcn_stack direction={"column"} gap={12}><Node_invite_route_token /><Node_invite_token_input /><Node_accept_invite_btn /><Node_invite_status /></Part_shadcn_stack>
+  return (
+    <Part_shadcn_stack direction={'column'} gap={12}>
+      <Node_invite_route_token />
+      <Node_invite_token_input />
+      <Node_accept_invite_btn />
+      <Node_invite_status />
+    </Part_shadcn_stack>
+  )
 })
 
-/** node "invite-card" · part shadcn:card · pages/invite-accept.json */
+/** Node "invite-card" · part shadcn:card · pages/invite-accept.json */
 const Node_invite_card = memo(function Node_invite_card() {
   const t = useT(i18n)
-  return <Part_shadcn_card title={t("console:auth.inviteTitle")}><Node_invite_stack /></Part_shadcn_card>
+  return (
+    <Part_shadcn_card title={t('console:auth.inviteTitle')}>
+      <Node_invite_stack />
+    </Part_shadcn_card>
+  )
 })
 
-/** node "invite-shell" · part layout:shell-grid · pages/invite-accept.json */
+/** Node "invite-shell" · part layout:shell-grid · pages/invite-accept.json */
 const Node_invite_shell = memo(function Node_invite_shell() {
-  return <Part_layout_shell_grid><Node_invite_card /></Part_layout_shell_grid>
+  return (
+    <Part_layout_shell_grid>
+      <Node_invite_card />
+    </Part_layout_shell_grid>
+  )
 })
 
 /** Page "invite-accept" (pages/invite-accept.json). */
 export function Page_invite_accept() {
   const pageStore_forms = useStoreInstance(createStore_forms)
-  return <StoreContext_forms.Provider value={pageStore_forms}><Node_invite_shell /></StoreContext_forms.Provider>
+  return (
+    <StoreContext_forms.Provider value={pageStore_forms}>
+      <Node_invite_shell />
+    </StoreContext_forms.Provider>
+  )
 }

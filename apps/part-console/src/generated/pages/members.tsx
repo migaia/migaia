@@ -3,8 +3,21 @@ import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/par
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 import { memo, useCallback, useRef, useEffect } from 'react'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
-import { useStore_forms, type IState_forms, i18n, run_console_action, read_catalog_members, createStore_forms, StoreContext_forms } from '../wiring.ts'
-import { useSelect, useT, useResourceSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
+import {
+  useStore_forms,
+  type IState_forms,
+  i18n,
+  run_console_action,
+  read_catalog_members,
+  createStore_forms,
+  StoreContext_forms
+} from '../wiring.ts'
+import {
+  useSelect,
+  useT,
+  useResourceSelect,
+  useStoreInstance
+} from '@migaia/part-plugin-react/runtime'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
@@ -20,110 +33,268 @@ const sel_forms_inviteRole = (s: IState_forms) => s.inviteRole
 const sel_forms_inviteRows = (s: IState_forms) => s.inviteRows
 const sel_res_data = (s: ISnapshot<any>) => s.data
 
-/** node "members-tenant-badge" · part shadcn:badge · pages/members.json */
+/** Node "members-tenant-badge" · part shadcn:badge · pages/members.json */
 const Node_members_tenant_badge = memo(function Node_members_tenant_badge() {
-  const text = useRouteParam("tenant")
+  const text = useRouteParam('tenant')
   return <Part_shadcn_badge text={text} />
 })
 
-/** node "invite-email-input" · part shadcn:input · pages/members.json */
+/** Node "invite-email-input" · part shadcn:input · pages/members.json */
 const Node_invite_email_input = memo(function Node_invite_email_input() {
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_inviteEmail)
-  const onChange = useCallback(async (detail?: unknown) => { try { store_forms.setField('inviteEmail', detail) } catch (__unhandled) { reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_input type={"email"} placeholder={"teammate@company.com"} value={value} onChange={onChange} />
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('inviteEmail', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_input
+      type={'email'}
+      placeholder={'teammate@company.com'}
+      value={value}
+      onChange={onChange}
+    />
+  )
 })
 
-const PROP_invite_role_select_options = ["admin","member","viewer"] as const
-/** node "invite-role-select" · part shadcn:select · pages/members.json */
+const PROP_invite_role_select_options = ['admin', 'member', 'viewer'] as const
+/** Node "invite-role-select" · part shadcn:select · pages/members.json */
 const Node_invite_role_select = memo(function Node_invite_role_select() {
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_inviteRole)
-  const onChange = useCallback(async (detail?: unknown) => { try { store_forms.setField('inviteRole', detail) } catch (__unhandled) { reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_select options={PROP_invite_role_select_options} value={value} onChange={onChange} />
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('inviteRole', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_select
+      options={PROP_invite_role_select_options}
+      value={value}
+      onChange={onChange}
+    />
+  )
 })
 
-/** node "add-invite-row-btn" · part shadcn:button · pages/members.json */
+/** Node "add-invite-row-btn" · part shadcn:button · pages/members.json */
 const Node_add_invite_row_btn = memo(function Node_add_invite_row_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
-  const onPress = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_press.current; try { await run_console_action({ "action": "add-invite-row" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_press.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_press.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_button label={t("console:member.addRowBtn")} variant={"outline"} onPress={onPress} />
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_console_action({ action: 'add-invite-row' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('console:member.addRowBtn')}
+      variant={'outline'}
+      onPress={onPress}
+    />
+  )
 })
 
-/** node "remove-invite-row-btn" · part shadcn:button · pages/members.json */
+/** Node "remove-invite-row-btn" · part shadcn:button · pages/members.json */
 const Node_remove_invite_row_btn = memo(function Node_remove_invite_row_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
-  const onPress = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_press.current; try { await run_console_action({ "action": "remove-invite-row" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_press.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_press.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_button label={t("console:member.removeRowBtn")} variant={"ghost"} onPress={onPress} />
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_console_action({ action: 'remove-invite-row' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('console:member.removeRowBtn')}
+      variant={'ghost'}
+      onPress={onPress}
+    />
+  )
 })
 
-/** node "invite-member-btn" · part shadcn:button · pages/members.json */
+/** Node "invite-member-btn" · part shadcn:button · pages/members.json */
 const Node_invite_member_btn = memo(function Node_invite_member_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
-  const onPress = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_press.current; try { await run_console_action({ "action": "invite-member" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_press.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_press.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_button label={t("console:member.inviteBtn")} variant={"default"} onPress={onPress} />
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_console_action({ action: 'invite-member' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('console:member.inviteBtn')}
+      variant={'default'}
+      onPress={onPress}
+    />
+  )
 })
 
-/** node "invite-row" · part shadcn:stack · pages/members.json */
+/** Node "invite-row" · part shadcn:stack · pages/members.json */
 const Node_invite_row = memo(function Node_invite_row() {
-  return <Part_shadcn_stack direction={"row"} gap={8}><Node_invite_email_input /><Node_invite_role_select /><Node_add_invite_row_btn /><Node_remove_invite_row_btn /><Node_invite_member_btn /></Part_shadcn_stack>
+  return (
+    <Part_shadcn_stack direction={'row'} gap={8}>
+      <Node_invite_email_input />
+      <Node_invite_role_select />
+      <Node_add_invite_row_btn />
+      <Node_remove_invite_row_btn />
+      <Node_invite_member_btn />
+    </Part_shadcn_stack>
+  )
 })
 
-/** node "dynamic-invite-pill" · part status-pill · pages/members.json */
-const Node_dynamic_invite_pill = memo(function Node_dynamic_invite_pill(nodeProps: { readonly item: any; readonly itemIndex: number }) {
+/** Node "dynamic-invite-pill" · part status-pill · pages/members.json */
+const Node_dynamic_invite_pill = memo(function Node_dynamic_invite_pill(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
   const { item, itemIndex } = nodeProps
-  void item; void itemIndex
-  return <Part_status_pill label={(item as any)?.["role"] as any} />
+  void item
+  void itemIndex
+  return <Part_status_pill label={(item as any)?.['role'] as any} />
 })
 
-/** node "dynamic-invite-list" · part shadcn:stack · pages/members.json */
+/** Node "dynamic-invite-list" · part shadcn:stack · pages/members.json */
 const Node_dynamic_invite_list = memo(function Node_dynamic_invite_list() {
   const store_forms = useStore_forms()
   const tplRows = useSelect(store_forms, sel_forms_inviteRows)
-  return <Part_shadcn_stack direction={"column"} gap={6}>{((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => <Node_dynamic_invite_pill key={String((item as any)?.["id"] ?? itemIndex)} item={item} itemIndex={itemIndex} />)}</Part_shadcn_stack>
+  return (
+    <Part_shadcn_stack direction={'column'} gap={6}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_dynamic_invite_pill
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
 })
 
-/** node "tenant-member-list" · part workbench:member-list · pages/members.json */
+/** Node "tenant-member-list" · part workbench:member-list · pages/members.json */
 const Node_tenant_member_list = memo(function Node_tenant_member_list() {
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const members = useResourceSelect(read_catalog_members, sel_res_data)
   const genRef_removeMember = useRef(0)
   const store_forms = useStore_forms()
-  const onRemoveMember = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_removeMember.current; try { await run_console_action({ "action": "invite-member" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_removeMember.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_removeMember.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
+  const onRemoveMember = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_removeMember.current
+      try {
+        await run_console_action({ action: 'invite-member' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_removeMember.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_removeMember.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   return <Part_workbench_member_list members={members} onRemoveMember={onRemoveMember} />
 })
 
-/** node "members-stack" · part shadcn:stack · pages/members.json */
+/** Node "members-stack" · part shadcn:stack · pages/members.json */
 const Node_members_stack = memo(function Node_members_stack() {
-  return <Part_shadcn_stack direction={"column"} gap={16}><Node_invite_row /><Node_dynamic_invite_list /><Node_tenant_member_list /></Part_shadcn_stack>
+  return (
+    <Part_shadcn_stack direction={'column'} gap={16}>
+      <Node_invite_row />
+      <Node_dynamic_invite_list />
+      <Node_tenant_member_list />
+    </Part_shadcn_stack>
+  )
 })
 
-/** node "members-card" · part shadcn:card · pages/members.json */
+/** Node "members-card" · part shadcn:card · pages/members.json */
 const Node_members_card = memo(function Node_members_card() {
   const t = useT(i18n)
-  return <Part_shadcn_card title={t("console:member.title")}><Node_members_stack /></Part_shadcn_card>
+  return (
+    <Part_shadcn_card title={t('console:member.title')}>
+      <Node_members_stack />
+    </Part_shadcn_card>
+  )
 })
 
-/** node "members-shell" · part layout:shell-grid · pages/members.json */
+/** Node "members-shell" · part layout:shell-grid · pages/members.json */
 const Node_members_shell = memo(function Node_members_shell() {
-  return <Part_layout_shell_grid><Node_members_tenant_badge /><Node_members_card /></Part_layout_shell_grid>
+  return (
+    <Part_layout_shell_grid>
+      <Node_members_tenant_badge />
+      <Node_members_card />
+    </Part_layout_shell_grid>
+  )
 })
 
 /** Page "members" (pages/members.json). */
 export function Page_members() {
   const pageStore_forms = useStoreInstance(createStore_forms)
-  return <StoreContext_forms.Provider value={pageStore_forms}><Node_members_shell /></StoreContext_forms.Provider>
+  return (
+    <StoreContext_forms.Provider value={pageStore_forms}>
+      <Node_members_shell />
+    </StoreContext_forms.Provider>
+  )
 }

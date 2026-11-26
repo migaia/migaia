@@ -3,8 +3,21 @@ import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/par
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 import { memo, useCallback, useRef, useEffect } from 'react'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
-import { useStore_forms, type IState_forms, i18n, run_console_action, read_catalog_presets, createStore_forms, StoreContext_forms } from '../wiring.ts'
-import { useSelect, useT, useResourceSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
+import {
+  useStore_forms,
+  type IState_forms,
+  i18n,
+  run_console_action,
+  read_catalog_presets,
+  createStore_forms,
+  StoreContext_forms
+} from '../wiring.ts'
+import {
+  useSelect,
+  useT,
+  useResourceSelect,
+  useStoreInstance
+} from '@migaia/part-plugin-react/runtime'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
@@ -22,129 +35,292 @@ const sel_forms_presetRadius = (s: IState_forms) => s.presetRadius
 const sel_forms_presetFields = (s: IState_forms) => s.presetFields
 const sel_res_data = (s: ISnapshot<any>) => s.data
 
-/** node "presets-tenant-badge" · part shadcn:badge · pages/presets.json */
+/** Node "presets-tenant-badge" · part shadcn:badge · pages/presets.json */
 const Node_presets_tenant_badge = memo(function Node_presets_tenant_badge() {
-  const text = useRouteParam("tenant")
+  const text = useRouteParam('tenant')
   return <Part_shadcn_badge text={text} />
 })
 
-/** node "preset-id-input" · part shadcn:input · pages/presets.json */
+/** Node "preset-id-input" · part shadcn:input · pages/presets.json */
 const Node_preset_id_input = memo(function Node_preset_id_input() {
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_presetId)
-  const onChange = useCallback(async (detail?: unknown) => { try { store_forms.setField('presetId', detail) } catch (__unhandled) { reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_input placeholder={"preset-id"} value={value} onChange={onChange} />
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('presetId', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return <Part_shadcn_input placeholder={'preset-id'} value={value} onChange={onChange} />
 })
 
-/** node "preset-name-input" · part shadcn:input · pages/presets.json */
+/** Node "preset-name-input" · part shadcn:input · pages/presets.json */
 const Node_preset_name_input = memo(function Node_preset_name_input() {
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_presetName)
-  const onChange = useCallback(async (detail?: unknown) => { try { store_forms.setField('presetName', detail) } catch (__unhandled) { reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_input placeholder={"Preset Name"} value={value} onChange={onChange} />
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('presetName', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return <Part_shadcn_input placeholder={'Preset Name'} value={value} onChange={onChange} />
 })
 
-/** node "preset-style-input" · part shadcn:input · pages/presets.json */
+/** Node "preset-style-input" · part shadcn:input · pages/presets.json */
 const Node_preset_style_input = memo(function Node_preset_style_input() {
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_presetStyle)
-  const onChange = useCallback(async (detail?: unknown) => { try { store_forms.setField('presetStyle', detail) } catch (__unhandled) { reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_input placeholder={"radix-nova"} value={value} onChange={onChange} />
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('presetStyle', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return <Part_shadcn_input placeholder={'radix-nova'} value={value} onChange={onChange} />
 })
 
-/** node "preset-color-input" · part shadcn:input · pages/presets.json */
+/** Node "preset-color-input" · part shadcn:input · pages/presets.json */
 const Node_preset_color_input = memo(function Node_preset_color_input() {
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_presetBaseColor)
-  const onChange = useCallback(async (detail?: unknown) => { try { store_forms.setField('presetBaseColor', detail) } catch (__unhandled) { reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_input placeholder={"zinc"} value={value} onChange={onChange} />
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('presetBaseColor', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return <Part_shadcn_input placeholder={'zinc'} value={value} onChange={onChange} />
 })
 
-/** node "preset-radius-input" · part shadcn:input · pages/presets.json */
+/** Node "preset-radius-input" · part shadcn:input · pages/presets.json */
 const Node_preset_radius_input = memo(function Node_preset_radius_input() {
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_presetRadius)
-  const onChange = useCallback(async (detail?: unknown) => { try { store_forms.setField('presetRadius', detail) } catch (__unhandled) { reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_input placeholder={"0.5rem"} value={value} onChange={onChange} />
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('presetRadius', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return <Part_shadcn_input placeholder={'0.5rem'} value={value} onChange={onChange} />
 })
 
-/** node "add-preset-field-btn" · part shadcn:button · pages/presets.json */
+/** Node "add-preset-field-btn" · part shadcn:button · pages/presets.json */
 const Node_add_preset_field_btn = memo(function Node_add_preset_field_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
-  const onPress = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_press.current; try { await run_console_action({ "action": "add-preset-field" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_press.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_press.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_button label={t("console:preset.addFieldBtn")} variant={"outline"} onPress={onPress} />
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_console_action({ action: 'add-preset-field' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('console:preset.addFieldBtn')}
+      variant={'outline'}
+      onPress={onPress}
+    />
+  )
 })
 
-/** node "remove-preset-field-btn" · part shadcn:button · pages/presets.json */
+/** Node "remove-preset-field-btn" · part shadcn:button · pages/presets.json */
 const Node_remove_preset_field_btn = memo(function Node_remove_preset_field_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
-  const onPress = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_press.current; try { await run_console_action({ "action": "remove-preset-field" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_press.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_press.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_button label={t("console:preset.removeFieldBtn")} variant={"ghost"} onPress={onPress} />
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_console_action({ action: 'remove-preset-field' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('console:preset.removeFieldBtn')}
+      variant={'ghost'}
+      onPress={onPress}
+    />
+  )
 })
 
-/** node "preset-dynamic-actions" · part shadcn:stack · pages/presets.json */
+/** Node "preset-dynamic-actions" · part shadcn:stack · pages/presets.json */
 const Node_preset_dynamic_actions = memo(function Node_preset_dynamic_actions() {
-  return <Part_shadcn_stack direction={"row"} gap={8}><Node_add_preset_field_btn /><Node_remove_preset_field_btn /></Part_shadcn_stack>
+  return (
+    <Part_shadcn_stack direction={'row'} gap={8}>
+      <Node_add_preset_field_btn />
+      <Node_remove_preset_field_btn />
+    </Part_shadcn_stack>
+  )
 })
 
-/** node "preset-field-pill" · part status-pill · pages/presets.json */
-const Node_preset_field_pill = memo(function Node_preset_field_pill(nodeProps: { readonly item: any; readonly itemIndex: number }) {
+/** Node "preset-field-pill" · part status-pill · pages/presets.json */
+const Node_preset_field_pill = memo(function Node_preset_field_pill(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
   const { item, itemIndex } = nodeProps
-  void item; void itemIndex
-  return <Part_status_pill label={(item as any)?.["key"] as any} />
+  void item
+  void itemIndex
+  return <Part_status_pill label={(item as any)?.['key'] as any} />
 })
 
-/** node "dynamic-preset-fields" · part shadcn:stack · pages/presets.json */
+/** Node "dynamic-preset-fields" · part shadcn:stack · pages/presets.json */
 const Node_dynamic_preset_fields = memo(function Node_dynamic_preset_fields() {
   const store_forms = useStore_forms()
   const tplRows = useSelect(store_forms, sel_forms_presetFields)
-  return <Part_shadcn_stack direction={"column"} gap={6}>{((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => <Node_preset_field_pill key={String((item as any)?.["id"] ?? itemIndex)} item={item} itemIndex={itemIndex} />)}</Part_shadcn_stack>
+  return (
+    <Part_shadcn_stack direction={'column'} gap={6}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_preset_field_pill
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
 })
 
-/** node "create-preset-btn" · part shadcn:button · pages/presets.json */
+/** Node "create-preset-btn" · part shadcn:button · pages/presets.json */
 const Node_create_preset_btn = memo(function Node_create_preset_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
-  const onPress = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_press.current; try { await run_console_action({ "action": "create-preset" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_press.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_press.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_button label={t("console:preset.createBtn")} variant={"default"} onPress={onPress} />
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_console_action({ action: 'create-preset' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('console:preset.createBtn')}
+      variant={'default'}
+      onPress={onPress}
+    />
+  )
 })
 
-const PROP_presets_table_columns = [{"key":"id","header":"Preset ID"},{"key":"name","header":"Name"},{"key":"version","header":"Version"},{"key":"scope","header":"Scope"}] as const
-/** node "presets-table" · part shadcn:table · pages/presets.json */
+const PROP_presets_table_columns = [
+  { key: 'id', header: 'Preset ID' },
+  { key: 'name', header: 'Name' },
+  { key: 'version', header: 'Version' },
+  { key: 'scope', header: 'Scope' }
+] as const
+/** Node "presets-table" · part shadcn:table · pages/presets.json */
 const Node_presets_table = memo(function Node_presets_table() {
   const rows = useResourceSelect(read_catalog_presets, sel_res_data)
   return <Part_shadcn_table columns={PROP_presets_table_columns} rows={rows} />
 })
 
-/** node "presets-stack" · part shadcn:stack · pages/presets.json */
+/** Node "presets-stack" · part shadcn:stack · pages/presets.json */
 const Node_presets_stack = memo(function Node_presets_stack() {
-  return <Part_shadcn_stack direction={"column"} gap={12}><Node_preset_id_input /><Node_preset_name_input /><Node_preset_style_input /><Node_preset_color_input /><Node_preset_radius_input /><Node_preset_dynamic_actions /><Node_dynamic_preset_fields /><Node_create_preset_btn /><Node_presets_table /></Part_shadcn_stack>
+  return (
+    <Part_shadcn_stack direction={'column'} gap={12}>
+      <Node_preset_id_input />
+      <Node_preset_name_input />
+      <Node_preset_style_input />
+      <Node_preset_color_input />
+      <Node_preset_radius_input />
+      <Node_preset_dynamic_actions />
+      <Node_dynamic_preset_fields />
+      <Node_create_preset_btn />
+      <Node_presets_table />
+    </Part_shadcn_stack>
+  )
 })
 
-/** node "presets-card" · part shadcn:card · pages/presets.json */
+/** Node "presets-card" · part shadcn:card · pages/presets.json */
 const Node_presets_card = memo(function Node_presets_card() {
   const t = useT(i18n)
-  return <Part_shadcn_card title={t("console:preset.title")}><Node_presets_stack /></Part_shadcn_card>
+  return (
+    <Part_shadcn_card title={t('console:preset.title')}>
+      <Node_presets_stack />
+    </Part_shadcn_card>
+  )
 })
 
-/** node "presets-shell" · part layout:shell-grid · pages/presets.json */
+/** Node "presets-shell" · part layout:shell-grid · pages/presets.json */
 const Node_presets_shell = memo(function Node_presets_shell() {
-  return <Part_layout_shell_grid><Node_presets_tenant_badge /><Node_presets_card /></Part_layout_shell_grid>
+  return (
+    <Part_layout_shell_grid>
+      <Node_presets_tenant_badge />
+      <Node_presets_card />
+    </Part_layout_shell_grid>
+  )
 })
 
 /** Page "presets" (pages/presets.json). */
 export function Page_presets() {
   const pageStore_forms = useStoreInstance(createStore_forms)
-  return <StoreContext_forms.Provider value={pageStore_forms}><Node_presets_shell /></StoreContext_forms.Provider>
+  return (
+    <StoreContext_forms.Provider value={pageStore_forms}>
+      <Node_presets_shell />
+    </StoreContext_forms.Provider>
+  )
 }

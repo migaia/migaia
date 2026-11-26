@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -313,6 +314,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     /** Generated console app written cleanly to `src/generated/`. */
     const generated = await generateConsoleMetadata({ dev: false })
     expect(generated.written.length).toBeGreaterThanOrEqual(12)
+    execFileSync('oxfmt', [join(CONSOLE_SRC_ROOT, 'generated')], { stdio: 'pipe' })
 
     /** Browser bundle of `src/client/main.tsx` mounting the generated console `App`. */
     const built = await Bun.build({

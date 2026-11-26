@@ -3,8 +3,22 @@ import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/par
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 import { memo, useCallback, useRef, useEffect } from 'react'
 import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
-import { read_catalog_builds, useStore_forms, type IState_forms, i18n, run_console_action, read_catalog_materials, createStore_forms, StoreContext_forms } from '../wiring.ts'
-import { useResourceSelect, useSelect, useT, useStoreInstance } from '@migaia/part-plugin-react/runtime'
+import {
+  read_catalog_builds,
+  useStore_forms,
+  type IState_forms,
+  i18n,
+  run_console_action,
+  read_catalog_materials,
+  createStore_forms,
+  StoreContext_forms
+} from '../wiring.ts'
+import {
+  useResourceSelect,
+  useSelect,
+  useT,
+  useStoreInstance
+} from '@migaia/part-plugin-react/runtime'
 import { type ISnapshot } from '@migaia/part-runtime'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { reportAppError } from '@migaia/part-runtime/shell'
@@ -22,135 +36,303 @@ const sel_forms_newLibraryId = (s: IState_forms) => s.newLibraryId
 const sel_forms_newLibraryScope = (s: IState_forms) => s.newLibraryScope
 const sel_res_data = (s: ISnapshot<any>) => s.data
 
-/** node "md-scope-badge" · part shadcn:badge · pages/materials-delivery.json */
+/** Node "md-scope-badge" · part shadcn:badge · pages/materials-delivery.json */
 const Node_md_scope_badge = memo(function Node_md_scope_badge() {
-  const text = useRouteParam("project")
+  const text = useRouteParam('project')
   return <Part_shadcn_badge text={text} />
 })
 
-/** node "md-governance-status" · part status-pill · pages/materials-delivery.json */
+/** Node "md-governance-status" · part status-pill · pages/materials-delivery.json */
 const Node_md_governance_status = memo(function Node_md_governance_status() {
   const value = useResourceSelect(read_catalog_builds, sel_res_status)
   return <Part_status_pill value={value} />
 })
 
-/** node "new-library-id" · part shadcn:input · pages/materials-delivery.json */
+/** Node "new-library-id" · part shadcn:input · pages/materials-delivery.json */
 const Node_new_library_id = memo(function Node_new_library_id() {
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_newLibraryId)
-  const onChange = useCallback(async (detail?: unknown) => { try { store_forms.setField('newLibraryId', detail) } catch (__unhandled) { reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_input placeholder={"shared-ui-lib"} value={value} onChange={onChange} />
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('newLibraryId', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return <Part_shadcn_input placeholder={'shared-ui-lib'} value={value} onChange={onChange} />
 })
 
-const PROP_new_library_scope_options = ["platform","tenant","workspace","project"] as const
-/** node "new-library-scope" · part shadcn:select · pages/materials-delivery.json */
+const PROP_new_library_scope_options = ['platform', 'tenant', 'workspace', 'project'] as const
+/** Node "new-library-scope" · part shadcn:select · pages/materials-delivery.json */
 const Node_new_library_scope = memo(function Node_new_library_scope() {
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_newLibraryScope)
-  const onChange = useCallback(async (detail?: unknown) => { try { store_forms.setField('newLibraryScope', detail) } catch (__unhandled) { reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_select options={PROP_new_library_scope_options} value={value} onChange={onChange} />
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('newLibraryScope', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_select
+      options={PROP_new_library_scope_options}
+      value={value}
+      onChange={onChange}
+    />
+  )
 })
 
-/** node "create-library-btn" · part shadcn:button · pages/materials-delivery.json */
+/** Node "create-library-btn" · part shadcn:button · pages/materials-delivery.json */
 const Node_create_library_btn = memo(function Node_create_library_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
-  const onPress = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_press.current; try { await run_console_action({ "action": "create-library" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_press.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_press.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_button label={t("console:material.createLibBtn")} onPress={onPress} />
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_console_action({ action: 'create-library' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return <Part_shadcn_button label={t('console:material.createLibBtn')} onPress={onPress} />
 })
 
-/** node "material-library-browser" · part workbench:library-browser · pages/materials-delivery.json */
+/** Node "material-library-browser" · part workbench:library-browser · pages/materials-delivery.json */
 const Node_material_library_browser = memo(function Node_material_library_browser() {
   const items = useResourceSelect(read_catalog_materials, sel_res_data)
   return <Part_workbench_library_browser items={items} />
 })
 
-/** node "materials-stack" · part shadcn:stack · pages/materials-delivery.json */
+/** Node "materials-stack" · part shadcn:stack · pages/materials-delivery.json */
 const Node_materials_stack = memo(function Node_materials_stack() {
-  return <Part_shadcn_stack direction={"column"} gap={12}><Node_new_library_id /><Node_new_library_scope /><Node_create_library_btn /><Node_material_library_browser /></Part_shadcn_stack>
+  return (
+    <Part_shadcn_stack direction={'column'} gap={12}>
+      <Node_new_library_id />
+      <Node_new_library_scope />
+      <Node_create_library_btn />
+      <Node_material_library_browser />
+    </Part_shadcn_stack>
+  )
 })
 
-/** node "materials-card" · part shadcn:card · pages/materials-delivery.json */
+/** Node "materials-card" · part shadcn:card · pages/materials-delivery.json */
 const Node_materials_card = memo(function Node_materials_card() {
   const t = useT(i18n)
-  return <Part_shadcn_card title={t("console:material.title")}><Node_materials_stack /></Part_shadcn_card>
+  return (
+    <Part_shadcn_card title={t('console:material.title')}>
+      <Node_materials_stack />
+    </Part_shadcn_card>
+  )
 })
 
-/** node "enqueue-build-btn" · part shadcn:button · pages/materials-delivery.json */
+/** Node "enqueue-build-btn" · part shadcn:button · pages/materials-delivery.json */
 const Node_enqueue_build_btn = memo(function Node_enqueue_build_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
-  const onPress = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_press.current; try { await run_console_action({ "action": "enqueue-build" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_press.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_press.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_button label={t("console:delivery.buildBtn")} variant={"default"} onPress={onPress} />
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_console_action({ action: 'enqueue-build' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('console:delivery.buildBtn')}
+      variant={'default'}
+      onPress={onPress}
+    />
+  )
 })
 
-/** node "promote-env-btn" · part shadcn:button · pages/materials-delivery.json */
+/** Node "promote-env-btn" · part shadcn:button · pages/materials-delivery.json */
 const Node_promote_env_btn = memo(function Node_promote_env_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
-  const onPress = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_press.current; try { await run_console_action({ "action": "promote-env" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_press.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_press.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_button label={t("console:delivery.promoteBtn")} variant={"outline"} onPress={onPress} />
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_console_action({ action: 'promote-env' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('console:delivery.promoteBtn')}
+      variant={'outline'}
+      onPress={onPress}
+    />
+  )
 })
 
-/** node "rollback-env-btn" · part shadcn:button · pages/materials-delivery.json */
+/** Node "rollback-env-btn" · part shadcn:button · pages/materials-delivery.json */
 const Node_rollback_env_btn = memo(function Node_rollback_env_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
-  const onPress = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_press.current; try { await run_console_action({ "action": "rollback-env" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_press.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_press.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
-  return <Part_shadcn_button label={t("console:delivery.rollbackBtn")} variant={"destructive"} onPress={onPress} />
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_console_action({ action: 'rollback-env' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('console:delivery.rollbackBtn')}
+      variant={'destructive'}
+      onPress={onPress}
+    />
+  )
 })
 
-/** node "delivery-actions" · part shadcn:stack · pages/materials-delivery.json */
+/** Node "delivery-actions" · part shadcn:stack · pages/materials-delivery.json */
 const Node_delivery_actions = memo(function Node_delivery_actions() {
-  return <Part_shadcn_stack direction={"row"} gap={8}><Node_enqueue_build_btn /><Node_promote_env_btn /><Node_rollback_env_btn /></Part_shadcn_stack>
+  return (
+    <Part_shadcn_stack direction={'row'} gap={8}>
+      <Node_enqueue_build_btn />
+      <Node_promote_env_btn />
+      <Node_rollback_env_btn />
+    </Part_shadcn_stack>
+  )
 })
 
-/** node "release-pipeline" · part workbench:release-pipeline · pages/materials-delivery.json */
+/** Node "release-pipeline" · part workbench:release-pipeline · pages/materials-delivery.json */
 const Node_release_pipeline = memo(function Node_release_pipeline() {
   const mountedRef = useRef(true)
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false } }, [])
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const channels = useResourceSelect(read_catalog_builds, sel_res_data)
   const genRef_releaseAction = useRef(0)
   const store_forms = useStore_forms()
-  const onReleaseAction = useCallback(async (_detail?: unknown) => { const __gen = ++genRef_releaseAction.current; try { await run_console_action({ "action": "promote-env" }, { 'forms': store_forms }); if (!mountedRef.current || genRef_releaseAction.current !== __gen) return } catch (__unhandled) { if (!mountedRef.current || genRef_releaseAction.current !== __gen) return; reportAppError(__unhandled, i18n) } }, [store_forms])
+  const onReleaseAction = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_releaseAction.current
+      try {
+        await run_console_action({ action: 'promote-env' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_releaseAction.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_releaseAction.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   return <Part_workbench_release_pipeline channels={channels} onReleaseAction={onReleaseAction} />
 })
 
-/** node "delivery-stack" · part shadcn:stack · pages/materials-delivery.json */
+/** Node "delivery-stack" · part shadcn:stack · pages/materials-delivery.json */
 const Node_delivery_stack = memo(function Node_delivery_stack() {
-  return <Part_shadcn_stack direction={"column"} gap={12}><Node_delivery_actions /><Node_release_pipeline /></Part_shadcn_stack>
+  return (
+    <Part_shadcn_stack direction={'column'} gap={12}>
+      <Node_delivery_actions />
+      <Node_release_pipeline />
+    </Part_shadcn_stack>
+  )
 })
 
-/** node "delivery-card" · part shadcn:card · pages/materials-delivery.json */
+/** Node "delivery-card" · part shadcn:card · pages/materials-delivery.json */
 const Node_delivery_card = memo(function Node_delivery_card() {
   const t = useT(i18n)
-  return <Part_shadcn_card title={t("console:delivery.title")}><Node_delivery_stack /></Part_shadcn_card>
+  return (
+    <Part_shadcn_card title={t('console:delivery.title')}>
+      <Node_delivery_stack />
+    </Part_shadcn_card>
+  )
 })
 
-/** node "md-grid" · part shadcn:section · pages/materials-delivery.json */
+/** Node "md-grid" · part shadcn:section · pages/materials-delivery.json */
 const Node_md_grid = memo(function Node_md_grid() {
-  return <Part_shadcn_section><Node_materials_card /><Node_delivery_card /></Part_shadcn_section>
+  return (
+    <Part_shadcn_section>
+      <Node_materials_card />
+      <Node_delivery_card />
+    </Part_shadcn_section>
+  )
 })
 
-/** node "md-shell" · part layout:shell-grid · pages/materials-delivery.json */
+/** Node "md-shell" · part layout:shell-grid · pages/materials-delivery.json */
 const Node_md_shell = memo(function Node_md_shell() {
-  return <Part_layout_shell_grid><Node_md_scope_badge /><Node_md_governance_status /><Node_md_grid /></Part_layout_shell_grid>
+  return (
+    <Part_layout_shell_grid>
+      <Node_md_scope_badge />
+      <Node_md_governance_status />
+      <Node_md_grid />
+    </Part_layout_shell_grid>
+  )
 })
 
 /** Page "materials-delivery" (pages/materials-delivery.json). */
 export function Page_materials_delivery() {
   const pageStore_forms = useStoreInstance(createStore_forms)
-  return <StoreContext_forms.Provider value={pageStore_forms}><Node_md_shell /></StoreContext_forms.Provider>
+  return (
+    <StoreContext_forms.Provider value={pageStore_forms}>
+      <Node_md_shell />
+    </StoreContext_forms.Provider>
+  )
 }

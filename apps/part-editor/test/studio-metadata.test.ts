@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -93,6 +94,7 @@ describe('apps/part-editor self-hosted Tianshu Studio metadata (100% metadata-dr
     /** Write generated Studio app to `apps/part-editor/src/generated/`. */
     const generated = await generateStudioMetadata({ dev: false })
     expect(generated.written.length).toBeGreaterThanOrEqual(4)
+    execFileSync('oxfmt', [join(EDITOR_SRC_ROOT, 'generated')], { stdio: 'pipe' })
 
     /** Browser bundle of `src/client/main.tsx` mounting the generated Studio `App`. */
     const built = await Bun.build({

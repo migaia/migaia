@@ -6,7 +6,18 @@ import { initial as initial_project } from '../../metadata/stores/project.ts'
 import { initial as initial_ui } from '../../metadata/stores/ui.ts'
 import { I18nRuntime } from '@migaia/part-runtime/shell'
 import { studioMessages as messages_studio } from '../../metadata/messages/studio.ts'
-import { listProjects as op_dev_server_listProjects, getState as op_dev_server_getState, writePage as op_dev_server_writePage, writeStore as op_dev_server_writeStore, getNodeCode as op_dev_server_getNodeCode, openSource as op_dev_server_openSource, runEditCommand as op_dev_server_runEditCommand, listPresets as op_dev_server_listPresets, getPreset as op_dev_server_getPreset, savePreset as op_dev_server_savePreset } from '../../metadata/resources/dev-server.ts'
+import {
+  listProjects as op_dev_server_listProjects,
+  getState as op_dev_server_getState,
+  writePage as op_dev_server_writePage,
+  writeStore as op_dev_server_writeStore,
+  getNodeCode as op_dev_server_getNodeCode,
+  openSource as op_dev_server_openSource,
+  runEditCommand as op_dev_server_runEditCommand,
+  listPresets as op_dev_server_listPresets,
+  getPreset as op_dev_server_getPreset,
+  savePreset as op_dev_server_savePreset
+} from '../../metadata/resources/dev-server.ts'
 import { computePresetsView as compute_presets_view } from '../../metadata/derives/presets-view.ts'
 import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { useMemo } from 'react'
@@ -48,13 +59,24 @@ export type IState_ui = typeof initial_ui
 export const store_ui = new Store(initial_ui)
 
 // i18n
-export const i18n = new I18nRuntime("en", { "studio": messages_studio })
+export const i18n = new I18nRuntime('en', { studio: messages_studio })
 
 // resources
-export const resource_dev_server = { listProjects: (args?: unknown) => runResourceWrite([], op_dev_server_listProjects, args), getState: (args?: unknown) => runResourceWrite([], op_dev_server_getState, args), writePage: (args?: unknown) => runResourceWrite([], op_dev_server_writePage, args), writeStore: (args?: unknown) => runResourceWrite([], op_dev_server_writeStore, args), getNodeCode: (args?: unknown) => runResourceWrite([], op_dev_server_getNodeCode, args), openSource: (args?: unknown) => runResourceWrite([], op_dev_server_openSource, args), runEditCommand: (args?: unknown) => runResourceWrite([], op_dev_server_runEditCommand, args), listPresets: (args?: unknown) => runResourceWrite([], op_dev_server_listPresets, args), getPreset: (args?: unknown) => runResourceWrite([], op_dev_server_getPreset, args), savePreset: (args?: unknown) => runResourceWrite([], op_dev_server_savePreset, args) }
+export const resource_dev_server = {
+  listProjects: (args?: unknown) => runResourceWrite([], op_dev_server_listProjects, args),
+  getState: (args?: unknown) => runResourceWrite([], op_dev_server_getState, args),
+  writePage: (args?: unknown) => runResourceWrite([], op_dev_server_writePage, args),
+  writeStore: (args?: unknown) => runResourceWrite([], op_dev_server_writeStore, args),
+  getNodeCode: (args?: unknown) => runResourceWrite([], op_dev_server_getNodeCode, args),
+  openSource: (args?: unknown) => runResourceWrite([], op_dev_server_openSource, args),
+  runEditCommand: (args?: unknown) => runResourceWrite([], op_dev_server_runEditCommand, args),
+  listPresets: (args?: unknown) => runResourceWrite([], op_dev_server_listPresets, args),
+  getPreset: (args?: unknown) => runResourceWrite([], op_dev_server_getPreset, args),
+  savePreset: (args?: unknown) => runResourceWrite([], op_dev_server_savePreset, args)
+}
 
 // derives: hoisted module-level selectors with field-level subscriptions
-const selectIdentity = <T,>(state: T): T => state
+const selectIdentity = <T>(state: T): T => state
 const sel_draft_page = (s: IState_draft) => s.page
 const sel_draft_past = (s: IState_draft) => s.past
 const sel_draft_future = (s: IState_draft) => s.future
@@ -71,7 +93,13 @@ const sel_ui_queryKind = (s: IState_ui) => s.queryKind
 const sel_ui_queryId = (s: IState_ui) => s.queryId
 export function useDerive_presets_view(params?: Readonly<Record<string, unknown>>) {
   const read_presets = useSelect(store_presets, selectIdentity)
-  return useMemo(() => (params === undefined ? (compute_presets_view as any)({ "presets": read_presets }) : (compute_presets_view as any)({ "presets": read_presets }, params)), [read_presets, params])
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_presets_view as any)({ presets: read_presets })
+        : (compute_presets_view as any)({ presets: read_presets }, params),
+    [read_presets, params]
+  )
 }
 export function useDerive_toolbar_view(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
@@ -82,17 +110,73 @@ export function useDerive_toolbar_view(params?: Readonly<Record<string, unknown>
   const read_project_state = useSelect(store_project, sel_project_state)
   const read_ui_writeStatus = useSelect(store_ui, sel_ui_writeStatus)
   const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  return useMemo(() => (params === undefined ? (compute_toolbar_view as any)({ "draft": { "page": read_draft_page, "past": read_draft_past, "future": read_draft_future }, "project": { "projectId": read_project_projectId, "projects": read_project_projects, "state": read_project_state }, "ui": { "writeStatus": read_ui_writeStatus, "locale": read_ui_locale } }) : (compute_toolbar_view as any)({ "draft": { "page": read_draft_page, "past": read_draft_past, "future": read_draft_future }, "project": { "projectId": read_project_projectId, "projects": read_project_projects, "state": read_project_state }, "ui": { "writeStatus": read_ui_writeStatus, "locale": read_ui_locale } }, params)), [read_draft_page, read_draft_past, read_draft_future, read_project_projectId, read_project_projects, read_project_state, read_ui_writeStatus, read_ui_locale, params])
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_toolbar_view as any)({
+            draft: { page: read_draft_page, past: read_draft_past, future: read_draft_future },
+            project: {
+              projectId: read_project_projectId,
+              projects: read_project_projects,
+              state: read_project_state
+            },
+            ui: { writeStatus: read_ui_writeStatus, locale: read_ui_locale }
+          })
+        : (compute_toolbar_view as any)(
+            {
+              draft: { page: read_draft_page, past: read_draft_past, future: read_draft_future },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { writeStatus: read_ui_writeStatus, locale: read_ui_locale }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_past,
+      read_draft_future,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_writeStatus,
+      read_ui_locale,
+      params
+    ]
+  )
 }
 export function useDerive_palette(params?: Readonly<Record<string, unknown>>) {
   const read_project_state = useSelect(store_project, sel_project_state)
-  return useMemo(() => (params === undefined ? (compute_palette as any)({ "project": { "state": read_project_state } }) : (compute_palette as any)({ "project": { "state": read_project_state } }, params)), [read_project_state, params])
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_palette as any)({ project: { state: read_project_state } })
+        : (compute_palette as any)({ project: { state: read_project_state } }, params),
+    [read_project_state, params]
+  )
 }
 export function useDerive_selection(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
   const read_draft_selected = useSelect(store_draft, sel_draft_selected)
   const read_project_state = useSelect(store_project, sel_project_state)
-  return useMemo(() => (params === undefined ? (compute_selection as any)({ "draft": { "page": read_draft_page, "selected": read_draft_selected }, "project": { "state": read_project_state } }) : (compute_selection as any)({ "draft": { "page": read_draft_page, "selected": read_draft_selected }, "project": { "state": read_project_state } }, params)), [read_draft_page, read_draft_selected, read_project_state, params])
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_selection as any)({
+            draft: { page: read_draft_page, selected: read_draft_selected },
+            project: { state: read_project_state }
+          })
+        : (compute_selection as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state }
+            },
+            params
+          ),
+    [read_draft_page, read_draft_selected, read_project_state, params]
+  )
 }
 export function useDerive_selection_extras(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
@@ -100,21 +184,80 @@ export function useDerive_selection_extras(params?: Readonly<Record<string, unkn
   const read_draft_multiSelectMode = useSelect(store_draft, sel_draft_multiSelectMode)
   const read_draft_selectedIds = useSelect(store_draft, sel_draft_selectedIds)
   const read_project_state = useSelect(store_project, sel_project_state)
-  return useMemo(() => (params === undefined ? (compute_selection_extras as any)({ "draft": { "page": read_draft_page, "selected": read_draft_selected, "multiSelectMode": read_draft_multiSelectMode, "selectedIds": read_draft_selectedIds }, "project": { "state": read_project_state } }) : (compute_selection_extras as any)({ "draft": { "page": read_draft_page, "selected": read_draft_selected, "multiSelectMode": read_draft_multiSelectMode, "selectedIds": read_draft_selectedIds }, "project": { "state": read_project_state } }, params)), [read_draft_page, read_draft_selected, read_draft_multiSelectMode, read_draft_selectedIds, read_project_state, params])
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_selection_extras as any)({
+            draft: {
+              page: read_draft_page,
+              selected: read_draft_selected,
+              multiSelectMode: read_draft_multiSelectMode,
+              selectedIds: read_draft_selectedIds
+            },
+            project: { state: read_project_state }
+          })
+        : (compute_selection_extras as any)(
+            {
+              draft: {
+                page: read_draft_page,
+                selected: read_draft_selected,
+                multiSelectMode: read_draft_multiSelectMode,
+                selectedIds: read_draft_selectedIds
+              },
+              project: { state: read_project_state }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_draft_multiSelectMode,
+      read_draft_selectedIds,
+      read_project_state,
+      params
+    ]
+  )
 }
 export function useDerive_code_view(params?: Readonly<Record<string, unknown>>) {
   const read_project_codeData = useSelect(store_project, sel_project_codeData)
-  return useMemo(() => (params === undefined ? (compute_code_view as any)({ "project": { "codeData": read_project_codeData } }) : (compute_code_view as any)({ "project": { "codeData": read_project_codeData } }, params)), [read_project_codeData, params])
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_code_view as any)({ project: { codeData: read_project_codeData } })
+        : (compute_code_view as any)({ project: { codeData: read_project_codeData } }, params),
+    [read_project_codeData, params]
+  )
 }
 export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) {
   const read_project_state = useSelect(store_project, sel_project_state)
-  return useMemo(() => (params === undefined ? (compute_data_view as any)({ "project": { "state": read_project_state } }) : (compute_data_view as any)({ "project": { "state": read_project_state } }, params)), [read_project_state, params])
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_data_view as any)({ project: { state: read_project_state } })
+        : (compute_data_view as any)({ project: { state: read_project_state } }, params),
+    [read_project_state, params]
+  )
 }
 export function useDerive_graph_view(params?: Readonly<Record<string, unknown>>) {
   const read_project_state = useSelect(store_project, sel_project_state)
   const read_ui_queryKind = useSelect(store_ui, sel_ui_queryKind)
   const read_ui_queryId = useSelect(store_ui, sel_ui_queryId)
-  return useMemo(() => (params === undefined ? (compute_graph_view as any)({ "project": { "state": read_project_state }, "ui": { "queryKind": read_ui_queryKind, "queryId": read_ui_queryId } }) : (compute_graph_view as any)({ "project": { "state": read_project_state }, "ui": { "queryKind": read_ui_queryKind, "queryId": read_ui_queryId } }, params)), [read_project_state, read_ui_queryKind, read_ui_queryId, params])
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_graph_view as any)({
+            project: { state: read_project_state },
+            ui: { queryKind: read_ui_queryKind, queryId: read_ui_queryId }
+          })
+        : (compute_graph_view as any)(
+            {
+              project: { state: read_project_state },
+              ui: { queryKind: read_ui_queryKind, queryId: read_ui_queryId }
+            },
+            params
+          ),
+    [read_project_state, read_ui_queryKind, read_ui_queryId, params]
+  )
 }
 const raiseAppError = createMergedErrorRaiser([])
 
@@ -122,7 +265,7 @@ const raiseAppError = createMergedErrorRaiser([])
 export const run_load_presets = (detail?: unknown, signal?: AbortSignal) => {
   return effect_load_presets({
     detail,
-    stores: { 'presets': store_presets },
+    stores: { presets: store_presets },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -131,7 +274,7 @@ export const run_load_presets = (detail?: unknown, signal?: AbortSignal) => {
 export const run_save_preset = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_preset({
     detail,
-    stores: { 'presets': store_presets },
+    stores: { presets: store_presets },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -140,7 +283,7 @@ export const run_save_preset = (detail?: unknown, signal?: AbortSignal) => {
 export const run_load_studio = (detail?: unknown, signal?: AbortSignal) => {
   return effect_load_studio({
     detail,
-    stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -149,7 +292,7 @@ export const run_load_studio = (detail?: unknown, signal?: AbortSignal) => {
 export const run_undo = (detail?: unknown, signal?: AbortSignal) => {
   return effect_undo({
     detail,
-    stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -158,7 +301,7 @@ export const run_undo = (detail?: unknown, signal?: AbortSignal) => {
 export const run_redo = (detail?: unknown, signal?: AbortSignal) => {
   return effect_redo({
     detail,
-    stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -167,7 +310,7 @@ export const run_redo = (detail?: unknown, signal?: AbortSignal) => {
 export const run_select_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_select_node({
     detail,
-    stores: { 'draft': store_draft, 'project': store_project },
+    stores: { draft: store_draft, project: store_project },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -176,7 +319,7 @@ export const run_select_node = (detail?: unknown, signal?: AbortSignal) => {
 export const run_switch_target = (detail?: unknown, signal?: AbortSignal) => {
   return effect_switch_target({
     detail,
-    stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -185,8 +328,8 @@ export const run_switch_target = (detail?: unknown, signal?: AbortSignal) => {
 export const run_reload_frame = (detail?: unknown, signal?: AbortSignal) => {
   return effect_reload_frame({
     detail,
-    stores: { 'ui': store_ui },
-    resources: {  },
+    stores: { ui: store_ui },
+    resources: {},
     raise: raiseAppError,
     signal
   })
@@ -194,8 +337,8 @@ export const run_reload_frame = (detail?: unknown, signal?: AbortSignal) => {
 export const run_hover_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_hover_node({
     detail,
-    stores: { 'draft': store_draft },
-    resources: {  },
+    stores: { draft: store_draft },
+    resources: {},
     raise: raiseAppError,
     signal
   })
@@ -203,7 +346,7 @@ export const run_hover_node = (detail?: unknown, signal?: AbortSignal) => {
 export const run_insert_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_insert_node({
     detail,
-    stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -212,7 +355,7 @@ export const run_insert_node = (detail?: unknown, signal?: AbortSignal) => {
 export const run_move_free_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_move_free_node({
     detail,
-    stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -221,8 +364,8 @@ export const run_move_free_node = (detail?: unknown, signal?: AbortSignal) => {
 export const run_record_paint = (detail?: unknown, signal?: AbortSignal) => {
   return effect_record_paint({
     detail,
-    stores: { 'ui': store_ui },
-    resources: {  },
+    stores: { ui: store_ui },
+    resources: {},
     raise: raiseAppError,
     signal
   })
@@ -230,7 +373,7 @@ export const run_record_paint = (detail?: unknown, signal?: AbortSignal) => {
 export const run_remove_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_remove_node({
     detail,
-    stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -239,7 +382,7 @@ export const run_remove_node = (detail?: unknown, signal?: AbortSignal) => {
 export const run_structure_op = (detail?: unknown, signal?: AbortSignal) => {
   return effect_structure_op({
     detail,
-    stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -248,7 +391,7 @@ export const run_structure_op = (detail?: unknown, signal?: AbortSignal) => {
 export const run_patch_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_patch_node({
     detail,
-    stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -257,7 +400,7 @@ export const run_patch_node = (detail?: unknown, signal?: AbortSignal) => {
 export const run_save_unit_config = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_unit_config({
     detail,
-    stores: { 'project': store_project },
+    stores: { project: store_project },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -266,7 +409,7 @@ export const run_save_unit_config = (detail?: unknown, signal?: AbortSignal) => 
 export const run_open_source = (detail?: unknown, signal?: AbortSignal) => {
   return effect_open_source({
     detail,
-    stores: { 'project': store_project },
+    stores: { project: store_project },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -275,7 +418,7 @@ export const run_open_source = (detail?: unknown, signal?: AbortSignal) => {
 export const run_save_store = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_store({
     detail,
-    stores: { 'project': store_project },
+    stores: { project: store_project },
     resources: { 'dev-server': resource_dev_server },
     raise: raiseAppError,
     signal
@@ -284,8 +427,8 @@ export const run_save_store = (detail?: unknown, signal?: AbortSignal) => {
 export const run_set_graph_query = (detail?: unknown, signal?: AbortSignal) => {
   return effect_set_graph_query({
     detail,
-    stores: { 'ui': store_ui },
-    resources: {  },
+    stores: { ui: store_ui },
+    resources: {},
     raise: raiseAppError,
     signal
   })
