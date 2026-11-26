@@ -13,12 +13,21 @@ import {
   reportError,
   type IHttpFeature
 } from '@migaia/part-runtime'
+import { createDomError, DomErrorCode } from './error-code.ts'
+import { domErrorText } from './text.ts'
+import { hasUserActivation } from './windows.ts'
 
 /** Normalized download progress reported by `DownloadFeature.start`. */
 export type IDownloadProgress = {
   readonly loaded: number
   readonly total?: number
   readonly percent?: number
+}
+
+/** Context forwarded to resource download loaders for cancellation and incremental progress. */
+export type IDownloadResourceContext = {
+  readonly signal?: AbortSignal
+  readonly onProgress?: (progress: IDownloadProgress) => void
 }
 
 /** Options accepted by `DownloadFeature.start`. */
@@ -29,11 +38,15 @@ export type IDownloadOptions = {
   readonly mimeType?: string
   readonly url?: string
   readonly headers?: Readonly<Record<string, string>>
-  readonly resource?: () => Promise<unknown>
+  readonly resource?: (ctx?: IDownloadResourceContext) => Promise<unknown>
   readonly filename: string
   readonly http?: IHttpFeature
   readonly signal?: AbortSignal
   readonly onProgress?: (progress: IDownloadProgress) => void
+  /** When true, requires active browser user activation before initiating the download. */
+  readonly requireUserActivation?: boolean
+  /** Explicit user-activation flag override for deferred/queued execution guards. */
+  readonly userActivation?: boolean
 }
 
 /** Result returned by `DownloadFeature.start`. */
@@ -142,6 +155,92 @@ function recordBrowserDownload(record: ILastDownloadRecord): void {
   host.__partomLastDownload = record
 }
 
+/** Throws a coded `HTTP_ABORTED` error when `signal` is already aborted. */
+function assertNotAborted(signal: AbortSignal | undefined, label: string): void {
+  if (signal?.aborted) {
+    throw createCoreError(
+      CoreErrorCode.HTTP_ABORTED,
+      coreErrorText.httpAborted(label),
+      signal.reason
+    )
+  }
+}
+
+/**
+ * Races an async `work` promise against `signal` abort so cancelled resource loaders never emit
+ * files.
+ */
+function awaitWithAbort<T>(
+  work: Promise<T>,
+  signal: AbortSignal | undefined,
+  label: string
+): Promise<T> {
+  if (signal === undefined) return work
+  assertNotAborted(signal, label)
+  return new Promise<T>((resolve, reject) => {
+    /** Abort handler rejecting immediately when the signal fires mid-flight. */
+    const runner = new AbortRaceGuard<T>(signal, label, resolve, reject)
+    work.then(runner.onFulfilled, runner.onRejected)
+  })
+}
+
+/** Stateful promise/abort race coordinator avoiding nested callbacks. */
+class AbortRaceGuard<T> {
+  /** Signal watched for cancellation. */
+  readonly #signal: AbortSignal
+  /** Resource or filename label for abort diagnostics. */
+  readonly #label: string
+  /** Outer promise resolve callback. */
+  readonly #resolve: (value: T) => void
+  /** Outer promise reject callback. */
+  readonly #reject: (reason: unknown) => void
+  /** Guards single settlement. */
+  #settled = false
+
+  /** Attaches the abort listener immediately. */
+  constructor(
+    signal: AbortSignal,
+    label: string,
+    resolve: (value: T) => void,
+    reject: (reason: unknown) => void
+  ) {
+    this.#signal = signal
+    this.#label = label
+    this.#resolve = resolve
+    this.#reject = reject
+    this.#signal.addEventListener('abort', this.#onAbort, { once: true })
+  }
+
+  /** Rejects with `HTTP_ABORTED` on signal abort. */
+  #onAbort = (): void => {
+    if (this.#settled) return
+    this.#settled = true
+    this.#reject(
+      createCoreError(
+        CoreErrorCode.HTTP_ABORTED,
+        coreErrorText.httpAborted(this.#label),
+        this.#signal.reason
+      )
+    )
+  }
+
+  /** Resolves when underlying work completes before abort. */
+  onFulfilled = (value: T): void => {
+    if (this.#settled) return
+    this.#settled = true
+    this.#signal.removeEventListener('abort', this.#onAbort)
+    this.#resolve(value)
+  }
+
+  /** Rejects when underlying work fails before abort. */
+  onRejected = (reason: unknown): void => {
+    if (this.#settled) return
+    this.#settled = true
+    this.#signal.removeEventListener('abort', this.#onAbort)
+    this.#reject(reason)
+  }
+}
+
 /**
  * Browser download controller handling Blob, data, HTTP URL (with progress), and resource
  * downloads.
@@ -153,6 +252,16 @@ export class DownloadFeature {
   /** Returns the metadata of the most recent completed download, if any. */
   getLastDownload(): ILastDownloadRecord | undefined {
     return this.#lastDownload
+  }
+
+  /** Clears the cached last download metadata record (useful between test runs). */
+  resetLastDownload(): void {
+    this.#lastDownload = undefined
+    if (typeof window !== 'undefined') {
+      /** Window extension holding last download metadata. */
+      const host = window as unknown as { __partomLastDownload?: ILastDownloadRecord }
+      delete host.__partomLastDownload
+    }
   }
 
   /**
@@ -167,6 +276,27 @@ export class DownloadFeature {
         coreErrorText.downloadFailed('filename is required')
       )
     }
+
+    /** Whether active user activation requirement is satisfied. */
+    const activated =
+      options.userActivation !== undefined
+        ? options.userActivation
+        : options.requireUserActivation === true
+          ? hasUserActivation()
+          : true
+    if (!activated) {
+      throw createDomError(
+        DomErrorCode.WINDOW_BLOCKED,
+        domErrorText.windowBlocked('activation'),
+        undefined,
+        { reason: 'activation' }
+      )
+    }
+
+    /** Label identifying this download in abort diagnostics. */
+    const abortLabel = options.url ?? options.filename
+    assertNotAborted(options.signal, abortLabel)
+
     /** Resolved payload blob ready for browser anchor download. */
     let blob: Blob
     /** Recorded origin kind for diagnostics and headless verification. */
@@ -188,7 +318,7 @@ export class DownloadFeature {
         responseType: 'bytes',
         signal: options.signal,
         onProgress: (ev) => {
-          if (ev.download === undefined) return
+          if (options.signal?.aborted || ev.download === undefined) return
           const loaded = ev.download.loaded
           const total = ev.download.total
           const percent = computePercent(loaded, total)
@@ -199,8 +329,25 @@ export class DownloadFeature {
       blob = payloadToBlob(response.data, options.mimeType)
     } else if (typeof options.resource === 'function') {
       resolvedSource = 'resource'
-      /** Payload returned by the resource operation. */
-      const data = await options.resource()
+      /** Resource loader promise raced against optional AbortSignal. */
+      const data = await awaitWithAbort(
+        options.resource({
+          signal: options.signal,
+          onProgress: (progress) => {
+            if (options.signal?.aborted) return
+            /** Normalized percent derived from `progress` when omitted. */
+            const percent = progress.percent ?? computePercent(progress.loaded, progress.total)
+            if (percent === 100) reportedComplete = true
+            safeProgress(options.onProgress, {
+              loaded: progress.loaded,
+              total: progress.total,
+              percent
+            })
+          }
+        }),
+        options.signal,
+        abortLabel
+      )
       blob = payloadToBlob(data, options.mimeType)
     } else if (options.data !== undefined) {
       resolvedSource = 'data'
@@ -211,6 +358,8 @@ export class DownloadFeature {
         coreErrorText.downloadFailed('one of blob, url, resource, or data must be provided')
       )
     }
+
+    assertNotAborted(options.signal, abortLabel)
 
     if (!reportedComplete) {
       safeProgress(options.onProgress, { loaded: blob.size, total: blob.size, percent: 100 })

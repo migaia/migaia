@@ -105,3 +105,16 @@ export function keyFilter(handler: IHandler, key: string): IHandler {
     handler(detail)
   }
 }
+
+/**
+ * Runs `handler` only when a mouse/pointer event was triggered by the middle button (`button ===
+ * 1`).
+ */
+export function middleOnly(handler: IHandler): IHandler {
+  return (detail) => {
+    /** Candidate mouse/pointer event object. */
+    const event = detail as { readonly button?: number } | undefined
+    if (event?.button !== 1) return
+    handler(detail)
+  }
+}

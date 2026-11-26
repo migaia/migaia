@@ -4,6 +4,24 @@
  * `readClipboard`, `scrollWindow`, and `watchMediaQuery`.
  */
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import {
+  copyClipboard,
+  readClipboard,
+  registerScrollRefreshHook,
+  scrollIntoView,
+  scrollWindow,
+  type IScrollIntoViewOptions,
+  type IScrollWindowOptions
+} from './platform-apis.ts'
+
+export {
+  copyClipboard,
+  readClipboard,
+  scrollIntoView,
+  scrollWindow,
+  type IScrollIntoViewOptions,
+  type IScrollWindowOptions
+}
 
 /** Current viewport dimensions exposed via `$env: "viewport"`. */
 export type IViewportSize = {
@@ -17,6 +35,8 @@ export type IEnvSnapshot = {
   readonly prefersDark: boolean
   readonly reducedMotion: boolean
   readonly online: boolean
+  readonly visible: boolean
+  readonly focused: boolean
   readonly title: string
   readonly scrollX: number
   readonly scrollY: number
@@ -27,16 +47,6 @@ export type IMediaQueryDetail = {
   readonly query: string
   readonly matches: boolean
 }
-
-/** Options accepted by `scrollWindow` and `{ scrollTo }` event steps. */
-export type IScrollWindowOptions = {
-  readonly top?: number
-  readonly left?: number
-  readonly behavior?: 'auto' | 'smooth'
-}
-
-/** In-memory clipboard fallback used when headless browser clipboard permissions are unavailable. */
-let clipboardMemoryFallback = ''
 
 /** Reads a media query match state safely across browser and SSR environments. */
 function queryMatches(query: string): boolean {
@@ -54,6 +64,11 @@ function readRawEnv(): IEnvSnapshot {
     prefersDark: queryMatches('(prefers-color-scheme: dark)'),
     reducedMotion: queryMatches('(prefers-reduced-motion: reduce)'),
     online: typeof navigator !== 'undefined' ? navigator.onLine : true,
+    visible: typeof document !== 'undefined' ? document.visibilityState === 'visible' : true,
+    focused:
+      typeof document !== 'undefined' && typeof document.hasFocus === 'function'
+        ? document.hasFocus()
+        : true,
     title: typeof document !== 'undefined' ? document.title : '',
     scrollX: typeof window !== 'undefined' ? window.scrollX : 0,
     scrollY: typeof window !== 'undefined' ? window.scrollY : 0
@@ -142,6 +157,8 @@ export class EnvRuntime {
     if (key === 'prefersDark') return this.#snapshot.prefersDark
     if (key === 'reducedMotion') return this.#snapshot.reducedMotion
     if (key === 'online') return this.#snapshot.online
+    if (key === 'visible') return this.#snapshot.visible
+    if (key === 'focused') return this.#snapshot.focused
     if (key === 'title') return this.#snapshot.title
     if (key === 'scrollX') return this.#snapshot.scrollX
     if (key === 'scrollY') return this.#snapshot.scrollY
@@ -169,6 +186,8 @@ export class EnvRuntime {
       next.prefersDark === this.#snapshot.prefersDark &&
       next.reducedMotion === this.#snapshot.reducedMotion &&
       next.online === this.#snapshot.online &&
+      next.visible === this.#snapshot.visible &&
+      next.focused === this.#snapshot.focused &&
       next.title === this.#snapshot.title &&
       next.scrollX === this.#snapshot.scrollX &&
       next.scrollY === this.#snapshot.scrollY
@@ -213,6 +232,11 @@ export class EnvRuntime {
     window.addEventListener('scroll', this.refresh, { passive: true })
     window.addEventListener('online', this.refresh)
     window.addEventListener('offline', this.refresh)
+    window.addEventListener('focus', this.refresh)
+    window.addEventListener('blur', this.refresh)
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.refresh)
+    }
     if (typeof window.matchMedia === 'function') {
       this.#darkMql = window.matchMedia('(prefers-color-scheme: dark)')
       this.#motionMql = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -229,6 +253,11 @@ export class EnvRuntime {
     window.removeEventListener('scroll', this.refresh)
     window.removeEventListener('online', this.refresh)
     window.removeEventListener('offline', this.refresh)
+    window.removeEventListener('focus', this.refresh)
+    window.removeEventListener('blur', this.refresh)
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.refresh)
+    }
     this.#darkMql?.removeEventListener('change', this.refresh)
     this.#motionMql?.removeEventListener('change', this.refresh)
     this.#darkMql = undefined
@@ -243,6 +272,8 @@ export class EnvRuntime {
 
 /** Singleton browser environment runtime. */
 export const envRuntime = new EnvRuntime()
+
+registerScrollRefreshHook(envRuntime.refresh)
 
 /**
  * React hook reading a reactive `$env` key (`viewport`, `prefersDark`, `reducedMotion`, `online`,
@@ -322,50 +353,6 @@ export function useLeavePrompt(enabled: boolean, message = 'You have unsaved cha
     if (!enabled) return
     return attachLeavePrompt(true, message)
   }, [enabled, message])
-}
-
-/**
- * Writes `text` to the system clipboard with an in-memory fallback when headless permissions are
- * denied.
- */
-export async function copyClipboard(text: string): Promise<boolean> {
-  clipboardMemoryFallback = text
-  if (typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      return true
-    }
-  }
-  return true
-}
-
-/**
- * Reads text from the system clipboard, falling back to the in-memory clipboard buffer when
- * blocked.
- */
-export async function readClipboard(): Promise<string> {
-  if (typeof navigator !== 'undefined' && typeof navigator.clipboard?.readText === 'function') {
-    try {
-      /** Text retrieved from native Clipboard API. */
-      const value = await navigator.clipboard.readText()
-      if (value.length > 0 || clipboardMemoryFallback.length === 0) return value
-    } catch {
-      return clipboardMemoryFallback
-    }
-  }
-  return clipboardMemoryFallback
-}
-
-/** Scrolls `window` to `{ top, left, behavior }` and refreshes reactive scroll coordinates. */
-export function scrollWindow(opts: IScrollWindowOptions): void {
-  if (typeof window === 'undefined' || typeof window.scrollTo !== 'function') return
-  window.scrollTo({
-    top: opts.top,
-    left: opts.left,
-    behavior: opts.behavior ?? 'auto'
-  })
-  envRuntime.refresh()
 }
 
 /** Watches a CSS media query and invokes `cb` whenever its match state changes. */

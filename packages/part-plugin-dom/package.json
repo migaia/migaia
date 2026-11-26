@@ -65,11 +65,13 @@
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "@vitest/browser": "4.1.12",
     "@vitest/browser-playwright": "4.1.12",
     "gsap": "3.13.0",
     "playwright": "1.62.1",
     "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "typescript": "^7.0.2",
     "vitest": "4.1.12"
   }

@@ -16,6 +16,7 @@ export {
   downloadFeature,
   type IDownloadOptions,
   type IDownloadProgress,
+  type IDownloadResourceContext,
   type IDownloadResult,
   type ILastDownloadRecord
 } from './download.ts'
@@ -25,6 +26,7 @@ export {
   EnvRuntime,
   envRuntime,
   readClipboard,
+  scrollIntoView,
   scrollWindow,
   setPageTitle,
   useEnv,
@@ -32,9 +34,17 @@ export {
   watchMediaQuery,
   type IEnvSnapshot,
   type IMediaQueryDetail,
+  type IScrollIntoViewOptions,
   type IScrollWindowOptions,
   type IViewportSize
 } from './env.ts'
+export {
+  createDomError,
+  DOM_ERROR_SOURCE,
+  DomErrorCode,
+  ERROR_SOURCE,
+  type IDomCodedError
+} from './error-code.ts'
 export {
   DragController,
   exactFilter,
@@ -50,8 +60,27 @@ export {
 } from './gestures.ts'
 export { xhrHttp } from './http-xhr.ts'
 export {
+  applyAriaAttributes,
+  ariaLayerEmitter,
+  deriveBehaviorAria,
+  validateNodeAria
+} from './layers/aria.ts'
+export {
+  LAYOUT_REGION_SLOTS,
+  layoutLayerEmitter,
+  validateLayoutContainer,
+  validatePageLayoutRegions
+} from './layers/layout.ts'
+export {
+  isValidStyleHookValue,
+  styleLayerEmitter,
+  validateNodeStyleHooks,
+  type IStyleHookValueType
+} from './layers/style.ts'
+export {
   debounce,
   keyFilter,
+  middleOnly,
   once,
   prevent,
   selfOnly,
@@ -59,6 +88,12 @@ export {
   throttle,
   type IHandler
 } from './modifiers.ts'
+export {
+  attachNativeErrorCapture,
+  markNativeErrorReported,
+  NativeErrorCapturer,
+  type INativeErrorCaptureOptions
+} from './native-errors.ts'
 export {
   ObserverPool,
   observerPool,
@@ -73,6 +108,7 @@ export {
   type ISchedulePriority,
   type IScheduleSpec
 } from './schedule.ts'
+export { domErrorText } from './text.ts'
 export {
   DEFAULT_THEME_STYLE_ID,
   themeFeature,
@@ -80,3 +116,17 @@ export {
   useTheme,
   type IThemeDefinition
 } from './theme.ts'
+export { computeVirtualWindow, type IVirtualWindow, type IVirtualWindowOptions } from './virtual.ts'
+export {
+  closeWindow,
+  hasUserActivation,
+  navigateWindow,
+  openWindow,
+  windowFeature,
+  WindowRegistry,
+  type IWindowCloseOptions,
+  type IWindowFeatures,
+  type IWindowNavigateOptions,
+  type IWindowOpenOptions,
+  type IWindowOpenResult
+} from './windows.ts'
