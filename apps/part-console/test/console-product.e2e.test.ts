@@ -303,19 +303,16 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     expect(await page.locator('.ts-stats .ts-d').count()).toBe(0)
 
     /**
-     * 4. Create workspace via title-first form (D7: slug hidden under collapsed Advanced), then create
-     *    preset project via click-only Workspace page (D5).
+     * 4. Create workspace via TianshuDialog (slug hidden under collapsed Advanced), then create preset
+     *    project via TianshuDialog on Workspace page.
      */
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
-    await page.locator('[data-testid="create-workspace-inline-form"]').waitFor({ state: 'visible' })
-    expect(await page.getByPlaceholder('工作空间标识').isVisible()).toBe(false)
-    await page.getByPlaceholder('工作空间名称').fill('商城')
-    await page.locator('[data-testid="create-workspace-inline-form"] summary').click()
-    await page.getByPlaceholder('工作空间标识').fill('shop')
-    await page
-      .locator('[data-testid="create-workspace-inline-form"]')
-      .getByRole('button', { name: '新建工作空间' })
-      .click()
+    await page.locator('[data-testid="create-workspace-dialog"]').waitFor({ state: 'visible' })
+    expect(await page.getByPlaceholder('acme-shop').isVisible()).toBe(false)
+    await page.getByPlaceholder('例如：商城').fill('商城')
+    await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
+    await page.getByPlaceholder('acme-shop').fill('shop')
+    await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
     /** Click workspace in rail -> navigates to `/t/:tenant/w/shop` (NOT back to `/t/:tenant`!). */
@@ -325,15 +322,13 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.locator('[data-testid="console-workspace-view"]').waitFor({ state: 'visible' })
     await assertMechanicalDesignGates(page, 'dark')
 
-    /** Create project `orders` from preset on Workspace page. */
+    /** Create project `orders` from preset via TianshuDialog on Workspace page. */
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
-    await page.getByPlaceholder('项目名称').fill('订单后台')
-    await page.locator('[data-testid="create-project-inline-form"] summary').click()
-    await page.getByPlaceholder('项目标识').fill('orders')
-    await page
-      .locator('[data-testid="create-project-inline-form"]')
-      .getByRole('button', { name: '基于预设新建项目' })
-      .click()
+    await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
+    await page.getByPlaceholder('例如：会员中心').fill('订单后台')
+    await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
+    await page.getByPlaceholder('orders-app').fill('orders')
+    await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
     /**
@@ -477,38 +472,24 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     }
     await page.setViewportSize({ width: 1440, height: 900 })
 
-    /** 9. Click-only navigation across project F5 screens (Materials, Builds, History, Data, Assets). */
-    await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: '物料与共享库' })
-      .click()
+    /** 9. Click-only navigation across project tabs (Materials, Builds, History, Data, Assets). */
+    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '物料' }).click()
+    await page.locator('[data-testid="console-materials-view"]').waitFor({ state: 'visible' })
     await maybeCapture(page, 'report-26-console-materials-dark-zh.png')
     await maybeCapture(page, 'report-26-delivery-flow.png')
 
-    await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: '构建与环境' })
-      .click()
+    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '构建' }).click()
     await page.locator('[data-testid="console-builds-view"]').waitFor({ state: 'visible' })
 
-    await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: '版本历史' })
-      .click()
+    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '历史' }).click()
     await page.locator('[data-testid="console-history-view"]').waitFor({ state: 'visible' })
 
-    await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: '数据与模型' })
-      .click()
+    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '数据' }).click()
     await page.locator('[data-testid="console-data-view"]').waitFor({ state: 'visible' })
-    await page.getByRole('tab', { name: '模型' }).click()
+    await page.getByRole('button', { name: '模型' }).click()
     expect(new URL(page.url()).searchParams.get('tab')).toBe('models')
 
-    await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: '资源文件' })
-      .click()
+    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '资源' }).click()
     await page.locator('[data-testid="console-assets-view"]').waitFor({ state: 'visible' })
 
     /** 10. Unknown route renders styled localized Not-Found page with working home button. */

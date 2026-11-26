@@ -22,6 +22,7 @@ import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 
 const sel_session_locale = (s: IState_session) => s.locale
 const sel_res_data = (s: ISnapshot<any>) => s.data
+const sel_res_status = (s: ISnapshot<any>) => s.status
 const sel_session_activeWorkspace = (s: IState_session) => s.activeWorkspace
 const sel_session_activeProject = (s: IState_session) => s.activeProject
 const sel_session_userId = (s: IState_session) => s.userId
@@ -35,7 +36,8 @@ const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 const Node_tenant_audit_view = memo(function Node_tenant_audit_view() {
   const locale = useSelect(store_session, sel_session_locale)
   const rows = useResourceSelect(read_catalog_audit, sel_res_data)
-  return <Part_console_audit_view locale={locale} rows={rows} />
+  const status = useResourceSelect(read_catalog_audit, sel_res_status)
+  return <Part_console_audit_view locale={locale} rows={rows} status={status} />
 })
 
 /** Node "audit-shell" · part console-shell · pages/tenant-audit.json */

@@ -43,9 +43,12 @@
   color: var(--text-3);
 }
 
-/* Ensure shadcn primitives rendered by generated pages obey normative spacing & control heights. */
+/* Ensure shadcn primitives rendered by generated pages obey normative spacing & >= 4.5:1 button contrast. */
 [data-slot='button'],
-.ts-page button:not(.ts-icon-btn):not(.ts-btn):not(.ts-node) {
+.ts-page
+  button:not(.ts-icon-btn):not(.ts-btn):not(.ts-node):not(.ts-preset):not([role='radio']):not(
+    .ts-disclosure-btn
+  ):not(.ts-tab) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -60,31 +63,116 @@
   cursor: pointer;
   transition:
     background var(--t-fast) var(--ease-out),
-    border-color var(--t-fast) var(--ease-out);
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
 }
 
-[data-slot='button']:hover:not(:disabled) {
+[data-slot='button']:hover:not(:disabled):not([data-variant='default']):not(
+    [data-variant='destructive']
+  ),
+.ts-page
+  button:not(.ts-icon-btn):not(.ts-btn):not(.ts-node):not(.ts-preset):not([role='radio']):not(
+    [data-variant='default']
+  ):not([data-variant='destructive']):hover:not(:disabled) {
   background: var(--surface-2);
+  color: var(--text);
 }
 
 [data-slot='button'][data-variant='default'],
 button[data-variant='default'] {
-  background: var(--accent);
+  background: var(--btn-primary-bg, var(--accent));
   border-color: transparent;
-  color: var(--accent-ink);
+  color: var(--btn-primary-fg, var(--accent-ink));
   font-weight: 600;
+}
+
+[data-slot='button'][data-variant='default']:hover:not(:disabled),
+button[data-variant='default']:hover:not(:disabled) {
+  background: var(--btn-primary-bg-hover, var(--accent));
+  color: var(--btn-primary-fg, var(--accent-ink));
+}
+
+[data-slot='button'][data-variant='default']:active:not(:disabled),
+button[data-variant='default']:active:not(:disabled) {
+  background: var(--btn-primary-bg-active, var(--accent));
+  color: var(--btn-primary-fg, var(--accent-ink));
 }
 
 [data-slot='button'][data-variant='destructive'],
 button[data-variant='destructive'] {
-  background: var(--danger);
-  border-color: transparent;
-  color: var(--accent-ink);
-  font-weight: 600;
+  background: transparent;
+  border-color: color-mix(in oklch, var(--danger) 60%, transparent);
+  color: var(--danger);
+  font-weight: 500;
+}
+
+[data-slot='button'][data-variant='destructive']:hover:not(:disabled),
+button[data-variant='destructive']:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--danger) 12%, var(--surface));
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+[data-slot='button']:disabled,
+button:disabled {
+  background: var(--surface-2);
+  color: var(--text-2);
+  border-color: var(--line-soft);
+  cursor: not-allowed;
+}
+
+/* Sign-in / auth split must fit 100dvh with zero page-level scroll across 1280-1920 widths. */
+.ts-auth {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+.ts-auth-art {
+  background: var(--bg-rail);
+}
+
+.ts-auth-art-legend {
+  position: absolute;
+  left: var(--s8);
+  bottom: var(--s8);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-ctl);
+  background: color-mix(in oklch, var(--bg) 82%, transparent);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.ts-auth-art-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ts-disclosure-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--indigo);
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 30px;
+}
+
+.ts-disclosure-btn:hover {
+  text-decoration: underline;
 }
 
 [data-slot='input'],
-.ts-page input:not([type='checkbox']):not([type='radio']),
+.ts-page input:not([type='checkbox']):not([type='radio']):not([type='search']),
 .ts-page select,
 .ts-page textarea,
 .ts-auth-card input:not([type='checkbox']):not([type='radio']) {
@@ -96,6 +184,23 @@ button[data-variant='destructive'] {
   color: var(--text);
   font-size: 14px;
   width: 100%;
+}
+
+/* Keep list-page toolbar search inline beside segmented filters, and keep project tabs clear of subtitles. */
+.ts-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+
+.ts-toolbar input.ts-input {
+  width: 260px;
+  height: 36px;
+}
+
+.ts-tabs {
+  margin-top: 0;
 }
 
 .ts-page input:focus,

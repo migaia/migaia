@@ -18,11 +18,12 @@ import { useSelect, useResourceSelect, useStoreInstance } from '@migaia/part-plu
 import { type ISnapshot } from '@migaia/part-runtime'
 import { useRef, useCallback, useEffect, memo } from 'react'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
+import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_session_locale = (s: IState_session) => s.locale
 const sel_res_data = (s: ISnapshot<any>) => s.data
+const sel_res_status = (s: ISnapshot<any>) => s.status
 const sel_session_userId = (s: IState_session) => s.userId
 const sel_session_displayName = (s: IState_session) => s.displayName
 const sel_session_email = (s: IState_session) => s.email
@@ -41,6 +42,7 @@ const Node_history_view = memo(function Node_history_view() {
   }, [])
   const locale = useSelect(store_session, sel_session_locale)
   const versions = useResourceSelect(read_catalog_builds, sel_res_data)
+  const status = useResourceSelect(read_catalog_builds, sel_res_status)
   const genRef_saveVersion = useRef(0)
   const store_forms = useStore_forms()
   const onSaveVersion = useCallback(
@@ -70,12 +72,19 @@ const Node_history_view = memo(function Node_history_view() {
     },
     [store_forms]
   )
+  const tenant = useRouteParam('tenant')
+  const workspace = useRouteParam('workspace')
+  const project = useRouteParam('project')
   return (
     <Part_console_history_view
       locale={locale}
       versions={versions}
+      status={status}
       onSaveVersion={onSaveVersion}
       onRestoreVersion={onRestoreVersion}
+      tenant={tenant}
+      workspace={workspace}
+      project={project}
     />
   )
 })

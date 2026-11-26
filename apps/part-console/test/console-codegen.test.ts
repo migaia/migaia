@@ -152,17 +152,17 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     expect(emittedBySuffix(result.files, '/app.tsx')).toContain('/invite/:token')
     expect(emittedBySuffix(result.files, '/wiring.ts')).toContain('store_session')
     expect(emittedBySuffix(result.files, '/pages/login.tsx')).toContain('ConsoleAuthForm')
-    expect(emittedBySuffix(result.files, '/pages/materials-delivery.tsx')).toContain('StatusPill')
+    expect(emittedBySuffix(result.files, '/pages/materials-delivery.tsx')).toContain(
+      'ConsoleMaterialsView'
+    )
     expect(emittedBySuffix(result.files, '/pages/workspaces-projects.tsx')).not.toContain(
       'data-node='
     )
-    expect(emittedBySuffix(result.files, '/pages/materials-delivery.tsx')).toContain(
-      'WorkbenchReleasePipeline'
-    )
+    expect(emittedBySuffix(result.files, '/pages/builds-envs.tsx')).toContain('ConsoleBuildsView')
 
-    /** Local custom component `status-pill` is referenced directly in materials-delivery. */
-    const pillNode = queryNode(result.graph, 'materials-delivery', 'md-governance-status')
-    expect(pillNode?.part?.key).toBe('part:status-pill')
+    /** Local custom component `console-materials-view` is referenced directly in materials-delivery. */
+    const matNode = queryNode(result.graph, 'materials-delivery', 'materials-view')
+    expect(matNode?.part?.key).toBe('part:console-materials-view')
   })
 
   it('supports Agent point-line-surface trace & impact queries across copy-project and auth flows', async () => {

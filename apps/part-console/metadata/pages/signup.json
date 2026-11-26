@@ -9,7 +9,9 @@
       "subtitle": { "$t": "console:auth.signupSubtitle" }
     },
     "bind": {
-      "locale": { "store": "session", "select": "locale" }
+      "locale": { "store": "session", "select": "locale" },
+      "theme": { "store": "session", "select": "theme" },
+      "errorMessage": { "store": "session", "select": "errorMessage" }
     },
     "on": {
       "submit": {
@@ -129,14 +131,6 @@
                 }
               }
             ]
-          },
-          {
-            "id": "signup-error-alert",
-            "part": "shadcn:text",
-            "when": { "derive": "session-summary", "select": "hasError" },
-            "bind": {
-              "text": { "store": "session", "select": "errorMessage" }
-            }
           },
           {
             "id": "signup-submit-btn",

@@ -139,11 +139,8 @@ describe('console no-false-success & single-flight auth submission', () => {
      */
     await page.goto(`${consoleUrl}/t/unauth-tenant`, { waitUntil: 'networkidle' })
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
-    await page.getByPlaceholder('工作空间名称').fill('Ghost Workspace')
-    await page
-      .locator('[data-testid="create-workspace-inline-form"]')
-      .getByRole('button', { name: '新建工作空间' })
-      .click()
+    await page.getByPlaceholder('例如：商城').fill('Ghost Workspace')
+    await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page
       .locator('[data-testid="console-error"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
@@ -186,11 +183,8 @@ describe('console no-false-success & single-flight auth submission', () => {
 
     // 3a. Create workspace fails cleanly.
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
-    await page.getByPlaceholder('工作空间名称').fill('Down Workspace')
-    await page
-      .locator('[data-testid="create-workspace-inline-form"]')
-      .getByRole('button', { name: '新建工作空间' })
-      .click()
+    await page.getByPlaceholder('例如：商城').fill('Down Workspace')
+    await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page
       .locator('[data-testid="console-error"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
@@ -200,11 +194,8 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page.goto(`${consoleUrl}${tenantPath}/w/shop`, { waitUntil: 'domcontentloaded' })
     await page.locator('[data-testid="workspace-create-project-btn"]').waitFor({ state: 'visible' })
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
-    await page.getByPlaceholder('项目名称').fill('Down Project')
-    await page
-      .locator('[data-testid="create-project-inline-form"]')
-      .getByRole('button', { name: '基于预设新建项目' })
-      .click()
+    await page.getByPlaceholder('例如：会员中心').fill('Down Project')
+    await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page
       .locator('[data-testid="console-error"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
@@ -212,9 +203,9 @@ describe('console no-false-success & single-flight auth submission', () => {
 
     // 3c. Create team tenant on tenant settings fails cleanly.
     await page.goto(`${consoleUrl}${tenantPath}/settings`, { waitUntil: 'domcontentloaded' })
-    await page.getByPlaceholder('团队租户名称').waitFor({ state: 'visible' })
-    await page.getByPlaceholder('团队租户名称').fill('Down Team')
-    await page.getByRole('button', { name: '新建团队租户' }).click()
+    await page.locator('[data-testid="console-tenant-settings-view"]').waitFor({ state: 'visible' })
+    await page.getByPlaceholder('例如：Acme 商务').nth(1).fill('Down Team')
+    await page.locator('[data-testid="tenant-create-team-btn"]').click()
     await page
       .locator('[data-testid="console-error"]')
       .waitFor({ state: 'visible', timeout: 8_000 })

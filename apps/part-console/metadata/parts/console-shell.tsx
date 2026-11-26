@@ -9,6 +9,7 @@
 import { useEffect, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import {
+  TianshuAlert,
   TianshuAppShell,
   TianshuHeaderBar,
   TianshuRailTree,
@@ -469,103 +470,51 @@ function buildRailWorkspaces(
 }
 
 /**
- * Builds bottom rail links with crisp SVG icons for tenant and active project screens (100%
- * localized).
+ * Builds bottom rail links with crisp SVG icons for tenant-level screens ONLY (members & tokens,
+ * presets, audit, tenant settings). Project-scoped pages live in project tabs, not the tenant rail.
  */
 function buildRailNavItems(
   locale: string,
   tenant: string,
-  workspace: string,
-  project: string,
   currentPath: string
 ): readonly ITianshuRailNavItem[] {
   /** Encoded tenant route prefix. */
   const tPrefix = tenant !== '' ? `/t/${encodeURIComponent(tenant)}` : ''
-  /** Accumulated nav items. */
-  const items: ITianshuRailNavItem[] = []
-  if (tPrefix !== '' && workspace !== '' && project !== '') {
-    /** Encoded project route prefix. */
-    const pPrefix = `${tPrefix}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}`
-    items.push(
-      {
-        id: 'materials',
-        label: tConsole(locale, 'nav.materials'),
-        icon: <RailSvgIcon kind="layers" />,
-        href: `${pPrefix}/materials`,
-        active: currentPath === `${pPrefix}/materials`,
-        onClick: makeSpaClick(`${pPrefix}/materials`)
-      },
-      {
-        id: 'builds',
-        label: tConsole(locale, 'nav.builds'),
-        icon: <RailSvgIcon kind="grid" />,
-        href: `${pPrefix}/builds`,
-        active: currentPath === `${pPrefix}/builds`,
-        onClick: makeSpaClick(`${pPrefix}/builds`)
-      },
-      {
-        id: 'history',
-        label: tConsole(locale, 'nav.history'),
-        icon: <RailSvgIcon kind="log" />,
-        href: `${pPrefix}/history`,
-        active: currentPath === `${pPrefix}/history`,
-        onClick: makeSpaClick(`${pPrefix}/history`)
-      },
-      {
-        id: 'data',
-        label: tConsole(locale, 'nav.data'),
-        icon: <RailSvgIcon kind="grid" />,
-        href: `${pPrefix}/data`,
-        active: currentPath === `${pPrefix}/data`,
-        onClick: makeSpaClick(`${pPrefix}/data`)
-      },
-      {
-        id: 'assets',
-        label: tConsole(locale, 'nav.assets'),
-        icon: <RailSvgIcon kind="layers" />,
-        href: `${pPrefix}/assets`,
-        active: currentPath === `${pPrefix}/assets`,
-        onClick: makeSpaClick(`${pPrefix}/assets`)
-      }
-    )
-  }
-  if (tPrefix !== '') {
-    items.push(
-      {
-        id: 'members',
-        label: tConsole(locale, 'nav.members'),
-        icon: <RailSvgIcon kind="users" />,
-        href: `${tPrefix}/members`,
-        active: currentPath === `${tPrefix}/members`,
-        onClick: makeSpaClick(`${tPrefix}/members`)
-      },
-      {
-        id: 'presets',
-        label: tConsole(locale, 'nav.presets'),
-        icon: <RailSvgIcon kind="layers" />,
-        href: `${tPrefix}/presets`,
-        active: currentPath === `${tPrefix}/presets`,
-        onClick: makeSpaClick(`${tPrefix}/presets`)
-      },
-      {
-        id: 'audit',
-        label: tConsole(locale, 'nav.audit'),
-        icon: <RailSvgIcon kind="log" />,
-        href: `${tPrefix}/audit`,
-        active: currentPath === `${tPrefix}/audit`,
-        onClick: makeSpaClick(`${tPrefix}/audit`)
-      },
-      {
-        id: 'tenant-settings',
-        label: tConsole(locale, 'nav.tenantSettings'),
-        icon: <RailSvgIcon kind="gear" />,
-        href: `${tPrefix}/settings`,
-        active: currentPath === `${tPrefix}/settings`,
-        onClick: makeSpaClick(`${tPrefix}/settings`)
-      }
-    )
-  }
-  return items
+  if (tPrefix === '') return []
+  return [
+    {
+      id: 'members',
+      label: tConsole(locale, 'nav.members'),
+      icon: <RailSvgIcon kind="users" />,
+      href: `${tPrefix}/members`,
+      active: currentPath === `${tPrefix}/members`,
+      onClick: makeSpaClick(`${tPrefix}/members`)
+    },
+    {
+      id: 'presets',
+      label: tConsole(locale, 'nav.presets'),
+      icon: <RailSvgIcon kind="layers" />,
+      href: `${tPrefix}/presets`,
+      active: currentPath === `${tPrefix}/presets`,
+      onClick: makeSpaClick(`${tPrefix}/presets`)
+    },
+    {
+      id: 'audit',
+      label: tConsole(locale, 'nav.audit'),
+      icon: <RailSvgIcon kind="log" />,
+      href: `${tPrefix}/audit`,
+      active: currentPath === `${tPrefix}/audit`,
+      onClick: makeSpaClick(`${tPrefix}/audit`)
+    },
+    {
+      id: 'tenant-settings',
+      label: tConsole(locale, 'nav.tenantSettings'),
+      icon: <RailSvgIcon kind="gear" />,
+      href: `${tPrefix}/settings`,
+      active: currentPath === `${tPrefix}/settings`,
+      onClick: makeSpaClick(`${tPrefix}/settings`)
+    }
+  ]
 }
 
 /** Builds connected-point header breadcrumbs using human names (never raw tenant ID). */
@@ -678,8 +627,8 @@ export function ConsoleShell(props: IConsoleShellProps) {
   const projectTitle = projects.find((p) => p.id === project)?.title ?? project
   /** Rail workspace tree entries. */
   const railWorkspaces = buildRailWorkspaces(tenant, workspace, project, workspaces, projects)
-  /** Bottom rail nav items. */
-  const railNavItems = buildRailNavItems(locale, tenant, workspace, project, currentPath)
+  /** Bottom rail nav items (tenant-level only). */
+  const railNavItems = buildRailNavItems(locale, tenant, currentPath)
   /** Connected-point header breadcrumbs. */
   const crumbs = buildHeaderCrumbs(
     tenantName,
@@ -892,13 +841,11 @@ export function ConsoleShell(props: IConsoleShellProps) {
       <TianshuAppShell rail={railNode} header={headerNode}>
         <div data-console-region="main" tabIndex={-1} style={{ display: 'grid', gap: 'var(--s8)' }}>
           {props.errorMessage && props.errorMessage.length > 0 ? (
-            <div
-              className="ts-toast"
-              role="alert"
-              data-testid="console-error"
-              style={{ borderLeftColor: 'var(--danger)', color: 'var(--danger)' }}
-            >
-              {props.errorMessage}
+            <div data-testid="console-error">
+              <TianshuAlert
+                lead={tConsole(locale, 'auth.alertLead')}
+                message={props.errorMessage}
+              />
             </div>
           ) : null}
           {props.toast && props.toast.length > 0 ? (

@@ -4,236 +4,35 @@
   "root": {
     "id": "profile-shell",
     "part": "console-shell",
-    "children": [
-      {
-        "id": "profile-card",
-        "part": "shadcn:card",
-        "props": {
-          "title": {
-            "$t": "console:profile.title"
-          }
-        },
-        "children": [
-          {
-            "id": "profile-stack",
-            "part": "shadcn:stack",
-            "props": {
-              "direction": "column",
-              "gap": 12
-            },
-            "children": [
-              {
-                "id": "pat-row",
-                "part": "shadcn:stack",
-                "props": {
-                  "direction": "row",
-                  "gap": 8
-                },
-                "children": [
-                  {
-                    "id": "pat-name-input",
-                    "part": "shadcn:input",
-                    "props": {
-                      "placeholder": "CLI / Agent Token Name"
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "forms",
-                        "select": "tokenName"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "forms",
-                              "select": "tokenName"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "create-pat-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": {
-                        "$t": "console:profile.createPatBtn"
-                      },
-                      "variant": "default"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "auth-action",
-                            "args": {
-                              "action": "create-pat"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "logout-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": {
-                        "$t": "console:profile.logoutBtn"
-                      },
-                      "variant": "outline"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "auth-action",
-                            "args": {
-                              "action": "logout"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "audit-table",
-                "part": "studio:audit-table",
-                "bind": {
-                  "entries": {
-                    "resource": "catalog.audit",
-                    "select": "data"
-                  }
-                }
-              },
-              {
-                "id": "dev-outbox-table",
-                "part": "shadcn:table",
-                "when": {
-                  "$not": {
-                    "$eq": [
-                      {
-                        "store": "session",
-                        "select": "locale"
-                      },
-                      "disabled"
-                    ]
-                  }
-                },
-                "props": {
-                  "columns": [
-                    {
-                      "key": "to",
-                      "header": "Recipient"
-                    },
-                    {
-                      "key": "subject",
-                      "header": "Subject"
-                    },
-                    {
-                      "key": "kind",
-                      "header": "Kind"
-                    }
-                  ]
-                },
-                "bind": {
-                  "rows": {
-                    "resource": "catalog.outbox",
-                    "select": "data"
-                  }
-                }
-              }
-            ]
-          }
-        ]
-      }
-    ],
     "bind": {
-      "tenant": {
-        "store": "session",
-        "select": "activeTenant"
-      },
-      "workspace": {
-        "store": "session",
-        "select": "activeWorkspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
+      "tenant": { "store": "session", "select": "activeTenant" },
+      "workspace": { "store": "session", "select": "activeWorkspace" },
+      "project": { "store": "session", "select": "activeProject" },
+      "userId": { "store": "session", "select": "userId" },
+      "displayName": { "store": "session", "select": "displayName" },
+      "email": { "store": "session", "select": "email" },
+      "locale": { "store": "session", "select": "locale" },
+      "theme": { "store": "session", "select": "theme" },
+      "toast": { "store": "session", "select": "statusMessage" },
+      "me": { "resource": "catalog.me", "select": "data" },
+      "workspaces": { "resource": "catalog.workspaces", "select": "data" },
+      "projects": { "resource": "catalog.projects", "select": "data" },
+      "errorMessage": { "store": "session", "select": "errorMessage" }
     },
     "on": {
       "themeChange": {
         "steps": [
           {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
+            "set": { "store": "session", "select": "theme" },
+            "value": { "$event": true }
           }
         ]
       },
       "localeChange": {
         "steps": [
           {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
+            "set": { "store": "session", "select": "locale" },
+            "value": { "$event": true }
           }
         ]
       },
@@ -241,12 +40,48 @@
         "steps": [
           {
             "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
+            "args": { "action": "logout" }
           }
         ]
       }
-    }
+    },
+    "children": [
+      {
+        "id": "profile-view",
+        "part": "console-profile-view",
+        "bind": {
+          "locale": { "store": "session", "select": "locale" },
+          "tokenName": { "store": "forms", "select": "tokenName" },
+          "outbox": { "resource": "catalog.outbox", "select": "data" },
+          "status": { "resource": "catalog.outbox", "select": "status" }
+        },
+        "on": {
+          "tokenNameChange": {
+            "steps": [
+              {
+                "set": { "store": "forms", "select": "tokenName" },
+                "value": { "$event": true }
+              }
+            ]
+          },
+          "createPat": {
+            "steps": [
+              {
+                "effect": "auth-action",
+                "args": { "action": "create-pat" }
+              }
+            ]
+          },
+          "logout": {
+            "steps": [
+              {
+                "effect": "auth-action",
+                "args": { "action": "logout" }
+              }
+            ]
+          }
+        }
+      }
+    ]
   }
 }

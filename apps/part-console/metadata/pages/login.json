@@ -9,7 +9,9 @@
       "subtitle": { "$t": "console:auth.loginSubtitle" }
     },
     "bind": {
-      "locale": { "store": "session", "select": "locale" }
+      "locale": { "store": "session", "select": "locale" },
+      "theme": { "store": "session", "select": "theme" },
+      "errorMessage": { "store": "session", "select": "errorMessage" }
     },
     "on": {
       "submit": {
@@ -60,14 +62,6 @@
                     ]
                   }
                 }
-              },
-              {
-                "id": "login-email-error",
-                "part": "shadcn:field-error",
-                "bind": {
-                  "message": { "$field": "loginEmail", "select": "error" },
-                  "errorId": { "$field": "loginEmail", "select": "errorId" }
-                }
               }
             ]
           },
@@ -102,24 +96,8 @@
                     ]
                   }
                 }
-              },
-              {
-                "id": "login-password-error",
-                "part": "shadcn:field-error",
-                "bind": {
-                  "message": { "$field": "loginPassword", "select": "error" },
-                  "errorId": { "$field": "loginPassword", "select": "errorId" }
-                }
               }
             ]
-          },
-          {
-            "id": "login-error-text",
-            "part": "shadcn:text",
-            "when": { "derive": "session-summary", "select": "hasError" },
-            "bind": {
-              "text": { "store": "session", "select": "errorMessage" }
-            }
           },
           {
             "id": "login-submit-btn",

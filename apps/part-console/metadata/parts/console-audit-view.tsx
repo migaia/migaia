@@ -1,5 +1,17 @@
-/** Tenant-scoped audit log screen (`console-audit-view`) with localized columns and `Intl` dates. */
+/**
+ * Normative Tenant Audit Log list page (`console-audit-view`) built on `TianshuListPage`,
+ * `TianshuDataTable`, `TianshuPageHead`, and `TianshuEmptyState` with search, tabular timestamps,
+ * and monospace actor/target identifiers.
+ */
+import { useState } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import {
+  TianshuDataTable,
+  TianshuEmptyState,
+  TianshuListPage,
+  TianshuPageHead,
+  type ITianshuTableColumn
+} from '@migaia/part-plugin-shadcn'
 import { formatDateTime } from '../helpers/format.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -10,74 +22,112 @@ type IAuditRow = {
   readonly time?: string | number
   readonly actor?: string
   readonly action?: string
+  readonly command?: string
   readonly target?: string
+  readonly project?: string
+  readonly workspace?: string
 }
 
 /** Props accepted by `ConsoleAuditView`. */
 type IConsoleAuditViewProps = {
   readonly locale?: string
   readonly rows?: readonly IAuditRow[]
+  readonly status?: string
 } & IRootProps
+
+/** Filters audit rows by search text in O(n). */
+function filterAuditRows(rows: readonly IAuditRow[], query: string): readonly IAuditRow[] {
+  const q = query.trim().toLowerCase()
+  if (q === '') return rows
+  const out: IAuditRow[] = []
+  for (const row of rows) {
+    const hay =
+      `${row.actor ?? ''} ${row.action ?? ''} ${row.command ?? ''} ${row.target ?? ''} ${row.project ?? ''} ${row.workspace ?? ''}`.toLowerCase()
+    if (hay.includes(q)) out.push(row)
+  }
+  return out
+}
 
 export default definePart({
   component: 'ConsoleAuditView',
   props: {
     locale: 'string',
-    rows: 'array'
+    rows: 'array',
+    status: 'string'
   },
   events: []
 })
 
-/** Localized tenant audit log table with `Intl.DateTimeFormat` timestamps. */
+/** Normative tenant audit log list page. */
 export function ConsoleAuditView(props: IConsoleAuditViewProps) {
   /** Active UI locale. */
   const locale = props.locale === 'en' ? 'en' : 'zh'
+  /** Search query text. */
+  const [search, setSearch] = useState('')
   /** Normalized audit rows. */
-  const rows = Array.isArray(props.rows) ? props.rows : []
+  const allRows = Array.isArray(props.rows) ? props.rows : []
+  /** Filtered audit rows. */
+  const rows = filterAuditRows(allRows, search)
+  /** Whether the resource is currently loading. */
+  const loading = props.status === 'loading'
+
+  /** Table columns for audit events. */
+  const columns: readonly ITianshuTableColumn<IAuditRow>[] = [
+    {
+      id: 'time',
+      header: tConsole(locale, 'audit.colTime'),
+      numeric: true,
+      muted: true,
+      render: (row) => formatDateTime(row.at ?? row.time, locale)
+    },
+    {
+      id: 'actor',
+      header: tConsole(locale, 'audit.colActor'),
+      mono: true,
+      render: (row) => row.actor ?? '—'
+    },
+    {
+      id: 'action',
+      header: tConsole(locale, 'audit.colAction'),
+      render: (row) => (
+        <span className="ts-tag">
+          <span className="ts-dot ts-dot-ok" />
+          {row.command ?? row.action ?? '—'}
+        </span>
+      )
+    },
+    {
+      id: 'target',
+      header: tConsole(locale, 'audit.colTarget'),
+      mono: true,
+      render: (row) => row.target ?? row.project ?? row.workspace ?? '—'
+    }
+  ]
 
   return (
-    <section
-      {...(props.attrs as object)}
-      style={props.style}
-      className="ts-card"
-      data-testid="console-audit-view"
-    >
-      <h2 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: 600 }}>
-        {tConsole(locale, 'audit.title')}
-      </h2>
-      {rows.length === 0 ? (
-        <div
-          style={{
-            padding: '24px 0',
-            textAlign: 'center',
-            color: 'var(--muted-foreground)',
-            fontSize: '13px'
-          }}
-        >
-          {tConsole(locale, 'audit.empty')}
-        </div>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>{tConsole(locale, 'audit.colTime')}</th>
-              <th>{tConsole(locale, 'audit.colActor')}</th>
-              <th>{tConsole(locale, 'audit.colAction')}</th>
-              <th>{tConsole(locale, 'audit.colTarget')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, idx) => (
-              <tr key={row.id ?? String(idx)}>
-                <td className="t-tabular">{formatDateTime(row.at ?? row.time, locale)}</td>
-                <td className="t-mono">{row.actor ?? '—'}</td>
-                <td>{row.action ?? '—'}</td>
-                <td className="t-mono">{row.target ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </section>
+    <div {...(props.attrs as object)} style={props.style} data-testid="console-audit-view">
+      <TianshuListPage
+        head={<TianshuPageHead title={tConsole(locale, 'audit.title')} />}
+        searchValue={search}
+        searchPlaceholder={tConsole(locale, 'audit.searchPlaceholder')}
+        searchAriaLabel={tConsole(locale, 'audit.searchPlaceholder')}
+        onSearchChange={setSearch}
+        countLabel={tConsole(locale, 'list.countTotal').replace('{n}', String(rows.length))}
+      >
+        <TianshuDataTable
+          columns={columns}
+          rows={rows}
+          rowKey={(row) => row.id ?? `${row.at ?? row.time ?? 'evt'}-${row.command ?? row.action ?? ''}`}
+          loading={loading}
+          loadingAriaLabel={tConsole(locale, 'list.loading')}
+          empty={
+            <TianshuEmptyState
+              title={tConsole(locale, 'audit.title')}
+              description={tConsole(locale, 'audit.empty')}
+            />
+          }
+        />
+      </TianshuListPage>
+    </div>
   )
 }

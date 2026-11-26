@@ -2,192 +2,97 @@
   "id": "invite-accept",
   "route": "/invite/:token",
   "root": {
-    "id": "invite-shell",
-    "part": "console-shell",
+    "id": "invite-form-shell",
+    "part": "console-auth-form",
+    "props": {
+      "title": { "$t": "console:auth.inviteTitle" },
+      "subtitle": { "$t": "console:auth.inviteSubtitle" }
+    },
+    "bind": {
+      "locale": { "store": "session", "select": "locale" },
+      "theme": { "store": "session", "select": "theme" },
+      "errorMessage": { "store": "session", "select": "errorMessage" }
+    },
+    "on": {
+      "submit": {
+        "steps": [
+          {
+            "effect": "auth-action",
+            "args": { "action": "accept-invite" }
+          }
+        ]
+      }
+    },
     "children": [
       {
-        "id": "invite-card",
-        "part": "shadcn:card",
-        "props": {
-          "title": {
-            "$t": "console:auth.inviteTitle"
-          }
-        },
+        "id": "invite-stack",
+        "part": "shadcn:stack",
+        "props": { "direction": "column", "gap": 16 },
+        "style": { "display": "grid", "gap": "16px" },
         "children": [
           {
-            "id": "invite-stack",
+            "id": "invite-token-field",
             "part": "shadcn:stack",
-            "props": {
-              "direction": "column",
-              "gap": 12
-            },
+            "props": { "direction": "column", "gap": 8 },
+            "style": { "display": "grid", "gap": "8px" },
             "children": [
               {
-                "id": "invite-route-token",
-                "part": "shadcn:badge",
-                "bind": {
-                  "text": {
-                    "$route": "token"
-                  }
-                }
+                "id": "invite-token-label",
+                "part": "shadcn:label",
+                "props": { "text": { "$t": "console:auth.inviteTokenLabel" } }
               },
               {
                 "id": "invite-token-input",
                 "part": "shadcn:input",
                 "props": {
                   "type": "text",
-                  "placeholder": "Invite Token"
+                  "placeholder": { "$t": "console:auth.inviteTokenPlaceholder" }
                 },
                 "bind": {
-                  "value": {
-                    "store": "session",
-                    "select": "inviteToken"
-                  }
+                  "value": { "store": "session", "select": "inviteToken" }
                 },
                 "on": {
                   "change": {
                     "steps": [
                       {
-                        "set": {
-                          "store": "session",
-                          "select": "inviteToken"
-                        },
-                        "value": {
-                          "$event": true
-                        }
+                        "set": { "store": "session", "select": "inviteToken" },
+                        "value": { "$event": true }
                       }
                     ]
-                  }
-                }
-              },
-              {
-                "id": "accept-invite-btn",
-                "part": "shadcn:button",
-                "props": {
-                  "label": {
-                    "$t": "console:auth.acceptInviteBtn"
-                  },
-                  "variant": "default"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "auth-action",
-                        "args": {
-                          "action": "accept-invite"
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "invite-status",
-                "part": "shadcn:text",
-                "bind": {
-                  "text": {
-                    "store": "session",
-                    "select": "statusMessage"
                   }
                 }
               }
             ]
-          }
-        ]
-      }
-    ],
-    "bind": {
-      "tenant": {
-        "store": "session",
-        "select": "activeTenant"
-      },
-      "workspace": {
-        "store": "session",
-        "select": "activeWorkspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
+          },
           {
-            "set": {
-              "store": "session",
-              "select": "theme"
+            "id": "accept-invite-btn",
+            "part": "shadcn:button",
+            "props": {
+              "label": { "$t": "console:auth.acceptInviteBtn" },
+              "variant": "default"
             },
-            "value": {
-              "$event": true
+            "style": { "width": "100%", "height": "40px" },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "auth-action",
+                    "args": { "action": "accept-invite" }
+                  }
+                ]
+              }
             }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
+          },
           {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
+            "id": "invite-back-login",
+            "part": "router:link",
+            "props": {
+              "to": "/login",
+              "label": { "$t": "console:auth.backToLoginBtn" }
             }
           }
         ]
       }
-    }
+    ]
   }
 }

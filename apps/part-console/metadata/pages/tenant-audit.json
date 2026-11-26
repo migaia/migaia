@@ -107,6 +107,10 @@
           "rows": {
             "resource": "catalog.audit",
             "select": "data"
+          },
+          "status": {
+            "resource": "catalog.audit",
+            "select": "status"
           }
         }
       }

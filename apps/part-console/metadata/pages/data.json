@@ -98,6 +98,9 @@
         "id": "data-view",
         "part": "console-data-view",
         "bind": {
+          "tenant": { "$route": "tenant" },
+          "workspace": { "$route": "workspace" },
+          "project": { "$route": "project" },
           "locale": {
             "store": "session",
             "select": "locale"
@@ -109,6 +112,10 @@
           "models": {
             "resource": "catalog.materials",
             "select": "data"
+          },
+          "status": {
+            "resource": "catalog.materials",
+            "select": "status"
           }
         }
       }

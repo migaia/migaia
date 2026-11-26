@@ -4,387 +4,35 @@
   "root": {
     "id": "presets-shell",
     "part": "console-shell",
-    "children": [
-      {
-        "id": "presets-tenant-badge",
-        "part": "shadcn:badge",
-        "bind": {
-          "text": {
-            "$route": "tenant"
-          }
-        }
-      },
-      {
-        "id": "presets-card",
-        "part": "shadcn:card",
-        "props": {
-          "title": {
-            "$t": "console:preset.title"
-          }
-        },
-        "children": [
-          {
-            "id": "presets-stack",
-            "part": "shadcn:stack",
-            "props": {
-              "direction": "column",
-              "gap": 12
-            },
-            "children": [
-              {
-                "id": "preset-id-input",
-                "part": "shadcn:input",
-                "props": {
-                  "placeholder": "preset-id"
-                },
-                "bind": {
-                  "value": {
-                    "store": "forms",
-                    "select": "presetId"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": {
-                          "store": "forms",
-                          "select": "presetId"
-                        },
-                        "value": {
-                          "$event": true
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "preset-name-input",
-                "part": "shadcn:input",
-                "props": {
-                  "placeholder": "Preset Name"
-                },
-                "bind": {
-                  "value": {
-                    "store": "forms",
-                    "select": "presetName"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": {
-                          "store": "forms",
-                          "select": "presetName"
-                        },
-                        "value": {
-                          "$event": true
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "preset-style-input",
-                "part": "shadcn:input",
-                "props": {
-                  "placeholder": "radix-nova"
-                },
-                "bind": {
-                  "value": {
-                    "store": "forms",
-                    "select": "presetStyle"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": {
-                          "store": "forms",
-                          "select": "presetStyle"
-                        },
-                        "value": {
-                          "$event": true
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "preset-color-input",
-                "part": "shadcn:input",
-                "props": {
-                  "placeholder": "zinc"
-                },
-                "bind": {
-                  "value": {
-                    "store": "forms",
-                    "select": "presetBaseColor"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": {
-                          "store": "forms",
-                          "select": "presetBaseColor"
-                        },
-                        "value": {
-                          "$event": true
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "preset-radius-input",
-                "part": "shadcn:input",
-                "props": {
-                  "placeholder": "0.5rem"
-                },
-                "bind": {
-                  "value": {
-                    "store": "forms",
-                    "select": "presetRadius"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": {
-                          "store": "forms",
-                          "select": "presetRadius"
-                        },
-                        "value": {
-                          "$event": true
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "preset-dynamic-actions",
-                "part": "shadcn:stack",
-                "props": {
-                  "direction": "row",
-                  "gap": 8
-                },
-                "children": [
-                  {
-                    "id": "add-preset-field-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": {
-                        "$t": "console:preset.addFieldBtn"
-                      },
-                      "variant": "outline"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "add-preset-field"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "remove-preset-field-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": {
-                        "$t": "console:preset.removeFieldBtn"
-                      },
-                      "variant": "ghost"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "remove-preset-field"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "dynamic-preset-fields",
-                "part": "shadcn:stack",
-                "props": {
-                  "direction": "column",
-                  "gap": 6
-                },
-                "template": {
-                  "rows": {
-                    "store": "forms",
-                    "select": "presetFields"
-                  },
-                  "itemKey": "id"
-                },
-                "children": [
-                  {
-                    "id": "preset-field-pill",
-                    "part": "status-pill",
-                    "props": {
-                      "label": {
-                        "$item": "key"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "create-preset-btn",
-                "part": "shadcn:button",
-                "props": {
-                  "label": {
-                    "$t": "console:preset.createBtn"
-                  },
-                  "variant": "default"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "console-action",
-                        "args": {
-                          "action": "create-preset"
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "presets-table",
-                "part": "shadcn:table",
-                "props": {
-                  "columns": [
-                    {
-                      "key": "id",
-                      "header": "Preset ID"
-                    },
-                    {
-                      "key": "name",
-                      "header": "Name"
-                    },
-                    {
-                      "key": "version",
-                      "header": "Version"
-                    },
-                    {
-                      "key": "scope",
-                      "header": "Scope"
-                    }
-                  ]
-                },
-                "bind": {
-                  "rows": {
-                    "resource": "catalog.presets",
-                    "select": "data"
-                  }
-                }
-              }
-            ]
-          }
-        ]
-      }
-    ],
     "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "store": "session",
-        "select": "activeWorkspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
+      "tenant": { "$route": "tenant" },
+      "workspace": { "store": "session", "select": "activeWorkspace" },
+      "project": { "store": "session", "select": "activeProject" },
+      "userId": { "store": "session", "select": "userId" },
+      "displayName": { "store": "session", "select": "displayName" },
+      "email": { "store": "session", "select": "email" },
+      "locale": { "store": "session", "select": "locale" },
+      "theme": { "store": "session", "select": "theme" },
+      "toast": { "store": "session", "select": "statusMessage" },
+      "me": { "resource": "catalog.me", "select": "data" },
+      "workspaces": { "resource": "catalog.workspaces", "select": "data" },
+      "projects": { "resource": "catalog.projects", "select": "data" },
+      "errorMessage": { "store": "session", "select": "errorMessage" }
     },
     "on": {
       "themeChange": {
         "steps": [
           {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
+            "set": { "store": "session", "select": "theme" },
+            "value": { "$event": true }
           }
         ]
       },
       "localeChange": {
         "steps": [
           {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
+            "set": { "store": "session", "select": "locale" },
+            "value": { "$event": true }
           }
         ]
       },
@@ -392,12 +40,76 @@
         "steps": [
           {
             "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
+            "args": { "action": "logout" }
           }
         ]
       }
-    }
+    },
+    "children": [
+      {
+        "id": "presets-view",
+        "part": "console-presets-view",
+        "bind": {
+          "locale": { "store": "session", "select": "locale" },
+          "presets": { "resource": "catalog.presets", "select": "data" },
+          "status": { "resource": "catalog.presets", "select": "status" },
+          "presetId": { "store": "forms", "select": "presetId" },
+          "presetName": { "store": "forms", "select": "presetName" },
+          "presetStyle": { "store": "forms", "select": "presetStyle" },
+          "presetBaseColor": { "store": "forms", "select": "presetBaseColor" },
+          "presetRadius": { "store": "forms", "select": "presetRadius" }
+        },
+        "on": {
+          "presetIdChange": {
+            "steps": [
+              {
+                "set": { "store": "forms", "select": "presetId" },
+                "value": { "$event": true }
+              }
+            ]
+          },
+          "presetNameChange": {
+            "steps": [
+              {
+                "set": { "store": "forms", "select": "presetName" },
+                "value": { "$event": true }
+              }
+            ]
+          },
+          "presetStyleChange": {
+            "steps": [
+              {
+                "set": { "store": "forms", "select": "presetStyle" },
+                "value": { "$event": true }
+              }
+            ]
+          },
+          "presetBaseColorChange": {
+            "steps": [
+              {
+                "set": { "store": "forms", "select": "presetBaseColor" },
+                "value": { "$event": true }
+              }
+            ]
+          },
+          "presetRadiusChange": {
+            "steps": [
+              {
+                "set": { "store": "forms", "select": "presetRadius" },
+                "value": { "$event": true }
+              }
+            ]
+          },
+          "createPreset": {
+            "steps": [
+              {
+                "effect": "console-action",
+                "args": { "action": "create-preset" }
+              }
+            ]
+          }
+        }
+      }
+    ]
   }
 }

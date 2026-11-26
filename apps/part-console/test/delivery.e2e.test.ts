@@ -274,8 +274,8 @@ describe('generated console delivery browser flows (copy project, builds, env po
     await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(personalTenant)}/settings`, {
       waitUntil: 'networkidle'
     })
-    await page.getByPlaceholder('团队租户名称').fill('Acme Team')
-    await page.getByRole('button', { name: '新建团队租户' }).click()
+    await page.getByPlaceholder('例如：Acme 商务').nth(1).fill('Acme Team')
+    await page.locator('[data-testid="tenant-create-team-btn"]').click()
     await page.getByText('团队租户已创建').first().waitFor({ timeout: 10_000 })
 
     /** Verify created team tenant via `auth.me` tenants list. */
@@ -299,26 +299,20 @@ describe('generated console delivery browser flows (copy project, builds, env po
       waitUntil: 'networkidle'
     })
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
-    await page.getByPlaceholder('工作空间名称').fill('Shop Workspace')
-    await page.locator('[data-testid="create-workspace-inline-form"] summary').click()
-    await page.getByPlaceholder('工作空间标识').fill('shop')
-    await page
-      .locator('[data-testid="create-workspace-inline-form"]')
-      .getByRole('button', { name: '新建工作空间' })
-      .click()
+    await page.getByPlaceholder('例如：商城').fill('Shop Workspace')
+    await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
+    await page.getByPlaceholder('acme-shop').fill('shop')
+    await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
     await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(teamTenant)}/w/shop`, {
       waitUntil: 'networkidle'
     })
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
-    await page.getByPlaceholder('项目名称').fill('Orders App')
-    await page.locator('[data-testid="create-project-inline-form"] summary').click()
-    await page.getByPlaceholder('项目标识').fill('orders')
-    await page
-      .locator('[data-testid="create-project-inline-form"]')
-      .getByRole('button', { name: '基于预设新建项目' })
-      .click()
+    await page.getByPlaceholder('例如：会员中心').fill('Orders App')
+    await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
+    await page.getByPlaceholder('orders-app').fill('orders')
+    await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
     /** Push rev 2 source files on top of preset-seeded rev 1 before copying and building. */
@@ -342,12 +336,10 @@ describe('generated console delivery browser flows (copy project, builds, env po
       waitUntil: 'networkidle'
     })
     await page.locator('[data-testid="project-copy-toggle-btn"]').click()
-    await page.getByPlaceholder('目标项目标识').fill('orders-copy')
-    await page.getByPlaceholder('目标项目名称').fill('Orders Copy')
-    await page
-      .locator('[data-testid="copy-project-inline-form"]')
-      .getByRole('button', { name: '复制项目' })
-      .click()
+    await page.getByPlaceholder('例如：订单后台副本').fill('Orders Copy')
+    await page.locator('[data-testid="copy-project-dialog"] .ts-disclosure-btn').click()
+    await page.getByPlaceholder('orders-copy').fill('orders-copy')
+    await page.locator('[data-testid="copy-project-submit-btn"]').click()
     await page.getByText('项目已复制').first().waitFor({ timeout: 10_000 })
 
     /** Copied project tree must be readable immediately through the console relay. */
@@ -359,16 +351,16 @@ describe('generated console delivery browser flows (copy project, builds, env po
     expect(copiedTree.data.rev).toBe(1)
     expect(copiedTree.data.files.length).toBeGreaterThanOrEqual(2)
 
-    // 5. Open `/materials` delivery page: build v1 -> promote prod -> build v2 -> promote prod -> rollback prod.
+    // 5. Open `/builds` delivery page: build v1 -> promote prod -> build v2 -> promote prod -> rollback prod.
     await page.goto(
-      `${stack.consoleUrl}/t/${encodeURIComponent(teamTenant)}/w/shop/p/orders/materials`,
+      `${stack.consoleUrl}/t/${encodeURIComponent(teamTenant)}/w/shop/p/orders/builds`,
       { waitUntil: 'networkidle' }
     )
     /** Builds endpoint path for verifying delivery state transitions. */
     const buildsPath = `/api/t/${encodeURIComponent(teamTenant)}/w/shop/p/orders/builds`
 
     // Trigger build 1 (builds + publishes to `dev`), then promote `dev -> prod`.
-    await page.getByRole('button', { name: '触发隔离构建' }).click()
+    await page.locator('[data-testid="builds-trigger-btn"]').click()
     await waitForDevBuild(page, buildsPath)
     /** Build state after build 1 + dev publish. */
     const afterBuild1 = await browserApiJson<{
@@ -385,7 +377,8 @@ describe('generated console delivery browser flows (copy project, builds, env po
     expect(b1Id).toBeTruthy()
     expect(b1Hash).toMatch(/^[0-9a-f]{64}$/)
 
-    await page.getByRole('button', { name: '晋升至生产环境' }).click()
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: '晋升到 prod' }).first().click()
     await waitForProdBuild(page, buildsPath, b1Id)
 
     // Push rev 3, trigger build 2 (dev), promote v2 to prod, then rollback prod back to v1.
@@ -396,7 +389,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
     expect(push2.status).toBe(200)
     expect(push2.data.rev).toBe(3)
 
-    await page.getByRole('button', { name: '触发隔离构建' }).click()
+    await page.locator('[data-testid="builds-trigger-btn"]').click()
     await waitForDevBuild(page, buildsPath, b1Id)
     const afterBuild2 = await browserApiJson<{
       readonly builds: readonly { readonly id: string; readonly artifactHash: string }[]
@@ -410,10 +403,12 @@ describe('generated console delivery browser flows (copy project, builds, env po
     expect(b2Id).not.toBe(b1Id)
     expect(b2Hash).not.toBe(b1Hash)
 
-    await page.getByRole('button', { name: '晋升至生产环境' }).click()
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: '晋升到 prod' }).first().click()
     await waitForProdBuild(page, buildsPath, b2Id)
 
-    await page.getByRole('button', { name: '回滚生产环境' }).click()
+    await page.locator('[data-testid="builds-rollback-btn"]').first().click()
+    await page.locator('[data-testid="rollback-confirm-btn"]').click()
     await waitForProdBuild(page, buildsPath, b1Id)
 
     /** Final delivery state proves zero rebuild on promote and exact v1 restoration on rollback. */

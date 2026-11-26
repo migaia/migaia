@@ -4,296 +4,35 @@
   "root": {
     "id": "members-shell",
     "part": "console-shell",
-    "children": [
-      {
-        "id": "members-tenant-badge",
-        "part": "shadcn:badge",
-        "bind": {
-          "text": {
-            "$route": "tenant"
-          }
-        }
-      },
-      {
-        "id": "members-card",
-        "part": "shadcn:card",
-        "props": {
-          "title": {
-            "$t": "console:member.title"
-          }
-        },
-        "children": [
-          {
-            "id": "members-stack",
-            "part": "shadcn:stack",
-            "props": {
-              "direction": "column",
-              "gap": 16
-            },
-            "children": [
-              {
-                "id": "invite-row",
-                "part": "shadcn:stack",
-                "props": {
-                  "direction": "row",
-                  "gap": 8
-                },
-                "children": [
-                  {
-                    "id": "invite-email-input",
-                    "part": "shadcn:input",
-                    "props": {
-                      "type": "email",
-                      "placeholder": "teammate@company.com"
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "forms",
-                        "select": "inviteEmail"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "forms",
-                              "select": "inviteEmail"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "invite-role-select",
-                    "part": "shadcn:select",
-                    "props": {
-                      "options": ["admin", "member", "viewer"]
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "forms",
-                        "select": "inviteRole"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "forms",
-                              "select": "inviteRole"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "add-invite-row-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": {
-                        "$t": "console:member.addRowBtn"
-                      },
-                      "variant": "outline"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "add-invite-row"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "remove-invite-row-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": {
-                        "$t": "console:member.removeRowBtn"
-                      },
-                      "variant": "ghost"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "remove-invite-row"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "invite-member-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": {
-                        "$t": "console:member.inviteBtn"
-                      },
-                      "variant": "default"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "invite-member"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "dynamic-invite-list",
-                "part": "shadcn:stack",
-                "props": {
-                  "direction": "column",
-                  "gap": 6
-                },
-                "template": {
-                  "rows": {
-                    "store": "forms",
-                    "select": "inviteRows"
-                  },
-                  "itemKey": "id"
-                },
-                "children": [
-                  {
-                    "id": "dynamic-invite-pill",
-                    "part": "status-pill",
-                    "props": {
-                      "label": {
-                        "$item": "role"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "tenant-member-list",
-                "part": "studio:member-list",
-                "bind": {
-                  "members": {
-                    "resource": "catalog.members",
-                    "select": "data"
-                  }
-                },
-                "on": {
-                  "removeMember": {
-                    "steps": [
-                      {
-                        "effect": "console-action",
-                        "args": {
-                          "action": "invite-member"
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
-          }
-        ]
-      }
-    ],
     "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "store": "session",
-        "select": "activeWorkspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
+      "tenant": { "$route": "tenant" },
+      "workspace": { "store": "session", "select": "activeWorkspace" },
+      "project": { "store": "session", "select": "activeProject" },
+      "userId": { "store": "session", "select": "userId" },
+      "displayName": { "store": "session", "select": "displayName" },
+      "email": { "store": "session", "select": "email" },
+      "locale": { "store": "session", "select": "locale" },
+      "theme": { "store": "session", "select": "theme" },
+      "toast": { "store": "session", "select": "statusMessage" },
+      "me": { "resource": "catalog.me", "select": "data" },
+      "workspaces": { "resource": "catalog.workspaces", "select": "data" },
+      "projects": { "resource": "catalog.projects", "select": "data" },
+      "errorMessage": { "store": "session", "select": "errorMessage" }
     },
     "on": {
       "themeChange": {
         "steps": [
           {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
+            "set": { "store": "session", "select": "theme" },
+            "value": { "$event": true }
           }
         ]
       },
       "localeChange": {
         "steps": [
           {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
+            "set": { "store": "session", "select": "locale" },
+            "value": { "$event": true }
           }
         ]
       },
@@ -301,12 +40,49 @@
         "steps": [
           {
             "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
+            "args": { "action": "logout" }
           }
         ]
       }
-    }
+    },
+    "children": [
+      {
+        "id": "members-view",
+        "part": "console-members-view",
+        "bind": {
+          "locale": { "store": "session", "select": "locale" },
+          "members": { "resource": "catalog.members", "select": "data" },
+          "status": { "resource": "catalog.members", "select": "status" },
+          "inviteEmail": { "store": "forms", "select": "inviteEmail" },
+          "inviteRole": { "store": "forms", "select": "inviteRole" }
+        },
+        "on": {
+          "inviteEmailChange": {
+            "steps": [
+              {
+                "set": { "store": "forms", "select": "inviteEmail" },
+                "value": { "$event": true }
+              }
+            ]
+          },
+          "inviteRoleChange": {
+            "steps": [
+              {
+                "set": { "store": "forms", "select": "inviteRole" },
+                "value": { "$event": true }
+              }
+            ]
+          },
+          "inviteMember": {
+            "steps": [
+              {
+                "effect": "console-action",
+                "args": { "action": "invite-member" }
+              }
+            ]
+          }
+        }
+      }
+    ]
   }
 }

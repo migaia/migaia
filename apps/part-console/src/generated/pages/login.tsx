@@ -3,8 +3,6 @@ import { ShadcnLabel as Part_shadcn_label } from '@migaia/part-plugin-shadcn/par
 import {
   useT,
   useSelect,
-  useFormScope,
-  useBuiltinFieldHandle,
   useFormModel,
   useFormScopeRef,
   FormScopeContext,
@@ -14,7 +12,6 @@ import {
   i18n,
   store_session,
   type IState_session,
-  useDerive_session_summary,
   run_auth_action,
   useStore_forms,
   model_login_model,
@@ -25,18 +22,17 @@ import {
 import { memo, useCallback, useRef, useEffect } from 'react'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { ShadcnFieldError as Part_shadcn_field_error } from '@migaia/part-plugin-shadcn/parts/field-error'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
-import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { RouterLink as Part_router_link } from '@migaia/part-plugin-router/parts/link'
 import { ConsoleAuthForm as Part_console_auth_form } from '../../../metadata/parts/console-auth-form.tsx'
 
 const sel_session_loginEmail = (s: IState_session) => s.loginEmail
 const sel_session_loginPassword = (s: IState_session) => s.loginPassword
-const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
 const sel_session_locale = (s: IState_session) => s.locale
+const sel_session_theme = (s: IState_session) => s.theme
+const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 
 /** Node "login-email-label" · part shadcn:label · pages/login.json */
 const Node_login_email_label = memo(function Node_login_email_label() {
@@ -65,15 +61,6 @@ const Node_login_email = memo(function Node_login_email() {
   )
 })
 
-/** Node "login-email-error" · part shadcn:field-error · pages/login.json */
-const Node_login_email_error = memo(function Node_login_email_error() {
-  const formScope = useFormScope()
-  const fld_loginEmail = useBuiltinFieldHandle(formScope, 'loginEmail')
-  const message = fld_loginEmail.error
-  const errorId = fld_loginEmail.errorId
-  return <Part_shadcn_field_error message={message} errorId={errorId} />
-})
-
 const STYLE_login_email_field = { display: 'grid', gap: '8px' } as const
 /** Node "login-email-field" · part shadcn:stack · pages/login.json */
 const Node_login_email_field = memo(function Node_login_email_field() {
@@ -81,7 +68,6 @@ const Node_login_email_field = memo(function Node_login_email_field() {
     <Part_shadcn_stack direction={'column'} gap={8} style={STYLE_login_email_field}>
       <Node_login_email_label />
       <Node_login_email />
-      <Node_login_email_error />
     </Part_shadcn_stack>
   )
 })
@@ -113,15 +99,6 @@ const Node_login_password = memo(function Node_login_password() {
   )
 })
 
-/** Node "login-password-error" · part shadcn:field-error · pages/login.json */
-const Node_login_password_error = memo(function Node_login_password_error() {
-  const formScope = useFormScope()
-  const fld_loginPassword = useBuiltinFieldHandle(formScope, 'loginPassword')
-  const message = fld_loginPassword.error
-  const errorId = fld_loginPassword.errorId
-  return <Part_shadcn_field_error message={message} errorId={errorId} />
-})
-
 const STYLE_login_password_field = { display: 'grid', gap: '8px' } as const
 /** Node "login-password-field" · part shadcn:stack · pages/login.json */
 const Node_login_password_field = memo(function Node_login_password_field() {
@@ -129,17 +106,8 @@ const Node_login_password_field = memo(function Node_login_password_field() {
     <Part_shadcn_stack direction={'column'} gap={8} style={STYLE_login_password_field}>
       <Node_login_password_label />
       <Node_login_password />
-      <Node_login_password_error />
     </Part_shadcn_stack>
   )
-})
-
-/** Node "login-error-text" · part shadcn:text · pages/login.json */
-const Node_login_error_text = memo(function Node_login_error_text() {
-  const cond_0 = (useDerive_session_summary() as any)?.['hasError']
-  const text = useSelect(store_session, sel_session_errorMessage)
-  if (!cond_0) return null
-  return <Part_shadcn_text text={text} />
 })
 
 const STYLE_login_submit_btn = { width: '100%', height: '40px' } as const
@@ -231,7 +199,6 @@ const Node_login_form_stack = memo(function Node_login_form_stack() {
       >
         <Node_login_email_field />
         <Node_login_password_field />
-        <Node_login_error_text />
         <Node_login_submit_btn />
         <Node_login_links />
       </Part_shadcn_stack>
@@ -250,6 +217,8 @@ const Node_login_form_shell = memo(function Node_login_form_shell() {
     }
   }, [])
   const locale = useSelect(store_session, sel_session_locale)
+  const theme = useSelect(store_session, sel_session_theme)
+  const errorMessage = useSelect(store_session, sel_session_errorMessage)
   const genRef_submit = useRef(0)
   const store_forms = useStore_forms()
   const onSubmit = useCallback(
@@ -270,6 +239,8 @@ const Node_login_form_shell = memo(function Node_login_form_shell() {
       title={t('console:auth.loginTitle')}
       subtitle={t('console:auth.loginSubtitle')}
       locale={locale}
+      theme={theme}
+      errorMessage={errorMessage}
       onSubmit={onSubmit}
     >
       <Node_login_form_stack />

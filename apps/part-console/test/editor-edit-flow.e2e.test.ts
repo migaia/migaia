@@ -612,26 +612,20 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
      * ticket.
      */
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
-    await page.getByPlaceholder('工作空间名称').fill('Studio Workspace')
-    await page.locator('[data-testid="create-workspace-inline-form"] summary').click()
-    await page.getByPlaceholder('工作空间标识').fill('studio')
-    await page
-      .locator('[data-testid="create-workspace-inline-form"]')
-      .getByRole('button', { name: '新建工作空间' })
-      .click()
+    await page.getByPlaceholder('例如：商城').fill('Studio Workspace')
+    await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
+    await page.getByPlaceholder('acme-shop').fill('studio')
+    await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
     await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(tenantId)}/w/studio`, {
       waitUntil: 'networkidle'
     })
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
-    await page.getByPlaceholder('项目名称').fill('Demo App')
-    await page.locator('[data-testid="create-project-inline-form"] summary').click()
-    await page.getByPlaceholder('项目标识').fill('demo-app')
-    await page
-      .locator('[data-testid="create-project-inline-form"]')
-      .getByRole('button', { name: '基于预设新建项目' })
-      .click()
+    await page.getByPlaceholder('例如：会员中心').fill('Demo App')
+    await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
+    await page.getByPlaceholder('orders-app').fill('demo-app')
+    await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
     const launchRes = await browserJson(

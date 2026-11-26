@@ -15,13 +15,14 @@ import {
 } from '../wiring.ts'
 import { useSelect, useResourceSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
 import { type ISnapshot } from '@migaia/part-runtime'
+import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 import { memo, useCallback, useRef, useEffect } from 'react'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 
 const sel_session_locale = (s: IState_session) => s.locale
 const sel_res_data = (s: ISnapshot<any>) => s.data
+const sel_res_status = (s: ISnapshot<any>) => s.status
 const sel_session_userId = (s: IState_session) => s.userId
 const sel_session_displayName = (s: IState_session) => s.displayName
 const sel_session_email = (s: IState_session) => s.email
@@ -34,7 +35,21 @@ const Node_data_view = memo(function Node_data_view() {
   const locale = useSelect(store_session, sel_session_locale)
   const resources = useResourceSelect(read_catalog_materials, sel_res_data)
   const models = useResourceSelect(read_catalog_materials, sel_res_data)
-  return <Part_console_data_view locale={locale} resources={resources} models={models} />
+  const status = useResourceSelect(read_catalog_materials, sel_res_status)
+  const tenant = useRouteParam('tenant')
+  const workspace = useRouteParam('workspace')
+  const project = useRouteParam('project')
+  return (
+    <Part_console_data_view
+      locale={locale}
+      resources={resources}
+      models={models}
+      status={status}
+      tenant={tenant}
+      workspace={workspace}
+      project={project}
+    />
+  )
 })
 
 /** Node "data-shell" · part console-shell · pages/data.json */

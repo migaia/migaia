@@ -5,82 +5,34 @@
     "id": "tenant-settings-shell",
     "part": "console-shell",
     "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "store": "session",
-        "select": "activeWorkspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
+      "tenant": { "$route": "tenant" },
+      "workspace": { "store": "session", "select": "activeWorkspace" },
+      "project": { "store": "session", "select": "activeProject" },
+      "userId": { "store": "session", "select": "userId" },
+      "displayName": { "store": "session", "select": "displayName" },
+      "email": { "store": "session", "select": "email" },
+      "locale": { "store": "session", "select": "locale" },
+      "theme": { "store": "session", "select": "theme" },
+      "toast": { "store": "session", "select": "statusMessage" },
+      "me": { "resource": "catalog.me", "select": "data" },
+      "workspaces": { "resource": "catalog.workspaces", "select": "data" },
+      "projects": { "resource": "catalog.projects", "select": "data" },
+      "errorMessage": { "store": "session", "select": "errorMessage" }
     },
     "on": {
       "themeChange": {
         "steps": [
           {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
+            "set": { "store": "session", "select": "theme" },
+            "value": { "$event": true }
           }
         ]
       },
       "localeChange": {
         "steps": [
           {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
+            "set": { "store": "session", "select": "locale" },
+            "value": { "$event": true }
           }
         ]
       },
@@ -88,166 +40,55 @@
         "steps": [
           {
             "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
+            "args": { "action": "logout" }
           }
         ]
       }
     },
     "children": [
       {
-        "id": "tenant-settings-grid",
-        "part": "shadcn:section",
-        "props": {},
-        "children": [
-          {
-            "id": "create-tenant-card",
-            "part": "shadcn:card",
-            "props": {
-              "title": {
-                "$t": "console:tenant.title"
-              }
-            },
-            "children": [
+        "id": "tenant-settings-view",
+        "part": "console-tenant-settings-view",
+        "bind": {
+          "tenant": { "$route": "tenant" },
+          "locale": { "store": "session", "select": "locale" },
+          "newTenantName": { "store": "forms", "select": "newTenantName" },
+          "renameTenantName": { "store": "forms", "select": "renameTenantName" }
+        },
+        "on": {
+          "newTenantNameChange": {
+            "steps": [
               {
-                "id": "create-tenant-stack",
-                "part": "shadcn:stack",
-                "props": {
-                  "direction": "column",
-                  "gap": 16
-                },
-                "children": [
-                  {
-                    "id": "new-tenant-name",
-                    "part": "shadcn:input",
-                    "props": {
-                      "placeholder": {
-                        "$t": "console:tenant.namePlaceholder"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "forms",
-                        "select": "newTenantName"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "forms",
-                              "select": "newTenantName"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "create-tenant-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": {
-                        "$t": "console:tenant.createBtn"
-                      },
-                      "variant": "default"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "create-tenant"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                ]
+                "set": { "store": "forms", "select": "newTenantName" },
+                "value": { "$event": true }
               }
             ]
           },
-          {
-            "id": "promote-shadow-card",
-            "part": "shadcn:card",
-            "props": {
-              "title": {
-                "$t": "console:tenant.renameBtn"
-              }
-            },
-            "children": [
+          "renameTenantNameChange": {
+            "steps": [
               {
-                "id": "rename-tenant-stack",
-                "part": "shadcn:stack",
-                "props": {
-                  "direction": "column",
-                  "gap": 16
-                },
-                "children": [
-                  {
-                    "id": "rename-tenant-name",
-                    "part": "shadcn:input",
-                    "props": {
-                      "placeholder": {
-                        "$t": "console:tenant.renamePlaceholder"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "forms",
-                        "select": "renameTenantName"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "forms",
-                              "select": "renameTenantName"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "rename-tenant-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": {
-                        "$t": "console:tenant.renameBtn"
-                      },
-                      "variant": "outline"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "rename-tenant"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                ]
+                "set": { "store": "forms", "select": "renameTenantName" },
+                "value": { "$event": true }
+              }
+            ]
+          },
+          "createTenant": {
+            "steps": [
+              {
+                "effect": "console-action",
+                "args": { "action": "create-tenant" }
+              }
+            ]
+          },
+          "renameTenant": {
+            "steps": [
+              {
+                "effect": "console-action",
+                "args": { "action": "rename-tenant" }
               }
             ]
           }
-        ]
+        }
       }
     ]
   }

@@ -1,14 +1,19 @@
 /**
  * Normative Tenant Home screen (`console-tenant-home`) built on shared `@migaia/part-plugin-shadcn`
  * components (`TianshuPageHead`, `TianshuStatStrip`, `TianshuProjectCard`,
- * `TianshuActivityTimeline`): localized personal tenant name (never raw ID), non-repeating stat
- * strip, title-first workspace creation with auto-derived slug under collapsed "Advanced",
- * whole-viewport single primary button rule, and clickable workspace -> project cards.
+ * `TianshuActivityTimeline`, `TianshuDialog`, `TianshuFormField`, `TianshuAlert`,
+ * `TianshuEmptyState`): localized personal tenant name (never raw ID), non-repeating stat strip,
+ * dialog-based workspace creation with auto-derived slug under collapsed "Advanced", whole-viewport
+ * single primary button rule, and clickable workspace -> project cards.
  */
 import { useState, type FormEvent } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import {
   TianshuActivityTimeline,
+  TianshuAlert,
+  TianshuDialog,
+  TianshuEmptyState,
+  TianshuFormField,
   TianshuPageHead,
   TianshuProjectCard,
   TianshuStatStrip,
@@ -173,8 +178,8 @@ function normalizeActivity(raw: unknown, locale: string): readonly ITianshuActiv
   return out
 }
 
-/** Validates and submits the inline create-workspace form without local function declarations. */
-function submitInlineWorkspace(
+/** Validates and submits the create-workspace dialog form. */
+function submitWorkspaceDialog(
   event: FormEvent<HTMLFormElement>,
   props: IConsoleTenantHomeProps,
   locale: string,
@@ -239,17 +244,19 @@ export default definePart({
   }
 })
 
-/** Normative Tenant Home dashboard with stats strip, workspace/project cards, and activity timeline. */
+/** Normative Tenant Home dashboard with stats strip, workspace cards, activity, and Create Dialog. */
 export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
   /** Active UI locale. */
   const locale = props.locale === 'en' ? 'en' : 'zh'
   /** Active tenant id. */
   const tenant = props.tenant ?? ''
-  /** Whether the inline workspace creation drawer is expanded. */
+  /** Whether the Create Workspace dialog is open. */
   const [creatingWorkspace, setCreatingWorkspace] = useState(false)
+  /** Whether the collapsed Advanced slug field is revealed. */
+  const [advancedOpen, setAdvancedOpen] = useState(false)
   /** Whether the user manually customized the slug under Advanced. */
   const [slugTouched, setSlugTouched] = useState(false)
-  /** Inline validation error on the create-workspace form. */
+  /** Validation error shown via `TianshuAlert` inside the dialog. */
   const [formError, setFormError] = useState('')
   /** Resolved human tenant name. */
   const tenantName = resolveTenantDisplayName(
@@ -267,8 +274,14 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
   const projects = normalizeProjects(props.projects, firstWs)
   /** Normalized recent activity entries. */
   const activity = normalizeActivity(props.audit, locale)
+  /** Derived preview slug displayed in the Advanced disclosure line. */
+  const previewSlug =
+    (props.newWorkspaceId ?? '').trim() ||
+    ((props.newWorkspaceTitle ?? '').trim() !== ''
+      ? deriveSlugFromTitle(props.newWorkspaceTitle ?? '')
+      : 'workspace')
 
-  /** 4-column tabular stat strip items (informative or omitted sublabels — never repeating label). */
+  /** 4-column tabular stat strip items. */
   const stats: readonly ITianshuStatItem[] = [
     {
       id: 'workspaces',
@@ -294,6 +307,8 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
 
   /** Encoded tenant settings path. */
   const settingsPath = `/t/${encodeURIComponent(tenant)}/settings`
+  /** Whether the tenant has no workspaces yet (empty state owns the single primary CTA). */
+  const isEmpty = workspaces.length === 0
 
   return (
     <div
@@ -312,85 +327,18 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
         primaryAction={
           <button
             type="button"
-            className={creatingWorkspace ? 'ts-btn' : 'ts-btn ts-btn-primary'}
+            className={creatingWorkspace || isEmpty ? 'ts-btn' : 'ts-btn ts-btn-primary'}
             data-testid="tenant-home-primary-btn"
-            onClick={() => setCreatingWorkspace((open) => !open)}
+            onClick={() => {
+              setFormError('')
+              setAdvancedOpen(false)
+              setCreatingWorkspace(true)
+            }}
           >
             {tConsole(locale, 'workspace.createBtn')}
           </button>
         }
       />
-
-      {creatingWorkspace ? (
-        <form
-          className="ts-inline-form"
-          data-testid="create-workspace-inline-form"
-          onSubmit={(e) =>
-            submitInlineWorkspace(
-              e,
-              props,
-              locale,
-              setFormError,
-              setCreatingWorkspace,
-              setSlugTouched
-            )
-          }
-        >
-          <label className="ts-field">
-            <span className="ts-label">{tConsole(locale, 'workspace.titlePlaceholder')}</span>
-            <input
-              type="text"
-              className="ts-input"
-              placeholder={tConsole(locale, 'workspace.titlePlaceholder')}
-              value={props.newWorkspaceTitle ?? ''}
-              onChange={(e) =>
-                updateWorkspaceTitle(e.target.value, slugTouched, props, setFormError)
-              }
-            />
-          </label>
-          <details>
-            <summary className="ts-muted" style={{ cursor: 'pointer', fontSize: '13px' }}>
-              {tConsole(locale, 'workspace.advancedToggle')}
-            </summary>
-            <div style={{ marginTop: 'var(--s3)' }}>
-              <label className="ts-field">
-                <span className="ts-label">{tConsole(locale, 'workspace.idPlaceholder')}</span>
-                <input
-                  type="text"
-                  className="ts-input"
-                  placeholder={tConsole(locale, 'workspace.idPlaceholder')}
-                  value={props.newWorkspaceId ?? ''}
-                  onChange={(e) => {
-                    setSlugTouched(true)
-                    setFormError('')
-                    props.onWorkspaceIdChange?.(e.target.value)
-                  }}
-                />
-              </label>
-            </div>
-          </details>
-          {formError !== '' ? (
-            <div role="alert" style={{ color: 'var(--danger)', fontSize: '13px' }}>
-              {formError}
-            </div>
-          ) : null}
-          <div style={{ display: 'flex', gap: 'var(--s2)', justifyContent: 'flex-end' }}>
-            <button
-              type="button"
-              className="ts-btn ts-btn-ghost"
-              onClick={() => {
-                setCreatingWorkspace(false)
-                setFormError('')
-              }}
-            >
-              {tConsole(locale, 'delivery.cancel')}
-            </button>
-            <button type="submit" className="ts-btn ts-btn-primary">
-              {tConsole(locale, 'workspace.createBtn')}
-            </button>
-          </div>
-        </form>
-      ) : null}
 
       <TianshuStatStrip items={stats} />
 
@@ -400,12 +348,24 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
             {tConsole(locale, 'nav.workspaces')}{' '}
             <span className="ts-faint ts-num">{workspaces.length}</span>
           </h2>
-          {workspaces.length === 0 ? (
-            <div className="ts-panel" style={{ display: 'grid', gap: 'var(--s4)' }}>
-              <p className="ts-muted" style={{ margin: 0 }}>
-                {tConsole(locale, 'tenant.emptyWorkspaces')}
-              </p>
-            </div>
+          {isEmpty ? (
+            <TianshuEmptyState
+              title={tConsole(locale, 'nav.workspaces')}
+              description={tConsole(locale, 'tenant.emptyWorkspaces')}
+              primaryAction={
+                <button
+                  type="button"
+                  className={creatingWorkspace ? 'ts-btn' : 'ts-btn ts-btn-primary'}
+                  onClick={() => {
+                    setFormError('')
+                    setAdvancedOpen(false)
+                    setCreatingWorkspace(true)
+                  }}
+                >
+                  {tConsole(locale, 'workspace.createBtn')}
+                </button>
+              }
+            />
           ) : (
             <div className="ts-cards">
               {workspaces.map((ws) => {
@@ -453,6 +413,98 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
           emptyText={tConsole(locale, 'audit.empty')}
         />
       </div>
+
+      <TianshuDialog
+        open={creatingWorkspace}
+        title={tConsole(locale, 'workspace.createBtn')}
+        description={tConsole(locale, 'dialog.createWorkspaceDesc')}
+        onClose={() => {
+          setCreatingWorkspace(false)
+          setFormError('')
+        }}
+        footer={
+          <>
+            <button
+              type="button"
+              className="ts-btn ts-btn-ghost"
+              onClick={() => {
+                setCreatingWorkspace(false)
+                setFormError('')
+              }}
+            >
+              {tConsole(locale, 'delivery.cancel')}
+            </button>
+            <button
+              type="submit"
+              form="create-workspace-dialog-form"
+              className="ts-btn ts-btn-primary"
+              data-testid="create-workspace-submit-btn"
+            >
+              {tConsole(locale, 'workspace.createBtn')}
+            </button>
+          </>
+        }
+      >
+        <form
+          id="create-workspace-dialog-form"
+          data-testid="create-workspace-dialog"
+          style={{ display: 'grid', gap: 'var(--s5)' }}
+          onSubmit={(e) =>
+            submitWorkspaceDialog(
+              e,
+              props,
+              locale,
+              setFormError,
+              setCreatingWorkspace,
+              setSlugTouched
+            )
+          }
+        >
+          <TianshuFormField label={tConsole(locale, 'dialog.workspaceNameLabel')}>
+            <input
+              type="text"
+              className="ts-input"
+              placeholder={tConsole(locale, 'dialog.workspaceNameExample')}
+              value={props.newWorkspaceTitle ?? ''}
+              onChange={(e) =>
+                updateWorkspaceTitle(e.target.value, slugTouched, props, setFormError)
+              }
+            />
+          </TianshuFormField>
+
+          <button
+            type="button"
+            className="ts-disclosure-btn"
+            onClick={() => setAdvancedOpen((open) => !open)}
+          >
+            <span>{tConsole(locale, 'dialog.advancedSlugPrefix')}</span>
+            <span className="ts-mono">{previewSlug}</span>
+            <span>· {tConsole(locale, 'dialog.advancedEdit')}</span>
+          </button>
+
+          {advancedOpen ? (
+            <TianshuFormField label={tConsole(locale, 'dialog.workspaceSlugLabel')}>
+              <input
+                type="text"
+                className="ts-input ts-mono"
+                placeholder="acme-shop"
+                value={props.newWorkspaceId ?? ''}
+                onChange={(e) => {
+                  setSlugTouched(true)
+                  setFormError('')
+                  props.onWorkspaceIdChange?.(e.target.value)
+                }}
+              />
+            </TianshuFormField>
+          ) : null}
+
+          {formError !== '' ? (
+            <div data-testid="create-workspace-error">
+              <TianshuAlert lead={tConsole(locale, 'dialog.errorLead')} message={formError} />
+            </div>
+          ) : null}
+        </form>
+      </TianshuDialog>
     </div>
   )
 }

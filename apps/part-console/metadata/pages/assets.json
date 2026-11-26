@@ -98,6 +98,9 @@
         "id": "assets-view",
         "part": "console-assets-view",
         "bind": {
+          "tenant": { "$route": "tenant" },
+          "workspace": { "$route": "workspace" },
+          "project": { "$route": "project" },
           "locale": {
             "store": "session",
             "select": "locale"
@@ -105,6 +108,10 @@
           "assets": {
             "resource": "catalog.materials",
             "select": "data"
+          },
+          "status": {
+            "resource": "catalog.materials",
+            "select": "status"
           }
         },
         "on": {

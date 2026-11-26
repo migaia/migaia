@@ -1,20 +1,26 @@
 /**
  * Normative Workspace Home view (`console-workspace-view`) for `/t/:tenant/w/:workspace`: displays
- * workspace title, single primary "New project" action with preset choice and auto-derived slug
- * under collapsed "Advanced", and clickable project cards navigating to
- * `/t/:tenant/w/:workspace/p/:project`.
+ * workspace title, single primary "New project" action opening a `TianshuDialog` matching the
+ * reference "新建项目" screen (`TianshuFormField`, `TianshuPresetCards`, collapsed Advanced slug
+ * disclosure, in-form `TianshuAlert`, hairline footer), and clickable project cards.
  */
 import { useState, type FormEvent } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { TianshuPageHead, TianshuProjectCard } from '@migaia/part-plugin-shadcn'
+import {
+  TianshuAlert,
+  TianshuDialog,
+  TianshuEmptyState,
+  TianshuFormField,
+  TianshuPageHead,
+  TianshuPresetCards,
+  TianshuProjectCard,
+  type ITianshuPresetCard
+} from '@migaia/part-plugin-shadcn'
 import { navigateTo } from '../helpers/preferences.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Valid slug matcher for project identifiers. */
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/
-
-/** Built-in starter presets offered during project creation. */
-const DEFAULT_PRESETS = ['nova-zinc', 'tianshu-default'] as const
 
 /** Props accepted by `ConsoleWorkspaceView`. */
 type IConsoleWorkspaceViewProps = {
@@ -82,16 +88,37 @@ function parseWorkspaceProjects(raw: unknown): readonly IWorkspaceProject[] {
   return out
 }
 
-/** Collects selectable preset IDs combining built-ins and tenant-defined presets. */
-function collectPresetOptions(raw: unknown): readonly string[] {
-  const seen = new Set<string>(DEFAULT_PRESETS)
+/** Builds selectable preset cards combining built-ins and tenant-defined presets. */
+function buildPresetCards(raw: unknown, locale: string): readonly ITianshuPresetCard[] {
+  const cards: ITianshuPresetCard[] = [
+    {
+      id: 'nova-zinc',
+      title: tConsole(locale, 'preset.cardAdminTitle'),
+      description: tConsole(locale, 'preset.cardAdminDesc')
+    },
+    {
+      id: 'tianshu-default',
+      title: tConsole(locale, 'preset.cardLandingTitle'),
+      description: tConsole(locale, 'preset.cardLandingDesc')
+    },
+    {
+      id: 'blank',
+      title: tConsole(locale, 'preset.cardBlankTitle'),
+      description: tConsole(locale, 'preset.cardBlankDesc')
+    }
+  ]
+  const seen = new Set(cards.map((c) => c.id))
   if (Array.isArray(raw)) {
     for (const item of raw) {
       const rec = item as Record<string, unknown>
-      if (typeof rec.id === 'string' && rec.id.trim() !== '') seen.add(rec.id.trim())
+      const id = typeof rec.id === 'string' ? rec.id.trim() : ''
+      if (id === '' || seen.has(id)) continue
+      seen.add(id)
+      const title = typeof rec.name === 'string' && rec.name.trim() !== '' ? rec.name.trim() : id
+      cards.push({ id, title, description: id })
     }
   }
-  return [...seen]
+  return cards
 }
 
 /** Updates project title and auto-derives a valid slug until manually edited. */
@@ -108,8 +135,8 @@ function updateProjectTitle(
   }
 }
 
-/** Validates and submits the inline create-project form. */
-function submitInlineProject(
+/** Validates and submits the create-project dialog form. */
+function submitProjectDialog(
   event: FormEvent<HTMLFormElement>,
   props: IConsoleWorkspaceViewProps,
   locale: string,
@@ -159,7 +186,7 @@ export default definePart({
   }
 })
 
-/** Normative Workspace Home with preset-backed Create Project flow and clickable project cards. */
+/** Normative Workspace Home with reference Create Project dialog and clickable project cards. */
 export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
   /** Active UI locale. */
   const locale = props.locale === 'en' ? 'en' : 'zh'
@@ -170,18 +197,28 @@ export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
   const workspaceTitle = resolveWorkspaceTitle(props.workspaces, workspace)
   /** Normalized workspace projects. */
   const projects = parseWorkspaceProjects(props.projects)
-  /** Available preset options. */
-  const presetOptions = collectPresetOptions(props.presets)
-  /** Inline create-project form open state. */
+  /** Selectable preset cards. */
+  const presetCards = buildPresetCards(props.presets, locale)
+  /** Create-project dialog open state. */
   const [creating, setCreating] = useState(false)
+  /** Whether the collapsed Advanced slug field is revealed. */
+  const [advancedOpen, setAdvancedOpen] = useState(false)
   /** Whether the user manually customized the project slug under Advanced. */
   const [slugTouched, setSlugTouched] = useState(false)
-  /** Inline validation error. */
+  /** Dialog validation error shown in `TianshuAlert`. */
   const [formError, setFormError] = useState('')
   /** Active preset selection. */
-  const selectedPreset = props.newProjectPreset || presetOptions[0] || 'nova-zinc'
+  const selectedPreset = props.newProjectPreset || presetCards[0]?.id || 'nova-zinc'
   /** Encoded workspace route prefix. */
   const wPrefix = `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}`
+  /** Derived preview slug displayed in the Advanced disclosure line. */
+  const previewSlug =
+    (props.newProjectId ?? '').trim() ||
+    ((props.newProjectTitle ?? '').trim() !== ''
+      ? deriveProjectSlug(props.newProjectTitle ?? '')
+      : 'project')
+  /** Whether the workspace has no projects yet. */
+  const isEmpty = projects.length === 0
 
   return (
     <div
@@ -195,106 +232,42 @@ export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
         primaryAction={
           <button
             type="button"
-            className={creating ? 'ts-btn' : 'ts-btn ts-btn-primary'}
+            className={creating || isEmpty ? 'ts-btn' : 'ts-btn ts-btn-primary'}
             data-testid="workspace-create-project-btn"
-            onClick={() => setCreating((open) => !open)}
+            onClick={() => {
+              setFormError('')
+              setAdvancedOpen(false)
+              setCreating(true)
+            }}
           >
             {tConsole(locale, 'project.newBtn')}
           </button>
         }
       />
 
-      {creating ? (
-        <form
-          className="ts-inline-form"
-          data-testid="create-project-inline-form"
-          onSubmit={(e) =>
-            submitInlineProject(e, props, locale, setFormError, setCreating, setSlugTouched)
-          }
-        >
-          <div className="ts-inline-form-grid">
-            <label className="ts-field">
-              <span className="ts-label">{tConsole(locale, 'project.nameLabel')}</span>
-              <input
-                type="text"
-                className="ts-input"
-                placeholder={tConsole(locale, 'project.titlePlaceholder')}
-                value={props.newProjectTitle ?? ''}
-                onChange={(e) =>
-                  updateProjectTitle(e.target.value, slugTouched, props, setFormError)
-                }
-              />
-            </label>
-            <label className="ts-field">
-              <span className="ts-label">{tConsole(locale, 'project.presetLabel')}</span>
-              <select
-                className="ts-input"
-                value={selectedPreset}
-                onChange={(e) => props.onProjectPresetChange?.(e.target.value)}
-              >
-                {presetOptions.map((preset) => (
-                  <option key={preset} value={preset}>
-                    {preset}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <details>
-            <summary className="ts-muted" style={{ cursor: 'pointer', fontSize: '13px' }}>
-              {tConsole(locale, 'project.advancedToggle')}
-            </summary>
-            <div style={{ marginTop: 'var(--s3)' }}>
-              <label className="ts-field">
-                <span className="ts-label">{tConsole(locale, 'project.slugLabel')}</span>
-                <input
-                  type="text"
-                  className="ts-input"
-                  placeholder={tConsole(locale, 'project.idPlaceholder')}
-                  value={props.newProjectId ?? ''}
-                  onChange={(e) => {
-                    setSlugTouched(true)
-                    setFormError('')
-                    props.onProjectIdChange?.(e.target.value)
-                  }}
-                />
-              </label>
-            </div>
-          </details>
-          {formError !== '' ? (
-            <div role="alert" style={{ color: 'var(--danger)', fontSize: '13px' }}>
-              {formError}
-            </div>
-          ) : null}
-          <div style={{ display: 'flex', gap: 'var(--s2)', justifyContent: 'flex-end' }}>
-            <button
-              type="button"
-              className="ts-btn ts-btn-ghost"
-              onClick={() => {
-                setCreating(false)
-                setFormError('')
-              }}
-            >
-              {tConsole(locale, 'delivery.cancel')}
-            </button>
-            <button type="submit" className="ts-btn ts-btn-primary">
-              {tConsole(locale, 'project.createBtn')}
-            </button>
-          </div>
-        </form>
-      ) : null}
-
       <div style={{ display: 'grid', gap: 'var(--s4)' }}>
         <h2 className="ts-sec-title">
           {tConsole(locale, 'nav.projects')}{' '}
           <span className="ts-faint ts-num">{projects.length}</span>
         </h2>
-        {projects.length === 0 ? (
-          <div className="ts-panel">
-            <p className="ts-muted" style={{ margin: 0 }}>
-              {tConsole(locale, 'workspace.emptyProjects')}
-            </p>
-          </div>
+        {isEmpty ? (
+          <TianshuEmptyState
+            title={tConsole(locale, 'nav.projects')}
+            description={tConsole(locale, 'workspace.emptyProjects')}
+            primaryAction={
+              <button
+                type="button"
+                className={creating ? 'ts-btn' : 'ts-btn ts-btn-primary'}
+                onClick={() => {
+                  setFormError('')
+                  setAdvancedOpen(false)
+                  setCreating(true)
+                }}
+              >
+                {tConsole(locale, 'project.newBtn')}
+              </button>
+            }
+          />
         ) : (
           <div className="ts-cards">
             {projects.map((proj) => {
@@ -323,6 +296,99 @@ export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
           </div>
         )}
       </div>
+
+      <TianshuDialog
+        open={creating}
+        title={tConsole(locale, 'project.title')}
+        description={tConsole(locale, 'dialog.createProjectDesc')}
+        onClose={() => {
+          setCreating(false)
+          setFormError('')
+        }}
+        footer={
+          <>
+            <button
+              type="button"
+              className="ts-btn ts-btn-ghost"
+              onClick={() => {
+                setCreating(false)
+                setFormError('')
+              }}
+            >
+              {tConsole(locale, 'delivery.cancel')}
+            </button>
+            <button
+              type="submit"
+              form="create-project-dialog-form"
+              className="ts-btn ts-btn-primary"
+              data-testid="create-project-submit-btn"
+            >
+              {tConsole(locale, 'project.createBtn')}
+            </button>
+          </>
+        }
+      >
+        <form
+          id="create-project-dialog-form"
+          data-testid="create-project-dialog"
+          style={{ display: 'grid', gap: 'var(--s5)' }}
+          onSubmit={(e) =>
+            submitProjectDialog(e, props, locale, setFormError, setCreating, setSlugTouched)
+          }
+        >
+          <TianshuFormField label={tConsole(locale, 'project.nameLabel')}>
+            <input
+              type="text"
+              className="ts-input"
+              placeholder={tConsole(locale, 'dialog.projectNameExample')}
+              value={props.newProjectTitle ?? ''}
+              onChange={(e) => updateProjectTitle(e.target.value, slugTouched, props, setFormError)}
+            />
+          </TianshuFormField>
+
+          <div className="ts-field">
+            <span className="ts-label">{tConsole(locale, 'project.presetLabel')}</span>
+            <TianshuPresetCards
+              items={presetCards}
+              value={selectedPreset}
+              ariaLabel={tConsole(locale, 'project.presetLabel')}
+              onChange={(id) => props.onProjectPresetChange?.(id)}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="ts-disclosure-btn"
+            onClick={() => setAdvancedOpen((open) => !open)}
+          >
+            <span>{tConsole(locale, 'dialog.advancedSlugPrefix')}</span>
+            <span className="ts-mono">{previewSlug}</span>
+            <span>· {tConsole(locale, 'dialog.advancedEdit')}</span>
+          </button>
+
+          {advancedOpen ? (
+            <TianshuFormField label={tConsole(locale, 'project.slugLabel')}>
+              <input
+                type="text"
+                className="ts-input ts-mono"
+                placeholder="orders-app"
+                value={props.newProjectId ?? ''}
+                onChange={(e) => {
+                  setSlugTouched(true)
+                  setFormError('')
+                  props.onProjectIdChange?.(e.target.value)
+                }}
+              />
+            </TianshuFormField>
+          ) : null}
+
+          {formError !== '' ? (
+            <div data-testid="create-project-error">
+              <TianshuAlert lead={tConsole(locale, 'dialog.errorLead')} message={formError} />
+            </div>
+          ) : null}
+        </form>
+      </TianshuDialog>
     </div>
   )
 }

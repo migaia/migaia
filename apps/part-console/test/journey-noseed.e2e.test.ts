@@ -248,29 +248,25 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
     const tenantPath = new URL(page.url()).pathname
 
-    /** 2. Create workspace via title-first form (click-only). */
+    /** 2. Create workspace via TianshuDialog (click-only). */
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
-    await page.getByPlaceholder('工作空间名称').fill('商城')
-    await page.locator('[data-testid="create-workspace-inline-form"] summary').click()
-    await page.getByPlaceholder('工作空间标识').fill('shop')
-    await page
-      .locator('[data-testid="create-workspace-inline-form"]')
-      .getByRole('button', { name: '新建工作空间' })
-      .click()
+    await page.locator('[data-testid="create-workspace-dialog"]').waitFor({ state: 'visible' })
+    await page.getByPlaceholder('例如：商城').fill('商城')
+    await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
+    await page.getByPlaceholder('acme-shop').fill('shop')
+    await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
-    /** 3. Click workspace in rail -> create project from preset on Workspace page. */
+    /** 3. Click workspace in rail -> create project from preset via TianshuDialog on Workspace page. */
     await page.reload({ waitUntil: 'networkidle' })
     await page.locator('[data-console-region="rail"]').getByRole('link', { name: '商城' }).click()
     await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
-    await page.getByPlaceholder('项目名称').fill('订单后台')
-    await page.locator('[data-testid="create-project-inline-form"] summary').click()
-    await page.getByPlaceholder('项目标识').fill('orders')
-    await page
-      .locator('[data-testid="create-project-inline-form"]')
-      .getByRole('button', { name: '基于预设新建项目' })
-      .click()
+    await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
+    await page.getByPlaceholder('例如：会员中心').fill('订单后台')
+    await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
+    await page.getByPlaceholder('orders-app').fill('orders')
+    await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
     /** 4. Open Project Home by clicking project card -> verify rich preset map & delivery pipeline. */
@@ -295,23 +291,23 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     await page.reload({ waitUntil: 'domcontentloaded' })
     expect(new URL(page.url()).origin).toBe(editorUrl)
 
-    /** 6. Return to console -> click Materials & Delivery -> build -> promote -> rollback. */
+    /** 6. Return to console -> click Builds project tab -> build -> promote -> rollback (confirm). */
     await page.goto(`${consoleUrl}${tenantPath}/w/shop/p/orders`, { waitUntil: 'networkidle' })
-    await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: '物料与共享库' })
-      .click()
-    await page.getByRole('button', { name: '触发隔离构建' }).click()
+    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '构建' }).click()
+    await page.locator('[data-testid="builds-trigger-btn"]').click()
     await page.getByText('已触发隔离构建').first().waitFor({ timeout: 15_000 })
 
-    await page.getByRole('button', { name: '晋升至生产环境' }).click()
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: '晋升到 prod' }).first().click()
     await page.getByText('环境已晋升').first().waitFor({ timeout: 10_000 })
 
-    await page.getByRole('button', { name: '触发隔离构建' }).click()
+    await page.locator('[data-testid="builds-trigger-btn"]').click()
     await page.getByText('已触发隔离构建').first().waitFor({ timeout: 15_000 })
-    await page.getByRole('button', { name: '晋升至生产环境' }).click()
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: '晋升到 prod' }).first().click()
     await page.getByText('环境已晋升').first().waitFor({ timeout: 10_000 })
-    await page.getByRole('button', { name: '回滚生产环境' }).click()
+    await page.locator('[data-testid="builds-rollback-btn"]').first().click()
+    await page.locator('[data-testid="rollback-confirm-btn"]').click()
     await page.getByText('环境已回滚').first().waitFor({ timeout: 10_000 })
 
     /** 7. Log out via user menu -> log back in on `/login` -> workspace & project persist. */

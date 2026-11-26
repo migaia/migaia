@@ -10,13 +10,17 @@ import { useState, type FormEvent } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { GraphicsGraphMap, type IGraphMapData } from '@migaia/part-plugin-graphics'
 import {
+  TianshuAlert,
   TianshuDeliveryPipeline,
+  TianshuDialog,
+  TianshuFormField,
   TianshuMapPanel,
   TianshuPageHead,
   type ITianshuMapLegendItem,
   type ITianshuPipelineStep
 } from '@migaia/part-plugin-shadcn'
 import { navigateTo } from '../helpers/preferences.ts'
+import { ConsoleProjectTabs } from '../helpers/project-tabs.tsx'
 import { tConsole } from '../messages/console.ts'
 
 /** Props accepted by `ConsoleProjectMap`. */
@@ -132,15 +136,47 @@ async function launchEditorTicket(
   }
 }
 
-/** Submits the inline Copy Project form cleanly. */
-function submitInlineCopy(
+/** Valid slug matcher for copied project identifiers. */
+const COPY_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/
+
+/** Derives a lowercase slug from a copied project display name. */
+function deriveCopySlug(title: string, fallbackSource: string): string {
+  const ascii = title
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  if (ascii.length >= 2) return ascii
+  return `${fallbackSource}-copy`
+}
+
+/** Validates and submits the Copy Project dialog cleanly. */
+function submitCopyDialog(
   event: FormEvent<HTMLFormElement>,
   project: string,
+  locale: string,
   props: IConsoleProjectMapProps,
+  setCopyError: (msg: string) => void,
   setCopying: (open: boolean) => void
 ): void {
   event.preventDefault()
+  const title = (props.copyTargetTitle ?? '').trim()
+  const slug =
+    (props.copyTargetProject ?? '').trim() ||
+    (title !== '' ? deriveCopySlug(title, project) : '')
+  if (title === '') {
+    setCopyError(tConsole(locale, 'project.nameRequired'))
+    return
+  }
+  if (!COPY_SLUG_PATTERN.test(slug)) {
+    setCopyError(tConsole(locale, 'project.errInvalidSlug'))
+    return
+  }
   props.onCopySourceChange?.(project)
+  if (slug !== (props.copyTargetProject ?? '').trim()) {
+    props.onCopyTargetChange?.(slug)
+  }
+  setCopyError('')
   setCopying(false)
   props.onCopyProject?.()
 }
@@ -176,8 +212,12 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
   const tenant = props.tenant ?? ''
   const workspace = props.workspace ?? ''
   const project = props.project ?? 'project'
-  /** Inline copy-project form toggle. */
+  /** Copy-project dialog toggle. */
   const [copying, setCopying] = useState(false)
+  /** Whether the collapsed Advanced slug field is revealed in Copy Project dialog. */
+  const [copyAdvancedOpen, setCopyAdvancedOpen] = useState(false)
+  /** Validation error inside Copy Project dialog. */
+  const [copyError, setCopyError] = useState('')
   /** Editor launch failure message if `editor.launch` fails. */
   const [launchError, setLaunchError] = useState('')
   /** Resolved human project title. */
@@ -274,35 +314,6 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
     }
   ]
 
-  /** Project navigation tabs matching `tianshu-reference.html`. */
-  const tabs = [
-    { id: 'map', label: tConsole(locale, 'project.tabMap'), path: pPrefix, active: true },
-    {
-      id: 'materials',
-      label: tConsole(locale, 'project.tabMaterials'),
-      path: `${pPrefix}/materials`,
-      active: false
-    },
-    {
-      id: 'data',
-      label: tConsole(locale, 'project.tabData'),
-      path: `${pPrefix}/data`,
-      active: false
-    },
-    {
-      id: 'history',
-      label: tConsole(locale, 'project.tabHistory'),
-      path: `${pPrefix}/history`,
-      active: false
-    },
-    {
-      id: 'builds',
-      label: tConsole(locale, 'project.tabBuilds'),
-      path: `${pPrefix}/builds`,
-      active: false
-    }
-  ] as const
-
   return (
     <div
       {...(props.attrs as object)}
@@ -347,74 +358,106 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
       />
 
       {launchError !== '' ? (
-        <div
-          className="ts-toast"
-          role="alert"
-          data-testid="editor-launch-error"
-          style={{ borderLeftColor: 'var(--danger)', color: 'var(--danger)' }}
-        >
-          {launchError}
+        <div data-testid="editor-launch-error">
+          <TianshuAlert lead={tConsole(locale, 'auth.alertLead')} message={launchError} />
         </div>
       ) : null}
 
-      {copying ? (
-        <form
-          className="ts-inline-form"
-          data-testid="copy-project-inline-form"
-          onSubmit={(e) => submitInlineCopy(e, project, props, setCopying)}
-        >
-          <div className="ts-inline-form-grid">
-            <label className="ts-field">
-              <span className="ts-label">{tConsole(locale, 'project.copyTargetPlaceholder')}</span>
-              <input
-                type="text"
-                className="ts-input"
-                placeholder={tConsole(locale, 'project.copyTargetPlaceholder')}
-                value={props.copyTargetProject ?? ''}
-                onChange={(e) => props.onCopyTargetChange?.(e.target.value)}
-              />
-            </label>
-            <label className="ts-field">
-              <span className="ts-label">
-                {tConsole(locale, 'project.copyTargetTitlePlaceholder')}
-              </span>
-              <input
-                type="text"
-                className="ts-input"
-                placeholder={tConsole(locale, 'project.copyTargetTitlePlaceholder')}
-                value={props.copyTargetTitle ?? ''}
-                onChange={(e) => props.onCopyTitleChange?.(e.target.value)}
-              />
-            </label>
-          </div>
-          <div style={{ display: 'flex', gap: 'var(--s2)', justifyContent: 'flex-end' }}>
-            <button type="button" className="ts-btn ts-btn-ghost" onClick={() => setCopying(false)}>
+      <ConsoleProjectTabs
+        tenant={tenant}
+        workspace={workspace}
+        project={project}
+        locale={locale}
+        activeTab="map"
+      />
+
+      <TianshuDialog
+        open={copying}
+        title={tConsole(locale, 'project.copyTitle')}
+        description={tConsole(locale, 'dialog.copyProjectDesc')}
+        onClose={() => {
+          setCopying(false)
+          setCopyError('')
+        }}
+        footer={
+          <>
+            <button
+              type="button"
+              className="ts-btn ts-btn-ghost"
+              onClick={() => {
+                setCopying(false)
+                setCopyError('')
+              }}
+            >
               {tConsole(locale, 'delivery.cancel')}
             </button>
-            <button type="submit" className="ts-btn ts-btn-primary">
+            <button
+              type="submit"
+              form="copy-project-dialog-form"
+              className="ts-btn ts-btn-primary"
+              data-testid="copy-project-submit-btn"
+            >
               {tConsole(locale, 'project.copyBtn')}
             </button>
-          </div>
-        </form>
-      ) : null}
+          </>
+        }
+      >
+        <form
+          id="copy-project-dialog-form"
+          data-testid="copy-project-dialog"
+          style={{ display: 'grid', gap: 'var(--s5)' }}
+          onSubmit={(e) => submitCopyDialog(e, project, locale, props, setCopyError, setCopying)}
+        >
+          <TianshuFormField label={tConsole(locale, 'dialog.copySourceLabel')}>
+            <input type="text" className="ts-input ts-mono" value={`${workspace}/${project}`} disabled />
+          </TianshuFormField>
 
-      <div className="ts-tabs" role="tablist">
-        {tabs.map((tab) => (
+          <TianshuFormField label={tConsole(locale, 'dialog.copyTargetNameLabel')}>
+            <input
+              type="text"
+              className="ts-input"
+              placeholder={tConsole(locale, 'dialog.copyTargetNameExample')}
+              value={props.copyTargetTitle ?? ''}
+              onChange={(e) => {
+                setCopyError('')
+                props.onCopyTitleChange?.(e.target.value)
+                props.onCopyTargetChange?.(deriveCopySlug(e.target.value, project))
+              }}
+            />
+          </TianshuFormField>
+
           <button
-            key={tab.id}
             type="button"
-            role="tab"
-            aria-selected={tab.active}
-            className={tab.active ? 'ts-tab ts-tab-on' : 'ts-tab'}
-            style={{ background: 'transparent', border: 0 }}
-            onClick={() => {
-              if (tab.path !== '') navigateTo(tab.path)
-            }}
+            className="ts-disclosure-btn"
+            onClick={() => setCopyAdvancedOpen((open) => !open)}
           >
-            {tab.label}
+            <span>{tConsole(locale, 'dialog.advancedSlugPrefix')}</span>
+            <span className="ts-mono">{props.copyTargetProject || `${project}-copy`}</span>
+            <span>· {tConsole(locale, 'dialog.advancedEdit')}</span>
           </button>
-        ))}
-      </div>
+
+          {copyAdvancedOpen ? (
+            <TianshuFormField label={tConsole(locale, 'dialog.copyTargetSlugLabel')}>
+              <input
+                type="text"
+                className="ts-input ts-mono"
+                placeholder={`${project}-copy`}
+                value={props.copyTargetProject ?? ''}
+                onChange={(e) => {
+                  setCopyError('')
+                  props.onCopyTargetChange?.(e.target.value)
+                }}
+              />
+            </TianshuFormField>
+          ) : null}
+
+          {copyError !== '' ? (
+            <div data-testid="copy-project-error">
+              <TianshuAlert lead={tConsole(locale, 'dialog.copyErrorLead')} message={copyError} />
+            </div>
+          ) : null}
+        </form>
+      </TianshuDialog>
 
       <div className="ts-grid-2">
         <TianshuMapPanel

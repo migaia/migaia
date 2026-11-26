@@ -98,6 +98,9 @@
         "id": "history-view",
         "part": "console-history-view",
         "bind": {
+          "tenant": { "$route": "tenant" },
+          "workspace": { "$route": "workspace" },
+          "project": { "$route": "project" },
           "locale": {
             "store": "session",
             "select": "locale"
@@ -105,6 +108,10 @@
           "versions": {
             "resource": "catalog.builds",
             "select": "data"
+          },
+          "status": {
+            "resource": "catalog.builds",
+            "select": "status"
           }
         },
         "on": {

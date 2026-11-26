@@ -5,7 +5,6 @@ import {
   i18n,
   store_session,
   type IState_session,
-  useDerive_session_summary,
   run_auth_action,
   useStore_forms,
   createStore_forms,
@@ -15,7 +14,6 @@ import { memo, useCallback, useRef, useEffect } from 'react'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
-import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { RouterLink as Part_router_link } from '@migaia/part-plugin-router/parts/link'
 import { ConsoleAuthForm as Part_console_auth_form } from '../../../metadata/parts/console-auth-form.tsx'
@@ -23,9 +21,10 @@ import { ConsoleAuthForm as Part_console_auth_form } from '../../../metadata/par
 const sel_session_signupEmail = (s: IState_session) => s.signupEmail
 const sel_session_signupName = (s: IState_session) => s.signupName
 const sel_session_signupPassword = (s: IState_session) => s.signupPassword
-const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
 const sel_session_locale = (s: IState_session) => s.locale
+const sel_session_theme = (s: IState_session) => s.theme
+const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 
 /** Node "signup-email-label" · part shadcn:label · pages/signup.json */
 const Node_signup_email_label = memo(function Node_signup_email_label() {
@@ -141,14 +140,6 @@ const Node_signup_password_field = memo(function Node_signup_password_field() {
   )
 })
 
-/** Node "signup-error-alert" · part shadcn:text · pages/signup.json */
-const Node_signup_error_alert = memo(function Node_signup_error_alert() {
-  const cond_0 = (useDerive_session_summary() as any)?.['hasError']
-  const text = useSelect(store_session, sel_session_errorMessage)
-  if (!cond_0) return null
-  return <Part_shadcn_text text={text} />
-})
-
 const STYLE_signup_submit_btn = { width: '100%', height: '40px' } as const
 /** Node "signup-submit-btn" · part shadcn:button · pages/signup.json */
 const Node_signup_submit_btn = memo(function Node_signup_submit_btn() {
@@ -201,7 +192,6 @@ const Node_signup_stack = memo(function Node_signup_stack() {
       <Node_signup_email_field />
       <Node_signup_name_field />
       <Node_signup_password_field />
-      <Node_signup_error_alert />
       <Node_signup_submit_btn />
       <Node_signup_goto_login />
     </Part_shadcn_stack>
@@ -219,6 +209,8 @@ const Node_signup_form_shell = memo(function Node_signup_form_shell() {
     }
   }, [])
   const locale = useSelect(store_session, sel_session_locale)
+  const theme = useSelect(store_session, sel_session_theme)
+  const errorMessage = useSelect(store_session, sel_session_errorMessage)
   const genRef_submit = useRef(0)
   const store_forms = useStore_forms()
   const onSubmit = useCallback(
@@ -239,6 +231,8 @@ const Node_signup_form_shell = memo(function Node_signup_form_shell() {
       title={t('console:auth.signupTitle')}
       subtitle={t('console:auth.signupSubtitle')}
       locale={locale}
+      theme={theme}
+      errorMessage={errorMessage}
       onSubmit={onSubmit}
     >
       <Node_signup_stack />
