@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../lib/utils.ts'
+import { TianshuSegmentedControl } from './editor.tsx'
 import type { ITianshuListFilter, ITianshuTableColumn } from './types.ts'
 
 /** Props for `TianshuEmptyState`. */
@@ -173,47 +174,38 @@ export function TianshuListPage(props: ITianshuListPageProps): ReactElement {
     props.toolbarExtra !== undefined
 
   return (
-    <div className={cn('grid gap-[var(--s6)]', props.className)}>
+    <div className={cn('ts-list-page', props.className)}>
       {props.head}
       {props.tabs}
-      {showToolbar ? (
-        <div className="ts-toolbar">
-          {props.onSearchChange !== undefined ? (
-            <input
-              type="search"
-              className="ts-input"
-              value={props.searchValue ?? ''}
-              placeholder={props.searchPlaceholder}
-              aria-label={props.searchAriaLabel}
-              onChange={(event) => props.onSearchChange?.(event.target.value)}
-            />
-          ) : null}
-          {props.filters !== undefined && props.filters.length > 0 ? (
-            <div className="ts-filters" role="group" aria-label={props.filtersAriaLabel}>
-              {props.filters.map((filter) => {
-                /** Whether this filter chip is selected. */
-                const on = filter.id === props.activeFilter
-                return (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    aria-pressed={on}
-                    className={on ? 'ts-on' : undefined}
-                    onClick={() => props.onFilterChange?.(filter.id)}
-                  >
-                    {filter.label}
-                  </button>
-                )
-              })}
-            </div>
-          ) : null}
-          {props.toolbarExtra}
-          {props.countLabel !== undefined ? (
-            <span className="ts-faint ml-auto text-[13px]">{props.countLabel}</span>
-          ) : null}
-        </div>
-      ) : null}
-      {props.children}
+      <div className="ts-list-body">
+        {showToolbar ? (
+          <div className="ts-toolbar">
+            {props.onSearchChange !== undefined ? (
+              <input
+                type="search"
+                className="ts-input"
+                value={props.searchValue ?? ''}
+                placeholder={props.searchPlaceholder}
+                aria-label={props.searchAriaLabel}
+                onChange={(event) => props.onSearchChange?.(event.target.value)}
+              />
+            ) : null}
+            {props.filters !== undefined && props.filters.length > 0 ? (
+              <TianshuSegmentedControl
+                items={props.filters}
+                value={props.activeFilter ?? props.filters[0]?.id ?? ''}
+                onChange={(id) => props.onFilterChange?.(id)}
+                ariaLabel={props.filtersAriaLabel}
+              />
+            ) : null}
+            {props.toolbarExtra}
+            {props.countLabel !== undefined ? (
+              <span className="ts-faint ml-auto text-[13px]">{props.countLabel}</span>
+            ) : null}
+          </div>
+        ) : null}
+        {props.children}
+      </div>
     </div>
   )
 }

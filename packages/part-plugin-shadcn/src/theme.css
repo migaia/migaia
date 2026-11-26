@@ -405,23 +405,31 @@
 .ts-avatar-round {
   border-radius: 50%;
 }
+.ts-avatar-sm {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 11px;
+}
 
-/* App shell: 248px fixed rail + main column. */
+/* App shell: 248px fixed rail + main column, zero spurious scrollbars when content fits. */
 .ts-app {
   display: grid;
   grid-template-columns: var(--rail-w) 1fr;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 .ts-rail {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background: var(--bg-rail);
   border-right: 1px solid var(--line-soft);
 }
 .ts-brand {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--s3);
@@ -433,8 +441,14 @@
   font-weight: 600;
   letter-spacing: 0.02em;
 }
+.ts-tenant-wrap {
+  position: relative;
+  flex: none;
+  padding: var(--s4) var(--s3) var(--s2);
+}
 .ts-tenant-switch {
-  margin: var(--s4) var(--s3) var(--s2);
+  width: 100%;
+  margin: 0;
   display: flex;
   align-items: center;
   gap: var(--s3);
@@ -446,6 +460,16 @@
   text-align: left;
   cursor: pointer;
 }
+.ts-tenant-switch:hover {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+.ts-tenant-popover {
+  position: absolute;
+  left: var(--s3);
+  top: calc(100% + var(--s1));
+  z-index: 30;
+}
 .ts-tenant-switch .ts-meta {
   display: grid;
   line-height: 1.25;
@@ -456,6 +480,7 @@
   font-size: 12px;
 }
 .ts-rail-sec {
+  flex: none;
   padding: var(--s4) var(--s3) var(--s1);
   font-size: 12px;
   color: var(--text-3);
@@ -465,7 +490,10 @@
 .ts-tree {
   list-style: none;
   margin: 0;
-  padding: 0 var(--s3);
+  padding: 0 var(--s3) var(--s4);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 .ts-tree li {
   position: relative;
@@ -679,9 +707,9 @@
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: var(--s8) var(--s8) var(--s16);
+  padding: var(--s8) var(--s8) var(--s8);
   display: grid;
-  gap: var(--s8);
+  gap: var(--s6);
 }
 .ts-page-head {
   display: flex;
@@ -855,7 +883,6 @@
   display: flex;
   gap: var(--s1);
   border-bottom: 1px solid var(--line-soft);
-  margin-top: calc(-1 * var(--s4));
 }
 .ts-tab {
   position: relative;
@@ -1291,7 +1318,15 @@
   margin-left: auto;
 }
 
-/* List page: toolbar, segmented filters, 52px table rows, empty state, and skeletons. */
+/* List page: page-head -> tabs 24px, tabs -> toolbar 24px, toolbar -> content 16px, 36px controls. */
+.ts-list-page {
+  display: grid;
+  gap: var(--s6);
+}
+.ts-list-body {
+  display: grid;
+  gap: var(--s4);
+}
 .ts-toolbar {
   display: flex;
   align-items: center;
@@ -1301,6 +1336,14 @@
 .ts-toolbar .ts-input {
   height: 36px;
   width: 260px;
+}
+.ts-toolbar .ts-seg-ctl {
+  height: 36px;
+  align-items: center;
+}
+.ts-toolbar .ts-seg-ctl button {
+  height: 30px;
+  font-size: 13px;
 }
 .ts-filters {
   display: inline-flex;
@@ -1555,6 +1598,125 @@
 }
 .ts-alert-info b {
   color: var(--indigo);
+}
+
+/* Inline field validation state (red border + red error text directly under the input). */
+.ts-field-error {
+  font-size: 12px;
+  color: var(--danger);
+  line-height: 1.4;
+}
+.ts-field[data-invalid='true'] .ts-input,
+.ts-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.ts-field[data-invalid='true'] .ts-input:focus,
+.ts-input[aria-invalid='true']:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--danger) 22%, transparent);
+}
+
+/* Normative popovers: tenant switcher menu & user avatar menu. */
+.ts-menu {
+  width: 280px;
+  padding: var(--s2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-pop);
+  display: grid;
+  gap: 2px;
+}
+.ts-menu-user {
+  width: 260px;
+}
+.ts-menu-sec {
+  padding: var(--s2) var(--s3) var(--s1);
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ts-menu-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  height: 34px;
+  padding: 0 var(--s3);
+  border-radius: var(--r-ctl);
+  color: var(--text-2);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+}
+.ts-menu-item:hover,
+.ts-menu-item-active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.ts-menu-end {
+  margin-left: auto;
+}
+.ts-menu-sep {
+  height: 1px;
+  background: var(--line-soft);
+  margin: var(--s1) 0;
+}
+.ts-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s1) var(--s3);
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* Transient bottom-right toast stack (zero layout shift). */
+.ts-toast-stack {
+  position: fixed;
+  right: var(--s6);
+  bottom: var(--s6);
+  z-index: 60;
+  display: grid;
+  gap: var(--s2);
+  max-width: 360px;
+  pointer-events: none;
+}
+.ts-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-panel);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+  font-size: 13px;
+}
+.ts-toast-danger {
+  border-color: color-mix(in oklch, var(--danger) 50%, var(--line));
+}
+.ts-toast-warn {
+  border-color: color-mix(in oklch, var(--warn) 50%, var(--line));
+}
+.ts-toast-close {
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  padding: 0 var(--s1);
+  border-radius: var(--r-ctl);
+  height: 24px;
+  min-width: 24px;
+}
+.ts-toast-close:hover {
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 /* Honor reduced-motion preference: zero movement, instant state transitions. */

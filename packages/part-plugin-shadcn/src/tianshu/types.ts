@@ -156,3 +156,23 @@ export type ITianshuPresetCard = {
   readonly description?: string
   readonly disabled?: boolean
 }
+
+/** One tenant entry inside `TianshuTenantMenu`. */
+export type ITianshuTenantMenuItem = {
+  readonly id: string
+  readonly name: string
+  readonly avatar?: string
+  readonly active?: boolean
+  readonly readOnly?: boolean
+  readonly readOnlyLabel?: string
+  readonly onSelect: () => void
+}
+
+/** One transient confirmation toast inside `TianshuToastStack`. */
+export type ITianshuToastItem = {
+  readonly id: string
+  readonly lead?: string
+  readonly message: string
+  readonly tone?: ITianshuTone
+  readonly durationMs?: number
+}

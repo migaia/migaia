@@ -23,8 +23,8 @@ function inferRailIconName(id: string): TianshuIconName {
   return 'grid'
 }
 
-/** Resolves a crisp inline SVG icon for every rail navigation item. */
-function resolveRailNavIcon(item: ITianshuRailNavItem): ReactNode {
+/** Resolves a crisp inline SVG icon for every tenant/rail navigation item. */
+export function resolveRailNavIcon(item: ITianshuRailNavItem): ReactNode {
   if (item.icon !== undefined) return item.icon
   return <TianshuIcon name={item.iconName ?? inferRailIconName(item.id)} />
 }
@@ -199,18 +199,24 @@ export type ITianshuRailTreeProps = {
   readonly tenantMeta?: string
   readonly tenantAvatar?: string
   readonly onTenantClick?: () => void
+  readonly tenantMenuOpen?: boolean
+  readonly tenantMenu?: ReactNode
   readonly sectionLabel: string
   readonly workspaces: readonly ITianshuRailWorkspace[]
   readonly emptyHint?: ReactNode
+  /**
+   * Deprecated: tenant-level pages now live inside `TianshuTenantMenu` opened from the tenant card
+   * so the rail contains only the fixed brand row, tenant card, and workspace -> project tree.
+   */
   readonly navItems?: readonly ITianshuRailNavItem[]
   readonly ariaLabel?: string
   readonly className?: string
 }
 
 /**
- * Normative 248px fixed pivot rail with tenant switcher, connected workspace/project tree, and
- * bottom nav. Never renders primary-styled buttons inside the rail so the single viewport primary
- * remains in the page head.
+ * Normative 248px fixed pivot rail: fixed top brand row (`天枢`), interactive tenant switcher card
+ * (opening `TianshuTenantMenu`), and connected workspace -> project tree. Contains no bottom nav
+ * block, no stray footer card, and never renders primary-styled buttons.
  */
 export function TianshuRailTree(props: ITianshuRailTreeProps): ReactElement {
   /** Avatar monogram character derived from tenant display name. */
@@ -221,14 +227,25 @@ export function TianshuRailTree(props: ITianshuRailTreeProps): ReactElement {
         <TianshuMark size={20} />
         <b>{props.brandTitle ?? '天枢'}</b>
       </div>
-      <button type="button" className="ts-tenant-switch" onClick={props.onTenantClick}>
-        <div className="ts-avatar">{avatarChar}</div>
-        <div className="ts-meta">
-          <span className="truncate font-medium">{props.tenantName}</span>
-          {props.tenantMeta !== undefined ? <small>{props.tenantMeta}</small> : null}
-        </div>
-        <TianshuIcon name="chevrons" className="ml-auto text-[var(--text-3)]" />
-      </button>
+      <div className="ts-tenant-wrap">
+        <button
+          type="button"
+          className="ts-tenant-switch"
+          aria-haspopup="menu"
+          aria-expanded={props.tenantMenuOpen === true}
+          onClick={props.onTenantClick}
+        >
+          <div className="ts-avatar">{avatarChar}</div>
+          <div className="ts-meta">
+            <span className="truncate font-medium">{props.tenantName}</span>
+            {props.tenantMeta !== undefined ? <small>{props.tenantMeta}</small> : null}
+          </div>
+          <TianshuIcon name="chevrons" className="ml-auto text-[var(--text-3)]" />
+        </button>
+        {props.tenantMenu !== undefined ? (
+          <div className="ts-tenant-popover">{props.tenantMenu}</div>
+        ) : null}
+      </div>
       <div className="ts-rail-sec">{props.sectionLabel}</div>
       {props.workspaces.length > 0 ? (
         <ul className="ts-tree">
@@ -239,28 +256,6 @@ export function TianshuRailTree(props: ITianshuRailTreeProps): ReactElement {
       ) : (
         <div className="px-[var(--s4)] py-[var(--s3)] text-[13px] ts-faint">{props.emptyHint}</div>
       )}
-      {props.navItems !== undefined && props.navItems.length > 0 ? (
-        <nav className="ts-rail-nav">
-          {props.navItems.map((item) =>
-            item.href !== undefined ? (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={item.onClick}
-                aria-current={item.active ? 'page' : undefined}
-              >
-                {resolveRailNavIcon(item)}
-                <span>{item.label}</span>
-              </a>
-            ) : (
-              <button key={item.id} type="button" onClick={item.onClick}>
-                {resolveRailNavIcon(item)}
-                <span>{item.label}</span>
-              </button>
-            )
-          )}
-        </nav>
-      ) : null}
     </aside>
   )
 }

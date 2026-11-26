@@ -169,7 +169,7 @@ export type ITianshuMapPanelProps = {
 /** Normative 520px radial map frame with floating tools, legend, and optional live agent card. */
 export function TianshuMapPanel(props: ITianshuMapPanelProps): ReactElement {
   return (
-    <div className={cn('ts-map', props.className)} aria-label={props.ariaLabel ?? 'Project map'}>
+    <div className={cn('ts-map', props.className)} aria-label={props.ariaLabel}>
       {props.canvas}
       {props.tools !== undefined ? <div className="ts-map-tools">{props.tools}</div> : null}
       {props.legend !== undefined && props.legend.length > 0 ? (

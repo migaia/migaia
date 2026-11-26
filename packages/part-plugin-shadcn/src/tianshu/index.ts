@@ -5,6 +5,7 @@ export {
   TianshuMark,
   TianshuPageHead,
   TianshuRailTree,
+  resolveRailNavIcon,
   toneDotClass,
   type ITianshuAppShellProps,
   type ITianshuCrumbsProps,
@@ -71,6 +72,12 @@ export {
   type ITianshuTableSkeletonProps
 } from './list.tsx'
 export {
+  TianshuAvatarMenu,
+  TianshuTenantMenu,
+  type ITianshuAvatarMenuProps,
+  type ITianshuTenantMenuProps
+} from './menus.tsx'
+export {
   TianshuDangerZone,
   TianshuFormFooter,
   TianshuSettingsSection,
@@ -78,6 +85,7 @@ export {
   type ITianshuFormFooterProps,
   type ITianshuSettingsSectionProps
 } from './settings.tsx'
+export { TianshuToastStack, type ITianshuToastStackProps } from './toast.tsx'
 export type {
   ITianshuActivityItem,
   ITianshuCrumb,
@@ -97,5 +105,7 @@ export type {
   ITianshuSelectOption,
   ITianshuStatItem,
   ITianshuTableColumn,
+  ITianshuTenantMenuItem,
+  ITianshuToastItem,
   ITianshuTone
 } from './types.ts'

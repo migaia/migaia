@@ -37,25 +37,33 @@ export type ITianshuFormFieldProps = {
   readonly htmlFor?: string
   readonly help?: ReactNode
   readonly error?: ReactNode
+  readonly errorId?: string
   readonly children?: ReactNode
   readonly className?: string
 }
 
 /**
- * Normative form field enforcing a visible `<label>` above every control with an 8px gap and
- * optional helper/error text underneath.
+ * Normative form field enforcing a visible `<label>` above every control with an 8px gap,
+ * danger-colored inline validation message underneath (`error`), and `data-invalid` border cue.
  */
 export function TianshuFormField(props: ITianshuFormFieldProps): ReactElement {
+  /** Generated fallback id so callers can point `aria-describedby` at the inline error element. */
+  const generatedErrorId = useId()
+  /** Effective id attribute on the inline error element. */
+  const resolvedErrorId = props.errorId ?? generatedErrorId
+  /** Whether the field currently carries a validation error. */
+  const invalid = props.error !== undefined && props.error !== '' && props.error !== false
+
   if (props.htmlFor !== undefined) {
     return (
-      <div className={cn('ts-field', props.className)}>
+      <div className={cn('ts-field', props.className)} data-invalid={invalid ? 'true' : undefined}>
         <label htmlFor={props.htmlFor} className="ts-label">
           {props.label}
         </label>
         {props.children}
         {props.help !== undefined ? <span className="ts-help">{props.help}</span> : null}
-        {props.error !== undefined ? (
-          <span className="ts-help text-[var(--danger)]" role="alert">
+        {invalid ? (
+          <span id={resolvedErrorId} className="ts-field-error" role="alert">
             {props.error}
           </span>
         ) : null}
@@ -63,12 +71,12 @@ export function TianshuFormField(props: ITianshuFormFieldProps): ReactElement {
     )
   }
   return (
-    <label className={cn('ts-field', props.className)}>
+    <label className={cn('ts-field', props.className)} data-invalid={invalid ? 'true' : undefined}>
       <span className="ts-label">{props.label}</span>
       {props.children}
       {props.help !== undefined ? <span className="ts-help">{props.help}</span> : null}
-      {props.error !== undefined ? (
-        <span className="ts-help text-[var(--danger)]" role="alert">
+      {invalid ? (
+        <span id={resolvedErrorId} className="ts-field-error" role="alert">
           {props.error}
         </span>
       ) : null}

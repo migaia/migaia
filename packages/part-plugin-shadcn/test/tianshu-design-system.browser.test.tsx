@@ -14,6 +14,7 @@ import {
   TianshuAlert,
   TianshuAppShell,
   TianshuAuthSplit,
+  TianshuAvatarMenu,
   TianshuDangerZone,
   TianshuDataTable,
   TianshuDeliveryPipeline,
@@ -39,7 +40,9 @@ import {
   TianshuRailTree,
   TianshuSettingsSection,
   TianshuStatStrip,
-  TianshuTableSkeleton
+  TianshuTableSkeleton,
+  TianshuTenantMenu,
+  TianshuToastStack
 } from '../src/tianshu/index.ts'
 import { Button } from '../src/ui/button.tsx'
 
@@ -301,12 +304,9 @@ describe('Tianshu normative tokens and shared parts in real Chromium', () => {
     expect(head.querySelectorAll('.ts-btn-primary')).toHaveLength(1)
     expect(mount.container.querySelectorAll('.ts-btn-primary')).toHaveLength(1)
 
-    // Every rail nav item renders a crisp inline SVG icon and nested projects stay visible.
-    const railNavLinks = Array.from(rail.querySelectorAll<HTMLElement>('.ts-rail-nav a'))
-    expect(railNavLinks).toHaveLength(4)
-    for (const link of railNavLinks) {
-      expect(link.querySelector('svg.ts-ico')).not.toBeNull()
-    }
+    // Rail has NO bottom nav block; nested projects stay visible under workspace.
+    expect(rail.querySelector('.ts-rail-nav')).toBeNull()
+    expect(rail.querySelector('.ts-brand')).not.toBeNull()
     expect(rail.querySelectorAll('.ts-sub li')).toHaveLength(2)
 
     // No two sibling blocks inside `.ts-page` have 0 gap.
@@ -812,5 +812,138 @@ describe('Tianshu normative tokens and shared parts in real Chromium', () => {
       const cur = dlgItems[i]!.getBoundingClientRect()
       expect(cur.top - prev.bottom).toBeGreaterThanOrEqual(16)
     }
+  })
+
+  it('enforces Addendum 12 menus, 24/24/16 list spacing, 36px toolbar controls, 6px button radius, red field validation, and transient toasts', () => {
+    document.documentElement.dataset.theme = 'dark'
+    const mount = mountInBrowser(
+      createElement(
+        'div',
+        { className: 'grid gap-[var(--s6)] p-[var(--s6)]' },
+        createElement(TianshuTenantMenu, {
+          open: true,
+          switchSectionLabel: '切换租户',
+          tenants: [
+            { id: 'acme', name: 'Acme 商务', active: true, onSelect: () => {} },
+            {
+              id: 'demo',
+              name: 'Demo（示例）',
+              readOnly: true,
+              readOnlyLabel: '只读',
+              onSelect: () => {}
+            }
+          ],
+          createTenantLabel: '新建团队租户',
+          onCreateTenant: () => {},
+          currentTenantLabel: 'Acme 商务',
+          tenantPages: [
+            { id: 'members', label: '成员与令牌', href: '#members' },
+            { id: 'presets', label: 'Preset', href: '#presets' },
+            { id: 'audit', label: '审计', href: '#audit' },
+            { id: 'settings', label: '租户设置', href: '#settings' }
+          ]
+        }),
+        createElement(TianshuAvatarMenu, {
+          open: true,
+          userName: 'Demo',
+          userEmail: 'demo@tianshu.test',
+          themeLabel: '外观',
+          themeValue: 'dark',
+          themeOptions: [
+            { id: 'light', label: '浅色' },
+            { id: 'dark', label: '深色' },
+            { id: 'system', label: '系统' }
+          ],
+          onThemeChange: () => {},
+          localeLabel: '语言',
+          localeValue: 'zh',
+          localeOptions: [
+            { id: 'zh', label: '中文' },
+            { id: 'en', label: 'English' }
+          ],
+          onLocaleChange: () => {},
+          profileLabel: '个人设置',
+          profileHref: '/me',
+          signOutLabel: '退出登录',
+          onSignOut: () => {}
+        }),
+        createElement(
+          TianshuListPage,
+          {
+            head: createElement(TianshuPageHead, {
+              title: '订单后台',
+              subtitle: 'acme/shop/orders'
+            }),
+            tabs: createElement(
+              'div',
+              { className: 'ts-tabs', role: 'tablist' },
+              createElement('span', { className: 'ts-tab ts-tab-on', role: 'tab' }, '构建')
+            ),
+            searchValue: '',
+            searchPlaceholder: '搜索构建',
+            searchAriaLabel: '搜索构建',
+            onSearchChange: () => {},
+            filters: [
+              { id: 'all', label: '全部' },
+              { id: 'ok', label: '成功' }
+            ],
+            activeFilter: 'all',
+            onFilterChange: () => {}
+          },
+          createElement(TianshuEmptyState, { title: '暂无构建' })
+        ),
+        createElement(
+          TianshuFormField,
+          { label: '邮箱', htmlFor: 'bad-email', error: '请输入邮箱', errorId: 'bad-email-err' },
+          createElement('input', {
+            id: 'bad-email',
+            className: 'ts-input',
+            'aria-invalid': true,
+            'aria-describedby': 'bad-email-err'
+          })
+        ),
+        createElement(Button, { id: 'radius-check-btn' }, '保存'),
+        createElement(TianshuToastStack, {
+          items: [{ id: 't1', message: '项目已创建', tone: 'ok', durationMs: 0 }]
+        })
+      )
+    )
+
+    // Tenant menu has 4 tenant-page SVG icons & Demo read-only tag.
+    const menuLinks = Array.from(
+      mount.container.querySelectorAll<HTMLElement>('.ts-menu a.ts-menu-item')
+    )
+    expect(menuLinks.length).toBeGreaterThanOrEqual(4)
+    expect(mount.container.textContent).toContain('只读')
+
+    // List page exact spacing: page-head -> tabs = 24px, tabs -> toolbar = 24px, toolbar -> content = 16px.
+    const listPage = mount.container.querySelector<HTMLElement>('.ts-list-page')!
+    const headRect = listPage.querySelector<HTMLElement>('.ts-page-head')!.getBoundingClientRect()
+    const tabsRect = listPage.querySelector<HTMLElement>('.ts-tabs')!.getBoundingClientRect()
+    const toolbarRect = listPage.querySelector<HTMLElement>('.ts-toolbar')!.getBoundingClientRect()
+    const emptyRect = listPage.querySelector<HTMLElement>('.ts-empty')!.getBoundingClientRect()
+    expect(Math.round(tabsRect.top - headRect.bottom)).toBe(24)
+    expect(Math.round(toolbarRect.top - tabsRect.bottom)).toBe(24)
+    expect(Math.round(emptyRect.top - toolbarRect.bottom)).toBe(16)
+
+    // Toolbar search input and segmented filters share exact 36px height.
+    const searchRect = listPage
+      .querySelector<HTMLElement>('.ts-toolbar .ts-input')!
+      .getBoundingClientRect()
+    const segRect = listPage
+      .querySelector<HTMLElement>('.ts-toolbar .ts-seg-ctl')!
+      .getBoundingClientRect()
+    expect(Math.round(searchRect.height)).toBe(36)
+    expect(Math.round(segRect.height)).toBe(36)
+
+    // Single 6px button radius token.
+    const radiusBtn = mount.container.querySelector<HTMLElement>('#radius-check-btn')!
+    expect(getComputedStyle(radiusBtn).borderRadius).toBe('6px')
+
+    // Inline red validation & floating toast stack.
+    const errEl = mount.container.querySelector<HTMLElement>('#bad-email-err')!
+    expect(errEl.textContent).toBe('请输入邮箱')
+    const toastStack = mount.container.querySelector<HTMLElement>('.ts-toast-stack')!
+    expect(getComputedStyle(toastStack).position).toBe('fixed')
   })
 })

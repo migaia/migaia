@@ -75,11 +75,11 @@ export function computeRadialGraphLayout(
     buckets[ringForKind(node.kind)].push(node)
   }
 
-  /** Canvas center coordinates. */
+  /** Canvas center coordinates (shifted slightly above bottom legend/card clearance). */
   const cx = width * 0.5
-  const cy = height * 0.5
-  /** Maximum usable radius leaving margin for outer nodes. */
-  const maxRadius = Math.max(24, Math.min(width, height) * 0.44)
+  const cy = height * 0.48
+  /** Maximum usable radius leaving margin for outer nodes and floating legend/info card. */
+  const maxRadius = Math.max(24, Math.min(width, height) * 0.39)
   /** Positioned nodes in deterministic ring order. */
   const nodes: IGraphMapLayoutNode[] = []
   /** O(1) lookup from node id to its index in `nodes`. */
@@ -93,8 +93,11 @@ export function computeRadialGraphLayout(
     const ringRadius = ring === 0 ? (count === 1 ? 0 : maxRadius * 0.12) : (maxRadius * ring) / 3
     for (let i = 0; i < count; i += 1) {
       const item = group[i]
-      /** Angle starting at top (-PI/2) progressing clockwise deterministically. */
-      const angle = (Math.PI * 2 * i) / count - Math.PI * 0.5
+      /**
+       * Angle offset slightly clockwise from 12-o'clock (-PI/2 + 0.28 rad) so ring labels placed on
+       * the vertical ring axis never collide with laid-out nodes.
+       */
+      const angle = (Math.PI * 2 * i) / count - Math.PI * 0.5 + 0.28
       /** Sub-ring jitter for dense rings (> 48 nodes) to prevent overlap in O(1). */
       const subOffset = count > 48 ? ((i % 3) - 1) * Math.min(14, maxRadius * 0.08) : 0
       const r = Math.max(0, ringRadius + subOffset)
