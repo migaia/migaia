@@ -14,6 +14,8 @@ import {
   type IProjectManifest,
   type ISyncTransport
 } from './index.ts'
+import { PartCliErrorCode } from '../error-code.ts'
+import { createPartCliError, PartCliText } from '../errors.ts'
 
 /** Minimal HTTP transport talking to `apps/part-catalog` delivery endpoints. */
 class HttpSyncTransport implements ISyncTransport {
@@ -54,7 +56,11 @@ class HttpSyncTransport implements ISyncTransport {
     const res = await fetch(`${this.#projectBase(project, upstream)}/tree${qs}`, {
       headers: this.#headers()
     })
-    if (!res.ok) throw new Error(`GET /tree failed: ${res.status}`)
+    if (!res.ok)
+      throw createPartCliError(
+        PartCliErrorCode.syncRequestFailed,
+        PartCliText.syncRequestFailed('GET /tree', res.status)
+      )
     return (await res.json()) as {
       rev: number
       files: { path: string; hash: string; size: number }[]
@@ -68,7 +74,11 @@ class HttpSyncTransport implements ISyncTransport {
       `${this.#projectBase(project, upstream)}/tree/blobs/${encodeURIComponent(hash)}`,
       { headers: this.#headers() }
     )
-    if (!res.ok) throw new Error(`GET blob ${hash} failed: ${res.status}`)
+    if (!res.ok)
+      throw createPartCliError(
+        PartCliErrorCode.syncRequestFailed,
+        PartCliText.syncRequestFailed(`GET blob ${hash}`, res.status)
+      )
     return new Uint8Array(await res.arrayBuffer())
   }
 
@@ -108,7 +118,11 @@ class HttpSyncTransport implements ISyncTransport {
         conflicts: body.conflicts ?? []
       }
     }
-    if (!res.ok) throw new Error(`PUT /tree failed: ${res.status}`)
+    if (!res.ok)
+      throw createPartCliError(
+        PartCliErrorCode.syncRequestFailed,
+        PartCliText.syncRequestFailed('PUT /tree', res.status)
+      )
     /** Committed push payload. */
     const committed = (await res.json()) as { rev: number; changed: string[]; deleted: string[] }
     return { ok: true as const, ...committed }
@@ -121,7 +135,11 @@ class HttpSyncTransport implements ISyncTransport {
       headers: this.#headers({ 'content-type': 'application/json' }),
       body: JSON.stringify({ rev })
     })
-    if (!res.ok) throw new Error(`PUT env ${env} failed: ${res.status}`)
+    if (!res.ok)
+      throw createPartCliError(
+        PartCliErrorCode.syncRequestFailed,
+        PartCliText.syncRequestFailed(`PUT env ${env}`, res.status)
+      )
     return (await res.json()) as { buildId: string; artifactHash: string }
   }
 
@@ -135,7 +153,11 @@ class HttpSyncTransport implements ISyncTransport {
         body: JSON.stringify({ from: fromEnv })
       }
     )
-    if (!res.ok) throw new Error(`promote ${fromEnv} -> ${toEnv} failed: ${res.status}`)
+    if (!res.ok)
+      throw createPartCliError(
+        PartCliErrorCode.syncRequestFailed,
+        PartCliText.syncRequestFailed(`promote ${fromEnv} -> ${toEnv}`, res.status)
+      )
     return (await res.json()) as { buildId: string; artifactHash: string }
   }
 
@@ -148,7 +170,11 @@ class HttpSyncTransport implements ISyncTransport {
         headers: this.#headers()
       }
     )
-    if (!res.ok) throw new Error(`rollback ${env} failed: ${res.status}`)
+    if (!res.ok)
+      throw createPartCliError(
+        PartCliErrorCode.syncRequestFailed,
+        PartCliText.syncRequestFailed(`rollback ${env}`, res.status)
+      )
     return (await res.json()) as { buildId: string; artifactHash: string }
   }
 }

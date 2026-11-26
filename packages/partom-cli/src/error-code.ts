@@ -56,6 +56,22 @@ export const PartCliErrorCode = {
    * status is on `cause`. Exit code 2; check `--service` and retry.
    */
   serviceUnreachable: 'SERVICE_UNREACHABLE',
+  /**
+   * The project's catalog transport has no operation for the requested environment action
+   * (`publish`, `promote` or `rollback`). Exit code 2; use a catalog that supports environments.
+   */
+  syncTransportUnsupported: 'SYNC_TRANSPORT_UNSUPPORTED',
+  /**
+   * A catalog tree or environment request (pull, push, publish, promote, rollback) answered with a
+   * non-2xx status; the status is in the message. Exit code 2; check credentials and the project
+   * id.
+   */
+  syncRequestFailed: 'SYNC_REQUEST_FAILED',
+  /**
+   * One step of `partom init --preset` (render, lock, git, install, or a spawned tool) failed; the
+   * target directory was rolled back and the original error is on `cause` when there is one.
+   */
+  presetStepFailed: 'PRESET_STEP_FAILED',
   /** Command-line usage is invalid. Exit code 2. */
   usageInvalid: 'USAGE_INVALID'
 } as const

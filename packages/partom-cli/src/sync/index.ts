@@ -11,6 +11,8 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { buildGraph, checkProject, scanProject, type IFinding } from '@migaia/part-host'
+import { createPartCliError, PartCliText } from '../errors.ts'
+import { PartCliErrorCode } from '../error-code.ts'
 
 /** Project manifest read from `part.project.json`. */
 export type IProjectManifest = {
@@ -515,7 +517,11 @@ export async function syncPublish(
   /** Project manifest and local rev. */
   const { root, manifest } = findProjectDir(cwd)
   const state = readSyncState(root)
-  if (!transport.publishEnv) throw new Error('transport does not support publishEnv')
+  if (!transport.publishEnv)
+    throw createPartCliError(
+      PartCliErrorCode.syncTransportUnsupported,
+      PartCliText.syncTransportUnsupported('publishEnv')
+    )
   return transport.publishEnv(manifest, env, state.rev)
 }
 
@@ -528,7 +534,11 @@ export async function syncPromote(
 ): Promise<{ readonly buildId: string; readonly artifactHash: string }> {
   /** Project manifest. */
   const { manifest } = findProjectDir(cwd)
-  if (!transport.promoteEnv) throw new Error('transport does not support promoteEnv')
+  if (!transport.promoteEnv)
+    throw createPartCliError(
+      PartCliErrorCode.syncTransportUnsupported,
+      PartCliText.syncTransportUnsupported('promoteEnv')
+    )
   return transport.promoteEnv(manifest, fromEnv, toEnv)
 }
 
@@ -540,6 +550,10 @@ export async function syncRollback(
 ): Promise<{ readonly buildId: string; readonly artifactHash: string }> {
   /** Project manifest. */
   const { manifest } = findProjectDir(cwd)
-  if (!transport.rollbackEnv) throw new Error('transport does not support rollbackEnv')
+  if (!transport.rollbackEnv)
+    throw createPartCliError(
+      PartCliErrorCode.syncTransportUnsupported,
+      PartCliText.syncTransportUnsupported('rollbackEnv')
+    )
   return transport.rollbackEnv(manifest, env)
 }

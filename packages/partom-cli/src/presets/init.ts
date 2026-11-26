@@ -21,6 +21,8 @@ import type {
   IPresetInitStep,
   IPresetInitStepResult
 } from './types.ts'
+import { createPartCliError, PartCliText } from '../errors.ts'
+import { PartCliErrorCode } from '../error-code.ts'
 
 /** POC workspace root directory guarded against accidental nested `git init`. */
 const POC_WORKSPACE_ROOT = resolve(import.meta.dirname, '../..')
@@ -40,7 +42,10 @@ function runSubcommand(command: string, args: readonly string[], cwd: string): v
       outcome.stdout ||
       `exit code ${String(outcome.status)}`
     ).trim()
-    throw new Error(`${command} ${args.join(' ')} failed: ${detail}`)
+    throw createPartCliError(
+      PartCliErrorCode.presetStepFailed,
+      PartCliText.presetStepFailed(`${command} ${args.join(' ')}`, detail)
+    )
   }
 }
 
@@ -84,7 +89,11 @@ export function initProjectFromPreset(options: IPresetInitOptions): IPresetInitR
   mkdirSync(absTarget, { recursive: true })
   try {
     currentStep = 'render'
-    if (options.failAtStep === 'render') throw new Error('forced failure at step "render"')
+    if (options.failAtStep === 'render')
+      throw createPartCliError(
+        PartCliErrorCode.presetStepFailed,
+        PartCliText.presetStepFailed('render', 'forced failure')
+      )
     for (const file of rendered) {
       /** Absolute destination path for this rendered block file. */
       const dest = join(absTarget, file.path)
@@ -94,7 +103,11 @@ export function initProjectFromPreset(options: IPresetInitOptions): IPresetInitR
     steps.push({ step: 'render', status: 'ok', detail: `${rendered.length} files` })
 
     currentStep = 'lock'
-    if (options.failAtStep === 'lock') throw new Error('forced failure at step "lock"')
+    if (options.failAtStep === 'lock')
+      throw createPartCliError(
+        PartCliErrorCode.presetStepFailed,
+        PartCliText.presetStepFailed('lock', 'forced failure')
+      )
     /** Lock file path inside `absTarget`. */
     const lockFile = join(absTarget, PRESET_LOCK_FILENAME)
     /** Lock file payload storing base block versions, hashes, and snapshots. */
@@ -103,7 +116,11 @@ export function initProjectFromPreset(options: IPresetInitOptions): IPresetInitR
     steps.push({ step: 'lock', status: 'ok', detail: PRESET_LOCK_FILENAME })
 
     currentStep = 'git'
-    if (options.failAtStep === 'git') throw new Error('forced failure at step "git"')
+    if (options.failAtStep === 'git')
+      throw createPartCliError(
+        PartCliErrorCode.presetStepFailed,
+        PartCliText.presetStepFailed('git', 'forced failure')
+      )
     if (spec.blocks.git.init === false) {
       steps.push({ step: 'git', status: 'skipped', detail: 'git.init is false' })
     } else {
@@ -123,7 +140,11 @@ export function initProjectFromPreset(options: IPresetInitOptions): IPresetInitR
     }
 
     currentStep = 'install'
-    if (options.failAtStep === 'install') throw new Error('forced failure at step "install"')
+    if (options.failAtStep === 'install')
+      throw createPartCliError(
+        PartCliErrorCode.presetStepFailed,
+        PartCliText.presetStepFailed('install', 'forced failure')
+      )
     if (options.install === true) {
       /** Package manager binary selected by the `packageManager` block. */
       const manager = spec.blocks.packageManager.manager

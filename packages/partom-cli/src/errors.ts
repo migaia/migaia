@@ -2,6 +2,14 @@ import { ERROR_SOURCE, type IPartCliErrorCode } from './error-code.ts'
 
 /** Stable messages of `part.cli` errors and usage text. */
 export const PartCliText = {
+  /** Message of `SYNC_TRANSPORT_UNSUPPORTED`: the catalog transport lacks `operation`. */
+  syncTransportUnsupported: (operation: string): string =>
+    `catalog transport does not support ${operation}`,
+  /** Message of `SYNC_REQUEST_FAILED`: one catalog request and its HTTP status. */
+  syncRequestFailed: (request: string, status: number): string => `${request} failed: ${status}`,
+  /** Message of `PRESET_STEP_FAILED`: the failed init step and its detail. */
+  presetStepFailed: (step: string, detail: string): string =>
+    `preset step "${step}" failed: ${detail}`,
   /** Usage printed for invalid arguments. */
   usage:
     'usage: partom doctor [--rendered] [--only <address>] [--browser <path>] [--json [--blueprints] [--types]] [--config <path>]\n' +
