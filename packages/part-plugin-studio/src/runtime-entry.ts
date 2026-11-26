@@ -150,3 +150,124 @@ export {
   type IStudioSessionSyncResult
 } from './session.ts'
 export { studioErrorText } from './text.ts'
+export {
+  findNodeElement,
+  HighlightTracker,
+  hitTestNode,
+  measureHostRect,
+  measureNodeRect,
+  nearestContainer,
+  snapWithGuides
+} from './helpers/canvas-geometry.ts'
+export {
+  addChainModifier,
+  appendChainStep,
+  applyInsertNode,
+  applyMoveFreeNode,
+  applyNodePatch,
+  applyRemoveNode,
+  formatResetOn,
+  formatResetOnEntry,
+  normalizeBoundary,
+  normalizeChain,
+  parseResetOn,
+  parseResetOnToken,
+  removeChainModifier,
+  removeChainStep,
+  replaceChainStep,
+  updateChainModifierMs
+} from './helpers/draft-ops.ts'
+export {
+  DEFAULT_ECOMMERCE_PRESET,
+  PRESET_BLOCK_KEYS,
+  PRESET_BLOCK_META,
+  renderPresetFilesClient
+} from './helpers/preset-ops.ts'
+export {
+  applyBatchNodes,
+  applyCopyNode,
+  applyMoveNode,
+  applyNodeExtrasPatch,
+  applyWrapFragment,
+  getSiblingBounds,
+  safeParseJson
+} from './helpers/structure-ops.ts'
+export {
+  ARIA_KEYS,
+  BASELINE,
+  bindingText,
+  buildPartLookup,
+  chainOf,
+  clone,
+  collectContextsInScope,
+  collectIds,
+  COLUMN_FORMATS,
+  countNodes,
+  FREE_AXES,
+  freshId,
+  GRID,
+  GUIDE_SNAP,
+  inferColumns,
+  isBinding,
+  isEventRef,
+  isItemBinding,
+  liveRow,
+  locate,
+  lookupPart,
+  snap,
+  STYLE_PROPS,
+  type IPartLookup
+} from './helpers/tree.ts'
+export type {
+  IBinding,
+  IBindOption,
+  IBoundarySpec,
+  IBoundaryView,
+  ICanvasOverlayApi,
+  ICanvasOverlayContext,
+  IChain,
+  IColumn,
+  IColumnRowItem,
+  IDeriveItem,
+  IDropHint,
+  IEdge,
+  IEventChainRow,
+  IFreeBox,
+  IGraphTargetOption,
+  IGuide,
+  IHighlightRect,
+  IHighlightSnapshot,
+  IItemBinding,
+  ILayerKvRow,
+  ILocatedNode,
+  IModifier,
+  INode,
+  INodePatch,
+  IOverlayBox,
+  IPage,
+  IProjectSummary,
+  IProjectsResponse,
+  IPropFieldRow,
+  ISelectOption,
+  ISourceItem,
+  IState,
+  IStep,
+  IStoreCardItem,
+  IUnit,
+  IWritePageResult,
+  IWriteStatus
+} from './helpers/types.ts'
+export type {
+  INodeExtrasView,
+  IPaletteGroup,
+  IPaletteOrigin,
+  IPresetBlock,
+  IPresetBlockKey,
+  IPresetRenderedFile,
+  IPresetSpec,
+  IPresetSummary,
+  IStructureAction,
+  IStructureToolbarView,
+  IUnitConfigSaveDetail,
+  IUnitKindEditable
+} from './helpers/types-ext.ts'

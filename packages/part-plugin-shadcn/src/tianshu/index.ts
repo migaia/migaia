@@ -86,6 +86,11 @@ export {
   type ITianshuSettingsSectionProps
 } from './settings.tsx'
 export { TianshuToastStack, type ITianshuToastStackProps } from './toast.tsx'
+export {
+  TianshuProjectTabs,
+  type ITianshuProjectTabItem,
+  type ITianshuProjectTabsProps
+} from './project-tabs.tsx'
 export type {
   ITianshuActivityItem,
   ITianshuCrumb,
