@@ -148,16 +148,21 @@ export class GraphMapWebGLRenderer {
   readonly #edgeProg: WebGLProgram
   /** Node shader program. */
   readonly #nodeProg: WebGLProgram
-  /** Edge VAO + static endpoint buffer + dynamic instance buffer. */
+  /** Edge vertex array object. */
   readonly #edgeVao: WebGLVertexArrayObject
+  /** Static edge endpoint vertex buffer. */
   readonly #edgeEndBuf: WebGLBuffer
+  /** Dynamic per-instance edge attribute buffer. */
   readonly #edgeInstBuf: WebGLBuffer
-  /** Node VAO + static quad buffer + dynamic instance buffer. */
+  /** Node vertex array object. */
   readonly #nodeVao: WebGLVertexArrayObject
+  /** Static unit quad vertex buffer for node billboards. */
   readonly #nodeQuadBuf: WebGLBuffer
+  /** Dynamic per-instance node attribute buffer. */
   readonly #nodeInstBuf: WebGLBuffer
-  /** Uniform locations for canvas CSS resolution. */
+  /** Uniform location for canvas CSS resolution in the edge shader. */
   readonly #edgeResLoc: WebGLUniformLocation | null
+  /** Uniform location for canvas CSS resolution in the node shader. */
   readonly #nodeResLoc: WebGLUniformLocation | null
   /** Number of WebGL draw calls issued in the most recent `render()` call. */
   #lastDrawCalls = 0

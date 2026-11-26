@@ -121,6 +121,7 @@ export class AgentMapController {
       this.#trails.set(projectId, list)
     }
     list.push(event)
+    // Bounded by compile-time constant MAX_TRAIL_EVENTS (50); O(1) eviction.
     if (list.length > MAX_TRAIL_EVENTS) list.shift()
     broadcastAgentMap(server, event)
     return event
