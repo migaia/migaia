@@ -109,7 +109,7 @@ describe('partCodegen Tailwind v4 and shadcn theme CSS real Vite integration', (
     /** Combined compiled CSS emitted by Vite + Tailwind v4. */
     const css = cssChunks.join('\n')
     expect(css).toContain('--background')
-    expect(css).toMatch(/oklch\((0?\.17|17%)\s+0?\.02\s+260\)/)
+    expect(css).toMatch(/oklch\((0?\.165|16\.5%)\s+0?\.018\s+262\)/)
     expect(css).toContain('display:grid')
   })
 

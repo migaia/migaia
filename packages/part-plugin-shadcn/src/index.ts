@@ -1,5 +1,7 @@
 export * from './helpers.ts'
 export { cn } from './lib/utils.ts'
+export * from './tianshu-theme.ts'
+export * from './tianshu/index.ts'
 export { ShadcnButton } from './parts/button/index.tsx'
 export { ShadcnFieldError } from './parts/field-error/index.tsx'
 export { ShadcnLiveRegion } from './parts/live-region/index.tsx'

@@ -1,0 +1,102 @@
+import type { ReactNode } from 'react'
+
+/** Status tone of a small circular indicator dot. */
+export type ITianshuTone = 'neutral' | 'ok' | 'warn' | 'danger' | 'accent'
+
+/** One breadcrumb segment in the sticky header or editor top bar. */
+export type ITianshuCrumb = {
+  readonly id: string
+  readonly label: string
+  readonly href?: string
+  readonly current?: boolean
+  readonly onClick?: () => void
+}
+
+/** One project node inside a workspace branch of the rail tree. */
+export type ITianshuRailProject = {
+  readonly id: string
+  readonly name: string
+  readonly href?: string
+  readonly active?: boolean
+  readonly statusTone?: ITianshuTone
+  readonly onClick?: () => void
+}
+
+/** One workspace branch in the 248px fixed rail tree. */
+export type ITianshuRailWorkspace = {
+  readonly id: string
+  readonly name: string
+  readonly href?: string
+  readonly count?: number
+  readonly active?: boolean
+  readonly onPath?: boolean
+  readonly projects?: readonly ITianshuRailProject[]
+  readonly onClick?: () => void
+}
+
+/** One footer navigation link in the bottom rail navigation group. */
+export type ITianshuRailNavItem = {
+  readonly id: string
+  readonly label: string
+  readonly href?: string
+  readonly active?: boolean
+  readonly icon?: ReactNode
+  readonly onClick?: () => void
+}
+
+/** One KPI cell in `TianshuStatStrip`. */
+export type ITianshuStatItem = {
+  readonly id: string
+  readonly label: string
+  readonly value: string | number
+  readonly detail?: string
+}
+
+/** One environment/build row inside `TianshuProjectCard`. */
+export type ITianshuProjectEnvRow = {
+  readonly id: string
+  readonly title: string
+  readonly subtitle?: string
+  readonly tag: string
+  readonly tone?: ITianshuTone
+  readonly onClick?: () => void
+}
+
+/** One entry in `TianshuActivityTimeline`. */
+export type ITianshuActivityItem = {
+  readonly id: string
+  readonly title: ReactNode
+  readonly when: string
+  readonly tone?: ITianshuTone
+}
+
+/** One step in `TianshuDeliveryPipeline`. */
+export type ITianshuPipelineStep = {
+  readonly id: string
+  readonly title: string
+  readonly subtitle: string
+  readonly live?: boolean
+  readonly trailing?: ReactNode
+}
+
+/** One legend entry on `TianshuMapPanel`. */
+export type ITianshuMapLegendItem = {
+  readonly id: string
+  readonly label: string
+  readonly tone: 'text' | 'surface' | 'indigo' | 'accent'
+}
+
+/** One key-value row in `TianshuInspectorSection`. */
+export type ITianshuInspectorRow = {
+  readonly id: string
+  readonly label: string
+  readonly control: ReactNode
+}
+
+/** One connected step in `TianshuEventChain`. */
+export type ITianshuEventStep = {
+  readonly id: string
+  readonly label: string
+  readonly code?: string
+  readonly accent?: boolean
+}

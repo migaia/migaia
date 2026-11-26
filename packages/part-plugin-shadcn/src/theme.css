@@ -3,6 +3,7 @@
 
 @source "./ui";
 @source "./parts";
+@source "./tianshu";
 
 @custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
 @custom-variant data-checked (&:where([data-checked], [data-state="checked"]));
@@ -26,8 +27,8 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent-soft);
+  --color-accent-foreground: var(--foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -44,108 +45,1005 @@
   --radius-md: var(--radius);
   --radius-lg: var(--radius-panel);
   --radius-xl: calc(var(--radius-panel) + 2px);
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  --font-sans: var(--font);
+  --font-mono: var(--mono);
 }
 
-/* Light theme: cool paper white canvas with deep blue-black ink and AA-deepened starlight accent. */
+/* Normative spacing, radius, typography, motion, and shell geometry tokens. */
+:root {
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+  --s16: 64px;
+  --r-ctl: 6px;
+  --r-panel: 10px;
+  --r-pill: 999px;
+  --font: ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 120ms;
+  --t-med: 180ms;
+  --rail-w: 248px;
+  --header-h: 56px;
+  --radius: var(--r-ctl);
+  --radius-panel: var(--r-panel);
+}
+
+/* Normative light theme tokens + shadcn semantic aliases. */
 :root,
+:root[data-theme='light'],
 [data-theme='light'] {
-  --background: oklch(0.985 0.004 250);
-  --foreground: oklch(0.17 0.02 260);
-  --card: oklch(0.995 0.002 250);
-  --card-foreground: oklch(0.17 0.02 260);
-  --popover: oklch(0.995 0.002 250);
-  --popover-foreground: oklch(0.17 0.02 260);
-  --primary: oklch(0.55 0.12 85);
-  --primary-foreground: oklch(0.99 0.004 250);
-  --secondary: oklch(0.94 0.014 260);
-  --secondary-foreground: oklch(0.28 0.05 260);
-  --muted: oklch(0.955 0.006 250);
-  --muted-foreground: oklch(0.45 0.02 260);
-  --accent: oklch(0.93 0.025 85);
-  --accent-foreground: oklch(0.22 0.03 260);
-  --destructive: oklch(0.54 0.16 25);
-  --destructive-foreground: oklch(0.985 0.004 250);
-  --success: oklch(0.52 0.11 155);
-  --warning: oklch(0.62 0.12 75);
-  --border: oklch(0.88 0.008 255);
-  --input: oklch(0.88 0.008 255);
-  --ring: oklch(0.55 0.12 85);
-  --sidebar: oklch(0.972 0.005 252);
-  --sidebar-foreground: oklch(0.17 0.02 260);
-  --sidebar-border: oklch(0.89 0.008 255);
-  --sidebar-accent: oklch(0.93 0.025 85);
-  --sidebar-accent-foreground: oklch(0.17 0.02 260);
-  --radius: 6px;
-  --radius-panel: 10px;
+  --bg: oklch(0.985 0.004 250);
+  --bg-rail: oklch(0.965 0.006 250);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.97 0.005 250);
+  --line: oklch(0.88 0.01 255);
+  --line-soft: oklch(0.92 0.008 255);
+  --text: oklch(0.2 0.02 262);
+  --text-2: oklch(0.42 0.02 262);
+  --text-3: oklch(0.56 0.018 262);
+  --accent: oklch(0.66 0.13 75);
+  --accent-ink: oklch(0.99 0.01 85);
+  --accent-soft: oklch(0.66 0.13 75 / 0.12);
+  --accent-glow: 0 0 0 3px oklch(0.66 0.13 75 / 0.2);
+  --indigo: oklch(0.5 0.12 275);
+  --ok: oklch(0.55 0.11 155);
+  --warn: oklch(0.62 0.12 70);
+  --danger: oklch(0.55 0.16 25);
+  --shadow-pop: 0 12px 32px oklch(0.3 0.02 262 / 0.12);
+
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--text-2);
+  --accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--accent-ink);
+  --success: var(--ok);
+  --warning: var(--warn);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--accent);
+  --sidebar: var(--bg-rail);
+  --sidebar-foreground: var(--text);
+  --sidebar-border: var(--line-soft);
+  --sidebar-accent: var(--surface);
+  --sidebar-accent-foreground: var(--text);
   color-scheme: light;
 }
 
-/* Dark theme (primary identity): deep blue-black ink, stepped surfaces, starlight warm gold accent. */
+/* Normative dark theme tokens + shadcn semantic aliases. */
 .dark,
+:root[data-theme='dark'],
 [data-theme='dark'] {
-  --background: oklch(0.17 0.02 260);
-  --foreground: oklch(0.94 0.01 85);
-  --card: oklch(0.205 0.02 260);
-  --card-foreground: oklch(0.94 0.01 85);
-  --popover: oklch(0.225 0.02 260);
-  --popover-foreground: oklch(0.94 0.01 85);
-  --primary: oklch(0.83 0.12 85);
-  --primary-foreground: oklch(0.17 0.02 260);
-  --secondary: oklch(0.26 0.03 260);
-  --secondary-foreground: oklch(0.86 0.02 255);
-  --muted: oklch(0.23 0.018 260);
-  --muted-foreground: oklch(0.68 0.018 255);
-  --accent: oklch(0.27 0.025 260);
-  --accent-foreground: oklch(0.94 0.01 85);
-  --destructive: oklch(0.62 0.15 25);
-  --destructive-foreground: oklch(0.17 0.02 260);
-  --success: oklch(0.68 0.1 155);
-  --warning: oklch(0.76 0.1 75);
-  --border: oklch(0.29 0.02 260);
-  --input: oklch(0.29 0.02 260);
-  --ring: oklch(0.83 0.12 85);
-  --sidebar: oklch(0.155 0.02 260);
-  --sidebar-foreground: oklch(0.94 0.01 85);
-  --sidebar-border: oklch(0.27 0.02 260);
-  --sidebar-accent: oklch(0.24 0.025 260);
-  --sidebar-accent-foreground: oklch(0.94 0.01 85);
+  --bg: oklch(0.165 0.018 262);
+  --bg-rail: oklch(0.185 0.02 262);
+  --surface: oklch(0.205 0.02 262);
+  --surface-2: oklch(0.235 0.022 262);
+  --line: oklch(0.3 0.02 262);
+  --line-soft: oklch(0.26 0.018 262);
+  --text: oklch(0.95 0.008 85);
+  --text-2: oklch(0.76 0.012 262);
+  --text-3: oklch(0.6 0.014 262);
+  --accent: oklch(0.83 0.12 85);
+  --accent-ink: oklch(0.22 0.03 85);
+  --accent-soft: oklch(0.83 0.12 85 / 0.14);
+  --accent-glow: 0 0 0 3px oklch(0.83 0.12 85 / 0.18), 0 0 12px oklch(0.83 0.12 85 / 0.35);
+  --indigo: oklch(0.72 0.09 275);
+  --ok: oklch(0.74 0.09 155);
+  --warn: oklch(0.8 0.1 75);
+  --danger: oklch(0.68 0.13 25);
+  --shadow-pop: 0 12px 32px oklch(0.08 0.02 262 / 0.5);
+
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--text-2);
+  --accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--accent-ink);
+  --success: var(--ok);
+  --warning: var(--warn);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--accent);
+  --sidebar: var(--bg-rail);
+  --sidebar-foreground: var(--text);
+  --sidebar-border: var(--line-soft);
+  --sidebar-accent: var(--surface);
+  --sidebar-accent-foreground: var(--text);
   color-scheme: dark;
 }
 
 @layer base {
   * {
-    border-color: var(--border);
+    box-sizing: border-box;
+    border-color: var(--line);
   }
 
   body {
-    background-color: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.5;
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 var(--font);
     -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-    box-shadow:
-      0 0 0 2px var(--ring),
-      0 0 10px color-mix(in oklch, var(--ring) 28%, transparent);
+    outline: none;
+    box-shadow: var(--accent-glow);
+    border-radius: var(--r-ctl);
   }
 }
 
-/* Tabular numerals for versions, counts, sizes, timestamps; monospace for ids and hashes. */
-.t-tabular {
+/* Tabular numerals & monospace helpers. */
+.t-tabular,
+.ts-num {
   font-variant-numeric: tabular-nums;
 }
 
-.t-mono {
-  font-family: var(--font-mono);
+.t-mono,
+.ts-mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-3);
   font-variant-numeric: tabular-nums;
+}
+
+.ts-muted {
+  color: var(--text-2);
+}
+
+.ts-faint {
+  color: var(--text-3);
+}
+
+/* Shared normative controls. */
+.ts-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 36px;
+  padding: 0 var(--s4);
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease-out),
+    border-color var(--t-fast);
+  white-space: nowrap;
+}
+.ts-btn:hover {
+  background: var(--surface-2);
+}
+.ts-btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.ts-btn-primary:hover {
+  background: color-mix(in oklch, var(--accent) 90%, white);
+}
+.ts-btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+}
+.ts-btn-sm {
+  height: 30px;
+  padding: 0 var(--s3);
+  font-size: 13px;
+}
+.ts-btn-block {
+  width: 100%;
+  justify-content: center;
+  height: 40px;
+}
+.ts-field {
+  display: grid;
+  gap: var(--s2);
+}
+.ts-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.ts-input {
+  height: 40px;
+  padding: 0 var(--s3);
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  transition: border-color var(--t-fast);
+}
+.ts-input::placeholder {
+  color: var(--text-3);
+}
+.ts-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--accent-glow);
+}
+.ts-kbd {
+  font: 11px var(--mono);
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text-3);
+}
+.ts-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  border: 1px solid var(--line-soft);
+  color: var(--text-2);
+}
+.ts-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+  flex: none;
+}
+.ts-dot-ok {
+  background: var(--ok);
+}
+.ts-dot-warn {
+  background: var(--warn);
+}
+.ts-dot-danger {
+  background: var(--danger);
+}
+.ts-dot-acc {
+  background: var(--accent);
+  box-shadow: var(--accent-glow);
+}
+.ts-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 13px;
+  flex: none;
+}
+.ts-avatar-round {
+  border-radius: 50%;
+}
+
+/* App shell: 248px fixed rail + main column. */
+.ts-app {
+  display: grid;
+  grid-template-columns: var(--rail-w) 1fr;
+  min-height: 100vh;
+}
+.ts-rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-rail);
+  border-right: 1px solid var(--line-soft);
+}
+.ts-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  height: var(--header-h);
+  padding: 0 var(--s5);
+  border-bottom: 1px solid var(--line-soft);
+}
+.ts-brand b {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.ts-tenant-switch {
+  margin: var(--s4) var(--s3) var(--s2);
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.ts-tenant-switch .ts-meta {
+  display: grid;
+  line-height: 1.25;
+  min-width: 0;
+}
+.ts-tenant-switch .ts-meta small {
+  color: var(--text-3);
+  font-size: 12px;
+}
+.ts-rail-sec {
+  padding: var(--s4) var(--s3) var(--s1);
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* Connected-points path tree. */
+.ts-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--s3);
+}
+.ts-tree li {
+  position: relative;
+}
+.ts-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--s2) 0 30px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: transparent;
+  color: var(--text-2);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+.ts-node:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.ts-node::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  border: 1px solid var(--text-3);
+  background: var(--bg-rail);
+  z-index: 1;
+}
+.ts-tree .ts-sub {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--s5);
+  position: relative;
+}
+.ts-tree .ts-sub::before {
+  content: '';
+  position: absolute;
+  left: 14.5px;
+  top: -10px;
+  bottom: 16px;
+  width: 1px;
+  background: var(--line);
+}
+.ts-node.ts-on-path::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.ts-node.ts-active {
+  color: var(--text);
+  background: var(--surface);
+}
+.ts-node.ts-active::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: var(--accent-glow);
+}
+.ts-sub.ts-lit::before {
+  background:
+    linear-gradient(var(--accent), var(--accent)) no-repeat top / 1px var(--lit, 50%),
+    var(--line);
+}
+.ts-node .ts-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ts-rail-nav {
+  margin-top: auto;
+  padding: var(--s3);
+  border-top: 1px solid var(--line-soft);
+  display: grid;
+  gap: 2px;
+}
+.ts-rail-nav a,
+.ts-rail-nav button {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  height: 32px;
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: transparent;
+  color: var(--text-2);
+  text-decoration: none;
+  cursor: pointer;
+}
+.ts-rail-nav a:hover,
+.ts-rail-nav button:hover,
+.ts-rail-nav a[aria-current='page'] {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Sticky 56px header & connected-point breadcrumb. */
+.ts-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ts-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: 0 var(--s8);
+  background: color-mix(in oklch, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(1.2);
+  border-bottom: 1px solid var(--line-soft);
+}
+.ts-crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: 13px;
+  color: var(--text-3);
+  min-width: 0;
+}
+.ts-crumbs .ts-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: inherit;
+  text-decoration: none;
+}
+.ts-crumbs .ts-link {
+  width: 16px;
+  height: 1px;
+  background: var(--line);
+}
+.ts-crumbs .ts-seg-cur {
+  color: var(--text);
+}
+.ts-crumbs .ts-seg-cur .ts-dot {
+  background: var(--accent);
+  box-shadow: var(--accent-glow);
+}
+.ts-search {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 280px;
+  height: 34px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-ctl);
+  color: var(--text-3);
+  background: var(--surface);
+  cursor: pointer;
+}
+.ts-search span {
+  flex: 1;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ts-icon-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-ctl);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.ts-icon-btn:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Content column: 1180px max-width, 32px padding, 32px section gap. */
+.ts-page {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--s8) var(--s8) var(--s16);
+  display: grid;
+  gap: var(--s8);
+}
+.ts-page-head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s6);
+}
+.ts-page-head h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ts-page-head p {
+  margin: var(--s1) 0 0;
+  color: var(--text-2);
+}
+.ts-page-head .ts-actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--s2);
+}
+
+/* Stat strip, grid, project cards, activity timeline. */
+.ts-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.ts-stat {
+  padding: var(--s5) var(--s6);
+  display: grid;
+  gap: var(--s1);
+}
+.ts-stat + .ts-stat {
+  border-left: 1px solid var(--line-soft);
+}
+.ts-stat .ts-k {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ts-stat .ts-v {
+  font-size: 24px;
+  font-weight: 600;
+}
+.ts-stat .ts-d {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.ts-sec-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0 0 var(--s4);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ts-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: var(--s6);
+  align-items: start;
+}
+.ts-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s4);
+}
+.ts-card {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  padding: var(--s5);
+  display: grid;
+  gap: var(--s4);
+  transition: border-color var(--t-med) var(--ease-out);
+}
+.ts-card:hover {
+  border-color: var(--line);
+}
+.ts-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.ts-card-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ts-card-head .ts-tag {
+  margin-left: auto;
+}
+.ts-proj {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  margin: 0 calc(-1 * var(--s3));
+  border-radius: var(--r-ctl);
+}
+.ts-proj:hover {
+  background: var(--surface-2);
+}
+.ts-proj .ts-name {
+  display: grid;
+  line-height: 1.3;
+}
+.ts-proj .ts-name small {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ts-card-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line-soft);
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ts-panel {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  padding: var(--s5);
+}
+.ts-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+.ts-timeline::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--line);
+}
+.ts-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7px 1fr;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+}
+.ts-timeline li .ts-dot {
+  margin-top: 7px;
+  width: 7px;
+  height: 7px;
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--bg);
+}
+.ts-timeline .ts-t {
+  font-size: 13px;
+}
+.ts-timeline .ts-when {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* Project tabs, map panel, delivery pipeline. */
+.ts-tabs {
+  display: flex;
+  gap: var(--s1);
+  border-bottom: 1px solid var(--line-soft);
+  margin-top: calc(-1 * var(--s4));
+}
+.ts-tab {
+  position: relative;
+  padding: var(--s3) var(--s3);
+  color: var(--text-2);
+  cursor: pointer;
+  font-size: 13px;
+  text-decoration: none;
+}
+.ts-tab-on {
+  color: var(--text);
+}
+.ts-tab-on::after {
+  content: '';
+  position: absolute;
+  left: var(--s3);
+  right: var(--s3);
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.ts-map {
+  position: relative;
+  height: 520px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-panel);
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      color-mix(in oklch, var(--accent) 6%, transparent),
+      transparent 55%
+    ),
+    var(--surface);
+  overflow: hidden;
+}
+.ts-map-legend {
+  position: absolute;
+  left: var(--s4);
+  bottom: var(--s4);
+  display: flex;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  background: color-mix(in oklch, var(--bg) 80%, transparent);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-ctl);
+  font-size: 12px;
+  color: var(--text-2);
+}
+.ts-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ts-map-tools {
+  position: absolute;
+  right: var(--s4);
+  top: var(--s4);
+  display: flex;
+  gap: var(--s1);
+  padding: var(--s1);
+  background: color-mix(in oklch, var(--bg) 80%, transparent);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-ctl);
+}
+.ts-agent-card {
+  position: absolute;
+  right: var(--s4);
+  bottom: var(--s4);
+  width: 260px;
+  padding: var(--s3) var(--s4);
+  background: color-mix(in oklch, var(--bg) 85%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  font-size: 12px;
+  display: grid;
+  gap: var(--s2);
+}
+.ts-pipeline {
+  display: grid;
+  gap: 0;
+}
+.ts-pipe {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  gap: var(--s3);
+  align-items: start;
+  padding: var(--s3) 0;
+  position: relative;
+}
+.ts-pipe + .ts-pipe::before {
+  content: '';
+  position: absolute;
+  left: 6.5px;
+  top: -12px;
+  height: 24px;
+  width: 1px;
+  background: var(--line);
+}
+.ts-pipe .ts-pt {
+  margin-top: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+}
+.ts-pipe .ts-pt i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+.ts-pipe-live .ts-pt {
+  border-color: var(--accent);
+}
+.ts-pipe-live .ts-pt i {
+  background: var(--accent);
+  box-shadow: var(--accent-glow);
+}
+.ts-pipe .ts-title {
+  font-weight: 500;
+}
+.ts-pipe .ts-sub {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* Split sign-in layout. */
+.ts-auth {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100vh;
+}
+.ts-auth-art {
+  position: relative;
+  border-right: 1px solid var(--line-soft);
+  background: var(--bg-rail);
+  overflow: hidden;
+}
+.ts-auth-art .ts-brand-lg {
+  position: absolute;
+  left: var(--s12);
+  top: var(--s10);
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-weight: 600;
+  font-size: 16px;
+  z-index: 1;
+}
+.ts-auth-form {
+  display: grid;
+  place-items: center;
+  padding: var(--s10);
+}
+.ts-auth-card {
+  width: 100%;
+  max-width: 380px;
+  display: grid;
+  gap: var(--s6);
+}
+.ts-auth-card h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+.ts-auth-card .ts-sub {
+  margin: var(--s2) 0 0;
+  color: var(--text-2);
+}
+
+/* Editor shell, inspector sections, and connected event chain. */
+.ts-ed {
+  display: grid;
+  grid-template-rows: 48px 1fr;
+  height: 100vh;
+}
+.ts-ed-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: 0 var(--s4);
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg-rail);
+}
+.ts-ed-body {
+  display: grid;
+  grid-template-columns: 264px 1fr 320px;
+  min-height: 0;
+}
+.ts-canvas-wrap {
+  position: relative;
+  min-width: 0;
+  background:
+    radial-gradient(circle, var(--line-soft) 1px, transparent 1.2px) 0 0 / 8px 8px,
+    var(--bg);
+  overflow: auto;
+}
+.ts-insp {
+  padding: var(--s4);
+  display: grid;
+  gap: var(--s5);
+}
+.ts-insp-sec {
+  display: grid;
+  gap: var(--s3);
+}
+.ts-insp-sec h4 {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+  font-weight: 500;
+}
+.ts-kv {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: var(--s2) var(--s3);
+  align-items: center;
+  font-size: 13px;
+}
+.ts-chain {
+  display: grid;
+  gap: 0;
+}
+.ts-step {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  gap: var(--s3);
+  align-items: center;
+  padding: 6px 0;
+  position: relative;
+  font-size: 13px;
+}
+.ts-step + .ts-step::before {
+  content: '';
+  position: absolute;
+  left: 5.5px;
+  top: -8px;
+  height: 16px;
+  width: 1px;
+  background: var(--line);
+}
+.ts-step .ts-pt {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--indigo);
+  background: var(--bg-rail);
+}
+.ts-step-acc .ts-pt {
+  border-color: var(--accent);
+}
+.ts-step .ts-card-s {
+  padding: 6px var(--s3);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+}
+.ts-step .ts-card-s .ts-mono {
+  margin-left: auto;
 }
 
 /* Honor reduced-motion preference: zero movement, instant state transitions. */
