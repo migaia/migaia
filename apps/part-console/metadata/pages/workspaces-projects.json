@@ -35,7 +35,8 @@
         "bind": {
           "project": { "$route": "project" },
           "locale": { "store": "session", "select": "locale" },
-          "theme": { "store": "session", "select": "theme" }
+          "theme": { "store": "session", "select": "theme" },
+          "graph": { "resource": "catalog.projectMap", "select": "data" }
         }
       },
       {

@@ -31,6 +31,7 @@ const WHITELIST: readonly IRoute[] = [
   { methods: ['PUT', 'GET'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'assets', ':h'] },
   { methods: ['GET', 'PUT'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'tree'] },
   { methods: ['GET'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'tree', 'blobs', ':h'] },
+  { methods: ['GET'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'map'] },
   { methods: ['POST'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'copy'] },
   { methods: ['GET', 'POST'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'builds'] },
   { methods: ['PUT'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'env', ':e'] },

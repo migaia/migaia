@@ -26,6 +26,7 @@ import {
   fetchBuilds as op_catalog_builds,
   fetchOutbox as op_catalog_outbox,
   fetchAudit as op_catalog_audit,
+  fetchProjectMap as op_catalog_projectMap,
   runCatalogMutation as op_catalog_mutate
 } from '../../metadata/resources/catalog.ts'
 import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
@@ -82,6 +83,9 @@ export const read_catalog_outbox = new ResourceRead('catalog.outbox', (opCtx) =>
 export const read_catalog_audit = new ResourceRead('catalog.audit', (opCtx) =>
   callReadOp(op_catalog_audit, opCtx)
 )
+export const read_catalog_projectMap = new ResourceRead('catalog.projectMap', (opCtx) =>
+  callReadOp(op_catalog_projectMap, opCtx)
+)
 export const resource_catalog = {
   me: () => callReadOp(op_catalog_me, createOpContext()),
   workspaces: () => callReadOp(op_catalog_workspaces, createOpContext()),
@@ -92,6 +96,7 @@ export const resource_catalog = {
   builds: () => callReadOp(op_catalog_builds, createOpContext()),
   outbox: () => callReadOp(op_catalog_outbox, createOpContext()),
   audit: () => callReadOp(op_catalog_audit, createOpContext()),
+  projectMap: () => callReadOp(op_catalog_projectMap, createOpContext()),
   mutate: async (args?: unknown) => {
     const result = await runResourceWrite(
       [
@@ -103,7 +108,8 @@ export const resource_catalog = {
         read_catalog_materials,
         read_catalog_builds,
         read_catalog_outbox,
-        read_catalog_audit
+        read_catalog_audit,
+        read_catalog_projectMap
       ],
       op_catalog_mutate,
       args
@@ -117,6 +123,7 @@ export const resource_catalog = {
     void read_catalog_builds.refetch()
     void read_catalog_outbox.refetch()
     void read_catalog_audit.refetch()
+    void read_catalog_projectMap.refetch()
     return result
   },
   abort: async () => {
@@ -129,6 +136,7 @@ export const resource_catalog = {
     read_catalog_builds.abort()
     read_catalog_outbox.abort()
     read_catalog_audit.abort()
+    read_catalog_projectMap.abort()
   }
 }
 

@@ -200,6 +200,34 @@ export async function fetchAudit(params?: {
   )
 }
 
+/** Fetches the server-side cached project metadata graph (`GET /t/:t/w/:w/p/:p/map`). */
+export async function fetchProjectMap(params?: {
+  readonly tenant?: string
+  readonly workspace?: string
+  readonly project?: string
+}): Promise<unknown> {
+  /** Fallback route coordinates. */
+  const coords = routeCoords()
+  /** Resolved tenant, workspace, and project ids. */
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  const project = params?.project || coords.project || ''
+  if (tenant === '' || workspace === '' || project === '') return undefined
+  /** Response returned by the catalog project map endpoint. */
+  const res = await fetch(
+    `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/map`,
+    { method: 'GET', headers: { accept: 'application/json' } }
+  )
+  if (!res.ok) return undefined
+  /** Decoded map JSON containing `{ nodes, edges, overlay }`. */
+  const body = (await res.json().catch(() => undefined)) as
+    | { readonly nodes?: readonly unknown[]; readonly edges?: readonly unknown[] }
+    | undefined
+  if (body === undefined || !Array.isArray(body.nodes) || !Array.isArray(body.edges))
+    return undefined
+  return { nodes: body.nodes, edges: body.edges }
+}
+
 /** Executes any catalog mutation command through `/api`. */
 export function runCatalogMutation(args: {
   readonly path: string
@@ -219,6 +247,7 @@ export default defineResource({
     builds: 'fetchBuilds',
     outbox: 'fetchOutbox',
     audit: 'fetchAudit',
+    projectMap: 'fetchProjectMap',
     mutate: 'runCatalogMutation'
   },
   reads: [
@@ -230,7 +259,8 @@ export default defineResource({
     'materials',
     'builds',
     'outbox',
-    'audit'
+    'audit',
+    'projectMap'
   ],
   invalidates: {
     mutate: [
@@ -242,7 +272,8 @@ export default defineResource({
       'materials',
       'builds',
       'outbox',
-      'audit'
+      'audit',
+      'projectMap'
     ]
   }
 })

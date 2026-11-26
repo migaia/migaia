@@ -3,6 +3,7 @@ import { ConsoleProjectMap as Part_console_project_map } from '../../../metadata
 import {
   store_session,
   type IState_session,
+  read_catalog_projectMap,
   run_console_action,
   useStore_forms,
   i18n,
@@ -16,8 +17,8 @@ import {
 } from '../wiring.ts'
 import {
   useSelect,
-  useT,
   useResourceSelect,
+  useT,
   useFormScope,
   useBuiltinFieldHandle,
   useFormModel,
@@ -25,6 +26,7 @@ import {
   FormScopeContext,
   useStoreInstance
 } from '@migaia/part-plugin-react/runtime'
+import { type ISnapshot } from '@migaia/part-runtime'
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 import { memo, useRef, useCallback, useEffect } from 'react'
 import { WorkbenchCommandBar as Part_studio_command_bar } from '@migaia/part-plugin-studio/parts/command-bar'
@@ -33,7 +35,6 @@ import { reportAppError } from '@migaia/part-runtime/shell'
 import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
-import { type ISnapshot } from '@migaia/part-runtime'
 import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { ShadcnFieldError as Part_shadcn_field_error } from '@migaia/part-plugin-shadcn/parts/field-error'
@@ -44,6 +45,7 @@ import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/cons
 
 const sel_session_locale = (s: IState_session) => s.locale
 const sel_session_theme = (s: IState_session) => s.theme
+const sel_res_data = (s: ISnapshot<any>) => s.data
 const sel_session_statusMessage = (s: IState_session) => s.statusMessage
 const sel_session_stackDirection = (s: IState_session) => s.stackDirection
 const sel_res_status = (s: ISnapshot<any>) => s.status
@@ -58,7 +60,6 @@ const sel_forms_copySourceProject = (s: IState_forms) => s.copySourceProject
 const sel_forms_copyTargetProject = (s: IState_forms) => s.copyTargetProject
 const sel_forms_copyTargetTitle = (s: IState_forms) => s.copyTargetTitle
 const sel_session_viewMode = (s: IState_session) => s.viewMode
-const sel_res_data = (s: ISnapshot<any>) => s.data
 const sel_session_userId = (s: IState_session) => s.userId
 const sel_session_displayName = (s: IState_session) => s.displayName
 const sel_session_email = (s: IState_session) => s.email
@@ -67,8 +68,9 @@ const sel_session_email = (s: IState_session) => s.email
 const Node_wp_project_map = memo(function Node_wp_project_map() {
   const locale = useSelect(store_session, sel_session_locale)
   const theme = useSelect(store_session, sel_session_theme)
+  const graph = useResourceSelect(read_catalog_projectMap, sel_res_data)
   const project = useRouteParam('project')
-  return <Part_console_project_map locale={locale} theme={theme} project={project} />
+  return <Part_console_project_map locale={locale} theme={theme} graph={graph} project={project} />
 })
 
 /** Node "wp-command-bar" · part studio:command-bar · pages/workspaces-projects.json */

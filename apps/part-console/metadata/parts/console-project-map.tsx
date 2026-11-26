@@ -51,8 +51,11 @@ export default definePart({
 export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
   /** Active locale for panel heading. */
   const locale = props.locale === 'en' ? 'en' : 'zh'
-  /** Active graph data (server-provided or baseline constellation). */
-  const graph = props.graph ?? defaultProjectGraph(props.project ?? 'app')
+  /** Active graph data (server-provided when non-empty, else baseline constellation). */
+  const graph =
+    props.graph !== undefined && Array.isArray(props.graph.nodes) && props.graph.nodes.length > 0
+      ? props.graph
+      : defaultProjectGraph(props.project ?? 'app')
   /** Theme mode passed to `GraphicsGraphMap`. */
   const mapTheme = props.theme === 'light' ? 'light' : 'dark'
 
