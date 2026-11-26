@@ -10,12 +10,12 @@ PART_APP_CLIENT=<console app client credential> bun src/main.ts serve --service 
 
 - The app client credential comes from the catalog's `app-client create --app console` and is given by exactly one of `PART_APP_CLIENT` or `--app-client-file <file>`. With neither, both, no `--service` or an unknown argument the usage is printed and the exit code is 2. The credential stays in process memory: it is never logged or sent to the page.
 - A successful start prints one `{ "url": … }` line. The port comes from `--port`; 5176 is not hard-coded.
-- Start the catalog with `--app-origin console=<console origin>`. In development mode the catalog also takes `--dev`, and the console with `--dev` adds the outbox page `/#/dev/outbox`.
+- Start the catalog with `--app-origin console=<console origin>`. In development mode the catalog also takes `--dev`, and the console with `--dev` adds the outbox page `/dev/outbox`.
 
 ## Pages
 
-- Routes are hash routes and the server answers `/` only. Mail links are route addresses (`/#/invite/<token>`, `/#/reset/<token>`, `/#/email/<token>`), so tokens never reach a server in a request.
-- Opening a page that needs a session without one goes to `/#/login?next=<path>` and back after sign-in. Login, sign-up, forgot password and the three mail-link pages need no session and show no header.
+- Routes use History SPA routing and the server returns the page shell for frontend routes. Mail links are clean route addresses (`/invite/<token>`, `/reset/<token>`, `/email/<token>`).
+- Opening a page that needs a session without one goes to `/login?next=<path>` and back after sign-in. Login, sign-up, forgot password and the three mail-link pages need no session and show no header.
 - `/` is replaced by the default tenant `/t/<tenant>` once the account is read: the default tenant the user set on the profile page (`auth.me` omits it when none was set), else the last tenant used while still a member, else the personal tenant.
 - The workshop (`/t/<tenant>/w/<workspace>/p/<project>/<module>`) has ten fixed navigation items: overview, page management, materials, assets, data, releases, history, members and access, audit, settings. "Open page management" opens a blank tab inside the click, fetches a one-time entry link, then moves the tab to 5174.
 - Unknown routes show the "page not found" notice. Errors reported anywhere on the page appear as a toast.
