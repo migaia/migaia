@@ -95,6 +95,20 @@ const Node_wp_project_map = memo(function Node_wp_project_map() {
     },
     [store_forms]
   )
+  const genRef_openEditor = useRef(0)
+  const onOpenEditor = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_openEditor.current
+      try {
+        await run_console_action({ action: 'launch-editor' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_openEditor.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_openEditor.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   const tenant = useRouteParam('tenant')
   const workspace = useRouteParam('workspace')
   const project = useRouteParam('project')
@@ -111,6 +125,7 @@ const Node_wp_project_map = memo(function Node_wp_project_map() {
       onCopyTargetChange={onCopyTargetChange}
       onCopyTitleChange={onCopyTitleChange}
       onCopyProject={onCopyProject}
+      onOpenEditor={onOpenEditor}
       tenant={tenant}
       workspace={workspace}
       project={project}

@@ -723,7 +723,10 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
       .toBe('mark-triggered')
 
     /** Turn off Select mode so the click reaches the live preview button directly. */
-    await page.getByRole('switch').first().click()
+    await page
+      .locator('[data-testid="seg-mode"]')
+      .getByRole('button', { name: /^(拖放|Drag)$/ })
+      .click()
     await page
       .locator('[data-testid="drop-overlay"]')
       .waitFor({ state: 'detached', timeout: 5_000 })

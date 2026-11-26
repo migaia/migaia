@@ -9,7 +9,7 @@ import { navigateTo } from './preferences.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Active project tab identifier. */
-export type ConsoleProjectTabId = 'map' | 'materials' | 'data' | 'history' | 'builds' | 'assets'
+export type IConsoleProjectTabId = 'map' | 'materials' | 'data' | 'history' | 'builds' | 'assets'
 
 /** Props accepted by `ConsoleProjectTabs`. */
 export type IConsoleProjectTabsProps = {
@@ -17,7 +17,7 @@ export type IConsoleProjectTabsProps = {
   readonly workspace: string
   readonly project: string
   readonly locale: string
-  readonly activeTab: ConsoleProjectTabId
+  readonly activeTab: IConsoleProjectTabId
 }
 
 /** Normative horizontal project tab bar with SPA navigation and `role="tablist"`. */
@@ -26,7 +26,7 @@ export function ConsoleProjectTabs(props: IConsoleProjectTabsProps): ReactElemen
   /** Encoded project route prefix. */
   const pPrefix = `/t/${encodeURIComponent(props.tenant)}/w/${encodeURIComponent(props.workspace)}/p/${encodeURIComponent(props.project)}`
   /** Ordered project-scoped tabs. */
-  const tabs: readonly { readonly id: ConsoleProjectTabId; readonly label: string; readonly path: string }[] =
+  const tabs: readonly { readonly id: IConsoleProjectTabId; readonly label: string; readonly path: string }[] =
     [
       { id: 'map', label: tConsole(props.locale, 'project.tabMap'), path: pPrefix },
       {

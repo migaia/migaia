@@ -19,6 +19,9 @@ import { tConsole } from '../messages/console.ts'
 type IConsoleTenantSettingsViewProps = {
   readonly tenant?: string
   readonly locale?: string
+  readonly displayName?: string
+  readonly email?: string
+  readonly me?: unknown
   readonly newTenantName?: string
   readonly renameTenantName?: string
   readonly onNewTenantNameChange?: (value: string) => void
@@ -26,6 +29,40 @@ type IConsoleTenantSettingsViewProps = {
   readonly onCreateTenant?: () => void
   readonly onRenameTenant?: () => void
 } & IRootProps
+
+/** Resolves the current tenant's display name to prefill Tenant Settings (R8). */
+function resolveSettingsTenantName(props: IConsoleTenantSettingsViewProps, locale: string): string {
+  const tenantId = props.tenant ?? ''
+  const root = props.me as
+    | {
+        readonly output?: {
+          readonly user?: { readonly displayName?: string; readonly email?: string }
+          readonly tenants?: readonly Record<string, unknown>[]
+        }
+        readonly user?: { readonly displayName?: string; readonly email?: string }
+        readonly tenants?: readonly Record<string, unknown>[]
+      }
+    | undefined
+  const tenants = root?.output?.tenants ?? root?.tenants ?? []
+  const user = root?.output?.user ?? root?.user
+  const userName = (props.displayName || user?.displayName || props.email || user?.email || '').trim()
+  for (const item of tenants) {
+    if (item.id !== tenantId) continue
+    const rawName = typeof item.name === 'string' ? item.name.trim() : ''
+    if (rawName === 'Demo' || tenantId === 'demo') return tConsole(locale, 'tenant.demoLabel')
+    if (
+      rawName !== '' &&
+      rawName !== tenantId &&
+      (item.kind === 'team' || (!rawName.endsWith(' 的空间') && !rawName.endsWith("'s space")))
+    ) {
+      return rawName
+    }
+  }
+  if (userName !== '') {
+    return tConsole(locale, 'tenant.personalWorkspace').replace('{name}', userName)
+  }
+  return ''
+}
 
 /** Submits the General / Rename Tenant section cleanly. */
 function submitRenameForm(
@@ -52,6 +89,9 @@ export default definePart({
   props: {
     tenant: 'string',
     locale: 'string',
+    displayName: 'string',
+    email: 'string',
+    me: 'object',
     newTenantName: 'string',
     renameTenantName: 'string'
   },
@@ -70,6 +110,13 @@ export function ConsoleTenantSettingsView(props: IConsoleTenantSettingsViewProps
   const locale = props.locale === 'en' ? 'en' : 'zh'
   /** Active tenant slug. */
   const tenant = props.tenant ?? ''
+  /** Resolved current tenant name used to prefill the General input (R8). */
+  const resolvedTenantName = resolveSettingsTenantName(props, locale)
+  /** Effective display value for the tenant name input. */
+  const effectiveTenantName =
+    props.renameTenantName !== undefined && props.renameTenantName !== ''
+      ? props.renameTenantName
+      : resolvedTenantName
   /** Whether the destructive danger-zone confirmation dialog is open. */
   const [dangerOpen, setDangerOpen] = useState(false)
 
@@ -95,7 +142,7 @@ export function ConsoleTenantSettingsView(props: IConsoleTenantSettingsViewProps
                 type="text"
                 className="ts-input"
                 placeholder={tConsole(locale, 'settings.tenantNameExample')}
-                value={props.renameTenantName ?? ''}
+                value={effectiveTenantName}
                 onChange={(e) => props.onRenameTenantNameChange?.(e.target.value)}
               />
             </TianshuFormField>

@@ -1,13 +1,12 @@
 /**
  * Normative Workspace Home view (`console-workspace-view`) for `/t/:tenant/w/:workspace`: displays
  * workspace title, single primary "New project" action opening a `TianshuDialog` matching the
- * reference "新建项目" screen (`TianshuFormField`, `TianshuPresetCards`, collapsed Advanced slug
- * disclosure, in-form `TianshuAlert`, hairline footer), and clickable project cards.
+ * reference "新建项目" screen (`TianshuFormField` with red inline validation, `TianshuPresetCards`,
+ * collapsed Advanced slug disclosure, hairline footer), and clickable project cards.
  */
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import {
-  TianshuAlert,
   TianshuDialog,
   TianshuEmptyState,
   TianshuFormField,
@@ -126,39 +125,49 @@ function updateProjectTitle(
   nextTitle: string,
   slugTouched: boolean,
   props: IConsoleWorkspaceViewProps,
-  setFormError: (msg: string) => void
+  setNameError: (msg: string) => void
 ): void {
-  setFormError('')
+  setNameError('')
   props.onProjectTitleChange?.(nextTitle)
   if (!slugTouched && nextTitle.trim() !== '') {
     props.onProjectIdChange?.(deriveProjectSlug(nextTitle))
   }
 }
 
-/** Validates and submits the create-project dialog form. */
+/** Validates and submits the create-project dialog form with inline red field errors + focus. */
 function submitProjectDialog(
   event: FormEvent<HTMLFormElement>,
   props: IConsoleWorkspaceViewProps,
   locale: string,
-  setFormError: (msg: string) => void,
+  setNameError: (msg: string) => void,
+  setSlugError: (msg: string) => void,
+  setAdvancedOpen: (open: boolean) => void,
   setCreating: (open: boolean) => void,
-  setSlugTouched: (touched: boolean) => void
+  setSlugTouched: (touched: boolean) => void,
+  nameInput: HTMLInputElement | null,
+  slugInput: HTMLInputElement | null
 ): void {
   event.preventDefault()
   const title = (props.newProjectTitle ?? '').trim()
   const slug = (props.newProjectId ?? '').trim() || (title !== '' ? deriveProjectSlug(title) : '')
   if (title === '') {
-    setFormError(tConsole(locale, 'project.nameRequired'))
+    setNameError(tConsole(locale, 'project.nameRequired'))
+    setSlugError('')
+    nameInput?.focus()
     return
   }
   if (!SLUG_PATTERN.test(slug)) {
-    setFormError(tConsole(locale, 'project.errInvalidSlug'))
+    setNameError('')
+    setSlugError(tConsole(locale, 'project.errInvalidSlug'))
+    setAdvancedOpen(true)
+    slugInput?.focus()
     return
   }
   if (slug !== (props.newProjectId ?? '').trim()) {
     props.onProjectIdChange?.(slug)
   }
-  setFormError('')
+  setNameError('')
+  setSlugError('')
   setCreating(false)
   setSlugTouched(false)
   props.onCreateProject?.()
@@ -188,42 +197,32 @@ export default definePart({
 
 /** Normative Workspace Home with reference Create Project dialog and clickable project cards. */
 export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
-  /** Active UI locale. */
   const locale = props.locale === 'en' ? 'en' : 'zh'
-  /** Active route coordinates. */
   const tenant = props.tenant ?? ''
   const workspace = props.workspace ?? ''
-  /** Human workspace title. */
   const workspaceTitle = resolveWorkspaceTitle(props.workspaces, workspace)
-  /** Normalized workspace projects. */
   const projects = parseWorkspaceProjects(props.projects)
-  /** Selectable preset cards. */
   const presetCards = buildPresetCards(props.presets, locale)
-  /** Create-project dialog open state. */
   const [creating, setCreating] = useState(false)
-  /** Whether the collapsed Advanced slug field is revealed. */
   const [advancedOpen, setAdvancedOpen] = useState(false)
-  /** Whether the user manually customized the project slug under Advanced. */
   const [slugTouched, setSlugTouched] = useState(false)
-  /** Dialog validation error shown in `TianshuAlert`. */
-  const [formError, setFormError] = useState('')
-  /** Active preset selection. */
+  const [nameError, setNameError] = useState('')
+  const [slugError, setSlugError] = useState('')
+  const nameInputRef = useRef<HTMLInputElement | null>(null)
+  const slugInputRef = useRef<HTMLInputElement | null>(null)
   const selectedPreset = props.newProjectPreset || presetCards[0]?.id || 'nova-zinc'
-  /** Encoded workspace route prefix. */
   const wPrefix = `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}`
-  /** Derived preview slug displayed in the Advanced disclosure line. */
   const previewSlug =
     (props.newProjectId ?? '').trim() ||
     ((props.newProjectTitle ?? '').trim() !== ''
       ? deriveProjectSlug(props.newProjectTitle ?? '')
       : 'project')
-  /** Whether the workspace has no projects yet. */
   const isEmpty = projects.length === 0
 
   return (
     <div
       {...(props.attrs as object)}
-      style={{ ...props.style, display: 'grid', gap: 'var(--s8)' }}
+      style={{ ...props.style, display: 'grid', gap: 'var(--s6)' }}
       data-testid="console-workspace-view"
     >
       <TianshuPageHead
@@ -235,7 +234,8 @@ export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
             className={creating || isEmpty ? 'ts-btn' : 'ts-btn ts-btn-primary'}
             data-testid="workspace-create-project-btn"
             onClick={() => {
-              setFormError('')
+              setNameError('')
+              setSlugError('')
               setAdvancedOpen(false)
               setCreating(true)
             }}
@@ -259,7 +259,8 @@ export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
                 type="button"
                 className={creating ? 'ts-btn' : 'ts-btn ts-btn-primary'}
                 onClick={() => {
-                  setFormError('')
+                  setNameError('')
+                  setSlugError('')
                   setAdvancedOpen(false)
                   setCreating(true)
                 }}
@@ -271,7 +272,6 @@ export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
         ) : (
           <div className="ts-cards">
             {projects.map((proj) => {
-              /** Project home path. */
               const pPath = `${wPrefix}/p/${encodeURIComponent(proj.id)}`
               return (
                 <TianshuProjectCard
@@ -303,7 +303,8 @@ export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
         description={tConsole(locale, 'dialog.createProjectDesc')}
         onClose={() => {
           setCreating(false)
-          setFormError('')
+          setNameError('')
+          setSlugError('')
         }}
         footer={
           <>
@@ -312,7 +313,8 @@ export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
               className="ts-btn ts-btn-ghost"
               onClick={() => {
                 setCreating(false)
-                setFormError('')
+                setNameError('')
+                setSlugError('')
               }}
             >
               {tConsole(locale, 'delivery.cancel')}
@@ -333,16 +335,36 @@ export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
           data-testid="create-project-dialog"
           style={{ display: 'grid', gap: 'var(--s5)' }}
           onSubmit={(e) =>
-            submitProjectDialog(e, props, locale, setFormError, setCreating, setSlugTouched)
+            submitProjectDialog(
+              e,
+              props,
+              locale,
+              setNameError,
+              setSlugError,
+              setAdvancedOpen,
+              setCreating,
+              setSlugTouched,
+              nameInputRef.current,
+              slugInputRef.current
+            )
           }
         >
-          <TianshuFormField label={tConsole(locale, 'project.nameLabel')}>
+          <TianshuFormField
+            label={tConsole(locale, 'project.nameLabel')}
+            htmlFor="create-proj-name"
+            error={nameError || undefined}
+            errorId="create-proj-name-error"
+          >
             <input
+              ref={nameInputRef}
+              id="create-proj-name"
               type="text"
               className="ts-input"
               placeholder={tConsole(locale, 'dialog.projectNameExample')}
               value={props.newProjectTitle ?? ''}
-              onChange={(e) => updateProjectTitle(e.target.value, slugTouched, props, setFormError)}
+              aria-invalid={nameError !== '' ? 'true' : undefined}
+              aria-describedby={nameError !== '' ? 'create-proj-name-error' : undefined}
+              onChange={(e) => updateProjectTitle(e.target.value, slugTouched, props, setNameError)}
             />
           </TianshuFormField>
 
@@ -367,25 +389,28 @@ export function ConsoleWorkspaceView(props: IConsoleWorkspaceViewProps) {
           </button>
 
           {advancedOpen ? (
-            <TianshuFormField label={tConsole(locale, 'project.slugLabel')}>
+            <TianshuFormField
+              label={tConsole(locale, 'project.slugLabel')}
+              htmlFor="create-proj-slug"
+              error={slugError || undefined}
+              errorId="create-proj-slug-error"
+            >
               <input
+                ref={slugInputRef}
+                id="create-proj-slug"
                 type="text"
                 className="ts-input ts-mono"
                 placeholder="orders-app"
                 value={props.newProjectId ?? ''}
+                aria-invalid={slugError !== '' ? 'true' : undefined}
+                aria-describedby={slugError !== '' ? 'create-proj-slug-error' : undefined}
                 onChange={(e) => {
                   setSlugTouched(true)
-                  setFormError('')
+                  setSlugError('')
                   props.onProjectIdChange?.(e.target.value)
                 }}
               />
             </TianshuFormField>
-          ) : null}
-
-          {formError !== '' ? (
-            <div data-testid="create-project-error">
-              <TianshuAlert lead={tConsole(locale, 'dialog.errorLead')} message={formError} />
-            </div>
           ) : null}
         </form>
       </TianshuDialog>

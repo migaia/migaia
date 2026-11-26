@@ -3,11 +3,11 @@ import { ConsoleTenantSettingsView as Part_console_tenant_settings_view } from '
 import {
   store_session,
   type IState_session,
+  read_catalog_me,
   useStore_forms,
   type IState_forms,
   i18n,
   run_console_action,
-  read_catalog_me,
   read_catalog_workspaces,
   read_catalog_projects,
   run_auth_action,
@@ -15,23 +15,23 @@ import {
   StoreContext_forms
 } from '../wiring.ts'
 import { useSelect, useResourceSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
+import { type ISnapshot } from '@migaia/part-runtime'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useCallback, useRef, useEffect, memo } from 'react'
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
-import { type ISnapshot } from '@migaia/part-runtime'
 
 const sel_session_locale = (s: IState_session) => s.locale
+const sel_session_displayName = (s: IState_session) => s.displayName
+const sel_session_email = (s: IState_session) => s.email
+const sel_res_data = (s: ISnapshot<any>) => s.data
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_forms_renameTenantName = (s: IState_forms) => s.renameTenantName
 const sel_session_activeWorkspace = (s: IState_session) => s.activeWorkspace
 const sel_session_activeProject = (s: IState_session) => s.activeProject
 const sel_session_userId = (s: IState_session) => s.userId
-const sel_session_displayName = (s: IState_session) => s.displayName
-const sel_session_email = (s: IState_session) => s.email
 const sel_session_theme = (s: IState_session) => s.theme
 const sel_session_statusMessage = (s: IState_session) => s.statusMessage
-const sel_res_data = (s: ISnapshot<any>) => s.data
 const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 
 /** Node "tenant-settings-view" · part console-tenant-settings-view · pages/tenant-settings.json */
@@ -44,6 +44,9 @@ const Node_tenant_settings_view = memo(function Node_tenant_settings_view() {
     }
   }, [])
   const locale = useSelect(store_session, sel_session_locale)
+  const displayName = useSelect(store_session, sel_session_displayName)
+  const email = useSelect(store_session, sel_session_email)
+  const me = useResourceSelect(read_catalog_me, sel_res_data)
   const store_forms = useStore_forms()
   const newTenantName = useSelect(store_forms, sel_forms_newTenantName)
   const renameTenantName = useSelect(store_forms, sel_forms_renameTenantName)
@@ -99,6 +102,9 @@ const Node_tenant_settings_view = memo(function Node_tenant_settings_view() {
   return (
     <Part_console_tenant_settings_view
       locale={locale}
+      displayName={displayName}
+      email={email}
+      me={me}
       newTenantName={newTenantName}
       renameTenantName={renameTenantName}
       onNewTenantNameChange={onNewTenantNameChange}

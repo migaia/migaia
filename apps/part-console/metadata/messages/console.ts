@@ -344,7 +344,21 @@ export const consoleMessages = {
     'profile.colKind': '类型',
     'profile.sessionTitle': '会话与退出',
     'profile.sessionDesc': '退出当前浏览器中的天枢控制台会话。',
-    'common.readOnlyNotice': '当前租户为只读演示空间，复制项目到你的个人空间后即可编辑。'
+    'common.readOnlyNotice': '当前租户为只读演示空间，复制项目到你的个人空间后即可编辑。',
+    'auth.errSignupPasswordShort': '密码至少需要 8 位字符',
+    'auth.errTokenRequired': '请输入令牌',
+    'tenant.readOnlyTag': '只读',
+    'tenant.demoLabel': 'Demo（示例）',
+    'tenant.exploreDemoBtn': '探索 Demo 示例项目',
+    'builds.emptyTitle': '还没有构建记录',
+    'builds.emptyDesc': '构建会将当前项目打包为可发布的产物，并部署到 dev 或 prod 环境。',
+    'builds.noBuildTooltip': '暂无可用构建，请先触发一次构建',
+    'builds.pageTitle': '构建',
+    'delivery.openDevApp': '打开应用',
+    'delivery.notDeployed': '尚未部署',
+    'delivery.noBuildsYet': '尚未构建',
+    'delivery.pointingTo': '指向 {build}',
+    'delivery.versionLabel': '当前版本'
   },
   en: {
     'app.title': 'Tianshu',
@@ -690,7 +704,21 @@ export const consoleMessages = {
     'profile.colKind': 'Kind',
     'profile.sessionTitle': 'Session & sign out',
     'profile.sessionDesc': 'Sign out of the Tianshu console in this browser.',
-    'common.readOnlyNotice': 'This Demo tenant is read-only. Copy any project into your personal tenant to edit.'
+    'common.readOnlyNotice': 'This Demo tenant is read-only. Copy any project into your personal tenant to edit.',
+    'auth.errSignupPasswordShort': 'Password must be at least 8 characters',
+    'auth.errTokenRequired': 'Token is required',
+    'tenant.readOnlyTag': 'Read-only',
+    'tenant.demoLabel': 'Demo',
+    'tenant.exploreDemoBtn': 'Explore the Demo projects',
+    'builds.emptyTitle': 'No builds yet',
+    'builds.emptyDesc': 'A build compiles your project into a deployable bundle for dev and prod environments.',
+    'builds.noBuildTooltip': 'No builds yet — run a build first',
+    'builds.pageTitle': 'Builds',
+    'delivery.openDevApp': 'Open app',
+    'delivery.notDeployed': 'Not deployed yet',
+    'delivery.noBuildsYet': 'Not built yet',
+    'delivery.pointingTo': 'Points to {build}',
+    'delivery.versionLabel': 'Current version'
   }
 } as const
 

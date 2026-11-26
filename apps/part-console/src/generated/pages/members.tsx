@@ -3,12 +3,12 @@ import { ConsoleMembersView as Part_console_members_view } from '../../../metada
 import {
   store_session,
   type IState_session,
+  read_catalog_me,
   read_catalog_members,
   useStore_forms,
   type IState_forms,
   i18n,
   run_console_action,
-  read_catalog_me,
   read_catalog_workspaces,
   read_catalog_projects,
   run_auth_action,
@@ -23,6 +23,8 @@ import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/cons
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 
 const sel_session_locale = (s: IState_session) => s.locale
+const sel_session_displayName = (s: IState_session) => s.displayName
+const sel_session_email = (s: IState_session) => s.email
 const sel_res_data = (s: ISnapshot<any>) => s.data
 const sel_res_status = (s: ISnapshot<any>) => s.status
 const sel_forms_inviteEmail = (s: IState_forms) => s.inviteEmail
@@ -30,8 +32,6 @@ const sel_forms_inviteRole = (s: IState_forms) => s.inviteRole
 const sel_session_activeWorkspace = (s: IState_session) => s.activeWorkspace
 const sel_session_activeProject = (s: IState_session) => s.activeProject
 const sel_session_userId = (s: IState_session) => s.userId
-const sel_session_displayName = (s: IState_session) => s.displayName
-const sel_session_email = (s: IState_session) => s.email
 const sel_session_theme = (s: IState_session) => s.theme
 const sel_session_statusMessage = (s: IState_session) => s.statusMessage
 const sel_session_errorMessage = (s: IState_session) => s.errorMessage
@@ -46,6 +46,9 @@ const Node_members_view = memo(function Node_members_view() {
     }
   }, [])
   const locale = useSelect(store_session, sel_session_locale)
+  const displayName = useSelect(store_session, sel_session_displayName)
+  const email = useSelect(store_session, sel_session_email)
+  const me = useResourceSelect(read_catalog_me, sel_res_data)
   const members = useResourceSelect(read_catalog_members, sel_res_data)
   const status = useResourceSelect(read_catalog_members, sel_res_status)
   const store_forms = useStore_forms()
@@ -88,6 +91,9 @@ const Node_members_view = memo(function Node_members_view() {
   return (
     <Part_console_members_view
       locale={locale}
+      displayName={displayName}
+      email={email}
+      me={me}
       members={members}
       status={status}
       inviteEmail={inviteEmail}

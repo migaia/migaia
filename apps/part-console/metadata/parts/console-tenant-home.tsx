@@ -1,16 +1,16 @@
 /**
  * Normative Tenant Home screen (`console-tenant-home`) built on shared `@migaia/part-plugin-shadcn`
  * components (`TianshuPageHead`, `TianshuStatStrip`, `TianshuProjectCard`,
- * `TianshuActivityTimeline`, `TianshuDialog`, `TianshuFormField`, `TianshuAlert`,
- * `TianshuEmptyState`): localized personal tenant name (never raw ID), non-repeating stat strip,
- * dialog-based workspace creation with auto-derived slug under collapsed "Advanced", whole-viewport
- * single primary button rule, and clickable workspace -> project cards.
+ * `TianshuActivityTimeline`, `TianshuDialog`, `TianshuFormField`, `TianshuEmptyState`):
+ * localized personal tenant name, Demo exploration entry in empty state, localized Recent Activity
+ * sentences + relative times (zero raw command names or ISO strings), dialog-based workspace
+ * creation with red inline field validation (`aria-invalid` + `aria-describedby` + focus), and
+ * clickable workspace -> project cards.
  */
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import {
   TianshuActivityTimeline,
-  TianshuAlert,
   TianshuDialog,
   TianshuEmptyState,
   TianshuFormField,
@@ -20,6 +20,7 @@ import {
   type ITianshuActivityItem,
   type ITianshuStatItem
 } from '@migaia/part-plugin-shadcn'
+import { formatAuditSentence, formatRelativeTime } from '../helpers/format.ts'
 import { navigateTo } from '../helpers/preferences.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -64,7 +65,6 @@ function deriveSlugFromTitle(title: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
   if (ascii.length >= 2) return ascii
-  /** Deterministic short hash suffix for non-ASCII titles (e.g. CJK names). */
   let hash = 0
   for (let i = 0; i < title.length; i += 1) {
     hash = (hash * 31 + title.charCodeAt(i)) >>> 0
@@ -72,15 +72,14 @@ function deriveSlugFromTitle(title: string): string {
   return `ws-${((hash % 9000) + 1000).toString(36)}`
 }
 
-/** Extracts localized human tenant name from `catalog.me` (never raw ID or wrong-locale default). */
-function resolveTenantDisplayName(
+/** Extracts localized human tenant name and optional Demo tenant id from `catalog.me`. */
+function parseTenantContext(
   meRaw: unknown,
   tenantId: string,
   displayName: string,
   email: string,
   locale: string
-): string {
-  /** Unwrapped response envelope. */
+): { readonly tenantName: string; readonly demoTenantId: string } {
   const root = meRaw as
     | {
         readonly output?: {
@@ -91,26 +90,36 @@ function resolveTenantDisplayName(
         readonly tenants?: readonly Record<string, unknown>[]
       }
     | undefined
-  /** Accessible tenant records. */
   const tenants = root?.output?.tenants ?? root?.tenants ?? []
   const user = root?.output?.user ?? root?.user
   const userName = (displayName || user?.displayName || email || user?.email || '').trim()
+  let demoTenantId = ''
+  let resolvedName = ''
   for (const item of tenants) {
-    if (item.id !== tenantId) continue
+    const id = typeof item.id === 'string' ? item.id : ''
     const rawName = typeof item.name === 'string' ? item.name.trim() : ''
+    if (rawName === 'Demo' || id === 'demo') demoTenantId = id
+    if (id !== tenantId) continue
+    if (rawName === 'Demo' || id === 'demo') {
+      resolvedName = tConsole(locale, 'tenant.demoLabel')
+      continue
+    }
     const isTeam = item.kind === 'team'
     if (
       rawName !== '' &&
       rawName !== tenantId &&
       (isTeam || (!rawName.endsWith(' 的空间') && !rawName.endsWith("'s space")))
     ) {
-      return rawName
+      resolvedName = rawName
     }
   }
-  if (userName !== '') {
-    return tConsole(locale, 'tenant.personalWorkspace').replace('{name}', userName)
+  if (resolvedName === '') {
+    resolvedName =
+      userName !== ''
+        ? tConsole(locale, 'tenant.personalWorkspace').replace('{name}', userName)
+        : tConsole(locale, 'tenant.personalKind')
   }
-  return tConsole(locale, 'tenant.personalKind')
+  return { tenantName: resolvedName, demoTenantId }
 }
 
 /** Normalizes `catalog.workspaces` array into typed workspace rows. */
@@ -143,66 +152,73 @@ function normalizeProjects(raw: unknown, fallbackWs: string): readonly IProjItem
   return out
 }
 
-/** Normalizes `catalog.audit` entries into `ITianshuActivityItem[]`. */
+/** Normalizes `catalog.audit` entries into localized `ITianshuActivityItem[]` (zero raw cmd/ISO). */
 function normalizeActivity(raw: unknown, locale: string): readonly ITianshuActivityItem[] {
   if (!Array.isArray(raw)) return []
   const out: ITianshuActivityItem[] = []
-  /** Cap rendered activity strip to 6 recent items. */
   const maxItems = Math.min(raw.length, 6)
   for (let i = 0; i < maxItems; i += 1) {
     const rec = raw[i] as Record<string, unknown>
-    const command = typeof rec.command === 'string' && rec.command !== '' ? rec.command : ''
-    const action =
-      command !== ''
-        ? command
-        : typeof rec.action === 'string' && rec.action !== ''
-          ? rec.action
-          : tConsole(locale, 'tenant.recentActivity')
-    const actor = typeof rec.actor === 'string' ? rec.actor : ''
-    const target =
-      typeof rec.project === 'string' && rec.project !== ''
-        ? rec.project
-        : typeof rec.workspace === 'string' && rec.workspace !== ''
-          ? rec.workspace
-          : typeof rec.target === 'string'
-            ? rec.target
-            : ''
-    const when = typeof rec.at === 'string' ? rec.at : ''
+    const sentence = formatAuditSentence(
+      {
+        command: typeof rec.command === 'string' ? rec.command : undefined,
+        action: typeof rec.action === 'string' ? rec.action : undefined,
+        actor: typeof rec.actor === 'string' ? rec.actor : undefined,
+        project: typeof rec.project === 'string' ? rec.project : undefined,
+        workspace: typeof rec.workspace === 'string' ? rec.workspace : undefined,
+        target: typeof rec.target === 'string' ? rec.target : undefined
+      },
+      locale
+    )
+    const rel = formatRelativeTime(
+      typeof rec.at === 'string' || typeof rec.at === 'number' ? rec.at : undefined,
+      locale
+    )
     out.push({
       id: typeof rec.id === 'string' ? rec.id : `act-${i}`,
       tone: i === 0 ? 'accent' : 'ok',
-      title: target !== '' ? `${action} · ${target}` : action,
-      when: actor !== '' && when !== '' ? `${actor} · ${when}` : actor || when || '—'
+      title: <span title={rel.absolute || undefined}>{sentence}</span>,
+      when: rel.relative
     })
   }
   return out
 }
 
-/** Validates and submits the create-workspace dialog form. */
+/** Validates and submits the create-workspace dialog with inline red field errors + focus. */
 function submitWorkspaceDialog(
   event: FormEvent<HTMLFormElement>,
   props: IConsoleTenantHomeProps,
   locale: string,
-  setFormError: (msg: string) => void,
+  setNameError: (msg: string) => void,
+  setSlugError: (msg: string) => void,
+  setAdvancedOpen: (open: boolean) => void,
   setCreatingWorkspace: (open: boolean) => void,
-  setSlugTouched: (touched: boolean) => void
+  setSlugTouched: (touched: boolean) => void,
+  nameInput: HTMLInputElement | null,
+  slugInput: HTMLInputElement | null
 ): void {
   event.preventDefault()
   const title = (props.newWorkspaceTitle ?? '').trim()
   const slug =
     (props.newWorkspaceId ?? '').trim() || (title !== '' ? deriveSlugFromTitle(title) : '')
   if (title === '') {
-    setFormError(tConsole(locale, 'workspace.nameRequired'))
+    setNameError(tConsole(locale, 'workspace.nameRequired'))
+    setSlugError('')
+    nameInput?.focus()
     return
   }
   if (!SLUG_PATTERN.test(slug)) {
-    setFormError(tConsole(locale, 'workspace.slugInvalid'))
+    setNameError('')
+    setSlugError(tConsole(locale, 'workspace.slugInvalid'))
+    setAdvancedOpen(true)
+    slugInput?.focus()
     return
   }
   if (slug !== (props.newWorkspaceId ?? '').trim()) {
     props.onWorkspaceIdChange?.(slug)
   }
-  setFormError('')
+  setNameError('')
+  setSlugError('')
   setCreatingWorkspace(false)
   setSlugTouched(false)
   props.onCreateWorkspace?.()
@@ -213,9 +229,9 @@ function updateWorkspaceTitle(
   nextTitle: string,
   slugTouched: boolean,
   props: IConsoleTenantHomeProps,
-  setFormError: (msg: string) => void
+  setNameError: (msg: string) => void
 ): void {
-  setFormError('')
+  setNameError('')
   props.onWorkspaceTitleChange?.(nextTitle)
   if (!slugTouched && nextTitle.trim() !== '') {
     props.onWorkspaceIdChange?.(deriveSlugFromTitle(nextTitle))
@@ -256,64 +272,50 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
   const [advancedOpen, setAdvancedOpen] = useState(false)
   /** Whether the user manually customized the slug under Advanced. */
   const [slugTouched, setSlugTouched] = useState(false)
-  /** Validation error shown via `TianshuAlert` inside the dialog. */
-  const [formError, setFormError] = useState('')
-  /** Resolved human tenant name. */
-  const tenantName = resolveTenantDisplayName(
+  /** Inline field validation error for workspace name. */
+  const [nameError, setNameError] = useState('')
+  /** Inline field validation error for workspace slug. */
+  const [slugError, setSlugError] = useState('')
+  /** Input refs for focusing the first invalid field. */
+  const nameInputRef = useRef<HTMLInputElement | null>(null)
+  const slugInputRef = useRef<HTMLInputElement | null>(null)
+  /** Resolved tenant name and optional Demo tenant id. */
+  const { tenantName, demoTenantId } = parseTenantContext(
     props.me,
     tenant,
     props.displayName ?? '',
     props.email ?? '',
     locale
   )
-  /** Normalized workspace list. */
   const workspaces = normalizeWorkspaces(props.workspaces)
-  /** First workspace id if any. */
   const firstWs = workspaces[0]?.id ?? ''
-  /** Normalized project list. */
   const projects = normalizeProjects(props.projects, firstWs)
-  /** Normalized recent activity entries. */
   const activity = normalizeActivity(props.audit, locale)
-  /** Derived preview slug displayed in the Advanced disclosure line. */
   const previewSlug =
     (props.newWorkspaceId ?? '').trim() ||
     ((props.newWorkspaceTitle ?? '').trim() !== ''
       ? deriveSlugFromTitle(props.newWorkspaceTitle ?? '')
       : 'workspace')
 
-  /** 4-column tabular stat strip items. */
   const stats: readonly ITianshuStatItem[] = [
-    {
-      id: 'workspaces',
-      label: tConsole(locale, 'tenant.statWorkspaces'),
-      value: workspaces.length
-    },
-    {
-      id: 'projects',
-      label: tConsole(locale, 'tenant.statProjects'),
-      value: projects.length
-    },
+    { id: 'workspaces', label: tConsole(locale, 'tenant.statWorkspaces'), value: workspaces.length },
+    { id: 'projects', label: tConsole(locale, 'tenant.statProjects'), value: projects.length },
     {
       id: 'builds',
       label: tConsole(locale, 'tenant.statBuilds'),
       value: projects.length > 0 ? projects.length : 0
     },
-    {
-      id: 'activity',
-      label: tConsole(locale, 'tenant.statActivity'),
-      value: activity.length
-    }
+    { id: 'activity', label: tConsole(locale, 'tenant.statActivity'), value: activity.length }
   ]
 
-  /** Encoded tenant settings path. */
   const settingsPath = `/t/${encodeURIComponent(tenant)}/settings`
-  /** Whether the tenant has no workspaces yet (empty state owns the single primary CTA). */
   const isEmpty = workspaces.length === 0
+  const showExploreDemo = isEmpty && demoTenantId !== '' && demoTenantId !== tenant
 
   return (
     <div
       {...(props.attrs as object)}
-      style={{ ...props.style, display: 'grid', gap: 'var(--s8)' }}
+      style={{ ...props.style, display: 'grid', gap: 'var(--s6)' }}
       data-testid="console-tenant-home"
     >
       <TianshuPageHead
@@ -330,7 +332,8 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
             className={creatingWorkspace || isEmpty ? 'ts-btn' : 'ts-btn ts-btn-primary'}
             data-testid="tenant-home-primary-btn"
             onClick={() => {
-              setFormError('')
+              setNameError('')
+              setSlugError('')
               setAdvancedOpen(false)
               setCreatingWorkspace(true)
             }}
@@ -353,25 +356,36 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
               title={tConsole(locale, 'nav.workspaces')}
               description={tConsole(locale, 'tenant.emptyWorkspaces')}
               primaryAction={
-                <button
-                  type="button"
-                  className={creatingWorkspace ? 'ts-btn' : 'ts-btn ts-btn-primary'}
-                  onClick={() => {
-                    setFormError('')
-                    setAdvancedOpen(false)
-                    setCreatingWorkspace(true)
-                  }}
-                >
-                  {tConsole(locale, 'workspace.createBtn')}
-                </button>
+                <div style={{ display: 'flex', gap: 'var(--s2)', justifyContent: 'center' }}>
+                  {showExploreDemo ? (
+                    <button
+                      type="button"
+                      className="ts-btn"
+                      data-testid="explore-demo-btn"
+                      onClick={() => navigateTo(`/t/${encodeURIComponent(demoTenantId)}`)}
+                    >
+                      {tConsole(locale, 'tenant.exploreDemoBtn')}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className={creatingWorkspace ? 'ts-btn' : 'ts-btn ts-btn-primary'}
+                    onClick={() => {
+                      setNameError('')
+                      setSlugError('')
+                      setAdvancedOpen(false)
+                      setCreatingWorkspace(true)
+                    }}
+                  >
+                    {tConsole(locale, 'workspace.createBtn')}
+                  </button>
+                </div>
               }
             />
           ) : (
             <div className="ts-cards">
               {workspaces.map((ws) => {
-                /** Projects inside this workspace. */
                 const wsProjects = projects.filter((p) => p.workspace === ws.id)
-                /** Dedicated workspace route (`/t/:tenant/w/:wsId`). */
                 const wsPath = `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(ws.id)}`
                 return (
                   <TianshuProjectCard
@@ -420,7 +434,8 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
         description={tConsole(locale, 'dialog.createWorkspaceDesc')}
         onClose={() => {
           setCreatingWorkspace(false)
-          setFormError('')
+          setNameError('')
+          setSlugError('')
         }}
         footer={
           <>
@@ -429,7 +444,8 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
               className="ts-btn ts-btn-ghost"
               onClick={() => {
                 setCreatingWorkspace(false)
-                setFormError('')
+                setNameError('')
+                setSlugError('')
               }}
             >
               {tConsole(locale, 'delivery.cancel')}
@@ -454,20 +470,33 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
               e,
               props,
               locale,
-              setFormError,
+              setNameError,
+              setSlugError,
+              setAdvancedOpen,
               setCreatingWorkspace,
-              setSlugTouched
+              setSlugTouched,
+              nameInputRef.current,
+              slugInputRef.current
             )
           }
         >
-          <TianshuFormField label={tConsole(locale, 'dialog.workspaceNameLabel')}>
+          <TianshuFormField
+            label={tConsole(locale, 'dialog.workspaceNameLabel')}
+            htmlFor="create-ws-name"
+            error={nameError || undefined}
+            errorId="create-ws-name-error"
+          >
             <input
+              ref={nameInputRef}
+              id="create-ws-name"
               type="text"
               className="ts-input"
               placeholder={tConsole(locale, 'dialog.workspaceNameExample')}
               value={props.newWorkspaceTitle ?? ''}
+              aria-invalid={nameError !== '' ? 'true' : undefined}
+              aria-describedby={nameError !== '' ? 'create-ws-name-error' : undefined}
               onChange={(e) =>
-                updateWorkspaceTitle(e.target.value, slugTouched, props, setFormError)
+                updateWorkspaceTitle(e.target.value, slugTouched, props, setNameError)
               }
             />
           </TianshuFormField>
@@ -483,25 +512,28 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
           </button>
 
           {advancedOpen ? (
-            <TianshuFormField label={tConsole(locale, 'dialog.workspaceSlugLabel')}>
+            <TianshuFormField
+              label={tConsole(locale, 'dialog.workspaceSlugLabel')}
+              htmlFor="create-ws-slug"
+              error={slugError || undefined}
+              errorId="create-ws-slug-error"
+            >
               <input
+                ref={slugInputRef}
+                id="create-ws-slug"
                 type="text"
                 className="ts-input ts-mono"
                 placeholder="acme-shop"
                 value={props.newWorkspaceId ?? ''}
+                aria-invalid={slugError !== '' ? 'true' : undefined}
+                aria-describedby={slugError !== '' ? 'create-ws-slug-error' : undefined}
                 onChange={(e) => {
                   setSlugTouched(true)
-                  setFormError('')
+                  setSlugError('')
                   props.onWorkspaceIdChange?.(e.target.value)
                 }}
               />
             </TianshuFormField>
-          ) : null}
-
-          {formError !== '' ? (
-            <div data-testid="create-workspace-error">
-              <TianshuAlert lead={tConsole(locale, 'dialog.errorLead')} message={formError} />
-            </div>
           ) : null}
         </form>
       </TianshuDialog>

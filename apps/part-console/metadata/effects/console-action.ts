@@ -1,5 +1,6 @@
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Valid slug format for workspace and project identifiers. */
@@ -28,9 +29,7 @@ type IMutableStore = {
 }
 
 /** Normalized catalog mutation envelope. */
-type ICmdResponse = {
-  readonly ok?: boolean
-  readonly error?: { readonly code?: string; readonly message?: string }
+type ICmdResponse = ICatalogErrorEnvelope & {
   readonly output?: Record<string, unknown>
   readonly build?: { readonly id?: string }
 }
@@ -42,13 +41,9 @@ function writeField(store: IMutableStore, key: string, value: unknown): void {
   else if (typeof store.set === 'function') store.set({ ...store.get(), [key]: value })
 }
 
-/** Extracts error message when `res` failed (`ok: false` or `error`), or `undefined` on success. */
+/** Extracts localized error message when `res` failed (`ok: false` or `error`), or `undefined` on success. */
 function mutationErrorOf(res: ICmdResponse | undefined, locale: string): string | undefined {
-  if (res === undefined) return tConsole(locale, 'common.actionFailed')
-  if (res.ok === false || res.error !== undefined) {
-    return res.error?.message || res.error?.code || tConsole(locale, 'common.actionFailed')
-  }
-  return undefined
+  return localizeCatalogError(res, locale)
 }
 
 /** Records a mutation failure in `session.errorMessage` and clears `session.statusMessage`. */
@@ -372,6 +367,23 @@ export async function runConsoleAction(
   }
   if (action === 'upload-asset') {
     succeedAction(sessionStore, tConsole(locale, 'assets.uploaded'))
+    return
+  }
+  if (action === 'launch-editor') {
+    if (activeTenant === '' || activeWorkspace === '' || activeProject === '') return
+    const res = (await ctx.resources.catalog.mutate({
+      path: `${wBase}/cmd/editor.launch`,
+      payload: { project: activeProject }
+    })) as (ICmdResponse & { readonly output?: { readonly url?: string } }) | undefined
+    const url = res?.output?.url
+    if (res?.ok !== true || typeof url !== 'string' || url === '') {
+      failAction(
+        sessionStore,
+        mutationErrorOf(res, locale) ?? tConsole(locale, 'project.openEditorError')
+      )
+      return
+    }
+    globalThis.window.location.assign(url)
   }
 }
 

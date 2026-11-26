@@ -31,38 +31,32 @@
         "style": { "display": "grid", "gap": "16px" },
         "children": [
           {
-            "id": "forgot-email-field",
-            "part": "shadcn:stack",
-            "props": { "direction": "column", "gap": 8 },
-            "style": { "display": "grid", "gap": "8px" },
-            "children": [
-              {
-                "id": "forgot-email-label",
-                "part": "shadcn:label",
-                "props": { "text": { "$t": "console:auth.emailLabel" } }
-              },
-              {
-                "id": "forgot-email",
-                "part": "shadcn:input",
-                "props": {
-                  "type": "email",
-                  "placeholder": { "$t": "console:auth.emailPlaceholder" }
-                },
-                "bind": {
-                  "value": { "store": "session", "select": "loginEmail" }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": { "store": "session", "select": "loginEmail" },
-                        "value": { "$event": true }
-                      }
-                    ]
+            "id": "forgot-email",
+            "part": "console-auth-field",
+            "props": {
+              "fieldId": "forgot-email",
+              "type": "email",
+              "label": { "$t": "console:auth.emailLabel" },
+              "placeholder": { "$t": "console:auth.emailPlaceholder" }
+            },
+            "bind": {
+              "value": { "store": "session", "select": "loginEmail" },
+              "error": { "store": "session", "select": "loginEmailError" }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": { "store": "session", "select": "loginEmail" },
+                    "value": { "$event": true }
+                  },
+                  {
+                    "set": { "store": "session", "select": "loginEmailError" },
+                    "value": ""
                   }
-                }
+                ]
               }
-            ]
+            }
           },
           {
             "id": "request-reset-btn",
@@ -84,72 +78,60 @@
             }
           },
           {
-            "id": "reset-token-field",
-            "part": "shadcn:stack",
-            "props": { "direction": "column", "gap": 8 },
-            "style": { "display": "grid", "gap": "8px" },
-            "children": [
-              {
-                "id": "reset-token-label",
-                "part": "shadcn:label",
-                "props": { "text": { "$t": "console:auth.resetTokenLabel" } }
-              },
-              {
-                "id": "reset-token-input",
-                "part": "shadcn:input",
-                "props": {
-                  "type": "text",
-                  "placeholder": { "$t": "console:auth.resetTokenPlaceholder" }
-                },
-                "bind": {
-                  "value": { "store": "session", "select": "resetToken" }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": { "store": "session", "select": "resetToken" },
-                        "value": { "$event": true }
-                      }
-                    ]
+            "id": "reset-token-input",
+            "part": "console-auth-field",
+            "props": {
+              "fieldId": "reset-token",
+              "type": "text",
+              "label": { "$t": "console:auth.resetTokenLabel" },
+              "placeholder": { "$t": "console:auth.resetTokenPlaceholder" }
+            },
+            "bind": {
+              "value": { "store": "session", "select": "resetToken" },
+              "error": { "store": "session", "select": "resetTokenError" }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": { "store": "session", "select": "resetToken" },
+                    "value": { "$event": true }
+                  },
+                  {
+                    "set": { "store": "session", "select": "resetTokenError" },
+                    "value": ""
                   }
-                }
+                ]
               }
-            ]
+            }
           },
           {
-            "id": "reset-password-field",
-            "part": "shadcn:stack",
-            "props": { "direction": "column", "gap": 8 },
-            "style": { "display": "grid", "gap": "8px" },
-            "children": [
-              {
-                "id": "reset-password-label",
-                "part": "shadcn:label",
-                "props": { "text": { "$t": "console:auth.newPasswordLabel" } }
-              },
-              {
-                "id": "reset-password-input",
-                "part": "shadcn:input",
-                "props": {
-                  "type": "password",
-                  "placeholder": { "$t": "console:auth.newPasswordPlaceholder" }
-                },
-                "bind": {
-                  "value": { "store": "session", "select": "resetPassword" }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": { "store": "session", "select": "resetPassword" },
-                        "value": { "$event": true }
-                      }
-                    ]
+            "id": "reset-password-input",
+            "part": "console-auth-field",
+            "props": {
+              "fieldId": "reset-password",
+              "type": "password",
+              "label": { "$t": "console:auth.newPasswordLabel" },
+              "placeholder": { "$t": "console:auth.newPasswordPlaceholder" }
+            },
+            "bind": {
+              "value": { "store": "session", "select": "resetPassword" },
+              "error": { "store": "session", "select": "resetPasswordError" }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": { "store": "session", "select": "resetPassword" },
+                    "value": { "$event": true }
+                  },
+                  {
+                    "set": { "store": "session", "select": "resetPasswordError" },
+                    "value": ""
                   }
-                }
+                ]
               }
-            ]
+            }
           },
           {
             "id": "reset-submit-btn",

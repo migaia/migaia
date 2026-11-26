@@ -52,6 +52,9 @@
         "bind": {
           "tenant": { "$route": "tenant" },
           "locale": { "store": "session", "select": "locale" },
+          "displayName": { "store": "session", "select": "displayName" },
+          "email": { "store": "session", "select": "email" },
+          "me": { "resource": "catalog.me", "select": "data" },
           "newTenantName": { "store": "forms", "select": "newTenantName" },
           "renameTenantName": { "store": "forms", "select": "renameTenantName" }
         },

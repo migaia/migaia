@@ -105,6 +105,10 @@
             "store": "session",
             "select": "locale"
           },
+          "projects": {
+            "resource": "catalog.projects",
+            "select": "data"
+          },
           "builds": {
             "resource": "catalog.builds",
             "select": "data"

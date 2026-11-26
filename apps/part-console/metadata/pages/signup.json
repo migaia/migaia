@@ -31,106 +31,83 @@
         "style": { "display": "grid", "gap": "16px" },
         "children": [
           {
-            "id": "signup-email-field",
-            "part": "shadcn:stack",
-            "props": { "direction": "column", "gap": 8 },
-            "style": { "display": "grid", "gap": "8px" },
-            "children": [
-              {
-                "id": "signup-email-label",
-                "part": "shadcn:label",
-                "props": { "text": { "$t": "console:auth.emailLabel" } }
-              },
-              {
-                "id": "signup-email",
-                "part": "shadcn:input",
-                "props": {
-                  "type": "email",
-                  "placeholder": { "$t": "console:auth.emailPlaceholder" }
-                },
-                "bind": {
-                  "value": { "store": "session", "select": "signupEmail" }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": { "store": "session", "select": "signupEmail" },
-                        "value": { "$event": true }
-                      }
-                    ]
+            "id": "signup-email",
+            "part": "console-auth-field",
+            "props": {
+              "fieldId": "signup-email",
+              "type": "email",
+              "label": { "$t": "console:auth.emailLabel" },
+              "placeholder": { "$t": "console:auth.emailPlaceholder" }
+            },
+            "bind": {
+              "value": { "store": "session", "select": "signupEmail" },
+              "error": { "store": "session", "select": "signupEmailError" }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": { "store": "session", "select": "signupEmail" },
+                    "value": { "$event": true }
+                  },
+                  {
+                    "set": { "store": "session", "select": "signupEmailError" },
+                    "value": ""
                   }
-                }
+                ]
               }
-            ]
+            }
           },
           {
-            "id": "signup-name-field",
-            "part": "shadcn:stack",
-            "props": { "direction": "column", "gap": 8 },
-            "style": { "display": "grid", "gap": "8px" },
-            "children": [
-              {
-                "id": "signup-name-label",
-                "part": "shadcn:label",
-                "props": { "text": { "$t": "console:auth.displayNameLabel" } }
-              },
-              {
-                "id": "signup-name",
-                "part": "shadcn:input",
-                "props": {
-                  "type": "text",
-                  "placeholder": { "$t": "console:auth.displayNamePlaceholder" }
-                },
-                "bind": {
-                  "value": { "store": "session", "select": "signupName" }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": { "store": "session", "select": "signupName" },
-                        "value": { "$event": true }
-                      }
-                    ]
+            "id": "signup-name",
+            "part": "console-auth-field",
+            "props": {
+              "fieldId": "signup-name",
+              "type": "text",
+              "label": { "$t": "console:auth.displayNameLabel" },
+              "placeholder": { "$t": "console:auth.displayNamePlaceholder" }
+            },
+            "bind": {
+              "value": { "store": "session", "select": "signupName" }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": { "store": "session", "select": "signupName" },
+                    "value": { "$event": true }
                   }
-                }
+                ]
               }
-            ]
+            }
           },
           {
-            "id": "signup-password-field",
-            "part": "shadcn:stack",
-            "props": { "direction": "column", "gap": 8 },
-            "style": { "display": "grid", "gap": "8px" },
-            "children": [
-              {
-                "id": "signup-password-label",
-                "part": "shadcn:label",
-                "props": { "text": { "$t": "console:auth.passwordLabel" } }
-              },
-              {
-                "id": "signup-password",
-                "part": "shadcn:input",
-                "props": {
-                  "type": "password",
-                  "placeholder": { "$t": "console:auth.passwordPlaceholder" }
-                },
-                "bind": {
-                  "value": { "store": "session", "select": "signupPassword" }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": { "store": "session", "select": "signupPassword" },
-                        "value": { "$event": true }
-                      }
-                    ]
+            "id": "signup-password",
+            "part": "console-auth-field",
+            "props": {
+              "fieldId": "signup-password",
+              "type": "password",
+              "label": { "$t": "console:auth.passwordLabel" },
+              "placeholder": { "$t": "console:auth.passwordPlaceholder" }
+            },
+            "bind": {
+              "value": { "store": "session", "select": "signupPassword" },
+              "error": { "store": "session", "select": "signupPasswordError" }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": { "store": "session", "select": "signupPassword" },
+                    "value": { "$event": true }
+                  },
+                  {
+                    "set": { "store": "session", "select": "signupPasswordError" },
+                    "value": ""
                   }
-                }
+                ]
               }
-            ]
+            }
           },
           {
             "id": "signup-submit-btn",

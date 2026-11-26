@@ -25,14 +25,6 @@
   text-decoration: underline;
 }
 
-.ts-auth-card label,
-[data-slot='label'] {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-  display: block;
-}
-
 .t-tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -43,12 +35,8 @@
   color: var(--text-3);
 }
 
-/* Ensure shadcn primitives rendered by generated pages obey normative spacing & >= 4.5:1 button contrast. */
-[data-slot='button'],
-.ts-page
-  button:not(.ts-icon-btn):not(.ts-btn):not(.ts-node):not(.ts-preset):not([role='radio']):not(
-    .ts-disclosure-btn
-  ):not(.ts-tab) {
+/* Unified shadcn button/input sizing and >= 4.5:1 primary contrast using shared tokens (6px radius). */
+[data-slot='button'] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -69,52 +57,42 @@
 
 [data-slot='button']:hover:not(:disabled):not([data-variant='default']):not(
     [data-variant='destructive']
-  ),
-.ts-page
-  button:not(.ts-icon-btn):not(.ts-btn):not(.ts-node):not(.ts-preset):not([role='radio']):not(
-    [data-variant='default']
-  ):not([data-variant='destructive']):hover:not(:disabled) {
+  ) {
   background: var(--surface-2);
   color: var(--text);
 }
 
-[data-slot='button'][data-variant='default'],
-button[data-variant='default'] {
+[data-slot='button'][data-variant='default'] {
   background: var(--btn-primary-bg, var(--accent));
   border-color: transparent;
   color: var(--btn-primary-fg, var(--accent-ink));
   font-weight: 600;
 }
 
-[data-slot='button'][data-variant='default']:hover:not(:disabled),
-button[data-variant='default']:hover:not(:disabled) {
+[data-slot='button'][data-variant='default']:hover:not(:disabled) {
   background: var(--btn-primary-bg-hover, var(--accent));
   color: var(--btn-primary-fg, var(--accent-ink));
 }
 
-[data-slot='button'][data-variant='default']:active:not(:disabled),
-button[data-variant='default']:active:not(:disabled) {
+[data-slot='button'][data-variant='default']:active:not(:disabled) {
   background: var(--btn-primary-bg-active, var(--accent));
   color: var(--btn-primary-fg, var(--accent-ink));
 }
 
-[data-slot='button'][data-variant='destructive'],
-button[data-variant='destructive'] {
+[data-slot='button'][data-variant='destructive'] {
   background: transparent;
   border-color: color-mix(in oklch, var(--danger) 60%, transparent);
   color: var(--danger);
   font-weight: 500;
 }
 
-[data-slot='button'][data-variant='destructive']:hover:not(:disabled),
-button[data-variant='destructive']:hover:not(:disabled) {
-  background: color-mix(in oklch, var(--danger) 12%, var(--surface));
+[data-slot='button'][data-variant='destructive']:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--danger) 8%, var(--surface));
   border-color: var(--danger);
-  color: var(--danger);
+  color: color-mix(in oklch, var(--danger) 88%, var(--text));
 }
 
-[data-slot='button']:disabled,
-button:disabled {
+[data-slot='button']:disabled {
   background: var(--surface-2);
   color: var(--text-2);
   border-color: var(--line-soft);
@@ -160,6 +138,7 @@ button:disabled {
   gap: var(--s2);
   padding: 0;
   border: 0;
+  border-radius: var(--r-ctl);
   background: transparent;
   color: var(--indigo);
   font-size: 13px;
@@ -171,131 +150,26 @@ button:disabled {
   text-decoration: underline;
 }
 
-[data-slot='input'],
-.ts-page input:not([type='checkbox']):not([type='radio']):not([type='search']),
-.ts-page select,
-.ts-page textarea,
-.ts-auth-card input:not([type='checkbox']):not([type='radio']) {
-  height: 40px;
-  padding: 0 var(--s3);
-  border-radius: var(--r-ctl);
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--text);
-  font-size: 14px;
-  width: 100%;
-}
-
-/* Keep list-page toolbar search inline beside segmented filters, and keep project tabs clear of subtitles. */
-.ts-toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--s3);
-}
-
-.ts-toolbar input.ts-input {
-  width: 260px;
-  height: 36px;
-}
-
-.ts-tabs {
-  margin-top: 0;
-}
-
-.ts-page input:focus,
-.ts-auth-card input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: var(--accent-glow);
-}
-
-[data-slot='card'] {
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-panel);
-  background: var(--surface);
-  color: var(--text);
-  padding: var(--s5);
-  display: grid;
-  gap: var(--s4);
-}
-
-section {
-  display: grid;
-  gap: var(--s6);
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-th,
-td {
-  text-align: left;
-  padding: var(--s3) var(--s3);
-  border-bottom: 1px solid var(--line-soft);
-}
-
-th {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-3);
-}
-
-/* Popover, command palette, and toast layered above shell using normative --shadow-pop. */
-.ts-menu-popover {
-  position: absolute;
-  right: 0;
-  top: calc(100% + var(--s2));
-  z-index: 40;
-  width: 240px;
-  padding: var(--s3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-panel);
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow-pop);
-  display: grid;
-  gap: var(--s3);
-}
-
-.ts-menu-label {
-  font-size: 12px;
-  color: var(--text-3);
-  margin-bottom: var(--s1);
-}
-
-.ts-menu-row {
-  display: flex;
-  gap: var(--s1);
-}
-
-.ts-menu-row > button {
-  flex: 1;
-  min-height: 30px;
-  padding: 0 var(--s2);
-  font-size: 12px;
-}
-
-.ts-tenant-menu {
+.ts-tenant-menu-anchor {
   position: relative;
 }
 
-.ts-tenant-popover {
+.ts-tenant-menu-popover {
+  position: fixed;
+  left: 12px;
+  top: 122px;
+  z-index: 45;
+}
+
+.ts-avatar-menu-anchor {
+  position: relative;
+}
+
+.ts-avatar-menu-popover {
   position: absolute;
-  left: var(--s3);
-  right: var(--s3);
-  top: calc(100% + var(--s1));
-  z-index: 30;
-  padding: var(--s2);
-  border: 1px solid var(--line);
-  border-radius: var(--r-panel);
-  background: var(--surface);
-  box-shadow: var(--shadow-pop);
-  display: grid;
-  gap: var(--s1);
+  right: 0;
+  top: calc(100% + var(--s2));
+  z-index: 45;
 }
 
 .ts-palette-backdrop {
@@ -339,16 +213,6 @@ th {
   color: var(--text);
 }
 
-.ts-toast {
-  padding: var(--s3) var(--s4);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--r-ctl);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
-}
-
 .ts-header-utils {
   display: flex;
   align-items: center;
@@ -358,7 +222,7 @@ th {
 .ts-avatar-btn {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: var(--r-pill);
   border: 1px solid var(--line-soft);
   background: var(--accent-soft);
   color: var(--accent);
@@ -379,33 +243,13 @@ th {
   gap: var(--s4);
 }
 
-.ts-auth-divider {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  color: var(--text-3);
+/* Inline red validation border for invalid inputs. */
+.ts-field[data-invalid='true'] .ts-input,
+.ts-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.ts-field-error {
   font-size: 12px;
-}
-
-.ts-auth-divider::before,
-.ts-auth-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line-soft);
-}
-
-.ts-inline-form {
-  display: grid;
-  gap: var(--s4);
-  padding: var(--s5);
-  border: 1px solid var(--line);
-  border-radius: var(--r-panel);
-  background: var(--surface);
-}
-
-.ts-inline-form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s4);
+  color: var(--danger);
 }

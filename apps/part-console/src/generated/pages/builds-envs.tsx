@@ -3,13 +3,13 @@ import { ConsoleBuildsView as Part_console_builds_view } from '../../../metadata
 import {
   store_session,
   type IState_session,
+  read_catalog_projects,
   read_catalog_builds,
   run_console_action,
   useStore_forms,
   i18n,
   read_catalog_me,
   read_catalog_workspaces,
-  read_catalog_projects,
   run_auth_action,
   createStore_forms,
   StoreContext_forms
@@ -41,6 +41,7 @@ const Node_builds_view = memo(function Node_builds_view() {
     }
   }, [])
   const locale = useSelect(store_session, sel_session_locale)
+  const projects = useResourceSelect(read_catalog_projects, sel_res_data)
   const builds = useResourceSelect(read_catalog_builds, sel_res_data)
   const status = useResourceSelect(read_catalog_builds, sel_res_status)
   const genRef_triggerBuild = useRef(0)
@@ -92,6 +93,7 @@ const Node_builds_view = memo(function Node_builds_view() {
   return (
     <Part_console_builds_view
       locale={locale}
+      projects={projects}
       builds={builds}
       status={status}
       onTriggerBuild={onTriggerBuild}

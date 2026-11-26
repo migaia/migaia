@@ -29,6 +29,9 @@ type IMemberRow = {
 /** Props accepted by `ConsoleMembersView`. */
 type IConsoleMembersViewProps = {
   readonly locale?: string
+  readonly displayName?: string
+  readonly email?: string
+  readonly me?: unknown
   readonly members?: readonly IMemberRow[]
   readonly status?: string
   readonly inviteEmail?: string
@@ -37,6 +40,37 @@ type IConsoleMembersViewProps = {
   readonly onInviteRoleChange?: (value: string) => void
   readonly onInviteMember?: () => void
 } & IRootProps
+
+/** Ensures the owner / current user row is always present in the members list (R10). */
+function mergeCurrentUserMember(
+  rawMembers: readonly IMemberRow[],
+  props: IConsoleMembersViewProps
+): readonly IMemberRow[] {
+  const root = props.me as
+    | {
+        readonly output?: { readonly user?: { readonly id?: string; readonly email?: string; readonly displayName?: string } }
+        readonly user?: { readonly id?: string; readonly email?: string; readonly displayName?: string }
+      }
+    | undefined
+  const user = root?.output?.user ?? root?.user
+  const email = (props.email || user?.email || '').trim()
+  const displayName = (props.displayName || user?.displayName || '').trim()
+  if (email === '' && displayName === '') return rawMembers
+  const alreadyPresent = rawMembers.some(
+    (m) => (email !== '' && m.email === email) || (user?.id !== undefined && m.id === user.id)
+  )
+  if (alreadyPresent) return rawMembers
+  return [
+    {
+      id: user?.id ?? email,
+      email,
+      displayName: displayName || email,
+      role: 'owner',
+      status: 'active'
+    },
+    ...rawMembers
+  ]
+}
 
 /** Filters member rows by search text and role in O(n). */
 function filterMembers(
@@ -73,6 +107,9 @@ export default definePart({
   component: 'ConsoleMembersView',
   props: {
     locale: 'string',
+    displayName: 'string',
+    email: 'string',
+    me: 'object',
     members: 'array',
     status: 'string',
     inviteEmail: 'string',
@@ -96,8 +133,11 @@ export function ConsoleMembersView(props: IConsoleMembersViewProps) {
   const [roleFilter, setRoleFilter] = useState('all')
   /** Invite dialog open state. */
   const [inviteOpen, setInviteOpen] = useState(false)
-  /** Normalized member rows. */
-  const allRows = Array.isArray(props.members) ? props.members : []
+  /** Normalized member rows (always includes owner / current user per R10). */
+  const allRows = mergeCurrentUserMember(
+    Array.isArray(props.members) ? props.members : [],
+    props
+  )
   /** Filtered member rows. */
   const rows = filterMembers(allRows, search, roleFilter)
   /** Loading state. */

@@ -48,7 +48,7 @@ export function ConsoleNotFound(props: IConsoleNotFoundProps) {
       </p>
       <button
         type="button"
-        className="ts-btn-primary"
+        className="ts-btn ts-btn-primary"
         data-variant="default"
         onClick={() => navigateTo(homePath)}
       >

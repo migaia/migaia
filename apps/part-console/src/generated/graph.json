@@ -19,7 +19,7 @@
       "path": "stores/session.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/session.ts",
-        "line": 39,
+        "line": 44,
         "column": 16
       },
       "origin": "project"
@@ -56,7 +56,7 @@
       "path": "effects/console-action.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/console-action.ts",
-        "line": 89,
+        "line": 84,
         "column": 8
       },
       "origin": "project",
@@ -69,7 +69,7 @@
       "path": "effects/auth-action.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/auth-action.ts",
-        "line": 71,
+        "line": 72,
         "column": 8
       },
       "origin": "project",
@@ -208,6 +208,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:error-messages",
+      "kind": "helper",
+      "id": "error-messages",
+      "path": "helpers/error-messages.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/error-messages.ts",
+        "line": 155,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:project-tabs",
       "kind": "helper",
       "id": "project-tabs",
@@ -226,7 +238,7 @@
       "path": "helpers/format.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/format.ts",
-        "line": 55,
+        "line": 140,
         "column": 16
       },
       "origin": "project"
@@ -275,7 +287,7 @@
       "path": "parts/console-builds-view.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-builds-view.tsx",
-        "line": 92,
+        "line": 106,
         "column": 8
       },
       "origin": "project",
@@ -293,6 +305,19 @@
       },
       "origin": "project",
       "material": "ConsoleAuthForm"
+    },
+    {
+      "key": "part:console-auth-field",
+      "kind": "part",
+      "id": "console-auth-field",
+      "path": "parts/console-auth-field.tsx",
+      "loc": {
+        "file": "apps/part-console/metadata/parts/console-auth-field.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "ConsoleAuthField"
     },
     {
       "key": "part:status-pill",
@@ -353,7 +378,7 @@
       "path": "parts/console-project-map.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-project-map.tsx",
-        "line": 208,
+        "line": 207,
         "column": 8
       },
       "origin": "project",
@@ -392,7 +417,7 @@
       "path": "parts/console-tenant-home.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-tenant-home.tsx",
-        "line": 248,
+        "line": 264,
         "column": 8
       },
       "origin": "project",
@@ -405,7 +430,7 @@
       "path": "parts/console-tenant-settings-view.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-tenant-settings-view.tsx",
-        "line": 68,
+        "line": 108,
         "column": 8
       },
       "origin": "project",
@@ -418,7 +443,7 @@
       "path": "parts/console-shell.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-shell.tsx",
-        "line": 568,
+        "line": 538,
         "column": 8
       },
       "origin": "project",
@@ -444,7 +469,7 @@
       "path": "parts/console-workspace-view.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-workspace-view.tsx",
-        "line": 190,
+        "line": 199,
         "column": 8
       },
       "origin": "project",
@@ -470,7 +495,7 @@
       "path": "parts/console-members-view.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-members-view.tsx",
-        "line": 90,
+        "line": 127,
         "column": 8
       },
       "origin": "project",
@@ -490,6 +515,20 @@
       "material": "ConsoleAuditView"
     },
     {
+      "key": "part:shadcn:tianshu-event-chain",
+      "kind": "part",
+      "id": "shadcn:tianshu-event-chain",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-event-chain/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-event-chain/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuEventChainPart"
+    },
+    {
       "key": "part:shadcn:tabs",
       "kind": "part",
       "id": "shadcn:tabs",
@@ -502,6 +541,20 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnTabs"
+    },
+    {
+      "key": "part:shadcn:tianshu-form-field",
+      "kind": "part",
+      "id": "shadcn:tianshu-form-field",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-form-field/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-form-field/index.tsx",
+        "line": 30,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuFormFieldPart"
     },
     {
       "key": "part:shadcn:kbd",
@@ -560,6 +613,48 @@
       "material": "ShadcnPagination"
     },
     {
+      "key": "part:shadcn:tianshu-tenant-menu",
+      "kind": "part",
+      "id": "shadcn:tianshu-tenant-menu",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-tenant-menu/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-tenant-menu/index.tsx",
+        "line": 36,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuTenantMenuPart"
+    },
+    {
+      "key": "part:shadcn:tianshu-list-page",
+      "kind": "part",
+      "id": "shadcn:tianshu-list-page",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-list-page/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-list-page/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuListPagePart"
+    },
+    {
+      "key": "part:shadcn:tianshu-activity-timeline",
+      "kind": "part",
+      "id": "shadcn:tianshu-activity-timeline",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-activity-timeline/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-activity-timeline/index.tsx",
+        "line": 28,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuActivityTimelinePart"
+    },
+    {
       "key": "part:shadcn:tooltip",
       "kind": "part",
       "id": "shadcn:tooltip",
@@ -586,6 +681,20 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnInputOtp"
+    },
+    {
+      "key": "part:shadcn:tianshu-project-card",
+      "kind": "part",
+      "id": "shadcn:tianshu-project-card",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-project-card/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-project-card/index.tsx",
+        "line": 37,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuProjectCardPart"
     },
     {
       "key": "part:shadcn:section",
@@ -644,6 +753,20 @@
       "material": "ShadcnNavigationMenu"
     },
     {
+      "key": "part:shadcn:tianshu-stat-strip",
+      "kind": "part",
+      "id": "shadcn:tianshu-stat-strip",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-stat-strip/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-stat-strip/index.tsx",
+        "line": 28,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuStatStripPart"
+    },
+    {
       "key": "part:shadcn:cell-input",
       "kind": "part",
       "id": "shadcn:cell-input",
@@ -700,6 +823,20 @@
       "material": "ShadcnProgress"
     },
     {
+      "key": "part:shadcn:tianshu-settings-section",
+      "kind": "part",
+      "id": "shadcn:tianshu-settings-section",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-settings-section/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-settings-section/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuSettingsSectionPart"
+    },
+    {
       "key": "part:shadcn:alert-dialog",
       "kind": "part",
       "id": "shadcn:alert-dialog",
@@ -712,6 +849,34 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnAlertDialog"
+    },
+    {
+      "key": "part:shadcn:tianshu-form-footer",
+      "kind": "part",
+      "id": "shadcn:tianshu-form-footer",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-form-footer/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-form-footer/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuFormFooterPart"
+    },
+    {
+      "key": "part:shadcn:tianshu-project-tabs",
+      "kind": "part",
+      "id": "shadcn:tianshu-project-tabs",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-project-tabs/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-project-tabs/index.tsx",
+        "line": 28,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuProjectTabsPart"
     },
     {
       "key": "part:shadcn:input",
@@ -784,6 +949,20 @@
       "material": "ShadcnSeparator"
     },
     {
+      "key": "part:shadcn:tianshu-danger-zone",
+      "kind": "part",
+      "id": "shadcn:tianshu-danger-zone",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-danger-zone/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-danger-zone/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuDangerZonePart"
+    },
+    {
       "key": "part:shadcn:toast",
       "kind": "part",
       "id": "shadcn:toast",
@@ -798,6 +977,34 @@
       "material": "ShadcnToast"
     },
     {
+      "key": "part:shadcn:tianshu-editor-layout",
+      "kind": "part",
+      "id": "shadcn:tianshu-editor-layout",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-editor-layout/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-editor-layout/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuEditorLayoutPart"
+    },
+    {
+      "key": "part:shadcn:tianshu-header-bar",
+      "kind": "part",
+      "id": "shadcn:tianshu-header-bar",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-header-bar/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-header-bar/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuHeaderBarPart"
+    },
+    {
       "key": "part:shadcn:hover-card",
       "kind": "part",
       "id": "shadcn:hover-card",
@@ -810,6 +1017,34 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnHoverCard"
+    },
+    {
+      "key": "part:shadcn:tianshu-toast-stack",
+      "kind": "part",
+      "id": "shadcn:tianshu-toast-stack",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-toast-stack/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-toast-stack/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuToastStackPart"
+    },
+    {
+      "key": "part:shadcn:tianshu-rail-tree",
+      "kind": "part",
+      "id": "shadcn:tianshu-rail-tree",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-rail-tree/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-rail-tree/index.tsx",
+        "line": 37,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuRailTreePart"
     },
     {
       "key": "part:shadcn:checkbox",
@@ -852,6 +1087,20 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnLabel"
+    },
+    {
+      "key": "part:shadcn:tianshu-empty-state",
+      "kind": "part",
+      "id": "shadcn:tianshu-empty-state",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-empty-state/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-empty-state/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuEmptyStatePart"
     },
     {
       "key": "part:shadcn:dropdown-menu",
@@ -910,6 +1159,34 @@
       "material": "ShadcnCarousel"
     },
     {
+      "key": "part:shadcn:tianshu-inspector-section",
+      "kind": "part",
+      "id": "shadcn:tianshu-inspector-section",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-inspector-section/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-inspector-section/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuInspectorSectionPart"
+    },
+    {
+      "key": "part:shadcn:tianshu-dialog",
+      "kind": "part",
+      "id": "shadcn:tianshu-dialog",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-dialog/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-dialog/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuDialogPart"
+    },
+    {
       "key": "part:shadcn:table-body",
       "kind": "part",
       "id": "shadcn:table-body",
@@ -922,6 +1199,20 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnTableBody"
+    },
+    {
+      "key": "part:shadcn:tianshu-data-table",
+      "kind": "part",
+      "id": "shadcn:tianshu-data-table",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-data-table/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-data-table/index.tsx",
+        "line": 34,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuDataTablePart"
     },
     {
       "key": "part:shadcn:toggle-group",
@@ -980,6 +1271,20 @@
       "material": "ShadcnDialog"
     },
     {
+      "key": "part:shadcn:tianshu-map-panel",
+      "kind": "part",
+      "id": "shadcn:tianshu-map-panel",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-map-panel/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-map-panel/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuMapPanelPart"
+    },
+    {
       "key": "part:shadcn:popover",
       "kind": "part",
       "id": "shadcn:popover",
@@ -1006,6 +1311,20 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnTextarea"
+    },
+    {
+      "key": "part:shadcn:tianshu-auth-split",
+      "kind": "part",
+      "id": "shadcn:tianshu-auth-split",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-auth-split/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-auth-split/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuAuthSplitPart"
     },
     {
       "key": "part:shadcn:button",
@@ -1048,6 +1367,20 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnTable"
+    },
+    {
+      "key": "part:shadcn:tianshu-avatar-menu",
+      "kind": "part",
+      "id": "shadcn:tianshu-avatar-menu",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-avatar-menu/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-avatar-menu/index.tsx",
+        "line": 43,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuAvatarMenuPart"
     },
     {
       "key": "part:shadcn:collapsible",
@@ -1134,6 +1467,20 @@
       "material": "ShadcnSwitch"
     },
     {
+      "key": "part:shadcn:tianshu-segmented-control",
+      "kind": "part",
+      "id": "shadcn:tianshu-segmented-control",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-segmented-control/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-segmented-control/index.tsx",
+        "line": 28,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuSegmentedControlPart"
+    },
+    {
       "key": "part:shadcn:cell-number",
       "kind": "part",
       "id": "shadcn:cell-number",
@@ -1146,6 +1493,20 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnCellNumber"
+    },
+    {
+      "key": "part:shadcn:tianshu-editor-bar",
+      "kind": "part",
+      "id": "shadcn:tianshu-editor-bar",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-editor-bar/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-editor-bar/index.tsx",
+        "line": 40,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuEditorBarPart"
     },
     {
       "key": "part:shadcn:resizable",
@@ -1274,6 +1635,34 @@
       "material": "ShadcnBreadcrumb"
     },
     {
+      "key": "part:shadcn:tianshu-preset-cards",
+      "kind": "part",
+      "id": "shadcn:tianshu-preset-cards",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-preset-cards/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-preset-cards/index.tsx",
+        "line": 28,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuPresetCardsPart"
+    },
+    {
+      "key": "part:shadcn:tianshu-page-head",
+      "kind": "part",
+      "id": "shadcn:tianshu-page-head",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-page-head/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-page-head/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuPageHeadPart"
+    },
+    {
       "key": "part:shadcn:sheet",
       "kind": "part",
       "id": "shadcn:sheet",
@@ -1288,6 +1677,34 @@
       "material": "ShadcnSheet"
     },
     {
+      "key": "part:shadcn:tianshu-table-skeleton",
+      "kind": "part",
+      "id": "shadcn:tianshu-table-skeleton",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-table-skeleton/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-table-skeleton/index.tsx",
+        "line": 28,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuTableSkeletonPart"
+    },
+    {
+      "key": "part:shadcn:tianshu-delivery-pipeline",
+      "kind": "part",
+      "id": "shadcn:tianshu-delivery-pipeline",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-delivery-pipeline/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-delivery-pipeline/index.tsx",
+        "line": 28,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuDeliveryPipelinePart"
+    },
+    {
       "key": "part:shadcn:table-row",
       "kind": "part",
       "id": "shadcn:table-row",
@@ -1300,6 +1717,20 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnTableRow"
+    },
+    {
+      "key": "part:shadcn:tianshu-alert",
+      "kind": "part",
+      "id": "shadcn:tianshu-alert",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-alert/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-alert/index.tsx",
+        "line": 28,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuAlertPart"
     },
     {
       "key": "part:shadcn:cell-select",
@@ -1328,6 +1759,20 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnBadge"
+    },
+    {
+      "key": "part:shadcn:tianshu-app-shell",
+      "kind": "part",
+      "id": "shadcn:tianshu-app-shell",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-app-shell/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-app-shell/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuAppShellPart"
     },
     {
       "key": "part:layout:splitter",
@@ -1561,9 +2006,9 @@
       }
     },
     {
-      "key": "node:signup/signup-email-field",
+      "key": "node:signup/signup-email",
       "kind": "node",
-      "id": "signup/signup-email-field",
+      "id": "signup/signup-email",
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
@@ -1573,87 +2018,15 @@
       }
     },
     {
-      "key": "node:signup/signup-email-label",
-      "kind": "node",
-      "id": "signup/signup-email-label",
-      "path": "pages/signup.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 39,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:signup/signup-email",
-      "kind": "node",
-      "id": "signup/signup-email",
-      "path": "pages/signup.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 44,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:signup/signup-name-field",
-      "kind": "node",
-      "id": "signup/signup-name-field",
-      "path": "pages/signup.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 67,
-        "column": 11,
-        "pointer": "/root/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:signup/signup-name-label",
-      "kind": "node",
-      "id": "signup/signup-name-label",
-      "path": "pages/signup.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 73,
-        "column": 15,
-        "pointer": "/root/children/0/children/1/children/0"
-      }
-    },
-    {
       "key": "node:signup/signup-name",
       "kind": "node",
       "id": "signup/signup-name",
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 78,
-        "column": 15,
-        "pointer": "/root/children/0/children/1/children/1"
-      }
-    },
-    {
-      "key": "node:signup/signup-password-field",
-      "kind": "node",
-      "id": "signup/signup-password-field",
-      "path": "pages/signup.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 101,
+        "line": 61,
         "column": 11,
-        "pointer": "/root/children/0/children/2"
-      }
-    },
-    {
-      "key": "node:signup/signup-password-label",
-      "kind": "node",
-      "id": "signup/signup-password-label",
-      "path": "pages/signup.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 107,
-        "column": 15,
-        "pointer": "/root/children/0/children/2/children/0"
+        "pointer": "/root/children/0/children/1"
       }
     },
     {
@@ -1663,9 +2036,9 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 112,
-        "column": 15,
-        "pointer": "/root/children/0/children/2/children/1"
+        "line": 84,
+        "column": 11,
+        "pointer": "/root/children/0/children/2"
       }
     },
     {
@@ -1675,7 +2048,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 135,
+        "line": 112,
         "column": 11,
         "pointer": "/root/children/0/children/3"
       }
@@ -1687,7 +2060,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 157,
+        "line": 134,
         "column": 11,
         "pointer": "/root/children/0/children/4"
       }
@@ -1903,9 +2276,9 @@
       }
     },
     {
-      "key": "node:invite-accept/invite-token-field",
+      "key": "node:invite-accept/invite-token-input",
       "kind": "node",
-      "id": "invite-accept/invite-token-field",
+      "id": "invite-accept/invite-token-input",
       "path": "pages/invite-accept.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/invite-accept.json",
@@ -1915,37 +2288,13 @@
       }
     },
     {
-      "key": "node:invite-accept/invite-token-label",
-      "kind": "node",
-      "id": "invite-accept/invite-token-label",
-      "path": "pages/invite-accept.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/invite-accept.json",
-        "line": 39,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:invite-accept/invite-token-input",
-      "kind": "node",
-      "id": "invite-accept/invite-token-input",
-      "path": "pages/invite-accept.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/invite-accept.json",
-        "line": 44,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/1"
-      }
-    },
-    {
       "key": "node:invite-accept/accept-invite-btn",
       "kind": "node",
       "id": "invite-accept/accept-invite-btn",
       "path": "pages/invite-accept.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/invite-accept.json",
-        "line": 67,
+        "line": 61,
         "column": 11,
         "pointer": "/root/children/0/children/1"
       }
@@ -1957,7 +2306,7 @@
       "path": "pages/invite-accept.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/invite-accept.json",
-        "line": 86,
+        "line": 80,
         "column": 11,
         "pointer": "/root/children/0/children/2"
       }
@@ -2173,9 +2522,9 @@
       }
     },
     {
-      "key": "node:login/login-email-field",
+      "key": "node:login/login-email",
       "kind": "node",
-      "id": "login/login-email-field",
+      "id": "login/login-email",
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
@@ -2185,63 +2534,15 @@
       }
     },
     {
-      "key": "node:login/login-email-label",
-      "kind": "node",
-      "id": "login/login-email-label",
-      "path": "pages/login.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/login.json",
-        "line": 40,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:login/login-email",
-      "kind": "node",
-      "id": "login/login-email",
-      "path": "pages/login.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/login.json",
-        "line": 45,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:login/login-password-field",
-      "kind": "node",
-      "id": "login/login-password-field",
-      "path": "pages/login.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/login.json",
-        "line": 68,
-        "column": 11,
-        "pointer": "/root/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:login/login-password-label",
-      "kind": "node",
-      "id": "login/login-password-label",
-      "path": "pages/login.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/login.json",
-        "line": 74,
-        "column": 15,
-        "pointer": "/root/children/0/children/1/children/0"
-      }
-    },
-    {
       "key": "node:login/login-password",
       "kind": "node",
       "id": "login/login-password",
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 79,
-        "column": 15,
-        "pointer": "/root/children/0/children/1/children/1"
+        "line": 62,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
       }
     },
     {
@@ -2251,7 +2552,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 102,
+        "line": 90,
         "column": 11,
         "pointer": "/root/children/0/children/2"
       }
@@ -2263,7 +2564,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 124,
+        "line": 112,
         "column": 11,
         "pointer": "/root/children/0/children/3"
       }
@@ -2275,7 +2576,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 135,
+        "line": 123,
         "column": 15,
         "pointer": "/root/children/0/children/3/children/0"
       }
@@ -2287,7 +2588,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 143,
+        "line": 131,
         "column": 15,
         "pointer": "/root/children/0/children/3/children/1"
       }
@@ -2468,9 +2769,9 @@
       }
     },
     {
-      "key": "node:forgot-reset/forgot-email-field",
+      "key": "node:forgot-reset/forgot-email",
       "kind": "node",
-      "id": "forgot-reset/forgot-email-field",
+      "id": "forgot-reset/forgot-email",
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
@@ -2480,63 +2781,15 @@
       }
     },
     {
-      "key": "node:forgot-reset/forgot-email-label",
-      "kind": "node",
-      "id": "forgot-reset/forgot-email-label",
-      "path": "pages/forgot-reset.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 39,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:forgot-reset/forgot-email",
-      "kind": "node",
-      "id": "forgot-reset/forgot-email",
-      "path": "pages/forgot-reset.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 44,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/1"
-      }
-    },
-    {
       "key": "node:forgot-reset/request-reset-btn",
       "kind": "node",
       "id": "forgot-reset/request-reset-btn",
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 67,
+        "line": 61,
         "column": 11,
         "pointer": "/root/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:forgot-reset/reset-token-field",
-      "kind": "node",
-      "id": "forgot-reset/reset-token-field",
-      "path": "pages/forgot-reset.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 86,
-        "column": 11,
-        "pointer": "/root/children/0/children/2"
-      }
-    },
-    {
-      "key": "node:forgot-reset/reset-token-label",
-      "kind": "node",
-      "id": "forgot-reset/reset-token-label",
-      "path": "pages/forgot-reset.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 92,
-        "column": 15,
-        "pointer": "/root/children/0/children/2/children/0"
       }
     },
     {
@@ -2546,33 +2799,9 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 97,
-        "column": 15,
-        "pointer": "/root/children/0/children/2/children/1"
-      }
-    },
-    {
-      "key": "node:forgot-reset/reset-password-field",
-      "kind": "node",
-      "id": "forgot-reset/reset-password-field",
-      "path": "pages/forgot-reset.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 120,
+        "line": 80,
         "column": 11,
-        "pointer": "/root/children/0/children/3"
-      }
-    },
-    {
-      "key": "node:forgot-reset/reset-password-label",
-      "kind": "node",
-      "id": "forgot-reset/reset-password-label",
-      "path": "pages/forgot-reset.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 126,
-        "column": 15,
-        "pointer": "/root/children/0/children/3/children/0"
+        "pointer": "/root/children/0/children/2"
       }
     },
     {
@@ -2582,9 +2811,9 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 131,
-        "column": 15,
-        "pointer": "/root/children/0/children/3/children/1"
+        "line": 108,
+        "column": 11,
+        "pointer": "/root/children/0/children/3"
       }
     },
     {
@@ -2594,7 +2823,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 154,
+        "line": 136,
         "column": 11,
         "pointer": "/root/children/0/children/4"
       }
@@ -2606,7 +2835,7 @@
       "path": "pages/forgot-reset.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/forgot-reset.json",
-        "line": 173,
+        "line": 155,
         "column": 11,
         "pointer": "/root/children/0/children/5"
       }
@@ -2649,6 +2878,11 @@
       "type": "calls"
     },
     {
+      "from": "effect:console-action",
+      "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:auth-action",
       "to": "store:session",
       "type": "reads"
@@ -2667,6 +2901,11 @@
       "from": "effect:auth-action",
       "to": "resource:catalog",
       "type": "calls"
+    },
+    {
+      "from": "effect:auth-action",
+      "to": "helper:error-messages",
+      "type": "uses-helper"
     },
     {
       "from": "effect:auth-action",
@@ -2731,6 +2970,11 @@
     {
       "from": "part:console-data-view",
       "to": "helper:project-tabs",
+      "type": "uses-helper"
+    },
+    {
+      "from": "part:console-tenant-home",
+      "to": "helper:format",
       "type": "uses-helper"
     },
     {
@@ -2805,24 +3049,8 @@
       "type": "instance-of"
     },
     {
-      "from": "node:signup/signup-email-field",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:signup/signup-email-label",
-      "to": "part:shadcn:label",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:signup/signup-email-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
       "from": "node:signup/signup-email",
-      "to": "part:shadcn:input",
+      "to": "part:console-auth-field",
       "type": "instance-of"
     },
     {
@@ -2834,8 +3062,26 @@
     {
       "from": "node:signup/signup-email",
       "to": "store:session",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:signup/signup-email",
+      "to": "store:session",
       "type": "writes",
       "label": "change → signupEmail"
+    },
+    {
+      "from": "node:signup/signup-email",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → signupEmailError"
+    },
+    {
+      "from": "node:signup/signup-email",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "node:signup/signup-email",
@@ -2844,24 +3090,8 @@
       "label": "placeholder"
     },
     {
-      "from": "node:signup/signup-name-field",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:signup/signup-name-label",
-      "to": "part:shadcn:label",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:signup/signup-name-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
       "from": "node:signup/signup-name",
-      "to": "part:shadcn:input",
+      "to": "part:console-auth-field",
       "type": "instance-of"
     },
     {
@@ -2880,27 +3110,17 @@
       "from": "node:signup/signup-name",
       "to": "messages:console",
       "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:signup/signup-name",
+      "to": "messages:console",
+      "type": "uses-i18n",
       "label": "placeholder"
     },
     {
-      "from": "node:signup/signup-password-field",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:signup/signup-password-label",
-      "to": "part:shadcn:label",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:signup/signup-password-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
       "from": "node:signup/signup-password",
-      "to": "part:shadcn:input",
+      "to": "part:console-auth-field",
       "type": "instance-of"
     },
     {
@@ -2912,8 +3132,26 @@
     {
       "from": "node:signup/signup-password",
       "to": "store:session",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:signup/signup-password",
+      "to": "store:session",
       "type": "writes",
       "label": "change → signupPassword"
+    },
+    {
+      "from": "node:signup/signup-password",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → signupPasswordError"
+    },
+    {
+      "from": "node:signup/signup-password",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "node:signup/signup-password",
@@ -3590,6 +3828,12 @@
       "label": "copyProject"
     },
     {
+      "from": "node:workspaces-projects/wp-project-map",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "openEditor"
+    },
+    {
       "from": "node:presets/presets-shell",
       "to": "part:console-shell",
       "type": "instance-of"
@@ -3820,24 +4064,8 @@
       "type": "instance-of"
     },
     {
-      "from": "node:invite-accept/invite-token-field",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:invite-accept/invite-token-label",
-      "to": "part:shadcn:label",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:invite-accept/invite-token-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
       "from": "node:invite-accept/invite-token-input",
-      "to": "part:shadcn:input",
+      "to": "part:console-auth-field",
       "type": "instance-of"
     },
     {
@@ -3849,8 +4077,26 @@
     {
       "from": "node:invite-accept/invite-token-input",
       "to": "store:session",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:invite-accept/invite-token-input",
+      "to": "store:session",
       "type": "writes",
       "label": "change → inviteToken"
+    },
+    {
+      "from": "node:invite-accept/invite-token-input",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → inviteTokenError"
+    },
+    {
+      "from": "node:invite-accept/invite-token-input",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "node:invite-accept/invite-token-input",
@@ -4102,6 +4348,12 @@
       "from": "node:builds-envs/builds-view",
       "to": "resource:catalog",
       "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:builds-envs/builds-view",
+      "to": "resource:catalog",
+      "type": "reads",
       "label": "builds ← catalog.builds.data"
     },
     {
@@ -4233,6 +4485,24 @@
       "to": "store:session",
       "type": "reads",
       "label": "locale"
+    },
+    {
+      "from": "node:members/members-view",
+      "to": "store:session",
+      "type": "reads",
+      "label": "displayName"
+    },
+    {
+      "from": "node:members/members-view",
+      "to": "store:session",
+      "type": "reads",
+      "label": "email"
+    },
+    {
+      "from": "node:members/members-view",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
     },
     {
       "from": "node:members/members-view",
@@ -4559,24 +4829,8 @@
       "label": "form"
     },
     {
-      "from": "node:login/login-email-field",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-email-label",
-      "to": "part:shadcn:label",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-email-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
       "from": "node:login/login-email",
-      "to": "part:shadcn:input",
+      "to": "part:console-auth-field",
       "type": "instance-of"
     },
     {
@@ -4584,6 +4838,12 @@
       "to": "store:session",
       "type": "reads",
       "label": "value"
+    },
+    {
+      "from": "node:login/login-email",
+      "to": "store:session",
+      "type": "reads",
+      "label": "error"
     },
     {
       "from": "node:login/login-email",
@@ -4593,29 +4853,25 @@
     },
     {
       "from": "node:login/login-email",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → loginEmailError"
+    },
+    {
+      "from": "node:login/login-email",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:login/login-email",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "placeholder"
     },
     {
-      "from": "node:login/login-password-field",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-password-label",
-      "to": "part:shadcn:label",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-password-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
       "from": "node:login/login-password",
-      "to": "part:shadcn:input",
+      "to": "part:console-auth-field",
       "type": "instance-of"
     },
     {
@@ -4627,8 +4883,26 @@
     {
       "from": "node:login/login-password",
       "to": "store:session",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:login/login-password",
+      "to": "store:session",
       "type": "writes",
       "label": "change → loginPassword"
+    },
+    {
+      "from": "node:login/login-password",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → loginPasswordError"
+    },
+    {
+      "from": "node:login/login-password",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "node:login/login-password",
@@ -4903,6 +5177,24 @@
       "to": "store:session",
       "type": "reads",
       "label": "locale"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-view",
+      "to": "store:session",
+      "type": "reads",
+      "label": "displayName"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-view",
+      "to": "store:session",
+      "type": "reads",
+      "label": "email"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-view",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
     },
     {
       "from": "node:tenant-settings/tenant-settings-view",
@@ -5235,24 +5527,8 @@
       "type": "instance-of"
     },
     {
-      "from": "node:forgot-reset/forgot-email-field",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/forgot-email-label",
-      "to": "part:shadcn:label",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/forgot-email-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
       "from": "node:forgot-reset/forgot-email",
-      "to": "part:shadcn:input",
+      "to": "part:console-auth-field",
       "type": "instance-of"
     },
     {
@@ -5264,8 +5540,26 @@
     {
       "from": "node:forgot-reset/forgot-email",
       "to": "store:session",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:forgot-reset/forgot-email",
+      "to": "store:session",
       "type": "writes",
       "label": "change → loginEmail"
+    },
+    {
+      "from": "node:forgot-reset/forgot-email",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → loginEmailError"
+    },
+    {
+      "from": "node:forgot-reset/forgot-email",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "node:forgot-reset/forgot-email",
@@ -5291,24 +5585,8 @@
       "label": "label"
     },
     {
-      "from": "node:forgot-reset/reset-token-field",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/reset-token-label",
-      "to": "part:shadcn:label",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/reset-token-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
       "from": "node:forgot-reset/reset-token-input",
-      "to": "part:shadcn:input",
+      "to": "part:console-auth-field",
       "type": "instance-of"
     },
     {
@@ -5316,6 +5594,12 @@
       "to": "store:session",
       "type": "reads",
       "label": "value"
+    },
+    {
+      "from": "node:forgot-reset/reset-token-input",
+      "to": "store:session",
+      "type": "reads",
+      "label": "error"
     },
     {
       "from": "node:forgot-reset/reset-token-input",
@@ -5325,29 +5609,25 @@
     },
     {
       "from": "node:forgot-reset/reset-token-input",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → resetTokenError"
+    },
+    {
+      "from": "node:forgot-reset/reset-token-input",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:forgot-reset/reset-token-input",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "placeholder"
     },
     {
-      "from": "node:forgot-reset/reset-password-field",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/reset-password-label",
-      "to": "part:shadcn:label",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:forgot-reset/reset-password-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
       "from": "node:forgot-reset/reset-password-input",
-      "to": "part:shadcn:input",
+      "to": "part:console-auth-field",
       "type": "instance-of"
     },
     {
@@ -5359,8 +5639,26 @@
     {
       "from": "node:forgot-reset/reset-password-input",
       "to": "store:session",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:forgot-reset/reset-password-input",
+      "to": "store:session",
       "type": "writes",
       "label": "change → resetPassword"
+    },
+    {
+      "from": "node:forgot-reset/reset-password-input",
+      "to": "store:session",
+      "type": "writes",
+      "label": "change → resetPasswordError"
+    },
+    {
+      "from": "node:forgot-reset/reset-password-input",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "node:forgot-reset/reset-password-input",

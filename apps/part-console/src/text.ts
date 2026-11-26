@@ -42,6 +42,9 @@ export const APP_CSS_PATH = '/app.css'
 /** Path of the synchronous pre-paint theme & locale initializer script (same-origin, CSP-safe). */
 export const THEME_INIT_PATH = '/theme-init.js'
 
+/** Path of the dev-mode live-rebuild version endpoint (only active when `--dev` is enabled). */
+export const DEV_VERSION_PATH = '/__dev/version'
+
 /** Synchronous pre-paint script applying persisted theme and locale before first paint (zero FOUC). */
 export const THEME_INIT_SCRIPT =
   '(function(){try{var d=document.documentElement;' +

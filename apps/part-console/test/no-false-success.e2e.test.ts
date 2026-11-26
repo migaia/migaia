@@ -144,7 +144,7 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page
       .locator('[data-testid="console-error"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
-    expect(await page.locator('[data-testid="console-toast"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="console-toast-root"] [role="status"]').count()).toBe(0)
     expect(await page.locator('[data-console-region="rail"]').innerText()).not.toContain(
       'Ghost Workspace'
     )
@@ -162,7 +162,10 @@ describe('console no-false-success & single-flight auth submission', () => {
     const tenantPath = new URL(page.url()).pathname
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-testid="logout-btn"]').click()
+    await page
+      .locator('[data-testid="user-menu"]')
+      .getByRole('menuitem', { name: '退出登录' })
+      .click()
     await page.waitForURL((url) => url.pathname === '/login', { timeout: 10_000 })
 
     const loginCounter = { count: 0 }
@@ -188,7 +191,7 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page
       .locator('[data-testid="console-error"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
-    expect(await page.locator('[data-testid="console-toast"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="console-toast-root"] [role="status"]').count()).toBe(0)
 
     // 3b. Create project on workspace page fails cleanly.
     await page.goto(`${consoleUrl}${tenantPath}/w/shop`, { waitUntil: 'domcontentloaded' })
@@ -199,7 +202,7 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page
       .locator('[data-testid="console-error"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
-    expect(await page.locator('[data-testid="console-toast"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="console-toast-root"] [role="status"]').count()).toBe(0)
 
     // 3c. Create team tenant on tenant settings fails cleanly.
     await page.goto(`${consoleUrl}${tenantPath}/settings`, { waitUntil: 'domcontentloaded' })
@@ -209,7 +212,7 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page
       .locator('[data-testid="console-error"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
-    expect(await page.locator('[data-testid="console-toast"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="console-toast-root"] [role="status"]').count()).toBe(0)
 
     expect(pageErrors).toEqual([])
   }, 60_000)

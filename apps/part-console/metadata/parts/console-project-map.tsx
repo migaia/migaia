@@ -1,16 +1,21 @@
 /**
  * Normative Project Home view (`console-project-map`) built on shared `@migaia/part-plugin-shadcn`
- * components (`TianshuPageHead`, `TianshuMapPanel`, `TianshuDeliveryPipeline`) and read-only
- * `GraphicsGraphMap` from `@migaia/part-plugin-graphics`: human project title, single primary "Open
- * in editor" action (launches real `editor.launch` ticket), clean collapsible Copy Project action
- * (zero raw leftover forms), project tabs, 520px radial map panel with live `GraphicsGraphMap` +
- * radial SVG constellation, and connected delivery pipeline.
+ * components (`TianshuPageHead`, `TianshuMapPanel`, `TianshuDeliveryPipeline`, `TianshuDialog`,
+ * `TianshuFormField`, `TianshuAlert`) and read-only `GraphicsGraphMap`:
+ * - Human project display name in title (R8).
+ * - Clean radial map (R7): filters out any `version:` nodes, offsets angles so 12-o'clock ring
+ *   labels never collide with nodes, keeps nodes clear of the lower-right info card, and shows
+ *   legend entries only for visible node kinds (omits "Agent trail" when inactive).
+ * - Real delivery pipeline (R6): version, latest build with status, `dev` link opening the real
+ *   styled built app (`/api/.../env/dev/artifact`), and `prod` pointer with disabled actions +
+ *   tooltips when no builds exist.
+ * - Copy Project dialog with red inline field validation (`aria-invalid` + `aria-describedby` +
+ *   focus).
  */
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { GraphicsGraphMap, type IGraphMapData } from '@migaia/part-plugin-graphics'
 import {
-  TianshuAlert,
   TianshuDeliveryPipeline,
   TianshuDialog,
   TianshuFormField,
@@ -22,6 +27,16 @@ import {
 import { navigateTo } from '../helpers/preferences.ts'
 import { ConsoleProjectTabs } from '../helpers/project-tabs.tsx'
 import { tConsole } from '../messages/console.ts'
+
+/** Valid slug matcher for copied project identifiers. */
+const COPY_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/
+
+/** One normalized build record for the delivery pipeline. */
+type IDeliveryBuild = {
+  readonly id?: string
+  readonly status?: string
+  readonly env?: string
+}
 
 /** Props accepted by `ConsoleProjectMap`. */
 type IConsoleProjectMapProps = {
@@ -39,11 +54,11 @@ type IConsoleProjectMapProps = {
   readonly onCopyTargetChange?: (val: string) => void
   readonly onCopyTitleChange?: (val: string) => void
   readonly onCopyProject?: () => void
+  readonly onOpenEditor?: () => void
 } & IRootProps
 
 /** Fallback radial project structure shown while a project has no pushed metadata tree yet. */
 function defaultProjectGraph(projectTitle: string): IGraphMapData {
-  /** Display label for the central project node. */
   const rootLabel = projectTitle.length > 0 ? projectTitle : 'project'
   return {
     nodes: [
@@ -62,6 +77,14 @@ function defaultProjectGraph(projectTitle: string): IGraphMapData {
   }
 }
 
+/** Strips any `version:` nodes/edges so versions stay in the delivery column, not the graph (R7). */
+function sanitizeGraphData(raw: IGraphMapData): IGraphMapData {
+  const nodes = raw.nodes.filter((n) => !n.id.startsWith('version:') && n.kind !== 'version')
+  const validIds = new Set(nodes.map((n) => n.id))
+  const edges = raw.edges.filter((e) => validIds.has(e.from) && validIds.has(e.to))
+  return { nodes, edges }
+}
+
 /** Resolves human project title from `catalog.projects` list, falling back to `projectId`. */
 function resolveProjectTitle(projectsRaw: unknown, projectId: string): string {
   if (!Array.isArray(projectsRaw)) return projectId
@@ -74,23 +97,27 @@ function resolveProjectTitle(projectsRaw: unknown, projectId: string): string {
   return projectId
 }
 
-/** Computes radial `(x, y)` coordinates for each graph node on a 760x520 SVG plane. */
+/**
+ * Computes radial `(x, y)` coordinates for visible SVG nodes on a 760x520 plane, offsetting angles
+ * away from the 12-o'clock ring labels and keeping nodes clear of the lower-right info card (R7).
+ */
 function computeRadialPositions(
   nodes: IGraphMapData['nodes']
 ): ReadonlyMap<string, { readonly x: number; readonly y: number; readonly ring: number }> {
-  /** Positioned node map keyed by node id. */
   const map = new Map<string, { readonly x: number; readonly y: number; readonly ring: number }>()
-  const cx = 380
-  const cy = 260
-  for (let i = 0; i < nodes.length; i += 1) {
-    const node = nodes[i]
+  const cx = 340
+  const cy = 248
+  /** Cap rendered SVG overlay nodes to 40 representative items while preserving full node count. */
+  const capped = nodes.slice(0, 40)
+  for (let i = 0; i < capped.length; i += 1) {
+    const node = capped[i]
     if (i === 0) {
       map.set(node.id, { x: cx, y: cy, ring: 0 })
       continue
     }
     const ring = node.kind === 'page' ? 1 : node.kind === 'part' ? 2 : 3
-    const radius = ring === 1 ? 88 : ring === 2 ? 152 : 210
-    const angle = ((i - 1) / Math.max(1, nodes.length - 1)) * Math.PI * 2 - Math.PI / 4
+    const radius = ring === 1 ? 78 : ring === 2 ? 132 : 182
+    const angle = ((i - 1) / Math.max(1, capped.length - 1)) * Math.PI * 2 - Math.PI / 2 + 0.36
     map.set(node.id, {
       x: Math.round(cx + Math.cos(angle) * radius),
       y: Math.round(cy + Math.sin(angle) * radius),
@@ -99,45 +126,6 @@ function computeRadialPositions(
   }
   return map
 }
-
-/** Requests a one-time `editor.launch` ticket from catalog and navigates to the live editor URL. */
-async function launchEditorTicket(
-  tenant: string,
-  workspace: string,
-  project: string,
-  locale: string,
-  setLaunchError: (msg: string) => void
-): Promise<void> {
-  if (tenant === '' || workspace === '' || project === '') return
-  setLaunchError('')
-  try {
-    const res = await fetch(
-      `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/editor.launch`,
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ input: { project }, idempotencyKey: crypto.randomUUID() })
-      }
-    )
-    const body = (await res.json().catch(() => undefined)) as
-      | {
-          readonly output?: { readonly url?: string }
-          readonly error?: { readonly message?: string }
-        }
-      | undefined
-    const url = body?.output?.url
-    if (!res.ok || typeof url !== 'string' || url === '') {
-      setLaunchError(body?.error?.message || tConsole(locale, 'project.openEditorError'))
-      return
-    }
-    globalThis.window.location.assign(url)
-  } catch {
-    setLaunchError(tConsole(locale, 'project.openEditorError'))
-  }
-}
-
-/** Valid slug matcher for copied project identifiers. */
-const COPY_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/
 
 /** Derives a lowercase slug from a copied project display name. */
 function deriveCopySlug(title: string, fallbackSource: string): string {
@@ -150,14 +138,18 @@ function deriveCopySlug(title: string, fallbackSource: string): string {
   return `${fallbackSource}-copy`
 }
 
-/** Validates and submits the Copy Project dialog cleanly. */
+/** Validates and submits the Copy Project dialog with red inline field validation + focus. */
 function submitCopyDialog(
   event: FormEvent<HTMLFormElement>,
   project: string,
   locale: string,
   props: IConsoleProjectMapProps,
-  setCopyError: (msg: string) => void,
-  setCopying: (open: boolean) => void
+  setTitleError: (msg: string) => void,
+  setSlugError: (msg: string) => void,
+  setCopyAdvancedOpen: (open: boolean) => void,
+  setCopying: (open: boolean) => void,
+  titleInput: HTMLInputElement | null,
+  slugInput: HTMLInputElement | null
 ): void {
   event.preventDefault()
   const title = (props.copyTargetTitle ?? '').trim()
@@ -165,18 +157,24 @@ function submitCopyDialog(
     (props.copyTargetProject ?? '').trim() ||
     (title !== '' ? deriveCopySlug(title, project) : '')
   if (title === '') {
-    setCopyError(tConsole(locale, 'project.nameRequired'))
+    setTitleError(tConsole(locale, 'project.nameRequired'))
+    setSlugError('')
+    titleInput?.focus()
     return
   }
   if (!COPY_SLUG_PATTERN.test(slug)) {
-    setCopyError(tConsole(locale, 'project.errInvalidSlug'))
+    setTitleError('')
+    setSlugError(tConsole(locale, 'project.errInvalidSlug'))
+    setCopyAdvancedOpen(true)
+    slugInput?.focus()
     return
   }
   props.onCopySourceChange?.(project)
   if (slug !== (props.copyTargetProject ?? '').trim()) {
     props.onCopyTargetChange?.(slug)
   }
-  setCopyError('')
+  setTitleError('')
+  setSlugError('')
   setCopying(false)
   props.onCopyProject?.()
 }
@@ -195,120 +193,145 @@ export default definePart({
     copyTargetProject: 'string',
     copyTargetTitle: 'string'
   },
-  events: ['copySourceChange', 'copyTargetChange', 'copyTitleChange', 'copyProject'],
+  events: ['copySourceChange', 'copyTargetChange', 'copyTitleChange', 'copyProject', 'openEditor'],
   eventPayloads: {
     copySourceChange: 'string',
     copyTargetChange: 'string',
     copyTitleChange: 'string',
-    copyProject: { type: 'shape', fields: {} }
+    copyProject: { type: 'shape', fields: {} },
+    openEditor: { type: 'shape', fields: {} }
   }
 })
 
-/** Normative Project Home with page head, tabs, 520px radial map panel, and delivery pipeline. */
+/** Normative Project Home with page head, tabs, 520px radial map panel, and real delivery pipeline. */
 export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
-  /** Active UI locale. */
   const locale = props.locale === 'en' ? 'en' : 'zh'
-  /** Active route coordinates. */
   const tenant = props.tenant ?? ''
   const workspace = props.workspace ?? ''
   const project = props.project ?? 'project'
-  /** Copy-project dialog toggle. */
   const [copying, setCopying] = useState(false)
-  /** Whether the collapsed Advanced slug field is revealed in Copy Project dialog. */
   const [copyAdvancedOpen, setCopyAdvancedOpen] = useState(false)
-  /** Validation error inside Copy Project dialog. */
-  const [copyError, setCopyError] = useState('')
-  /** Editor launch failure message if `editor.launch` fails. */
-  const [launchError, setLaunchError] = useState('')
-  /** Resolved human project title. */
+  const [copyTitleError, setCopyTitleError] = useState('')
+  const [copySlugError, setCopySlugError] = useState('')
+  const copyTitleRef = useRef<HTMLInputElement | null>(null)
+  const copySlugRef = useRef<HTMLInputElement | null>(null)
   const projectTitle = resolveProjectTitle(props.projects, project)
-  /** Active theme polarity forwarded to `GraphicsGraphMap`. */
   const theme: 'dark' | 'light' = props.theme === 'light' ? 'light' : 'dark'
-  /** Server-side cached project graph when available and rich, falling back to default topology. */
-  const graphData =
+  const rawGraph =
     props.graph !== undefined && Array.isArray(props.graph.nodes) && props.graph.nodes.length >= 3
       ? props.graph
       : defaultProjectGraph(projectTitle)
-  /** Radial coordinates for the crisp vector constellation overlay. */
+  const graphData = sanitizeGraphData(rawGraph)
   const positions = computeRadialPositions(graphData.nodes)
-  /** Encoded project route prefix. */
   const pPrefix =
     tenant !== '' && workspace !== ''
       ? `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}`
       : ''
-  /** Build count from `catalog.builds`. */
-  const buildCount = Array.isArray(props.builds) ? props.builds.length : 0
-  /** Localized node/edge summary string. */
+  const buildList: readonly IDeliveryBuild[] = Array.isArray(props.builds)
+    ? (props.builds as readonly IDeliveryBuild[])
+    : []
+  const latestBuild = buildList[0]
+  const prodBuild = buildList.find((b) => b.env === 'prod')
+  const hasBuilds = buildList.length > 0
+  const devAppUrl =
+    tenant !== '' && workspace !== '' && project !== ''
+      ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/env/dev/artifact`
+      : ''
   const graphSummary =
     locale === 'en'
       ? `${graphData.nodes.length} units · ${graphData.edges.length} edges`
       : `${graphData.nodes.length} 个单元 · ${graphData.edges.length} 条连线`
 
-  /** Normative map legend items. */
+  /** Normative map legend showing ONLY node kinds actually present on the map (R7). */
   const legend: readonly ITianshuMapLegendItem[] = [
     { id: 'page', label: tConsole(locale, 'project.mapLegendPage'), tone: 'text' },
     { id: 'part', label: tConsole(locale, 'project.mapLegendPart'), tone: 'surface' },
-    { id: 'data', label: tConsole(locale, 'project.mapLegendData'), tone: 'indigo' },
-    { id: 'agent', label: tConsole(locale, 'project.mapLegendAgent'), tone: 'accent' }
+    { id: 'data', label: tConsole(locale, 'project.mapLegendData'), tone: 'indigo' }
   ]
 
-  /** Normative connected delivery pipeline steps (`version -> build -> dev -> prod`). */
+  /** Real delivery pipeline steps with disabled tooltips when no builds exist (R6). */
+  const noBuildTip = tConsole(locale, 'builds.noBuildTooltip')
   const pipelineSteps: readonly ITianshuPipelineStep[] = [
     {
       id: 'version',
-      title: 'v1',
+      title: tConsole(locale, 'delivery.versionLabel'),
       subtitle: graphSummary,
       live: true,
       trailing: <span className="ts-mono">{project}</span>
     },
     {
       id: 'build',
-      title: buildCount > 0 ? `build #${buildCount}` : tConsole(locale, 'delivery.emptyBuilds'),
-      subtitle: tConsole(locale, 'nav.builds'),
-      live: buildCount > 0,
+      title:
+        latestBuild?.id !== undefined
+          ? `#${latestBuild.id.slice(0, 10)}`
+          : tConsole(locale, 'delivery.noBuildsYet'),
+      subtitle:
+        latestBuild?.status !== undefined
+          ? latestBuild.status
+          : tConsole(locale, 'builds.emptyTitle'),
+      live: hasBuilds,
       trailing: (
         <button
           type="button"
           className="ts-btn ts-btn-sm"
+          disabled={!hasBuilds}
+          title={!hasBuilds ? noBuildTip : undefined}
           onClick={() => {
             if (pPrefix !== '') navigateTo(`${pPrefix}/builds`)
           }}
         >
-          {tConsole(locale, 'delivery.logsTitle')}
+          {tConsole(locale, 'builds.viewLogs')}
         </button>
       )
     },
     {
       id: 'dev',
       title: 'dev',
-      subtitle: tConsole(locale, 'nav.materials'),
-      live: buildCount > 0,
-      trailing: (
+      subtitle:
+        latestBuild?.id !== undefined
+          ? tConsole(locale, 'delivery.pointingTo').replace('{build}', `#${latestBuild.id.slice(0, 8)}`)
+          : tConsole(locale, 'delivery.notDeployed'),
+      live: hasBuilds,
+      trailing: hasBuilds && devAppUrl !== '' ? (
+        <a
+          href={devAppUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="ts-btn ts-btn-sm"
+          data-testid="open-dev-app-link"
+        >
+          {tConsole(locale, 'delivery.openDevApp')}
+        </a>
+      ) : (
         <button
           type="button"
           className="ts-btn ts-btn-sm"
-          onClick={() => {
-            if (pPrefix !== '') navigateTo(`${pPrefix}/materials`)
-          }}
+          disabled
+          title={noBuildTip}
         >
-          {tConsole(locale, 'delivery.promoteBtn')}
+          {tConsole(locale, 'delivery.openDevApp')}
         </button>
       )
     },
     {
       id: 'prod',
       title: 'prod',
-      subtitle: tConsole(locale, 'delivery.rollbackBtn'),
-      live: false,
+      subtitle:
+        prodBuild?.id !== undefined
+          ? tConsole(locale, 'delivery.pointingTo').replace('{build}', `#${prodBuild.id.slice(0, 8)}`)
+          : tConsole(locale, 'delivery.notDeployed'),
+      live: prodBuild !== undefined,
       trailing: (
         <button
           type="button"
           className="ts-btn ts-btn-sm ts-btn-ghost"
+          disabled={!hasBuilds}
+          title={!hasBuilds ? noBuildTip : undefined}
           onClick={() => {
-            if (pPrefix !== '') navigateTo(`${pPrefix}/materials`)
+            if (pPrefix !== '') navigateTo(`${pPrefix}/builds`)
           }}
         >
-          {tConsole(locale, 'delivery.rollbackBtn')}
+          {tConsole(locale, 'builds.promoteShort')}
         </button>
       )
     }
@@ -319,6 +342,7 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
       {...(props.attrs as object)}
       style={{ ...props.style, display: 'grid', gap: 'var(--s6)' }}
       data-testid="console-project-map"
+      data-graph-node-count={String(graphData.nodes.length)}
     >
       <TianshuPageHead
         title={projectTitle}
@@ -337,7 +361,9 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
             data-testid="project-copy-toggle-btn"
             onClick={() => {
               props.onCopySourceChange?.(project)
-              setCopying((open) => !open)
+              setCopyTitleError('')
+              setCopySlugError('')
+              setCopying(true)
             }}
           >
             {tConsole(locale, 'project.copyBtn')}
@@ -348,20 +374,12 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
             type="button"
             className={copying ? 'ts-btn' : 'ts-btn ts-btn-primary'}
             data-testid="project-home-primary-btn"
-            onClick={() => {
-              void launchEditorTicket(tenant, workspace, project, locale, setLaunchError)
-            }}
+            onClick={() => props.onOpenEditor?.()}
           >
             {tConsole(locale, 'project.openEditorBtn')}
           </button>
         }
       />
-
-      {launchError !== '' ? (
-        <div data-testid="editor-launch-error">
-          <TianshuAlert lead={tConsole(locale, 'auth.alertLead')} message={launchError} />
-        </div>
-      ) : null}
 
       <ConsoleProjectTabs
         tenant={tenant}
@@ -377,7 +395,8 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
         description={tConsole(locale, 'dialog.copyProjectDesc')}
         onClose={() => {
           setCopying(false)
-          setCopyError('')
+          setCopyTitleError('')
+          setCopySlugError('')
         }}
         footer={
           <>
@@ -386,7 +405,8 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
               className="ts-btn ts-btn-ghost"
               onClick={() => {
                 setCopying(false)
-                setCopyError('')
+                setCopyTitleError('')
+                setCopySlugError('')
               }}
             >
               {tConsole(locale, 'delivery.cancel')}
@@ -406,20 +426,47 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
           id="copy-project-dialog-form"
           data-testid="copy-project-dialog"
           style={{ display: 'grid', gap: 'var(--s5)' }}
-          onSubmit={(e) => submitCopyDialog(e, project, locale, props, setCopyError, setCopying)}
+          onSubmit={(e) =>
+            submitCopyDialog(
+              e,
+              project,
+              locale,
+              props,
+              setCopyTitleError,
+              setCopySlugError,
+              setCopyAdvancedOpen,
+              setCopying,
+              copyTitleRef.current,
+              copySlugRef.current
+            )
+          }
         >
           <TianshuFormField label={tConsole(locale, 'dialog.copySourceLabel')}>
-            <input type="text" className="ts-input ts-mono" value={`${workspace}/${project}`} disabled />
+            <input
+              type="text"
+              className="ts-input ts-mono"
+              value={`${workspace}/${project}`}
+              disabled
+            />
           </TianshuFormField>
 
-          <TianshuFormField label={tConsole(locale, 'dialog.copyTargetNameLabel')}>
+          <TianshuFormField
+            label={tConsole(locale, 'dialog.copyTargetNameLabel')}
+            htmlFor="copy-proj-title"
+            error={copyTitleError || undefined}
+            errorId="copy-proj-title-error"
+          >
             <input
+              ref={copyTitleRef}
+              id="copy-proj-title"
               type="text"
               className="ts-input"
               placeholder={tConsole(locale, 'dialog.copyTargetNameExample')}
               value={props.copyTargetTitle ?? ''}
+              aria-invalid={copyTitleError !== '' ? 'true' : undefined}
+              aria-describedby={copyTitleError !== '' ? 'copy-proj-title-error' : undefined}
               onChange={(e) => {
-                setCopyError('')
+                setCopyTitleError('')
                 props.onCopyTitleChange?.(e.target.value)
                 props.onCopyTargetChange?.(deriveCopySlug(e.target.value, project))
               }}
@@ -437,24 +484,27 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
           </button>
 
           {copyAdvancedOpen ? (
-            <TianshuFormField label={tConsole(locale, 'dialog.copyTargetSlugLabel')}>
+            <TianshuFormField
+              label={tConsole(locale, 'dialog.copyTargetSlugLabel')}
+              htmlFor="copy-proj-slug"
+              error={copySlugError || undefined}
+              errorId="copy-proj-slug-error"
+            >
               <input
+                ref={copySlugRef}
+                id="copy-proj-slug"
                 type="text"
                 className="ts-input ts-mono"
                 placeholder={`${project}-copy`}
                 value={props.copyTargetProject ?? ''}
+                aria-invalid={copySlugError !== '' ? 'true' : undefined}
+                aria-describedby={copySlugError !== '' ? 'copy-proj-slug-error' : undefined}
                 onChange={(e) => {
-                  setCopyError('')
+                  setCopySlugError('')
                   props.onCopyTargetChange?.(e.target.value)
                 }}
               />
             </TianshuFormField>
-          ) : null}
-
-          {copyError !== '' ? (
-            <div data-testid="copy-project-error">
-              <TianshuAlert lead={tConsole(locale, 'dialog.copyErrorLead')} message={copyError} />
-            </div>
           ) : null}
         </form>
       </TianshuDialog>
@@ -472,23 +522,23 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
                 style={{ position: 'relative', width: '100%', height: '100%', display: 'block' }}
               >
                 <g fill="none" stroke="var(--line-soft)" strokeDasharray="2 5">
-                  <circle cx="380" cy="260" r="88" />
-                  <circle cx="380" cy="260" r="152" />
-                  <circle cx="380" cy="260" r="210" />
+                  <circle cx="340" cy="248" r="78" />
+                  <circle cx="340" cy="248" r="132" />
+                  <circle cx="340" cy="248" r="182" />
                 </g>
                 <g fill="var(--text-3)" fontSize="10" fontFamily="var(--mono)">
-                  <text x="386" y="168">
+                  <text x="346" y="164">
                     {tConsole(locale, 'project.mapLegendPage')}
                   </text>
-                  <text x="386" y="104">
+                  <text x="346" y="110">
                     {tConsole(locale, 'project.mapLegendPart')}
                   </text>
-                  <text x="386" y="46">
+                  <text x="346" y="60">
                     {tConsole(locale, 'project.mapLegendData')}
                   </text>
                 </g>
-                <g stroke="var(--line)" strokeWidth="1.2">
-                  {graphData.edges.map((edge, idx) => {
+                <g stroke="var(--line)" strokeWidth="1.1">
+                  {graphData.edges.slice(0, 60).map((edge, idx) => {
                     const a = positions.get(edge.from)
                     const b = positions.get(edge.to)
                     if (a === undefined || b === undefined) return null
@@ -500,12 +550,12 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
                         x2={b.x}
                         y2={b.y}
                         stroke={idx === 0 ? 'var(--accent)' : 'var(--line)'}
-                        strokeWidth={idx === 0 ? 1.6 : 1}
+                        strokeWidth={idx === 0 ? 1.5 : 1}
                       />
                     )
                   })}
                 </g>
-                {graphData.nodes.map((node, idx) => {
+                {graphData.nodes.slice(0, 40).map((node, idx) => {
                   const pos = positions.get(node.id)
                   if (pos === undefined) return null
                   const isCenter = idx === 0
@@ -522,7 +572,7 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
                         <circle
                           cx={pos.x}
                           cy={pos.y}
-                          r={18}
+                          r={16}
                           fill="none"
                           stroke="var(--accent)"
                           opacity={0.3}
@@ -531,19 +581,21 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
                       <circle
                         cx={pos.x}
                         cy={pos.y}
-                        r={isCenter ? 8 : 5.5}
+                        r={isCenter ? 7.5 : 4.5}
                         fill={fill}
                         stroke={node.kind === 'part' ? 'var(--line)' : 'none'}
                       />
-                      <text
-                        x={pos.x + (isCenter ? 14 : 10)}
-                        y={pos.y + 4}
-                        fontSize="11"
-                        fontWeight={isCenter ? 600 : 400}
-                        fill={isCenter ? 'var(--text)' : 'var(--text-2)'}
-                      >
-                        {isCenter ? projectTitle : (node.label ?? node.id)}
-                      </text>
+                      {idx < 10 ? (
+                        <text
+                          x={pos.x + (isCenter ? 13 : 9)}
+                          y={pos.y + 4}
+                          fontSize="11"
+                          fontWeight={isCenter ? 600 : 400}
+                          fill={isCenter ? 'var(--text)' : 'var(--text-2)'}
+                        >
+                          {isCenter ? projectTitle : (node.label ?? node.id)}
+                        </text>
+                      ) : null}
                     </g>
                   )
                 })}
@@ -553,8 +605,8 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
           legend={legend}
           agentCard={
             <>
-              <b>{tConsole(locale, 'project.agentCardTitle')}</b>
-              <span className="ts-muted">{tConsole(locale, 'project.agentCardSub')}</span>
+              <b>{projectTitle}</b>
+              <span className="ts-muted">{graphSummary}</span>
               <span className="ts-mono">
                 {workspace}/{project}
               </span>

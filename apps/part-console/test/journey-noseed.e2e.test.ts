@@ -310,15 +310,24 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     await page.locator('[data-testid="rollback-confirm-btn"]').click()
     await page.getByText('环境已回滚').first().waitFor({ timeout: 10_000 })
 
-    /** 7. Log out via user menu -> log back in on `/login` -> workspace & project persist. */
+    /** 7. Log out via avatar menu -> log back in on `/login` -> workspace & project persist. */
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-testid="logout-btn"]').click()
+    await page
+      .locator('[data-testid="user-menu"]')
+      .getByRole('menuitem', { name: '退出登录' })
+      .click()
     await page.waitForURL((url) => url.pathname === '/login', { timeout: 10_000 })
 
+    let loginPosts = 0
+    page.on('request', (req) => {
+      if (req.method() === 'POST' && req.url().includes('/api/cmd/auth.login')) loginPosts += 1
+    })
     await page.getByPlaceholder('name@company.com').fill('journey@tianshu.dev')
     await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
     await page.getByPlaceholder('请输入密码').press('Enter')
     await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    await page.waitForTimeout(200)
+    expect(loginPosts).toBe(1)
     await page.locator('[data-testid="console-tenant-home"]').waitFor({ state: 'visible' })
     await expect
       .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })

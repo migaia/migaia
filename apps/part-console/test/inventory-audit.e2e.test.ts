@@ -258,19 +258,33 @@ async function assertInventoryMechanicalChecks(
       document.querySelectorAll('.ts-btn-primary, button[data-variant="default"]')
     ).filter(isVisible).length
     const railPrimaries = document.querySelectorAll('.ts-rail .ts-btn-primary').length
-    const railNavLinks = Array.from(
-      document.querySelectorAll('.ts-rail-nav a, .ts-rail-nav button')
-    )
-    const railNavIcons = document.querySelectorAll('.ts-rail-nav svg.ts-ico').length
-    const railHrefs = railNavLinks.map((el) => el.getAttribute('href') ?? '')
-    const projectLinksInRail = railHrefs.filter(
-      (h) =>
-        h.endsWith('/materials') ||
-        h.endsWith('/builds') ||
-        h.endsWith('/history') ||
-        h.endsWith('/data') ||
-        h.endsWith('/assets')
-    ).length
+    const railBottomNavCount = document.querySelectorAll('.ts-rail-nav').length
+    const railBrandVisible =
+      opts.expectRail === true
+        ? (() => {
+            const brand = document.querySelector('.ts-rail .ts-brand')
+            return brand !== null && isVisible(brand)
+          })()
+        : true
+
+    /** Check zero raw command identifiers (`^[a-z]+\.[a-z][a-zA-Z]+$`) and zero raw ISO timestamps. */
+    const mainEl = document.querySelector<HTMLElement>('[data-console-region="main"]')
+    const mainText = (mainEl?.innerText ?? mainEl?.textContent ?? '').trim()
+    const rawIsoCount = (mainText.match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/g) ?? []).length
+    const rawCmdMatches =
+      mainText.match(/\b(?:auth|org|delivery|preset|material|tree|editor)\.[a-z][a-zA-Z]+\b/g) ?? []
+
+    /** Check every visible button / tab uses an allowed border-radius token. */
+    const allowedRadii = new Set(['0px', '4px', '6px', '8px', '10px', '999px', '50%', '9999px'])
+    let disallowedRadiusCount = 0
+    for (const btn of Array.from(document.querySelectorAll('button, [role="tab"]')).filter(
+      isVisible
+    )) {
+      const radius = getComputedStyle(btn).borderRadius
+      if (radius !== '' && !allowedRadii.has(radius) && !radius.includes('999')) {
+        disallowedRadiusCount += 1
+      }
+    }
 
     const overflowX = document.documentElement.scrollWidth > window.innerWidth + 1
     const signInScrollY =
@@ -319,27 +333,34 @@ async function assertInventoryMechanicalChecks(
 
     const controls = Array.from(
       document.querySelectorAll<HTMLElement>(
-        '[data-console-region="main"] button, [data-console-region="main"] input, .ts-auth-card button, .ts-auth-card input, .ts-dialog button, .ts-dialog input'
+        '[data-console-region="main"] button:not(.ts-seg-btn):not(.ts-seg button), [data-console-region="main"] .ts-seg, [data-console-region="main"] input, .ts-auth-card button, .ts-auth-card input, .ts-dialog button, .ts-dialog input'
       )
     ).filter(isVisible)
     let minControlHeight = 999
+    let minControlDetail = ''
     for (const ctl of controls) {
       const h = Math.round(ctl.getBoundingClientRect().height)
-      if (h < minControlHeight) minControlHeight = h
+      if (h < minControlHeight) {
+        minControlHeight = h
+        minControlDetail = `${ctl.tagName}.${ctl.className}("${(ctl.textContent ?? '').trim().slice(0, 30)}")@${window.location.pathname}`
+      }
     }
 
     return {
       primaries,
       railPrimaries,
-      railNavCount: railNavLinks.length,
-      railNavIcons,
-      projectLinksInRail,
+      railBottomNavCount,
+      railBrandVisible,
+      rawIsoCount,
+      rawCmdMatches,
+      disallowedRadiusCount,
       overflowX,
       signInScrollY,
       unlabeledInputs,
       placeholderAsLabel,
       tightFieldGaps,
-      minControlHeight
+      minControlHeight,
+      minControlDetail
     }
   }, options)
 
@@ -347,14 +368,16 @@ async function assertInventoryMechanicalChecks(
   expect(report.signInScrollY).toBe(false)
   expect(report.primaries).toBeLessThanOrEqual(1)
   expect(report.railPrimaries).toBe(0)
+  expect(report.rawIsoCount).toBe(0)
+  expect(report.rawCmdMatches).toEqual([])
+  expect(report.disallowedRadiusCount).toBe(0)
   expect(report.unlabeledInputs).toBe(0)
   expect(report.placeholderAsLabel).toBe(0)
   expect(report.tightFieldGaps).toBe(0)
-  expect(report.minControlHeight).toBeGreaterThanOrEqual(30)
+  expect(report.minControlHeight, report.minControlDetail).toBeGreaterThanOrEqual(30)
   if (options.expectRail) {
-    expect(report.railNavCount).toBeGreaterThan(0)
-    expect(report.railNavIcons).toBe(report.railNavCount)
-    expect(report.projectLinksInRail).toBe(0)
+    expect(report.railBottomNavCount).toBe(0)
+    expect(report.railBrandVisible).toBe(true)
   }
 }
 
@@ -433,9 +456,17 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
       }
     }
 
-    /** Single login submit check + in-form TianshuAlert on real failure. */
+    /** Verify inline red field validation on empty login submit (NO form-level TianshuAlert!). */
     await setLocale(page, 'zh', true)
     await setTheme(page, 'dark')
+    await page.locator(submitBtnSelector).click()
+    await page.locator('.ts-field-error').first().waitFor({ state: 'visible' })
+    expect(await page.locator('[data-testid="auth-error-alert"]').count()).toBe(0)
+    expect(await page.locator('[data-field-id="login-email"]').getAttribute('aria-invalid')).toBe(
+      'true'
+    )
+
+    /** Single login submit check + localized in-form TianshuAlert on real server failure. */
     let loginPosts = 0
     page.on('request', (req) => {
       if (req.method() === 'POST' && req.url().includes('/api/cmd/auth.login')) {
@@ -446,6 +477,8 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await page.getByPlaceholder('请输入密码').fill('wrong-password-123')
     await page.locator(submitBtnSelector).click()
     await page.locator('[data-testid="auth-error-alert"] .ts-alert').waitFor({ state: 'visible' })
+    const alertText = await page.locator('[data-testid="auth-error-alert"]').innerText()
+    expect(alertText).not.toContain('the email or password is not correct')
     await page.waitForTimeout(300)
     expect(loginPosts).toBe(1)
     expect(new URL(page.url()).pathname).toBe('/login')
@@ -494,13 +527,16 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await setLocale(page, 'zh')
     await setTheme(page, 'dark')
 
-    /** D-01 Create Workspace Dialog (including error TianshuAlert on empty submit) + create `acme`. */
+    /** D-01 Create Workspace Dialog (inline red field validation on empty submit) + create `acme`. */
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     await page.locator('[data-testid="create-workspace-dialog"]').waitFor({ state: 'visible' })
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
-    await page
-      .locator('[data-testid="create-workspace-error"] .ts-alert')
-      .waitFor({ state: 'visible' })
+    await page.locator('#create-ws-name-error').waitFor({ state: 'visible' })
+    expect(
+      await page
+        .locator('[data-testid="create-workspace-dialog"] input[aria-invalid="true"]')
+        .count()
+    ).toBeGreaterThan(0)
     for (const locale of ['zh', 'en'] as const) {
       await setLocale(page, locale)
       for (const theme of ['dark', 'light'] as const) {
@@ -517,14 +553,15 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
-    /** D-02 Create Project Dialog (ref pair + error TianshuAlert) + create `product-admin`. */
+    /** D-02 Create Project Dialog (ref pair + inline red field validation) + create `product-admin`. */
     await spaNavigate(page, `${personalTenantPath}/w/acme`)
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
     await page.locator('[data-testid="create-project-submit-btn"]').click()
-    await page
-      .locator('[data-testid="create-project-error"] .ts-alert')
-      .waitFor({ state: 'visible' })
+    await page.locator('#create-proj-name-error').waitFor({ state: 'visible' })
+    expect(
+      await page.locator('[data-testid="create-project-dialog"] input[aria-invalid="true"]').count()
+    ).toBeGreaterThan(0)
     for (const locale of ['zh', 'en'] as const) {
       await setLocale(page, locale)
       for (const theme of ['dark', 'light'] as const) {
@@ -723,8 +760,19 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     }
     await page.keyboard.press('Escape')
 
+    /** Capture Tenant Menu + Avatar Menu pair (`report-26-console-menus-{dark,light}.png`). */
+    await page.locator('.ts-tenant-switch').click()
+    await page
+      .locator('[data-testid="tenant-switcher-menu"] .ts-menu')
+      .waitFor({ state: 'visible' })
+    for (const theme of ['dark', 'light'] as const) {
+      await setTheme(page, theme)
+      await capture(page, `report-26-console-menus-${theme}.png`)
+    }
+    await page.keyboard.press('Escape')
+
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-testid="user-menu"]').waitFor({ state: 'visible' })
+    await page.locator('[data-testid="user-menu"] .ts-menu').waitFor({ state: 'visible' })
     for (const locale of ['zh', 'en'] as const) {
       await setLocale(page, locale)
       for (const theme of ['dark', 'light'] as const) {

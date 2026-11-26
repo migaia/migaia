@@ -75,6 +75,9 @@
           },
           "copyProject": {
             "steps": [{ "effect": "console-action", "args": { "action": "copy-project" } }]
+          },
+          "openEditor": {
+            "steps": [{ "effect": "console-action", "args": { "action": "launch-editor" } }]
           }
         }
       }

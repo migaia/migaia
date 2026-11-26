@@ -12,7 +12,7 @@ import {
   TianshuPageHead,
   type ITianshuTableColumn
 } from '@migaia/part-plugin-shadcn'
-import { formatDateTime } from '../helpers/format.ts'
+import { formatAuditSentence, formatRelativeTime } from '../helpers/format.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** One audit event row returned by `audit.list`. */
@@ -71,20 +71,17 @@ export function ConsoleAuditView(props: IConsoleAuditViewProps) {
   /** Whether the resource is currently loading. */
   const loading = props.status === 'loading'
 
-  /** Table columns for audit events. */
+  /** Table columns for audit events (R4: localized sentences + relative time with tooltip). */
   const columns: readonly ITianshuTableColumn<IAuditRow>[] = [
     {
       id: 'time',
       header: tConsole(locale, 'audit.colTime'),
       numeric: true,
       muted: true,
-      render: (row) => formatDateTime(row.at ?? row.time, locale)
-    },
-    {
-      id: 'actor',
-      header: tConsole(locale, 'audit.colActor'),
-      mono: true,
-      render: (row) => row.actor ?? '—'
+      render: (row) => {
+        const rel = formatRelativeTime(row.at ?? row.time, locale)
+        return <span title={rel.absolute || undefined}>{rel.relative}</span>
+      }
     },
     {
       id: 'action',
@@ -92,7 +89,7 @@ export function ConsoleAuditView(props: IConsoleAuditViewProps) {
       render: (row) => (
         <span className="ts-tag">
           <span className="ts-dot ts-dot-ok" />
-          {row.command ?? row.action ?? '—'}
+          {formatAuditSentence(row, locale)}
         </span>
       )
     },

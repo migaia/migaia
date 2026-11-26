@@ -51,6 +51,9 @@
         "part": "console-members-view",
         "bind": {
           "locale": { "store": "session", "select": "locale" },
+          "displayName": { "store": "session", "select": "displayName" },
+          "email": { "store": "session", "select": "email" },
+          "me": { "resource": "catalog.me", "select": "data" },
           "members": { "resource": "catalog.members", "select": "data" },
           "status": { "resource": "catalog.members", "select": "status" },
           "inviteEmail": { "store": "forms", "select": "inviteEmail" },

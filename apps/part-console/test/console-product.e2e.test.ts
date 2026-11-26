@@ -159,8 +159,7 @@ async function assertMechanicalDesignGates(
       }
     ).length
     const railPrimaries = document.querySelectorAll('.ts-rail .ts-btn-primary').length
-    const railNavLinks = document.querySelectorAll('.ts-rail-nav a, .ts-rail-nav button').length
-    const railNavIcons = document.querySelectorAll('.ts-rail-nav svg.ts-ico').length
+    const railBottomNav = document.querySelectorAll('.ts-rail-nav').length
 
     const mainCol = document.querySelector('[data-console-region="main"]')
     let zeroGapPairs = 0
@@ -196,8 +195,7 @@ async function assertMechanicalDesignGates(
       tokens,
       visiblePrimaries,
       railPrimaries,
-      railNavLinks,
-      railNavIcons,
+      railBottomNav,
       zeroGapPairs,
       minControlHeight
     }
@@ -219,8 +217,7 @@ async function assertMechanicalDesignGates(
   expect(metrics.visiblePrimaries).toBeLessThanOrEqual(1)
   expect(metrics.railPrimaries).toBe(0)
   if (expectRail) {
-    expect(metrics.railNavLinks).toBeGreaterThan(0)
-    expect(metrics.railNavIcons).toBe(metrics.railNavLinks)
+    expect(metrics.railBottomNav).toBe(0)
   }
   expect(metrics.zeroGapPairs).toBe(0)
   expect(metrics.minControlHeight).toBeGreaterThanOrEqual(30)
@@ -294,10 +291,6 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     expect(headerTextZh).toContain('Tianshu Operator 的空间')
     expect(headerTextZh).not.toContain(rawTenantId)
     expect(railTextZh).toContain('工作空间')
-    expect(railTextZh).toContain('成员与令牌')
-    expect(railTextZh).toContain('预设')
-    expect(railTextZh).toContain('审计日志')
-    expect(railTextZh).toContain('租户设置')
     expect(railTextZh).not.toContain('Members & Tokens')
     expect(railTextZh).not.toContain('Audit Log')
     expect(await page.locator('.ts-stats .ts-d').count()).toBe(0)
@@ -350,13 +343,10 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await maybeCapture(page, 'report-26-console-rail.png')
     await maybeCapture(page, 'report-26-console-flow.png')
 
-    /**
-     * 5. Theme & locale switch + D4 English personal tenant check (`Tianshu Operator's space`, ZERO
-     *    `的空间`!).
-     */
+    /** 5. Theme & locale switch via TianshuAvatarMenu + English personal tenant check. */
     const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-theme-option="light"]').click()
+    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: '浅色' }).click()
     await page.keyboard.press('Escape')
     await page.waitForTimeout(250)
     const lightBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
@@ -366,22 +356,19 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await maybeCapture(page, 'report-26-console-home-light-zh.png')
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-locale-option="en"]').click()
+    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: 'English' }).click()
     await page.keyboard.press('Escape')
     await expect
       .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
-      .toContain('Audit Log')
+      .toContain('Workspaces')
     const railTextEn = await page.locator('[data-console-region="rail"]').innerText()
     expect(railTextEn).toContain("Tianshu Operator's space")
     expect(railTextEn).not.toContain('的空间')
     expect(railTextEn).toContain('Workspaces')
-    expect(railTextEn).toContain('Members & Tokens')
-    expect(railTextEn).toContain('Presets')
-    expect(railTextEn).toContain('Tenant Settings')
     await maybeCapture(page, 'report-26-console-home-light-en.png')
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-theme-option="dark"]').click()
+    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: 'Dark' }).click()
     await page.keyboard.press('Escape')
     await page.waitForTimeout(250)
     await maybeCapture(page, 'report-26-console-home-dark-en.png')
@@ -393,34 +380,42 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     )
     await expect
       .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
-      .toContain('Audit Log')
+      .toContain('Workspaces')
 
     /** Switch back to zh for remaining navigation checks. */
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-locale-option="zh"]').click()
+    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: '中文' }).click()
     await page.keyboard.press('Escape')
 
-    /** 6. Click-only navigation across tenant screens (Audit, Members, Presets, Tenant Settings). */
+    /** 6. Click-only navigation across tenant screens via Tenant Card Menu. */
+    await page.locator('.ts-tenant-switch').click()
     await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: '审计日志' })
+      .locator('[data-testid="tenant-switcher-menu"]')
+      .getByRole('menuitem', { name: '审计日志' })
       .click()
     await page.locator('[data-testid="console-audit-view"]').waitFor({ state: 'visible' })
     expect(new URL(page.url()).pathname.endsWith('/audit')).toBe(true)
 
+    await page.locator('.ts-tenant-switch').click()
     await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: '成员与令牌' })
+      .locator('[data-testid="tenant-switcher-menu"]')
+      .getByRole('menuitem', { name: '成员与令牌' })
       .click()
     expect(new URL(page.url()).pathname.endsWith('/members')).toBe(true)
 
-    await page.locator('[data-console-region="rail"]').getByRole('link', { name: '预设' }).click()
+    await page.locator('.ts-tenant-switch').click()
+    await page
+      .locator('[data-testid="tenant-switcher-menu"]')
+      .getByRole('menuitem', { name: '预设' })
+      .click()
     expect(new URL(page.url()).pathname.endsWith('/presets')).toBe(true)
 
+    await page.locator('.ts-tenant-switch').click()
     await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: '租户设置' })
+      .locator('[data-testid="tenant-switcher-menu"]')
+      .getByRole('menuitem', { name: '租户设置' })
       .click()
+    await page.locator('[data-testid="console-tenant-settings-view"]').waitFor({ state: 'visible' })
     expect(new URL(page.url()).pathname.endsWith('/settings')).toBe(true)
 
     /** 7. Command palette (Ctrl/⌘+K) opens and closes cleanly. */
@@ -451,7 +446,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await maybeCapture(page, 'report-26-console-map-dark.png')
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-theme-option="light"]').click()
+    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: '浅色' }).click()
     await page.keyboard.press('Escape')
     await page.waitForTimeout(250)
     await assertMechanicalDesignGates(page, 'light')
@@ -459,7 +454,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await maybeCapture(page, 'report-26-console-map-light.png')
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-theme-option="dark"]').click()
+    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: '深色' }).click()
     await page.keyboard.press('Escape')
 
     /** Responsive width checks (1280 and 1920): zero horizontal overflow. */

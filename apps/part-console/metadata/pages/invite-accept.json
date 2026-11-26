@@ -31,38 +31,32 @@
         "style": { "display": "grid", "gap": "16px" },
         "children": [
           {
-            "id": "invite-token-field",
-            "part": "shadcn:stack",
-            "props": { "direction": "column", "gap": 8 },
-            "style": { "display": "grid", "gap": "8px" },
-            "children": [
-              {
-                "id": "invite-token-label",
-                "part": "shadcn:label",
-                "props": { "text": { "$t": "console:auth.inviteTokenLabel" } }
-              },
-              {
-                "id": "invite-token-input",
-                "part": "shadcn:input",
-                "props": {
-                  "type": "text",
-                  "placeholder": { "$t": "console:auth.inviteTokenPlaceholder" }
-                },
-                "bind": {
-                  "value": { "store": "session", "select": "inviteToken" }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": { "store": "session", "select": "inviteToken" },
-                        "value": { "$event": true }
-                      }
-                    ]
+            "id": "invite-token-input",
+            "part": "console-auth-field",
+            "props": {
+              "fieldId": "invite-token",
+              "type": "text",
+              "label": { "$t": "console:auth.inviteTokenLabel" },
+              "placeholder": { "$t": "console:auth.inviteTokenPlaceholder" }
+            },
+            "bind": {
+              "value": { "store": "session", "select": "inviteToken" },
+              "error": { "store": "session", "select": "inviteTokenError" }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": { "store": "session", "select": "inviteToken" },
+                    "value": { "$event": true }
+                  },
+                  {
+                    "set": { "store": "session", "select": "inviteTokenError" },
+                    "value": ""
                   }
-                }
+                ]
               }
-            ]
+            }
           },
           {
             "id": "accept-invite-btn",

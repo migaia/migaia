@@ -36,12 +36,25 @@ type IConsoleBuildsViewProps = {
   readonly workspace?: string
   readonly project?: string
   readonly locale?: string
+  readonly projects?: unknown
   readonly builds?: readonly IBuildRow[]
   readonly status?: string
   readonly onTriggerBuild?: () => void
   readonly onPromote?: () => void
   readonly onRollback?: () => void
 } & IRootProps
+
+/** Resolves human project display name from `catalog.projects`, falling back to `projectId`. */
+function resolveBuildProjectTitle(projectsRaw: unknown, projectId: string): string {
+  if (!Array.isArray(projectsRaw)) return projectId
+  for (const item of projectsRaw) {
+    const rec = item as Record<string, unknown>
+    if (rec.id === projectId && typeof rec.title === 'string' && rec.title.trim() !== '') {
+      return rec.title.trim()
+    }
+  }
+  return projectId
+}
 
 /** Classifies a raw build status into a normalized filter bucket. */
 function normalizeBuildBucket(status?: string): 'success' | 'failed' | 'running' {
@@ -77,6 +90,7 @@ export default definePart({
     workspace: 'string',
     project: 'string',
     locale: 'string',
+    projects: 'array',
     builds: 'array',
     status: 'string'
   },
@@ -197,19 +211,22 @@ export function ConsoleBuildsView(props: IConsoleBuildsViewProps) {
     }
   ]
 
+  /** Resolved human project title (R8: names over ids). */
+  const projectTitle = resolveBuildProjectTitle(props.projects, props.project ?? '')
+
   return (
     <div {...(props.attrs as object)} style={props.style} data-testid="console-builds-view">
       <TianshuListPage
         head={
           <TianshuPageHead
-            title={props.project || tConsole(locale, 'delivery.title')}
+            title={projectTitle || tConsole(locale, 'builds.pageTitle')}
             subtitle={
               props.workspace && props.project ? (
                 <span className="ts-mono">
                   {props.workspace}/{props.project}
                 </span>
               ) : (
-                tConsole(locale, 'delivery.title')
+                tConsole(locale, 'builds.pageTitle')
               )
             }
             primaryAction={
@@ -250,8 +267,8 @@ export function ConsoleBuildsView(props: IConsoleBuildsViewProps) {
           loadingAriaLabel={tConsole(locale, 'list.loading')}
           empty={
             <TianshuEmptyState
-              title={tConsole(locale, 'delivery.title')}
-              description={tConsole(locale, 'delivery.emptyBuilds')}
+              title={tConsole(locale, 'builds.emptyTitle')}
+              description={tConsole(locale, 'builds.emptyDesc')}
               primaryAction={
                 <button
                   type="button"
