@@ -1,7 +1,7 @@
 /**
  * Page & App orchestrator (`framework/react/emitters/page.ts`): Runs the pluggable
  * `ILayerEmitter[]` pipeline for each node, wraps per-mount `page` store Providers, and emits the
- * hash-routed `App` entry.
+ * router-less `App` entry (browser history paths).
  */
 import { dirname, join } from 'node:path'
 import type { IAppRootWrapper, IPage, IPageNode, IProject } from '@migaia/part-host'
@@ -286,7 +286,15 @@ export function emitPage(
   return `${fileHeader(project)}${ctx.imports.print()}\n\n${sections.join('\n\n')}\n`
 }
 
-/** Emits the fallback hash-routed app entry and wraps it in any plugin root wrappers. */
+/** Route of a page in the router-less fallback App: its `route`, else `/<id>`. */
+function routeOf(page: IPage): string {
+  return page.route ?? `/${page.id}`
+}
+
+/**
+ * Emits the router-less fallback app entry (history paths) and wraps it in any plugin root
+ * wrappers.
+ */
 export function emitApp(
   project: IProject,
   file: string,
@@ -297,8 +305,7 @@ export function emitApp(
   imports.add('react', 'lazy')
   imports.add('react', 'useEffect')
   imports.add('react', 'useState')
-  const defaultPage =
-    project.pages.find((p) => p.id === 'orders' || p.id === 'editor') ?? project.pages[0]
+  const defaultPage = project.pages.find((p) => p.route === '/') ?? project.pages[0]
   const lazyDecls: string[] = []
   const entries: string[] = []
   for (const page of project.pages) {
@@ -306,13 +313,13 @@ export function emitApp(
     const compName = `Page_${ident(page.id)}`
     if (page.id === defaultPage?.id) {
       imports.add(pageSpec, compName)
-      entries.push(`  '${page.id}': ${compName},`)
+      entries.push(`  ${JSON.stringify(routeOf(page))}: ${compName},`)
     } else {
       const lazyName = `Lazy_${ident(page.id)}`
       lazyDecls.push(
         `const ${lazyName} = lazy(() => import(${JSON.stringify(pageSpec)}).then((m) => ({ default: m.${compName} })))`
       )
-      entries.push(`  '${page.id}': ${lazyName},`)
+      entries.push(`  ${JSON.stringify(routeOf(page))}: ${lazyName},`)
     }
   }
   const lazyBlock = lazyDecls.length > 0 ? `\n${lazyDecls.join('\n')}\n` : ''
@@ -322,18 +329,18 @@ const PAGES = {
 ${entries.join('\n')}
 } as const
 
-/** Current page id from the hash. */
-const current = () => location.hash.replace(/^#\\/?/, '') || '${defaultPage?.id ?? ''}'
+/** Current route from the browser history path (falls back to the default page route). */
+const current = () => (location.pathname in PAGES ? location.pathname : ${JSON.stringify(defaultPage === undefined ? '/' : routeOf(defaultPage))})
 
 export function App() {
-  const [page, setPage] = useState(current)
+  const [route, setRoute] = useState(current)
   useEffect(() => {
-    const onHash = () => setPage(current())
-    addEventListener('hashchange', onHash)
-    return () => removeEventListener('hashchange', onHash)
+    const onPop = () => setRoute(current())
+    addEventListener('popstate', onPop)
+    return () => removeEventListener('popstate', onPop)
   }, [])
-  const Page = PAGES[page as keyof typeof PAGES]
-  return Page ? <Suspense fallback={null}><Page /></Suspense> : <p>unknown page {page}</p>
+  const Page = PAGES[route as keyof typeof PAGES]
+  return Page ? <Suspense fallback={null}><Page /></Suspense> : null
 }
 `
   return wrapGeneratedAppRoot(raw, file, rootWrappers)

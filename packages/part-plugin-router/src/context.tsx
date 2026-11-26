@@ -84,12 +84,9 @@ class ActiveBridgeRegistry {
 /** Module-level registry connecting imperative router helpers to the active router adapter. */
 const activeBridges = new ActiveBridgeRegistry()
 
-/** Reads a fallback pathname from browser hash/location when no router adapter is mounted. */
+/** Reads the fallback pathname from browser history when no router adapter is mounted. */
 function readFallbackPathname(): string {
   if (typeof window === 'undefined') return '/'
-  /** Active hash route stripped of leading `#`, if present. */
-  const hashRoute = window.location.hash.replace(/^#/, '')
-  if (hashRoute.length > 0) return normalizePathname(hashRoute)
   return normalizePathname(window.location.pathname || '/')
 }
 
@@ -231,11 +228,10 @@ export function navigateRoute(to: string, options?: boolean | INavigateOptions):
   if (typeof window === 'undefined') return
   /** Destination path with optional query serialized. */
   const target = serializeNavigationTarget(to, opts.query)
-  /** Hash fragment string representing `target`. */
-  const nextHash = target.startsWith('#') ? target : `#${target}`
-  if (opts.replace === true) window.history.replaceState(null, '', nextHash)
-  else window.history.pushState(null, '', nextHash)
-  window.dispatchEvent(new HashChangeEvent('hashchange'))
+  if (opts.replace === true) window.history.replaceState(null, '', target)
+  else window.history.pushState(null, '', target)
+  // Router-less apps listen to `popstate`; pushState does not fire it, so dispatch one.
+  window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
 /** Submits `payload` to the active route's declared `action` handler through the active adapter. */
