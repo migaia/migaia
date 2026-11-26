@@ -10,7 +10,7 @@ import {
   NAMED_PATTERNS,
   Z_INDEX_KEYS
 } from './tables.ts'
-import { slotAccepts, slotAllowsMember, slotHasRoom } from './predicates.ts'
+import { slotAccepts, slotAllowsCategory, slotAllowsMember, slotHasRoom } from './predicates.ts'
 
 /** Both built-in phases; structural rules hold before and after enhancement. */
 const BOTH = ['authored', 'resolved'] as const
@@ -92,16 +92,20 @@ function checkRequiredAria(context: IRuleContext<unknown>): void {
   })
 }
 
-/** Checks slot members against the declaration's accepted part names. */
+/** Checks slot members against the declaration's accepted part names and material categories. */
 function checkSlotAccepts(context: IRuleContext<unknown>): void {
   /** Node under check. */
   const { node, address } = target(context)
   /** Slot declarations of the part. */
   const declarations = partOf(context, node)?.slots ?? {}
   for (const [slot, members] of Object.entries(node.facets?.slots ?? {})) {
-    for (const member of members)
-      if (!slotAccepts(declarations[slot], member.tag))
+    for (const member of members) {
+      if (
+        !slotAccepts(declarations[slot], member.tag) ||
+        !slotAllowsCategory(declarations[slot], partOf(context, member))
+      )
         context.report({ address, facet: 'slots', path: slot, messageKey: 'slot.accepts' })
+    }
   }
 }
 

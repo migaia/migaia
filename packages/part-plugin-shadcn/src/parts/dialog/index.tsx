@@ -9,6 +9,14 @@ import { Button } from '../../ui/button.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
+/** Dismiss trigger configuration for `ShadcnDialog`. */
+export type IDialogDismiss = {
+  /** Whether pressing Escape closes the dialog (defaults to `true`). */
+  readonly escape?: boolean
+  /** Whether clicking outside the dialog closes it (defaults to `true`). */
+  readonly outside?: boolean
+}
+
 /** Props accepted by `ShadcnDialog`. */
 type IShadcnDialogProps = {
   readonly open?: boolean
@@ -17,10 +25,16 @@ type IShadcnDialogProps = {
   readonly description?: string
   readonly triggerLabel?: string
   readonly showClose?: boolean
+  readonly dismiss?: IDialogDismiss
   readonly testId?: string
   readonly children?: ReactNode
   readonly onOpenChange?: (open: boolean) => void
 } & IRootProps
+
+/** Prevents a Radix dismiss event when the corresponding policy flag is false. */
+function guardDialogDismiss(event: Event, allowed: boolean): void {
+  if (!allowed) event.preventDefault()
+}
 
 export default definePart({
   library: 'shadcn',
@@ -33,6 +47,7 @@ export default definePart({
     description: 'string',
     triggerLabel: 'string',
     showClose: 'boolean',
+    dismiss: 'object',
     testId: 'string'
   },
   events: ['openChange'],
@@ -56,6 +71,10 @@ export default definePart({
  * children.
  */
 export function ShadcnDialog(props: IShadcnDialogProps) {
+  /** Whether Escape closes the dialog (default `true`). */
+  const escapeAllowed = props.dismiss?.escape !== false
+  /** Whether clicking outside closes the dialog (default `true`). */
+  const outsideAllowed = props.dismiss?.outside !== false
   /** Optional explicit `data-testid` attribute. */
   const testAttr = testIdAttr(props.testId)
   return (
@@ -70,9 +89,17 @@ export function ShadcnDialog(props: IShadcnDialogProps) {
         </DialogPrimitive.Trigger>
       ) : null}
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]" />
+        <DialogPrimitive.Overlay
+          data-slot="dialog-overlay"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]"
+        />
         <DialogPrimitive.Content
           data-slot="dialog-content"
+          data-dismiss-escape={escapeAllowed ? 'true' : 'false'}
+          data-dismiss-outside={outsideAllowed ? 'true' : 'false'}
+          onEscapeKeyDown={(event) => guardDialogDismiss(event, escapeAllowed)}
+          onPointerDownOutside={(event) => guardDialogDismiss(event, outsideAllowed)}
+          onInteractOutside={(event) => guardDialogDismiss(event, outsideAllowed)}
           className={`fixed top-1/2 left-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border bg-background p-6 shadow-lg ${props.className ?? ''}`}
           style={props.style}
           {...(props.attrs as object)}

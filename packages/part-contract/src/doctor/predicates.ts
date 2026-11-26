@@ -3,6 +3,7 @@
  * pure function; "not decided here" inputs answer true and are left to the existence rules.
  */
 import { tagSegmentName } from '../address.ts'
+import { materialCategoryOf } from '../editor-hints.ts'
 import { modifierId } from '../event-key.ts'
 import { parseHookEvent } from '../hooks.ts'
 import type {
@@ -86,6 +87,17 @@ export function isBindableDerive(descriptor: IDescriptor | undefined): boolean {
 /** True when a slot accepts the tag's part name; slots without `accepts` take any part. */
 export function slotAccepts(declaration: ISlotDeclaration | undefined, tag: string): boolean {
   return declaration?.accepts === undefined || declaration.accepts.includes(tagSegmentName(tag))
+}
+
+/** True when a member's material category is allowed by the slot's `categories` constraint. */
+export function slotAllowsCategory(
+  declaration: ISlotDeclaration | undefined,
+  member: IDescriptor | undefined
+): boolean {
+  if (declaration?.categories === undefined || member === undefined) return true
+  /** Material category resolved from the member descriptor. */
+  const category = materialCategoryOf(member)
+  return category !== undefined && declaration.categories.includes(category)
 }
 
 /** True when a slot holding `count` members has room for one more. */

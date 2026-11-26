@@ -328,9 +328,13 @@ export type IPropPlaceholder = { readonly $prop: string }
 /** Reusable subtree carried by a `fragment` descriptor; `slots` names its `{ $slot }` placeholders. */
 export type IFragmentBody = { readonly node: IPartNode; readonly slots?: readonly string[] }
 
-/** Content rule of a named slot. `accepts` lists part names without major. */
+/**
+ * Content rule of a named slot. `accepts` lists part names without major; `categories` lists
+ * allowed material categories.
+ */
 export type ISlotDeclaration = {
   readonly accepts?: readonly string[]
+  readonly categories?: readonly MaterialCategory[]
   readonly max?: number
   readonly interactive?: boolean
 }

@@ -2,11 +2,14 @@
  * Shared shadcn Toast part (`shadcn:toast`) supporting variant, duration, actionLabel, position,
  * and dismissible options.
  */
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import { Button } from '../../ui/button.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
+
+/** Minimum horizontal swipe distance in pixels required to dismiss a toast. */
+const SWIPE_DISMISS_THRESHOLD_PX = 48
 
 /** Allowed toast visual variants. */
 type IToastVariant = 'default' | 'success' | 'warning' | 'destructive'
@@ -24,6 +27,7 @@ type IShadcnToastProps = {
   readonly actionLabel?: string
   readonly position?: IToastPosition
   readonly dismissible?: boolean
+  readonly swipeToDismiss?: boolean
   readonly testId?: string
   readonly onAction?: () => void
   readonly onDismiss?: () => void
@@ -63,6 +67,21 @@ function scheduleToastDismiss(
   return () => clearTimeout(timer)
 }
 
+/** Dismisses a toast when a horizontal pointer swipe crosses the threshold. */
+function finishToastSwipe(
+  startX: number | null,
+  endX: number,
+  enabled: boolean,
+  onDismiss: (() => void) | undefined,
+  onOpenChange: ((open: boolean) => void) | undefined
+): void {
+  if (!enabled || startX === null) return
+  if (Math.abs(endX - startX) >= SWIPE_DISMISS_THRESHOLD_PX) {
+    onDismiss?.()
+    onOpenChange?.(false)
+  }
+}
+
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnToast',
@@ -75,6 +94,7 @@ export default definePart({
     actionLabel: 'string',
     position: { type: 'string', options: ['top-left', 'top-right', 'bottom-left', 'bottom-right'] },
     dismissible: 'boolean',
+    swipeToDismiss: 'boolean',
     testId: 'string'
   },
   events: ['action', 'dismiss', 'openChange'],
@@ -107,6 +127,10 @@ export function ShadcnToast(props: IShadcnToastProps) {
   const isOpen = props.open !== false
   /** Auto-dismiss timeout in ms (0 disables auto-dismiss). */
   const duration = props.duration ?? 0
+  /** Whether horizontal pointer swipe dismisses the toast (defaults to `true`). */
+  const swipeEnabled = props.swipeToDismiss !== false
+  /** Initial pointer X position recorded on swipe gesture start. */
+  const swipeStartRef = useRef<number | null>(null)
   useEffect(
     () =>
       isOpen ? scheduleToastDismiss(duration, props.onDismiss, props.onOpenChange) : undefined,
@@ -126,6 +150,15 @@ export function ShadcnToast(props: IShadcnToastProps) {
       data-slot="toast"
       data-variant={variant}
       data-position={position}
+      data-swipe-dismiss={swipeEnabled ? 'true' : 'false'}
+      onPointerDown={(event) => {
+        swipeStartRef.current = swipeEnabled ? event.clientX : null
+      }}
+      onPointerUp={(event) => {
+        const startX = swipeStartRef.current
+        swipeStartRef.current = null
+        finishToastSwipe(startX, event.clientX, swipeEnabled, props.onDismiss, props.onOpenChange)
+      }}
       className={`fixed z-50 flex w-80 items-start gap-3 rounded-lg border p-3 shadow-lg ${POSITION_CLASSES[position]} ${VARIANT_CLASSES[variant]} ${props.className ?? ''}`}
       style={props.style}
       {...(props.attrs as object)}

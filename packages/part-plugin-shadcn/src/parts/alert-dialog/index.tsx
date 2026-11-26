@@ -1,19 +1,35 @@
-/** Shared shadcn AlertDialog part (`shadcn:alert-dialog`) backed by Radix AlertDialog. */
-import type { ReactNode } from 'react'
+/**
+ * Shared shadcn AlertDialog part (`shadcn:alert-dialog`) backed by Radix AlertDialog. Defaults to
+ * closing on close icon, Cancel button, and Esc while ignoring outside clicks; callers may override
+ * with `dismiss: { escape?, outside? }`.
+ */
+import { useState, type ReactNode } from 'react'
+import { X } from 'lucide-react'
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'
 import { Button } from '../../ui/button.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
+/** Dismiss trigger configuration for `ShadcnAlertDialog`. */
+export type IAlertDialogDismiss = {
+  /** Whether pressing Escape closes the dialog (defaults to `true`). */
+  readonly escape?: boolean
+  /** Whether clicking outside the dialog closes it (defaults to `false`). */
+  readonly outside?: boolean
+}
+
 /** Props accepted by `ShadcnAlertDialog`. */
 type IShadcnAlertDialogProps = {
   readonly open?: boolean
+  readonly defaultOpen?: boolean
   readonly title?: string
   readonly description?: string
   readonly triggerLabel?: string
   readonly confirmLabel?: string
   readonly cancelLabel?: string
   readonly destructive?: boolean
+  readonly showClose?: boolean
+  readonly dismiss?: IAlertDialogDismiss
   readonly testId?: string
   readonly children?: ReactNode
   readonly onConfirm?: () => void
@@ -21,18 +37,37 @@ type IShadcnAlertDialogProps = {
   readonly onOpenChange?: (open: boolean) => void
 } & IRootProps
 
+/** Updates uncontrolled state (when applicable) and notifies `onOpenChange`. */
+function updateAlertDialogOpen(
+  next: boolean,
+  isControlled: boolean,
+  setInternalOpen: (open: boolean) => void,
+  onOpenChange: ((open: boolean) => void) | undefined
+): void {
+  if (!isControlled) setInternalOpen(next)
+  onOpenChange?.(next)
+}
+
+/** Prevents Escape key dismissal when `escapeAllowed` is false. */
+function handleAlertDialogEscape(event: Event, escapeAllowed: boolean): void {
+  if (!escapeAllowed) event.preventDefault()
+}
+
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnAlertDialog',
   container: true,
   props: {
     open: 'boolean',
+    defaultOpen: 'boolean',
     title: 'string',
     description: 'string',
     triggerLabel: 'string',
     confirmLabel: 'string',
     cancelLabel: 'string',
     destructive: 'boolean',
+    showClose: 'boolean',
+    dismiss: 'object',
     testId: 'string'
   },
   events: ['confirm', 'cancel', 'openChange'],
@@ -54,12 +89,25 @@ export default definePart({
 
 /** Shared shadcn Radix AlertDialog emitting confirm, cancel, and openChange events. */
 export function ShadcnAlertDialog(props: IShadcnAlertDialogProps) {
+  /** Uncontrolled open state when `props.open` is omitted. */
+  const [internalOpen, setInternalOpen] = useState(props.defaultOpen === true)
+  /** True when `open` is controlled by the caller. */
+  const isControlled = props.open !== undefined
+  /** Resolved open state passed to Radix AlertDialog. */
+  const resolvedOpen = isControlled ? props.open : internalOpen
+  /** Whether Escape closes the dialog (default `true`). */
+  const escapeAllowed = props.dismiss?.escape !== false
+  /** Whether clicking the backdrop closes the dialog (default `false`). */
+  const outsideAllowed = props.dismiss?.outside === true
   /** Optional explicit `data-testid` attribute. */
   const testAttr = testIdAttr(props.testId)
+
   return (
     <AlertDialogPrimitive.Root
-      open={props.open}
-      onOpenChange={(next) => props.onOpenChange?.(next)}
+      open={resolvedOpen}
+      onOpenChange={(next) =>
+        updateAlertDialogOpen(next, isControlled, setInternalOpen, props.onOpenChange)
+      }
     >
       {props.triggerLabel ? (
         <AlertDialogPrimitive.Trigger asChild>
@@ -69,9 +117,20 @@ export function ShadcnAlertDialog(props: IShadcnAlertDialogProps) {
         </AlertDialogPrimitive.Trigger>
       ) : null}
       <AlertDialogPrimitive.Portal>
-        <AlertDialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
+        <AlertDialogPrimitive.Overlay
+          data-slot="alert-dialog-overlay"
+          className="fixed inset-0 z-50 bg-black/50"
+          onClick={() => {
+            if (!outsideAllowed) return
+            props.onCancel?.()
+            updateAlertDialogOpen(false, isControlled, setInternalOpen, props.onOpenChange)
+          }}
+        />
         <AlertDialogPrimitive.Content
           data-slot="alert-dialog-content"
+          data-dismiss-escape={escapeAllowed ? 'true' : 'false'}
+          data-dismiss-outside={outsideAllowed ? 'true' : 'false'}
+          onEscapeKeyDown={(event) => handleAlertDialogEscape(event, escapeAllowed)}
           className={`fixed top-1/2 left-1/2 z-50 grid w-full max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border bg-background p-6 shadow-lg ${props.className ?? ''}`}
           style={props.style}
           {...(props.attrs as object)}
@@ -88,6 +147,20 @@ export function ShadcnAlertDialog(props: IShadcnAlertDialogProps) {
             </AlertDialogPrimitive.Description>
           ) : null}
           {props.children}
+          {props.showClose !== false ? (
+            <button
+              type="button"
+              aria-label="Close"
+              data-slot="alert-dialog-close"
+              onClick={() => {
+                props.onCancel?.()
+                updateAlertDialogOpen(false, isControlled, setInternalOpen, props.onOpenChange)
+              }}
+              className="absolute top-4 right-4 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <X className="size-4" />
+            </button>
+          ) : null}
           <div className="flex justify-end gap-2">
             <AlertDialogPrimitive.Cancel asChild>
               <Button variant="outline" onClick={() => props.onCancel?.()}>

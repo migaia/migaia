@@ -12,9 +12,10 @@ import {
   TableHeader,
   TableRow
 } from '../../ui/table.tsx'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, type ICellComponent, type IRootProps } from '@migaia/part-host'
 import type { IShadcnPartInput } from '../../helpers.ts'
 import {
+  resolveTableColumnKey,
   StructuredTableRow,
   type ISimpleTableColumn,
   type ISimpleTableRow
@@ -25,8 +26,10 @@ type IShadcnTableProps = {
   readonly caption?: string
   readonly columns?: readonly ISimpleTableColumn[]
   readonly rows?: readonly ISimpleTableRow[]
+  readonly cells?: Readonly<Record<number, ICellComponent>>
   readonly emptyText?: string
   readonly testId?: string
+  readonly onAction?: (detail: { action: string; id: unknown }) => void
   readonly children?: ReactNode
 } & IRootProps
 
@@ -36,12 +39,12 @@ export default definePart({
   container: true,
   props: {
     caption: 'string',
-    columns: 'array',
+    columns: 'columns',
     rows: 'array',
     emptyText: 'string',
     testId: 'string'
   },
-  events: [],
+  events: ['action'],
   editor: {
     category: 'display',
     label: 'Table',
@@ -77,7 +80,9 @@ export function ShadcnTable(props: IShadcnTableProps) {
             <TableHeader>
               <TableRow>
                 {columns.map((col, colIndex) => (
-                  <TableHead key={`${colIndex}-${col.key}`}>{col.header}</TableHead>
+                  <TableHead key={`${colIndex}-${resolveTableColumnKey(col)}`}>
+                    {col.header}
+                  </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -97,6 +102,8 @@ export function ShadcnTable(props: IShadcnTableProps) {
                     key={String(row.id ?? rowIndex)}
                     row={row}
                     columns={columns}
+                    cells={props.cells}
+                    onAction={props.onAction}
                   />
                 ))
               )}

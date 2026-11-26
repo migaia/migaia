@@ -63,6 +63,7 @@ export {
   modifierAppliesTo,
   placementAllowed,
   slotAccepts,
+  slotAllowsCategory,
   slotAllowsMember,
   slotHasRoom
 } from './predicates.ts'

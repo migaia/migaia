@@ -10,6 +10,7 @@ export {
   type ISplitterResizeDetail,
   type ISplitterResizeHandler
 } from './drag.ts'
+export { SHELL_GRID_REGIONS, type IShellGridRegionInfo } from './parts/shell-grid/index.tsx'
 export {
   createLayoutController,
   createLayoutError,

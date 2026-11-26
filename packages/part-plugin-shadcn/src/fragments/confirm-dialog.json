@@ -8,6 +8,7 @@
     "confirmLabel": "string",
     "cancelLabel": "string",
     "confirmVariant": "string",
+    "dismiss": "object",
     "testId": "string"
   },
   "slots": {
@@ -23,6 +24,10 @@
       "title": "Confirm Action",
       "description": "Please confirm that you want to continue.",
       "triggerLabel": "Confirm",
+      "dismiss": {
+        "escape": true,
+        "outside": false
+      },
       "testId": "confirm-dialog"
     },
     "children": [

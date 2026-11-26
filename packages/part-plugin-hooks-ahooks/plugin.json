@@ -1,4 +1,5 @@
 {
   "name": "hooks-ahooks",
-  "hooksDir": "./src/hooks"
+  "hooksDir": "./src/hooks",
+  "entry": "./dist/plugin.js"
 }

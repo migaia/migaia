@@ -1,3 +1,4 @@
+export { ahooksActionLayerEmitter, hooksAhooksPlugin } from './plugin.ts'
 export { useBoolean } from './hooks/use-boolean.ts'
 export { useCountDown } from './hooks/use-countdown.ts'
 export { useDebounce } from './hooks/use-debounce.ts'
