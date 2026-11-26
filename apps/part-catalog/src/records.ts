@@ -33,13 +33,15 @@ export type IProjectRecord = {
   readonly deletedAt?: string
   readonly deletedBy?: string
   readonly purgeAt?: string
-  /** Project classification: normal application or shared material library (`codegen-delivery` R12). */
+  /** Project classification: normal application or shared material library. */
   readonly kind?: 'app' | 'library'
-  /** Authoritative metadata source mode (`files` for git-first, `server` for catalog-first; AD2). */
+  /** Visibility and ownership scope when `kind` is `'library'`. */
+  readonly libraryScope?: 'tenant' | 'workspace'
+  /** Authoritative metadata source mode (`files` for git-first, `server` for catalog-first). */
   readonly metadataMode?: 'files' | 'server'
-  /** Preset applied when creating or updating the project (`codegen-delivery` R11). */
+  /** Preset applied when creating or updating the project. */
   readonly preset?: { readonly id: string; readonly version: number }
-  /** Recorded source project and revision when created via project copy (`codegen-delivery` R4). */
+  /** Recorded source project and revision when created via project copy. */
   readonly upstream?: {
     readonly tenant: string
     readonly workspace: string

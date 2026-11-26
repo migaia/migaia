@@ -1,16 +1,17 @@
 /**
- * Isolated project build queue & environment delivery pointers (`codegen-delivery.sdd.md` R5 & R6).
+ * Isolated project build queue and environment delivery pointers.
  *
- * - Each build runs in an isolated temporary directory with bounded timeout and explicit network
- *   allowlist metadata.
+ * - Each build spawns an isolated child process inside a dedicated temporary working directory with a
+ *   sanitized environment, explicit outbound network host allowlist, and hard timeout kill.
  * - Failed builds record full logs and leave environment pointers untouched (`BUILD_FAILED`).
- * - Promotion moves the target environment pointer to the exact same build & artifact hash without
+ * - Promotion moves the target environment pointer to the exact same build and artifact hash without
  *   rebuilding.
  * - Rollback restores the previous succeeded build pointer or throws `ENV_NO_PREVIOUS_BUILD`.
  */
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import type { EnvironmentName } from '@migaia/part-contract/commands'
 import { CatalogFailure, Code } from '../failure.ts'
 import { prefixOf, type IProjectRef } from '../project-core.ts'
@@ -83,8 +84,11 @@ export type IEnqueueBuildOptions = {
   readonly runner?: IIsolatedBuildRunner
 }
 
-/** Default build timeout (10 minutes per `codegen-delivery.sdd.md` AD4). */
+/** Default build timeout (10 minutes). */
 const DEFAULT_BUILD_TIMEOUT_MS = 10 * 60 * 1000
+
+/** Path to the standalone isolated child-process worker script. */
+const WORKER_SCRIPT_PATH = resolve(import.meta.dirname, './worker.ts')
 
 /** Key helpers scoped under `<projectPrefix>/delivery/`. */
 const DeliveryKey = {
@@ -98,41 +102,147 @@ const DeliveryKey = {
     `${prefix}/delivery/env/${env}/history/${String(seq).padStart(12, '0')}`
 } as const
 
-/** Default isolated worker that bundles the materialized directory into a deterministic archive. */
+/** Splits captured stdout/stderr chunks into non-empty log lines. */
+function splitLogLines(raw: string): string[] {
+  /** Non-empty trimmed lines. */
+  const lines: string[] = []
+  for (const line of raw.split(/\r?\n/)) {
+    /** Trimmed line text. */
+    const trimmed = line.trim()
+    if (trimmed.length > 0) lines.push(trimmed)
+  }
+  return lines
+}
+
+/** Runs the standalone build worker in a dedicated child process with hard timeout termination. */
 async function defaultIsolatedRunner(context: {
   readonly workDir: string
   readonly rev: number
   readonly timeoutMs: number
   readonly allowedHosts: readonly string[]
 }): Promise<{ readonly artifactBytes: Uint8Array; readonly logs: readonly string[] }> {
-  /** Marker payload proving build ran in isolated temp workspace with zero metadata leaks. */
-  const payload = JSON.stringify({
-    rev: context.rev,
-    builtAt: new Date().toISOString(),
-    allowedHosts: context.allowedHosts
-  })
-  return {
-    artifactBytes: new TextEncoder().encode(payload),
-    logs: [`isolated build rev=${context.rev} in ${context.workDir} succeeded`]
+  /** Separate temporary directory holding only the output artifact file. */
+  const outDir = mkdtempSync(join(tmpdir(), 'part-catalog-out-'))
+  /** Output artifact path written by the child worker. */
+  const outFile = join(outDir, 'artifact.bin')
+  /** Sanitized child environment exposing zero catalog secrets or other project paths. */
+  const env: Record<string, string> = {
+    ...(process.env.PATH === undefined ? {} : { PATH: process.env.PATH }),
+    ...(process.env.HOME === undefined ? {} : { HOME: process.env.HOME }),
+    ...(process.env.TMPDIR === undefined ? {} : { TMPDIR: process.env.TMPDIR }),
+    PART_BUILD_WORKDIR: context.workDir,
+    PART_BUILD_REV: String(context.rev),
+    PART_BUILD_ALLOWED_HOSTS: JSON.stringify(context.allowedHosts),
+    PART_BUILD_OUTFILE: outFile
+  }
+  try {
+    return await spawnWorkerProcess(context.workDir, env, outFile, context.timeoutMs)
+  } finally {
+    rmSync(outDir, { recursive: true, force: true })
   }
 }
 
-/** Runs `promise` with a hard timeout boundary, rejecting with a timeout Error if exceeded. */
-async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
-  /** Active timer handle cleared when `promise` settles. */
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    return await Promise.race([
-      promise,
-      new Promise<never>((_resolve, reject) => {
-        timer = setTimeout(
-          () => reject(new Error(`build timed out after ${timeoutMs}ms`)),
-          timeoutMs
-        )
+/** Spawns `WORKER_SCRIPT_PATH`, enforces `timeoutMs` with `SIGKILL`, and collects logs/artifact. */
+function spawnWorkerProcess(
+  workDir: string,
+  env: Readonly<Record<string, string>>,
+  outFile: string,
+  timeoutMs: number
+): Promise<{ readonly artifactBytes: Uint8Array; readonly logs: readonly string[] }> {
+  /** Deferred promise settled when the child worker closes or errors. */
+  const deferred = Promise.withResolvers<{
+    readonly artifactBytes: Uint8Array
+    readonly logs: readonly string[]
+  }>()
+  /** Spawned isolated build child process. */
+  const child = spawn(process.execPath, [WORKER_SCRIPT_PATH], {
+    cwd: workDir,
+    env,
+    stdio: ['ignore', 'pipe', 'pipe']
+  })
+  /** Collected stdout chunks. */
+  const stdoutChunks: string[] = []
+  /** Collected stderr chunks. */
+  const stderrChunks: string[] = []
+  /** Whether the process was terminated due to timeout. */
+  let timedOut = false
+
+  child.stdout?.setEncoding('utf8')
+  child.stderr?.setEncoding('utf8')
+  child.stdout?.on('data', (chunk: string) => {
+    stdoutChunks.push(chunk)
+  })
+  child.stderr?.on('data', (chunk: string) => {
+    stderrChunks.push(chunk)
+  })
+
+  /** Hard timeout handle that kills the child process immediately on expiry. */
+  const timer = setTimeout(() => {
+    timedOut = true
+    child.kill('SIGKILL')
+  }, timeoutMs)
+
+  child.on('error', (err) => {
+    clearTimeout(timer)
+    deferred.reject(
+      new CatalogFailure(Code.buildFailed, {
+        cause: err,
+        extra: { logs: [`ERROR: ${err.message}`] }
       })
-    ])
+    )
+  })
+
+  child.on('close', (code) => {
+    clearTimeout(timer)
+    /** Combined stdout and stderr log lines. */
+    const logs = [...splitLogLines(stdoutChunks.join('')), ...splitLogLines(stderrChunks.join(''))]
+    if (timedOut) {
+      deferred.reject(
+        new CatalogFailure(Code.buildFailed, {
+          extra: {
+            reason: 'timeout',
+            logs: [...logs, `ERROR: build timed out after ${timeoutMs}ms`]
+          }
+        })
+      )
+      return
+    }
+    if (code !== 0 || !existsSync(outFile)) {
+      deferred.reject(
+        new CatalogFailure(Code.buildFailed, {
+          extra: {
+            exitCode: code,
+            logs: logs.length > 0 ? logs : [`ERROR: build worker exited with code ${String(code)}`]
+          }
+        })
+      )
+      return
+    }
+    deferred.resolve({ artifactBytes: new Uint8Array(readFileSync(outFile)), logs })
+  })
+
+  return deferred.promise
+}
+
+/** Runs a custom `promise` with a hard timeout boundary, rejecting with `BUILD_FAILED` if exceeded. */
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  /** Deferred timeout promise rejected when `timeoutMs` elapses. */
+  const timeout = Promise.withResolvers<never>()
+  /** Active timer handle cleared when `promise` settles. */
+  const timer = setTimeout(() => {
+    timeout.reject(
+      new CatalogFailure(Code.buildFailed, {
+        extra: {
+          reason: 'timeout',
+          logs: [`ERROR: build timed out after ${timeoutMs}ms`]
+        }
+      })
+    )
+  }, timeoutMs)
+  try {
+    return await Promise.race([promise, timeout.promise])
   } finally {
-    if (timer !== undefined) clearTimeout(timer)
+    clearTimeout(timer)
   }
 }
 
@@ -226,10 +336,11 @@ export class DeliveryBuildService {
       }
       await this.#store.kv.put(DeliveryKey.build(prefix, buildId), running)
 
-      /** Build runner implementation. */
-      const runner = options.runner ?? defaultIsolatedRunner
       /** Output bytes & logs from the isolated runner. */
-      const output = await withTimeout(runner({ workDir, rev, timeoutMs, allowedHosts }), timeoutMs)
+      const output =
+        options.runner === undefined
+          ? await defaultIsolatedRunner({ workDir, rev, timeoutMs, allowedHosts })
+          : await withTimeout(options.runner({ workDir, rev, timeoutMs, allowedHosts }), timeoutMs)
       /** Content hash of the produced static artifact bundle. */
       const artifactHash = sha256Bytes(output.artifactBytes)
       await this.#store.kv.putBytes(
@@ -247,14 +358,27 @@ export class DeliveryBuildService {
       await this.#store.kv.put(DeliveryKey.build(prefix, buildId), succeeded)
       return succeeded
     } catch (error) {
+      /** Captured child-process logs if the failure already carries them. */
+      const capturedLogs =
+        error instanceof CatalogFailure && Array.isArray(error.extra?.logs)
+          ? (error.extra.logs as readonly string[])
+          : undefined
       /** Failure message persisted on the build record. */
-      const message = error instanceof Error ? error.message : String(error)
+      const message =
+        capturedLogs !== undefined && capturedLogs.length > 0
+          ? (capturedLogs.at(-1) as string)
+          : error instanceof Error
+            ? error.message
+            : String(error)
+      /** Final persisted failure logs. */
+      const logs =
+        capturedLogs !== undefined && capturedLogs.length > 0 ? capturedLogs : [`ERROR: ${message}`]
       /** Failed build record (no artifact hash written). */
       const failed: IBuildRecord = {
         id: buildId,
         rev: options.rev ?? 0,
         status: BuildStatus.failed,
-        logs: [`ERROR: ${message}`],
+        logs,
         error: message,
         actor: options.actor,
         createdAt: options.now,

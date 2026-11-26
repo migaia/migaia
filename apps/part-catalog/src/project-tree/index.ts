@@ -1,9 +1,9 @@
 /**
- * Project & library source tree storage (`codegen-delivery.sdd.md` R1 & R12).
+ * Project and library source tree storage.
  *
  * Stores content-addressed blobs and monotonic revision snapshots under the project's tenant-scoped
  * key prefix (`<prefix>/tree/...`). Supports incremental `GET /tree?since=<rev>`, optimistic `PUT
- * /tree` with `409 PROJECT_REVISION_CONFLICT`, and library lockfile resolution.
+ * /tree` with `409 PROJECT_REVISION_CONFLICT`, and revision history listing.
  */
 import { CatalogFailure, Code } from '../failure.ts'
 import type { ICatalogKv } from '../store.ts'
@@ -29,6 +29,7 @@ export type ITreeRevisionDelta = {
   readonly deleted: readonly string[]
   readonly actor: string
   readonly at: string
+  readonly reason?: string
 }
 
 /** Response returned by `getTree`. */
@@ -52,6 +53,7 @@ export type ITreePushInput = {
   readonly deletes?: readonly string[]
   readonly actor: string
   readonly now: string
+  readonly reason?: string
 }
 
 /** Outcome of a committed `putTree`. */
@@ -114,6 +116,13 @@ export class ProjectTreeStore {
   /** Reads one content-addressed blob by SHA-256 hash. */
   async readBlob(kv: ICatalogKv, prefix: string, hash: string): Promise<Uint8Array | null> {
     return kv.bytes(TreeKey.blob(prefix, hash))
+  }
+
+  /** Lists committed revision deltas in ascending revision order. */
+  async listRevisions(kv: ICatalogKv, prefix: string): Promise<readonly ITreeRevisionDelta[]> {
+    /** Stored revision delta entries. */
+    const rows = await kv.scan<ITreeRevisionDelta>(TreeKey.revPrefix(prefix))
+    return rows.map((row) => row.value)
   }
 
   /**
@@ -229,7 +238,8 @@ export class ProjectTreeStore {
       changed,
       deleted,
       actor: input.actor,
-      at: input.now
+      at: input.now,
+      ...(input.reason === undefined ? {} : { reason: input.reason })
     } satisfies ITreeRevisionDelta)
 
     return { rev: nextRev, changed, deleted }

@@ -17,6 +17,7 @@ import { loadDraft } from './drafts.ts'
 import { CatalogFailure, Code, type IAuditScope } from './failure.ts'
 import { authorOf } from './history-index.ts'
 import type { WorkspaceRecords } from './identity/workspaces.ts'
+import { LibraryService } from './libraries.ts'
 import {
   PresetService,
   type IPresetShadcnConfig,
@@ -453,12 +454,15 @@ export class ProjectBytes {
   readonly #delivery: DeliveryBuildService
   /** Versioned preset service. */
   readonly #presets: PresetService
+  /** Scoped material library service. */
+  readonly #libraries: LibraryService
 
   /** Binds the collaborators. */
   constructor(options: IProjectBytesOptions) {
     this.#options = options
     this.#delivery = new DeliveryBuildService(options.store)
     this.#presets = new PresetService(options.store)
+    this.#libraries = new LibraryService(options.store)
   }
 
   /** Handlers by route id. */
@@ -482,6 +486,9 @@ export class ProjectBytes {
       envPutPublish: (c) => this.#envPutPublish(c),
       envPromote: (c) => this.#envPromote(c),
       envRollback: (c) => this.#envRollback(c),
+      envArtifactRead: (c) => this.#envArtifactRead(c),
+      libraryCreate: (c) => this.#libraryCreate(c),
+      libraryRead: (c) => this.#libraryRead(c),
       presetList: (c) => this.#presetList(c, false),
       presetCreate: (c) => this.#presetCreate(c, false),
       presetListCmd: (c) => this.#presetList(c, true),
@@ -822,11 +829,12 @@ export class ProjectBytes {
   }
 
   /** Verifies that a project record exists and is active (not archived or deleted). */
-  async #assertProjectActive(kv: ICatalogKv, prefix: string): Promise<void> {
+  async #assertProjectActive(kv: ICatalogKv, prefix: string): Promise<IProjectRecord> {
     /** Stored project record. */
     const record = await kv.json<IProjectRecord>(StoreKey.p.record(prefix))
     if (record === undefined) throw new CatalogFailure(Code.scopeNotFound)
     if (factOf(record).state !== 'active') throw new CatalogFailure(Code.projectArchived)
+    return record
   }
 
   /** `GET …/tree[?since=rev]`: lists project source tree entries or incremental delta. */
@@ -858,40 +866,76 @@ export class ProjectBytes {
     })
   }
 
-  /** `PUT …/tree`: optimistic source tree push with `409 PROJECT_REVISION_CONFLICT`. */
+  /** `PUT …/tree`: optimistic source tree push with `409 PROJECT_REVISION_CONFLICT` and audit. */
   async #treePush(context: IByteContext): Promise<Response> {
     this.#admitWrite(context)
     /** Validated push payload. */
     const parsed = parseTreePushBody(await readJsonObject(context.request))
-    /** Project key prefix. */
-    const prefix = prefixOf(refOf(context))
+    /** Project reference and key prefix. */
+    const ref = refOf(context)
+    const prefix = prefixOf(ref)
     /** Committed push result. */
     const pushed = await this.#options.queue.run([prefix], () =>
-      this.#putTreeInTx(prefix, parsed, context.principal.actor, context.now())
+      this.#putTreeInTx(context, ref, prefix, parsed)
     )
     return ok(pushed)
   }
 
-  /** Runs project-active check and `ProjectTreeStore.putTree` in one storage transaction. */
+  /** Runs project-active check, tenant-library permission check, `putTree`, and audit in one tx. */
   #putTreeInTx(
+    context: IByteContext,
+    ref: IProjectRef,
     prefix: string,
-    parsed: IParsedTreePush,
-    actor: string,
-    now: string
+    parsed: IParsedTreePush
   ): Promise<{
     readonly rev: number
     readonly changed: readonly string[]
     readonly deleted: readonly string[]
   }> {
     return this.#options.store.transaction(async (tx) => {
-      await this.#assertProjectActive(tx, prefix)
-      return this.#tree.putTree(tx, prefix, {
+      /** Active target project or library record. */
+      const record = await this.#assertProjectActive(tx, prefix)
+      if (record.kind === 'library' && record.libraryScope === 'tenant') {
+        /** Tenant-level permission check required to mutate a tenant material library. */
+        const allowed = await this.#options.gate.check(
+          tx,
+          context.principal,
+          { kind: 'tenant', role: 'admin' },
+          { level: 'tenant', tenant: ref.tenant, command: 'treePush' },
+          {}
+        )
+        if (!allowed.ok) throw new CatalogFailure(allowed.code)
+      }
+      /** Timestamp shared by tree delta and audit entry. */
+      const now = context.now()
+      /** Committed push result. */
+      const result = await this.#tree.putTree(tx, prefix, {
         base: parsed.base,
         changes: parsed.changes,
         deletes: parsed.deletes,
-        actor,
+        actor: context.principal.actor,
         now
       })
+      /** Audited file targets recorded without source contents. */
+      const targets: IAuditTarget[] = []
+      for (const path of result.changed) targets.push({ module: path })
+      for (const path of result.deleted) targets.push({ module: path })
+      /** Resolved author identity for audit trail. */
+      const author = authorOf(context.principal)
+      await this.#options.audit.append(tx, ref, {
+        at: now,
+        principal: author.id,
+        actor: context.principal.actor,
+        authorKind: author.kind,
+        command: 'tree.push',
+        action: 'upload',
+        targets,
+        outcome: 'ok',
+        ...(context.principal.credential === undefined
+          ? {}
+          : { credential: context.principal.credential })
+      })
+      return result
     })
   }
 
@@ -1154,6 +1198,120 @@ export class ProjectBytes {
   ) {
     await this.#assertProjectActive(this.#options.store.kv, prefix)
     return this.#delivery.rollbackEnv(ref, env, actor, now)
+  }
+
+  /** `GET …/env/:env/artifact`: serves the published static artifact (public-read or authorized). */
+  async #envArtifactRead(context: IByteContext): Promise<Response> {
+    /** Environment name. */
+    const env = parseEnvName(context.params.env, 'env')
+    /** Project reference and key prefix. */
+    const ref = refOf(context)
+    const prefix = prefixOf(ref)
+    /** Current environment delivery state. */
+    const state = await this.#delivery.getEnvState(ref)
+    if (state.publicRead[env] !== true) {
+      if (context.principal.sort === 'none') throw new CatalogFailure(Code.authRequired)
+      /** Project read permission check. */
+      const allowed = await this.#options.gate.check(
+        this.#options.store.kv,
+        context.principal,
+        { kind: 'project', access: 'read' },
+        { level: 'workspace', tenant: ref.tenant, workspace: ref.workspace },
+        { project: ref.project }
+      )
+      if (!allowed.ok) throw new CatalogFailure(allowed.code)
+    } else {
+      /** Active project record check so deleted projects never serve public artifacts. */
+      const project = await this.#options.store.kv.json<IProjectRecord>(StoreKey.p.record(prefix))
+      if (project === undefined || factOf(project).state === 'deleted')
+        throw new CatalogFailure(Code.scopeNotFound)
+    }
+    /** Active delivery pointer for `env`. */
+    const pointer = state.pointers[env]
+    if (pointer === undefined) throw new CatalogFailure(Code.envUnpublished)
+    /** Stored artifact bundle bytes. */
+    const bytes = await this.#delivery.readArtifact(ref, pointer.artifactHash)
+    if (bytes === null) throw new CatalogFailure(Code.snapshotUnknown)
+    return new Response(bytes, {
+      headers: {
+        'content-type': 'application/octet-stream',
+        etag: `"${pointer.artifactHash}"`
+      }
+    })
+  }
+
+  /** `POST /t/:t/w/:w/libraries`: creates a tenant- or workspace-scoped material library. */
+  async #libraryCreate(context: IByteContext): Promise<Response> {
+    this.#admitWrite(context)
+    /** Tenant and workspace from route params. */
+    const tenant = context.params.tenant as string
+    const workspace = context.params.workspace as string
+    /** Parsed JSON body. */
+    const body = await readJsonObject(context.request)
+    if (typeof body.id !== 'string' || !isPlatformId(body.id))
+      throw inputIssue('id', 'library id must be a valid platform id')
+    /** Library scope (`tenant` or `workspace`, defaulting to `workspace`). */
+    const scope = body.scope === undefined ? 'workspace' : body.scope
+    if (scope !== 'tenant' && scope !== 'workspace')
+      throw inputIssue('scope', 'scope must be tenant or workspace')
+    /** Required permission check based on library scope. */
+    const allowed =
+      scope === 'tenant'
+        ? await this.#options.gate.check(
+            this.#options.store.kv,
+            context.principal,
+            { kind: 'tenant', role: 'admin' },
+            { level: 'tenant', tenant, command: 'libraryCreate' },
+            {}
+          )
+        : await this.#options.gate.check(
+            this.#options.store.kv,
+            context.principal,
+            { kind: 'workspace', access: 'write' },
+            { level: 'workspace', tenant, workspace, command: 'libraryCreate' },
+            {}
+          )
+    if (!allowed.ok) throw new CatalogFailure(allowed.code)
+    /** Display title (defaults to library id). */
+    const title =
+      typeof body.title === 'string' && body.title.trim() !== '' ? body.title.trim() : body.id
+    /** Created library record. */
+    const library = await this.#options.queue.run(
+      [StoreKey.workspaceScope(tenant, workspace)],
+      () =>
+        this.#libraries.create({
+          tenant,
+          workspace,
+          id: body.id as string,
+          title,
+          scope,
+          actor: context.principal.actor,
+          now: context.now()
+        })
+    )
+    return ok({ library })
+  }
+
+  /** `GET …/p/:project/libs/:lib`: resolves and reads a visible material library tree. */
+  async #libraryRead(context: IByteContext): Promise<Response> {
+    /** Optional base revision filter. */
+    const since = parseSinceParam(context.request.url)
+    /** Requesting project reference and target library id. */
+    const requesting = refOf(context)
+    const libId = context.params.lib as string
+    /** Resolved visible library and tree pull result. */
+    const resolved = await this.#libraries.readTreeForProject(
+      this.#options.store.kv,
+      requesting,
+      libId,
+      since
+    )
+    return jsonResponse({
+      id: resolved.library.record.id,
+      scope: resolved.library.scope,
+      workspace: resolved.library.ref.workspace,
+      ...resolved.tree
+    })
   }
 
   /** `GET /t/:t/presets` and `POST /t/:t/cmd/preset.list`: lists tenant-visible presets. */

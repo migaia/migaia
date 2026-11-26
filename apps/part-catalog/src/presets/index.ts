@@ -1,14 +1,19 @@
 /**
- * Versioned project presets (`codegen-delivery.sdd.md` R11).
+ * Versioned project presets.
  *
  * Manages platform-level and tenant-level presets defining shadcn options, Tailwind theme tokens
- * (light & dark), preinstalled UI components, and default plugins. Updating a preset increments its
- * version without mutating existing projects; projects explicitly preview diffs before applying a
- * newer preset version.
+ * (light and dark), preinstalled UI components, and default plugins. Updating a preset increments
+ * its version without mutating existing projects; projects explicitly preview diffs before applying
+ * a newer preset version and record every application in project history.
  */
 import { CatalogFailure, Code } from '../failure.ts'
 import { prefixOf, readProject, writeProject, type IProjectRef } from '../project-core.ts'
-import { ProjectTreeStore, sha256Bytes, type ITreePushResult } from '../project-tree/index.ts'
+import {
+  ProjectTreeStore,
+  sha256Bytes,
+  type ITreePushResult,
+  type ITreeRevisionDelta
+} from '../project-tree/index.ts'
 import type { CatalogStore } from '../store.ts'
 
 /** Scope where a preset is owned (platform-wide or tenant-specific). */
@@ -191,6 +196,47 @@ export class PresetService {
     return this.#store.kv.json<IPresetRecord>(keyOf(scope, id))
   }
 
+  /** Duplicates an existing preset under a new version-1 id within `targetScope`. */
+  async duplicate(
+    sourceScope: IPresetScope,
+    sourceId: string,
+    target: { readonly scope: IPresetScope; readonly id: string; readonly name: string },
+    now: string
+  ): Promise<IPresetRecord> {
+    /** Source preset record. */
+    const source = await this.get(sourceScope, sourceId)
+    if (source === undefined) throw new CatalogFailure(Code.materialNotFound)
+    return this.create({
+      id: target.id,
+      name: target.name,
+      scope: target.scope,
+      shadcn: { ...source.shadcn },
+      tailwind: {
+        lightVars: { ...source.tailwind.lightVars },
+        darkVars: { ...source.tailwind.darkVars },
+        ...(source.tailwind.themeTokens === undefined
+          ? {}
+          : { themeTokens: { ...source.tailwind.themeTokens } }),
+        ...(source.tailwind.plugins === undefined ? {} : { plugins: [...source.tailwind.plugins] })
+      },
+      components: [...source.components],
+      defaultPlugins: [...source.defaultPlugins],
+      updatedAt: now
+    })
+  }
+
+  /** Marks an existing preset inactive without modifying projects already created from it. */
+  async deactivate(scope: IPresetScope, id: string, now: string): Promise<IPresetRecord> {
+    return this.update(scope, id, { active: false }, now)
+  }
+
+  /** Lists project revision history entries produced by preset applications. */
+  async listHistory(ref: IProjectRef): Promise<readonly ITreeRevisionDelta[]> {
+    /** All committed revisions of the project tree. */
+    const revisions = await this.#tree.listRevisions(this.#store.kv, prefixOf(ref))
+    return revisions.filter((entry) => entry.reason?.startsWith('preset.apply:') === true)
+  }
+
   /** Computes a non-mutating file diff preview before applying `preset` to `ref`. */
   async previewDiff(ref: IProjectRef, preset: IPresetRecord): Promise<readonly IPresetFileDiff[]> {
     /** Project prefix. */
@@ -255,12 +301,13 @@ export class PresetService {
         const bytes = encoder.encode(text)
         return { path, bytes, hash: sha256Bytes(bytes) }
       })
-      /** Committed tree push. */
+      /** Committed tree push with preset application history reason. */
       const push = await this.#tree.putTree(tx, prefix, {
         base: head.rev,
         changes,
         actor,
-        now
+        now,
+        reason: `preset.apply:${preset.id}@v${preset.version}`
       })
       /** Updated preset stamp on the project record. */
       const stamp = { id: preset.id, version: preset.version }

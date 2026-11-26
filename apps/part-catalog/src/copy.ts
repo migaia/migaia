@@ -1,5 +1,5 @@
 /**
- * Atomic project copy (`codegen-delivery.sdd.md` R4 & R12).
+ * Atomic project copy.
  *
  * Copies source tree (files + content-addressed blobs, including `part.libs.lock.json`), metadata,
  * assets, preset reference, and environment definitions (WITHOUT built artifacts, members, grants,
@@ -152,6 +152,7 @@ export async function copyProject(
         createdAt: input.now,
         version: 1,
         ...(srcProject.kind === undefined ? {} : { kind: srcProject.kind }),
+        ...(srcProject.libraryScope === undefined ? {} : { libraryScope: srcProject.libraryScope }),
         ...(srcProject.metadataMode === undefined ? {} : { metadataMode: srcProject.metadataMode }),
         ...(srcProject.preset === undefined ? {} : { preset: { ...srcProject.preset } }),
         upstream: {

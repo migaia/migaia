@@ -75,6 +75,15 @@ export const ByteRouteId = {
   envPromote: 'envPromote',
   /** Roll back an environment to its previous build (`POST .../env/:env/rollback`). */
   envRollback: 'envRollback',
+  /** Read an environment's published delivery artifact (`GET .../env/:env/artifact`). */
+  envArtifactRead: 'envArtifactRead',
+  /**
+   * Create a tenant- or workspace-scoped material library (`POST
+   * /t/:tenant/w/:workspace/libraries`).
+   */
+  libraryCreate: 'libraryCreate',
+  /** Resolve and read a visible material library tree (`GET .../p/:project/libs/:lib`). */
+  libraryRead: 'libraryRead',
   /** Tenant-visible versioned presets (`GET /t/:tenant/presets`). */
   presetList: 'presetList',
   /** Create a tenant versioned preset (`POST /t/:tenant/presets`). */
@@ -298,6 +307,27 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     pattern: [...PROJECT, 'env', ':env', 'rollback'],
     accepts: DELIVERY_WRITERS,
     access: { kind: 'release' }
+  },
+  {
+    id: 'envArtifactRead',
+    method: 'GET',
+    pattern: [...PROJECT, 'env', ':env', 'artifact'],
+    accepts: TENANT_READERS,
+    anonymous: true
+  },
+  {
+    id: 'libraryCreate',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'w', ':workspace', 'libraries'],
+    accepts: WRITERS
+  },
+  {
+    id: 'libraryRead',
+    method: 'GET',
+    pattern: [...PROJECT, 'libs', ':lib'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
   },
   {
     id: 'presetList',
