@@ -4,17 +4,12 @@
  * `FrameScheduler`, falls back gracefully to a 2D projected wireframe cube if WebGL is unavailable,
  * and exposes `data-three-ready="true"` and `data-three-rotation`.
  */
+import type * as THREE from 'three'
 import { reportGraphicsError } from '../../error-code.ts'
 import { frames, prefersReducedMotion } from '../../scheduler.ts'
-import type {
-  IThreeCamera,
-  IThreeGeometry,
-  IThreeMaterial,
-  IThreeMesh,
-  IThreeModule,
-  IThreeRenderer,
-  IThreeScene
-} from './three-types.ts'
+
+/** Dynamically imported `three` ES module namespace. */
+type IThreeModule = typeof THREE
 
 /** Supported built-in 3D primitive mesh kinds. */
 export type IThreeMeshKind = 'cube' | 'icosahedron' | 'torus'
@@ -58,7 +53,7 @@ const CUBE_EDGES: readonly (readonly [number, number])[] = [
 ]
 
 /** Builds the Three.js geometry matching `kind`. */
-function createGeometry(three: IThreeModule, kind: IThreeMeshKind): IThreeGeometry {
+function createGeometry(three: IThreeModule, kind: IThreeMeshKind): THREE.BufferGeometry {
   if (kind === 'icosahedron') return new three.IcosahedronGeometry(1.05, 0)
   if (kind === 'torus') return new three.TorusKnotGeometry(0.75, 0.24)
   return new three.BoxGeometry(1.4, 1.4, 1.4)
@@ -122,17 +117,17 @@ export class ThreeSceneController {
   /** Active reactive scene parameters. */
   #params: IThreeSceneParams
   /** Active Three.js WebGLRenderer, if WebGL initialized. */
-  #renderer: IThreeRenderer | null = null
+  #renderer: THREE.WebGLRenderer | null = null
   /** Active Three.js Scene graph. */
-  #scene: IThreeScene | null = null
+  #scene: THREE.Scene | null = null
   /** Active Three.js PerspectiveCamera. */
-  #camera: IThreeCamera | null = null
+  #camera: THREE.PerspectiveCamera | null = null
   /** Active Three.js rotating Mesh. */
-  #mesh: IThreeMesh | null = null
+  #mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> | null = null
   /** Active mesh geometry disposed on teardown. */
-  #geometry: IThreeGeometry | null = null
+  #geometry: THREE.BufferGeometry | null = null
   /** Active mesh material disposed on teardown. */
-  #material: IThreeMaterial | null = null
+  #material: THREE.MeshStandardMaterial | null = null
   /** Fallback 2D context used when WebGLRenderer cannot initialize. */
   #ctx2d: CanvasRenderingContext2D | null = null
   /** Last frame timestamp in milliseconds for delta-time rotation. */

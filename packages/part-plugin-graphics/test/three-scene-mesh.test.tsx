@@ -1,125 +1,114 @@
 /**
- * Acceptance tests for `graphics:three-scene` mesh format validation and boundary recovery:
- * selecting an unsupported legacy `.obj` scan throws `GRAPHICS_UNSUPPORTED_MESH`, displays `"3D
- * preview unavailable"` via the nearest node boundary, reports once to the error outlet, and
- * recovers automatically when switching back to a supported mesh.
+ * Real Chromium acceptance tests for `graphics:three-scene` with `three@0.187.0`:
+ *
+ * - Selecting an unsupported legacy `.obj` scan throws `GRAPHICS_UNSUPPORTED_MESH`, displays `"3D
+ *   preview unavailable"` via `ShellErrorBoundary`, and reports once to the error outlet.
+ * - Switching to a supported mesh (`icosahedron` / `torus`) loads real `three`, renders a WebGL
+ *   `<canvas>`, and exposes `data-three-ready="true"` and `data-three-mode="webgl"`.
  */
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { act, createElement, type ComponentType } from 'react'
+import { act, createElement, type ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { commands } from 'vitest/browser'
+import {
+  ErrorOutletController,
+  ShellErrorBoundary
+} from '../../part-plugin-react/dist/shell/index.js'
 import { GraphicsErrorCode, GraphicsThreeScene } from '../src/index.ts'
 
-/** Minimal contract of `ErrorOutletController` loaded from `@migaia/part-plugin-react/shell`. */
-type IErrorOutletLike = {
-  readonly get: () => {
-    readonly entries: readonly {
-      readonly code: string
-      readonly count: number
-      readonly cause: unknown
-    }[]
-  }
-}
-
-/** Minimal JSDOM environment harness. */
-type IDomHarness = {
+/** Active Chromium mount container and React 19 root cleaned up after each test. */
+type IBrowserMount = {
   readonly container: HTMLDivElement
   readonly root: Root
-  readonly cleanup: () => void
 }
 
-/** Workspace require scoped to load JSDOM without touching package manifests. */
-const workspaceRequire = createRequire(
-  resolve(import.meta.dirname, '../../storage-plugin-browser/package.json')
-)
+/** Mounted roots cleaned up in `afterEach`. */
+const activeMounts: IBrowserMount[] = []
 
-/** Active DOM harnesses cleaned up after each test. */
-const activeHarnesses: IDomHarness[] = []
+/** Creates a mounted container attached to `document.body` for real Chromium WebGL rendering. */
+function createBrowserMount(): IBrowserMount {
+  ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
+  /** Wrapper element hosting the React root. */
+  const container = document.createElement('div')
+  container.style.width = '360px'
+  container.style.height = '260px'
+  document.body.appendChild(container)
+  /** React 19 client root. */
+  const root = createRoot(container)
+  /** Mount record tracked for cleanup. */
+  const mount: IBrowserMount = { container, root }
+  activeMounts.push(mount)
+  return mount
+}
+
+/** Renders `element` into `mount` synchronously inside `act`. */
+function renderInto(mount: IBrowserMount, element: ReactElement): void {
+  act(() => {
+    mount.root.render(element)
+  })
+}
+
+/** Unmounts and removes a browser mount cleanly. */
+function cleanupMount(mount: IBrowserMount): void {
+  act(() => {
+    mount.root.unmount()
+  })
+  mount.container.remove()
+}
+
+/** Polls until `ThreeSceneController` finishes lazy `import('three')` and marks ready. */
+async function waitForThreeReady(container: HTMLDivElement, testId: string): Promise<HTMLElement> {
+  /** Deadline for asynchronous `import('three')` and WebGL initialization. */
+  const deadline = Date.now() + 8000
+  while (Date.now() < deadline) {
+    /** Rendered scene wrapper node. */
+    const el = container.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
+    if (el?.dataset.threeReady === 'true') return el
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 25)
+    })
+  }
+  const finalEl = container.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
+  throw new Error(
+    `Timed out waiting for data-three-ready="true" (got ${finalEl?.dataset.threeReady ?? 'missing'})`
+  )
+}
+
+/** Builds a bounded `GraphicsThreeScene` element for a given mesh version and error outlet. */
+function makeBoundedScene(mesh: string, outlet: ErrorOutletController): ReactElement {
+  return createElement(
+    ShellErrorBoundary,
+    {
+      boundaryId: 'detail-3d-boundary-box',
+      fallbackTitle: '3D preview unavailable',
+      fallbackText: 'This asset format cannot be rendered.',
+      resetKeys: [mesh],
+      controller: outlet
+    },
+    createElement(GraphicsThreeScene, {
+      mesh,
+      width: 320,
+      height: 240,
+      animate: false,
+      testId: 'product-3d-canvas'
+    })
+  )
+}
 
 afterEach(() => {
   vi.restoreAllMocks()
-  while (activeHarnesses.length > 0) activeHarnesses.pop()?.cleanup()
+  while (activeMounts.length > 0) {
+    const mount = activeMounts.pop()
+    if (mount !== undefined) cleanupMount(mount)
+  }
 })
 
-/** Loads `ShellErrorBoundary` and `ErrorOutletController` from `@migaia/part-plugin-react/shell`. */
-async function loadShellBoundary(): Promise<{
-  readonly ShellErrorBoundary: ComponentType<Record<string, unknown>>
-  readonly ErrorOutletController: new () => IErrorOutletLike
-}> {
-  /** Built shell runtime module URL. */
-  const url = pathToFileURL(
-    resolve(import.meta.dirname, '../../part-plugin-react/dist/shell/index.js')
-  ).href
-  return (await import(url)) as {
-    readonly ShellErrorBoundary: ComponentType<Record<string, unknown>>
-    readonly ErrorOutletController: new () => IErrorOutletLike
-  }
-}
-
-/** Creates an isolated JSDOM harness for React 19 error boundary rendering. */
-function createDomHarness(): IDomHarness {
-  /** JSDOM constructor. */
-  const { JSDOM } = workspaceRequire('jsdom') as {
-    readonly JSDOM: new (
-      html: string,
-      opts: { readonly url: string }
-    ) => {
-      readonly window: Window & typeof globalThis
-    }
-  }
-  /** Isolated browser window. */
-  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
-    url: 'http://localhost/'
-  })
-  /** Previous globals restored on cleanup. */
-  const prev = {
-    window: globalThis.window,
-    document: globalThis.document,
-    HTMLElement: globalThis.HTMLElement,
-    HTMLCanvasElement: globalThis.HTMLCanvasElement,
-    actEnv: (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT
-  }
-  Object.assign(globalThis, {
-    window: dom.window,
-    document: dom.window.document,
-    HTMLElement: dom.window.HTMLElement,
-    HTMLCanvasElement: dom.window.HTMLCanvasElement,
-    IS_REACT_ACT_ENVIRONMENT: true
-  })
-  /** Root mount container. */
-  const container = dom.window.document.getElementById('root') as HTMLDivElement
-  /** React 19 root. */
-  const root = createRoot(container)
-  return {
-    container,
-    root,
-    cleanup(): void {
-      act(() => {
-        root.unmount()
-      })
-      dom.window.close()
-      Object.assign(globalThis, {
-        window: prev.window,
-        document: prev.document,
-        HTMLElement: prev.HTMLElement,
-        HTMLCanvasElement: prev.HTMLCanvasElement,
-        IS_REACT_ACT_ENVIRONMENT: prev.actEnv
-      })
-    }
-  }
-}
-
-describe('graphics:three-scene mesh validation and boundary recovery', () => {
-  it('wires product-detail 3D preview boundary with fallback title and resetOn previewAsset', () => {
-    /** Product detail page metadata in `examples/product-admin`. */
-    const detailPath = resolve(
-      import.meta.dirname,
-      '../../../examples/product-admin/pages/product-detail.json'
-    )
-    const detailText = readFileSync(detailPath, 'utf8')
+describe('graphics:three-scene real Three.js WebGL rendering and boundary recovery in Chromium', () => {
+  it('wires product-detail 3D preview boundary with fallback title and resetOn previewAsset', async () => {
+    /** Product detail page metadata read via Vitest browser command. */
+    const detailText = await (
+      commands as unknown as { readonly readProductDetailMetadata: () => Promise<string> }
+    ).readProductDetailMetadata()
     expect(detailText).toContain('"value": "obj-scan"')
     expect(detailText).toContain('"label": "Legacy scan (.obj)"')
     expect(detailText).toContain('"fallbackTitle": "3D preview unavailable"')
@@ -127,66 +116,33 @@ describe('graphics:three-scene mesh validation and boundary recovery', () => {
     expect(detailText).toContain('"select": "previewAsset"')
   })
 
-  it('shows 3D preview unavailable, reports once to error outlet on .obj mesh, and recovers on valid mesh', async () => {
-    const { ShellErrorBoundary, ErrorOutletController } = await loadShellBoundary()
+  it('shows 3D preview unavailable on .obj and really renders a WebGL Three.js scene on valid meshes', async () => {
     /** Isolated error outlet counting boundary reports. */
     const outlet = new ErrorOutletController()
-    /** Isolated DOM harness. */
-    const harness = createDomHarness()
-    activeHarnesses.push(harness)
+    /** Real Chromium mount container. */
+    const mount = createBrowserMount()
 
     // Suppress expected React error-boundary console noise during the deliberate render throw.
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
-    // 1. Initial supported edition renders `graphics:three-scene` with zero errors.
-    act(() => {
-      harness.root.render(
-        createElement(
-          ShellErrorBoundary,
-          {
-            boundaryId: 'detail-3d-boundary-box',
-            fallbackTitle: '3D preview unavailable',
-            fallbackText: 'This asset format cannot be rendered.',
-            resetKeys: ['icosahedron'],
-            controller: outlet
-          },
-          createElement(GraphicsThreeScene, {
-            mesh: 'icosahedron',
-            animate: false,
-            testId: 'product-3d-canvas'
-          })
-        )
-      )
-    })
-    expect(
-      harness.container
-        .querySelector('[data-testid="product-3d-canvas"]')
-        ?.getAttribute('data-graphics-part')
-    ).toBe('three-scene')
+    // 1. Initial supported mesh (`icosahedron`) loads real `three` and renders a WebGL canvas.
+    renderInto(mount, makeBoundedScene('icosahedron', outlet))
+    /** Mounted 3D scene element after lazy `import('three')` completes. */
+    const initialHost = await waitForThreeReady(mount.container, 'product-3d-canvas')
+    expect(initialHost.dataset.graphicsPart).toBe('three-scene')
+    expect(initialHost.dataset.threeReady).toBe('true')
+    expect(initialHost.dataset.threeMode).toBe('webgl')
+    /** WebGL canvas rendered by Three.js WebGLRenderer. */
+    const initialCanvas = initialHost.querySelector('canvas')
+    expect(initialCanvas).not.toBeNull()
+    expect(initialCanvas!.width).toBeGreaterThan(0)
+    expect(initialCanvas!.height).toBeGreaterThan(0)
     expect(outlet.get().entries).toHaveLength(0)
 
     // 2. Selecting legacy `.obj` scan throws `GRAPHICS_UNSUPPORTED_MESH`, displays fallback, reports once.
-    act(() => {
-      harness.root.render(
-        createElement(
-          ShellErrorBoundary,
-          {
-            boundaryId: 'detail-3d-boundary-box',
-            fallbackTitle: '3D preview unavailable',
-            fallbackText: 'This asset format cannot be rendered.',
-            resetKeys: ['obj-scan'],
-            controller: outlet
-          },
-          createElement(GraphicsThreeScene, {
-            mesh: 'obj-scan',
-            animate: false,
-            testId: 'product-3d-canvas'
-          })
-        )
-      )
-    })
-    expect(harness.container.textContent).toContain('3D preview unavailable')
-    expect(harness.container.querySelector('[data-testid="product-3d-canvas"]')).toBeNull()
+    renderInto(mount, makeBoundedScene('obj-scan', outlet))
+    expect(mount.container.textContent).toContain('3D preview unavailable')
+    expect(mount.container.querySelector('[data-testid="product-3d-canvas"]')).toBeNull()
     /** Error outlet entries after the unsupported mesh throw. */
     const entries = outlet.get().entries
     expect(entries).toHaveLength(1)
@@ -198,32 +154,18 @@ describe('graphics:three-scene mesh validation and boundary recovery', () => {
     expect(boundaryErr.cause?.source).toBe('part.graphics')
     expect(boundaryErr.cause?.code).toBe(GraphicsErrorCode.UNSUPPORTED_MESH)
 
-    // 3. Switching back to a supported edition (`torus`) resets the boundary and restores rendering.
-    act(() => {
-      harness.root.render(
-        createElement(
-          ShellErrorBoundary,
-          {
-            boundaryId: 'detail-3d-boundary-box',
-            fallbackTitle: '3D preview unavailable',
-            fallbackText: 'This asset format cannot be rendered.',
-            resetKeys: ['torus'],
-            controller: outlet
-          },
-          createElement(GraphicsThreeScene, {
-            mesh: 'torus',
-            animate: false,
-            testId: 'product-3d-canvas'
-          })
-        )
-      )
-    })
-    expect(harness.container.textContent).not.toContain('3D preview unavailable')
-    expect(
-      harness.container
-        .querySelector('[data-testid="product-3d-canvas"]')
-        ?.getAttribute('data-graphics-part')
-    ).toBe('three-scene')
+    // 3. Switching to another supported mesh (`torus`) recovers boundary and renders WebGL scene.
+    renderInto(mount, makeBoundedScene('torus', outlet))
+    /** Recovered 3D scene element after switching to `torus`. */
+    const recoveredHost = await waitForThreeReady(mount.container, 'product-3d-canvas')
+    expect(mount.container.textContent).not.toContain('3D preview unavailable')
+    expect(recoveredHost.dataset.threeReady).toBe('true')
+    expect(recoveredHost.dataset.threeMode).toBe('webgl')
+    /** WebGL canvas rendered for the recovered `torus` mesh. */
+    const recoveredCanvas = recoveredHost.querySelector('canvas')
+    expect(recoveredCanvas).not.toBeNull()
+    expect(recoveredCanvas!.width).toBeGreaterThan(0)
+    expect(recoveredCanvas!.height).toBeGreaterThan(0)
     expect(outlet.get().entries).toHaveLength(1)
   })
 })
