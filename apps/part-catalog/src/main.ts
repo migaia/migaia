@@ -18,7 +18,7 @@ type IArgs = {
 }
 
 /** Flags that take no value. */
-const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['--dev', '--seed-demo'])
+const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['--dev', '--seed-demo', '--no-seed-demo'])
 
 /** Parses argv; boolean flags take no value and other flags take one value and may repeat. */
 function parseArgs(argv: readonly string[]): IArgs {
@@ -153,8 +153,21 @@ async function serve(args: IArgs): Promise<number> {
     fetch: (request, bun) => service.server.handle(request, bun.requestIP(request)?.address ?? '')
   })
   const url = `http://127.0.0.1:${server.port}`
-  if (identity.dev && args.flags.has('--seed-demo')) {
-    await seedDemoCatalog({ serviceUrl: url, origin: identity.origins.console })
+  if (identity.dev && !args.flags.has('--no-seed-demo')) {
+    try {
+      await seedDemoCatalog({ serviceUrl: url, origin: identity.origins.console })
+    } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { readonly code: unknown }).code)
+          : 'DEMO_SEED_FAILED'
+      const message = error instanceof Error ? error.message : String(error)
+      console.error(JSON.stringify({ error: { code, message } }))
+      await server.stop(true)
+      await service.close()
+      await store.close()
+      return 1
+    }
   }
   console.log(JSON.stringify({ url }))
   for (const signal of ['SIGINT', 'SIGTERM'] as const)

@@ -525,6 +525,28 @@ export async function seedDemoCatalog(options: ISeedDemoOptions): Promise<ISeedD
       }
     )
 
+    /** Project delivery base URL. */
+    const projBase = `${baseUrl}/t/${encodeURIComponent(demoTenantId)}/w/${encodeURIComponent(spec.workspace)}/p/${encodeURIComponent(spec.project)}`
+    const existingTree = await callJson(fetchImpl, `${projBase}/tree`, 'GET', authHeaders)
+    const existingRev =
+      existingTree.status === 200 && typeof existingTree.body.rev === 'number'
+        ? existingTree.body.rev
+        : 0
+    const existingBuilds = await callJson(fetchImpl, `${projBase}/builds`, 'GET', authHeaders)
+    const existingEnvsPre = (existingBuilds.body.envs ?? {}) as Readonly<
+      Record<string, { readonly buildId: string }>
+    >
+    const preBuildId = existingEnvsPre.dev?.buildId
+    if (existingRev > 0 && preBuildId !== undefined && !spec.isPresets) {
+      seededProjects.push({
+        workspace: spec.workspace,
+        project: spec.project,
+        rev: existingRev,
+        buildId: preBuildId
+      })
+      continue
+    }
+
     // Push through the real `partom push` (`syncPush`) delivery path.
     const transport = new DemoSyncTransport(
       baseUrl,
@@ -550,8 +572,6 @@ export async function seedDemoCatalog(options: ISeedDemoOptions): Promise<ISeedD
       presets = await registerDemoPresets(fetchImpl, baseUrl, demoTenantId, projectDir, authHeaders)
     }
 
-    /** Project delivery base URL. */
-    const projBase = `${baseUrl}/t/${encodeURIComponent(demoTenantId)}/w/${encodeURIComponent(spec.workspace)}/p/${encodeURIComponent(spec.project)}`
     const buildsList = await callJson(fetchImpl, `${projBase}/builds`, 'GET', authHeaders)
     const existingEnvs = (buildsList.body.envs ?? {}) as Readonly<
       Record<string, { readonly buildId: string }>

@@ -271,19 +271,13 @@ export class ProjectMapService {
     const envState = await kv.json<IEnvDeliveryState>(DeliveryKey.envs(prefix))
     /** Root project node identifier. */
     const rootId = `project:${ref.project}`
-    /** Active version node identifier. */
-    const versionId = `version:rev-${effective.rev}`
-    /** Combined node list starting with the root project and version overlay. */
+    /** Combined node list starting with the root project (versions live in the delivery overlay). */
     const nodes: IProjectMapNode[] = [
       { id: rootId, kind: 'project', label: ref.project },
-      { id: versionId, kind: 'version', label: `rev ${effective.rev}` },
       ...compiled.nodes
     ]
-    /** Combined edge list starting with project -> version and project -> page edges. */
-    const edges: IProjectMapEdge[] = [
-      { from: rootId, to: versionId, kind: 'version' },
-      ...compiled.edges
-    ]
+    /** Combined edge list starting with project -> page edges. */
+    const edges: IProjectMapEdge[] = [...compiled.edges]
     for (const node of compiled.nodes) {
       if (node.kind === 'page') {
         edges.push({ from: rootId, to: node.id, kind: 'contains' })
@@ -310,7 +304,7 @@ export class ProjectMapService {
         label: `${record.id} (${record.status})`,
         meta: { rev: record.rev, status: record.status }
       })
-      edges.push({ from: versionId, to: buildNodeId, kind: 'builds' })
+      edges.push({ from: rootId, to: buildNodeId, kind: 'builds' })
     }
 
     /** Active environment pointers keyed by environment name. */
@@ -329,7 +323,7 @@ export class ProjectMapService {
       })
       const targetId = `build:${ptr.buildId}`
       edges.push({
-        from: buildNodeIds.has(targetId) ? targetId : versionId,
+        from: buildNodeIds.has(targetId) ? targetId : rootId,
         to: envNodeId,
         kind: 'deploys'
       })

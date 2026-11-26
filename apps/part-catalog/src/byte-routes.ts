@@ -2,6 +2,7 @@ import type { AuditAction, IAuditTarget } from '@migaia/part-contract'
 import { isPlatformId } from '@migaia/part-contract'
 import type { AuditTrail, IAuditFilter } from './audit.ts'
 import { DeliveryBuildService } from './build/index.ts'
+import { renderPublishedAppHtml } from './build/app-html.ts'
 import type { IByteContext, IByteHandlers } from './command-http.ts'
 import type { IPermissionGate } from './commands/engine.ts'
 import { copyProject } from './copy.ts'
@@ -920,6 +921,26 @@ export class ProjectBytes {
     /** Stored artifact bundle bytes. */
     const bytes = await this.#delivery.readArtifact(ref, pointer.artifactHash)
     if (bytes === null) throw new CatalogFailure(Code.artifactNotFound)
+    if ((context.request.headers.get('accept') ?? '').includes('text/html')) {
+      /** Project record for display title. */
+      const project = await this.#options.store.kv.json<IProjectRecord>(StoreKey.p.record(prefix))
+      /** Rendered styled HTML5 built application. */
+      const html = await renderPublishedAppHtml(
+        this.#options.store.kv,
+        this.#tree,
+        ref,
+        prefix,
+        env,
+        pointer.buildId,
+        project?.title ?? ref.project
+      )
+      return new Response(html, {
+        headers: {
+          'content-type': 'text/html; charset=utf-8',
+          etag: `"${pointer.artifactHash}-html"`
+        }
+      })
+    }
     return new Response(bytes, {
       headers: {
         'content-type': 'application/octet-stream',

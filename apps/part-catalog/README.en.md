@@ -36,4 +36,4 @@ In local development mode, you can populate the `Demo` tenant with all 5 real pl
   partom demo seed --service http://127.0.0.1:4100 --origin http://127.0.0.1:5176
   ```
 
-Once seeded in `--dev` mode, newly signed-up users automatically see the `Demo` tenant alongside their personal tenant with read-only access (browsing maps, builds, history, audit, and presets succeeds; mutating `Demo` returns `403`, and copying a project into their own tenant succeeds).
+`serve --dev` automatically and idempotently seeds the `Demo` tenant on start (skipping already-seeded projects; pass `--no-seed-demo` to opt out). In `--dev` mode, **every account** (both pre-existing and newly signed-up users) automatically sees the `Demo` tenant alongside their personal tenant with read-only access (browsing maps, builds, history, audit, presets, and the published `dev` app succeeds; mutating `Demo` returns `403`, and copying a project into their own tenant succeeds).

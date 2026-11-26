@@ -111,7 +111,7 @@ describe('server-side read-only cached project relationship map', () => {
 
     const nodeIds = new Set(first.nodes.map((n) => n.id))
     expect(nodeIds.has('project:site')).toBe(true)
-    expect(nodeIds.has('version:rev-1')).toBe(true)
+    expect(nodeIds.has('version:rev-1')).toBe(false)
     expect(nodeIds.has('page:home')).toBe(true)
     expect(nodeIds.has('part:hero')).toBe(true)
     expect(nodeIds.has('store:counter')).toBe(true)

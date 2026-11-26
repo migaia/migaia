@@ -42,6 +42,9 @@ describe('Demo tenant seeding via partom push + dev read-only access', () => {
     /** In-process `fetch` adapter for this harness. */
     const localFetch = createLocalFetch(h)
 
+    // 0. Pre-existing user created BEFORE Demo is seeded.
+    const earlyUser = await h.signup('early@example.com', 'Early User')
+
     // 1. First seed run pushes all 5 playground projects via real `syncPush` (`PUT .../tree`) + builds + publishes `dev`.
     const first = await seedDemoCatalog({
       serviceUrl: 'http://127.0.0.1:4100',
@@ -64,6 +67,52 @@ describe('Demo tenant seeding via partom push + dev read-only access', () => {
       expect(p.rev).toBeGreaterThanOrEqual(1)
       expect(p.buildId.length).toBeGreaterThan(0)
     }
+
+    // 1b. Pre-existing user IMMEDIATELY sees Demo read-only, > 400 map nodes (no version:rev-*), and styled dev app!
+    const earlyMe = await h.call('auth.me', {}, { session: earlyUser.session })
+    expect(earlyMe.status).toBe(200)
+    const earlyTenants = (
+      earlyMe.body as {
+        readonly output: {
+          readonly tenants: readonly {
+            readonly id: string
+            readonly name: string
+            readonly role: string
+          }[]
+        }
+      }
+    ).output.tenants
+    expect(
+      earlyTenants.some(
+        (t) => t.id === first.demoTenantId && t.name === 'Demo' && t.role === 'member'
+      )
+    ).toBe(true)
+
+    const earlyMapRes = await h.request(
+      'GET',
+      `/t/${first.demoTenantId}/w/acme/p/product-admin/map`,
+      undefined,
+      { session: earlyUser.session }
+    )
+    expect(earlyMapRes.status).toBe(200)
+    const earlyMap = earlyMapRes.body as IProjectMapResponse
+    expect(earlyMap.nodes.length).toBeGreaterThan(400)
+    expect(earlyMap.nodes.some((n) => n.kind === 'version' || n.id.startsWith('version:'))).toBe(
+      false
+    )
+
+    // Opening the `dev` environment URL in a browser (`Accept: text/html`) serves the styled built app!
+    const devAppRes = await h.request(
+      'GET',
+      `/t/${first.demoTenantId}/w/acme/p/product-admin/env/dev/artifact`,
+      undefined,
+      { session: earlyUser.session, headers: { accept: 'text/html' } }
+    )
+    expect(devAppRes.status).toBe(200)
+    expect(devAppRes.headers.get('content-type')).toContain('text/html')
+    expect(devAppRes.text).toContain('<!DOCTYPE html>')
+    expect(devAppRes.text).toContain('oklch(0.165 0.018 262)')
+    expect(devAppRes.text).toContain('data-page-tab=')
 
     // 2. Second seed run is fully idempotent: same tenant, same revs, same buildIds.
     const second = await seedDemoCatalog({
@@ -97,7 +146,40 @@ describe('Demo tenant seeding via partom push + dev read-only access', () => {
     expect(demoEntry?.personal).toBe(false)
     expect(demoEntry?.role).toBe('member')
 
-    // Newcomer can read Demo project map (rich graph!) and builds.
+    // 3b. `org.members` always includes the owner (both on personal tenant and on Demo).
+    const personalMembers = await h.call(
+      'org.members',
+      {},
+      { session: newcomer.session, tenant: newcomer.id }
+    )
+    expect(personalMembers.status).toBe(200)
+    const personalList = (
+      personalMembers.body as {
+        readonly output: {
+          readonly items: readonly { readonly principal: string; readonly role: string }[]
+        }
+      }
+    ).output.items
+    expect(personalList.some((m) => m.principal === newcomer.id && m.role === 'owner')).toBe(true)
+
+    const demoMembers = await h.call(
+      'org.members',
+      {},
+      { session: newcomer.session, tenant: first.demoTenantId }
+    )
+    expect(demoMembers.status).toBe(200)
+    const demoList = (
+      demoMembers.body as {
+        readonly output: {
+          readonly items: readonly { readonly principal: string; readonly role: string }[]
+        }
+      }
+    ).output.items
+    expect(demoList.some((m) => m.role === 'owner')).toBe(true)
+    expect(demoList.some((m) => m.principal === earlyUser.id && m.role === 'member')).toBe(true)
+    expect(demoList.some((m) => m.principal === newcomer.id && m.role === 'member')).toBe(true)
+
+    // Newcomer can read Demo project map (> 400 nodes!) and builds.
     const mapRes = await h.request(
       'GET',
       `/t/${first.demoTenantId}/w/acme/p/product-admin/map`,
@@ -108,7 +190,7 @@ describe('Demo tenant seeding via partom push + dev read-only access', () => {
     const map = mapRes.body as IProjectMapResponse
     expect(map.overlay.rev).toBeGreaterThanOrEqual(1)
     expect(map.overlay.envs.dev?.buildId).toBeTruthy()
-    expect(map.nodes.length).toBeGreaterThan(10)
+    expect(map.nodes.length).toBeGreaterThan(400)
 
     // Newcomer CANNOT mutate Demo -> 403 AUTH_FORBIDDEN.
     const forbiddenWs = await h.call(

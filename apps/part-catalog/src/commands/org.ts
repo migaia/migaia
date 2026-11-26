@@ -8,6 +8,7 @@ import {
 import { CatalogFailure, Code } from '../failure.ts'
 import { tenantSummary } from '../identity/accounts.ts'
 import { issueAgentToken, removeAgentTokens } from '../identity/agents.ts'
+import { backfillDemoReadAccess } from '../identity/demo-access.ts'
 import { emailKeyOf, normalizeEmail } from '../identity/email.ts'
 import {
   addGrant,
@@ -814,6 +815,13 @@ export class OrgCommands {
         tenantId: demo.tenantId,
         workspaces: [...demo.workspaces, input.id]
       })
+      await backfillDemoReadAccess(
+        context.tx,
+        demo.tenantId,
+        input.id,
+        context.principal.id,
+        context.now()
+      )
     }
     await addGrant(
       context.tx,
