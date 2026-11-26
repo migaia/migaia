@@ -1,0 +1,4 @@
+{
+  "name": "form-rhf",
+  "entry": "./dist/plugin.js"
+}
