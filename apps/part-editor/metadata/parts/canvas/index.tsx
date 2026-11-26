@@ -109,11 +109,11 @@ export function StudioCanvas(props: IStudioCanvasProps) {
           className="h-full w-full border-0 bg-background"
         />
       )}
-      {props.showGrid ? <div className="pointer-events-none absolute inset-0" style={GRID_STYLE} /> : null}
+      {props.showGrid ? <div className="pointer-events-none absolute inset-0 opacity-35" style={GRID_STYLE} /> : null}
       {highlights.hovered ? (
         <OverlayBox highlightKind="hover" box={highlights.hovered.box} label={`${highlights.hovered.id} · ${highlights.hovered.part}`} frameClass="z-20 border border-dashed border-primary/70 bg-primary/5" tagClass="bg-card text-foreground border border-border" />
       ) : null}
-      {highlights.selected ? (
+      {highlights.selected && highlights.selected.id !== page?.root.id ? (
         <OverlayBox highlightKind="select" box={highlights.selected.box} label={`${highlights.selected.id} · ${highlights.selected.part}`} frameClass="z-20 border-[1.5px] border-primary bg-primary/5" tagClass="bg-primary text-primary-foreground" />
       ) : null}
       {dropHint ? (

@@ -140,8 +140,8 @@ export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Pro
   const state = (await ctx.resources['dev-server'].getState({ project: projectId })) as IState
   /** First page in the opened project. */
   const firstPage = state.pages[0]
-  /** Root node id of the first page. */
-  const rootId = firstPage?.root.id
+  /** Default selected node: first child inside root so we never frame the entire canvas. */
+  const rootId = firstPage?.root.children?.[0]?.id ?? firstPage?.root.id
   /** Default unit inspected in the Graph tab. */
   const firstUnit =
     state.graph.nodes.find((n) => n.kind === 'store') ??

@@ -158,12 +158,19 @@ export function useDerive_toolbar_view(params?: Readonly<Record<string, unknown>
 }
 export function useDerive_palette(params?: Readonly<Record<string, unknown>>) {
   const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_palette as any)({ project: { state: read_project_state } })
-        : (compute_palette as any)({ project: { state: read_project_state } }, params),
-    [read_project_state, params]
+        ? (compute_palette as any)({
+            project: { state: read_project_state },
+            ui: { locale: read_ui_locale }
+          })
+        : (compute_palette as any)(
+            { project: { state: read_project_state }, ui: { locale: read_ui_locale } },
+            params
+          ),
+    [read_project_state, read_ui_locale, params]
   )
 }
 export function useDerive_selection(params?: Readonly<Record<string, unknown>>) {

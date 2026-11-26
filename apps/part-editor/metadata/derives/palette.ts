@@ -3,6 +3,7 @@
  * (`Project`, `Libraries (<source>)`, `Plugins (<source>)`) and custom cell parts.
  */
 import { defineDerive } from '@migaia/part-host'
+import { studioMessages } from '../messages/studio.ts'
 import type { IPaletteItem, IState, IUnit } from '../types.ts'
 import type { IPaletteGroup, IPaletteOrigin } from '../types-ext.ts'
 
@@ -72,6 +73,7 @@ function toGroups(
  */
 export function computePalette(stores: {
   readonly project: { readonly state: IState | undefined }
+  readonly ui?: { readonly locale?: 'en' | 'zh' }
 }) {
   /** All scanned project, library, and plugin units. */
   const units = stores.project.state?.units ?? []
@@ -103,12 +105,14 @@ export function computePalette(stores: {
     else pushSourceBucket(pluginBuckets, source, item)
   }
 
-  /** Grouped project-local parts (`Project`). */
-  const projectGroups = toGroups('project', projectBuckets, 'Project')
-  /** Grouped declared library parts (`Libraries (<source>)`). */
-  const libraryGroups = toGroups('library', libraryBuckets, 'Libraries')
-  /** Grouped registered plugin parts (`Plugins (<source>)`). */
-  const pluginGroups = toGroups('plugin', pluginBuckets, 'Plugins')
+  /** Localized group headings for the active UI locale. */
+  const catalog = studioMessages[stores.ui?.locale ?? 'en'] ?? studioMessages.en
+  /** Grouped project-local parts. */
+  const projectGroups = toGroups('project', projectBuckets, catalog.paletteProject)
+  /** Grouped declared library parts. */
+  const libraryGroups = toGroups('library', libraryBuckets, catalog.paletteLibraries)
+  /** Grouped registered plugin parts. */
+  const pluginGroups = toGroups('plugin', pluginBuckets, catalog.palettePlugins)
 
   return {
     droppable,
@@ -121,6 +125,6 @@ export function computePalette(stores: {
 }
 
 export default defineDerive({
-  reads: ['project.state'],
+  reads: ['project.state', 'ui.locale'],
   compute: 'computePalette'
 })

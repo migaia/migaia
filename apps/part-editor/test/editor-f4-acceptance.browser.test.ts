@@ -168,8 +168,8 @@ function seedRichProject(workspaceRoot: string): {
       "export default definePart({ component: 'Box', container: true, props: { title: 'string' }, events: [] })",
       'export function Box(props: { readonly title?: string; readonly children?: ReactNode } & IRootProps) {',
       '  return (',
-      '    <section {...(props.attrs as object)} style={{ minHeight: 1100, padding: 24, display: "grid", gap: 16, alignContent: "start", ...props.style }}>',
-      '      <h2 data-testid="box-title">{props.title ?? "Orders Workspace"}</h2>',
+      '    <section {...(props.attrs as object)} className="pv-shell" style={props.style}>',
+      '      <header className="pv-head"><h2 data-testid="box-title">{props.title ?? "Orders Workspace"}</h2></header>',
       '      {props.children}',
       '    </section>',
       '  )',
@@ -182,7 +182,7 @@ function seedRichProject(workspaceRoot: string): {
       "import { definePart, type IRootProps } from '@migaia/part-host'",
       "export default definePart({ component: 'ActionBtn', props: { label: 'string', variant: { type: 'string', options: ['primary', 'secondary'] } }, events: ['press'] })",
       'export function ActionBtn(props: { readonly label?: string; readonly onPress?: () => void } & IRootProps) {',
-      '  return <button type="button" {...(props.attrs as object)} style={props.style} onClick={props.onPress}>{props.label ?? "Run Action"}</button>',
+      '  return <button type="button" data-testid="preview-action-btn" className="pv-btn" {...(props.attrs as object)} style={props.style} onClick={props.onPress}>{props.label ?? "Run Action"}</button>',
       '}'
     ].join('\n')
   )
@@ -192,7 +192,7 @@ function seedRichProject(workspaceRoot: string): {
       "import { definePart, type IRootProps } from '@migaia/part-host'",
       "export default definePart({ component: 'StatusCell', role: 'cell', props: { text: 'string' }, events: [] })",
       'export function StatusCell(props: { readonly text?: string } & IRootProps) {',
-      '  return <span {...(props.attrs as object)}>{props.text ?? "ok"}</span>',
+      '  return <span className="pv-badge" {...(props.attrs as object)}>{props.text ?? "ok"}</span>',
       '}'
     ].join('\n')
   )
@@ -203,7 +203,7 @@ function seedRichProject(workspaceRoot: string): {
       "export default definePart({ component: 'OrdersTable', props: { columns: 'array', rows: 'array' }, events: ['rowClick'] })",
       'export function OrdersTable(props: { readonly columns?: readonly { readonly field: string; readonly header: string }[] } & IRootProps) {',
       '  const cols = props.columns ?? []',
-      '  return <table {...(props.attrs as object)}><thead><tr>{cols.map((c) => <th key={c.field}>{c.header}</th>)}</tr></thead><tbody><tr><td>ORD-101</td></tr></tbody></table>',
+      '  return <table className="pv-table" {...(props.attrs as object)}><thead><tr>{cols.map((c) => <th key={c.field}>{c.header}</th>)}</tr></thead><tbody><tr><td>ORD-101</td><td><span className="pv-badge">Ready</span></td></tr></tbody></table>',
       '}'
     ].join('\n')
   )
@@ -251,7 +251,19 @@ function seedRichProject(workspaceRoot: string): {
   )
   writeFileSync(
     join(workspaceRoot, 'index.html'),
-    '<!doctype html><html><body style="margin:0;background:#111827;color:#f3f4f6;font-family:system-ui"><div id="root"></div><script type="module">import { createElement } from "react"; import { createRoot } from "react-dom/client"; import { App } from "./.generated/acme/orders-demo/app.tsx"; createRoot(document.getElementById("root")).render(createElement(App));</script></body></html>'
+    [
+      '<!doctype html><html><head><style>',
+      ':root{--pv-bg:oklch(0.165 0.018 262);--pv-surface:oklch(0.205 0.02 262);--pv-line:oklch(0.30 0.02 262);--pv-text:oklch(0.95 0.008 85);--pv-muted:oklch(0.76 0.012 262);--pv-accent:oklch(0.83 0.12 85);--pv-accent-ink:oklch(0.22 0.03 85)}',
+      'html[data-theme="light"]{--pv-bg:oklch(0.985 0.004 250);--pv-surface:oklch(1 0 0);--pv-line:oklch(0.88 0.01 255);--pv-text:oklch(0.20 0.02 262);--pv-muted:oklch(0.42 0.02 262);--pv-accent:oklch(0.66 0.13 75);--pv-accent-ink:oklch(0.99 0.01 85)}',
+      'body{margin:0;padding:32px;background:var(--pv-bg);color:var(--pv-text);font:14px/1.5 ui-sans-serif,system-ui,sans-serif}',
+      '.pv-shell{max-width:760px;margin:0 auto;padding:24px;border-radius:10px;border:1px solid var(--pv-line);background:var(--pv-surface);display:grid;gap:16px}',
+      '.pv-head h2{margin:0;font-size:18px;font-weight:600}',
+      '.pv-btn{justify-self:start;height:36px;padding:0 16px;border-radius:6px;border:1px solid var(--pv-line);background:var(--pv-accent);color:var(--pv-accent-ink);font-weight:600;cursor:pointer}',
+      '.pv-table{width:100%;border-collapse:collapse;font-size:13px}.pv-table th,.pv-table td{padding:10px 12px;border-bottom:1px solid var(--pv-line);text-align:left}.pv-table th{color:var(--pv-muted);font-weight:500}',
+      '.pv-badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--pv-line);font-size:12px}',
+      '</style><script>(function(){try{var t=window.parent&&window.parent.document&&window.parent.document.documentElement.dataset.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}})()</script></head>',
+      '<body><div id="root"></div><script type="module">import { createElement } from "react"; import { createRoot } from "react-dom/client"; import { App } from "./.generated/acme/orders-demo/app.tsx"; createRoot(document.getElementById("root")).render(createElement(App));</script></body></html>'
+    ].join('')
   )
   return {
     projectsRoot: join(workspaceRoot, 'projects'),
@@ -481,6 +493,42 @@ describe('apps/part-editor real-Chromium comprehensive UI acceptance', () => {
 
     await setThemeAndLocale(page, 'dark', 'zh')
     expect(await page.getByRole('tab', { name: '属性' }).isVisible()).toBe(true)
+    /** Automated zh language check: zero untranslated English chrome or raw JSON inputs. */
+    const zhChromeText = (await page.locator('body').textContent()) ?? ''
+    expect(zhChromeText).toContain('天枢')
+    for (const forbidden of [
+      'part studio',
+      'PARTS',
+      'OUTLINE',
+      'STRUCTURE & MULTI-SELECT',
+      'Move Up',
+      'Duplicate',
+      'Apply Form',
+      'Motion (JSON)',
+      'Hooks (JSON array)'
+    ]) {
+      expect(zhChromeText).not.toContain(forbidden)
+    }
+    expect(await page.locator('input[placeholder*="{\\""]').count()).toBe(0)
+    /** Styled preview iframe check: button inside iframe has real computed background & radius. */
+    const previewBtnStyle = await page
+      .frameLocator('iframe[title="Live preview"]')
+      .getByTestId('preview-action-btn')
+      .first()
+      .evaluate((el) => {
+        const s = getComputedStyle(el)
+        return { bg: s.backgroundColor, radius: s.borderRadius }
+      })
+    expect(previewBtnStyle.bg).not.toBe('rgba(0, 0, 0, 0)')
+    expect(previewBtnStyle.radius).not.toBe('0px')
+    /** Whole-viewport single primary button check (`<= 1`). */
+    const primaryCount = await page.evaluate(
+      () =>
+        document.querySelectorAll(
+          '.ts-btn-primary, button[data-variant="default"], a[data-variant="default"]'
+        ).length
+    )
+    expect(primaryCount).toBeLessThanOrEqual(1)
     await maybeShot(page, 'report-26-editor-dark-zh.png')
     await maybeShot(page, 'report-26-editor-screen-dark.png')
 

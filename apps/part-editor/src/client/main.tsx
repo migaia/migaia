@@ -5,6 +5,24 @@
  */
 import { createRoot } from 'react-dom/client'
 import { App } from '../generated/app.tsx'
+import { i18n } from '../generated/wiring.ts'
+import { LOCALE_STORAGE_KEY } from '../text.ts'
+
+/** Resolves initial UI locale from `localStorage` or browser language before first render. */
+function detectLocale(): 'en' | 'zh' {
+  try {
+    const saved = localStorage.getItem(LOCALE_STORAGE_KEY)
+    if (saved === 'en' || saved === 'zh') return saved
+  } catch {
+    // Fall back to navigator language.
+  }
+  return navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
+}
+
+/** Sync i18n runtime locale before mounting so `$t` bindings match on first paint. */
+const initialLocale = detectLocale()
+i18n.setLocale(initialLocale)
+document.documentElement.lang = initialLocale === 'zh' ? 'zh-CN' : 'en'
 
 /** Mount container element rendered by the editor HTML shell. */
 const container = document.getElementById('app')

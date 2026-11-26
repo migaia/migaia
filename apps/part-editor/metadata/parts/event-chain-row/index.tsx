@@ -6,6 +6,7 @@ import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@migaia/part-plugin-shadcn/ui/select'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { addChainModifier, appendChainStep } from '../../helpers/draft-ops.ts'
+import { studioMessages } from '../../messages/studio.ts'
 import type { IChain, IEventChainRow, INodePatch, IUnit } from '../../types.ts'
 import { StudioEventStepRow } from '../event-step-row/index.tsx'
 import { ModifierChip } from './modifier-chip.tsx'
@@ -13,6 +14,7 @@ import { ModifierChip } from './modifier-chip.tsx'
 /** Props accepted by `StudioEventChainRow`. */
 type IEventChainRowProps = {
   readonly item?: IEventChainRow
+  readonly locale?: 'en' | 'zh'
   readonly onPatch?: (patch: INodePatch) => void
 } & IRootProps
 
@@ -33,7 +35,7 @@ function storeFieldOptions(stores: readonly IUnit[], shapes: Readonly<Record<str
 export default definePart({
   library: 'studio',
   component: 'StudioEventChainRow',
-  props: { item: 'object' },
+  props: { item: 'object', locale: 'string' },
   events: ['patch'],
   eventPayloads: { patch: 'studio-action' }
 })
@@ -42,6 +44,7 @@ export default definePart({
 export function StudioEventChainRow(props: IEventChainRowProps) {
   const item = props.item
   if (!item) return null
+  const catalog = studioMessages[props.locale ?? 'en'] ?? studioMessages.en
   const chain: IChain = item.chain ?? { steps: [] }
   const modifiers = chain.modifiers ?? []
   const fieldOptions = storeFieldOptions(item.stores, item.storeShapes)
@@ -53,18 +56,17 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono font-medium text-foreground">on:{item.event}</span>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="h-8" disabled={!firstEffect} onClick={() => firstEffect && emitChain(item.event, appendChainStep(chain, { effect: firstEffect }), props.onPatch)}>+ Effect</Button>
+          <Button variant="outline" size="default" disabled={!firstEffect} onClick={() => firstEffect && emitChain(item.event, appendChainStep(chain, { effect: firstEffect }), props.onPatch)}>{catalog.addEffect}</Button>
           <Button
             variant="outline"
-            size="sm"
-            className="h-8"
+            size="default"
             disabled={!firstField}
             onClick={() => {
               if (!firstField) return
               const [store, select] = firstField.split('.')
               emitChain(item.event, appendChainStep(chain, { set: { store, select }, value: { $event: true } }), props.onPatch)
             }}
-          >+ Set</Button>
+          >{catalog.addSet}</Button>
         </div>
       </div>
       {modifiers.length > 0 ? (
@@ -74,7 +76,7 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
       ) : null}
       {chain.steps.length > 0 ? (
         <Select onValueChange={(v) => emitChain(item.event, addChainModifier(chain, v as 'debounce' | 'throttle' | 'once'), props.onPatch)}>
-          <SelectTrigger size="sm" className="h-8 w-36 text-xs"><SelectValue placeholder="+ modifier" /></SelectTrigger>
+          <SelectTrigger size="default" className="h-8 w-36 text-xs"><SelectValue placeholder={catalog.addModifier} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="debounce" className="text-xs">debounce</SelectItem>
             <SelectItem value="throttle" className="text-xs">throttle</SelectItem>

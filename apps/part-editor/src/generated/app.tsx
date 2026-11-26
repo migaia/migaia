@@ -22,7 +22,7 @@ export const ROUTES: readonly IRouteRecord[] = [
     preload: load_presets,
     title: 'Part Studio — Presets'
   },
-  { id: 'editor', path: '/', component: Page_editor, title: 'Part Studio' }
+  { id: 'editor', path: '/', component: Page_editor, title: '天枢' }
 ]
 
 /** Lazy chunk preloader map indexed by route pattern for intent/render prefetching. */

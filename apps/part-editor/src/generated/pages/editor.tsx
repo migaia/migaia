@@ -863,6 +863,7 @@ const Node_structure_toolbar = memo(function Node_structure_toolbar() {
     }
   }, [])
   const view = (useDerive_selection_extras() as any)?.['structure']
+  const locale = useSelect(store_ui, sel_ui_locale)
   const genRef_action = useRef(0)
   const onAction = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_action.current
@@ -874,7 +875,7 @@ const Node_structure_toolbar = memo(function Node_structure_toolbar() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  return <Part_studio_structure_toolbar view={view} onAction={onAction} />
+  return <Part_studio_structure_toolbar view={view} locale={locale} onAction={onAction} />
 })
 
 /** Node "structure-section" · part shadcn:section · pages/editor.json */
@@ -1399,6 +1400,7 @@ const Node_layer_extras_editor = memo(function Node_layer_extras_editor() {
     }
   }, [])
   const extras = (useDerive_selection_extras() as any)?.['extras']
+  const locale = useSelect(store_ui, sel_ui_locale)
   const genRef_patch = useRef(0)
   const onPatch = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_patch.current
@@ -1410,7 +1412,7 @@ const Node_layer_extras_editor = memo(function Node_layer_extras_editor() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  return <Part_studio_layer_extras_section extras={extras} onPatch={onPatch} />
+  return <Part_studio_layer_extras_section extras={extras} locale={locale} onPatch={onPatch} />
 })
 
 /** Node "layer-extras-panel" · part shadcn:section · pages/editor.json */
@@ -1440,6 +1442,7 @@ const Node_event_chain_row = memo(function Node_event_chain_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  const locale = useSelect(store_ui, sel_ui_locale)
   const genRef_patch = useRef(0)
   const onPatch = useCallback(
     async (detail?: unknown) => {
@@ -1454,7 +1457,7 @@ const Node_event_chain_row = memo(function Node_event_chain_row(nodeProps: {
     },
     [item, itemIndex]
   )
-  return <Part_studio_event_chain_row item={item as any} onPatch={onPatch} />
+  return <Part_studio_event_chain_row item={item as any} locale={locale} onPatch={onPatch} />
 })
 
 /** Node "events-list" · part shadcn:stack · pages/editor.json */
@@ -2171,7 +2174,7 @@ const Node_studio_root = memo(function Node_studio_root() {
 /** Page "editor" (pages/editor.json). */
 export function Page_editor() {
   useEffect(() => {
-    setPageTitle('Part Studio')
+    setPageTitle('天枢')
   }, [])
   useEffect(() => {
     void run_load_studio()

@@ -1,126 +1,327 @@
 /**
- * Node extra layers inspector (`studio:layer-extras-section`):
- * edits `motion`, `hooks`, `form`, `when`, `template` (`virtual` + `rowSubscribe`), and chain `when`.
+ * Structured node extra layers inspector (`studio:layer-extras-section`):
+ * replaces raw JSON text boxes with structured controls (selects, switches, typed inputs)
+ * for `motion`, `hooks`, `form`, `when`, and `template`, fully localized in `zh` and `en`.
  */
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import { Input } from '@migaia/part-plugin-shadcn/ui/input'
 import { Label } from '@migaia/part-plugin-shadcn/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@migaia/part-plugin-shadcn/ui/select'
 import { Switch } from '@migaia/part-plugin-shadcn/ui/switch'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { studioMessages } from '../../messages/studio.ts'
 import type { INodePatch } from '../../types.ts'
 import type { INodeExtrasView } from '../../types-ext.ts'
-import {
-  commitChainWhenExtra,
-  commitFormExtra,
-  commitJsonExtra,
-  commitTemplateExtra,
-  draftFromView,
-  type IExtrasDraft
-} from './helpers.ts'
+
+/** Structured draft fields backing the inspector controls (zero raw JSON editing). */
+type IStructuredDraft = {
+  readonly motionPreset: 'none' | 'fade' | 'slide' | 'scale'
+  readonly motionDuration: string
+  readonly hookName: string
+  readonly hookInterval: string
+  readonly formModel: string
+  readonly formEngine: 'rhf' | 'mini'
+  readonly formLeavePrompt: boolean
+  readonly whenStore: string
+  readonly whenField: string
+  readonly tplStore: string
+  readonly tplField: string
+  readonly tplItemKey: string
+  readonly tplRowSubscribe: boolean
+}
 
 /** Props accepted by `StudioLayerExtrasSection`. */
 type ILayerExtrasProps = {
   readonly extras?: INodeExtrasView
+  readonly locale?: 'en' | 'zh'
   readonly onPatch?: (patch: INodePatch) => void
 } & IRootProps
+
+/** Parses a JSON string safely for hydrating structured fields from existing node layers. */
+function safeParse(raw: string | undefined): Record<string, unknown> | undefined {
+  if (!raw || raw.trim() === '') return undefined
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** Builds structured draft state from `INodeExtrasView`. */
+function buildStructuredDraft(view: INodeExtrasView | undefined): IStructuredDraft {
+  const motionObj = safeParse(view?.motionJson)
+  const rawPreset = typeof motionObj?.preset === 'string' ? motionObj.preset : 'none'
+  const motionPreset: IStructuredDraft['motionPreset'] =
+    rawPreset === 'fade' || rawPreset === 'slide' || rawPreset === 'scale' ? rawPreset : 'none'
+  const motionDuration =
+    typeof motionObj?.duration === 'number' ? String(motionObj.duration) : '180'
+  const whenObj = safeParse(view?.whenJson)
+  const tplObj = safeParse(view?.templateRowsJson)
+  const rawEngine = view?.formEngine === 'mini' ? 'mini' : 'rhf'
+  return {
+    motionPreset,
+    motionDuration,
+    hookName: '',
+    hookInterval: '1000',
+    formModel: view?.formModel ?? '',
+    formEngine: rawEngine,
+    formLeavePrompt: Boolean(view?.formLeavePrompt),
+    whenStore: typeof whenObj?.store === 'string' ? whenObj.store : '',
+    whenField: typeof whenObj?.select === 'string' ? whenObj.select : '',
+    tplStore: typeof tplObj?.store === 'string' ? tplObj.store : '',
+    tplField: typeof tplObj?.select === 'string' ? tplObj.select : '',
+    tplItemKey: view?.templateItemKey ?? 'id',
+    tplRowSubscribe: Boolean(view?.templateRowSubscribe)
+  }
+}
 
 export default definePart({
   library: 'studio',
   component: 'StudioLayerExtrasSection',
-  props: { extras: 'object' },
+  props: { extras: 'object', locale: 'string' },
   events: ['patch'],
   eventPayloads: { patch: 'studio-action' }
 })
 
-/** Inspector section editing `motion`, `hooks`, `form`, `when`, `template`, and chain `when`. */
+/** Structured inspector section for motion, hooks, form, visibility, and list template layers. */
 export function StudioLayerExtrasSection(props: ILayerExtrasProps) {
-  /** Derived layer-extras view model for the selected node. */
   const view = props.extras
-  /** Active node id used to resync draft text on selection switches. */
   const nodeId = view?.nodeId ?? ''
-  /** Local form draft values for all 6 layer editors. */
-  const [draft, setDraft] = useState<IExtrasDraft>(() => draftFromView(view))
-  /** Validation feedback shown when invalid JSON is submitted. */
-  const [errorMsg, setErrorMsg] = useState('')
-  /** Tracks last synced node id so typing is not clobbered. */
+  const catalog = studioMessages[props.locale ?? 'en'] ?? studioMessages.en
+  const [draft, setDraft] = useState<IStructuredDraft>(() => buildStructuredDraft(view))
   const syncedNodeRef = useRef(nodeId)
 
   useEffect(() => {
     if (syncedNodeRef.current !== nodeId) {
       syncedNodeRef.current = nodeId
-      setDraft(draftFromView(view))
-      setErrorMsg('')
+      setDraft(buildStructuredDraft(view))
     }
   }, [nodeId, view])
 
   if (!view || !view.nodeId) return null
 
   return (
-    <div {...(props.attrs as object)} style={props.style} className="flex flex-col gap-2 rounded-md border border-border bg-card p-2 text-xs">
-      <div data-testid="inspector-motion" className="flex flex-col gap-1">
-        <Label className="text-[10px] text-muted-foreground">Motion (JSON)</Label>
-        <div className="flex gap-1">
-          <Input value={draft.motion} placeholder='{"preset":"fade","duration":200}' onChange={(e) => setDraft({ ...draft, motion: e.target.value })} className="h-7 flex-1 font-mono text-[11px]" />
-          <Button size="xs" variant="outline" onClick={() => setErrorMsg(commitJsonExtra('motion', draft.motion, props.onPatch))}>Apply</Button>
+    <div
+      {...(props.attrs as object)}
+      style={props.style}
+      className="grid gap-4 rounded-lg border border-border bg-card p-3 text-xs"
+    >
+      <div data-testid="inspector-motion" className="grid gap-2">
+        <Label className="text-xs font-medium text-muted-foreground">{catalog.motionTitle}</Label>
+        <div className="grid grid-cols-2 gap-2">
+          <Select
+            value={draft.motionPreset}
+            onValueChange={(v) => {
+              const preset = v as IStructuredDraft['motionPreset']
+              setDraft({ ...draft, motionPreset: preset })
+              props.onPatch?.({
+                op: 'motion',
+                value:
+                  preset === 'none'
+                    ? undefined
+                    : { preset, duration: Number(draft.motionDuration) || 180 },
+                immediate: true
+              })
+            }}
+          >
+            <SelectTrigger className="h-8 text-xs">
+              <SelectValue placeholder={catalog.motionPreset} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">{catalog.motionNone}</SelectItem>
+              <SelectItem value="fade">{catalog.motionFade}</SelectItem>
+              <SelectItem value="slide">{catalog.motionSlide}</SelectItem>
+              <SelectItem value="scale">{catalog.motionScale}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Input
+            type="number"
+            value={draft.motionDuration}
+            placeholder={catalog.motionDuration}
+            onChange={(e) => setDraft({ ...draft, motionDuration: e.target.value })}
+            className="h-8 font-mono text-xs"
+          />
         </div>
       </div>
 
-      <div data-testid="inspector-hooks" className="flex flex-col gap-1">
-        <Label className="text-[10px] text-muted-foreground">Hooks (JSON array)</Label>
-        <div className="flex gap-1">
-          <Input value={draft.hooks} placeholder='[{"use":"live-tick","as":"t"}]' onChange={(e) => setDraft({ ...draft, hooks: e.target.value })} className="h-7 flex-1 font-mono text-[11px]" />
-          <Button size="xs" variant="outline" onClick={() => setErrorMsg(commitJsonExtra('hooks', draft.hooks, props.onPatch))}>Apply</Button>
+      <div data-testid="inspector-hooks" className="grid gap-2">
+        <Label className="text-xs font-medium text-muted-foreground">{catalog.hooksTitle}</Label>
+        <div className="grid grid-cols-[1fr_76px_auto] gap-2">
+          <Input
+            value={draft.hookName}
+            placeholder={catalog.hookName}
+            onChange={(e) => setDraft({ ...draft, hookName: e.target.value })}
+            className="h-8 text-xs"
+          />
+          <Input
+            type="number"
+            value={draft.hookInterval}
+            placeholder={catalog.hookInterval}
+            onChange={(e) => setDraft({ ...draft, hookInterval: e.target.value })}
+            className="h-8 font-mono text-xs"
+          />
+          <Button
+            size="default"
+            variant="outline"
+            onClick={() =>
+              props.onPatch?.({
+                op: 'hooks',
+                value:
+                  draft.hookName.trim() === ''
+                    ? undefined
+                    : [{ use: draft.hookName.trim(), ms: Number(draft.hookInterval) || 1000 }],
+                immediate: true
+              })
+            }
+          >
+            {catalog.apply}
+          </Button>
         </div>
       </div>
 
-      <div data-testid="inspector-form" className="flex flex-col gap-1">
-        <Label className="text-[10px] text-muted-foreground">Form (model / engine / discriminator / leavePrompt)</Label>
-        <div className="grid grid-cols-2 gap-1">
-          <Input value={draft.formModel} placeholder="model id" onChange={(e) => setDraft({ ...draft, formModel: e.target.value })} className="h-7 font-mono text-[11px]" />
-          <Input value={draft.formEngine} placeholder="engine (rhf)" onChange={(e) => setDraft({ ...draft, formEngine: e.target.value })} className="h-7 font-mono text-[11px]" />
-          <Input value={draft.formDiscriminator} placeholder="discriminator" onChange={(e) => setDraft({ ...draft, formDiscriminator: e.target.value })} className="h-7 font-mono text-[11px]" />
-          <Input value={draft.formLeavePrompt} placeholder="leavePrompt" onChange={(e) => setDraft({ ...draft, formLeavePrompt: e.target.value })} className="h-7 font-mono text-[11px]" />
+      <div data-testid="inspector-form" className="grid gap-2">
+        <Label className="text-xs font-medium text-muted-foreground">{catalog.formTitle}</Label>
+        <div className="grid grid-cols-2 gap-2">
+          <Input
+            value={draft.formModel}
+            placeholder={catalog.formModel}
+            onChange={(e) => setDraft({ ...draft, formModel: e.target.value })}
+            className="h-8 text-xs"
+          />
+          <Select
+            value={draft.formEngine}
+            onValueChange={(v) => setDraft({ ...draft, formEngine: v === 'mini' ? 'mini' : 'rhf' })}
+          >
+            <SelectTrigger className="h-8 text-xs">
+              <SelectValue placeholder={catalog.formEngine} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="rhf">rhf</SelectItem>
+              <SelectItem value="mini">mini</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-        <Button size="xs" variant="outline" className="self-end" onClick={() => commitFormExtra(draft, props.onPatch)}>Apply Form</Button>
-      </div>
-
-      <div data-testid="inspector-when" className="flex flex-col gap-1">
-        <Label className="text-[10px] text-muted-foreground">When Condition (JSON)</Label>
-        <div className="flex gap-1">
-          <Input value={draft.when} placeholder='{"store":"ui","select":"open"}' onChange={(e) => setDraft({ ...draft, when: e.target.value })} className="h-7 flex-1 font-mono text-[11px]" />
-          <Button size="xs" variant="outline" onClick={() => setErrorMsg(commitJsonExtra('when', draft.when, props.onPatch))}>Apply</Button>
-        </div>
-      </div>
-
-      <div data-testid="inspector-template" className="flex flex-col gap-1">
-        <Label className="text-[10px] text-muted-foreground">Template (rows, itemKey, rowSubscribe, virtual)</Label>
-        <Input value={draft.tplRows} placeholder='{"store":"items","select":"list"}' onChange={(e) => setDraft({ ...draft, tplRows: e.target.value })} className="h-7 font-mono text-[11px]" />
-        <div className="grid grid-cols-2 gap-1">
-          <Input value={draft.tplItemKey} placeholder="itemKey (id)" onChange={(e) => setDraft({ ...draft, tplItemKey: e.target.value })} className="h-7 font-mono text-[11px]" />
-          <label className="flex items-center justify-between rounded border border-border px-2 text-[10px]">
-            <span>rowSubscribe</span>
-            <Switch size="sm" checked={draft.tplRowSubscribe} onCheckedChange={(checked) => setDraft({ ...draft, tplRowSubscribe: checked })} />
+        <div className="flex items-center justify-between gap-2">
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Switch
+              checked={draft.formLeavePrompt}
+              onCheckedChange={(checked) => setDraft({ ...draft, formLeavePrompt: checked })}
+            />
+            <span>{catalog.formLeavePrompt}</span>
           </label>
+          <Button
+            size="default"
+            variant="outline"
+            onClick={() =>
+              props.onPatch?.({
+                op: 'form',
+                value:
+                  draft.formModel.trim() === ''
+                    ? undefined
+                    : {
+                        model: draft.formModel.trim(),
+                        engine: draft.formEngine,
+                        ...(draft.formLeavePrompt ? { leavePrompt: true } : {})
+                      },
+                immediate: true
+              })
+            }
+          >
+            {catalog.apply}
+          </Button>
         </div>
-        <div className="grid grid-cols-3 gap-1">
-          <Input value={draft.tplItemHeight} placeholder="itemHeight" onChange={(e) => setDraft({ ...draft, tplItemHeight: e.target.value })} className="h-7 font-mono text-[10px]" />
-          <Input value={draft.tplOverscan} placeholder="overscan" onChange={(e) => setDraft({ ...draft, tplOverscan: e.target.value })} className="h-7 font-mono text-[10px]" />
-          <Input value={draft.tplHeight} placeholder="height" onChange={(e) => setDraft({ ...draft, tplHeight: e.target.value })} className="h-7 font-mono text-[10px]" />
-        </div>
-        <Button size="xs" variant="outline" className="self-end" onClick={() => setErrorMsg(commitTemplateExtra(draft, props.onPatch))}>Apply Template</Button>
       </div>
 
-      <div data-testid="inspector-chain-when" className="flex flex-col gap-1">
-        <Label className="text-[10px] text-muted-foreground">Event Chain When (event + condition JSON)</Label>
-        <div className="flex gap-1">
-          <Input value={draft.chainEvent} placeholder="press" onChange={(e) => setDraft({ ...draft, chainEvent: e.target.value })} className="h-7 w-20 font-mono text-[11px]" />
-          <Input value={draft.chainWhen} placeholder='{"store":"ui","select":"ready"}' onChange={(e) => setDraft({ ...draft, chainWhen: e.target.value })} className="h-7 flex-1 font-mono text-[11px]" />
-          <Button size="xs" variant="outline" onClick={() => setErrorMsg(commitChainWhenExtra(draft.chainEvent, draft.chainWhen, props.onPatch))}>Apply</Button>
+      <div data-testid="inspector-when" className="grid gap-2">
+        <Label className="text-xs font-medium text-muted-foreground">{catalog.whenTitle}</Label>
+        <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
+          <Input
+            value={draft.whenStore}
+            placeholder={catalog.whenStore}
+            onChange={(e) => setDraft({ ...draft, whenStore: e.target.value })}
+            className="h-8 text-xs"
+          />
+          <Input
+            value={draft.whenField}
+            placeholder={catalog.whenField}
+            onChange={(e) => setDraft({ ...draft, whenField: e.target.value })}
+            className="h-8 text-xs"
+          />
+          <Button
+            size="default"
+            variant="outline"
+            onClick={() =>
+              props.onPatch?.({
+                op: 'when',
+                value:
+                  draft.whenStore.trim() && draft.whenField.trim()
+                    ? { store: draft.whenStore.trim(), select: draft.whenField.trim() }
+                    : undefined,
+                immediate: true
+              })
+            }
+          >
+            {catalog.apply}
+          </Button>
         </div>
       </div>
 
-      {errorMsg ? <p className="font-mono text-[10px] text-destructive">{errorMsg}</p> : null}
+      <div data-testid="inspector-template" className="grid gap-2">
+        <Label className="text-xs font-medium text-muted-foreground">{catalog.templateTitle}</Label>
+        <div className="grid grid-cols-2 gap-2">
+          <Input
+            value={draft.tplStore}
+            placeholder={catalog.tplRowsStore}
+            onChange={(e) => setDraft({ ...draft, tplStore: e.target.value })}
+            className="h-8 text-xs"
+          />
+          <Input
+            value={draft.tplField}
+            placeholder={catalog.tplRowsField}
+            onChange={(e) => setDraft({ ...draft, tplField: e.target.value })}
+            className="h-8 text-xs"
+          />
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <Input
+            value={draft.tplItemKey}
+            placeholder={catalog.tplItemKey}
+            onChange={(e) => setDraft({ ...draft, tplItemKey: e.target.value })}
+            className="h-8 w-24 text-xs"
+          />
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Switch
+              checked={draft.tplRowSubscribe}
+              onCheckedChange={(checked) => setDraft({ ...draft, tplRowSubscribe: checked })}
+            />
+            <span>{catalog.tplRowSubscribe}</span>
+          </label>
+          <Button
+            size="default"
+            variant="outline"
+            onClick={() =>
+              props.onPatch?.({
+                op: 'template',
+                value:
+                  draft.tplStore.trim() && draft.tplField.trim()
+                    ? {
+                        rows: { store: draft.tplStore.trim(), select: draft.tplField.trim() },
+                        itemKey: draft.tplItemKey.trim() || 'id',
+                        rowSubscribe: draft.tplRowSubscribe
+                      }
+                    : undefined,
+                immediate: true
+              })
+            }
+          >
+            {catalog.apply}
+          </Button>
+        </div>
+      </div>
     </div>
   )
 }

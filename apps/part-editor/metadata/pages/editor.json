@@ -1,7 +1,7 @@
 {
   "id": "editor",
   "route": "/",
-  "title": "Part Studio",
+  "title": "天枢",
   "onMount": "load-studio",
   "root": {
     "id": "studio-root",
@@ -491,7 +491,8 @@
                     "id": "structure-toolbar",
                     "part": "studio:structure-toolbar",
                     "bind": {
-                      "view": { "derive": "selection-extras", "select": "structure" }
+                      "view": { "derive": "selection-extras", "select": "structure" },
+                      "locale": { "store": "ui", "select": "locale" }
                     },
                     "on": { "action": "structure-op" }
                   }
@@ -732,7 +733,8 @@
                     "id": "layer-extras-editor",
                     "part": "studio:layer-extras-section",
                     "bind": {
-                      "extras": { "derive": "selection-extras", "select": "extras" }
+                      "extras": { "derive": "selection-extras", "select": "extras" },
+                      "locale": { "store": "ui", "select": "locale" }
                     },
                     "on": { "patch": "patch-node" }
                   }
@@ -757,6 +759,7 @@
                         "id": "event-chain-row",
                         "part": "studio:event-chain-row",
                         "props": { "item": { "$item": true } },
+                        "bind": { "locale": { "store": "ui", "select": "locale" } },
                         "on": { "patch": "patch-node" }
                       }
                     ]
