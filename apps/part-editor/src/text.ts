@@ -5,7 +5,7 @@
 
 /** Usage printed for invalid arguments. */
 export const USAGE =
-  'usage: bun src/main.ts serve --service <catalog url> --editor-origin <url> [--app-client-file <path>] [--port 0]'
+  'usage: bun src/main.ts serve --service <catalog url> --editor-origin <url> [--dev-server <vite url>] [--app-client-file <path>] [--port 0]'
 
 /** Global the page reads its configuration (`{ api }`) from; set by the served HTML. */
 export const CONFIG_GLOBAL = '__PART_EDITOR__'
@@ -28,6 +28,9 @@ export const LAUNCH_PATH = '/launch'
 
 /** Prefix of signed asset addresses. */
 export const ASSET_PREFIX = '/a/'
+
+/** Same-origin prefix mounting the proxied project preview app when `--dev-server` is set. */
+export const PREVIEW_PREFIX = '/__preview'
 
 /** Environment variable holding the app client credential. */
 export const APP_CLIENT_ENV = 'PART_APP_CLIENT'
@@ -83,7 +86,10 @@ export const NOT_FOUND_HTML = `<!doctype html><html lang="en"><head><meta charse
 export const PAGE_CSS =
   'html,body{height:100%}body{margin:0;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}' +
   '#app,#app [data-router-outlet],#app [data-router-consumed],#app [data-part-blueprint],#app [data-part-address="wb-shell"],#app [data-part-region="body"]>*{height:100%}' +
-  '#app [data-part-region="stage"]{display:flex;flex-direction:column}#app [data-part-region="stage"]>iframe{flex:1 1 auto;min-height:0}'
+  '#app [data-part-region="stage"]{display:flex;flex-direction:column}#app [data-part-region="stage"]>iframe{flex:1 1 auto;min-height:0}' +
+  '#app main:has(>iframe[title="Live preview"]){position:relative;display:flex;flex:1 1 auto;min-height:480px;overflow:hidden}' +
+  '#app iframe[title="Live preview"]{width:100%;height:100%;min-height:480px;border:0;display:block}' +
+  '#app [data-testid="drop-overlay"]{position:absolute;inset:0;z-index:10;cursor:crosshair}'
 
 /** Page shell: the configuration global and the bundled module. */
 export function pageHtml(config: unknown): string {

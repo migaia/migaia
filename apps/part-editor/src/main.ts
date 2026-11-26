@@ -11,14 +11,16 @@ function flag(argv: readonly string[], name: string): string | undefined {
 }
 
 /**
- * Runs `serve --service <url> --editor-origin <url> [--app-client-file <path>] [--port 0]` and
- * prints `{ url }`. The credential comes from `PART_APP_CLIENT` first.
+ * Runs `serve --service <url> --editor-origin <url> [--dev-server <url>] [--app-client-file <path>]
+ * [--port 0]` and prints `{ url }`. The credential comes from `PART_APP_CLIENT` first.
  */
 async function main(argv: readonly string[]): Promise<number> {
   /** Catalog URL. */
   const service = flag(argv, '--service')
   /** Public origin of this server. */
   const editorOrigin = flag(argv, '--editor-origin')
+  /** Optional Vite codegen dev-server URL proxied for `/__poc/*`, `/__part/*`, and preview iframe. */
+  const devServer = flag(argv, '--dev-server')
   if (argv[0] !== 'serve' || service === undefined || editorOrigin === undefined) {
     console.error(USAGE)
     return 2
@@ -27,7 +29,8 @@ async function main(argv: readonly string[]): Promise<number> {
   const url = await new EditorServer({
     service,
     editorOrigin: editorOrigin.replace(/\/$/, ''),
-    appClient: readAppClient(flag(argv, '--app-client-file'))
+    appClient: readAppClient(flag(argv, '--app-client-file')),
+    ...(devServer === undefined ? {} : { devServer: devServer.replace(/\/$/, '') })
   }).start(Number(flag(argv, '--port') ?? 0))
   console.log(JSON.stringify({ url }))
   return 0

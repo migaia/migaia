@@ -27,7 +27,10 @@ class ProjectWriteSlot {
       debounceMs: 120,
       urlFor: (page) => `/__poc/page/${encodeURIComponent(page.id)}?project=${encodeURIComponent(this.#projectId)}`,
       onStatus: this.#handleStatus,
-      onWritten: this.#handleWritten
+      onWritten: this.#handleWritten,
+      /** Wrapper prevents `this.#fetchImpl(...)` from throwing `Illegal invocation` on browser `window.fetch`. */
+      fetchImpl: ((input: Parameters<typeof globalThis.fetch>[0], init?: Parameters<typeof globalThis.fetch>[1]) =>
+        globalThis.fetch(input, init)) as typeof globalThis.fetch
     })
   }
 

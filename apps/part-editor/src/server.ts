@@ -3,7 +3,8 @@
  * command forwarding and signed asset addresses. Without a valid session every answer (except `POST
  * /launch` and `/a/<token>`) is the same 404 page. Identity decides validity on every request.
  */
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { IEditorBinding } from '@migaia/part-contract/commands'
 import { AssetSigner, expiryOf } from './asset-url.ts'
 import { CatalogLink, isForwardable, originAllowed, type ICatalogAnswer } from './forward.ts'
@@ -17,6 +18,7 @@ import {
   CatalogHeader,
   EndingCode,
   LAUNCH_PATH,
+  PREVIEW_PREFIX,
   pageHtml
 } from './text.ts'
 
@@ -28,6 +30,8 @@ export type IEditorServerOptions = {
   readonly editorOrigin: string
   /** App client credential of the editor app (memory only). */
   readonly appClient: string
+  /** Optional Vite codegen dev-server URL proxied for `/__poc/*`, `/__part/*`, and live preview. */
+  readonly devServer?: string
 }
 
 /** Valid session of a request: its id and the `auth.me` answer. */
@@ -37,8 +41,51 @@ type ISession = {
   readonly me: ICatalogAnswer
 }
 
+/** Directory containing this server module (`import.meta.dir` is undefined under Vitest). */
+const SERVER_DIR = dirname(fileURLToPath(import.meta.url))
+
+/** Request headers forwarded when proxying to the project's Vite dev server. */
+const PROXY_REQUEST_HEADERS = [
+  'accept',
+  'content-type',
+  'if-none-match',
+  'if-modified-since'
+] as const
+
+/** Response headers stripped when relaying a dev-server response to the browser. */
+const STRIPPED_PROXY_RESPONSE_HEADERS = new Set([
+  'content-length',
+  'transfer-encoding',
+  'content-encoding',
+  'set-cookie'
+])
+
 /** Response headers that never reach the browser. */
 const HIDDEN_HEADER_PREFIX = 'part-'
+
+/** Rewrites root `'/'` preview URLs in `/__poc/projects` and `/__poc/state` to `PREVIEW_PREFIX`. */
+function rewritePreviewUrls(payload: unknown): unknown {
+  if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return payload
+  /** Mutable shallow clone of the JSON object. */
+  const copy = { ...(payload as Record<string, unknown>) }
+  if (copy.previewUrl === '/') copy.previewUrl = `${PREVIEW_PREFIX}/`
+  if (Array.isArray(copy.projects)) {
+    /** Rewritten project summaries list. */
+    const nextProjects: unknown[] = []
+    for (const item of copy.projects) {
+      if (item !== null && typeof item === 'object' && !Array.isArray(item)) {
+        const entry = item as Record<string, unknown>
+        nextProjects.push(
+          entry.previewUrl === '/' ? { ...entry, previewUrl: `${PREVIEW_PREFIX}/` } : entry
+        )
+      } else {
+        nextProjects.push(item)
+      }
+    }
+    copy.projects = nextProjects
+  }
+  return copy
+}
 
 /** Copy of a catalog answer for the browser without `Part-*` and cookie headers. */
 function toBrowser(answer: ICatalogAnswer, extra: Readonly<Record<string, string>>): Response {
@@ -70,6 +117,8 @@ export class EditorServer {
   readonly #catalog: CatalogLink
   /** Asset address signer. */
   readonly #signer: AssetSigner
+  /** Normalized optional Vite codegen dev-server origin. */
+  readonly #devServer: string | undefined
   /** Built page module. */
   #bundle: Blob | undefined
   /** Running server. */
@@ -80,13 +129,14 @@ export class EditorServer {
     this.#options = options
     this.#catalog = new CatalogLink(options.service, options.appClient)
     this.#signer = new AssetSigner(options.appClient)
+    this.#devServer = options.devServer?.replace(/\/$/, '')
   }
 
   /** Builds the page bundle from `src/client/main.tsx` and listens; returns the page URL. */
   async start(port: number): Promise<string> {
     /** Bundler result. */
     const result = await Bun.build({
-      entrypoints: [join(import.meta.dir, 'client', 'main.tsx')],
+      entrypoints: [join(SERVER_DIR, 'client', 'main.tsx')],
       target: 'browser',
       format: 'esm',
       define: { 'process.env.NODE_ENV': '"production"' }
@@ -108,8 +158,10 @@ export class EditorServer {
 
   /** Routes one request. */
   async #respond(request: Request, address: string): Promise<Response> {
+    /** Parsed request URL. */
+    const url = new URL(request.url)
     /** Request path. */
-    const path = new URL(request.url).pathname
+    const path = url.pathname
     if (path === LAUNCH_PATH && request.method === 'POST') return this.#launch(request, address)
     if (path.startsWith(ASSET_PREFIX) && request.method === 'GET')
       return this.#asset(path.slice(ASSET_PREFIX.length))
@@ -124,8 +176,56 @@ export class EditorServer {
           ...slideHeaders(session.id, session.me.response)
         }
       })
-    if (!path.startsWith(`${API_PREFIX}/`)) return notFound()
-    return this.#api(request, path.slice(API_PREFIX.length), session, address)
+    if (path.startsWith(`${API_PREFIX}/`))
+      return this.#api(request, path.slice(API_PREFIX.length), session, address)
+    if (this.#devServer !== undefined) return this.#proxyDevServer(request, url)
+    return notFound()
+  }
+
+  /** Proxies authenticated editor dev-server API and same-origin preview iframe requests to Vite. */
+  async #proxyDevServer(request: Request, url: URL): Promise<Response> {
+    if (
+      request.method !== 'GET' &&
+      request.method !== 'HEAD' &&
+      !originAllowed(request, this.#options.editorOrigin)
+    )
+      return notFound()
+    /** Upstream path on the Vite dev server (`/__preview/` maps to `/`). */
+    const upstreamPath =
+      url.pathname === PREVIEW_PREFIX || url.pathname === `${PREVIEW_PREFIX}/`
+        ? '/'
+        : url.pathname.startsWith(`${PREVIEW_PREFIX}/`)
+          ? url.pathname.slice(PREVIEW_PREFIX.length)
+          : url.pathname
+    /** Filtered headers forwarded to the upstream Vite server. */
+    const forwardHeaders = new Headers()
+    for (const name of PROXY_REQUEST_HEADERS) {
+      const value = request.headers.get(name)
+      if (value !== null) forwardHeaders.set(name, value)
+    }
+    /** Upstream Vite HTTP response. */
+    const upstream = await fetch(`${this.#devServer}${upstreamPath}${url.search}`, {
+      method: request.method,
+      headers: forwardHeaders,
+      ...(request.method === 'GET' || request.method === 'HEAD'
+        ? {}
+        : { body: await request.arrayBuffer() })
+    }).catch(() => undefined)
+    if (upstream === undefined) return notFound()
+    if (
+      request.method === 'GET' &&
+      upstream.ok &&
+      (url.pathname === '/__poc/projects' || url.pathname === '/__poc/state')
+    ) {
+      const body = await upstream.json().catch(() => undefined)
+      if (body !== undefined) return json(rewritePreviewUrls(body))
+    }
+    /** Filtered response headers returned to the browser. */
+    const responseHeaders = new Headers()
+    for (const [name, value] of upstream.headers) {
+      if (!STRIPPED_PROXY_RESPONSE_HEADERS.has(name.toLowerCase())) responseHeaders.set(name, value)
+    }
+    return new Response(upstream.body, { status: upstream.status, headers: responseHeaders })
   }
 
   /**
