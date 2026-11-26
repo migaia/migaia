@@ -6,16 +6,23 @@
 import { readFileSync } from 'node:fs'
 import { parseSync } from 'oxc-parser'
 import { createHostError, HostErrorCode } from './error-code.ts'
+import { buildLineStarts, offsetToLineCol, type ILineCol } from './loc.ts'
 import { hostErrorText } from './text.ts'
 
 /** What the scanner needs from one module. */
 export type IModuleFacts = {
   /** The default export's `defineXXX` call: its callee name and literal argument. */
   readonly define?: { readonly callee: string; readonly config: Record<string, unknown> }
+  /** 1-based `{ line, column }` of the `defineXXX(...)` call, when present. */
+  readonly defineLoc?: ILineCol
+  /** 1-based `{ line, column }` of each top-level key inside `defineXXX({ ... })`. */
+  readonly configKeyLocs: ReadonlyMap<string, ILineCol>
   /** Plain object literal default export (used by `part.config.ts` when not wrapped in a call). */
   readonly defaultLiteral?: Record<string, unknown>
   /** Named exports (the materials) stored as a Set for O(1) lookups. */
   readonly exports: ReadonlySet<string>
+  /** 1-based `{ line, column }` of each named export declaration. */
+  readonly exportLocs: ReadonlyMap<string, ILineCol>
   /** Literal value of each named `const` export that is a plain literal (used for store shapes). */
   readonly literals: ReadonlyMap<string, unknown>
   /** Runtime (non-type) import specifiers declared at the top level of the module. */
@@ -116,14 +123,22 @@ export function readModule(file: string): IModuleFacts {
       hostErrorText.parseFailed(file, errors[0].message)
     )
   }
+  /** Precomputed 0-based line start offsets for O(log lines) AST location lookups. */
+  const lineStarts = buildLineStarts(source)
   /** Set of all named export identifiers. */
   const exports = new Set<string>()
+  /** 1-based `{ line, column }` of each named export. */
+  const exportLocs = new Map<string, ILineCol>()
+  /** 1-based `{ line, column }` of each top-level key inside `defineXXX({ ... })`. */
+  const configKeyLocs = new Map<string, ILineCol>()
   /** Plain-literal named `const` export values. */
   const literals = new Map<string, unknown>()
   /** Non-type top-level import specifiers in declaration order. */
   const runtimeImports: string[] = []
   /** Default export `defineXXX(...)` call metadata. */
   let define: IModuleFacts['define']
+  /** 1-based `{ line, column }` of the `defineXXX(...)` call. */
+  let defineLoc: ILineCol | undefined
   /** Default export plain object literal (for `part.config.ts`). */
   let defaultLiteral: Record<string, unknown> | undefined
 
@@ -137,7 +152,8 @@ export function readModule(file: string): IModuleFacts {
       const decl = unwrapExpression(statement.declaration)
       if (decl?.type === 'CallExpression' && decl.callee?.type === 'Identifier') {
         /** Evaluated config object literal argument. */
-        const config = decl.arguments.length === 0 ? {} : evaluate(decl.arguments[0])
+        const arg0 = decl.arguments.length === 0 ? undefined : unwrapExpression(decl.arguments[0])
+        const config = arg0 === undefined ? {} : evaluate(arg0)
         if (
           config === NOT_LITERAL ||
           typeof config !== 'object' ||
@@ -150,6 +166,17 @@ export function readModule(file: string): IModuleFacts {
           )
         }
         define = { callee: decl.callee.name, config: config as Record<string, unknown> }
+        if (typeof decl.start === 'number') defineLoc = offsetToLineCol(lineStarts, decl.start)
+        if (arg0?.type === 'ObjectExpression') {
+          for (const prop of arg0.properties ?? []) {
+            if (prop.type === 'Property' && !prop.computed && typeof prop.start === 'number') {
+              const key = prop.key?.type === 'Identifier' ? prop.key.name : prop.key?.value
+              if (typeof key === 'string') {
+                configKeyLocs.set(key, offsetToLineCol(lineStarts, prop.start))
+              }
+            }
+          }
+        }
       } else if (decl?.type === 'ObjectExpression') {
         /** Evaluated default object literal. */
         const value = evaluate(decl)
@@ -169,11 +196,17 @@ export function readModule(file: string): IModuleFacts {
     const decl = statement.declaration
     if ((decl?.type === 'FunctionDeclaration' || decl?.type === 'ClassDeclaration') && decl.id) {
       exports.add(decl.id.name)
+      if (typeof decl.start === 'number') {
+        exportLocs.set(decl.id.name, offsetToLineCol(lineStarts, decl.start))
+      }
     }
     if (decl?.type === 'VariableDeclaration') {
       for (const variable of decl.declarations) {
         if (variable.id?.type === 'Identifier') {
           exports.add(variable.id.name)
+          if (typeof variable.start === 'number') {
+            exportLocs.set(variable.id.name, offsetToLineCol(lineStarts, variable.start))
+          }
           /** Evaluated plain literal initializer, if applicable. */
           const value = evaluate(variable.init)
           if (value !== NOT_LITERAL) literals.set(variable.id.name, value)
@@ -181,8 +214,21 @@ export function readModule(file: string): IModuleFacts {
       }
     }
     for (const spec of statement.specifiers ?? []) {
-      exports.add(spec.exported.name ?? spec.exported.value)
+      const expName = String(spec.exported.name ?? spec.exported.value)
+      exports.add(expName)
+      if (typeof spec.start === 'number') {
+        exportLocs.set(expName, offsetToLineCol(lineStarts, spec.start))
+      }
     }
   }
-  return { define, defaultLiteral, exports, literals, runtimeImports }
+  return {
+    define,
+    ...(defineLoc === undefined ? {} : { defineLoc }),
+    configKeyLocs,
+    defaultLiteral,
+    exports,
+    exportLocs,
+    literals,
+    runtimeImports
+  }
 }

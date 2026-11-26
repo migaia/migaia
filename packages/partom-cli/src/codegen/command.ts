@@ -2,13 +2,15 @@
  * Tianshu CLI command implementations for `generate`/`codegen`, `check`, `graph`, `usage`, `edit`,
  * `extract`, `mcp`, `skill`, `init`, `preset`, and `types`.
  */
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import {
   buildGraph,
   checkProject,
   executeEditCommand,
   generate,
+  generatePageJsonSchema,
   generateProjectTypes,
   queryContext,
   queryEvent,
@@ -101,7 +103,34 @@ export async function usageCommand(args: IArgs): Promise<number> {
   return ExitCode.ok
 }
 
-/** Runs `partom check [--project <dir>]`. */
+/**
+ * Runs the project's existing typecheck command via child process (never using the TS compiler JS
+ * API).
+ */
+function runProjectTypecheckProcess(root: string): {
+  readonly ok: boolean
+  readonly output: string
+} {
+  const pkgPath = join(root, 'package.json')
+  let hasTypecheckScript = false
+  if (existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { scripts?: Record<string, string> }
+      hasTypecheckScript = typeof pkg.scripts?.typecheck === 'string'
+    } catch {
+      hasTypecheckScript = false
+    }
+  }
+  const cmd = hasTypecheckScript ? 'pnpm' : 'bun'
+  const cmdArgs = hasTypecheckScript ? ['run', 'typecheck'] : ['check', '-p', 'tsconfig.json']
+  const res = spawnSync(cmd, cmdArgs, { cwd: root, encoding: 'utf8' })
+  return {
+    ok: res.status === 0,
+    output: `${res.stdout ?? ''}${res.stderr ?? ''}`.trim()
+  }
+}
+
+/** Runs `partom check [--project <dir>] [--types]`. */
 export async function checkCommand(args: IArgs): Promise<number> {
   /** Target project directory. */
   const root = resolveTargetRoot(args)
@@ -113,9 +142,31 @@ export async function checkCommand(args: IArgs): Promise<number> {
     ...graph.problems.map((p) => ({ level: 'error' as const, path: root, message: p })),
     ...checkProject(project)
   ]
+  /** Optional external typecheck result when `--types` is requested. */
+  let typecheckResult: { readonly ok: boolean; readonly output: string } | undefined
+  if (args.flags.has('--types')) {
+    typecheckResult = runProjectTypecheckProcess(root)
+    if (!typecheckResult.ok) {
+      findings.push({
+        level: 'error' as const,
+        path: root,
+        message: `typecheck failed:\n${typecheckResult.output}`
+      })
+    }
+  }
   /** Blocking error findings. */
   const errors = findings.filter((f) => f.level === 'error')
-  console.log(JSON.stringify({ ok: errors.length === 0, findings }, null, 2))
+  console.log(
+    JSON.stringify(
+      {
+        ok: errors.length === 0,
+        findings,
+        ...(typecheckResult === undefined ? {} : { typecheck: typecheckResult })
+      },
+      null,
+      2
+    )
+  )
   return errors.length === 0 ? ExitCode.ok : ExitCode.problems
 }
 
@@ -228,7 +279,10 @@ export async function buildCommand(args: IArgs): Promise<number> {
   return codegenCommand({ ...args, flags: prodFlags })
 }
 
-/** Runs `partom types [--project <dir>] [--out <file>]` generating project `.d.ts` declarations. */
+/**
+ * Runs `partom types [--project <dir>] [--out <file>]` generating project `.d.ts` and
+ * `part.pages.schema.json`.
+ */
 export async function typesCommand(args: IArgs): Promise<number> {
   /** Target project directory. */
   const root = resolveTargetRoot(args)
@@ -240,7 +294,10 @@ export async function typesCommand(args: IArgs): Promise<number> {
   const outFile = resolve(flag(args, '--out') ?? join(root, '.generated', 'project-types.d.ts'))
   mkdirSync(dirname(outFile), { recursive: true })
   writeFileSync(outFile, dts, 'utf8')
-  console.log(JSON.stringify({ ok: true, out: outFile }))
+  /** Destination per-project page JSON Schema path. */
+  const schemaFile = join(root, 'part.pages.schema.json')
+  writeFileSync(schemaFile, `${JSON.stringify(generatePageJsonSchema(project), null, 2)}\n`, 'utf8')
+  console.log(JSON.stringify({ ok: true, out: outFile, pageSchema: schemaFile }))
   return ExitCode.ok
 }
 

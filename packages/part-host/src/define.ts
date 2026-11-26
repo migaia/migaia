@@ -49,10 +49,14 @@ export type IPropType =
   | 'resource'
   | 'any'
 
-/** A prop declaration: a type name, or a type with a fixed option list. */
+/** A prop declaration: primitive type, enum, model ref, arrayOf, object shape, or documented `any`. */
 export type IPropSpec =
   | IPropType
-  | { readonly type: IPropType; readonly options?: readonly string[] }
+  | { readonly type: IPropType; readonly options?: readonly string[]; readonly reason?: string }
+  | { readonly type: 'enum'; readonly options: readonly string[] }
+  | { readonly type: 'model'; readonly model: string }
+  | { readonly type: 'arrayOf'; readonly item: IPropSpec }
+  | { readonly type: 'shape'; readonly fields: Readonly<Record<string, IPropSpec>> }
 
 /**
  * One node inside a DataTable column template subtree; props may bind `{ "$item": "<field>" | true
@@ -171,10 +175,22 @@ export type IDeriveConfig = {
   readonly schedule?: IDeriveScheduleConfig
 }
 
+/** Declared input/output model or schema references for one resource operation. */
+export type IResourceOpIo = {
+  /** Model id (`models/<id>.ts`) or Standard Schema export name for operation input. */
+  readonly input?: string
+  /** Model id (`models/<id>.ts`) or Standard Schema export name for operation output. */
+  readonly output?: string
+  /** Application error codes this operation may map failures onto. */
+  readonly errors?: readonly string[]
+}
+
 /** Resource config: async read/write operations using the active replaceable `http` Feature. */
 export type IResourceConfig = {
   readonly kind: 'resource'
   readonly operations: Readonly<Record<string, string>>
+  /** Declared input/output contracts keyed by operation name. */
+  readonly io?: Readonly<Record<string, IResourceOpIo>>
   /** Operations that are reads (bindable as snapshots); the rest are commands/writes. */
   readonly reads?: readonly string[]
   /** Reads each command refetches after it succeeds. */
@@ -197,6 +213,10 @@ export type IEffectConfig = {
   readonly writes: readonly string[]
   readonly resources: readonly string[]
   readonly features?: readonly string[]
+  /** Optional declared input model id or type name for `ctx.detail`. */
+  readonly input?: string
+  /** Optional declared result model id or type name returned by this effect. */
+  readonly result?: string
   /** Optional list of declared application error codes this effect may raise. */
   readonly raises?: readonly string[]
   /** Optional chunked scheduling strategy (`idle` | `transition`) for heavy effects. */
@@ -261,14 +281,40 @@ export type ILayoutConfig = {
   readonly props?: Readonly<Record<string, IPropSpec>>
 }
 
+/** Theme config: design token sets per theme name, default theme, and system-follow option. */
+export type IThemeConfig = {
+  readonly kind: 'theme'
+  /** Default active theme name (e.g. `'dark'` or `'light'`). */
+  readonly default: string
+  /** When true, emits `@media (prefers-color-scheme: dark)` fallback rules. */
+  readonly system?: boolean
+  /**
+   * CSS custom property maps keyed by theme name (e.g. `{ light: { '--background': '...' }, dark: {
+   * ... } }`).
+   */
+  readonly tokens: Readonly<Record<string, Readonly<Record<string, string>>>>
+}
+
 /** Part config: plain React component (plugin material, domain widget, layout, or custom cell). */
 export type IPartConfig = {
   readonly kind: 'part'
   readonly component: string
   /** Optional explicit library namespace (e.g. `shadcn`, `studio`, `layout`). */
   readonly library?: string
+  /** Optional human/agent description shown in catalog and editor palette. */
+  readonly description?: string
+  /** Optional example prop records shown in catalog. */
+  readonly examples?: readonly Readonly<Record<string, unknown>>[]
   readonly props: Readonly<Record<string, IPropSpec>>
   readonly events: readonly string[]
+  /** Optional declared event payload shapes keyed by event name (model id or `IPropSpec`). */
+  readonly eventPayloads?: Readonly<Record<string, string | IPropSpec>>
+  /** Optional named slot ids accepted by this part. */
+  readonly slots?: readonly string[]
+  /** Optional allowed parent part ids for editor drop validation. */
+  readonly allowedParents?: readonly string[]
+  /** Optional allowed child part ids for editor drop validation. */
+  readonly allowedChildren?: readonly string[]
   /** Optional role: `'cell'` marks a DataTable custom cell renderer. */
   readonly role?: 'cell'
   /** True when the part renders `children` (the editor allows dropping into it). */
@@ -316,6 +362,7 @@ export type IConfig =
   | IHelperConfig
   | IMessagesConfig
   | ILayoutConfig
+  | IThemeConfig
   | IPartConfig
 
 /** Declares a store unit (`stores/<id>.ts`). */
@@ -385,6 +432,12 @@ export function defineMessages(config: Omit<IMessagesConfig, 'kind'>): IMessages
 /* #__NO_SIDE_EFFECTS__ */
 export function defineLayout(config: Omit<ILayoutConfig, 'kind'>): ILayoutConfig {
   return { kind: 'layout', ...config }
+}
+
+/** Declares a theme & design token unit (`themes/<id>.ts`). */
+/* #__NO_SIDE_EFFECTS__ */
+export function defineTheme(config: Omit<IThemeConfig, 'kind'>): IThemeConfig {
+  return { kind: 'theme', ...config }
 }
 
 /** Declares a part unit (`parts/<id>/index.tsx` or `plugins/<name>/parts/<id>/index.tsx`). */

@@ -172,5 +172,22 @@ export const hostErrorText = {
   /** Thrown when `executeMcpTool` receives an unregistered tool name. */
   mcpInvalidTool(name: string): string {
     return `unknown MCP tool "${name}"`
+  },
+  /** Thrown when an address string does not match the canonical `<kind>:<id>[#<subpath>]` grammar. */
+  invalidAddress(raw: string, detail: string): string {
+    return `invalid address "${raw}": ${detail}`
+  },
+  /** Thrown when a canonical address cannot be found in the project graph. */
+  unknownAddress(raw: string, suggestions: readonly string[]): string {
+    const hint = suggestions.length > 0 ? ` (did you mean: ${suggestions.join(', ')}?)` : ''
+    return `unknown address "${raw}"${hint}`
+  },
+  /** Thrown when `remove_unit` refuses to delete a unit that is still referenced. */
+  unitReferenced(address: string, referrers: readonly string[]): string {
+    return `cannot remove "${address}" while referenced by: ${referrers.join(', ')}`
+  },
+  /** Reported when a project or library part uses an `any` prop without an explicit reason. */
+  propAnyForbidden(partId: string, propName: string): string {
+    return `part "${partId}" prop "${propName}" uses "any" without an opt-out reason`
   }
 } as const

@@ -1,5 +1,6 @@
 /** Shared scanner metadata types and pure lookup/guard helpers (`framework/scan-types.ts`). */
 import type { IColumn, IConfig, IProjectConfig } from './define.ts'
+import type { ILineCol } from './loc.ts'
 import type { IPluginRegistry } from './plugin-registry.ts'
 import type {
   IBehaviorDismiss,
@@ -54,6 +55,7 @@ export const KIND_FOLDERS = {
   helpers: 'helper',
   messages: 'messages',
   layouts: 'layout',
+  themes: 'theme',
   parts: 'part'
 } as const
 
@@ -82,6 +84,14 @@ export type IUnit = {
   readonly exports: ReadonlySet<string>
   /** Runtime (non-type) import specifiers in the module. */
   readonly runtimeImports: readonly string[]
+  /** Exact 1-based `{ line, column }` of the `defineXXX(...)` call, when scanned from source. */
+  readonly defineLoc?: ILineCol
+  /** Exact 1-based `{ line, column }` of each named export declaration. */
+  readonly exportLocs?: ReadonlyMap<string, ILineCol>
+  /** Exact 1-based `{ line, column }` of each top-level key inside `defineXXX({ ... })`. */
+  readonly configKeyLocs?: ReadonlyMap<string, ILineCol>
+  /** Statically evaluated plain-literal `const` export values (used for typed store state emission). */
+  readonly literals?: ReadonlyMap<string, unknown>
 }
 
 /**
@@ -106,6 +116,11 @@ export type IBinding =
   | { readonly $item: string | true }
   | { readonly $route: string | true }
   | { readonly $env: string }
+  /**
+   * Uploaded asset reference by content hash, resolving to dev URL in dev and public tenant URL in
+   * prod.
+   */
+  | { readonly $asset: string }
   /**
    * Field handle of the nearest ancestor `node.form`: value, or one handle key via `select`
    * (`error`, `controlId`, `ariaInvalid`...).
@@ -211,6 +226,13 @@ export type IPageNode = {
 export type IPage = {
   readonly id: string
   readonly path: string
+  /** Repo-relative path to the page JSON file. */
+  readonly repoPath?: string
+  /**
+   * Pre-indexed RFC 6901 JSON Pointer -> `{ line, column }` locations for exact node/layer/event
+   * loc.
+   */
+  readonly pointerLocs?: ReadonlyMap<string, ILineCol>
   readonly onMount?: string
   readonly route?: string
   readonly parent?: string
@@ -299,8 +321,13 @@ export const isBinding = (value: unknown): value is IBinding =>
     '$item' in value ||
     '$route' in value ||
     '$env' in value ||
+    '$asset' in value ||
     '$field' in value ||
     '$form' in value)
+
+/** True for an uploaded asset binding (`{ "$asset": "<hash>" }`). */
+export const isAssetRef = (value: unknown): value is { readonly $asset: string } =>
+  typeof value === 'object' && value !== null && '$asset' in value
 
 /** True for a row-item binding (`{ "$item": "<field>" }` or `{ "$item": true }`). */
 export const isItemRef = (value: unknown): value is { readonly $item: string | true } =>

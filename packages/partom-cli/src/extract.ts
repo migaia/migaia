@@ -171,7 +171,16 @@ function classifyUnionType(
     /** Branch classification spec. */
     const spec = classifyTypeNode(branch, typeDecls, visited)
     /** Normalized base prop type for the branch. */
-    const base: IPropType = typeof spec === 'string' ? spec : spec.type
+    const base: IPropType =
+      typeof spec === 'string'
+        ? spec
+        : spec.type === 'enum'
+          ? 'string'
+          : spec.type === 'arrayOf'
+            ? 'array'
+            : spec.type === 'model' || spec.type === 'shape'
+              ? 'object'
+              : spec.type
     if (common === undefined) common = base
     else if (common !== base) return 'any'
   }
@@ -336,7 +345,10 @@ export function extractPartFromSource(source: string, filePath: string): IExtrac
 /** Formats one `IPropSpec` value as a single-quoted TypeScript literal. */
 function formatPropSpec(spec: IPropSpec): string {
   if (typeof spec === 'string') return `'${spec}'`
-  return `{ type: '${spec.type}', options: [${(spec.options ?? []).map((opt) => `'${opt}'`).join(', ')}] }`
+  if ('options' in spec && spec.options !== undefined) {
+    return `{ type: '${spec.type}', options: [${spec.options.map((opt: string) => `'${opt}'`).join(', ')}] }`
+  }
+  return JSON.stringify(spec)
 }
 
 /**

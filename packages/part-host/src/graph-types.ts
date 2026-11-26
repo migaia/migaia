@@ -1,4 +1,5 @@
 /** Relationship graph data types and constants (`framework/graph-types.ts`). */
+import type { ILocation } from './loc.ts'
 
 /** Edge types in the relationship graph. */
 export type IEdgeType =
@@ -75,6 +76,8 @@ export type IGraphNode = {
   readonly id: string
   /** Source file of a unit, or the page file of a page node. */
   readonly path: string
+  /** Exact repository-relative file location with line/column or JSON pointer. */
+  readonly loc?: ILocation
   /** Material a unit runs (effect `run`, derive `compute`, part `component`, hook `use`). */
   readonly material?: string
   /** Origin tier of a unit (`project`, `library`, or `plugin`). */

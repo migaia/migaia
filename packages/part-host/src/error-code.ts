@@ -115,7 +115,20 @@ export const HostErrorCode = {
   /** Preset initialization target directory is invalid or already exists. */
   PRESET_TARGET_INVALID: 'PRESET_TARGET_INVALID',
   /** An MCP request invoked an unknown tool name. */
-  MCP_INVALID_TOOL: 'MCP_INVALID_TOOL'
+  MCP_INVALID_TOOL: 'MCP_INVALID_TOOL',
+  /** A canonical address string is syntactically malformed. */
+  INVALID_ADDRESS: 'INVALID_ADDRESS',
+  /** A canonical address does not resolve to any entity in the project (includes suggestions). */
+  UNKNOWN_ADDRESS: 'UNKNOWN_ADDRESS',
+  /** Attempted to remove a unit that is still referenced by other units or pages. */
+  UNIT_REFERENCED: 'UNIT_REFERENCED',
+  /**
+   * Material code drifted from its declared unit config (undeclared or unused
+   * store/resource/feature).
+   */
+  CONTRACT_DRIFT: 'CONTRACT_DRIFT',
+  /** A project or library part declared an `any` prop without an explicit opt-out reason. */
+  PROP_ANY_FORBIDDEN: 'PROP_ANY_FORBIDDEN'
 } as const
 
 /** Union of all host toolchain error code strings. */

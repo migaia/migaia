@@ -4,15 +4,24 @@
  * discovers `<org>/<name>` projects without sorting growable directory listings.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { IConfig, IProjectConfig } from './define.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
+import { toRepoRelativePath } from './loc.ts'
 import { registerPlugin, type IMutablePluginRegistry, type IPartPlugin } from './plugin-registry.ts'
 import { scanFragmentsDir, scanPluginHooks } from './scan-extras.ts'
 import { unitKey, type IDiscoveredProject, type IFragmentUnit, type IUnit } from './scan-types.ts'
 import { readModule } from './static-read.ts'
 import { hostErrorText } from './text.ts'
+
+/** Valid unit id pattern: lowercase kebab-case (`a-z`, `0-9`, `-`). */
+const VALID_UNIT_ID_RE = /^[a-z0-9][a-z0-9-]*$/
+
+/** True when `id` is a valid lowercase kebab-case unit identifier. */
+export function isValidUnitId(id: string): boolean {
+  return VALID_UNIT_ID_RE.test(id)
+}
 
 /** `defineXXX` factory name of each unit kind (the default export must call it). */
 export const DEFINE_OF: Readonly<Record<string, string>> = {
@@ -27,6 +36,7 @@ export const DEFINE_OF: Readonly<Record<string, string>> = {
   helper: 'defineHelper',
   messages: 'defineMessages',
   layout: 'defineLayout',
+  theme: 'defineTheme',
   part: 'definePart'
 }
 
@@ -374,10 +384,14 @@ export async function scanPlugin(
       source: pluginName,
       origin: 'plugin',
       file: found.file,
-      path: `plugins/${pluginName}/${partsDirName}/${relative(partsDir, found.file)}`,
+      path: toRepoRelativePath(found.file, projectRoot),
       config,
       exports: facts.exports,
-      runtimeImports: facts.runtimeImports
+      runtimeImports: facts.runtimeImports,
+      ...(facts.defineLoc === undefined ? {} : { defineLoc: facts.defineLoc }),
+      exportLocs: facts.exportLocs,
+      configKeyLocs: facts.configKeyLocs,
+      literals: facts.literals
     }
     units.set(partUnitKey, unit)
     unitFiles.add(resolve(found.file))

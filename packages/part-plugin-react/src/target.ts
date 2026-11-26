@@ -19,6 +19,7 @@ import { formLayerEmitter } from './emitters/form.ts'
 import { hooksLayerEmitter } from './emitters/hooks.ts'
 import { emitApp, emitPage } from './emitters/page.ts'
 import { propsLayerEmitter } from './emitters/props.ts'
+import { emitThemesCss } from './emitters/theme.ts'
 import { templateLayerEmitter } from './emitters/template.ts'
 import { emitWiring } from './emitters/wiring.ts'
 import type { IGenerateOptions, IGenerateTarget, ILayerEmitter } from './layer-emitter.ts'
@@ -144,6 +145,11 @@ export function createReactTarget(extraEmitters: readonly ILayerEmitter[] = []):
       /** Path of the emitted `wiring.ts` module. */
       const wiringFile = join(options.outDir, 'wiring.ts')
       files.set(wiringFile, emitWiring(activeProject, wiringFile))
+      /** Optional generated CSS custom properties from `themes/*.ts` units. */
+      const themeCss = emitThemesCss(activeProject)
+      if (themeCss !== undefined) {
+        files.set(join(options.outDir, 'theme.css'), themeCss)
+      }
       for (const page of activeProject.pages) {
         /** Path of the emitted page TSX module. */
         const file = join(options.outDir, 'pages', `${page.id}.tsx`)

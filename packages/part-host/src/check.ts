@@ -13,6 +13,7 @@ import {
 } from './check-fragments.ts'
 import { checkPageRouterExtras, checkPageTransactionStores, checkUnit } from './check-units.ts'
 import { HostErrorCode } from './error-code.ts'
+import type { ILocation } from './loc.ts'
 import {
   columnsOf,
   isItemRef,
@@ -34,11 +35,28 @@ export {
   type IFileStructureMetrics
 } from './check-structure.ts'
 
-/** One diagnostic finding reported by `checkProject` or `checkSourceStructure`. */
+/** Mechanical edit command attached to a finding when the fix is deterministic. */
+export type IFindingFix = {
+  readonly command: string
+  readonly payload: Readonly<Record<string, unknown>>
+}
+
+/** One machine-actionable diagnostic finding reported by `checkProject` or `checkSourceStructure`. */
 export type IFinding = {
   readonly level: 'error' | 'warning'
   readonly path: string
   readonly message: string
+  readonly code?: string
+  readonly address?: string
+  readonly loc?: ILocation
+  readonly related?: readonly string[]
+  readonly fix?: IFindingFix
+}
+
+/** Optional scoping parameters for `checkProject`. */
+export type ICheckProjectOptions = {
+  /** Optional canonical address prefix/exact scope (e.g. `effect:order-actions` or `page:orders`). */
+  readonly scope?: string
 }
 
 /** True when a value (or nested plain object/array) contains a `{ "$item": ... }` reference. */
@@ -230,7 +248,7 @@ function checkPageNode(
 }
 
 /** Checks every unit, project plugin config (`http`/`router`), and page of the project. */
-export function checkProject(project: IProject): IFinding[] {
+export function checkProject(project: IProject, options?: ICheckProjectOptions): IFinding[] {
   /** Collected error and warning findings. */
   const findings: IFinding[] = []
   if (
@@ -240,6 +258,7 @@ export function checkProject(project: IProject): IFinding[] {
     findings.push({
       level: 'error',
       path: 'part.config.ts',
+      code: HostErrorCode.UNKNOWN_PLUGIN_EXTENSION,
       message: `[${HostErrorCode.UNKNOWN_PLUGIN_EXTENSION}] ${hostErrorText.unknownPluginExtension('http feature', project.config.http, [...project.pluginRegistry.httpFeatures.keys()])}`
     })
   }
@@ -250,6 +269,7 @@ export function checkProject(project: IProject): IFinding[] {
     findings.push({
       level: 'error',
       path: 'part.config.ts',
+      code: HostErrorCode.UNKNOWN_PLUGIN_EXTENSION,
       message: `[${HostErrorCode.UNKNOWN_PLUGIN_EXTENSION}] ${hostErrorText.unknownPluginExtension('router engine', project.config.router, [...project.pluginRegistry.routerEmitters.keys()])}`
     })
   }
@@ -266,5 +286,21 @@ export function checkProject(project: IProject): IFinding[] {
     checkPageFormsAndSlots(project, page, page.root, findings)
     checkPageAriaIdRefs(page, findings)
   }
-  return findings
+  const scope = options?.scope?.trim()
+  if (scope === undefined || scope.length === 0) return findings
+  return findings.filter((f) => {
+    if (f.address !== undefined && (f.address === scope || f.address.startsWith(`${scope}#`))) {
+      return true
+    }
+    if (scope.startsWith('page:')) {
+      const pageId = scope.slice(5)
+      return f.path === `pages/${pageId}.json` || f.address?.startsWith(`node:${pageId}/`) === true
+    }
+    const colon = scope.indexOf(':')
+    if (colon > 0) {
+      const id = scope.slice(colon + 1)
+      return f.path.includes(`/${id}.`) || f.path.includes(`/${id}/`)
+    }
+    return false
+  })
 }

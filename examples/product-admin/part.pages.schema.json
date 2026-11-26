@@ -1,0 +1,415 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "partom://acme/product-admin/part.pages.schema.json",
+  "title": "Tianshu Page Schema (acme/product-admin)",
+  "type": "object",
+  "required": [
+    "id",
+    "root"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "route": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "layout": {
+      "type": "string"
+    },
+    "onMount": {
+      "type": "string",
+      "enum": [
+        "admin-actions",
+        "product-save-action",
+        "sku-actions",
+        "product-actions",
+        "category-actions",
+        "order-actions"
+      ]
+    },
+    "root": {
+      "$ref": "#/$defs/PageNode"
+    }
+  },
+  "$defs": {
+    "Binding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "store",
+            "select"
+          ],
+          "properties": {
+            "store": {
+              "type": "string",
+              "enum": [
+                "bulk-tray",
+                "categories-view",
+                "orders-view",
+                "admin-ui",
+                "sku-editor",
+                "promo-campaign",
+                "products-filter",
+                "dialog-state"
+              ]
+            },
+            "select": {
+              "type": "string"
+            },
+            "key": {}
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "derive"
+          ],
+          "properties": {
+            "derive": {
+              "type": "string",
+              "enum": [
+                "category-form-values",
+                "sku-linked-fields",
+                "promo-metrics",
+                "category-tree",
+                "sku-cartesian"
+              ]
+            },
+            "select": {
+              "type": "string"
+            },
+            "params": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "resource"
+          ],
+          "properties": {
+            "resource": {
+              "type": "string"
+            },
+            "select": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "context",
+            "field"
+          ],
+          "properties": {
+            "context": {
+              "type": "string",
+              "enum": [
+                "compat-brand",
+                "density-prefs",
+                "operator-prefs"
+              ]
+            },
+            "field": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$asset"
+          ],
+          "properties": {
+            "$asset": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$t"
+          ],
+          "properties": {
+            "$t": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$item"
+          ],
+          "properties": {
+            "$item": {}
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$route"
+          ],
+          "properties": {
+            "$route": {}
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$field"
+          ],
+          "properties": {
+            "$field": {
+              "type": "string"
+            },
+            "select": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$form"
+          ],
+          "properties": {
+            "$form": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "PageNode": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "part": {
+          "type": "string",
+          "enum": [
+            "",
+            "operator-locale-badge",
+            "operator-currency-badge",
+            "react-bits:aurora-background",
+            "aurora-background",
+            "react-bits:spotlight-card",
+            "spotlight-card",
+            "sku-picker-control",
+            "category-transfer-slot",
+            "react-bits:shiny-text",
+            "shiny-text",
+            "ui-lib:stock-pill",
+            "stock-pill",
+            "ui-lib:price-tag",
+            "price-tag",
+            "shadcn:tabs",
+            "tabs",
+            "shadcn:kbd",
+            "kbd",
+            "shadcn:live-region",
+            "live-region",
+            "shadcn:drawer",
+            "drawer",
+            "shadcn:pagination",
+            "pagination",
+            "shadcn:tooltip",
+            "tooltip",
+            "shadcn:input-otp",
+            "input-otp",
+            "shadcn:section",
+            "section",
+            "shadcn:calendar",
+            "calendar",
+            "shadcn:card",
+            "card",
+            "shadcn:navigation-menu",
+            "navigation-menu",
+            "shadcn:cell-input",
+            "cell-input",
+            "shadcn:empty",
+            "empty",
+            "shadcn:menubar",
+            "menubar",
+            "shadcn:progress",
+            "progress",
+            "shadcn:alert-dialog",
+            "alert-dialog",
+            "shadcn:input",
+            "input",
+            "shadcn:alert",
+            "alert",
+            "shadcn:accordion",
+            "accordion",
+            "shadcn:skeleton",
+            "skeleton",
+            "shadcn:separator",
+            "separator",
+            "shadcn:toast",
+            "toast",
+            "shadcn:hover-card",
+            "hover-card",
+            "shadcn:checkbox",
+            "checkbox",
+            "shadcn:table-header",
+            "table-header",
+            "shadcn:label",
+            "label",
+            "shadcn:dropdown-menu",
+            "dropdown-menu",
+            "shadcn:slider",
+            "slider",
+            "shadcn:spinner",
+            "spinner",
+            "shadcn:carousel",
+            "carousel",
+            "shadcn:table-body",
+            "table-body",
+            "shadcn:toggle-group",
+            "toggle-group",
+            "shadcn:context-menu",
+            "context-menu",
+            "shadcn:toggle",
+            "toggle",
+            "shadcn:dialog",
+            "dialog",
+            "shadcn:popover",
+            "popover",
+            "shadcn:textarea",
+            "textarea",
+            "shadcn:button",
+            "button",
+            "shadcn:scroll-area",
+            "scroll-area",
+            "shadcn:table",
+            "table",
+            "shadcn:collapsible",
+            "collapsible",
+            "shadcn:table-head",
+            "table-head",
+            "shadcn:table-cell",
+            "table-cell",
+            "shadcn:avatar",
+            "avatar",
+            "shadcn:aspect-ratio",
+            "aspect-ratio",
+            "shadcn:switch",
+            "switch",
+            "shadcn:cell-number",
+            "cell-number",
+            "shadcn:resizable",
+            "resizable",
+            "shadcn:cell-date",
+            "cell-date",
+            "shadcn:field-error",
+            "field-error",
+            "shadcn:command",
+            "command",
+            "shadcn:radio-group",
+            "radio-group",
+            "shadcn:text",
+            "text",
+            "shadcn:select",
+            "select",
+            "shadcn:stack",
+            "stack",
+            "shadcn:breadcrumb",
+            "breadcrumb",
+            "shadcn:sheet",
+            "sheet",
+            "shadcn:table-row",
+            "table-row",
+            "shadcn:cell-select",
+            "cell-select",
+            "shadcn:badge",
+            "badge",
+            "layout:splitter",
+            "splitter",
+            "layout:region",
+            "region",
+            "layout:shell-grid",
+            "shell-grid",
+            "motion:stage",
+            "stage",
+            "graphics:three-scene",
+            "three-scene",
+            "graphics:graph-map",
+            "graph-map",
+            "graphics:shader",
+            "shader",
+            "graphics:scene",
+            "scene",
+            "chart-echarts:chart",
+            "chart",
+            "chart-vega:chart",
+            "chart-lightweight:chart",
+            "chart-recharts:chart",
+            "router:outlet",
+            "outlet",
+            "router:link",
+            "link"
+          ]
+        },
+        "fragment": {
+          "type": "string"
+        },
+        "props": {
+          "type": "object"
+        },
+        "bind": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Binding"
+          }
+        },
+        "on": {
+          "type": "object"
+        },
+        "form": {
+          "type": "object",
+          "required": [
+            "model"
+          ],
+          "properties": {
+            "model": {
+              "type": "string",
+              "enum": [
+                "new-product-zod",
+                "spu-edit-zod",
+                "new-product-valibot",
+                "category-valibot"
+              ]
+            },
+            "engine": {
+              "type": "string"
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PageNode"
+          }
+        }
+      }
+    }
+  }
+}

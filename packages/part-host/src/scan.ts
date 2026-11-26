@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import type { IConfig } from './define.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
+import { indexJsonFilePointers, toRepoRelativePath } from './loc.ts'
 import { createPluginRegistry } from './plugin-registry.ts'
 import {
   DEFAULTS,
@@ -50,6 +51,7 @@ export {
 export {
   chainOf,
   columnsOf,
+  isAssetRef,
   isBinding,
   isErrorRef,
   isI18nRef,
@@ -170,7 +172,11 @@ export async function scanProject(root: string, _bust = ''): Promise<IProject> {
         path: relative(root, found.file),
         config: unitConfig,
         exports: facts.exports,
-        runtimeImports: facts.runtimeImports
+        runtimeImports: facts.runtimeImports,
+        ...(facts.defineLoc === undefined ? {} : { defineLoc: facts.defineLoc }),
+        exportLocs: facts.exportLocs,
+        configKeyLocs: facts.configKeyLocs,
+        literals: facts.literals
       }
       units.set(unitKey(kind, unitId), unit)
       unitFiles.add(resolve(found.file))
@@ -224,9 +230,16 @@ export async function scanProject(root: string, _bust = ''): Promise<IProject> {
   if (existsSync(pagesDir)) {
     for (const entry of readdirSync(pagesDir)) {
       if (!entry.endsWith('.json')) continue
+      /** Absolute page JSON file path. */
+      const pageFile = join(pagesDir, entry)
       /** Parsed page JSON definition. */
-      const page = JSON.parse(readFileSync(join(pagesDir, entry), 'utf8')) as Omit<IPage, 'path'>
-      pages.push({ ...page, path: `pages/${entry}` })
+      const page = JSON.parse(readFileSync(pageFile, 'utf8')) as Omit<IPage, 'path'>
+      pages.push({
+        ...page,
+        path: `pages/${entry}`,
+        repoPath: toRepoRelativePath(pageFile, root),
+        pointerLocs: indexJsonFilePointers(pageFile)
+      })
     }
   }
 

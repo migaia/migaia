@@ -42,6 +42,7 @@ function describeNode(idx: IGraphIndex, key: string) {
         kind: n.kind,
         id: n.id,
         path: n.path,
+        ...(n.loc ? { loc: n.loc } : {}),
         ...(n.origin ? { origin: n.origin } : {}),
         ...(n.source ? { source: n.source } : {}),
         ...(n.version ? { version: n.version } : {}),

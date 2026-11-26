@@ -1,0 +1,455 @@
+/**
+ * Contract-driven unit editing (`@migaia/part-host`):
+ *
+ * - `createUnit`: scaffolds a new `defineXXX` file with typed material stubs from its contract.
+ * - `removeUnit`: refuses while referenced (listing all referrers with `UNIT_REFERENCED`).
+ * - `renameAddress`: atomically renames a unit file and updates every reference across pages and
+ *   units.
+ * - `runDryRunEdit`: executes any edit in an isolated temporary clone, returning unified file diffs
+ *   and `checkProject` findings without mutating the real project on disk.
+ */
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync
+} from 'node:fs'
+import { dirname, join, relative } from 'node:path'
+import { parseAddress } from './address.ts'
+import { checkProject, type IFinding } from './check.ts'
+import { rewriteConfig } from './config-rewrite.ts'
+import { createHostError, HostErrorCode } from './error-code.ts'
+import { buildGraph, queryImpact } from './graph.ts'
+import { DEFINE_OF, isValidUnitId } from './scan-plugins.ts'
+import { KIND_FOLDERS, scanProject, unitKey } from './scan.ts'
+import { hostErrorText } from './text.ts'
+
+/** Reverse map from unit kind -> project directory name (`store` -> `stores`). */
+const FOLDER_OF_KIND: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(KIND_FOLDERS).map(([folder, kind]) => [kind, folder])
+)
+
+/** One file-level diff entry returned by `dryRun` edits. */
+export type IDryRunFileDiff = {
+  readonly file: string
+  readonly status: 'added' | 'modified' | 'deleted'
+  readonly before?: string
+  readonly after?: string
+}
+
+/** Result returned by any edit tool invoked with `dryRun: true`. */
+export type IDryRunResult = {
+  readonly ok: boolean
+  readonly dryRun: true
+  readonly result: unknown
+  readonly diffs: readonly IDryRunFileDiff[]
+  readonly check: {
+    readonly ok: boolean
+    readonly problems: readonly string[]
+    readonly findings: readonly IFinding[]
+  }
+}
+
+/** Input payload for `createUnit`. */
+export type ICreateUnitInput = {
+  readonly kind: string
+  readonly id: string
+  readonly config?: Readonly<Record<string, unknown>>
+}
+
+/** Generates typed material stub source for a newly created unit from its contract config. */
+function renderUnitStub(
+  kind: string,
+  id: string,
+  config: Readonly<Record<string, unknown>>
+): string {
+  const callee = DEFINE_OF[kind]
+  const cleanCfg: Record<string, unknown> = { ...config }
+  delete cleanCfg.kind
+
+  if (kind === 'effect') {
+    const runName =
+      typeof cleanCfg.run === 'string' && cleanCfg.run.length > 0 ? cleanCfg.run : 'run'
+    cleanCfg.run = runName
+    cleanCfg.reads = Array.isArray(cleanCfg.reads) ? cleanCfg.reads : []
+    cleanCfg.writes = Array.isArray(cleanCfg.writes) ? cleanCfg.writes : []
+    cleanCfg.resources = Array.isArray(cleanCfg.resources) ? cleanCfg.resources : []
+    return [
+      `import { defineEffect } from '@migaia/part-host'`,
+      `import type { IProjectEffectContext } from '../.generated/project-types.d.ts'`,
+      '',
+      `/** Effect "${id}" handler bound to its declared contract. */`,
+      `export async function ${runName}(_ctx: IProjectEffectContext<${JSON.stringify(id)}>): Promise<void> {`,
+      `  // Implement effect logic using only declared stores, resources, and features.`,
+      `}`,
+      '',
+      `export default ${callee}(${JSON.stringify(cleanCfg, null, 2)})`,
+      ''
+    ].join('\n')
+  }
+
+  if (kind === 'store') {
+    const initialName =
+      typeof cleanCfg.initial === 'string' && cleanCfg.initial.length > 0
+        ? cleanCfg.initial
+        : 'initial'
+    cleanCfg.initial = initialName
+    return [
+      `import { defineStore } from '@migaia/part-host'`,
+      '',
+      `/** Initial state for store "${id}". */`,
+      `export const ${initialName} = {}`,
+      '',
+      `export default ${callee}(${JSON.stringify(cleanCfg, null, 2)})`,
+      ''
+    ].join('\n')
+  }
+
+  if (kind === 'derive') {
+    const computeName =
+      typeof cleanCfg.compute === 'string' && cleanCfg.compute.length > 0
+        ? cleanCfg.compute
+        : 'compute'
+    cleanCfg.compute = computeName
+    cleanCfg.reads = Array.isArray(cleanCfg.reads) ? cleanCfg.reads : []
+    return [
+      `import { defineDerive } from '@migaia/part-host'`,
+      `import type { IProjectDeriveDeps } from '../.generated/project-types.d.ts'`,
+      '',
+      `/** Pure projection "${id}" computed from declared store reads. */`,
+      `export function ${computeName}(deps: IProjectDeriveDeps<${JSON.stringify(id)}>) {`,
+      `  return deps`,
+      `}`,
+      '',
+      `export default ${callee}(${JSON.stringify(cleanCfg, null, 2)})`,
+      ''
+    ].join('\n')
+  }
+
+  if (kind === 'theme') {
+    const cfg = {
+      default: 'dark',
+      system: true,
+      tokens: { dark: {}, light: {} },
+      ...cleanCfg
+    }
+    return [
+      `import { defineTheme } from '@migaia/part-host'`,
+      '',
+      `export default ${callee}(${JSON.stringify(cfg, null, 2)})`,
+      ''
+    ].join('\n')
+  }
+
+  return [
+    `import { ${callee} } from '@migaia/part-host'`,
+    '',
+    `export default ${callee}(${JSON.stringify(cleanCfg, null, 2)})`,
+    ''
+  ].join('\n')
+}
+
+/** Creates a new unit module with typed material stubs under `<projectRoot>/<folder>/<id>.ts`. */
+export function createUnit(projectRoot: string, input: ICreateUnitInput) {
+  const folder = FOLDER_OF_KIND[input.kind]
+  if (folder === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('create-unit', `unsupported unit kind "${input.kind}"`)
+    )
+  }
+  if (!isValidUnitId(input.id)) {
+    throw createHostError(HostErrorCode.INVALID_UNIT_ID, hostErrorText.invalidUnitId(input.id))
+  }
+  const ext = input.kind === 'part' || input.kind === 'layout' ? '.tsx' : '.ts'
+  const file = join(projectRoot, folder, `${input.id}${ext}`)
+  if (existsSync(file)) {
+    throw createHostError(HostErrorCode.UNIT_EXISTS, hostErrorText.unitExists(file))
+  }
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, renderUnitStub(input.kind, input.id, input.config ?? {}), 'utf8')
+  return {
+    ok: true as const,
+    command: 'create-unit' as const,
+    address: unitKey(input.kind, input.id),
+    file
+  }
+}
+
+/**
+ * Removes an unreferenced unit file. Refuses with `UNIT_REFERENCED` (listing all referrers) when
+ * any page node or unit still references `rawAddress`.
+ */
+export async function removeUnit(projectRoot: string, rawAddress: string) {
+  const parsed = parseAddress(rawAddress)
+  const project = await scanProject(projectRoot)
+  const graph = buildGraph(project)
+  const key = unitKey(parsed.kind, parsed.id)
+  const unit = project.units.get(key)
+  if (unit === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound(parsed.kind, parsed.id)
+    )
+  }
+  const impact = queryImpact(graph, key)
+  const referrers = (impact?.direct ?? []).map((d) => d.unit.key)
+  if (referrers.length > 0) {
+    const err = createHostError(
+      HostErrorCode.UNIT_REFERENCED,
+      hostErrorText.unitReferenced(key, referrers)
+    )
+    throw Object.assign(err, { address: key, referrers })
+  }
+  unlinkSync(unit.file)
+  return { ok: true as const, command: 'remove-unit' as const, address: key, file: unit.file }
+}
+
+/** Recursively rewrites store/effect/resource/derive/context/model/part references in a JSON value. */
+function rewriteJsonReferences(
+  value: unknown,
+  kind: string,
+  oldId: string,
+  newId: string
+): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => rewriteJsonReferences(item, kind, oldId, newId))
+  }
+  if (value === null || typeof value !== 'object') return value
+  const obj = value as Record<string, unknown>
+  const next: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(obj)) {
+    if (kind === 'store' && k === 'store' && v === oldId) {
+      next[k] = newId
+    } else if (kind === 'store' && (k === 'sectionStore' || k === 'stores')) {
+      if (v === oldId) next[k] = newId
+      else if (Array.isArray(v)) next[k] = v.map((s) => (s === oldId ? newId : s))
+      else next[k] = v
+    } else if (kind === 'effect' && (k === 'effect' || k === 'onMount') && v === oldId) {
+      next[k] = newId
+    } else if (kind === 'derive' && k === 'derive' && v === oldId) {
+      next[k] = newId
+    } else if (kind === 'context' && k === 'context' && v === oldId) {
+      next[k] = newId
+    } else if (kind === 'model' && k === 'model' && v === oldId) {
+      next[k] = newId
+    } else if (kind === 'part' && (k === 'part' || k === 'cell') && v === oldId) {
+      next[k] = newId
+    } else if (kind === 'resource' && k === 'resource' && typeof v === 'string') {
+      next[k] =
+        v === oldId ? newId : v.startsWith(`${oldId}.`) ? `${newId}${v.slice(oldId.length)}` : v
+    } else {
+      next[k] = rewriteJsonReferences(v, kind, oldId, newId)
+    }
+  }
+  return next
+}
+
+/** Replaces references to `oldId` with `newId` in a unit's `reads`/`writes`/`resources`/`fields`. */
+function rewriteUnitRefs(
+  unitFile: string,
+  unitConfig: Record<string, unknown>,
+  kind: string,
+  oldId: string,
+  newId: string
+): boolean {
+  let changed = false
+  const next: Record<string, unknown> = { ...unitConfig }
+  delete next.kind
+  if (kind === 'store') {
+    for (const key of ['reads', 'writes'] as const) {
+      const list = next[key]
+      if (!Array.isArray(list)) continue
+      const updated = list.map((item) => {
+        if (item === oldId) {
+          changed = true
+          return newId
+        }
+        if (typeof item === 'string' && item.startsWith(`${oldId}.`)) {
+          changed = true
+          return `${newId}${item.slice(oldId.length)}`
+        }
+        return item
+      })
+      if (changed) next[key] = updated
+    }
+    if (unitConfig.kind === 'context' && next.fields && typeof next.fields === 'object') {
+      const fields = { ...(next.fields as Record<string, { store: string; select: string }>) }
+      for (const [fname, spec] of Object.entries(fields)) {
+        if (spec.store === oldId) {
+          fields[fname] = { ...spec, store: newId }
+          changed = true
+        }
+      }
+      if (changed) next.fields = fields
+    }
+  } else if (kind === 'resource' && Array.isArray(next.resources)) {
+    const updated = next.resources.map((r) => {
+      if (r === oldId) {
+        changed = true
+        return newId
+      }
+      return r
+    })
+    if (changed) next.resources = updated
+  }
+  if (changed) rewriteConfig(unitFile, next)
+  return changed
+}
+
+/**
+ * Atomically renames a unit (`<kind>:<oldId>` -> `<kind>:<newId>`) and updates all references
+ * across page JSONs and unit configs/materials.
+ */
+export async function renameAddress(projectRoot: string, fromRaw: string, toRaw: string) {
+  const from = parseAddress(fromRaw)
+  const to = parseAddress(toRaw)
+  if (from.kind !== to.kind) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand(
+        'rename',
+        'source and target address must have the same kind'
+      )
+    )
+  }
+  if (!isValidUnitId(to.id)) {
+    throw createHostError(HostErrorCode.INVALID_UNIT_ID, hostErrorText.invalidUnitId(to.id))
+  }
+  const project = await scanProject(projectRoot)
+  const oldKey = unitKey(from.kind, from.id)
+  const unit = project.units.get(oldKey)
+  if (unit === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound(from.kind, from.id)
+    )
+  }
+  const ext = unit.file.endsWith('.tsx') ? '.tsx' : '.ts'
+  const folder = FOLDER_OF_KIND[from.kind]
+  const destFile = join(projectRoot, folder, `${to.id}${ext}`)
+  if (existsSync(destFile)) {
+    throw createHostError(HostErrorCode.UNIT_EXISTS, hostErrorText.unitExists(destFile))
+  }
+
+  /** Tracked list of updated file paths relative to `projectRoot`. */
+  const updatedFiles: string[] = []
+  writeFileSync(destFile, readFileSync(unit.file, 'utf8'), 'utf8')
+  unlinkSync(unit.file)
+  updatedFiles.push(relative(projectRoot, destFile))
+
+  // Update all page JSON files.
+  for (const page of project.pages) {
+    const pageFile = join(projectRoot, page.path)
+    const before = readFileSync(pageFile, 'utf8')
+    const parsed = JSON.parse(before) as Record<string, unknown>
+    const rewritten = rewriteJsonReferences(parsed, from.kind, from.id, to.id)
+    const after = `${JSON.stringify(rewritten, null, 2)}\n`
+    if (after !== before) {
+      writeFileSync(pageFile, after, 'utf8')
+      updatedFiles.push(page.path)
+    }
+  }
+
+  // Update all unit configs and effect/derive source references.
+  for (const other of project.units.values()) {
+    if (other.origin !== 'project' || other.file === unit.file) continue
+    const cfgChanged = rewriteUnitRefs(
+      other.file,
+      other.config as unknown as Record<string, unknown>,
+      from.kind,
+      from.id,
+      to.id
+    )
+    if (cfgChanged) updatedFiles.push(other.path)
+    if (from.kind === 'store' && (other.kind === 'effect' || other.kind === 'derive')) {
+      const src = readFileSync(other.file, 'utf8')
+      const replaced = src
+        .replaceAll(`stores.${from.id}`, `stores.${to.id}`)
+        .replaceAll(`stores['${from.id}']`, `stores['${to.id}']`)
+        .replaceAll(`stores["${from.id}"]`, `stores["${to.id}"]`)
+        .replaceAll(`deps.${from.id}`, `deps.${to.id}`)
+      if (replaced !== src) {
+        writeFileSync(other.file, replaced, 'utf8')
+        if (!cfgChanged) updatedFiles.push(other.path)
+      }
+    }
+  }
+
+  return {
+    ok: true as const,
+    command: 'rename' as const,
+    from: oldKey,
+    to: unitKey(to.kind, to.id),
+    updatedFiles
+  }
+}
+
+/** Snapshots all regular files under `dir` into a Map of `relPath -> utf8` (skipping `.generated`). */
+function snapshotProjectFiles(root: string, dir: string, out: Map<string, string>): void {
+  if (!existsSync(dir)) return
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === '.generated' || entry.name === 'dist') {
+      continue
+    }
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) snapshotProjectFiles(root, full, out)
+    else out.set(relative(root, full), readFileSync(full, 'utf8'))
+  }
+}
+
+/**
+ * Executes `action(tempProjectRoot)` inside an isolated temporary copy of `projectRoot`, returning
+ * exact file diffs plus `checkProject` results without touching the original project.
+ */
+export async function runDryRunEdit(
+  projectRoot: string,
+  action: (tempRoot: string) => unknown | Promise<unknown>
+): Promise<IDryRunResult> {
+  /** Sibling temp copy preserving relative `../` library and plugin paths from `part.config.ts`. */
+  const tempRoot = mkdtempSync(join(dirname(projectRoot), '.partom-dryrun-'))
+  try {
+    cpSync(projectRoot, tempRoot, {
+      recursive: true,
+      filter: (src) => !src.includes('node_modules') && !src.includes('.generated')
+    })
+    const before = new Map<string, string>()
+    snapshotProjectFiles(tempRoot, tempRoot, before)
+
+    const result = await action(tempRoot)
+
+    const after = new Map<string, string>()
+    snapshotProjectFiles(tempRoot, tempRoot, after)
+
+    const diffs: IDryRunFileDiff[] = []
+    for (const [file, nextText] of after) {
+      const prevText = before.get(file)
+      if (prevText === undefined) diffs.push({ file, status: 'added', after: nextText })
+      else if (prevText !== nextText) {
+        diffs.push({ file, status: 'modified', before: prevText, after: nextText })
+      }
+    }
+    for (const [file, prevText] of before) {
+      if (!after.has(file)) diffs.push({ file, status: 'deleted', before: prevText })
+    }
+
+    const project = await scanProject(tempRoot)
+    const graph = buildGraph(project)
+    const findings = checkProject(project)
+    const checkOk = graph.problems.length === 0 && findings.every((f) => f.level !== 'error')
+    return {
+      ok: checkOk,
+      dryRun: true,
+      result,
+      diffs,
+      check: { ok: checkOk, problems: graph.problems, findings }
+    }
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true })
+  }
+}

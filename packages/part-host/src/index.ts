@@ -3,14 +3,19 @@
  * scanner, relationship graph, contract checkers, deterministic edit commands, config rewrite,
  * plugin extension registry, fragments, and codegen orchestrator.
  */
+export * from './address.ts'
 export * from './check.ts'
 export * from './config-rewrite.ts'
+export * from './contract-schema.ts'
 export * from './define.ts'
 export * from './edit-commands.ts'
+export * from './edit-units.ts'
 export * from './error-code.ts'
+export * from './find.ts'
 export * from './fragments.ts'
 export * from './generate.ts'
 export * from './graph.ts'
+export * from './loc.ts'
 export * from './plugin-registry.ts'
 export { setPluginModuleLoader } from './scan-plugins.ts'
 export * from './scan.ts'

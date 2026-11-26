@@ -15,6 +15,7 @@ import {
 import { checkModelSchemaContract } from './check-fragments.ts'
 export { checkPageTransactionStores }
 import { HostErrorCode } from './error-code.ts'
+import { toRepoRelativePath, type ILocation } from './loc.ts'
 import {
   parseStoreRead,
   resolveStoreId,
@@ -451,10 +452,52 @@ function checkDeriveUnit(project: IProject, unit: IUnit, program: any, findings:
   }
   for (const store of deriveStoreReads(program, unit.config.compute)) {
     if (!declared.has(store)) {
+      const loc: ILocation = {
+        file: toRepoRelativePath(unit.file, project.root),
+        line: unit.defineLoc?.line ?? 1
+      }
       findings.push({
         level: 'error',
         path: unit.path,
+        code: HostErrorCode.CONTRACT_DRIFT,
+        address: unitKey('derive', unit.id),
+        loc,
+        related: [unitKey('store', store)],
+        fix: {
+          command: 'set-unit-config',
+          payload: {
+            kind: 'derive',
+            id: unit.id,
+            merge: true,
+            config: { reads: [...unit.config.reads, store] }
+          }
+        },
         message: `derive reads store "${store}" but does not declare it in reads`
+      })
+    }
+  }
+}
+
+/** Checks project/library part props for undocumented `any` types. */
+function checkPartPropSpecs(project: IProject, unit: IUnit, findings: IFinding[]): void {
+  if (unit.config.kind !== 'part' || unit.origin === 'plugin') return
+  const file = toRepoRelativePath(unit.file, project.root)
+  const line = unit.configKeyLocs?.get('props')?.line ?? unit.defineLoc?.line ?? 1
+  for (const [propName, spec] of Object.entries(unit.config.props)) {
+    const isRawAny = spec === 'any'
+    const isUndocAny =
+      typeof spec === 'object' &&
+      spec !== null &&
+      spec.type === 'any' &&
+      (!('reason' in spec) || typeof spec.reason !== 'string' || spec.reason.trim().length === 0)
+    if (isRawAny || isUndocAny) {
+      findings.push({
+        level: 'warning',
+        path: unit.path,
+        code: HostErrorCode.PROP_ANY_FORBIDDEN,
+        address: `part:${unit.id}#prop.${propName}`,
+        loc: { file, line },
+        message: hostErrorText.propAnyForbidden(unit.id, propName)
       })
     }
   }
@@ -579,8 +622,37 @@ export function checkUnit(
     return
   }
 
+  if (unit.config.kind === 'part') {
+    checkPartPropSpecs(project, unit, findings)
+    return
+  }
+
+  if (unit.config.kind === 'hook') {
+    const used = effectUsage(program)
+    const hookFile = toRepoRelativePath(unit.file, project.root)
+    const hookLine = unit.defineLoc?.line ?? 1
+    for (const s of [...used.reads, ...used.writes]) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        code: HostErrorCode.CONTRACT_DRIFT,
+        address: unitKey('hook', unit.id),
+        loc: { file: hookFile, line: hookLine },
+        related: [unitKey('store', s)],
+        message: `hook accesses store "${s}" directly; pass values via hook args instead`
+      })
+    }
+    return
+  }
+
   if (unit.config.kind !== 'effect') return
   const c = unit.config
+  /** Exact source location of this effect unit for machine-actionable findings. */
+  const effectLoc: ILocation = {
+    file: toRepoRelativePath(unit.file, project.root),
+    line: unit.exportLocs?.get(c.run)?.line ?? unit.defineLoc?.line ?? 1
+  }
+  const effectAddress = unitKey('effect', unit.id)
   /** Declared read store Set for O(1) lookups. */
   const readSet = new Set(c.reads)
   /** Declared write store Set for O(1) lookups. */
@@ -597,6 +669,14 @@ export function checkUnit(
       findings.push({
         level: 'error',
         path: unit.path,
+        code: HostErrorCode.CONTRACT_DRIFT,
+        address: effectAddress,
+        loc: effectLoc,
+        related: [unitKey('store', s)],
+        fix: {
+          command: 'set-unit-config',
+          payload: { kind: 'effect', id: unit.id, merge: true, config: { reads: [...c.reads, s] } }
+        },
         message: `reads store "${s}" but does not declare it`
       })
     }
@@ -606,6 +686,19 @@ export function checkUnit(
       findings.push({
         level: 'error',
         path: unit.path,
+        code: HostErrorCode.CONTRACT_DRIFT,
+        address: effectAddress,
+        loc: effectLoc,
+        related: [unitKey('store', s)],
+        fix: {
+          command: 'set-unit-config',
+          payload: {
+            kind: 'effect',
+            id: unit.id,
+            merge: true,
+            config: { writes: [...c.writes, s] }
+          }
+        },
         message: `writes store "${s}" but does not declare it in writes`
       })
     }
@@ -615,6 +708,19 @@ export function checkUnit(
       findings.push({
         level: 'error',
         path: unit.path,
+        code: HostErrorCode.CONTRACT_DRIFT,
+        address: effectAddress,
+        loc: effectLoc,
+        related: [unitKey('resource', r)],
+        fix: {
+          command: 'set-unit-config',
+          payload: {
+            kind: 'effect',
+            id: unit.id,
+            merge: true,
+            config: { resources: [...c.resources, r] }
+          }
+        },
         message: `calls resource "${r}" but does not declare it`
       })
     }
@@ -624,6 +730,18 @@ export function checkUnit(
       findings.push({
         level: 'error',
         path: unit.path,
+        code: HostErrorCode.CONTRACT_DRIFT,
+        address: effectAddress,
+        loc: effectLoc,
+        fix: {
+          command: 'set-unit-config',
+          payload: {
+            kind: 'effect',
+            id: unit.id,
+            merge: true,
+            config: { features: [...(c.features ?? []), f] }
+          }
+        },
         message: `uses feature "${f}" but does not declare it`
       })
     }
@@ -633,6 +751,19 @@ export function checkUnit(
       findings.push({
         level: 'warning',
         path: unit.path,
+        code: HostErrorCode.CONTRACT_DRIFT,
+        address: effectAddress,
+        loc: effectLoc,
+        related: [unitKey('store', s)],
+        fix: {
+          command: 'set-unit-config',
+          payload: {
+            kind: 'effect',
+            id: unit.id,
+            merge: true,
+            config: { reads: c.reads.filter((item) => item !== s) }
+          }
+        },
         message: `declares read of store "${s}" but never uses it`
       })
     }
@@ -642,6 +773,19 @@ export function checkUnit(
       findings.push({
         level: 'warning',
         path: unit.path,
+        code: HostErrorCode.CONTRACT_DRIFT,
+        address: effectAddress,
+        loc: effectLoc,
+        related: [unitKey('store', s)],
+        fix: {
+          command: 'set-unit-config',
+          payload: {
+            kind: 'effect',
+            id: unit.id,
+            merge: true,
+            config: { writes: c.writes.filter((item) => item !== s) }
+          }
+        },
         message: `declares write of store "${s}" but never writes it`
       })
     }

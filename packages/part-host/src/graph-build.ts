@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import type { IColumnTemplateNode } from './define.ts'
 import { HostErrorCode } from './error-code.ts'
+import { toRepoRelativePath, type ILocation } from './loc.ts'
 import {
   buildErrorCodeOwnerMap,
   buildResourceTagOwnerMap,
@@ -168,6 +169,7 @@ function bindEdge(
     'hook' in binding ||
     '$route' in binding ||
     '$env' in binding ||
+    '$asset' in binding ||
     '$field' in binding ||
     '$form' in binding
   ) {
@@ -238,6 +240,7 @@ function walkNode(
   project: IProject,
   page: IPage,
   node: IPageNode,
+  pointer: string,
   contexts: ReadonlySet<string>,
   inTemplate: boolean,
   errorOwners: ReadonlyMap<string, string>,
@@ -250,7 +253,15 @@ function walkNode(
   const key = nodeKey(page.id, node.id)
   /** Human-readable diagnostic location. */
   const where = `${page.path} › ${node.id}`
-  nodes.push({ key, kind: 'node', id: `${page.id}/${node.id}`, path: page.path })
+  /** Exact JSON pointer location for this page node. */
+  const ptrLoc = page.pointerLocs?.get(pointer)
+  const nodeLoc: ILocation = {
+    file: page.repoPath ?? page.path,
+    line: ptrLoc?.line ?? 1,
+    ...(ptrLoc?.column === undefined ? {} : { column: ptrLoc.column }),
+    pointer
+  }
+  nodes.push({ key, kind: 'node', id: `${page.id}/${node.id}`, path: page.path, loc: nodeLoc })
   /** Resolved part unit for `node.part` (skipped for pure fragment references). */
   const partUnit =
     node.fragment !== undefined && (!node.part || node.part.length === 0)
@@ -481,11 +492,13 @@ function walkNode(
 
   /** Whether child nodes execute inside a list template scope. */
   const childInTemplate = inTemplate || node.template !== undefined
-  for (const child of node.children ?? []) {
+  const children = node.children ?? []
+  for (let i = 0; i < children.length; i += 1) {
     walkNode(
       project,
       page,
-      child,
+      children[i],
+      `${pointer}/children/${i}`,
       inScope,
       childInTemplate,
       errorOwners,
@@ -582,11 +595,21 @@ export function buildGraph(project: IProject): IGraph {
     }
     /** Graph key of this unit. */
     const fromKey = unitKey(unit.kind, unit.id)
+    /** Exact location of the unit's `defineXXX` or material export. */
+    const unitFile = toRepoRelativePath(unit.file, project.root)
+    const matLoc = material !== undefined ? unit.exportLocs?.get(material) : undefined
+    const primaryLoc = matLoc ?? unit.defineLoc
+    const unitLoc: ILocation = {
+      file: unitFile,
+      line: primaryLoc?.line ?? 1,
+      ...(primaryLoc?.column === undefined ? {} : { column: primaryLoc.column })
+    }
     nodes.push({
       key: fromKey,
       kind: unit.kind,
       id: unit.id,
       path: unit.path,
+      loc: unitLoc,
       origin: unit.origin,
       ...(unit.source === undefined ? {} : { source: unit.source }),
       ...(unit.version === undefined ? {} : { version: unit.version }),
@@ -653,7 +676,12 @@ export function buildGraph(project: IProject): IGraph {
   /** Empty context scope set reused for top-level page roots. */
   const emptyScope: ReadonlySet<string> = new Set()
   for (const page of project.pages) {
-    nodes.push({ key: `page:${page.id}`, kind: 'page', id: page.id, path: page.path })
+    const pageLoc: ILocation = {
+      file: page.repoPath ?? page.path,
+      line: 1,
+      pointer: '/'
+    }
+    nodes.push({ key: `page:${page.id}`, kind: 'page', id: page.id, path: page.path, loc: pageLoc })
     if (page.onMount !== undefined)
       addRef(
         project,
@@ -670,6 +698,7 @@ export function buildGraph(project: IProject): IGraph {
       project,
       page,
       page.root,
+      '/root',
       emptyScope,
       false,
       errorOwners,

@@ -1,4 +1,5 @@
 {
+  "$schema": "../part.pages.schema.json",
   "id": "orders",
   "route": "/orders",
   "parent": "admin-layout",

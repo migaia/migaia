@@ -72,6 +72,12 @@ export function bindingExpr(ctx: IPageEmitCtx, state: INodeEmitState, binding: I
     ctx.imports.add(spec(ctx.file, RUNTIME_BROWSER), 'useEnv')
     return `useEnv(${JSON.stringify(binding.$env)})`
   }
+  if ('$asset' in binding) {
+    const hash = binding.$asset
+    return ctx.dev
+      ? JSON.stringify(`/__part/assets/${hash}`)
+      : `((globalThis as { __PART_ASSET_BASE__?: string }).__PART_ASSET_BASE__ ?? '/assets') + ${JSON.stringify(`/${hash}`)}`
+  }
   if ('$t' in binding) {
     state.needT = true
     const args = binding.args ? `, ${JSON.stringify(binding.args)}` : ''

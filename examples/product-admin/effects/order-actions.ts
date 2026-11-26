@@ -1,4 +1,5 @@
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { IOrdersViewState } from '../stores/orders-view.ts'
 
 /** Action detail accepted by `order-actions`. */
@@ -15,7 +16,7 @@ type IOrderActionDetail = {
  * Handles order status/search filters, infinite scroll load-more, parallel sync, and order advance
  * raising `ORDER_LOCKED`.
  */
-export async function runOrderAction(ctx: IEffectContext): Promise<unknown> {
+export async function runOrderAction(ctx: IProjectEffectContext<'order-actions'>): Promise<unknown> {
   const detail = (
     ctx.detail && typeof ctx.detail === 'object' ? ctx.detail : {}
   ) as IOrderActionDetail
