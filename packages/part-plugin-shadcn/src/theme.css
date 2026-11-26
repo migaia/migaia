@@ -104,8 +104,12 @@
   --card-foreground: var(--text);
   --popover: var(--surface);
   --popover-foreground: var(--text);
-  --primary: var(--accent);
-  --primary-foreground: var(--accent-ink);
+  --btn-primary-bg: color-mix(in oklch, var(--accent) 72%, black);
+  --btn-primary-bg-hover: color-mix(in oklch, var(--accent) 64%, black);
+  --btn-primary-bg-active: color-mix(in oklch, var(--accent) 56%, black);
+  --btn-primary-fg: var(--accent-ink);
+  --primary: var(--btn-primary-bg);
+  --primary-foreground: var(--btn-primary-fg);
   --secondary: var(--surface-2);
   --secondary-foreground: var(--text);
   --muted: var(--surface-2);
@@ -155,8 +159,12 @@
   --card-foreground: var(--text);
   --popover: var(--surface);
   --popover-foreground: var(--text);
-  --primary: var(--accent);
-  --primary-foreground: var(--accent-ink);
+  --btn-primary-bg: var(--accent);
+  --btn-primary-bg-hover: color-mix(in oklch, var(--accent) 90%, white);
+  --btn-primary-bg-active: color-mix(in oklch, var(--accent) 84%, black);
+  --btn-primary-fg: var(--accent-ink);
+  --primary: var(--btn-primary-bg);
+  --primary-foreground: var(--btn-primary-fg);
   --secondary: var(--surface-2);
   --secondary-foreground: var(--text);
   --muted: var(--surface-2);
@@ -240,20 +248,73 @@
 }
 .ts-btn:hover {
   background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--line);
+}
+.ts-btn:active {
+  background: color-mix(in oklch, var(--surface-2) 86%, var(--text));
+  color: var(--text);
+}
+.ts-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--accent-glow);
+}
+.ts-btn:disabled {
+  background: var(--surface-2);
+  border-color: var(--line-soft);
+  color: var(--text-2);
+  cursor: not-allowed;
+  opacity: 1;
 }
 .ts-btn-primary {
-  background: var(--accent);
+  background: var(--btn-primary-bg);
   border-color: transparent;
-  color: var(--accent-ink);
+  color: var(--btn-primary-fg);
   font-weight: 600;
 }
 .ts-btn-primary:hover {
-  background: color-mix(in oklch, var(--accent) 90%, white);
+  background: var(--btn-primary-bg-hover);
+  border-color: transparent;
+  color: var(--btn-primary-fg);
+}
+.ts-btn-primary:active {
+  background: var(--btn-primary-bg-active);
+  border-color: transparent;
+  color: var(--btn-primary-fg);
+}
+.ts-btn-primary:disabled {
+  background: var(--surface-2);
+  border-color: var(--line-soft);
+  color: var(--text-2);
 }
 .ts-btn-ghost {
   border-color: transparent;
   background: transparent;
   color: var(--text-2);
+}
+.ts-btn-ghost:hover {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--text);
+}
+.ts-btn-ghost:active {
+  background: color-mix(in oklch, var(--surface-2) 86%, var(--text));
+  color: var(--text);
+}
+.ts-btn-danger {
+  background: transparent;
+  border-color: color-mix(in oklch, var(--danger) 60%, transparent);
+  color: var(--danger);
+}
+.ts-btn-danger:hover {
+  background: color-mix(in oklch, var(--danger) 8%, var(--surface));
+  border-color: var(--danger);
+  color: color-mix(in oklch, var(--danger) 88%, var(--text));
+}
+.ts-btn-danger:active {
+  background: color-mix(in oklch, var(--danger) 14%, var(--surface));
+  border-color: var(--danger);
+  color: color-mix(in oklch, var(--danger) 82%, var(--text));
 }
 .ts-btn-sm {
   height: 30px;
@@ -925,11 +986,12 @@
   color: var(--text-3);
 }
 
-/* Split sign-in layout. */
+/* Split sign-in layout: exact single-viewport fit with zero page scroll. */
 .ts-auth {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 .ts-auth-art {
   position: relative;
@@ -1227,6 +1289,272 @@
 }
 .ts-step .ts-card-s .ts-mono {
   margin-left: auto;
+}
+
+/* List page: toolbar, segmented filters, 52px table rows, empty state, and skeletons. */
+.ts-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+.ts-toolbar .ts-input {
+  height: 36px;
+  width: 260px;
+}
+.ts-filters {
+  display: inline-flex;
+  gap: var(--s1);
+  padding: 3px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+}
+.ts-filters button {
+  border: 0;
+  background: transparent;
+  height: 28px;
+  padding: 0 var(--s3);
+  border-radius: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+.ts-filters button:hover {
+  color: var(--text);
+}
+.ts-filters button.ts-on {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.ts-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  overflow: hidden;
+}
+.ts-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--text-3);
+  padding: var(--s3) var(--s5);
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg-rail);
+}
+.ts-table td {
+  padding: 0 var(--s5);
+  height: 52px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+}
+.ts-table tr:last-child td {
+  border-bottom: 0;
+}
+.ts-table tbody tr:hover td {
+  background: var(--surface-2);
+}
+.ts-table .ts-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+.ts-empty {
+  border: 1px dashed var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  padding: var(--s10) var(--s6);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--s3);
+}
+.ts-empty-ico {
+  color: var(--text-3);
+}
+.ts-empty h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ts-empty p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+  max-width: 420px;
+}
+.ts-empty-act {
+  margin-top: var(--s2);
+}
+.ts-skel {
+  display: block;
+  height: 14px;
+  width: 72%;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+.ts-skel-head {
+  height: 10px;
+  width: 48%;
+}
+
+/* Settings & form page: two-column sections, hairline footers, danger zone. */
+.ts-settings {
+  display: grid;
+  gap: var(--s6);
+}
+.ts-set-sec {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: var(--s8);
+  padding: var(--s6);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.ts-set-sec h3 {
+  margin: 0 0 var(--s2);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ts-set-sec p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.ts-set-sec-danger {
+  border-color: color-mix(in oklch, var(--danger) 40%, var(--line-soft));
+}
+.ts-form {
+  display: grid;
+  gap: var(--s5);
+  max-width: 520px;
+}
+.ts-help {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ts-form-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line-soft);
+}
+
+/* Dialog, selectable preset cards, disclosure, and in-form alerts. */
+.ts-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: oklch(0.1 0.02 262 / 0.55);
+  display: grid;
+  place-items: center;
+  padding: var(--s4);
+}
+.ts-dialog {
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop);
+  display: grid;
+}
+.ts-dialog-h {
+  padding: var(--s6) var(--s6) var(--s2);
+}
+.ts-dialog-h h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.ts-dialog-h p {
+  margin: var(--s1) 0 0;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.ts-dialog-b {
+  padding: var(--s4) var(--s6) var(--s6);
+  display: grid;
+  gap: var(--s5);
+}
+.ts-dialog-f {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding: var(--s4) var(--s6);
+  border-top: 1px solid var(--line-soft);
+}
+.ts-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s3);
+}
+.ts-preset {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s4);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+}
+.ts-preset:hover {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+.ts-preset small {
+  color: var(--text-3);
+  font-size: 12px;
+}
+.ts-preset-on {
+  border-color: var(--accent);
+  box-shadow: var(--accent-glow);
+}
+.ts-disclosure {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  justify-self: start;
+  font-size: 13px;
+  color: var(--indigo);
+  cursor: pointer;
+}
+.ts-alert {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-ctl);
+  border: 1px solid color-mix(in oklch, var(--danger) 45%, transparent);
+  background: color-mix(in oklch, var(--danger) 10%, transparent);
+  color: var(--text);
+  font-size: 13px;
+}
+.ts-alert b {
+  color: var(--danger);
+  font-weight: 600;
+  flex: none;
+}
+.ts-alert-warn {
+  border-color: color-mix(in oklch, var(--warn) 45%, transparent);
+  background: color-mix(in oklch, var(--warn) 10%, transparent);
+}
+.ts-alert-warn b {
+  color: var(--warn);
+}
+.ts-alert-info {
+  border-color: color-mix(in oklch, var(--indigo) 45%, transparent);
+  background: color-mix(in oklch, var(--indigo) 10%, transparent);
+}
+.ts-alert-info b {
+  color: var(--indigo);
 }
 
 /* Honor reduced-motion preference: zero movement, instant state transitions. */

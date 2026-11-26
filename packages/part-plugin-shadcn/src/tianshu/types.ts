@@ -131,3 +131,28 @@ export type ITianshuSelectOption = {
   readonly value: string
   readonly label: string
 }
+
+/** One segmented filter button inside `TianshuListPage`. */
+export type ITianshuListFilter = {
+  readonly id: string
+  readonly label: string
+}
+
+/** Column definition for `TianshuDataTable`. */
+export type ITianshuTableColumn<T> = {
+  readonly id: string
+  readonly header: ReactNode
+  readonly align?: 'left' | 'right'
+  readonly numeric?: boolean
+  readonly mono?: boolean
+  readonly muted?: boolean
+  readonly render: (row: T) => ReactNode
+}
+
+/** One selectable preset card inside `TianshuPresetCards`. */
+export type ITianshuPresetCard = {
+  readonly id: string
+  readonly title: string
+  readonly description?: string
+  readonly disabled?: boolean
+}

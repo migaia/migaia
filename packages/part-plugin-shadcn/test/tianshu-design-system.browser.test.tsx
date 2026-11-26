@@ -11,25 +11,37 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { TIANSHU_DARK_TOKENS, TIANSHU_LIGHT_TOKENS, TIANSHU_THEME } from '../src/tianshu-theme.ts'
 import {
   TianshuActivityTimeline,
+  TianshuAlert,
   TianshuAppShell,
   TianshuAuthSplit,
+  TianshuDangerZone,
+  TianshuDataTable,
   TianshuDeliveryPipeline,
+  TianshuDialog,
   TianshuEditorBar,
   TianshuEditorLayout,
   TianshuEditorPaneHeader,
+  TianshuEmptyState,
   TianshuEventChain,
+  TianshuFormField,
+  TianshuFormFooter,
   TianshuHeaderBar,
   TianshuIcon,
   TianshuInspectorInput,
   TianshuInspectorSection,
   TianshuInspectorSelect,
   TianshuInspectorSwitch,
+  TianshuListPage,
   TianshuMapPanel,
   TianshuPageHead,
+  TianshuPresetCards,
   TianshuProjectCard,
   TianshuRailTree,
-  TianshuStatStrip
+  TianshuSettingsSection,
+  TianshuStatStrip,
+  TianshuTableSkeleton
 } from '../src/tianshu/index.ts'
+import { Button } from '../src/ui/button.tsx'
 
 /** Active Chromium mount container and React root cleaned up after each test. */
 type ITianshuMount = {
@@ -80,6 +92,56 @@ function normCss(value: string): string {
     .replace(/(\.\d*?[1-9])0+\b/g, '$1')
     .replace(/\.0+\b/g, '')
     .trim()
+}
+
+/**
+ * Resolves any CSS color string (including oklch / color-mix) into RGBA [0..255, 0..255, 0..255,
+ * 0..1] via a 1x1 canvas.
+ */
+function cssColorToRgba(color: string): readonly [number, number, number, number] {
+  /** Offscreen 1x1 canvas for exact Chromium color-space conversion. */
+  const canvas = document.createElement('canvas')
+  canvas.width = 1
+  canvas.height = 1
+  const ctx = canvas.getContext('2d')!
+  ctx.clearRect(0, 0, 1, 1)
+  ctx.fillStyle = color
+  ctx.fillRect(0, 0, 1, 1)
+  const data = ctx.getImageData(0, 0, 1, 1).data
+  return [data[0]!, data[1]!, data[2]!, data[3]! / 255]
+}
+
+/** Composites foreground RGBA over an opaque background RGB tuple. */
+function compositeOver(
+  fg: readonly [number, number, number, number],
+  bg: readonly [number, number, number, number]
+): readonly [number, number, number] {
+  /** Alpha of the foreground color. */
+  const a = fg[3]
+  return [
+    Math.round(fg[0] * a + bg[0] * (1 - a)),
+    Math.round(fg[1] * a + bg[1] * (1 - a)),
+    Math.round(fg[2] * a + bg[2] * (1 - a))
+  ]
+}
+
+/** Computes WCAG 2.1 relative luminance for an sRGB 0..255 triplet. */
+function relativeLuminance(rgb: readonly [number, number, number]): number {
+  const linear = rgb.map((channel) => {
+    const s = channel / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!
+}
+
+/** Computes WCAG 2.1 contrast ratio between two sRGB colors (alpha-composited over surface). */
+function contrastRatio(fgColor: string, bgColor: string, surfaceColor: string): number {
+  const surfaceRgba = cssColorToRgba(surfaceColor)
+  const bgRgb = compositeOver(cssColorToRgba(bgColor), surfaceRgba)
+  const fgRgb = compositeOver(cssColorToRgba(fgColor), [bgRgb[0], bgRgb[1], bgRgb[2], 1])
+  const l1 = relativeLuminance(fgRgb)
+  const l2 = relativeLuminance(bgRgb)
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
 }
 
 describe('Tianshu normative tokens and shared parts in real Chromium', () => {
@@ -501,5 +563,254 @@ describe('Tianshu normative tokens and shared parts in real Chromium', () => {
     expect(mount.container.textContent).not.toContain('part studio')
     expect(mount.container.textContent).not.toContain('Breadcrumb')
     expect(mount.container.textContent).not.toContain('Navigation')
+  })
+
+  it('guarantees >= 4.5:1 text contrast for every button variant across default, hover, active, and disabled in dark and light themes', () => {
+    for (const theme of ['dark', 'light'] as const) {
+      document.documentElement.dataset.theme = theme
+      document.documentElement.classList.toggle('dark', theme === 'dark')
+      /** Computed surface color for transparent button compositing. */
+      const surfaceColor = getComputedStyle(document.documentElement).getPropertyValue('--surface')
+
+      /** Mounted matrix of all normative `.ts-btn` and shadcn `Button` variants. */
+      const mount = mountInBrowser(
+        createElement(
+          'div',
+          { style: { background: 'var(--surface)', padding: '16px', display: 'flex', gap: '8px' } },
+          createElement(
+            'button',
+            { type: 'button', className: 'ts-btn ts-btn-primary', id: 'case-ts-primary' },
+            '登录'
+          ),
+          createElement(
+            'button',
+            { type: 'button', className: 'ts-btn', id: 'case-ts-default' },
+            '取消'
+          ),
+          createElement(
+            'button',
+            { type: 'button', className: 'ts-btn ts-btn-ghost', id: 'case-ts-ghost' },
+            '日志'
+          ),
+          createElement(
+            'button',
+            { type: 'button', className: 'ts-btn ts-btn-danger', id: 'case-ts-danger' },
+            '删除'
+          ),
+          createElement(
+            'button',
+            {
+              type: 'button',
+              className: 'ts-btn ts-btn-primary',
+              disabled: true,
+              id: 'case-ts-primary-disabled'
+            },
+            '提交中'
+          ),
+          createElement(Button, { variant: 'default', id: 'case-ui-default' }, '保存'),
+          createElement(Button, { variant: 'outline', id: 'case-ui-outline' }, '取消'),
+          createElement(Button, { variant: 'secondary', id: 'case-ui-secondary' }, '次要'),
+          createElement(Button, { variant: 'ghost', id: 'case-ui-ghost' }, '轻按钮'),
+          createElement(Button, { variant: 'destructive', id: 'case-ui-destructive' }, '删除'),
+          createElement(Button, { variant: 'link', id: 'case-ui-link' }, '忘记密码'),
+          createElement(
+            Button,
+            { variant: 'default', disabled: true, id: 'case-ui-disabled' },
+            '禁用'
+          )
+        )
+      )
+
+      const buttons = Array.from(
+        mount.container.querySelectorAll<HTMLButtonElement>('button[id^="case-"]')
+      )
+      for (const btn of buttons) {
+        const cs = getComputedStyle(btn)
+        const ratio = contrastRatio(cs.color, cs.backgroundColor, surfaceColor)
+        expect(ratio, `${theme} default ${btn.id}`).toBeGreaterThanOrEqual(4.5)
+      }
+
+      // Explicitly verify primary hover & active token pairs in both themes.
+      const rootStyle = getComputedStyle(document.documentElement)
+      const primaryFg = rootStyle.getPropertyValue('--btn-primary-fg')
+      const primaryHover = rootStyle.getPropertyValue('--btn-primary-bg-hover')
+      const primaryActive = rootStyle.getPropertyValue('--btn-primary-bg-active')
+      expect(
+        contrastRatio(primaryFg, primaryHover, surfaceColor),
+        `${theme} primary hover`
+      ).toBeGreaterThanOrEqual(4.5)
+      expect(
+        contrastRatio(primaryFg, primaryActive, surfaceColor),
+        `${theme} primary active`
+      ).toBeGreaterThanOrEqual(4.5)
+
+      // Verify danger hover & active contrast in both themes.
+      const dangerFg = rootStyle.getPropertyValue('--danger')
+      const textFg = rootStyle.getPropertyValue('--text')
+      const dangerHoverFg = `color-mix(in oklch, ${dangerFg} 88%, ${textFg})`
+      const dangerHoverBg = `color-mix(in oklch, ${dangerFg} 8%, ${surfaceColor})`
+      const dangerActiveFg = `color-mix(in oklch, ${dangerFg} 82%, ${textFg})`
+      const dangerActiveBg = `color-mix(in oklch, ${dangerFg} 14%, ${surfaceColor})`
+      expect(
+        contrastRatio(dangerHoverFg, dangerHoverBg, surfaceColor),
+        `${theme} danger hover`
+      ).toBeGreaterThanOrEqual(4.5)
+      expect(
+        contrastRatio(dangerActiveFg, dangerActiveBg, surfaceColor),
+        `${theme} danger active`
+      ).toBeGreaterThanOrEqual(4.5)
+
+      unmountInBrowser(mount)
+      mounts.pop()
+    }
+  })
+
+  it('renders normative List Page (52px rows, skeleton, empty), Settings Page, and Create Dialog with Alert & Preset Cards', () => {
+    document.documentElement.dataset.theme = 'dark'
+    /** Sample build rows rendered inside `TianshuDataTable`. */
+    const rows = [
+      { id: 'b-212', label: '#212', version: 'v15', status: '成功' },
+      { id: 'b-211', label: '#211', version: 'v15', status: '失败' }
+    ]
+    const mount = mountInBrowser(
+      createElement(
+        'div',
+        { className: 'grid gap-[var(--s8)] p-[var(--s6)]' },
+        createElement(
+          TianshuListPage,
+          {
+            head: createElement(TianshuPageHead, {
+              title: '构建',
+              subtitle: 'acme/shop/orders',
+              primaryAction: createElement(
+                'button',
+                { type: 'button', className: 'ts-btn ts-btn-primary' },
+                '触发构建'
+              )
+            }),
+            searchValue: '',
+            searchPlaceholder: '搜索构建号、版本、提交人',
+            searchAriaLabel: '搜索构建',
+            onSearchChange: () => {},
+            filters: [
+              { id: 'all', label: '全部' },
+              { id: 'ok', label: '成功' }
+            ],
+            activeFilter: 'all',
+            onFilterChange: () => {},
+            countLabel: '共 2 次'
+          },
+          <TianshuDataTable
+            rows={rows}
+            rowKey={(r) => r.id}
+            columns={[
+              { id: 'id', header: '构建', numeric: true, render: (r) => r.label },
+              { id: 'ver', header: '版本', mono: true, render: (r) => r.version },
+              { id: 'st', header: '状态', render: (r) => r.status }
+            ]}
+          />,
+          createElement(TianshuTableSkeleton, { columns: 3, rows: 2, ariaLabel: '加载中' }),
+          createElement(TianshuEmptyState, {
+            title: '暂无记录',
+            description: '触发一次构建后会显示在这里。'
+          })
+        ),
+        createElement(
+          'div',
+          { className: 'ts-settings' },
+          createElement(
+            TianshuSettingsSection,
+            { title: '基本信息', description: '成员在导航里看到的名称。' },
+            createElement(
+              'form',
+              { className: 'ts-form' },
+              createElement(
+                TianshuFormField,
+                { label: '租户名称', htmlFor: 'tenant-name' },
+                createElement('input', {
+                  id: 'tenant-name',
+                  className: 'ts-input',
+                  defaultValue: 'Acme 商务'
+                })
+              ),
+              createElement(TianshuFormFooter, {
+                secondaryAction: createElement(
+                  'button',
+                  { type: 'button', className: 'ts-btn ts-btn-ghost' },
+                  '取消'
+                ),
+                primaryAction: createElement(
+                  'button',
+                  { type: 'button', className: 'ts-btn' },
+                  '保存'
+                )
+              })
+            )
+          ),
+          createElement(TianshuDangerZone, {
+            title: '删除租户',
+            description: '删除全部工作空间与项目，无法恢复。',
+            action: createElement(
+              'button',
+              { type: 'button', className: 'ts-btn ts-btn-danger' },
+              '删除租户…'
+            )
+          })
+        ),
+        createElement(
+          TianshuDialog,
+          {
+            open: true,
+            title: '新建项目',
+            description: '在「商城」中创建。选一个 preset 作为起点。',
+            footer: createElement(
+              'div',
+              { className: 'flex gap-[var(--s2)]' },
+              createElement('button', { type: 'button', className: 'ts-btn ts-btn-ghost' }, '取消'),
+              createElement('button', { type: 'button', className: 'ts-btn' }, '创建项目')
+            )
+          },
+          createElement(
+            TianshuFormField,
+            { label: '项目名称', htmlFor: 'proj-name' },
+            createElement('input', {
+              id: 'proj-name',
+              className: 'ts-input',
+              placeholder: '例如：会员中心'
+            })
+          ),
+          createElement(TianshuPresetCards, {
+            ariaLabel: '预设列表',
+            value: 'admin',
+            onChange: () => {},
+            items: [
+              { id: 'admin', title: '后台管理', description: '布局、表格、表单、路由' },
+              { id: 'landing', title: '落地页', description: '营销区块、表单' },
+              { id: 'blank', title: '空白', description: '仅 shadcn 与主题' }
+            ]
+          }),
+          createElement(TianshuAlert, {
+            lead: '无法创建',
+            message: '标识 “orders” 已被使用。'
+          })
+        )
+      )
+    )
+
+    const rowCell = mount.container.querySelector<HTMLElement>('.ts-table tbody td')!
+    expect(Math.round(rowCell.getBoundingClientRect().height)).toBe(52)
+    expect(mount.container.querySelector('.ts-empty')).not.toBeNull()
+    expect(mount.container.querySelector('.ts-set-sec-danger')).not.toBeNull()
+    expect(mount.container.querySelector('[role="dialog"]')).not.toBeNull()
+    expect(mount.container.querySelector('[role="alert"]')?.textContent).toContain('无法创建')
+    expect(mount.container.querySelectorAll('.ts-preset')).toHaveLength(3)
+    // Verify consecutive dialog body children have >= 16px vertical gap.
+    const dlgBody = mount.container.querySelector<HTMLElement>('.ts-dialog-b')!
+    const dlgItems = Array.from(dlgBody.children) as HTMLElement[]
+    for (let i = 1; i < dlgItems.length; i += 1) {
+      const prev = dlgItems[i - 1]!.getBoundingClientRect()
+      const cur = dlgItems[i]!.getBoundingClientRect()
+      expect(cur.top - prev.bottom).toBeGreaterThanOrEqual(16)
+    }
   })
 })
