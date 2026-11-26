@@ -52,6 +52,8 @@ export const ByteRouteId = {
   treeBlobRead: 'treeBlobRead',
   /** Project source tree optimistic push (`PUT .../tree`). */
   treePush: 'treePush',
+  /** Server-side read-only cached project relationship map (`GET .../map`). */
+  projectMap: 'projectMap',
   /** Atomic project copy (`POST .../copy`). */
   projectCopy: 'projectCopy',
   /** Isolated project build listing (`GET .../builds`). */
@@ -197,6 +199,14 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     pattern: [...PROJECT, 'tree'],
     accepts: DELIVERY_WRITERS,
     access: 'write'
+  },
+  {
+    id: 'projectMap',
+    method: 'GET',
+    pattern: [...PROJECT, 'map'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
   },
   {
     id: 'projectCopy',

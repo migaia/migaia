@@ -238,6 +238,9 @@ importers:
       '@migaia/part-contract':
         specifier: workspace:^
         version: link:../../packages/part-contract
+      '@migaia/part-host':
+        specifier: workspace:^
+        version: link:../../packages/part-host
       '@migaia/partom-cli':
         specifier: workspace:^
         version: link:../../packages/partom-cli

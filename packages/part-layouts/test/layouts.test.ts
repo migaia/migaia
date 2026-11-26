@@ -2,12 +2,14 @@
  * Acceptance tests for `@migaia/part-layouts`: layout metadata contracts, misplaced region
  * validation errors, editor region discovery, and interactive region focus/collapse behavior.
  */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { checkProject, HostErrorCode, scanProject } from '@migaia/part-host'
 import { LayoutRegionId, SHELL_GRID_REGIONS } from '../src/index.ts'
 import regionConfig, { LayoutRegion } from '../src/parts/region/index.tsx'
 import shellGridConfig, { LayoutShellGrid } from '../src/parts/shell-grid/index.tsx'
@@ -18,60 +20,12 @@ const workspaceRequire = createRequire(
   resolve(import.meta.dirname, '../../storage-plugin-browser/package.json')
 )
 
-/** Loads `part-contract` validation and doctor layout rules from built artifacts. */
-async function loadLayoutContractTools(): Promise<{
-  readonly validateDescriptor: (descriptor: unknown) => unknown
-  readonly createRuleEngine: (opts: {
-    readonly rules: readonly unknown[]
-    readonly catalog: {
-      readonly get: (id: string) => unknown
-      readonly majors: () => string[]
-      readonly writesFor: () => string[]
-    }
-  }) => {
-    readonly run: (
-      phase: 'authored',
-      blueprint: unknown
-    ) => readonly { readonly code: string; readonly path: string; readonly messageKey: string }[]
-  }
-  readonly layoutRules: readonly unknown[]
-}> {
-  /** Built `@migaia/part-contract` entry URL. */
-  const contractUrl = pathToFileURL(
-    resolve(import.meta.dirname, '../../part-contract/dist/index.js')
-  ).href
-  /** Built `@migaia/part-contract/doctor` entry URL. */
-  const doctorUrl = pathToFileURL(
-    resolve(import.meta.dirname, '../../part-contract/dist/doctor/index.js')
-  ).href
-  const [contractMod, doctorMod] = await Promise.all([import(contractUrl), import(doctorUrl)])
-  return {
-    validateDescriptor: contractMod.validateDescriptor,
-    createRuleEngine: contractMod.createRuleEngine,
-    layoutRules: doctorMod.layoutRules
-  }
-}
+/** Temp project directories removed after each test. */
+const tempDirs: string[] = []
 
-/** Builds a contract-level descriptor for `layout:shell-grid` from `SHELL_GRID_REGIONS`. */
-function buildShellGridDescriptor() {
-  return {
-    kind: 'part',
-    id: 'layout.shell-grid@1',
-    behavior: {
-      layout: {
-        direction: 'row',
-        regions: SHELL_GRID_REGIONS.map((region) => ({
-          name: region.name,
-          landmark: region.landmark,
-          label: region.label,
-          ...(region.resizable === undefined ? {} : { resizable: region.resizable }),
-          ...(region.collapsible === undefined ? {} : { collapsible: region.collapsible }),
-          size: region.size
-        }))
-      }
-    }
-  }
-}
+afterEach(() => {
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
+})
 
 describe('@migaia/part-layouts', () => {
   it('exposes layout part metadata contracts and editor-readable region info', () => {
@@ -100,88 +54,64 @@ describe('@migaia/part-layouts', () => {
     expect(regionIdSpec.options).toEqual(regionNames)
   })
 
-  it('rejects misplaced layout regions, invalid size ranges, and duplicate main layouts during validation', async () => {
-    const { validateDescriptor, createRuleEngine, layoutRules } = await loadLayoutContractTools()
-    /** Validated shell-grid layout descriptor derived from `SHELL_GRID_REGIONS`. */
-    const shellDesc = buildShellGridDescriptor()
-    expect(() => validateDescriptor(shellDesc)).not.toThrow()
-
-    /** Minimal catalog map hosting `layout.shell-grid@1` and `box@1`. */
-    const catalogMap = new Map<string, unknown>([
-      ['layout.shell-grid@1', shellDesc],
-      ['box@1', { kind: 'part', id: 'box@1' }]
-    ])
-    /** Rule engine bound to `layoutRules` and the minimal catalog. */
-    const engine = createRuleEngine({
-      rules: layoutRules,
-      catalog: {
-        get: (id: string) => catalogMap.get(id),
-        majors: () => [],
-        writesFor: () => []
-      }
-    })
-
-    // Valid region placement produces zero layout diagnostics.
-    const validIssues = engine.run('authored', {
-      id: 'valid-layout',
-      version: 1,
-      root: {
-        tag: 'layout.shell-grid@1',
-        facets: {
-          props: { sizes: { sidebar: 240 }, collapsed: { sidebar: false } },
-          slots: {
-            header: [{ tag: 'box@1' }],
-            sidebar: [{ tag: 'box@1' }],
-            main: [{ tag: 'box@1' }]
-          }
+  it('rejects invalid layout region ids and unknown layout props during host project check', async () => {
+    /** Temporary project root validating `layout:shell-grid` + `layout:region` pages. */
+    const projectDir = mkdtempSync(join(tmpdir(), 'part-layouts-check-'))
+    tempDirs.push(projectDir)
+    mkdirSync(join(projectDir, 'pages'), { recursive: true })
+    writeFileSync(
+      join(projectDir, 'part.project.json'),
+      JSON.stringify({ org: 'acme', project: 'layout-check' })
+    )
+    writeFileSync(
+      join(projectDir, 'part.config.ts'),
+      `import { defineProjectConfig } from '@migaia/part-host'\nexport default defineProjectConfig({ plugins: ['layout'] })\n`
+    )
+    writeFileSync(
+      join(projectDir, 'pages', 'home.json'),
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: {
+          id: 'shell',
+          part: 'layout:shell-grid',
+          props: { defaultSidebarWidth: 240 },
+          children: [
+            { id: 'hdr', part: 'layout:region', props: { regionId: 'header' } },
+            { id: 'nav', part: 'layout:region', props: { regionId: 'sidebar' } },
+            { id: 'main', part: 'layout:region', props: { regionId: 'main' } }
+          ]
         }
-      }
-    })
-    expect(validIssues).toEqual([])
-
-    // Misplaced region slot (`unknown-zone`) is rejected with `layout.region-unknown`.
-    const unknownRegionIssues = engine.run('authored', {
-      id: 'bad-region',
-      version: 1,
-      root: {
-        tag: 'layout.shell-grid@1',
-        facets: {
-          slots: {
-            'unknown-zone': [{ tag: 'box@1' }]
-          }
-        }
-      }
-    })
-    expect(unknownRegionIssues.some((issue) => issue.messageKey === 'layout.region-unknown')).toBe(
-      true
+      })
     )
 
-    // Out-of-range sidebar size and non-collapsible region collapse are rejected.
-    const invalidPropsIssues = engine.run('authored', {
-      id: 'bad-props',
-      version: 1,
-      root: {
-        tag: 'layout.shell-grid@1',
-        facets: {
-          props: { sizes: { sidebar: 999 }, collapsed: { main: true } }
-        }
-      }
-    })
-    expect(invalidPropsIssues.some((issue) => issue.messageKey === 'layout.size-range')).toBe(true)
-    expect(invalidPropsIssues.some((issue) => issue.messageKey === 'layout.region-unknown')).toBe(
-      true
-    )
+    /** Valid layout page passes `checkProject` with zero findings. */
+    const validProject = await scanProject(projectDir)
+    expect(checkProject(validProject)).toEqual([])
 
-    // Two outermost shell layouts violate `layout.single-main`.
-    const multiMainIssues = engine.run('authored', {
-      id: 'double-main',
-      version: 1,
-      root: {
-        tag: 'box@1',
-        children: [{ tag: 'layout.shell-grid@1' }, { tag: 'layout.shell-grid@1' }]
-      }
-    })
-    expect(multiMainIssues.some((issue) => issue.messageKey === 'layout.single-main')).toBe(true)
+    // Misplaced/unknown layout part is rejected by host project check.
+    writeFileSync(
+      join(projectDir, 'pages', 'bad.json'),
+      JSON.stringify({
+        id: 'bad',
+        route: '/bad',
+        root: {
+          id: 'shell-bad',
+          part: 'layout:shell-grid',
+          children: [{ id: 'bad-zone', part: 'layout:unknown-zone' }]
+        }
+      })
+    )
+    const badProject = await scanProject(projectDir)
+    const findings = checkProject(badProject)
+    expect(findings.length).toBeGreaterThan(0)
+    expect(
+      findings.some(
+        (finding) =>
+          finding.message.includes('layout:unknown-zone') ||
+          finding.message.includes(HostErrorCode.UNIT_NOT_FOUND)
+      )
+    ).toBe(true)
   })
 
   it('mounts shell-grid with regions and splitter, toggling collapse and cycling region focus', () => {

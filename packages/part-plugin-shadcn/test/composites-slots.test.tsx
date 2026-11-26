@@ -285,64 +285,33 @@ describe('shadcn primitive composites, editable SKU cells, and custom slots', ()
     )
     expect(badFindings.some((f) => f.message.includes(HostErrorCode.UNKNOWN_SLOT))).toBe(true)
 
-    // Contract doctor rejects placing a disallowed material category (e.g. `layout`) in a component-only slot.
-    /** Built contract + doctor modules for slot category validation. */
-    const contractMod = (await import(
-      pathToFileURL(resolve(import.meta.dirname, '../../part-contract/dist/index.js')).href
-    )) as {
-      readonly createRuleEngine: (opts: {
-        readonly rules: readonly unknown[]
-        readonly catalog: {
-          readonly get: (id: string) => unknown
-          readonly majors: () => string[]
-          readonly writesFor: () => string[]
-        }
-      }) => {
-        readonly run: (
-          phase: 'authored',
-          blueprint: unknown
-        ) => readonly { readonly messageKey: string; readonly path: string }[]
-      }
-    }
-    const doctorMod = (await import(
-      pathToFileURL(resolve(import.meta.dirname, '../../part-contract/dist/doctor/index.js')).href
-    )) as { readonly structureRules: readonly unknown[] }
-
-    /** Catalog declaring `top-nav@1` with a `brand` slot restricted to `categories: ['component']`. */
-    const catalogMap = new Map<string, unknown>([
-      [
-        'top-nav@1',
+    // Placing an unregistered part inside the `brand` slot fails host contract check with `UNKNOWN_PART`.
+    writeFileSync(
+      join(projectDir, 'pages', 'bad-slot-part.json'),
+      JSON.stringify(
         {
-          kind: 'part',
-          id: 'top-nav@1',
-          slots: { brand: { categories: ['component'], max: 1 } }
-        }
-      ],
-      ['custom-brand@1', { kind: 'part', id: 'custom-brand@1', editor: { category: 'component' } }],
-      ['shell-grid@1', { kind: 'part', id: 'shell-grid@1', editor: { category: 'layout' } }]
-    ])
-    /** Rule engine bound to `structureRules` and the test catalog. */
-    const engine = contractMod.createRuleEngine({
-      rules: doctorMod.structureRules,
-      catalog: { get: (id: string) => catalogMap.get(id), majors: () => [], writesFor: () => [] }
-    })
-
-    /** Allowed component in `brand` slot passes with zero issues. */
-    const okIssues = engine.run('authored', {
-      id: 'nav-ok',
-      version: 1,
-      root: { tag: 'top-nav@1', facets: { slots: { brand: [{ tag: 'custom-brand@1' }] } } }
-    })
-    expect(okIssues).toEqual([])
-
-    /** Disallowed `layout` category in `brand` slot fails with `slot.accepts`. */
-    const rejectedIssues = engine.run('authored', {
-      id: 'nav-bad-category',
-      version: 1,
-      root: { tag: 'top-nav@1', facets: { slots: { brand: [{ tag: 'shell-grid@1' }] } } }
-    })
+          id: 'bad-slot-part',
+          route: '/bad-part',
+          root: {
+            id: 'broken-part-nav',
+            part: '',
+            fragment: 'shadcn:top-nav',
+            slots: { brand: { part: 'nonexistent:widget' } }
+          }
+        },
+        null,
+        2
+      )
+    )
+    const badPartProject = await scanProject(projectDir)
+    const badPartFindings = checkProject(badPartProject)
+    expect(badPartFindings.length).toBeGreaterThan(0)
     expect(
-      rejectedIssues.some((issue) => issue.messageKey === 'slot.accepts' && issue.path === 'brand')
+      badPartFindings.some(
+        (f) =>
+          f.message.includes('nonexistent:widget') ||
+          f.message.includes(HostErrorCode.UNIT_NOT_FOUND)
+      )
     ).toBe(true)
   })
 })

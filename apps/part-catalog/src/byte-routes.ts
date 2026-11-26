@@ -13,6 +13,7 @@ import {
   type IPresetTailwindConfig
 } from './presets/index.ts'
 import { factOf, prefixOf, type IProjectRef } from './project-core.ts'
+import { ProjectMapService } from './project-map.ts'
 import { ProjectTreeStore, type ITreeChangeInput } from './project-tree/index.ts'
 import type { IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
@@ -372,6 +373,8 @@ export class ProjectBytes {
   readonly #presets: PresetService
   /** Scoped material library service. */
   readonly #libraries: LibraryService
+  /** Content-hash cached server-side project map builder. */
+  readonly #maps = new ProjectMapService()
 
   /** Binds the collaborators. */
   constructor(options: IProjectBytesOptions) {
@@ -387,6 +390,7 @@ export class ProjectBytes {
       treeRead: (c) => this.#treeRead(c),
       treeBlobRead: (c) => this.#treeBlobRead(c),
       treePush: (c) => this.#treePush(c),
+      projectMap: (c) => this.#projectMap(c),
       projectCopy: (c) => this.#projectCopy(c),
       buildsList: (c) => this.#buildsList(c),
       buildCreate: (c) => this.#buildCreate(c),
@@ -436,6 +440,18 @@ export class ProjectBytes {
     /** Pull result from the tree store. */
     const result = await this.#tree.getTree(this.#options.store.kv, prefix, since)
     return jsonResponse(result)
+  }
+
+  /** `GET …/map`: returns the content-hash cached read-only project relationship map. */
+  async #projectMap(context: IByteContext): Promise<Response> {
+    /** Target project reference. */
+    const ref = refOf(context)
+    /** Project prefix. */
+    const prefix = prefixOf(ref)
+    await this.#assertProjectActive(this.#options.store.kv, prefix)
+    /** Cached or freshly built read-only relationship map with live delivery overlay. */
+    const map = await this.#maps.readMap(this.#options.store.kv, ref)
+    return jsonResponse(map)
   }
 
   /** `GET …/tree/blobs/:hash`: reads one content-addressed blob from the project tree. */

@@ -13,7 +13,7 @@ STORE_RELEASE_PACKAGES := wasm store-light store-keyed store-shared store-ssr st
 PUBLISHABLE_PACKAGES := $(RELEASE_PACKAGES) $(STORE_RELEASE_PACKAGES)
 # Part platform packages are not released yet, but full and affected CI still gate them
 # like release packages (format, lint, types, coverage-captured tests, build freshness).
-PART_PACKAGES := part-contract part-runtime part-host part-layouts part-plugin-dom part-plugin-react part-plugin-devtools part-plugin-router part-plugin-chart part-plugin-graphics part-plugin-studio partom-cli
+PART_PACKAGES := part-contract part-runtime part-host part-layouts part-plugin-dom part-plugin-react part-plugin-devtools part-plugin-router part-plugin-router-react-router part-plugin-router-tanstack part-plugin-chart part-plugin-graphics part-plugin-shadcn part-plugin-form-mini part-plugin-form-rhf part-plugin-hooks-ahooks part-plugin-query-ahooks part-plugin-query-tanstack part-plugin-store-jotai part-plugin-store-zustand part-plugin-studio partom-cli
 # Applications under apps/ are never built or released; CI runs their format, lint, type and
 # test scripts after the package pool drains.
 CI_APPS := part-catalog part-editor part-console
