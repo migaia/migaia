@@ -1,6 +1,8 @@
 import type { ICommandInput, IRuleSetting } from '@migaia/part-contract/commands'
 import { emptyDraft } from '../drafts.ts'
 import { CatalogFailure, Code } from '../failure.ts'
+import { buildStarterTreeChanges } from '../project-starter.ts'
+import { ProjectTreeStore } from '../project-tree/index.ts'
 import {
   factOf,
   prefixOf,
@@ -179,6 +181,17 @@ export class ProjectCommands {
     await writeProject(context.tx, ref, record)
     await context.tx.put(StoreKey.p.state(prefixOf(ref)), { envs: {}, publicRead: {} })
     await context.tx.put(StoreKey.p.draft(prefixOf(ref)), emptyDraft())
+    if (typeof input.preset === 'string' && input.preset.trim().length > 0) {
+      /** Starter tree store used to seed initial rev 1 from the chosen preset. */
+      const tree = new ProjectTreeStore()
+      await tree.putTree(context.tx, prefixOf(ref), {
+        base: 0,
+        changes: buildStarterTreeChanges(ref, input.title, input.preset.trim()),
+        actor: context.principal.actor,
+        now: context.now(),
+        reason: `preset:${input.preset.trim()}`
+      })
+    }
     return this.#output(context, ref, record)
   }
 

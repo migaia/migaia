@@ -547,7 +547,8 @@ export type ICommandTypes = {
     output: IPage<IProjectSummary>
   }
   'org.createProject': {
-    input: IKey & IProjectFields & { readonly id: string; readonly title: string }
+    input: IKey &
+      IProjectFields & { readonly id: string; readonly title: string; readonly preset?: string }
     output: { readonly project: IProjectSummary }
   }
   'org.updateProject': {

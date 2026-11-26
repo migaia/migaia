@@ -349,7 +349,13 @@ export const orgProjectCommands = {
     title: 'Create project',
     description: 'Creates a project in the workspace.',
     input: obj(
-      { id: ID, title: NAME80, description: str(2000), environments: ENVIRONMENTS_INPUT },
+      {
+        id: ID,
+        title: NAME80,
+        description: str(2000),
+        preset: str(128),
+        environments: ENVIRONMENTS_INPUT
+      },
       ['id', 'title']
     ),
     output: PROJECT_OUT,

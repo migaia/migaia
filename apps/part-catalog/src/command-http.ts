@@ -89,7 +89,12 @@ export const ByteRouteId = {
    * Console command alias for listing builds (`POST
    * /t/:tenant/w/:workspace/cmd/delivery.listBuilds`).
    */
-  deliveryListBuildsCmd: 'deliveryListBuildsCmd'
+  deliveryListBuildsCmd: 'deliveryListBuildsCmd',
+  /**
+   * Tenant-level console command alias for listing audit entries (`POST
+   * /t/:tenant/cmd/audit.list`).
+   */
+  auditListTenantCmd: 'auditListTenantCmd'
 } as const
 export type ByteRouteId = keyof typeof ByteRouteId
 
@@ -309,6 +314,15 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     pattern: ['t', ':tenant', 'cmd', 'preset.create'],
     accepts: WRITERS,
     access: { kind: 'tenant', role: 'admin' },
+    commandAlias: true
+  },
+  {
+    id: 'auditListTenantCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'cmd', 'audit.list'],
+    accepts: TENANT_READERS,
+    access: { kind: 'tenant', role: 'member' },
+    readOnly: true,
     commandAlias: true
   },
   {

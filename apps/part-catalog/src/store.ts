@@ -194,18 +194,29 @@ export class CatalogStore {
     return kv.putBytes(key, value)
   }
 
+  /** FIFO promise chain serializing transactions on the single SQLite connection. */
+  #txChain: Promise<void> = Promise.resolve()
+
   /**
    * Runs work in one storage transaction; every write inside commits or none does. The backend
    * wraps an error thrown by `run` in its own transaction failure; the error `run` threw is the
    * primary error, so it is rethrown unchanged (the backend's wrapper keeps it on `cause`).
    */
   async transaction<T>(run: (tx: ICatalogKv) => Promise<T>): Promise<T> {
+    /** Previous queued transaction slot. */
+    const previous = this.#txChain
+    /** Release gate for the next waiter in `#txChain`. */
+    const gate = Promise.withResolvers<void>()
+    this.#txChain = gate.promise
+    await previous
     /** Error thrown by `run`, when it threw. */
     const thrown: { error?: unknown; set: boolean } = { set: false }
     try {
       return await this.#store.transaction((scope) => CatalogStore.#runIn(scope, run, thrown))
     } catch (error) {
       throw thrown.set ? thrown.error : error
+    } finally {
+      gate.resolve()
     }
   }
 

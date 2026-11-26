@@ -1,5 +1,6 @@
-import { isPlatformId, type IAuditTarget } from '@migaia/part-contract'
-import type { AuditTrail } from './audit.ts'
+import type { AuditAction, IAuditTarget } from '@migaia/part-contract'
+import { isPlatformId } from '@migaia/part-contract'
+import type { AuditTrail, IAuditFilter } from './audit.ts'
 import { DeliveryBuildService } from './build/index.ts'
 import type { IByteContext, IByteHandlers } from './command-http.ts'
 import type { IPermissionGate } from './commands/engine.ts'
@@ -405,7 +406,8 @@ export class ProjectBytes {
       presetCreate: (c) => this.#presetCreate(c, false),
       presetListCmd: (c) => this.#presetList(c, true),
       presetCreateCmd: (c) => this.#presetCreate(c, true),
-      deliveryListBuildsCmd: (c) => this.#deliveryListBuildsCmd(c)
+      deliveryListBuildsCmd: (c) => this.#deliveryListBuildsCmd(c),
+      auditListTenantCmd: (c) => this.#auditListTenantCmd(c)
     }
   }
 
@@ -643,6 +645,79 @@ export class ProjectBytes {
     return ok({ output: data, ...data })
   }
 
+  /** Appends one delivery audit record for `ref` inside a short transaction. */
+  async #recordDeliveryAudit(
+    ref: IProjectRef,
+    context: IByteContext,
+    command: string,
+    action: AuditAction,
+    targets: readonly IAuditTarget[]
+  ): Promise<void> {
+    /** Resolved author identity for audit trail. */
+    const author = authorOf(context.principal)
+    await this.#options.store.transaction((tx) =>
+      this.#options.audit.append(tx, ref, {
+        at: context.now(),
+        principal: author.id,
+        actor: context.principal.actor,
+        authorKind: author.kind,
+        command,
+        action,
+        targets,
+        outcome: 'ok',
+        ...(context.principal.credential === undefined
+          ? {}
+          : { credential: context.principal.credential })
+      })
+    )
+  }
+
+  /** `POST /t/:t/cmd/audit.list`: tenant-scoped console command alias listing audit records. */
+  async #auditListTenantCmd(context: IByteContext): Promise<Response> {
+    /** Target tenant id from route params. */
+    const tenant = context.params.tenant as string
+    /** Unwrapped command payload carrying optional audit filters and pagination. */
+    const payload = unwrapCommandPayload(await readJsonObject(context.request, true))
+    /** Optional filter object built from valid string fields. */
+    const filter: IAuditFilter = {
+      ...(typeof payload.workspace === 'string' && payload.workspace.length > 0
+        ? { workspace: payload.workspace }
+        : {}),
+      ...(typeof payload.project === 'string' && payload.project.length > 0
+        ? { project: payload.project }
+        : {}),
+      ...(typeof payload.principal === 'string' && payload.principal.length > 0
+        ? { principal: payload.principal }
+        : {}),
+      ...(typeof payload.source === 'string' && payload.source.length > 0
+        ? { source: payload.source }
+        : {}),
+      ...(typeof payload.credential === 'string' && payload.credential.length > 0
+        ? { credential: payload.credential }
+        : {}),
+      ...(typeof payload.command === 'string' && payload.command.length > 0
+        ? { command: payload.command }
+        : {}),
+      ...(typeof payload.from === 'string' && payload.from.length > 0
+        ? { from: payload.from }
+        : {}),
+      ...(typeof payload.to === 'string' && payload.to.length > 0 ? { to: payload.to } : {})
+    }
+    /** Requested page size clamped to `[1, 200]`. */
+    const rawLimit =
+      typeof payload.limit === 'number' && Number.isFinite(payload.limit) ? payload.limit : 50
+    const limit = Math.max(1, Math.min(200, Math.floor(rawLimit)))
+    /** Optional pagination cursor. */
+    const cursor =
+      typeof payload.cursor === 'string' && payload.cursor.length > 0 ? payload.cursor : undefined
+    /** Paginated audit trail response. */
+    const page = await this.#options.audit.list(this.#options.store.kv, tenant, filter, {
+      limit,
+      ...(cursor === undefined ? {} : { cursor })
+    })
+    return ok({ output: page, ...page })
+  }
+
   /** `POST …/builds`: queues and executes one isolated project build. */
   async #buildCreate(context: IByteContext): Promise<Response> {
     this.#admitWrite(context)
@@ -655,6 +730,9 @@ export class ProjectBytes {
     const build = await this.#options.queue.run([prefix], () =>
       this.#enqueueBuildQueued(ref, prefix, parsed, context.principal.actor, context.now())
     )
+    await this.#recordDeliveryAudit(ref, context, 'delivery.build', 'command', [
+      { module: build.id }
+    ])
     return ok({ build })
   }
 
@@ -697,6 +775,7 @@ export class ProjectBytes {
         context.now()
       )
     )
+    await this.#recordDeliveryAudit(ref, context, 'delivery.publish', 'publish', [{ env }])
     return ok(move)
   }
 
@@ -727,6 +806,7 @@ export class ProjectBytes {
     const move = await this.#options.queue.run([prefix], () =>
       this.#buildAndPublishQueued(ref, prefix, env, parsed, context.principal.actor, context.now())
     )
+    await this.#recordDeliveryAudit(ref, context, 'delivery.publish', 'publish', [{ env }])
     return ok({ buildId: move.buildId, artifactHash: move.artifactHash, move })
   }
 
@@ -762,6 +842,7 @@ export class ProjectBytes {
     const move = await this.#options.queue.run([prefix], () =>
       this.#promoteEnvQueued(ref, prefix, fromEnv, toEnv, context.principal.actor, context.now())
     )
+    await this.#recordDeliveryAudit(ref, context, 'delivery.promote', 'promote', [{ env: toEnv }])
     return ok(move)
   }
 
@@ -791,6 +872,7 @@ export class ProjectBytes {
     const move = await this.#options.queue.run([prefix], () =>
       this.#rollbackEnvQueued(ref, prefix, env, context.principal.actor, context.now())
     )
+    await this.#recordDeliveryAudit(ref, context, 'delivery.rollback', 'rollback', [{ env }])
     return ok(move)
   }
 
