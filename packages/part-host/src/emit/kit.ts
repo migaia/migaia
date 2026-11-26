@@ -13,6 +13,7 @@ import {
   parseStoreRead,
   resolveHookUnit,
   resolvePartId,
+  resolveStoreId,
   unitKey,
   type IBinding,
   type IEventChain,
@@ -360,16 +361,34 @@ export class SelectorRegistry {
 }
 
 /**
- * Looks up a non-part unit (including unambiguous plugin hooks) or throws a coded `UNIT_NOT_FOUND`
- * host error.
+ * Looks up a non-part unit (including unambiguous plugin hooks and library stores) or throws a
+ * coded host error.
  */
 export function requireUnit(project: IProject, kind: string, id: string): IUnit {
+  if (kind === 'store') {
+    const resolved = resolveStoreId(project, id)
+    if (resolved.status === 'found') return resolved.unit
+    if (resolved.status === 'ambiguous') {
+      throw createHostError(
+        HostErrorCode.AMBIGUOUS_UNIT_ID,
+        hostErrorText.ambiguousUnitId('store', id, resolved.candidates)
+      )
+    }
+    throw createHostError(HostErrorCode.UNIT_NOT_FOUND, hostErrorText.unitNotFound('store', id))
+  }
   const found =
     kind === 'hook' ? resolveHookUnit(project.units, id) : project.units.get(unitKey(kind, id))
   if (found === undefined) {
     throw createHostError(HostErrorCode.UNIT_NOT_FOUND, hostErrorText.unitNotFound(kind, id))
   }
   return found
+}
+
+/** Resolves a store id (`<id>` or `<lib>:<id>`) to its canonical unit id if found. */
+export function canonicalStoreId(project: IProject, storeId: string): string {
+  /** Resolution outcome for `storeId`. */
+  const resolved = resolveStoreId(project, storeId)
+  return resolved.status === 'found' ? resolved.unit.id : storeId
 }
 
 /** Resolves a `<source>:<id>` or unqualified part id or throws a coded host error. */
@@ -390,20 +409,23 @@ export function storeScopeOf(
   project: IProject,
   storeId: string
 ): 'app' | 'page' | 'section' | 'part' {
-  const config = project.units.get(unitKey('store', storeId))?.config
+  const resolved = resolveStoreId(project, storeId)
+  const config = resolved.status === 'found' ? resolved.unit.config : undefined
   if (config?.kind === 'store' && config.source === undefined) return config.scope ?? 'app'
   return 'app'
 }
 
 /** True when a store declares an external `source` export instead of built-in `Store`. */
 export function isExternalSourceStore(project: IProject, storeId: string): boolean {
-  const config = project.units.get(unitKey('store', storeId))?.config
+  const resolved = resolveStoreId(project, storeId)
+  const config = resolved.status === 'found' ? resolved.unit.config : undefined
   return config?.kind === 'store' && config.source !== undefined
 }
 
 /** Returns the registered `IStoreEmitter` for `storeId` when `config.emit` is configured. */
 export function storeEmitterOf(project: IProject, storeId: string): IStoreEmitter | undefined {
-  const config = project.units.get(unitKey('store', storeId))?.config
+  const resolved = resolveStoreId(project, storeId)
+  const config = resolved.status === 'found' ? resolved.unit.config : undefined
   if (config?.kind !== 'store' || config.emit === undefined) return undefined
   return project.pluginRegistry.storeEmitters.get(config.emit)
 }

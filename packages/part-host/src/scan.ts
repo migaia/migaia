@@ -58,6 +58,7 @@ export {
   KIND_FOLDERS,
   parseStoreRead,
   resolvePartId,
+  resolveStoreId,
   sectionStoresOf,
   unitKey,
   type IBehaviorDismiss,
@@ -115,6 +116,8 @@ export async function scanProject(root: string, _bust = ''): Promise<IProject> {
   const projectParts = new Map<string, IUnit>()
   /** Tier 2 unqualified library-namespaced parts. */
   const libraryParts = new Map<string, IUnit[]>()
+  /** Pre-indexed library stores keyed by unqualified `localId` for O(1) lookup. */
+  const libraryStores = new Map<string, IUnit[]>()
   /** Tier 3 unqualified plugin parts. */
   const pluginParts = new Map<string, IUnit[]>()
   /** Resolved plugin root directories. */
@@ -186,7 +189,16 @@ export async function scanProject(root: string, _bust = ''): Promise<IProject> {
   scanFragmentsDir(join(root, 'fragments'), 'project', undefined, 'fragments', fragments)
 
   for (const lib of resolveProjectLibraries(root, config)) {
-    scanLibrary(lib, moduleFile, units, unitFiles, libraryParts, fragments)
+    scanLibrary(
+      lib,
+      moduleFile,
+      units,
+      unitFiles,
+      libraryParts,
+      fragments,
+      storeShapes,
+      libraryStores
+    )
   }
 
   for (const pluginEntry of config.plugins ?? []) {
@@ -227,6 +239,7 @@ export async function scanProject(root: string, _bust = ''): Promise<IProject> {
     pluginRoots,
     pluginRegistry,
     partIndex: { project: projectParts, libraries: libraryParts, plugins: pluginParts },
+    libraryStores,
     fragments,
     pages,
     storeShapes

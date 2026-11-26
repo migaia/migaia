@@ -219,6 +219,7 @@ export function emitPage(
     const subRoot = expandRecursiveRoot(project, frag, wrapperRootId, hostSlots, recursiveRefs)
     if (subRoot === undefined) continue
     emitNode(ctx, subRoot, emitters, components, false, true)
+    ctx.imports.add('react', 'memo')
     components.push(
       emitRecursiveFragmentWrapper(
         frag.id,

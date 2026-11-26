@@ -20,6 +20,9 @@ export type IViteDevServerLike = {
   readonly middlewares: {
     use(fn: (req: IncomingMessage, res: ServerResponse, next: () => void) => void): void
   }
+  readonly ws?: {
+    send(payload: unknown): void
+  }
   ssrLoadModule(url: string): Promise<Record<string, unknown>>
   transformIndexHtml(url: string, html: string): Promise<string>
 }

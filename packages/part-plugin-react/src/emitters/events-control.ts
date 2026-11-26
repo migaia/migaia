@@ -88,8 +88,9 @@ function emitPrimaryAction(
     const argExpr = step.args !== undefined ? emitStepValueWithScope(step.args, scope) : 'detail'
     const scopedStores = scopedStoresOfEffect(ctx.project, step.effect)
     if (scopedStores.length === 0) {
+      const sigArg = scope.signalVar !== undefined ? `, ${scope.signalVar}` : ''
       return {
-        expr: `await run_${ident(step.effect)}(${argExpr})`,
+        expr: `await run_${ident(step.effect)}(${argExpr}${sigArg})`,
         awaited: true,
         producesValue: true
       }
@@ -100,8 +101,9 @@ function emitPrimaryAction(
       handlerDeps.add(storeVar)
       scopedEntries.push(`'${s}': ${storeVar}`)
     }
+    const sigArg = scope.signalVar !== undefined ? `, ${scope.signalVar}` : ''
     return {
-      expr: `await run_${ident(step.effect)}(${argExpr}, { ${scopedEntries.join(', ')} })`,
+      expr: `await run_${ident(step.effect)}(${argExpr}, { ${scopedEntries.join(', ')} }${sigArg})`,
       awaited: true,
       producesValue: true
     }

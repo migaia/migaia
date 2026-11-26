@@ -212,3 +212,70 @@ export function checkPageFormsAndSlots(
     checkPageFormsAndSlots(project, page, child, findings)
   }
 }
+
+/**
+ * Walks one fragment subtree along unguarded paths (no `template` and no `when`) using O(V+E)
+ * 3-color DFS (`visiting` active recursion set, `visited` completed-safe set, mutable `path` stack)
+ * to detect static self-recursion or mutual fragment cycles without revisiting nodes.
+ */
+function walkUnguardedFragmentRefs(
+  project: IProject,
+  node: IPageNode,
+  visiting: Set<string>,
+  visited: Set<string>,
+  path: string[],
+  out: string[][]
+): void {
+  if (node.template !== undefined || node.when !== undefined) return
+  if (node.fragment !== undefined) {
+    /** Resolved referenced fragment definition. */
+    const target = resolveFragmentUnit(project, node.fragment)
+    if (target !== undefined) {
+      if (visiting.has(target.id)) {
+        /** Start index of the cycle within `path`. */
+        const cycleStart = path.indexOf(target.id)
+        out.push(cycleStart >= 0 ? [...path.slice(cycleStart), target.id] : [target.id, target.id])
+        return
+      }
+      if (!visited.has(target.id)) {
+        visiting.add(target.id)
+        path.push(target.id)
+        walkUnguardedFragmentRefs(project, target.definition.root, visiting, visited, path, out)
+        path.pop()
+        visiting.delete(target.id)
+        visited.add(target.id)
+      }
+    }
+  }
+  for (const child of node.children ?? []) {
+    walkUnguardedFragmentRefs(project, child, visiting, visited, path, out)
+  }
+}
+
+/**
+ * Checks all scanned fragments for unconditional self-recursion (without a `template` or `when`
+ * data guard) in O(V+E) time using 3-color DFS.
+ */
+export function checkFragmentRecursion(project: IProject, findings: IFinding[]): void {
+  /** Fragments already explored and confirmed cycle-free across the project. */
+  const visited = new Set<string>()
+  for (const frag of project.fragments.values()) {
+    if (visited.has(frag.id)) continue
+    /** Active DFS recursion stack membership for O(1) cycle detection. */
+    const visiting = new Set<string>([frag.id])
+    /** Ordered active DFS path used only to format cycle diagnostics. */
+    const path = [frag.id]
+    /** Detected unguarded recursion cycles reachable from `frag.id`. */
+    const cycles: string[][] = []
+    walkUnguardedFragmentRefs(project, frag.definition.root, visiting, visited, path, cycles)
+    visiting.delete(frag.id)
+    visited.add(frag.id)
+    if (cycles.length > 0) {
+      findings.push({
+        level: 'error',
+        path: frag.path,
+        message: `[${HostErrorCode.INFINITE_FRAGMENT_RECURSION}] ${hostErrorText.infiniteFragmentRecursion(frag.id, cycles[0])}`
+      })
+    }
+  }
+}

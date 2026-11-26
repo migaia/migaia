@@ -75,21 +75,30 @@ export function emitDownloadStep(
   }
 }
 
-/** Emits an `all` parallel step group (`await Promise.all([...])`). */
+/**
+ * Emits an `all` parallel step group with a shared `AbortController` so when any branch rejects,
+ * sibling branches receive an aborted `AbortSignal` and the error propagates to `catch`.
+ */
 export function emitAllStep(
   ectx: IEventsEmitCtx,
   step: Extract<IStep, { readonly all: readonly IStep[] }>,
   scope: IStepScopeVars,
   emitStepList: IEmitStepListFn
 ): IPrimaryActionResult {
-  /** Parallel async IIFE branches passed to `Promise.all`. */
+  /** Local AbortController variable name for this parallel step group. */
+  const ctrlVar = `__allCtrl_${ectx.counter.n++}`
+  /** Branch scope passing the shared `AbortSignal` to every branch effect. */
+  const branchScope: IStepScopeVars = { ...scope, signalVar: `${ctrlVar}.signal` }
+  /** Parallel async IIFE branches passed to `Promise.all`, aborting siblings on rejection. */
   const branches: string[] = []
   for (const sub of step.all) {
-    const body = emitStepList(ectx, [sub], scope).join('; ')
-    branches.push(`(async () => { ${body} })()`)
+    const body = emitStepList(ectx, [sub], branchScope).join('; ')
+    branches.push(
+      `(async () => { try { ${body} } catch (__branchErr) { ${ctrlVar}.abort(__branchErr); throw __branchErr } })()`
+    )
   }
   return {
-    expr: `await Promise.all([${branches.join(', ')}])`,
+    expr: `await (async () => { const ${ctrlVar} = new AbortController(); try { return await Promise.all([${branches.join(', ')}]) } finally { ${ctrlVar}.abort() } })()`,
     awaited: true,
     producesValue: true
   }

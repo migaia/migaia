@@ -25,10 +25,11 @@ import {
 } from '../layer-emitter.ts'
 import { bindingExpr } from './bindings.ts'
 
-/** Active `$result` / `$error` local variable names in scope inside `then` / `catch` branches. */
+/** Active `$result`, `$error`, and `AbortSignal` local variable names in scope inside step branches. */
 export type IStepScopeVars = {
   readonly resultVar?: string
   readonly errorVar?: string
+  readonly signalVar?: string
 }
 
 /** Shared context threaded through recursive event-step emission. */

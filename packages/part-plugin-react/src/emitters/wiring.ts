@@ -18,6 +18,7 @@ import {
   type IUnit
 } from '@migaia/part-host'
 import {
+  canonicalStoreId,
   fileHeader,
   ident,
   Imports,
@@ -37,10 +38,14 @@ import { emitWiringStores } from './store.ts'
  * order.
  */
 function visitUnitKey(project: IProject, key: string, seen: Set<string>, result: IUnit[]): void {
-  if (seen.has(key)) return
-  const u = project.units.get(key)
+  /** Normalized unit key resolving unqualified library store references. */
+  const normalizedKey = key.startsWith('store:')
+    ? unitKey('store', canonicalStoreId(project, key.slice(6)))
+    : key
+  if (seen.has(normalizedKey)) return
+  const u = project.units.get(normalizedKey)
   if (u === undefined) return
-  seen.add(key)
+  seen.add(normalizedKey)
   if (u.config.kind === 'derive') {
     for (const entry of u.config.reads)
       visitUnitKey(project, unitKey('store', parseStoreRead(entry).store), seen, result)

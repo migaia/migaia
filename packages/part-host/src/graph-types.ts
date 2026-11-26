@@ -77,6 +77,12 @@ export type IGraphNode = {
   readonly path: string
   /** Material a unit runs (effect `run`, derive `compute`, part `component`, hook `use`). */
   readonly material?: string
+  /** Origin tier of a unit (`project`, `library`, or `plugin`). */
+  readonly origin?: string
+  /** Optional library alias or plugin name that owns this unit. */
+  readonly source?: string
+  /** Optional locked library revision or version string. */
+  readonly version?: string
 }
 
 /** The relationship graph and any static metadata problems detected while building it. */

@@ -6,7 +6,11 @@
 import type { IColumnTemplateNode } from './define.ts'
 import { checkPageAriaIdRefs } from './check-aria.ts'
 import { buildErrorCodeIndex, checkPageChainErrors } from './check-errors.ts'
-import { checkPageFormsAndSlots, checkPluginConflicts } from './check-fragments.ts'
+import {
+  checkFragmentRecursion,
+  checkPageFormsAndSlots,
+  checkPluginConflicts
+} from './check-fragments.ts'
 import { checkPageRouterExtras, checkPageTransactionStores, checkUnit } from './check-units.ts'
 import { HostErrorCode } from './error-code.ts'
 import {
@@ -250,6 +254,7 @@ export function checkProject(project: IProject): IFinding[] {
     })
   }
   checkPluginConflicts(project, findings)
+  checkFragmentRecursion(project, findings)
   /** Indexed application error codes across `errors/*.ts` units (checks duplicates). */
   const errorIndex = buildErrorCodeIndex(project, findings)
   for (const unit of project.units.values()) checkUnit(project, unit, findings, errorIndex)

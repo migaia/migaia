@@ -6,6 +6,7 @@
 import type { IAppRootWrapper } from '@migaia/part-host'
 import {
   buildPropertyAccess,
+  canonicalStoreId,
   contextEmitterOf,
   fileHeader,
   ident,
@@ -33,6 +34,7 @@ import {
 
 export {
   buildPropertyAccess,
+  canonicalStoreId,
   contextEmitterOf,
   fileHeader,
   ident,
@@ -133,27 +135,29 @@ export function wrapGeneratedAppRoot(
  * scope.
  */
 export function ensureStoreVar(ctx: IPageEmitCtx, state: INodeEmitState, storeId: string): string {
-  const existing = state.nodeStoreVars.get(storeId)
+  /** Canonical store id resolving unqualified library stores. */
+  const resolvedId = canonicalStoreId(ctx.project, storeId)
+  const existing = state.nodeStoreVars.get(resolvedId)
   if (existing !== undefined) return existing
-  const sid = ident(storeId)
-  const scope = storeScopeOf(ctx.project, storeId)
+  const sid = ident(resolvedId)
+  const scope = storeScopeOf(ctx.project, resolvedId)
   const wiringSpec = spec(ctx.file, ctx.wiringFile)
   if (scope === 'app') {
     ctx.imports.add(wiringSpec, `store_${sid}`)
     return `store_${sid}`
   }
   if (scope === 'page' || scope === 'section') {
-    if (scope === 'page') notePageStore(ctx, storeId)
+    if (scope === 'page') notePageStore(ctx, resolvedId)
     ctx.imports.add(wiringSpec, `useStore_${sid}`)
     const varName = `store_${sid}`
-    state.nodeStoreVars.set(storeId, varName)
+    state.nodeStoreVars.set(resolvedId, varName)
     state.lines.push(`  const ${varName} = useStore_${sid}()`)
     return varName
   }
   ctx.imports.add(spec(ctx.file, RUNTIME_REACT), 'useStoreInstance')
   ctx.imports.add(wiringSpec, `createStore_${sid}`)
   const varName = `store_${sid}`
-  state.nodeStoreVars.set(storeId, varName)
+  state.nodeStoreVars.set(resolvedId, varName)
   state.lines.push(`  const ${varName} = useStoreInstance(createStore_${sid})`)
   return varName
 }

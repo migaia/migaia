@@ -4,6 +4,7 @@
  */
 import type { IProject, IUnit } from '@migaia/part-host'
 import {
+  canonicalStoreId,
   ident,
   isExternalSourceStore,
   RUNTIME_BROWSER,
@@ -47,15 +48,16 @@ export function emitWiringEffects(
     const scopedStores = scopedStoresOfEffect(project, u.id)
     const storeEntries: string[] = []
     for (const s of effectStores) {
-      const sid = ident(s)
-      const pluginEmitter = storeEmitterOf(project, s)
+      const canonical = canonicalStoreId(project, s)
+      const sid = ident(canonical)
+      const pluginEmitter = storeEmitterOf(project, canonical)
       if (pluginEmitter !== undefined) {
         storeEntries.push(
           `'${s}': ${pluginEmitter.emitEffectHandle({ file, imports, storeExpr: `store_${sid}` })}`
         )
-      } else if (storeScopeOf(project, s) !== 'app') {
+      } else if (storeScopeOf(project, canonical) !== 'app') {
         storeEntries.push(`'${s}': scoped['${s}']`)
-      } else if (isExternalSourceStore(project, s)) {
+      } else if (isExternalSourceStore(project, canonical)) {
         imports.add(coreRuntime, 'createExternalStoreHandle')
         storeEntries.push(`'${s}': createExternalStoreHandle(store_${sid})`)
       } else {
@@ -76,27 +78,29 @@ export function emitWiringEffects(
 
     if (scopedStores.length === 0) {
       body.push(
-        `export const run_${eid} = ${asyncPrefix}(detail?: unknown) => {`,
+        `export const run_${eid} = ${asyncPrefix}(detail?: unknown, signal?: AbortSignal) => {`,
         `${waitStmt}${runAlias}({`,
         '    detail,',
         `    stores: { ${storeEntries.join(', ')} },`,
         `    resources: { ${resourceEntries.join(', ')} },`,
-        '    raise: raiseAppError',
+        '    raise: raiseAppError,',
+        '    signal',
         '  })',
         '}'
       )
     } else {
       imports.add(coreRuntime, 'Store')
       const scopedType = scopedStores
-        .map((s) => `readonly '${s}': Store<IState_${ident(s)}>`)
+        .map((s) => `readonly '${s}': Store<IState_${ident(canonicalStoreId(project, s))}>`)
         .join('; ')
       body.push(
-        `export const run_${eid} = ${asyncPrefix}(detail: unknown, scoped: { ${scopedType} }) => {`,
+        `export const run_${eid} = ${asyncPrefix}(detail: unknown, scoped: { ${scopedType} }, signal?: AbortSignal) => {`,
         `${waitStmt}${runAlias}({`,
         '    detail,',
         `    stores: { ${storeEntries.join(', ')} },`,
         `    resources: { ${resourceEntries.join(', ')} },`,
-        '    raise: raiseAppError',
+        '    raise: raiseAppError,',
+        '    signal',
         '  })',
         '}'
       )

@@ -205,12 +205,12 @@ export function emitRecursiveFragmentWrapper(
   /** Safe identifier for the recursive fragment component. */
   const fid = ident(fragmentId)
   return [
-    `/** Depth-safe recursive fragment "${fragmentId}" (maxDepth=${maxDepth}). */`,
-    `function Fragment_${fid}(props: { readonly depth?: number; readonly item?: any; readonly itemIndex?: number }) {`,
+    `/** Depth-safe memoized recursive fragment "${fragmentId}" (maxDepth=${maxDepth}). */`,
+    `const Fragment_${fid} = memo(function Fragment_${fid}(props: { readonly depth?: number; readonly item?: any; readonly itemIndex?: number }) {`,
     `  const depth = props.depth ?? 0`,
     `  if (depth >= ${maxDepth}) return null`,
     `  return <FragmentDepthContext.Provider value={depth}><Node_${ident(rootNodeId)} item={props.item} itemIndex={props.itemIndex ?? 0} /></FragmentDepthContext.Provider>`,
-    '}'
+    '})'
   ].join('\n')
 }
 

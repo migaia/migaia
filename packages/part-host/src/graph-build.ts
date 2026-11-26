@@ -6,6 +6,7 @@
 import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import type { IColumnTemplateNode } from './define.ts'
+import { HostErrorCode } from './error-code.ts'
 import {
   buildErrorCodeOwnerMap,
   errorCodeTargetKey,
@@ -31,6 +32,7 @@ import {
   parseStoreRead,
   resolveHookUnit,
   resolvePartId,
+  resolveStoreId,
   sectionStoresOf,
   unitKey,
   type IBinding,
@@ -89,7 +91,7 @@ function addPartRef(
   return undefined
 }
 
-/** Adds an edge to a non-part unit, recording a problem when the unit does not exist. */
+/** Adds an edge to a non-part unit, recording a problem when the unit is missing or ambiguous. */
 function addRef(
   project: IProject,
   edges: IEdge[],
@@ -101,6 +103,28 @@ function addRef(
   type: IEdgeType,
   label?: string
 ): void {
+  if (kind === 'store') {
+    /** Store resolution outcome supporting library-qualified and unique unqualified store ids. */
+    const resolved = resolveStoreId(project, id)
+    if (resolved.status === 'found') {
+      edges.push({
+        from,
+        to: unitKey('store', resolved.unit.id),
+        type,
+        ...(label === undefined ? {} : { label })
+      })
+      return
+    }
+    if (resolved.status === 'ambiguous') {
+      problems.push(
+        `${where}: [${HostErrorCode.AMBIGUOUS_UNIT_ID}] ${hostErrorText.ambiguousUnitId('store', id, resolved.candidates)}`
+      )
+      return
+    }
+    problems.push(`${where}: ${hostErrorText.unitNotFound('store', id)}`)
+    edges.push({ from, to: unitKey('store', id), type, ...(label === undefined ? {} : { label }) })
+    return
+  }
   if (!project.units.has(unitKey(kind, id))) {
     problems.push(`${where}: ${hostErrorText.unitNotFound(kind, id)}`)
   }
@@ -503,7 +527,7 @@ export function buildGraph(project: IProject): IGraph {
                 : undefined
     if (material !== undefined && !unit.exports.has(material)) {
       problems.push(
-        `${unit.path}: config names material "${material}" but the module does not export it`
+        `[${HostErrorCode.MATERIAL_MISSING}] ${hostErrorText.materialMissing(unit.path, 'material', material)}`
       )
     }
     if (c.kind === 'store') {
@@ -512,29 +536,29 @@ export function buildGraph(project: IProject): IGraph {
       if (c.source !== undefined) {
         if (!unit.exports.has(c.source))
           problems.push(
-            `${unit.path}: store config names source "${c.source}" which is not exported`
+            `[${HostErrorCode.MATERIAL_MISSING}] ${hostErrorText.materialMissing(unit.path, 'source', c.source)}`
           )
       } else if (c.initial === undefined || !unit.exports.has(c.initial)) {
         problems.push(
-          `${unit.path}: store config names initial "${c.initial ?? ''}" which is not exported`
+          `[${HostErrorCode.MATERIAL_MISSING}] ${hostErrorText.materialMissing(unit.path, 'initial', c.initial ?? '')}`
         )
       }
       if (c.reducer !== undefined && !unit.exports.has(c.reducer)) {
         problems.push(
-          `${unit.path}: store config names reducer "${c.reducer}" which is not exported`
+          `[${HostErrorCode.MATERIAL_MISSING}] ${hostErrorText.materialMissing(unit.path, 'reducer', c.reducer)}`
         )
       }
     }
     if (c.kind === 'model') {
       if (c.validate !== undefined && !unit.exports.has(c.validate)) {
         problems.push(
-          `${unit.path}: model config names validate "${c.validate}" which is not exported`
+          `[${HostErrorCode.MATERIAL_MISSING}] ${hostErrorText.materialMissing(unit.path, 'validate', c.validate)}`
         )
       }
       for (const [fieldName, fieldSpec] of Object.entries(c.fields)) {
         if (fieldSpec.validator !== undefined && !unit.exports.has(fieldSpec.validator)) {
           problems.push(
-            `${unit.path}: model field "${fieldName}" names validator "${fieldSpec.validator}" which is not exported`
+            `[${HostErrorCode.MATERIAL_MISSING}] ${hostErrorText.materialMissing(unit.path, `model field "${fieldName}" validator`, fieldSpec.validator)}`
           )
         }
       }
@@ -542,7 +566,9 @@ export function buildGraph(project: IProject): IGraph {
     if (c.kind === 'helper' && c.exports !== undefined) {
       for (const exp of c.exports) {
         if (!unit.exports.has(exp))
-          problems.push(`${unit.path}: helper config names export "${exp}" which is not exported`)
+          problems.push(
+            `[${HostErrorCode.MATERIAL_MISSING}] ${hostErrorText.materialMissing(unit.path, 'export', exp)}`
+          )
       }
     }
     /** Graph key of this unit. */
@@ -552,6 +578,9 @@ export function buildGraph(project: IProject): IGraph {
       kind: unit.kind,
       id: unit.id,
       path: unit.path,
+      origin: unit.origin,
+      ...(unit.source === undefined ? {} : { source: unit.source }),
+      ...(unit.version === undefined ? {} : { version: unit.version }),
       ...(material ? { material } : {})
     })
 
@@ -595,7 +624,9 @@ export function buildGraph(project: IProject): IGraph {
     if (c.kind === 'resource') {
       for (const [op, fn] of Object.entries(c.operations)) {
         if (!unit.exports.has(fn))
-          problems.push(`${unit.path}: operation "${op}" names "${fn}" which is not exported`)
+          problems.push(
+            `[${HostErrorCode.MATERIAL_MISSING}] ${hostErrorText.materialMissing(unit.path, `operation "${op}"`, fn)}`
+          )
       }
     }
 

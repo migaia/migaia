@@ -401,14 +401,19 @@ export function defineProjectConfig(config: IProjectConfig): IProjectConfig {
   return config
 }
 
-/** What an effect run receives: event detail/args, declared stores/resources, and `raise`. */
+/**
+ * What an effect run receives: event detail/args, declared stores/resources, `raise`, and optional
+ * `signal`.
+ */
 export type IEffectContext = {
   readonly detail: unknown
   readonly stores: Readonly<Record<string, IStoreHandle<any>>>
   readonly resources: Readonly<
     Record<string, Readonly<Record<string, (args?: any) => Promise<any>>>>
   >
+  readonly features?: Readonly<Record<string, unknown>>
   readonly raise: IErrorRaiser<string>
+  readonly signal?: AbortSignal
 }
 
 /**

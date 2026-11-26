@@ -24,6 +24,10 @@ export const HostErrorCode = {
    * the message names the file. Rename it; ids are derived from file names.
    */
   INVALID_UNIT_ID: 'INVALID_UNIT_ID',
+  /** A unit config references a material export name that the module does not export. */
+  MATERIAL_MISSING: 'MATERIAL_MISSING',
+  /** A recursive fragment references itself without passing through a `template` or `when` guard. */
+  INFINITE_FRAGMENT_RECURSION: 'INFINITE_FRAGMENT_RECURSION',
   /** Referenced unit id does not exist in the project or registered plugins. */
   UNIT_NOT_FOUND: 'UNIT_NOT_FOUND',
   /** Unqualified part id matches multiple libraries or plugins and requires `<source>:<id>`. */

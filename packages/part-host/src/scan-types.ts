@@ -69,6 +69,8 @@ export type IUnit = {
   readonly localId: string
   /** Optional namespace source (plugin name or declared library id). */
   readonly source?: string
+  /** Optional locked revision or version of the source library. */
+  readonly version?: string
   /** Resolution origin tier: project first, then declared library, then plugin. */
   readonly origin: IUnitOrigin
   /** Absolute path of the module. */
@@ -268,6 +270,8 @@ export type IProject = {
   /** Merged plugin extension registry loaded from registered plugins' `entry` modules. */
   readonly pluginRegistry: IPluginRegistry
   readonly partIndex: IPartResolutionIndex
+  /** Pre-indexed library stores keyed by unqualified `localId` for O(1) store resolution. */
+  readonly libraryStores?: ReadonlyMap<string, readonly IUnit[]>
   /** Scanned declarative fragments from project `fragments/` and plugin `fragmentsDir`. */
   readonly fragments: ReadonlyMap<string, IFragmentUnit>
   readonly pages: readonly IPage[]
@@ -388,4 +392,23 @@ export function resolvePartId(project: IProject, ref: string): IPartResolution {
       : { status: 'ambiguous', candidates: pluginMatches.map((u) => u.id) }
   }
   return { status: 'missing' }
+}
+
+/**
+ * Resolves a qualified (`<lib>:<id>`) or unqualified (`<id>`) store reference in O(1).
+ * Project-local stores resolve first; otherwise pre-indexed `libraryStores` match by `localId` and
+ * return `ambiguous` if multiple libraries define the same id.
+ */
+export function resolveStoreId(project: IProject, ref: string): IPartResolution {
+  /** Direct lookup by canonical store unit key. */
+  const direct = project.units.get(unitKey('store', ref))
+  if (direct !== undefined && direct.config.kind === 'store') {
+    return { status: 'found', unit: direct }
+  }
+  if (ref.includes(':')) return { status: 'missing' }
+  /** Pre-indexed library stores matching `localId === ref` in O(1). */
+  const matches = project.libraryStores?.get(ref)
+  if (matches === undefined || matches.length === 0) return { status: 'missing' }
+  if (matches.length === 1) return { status: 'found', unit: matches[0] }
+  return { status: 'ambiguous', candidates: matches.map((u) => u.id) }
 }

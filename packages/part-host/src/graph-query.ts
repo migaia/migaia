@@ -32,7 +32,7 @@ function indexGraph(graph: IGraph): IGraphIndex {
   return { byKey, out, inc }
 }
 
-/** Formats a node reference with its source path and exported symbol for Agent localization. */
+/** Formats a node reference with its source path, origin/version, and exported symbol. */
 function describeNode(idx: IGraphIndex, key: string) {
   /** Indexed graph node, if present. */
   const n = idx.byKey.get(key)
@@ -42,6 +42,9 @@ function describeNode(idx: IGraphIndex, key: string) {
         kind: n.kind,
         id: n.id,
         path: n.path,
+        ...(n.origin ? { origin: n.origin } : {}),
+        ...(n.source ? { source: n.source } : {}),
+        ...(n.version ? { version: n.version } : {}),
         ...(n.material ? { material: n.material } : {})
       }
     : { key }
@@ -179,7 +182,7 @@ export function queryResource(graph: IGraph, resourceId: string) {
   return { resource: describeNode(idx, key), effects, nodes }
 }
 
-/** Answer of a store query: direct and indirect readers, and writers with the events behind them. */
+/** Answer of a store query: source node metadata, direct and indirect readers, and writers. */
 export function queryStore(graph: IGraph, store: string) {
   const idx = indexGraph(graph)
   const target = `store:${store}`
@@ -195,7 +198,12 @@ export function queryStore(graph: IGraph, store: string) {
   const writers = (idx.inc.get(target) ?? [])
     .filter((e) => e.type === 'writes')
     .map((w) => describeWriter(idx, w))
-  return { store: target, readers: [...direct, ...indirect], writers }
+  return {
+    store: target,
+    node: describeNode(idx, target),
+    readers: [...direct, ...indirect],
+    writers
+  }
 }
 
 /**

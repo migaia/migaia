@@ -181,6 +181,7 @@ function scanLibraryHooks(
       id: unitId,
       localId,
       source: lib.alias,
+      ...(lib.version === undefined ? {} : { version: lib.version }),
       origin: 'library',
       file: found.file,
       path: `libraries/${lib.alias}/hooks/${relative(hooksDir, found.file)}`,
@@ -194,8 +195,69 @@ function scanLibraryHooks(
 }
 
 /**
- * Scans a resolved library project's `parts/`, `fragments/`, and `hooks/` into the consuming
- * project's unit map, fragment map, and Tier 2 `libraryParts` resolution index.
+ * Scans a declared library's `stores/` directory into `units`, `unitFiles`, `libraryStores`, and
+ * `storeShapes`.
+ */
+function scanLibraryStores(
+  lib: IResolvedLibrary,
+  moduleFile: IModuleFileFn,
+  units: Map<string, IUnit>,
+  unitFiles: Set<string>,
+  libraryStores?: Map<string, IUnit[]>,
+  storeShapes?: Map<string, readonly string[]>
+): void {
+  /** Absolute path to the library's `stores/` folder. */
+  const storesDir = join(lib.dir, 'stores')
+  if (!existsSync(storesDir)) return
+  for (const entry of readdirSync(storesDir)) {
+    const found = moduleFile(storesDir, entry)
+    if (found === undefined) continue
+    const facts = readModule(found.file)
+    const config = (
+      facts.define?.callee === DEFINE_OF.store
+        ? { kind: 'store', ...facts.define.config }
+        : undefined
+    ) as IConfig | undefined
+    if (config?.kind !== 'store') {
+      throw createHostError(
+        HostErrorCode.INVALID_DEFAULT_EXPORT,
+        hostErrorText.invalidDefaultExport(
+          `libraries/${lib.alias}/stores/${entry}`,
+          DEFINE_OF.store
+        )
+      )
+    }
+    /** Canonical qualified library store id `<alias>:<localId>`. */
+    const unitId = found.id.includes(':') ? found.id : `${lib.alias}:${found.id}`
+    /** Unqualified local store id. */
+    const localId = found.id.includes(':') ? found.id.slice(found.id.indexOf(':') + 1) : found.id
+    const unit: IUnit = {
+      kind: 'store',
+      id: unitId,
+      localId,
+      source: lib.alias,
+      ...(lib.version === undefined ? {} : { version: lib.version }),
+      origin: 'library',
+      file: found.file,
+      path: `libraries/${lib.alias}/stores/${relative(storesDir, found.file)}`,
+      config,
+      exports: facts.exports,
+      runtimeImports: facts.runtimeImports
+    }
+    units.set(unitKey('store', unitId), unit)
+    unitFiles.add(resolve(found.file))
+    if (libraryStores !== undefined) pushPartBucket(libraryStores, localId, unit)
+    if (storeShapes !== undefined && config.initial !== undefined) {
+      /** Statically evaluated initial object literal for this library store. */
+      const initial = facts.literals.get(config.initial)
+      storeShapes.set(unitId, initial && typeof initial === 'object' ? Object.keys(initial) : [])
+    }
+  }
+}
+
+/**
+ * Scans a resolved library project's `parts/`, `stores/`, `fragments/`, and `hooks/` into the
+ * consuming project's unit map, fragment map, and Tier 2 `libraryParts`/`libraryStores` indexes.
  */
 export function scanLibrary(
   lib: IResolvedLibrary,
@@ -203,9 +265,12 @@ export function scanLibrary(
   units: Map<string, IUnit>,
   unitFiles: Set<string>,
   libraryParts: Map<string, IUnit[]>,
-  fragments: Map<string, IFragmentUnit>
+  fragments: Map<string, IFragmentUnit>,
+  storeShapes?: Map<string, readonly string[]>,
+  libraryStores?: Map<string, IUnit[]>
 ): void {
   scanLibraryHooks(lib, moduleFile, units, unitFiles)
+  scanLibraryStores(lib, moduleFile, units, unitFiles, libraryStores, storeShapes)
   scanFragmentsDir(
     join(lib.dir, 'fragments'),
     'library',
@@ -241,6 +306,7 @@ export function scanLibrary(
       id: unitId,
       localId,
       source: lib.alias,
+      ...(lib.version === undefined ? {} : { version: lib.version }),
       origin: 'library',
       file: found.file,
       path: `libraries/${lib.alias}/parts/${relative(partsDir, found.file)}`,

@@ -15,7 +15,14 @@ import {
 import { checkModelSchemaContract } from './check-fragments.ts'
 export { checkPageTransactionStores }
 import { HostErrorCode } from './error-code.ts'
-import { parseStoreRead, unitKey, type IPage, type IProject, type IUnit } from './scan.ts'
+import {
+  parseStoreRead,
+  resolveStoreId,
+  unitKey,
+  type IPage,
+  type IProject,
+  type IUnit
+} from './scan.ts'
 import { isRuntimeImportDeclaration } from './static-read.ts'
 import { hostErrorText } from './text.ts'
 
@@ -55,17 +62,28 @@ function walkAst(node: any, visit: (n: any) => void): void {
   }
 }
 
-/** Collects `ctx.stores.<s>.<method>` and `ctx.resources.<r>.<op>` references in an effect module. */
+/**
+ * Collects `ctx.stores.<s>.<method>`, `ctx.resources.<r>.<op>`, and `ctx.features.<f>` references
+ * in an effect module.
+ */
 function effectUsage(program: any) {
-  /** Aggregated store and resource usage sets. */
+  /** Aggregated store, resource, and feature usage sets. */
   const used = {
     reads: new Set<string>(),
     writes: new Set<string>(),
     resources: new Set<string>(),
+    features: new Set<string>(),
     unknown: [] as string[]
   }
   walkAst(program, (n) => {
     if (n.type !== 'MemberExpression') return
+    /** Direct parent property name for two-segment `ctx.features.<name>` access. */
+    const directGroup = propName(n.object)
+    /** Direct property name on `n`. */
+    const directProp = propName(n)
+    if (directGroup === 'features' && directProp !== undefined) {
+      used.features.add(directProp)
+    }
     /** Inner expression before `.method`. */
     const inner = n.object
     /** Group name (`stores` or `resources`). */
@@ -414,6 +432,43 @@ export function checkUnit(
         message: `[${HostErrorCode.UNKNOWN_PLUGIN_EXTENSION}] ${hostErrorText.unknownPluginExtension('resource emit', unit.config.emit, [...project.pluginRegistry.resourceEmitters.keys()])}`
       })
     }
+    /** Cached per-store field Sets for O(1) `resetPageOn` field membership checks. */
+    const shapeSets = new Map<string, ReadonlySet<string>>()
+    for (const entry of unit.config.paginate?.resetPageOn ?? []) {
+      /** Parsed `<store>.<field>` target in `paginate.resetPageOn`. */
+      const { store, field } = parseStoreRead(entry)
+      /** Resolved store unit for `store`. */
+      const resolved = resolveStoreId(project, store)
+      if (resolved.status === 'missing') {
+        findings.push({
+          level: 'error',
+          path: unit.path,
+          message: `[${HostErrorCode.UNIT_NOT_FOUND}] paginate.resetPageOn "${entry}": ${hostErrorText.unitNotFound('store', store)}`
+        })
+      } else if (resolved.status === 'ambiguous') {
+        findings.push({
+          level: 'error',
+          path: unit.path,
+          message: `[${HostErrorCode.AMBIGUOUS_UNIT_ID}] paginate.resetPageOn "${entry}": ${hostErrorText.ambiguousUnitId('store', store, resolved.candidates)}`
+        })
+      } else if (field !== undefined && field.length > 0) {
+        /** Cached Set of known initial field keys of the target store. */
+        let shapeSet = shapeSets.get(resolved.unit.id)
+        if (shapeSet === undefined) {
+          shapeSet = new Set(project.storeShapes.get(resolved.unit.id) ?? [])
+          shapeSets.set(resolved.unit.id, shapeSet)
+        }
+        /** Top-level field segment before any nested dot path. */
+        const topField = field.split('.')[0]
+        if (shapeSet.size > 0 && !shapeSet.has(topField)) {
+          findings.push({
+            level: 'error',
+            path: unit.path,
+            message: `[${HostErrorCode.UNIT_NOT_FOUND}] paginate.resetPageOn "${entry}": store "${store}" has no field "${topField}"`
+          })
+        }
+      }
+    }
     return
   }
 
@@ -444,7 +499,9 @@ export function checkUnit(
   const writeSet = new Set(c.writes)
   /** Declared resource Set for O(1) lookups. */
   const resourceSet = new Set(c.resources)
-  /** Actual store and resource accesses found in the AST. */
+  /** Declared feature Set for O(1) lookups. */
+  const featureSet = new Set(c.features ?? [])
+  /** Actual store, resource, and feature accesses found in the AST. */
   const used = effectUsage(program)
 
   for (const s of used.reads) {
@@ -474,6 +531,15 @@ export function checkUnit(
       })
     }
   }
+  for (const f of used.features) {
+    if (!featureSet.has(f)) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        message: `uses feature "${f}" but does not declare it`
+      })
+    }
+  }
   for (const s of c.reads) {
     if (!used.reads.has(s) && !used.writes.has(s)) {
       findings.push({
@@ -498,6 +564,15 @@ export function checkUnit(
         level: 'warning',
         path: unit.path,
         message: `declares resource "${r}" but never calls it`
+      })
+    }
+  }
+  for (const f of c.features ?? []) {
+    if (!used.features.has(f)) {
+      findings.push({
+        level: 'warning',
+        path: unit.path,
+        message: `declares feature "${f}" but never uses it`
       })
     }
   }

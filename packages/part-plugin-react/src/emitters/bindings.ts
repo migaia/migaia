@@ -7,6 +7,7 @@ import { createHostError, HostErrorCode } from '@migaia/part-host'
 import { isItemRef, type IBinding, type IPageNode } from '@migaia/part-host'
 import { hostErrorText } from '@migaia/part-host'
 import {
+  canonicalStoreId,
   ensureStoreVar,
   ident,
   isExternalSourceStore,
@@ -139,7 +140,7 @@ export function bindingExpr(ctx: IPageEmitCtx, state: INodeEmitState, binding: I
     })
   }
 
-  const storeId = binding.store
+  const storeId = canonicalStoreId(ctx.project, binding.store)
   const selectPath = binding.select
   const storeVar = ensureStoreVar(ctx, state, storeId)
   const stateType = `IState_${ident(storeId)}`

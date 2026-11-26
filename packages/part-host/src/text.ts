@@ -28,6 +28,14 @@ export const hostErrorText = {
   invalidUnitId(file: string): string {
     return `${file}: unit file names must be lowercase kebab-case ids (a-z, 0-9, -)`
   },
+  /** Reported when a unit config references a named material export missing from the module. */
+  materialMissing(path: string, role: string, name: string): string {
+    return `${path}: config names ${role} "${name}" but the module does not export it`
+  },
+  /** Reported when a fragment references itself without a `template` or `when` data guard. */
+  infiniteFragmentRecursion(fragmentId: string, cycle: readonly string[]): string {
+    return `fragment "${fragmentId}" recurses without a template or when guard (${cycle.join(' -> ')})`
+  },
   /** Thrown or reported when metadata references a unit id that does not exist. */
   unitNotFound(kind: string, id: string): string {
     return `unknown ${kind} "${id}"`

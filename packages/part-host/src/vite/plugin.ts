@@ -179,6 +179,8 @@ class PartCodegenHost {
     /** Target project slot. */
     const slot = this.#slots.get(projectId)
     if (!slot || !existsSync(slot.info.root)) return
+    /** Whether the previous refresh had an active error (for overlay recovery reload). */
+    const hadError = slot.lastError !== undefined
     try {
       slot.last = await runOne(
         slot.info.root,
@@ -189,6 +191,14 @@ class PartCodegenHost {
       )
       slot.lastError =
         slot.last.graph.problems.length > 0 ? slot.last.graph.problems.join('\n') : undefined
+      if (slot.lastError !== undefined) {
+        server?.ws?.send({
+          type: 'error',
+          err: { message: slot.lastError, stack: '', plugin: 'part-codegen' }
+        })
+      } else if (hadError) {
+        server?.ws?.send({ type: 'full-reload' })
+      }
       if (slot.last.written.length > 0) {
         server?.config.logger.info(
           `[part:${slot.info.id}] regenerated ${slot.last.written.length} file(s)`
@@ -197,6 +207,10 @@ class PartCodegenHost {
     } catch (error) {
       slot.lastError = String(error)
       server?.config.logger.error(`[part:${slot.info.id}] ${slot.lastError}`)
+      server?.ws?.send({
+        type: 'error',
+        err: { message: slot.lastError, stack: '', plugin: 'part-codegen' }
+      })
     }
   }
 
