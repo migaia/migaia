@@ -1,5 +1,5 @@
 /**
- * Bidirectional project & library sync (`codegen-delivery.sdd.md` R2, R3, R7, R12):
+ * Bidirectional project & library sync (`codegen-delivery.sdd.md`):
  *
  * - Upward `part.project.json` detection (`PROJECT_DIR_REQUIRED` when absent)
  * - Structured 3-way JSON metadata merge + explicit TS conflict reporting

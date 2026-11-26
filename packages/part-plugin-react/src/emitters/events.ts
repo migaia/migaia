@@ -139,10 +139,7 @@ export const eventsLayerEmitter: ILayerEmitter = {
       const chain = chainOf(wiring)
       if (ctx.layerEmitters.some((layer) => layer.handlesEventChain?.(chain) === true)) continue
       const handlerDeps = new Set<string>(state.inTemplate ? ['item', 'itemIndex'] : [])
-      /**
-       * Optional local boolean variable controlling whether this event/observer/gesture is active
-       * (Core R15).
-       */
+      /** Optional local boolean variable controlling whether this event/observer/gesture is active. */
       let enabledVar: string | undefined
       if (chain.enabled !== undefined) {
         const enabledExpr =

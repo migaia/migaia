@@ -1,7 +1,7 @@
 /**
- * Virtualized list component (`framework/react/virtual-list.tsx`, Browser R10): Tracks container
- * `scrollTop` and renders ONLY the visible `[start..end)` row window with total-height spacer and
- * `translateY` offset (1 React component per `.tsx` file).
+ * Virtualized list component (`framework/react/virtual-list.tsx`): Tracks container `scrollTop` and
+ * renders ONLY the visible `[start..end)` row window with total-height spacer and `translateY`
+ * offset (1 React component per `.tsx` file).
  */
 import { useState, type ReactNode } from 'react'
 

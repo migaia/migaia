@@ -1,6 +1,6 @@
 /**
- * React `useId` built-in hook unit (`plugins/hooks-react/hooks/id.ts`, HK41–HK69). Generates a
- * hydration-safe unique identifier bindable via `{ hook: '<as>', field: 'id' }`.
+ * React `useId` built-in hook unit (`plugins/hooks-react/hooks/id.ts`). Generates a hydration-safe
+ * unique identifier bindable via `{ hook: '<as>', field: 'id' }`.
  */
 import { useId } from 'react'
 import { defineHook } from '@migaia/part-host'

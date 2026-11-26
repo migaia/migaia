@@ -1,5 +1,5 @@
 /**
- * Engine-agnostic Router Extras runtime (`plugins/router/extras.ts`, AS24–AS27):
+ * Engine-agnostic Router Extras runtime (`plugins/router/extras.ts`):
  *
  * - Query string parsing (`parseQueryString`), serialization (`serializeNavigationTarget`), and
  *   `$route` field reads;

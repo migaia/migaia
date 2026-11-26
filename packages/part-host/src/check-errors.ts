@@ -1,5 +1,5 @@
 /**
- * Application error code contract checker (`framework/check-errors.ts`, D12 / core R14): Enforces:
+ * Application error code contract checker (`framework/check-errors.ts`): Enforces:
  *
  * 1. `DUPLICATE_ERROR_CODE` — no two `errors/*.ts` units declare the same error code;
  * 2. `UNKNOWN_ERROR_CODE` — every code in `effect.raises` and event-chain `catch: [{ code }]` exists;
@@ -216,10 +216,7 @@ function checkStepsErrorCodes(
   }
 }
 
-/**
- * Recursively checks `transaction` steps for external `source` stores that cannot roll back (State
- * R15).
- */
+/** Recursively checks `transaction` steps for external `source` stores that cannot roll back. */
 function checkStepsTransactionStores(
   project: IProject,
   pagePath: string,
@@ -266,10 +263,7 @@ function checkStepsTransactionStores(
   }
 }
 
-/**
- * Walks a page tree to reject any `transaction` step referencing an external `source` store (State
- * R15).
- */
+/** Walks a page tree to reject any `transaction` step referencing an external `source` store. */
 export function checkPageTransactionStores(
   project: IProject,
   page: IPage,

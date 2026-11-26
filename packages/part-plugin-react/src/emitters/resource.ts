@@ -1,7 +1,7 @@
 /**
- * Resource wiring emitter (`framework/react/emitters/resource.ts`, State R8): Emits built-in
- * `ResourceRead` instances with tag registration, cross-resource tag invalidation, progress-wired
- * write wrappers, and delegates `emit: '<engine>'` resources to plugin `IResourceEmitter`s.
+ * Resource wiring emitter (`framework/react/emitters/resource.ts`): Emits built-in `ResourceRead`
+ * instances with tag registration, cross-resource tag invalidation, progress-wired write wrappers,
+ * and delegates `emit: '<engine>'` resources to plugin `IResourceEmitter`s.
  */
 import { parseStoreRead, type IProject, type IUnit } from '@migaia/part-host'
 import {
@@ -61,10 +61,7 @@ export function emitWiringResources(
     const writeInvalidatesTags = u.config.invalidatesTags ?? {}
     /** Emitted `read_<res>_<op>` variable names belonging to this resource. */
     const readVars: string[] = []
-    /**
-     * Optional `PaginationController` variable emitted when `config.paginate` is declared (State
-     * R16).
-     */
+    /** Optional `PaginationController` variable emitted when `config.paginate` is declared. */
     let pageCtrlVar: string | undefined
     if (u.config.paginate !== undefined) {
       pageCtrlVar = `pageCtrl_${rid}`

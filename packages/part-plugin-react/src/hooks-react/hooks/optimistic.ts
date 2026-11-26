@@ -1,6 +1,6 @@
 /**
- * React `useOptimistic` built-in hook unit (`plugins/hooks-react/hooks/optimistic.ts`, HK41–HK69).
- * Exposes optimistic UI state and an `add` action while an async transition is in flight.
+ * React `useOptimistic` built-in hook unit (`plugins/hooks-react/hooks/optimistic.ts`). Exposes
+ * optimistic UI state and an `add` action while an async transition is in flight.
  */
 import { useCallback, useOptimistic, useRef } from 'react'
 import { defineHook } from '@migaia/part-host'

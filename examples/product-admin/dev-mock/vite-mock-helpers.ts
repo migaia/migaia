@@ -1,6 +1,6 @@
 /**
  * Pure query-filter, CSV export, SKU validation, and category-tree helpers for `AdminMockServer`
- * (`framework/vite-mock-helpers.ts`, Wave 8).
+ * (`framework/vite-mock-helpers.ts`).
  */
 import type { IMockCategory, IMockProduct, IMockSku } from './vite-mock-types.ts'
 

@@ -1,8 +1,8 @@
 /**
- * Layout & Regions runtime controller (`plugins/layout/runtime.ts`, Browser R5 / Parts R3): Manages
- * named regions (`header`, `sidebar`, `main`, `aside`, `footer`), persisted pixel sizes
- * (`localStorage` key `partom:layout:<layoutId>`), collapsible state, drawer overlay mode, and `F6`
- * / `Shift+F6` keyboard focus cycling across visible registered regions.
+ * Layout & Regions runtime controller (`plugins/layout/runtime.ts`): Manages named regions
+ * (`header`, `sidebar`, `main`, `aside`, `footer`), persisted pixel sizes (`localStorage` key
+ * `partom:layout:<layoutId>`), collapsible state, drawer overlay mode, and `F6` / `Shift+F6`
+ * keyboard focus cycling across visible registered regions.
  */
 import {
   LayoutRegionId,

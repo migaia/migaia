@@ -1,7 +1,7 @@
 /**
- * Selection extras & structure-toolbar projection (`editor R3, R5`):
- * builds `INodeExtrasView` (`motion`, `hooks`, `form`, `when`, `template`, chain `when`)
- * and `IStructureToolbarView` (move/copy/wrap/multi-select state) for the selected node.
+ * Selection extras & structure-toolbar projection: builds `INodeExtrasView` (`motion`, `hooks`,
+ * `form`, `when`, `template`, chain `when`) and `IStructureToolbarView`
+ * (move/copy/wrap/multi-select state) for the selected node.
  */
 import { defineDerive } from '@migaia/part-host'
 import { getSiblingBounds } from '../helpers/structure-ops.ts'
@@ -70,7 +70,9 @@ export function computeSelectionExtras(stores: {
   /** Part unit descriptor for `node.part`. */
   const partUnit = lookupPart(partLookup, node.part)
   /** Declared event names on the selected part. */
-  const eventNames: readonly string[] = Array.isArray(partUnit?.config?.events) ? partUnit.config.events : []
+  const eventNames: readonly string[] = Array.isArray(partUnit?.config?.events)
+    ? partUnit.config.events
+    : []
   /** Model unit ids discovered in the target project. */
   const modelIds: string[] = []
   for (const unit of state.units) {
@@ -101,7 +103,9 @@ export function computeSelectionExtras(stores: {
     templateItemKey: node.template?.itemKey ?? '',
     templateRowSubscribe: node.template?.rowSubscribe === true,
     templateVirtualItemHeight:
-      node.template?.virtual?.itemHeight !== undefined ? String(node.template.virtual.itemHeight) : '',
+      node.template?.virtual?.itemHeight !== undefined
+        ? String(node.template.virtual.itemHeight)
+        : '',
     templateVirtualOverscan:
       node.template?.virtual?.overscan !== undefined ? String(node.template.virtual.overscan) : '',
     templateVirtualHeight:
@@ -128,6 +132,12 @@ export function computeSelectionExtras(stores: {
 }
 
 export default defineDerive({
-  reads: ['draft.page', 'draft.selected', 'draft.multiSelectMode', 'draft.selectedIds', 'project.state'],
+  reads: [
+    'draft.page',
+    'draft.selected',
+    'draft.multiSelectMode',
+    'draft.selectedIds',
+    'project.state'
+  ],
   compute: 'computeSelectionExtras'
 })

@@ -1,6 +1,6 @@
 /**
- * Browser environment & platform helpers (`framework/browser/env.ts`, Browser R7/R8): Provides
- * `EnvRuntime`, `useEnv`, `setPageTitle`, `attachLeavePrompt`, `useLeavePrompt`, `copyClipboard`,
+ * Browser environment & platform helpers (`framework/browser/env.ts`): Provides `EnvRuntime`,
+ * `useEnv`, `setPageTitle`, `attachLeavePrompt`, `useLeavePrompt`, `copyClipboard`,
  * `readClipboard`, `scrollWindow`, and `watchMediaQuery`.
  */
 import { useCallback, useEffect, useSyncExternalStore } from 'react'

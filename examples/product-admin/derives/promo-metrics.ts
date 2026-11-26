@@ -28,7 +28,7 @@ export type IPromoMetricsResult = {
 /** Counts actual non-cached compute executions to verify TTL cache hits. */
 let promoComputeRuns = 0
 
-/** Computes a parameterized campaign conversion uplift estimate with TTL caching (State R7). */
+/** Computes a parameterized campaign conversion uplift estimate with TTL caching. */
 export function computePromoMetrics(
   inputs: IPromoMetricsInputs,
   params?: IPromoMetricsParams
@@ -59,7 +59,7 @@ export function computePromoMetrics(
   }
 }
 
-/** Parameterized TTL-cached derive computing campaign uplift summary (State R7). */
+/** Parameterized TTL-cached derive computing campaign uplift summary. */
 export default defineDerive({
   reads: [
     'promo-campaign.headline',

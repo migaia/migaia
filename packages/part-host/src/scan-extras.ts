@@ -1,7 +1,6 @@
 /**
  * Extra scanner helpers for plugin hooks (`hooksDir`), declarative fragments (`fragmentsDir` /
- * `fragments/`), and plugin conflict recording (`framework/scan-extras.ts`, Wave 5 Core R10/R11 /
- * Parts R9).
+ * `fragments/`), and plugin conflict recording (`framework/scan-extras.ts`).
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'

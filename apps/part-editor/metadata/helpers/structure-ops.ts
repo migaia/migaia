@@ -1,14 +1,16 @@
 /**
- * Declared pure helper unit (`defineHelper`): immutable node structure operations
- * (move, duplicate, wrap-in-fragment, multi-select batch ops) and layer-extras patching
- * (`motion`, `hooks`, `form`, `when`, `template`, chain `when`).
+ * Declared pure helper unit (`defineHelper`): immutable node structure operations (move, duplicate,
+ * wrap-in-fragment, multi-select batch ops) and layer-extras patching (`motion`, `hooks`, `form`,
+ * `when`, `template`, chain `when`).
  */
 import { defineHelper } from '@migaia/part-host'
 import type { IChain, INode, INodePatch, IPage } from '../types.ts'
 import { chainOf, clone, collectIds, locate } from './tree.ts'
 
 /** Safely parses a JSON string into a tagged ok/error result. */
-export function safeParseJson(raw: string): { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly error: string } {
+export function safeParseJson(
+  raw: string
+): { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly error: string } {
   try {
     return { ok: true, value: JSON.parse(raw) }
   } catch (error) {
@@ -44,7 +46,10 @@ function cloneSubtreeWithFreshIds(node: INode, taken: Set<string>): INode {
   return copy
 }
 
-/** Applies Wave 6 layer-extras patches (`motion`, `hooks`, `form`, `when`, `template`, `chain-when`) to `node`. */
+/**
+ * Applies layer-extras patches (`motion`, `hooks`, `form`, `when`, `template`, `chain-when`) to
+ * `node`.
+ */
 export function applyNodeExtrasPatch(node: INode, patch: INodePatch): boolean {
   if (patch.op === 'motion') {
     if (patch.value === undefined) delete node.motion
@@ -85,10 +90,14 @@ export function applyNodeExtrasPatch(node: INode, patch: INodePatch): boolean {
 }
 
 /** Computes whether `nodeId` can move up or down among its parent's children. */
-export function getSiblingBounds(page: IPage, nodeId: string): { readonly canMoveUp: boolean; readonly canMoveDown: boolean } {
+export function getSiblingBounds(
+  page: IPage,
+  nodeId: string
+): { readonly canMoveUp: boolean; readonly canMoveDown: boolean } {
   /** Located target node and its parent. */
   const hit = locate(page.root, nodeId)
-  if (!hit?.parent || !Array.isArray(hit.parent.children)) return { canMoveUp: false, canMoveDown: false }
+  if (!hit?.parent || !Array.isArray(hit.parent.children))
+    return { canMoveUp: false, canMoveDown: false }
   /** Sibling index of `nodeId`. */
   const index = hit.parent.children.findIndex((c) => c.id === nodeId)
   if (index < 0) return { canMoveUp: false, canMoveDown: false }
@@ -117,7 +126,10 @@ export function applyMoveNode(page: IPage, nodeId: string, delta: -1 | 1): IPage
 }
 
 /** Duplicates `nodeId` right after itself inside its parent container with fresh descendant ids. */
-export function applyCopyNode(page: IPage, nodeId: string): { readonly page: IPage; readonly newId: string } | undefined {
+export function applyCopyNode(
+  page: IPage,
+  nodeId: string
+): { readonly page: IPage; readonly newId: string } | undefined {
   /** Deep-cloned draft page. */
   const next = clone(page)
   /** Located target node and its parent. */
@@ -157,12 +169,20 @@ export function applyWrapFragment(
   /** Newly created wrapper container id. */
   const wrapperId = nextUniqueId(`${nodeId}-wrap`, taken)
   /** Wrapper node enclosing `hit.node`. */
-  const wrapper: INode = { id: wrapperId, part: wrapperPart, props: { gap: '2' }, children: [hit.node] }
+  const wrapper: INode = {
+    id: wrapperId,
+    part: wrapperPart,
+    props: { gap: '2' },
+    children: [hit.node]
+  }
   hit.parent.children[idx] = wrapper
   return { page: next, wrapperId }
 }
 
-/** Runs a batch structure operation (`delete`, `duplicate`, `move-up`, `move-down`) across `nodeIds`. */
+/**
+ * Runs a batch structure operation (`delete`, `duplicate`, `move-up`, `move-down`) across
+ * `nodeIds`.
+ */
 export function applyBatchNodes(
   page: IPage,
   nodeIds: readonly string[],

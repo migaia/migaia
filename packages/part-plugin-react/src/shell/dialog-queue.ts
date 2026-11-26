@@ -1,7 +1,6 @@
 /**
- * Shell FIFO dialog queue (`plugins/shell/dialog-queue.ts`, `shell R6`): Ensures strictly one modal
- * dialog is active at a time and settles each `open()` Promise in FIFO order upon confirm or
- * cancel.
+ * Shell FIFO dialog queue (`plugins/shell/dialog-queue.ts`): Ensures strictly one modal dialog is
+ * active at a time and settles each `open` Promise in FIFO order upon confirm or cancel.
  */
 
 /** Dialog specification accepted by `DialogQueue.open`. */

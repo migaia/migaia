@@ -1,6 +1,6 @@
 /**
- * Preset generated file list and live content preview (`studio:preset-preview`, `D13`).
- * Displays every generated file rendered from the 9 versioned blocks and triggers `/__part/presets` save/reload.
+ * Preset generated file list and live content preview (`studio:preset-preview`). Displays every
+ * generated file rendered from the 9 versioned blocks and triggers `/__part/presets` save/reload.
  */
 import type { MouseEvent } from 'react'
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
@@ -20,7 +20,10 @@ type IPresetPreviewProps = {
 } & IRootProps
 
 /** Reads `data-preset-file` from the clicked tab button via 1-level event delegation. */
-function handleFileListClick(event: MouseEvent<HTMLDivElement>, onSelectFile?: (path: string) => void): void {
+function handleFileListClick(
+  event: MouseEvent<HTMLDivElement>,
+  onSelectFile?: (path: string) => void
+): void {
   if (!(event.target instanceof Element)) return
   /** Closest button carrying `data-preset-file`. */
   const target = event.target.closest('[data-preset-file]')
@@ -75,7 +78,9 @@ export function StudioPresetPreview(props: IPresetPreviewProps) {
 
       <CardContent className="flex min-h-0 flex-1 flex-col gap-2 px-3 py-0">
         {props.status ? (
-          <p className="rounded bg-muted px-2 py-1 font-mono text-[10px] text-muted-foreground">{props.status}</p>
+          <p className="rounded bg-muted px-2 py-1 font-mono text-[10px] text-muted-foreground">
+            {props.status}
+          </p>
         ) : null}
 
         <div

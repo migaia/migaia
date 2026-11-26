@@ -1,6 +1,6 @@
 /**
  * Domain types & catalog seed constants for the E-Commerce Admin mock API
- * (`framework/vite-mock-types.ts`, Wave 8).
+ * (`framework/vite-mock-types.ts`).
  */
 
 /** One variation axis definition on a product or category. */

@@ -1,8 +1,8 @@
 /**
  * List template layer emitter (`framework/react/emitters/template.ts`): Binds `node.template.rows`
  * and renders mapped children passing `{ item, itemIndex }`, supports row-level O(1) keyed
- * subscriptions (`template.rowSubscribe: true`, State R17), and combines cleanly with
- * `<VirtualList>` windowing (`node.template.virtual`, Browser R10).
+ * subscriptions (`template.rowSubscribe: true`), and combines cleanly with `<VirtualList>`
+ * windowing (`node.template.virtual`).
  */
 import type { IPageNode } from '@migaia/part-host'
 import {

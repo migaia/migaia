@@ -131,7 +131,7 @@ export function createReactTarget(extraEmitters: readonly ILayerEmitter[] = []):
   return {
     name: 'react',
     emit(project, graph, options) {
-      /** Project after applying any registered build-time enhancers (`beforeEmit`, Core R10/R11). */
+      /** Project after applying any registered build-time enhancers (`beforeEmit`). */
       let activeProject = project
       for (const enhancer of project.pluginRegistry.enhancers) {
         const next = enhancer.beforeEmit?.(activeProject, options)

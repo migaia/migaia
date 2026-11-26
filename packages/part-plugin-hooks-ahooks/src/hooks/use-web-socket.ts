@@ -1,7 +1,7 @@
 /**
- * Ahooks `useWebSocket` hook unit (`plugins/hooks-ahooks/hooks/use-web-socket.ts`, `parts R5` +
- * D5). Wraps `ahooks@3.11.0` `useWebSocket` in manual mode by default so headless tests never fail
- * on closed/unreachable sockets unless `enabled: true` is explicitly configured.
+ * Ahooks `useWebSocket` hook unit (`plugins/hooks-ahooks/hooks/use-web-socket.ts`). Wraps
+ * `ahooks@3.11.0` `useWebSocket` in manual mode by default so headless tests never fail on
+ * closed/unreachable sockets unless `enabled: true` is explicitly configured.
  */
 import { useWebSocket as useAhooksWebSocket } from 'ahooks'
 import { useCallback, useRef } from 'react'

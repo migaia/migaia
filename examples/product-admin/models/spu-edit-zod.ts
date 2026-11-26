@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { defineModel } from '@migaia/part-host'
 
-/** Zod v4 Standard Schema v1 validating Product Detail SPU metadata fields (D21). */
+/** Zod v4 Standard Schema v1 validating Product Detail SPU metadata fields. */
 export const spuEditZodSchema = z.object({
   name: z.string().trim().min(2, 'Product title must be at least 2 characters'),
   sku: z.string().trim().min(3, 'SPU code must be at least 3 characters'),
@@ -28,7 +28,7 @@ export function parseSpuPrice(raw: string): number {
   return Number.isFinite(parsed) ? Math.round(parsed * 100) / 100 : 0
 }
 
-/** SPU edit model with Zod Standard Schema and `format`/`parse` price transforms (State R17/R18). */
+/** SPU edit model with Zod Standard Schema and `format`/`parse` price transforms. */
 export default defineModel({
   schema: 'spuEditZodSchema',
   standardSchema: true,

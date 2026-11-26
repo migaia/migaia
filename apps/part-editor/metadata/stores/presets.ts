@@ -1,6 +1,6 @@
 /**
- * Presets store: holds the local preset catalog, active editable `IPresetSpec`,
- * selected block/file preview cursor, live rendered files, and save feedback (`D13`).
+ * Presets store: holds the local preset catalog, active editable `IPresetSpec`, selected block/file
+ * preview cursor, live rendered files, and save feedback.
  */
 import { defineStore } from '@migaia/part-host'
 import { DEFAULT_ECOMMERCE_PRESET, renderPresetFilesClient } from '../helpers/preset-ops.ts'

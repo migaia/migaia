@@ -1,7 +1,7 @@
 /**
- * `form-mini` adapters to the engine-neutral form handles (`plugins/form-mini/scope.ts`, D21 /
- * D22). Generated metadata nodes call these with the `FormScopeContext` ref published by a
- * `node.form` whose `engine` is `form-mini`; `current` is the `IMiniForm`.
+ * `form-mini` adapters to the engine-neutral form handles (`plugins/form-mini/scope.ts`). Generated
+ * metadata nodes call these with the `FormScopeContext` ref published by a `node.form` whose
+ * `engine` is `form-mini`; `current` is the `IMiniForm`.
  */
 import { useEffect } from 'react'
 import {

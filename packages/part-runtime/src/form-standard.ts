@@ -1,7 +1,7 @@
 /**
- * Standard Schema v1 validation & D22 dynamic form accessibility helpers
- * (`framework/core/form-standard.ts`, State R18/R19). Zero external validation library imports:
- * duck-types the `'~standard'` spec directly.
+ * Standard Schema v1 validation dynamic form accessibility helpers
+ * (`framework/core/form-standard.ts`). Zero external validation library imports: duck-types the
+ * `'~standard'` spec directly.
  */
 import type { IModelConfig, IModelFieldSpec } from './types.ts'
 
@@ -16,10 +16,10 @@ export type IFormValidator = (
   values: Readonly<Record<string, unknown>>
 ) => Readonly<Record<string, string>> | undefined
 
-/** Formats a typed model field value into a display string (State R17). */
+/** Formats a typed model field value into a display string. */
 export type IFieldFormatter = (value: unknown) => string
 
-/** Parses a raw user input string back into a typed model field value (State R17). */
+/** Parses a raw user input string back into a typed model field value. */
 export type IFieldParser = (raw: string) => unknown
 
 /** Reactive snapshot exposed by `FormRuntime` and `useFormModel`. */
@@ -35,10 +35,7 @@ export type IFormSnapshot<
   readonly submitted: boolean
 }
 
-/**
- * Isolated per-field reactive snapshot returned by `FormRuntime.getFieldSnapshot` / `useFormField`
- * (D21).
- */
+/** Isolated per-field reactive snapshot returned by `FormRuntime.getFieldSnapshot` / `useFormField`. */
 export type IFormFieldSnapshot<V = unknown> = {
   readonly field: string
   readonly value: V
@@ -103,21 +100,21 @@ export type IStandardValidationOutcome<T = unknown> = {
   readonly errors: Readonly<Record<string, string>>
 }
 
-/** Derived ARIA attributes for a form field control (D22 / State R19). */
+/** Derived ARIA attributes for a form field control. */
 export type IFieldAriaProps = {
   readonly 'aria-invalid'?: true
   readonly 'aria-describedby'?: string
   readonly 'aria-required'?: true
 }
 
-/** Live-region validation summary announced on failed form submit (D22 / State R19). */
+/** Live-region validation summary announced on failed form submit. */
 export type IFormErrorSummary = {
   readonly count: number
   readonly message: string
   readonly fields: readonly string[]
 }
 
-/** Confirm/submit button linkage state derived from form snapshot (D22 / State R19). */
+/** Confirm/submit button linkage state derived from form snapshot. */
 export type ISubmitControlState = {
   readonly canSubmit: boolean
   readonly disabledReason?: string

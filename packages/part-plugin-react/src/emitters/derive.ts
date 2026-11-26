@@ -1,6 +1,6 @@
 /**
- * Derive wiring emitter (`framework/react/emitters/derive.ts`, State R7): Emits `useDerive_*` hooks
- * using hoisted module-level selectors, field-level subscriptions (supporting built-in, external
+ * Derive wiring emitter (`framework/react/emitters/derive.ts`): Emits `useDerive_*` hooks using
+ * hoisted module-level selectors, field-level subscriptions (supporting built-in, external
  * `source`, and plugin `emit` stores), optional `cache` (`key`/`ttl`), async derives with
  * `AbortController`, and parameterized bindings.
  */

@@ -1,6 +1,6 @@
 /**
  * Plugin conflict, model Standard Schema, form engine, and fragment slot contract checker
- * (`framework/check-fragments.ts`, D21/D22 & Wave 5 Core R10/R11/R15/Parts R9).
+ * (`framework/check-fragments.ts`).
  */
 import type { IFinding } from './check.ts'
 import { HostErrorCode } from './error-code.ts'
@@ -76,7 +76,7 @@ function findExportedInitializer(
 }
 
 /**
- * Validates `defineModel({ schema?, standardSchema?, adapter? })` (D21 / State R18):
+ * Validates `defineModel({ schema?, standardSchema?, adapter? })`:
  *
  * - Unknown `adapter` fails with `UNKNOWN_PLUGIN_EXTENSION`;
  * - Missing `schema` export or plain literal schema lacking `'~standard'` without an adapter fails

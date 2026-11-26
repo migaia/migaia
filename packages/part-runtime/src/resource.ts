@@ -191,7 +191,7 @@ export class ResourceRead<T> {
   readonly #listeners = new Set<() => void>()
   /** Underlying async loader bound to this resource read. */
   readonly #load: (ctx: IResourceOpContext) => Promise<T>
-  /** Optional pagination controller attached to paginated resources (State R16). */
+  /** Optional pagination controller attached to paginated resources. */
   readonly #pagination: PaginationController | undefined
   /** Last observed `(index, size)` tuple preventing redundant refetches on `setTotal`. */
   #lastPageKey: string | undefined
@@ -226,12 +226,12 @@ export class ResourceRead<T> {
   /** Returns the current resource snapshot. */
   get = (): ISnapshot<T> => this.#snapshot
 
-  /** Updates the 1-based page index on a paginated resource read (State R16). */
+  /** Updates the 1-based page index on a paginated resource read. */
   setPage(index: number): void {
     this.#pagination?.setPage(index)
   }
 
-  /** Updates the page size (resetting page index to `1`) on a paginated resource read (State R16). */
+  /** Updates the page size (resetting page index to `1`) on a paginated resource read. */
   setPageSize(size: number): void {
     this.#pagination?.setPageSize(size)
   }
@@ -446,7 +446,7 @@ export function callWriteOp<A, R>(
   return (fn as unknown as (input: A, opCtx: IResourceOpContext) => Promise<R>)(args, ctx)
 }
 
-/** Tag -> set of `ResourceRead` instances tagged for cross-resource invalidation (State R8). */
+/** Tag -> set of `ResourceRead` instances tagged for cross-resource invalidation. */
 const resourceTagIndex = new Map<string, Set<ResourceRead<unknown>>>()
 
 /** Listener notified whenever `invalidateResourceTags` runs (for query-engine plugins). */

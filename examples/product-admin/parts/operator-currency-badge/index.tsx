@@ -21,7 +21,7 @@ export default definePart({
 })
 
 /**
- * D11 context badge displaying currency (or custom context field) alongside an isolated per-mount
+ * Context badge displaying currency (or custom context field) alongside an isolated per-mount
  * render counter.
  */
 export function OperatorCurrencyBadge(props: IOperatorCurrencyBadgeProps) {

@@ -1,5 +1,5 @@
 /**
- * Ahooks `useThrottle` hook unit (`plugins/hooks-ahooks/hooks/use-throttle.ts`, `parts R5`). Wraps
+ * Ahooks `useThrottle` hook unit (`plugins/hooks-ahooks/hooks/use-throttle.ts`). Wraps
  * `ahooks@3.11.0` `useThrottle` returning `{ value }` and bypassing delay when `enabled ===
  * false`.
  */

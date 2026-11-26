@@ -1,5 +1,5 @@
 /**
- * Dev-only realistic E-Commerce Admin mock API (`framework/vite-mock-admin.ts`, Wave 8): Serves
+ * Dev-only realistic E-Commerce Admin mock API (`framework/vite-mock-admin.ts`): Serves
  * `/__api/admin/*` endpoints backed by an in-memory 2,000-product / 1,000-SKU dataset.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'

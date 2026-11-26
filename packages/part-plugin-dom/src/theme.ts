@@ -1,6 +1,6 @@
 /**
- * Runtime `theme` Feature (`framework/browser/theme.ts`, Browser R4): Manages named theme
- * definitions, sets `document.documentElement.dataset.theme`, and maintains exactly ONE `<style
+ * Runtime `theme` Feature (`framework/browser/theme.ts`): Manages named theme definitions, sets
+ * `document.documentElement.dataset.theme`, and maintains exactly ONE `<style
  * data-partom-theme-id="partom-theme">` element updated in place without ever injecting duplicate
  * stylesheets.
  */

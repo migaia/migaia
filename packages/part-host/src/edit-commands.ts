@@ -1,7 +1,7 @@
 /**
- * Shared deterministic edit command engine (`framework/edit-commands.ts`, Wave 6 Editor R9): Used
- * identically by CLI (`partom edit`), MCP (`edit_node` / `edit_unit_config`), and Studio dev server
- * (`POST /__part/edit`).
+ * Shared deterministic edit command engine (`framework/edit-commands.ts`): Used identically by CLI
+ * (`partom edit`), MCP (`edit_node` / `edit_unit_config`), and Studio dev server (`POST
+ * /__part/edit`).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

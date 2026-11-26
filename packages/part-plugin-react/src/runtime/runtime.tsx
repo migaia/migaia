@@ -108,7 +108,7 @@ function shallowRecordChanged(
 
 /**
  * Syncs a context-backing `Store` from one or more underlying stores without re-rendering the
- * providing node component (D11 / State R14).
+ * providing node component.
  */
 export function useSyncContextStore<T extends Readonly<Record<string, unknown>>>(
   target: Store<T>,
@@ -196,7 +196,7 @@ function settleAsyncDerive<T>(
   setSnapshot(result)
 }
 
-/** Optional cache handle passed to `useAsyncDerive` (State R7). */
+/** Optional cache handle passed to `useAsyncDerive`. */
 export type IAsyncDeriveCacheArg<T> = {
   readonly store: DeriveCache<T>
   readonly key: string
@@ -205,7 +205,7 @@ export type IAsyncDeriveCacheArg<T> = {
 
 /**
  * Evaluates an async derive with `AbortController` cancellation on superseded runs or unmount, plus
- * optional TTL cache lookup (State R7).
+ * optional TTL cache lookup.
  */
 export function useAsyncDerive<T>(
   compute: (signal: AbortSignal) => Promise<T>,
@@ -234,10 +234,7 @@ export function useAsyncDerive<T>(
   return snapshot
 }
 
-/**
- * Return value of `useFormModel` exposing snapshot fields and bound `FormRuntime` controls (State
- * R10/R17).
- */
+/** Return value of `useFormModel` exposing snapshot fields and bound `FormRuntime` controls. */
 export type IUseFormModelResult<T extends Readonly<Record<string, unknown>>> = IFormSnapshot<T> & {
   readonly runtime: FormRuntime<T>
   readonly setValue: <K extends keyof T & string>(field: K, value: T[K]) => void
@@ -250,7 +247,7 @@ export type IUseFormModelResult<T extends Readonly<Record<string, unknown>>> = I
 
 /**
  * React hook owning a `FormRuntime` for a `defineModel` schema, with optional dirty-state
- * `beforeunload` leave prompt (State R10/R17).
+ * `beforeunload` leave prompt.
  */
 export function useFormModel<T extends Readonly<Record<string, unknown>> = Record<string, unknown>>(
   modelId: string,
@@ -392,7 +389,7 @@ class CanvasController {
 }
 
 /**
- * Shared canvas hook (`part-plugin-graphics` R1 equivalent): DPR sizing + ResizeObserver + optional
+ * Shared canvas hook (`part-plugin-graphics` equivalent): DPR sizing + ResizeObserver + optional
  * rAF loop.
  */
 export function useCanvas(

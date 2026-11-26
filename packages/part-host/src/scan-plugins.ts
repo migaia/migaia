@@ -171,9 +171,8 @@ export function resolvePluginDir(projectRoot: string, entry: string): string {
 }
 
 /**
- * Loader used for plugin entry modules. Native `import()` caches forever, so the dev server swaps
- * in Vite's `ssrLoadModule`, whose module graph invalidates edited plugin files and their importers
- * (core R7).
+ * Loader used for plugin entry modules. Native `import` caches forever, so the dev server swaps in
+ * Vite's `ssrLoadModule`, whose module graph invalidates edited plugin files and their importers.
  */
 let pluginModuleLoader: (entryPath: string) => Promise<Record<string, unknown>> = (entryPath) =>
   import(pathToFileURL(entryPath).href) as Promise<Record<string, unknown>>

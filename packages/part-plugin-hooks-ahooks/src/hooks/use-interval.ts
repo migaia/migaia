@@ -1,5 +1,5 @@
 /**
- * Ahooks `useInterval` hook unit (`plugins/hooks-ahooks/hooks/use-interval.ts`, `parts R5`). Wraps
+ * Ahooks `useInterval` hook unit (`plugins/hooks-ahooks/hooks/use-interval.ts`). Wraps
  * `ahooks@3.11.0` `useInterval`, returning `{ ticks, running }` and pausing when `enabled ===
  * false`.
  */

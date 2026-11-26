@@ -1,8 +1,7 @@
 /**
- * Root Shell Dialog Host Provider (`plugins/shell/dialog-host-provider.tsx`, Shell R3 & R6):
- * Automatically wraps `<App />` via `plugins/shell/plugin.ts`, rendering the active FIFO modal
- * dialog from `dialogQueue` with Escape-to-cancel and shadcn styling configurable via
- * `part.config.ts`.
+ * Root Shell Dialog Host Provider (`plugins/shell/dialog-host-provider.tsx`): Automatically wraps
+ * `<App />` via `plugins/shell/plugin.ts`, rendering the active FIFO modal dialog from
+ * `dialogQueue` with Escape-to-cancel and shadcn styling configurable via `part.config.ts`.
  */
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { registerDialogSink, type IAppDialogRequest } from '@migaia/part-runtime/shell'

@@ -1,7 +1,7 @@
 /**
- * Pure deterministic page-tree mutation operations (`framework/edit-tree.ts`, Wave 6 Editor R9):
- * Shared by CLI `partom edit`, MCP `edit_node`, and Studio `POST /__part/edit`. Operates on cloned
- * mutable page trees with O(n) single-pass traversal and coded errors.
+ * Pure deterministic page-tree mutation operations (`framework/edit-tree.ts`): Shared by CLI
+ * `partom edit`, MCP `edit_node`, and Studio `POST /__part/edit`. Operates on cloned mutable page
+ * trees with O(n) single-pass traversal and coded errors.
  */
 import { createHostError, HostErrorCode } from './error-code.ts'
 import type { IPage } from './scan.ts'

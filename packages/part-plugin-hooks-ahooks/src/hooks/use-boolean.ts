@@ -1,5 +1,5 @@
 /**
- * Ahooks `useBoolean` hook unit (`plugins/hooks-ahooks/hooks/use-boolean.ts`, `parts R5`). Wraps
+ * Ahooks `useBoolean` hook unit (`plugins/hooks-ahooks/hooks/use-boolean.ts`). Wraps
  * `ahooks@3.11.0` `useBoolean` with bindable `value` and callable boolean actions.
  */
 import { useBoolean as useAhooksBoolean } from 'ahooks'

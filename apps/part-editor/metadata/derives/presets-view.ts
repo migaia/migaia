@@ -1,6 +1,6 @@
 /**
- * Presets page projection (`D13`): maps `stores/presets.ts` into Select options,
- * active preset spec, rendered preview files, and status text for `/studio/presets`.
+ * Presets page projection: maps `stores/presets.ts` into Select options, active preset spec,
+ * rendered preview files, and status text for `/studio/presets`.
  */
 import { defineDerive } from '@migaia/part-host'
 import type { IPresetsState } from '../stores/presets.ts'

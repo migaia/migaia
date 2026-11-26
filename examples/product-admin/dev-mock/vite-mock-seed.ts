@@ -1,5 +1,5 @@
 /**
- * Realistic in-memory e-commerce seed builders (`framework/vite-mock-seed.ts`, Wave 8): Seeds 2,000
+ * Realistic in-memory e-commerce seed builders (`framework/vite-mock-seed.ts`): Seeds 2,000
  * products, flagship `prod-1001` with 10x10x10 = 1,000 SKUs, hierarchical categories, locked +
  * regular fulfillment orders, shipping carriers, and dashboard analytics time series.
  */

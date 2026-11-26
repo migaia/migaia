@@ -1,6 +1,6 @@
 /**
- * React `useTransition` built-in hook unit (`plugins/hooks-react/hooks/transition.ts`, HK41–HK69).
- * Exposes pending state and a `start` action callable from event chains.
+ * React `useTransition` built-in hook unit (`plugins/hooks-react/hooks/transition.ts`). Exposes
+ * pending state and a `start` action callable from event chains.
  */
 import { useCallback, useRef, useTransition } from 'react'
 import { defineHook } from '@migaia/part-host'

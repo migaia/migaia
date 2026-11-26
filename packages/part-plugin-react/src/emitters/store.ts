@@ -1,7 +1,7 @@
 /**
  * Store wiring emitter (`framework/react/emitters/store.ts`): Emits all 4 built-in store scopes
- * (`app`, `page`, `section`, `part`), reducer/actions options (State R3), direct external `source`
- * stores, and pluggable `IStoreEmitter` plugins (`emit`).
+ * (`app`, `page`, `section`, `part`), reducer/actions options, direct external `source` stores, and
+ * pluggable `IStoreEmitter` plugins (`emit`).
  */
 import type { IProject, IUnit } from '@migaia/part-host'
 import { ident, RUNTIME_CORE, spec, storeEmitterOf, type Imports } from '../layer-emitter.ts'

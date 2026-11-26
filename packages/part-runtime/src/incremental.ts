@@ -1,5 +1,5 @@
 /**
- * Incremental derive runtime & chunked scheduler (`framework/core/incremental.ts`, State R17):
+ * Incremental derive runtime & chunked scheduler (`framework/core/incremental.ts`):
  *
  * - `IncrementalDeriveRunner` tracks previous inputs & result and passes `(inputs, prevResult,
  *   changedKeys)` so incremental derives update only affected items while preserving `===` object

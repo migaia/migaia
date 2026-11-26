@@ -1,6 +1,6 @@
 /**
  * Preset specification validator, loader, and deterministic 9-block file renderer
- * (`framework/presets/blocks.ts`, Wave 7 D13 / Delivery R13).
+ * (`framework/presets/blocks.ts`).
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'

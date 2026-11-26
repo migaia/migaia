@@ -246,7 +246,7 @@ export function orderedUnits(project: IProject): readonly IUnit[] {
 
 /**
  * Emits `FormRuntime` factory bindings and `modelOptions_*` for `models/<id>.ts` units into
- * `wiring.ts` (State R10/R17/R18).
+ * `wiring.ts`.
  */
 function emitWiringModels(
   project: IProject,
@@ -313,7 +313,7 @@ function emitWiringModels(
 }
 
 /**
- * Emits D12 application error raisers (`raise_<id>`) and the merged `raiseAppError` helper into
+ * Emits application error raisers (`raise_<id>`) and the merged `raiseAppError` helper into
  * `wiring.ts`.
  */
 function emitWiringErrors(
@@ -330,7 +330,7 @@ function emitWiringErrors(
   const mergedEntries: string[] = []
   if (errorUnits.length > 0) {
     imports.add(coreRuntime, 'createErrorRaiser')
-    body.push('', '// application error codes (D12)')
+    body.push('', '// application error codes ')
     for (const u of errorUnits) {
       if (u.config.kind !== 'errors') continue
       const eid = ident(u.id)

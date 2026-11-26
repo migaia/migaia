@@ -12,7 +12,7 @@ export const errorMessages = {
   }
 } as const
 
-/** Message catalog unit registering the `errors` i18n namespace for D12 application errors. */
+/** Message catalog unit registering the `errors` i18n namespace for application errors. */
 export default defineMessages({
   defaultLocale: 'en',
   catalogs: 'errorMessages'

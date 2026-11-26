@@ -1,7 +1,7 @@
 /**
- * Pagination controller and snapshot contracts (`framework/core/pagination.ts`, State R16): Manages
- * `{ index, size, total }` state with automatic `page.index = 1` resets whenever any watched store
- * field in `resetPageOn` changes.
+ * Pagination controller and snapshot contracts (`framework/core/pagination.ts`): Manages `{ index,
+ * size, total }` state with automatic `page.index = 1` resets whenever any watched store field in
+ * `resetPageOn` changes.
  */
 
 /** Page metadata carried by `IPageSnapshot` and `PaginationController`. */
@@ -11,7 +11,7 @@ export type IPageInfo = {
   readonly total: number
 }
 
-/** Standard paginated list payload returned by paginated resource reads (State R16). */
+/** Standard paginated list payload returned by paginated resource reads. */
 export type IPageSnapshot<T = unknown> = {
   readonly items: readonly T[]
   readonly page: IPageInfo

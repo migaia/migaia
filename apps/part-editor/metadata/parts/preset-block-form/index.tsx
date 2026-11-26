@@ -1,7 +1,7 @@
 /**
- * Preset block editor form (`studio:preset-block-form`, `D13`):
- * renders one editable `PresetBlockCard` per block across all 9 versioned blocks
- * (`shadcn`, `tailwind`, `vite`, `tsconfig`, `oxc`, `packageManager`, `packageJson`, `git`, `partConfig`).
+ * Preset block editor form (`studio:preset-block-form`): renders one editable `PresetBlockCard` per
+ * block across all 9 versioned blocks (`shadcn`, `tailwind`, `vite`, `tsconfig`, `oxc`,
+ * `packageManager`, `packageJson`, `git`, `partConfig`).
  */
 import { useEffect, useState } from 'react'
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
@@ -41,7 +41,12 @@ export function StudioPresetBlockForm(props: IPresetBlockFormProps) {
   if (!preset) return null
 
   return (
-    <div {...(props.attrs as object)} style={props.style} data-testid="preset-block-form" className="flex flex-col gap-3">
+    <div
+      {...(props.attrs as object)}
+      style={props.style}
+      data-testid="preset-block-form"
+      className="flex flex-col gap-3"
+    >
       <div className="flex items-center gap-2 rounded-md border border-border bg-card p-2.5">
         <Input
           value={name}

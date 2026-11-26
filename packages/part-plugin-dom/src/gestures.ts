@@ -1,5 +1,5 @@
 /**
- * Browser gesture & modifier controllers (`framework/browser/gestures.ts`, Browser R1): Implements
+ * Browser gesture & modifier controllers (`framework/browser/gestures.ts`): Implements
  * `OutsideClickWatcher`, `LongpressController`, `SwipeController`, `DragController`,
  * `matchesExactModifiers`, and `exactFilter` with zero nested callbacks and explicit `#` state.
  */

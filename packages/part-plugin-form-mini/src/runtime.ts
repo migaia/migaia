@@ -1,7 +1,7 @@
 /**
- * Zero-dependency 3rd form engine React hooks (`plugins/form-mini/runtime.ts`, D21 State R18 + D22
- * State R19). Re-exports `createMiniForm` and Standard Schema v1 helpers alongside `useMiniForm`,
- * `useMiniFormField` (1-field re-render isolation), and `useMiniFormState`.
+ * Zero-dependency 3rd form engine React hooks (`plugins/form-mini/runtime.ts`). Re-exports
+ * `createMiniForm` and Standard Schema v1 helpers alongside `useMiniForm`, `useMiniFormField`
+ * (1-field re-render isolation), and `useMiniFormState`.
  */
 import { useEffect, useId, useRef, useSyncExternalStore } from 'react'
 import { createMiniForm } from './engine.ts'

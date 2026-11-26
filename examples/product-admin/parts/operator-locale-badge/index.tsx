@@ -20,7 +20,7 @@ export default definePart({
   events: []
 })
 
-/** D11 context badge displaying locale alongside an isolated per-mount render counter. */
+/** Context badge displaying locale alongside an isolated per-mount render counter. */
 export function OperatorLocaleBadge(props: IOperatorLocaleBadgeProps) {
   /** Per-mount render counter tracking locale-specific re-renders. */
   const rendersRef = useRef(0)

@@ -1,7 +1,7 @@
 /**
- * Root Shell Error Outlet Provider (`plugins/shell/error-outlet-provider.tsx`, Shell R3 & R4):
- * Automatically wraps `<App />` via `plugins/shell/plugin.ts`, subscribes to `onRuntimeError`, and
- * renders deduplicated runtime/boundary errors as a configurable banner or toast overlay.
+ * Root Shell Error Outlet Provider (`plugins/shell/error-outlet-provider.tsx`): Automatically wraps
+ * `<App />` via `plugins/shell/plugin.ts`, subscribes to `onRuntimeError`, and renders deduplicated
+ * runtime/boundary errors as a configurable banner or toast overlay.
  */
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { onRuntimeError } from '@migaia/part-runtime'

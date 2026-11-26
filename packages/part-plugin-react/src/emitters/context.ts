@@ -1,5 +1,5 @@
 /**
- * Pluggable Context emitter (`framework/react/emitters/context.ts`, D11 / State R14):
+ * Pluggable Context emitter (`framework/react/emitters/context.ts`):
  *
  * - Default store-backed implementation: the providing node holds a `Store` synced from backing
  *   stores via `useSyncContextStore`; each consumer subscribes ONLY to the specific field it reads

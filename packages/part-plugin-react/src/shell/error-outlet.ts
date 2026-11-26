@@ -1,7 +1,7 @@
 /**
- * Shell error outlet controller (`plugins/shell/error-outlet.ts`, `shell R4`): Classifies error
- * severity, deduplicates identical `(code, message)` pairs within a rolling window, rate-limits
- * bursts with `droppedCount` tracking, and publishes immutable snapshots for React.
+ * Shell error outlet controller (`plugins/shell/error-outlet.ts`): Classifies error severity,
+ * deduplicates identical `(code, message)` pairs within a rolling window, rate-limits bursts with
+ * `droppedCount` tracking, and publishes immutable snapshots for React.
  */
 
 /** Canonical severity levels assigned to errors pushed into `ErrorOutletController`. */
@@ -242,7 +242,7 @@ export class ErrorOutletController {
     return entry
   }
 
-  /** Alias for `push(error)` supporting the Shell R4 `report(...)` contract. */
+  /** Alias for `push(error)` supporting the `report(...)` contract. */
   report = (error: unknown): IErrorOutletEntry | undefined => this.push(error)
 
   /** Removes a single error entry by `id`; returns `true` when an entry was removed. */

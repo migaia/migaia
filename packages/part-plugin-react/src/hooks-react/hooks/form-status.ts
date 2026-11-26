@@ -1,6 +1,6 @@
 /**
- * React `useFormStatus` built-in hook unit (`plugins/hooks-react/hooks/form-status.ts`, HK41–HK69).
- * Reads submission status from the nearest ancestor `<form>` via `react-dom`.
+ * React `useFormStatus` built-in hook unit (`plugins/hooks-react/hooks/form-status.ts`). Reads
+ * submission status from the nearest ancestor `<form>` via `react-dom`.
  */
 import { useFormStatus } from 'react-dom'
 import { defineHook } from '@migaia/part-host'

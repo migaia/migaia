@@ -1,9 +1,8 @@
 /**
- * Model-backed form runtime (`framework/core/form.ts`, State R10/R17/R18/R19): Evaluates
- * `defineModel` field rules, optional Standard Schema v1 (`~standard`), `format`/`parse`, isolated
- * per-field subscriptions (`subscribeField`), dependent field re-validation,
- * `when`/discriminated-union branch field registration & unregistration, ARIA helpers, and leave
- * prompts.
+ * Model-backed form runtime (`framework/core/form.ts`): Evaluates `defineModel` field rules,
+ * optional Standard Schema v1 (`~standard`), `format`/`parse`, isolated per-field subscriptions
+ * (`subscribeField`), dependent field re-validation, `when`/discriminated-union branch field
+ * registration & unregistration, ARIA helpers, and leave prompts.
  */
 import type { IModelConfig } from './types.ts'
 import { CoreErrorCode, createCoreError } from './error-code.ts'
@@ -35,7 +34,7 @@ import { coreErrorText } from './text.ts'
 
 export * from './form-standard.ts'
 
-/** Stateful form controller with per-field subscriptions, Standard Schema, and D22 dynamic branches. */
+/** Stateful form controller with per-field subscriptions, Standard Schema, dynamic branches. */
 export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<string, unknown>> {
   /** Owning model unit identifier for diagnostics and coded errors. */
   readonly #modelId: string
@@ -70,7 +69,7 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
   readonly #unregistered = new Set<string>()
   /** Whole-form subscribers notified on any snapshot change. */
   readonly #listeners = new Set<() => void>()
-  /** Isolated per-field subscribers (`field -> listeners`, D21). */
+  /** Isolated per-field subscribers (`field -> listeners`). */
   readonly #fieldListeners = new Map<string, Set<() => void>>()
   /** Cached per-field snapshots for referential stability in `useSyncExternalStore`. */
   readonly #fieldSnapshots = new Map<string, IFormFieldSnapshot<unknown>>()
@@ -140,12 +139,12 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
     )
   }
 
-  /** Returns a live-region validation error count summary (D22). */
+  /** Returns a live-region validation error count summary. */
   getErrorSummary(): IFormErrorSummary {
     return buildErrorSummary(this.#snapshot.errors)
   }
 
-  /** Returns confirm/submit button enablement and `disabledReason` (D22). */
+  /** Returns confirm/submit button enablement and `disabledReason`. */
   getSubmitControl(): ISubmitControlState {
     return buildSubmitControlState(this.#snapshot)
   }
@@ -386,7 +385,7 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
     })
   }
 
-  /** Returns a referentially stable snapshot for one field (used by `useFormField`, D21). */
+  /** Returns a referentially stable snapshot for one field (used by `useFormField`). */
   getFieldSnapshot<K extends keyof T & string>(field: K): IFormFieldSnapshot<T[K]> {
     const cached = this.#fieldSnapshots.get(field)
     if (cached !== undefined) return cached as IFormFieldSnapshot<T[K]>
@@ -395,7 +394,7 @@ export class FormRuntime<T extends Readonly<Record<string, unknown>> = Record<st
     return snap as IFormFieldSnapshot<T[K]>
   }
 
-  /** Subscribes a listener exclusively to changes affecting `field` (O(1) per-field isolation, D21). */
+  /** Subscribes a listener exclusively to changes affecting `field` (O(1) per-field isolation). */
   subscribeField(field: string, listener: () => void): () => void {
     let bucket = this.#fieldListeners.get(field)
     if (bucket === undefined) {

@@ -1,5 +1,5 @@
 /**
- * Generation-time ARIA IDREF checker (`framework/check-aria.ts`, Browser R3): Implements rule
+ * Generation-time ARIA IDREF checker (`framework/check-aria.ts`): Implements rule
  * `aria.idref-exists` (`HostErrorCode.ARIA_IDREF_MISSING`), verifying that every literal
  * `aria.labelledby` / `aria.describedby` / `aria.controls` and `behavior.labelledBy` /
  * `behavior.describedBy` / `behavior.controls` references a node `id` (or `props.id`) existing on

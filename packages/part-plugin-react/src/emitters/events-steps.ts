@@ -1,8 +1,7 @@
 /**
  * Extended event-chain step emitters (`framework/react/emitters/events-steps.ts`): Emits `download`
- * (Browser R11), `all` parallel step groups (Core R15), and `transaction` multi-store atomic blocks
- * (State R15). Extracted from `events-control.ts` to keep every file well below the 300 code-line
- * ceiling.
+ * , `all` parallel step groups, and `transaction` multi-store atomic blocks . Extracted from
+ * `events-control.ts` to keep every file well below the 300 code-line ceiling.
  */
 import type { IStep } from '@migaia/part-host'
 import { ensureStoreVar, ident, storeScopeOf } from '../layer-emitter.ts'
@@ -27,7 +26,7 @@ export type IEmitStepListFn = (
   scope: IStepScopeVars
 ) => string[]
 
-/** Emits a `download` step targeting `downloadFeature.start(...)` (Browser R11). */
+/** Emits a `download` step targeting `downloadFeature.start(...)`. */
 export function emitDownloadStep(
   ectx: IEventsEmitCtx,
   step: Extract<IStep, { readonly download: unknown }>,
@@ -76,7 +75,7 @@ export function emitDownloadStep(
   }
 }
 
-/** Emits an `all` parallel step group (`await Promise.all([...])`, Core R15). */
+/** Emits an `all` parallel step group (`await Promise.all([...])`). */
 export function emitAllStep(
   ectx: IEventsEmitCtx,
   step: Extract<IStep, { readonly all: readonly IStep[] }>,
@@ -96,10 +95,7 @@ export function emitAllStep(
   }
 }
 
-/**
- * Emits a multi-store `transaction` step (`await runTransaction([...], async () => { ... })`, State
- * R15).
- */
+/** Emits a multi-store `transaction` step (`await runTransaction([...], async => {... })`). */
 export function emitTransactionStep(
   ectx: IEventsEmitCtx,
   step: Extract<

@@ -1,7 +1,7 @@
 /**
- * Browser file download Feature (`framework/browser/download.ts`, Browser R11): Supports
- * downloading from a `Blob`, raw string/CSV/byte data, a URL via the active `http` Feature (with `{
- * loaded, total, percent }` progress reporting), or an async resource call. Triggers a browser `<a
+ * Browser file download Feature (`framework/browser/download.ts`): Supports downloading from a
+ * `Blob`, raw string/CSV/byte data, a URL via the active `http` Feature (with `{ loaded, total,
+ * percent }` progress reporting), or an async resource call. Triggers a browser `<a
  * download={filename}>` object URL download, revokes the object URL, and records
  * `window.__partomLastDownload` for headless verification.
  */

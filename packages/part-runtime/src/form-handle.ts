@@ -1,8 +1,8 @@
 /**
- * Engine-neutral form handle contracts (`framework/core/form-handle.ts`, D21 / D22). Every form
- * engine (built-in `FormRuntime`, `form-rhf`, `form-mini`) adapts its native field and form state
- * to these shapes so page metadata (`node.field`, `{ $field }`, `{ $form }`, `{ submitForm: true
- * }`) binds the same way whichever engine a `node.form` selects.
+ * Engine-neutral form handle contracts (`framework/core/form-handle.ts`). Every form engine
+ * (built-in `FormRuntime`, `form-rhf`, `form-mini`) adapts its native field and form state to these
+ * shapes so page metadata (`node.field`, `{ $field }`, `{ $form }`, `{ submitForm: true }`) binds
+ * the same way whichever engine a `node.form` selects.
  */
 
 /** Uniform per-field state and handlers exposed to a metadata `field` node. */

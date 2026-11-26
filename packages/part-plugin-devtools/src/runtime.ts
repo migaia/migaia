@@ -1,7 +1,7 @@
 /**
- * Dev-only Partom Devtools runtime controller (`plugins/devtools/runtime.ts`, `parts R6`). Stores
- * bounded O(1) ring-buffered event-chain traces, per-node binding metadata, and live store state
- * inspectors, exposing `devtoolsController` and `window.__partomDevtools`.
+ * Dev-only Partom Devtools runtime controller (`plugins/devtools/runtime.ts`). Stores bounded O(1)
+ * ring-buffered event-chain traces, per-node binding metadata, and live store state inspectors,
+ * exposing `devtoolsController` and `window.__partomDevtools`.
  */
 
 /** Input payload passed to `DevtoolsController.recordChainEvent`. */

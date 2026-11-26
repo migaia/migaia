@@ -1,6 +1,6 @@
 /**
  * CLI command entrypoints for `partom pull`, `partom push`, `partom doctor`, `partom publish`,
- * `partom promote`, and `partom rollback` (`codegen-delivery.sdd.md` R2, R7).
+ * `partom promote`, and `partom rollback` (`codegen-delivery.sdd.md`).
  */
 import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
 import { ExitCode, flag, type IArgs } from '../args.ts'

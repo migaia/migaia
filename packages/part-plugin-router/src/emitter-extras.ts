@@ -180,8 +180,8 @@ function emitRouteLoaderField(
 }
 
 /**
- * Emits optional AS24–AS27 extra fields (`loader`, `action`, `guard`, `leaveGuard`, `scroll`,
- * `prefetch`) onto `fields`.
+ * Emits optional extra fields (`loader`, `action`, `guard`, `leaveGuard`, `scroll`, `prefetch`)
+ * onto `fields`.
  */
 export function appendRouteExtraFields(
   project: IProject,

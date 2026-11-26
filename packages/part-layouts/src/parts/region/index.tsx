@@ -1,7 +1,7 @@
 /**
- * Named workspace region part (`layout:region`, Browser R5 / Parts R3): Registers its DOM element
- * with the owning `LayoutController` for `F6` focus cycling, reflects collapse and drawer overlay
- * presentation, and exposes landmark ARIA semantics.
+ * Named workspace region part (`layout:region`): Registers its DOM element with the owning
+ * `LayoutController` for `F6` focus cycling, reflects collapse and drawer overlay presentation, and
+ * exposes landmark ARIA semantics.
  */
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'

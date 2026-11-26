@@ -1,8 +1,7 @@
 /**
  * Event-chain control-flow & step emitter helpers (`framework/react/emitters/events-control.ts`):
  * Emits step-level `when`/`else`, `into`, `then` (`$result`), `catch` (`$error`), `resource`,
- * `invalidate`, `patch`, `dialog`, and per-event generation stale guards (`HE14–HE19 /
- * EC36–EC38`).
+ * `invalidate`, `patch`, `dialog`, and per-event generation stale guards.
  */
 import type { ICatchClause, IEventChain, IStep } from '@migaia/part-host'
 import {

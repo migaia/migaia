@@ -1,6 +1,6 @@
 /**
- * Ahooks `useToggle` hook unit (`plugins/hooks-ahooks/hooks/use-toggle.ts`, `parts R5`). Wraps
- * `ahooks@3.11.0` `useToggle` with bindable `value` and `toggle`/`setLeft`/`setRight` actions.
+ * Ahooks `useToggle` hook unit (`plugins/hooks-ahooks/hooks/use-toggle.ts`). Wraps `ahooks@3.11.0`
+ * `useToggle` with bindable `value` and `toggle`/`setLeft`/`setRight` actions.
  */
 import { useToggle as useAhooksToggle } from 'ahooks'
 import { useCallback, useRef } from 'react'

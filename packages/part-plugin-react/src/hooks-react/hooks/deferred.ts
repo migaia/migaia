@@ -1,6 +1,6 @@
 /**
- * React `useDeferredValue` built-in hook unit (`plugins/hooks-react/hooks/deferred.ts`, HK41–HK69).
- * Defers updates to a rapidly changing bound value so urgent interactions stay responsive.
+ * React `useDeferredValue` built-in hook unit (`plugins/hooks-react/hooks/deferred.ts`). Defers
+ * updates to a rapidly changing bound value so urgent interactions stay responsive.
  */
 import { useDeferredValue } from 'react'
 import { defineHook } from '@migaia/part-host'

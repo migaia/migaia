@@ -1,5 +1,5 @@
 /**
- * Graph edge helpers for event-chain control flow, D12 error edges, and route extras
+ * Graph edge helpers for event-chain control flow error edges, and route extras
  * (`framework/graph-steps.ts`). Extracted from `graph-build.ts` to keep every module under the 300
  * code-line ceiling.
  */

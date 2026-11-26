@@ -1,7 +1,7 @@
 /**
- * Core derive runtime (`framework/core/derive.ts`, State R7): Provides TTL-aware `DeriveCache`,
- * cached derive evaluation, and async derive snapshot types supporting `AbortController`
- * cancellation on superseded runs.
+ * Core derive runtime (`framework/core/derive.ts`): Provides TTL-aware `DeriveCache`, cached derive
+ * evaluation, and async derive snapshot types supporting `AbortController` cancellation on
+ * superseded runs.
  */
 
 /** One cached derive value with optional expiration epoch in milliseconds. */
@@ -10,7 +10,7 @@ type IDeriveCacheEntry<T> = {
   readonly expiresAt: number
 }
 
-/** Snapshot returned by an async derive hook (`useAsyncDerive`, State R7). */
+/** Snapshot returned by an async derive hook (`useAsyncDerive`). */
 export type IAsyncDeriveSnapshot<T> = {
   readonly status: 'loading' | 'ready' | 'error'
   readonly data?: T

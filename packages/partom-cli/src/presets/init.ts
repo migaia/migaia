@@ -1,9 +1,8 @@
 /**
- * Atomic preset project initializer (`framework/presets/init.ts`, Wave 7 D13 / Delivery R13):
- * Renders all 9 versioned blocks into a brand-new target directory, writes
- * `.partom-preset-lock.json`, initializes a local git repository with explicit author identity,
- * skips install unless `--install` is passed, and rolls back (removes the entire target directory)
- * if ANY step fails.
+ * Atomic preset project initializer (`framework/presets/init.ts`): Renders all 9 versioned blocks
+ * into a brand-new target directory, writes `.partom-preset-lock.json`, initializes a local git
+ * repository with explicit author identity, skips install unless `--install` is passed, and rolls
+ * back (removes the entire target directory) if ANY step fails.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'

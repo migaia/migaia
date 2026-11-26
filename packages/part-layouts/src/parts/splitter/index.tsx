@@ -1,8 +1,8 @@
 /**
- * Accessible workspace splitter part (`layout:splitter`, Browser R5 / Parts R3): Exposes
- * `role="separator"` with `aria-orientation="vertical"` and `aria-valuenow`, supporting both
- * pointer drag and `ArrowLeft`/`ArrowRight` (20px step) keyboard resizing persisted through the
- * owning `LayoutController`.
+ * Accessible workspace splitter part (`layout:splitter`): Exposes `role="separator"` with
+ * `aria-orientation="vertical"` and `aria-valuenow`, supporting both pointer drag and
+ * `ArrowLeft`/`ArrowRight` (20px step) keyboard resizing persisted through the owning
+ * `LayoutController`.
  */
 import {
   useEffect,

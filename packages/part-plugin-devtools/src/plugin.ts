@@ -1,5 +1,5 @@
 /**
- * Dev-only Partom Devtools plugin entry (`plugins/devtools/plugin.ts`, `parts R6`). Contributes
+ * Dev-only Partom Devtools plugin entry (`plugins/devtools/plugin.ts`). Contributes
  * `DevtoolsProvider` as a dev-only root `<App />` wrapper (`devOnly: true`) so production builds
  * omit the import and never bundle devtools code into `dist/`.
  */

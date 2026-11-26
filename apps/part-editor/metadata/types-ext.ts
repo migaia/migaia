@@ -1,13 +1,16 @@
 /**
- * Extended type-only domain definitions for Studio Wave 6 & Wave 7 editors
- * (palette origin groups, layer extras, structure ops, unit config editor, and local presets).
+ * Extended type-only domain definitions for Studio editors (palette origin groups, layer extras,
+ * structure ops, unit config editor, and local presets).
  */
 import type { IPaletteItem } from './types.ts'
 
-/** Origin tier for palette part grouping (`editor R14`). */
+/** Origin tier for palette part grouping. */
 export type IPaletteOrigin = 'project' | 'library' | 'plugin'
 
-/** One source-grouped bucket inside a palette tier (`Project`, `Libraries (<source>)`, `Plugins (<source>)`). */
+/**
+ * One source-grouped bucket inside a palette tier (`Project`, `Libraries (<source>)`, `Plugins
+ * (<source>)`).
+ */
 export type IPaletteGroup = {
   readonly key: string
   readonly origin: IPaletteOrigin
@@ -16,7 +19,10 @@ export type IPaletteGroup = {
   readonly items: readonly IPaletteItem[]
 }
 
-/** Derived inspector view model for the selected node's `motion`/`hooks`/`form`/`when`/`template`/chain-`when` layers. */
+/**
+ * Derived inspector view model for the selected node's
+ * `motion`/`hooks`/`form`/`when`/`template`/chain-`when` layers.
+ */
 export type INodeExtrasView = {
   readonly nodeId: string
   readonly motionJson: string
@@ -61,7 +67,7 @@ export type IStructureToolbarView = {
   readonly selectedCount: number
 }
 
-/** All unit kinds editable via `StudioUnitConfigPanel` (`editor R4`). */
+/** All unit kinds editable via `StudioUnitConfigPanel`. */
 export type IUnitKindEditable =
   | 'store'
   | 'derive'
@@ -80,7 +86,7 @@ export type IUnitConfigSaveDetail = {
   readonly config: Record<string, unknown>
 }
 
-/** All 9 versioned block keys supported by local project presets (`D13`). */
+/** All 9 versioned block keys supported by local project presets. */
 export type IPresetBlockKey =
   | 'shadcn'
   | 'tailwind'

@@ -1,7 +1,7 @@
 /**
  * Model Context Protocol (MCP) tool registry, executor, and stdio JSON-RPC server
- * (`framework/mcp.ts`, Wave 6 Editor R15): Exposes graph queries, `project_check`, and
- * deterministic `edit_node`/`edit_unit_config` tools.
+ * (`framework/mcp.ts`): Exposes graph queries, `project_check`, and deterministic
+ * `edit_node`/`edit_unit_config` tools.
  */
 import { checkProject } from '@migaia/part-host'
 import { EDIT_COMMANDS, executeEditCommand } from '@migaia/part-host'

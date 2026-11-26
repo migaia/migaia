@@ -43,7 +43,7 @@ const bundleBranch = z.object({
   bundleSkus: z.array(z.string().min(1)).min(2, 'Select at least 2 SKUs for a bundle')
 })
 
-/** Discriminated-union Zod v4 Standard Schema v1 for creating a new e-commerce product (D21 + D22). */
+/** Discriminated-union Zod v4 Standard Schema v1 for creating a new e-commerce product. */
 export const newProductValibotSchema = z
   .discriminatedUnion('productType', [physicalBranch, digitalBranch, serviceBranch, bundleBranch])
   .superRefine((data, ctx) => {

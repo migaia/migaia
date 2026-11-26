@@ -1,5 +1,5 @@
 /**
- * Field layer emitter (`framework/react/emitters/field.ts`, D21 / D22):
+ * Field layer emitter (`framework/react/emitters/field.ts`):
  *
  * - `node.field: '<name>'` binds the node's part to one model field of the nearest ancestor
  *   `node.form`: value + change handler, `id`, `name`, `data-field`, `aria-invalid`,

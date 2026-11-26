@@ -1,6 +1,6 @@
 /**
- * Core state runtime: built-in `Store` (with reducer `dispatch` + dev payload checks, State R3),
- * structural-sharing `applyStatePatch` (State R4), and direct external `source` store helpers.
+ * Core state runtime: built-in `Store` (with reducer `dispatch` + dev payload checks),
+ * structural-sharing `applyStatePatch`, and direct external `source` store helpers.
  */
 import type { IStoreHandle } from './types.ts'
 import { CoreErrorCode, createCoreError, reportError } from './error-code.ts'
@@ -16,13 +16,13 @@ export type IPersist = {
   readonly version: number
 }
 
-/** Action dispatched to a reducer-backed store (State R3). */
+/** Action dispatched to a reducer-backed store. */
 export type IStoreAction<P = unknown> = {
   readonly type: string
   readonly payload?: P
 }
 
-/** Pure state transition function `(state, action) => nextState` (State R3). */
+/** Pure state transition function `(state, action) => nextState`. */
 export type IStoreReducer<S> = (state: S, action: IStoreAction) => S
 
 /** Extended constructor options for a built-in `Store`. */
@@ -175,7 +175,7 @@ export class Store<S> implements IStoreHandle<S> {
   readonly #initial: S
   /** Optional persistence descriptor for localStorage or sessionStorage. */
   readonly #persist: IPersist | undefined
-  /** Optional pure reducer function for `dispatch` (State R3). */
+  /** Optional pure reducer function for `dispatch`. */
   readonly #reducer: IStoreReducer<S> | undefined
   /** Optional O(1) map of allowed payload keys per action type for dev validation. */
   readonly #actionKeys: ReadonlyMap<string, ReadonlySet<string>> | undefined
@@ -272,10 +272,7 @@ export class Store<S> implements IStoreHandle<S> {
     this.set(applyStatePatch(this.#state, ops))
   }
 
-  /**
-   * Dispatches a reducer action, validating payload keys in dev, and emits state updates (State
-   * R3).
-   */
+  /** Dispatches a reducer action, validating payload keys in dev, and emits state updates. */
   dispatch(action: IStoreAction): void {
     if (this.#reducer === undefined) {
       throw createCoreError(

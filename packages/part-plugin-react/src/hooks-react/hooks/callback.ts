@@ -1,6 +1,6 @@
 /**
- * React `useCallback` built-in hook unit (`plugins/hooks-react/hooks/callback.ts`, HK41–HK69).
- * Memoizes an invocable callback across renders while enforcing value-reference-only `deps`.
+ * React `useCallback` built-in hook unit (`plugins/hooks-react/hooks/callback.ts`). Memoizes an
+ * invocable callback across renders while enforcing value-reference-only `deps`.
  */
 import { useCallback, useRef } from 'react'
 import { defineHook } from '@migaia/part-host'

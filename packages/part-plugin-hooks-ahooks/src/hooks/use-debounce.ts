@@ -1,5 +1,5 @@
 /**
- * Ahooks `useDebounce` hook unit (`plugins/hooks-ahooks/hooks/use-debounce.ts`, `parts R5`). Wraps
+ * Ahooks `useDebounce` hook unit (`plugins/hooks-ahooks/hooks/use-debounce.ts`). Wraps
  * `ahooks@3.11.0` `useDebounce` returning `{ value }` and bypassing delay when `enabled ===
  * false`.
  */

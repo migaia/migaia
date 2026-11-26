@@ -1,6 +1,6 @@
 /**
- * React `useMemo` built-in hook unit (`plugins/hooks-react/hooks/memo.ts`, HK41–HK69). Memoizes a
- * derived value across renders while enforcing value-reference-only `deps`.
+ * React `useMemo` built-in hook unit (`plugins/hooks-react/hooks/memo.ts`). Memoizes a derived
+ * value across renders while enforcing value-reference-only `deps`.
  */
 import { useMemo, useRef } from 'react'
 import { defineHook } from '@migaia/part-host'

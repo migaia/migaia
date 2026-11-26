@@ -1,7 +1,6 @@
 /**
- * Ahooks `useCountDown` hook unit (`plugins/hooks-ahooks/hooks/use-countdown.ts`, `parts R5`).
- * Wraps `ahooks@3.11.0` `useCountDown` returning `{ countdown, seconds, reset }` and honoring
- * `enabled`.
+ * Ahooks `useCountDown` hook unit (`plugins/hooks-ahooks/hooks/use-countdown.ts`). Wraps
+ * `ahooks@3.11.0` `useCountDown` returning `{ countdown, seconds, reset }` and honoring `enabled`.
  */
 import { useCountDown as useAhooksCountDown } from 'ahooks'
 import { useCallback, useRef, useState } from 'react'

@@ -1,6 +1,6 @@
 /**
  * High-performance React subscription & incremental derive hooks
- * (`framework/react/row-subscribe.ts`, State R17):
+ * (`framework/react/row-subscribe.ts`):
  *
  * - `useStoreRowKeys` subscribes a template container ONLY to the ordered key array so editing one
  *   cell in 1,000 rows does NOT re-render the parent container;

@@ -1,7 +1,6 @@
 /**
- * React `useActionState` built-in hook unit (`plugins/hooks-react/hooks/action-state.ts`,
- * HK41–HK69). Manages form/action state and pending status with a `submit` dispatcher callable from
- * chains or forms.
+ * React `useActionState` built-in hook unit (`plugins/hooks-react/hooks/action-state.ts`). Manages
+ * form/action state and pending status with a `submit` dispatcher callable from chains or forms.
  */
 import { startTransition, useActionState, useCallback, useRef } from 'react'
 import { defineHook } from '@migaia/part-host'

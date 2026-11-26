@@ -1,6 +1,6 @@
 import { defineErrors } from '@migaia/part-host'
 
-/** Application error code catalog for the Acme Commerce Back Office (D12 / Core R14). */
+/** Application error code catalog for the Acme Commerce Back Office. */
 export default defineErrors({
   source: 'acme.admin',
   codes: {

@@ -1,7 +1,7 @@
 /**
- * Dev-only Partom Devtools floating drawer provider (`plugins/devtools/panel.tsx`, `parts R6`).
- * Renders `{children}` alongside a collapsible drawer with Bindings by Node, Event Chains, and
- * Stores tabs. Never imported or bundled in production builds.
+ * Dev-only Partom Devtools floating drawer provider (`plugins/devtools/panel.tsx`). Renders
+ * `{children}` alongside a collapsible drawer with Bindings by Node, Event Chains, and Stores tabs.
+ * Never imported or bundled in production builds.
  */
 import { useCallback, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react'
 import {

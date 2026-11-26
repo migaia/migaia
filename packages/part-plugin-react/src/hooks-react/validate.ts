@@ -1,6 +1,6 @@
 /**
- * Shared validation and coded error helpers for `plugins/hooks-react/`. Enforces the 19:30
- * HK41–HK69 contract that `deps` arrays contain value references only.
+ * Shared validation and coded error helpers for `plugins/hooks-react/`. Enforces the 19:30 contract
+ * that `deps` arrays contain value references only.
  */
 import {
   createReactHookError,
@@ -13,7 +13,7 @@ export { createReactHookError, ERROR_SOURCE, REACT_HOOK_ERROR_SOURCE, ReactHookE
 
 /**
  * Validates that `deps` is either omitted or an array of value references only (no functions or
- * symbols, per HK41–HK69). Returns a normalized readonly array.
+ * symbols, per). Returns a normalized readonly array.
  */
 export function assertValueRefDeps(hookName: string, deps: unknown): readonly unknown[] {
   if (deps === undefined) return []

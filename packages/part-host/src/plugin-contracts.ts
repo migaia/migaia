@@ -1,7 +1,7 @@
 /**
- * Extended plugin extension contracts (`framework/plugin-contracts.ts`, D21/D22 & Wave 5 Core
- * R10/R11): Defines `IFormEmitter`, `ISchemaAdapterPlugin`, `IBuildEnhancer`, and `IPluginConflict`
- * re-exported by `framework/plugin-registry.ts` to keep every module under 300 code lines.
+ * Extended plugin extension contracts (`framework/plugin-contracts.ts`): Defines `IFormEmitter`,
+ * `ISchemaAdapterPlugin`, `IBuildEnhancer`, and `IPluginConflict` re-exported by
+ * `framework/plugin-registry.ts` to keep every module under 300 code lines.
  */
 import type { IModelConfig } from './define.ts'
 import type { Imports, IPageEmitCtx } from './emit/kit.ts'
@@ -81,7 +81,7 @@ export type IFormScopeRuntime = {
   readonly reset: string
 }
 
-/** Pluggable form engine emitter selected by `node.form.engine` (D21 / State R18). */
+/** Pluggable form engine emitter selected by `node.form.engine`. */
 export type IFormEmitter = {
   readonly name: string
   /** Optional: emits model/schema helpers into `wiring.ts`. */
@@ -97,14 +97,14 @@ export type IFormEmitter = {
   readonly appRootWrappers?: readonly IAppRootWrapper[]
 }
 
-/** Optional non-Standard-Schema validation adapter plugin registered via `schemaAdapters` (D21). */
+/** Optional non-Standard-Schema validation adapter plugin registered via `schemaAdapters`. */
 export type ISchemaAdapterPlugin = {
   readonly name: string
   readonly modulePath: string
   readonly exportName: string
 }
 
-/** Build-time enhancer hook executed by the codegen target before emitting files (Core R10/R11). */
+/** Build-time enhancer hook executed by the codegen target before emitting files. */
 export type IBuildEnhancer = {
   readonly name: string
   /** Optional transform invoked before emit; may return a transformed `IProject` or `void`. */

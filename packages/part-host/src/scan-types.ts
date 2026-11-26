@@ -127,7 +127,7 @@ export type ICondition =
   | { readonly $and: readonly ICondition[] }
   | { readonly $or: readonly ICondition[] }
 
-/** Virtual list windowing configuration for large `template` lists (Browser R10). */
+/** Virtual list windowing configuration for large `template` lists. */
 export type IVirtualListConfig = {
   readonly itemHeight: number
   readonly overscan?: number
@@ -138,10 +138,7 @@ export type IVirtualListConfig = {
 export type IListTemplate = {
   readonly rows: IBinding
   readonly itemKey?: string
-  /**
-   * When true on a keyed store array, emits a memoized `RowItem` subscribing per-row in O(1) (State
-   * R17).
-   */
+  /** When true on a keyed store array, emits a memoized `RowItem` subscribing per-row in O(1). */
   readonly rowSubscribe?: boolean
   readonly virtual?: IVirtualListConfig
 }
@@ -151,7 +148,7 @@ export type INodeHook = {
   readonly use: string
   readonly as: string
   readonly args?: Readonly<Record<string, unknown>>
-  /** Dynamic or static flag forwarded to hook options to start/stop side effects (Core R15). */
+  /** Dynamic or static flag forwarded to hook options to start/stop side effects. */
   readonly enabled?: IBinding | boolean
 }
 
@@ -159,27 +156,18 @@ export type INodeHook = {
 export type IPageNode = {
   readonly id: string
   readonly part: string
-  /**
-   * Optional fragment id (`<plugin>:<id>` or `<id>`) expanded in place or recursively (Core R15 /
-   * Parts R9).
-   */
+  /** Optional fragment id (`<plugin>:<id>` or `<id>`) expanded in place or recursively. */
   readonly fragment?: string
   /** Inside a fragment root tree: named slot placeholder replaced by caller's `node.slots[name]`. */
   readonly slot?: string
-  /**
-   * Named slot subtrees or `{ part, props? }` overrides supplied to a fragment or composite (Parts
-   * R9).
-   */
+  /** Named slot subtrees or `{ part, props? }` overrides supplied to a fragment or composite. */
   readonly slots?: Readonly<Record<string, IPageNode | IPartSlotOverride>>
   /**
    * Binds this node to one model field of the nearest ancestor `node.form` (value, change, blur,
    * id, ARIA).
    */
   readonly field?: string
-  /**
-   * Declarative form controller layer (`model`, optional `engine`, `discriminator`, `branches`,
-   * D21/D22).
-   */
+  /** Declarative form controller layer (`model`, optional `engine`, `discriminator`, `branches`). */
   readonly form?: INodeFormSpec
   readonly props?: Readonly<Record<string, unknown>>
   readonly bind?: Readonly<Record<string, IBinding>>
@@ -199,9 +187,9 @@ export type IPageNode = {
   readonly memo?: boolean
   /** Wrap node component in React.forwardRef. */
   readonly forwardRef?: boolean
-  /** Error boundary layer wrapping this node (Shell R5). */
+  /** Error boundary layer wrapping this node. */
   readonly boundary?: IBoundarySpec
-  /** Interactive behavior & derived ARIA layer (Browser R2/R3). */
+  /** Interactive behavior & derived ARIA layer. */
   readonly behavior?: IBehaviorSpec
   /** Tailwind utility / semantic className passed to the part. */
   readonly className?: string

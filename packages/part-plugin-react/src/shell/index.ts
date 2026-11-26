@@ -1,6 +1,6 @@
 /**
- * Shell plugin barrel (`plugins/shell/index.ts`, Shell R3, R4, R5, R6): Exports shared
- * `errorOutlet` (`shellErrorOutlet`), `dialogQueue` (`shellDialogQueue`), root providers
+ * Shell plugin barrel (`plugins/shell/index.ts`): Exports shared `errorOutlet`
+ * (`shellErrorOutlet`), `dialogQueue` (`shellDialogQueue`), root providers
  * (`ShellErrorOutletProvider`, `ShellDialogHostProvider`), `ShellErrorBoundary`, and shell error
  * codes.
  */

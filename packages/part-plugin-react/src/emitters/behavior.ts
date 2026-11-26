@@ -1,8 +1,8 @@
 /**
- * Behavior & derived-ARIA layer emitter (`framework/react/emitters/behavior.ts`, Browser R2/R3):
- * Derives `role`, `aria-modal`, `aria-labelledby`, `aria-describedby`, `aria-controls`, and
- * `aria-expanded` from `node.behavior`, and emits `useNodeBehavior` when focus trapping, focus
- * return, or Esc/outside dismissal is configured.
+ * Behavior & derived-ARIA layer emitter (`framework/react/emitters/behavior.ts`): Derives `role`,
+ * `aria-modal`, `aria-labelledby`, `aria-describedby`, `aria-controls`, and `aria-expanded` from
+ * `node.behavior`, and emits `useNodeBehavior` when focus trapping, focus return, or Esc/outside
+ * dismissal is configured.
  */
 import { chainOf, isBinding, type IBehaviorSpec, type IPageNode } from '@migaia/part-host'
 import {

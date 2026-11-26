@@ -1,9 +1,9 @@
 /**
- * Form scope runtime (`framework/react/form-scope.ts`, D21 / D22). A `node.form` provides its
- * engine controller through `FormScopeContext` as a stable ref, so descendant `field` nodes, `{
- * $field }` / `{ $form }` bindings and `{ submitForm: true }` steps reach the controller without
- * re-rendering when the form owner re-renders. Also holds the built-in `FormRuntime` adapters to
- * the engine-neutral handles.
+ * Form scope runtime (`framework/react/form-scope.ts`). A `node.form` provides its engine
+ * controller through `FormScopeContext` as a stable ref, so descendant `field` nodes, `{ $field }`
+ * / `{ $form }` bindings and `{ submitForm: true }` steps reach the controller without re-rendering
+ * when the form owner re-renders. Also holds the built-in `FormRuntime` adapters to the
+ * engine-neutral handles.
  */
 import {
   createContext,

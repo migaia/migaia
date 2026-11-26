@@ -77,7 +77,7 @@ export function computeSkuCartesian(
   return next
 }
 
-/** Incremental chunk-scheduled Cartesian SKU matrix derive preserving `===` identity (State R17). */
+/** Incremental chunk-scheduled Cartesian SKU matrix derive preserving `===` identity. */
 export default defineDerive({
   reads: ['sku-editor.colors', 'sku-editor.editions', 'sku-editor.regions', 'sku-editor.basePrice'],
   compute: 'computeSkuCartesian',

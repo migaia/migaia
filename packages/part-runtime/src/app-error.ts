@@ -1,7 +1,7 @@
 /**
- * Application error code runtime (`framework/core/app-error.ts`, D12 / core R14): Owns `AppError`,
- * typed `createErrorRaiser(source, codes)` for `errors/<id>.ts` units, and
- * `createMergedErrorRaiser` backing `ctx.raise(code, opts)` in effects.
+ * Application error code runtime (`framework/core/app-error.ts`): Owns `AppError`, typed
+ * `createErrorRaiser(source, codes)` for `errors/<id>.ts` units, and `createMergedErrorRaiser`
+ * backing `ctx.raise(code, opts)` in effects.
  */
 import type { IAppErrorSeverity, IErrorCodeSpec } from './types.ts'
 

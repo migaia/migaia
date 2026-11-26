@@ -1,6 +1,6 @@
 /**
  * Declarative fragment expansion & named slot substitution
- * (`framework/react/emitters/fragments.ts`, Core R15 & Parts R9):
+ * (`framework/react/emitters/fragments.ts`):
  *
  * - Expands non-recursive fragments in place with unique prefixed node ids;
  * - Replaces `{ slot: '<name>' }` placeholders with caller-provided `node.slots[name]` subtrees or `{

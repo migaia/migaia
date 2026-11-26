@@ -1,6 +1,6 @@
 /**
- * Updates the active preset draft, previews generated files via `POST /__part/presets/preview`,
- * and persists edited presets to disk via `POST /__part/presets/:id` (`D13`).
+ * Updates the active preset draft, previews generated files via `POST /__part/presets/preview`, and
+ * persists edited presets to disk via `POST /__part/presets/:id`.
  */
 import { defineEffect, type IEffectContext } from '@migaia/part-host'
 import { renderPresetFilesClient } from '../helpers/preset-ops.ts'
@@ -16,7 +16,9 @@ export default defineEffect({
 /** Applies a preset edit (live preview or disk save) and refreshes rendered preview files. */
 export async function savePreset(ctx: IEffectContext): Promise<void> {
   /** Incoming edit payload (`{ preset, save? }` or empty to save current draft). */
-  const detail = ctx.detail as { readonly preset?: IPresetSpec; readonly save?: boolean } | undefined
+  const detail = ctx.detail as
+    | { readonly preset?: IPresetSpec; readonly save?: boolean }
+    | undefined
   /** Current presets store state. */
   const current = ctx.stores.presets.get() as IPresetsState
   /** Target preset spec to preview or persist. */
@@ -37,7 +39,11 @@ export async function savePreset(ctx: IEffectContext): Promise<void> {
     id: spec.id,
     spec,
     previewOnly: !shouldSave
-  })) as { readonly ok: boolean; readonly files?: readonly IPresetRenderedFile[]; readonly error?: string }
+  })) as {
+    readonly ok: boolean
+    readonly files?: readonly IPresetRenderedFile[]
+    readonly error?: string
+  }
 
   /** Server-rendered files when available, otherwise optimistic client files. */
   const nextFiles = res.files && res.files.length > 0 ? res.files : clientFiles

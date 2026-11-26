@@ -1,7 +1,7 @@
 /**
- * Project skill markdown generator (`framework/skill-gen.ts`, Wave 6 Editor R15): Produces a
- * concise, agent-ready project skill document summarizing units, parts, fragments, stores,
- * resources, error codes, routes, and CLI/MCP edit commands in O(n) time.
+ * Project skill markdown generator (`framework/skill-gen.ts`): Produces a concise, agent-ready
+ * project skill document summarizing units, parts, fragments, stores, resources, error codes,
+ * routes, and CLI/MCP edit commands in O(n) time.
  */
 import { EDIT_COMMANDS } from '@migaia/part-host'
 import { MCP_TOOL_DEFS } from './mcp.ts'

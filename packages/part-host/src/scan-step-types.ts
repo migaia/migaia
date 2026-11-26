@@ -21,10 +21,10 @@ export type IObserverSource =
   | 'window-scroll'
   | 'media-query'
 
-/** Prioritized Task Scheduling priority tiers (state R5). */
+/** Prioritized Task Scheduling priority tiers. */
 export type ISchedulePriority = 'user-blocking' | 'user-visible' | 'background'
 
-/** Schedule modes a step may wait on (state R5). */
+/** Schedule modes a step may wait on. */
 export type IScheduleMode =
   | 'sync'
   | 'microtask'
@@ -34,7 +34,7 @@ export type IScheduleMode =
   | 'yield'
   | 'transition'
 
-/** Step `schedule` value: a mode or a mode with priority, delay and timeout (state R5). */
+/** Step `schedule` value: a mode or a mode with priority, delay and timeout. */
 export type IScheduleSpec =
   | IScheduleMode
   | {
@@ -46,10 +46,7 @@ export type IScheduleSpec =
 import type { IStatePatchOp } from './define.ts'
 import type { IBinding, ICondition, IPageNode, IUnitOrigin } from './scan-types.ts'
 
-/**
- * Modifier of an event chain (including Browser R1 `outside`, `exact`, `longpress`, `swipe`,
- * `drag`).
- */
+/** Modifier of an event chain (including `outside`, `exact`, `longpress`, `swipe`, `drag`). */
 export type IModifier = {
   readonly use:
     | 'debounce'
@@ -83,7 +80,7 @@ export type ICatchClause = {
   readonly steps: readonly IStep[]
 }
 
-/** Shared control-flow fields supported on any event-chain step (HE14–HE19 / EC36–EC38 / core R6). */
+/** Shared control-flow fields supported on any event-chain step. */
 export type IStepControlFlow = {
   readonly schedule?: IScheduleSpec
   readonly when?: ICondition
@@ -181,13 +178,13 @@ export type IEventChain = {
   readonly steps: readonly IStep[]
 }
 
-/** Allowed interactive ARIA behavior roles (Browser R2/R3). */
+/** Allowed interactive ARIA behavior roles. */
 export type IBehaviorRole = 'dialog' | 'popover' | 'menu' | 'tabs' | 'listbox'
 
 /** Dismiss trigger configuration on `IBehaviorSpec` (`true` enables both Esc and outside click). */
 export type IBehaviorDismiss = boolean | { readonly esc?: boolean; readonly outside?: boolean }
 
-/** Declarative interactive behavior & derived ARIA layer on a page node (Browser R2/R3). */
+/** Declarative interactive behavior & derived ARIA layer on a page node. */
 export type IBehaviorSpec = {
   readonly role?: IBehaviorRole
   readonly dismiss?: IBehaviorDismiss
@@ -200,7 +197,7 @@ export type IBehaviorSpec = {
   readonly onDismiss?: string | IEventChain
 }
 
-/** Node error boundary layer configuration (`boundary`, Shell R5). */
+/** Node error boundary layer configuration (`boundary`). */
 export type IBoundarySpec = {
   readonly fallback?: string
   readonly fallbackText?: string
@@ -209,7 +206,7 @@ export type IBoundarySpec = {
   readonly resetOn?: readonly (string | IBinding)[]
 }
 
-/** Node-level declarative form controller configuration (`node.form`, D21/D22). */
+/** Node-level declarative form controller configuration (`node.form`). */
 export type INodeFormSpec = {
   readonly model: string
   readonly engine?: string
@@ -224,16 +221,13 @@ export type INodeFormSpec = {
   readonly values?: IBinding
 }
 
-/** Named slot contract declared on a fragment definition (`fragments/*.json`, Parts R9). */
+/** Named slot contract declared on a fragment definition (`fragments/*.json`). */
 export type IFragmentSlotSpec = {
   readonly required?: boolean
   readonly description?: string
 }
 
-/**
- * Shorthand part override accepted inside `node.slots[name]` (`{ part: '<id>', props? }`, Parts
- * R9).
- */
+/** Shorthand part override accepted inside `node.slots[name]` (`{ part: '<id>', props? }`). */
 export type IPartSlotOverride = {
   readonly part: string
   readonly props?: Readonly<Record<string, unknown>>
@@ -242,7 +236,7 @@ export type IPartSlotOverride = {
   readonly children?: readonly IPageNode[]
 }
 
-/** Declarative composite fragment JSON schema (`fragments/*.json`, Core R15 / Parts R9). */
+/** Declarative composite fragment JSON schema (`fragments/*.json`). */
 export type IFragmentDefinition = {
   readonly id: string
   readonly props?: Readonly<Record<string, unknown>>

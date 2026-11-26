@@ -1,5 +1,5 @@
 /**
- * Node Error Boundary runtime component (`plugins/shell/error-boundary.tsx`, Shell R5): Emitted by
+ * Node Error Boundary runtime component (`plugins/shell/error-boundary.tsx`): Emitted by
  * `plugins/shell/plugin.ts` for any node declaring a `boundary` layer. Catches child render errors
  * at the nearest boundary, reports each caught error to `errorOutlet` EXACTLY ONCE per catch, and
  * resets either on `resetKeys` change or on clicking Reset.

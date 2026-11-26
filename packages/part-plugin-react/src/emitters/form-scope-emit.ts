@@ -1,7 +1,7 @@
 /**
- * Form scope emission helpers (`framework/react/emitters/form-scope-emit.ts`, D21 / D22). Resolve
- * the nearest ancestor `node.form` of the node being emitted, pick its engine's scope adapters
- * (built-in or `IFormEmitter.scope`), and emit each per-node handle variable once.
+ * Form scope emission helpers (`framework/react/emitters/form-scope-emit.ts`). Resolve the nearest
+ * ancestor `node.form` of the node being emitted, pick its engine's scope adapters (built-in or
+ * `IFormEmitter.scope`), and emit each per-node handle variable once.
  */
 import {
   createHostError,

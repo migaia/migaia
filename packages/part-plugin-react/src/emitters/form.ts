@@ -1,10 +1,10 @@
 /**
- * Form layer emitter (`framework/react/emitters/form.ts`, D21 / State R18 + D22 / State R19): A
- * node declaring `node.form` owns one form controller — a pluggable `IFormEmitter` when
- * `node.form.engine` is set, else the built-in `useFormModel` — and publishes it to descendants
- * through `FormScopeContext` as a stable ref. Descendant `field` nodes, `{ $field }` / `{ $form }`
- * bindings and `{ submitForm: true }` steps resolve against the nearest such node. The form node's
- * element receives `id = <node.id>` so a failed submit can focus inside it.
+ * Form layer emitter (`framework/react/emitters/form.ts`): A node declaring `node.form` owns one
+ * form controller — a pluggable `IFormEmitter` when `node.form.engine` is set, else the built-in
+ * `useFormModel` — and publishes it to descendants through `FormScopeContext` as a stable ref.
+ * Descendant `field` nodes, `{ $field }` / `{ $form }` bindings and `{ submitForm: true }` steps
+ * resolve against the nearest such node. The form node's element receives `id = <node.id>` so a
+ * failed submit can focus inside it.
  */
 import { createHostError, HostErrorCode } from '@migaia/part-host'
 import type { IBinding, IPageNode } from '@migaia/part-host'

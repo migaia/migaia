@@ -1,8 +1,8 @@
 /**
- * Codegen kit (`@migaia/part-host/emit`): emitter contracts (`ILayerEmitter`, `IGenerateTarget`,
- * core R6), import and selector registries, and lookup helpers shared by every generation target
- * and plugin. Generated code imports runtime packages by bare specifier; `spec` only relativizes
- * absolute paths.
+ * Codegen kit (`@migaia/part-host/emit`): emitter contracts (`ILayerEmitter`, `IGenerateTarget`),
+ * import and selector registries, and lookup helpers shared by every generation target and plugin.
+ * Generated code imports runtime packages by bare specifier; `spec` only relativizes absolute
+ * paths.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
@@ -58,7 +58,7 @@ export type IPageEmitCtx = {
   readonly emitBinding?: (state: INodeEmitState, binding: IBinding) => string
 }
 
-/** Row-level subscription emission state for keyed `template.rowSubscribe` lists (State R17). */
+/** Row-level subscription emission state for keyed `template.rowSubscribe` lists. */
 export type IRowSubscribeState = {
   readonly rowKeysVar: string
   readonly rowItemName: string
@@ -85,9 +85,9 @@ export type INodeEmitState = {
 }
 
 /**
- * Pluggable node-layer emitter contract (core R6). Each layer owns one concern (hooks/section
- * stores, context, condition, props, bindings, attrs/style, events, template lists, error boundary)
- * and contributes imports, hooks, props, or JSX wrappers cleanly.
+ * Pluggable node-layer emitter contract. Each layer owns one concern (hooks/section stores,
+ * context, condition, props, bindings, attrs/style, events, template lists, error boundary) and
+ * contributes imports, hooks, props, or JSX wrappers cleanly.
  */
 export type ILayerEmitter = {
   readonly name: string

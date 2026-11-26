@@ -1,13 +1,16 @@
 /**
- * Palette projection (`editor R14`): splits scanned parts into droppable canvas parts
- * grouped by origin (`Project`, `Libraries (<source>)`, `Plugins (<source>)`) and custom cell parts.
+ * Palette projection: splits scanned parts into droppable canvas parts grouped by origin
+ * (`Project`, `Libraries (<source>)`, `Plugins (<source>)`) and custom cell parts.
  */
 import { defineDerive } from '@migaia/part-host'
 import type { IPaletteItem, IState, IUnit } from '../types.ts'
 import type { IPaletteGroup, IPaletteOrigin } from '../types-ext.ts'
 
 /** Infers origin tier and source label for a scanned part unit. */
-function classifyPartOrigin(unit: IUnit): { readonly origin: IPaletteOrigin; readonly source: string } {
+function classifyPartOrigin(unit: IUnit): {
+  readonly origin: IPaletteOrigin
+  readonly source: string
+} {
   /** Prefix before `:` in qualified unit ids, if any. */
   const colonIdx = unit.id.indexOf(':')
   /** Namespace prefix derived from `unit.id`. */
@@ -17,9 +20,16 @@ function classifyPartOrigin(unit: IUnit): { readonly origin: IPaletteOrigin; rea
     const pluginSource = unit.source ?? (prefix || unit.path.split('/')[1] || 'plugin')
     return { origin: 'plugin', source: pluginSource }
   }
-  if (unit.origin === 'library' || unit.path.startsWith('..') || Boolean(unit.config?.library) || prefix.length > 0) {
+  if (
+    unit.origin === 'library' ||
+    unit.path.startsWith('..') ||
+    Boolean(unit.config?.library) ||
+    prefix.length > 0
+  ) {
     /** Library namespace source name. */
-    const libSource = unit.source ?? (typeof unit.config?.library === 'string' ? unit.config.library : prefix || 'library')
+    const libSource =
+      unit.source ??
+      (typeof unit.config?.library === 'string' ? unit.config.library : prefix || 'library')
     return { origin: 'library', source: libSource }
   }
   return { origin: 'project', source: 'project' }
@@ -56,8 +66,13 @@ function toGroups(
   return out
 }
 
-/** Projects droppable parts (flat + grouped by origin/source) and cell parts from scanned project state. */
-export function computePalette(stores: { readonly project: { readonly state: IState | undefined } }) {
+/**
+ * Projects droppable parts (flat + grouped by origin/source) and cell parts from scanned project
+ * state.
+ */
+export function computePalette(stores: {
+  readonly project: { readonly state: IState | undefined }
+}) {
   /** All scanned project, library, and plugin units. */
   const units = stores.project.state?.units ?? []
   /** Flat droppable canvas parts retained for backward compatibility. */

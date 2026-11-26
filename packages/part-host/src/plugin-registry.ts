@@ -195,7 +195,7 @@ export type IContextReadEmitArgs = {
   readonly field: string
 }
 
-/** Pluggable context emitter selected by `defineContext({ emit: '<name>', ... })` (D11 / State R14). */
+/** Pluggable context emitter selected by `defineContext({ emit: '<name>',... })`. */
 export type IContextEmitter = {
   readonly name: string
   /** Emits pure-TS context descriptors/hooks into `wiring.ts` (no JSX). */
@@ -230,7 +230,7 @@ export type IPartPlugin = {
   readonly formEmitters?: Readonly<Record<string, IFormEmitter>>
   readonly schemaAdapters?: Readonly<Record<string, ISchemaAdapterPlugin>>
   readonly httpFeatures?: Readonly<Record<string, IHttpFeaturePlugin>>
-  /** Build-time enhancers executed before codegen emits files (Core R10/R11). */
+  /** Build-time enhancers executed before codegen emits files. */
   readonly enhancers?: readonly IBuildEnhancer[]
   /** Static root Provider wrappers contributed unconditionally when this plugin is enabled. */
   readonly appRootWrappers?: readonly IAppRootWrapper[]

@@ -132,22 +132,19 @@ export type IStoreConfig = {
    * `Store`.
    */
   readonly source?: string
-  /**
-   * Optional named pure reducer export `(state, action) => nextState` enabling `dispatch` (State
-   * R3).
-   */
+  /** Optional named pure reducer export `(state, action) => nextState` enabling `dispatch`. */
   readonly reducer?: string
-  /** Optional action-type -> allowed payload key names validated in dev on `dispatch` (State R3). */
+  /** Optional action-type -> allowed payload key names validated in dev on `dispatch`. */
   readonly actions?: Readonly<Record<string, readonly string[]>>
 }
 
-/** Derive cache settings (`key` selector/template and `ttl` in milliseconds, State R7). */
+/** Derive cache settings (`key` selector/template and `ttl` in milliseconds). */
 export type IDeriveCacheConfig = {
   readonly key?: string
   readonly ttl?: number
 }
 
-/** Chunked scheduling strategy for heavy derives and effects (State R17). */
+/** Chunked scheduling strategy for heavy derives and effects. */
 export type IDeriveScheduleConfig = {
   readonly mode: IChunkScheduleMode
   readonly chunk?: number
@@ -155,7 +152,7 @@ export type IDeriveScheduleConfig = {
 
 /**
  * Derive config: pure memoized, incremental, scheduled, or async cached projection computed from
- * declared stores (State R7/R17).
+ * declared stores.
  */
 export type IDeriveConfig = {
   readonly kind: 'derive'
@@ -167,17 +164,14 @@ export type IDeriveConfig = {
   readonly async?: boolean
   /**
    * When true, `compute(inputs, prevResult, changedKeys)` updates incrementally preserving
-   * untouched identity (State R17).
+   * untouched identity.
    */
   readonly incremental?: boolean
-  /** Optional chunked scheduling strategy (`idle` | `transition`) aborting stale runs (State R17). */
+  /** Optional chunked scheduling strategy (`idle` | `transition`) aborting stale runs. */
   readonly schedule?: IDeriveScheduleConfig
 }
 
-/**
- * Resource config: async read/write operations using the active replaceable `http` Feature (State
- * R8/R16).
- */
+/** Resource config: async read/write operations using the active replaceable `http` Feature. */
 export type IResourceConfig = {
   readonly kind: 'resource'
   readonly operations: Readonly<Record<string, string>>
@@ -191,7 +185,7 @@ export type IResourceConfig = {
   readonly invalidatesTags?: Readonly<Record<string, readonly string[]>>
   /** Optional resource engine plugin name (e.g. `'tanstack'`, `'ahooks'`, `'query-mini'`). */
   readonly emit?: string
-  /** Optional pagination settings (`defaultSize`, `resetPageOn` store fields, State R16). */
+  /** Optional pagination settings (`defaultSize`, `resetPageOn` store fields). */
   readonly paginate?: IPaginateConfig
 }
 
@@ -203,9 +197,9 @@ export type IEffectConfig = {
   readonly writes: readonly string[]
   readonly resources: readonly string[]
   readonly features?: readonly string[]
-  /** Optional list of declared application error codes this effect may raise (D12 / core R14). */
+  /** Optional list of declared application error codes this effect may raise. */
   readonly raises?: readonly string[]
-  /** Optional chunked scheduling strategy (`idle` | `transition`) for heavy effects (State R17). */
+  /** Optional chunked scheduling strategy (`idle` | `transition`) for heavy effects. */
   readonly schedule?: IDeriveScheduleConfig
 }
 
@@ -250,16 +244,13 @@ export type IMessagesConfig = {
   readonly catalogs: string
 }
 
-/** Named content slot specification inside `defineLayout` (Browser R5). */
+/** Named content slot specification inside `defineLayout`. */
 export type ILayoutSlotSpec = {
   readonly required?: boolean
   readonly description?: string
 }
 
-/**
- * Layout config: reusable page layout shell unit (`layouts/<id>.tsx` or `layouts/<id>/index.tsx`,
- * Browser R5).
- */
+/** Layout config: reusable page layout shell unit (`layouts/<id>.tsx` or `layouts/<id>/index.tsx`). */
 export type ILayoutConfig = {
   readonly kind: 'layout'
   /** Exported React component rendering the layout shell. */
@@ -354,7 +345,7 @@ export function defineEffect(
   return { kind: 'effect', reads: [], writes: [], resources: [], ...config }
 }
 
-/** Declares an application error code catalog (`errors/<id>.ts`, D12 / core R14). */
+/** Declares an application error code catalog (`errors/<id>.ts`). */
 /* #__NO_SIDE_EFFECTS__ */
 export function defineErrors(config: Omit<IErrorsConfig, 'kind'>): IErrorsConfig {
   return { kind: 'errors', ...config }
@@ -366,7 +357,7 @@ export function defineContext(config: Omit<IContextConfig, 'kind'>): IContextCon
   return { kind: 'context', ...config }
 }
 
-/** Declares a model unit (`models/<id>.ts`, State R10). */
+/** Declares a model unit (`models/<id>.ts`). */
 /* #__NO_SIDE_EFFECTS__ */
 export function defineModel(config: Omit<IModelConfig, 'kind'>): IModelConfig {
   return { kind: 'model', ...config }
@@ -390,7 +381,7 @@ export function defineMessages(config: Omit<IMessagesConfig, 'kind'>): IMessages
   return { kind: 'messages', ...config }
 }
 
-/** Declares a layout shell unit (`layouts/<id>.tsx` or `layouts/<id>/index.tsx`, Browser R5). */
+/** Declares a layout shell unit (`layouts/<id>.tsx` or `layouts/<id>/index.tsx`). */
 /* #__NO_SIDE_EFFECTS__ */
 export function defineLayout(config: Omit<ILayoutConfig, 'kind'>): ILayoutConfig {
   return { kind: 'layout', ...config }

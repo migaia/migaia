@@ -1,6 +1,4 @@
-/**
- * Pure helpers for `StudioUnitConfigPanel` covering all 9 editable unit kinds (`editor R4`).
- */
+/** Pure helpers for `StudioUnitConfigPanel` covering all 9 editable unit kinds. */
 import type { IUnit } from '../../types.ts'
 import type { IUnitKindEditable } from '../../types-ext.ts'
 import { safeParseJson } from '../../helpers/structure-ops.ts'
@@ -40,7 +38,9 @@ export function formatUnitConfig(unit: IUnit | undefined): string {
 /** Parses edited unit config JSON, validating that the result is a plain JSON object. */
 export function parseUnitConfigText(
   raw: string
-): { readonly ok: true; readonly config: Record<string, unknown> } | { readonly ok: false; readonly error: string } {
+):
+  | { readonly ok: true; readonly config: Record<string, unknown> }
+  | { readonly ok: false; readonly error: string } {
   /** Parsed JSON result. */
   const parsed = safeParseJson(raw)
   if (!parsed.ok) return { ok: false, error: parsed.error }

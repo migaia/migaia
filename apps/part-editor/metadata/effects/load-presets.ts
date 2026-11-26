@@ -1,6 +1,6 @@
 /**
- * Loads local project presets from `GET /__part/presets` (falling back to bundled defaults)
- * when opening `/studio/presets` or switching presets (`D13`).
+ * Loads local project presets from `GET /__part/presets` (falling back to bundled defaults) when
+ * opening `/studio/presets` or switching presets.
  */
 import { defineEffect, type IEffectContext } from '@migaia/part-host'
 import { DEFAULT_ECOMMERCE_PRESET, renderPresetFilesClient } from '../helpers/preset-ops.ts'
@@ -16,8 +16,13 @@ export default defineEffect({
 /** Loads the preset list and populates the active preset draft and live generated file preview. */
 export async function loadPresets(ctx: IEffectContext): Promise<void> {
   /** Optional explicit preset id requested by the selector. */
-  const requestedId = typeof ctx.detail === 'string' && ctx.detail.length > 0 ? ctx.detail : undefined
-  ctx.stores.presets.update((p: IPresetsState) => ({ ...p, loading: true, status: 'Loading presets…' }))
+  const requestedId =
+    typeof ctx.detail === 'string' && ctx.detail.length > 0 ? ctx.detail : undefined
+  ctx.stores.presets.update((p: IPresetsState) => ({
+    ...p,
+    loading: true,
+    status: 'Loading presets…'
+  }))
 
   const res = (await ctx.resources['dev-server'].listPresets()) as {
     readonly presets?: readonly {
@@ -56,11 +61,14 @@ export async function loadPresets(ctx: IEffectContext): Promise<void> {
   const currentId = requestedId ?? (ctx.stores.presets.get() as IPresetsState).activeId
   const chosen = entries.find((e) => e.id === currentId) ?? entries[0]
   /** Rendered preview files from server (falling back to client renderer). */
-  const files = chosen.files && chosen.files.length > 0 ? chosen.files : renderPresetFilesClient(chosen.spec)
+  const files =
+    chosen.files && chosen.files.length > 0 ? chosen.files : renderPresetFilesClient(chosen.spec)
 
   /** Existing active file path preserved when still present in `files`. */
   const prevActive = (ctx.stores.presets.get() as IPresetsState).activeFile
-  const nextActiveFile = files.some((f) => f.path === prevActive) ? prevActive : (files[0]?.path ?? '')
+  const nextActiveFile = files.some((f) => f.path === prevActive)
+    ? prevActive
+    : (files[0]?.path ?? '')
 
   ctx.stores.presets.update((p: IPresetsState) => ({
     ...p,

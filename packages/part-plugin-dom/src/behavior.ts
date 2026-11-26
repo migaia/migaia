@@ -1,7 +1,7 @@
 /**
- * Interactive overlay behavior runtime (`framework/browser/behavior.ts`, Browser R2/R3): Provides
- * `LayerStack` (z-index ordering), `FocusTrapController` (Tab/Shift+Tab trapping and trigger focus
- * restoration), and `BehaviorController` (Esc + outside dismiss + layer ordering).
+ * Interactive overlay behavior runtime (`framework/browser/behavior.ts`): Provides `LayerStack`
+ * (z-index ordering), `FocusTrapController` (Tab/Shift+Tab trapping and trigger focus restoration),
+ * and `BehaviorController` (Esc + outside dismiss + layer ordering).
  */
 import { OutsideClickWatcher } from './gestures.ts'
 

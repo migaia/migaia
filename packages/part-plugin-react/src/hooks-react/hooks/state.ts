@@ -1,6 +1,6 @@
 /**
- * React `useState` built-in hook unit (`plugins/hooks-react/hooks/state.ts`, HK41–HK69). Provides
- * node-local React state with bindable `value` and callable `set`/`reset` actions.
+ * React `useState` built-in hook unit (`plugins/hooks-react/hooks/state.ts`). Provides node-local
+ * React state with bindable `value` and callable `set`/`reset` actions.
  */
 import { useCallback, useRef, useState } from 'react'
 import { defineHook } from '@migaia/part-host'

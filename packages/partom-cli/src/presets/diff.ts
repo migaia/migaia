@@ -1,7 +1,7 @@
 /**
- * Non-destructive 3-way preset diff engine (`framework/presets/diff.ts`, Wave 7 D13 / Delivery
- * R13): Compares base snapshots from `.partom-preset-lock.json` against the current files on disk
- * (`ours`) and the freshly rendered target preset (`theirs`) without modifying any file on disk.
+ * Non-destructive 3-way preset diff engine (`framework/presets/diff.ts`): Compares base snapshots
+ * from `.partom-preset-lock.json` against the current files on disk (`ours`) and the freshly
+ * rendered target preset (`theirs`) without modifying any file on disk.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'

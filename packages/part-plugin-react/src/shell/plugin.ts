@@ -1,5 +1,5 @@
 /**
- * Shell plugin entry (`plugins/shell/plugin.ts`, Shell R3, R4, R5, R6):
+ * Shell plugin entry (`plugins/shell/plugin.ts`):
  *
  * - Contributes `ShellErrorOutletProvider` (order 10) and `ShellDialogHostProvider` (order 20) as
  *   root `<App />` wrappers configurable via `part.config.ts` `pluginOptions.shell`.
@@ -68,7 +68,7 @@ function readShellOptions(project: IProject): IShellPluginOptions {
   return (raw ?? {}) as IShellPluginOptions
 }
 
-/** Builds Shell R3 root providers (`ShellErrorOutletProvider` -> `ShellDialogHostProvider`). */
+/** Builds root providers (`ShellErrorOutletProvider` -> `ShellDialogHostProvider`). */
 function getShellRootWrappers(project: IProject): readonly IAppRootWrapper[] {
   /** Shell plugin UI options configured in `part.config.ts`. */
   const opts = readShellOptions(project)
@@ -102,7 +102,7 @@ function getShellRootWrappers(project: IProject): readonly IAppRootWrapper[] {
   ]
 }
 
-/** Plugin-owned `ILayerEmitter` for the node `boundary` layer (`ShellErrorBoundary`, Shell R5). */
+/** Plugin-owned `ILayerEmitter` for the node `boundary` layer (`ShellErrorBoundary`). */
 export const boundaryLayerEmitter: ILayerEmitter = {
   name: 'boundary',
   emit(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode): void {

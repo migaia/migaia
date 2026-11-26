@@ -1,5 +1,5 @@
 /**
- * Multi-store atomic transaction runtime (`framework/core/transaction.ts`, State R15): Captures
+ * Multi-store atomic transaction runtime (`framework/core/transaction.ts`): Captures
  * pre-transaction snapshots across participating stores, suppresses intermediate subscriber
  * notifications during `fn`, emits EXACTLY ONE notification per modified store on commit, and rolls
  * back EVERY participating store with zero partial state on thrown error/rejection.

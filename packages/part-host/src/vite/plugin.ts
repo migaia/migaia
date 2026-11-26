@@ -1,8 +1,8 @@
 /**
  * Target-agnostic Vite dev/build plugin (`@migaia/part-host/vite`): Discovers projects under
- * `projectsRoot`, keeps dev output and production build output isolated (core R17), invalidates
- * cached plugin modules via `ssrLoadModule` on plugin edits (core R7), and serves `/__part/edit`
- * and `/__poc/*` dev endpoints.
+ * `projectsRoot`, keeps dev output and production build output isolated, invalidates cached plugin
+ * modules via `ssrLoadModule` on plugin edits, and serves `/__part/edit` and `/__poc/*` dev
+ * endpoints.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'

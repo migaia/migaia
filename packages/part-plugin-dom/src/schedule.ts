@@ -1,11 +1,11 @@
 /**
- * Browser-native scheduling helper (`framework/browser/schedule.ts`, State R5): Supports `sync`,
- * `microtask`, `task` (`scheduler.postTask`), `frame` (`requestAnimationFrame`), `idle`
- * (`requestIdleCallback`), `yield` (`scheduler.yield` / `MessageChannel`), `transition` (React
- * `startTransition` when registered, else microtask), and `{ mode, priority, delay, timeout }`.
+ * Browser-native scheduling helper (`framework/browser/schedule.ts`): Supports `sync`, `microtask`,
+ * `task` (`scheduler.postTask`), `frame` (`requestAnimationFrame`), `idle` (`requestIdleCallback`),
+ * `yield` (`scheduler.yield` / `MessageChannel`), `transition` (React `startTransition` when
+ * registered, else microtask), and `{ mode, priority, delay, timeout }`.
  */
 
-/** Standard Prioritized Task Scheduling priority tiers (State R5). */
+/** Standard Prioritized Task Scheduling priority tiers. */
 export type ISchedulePriority = 'user-blocking' | 'user-visible' | 'background'
 
 /** Schedule mode names supported by `waitSchedule`. */
@@ -18,7 +18,7 @@ export type IScheduleMode =
   | 'yield'
   | 'transition'
 
-/** Schedule specification matching State R5 (`state-scheduling`). */
+/** Schedule specification matching (`state-scheduling`). */
 export type IScheduleSpec =
   | IScheduleMode
   | {
@@ -133,7 +133,7 @@ export function runTransitionWork<T>(work: () => T): T | undefined {
   return result
 }
 
-/** Waits for the browser-native scheduling slot requested by an event chain step (State R5). */
+/** Waits for the browser-native scheduling slot requested by an event chain step. */
 export async function waitSchedule(spec: IScheduleSpec, signal?: AbortSignal): Promise<void> {
   if (spec === 'sync') return
   /** Normalized scheduling mode string. */

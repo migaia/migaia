@@ -1,7 +1,7 @@
 /**
  * Ahooks `useLocalStorageState` hook unit (`plugins/hooks-ahooks/hooks/use-local-storage-state.ts`,
- * `parts R5`). Wraps `ahooks@3.11.0` `useLocalStorageState` returning `{ value, set }` while
- * honoring `enabled`.
+ * ). Wraps `ahooks@3.11.0` `useLocalStorageState` returning `{ value, set }` while honoring
+ * `enabled`.
  */
 import { useLocalStorageState as useAhooksLocalStorageState } from 'ahooks'
 import { useCallback, useRef } from 'react'

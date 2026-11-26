@@ -1,7 +1,7 @@
 /**
- * Isolated per-field React form hook (`framework/react/form-hooks.ts`, D21 / State R18): Subscribes
- * a component to ONE field of a `FormRuntime` via `subscribeField`, ensuring that editing one field
- * in a 200-field form re-renders ONLY that single field component.
+ * Isolated per-field React form hook (`framework/react/form-hooks.ts`): Subscribes a component to
+ * ONE field of a `FormRuntime` via `subscribeField`, ensuring that editing one field in a 200-field
+ * form re-renders ONLY that single field component.
  */
 import { useCallback, useSyncExternalStore } from 'react'
 import type { FormRuntime, IFormFieldSnapshot } from '@migaia/part-runtime'

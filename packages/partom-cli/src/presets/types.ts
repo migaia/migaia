@@ -1,6 +1,6 @@
 /**
- * Preset specification, lock file, init result, and 3-way diff types (`framework/presets/types.ts`,
- * Wave 7 D13 / Delivery R13).
+ * Preset specification, lock file, init result, and 3-way diff types
+ * (`framework/presets/types.ts`).
  */
 
 /** Canonical ordered list of the 9 versioned preset blocks. */

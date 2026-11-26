@@ -1,17 +1,28 @@
 /**
- * Universal unit config editor (`studio:unit-config-panel`, `editor R4`):
- * selects any unit kind (`store`, `derive`, `resource`, `effect`, `errors`, `context`, `model`, `hook`, `layout`)
- * and edits its config literal, saving via `/__part/edit` (`set-unit-config`).
+ * Universal unit config editor (`studio:unit-config-panel`): selects any unit kind (`store`,
+ * `derive`, `resource`, `effect`, `errors`, `context`, `model`, `hook`, `layout`) and edits its
+ * config literal, saving via `/__part/edit` (`set-unit-config`).
  */
 import { useEffect, useState } from 'react'
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@migaia/part-plugin-shadcn/ui/select'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@migaia/part-plugin-shadcn/ui/select'
 import { Textarea } from '@migaia/part-plugin-shadcn/ui/textarea'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import type { IUnit } from '../../types.ts'
 import type { IUnitConfigSaveDetail, IUnitKindEditable } from '../../types-ext.ts'
-import { EDITABLE_UNIT_KINDS, formatUnitConfig, parseUnitConfigText, unitsOfKind } from './helpers.ts'
+import {
+  EDITABLE_UNIT_KINDS,
+  formatUnitConfig,
+  parseUnitConfigText,
+  unitsOfKind
+} from './helpers.ts'
 
 /** Props accepted by `StudioUnitConfigPanel`. */
 type IUnitConfigPanelProps = {
@@ -63,7 +74,11 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
     >
       <div className="flex items-center gap-1.5">
         <Select value={kind} onValueChange={(next) => setKind(next as IUnitKindEditable)}>
-          <SelectTrigger size="sm" data-testid="unit-kind-select" className="h-7 w-28 font-mono text-[11px]">
+          <SelectTrigger
+            size="sm"
+            data-testid="unit-kind-select"
+            className="h-7 w-28 font-mono text-[11px]"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -75,8 +90,16 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
           </SelectContent>
         </Select>
 
-        <Select value={activeUnit?.id ?? ''} onValueChange={(next) => setUnitId(next)} disabled={matching.length === 0}>
-          <SelectTrigger size="sm" data-testid="unit-id-select" className="h-7 flex-1 font-mono text-[11px]">
+        <Select
+          value={activeUnit?.id ?? ''}
+          onValueChange={(next) => setUnitId(next)}
+          disabled={matching.length === 0}
+        >
+          <SelectTrigger
+            size="sm"
+            data-testid="unit-id-select"
+            className="h-7 flex-1 font-mono text-[11px]"
+          >
             <SelectValue placeholder={`No ${kind} units`} />
           </SelectTrigger>
           <SelectContent>

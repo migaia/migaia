@@ -1,9 +1,8 @@
 /**
- * Library project scanner & lock-file loader (`framework/scan-libs.ts`, Wave 6 Core R13 / Delivery
- * R12): Reads optional `part.libs.lock.json` and `part.config.ts` `libraries` path mappings, then
- * scans each declared library's `parts/`, `fragments/`, and `hooks/` as Tier 2 (`origin:
- * 'library'`) units (`<alias>:<localId>`) so unqualified resolution obeys `project > library >
- * plugin`.
+ * Library project scanner & lock-file loader (`framework/scan-libs.ts`): Reads optional
+ * `part.libs.lock.json` and `part.config.ts` `libraries` path mappings, then scans each declared
+ * library's `parts/`, `fragments/`, and `hooks/` as Tier 2 (`origin: 'library'`) units
+ * (`<alias>:<localId>`) so unqualified resolution obeys `project > library > plugin`.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'

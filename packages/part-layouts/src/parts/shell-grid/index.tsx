@@ -1,7 +1,7 @@
 /**
- * Multi-region workspace shell layout part (`layout:shell-grid`, Browser R5 / Parts R3): Provides
- * `LayoutContext`, renders the layout toolbar (collapse, drawer, region focus), wires `F6` /
- * `Shift+F6` keyboard navigation, and hosts `layout:region` + `layout:splitter` children.
+ * Multi-region workspace shell layout part (`layout:shell-grid`): Provides `LayoutContext`, renders
+ * the layout toolbar (collapse, drawer, region focus), wires `F6` / `Shift+F6` keyboard navigation,
+ * and hosts `layout:region` + `layout:splitter` children.
  */
 import { useEffect, useMemo, type CSSProperties, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'

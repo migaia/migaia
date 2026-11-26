@@ -1,8 +1,7 @@
 /**
  * `http-api` endpoint table and deterministic HTTP interceptor pipeline
- * (`framework/core/http-api.ts`, State R9). Interceptors are insertion-ordered by `order` at
- * registration time so per-request execution is strictly O(k) with zero `.sort()` calls per
- * request.
+ * (`framework/core/http-api.ts`). Interceptors are insertion-ordered by `order` at registration
+ * time so per-request execution is strictly O(k) with zero `.sort` calls per request.
  */
 import { CoreErrorCode, createCoreError } from './error-code.ts'
 import {
@@ -152,7 +151,7 @@ export async function executeInterceptedHttp<T = unknown>(
 
 setHttpRequestRunner(executeInterceptedHttp)
 
-/** Endpoint declaration inside `defineHttpApi` (State R9). */
+/** Endpoint declaration inside `defineHttpApi`. */
 export type IHttpEndpointSpec = {
   readonly method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   readonly path: string
@@ -259,7 +258,7 @@ function invokeEndpoint<R>(
 
 /**
  * Declares a typed `http-api` endpoint table routed through the active `http` Feature and
- * interceptors (State R9).
+ * interceptors.
  */
 export function defineHttpApi<T extends Readonly<Record<string, IHttpEndpointSpec>>>(
   endpoints: T,

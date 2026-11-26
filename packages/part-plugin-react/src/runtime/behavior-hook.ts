@@ -1,8 +1,7 @@
 /**
  * React hook wrappers for browser behavior & gesture controllers
- * (`framework/react/behavior-hook.ts`, Browser R1/R2): `useNodeBehavior` (focus trap/return,
- * Esc/outside dismiss, layer z-index) and `useGestureEvent` (`outside`, `longpress`, `swipe`,
- * `drag`).
+ * (`framework/react/behavior-hook.ts`): `useNodeBehavior` (focus trap/return, Esc/outside dismiss,
+ * layer z-index) and `useGestureEvent` (`outside`, `longpress`, `swipe`, `drag`).
  */
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import {

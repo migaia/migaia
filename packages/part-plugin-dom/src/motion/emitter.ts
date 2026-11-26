@@ -1,8 +1,8 @@
 /**
- * Motion layer emitter (`plugins/motion/emitter.ts`, browser R6): Plugin-owned `ILayerEmitter`
- * inspecting `node.motion`, importing `useWaapiMotion` by default or `useGsapMotion` ONLY when
- * `motion.engine === 'gsap'`, and attaching `motionRef` cleanly. Never imports `gsap` or
- * `runtime-gsap.ts` directly so codegen stays zero-dep and tree-shakeable.
+ * Motion layer emitter (`plugins/motion/emitter.ts`): Plugin-owned `ILayerEmitter` inspecting
+ * `node.motion`, importing `useWaapiMotion` by default or `useGsapMotion` ONLY when `motion.engine
+ * === 'gsap'`, and attaching `motionRef` cleanly. Never imports `gsap` or `runtime-gsap.ts`
+ * directly so codegen stays zero-dep and tree-shakeable.
  */
 import { isBinding, type IPageNode } from '@migaia/part-host'
 import {

@@ -63,7 +63,7 @@ export function emitWiringEffects(
       }
     }
     const resourceEntries = u.config.resources.map((r) => `'${r}': resource_${ident(r)}`)
-    /** Optional browser scheduling wait prepended when `effect.schedule` is configured (State R17). */
+    /** Optional browser scheduling wait prepended when `effect.schedule` is configured. */
     const scheduleCfg = u.config.schedule
     if (scheduleCfg !== undefined) {
       imports.add(spec(file, RUNTIME_BROWSER), 'waitSchedule')

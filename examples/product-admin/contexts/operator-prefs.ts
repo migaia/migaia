@@ -2,7 +2,7 @@ import { defineContext } from '@migaia/part-host'
 
 /**
  * Default store-backed per-field operator preferences context (`currency` and `locale` isolate
- * renders, D11).
+ * renders).
  */
 export default defineContext({
   fields: {

@@ -38,10 +38,7 @@ export const hooksLayerEmitter: ILayerEmitter = {
       if (hookUnit.config.kind === 'hook') {
         const hookAlias = `hookFn_${ident(hookUnit.id)}`
         ctx.imports.add(spec(ctx.file, hookUnit.file), `${hookUnit.config.use} as ${hookAlias}`)
-        /**
-         * Serialized hook arguments expression with optional reactive `enabled` flag merged in
-         * (Core R15).
-         */
+        /** Serialized hook arguments expression with optional reactive `enabled` flag merged in. */
         let argExpr = h.args ? JSON.stringify(h.args) : ''
         if (h.enabled !== undefined) {
           const enabledExpr =

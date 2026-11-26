@@ -1,10 +1,10 @@
 /**
- * Structural-sharing state patch engine (`framework/core/patch.ts`, State R4): Supports `set`,
- * `merge`, `remove`, `insert` (`at`, `index`, `match`), and `move` (`fromIndex`, `match`,
- * `toIndex`, `at`, `toMatch`) in single-pass O(n) work per operation.
+ * Structural-sharing state patch engine (`framework/core/patch.ts`): Supports `set`, `merge`,
+ * `remove`, `insert` (`at`, `index`, `match`), and `move` (`fromIndex`, `match`, `toIndex`, `at`,
+ * `toMatch`) in single-pass O(n) work per operation.
  */
 
-/** One structural-sharing state patch operation (State R4). */
+/** One structural-sharing state patch operation. */
 export type IStatePatchOp =
   | { readonly op: 'set'; readonly path: string; readonly value: unknown }
   | { readonly op: 'merge'; readonly path: string; readonly value: Record<string, unknown> }

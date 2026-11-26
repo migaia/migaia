@@ -1,6 +1,6 @@
 /**
- * Node structure operations toolbar (`studio:structure-toolbar`):
- * Move Up/Down, Copy/Duplicate, Wrap in Fragment, and Multi-Select batch actions (`editor R5, R9`).
+ * Node structure operations toolbar (`studio:structure-toolbar`): Move Up/Down, Copy/Duplicate,
+ * Wrap in Fragment, and Multi-Select batch actions.
  */
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
@@ -22,7 +22,10 @@ export default definePart({
   events: ['action']
 })
 
-/** Compact action bar for node reordering, duplication, fragment wrapping, and multi-select batch edits. */
+/**
+ * Compact action bar for node reordering, duplication, fragment wrapping, and multi-select batch
+ * edits.
+ */
 export function StudioStructureToolbar(props: IStructureToolbarProps) {
   /** Derived structure enablement and multi-select state. */
   const view = props.view

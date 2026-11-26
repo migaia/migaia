@@ -1,8 +1,7 @@
 /**
- * `form-mini` codegen plugin (`plugins/form-mini/plugin.ts`, D21 State R18 + D22 State R19):
- * Registers `formEmitters: { 'form-mini': miniFormEmitter }` proving a 3rd zero-dependency Standard
- * Schema v1 form engine plugs in via `form: { engine: 'form-mini' }` with zero edits to
- * `framework/`.
+ * `form-mini` codegen plugin (`plugins/form-mini/plugin.ts`): Registers `formEmitters: {
+ * 'form-mini': miniFormEmitter }` proving a 3rd zero-dependency Standard Schema v1 form engine
+ * plugs in via `form: { engine: 'form-mini' }` with zero edits to `framework/`.
  */
 import type { IModelConfig, IModelFieldSpec } from '@migaia/part-host'
 import type { IFormEmitCtx, IFormEmitter, IPartPlugin } from '@migaia/part-host'
@@ -11,7 +10,7 @@ import { ident, spec } from '@migaia/part-host/emit'
 /** Absolute path to the zero-dependency `form-mini` runtime module. */
 const RUNTIME_PATH = '@migaia/part-plugin-form-mini/runtime'
 
-/** Model config extended with D21/D22 schema and dependency metadata. */
+/** Model config extended with schema and dependency metadata. */
 type IModelWithSchema = IModelConfig & {
   readonly schema?: string
   readonly dependencies?: Readonly<Record<string, readonly string[]>>
