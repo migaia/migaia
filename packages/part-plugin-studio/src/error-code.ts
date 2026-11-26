@@ -1,5 +1,5 @@
 /** Stable error domain owned by this code table; it names the in-site editor. */
-export const ERROR_SOURCE = 'part.studio'
+export const ERROR_SOURCE = 'part.studio' as const
 
 /** The single declaration site for `part.studio` error codes. Code values are public API. */
 export const PartStudioErrorCode = {
@@ -60,8 +60,39 @@ export const PartStudioErrorCode = {
    * `dropTargets` got a material id the canvas catalog does not have (an online material not yet
    * pinned and pushed). The caller pins the material and pushes its modules first.
    */
-  materialUnknown: 'STUDIO_MATERIAL_UNKNOWN'
+  materialUnknown: 'STUDIO_MATERIAL_UNKNOWN',
+  /**
+   * An edit command carried a stale `base` revision that does not match the current document
+   * revision; refresh or merge before retrying.
+   */
+  editConflict: 'EDIT_CONFLICT'
 } as const
 
 /** Value union of every `part.studio` error code. */
 export type IPartStudioErrorCode = (typeof PartStudioErrorCode)[keyof typeof PartStudioErrorCode]
+
+/** Studio error instance carrying `source`, `code`, and optional structured `detail`. */
+export type IStudioCodedError = Error & {
+  readonly source: typeof ERROR_SOURCE
+  readonly code: IPartStudioErrorCode
+  readonly detail?: Readonly<Record<string, unknown>>
+}
+
+/**
+ * Constructs a native Error tagged with `ERROR_SOURCE` (`part.studio`) and `code`, retaining
+ * optional `cause` and structured `detail`.
+ */
+export function createStudioError(
+  code: IPartStudioErrorCode,
+  message: string,
+  cause?: unknown,
+  detail?: Readonly<Record<string, unknown>>
+): IStudioCodedError {
+  /** Native Error instance preserving stack and optional underlying cause. */
+  const error = cause === undefined ? new Error(message) : new Error(message, { cause })
+  return Object.assign(error, {
+    source: ERROR_SOURCE,
+    code,
+    ...(detail !== undefined ? { detail } : {})
+  })
+}

@@ -61,19 +61,21 @@ export function createForm_login_model<T extends Readonly<Record<string, unknown
 const raiseAppError = createMergedErrorRaiser([])
 
 // effects: each run receives only its declared stores and resources
-export const run_auth_action = (detail: unknown, scoped: { readonly 'forms': Store<IState_forms> }) => {
+export const run_auth_action = (detail: unknown, scoped: { readonly 'forms': Store<IState_forms> }, signal?: AbortSignal) => {
   return effect_auth_action({
     detail,
     stores: { 'session': store_session, 'forms': scoped['forms'] },
     resources: { 'catalog': resource_catalog },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_console_action = (detail: unknown, scoped: { readonly 'forms': Store<IState_forms> }) => {
+export const run_console_action = (detail: unknown, scoped: { readonly 'forms': Store<IState_forms> }, signal?: AbortSignal) => {
   return effect_console_action({
     detail,
     stores: { 'session': store_session, 'forms': scoped['forms'] },
     resources: { 'catalog': resource_catalog },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }

@@ -119,155 +119,174 @@ export function useDerive_graph_view(params?: Readonly<Record<string, unknown>>)
 const raiseAppError = createMergedErrorRaiser([])
 
 // effects: each run receives only its declared stores and resources
-export const run_load_presets = (detail?: unknown) => {
+export const run_load_presets = (detail?: unknown, signal?: AbortSignal) => {
   return effect_load_presets({
     detail,
     stores: { 'presets': store_presets },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_save_preset = (detail?: unknown) => {
+export const run_save_preset = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_preset({
     detail,
     stores: { 'presets': store_presets },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_load_studio = (detail?: unknown) => {
+export const run_load_studio = (detail?: unknown, signal?: AbortSignal) => {
   return effect_load_studio({
     detail,
     stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_undo = (detail?: unknown) => {
+export const run_undo = (detail?: unknown, signal?: AbortSignal) => {
   return effect_undo({
     detail,
     stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_redo = (detail?: unknown) => {
+export const run_redo = (detail?: unknown, signal?: AbortSignal) => {
   return effect_redo({
     detail,
     stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_select_node = (detail?: unknown) => {
+export const run_select_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_select_node({
     detail,
     stores: { 'draft': store_draft, 'project': store_project },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_switch_target = (detail?: unknown) => {
+export const run_switch_target = (detail?: unknown, signal?: AbortSignal) => {
   return effect_switch_target({
     detail,
     stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_reload_frame = (detail?: unknown) => {
+export const run_reload_frame = (detail?: unknown, signal?: AbortSignal) => {
   return effect_reload_frame({
     detail,
     stores: { 'ui': store_ui },
     resources: {  },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_hover_node = (detail?: unknown) => {
+export const run_hover_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_hover_node({
     detail,
     stores: { 'draft': store_draft },
     resources: {  },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_insert_node = (detail?: unknown) => {
+export const run_insert_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_insert_node({
     detail,
     stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_move_free_node = (detail?: unknown) => {
+export const run_move_free_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_move_free_node({
     detail,
     stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_record_paint = (detail?: unknown) => {
+export const run_record_paint = (detail?: unknown, signal?: AbortSignal) => {
   return effect_record_paint({
     detail,
     stores: { 'ui': store_ui },
     resources: {  },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_remove_node = (detail?: unknown) => {
+export const run_remove_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_remove_node({
     detail,
     stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_structure_op = (detail?: unknown) => {
+export const run_structure_op = (detail?: unknown, signal?: AbortSignal) => {
   return effect_structure_op({
     detail,
     stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_patch_node = (detail?: unknown) => {
+export const run_patch_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_patch_node({
     detail,
     stores: { 'draft': store_draft, 'project': store_project, 'ui': store_ui },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_save_unit_config = (detail?: unknown) => {
+export const run_save_unit_config = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_unit_config({
     detail,
     stores: { 'project': store_project },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_open_source = (detail?: unknown) => {
+export const run_open_source = (detail?: unknown, signal?: AbortSignal) => {
   return effect_open_source({
     detail,
     stores: { 'project': store_project },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_save_store = (detail?: unknown) => {
+export const run_save_store = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_store({
     detail,
     stores: { 'project': store_project },
     resources: { 'dev-server': resource_dev_server },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }
-export const run_set_graph_query = (detail?: unknown) => {
+export const run_set_graph_query = (detail?: unknown, signal?: AbortSignal) => {
   return effect_set_graph_query({
     detail,
     stores: { 'ui': store_ui },
     resources: {  },
-    raise: raiseAppError
+    raise: raiseAppError,
+    signal
   })
 }

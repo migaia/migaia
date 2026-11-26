@@ -1,6 +1,5 @@
-/**
- * Single event-chain modifier chip (`debounce`, `throttle`, or `once`).
- */
+/** Single event-chain modifier chip (`debounce`, `throttle`, or `once`). */
+import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import { Input } from '@migaia/part-plugin-shadcn/ui/input'
 import { removeChainModifier, updateChainModifierMs } from '../../helpers/draft-ops.ts'
 import type { IChain, IModifier, INodePatch } from '../../types.ts'
@@ -15,7 +14,11 @@ type IModifierChipProps = {
 }
 
 /** Emits an updated event chain patch for `event`. */
-function emitModifierPatch(event: string, chain: IChain | undefined, onPatch?: (patch: INodePatch) => void): void {
+function emitModifierPatch(
+  event: string,
+  chain: IChain | undefined,
+  onPatch?: (patch: INodePatch) => void
+): void {
   onPatch?.({ op: 'event-chain', event, chain, immediate: true })
 }
 
@@ -29,17 +32,24 @@ export function ModifierChip(props: IModifierChipProps) {
         <Input
           type="number"
           value={mod.ms ?? 300}
-          onChange={(e) => emitModifierPatch(event, updateChainModifierMs(chain, index, Number(e.target.value) || 0), onPatch)}
+          onChange={(e) =>
+            emitModifierPatch(
+              event,
+              updateChainModifierMs(chain, index, Number(e.target.value) || 0),
+              onPatch
+            )
+          }
           className="h-5 w-14 px-1 text-[10px]"
         />
       ) : null}
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="xs"
         onClick={() => emitModifierPatch(event, removeChainModifier(chain, index), onPatch)}
-        className="text-muted-foreground hover:text-foreground"
+        className="h-5 px-1 text-muted-foreground hover:text-foreground"
       >
         ×
-      </button>
+      </Button>
     </div>
   )
 }

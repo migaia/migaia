@@ -1,9 +1,83 @@
 /**
- * Browser-safe runtime entry of `@migaia/part-plugin-studio`: reusable studio parts, `DraftWriter`,
+ * Browser-safe runtime entry of `@migaia/part-plugin-studio`: reusable studio parts, canvas
+ * drop/grid/highlight models, layer/event/column forms, graph/palette panels, `DraftWriter`,
  * `EditHistory`, JSON5 printer, and error identity.
  */
+export {
+  applyDropInsert,
+  resolveCanvasDrop,
+  type IChildDropBox,
+  type IDropConstraint,
+  type IDropInsertSpec,
+  type IDropResolution,
+  type IInsertionLine
+} from './canvas/drop.ts'
+export { CanvasDropOverlay, type ICanvasDropOverlayProps } from './canvas/drop-overlay.tsx'
+export {
+  applyFreeDragToPage,
+  computeSnapPosition,
+  DEFAULT_BASELINE_STEP,
+  DEFAULT_GRID_SIZE,
+  DEFAULT_GUIDE_THRESHOLD,
+  FLOW_SPACING_TOKENS,
+  scaleCanvasCoord,
+  snapToGrid,
+  validateFlowSpacing,
+  type IAlignmentGuide,
+  type ICanvasRect,
+  type ISnapOptions,
+  type ISnapResult
+} from './canvas/grid.ts'
+export {
+  CanvasHighlightModel,
+  type ICanvasHighlightBox,
+  type ICanvasHighlightSnapshot,
+  type INodeLayoutEntry
+} from './canvas/highlight.ts'
+export {
+  StudioHighlightOverlay,
+  type IStudioHighlightOverlayProps
+} from './canvas/highlight-overlay.tsx'
 export { DraftWriter, type IDraftWriterOptions, type IDraftWriteStatus } from './draft-writer.ts'
-export { ERROR_SOURCE, PartStudioErrorCode, type IPartStudioErrorCode } from './error-code.ts'
+export {
+  batchDeleteNodes,
+  StudioDocumentController,
+  wrapNodeInFragment,
+  type IWrapFragmentResult
+} from './edit/structure.ts'
+export {
+  createStudioError,
+  ERROR_SOURCE,
+  PartStudioErrorCode,
+  type IPartStudioErrorCode,
+  type IStudioCodedError
+} from './error-code.ts'
+export { StudioColumnEditor, type IStudioColumnEditorProps } from './form/column-editor.tsx'
+export { listCellParts, setColumnCustomCell, type ICellPartOption } from './form/columns.ts'
+export {
+  StudioEventChainEditor,
+  type IStudioEventChainEditorProps
+} from './form/event-chain-editor.tsx'
+export {
+  createEventChain,
+  findExportLineInSource,
+  reorderChainSteps,
+  type IEffectSourceLocation
+} from './form/events.ts'
+export { StudioLayerInspector, type IStudioLayerInspectorProps } from './form/inspector-form.tsx'
+export {
+  BINDING_SOURCE_KINDS,
+  buildAriaLayerRows,
+  buildBindingFromSource,
+  editNodeLayer,
+  validateStyleHookEntry,
+  type IAriaLayerRow,
+  type IBindingSourceKind,
+  type IBindingSourceSelection,
+  type INodeLayerPatch,
+  type IStyleHookKind,
+  type IStyleHookValidation
+} from './form/layers.ts'
 export { EditHistory, type IHistoryStep } from './history.ts'
 export {
   Json5Token,
@@ -12,6 +86,28 @@ export {
   type IJson5Annotations,
   type IJson5Token
 } from './json5.ts'
+export {
+  parseGraphNodeKey,
+  queryGraphPanel,
+  type IGraphHighlightTarget,
+  type IGraphPanelQueryKind,
+  type IGraphPanelQueryResult
+} from './panels/graph.ts'
+export { StudioGraphPanel, type IStudioGraphPanelProps } from './panels/graph-panel.tsx'
+export { StudioLibraryPalette, type IStudioLibraryPaletteProps } from './panels/library-palette.tsx'
+export {
+  applyLibraryUpgrade,
+  buildPaletteGroups,
+  diffLibraryUpgrade,
+  LibraryLockController,
+  PALETTE_SCOPES,
+  type ILibraryLockEntry,
+  type ILibraryLockFile,
+  type ILibraryUpgradeDiff,
+  type IPaletteGroups,
+  type IPaletteItem,
+  type IPaletteScope
+} from './panels/palette.ts'
 export { StudioCanvas, type IStudioCanvasProps } from './parts/canvas/index.tsx'
 export { StudioCodeBlock, type IStudioCodeBlockProps } from './parts/code-block/index.tsx'
 export {
@@ -20,3 +116,12 @@ export {
   type IStudioOutlineProps
 } from './parts/outline/index.tsx'
 export { StudioStatusBadge, type IStudioStatusBadgeProps } from './parts/status-badge/index.tsx'
+export {
+  StudioPreviewSession,
+  type IPreviewSyncResult,
+  type ISessionProblem,
+  type IStudioPreviewSessionOptions,
+  type IStudioSessionAdapter,
+  type IStudioSessionSyncResult
+} from './session.ts'
+export { studioErrorText } from './text.ts'
