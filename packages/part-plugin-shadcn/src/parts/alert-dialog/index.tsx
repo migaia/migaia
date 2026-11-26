@@ -1,6 +1,6 @@
 /** Shared shadcn AlertDialog part (`shadcn:alert-dialog`) backed by Radix AlertDialog. */
 import type { ReactNode } from 'react'
-import * as AlertDialogPrimitive from '@radix-ui/react-dialog'
+import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'
 import { Button } from '../../ui/button.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
@@ -71,7 +71,6 @@ export function ShadcnAlertDialog(props: IShadcnAlertDialogProps) {
       <AlertDialogPrimitive.Portal>
         <AlertDialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
         <AlertDialogPrimitive.Content
-          role="alertdialog"
           data-slot="alert-dialog-content"
           className={`fixed top-1/2 left-1/2 z-50 grid w-full max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border bg-background p-6 shadow-lg ${props.className ?? ''}`}
           style={props.style}
@@ -90,19 +89,19 @@ export function ShadcnAlertDialog(props: IShadcnAlertDialogProps) {
           ) : null}
           {props.children}
           <div className="flex justify-end gap-2">
-            <AlertDialogPrimitive.Close asChild>
+            <AlertDialogPrimitive.Cancel asChild>
               <Button variant="outline" onClick={() => props.onCancel?.()}>
                 {props.cancelLabel ?? 'Cancel'}
               </Button>
-            </AlertDialogPrimitive.Close>
-            <AlertDialogPrimitive.Close asChild>
+            </AlertDialogPrimitive.Cancel>
+            <AlertDialogPrimitive.Action asChild>
               <Button
                 variant={props.destructive ? 'destructive' : 'default'}
                 onClick={() => props.onConfirm?.()}
               >
                 {props.confirmLabel ?? 'Continue'}
               </Button>
-            </AlertDialogPrimitive.Close>
+            </AlertDialogPrimitive.Action>
           </div>
         </AlertDialogPrimitive.Content>
       </AlertDialogPrimitive.Portal>
