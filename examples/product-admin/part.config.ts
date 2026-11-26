@@ -23,12 +23,15 @@ export default defineProjectConfig({
     'context-react',
     'query-tanstack',
     'query-ahooks',
+    'store-jotai',
+    'form-rhf',
     'form-mini'
   ],
   libraries: {
     'ui-lib': '../ui-lib'
   },
   router: 'react-router',
+  http: 'xhr',
   pluginOptions: {
     shell: {
       dialogPart: 'shadcn:dialog',

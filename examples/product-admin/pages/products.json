@@ -50,7 +50,7 @@
                         "effect": "product-actions",
                         "args": {
                           "op": "openDialog",
-                          "engine": "form-mini"
+                          "engine": "rhf"
                         }
                       }
                     ]
@@ -1277,7 +1277,7 @@
                         "effect": "product-actions",
                         "args": {
                           "op": "openDialog",
-                          "engine": "form-mini"
+                          "engine": "rhf"
                         }
                       }
                     ]
@@ -1327,7 +1327,7 @@
             },
             "form": {
               "model": "new-product-zod",
-              "engine": "form-mini"
+              "engine": "rhf"
             },
             "children": [
               {

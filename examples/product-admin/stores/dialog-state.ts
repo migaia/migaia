@@ -17,6 +17,6 @@ export const initialDialogState: IDialogState = {
 /** Pluggable Jotai atom store (`emit: 'jotai'`) holding transient New-Product dialog state. */
 export default defineStore({
   initial: 'initialDialogState',
-  emit: 'zustand',
+  emit: 'jotai',
   scope: 'app'
 })

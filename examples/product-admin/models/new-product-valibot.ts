@@ -1,100 +1,118 @@
-import { z } from 'zod'
+import * as v from 'valibot'
 import { defineModel } from '@migaia/part-host'
 
-/** Common base fields shared across all four `productType` branches. */
-const baseProductFields = {
-  name: z.string().trim().min(2, 'Product name must be at least 2 characters'),
-  sku: z.string().trim().min(3, 'SKU code must be at least 3 characters'),
-  categoryId: z.string().trim().min(1, 'Category is required'),
-  price: z.coerce.number().positive('Price must be greater than 0')
+/** Coerced numeric schema accepting string input or finite number. */
+const numericField = v.pipe(
+  v.union([v.number(), v.string()]),
+  v.transform((raw) =>
+    typeof raw === 'number' ? raw : raw.trim() === '' ? Number.NaN : Number(raw)
+  )
+)
+
+/** Common base fields shared across all four `productType` Valibot branches. */
+const baseValibotFields = {
+  name: v.pipe(v.string(), v.trim(), v.minLength(2, 'Product name must be at least 2 characters')),
+  sku: v.pipe(v.string(), v.trim(), v.minLength(3, 'SKU code must be at least 3 characters')),
+  categoryId: v.pipe(v.string(), v.trim(), v.minLength(1, 'Category is required')),
+  price: v.pipe(numericField, v.number(), v.minValue(0.01, 'Price must be greater than 0'))
 }
 
-/** Physical goods branch requiring `weight` and `carrierId` ONLY when `shippingMethod === 'paid'`. */
-const physicalBranch = z.object({
-  ...baseProductFields,
-  productType: z.literal('physical'),
-  shippingMethod: z.enum(['free', 'paid']),
-  weight: z.coerce.number().optional(),
-  carrierId: z.string().optional()
+/**
+ * Physical branch schema validating `weight` & `carrierId` conditionally when `shippingMethod ===
+ * 'paid'`.
+ */
+const physicalValibotBranch = v.pipe(
+  v.object({
+    ...baseValibotFields,
+    productType: v.literal('physical'),
+    shippingMethod: v.picklist(['free', 'paid']),
+    weight: v.optional(numericField),
+    carrierId: v.optional(v.string())
+  }),
+  v.forward(
+    v.check(
+      (data) =>
+        data.shippingMethod !== 'paid' ||
+        (typeof data.weight === 'number' && Number.isFinite(data.weight) && data.weight > 0),
+      'Weight (g) is required for paid shipping'
+    ),
+    ['weight']
+  ),
+  v.forward(
+    v.check(
+      (data) =>
+        data.shippingMethod !== 'paid' ||
+        (typeof data.carrierId === 'string' && data.carrierId.trim().length > 0),
+      'Carrier is required for paid shipping'
+    ),
+    ['carrierId']
+  )
+)
+
+/**
+ * Digital branch schema validating `seatCount` & `expiryDate` conditionally when `licenseType ===
+ * 'team'`.
+ */
+const digitalValibotBranch = v.pipe(
+  v.object({
+    ...baseValibotFields,
+    productType: v.literal('digital'),
+    licenseType: v.picklist(['single', 'team']),
+    downloadUrl: v.pipe(v.string(), v.trim(), v.minLength(5, 'Download URL is required')),
+    seatCount: v.optional(numericField),
+    expiryDate: v.optional(v.string())
+  }),
+  v.forward(
+    v.check(
+      (data) =>
+        data.licenseType !== 'team' ||
+        (typeof data.seatCount === 'number' &&
+          Number.isFinite(data.seatCount) &&
+          data.seatCount >= 2),
+      'Team license requires at least 2 seats'
+    ),
+    ['seatCount']
+  ),
+  v.forward(
+    v.check(
+      (data) =>
+        data.licenseType !== 'team' ||
+        (typeof data.expiryDate === 'string' && data.expiryDate.trim().length > 0),
+      'Expiry date is required for team licenses'
+    ),
+    ['expiryDate']
+  )
+)
+
+/** Service branch schema requiring duration >= 15 minutes and a valid support tier. */
+const serviceValibotBranch = v.object({
+  ...baseValibotFields,
+  productType: v.literal('service'),
+  durationMinutes: v.pipe(
+    numericField,
+    v.number(),
+    v.minValue(15, 'Duration must be at least 15 minutes')
+  ),
+  supportTier: v.picklist(['standard', 'priority', 'enterprise'])
 })
 
-/** Digital license branch requiring `seatCount` and `expiryDate` ONLY when `licenseType === 'team'`. */
-const digitalBranch = z.object({
-  ...baseProductFields,
-  productType: z.literal('digital'),
-  licenseType: z.enum(['single', 'team']),
-  downloadUrl: z.string().trim().min(5, 'Download URL is required'),
-  seatCount: z.coerce.number().optional(),
-  expiryDate: z.string().optional()
+/** Bundle branch schema requiring at least 2 SKU selections. */
+const bundleValibotBranch = v.object({
+  ...baseValibotFields,
+  productType: v.literal('bundle'),
+  bundleSkus: v.pipe(
+    v.array(v.pipe(v.string(), v.minLength(1))),
+    v.minLength(2, 'Select at least 2 SKUs for a bundle')
+  )
 })
 
-/** Service offering branch requiring duration and support tier. */
-const serviceBranch = z.object({
-  ...baseProductFields,
-  productType: z.literal('service'),
-  durationMinutes: z.coerce.number().min(15, 'Duration must be at least 15 minutes'),
-  supportTier: z.enum(['standard', 'priority', 'enterprise'])
-})
-
-/** Bundle offering branch requiring at least 2 bundled SKU codes. */
-const bundleBranch = z.object({
-  ...baseProductFields,
-  productType: z.literal('bundle'),
-  bundleSkus: z.array(z.string().min(1)).min(2, 'Select at least 2 SKUs for a bundle')
-})
-
-/** Discriminated-union Zod v4 Standard Schema v1 for creating a new e-commerce product. */
-export const newProductValibotSchema = z
-  .discriminatedUnion('productType', [physicalBranch, digitalBranch, serviceBranch, bundleBranch])
-  .superRefine((data, ctx) => {
-    if (data.productType === 'physical' && data.shippingMethod === 'paid') {
-      if (typeof data.weight !== 'number' || !Number.isFinite(data.weight) || data.weight <= 0) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['weight'],
-          message: 'Weight (g) is required for paid shipping'
-        })
-      }
-      if (!data.carrierId || data.carrierId.trim().length === 0) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['carrierId'],
-          message: 'Carrier is required for paid shipping'
-        })
-      }
-    }
-    if (data.productType === 'digital' && data.licenseType === 'team') {
-      if (
-        typeof data.seatCount !== 'number' ||
-        !Number.isFinite(data.seatCount) ||
-        data.seatCount < 2
-      ) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['seatCount'],
-          message: 'Team license requires at least 2 seats'
-        })
-      }
-      if (!data.expiryDate || data.expiryDate.trim().length === 0) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['expiryDate'],
-          message: 'Expiry date is required for team licenses'
-        })
-      }
-    }
-  })
-
-/** Discriminated-union branch field map for unregistering inactive branch inputs on switch. */
-export const NEW_PRODUCT_BRANCH_FIELDS: Readonly<Record<string, readonly string[]>> = {
-  physical: ['shippingMethod', 'weight', 'carrierId'],
-  digital: ['licenseType', 'downloadUrl', 'seatCount', 'expiryDate'],
-  service: ['durationMinutes', 'supportTier'],
-  bundle: ['bundleSkus']
-}
-
-/** Inferred Zod new-product form value shape. */
-export type INewProductZodValues = z.infer<typeof newProductValibotSchema>
+/** Discriminated-union Valibot v1.5 Standard Schema v1 mirroring `newProductZodSchema`. */
+export const newProductValibotSchema = v.variant('productType', [
+  physicalValibotBranch,
+  digitalValibotBranch,
+  serviceValibotBranch,
+  bundleValibotBranch
+])
 
 /** Model unit wiring `newProductValibotSchema` (Standard Schema v1) and dependent-field triggers. */
 export default defineModel({

@@ -243,7 +243,7 @@
             "className": "lg:col-span-2",
             "form": {
               "model": "spu-edit-zod",
-              "engine": "form-mini",
+              "engine": "rhf",
               "values": {
                 "resource": "products-api.detail",
                 "select": "data"

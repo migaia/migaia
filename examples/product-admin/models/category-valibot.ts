@@ -1,15 +1,19 @@
-import { z } from 'zod'
+import * as v from 'valibot'
 import { defineModel } from '@migaia/part-host'
 
-/** Zod Standard Schema v1 for editing category metadata, attributes, and variations. */
-export const categoryValibotSchema = z.object({
-  id: z.string().trim().min(2, 'Category id must be at least 2 characters'),
-  name: z.string().trim().min(2, 'Category name must be at least 2 characters'),
-  attributesText: z.string().trim().min(1, 'Provide at least one attribute'),
-  variationsText: z.string().trim().min(1, 'Provide at least one variation axis')
+/** Valibot v1.5 Standard Schema v1 for editing category metadata, attributes, and variations. */
+export const categoryValibotSchema = v.object({
+  id: v.pipe(v.string(), v.trim(), v.minLength(2, 'Category id must be at least 2 characters')),
+  name: v.pipe(v.string(), v.trim(), v.minLength(2, 'Category name must be at least 2 characters')),
+  attributesText: v.pipe(v.string(), v.trim(), v.minLength(1, 'Provide at least one attribute')),
+  variationsText: v.pipe(
+    v.string(),
+    v.trim(),
+    v.minLength(1, 'Provide at least one variation axis')
+  )
 })
 
-/** Model unit validating category & attribute definitions with Standard Schema v1. */
+/** Model unit validating category & attribute definitions with Valibot v1.5. */
 export default defineModel({
   schema: 'categoryValibotSchema',
   standardSchema: true,
