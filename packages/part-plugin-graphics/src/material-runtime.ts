@@ -289,7 +289,11 @@ export class MaterialCanvasController {
 
   /** Selects WebGL2 or falls back cleanly to Canvas2D. */
   #initContext(): void {
-    const gl = this.#canvas.getContext('webgl2', { antialias: true, alpha: true })
+    const gl = this.#canvas.getContext('webgl2', {
+      antialias: true,
+      alpha: true,
+      premultipliedAlpha: false
+    })
     if (gl !== null) {
       const program = linkMaterialProgram(gl, this.#spec.fragment)
       if (program !== null) {
