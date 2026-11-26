@@ -1,8 +1,10 @@
 /**
- * Live Chromium product acceptance test for `apps/part-console`: verifies styled 天枢 tokens,
- * Enter-to-submit auth + post-signup redirect, click-only pivot rail navigation, Ctrl/⌘K command
- * palette, F6 region focus, zero debug chrome, dark/light theme & zh/en locale persistence across
- * reload, styled 404 page, read-only project `graphics:graph-map`, and all F5 screens.
+ * Live Chromium product acceptance test for `apps/part-console`: verifies normative 天枢
+ * `defineTheme` tokens, mechanical spacing/height/single-primary gates, Enter-to-submit auth +
+ * post-signup redirect, human tenant name (never raw ID), click-only pivot rail navigation in both
+ * zh and en (zero mixed languages), Ctrl/⌘K command palette, F6 region focus, zero debug chrome,
+ * dark/light theme & zh/en locale persistence across reload, responsive widths (1280/1440/1920),
+ * styled 404 page, read-only project `graphics:graph-map`, and all F5 screens.
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -134,12 +136,92 @@ function collectPageErrors(page: Page, bucket: string[]): void {
   })
 }
 
-/** Captures an optional theme/locale screenshot when `PART_CONSOLE_SCREENSHOT_DIR` is set. */
+/** Captures an optional 1440x900 screenshot when `PART_CONSOLE_SCREENSHOT_DIR` is set. */
 async function maybeCapture(page: Page, filename: string): Promise<void> {
   /** Optional output directory outside tracked repo folders. */
   const dir = process.env.PART_CONSOLE_SCREENSHOT_DIR
   if (dir === undefined || dir.length === 0) return
   await page.screenshot({ path: join(dir, filename), fullPage: false })
+}
+
+/** Normalizes decimal trailing zeros inside CSS `oklch(...)` strings for cross-engine equality. */
+function normalizeCssValue(raw: string): string {
+  return raw
+    .trim()
+    .replace(/(\d+\.\d*?[1-9])0+(?=\b|\s|\)|\/)/g, '$1')
+    .replace(/(\d+)\.0+(?=\b|\s|\)|\/)/g, '$1')
+}
+
+/**
+ * Asserts normative tokens, zero-gap sibling check, control heights >= 30px, and single primary per
+ * page head.
+ */
+async function assertMechanicalDesignGates(page: Page, theme: 'dark' | 'light'): Promise<void> {
+  /** Snapshot of computed normative tokens and layout measurements from the live DOM. */
+  const metrics = await page.evaluate(() => {
+    const rootStyle = getComputedStyle(document.documentElement)
+    const tokens = {
+      bg: rootStyle.getPropertyValue('--bg').trim(),
+      bgRail: rootStyle.getPropertyValue('--bg-rail').trim(),
+      surface: rootStyle.getPropertyValue('--surface').trim(),
+      accent: rootStyle.getPropertyValue('--accent').trim(),
+      railW: rootStyle.getPropertyValue('--rail-w').trim(),
+      headerH: rootStyle.getPropertyValue('--header-h').trim()
+    }
+    const pageHeads = Array.from(document.querySelectorAll('.ts-page-head'))
+    const primaryCounts = pageHeads.map((head) => head.querySelectorAll('.ts-btn-primary').length)
+
+    const mainCol = document.querySelector('[data-console-region="main"]')
+    let zeroGapPairs = 0
+    if (mainCol !== null) {
+      const target =
+        mainCol.children.length === 1 && mainCol.firstElementChild !== null
+          ? mainCol.firstElementChild
+          : mainCol
+      const visibleChildren = Array.from(target.children).filter((el) => {
+        const rect = el.getBoundingClientRect()
+        return rect.width > 0 && rect.height > 0
+      })
+      for (let i = 1; i < visibleChildren.length; i += 1) {
+        const prev = visibleChildren[i - 1].getBoundingClientRect()
+        const curr = visibleChildren[i].getBoundingClientRect()
+        if (Math.round(curr.top - prev.bottom) <= 0) zeroGapPairs += 1
+      }
+    }
+
+    const controls = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        '[data-console-region="main"] button, [data-console-region="main"] input, .ts-auth-card button, .ts-auth-card input'
+      )
+    )
+    let minControlHeight = 999
+    for (const ctl of controls) {
+      const rect = ctl.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) continue
+      if (rect.height < minControlHeight) minControlHeight = Math.round(rect.height)
+    }
+
+    return { tokens, primaryCounts, zeroGapPairs, minControlHeight }
+  })
+
+  expect(metrics.tokens.railW).toBe('248px')
+  expect(metrics.tokens.headerH).toBe('56px')
+  if (theme === 'dark') {
+    expect(normalizeCssValue(metrics.tokens.bg)).toBe('oklch(0.165 0.018 262)')
+    expect(normalizeCssValue(metrics.tokens.bgRail)).toBe('oklch(0.185 0.02 262)')
+    expect(normalizeCssValue(metrics.tokens.surface)).toBe('oklch(0.205 0.02 262)')
+    expect(normalizeCssValue(metrics.tokens.accent)).toBe('oklch(0.83 0.12 85)')
+  } else {
+    expect(normalizeCssValue(metrics.tokens.bg)).toBe('oklch(0.985 0.004 250)')
+    expect(normalizeCssValue(metrics.tokens.bgRail)).toBe('oklch(0.965 0.006 250)')
+    expect(normalizeCssValue(metrics.tokens.surface)).toBe('oklch(1 0 0)')
+    expect(normalizeCssValue(metrics.tokens.accent)).toBe('oklch(0.66 0.13 75)')
+  }
+  for (const count of metrics.primaryCounts) {
+    expect(count).toBe(1)
+  }
+  expect(metrics.zeroGapPairs).toBe(0)
+  expect(metrics.minControlHeight).toBeGreaterThanOrEqual(30)
 }
 
 describe('console product UX: styling, navigation, theme/i18n, project map, and F5 screens', () => {
@@ -150,7 +232,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     const browser = await chromium.launch({ headless: true })
     cleanups.push(() => browser.close())
 
-    /** Desktop context starting in zh-CN locale. */
+    /** Desktop context starting in zh-CN locale at normative 1440x900 viewport. */
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       locale: 'zh-CN'
@@ -161,15 +243,23 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     const pageErrors: string[] = []
     collectPageErrors(page, pageErrors)
 
-    /** 1. First page load (`/signup`): verify styled primary button and Enter-to-submit redirect. */
-    await page.goto(`${stack.consoleUrl}/signup`, { waitUntil: 'networkidle' })
-    /** Computed background of the primary signup button must be non-transparent starlight accent. */
-    const primaryBg = await page
-      .getByRole('button', { name: '注册' })
-      .evaluate((el) => getComputedStyle(el).backgroundColor)
-    expect(primaryBg).not.toBe('rgba(0, 0, 0, 0)')
-    expect(primaryBg).not.toBe('transparent')
+    /** 1. Normative Sign-In screen (`/login`): capture dark/light pairs & verify mechanical gates. */
+    await page.goto(`${stack.consoleUrl}/login`, { waitUntil: 'networkidle' })
+    await assertMechanicalDesignGates(page, 'dark')
+    await maybeCapture(page, 'report-26-console-signin-dark.png')
+    await page.evaluate(() => {
+      document.documentElement.setAttribute('data-theme', 'light')
+      document.documentElement.classList.remove('dark')
+    })
+    await assertMechanicalDesignGates(page, 'light')
+    await maybeCapture(page, 'report-26-console-signin-light.png')
+    await page.evaluate(() => {
+      document.documentElement.setAttribute('data-theme', 'dark')
+      document.documentElement.classList.add('dark')
+    })
 
+    /** 2. Sign up via Enter-to-submit on `/signup` -> redirects to `/t/:tenant`. */
+    await page.goto(`${stack.consoleUrl}/signup`, { waitUntil: 'networkidle' })
     await page.getByPlaceholder('name@company.com').fill('product-e2e@tianshu.dev')
     await page.getByPlaceholder('请输入姓名').fill('Tianshu Operator')
     /** Pressing Enter inside the password input submits the form and redirects to `/t/:tenant`. */
@@ -180,42 +270,103 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
     /** Verified personal tenant id from redirected URL. */
     const tenantPath = new URL(page.url()).pathname
+    /** Raw personal tenant ID that must NEVER appear in the rail or header. */
+    const rawTenantId = decodeURIComponent(tenantPath.slice('/t/'.length))
     expect(tenantPath.startsWith('/t/')).toBe(true)
 
-    /** 2. Verify styled pivot shell grid, connected-dots path, zero debug chrome, zero raw tokens. */
-    const shellDisplay = await page
-      .locator('[data-console-shell="true"]')
-      .evaluate((el) => getComputedStyle(el).display)
-    expect(shellDisplay).toBe('grid')
+    /**
+     * 3. Verify Tenant Home shows human tenant name (NEVER raw tenant ID), zero debug chrome,
+     *    mechanical gates.
+     */
+    await page.locator('[data-testid="console-tenant-home"]').waitFor({ state: 'visible' })
+    await assertMechanicalDesignGates(page, 'dark')
+
+    const railTextZh = await page.locator('[data-console-region="rail"]').innerText()
+    const headerTextZh = await page.locator('[data-console-region="topbar"]').innerText()
+    expect(railTextZh).toContain('Tianshu Operator')
+    expect(railTextZh).not.toContain(rawTenantId)
+    expect(headerTextZh).toContain('Tianshu Operator')
+    expect(headerTextZh).not.toContain(rawTenantId)
+    expect(railTextZh).toContain('工作空间')
+    expect(railTextZh).toContain('成员与令牌')
+    expect(railTextZh).toContain('预设')
+    expect(railTextZh).toContain('审计日志')
+    expect(railTextZh).toContain('租户设置')
+    expect(railTextZh).not.toContain('Members & Tokens')
+    expect(railTextZh).not.toContain('Audit Log')
 
     const bodyText = await page.locator('body').innerText()
     expect(bodyText).not.toContain('Collapse Sidebar')
     expect(bodyText).not.toContain('Open Drawer')
     expect(bodyText).not.toContain('Focus Next Region')
-    expect(bodyText).not.toContain('240px')
     expect(bodyText).not.toContain('signed-up')
     expect(bodyText).not.toContain('logged-in')
-    await page.locator('[data-testid="pivot-path"]').waitFor({ state: 'visible' })
 
-    /** 3. Theme & locale switch in user menu + computed colour change + persistence across reload. */
-    const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    /**
+     * Create workspace `shop` from the empty tenant's primary CTA so rail shows workspace ->
+     * project tree.
+     */
+    await page.locator('[data-testid="tenant-home-primary-btn"]').click()
+    await page.locator('[data-testid="create-workspace-inline-form"]').waitFor({ state: 'visible' })
+    await page.getByPlaceholder('工作空间标识').fill('shop')
+    await page.getByPlaceholder('工作空间名称').fill('商城')
+    await page
+      .locator('[data-testid="create-workspace-inline-form"]')
+      .getByRole('button', { name: '新建工作空间' })
+      .click()
+    await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
+
+    /**
+     * Seed project `orders` in `shop` so tenant home and rail tree show real workspace -> project
+     * hierarchy.
+     */
+    await page.evaluate(async (tid) => {
+      await fetch(`/api/t/${encodeURIComponent(tid)}/w/shop/cmd/org.createProject`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          input: { idempotencyKey: crypto.randomUUID(), id: 'orders', title: '订单后台' }
+        })
+      })
+    }, rawTenantId)
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.locator('[data-testid="console-tenant-home"]').waitFor({ state: 'visible' })
+
+    /** Capture 1440x900 dark & light Tenant Home screenshots + legacy screenshot names. */
+    await assertMechanicalDesignGates(page, 'dark')
+    await maybeCapture(page, 'report-26-console-tenant-dark.png')
     await maybeCapture(page, 'report-26-console-home-dark-zh.png')
     await maybeCapture(page, 'report-26-console-rail.png')
     await maybeCapture(page, 'report-26-console-flow.png')
 
+    /** 4. Theme & locale switch + persistence across reload + en rail completeness. */
+    const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     await page.locator('[data-testid="user-menu-trigger"]').click()
     await page.locator('[data-theme-option="light"]').click()
+    await page.keyboard.press('Escape')
     const lightBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     expect(lightBg).not.toBe(darkBg)
+    await page.waitForTimeout(250)
+    await assertMechanicalDesignGates(page, 'light')
+    await maybeCapture(page, 'report-26-console-tenant-light.png')
     await maybeCapture(page, 'report-26-console-home-light-zh.png')
 
+    await page.locator('[data-testid="user-menu-trigger"]').click()
     await page.locator('[data-locale-option="en"]').click()
+    await page.keyboard.press('Escape')
     await expect
       .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
       .toContain('Audit Log')
+    const railTextEn = await page.locator('[data-console-region="rail"]').innerText()
+    expect(railTextEn).toContain('Workspaces')
+    expect(railTextEn).toContain('Members & Tokens')
+    expect(railTextEn).toContain('Presets')
+    expect(railTextEn).toContain('Tenant Settings')
     await maybeCapture(page, 'report-26-console-home-light-en.png')
 
+    await page.locator('[data-testid="user-menu-trigger"]').click()
     await page.locator('[data-theme-option="dark"]').click()
+    await page.keyboard.press('Escape')
     await maybeCapture(page, 'report-26-console-home-dark-en.png')
 
     /** Reload and confirm persisted dark + en survive reload cleanly. */
@@ -232,7 +383,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.locator('[data-locale-option="zh"]').click()
     await page.keyboard.press('Escape')
 
-    /** 4. Click-only navigation across tenant screens (Members, Presets, Audit, Profile). */
+    /** 5. Click-only navigation across tenant screens (Audit, Members, Presets, Tenant Settings). */
     await page
       .locator('[data-console-region="rail"]')
       .getByRole('link', { name: '审计日志' })
@@ -249,54 +400,59 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.locator('[data-console-region="rail"]').getByRole('link', { name: '预设' }).click()
     expect(new URL(page.url()).pathname.endsWith('/presets')).toBe(true)
 
-    /** 5. Command palette (Ctrl/⌘+K) opens and navigates cleanly. */
+    await page
+      .locator('[data-console-region="rail"]')
+      .getByRole('link', { name: '租户设置' })
+      .click()
+    expect(new URL(page.url()).pathname.endsWith('/settings')).toBe(true)
+
+    /** 6. Command palette (Ctrl/⌘+K) opens and closes cleanly. */
     await page.keyboard.press('Control+k')
     await page.locator('[data-testid="command-palette"]').waitFor({ state: 'visible' })
     await page.keyboard.press('Escape')
     await page.locator('[data-testid="command-palette"]').waitFor({ state: 'detached' })
 
     /**
-     * 6. Navigate to a project scope, verify read-only `graphics:graph-map` and F5 screens by
-     *    clicking.
+     * 7. Project Home (`/t/:tenant/w/shop/p/orders`): verify map, delivery pipeline, mechanical gates
+     *    & screenshots.
      */
-    const projectPath = `${tenantPath}/w/studio/p/demo`
-    await page.evaluate((p) => {
-      window.history.pushState(null, '', p)
-      window.dispatchEvent(new PopStateEvent('popstate'))
-    }, projectPath)
-
+    const projectPath = `${tenantPath}/w/shop/p/orders`
+    await page.goto(`${stack.consoleUrl}${projectPath}`, { waitUntil: 'networkidle' })
     await page.locator('[data-testid="console-project-map"]').waitFor({ state: 'visible' })
     await page.locator('[data-testid="console-project-map"] canvas').waitFor({ state: 'visible' })
+    await assertMechanicalDesignGates(page, 'dark')
+    await maybeCapture(page, 'report-26-console-project-dark.png')
     await maybeCapture(page, 'report-26-console-map-dark.png')
+
     await page.locator('[data-testid="user-menu-trigger"]').click()
     await page.locator('[data-theme-option="light"]').click()
     await page.keyboard.press('Escape')
+    await page.waitForTimeout(250)
+    await assertMechanicalDesignGates(page, 'light')
+    await maybeCapture(page, 'report-26-console-project-light.png')
     await maybeCapture(page, 'report-26-console-map-light.png')
+
     await page.locator('[data-testid="user-menu-trigger"]').click()
     await page.locator('[data-theme-option="dark"]').click()
     await page.keyboard.press('Escape')
 
+    /** Responsive width checks (1280 and 1920): zero horizontal overflow. */
+    for (const width of [1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 })
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      )
+      expect(overflow).toBe(false)
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
+
+    /** 8. Click-only navigation across project F5 screens (Materials, Builds, History, Data, Assets). */
     await page
       .locator('[data-console-region="rail"]')
       .getByRole('link', { name: '物料与共享库' })
       .click()
     await maybeCapture(page, 'report-26-console-materials-dark-zh.png')
     await maybeCapture(page, 'report-26-delivery-flow.png')
-    await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-theme-option="light"]').click()
-    await page.keyboard.press('Escape')
-    await maybeCapture(page, 'report-26-console-materials-light-zh.png')
-    await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-locale-option="en"]').click()
-    await page.keyboard.press('Escape')
-    await maybeCapture(page, 'report-26-console-materials-light-en.png')
-    await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-theme-option="dark"]').click()
-    await page.keyboard.press('Escape')
-    await maybeCapture(page, 'report-26-console-materials-dark-en.png')
-    await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-locale-option="zh"]').click()
-    await page.keyboard.press('Escape')
 
     await page
       .locator('[data-console-region="rail"]')
@@ -324,7 +480,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
       .click()
     await page.locator('[data-testid="console-assets-view"]').waitFor({ state: 'visible' })
 
-    /** 7. Unknown route renders styled localized Not-Found page with working home button. */
+    /** 9. Unknown route renders styled localized Not-Found page with working home button. */
     await page.evaluate(() => {
       window.history.pushState(null, '', '/unknown-route-404')
       window.dispatchEvent(new PopStateEvent('popstate'))

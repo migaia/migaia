@@ -1,10 +1,20 @@
 /**
- * 天枢 (Tianshu) console pivot shell (`console-shell`): fixed 240px left rail with connected-dots
- * tenant -> workspace -> project active path, clickable SPA navigation, Ctrl/⌘K command palette, F6
- * region focus cycling (zero debug buttons), and user menu with persisted theme & locale.
+ * Normative 天枢 (Tianshu) console pivot shell (`console-shell`) built directly on shared
+ * `@migaia/part-plugin-shadcn` components (`TianshuAppShell`, `TianshuRailTree`,
+ * `TianshuHeaderBar`): 248px fixed rail with tenant name switcher (never raw tenant ID), connected
+ * workspace -> project path tree, sticky 56px header with connected-point breadcrumb, Ctrl/⌘K
+ * command palette, F6 region focus cycling, and persisted theme/locale controls.
  */
 import { useEffect, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import {
+  TianshuAppShell,
+  TianshuHeaderBar,
+  TianshuRailTree,
+  type ITianshuCrumb,
+  type ITianshuRailNavItem,
+  type ITianshuRailWorkspace
+} from '@migaia/part-plugin-shadcn'
 import {
   applyThemeMode,
   navigateTo,
@@ -15,11 +25,30 @@ import {
 } from '../helpers/preferences.ts'
 import { tConsole, type IConsoleMessageKey } from '../messages/console.ts'
 
-/** One clickable navigation destination in the rail or command palette. */
+/** Normalized tenant entry extracted from `catalog.me`. */
+type ITenantSummary = {
+  readonly id: string
+  readonly name: string
+  readonly kind: string
+}
+
+/** Normalized workspace entry extracted from `catalog.workspaces`. */
+type IWorkspaceSummary = {
+  readonly id: string
+  readonly title: string
+}
+
+/** Normalized project entry extracted from `catalog.projects`. */
+type IProjectSummary = {
+  readonly id: string
+  readonly title: string
+  readonly workspace?: string
+}
+
+/** One clickable destination in the ⌘K command palette. */
 type INavItem = {
   readonly path: string
   readonly label: string
-  readonly group: string
 }
 
 /** Props accepted by `ConsoleShell`. */
@@ -33,13 +62,16 @@ type IConsoleShellProps = {
   readonly locale?: string
   readonly theme?: string
   readonly toast?: string
+  readonly me?: unknown
+  readonly workspaces?: unknown
+  readonly projects?: unknown
   readonly onThemeChange?: (mode: ConsoleThemeMode) => void
   readonly onLocaleChange?: (locale: ConsoleLocale) => void
   readonly onLogout?: () => void
   readonly children?: ReactNode
 } & IRootProps
 
-/** Ordered region selectors cycled by the `F6` keyboard shortcut. */
+/** Ordered region selectors cycled by `F6`. */
 const FOCUS_REGIONS = [
   '[data-console-region="rail"]',
   '[data-console-region="topbar"]',
@@ -67,54 +99,100 @@ function cycleRegionFocus(reverse: boolean): void {
   target?.focus()
 }
 
-/** Builds the deterministic list of navigation destinations for the active scope. */
-function buildNavItems(
-  locale: string,
-  tenant: string,
-  workspace: string,
-  project: string
-): readonly INavItem[] {
-  /** Accumulated destinations in rail order. */
-  const items: INavItem[] = []
-  if (tenant !== '') {
-    /** Encoded tenant route prefix. */
-    const tPrefix = `/t/${encodeURIComponent(tenant)}`
-    /** Tenant section label. */
-    const tGroup = tConsole(locale, 'nav.tenants')
-    items.push(
-      { path: tPrefix, label: tConsole(locale, 'nav.tenants'), group: tGroup },
-      { path: `${tPrefix}/members`, label: tConsole(locale, 'nav.members'), group: tGroup },
-      { path: `${tPrefix}/presets`, label: tConsole(locale, 'nav.presets'), group: tGroup },
-      { path: `${tPrefix}/audit`, label: tConsole(locale, 'nav.audit'), group: tGroup }
-    )
-    if (workspace !== '' && project !== '') {
-      /** Encoded project route prefix. */
-      const pPrefix = `${tPrefix}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}`
-      /** Project section label. */
-      const pGroup = tConsole(locale, 'nav.projects')
-      items.push(
-        { path: pPrefix, label: tConsole(locale, 'nav.projectHome'), group: pGroup },
-        { path: `${pPrefix}/materials`, label: tConsole(locale, 'nav.materials'), group: pGroup },
-        { path: `${pPrefix}/builds`, label: tConsole(locale, 'nav.builds'), group: pGroup },
-        { path: `${pPrefix}/history`, label: tConsole(locale, 'nav.history'), group: pGroup },
-        { path: `${pPrefix}/data`, label: tConsole(locale, 'nav.data'), group: pGroup },
-        { path: `${pPrefix}/assets`, label: tConsole(locale, 'nav.assets'), group: pGroup }
-      )
-    }
+/** Extracts user profile and accessible tenant list from a `catalog.me` response. */
+function parseMePayload(raw: unknown): {
+  readonly userDisplayName: string
+  readonly userEmail: string
+  readonly userId: string
+  readonly tenants: readonly ITenantSummary[]
+} {
+  /** Unwrapped output record from `{ output: { user, tenants } }` or direct shape. */
+  const root = raw as
+    | {
+        readonly output?: {
+          readonly user?: {
+            readonly id?: string
+            readonly displayName?: string
+            readonly email?: string
+          }
+          readonly tenants?: readonly Record<string, unknown>[]
+        }
+        readonly user?: {
+          readonly id?: string
+          readonly displayName?: string
+          readonly email?: string
+        }
+        readonly tenants?: readonly Record<string, unknown>[]
+      }
+    | undefined
+  /** User object if present. */
+  const user = root?.output?.user ?? root?.user
+  /** Raw tenant array if present. */
+  const rawTenants = root?.output?.tenants ?? root?.tenants ?? []
+  /** Normalized tenants. */
+  const tenants: ITenantSummary[] = []
+  for (const item of rawTenants) {
+    const id = typeof item.id === 'string' ? item.id : ''
+    if (id === '') continue
+    const name = typeof item.name === 'string' && item.name.trim() !== '' ? item.name.trim() : ''
+    const kind = typeof item.kind === 'string' ? item.kind : 'personal'
+    tenants.push({ id, name, kind })
   }
-  items.push({
-    path: '/me',
-    label: tConsole(locale, 'nav.profile'),
-    group: tConsole(locale, 'user.menu')
-  })
-  return items
+  return {
+    userId: typeof user?.id === 'string' ? user.id : '',
+    userDisplayName: typeof user?.displayName === 'string' ? user.displayName : '',
+    userEmail: typeof user?.email === 'string' ? user.email : '',
+    tenants
+  }
+}
+
+/** Extracts workspace summaries from `catalog.workspaces`. */
+function parseWorkspaces(raw: unknown): readonly IWorkspaceSummary[] {
+  if (!Array.isArray(raw)) return []
+  /** Normalized workspace rows. */
+  const out: IWorkspaceSummary[] = []
+  for (const item of raw) {
+    const rec = item as Record<string, unknown>
+    const id = typeof rec.id === 'string' ? rec.id : ''
+    if (id === '') continue
+    const title = typeof rec.title === 'string' && rec.title.trim() !== '' ? rec.title.trim() : id
+    out.push({ id, title })
+  }
+  return out
+}
+
+/** Extracts project summaries from `catalog.projects`. */
+function parseProjects(raw: unknown): readonly IProjectSummary[] {
+  if (!Array.isArray(raw)) return []
+  /** Normalized project rows. */
+  const out: IProjectSummary[] = []
+  for (const item of raw) {
+    const rec = item as Record<string, unknown>
+    const id = typeof rec.id === 'string' ? rec.id : ''
+    if (id === '') continue
+    const title = typeof rec.title === 'string' && rec.title.trim() !== '' ? rec.title.trim() : id
+    const ws = typeof rec.workspace === 'string' ? rec.workspace : undefined
+    out.push({ id, title, ...(ws !== undefined ? { workspace: ws } : {}) })
+  }
+  return out
 }
 
 /** Handles SPA anchor click without full browser reload. */
-function handleNavClick(e: MouseEvent<HTMLAnchorElement>, path: string): void {
+function handleNavClick(e: MouseEvent<HTMLElement>, path: string): void {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
   e.preventDefault()
   navigateTo(path)
+}
+
+/**
+ * Creates an SPA click handler compatible with `() => void` slots on shared `Tianshu*` anchor
+ * items.
+ */
+function makeSpaClick(path: string): () => void {
+  return ((event?: MouseEvent<HTMLElement>) => {
+    if (event !== undefined) handleNavClick(event, path)
+    else navigateTo(path)
+  }) as () => void
 }
 
 /** Filters command palette items by case-insensitive substring match in O(n). */
@@ -138,69 +216,6 @@ function themeLabel(locale: string, mode: ConsoleThemeMode): string {
   const key: IConsoleMessageKey =
     mode === 'light' ? 'user.themeLight' : mode === 'dark' ? 'user.themeDark' : 'user.themeSystem'
   return tConsole(locale, key)
-}
-
-export default definePart({
-  component: 'ConsoleShell',
-  container: true,
-  props: {
-    tenant: 'string',
-    workspace: 'string',
-    project: 'string',
-    userId: 'string',
-    displayName: 'string',
-    email: 'string',
-    locale: 'string',
-    theme: 'string',
-    toast: 'string'
-  },
-  events: ['themeChange', 'localeChange', 'logout']
-})
-
-/** Controller managing global keyboard shortcuts (`Ctrl/⌘+K`, `F6`, `Escape`) for `ConsoleShell`. */
-class ShellShortcutBinder {
-  /** Setter toggling command palette open state. */
-  readonly #setPaletteOpen: (updater: boolean | ((prev: boolean) => boolean)) => void
-  /** Setter resetting command palette search text. */
-  readonly #setPaletteQuery: (value: string) => void
-  /** Setter closing the user menu. */
-  readonly #setMenuOpen: (value: boolean) => void
-
-  /** Creates a shortcut binder wired to shell state setters. */
-  constructor(
-    setPaletteOpen: (updater: boolean | ((prev: boolean) => boolean)) => void,
-    setPaletteQuery: (value: string) => void,
-    setMenuOpen: (value: boolean) => void
-  ) {
-    this.#setPaletteOpen = setPaletteOpen
-    this.#setPaletteQuery = setPaletteQuery
-    this.#setMenuOpen = setMenuOpen
-  }
-
-  /** Handles one window `keydown` event. */
-  readonly handleKeyDown = (event: globalThis.KeyboardEvent): void => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-      event.preventDefault()
-      this.#setPaletteOpen(invertBoolean)
-      this.#setPaletteQuery('')
-      return
-    }
-    if (event.key === 'F6') {
-      event.preventDefault()
-      cycleRegionFocus(event.shiftKey)
-      return
-    }
-    if (event.key === 'Escape') {
-      this.#setPaletteOpen(false)
-      this.#setMenuOpen(false)
-    }
-  }
-
-  /** Attaches the listener to `window` and returns the cleanup disposer. */
-  attach(): () => void {
-    globalThis.window?.addEventListener('keydown', this.handleKeyDown)
-    return () => globalThis.window?.removeEventListener('keydown', this.handleKeyDown)
-  }
 }
 
 /** Inverts a boolean state flag without nested inline callbacks. */
@@ -241,7 +256,273 @@ function handlePaletteEnter(
   }
 }
 
-/** Pivot console shell with fixed left rail, command palette, and theme/locale user menu. */
+/** Controller managing global keyboard shortcuts (`Ctrl/⌘+K`, `F6`, `Escape`) for `ConsoleShell`. */
+class ShellShortcutBinder {
+  /** Setter toggling command palette open state. */
+  readonly #setPaletteOpen: (updater: boolean | ((prev: boolean) => boolean)) => void
+  /** Setter resetting command palette search text. */
+  readonly #setPaletteQuery: (value: string) => void
+  /** Setter closing the user menu. */
+  readonly #setMenuOpen: (value: boolean) => void
+  /** Setter closing the tenant switcher menu. */
+  readonly #setTenantMenuOpen: (value: boolean) => void
+
+  /** Creates a shortcut binder wired to shell state setters. */
+  constructor(
+    setPaletteOpen: (updater: boolean | ((prev: boolean) => boolean)) => void,
+    setPaletteQuery: (value: string) => void,
+    setMenuOpen: (value: boolean) => void,
+    setTenantMenuOpen: (value: boolean) => void
+  ) {
+    this.#setPaletteOpen = setPaletteOpen
+    this.#setPaletteQuery = setPaletteQuery
+    this.#setMenuOpen = setMenuOpen
+    this.#setTenantMenuOpen = setTenantMenuOpen
+  }
+
+  /** Handles one window `keydown` event. */
+  readonly handleKeyDown = (event: globalThis.KeyboardEvent): void => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault()
+      this.#setPaletteOpen(invertBoolean)
+      this.#setPaletteQuery('')
+      return
+    }
+    if (event.key === 'F6') {
+      event.preventDefault()
+      cycleRegionFocus(event.shiftKey)
+      return
+    }
+    if (event.key === 'Escape') {
+      this.#setPaletteOpen(false)
+      this.#setMenuOpen(false)
+      this.#setTenantMenuOpen(false)
+    }
+  }
+
+  /** Attaches the listener to `window` and returns the cleanup disposer. */
+  attach(): () => void {
+    globalThis.window?.addEventListener('keydown', this.handleKeyDown)
+    return () => globalThis.window?.removeEventListener('keydown', this.handleKeyDown)
+  }
+}
+
+export default definePart({
+  component: 'ConsoleShell',
+  container: true,
+  props: {
+    tenant: 'string',
+    workspace: 'string',
+    project: 'string',
+    userId: 'string',
+    displayName: 'string',
+    email: 'string',
+    locale: 'string',
+    theme: 'string',
+    toast: 'string',
+    me: 'object',
+    workspaces: 'array',
+    projects: 'array'
+  },
+  events: ['themeChange', 'localeChange', 'logout'],
+  eventPayloads: {
+    themeChange: { type: 'enum', options: ['light', 'dark', 'system'] },
+    localeChange: { type: 'enum', options: ['zh', 'en'] },
+    logout: { type: 'shape', fields: {} }
+  }
+})
+
+/** Builds the rail workspace -> project tree for `TianshuRailTree`. */
+function buildRailWorkspaces(
+  tenant: string,
+  activeWorkspace: string,
+  activeProject: string,
+  workspaces: readonly IWorkspaceSummary[],
+  projects: readonly IProjectSummary[]
+): readonly ITianshuRailWorkspace[] {
+  /** Encoded tenant route prefix. */
+  const tPrefix = `/t/${encodeURIComponent(tenant)}`
+  /** Effective list including active route workspace if catalog list has not hydrated yet. */
+  const list: IWorkspaceSummary[] = [...workspaces]
+  if (activeWorkspace !== '' && !list.some((w) => w.id === activeWorkspace)) {
+    list.unshift({ id: activeWorkspace, title: activeWorkspace })
+  }
+  return list.map((ws) => {
+    /** Whether this workspace matches the active route. */
+    const isActiveWs = ws.id === activeWorkspace
+    /** Projects belonging to this workspace. */
+    const wsProjects: IProjectSummary[] = isActiveWs ? [...projects] : []
+    if (isActiveWs && activeProject !== '' && !wsProjects.some((p) => p.id === activeProject)) {
+      wsProjects.unshift({ id: activeProject, title: activeProject })
+    }
+    /** First project path for quick workspace navigation. */
+    const wsHref =
+      wsProjects.length > 0
+        ? `${tPrefix}/w/${encodeURIComponent(ws.id)}/p/${encodeURIComponent(wsProjects[0].id)}`
+        : tPrefix
+    return {
+      id: ws.id,
+      name: ws.title,
+      count: wsProjects.length > 0 ? wsProjects.length : undefined,
+      active: isActiveWs && activeProject === '',
+      onPath: isActiveWs && activeProject !== '',
+      href: wsHref,
+      onClick: makeSpaClick(wsHref),
+      projects: wsProjects.map((proj) => {
+        /** Project overview path. */
+        const pHref = `${tPrefix}/w/${encodeURIComponent(ws.id)}/p/${encodeURIComponent(proj.id)}`
+        return {
+          id: proj.id,
+          name: proj.title,
+          active: isActiveWs && proj.id === activeProject,
+          statusTone: isActiveWs && proj.id === activeProject ? 'ok' : undefined,
+          href: pHref,
+          onClick: makeSpaClick(pHref)
+        }
+      })
+    }
+  })
+}
+
+/** Builds bottom rail links for tenant and optional active project screens (100% localized). */
+function buildRailNavItems(
+  locale: string,
+  tenant: string,
+  workspace: string,
+  project: string,
+  currentPath: string
+): readonly ITianshuRailNavItem[] {
+  /** Encoded tenant route prefix. */
+  const tPrefix = tenant !== '' ? `/t/${encodeURIComponent(tenant)}` : ''
+  /** Accumulated nav items. */
+  const items: ITianshuRailNavItem[] = []
+  if (tPrefix !== '' && workspace !== '' && project !== '') {
+    /** Encoded project route prefix. */
+    const pPrefix = `${tPrefix}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}`
+    items.push(
+      {
+        id: 'materials',
+        label: tConsole(locale, 'nav.materials'),
+        href: `${pPrefix}/materials`,
+        active: currentPath === `${pPrefix}/materials`,
+        onClick: makeSpaClick(`${pPrefix}/materials`)
+      },
+      {
+        id: 'builds',
+        label: tConsole(locale, 'nav.builds'),
+        href: `${pPrefix}/builds`,
+        active: currentPath === `${pPrefix}/builds`,
+        onClick: makeSpaClick(`${pPrefix}/builds`)
+      },
+      {
+        id: 'history',
+        label: tConsole(locale, 'nav.history'),
+        href: `${pPrefix}/history`,
+        active: currentPath === `${pPrefix}/history`,
+        onClick: makeSpaClick(`${pPrefix}/history`)
+      },
+      {
+        id: 'data',
+        label: tConsole(locale, 'nav.data'),
+        href: `${pPrefix}/data`,
+        active: currentPath === `${pPrefix}/data`,
+        onClick: makeSpaClick(`${pPrefix}/data`)
+      },
+      {
+        id: 'assets',
+        label: tConsole(locale, 'nav.assets'),
+        href: `${pPrefix}/assets`,
+        active: currentPath === `${pPrefix}/assets`,
+        onClick: makeSpaClick(`${pPrefix}/assets`)
+      }
+    )
+  }
+  if (tPrefix !== '') {
+    items.push(
+      {
+        id: 'members',
+        label: tConsole(locale, 'nav.members'),
+        href: `${tPrefix}/members`,
+        active: currentPath === `${tPrefix}/members`,
+        onClick: makeSpaClick(`${tPrefix}/members`)
+      },
+      {
+        id: 'presets',
+        label: tConsole(locale, 'nav.presets'),
+        href: `${tPrefix}/presets`,
+        active: currentPath === `${tPrefix}/presets`,
+        onClick: makeSpaClick(`${tPrefix}/presets`)
+      },
+      {
+        id: 'audit',
+        label: tConsole(locale, 'nav.audit'),
+        href: `${tPrefix}/audit`,
+        active: currentPath === `${tPrefix}/audit`,
+        onClick: makeSpaClick(`${tPrefix}/audit`)
+      },
+      {
+        id: 'tenant-settings',
+        label: tConsole(locale, 'nav.tenantSettings'),
+        href: `${tPrefix}/settings`,
+        active: currentPath === `${tPrefix}/settings`,
+        onClick: makeSpaClick(`${tPrefix}/settings`)
+      }
+    )
+  }
+  return items
+}
+
+/** Builds connected-point header breadcrumbs using human names (never raw tenant ID). */
+function buildHeaderCrumbs(
+  tenantName: string,
+  tenant: string,
+  workspaceTitle: string,
+  workspace: string,
+  projectTitle: string,
+  project: string
+): readonly ITianshuCrumb[] {
+  /** Encoded tenant route prefix. */
+  const tHref = tenant !== '' ? `/t/${encodeURIComponent(tenant)}` : '/'
+  /** Breadcrumb segments. */
+  const crumbs: ITianshuCrumb[] = [
+    {
+      id: 'tenant',
+      label: tenantName,
+      href: tHref,
+      current: workspace === '' && project === '',
+      onClick: makeSpaClick(tHref)
+    }
+  ]
+  if (workspace !== '') {
+    const pHref =
+      project !== ''
+        ? `${tHref}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}`
+        : tHref
+    crumbs.push({
+      id: 'workspace',
+      label: workspaceTitle,
+      href: pHref,
+      current: project === '',
+      onClick: makeSpaClick(pHref)
+    })
+  }
+  if (project !== '') {
+    const pHref = `${tHref}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}`
+    crumbs.push({
+      id: 'project',
+      label: projectTitle,
+      href: pHref,
+      current: true,
+      onClick: makeSpaClick(pHref)
+    })
+  }
+  return crumbs
+}
+
+/**
+ * Normative 天枢 pivot console shell using shared `TianshuAppShell`, `TianshuRailTree`, and
+ * `TianshuHeaderBar`.
+ */
 export function ConsoleShell(props: IConsoleShellProps) {
   /** Active UI locale (`zh` or `en`). */
   const locale: ConsoleLocale = props.locale === 'en' ? 'en' : 'zh'
@@ -256,6 +537,8 @@ export function ConsoleShell(props: IConsoleShellProps) {
   const currentPath = typeof globalThis.location === 'object' ? globalThis.location.pathname : '/'
   /** User menu open state. */
   const [menuOpen, setMenuOpen] = useState(false)
+  /** Tenant switcher popover open state. */
+  const [tenantMenuOpen, setTenantMenuOpen] = useState(false)
   /** Command palette open state (`Ctrl/⌘+K`). */
   const [paletteOpen, setPaletteOpen] = useState(false)
   /** Command palette filter query. */
@@ -266,142 +549,201 @@ export function ConsoleShell(props: IConsoleShellProps) {
   }, [theme])
 
   useEffect(
-    () => new ShellShortcutBinder(setPaletteOpen, setPaletteQuery, setMenuOpen).attach(),
+    () =>
+      new ShellShortcutBinder(
+        setPaletteOpen,
+        setPaletteQuery,
+        setMenuOpen,
+        setTenantMenuOpen
+      ).attach(),
     []
   )
 
-  /** All reachable destinations for the current scope. */
-  const navItems = buildNavItems(locale, tenant, workspace, project)
+  /** Decoded `catalog.me` payload with user profile and tenants list. */
+  const me = parseMePayload(props.me)
+  /** Resolved human user display name (never raw ID). */
+  const userName =
+    props.displayName ||
+    me.userDisplayName ||
+    props.email ||
+    me.userEmail ||
+    tConsole(locale, 'user.menu')
+  /** Resolved active tenant record if found in `catalog.me`. */
+  const matchedTenant = me.tenants.find((t) => t.id === tenant)
+  /** Resolved human tenant name: team name or user's name for personal tenant (NEVER raw tenant ID). */
+  const tenantName =
+    matchedTenant !== undefined && matchedTenant.name !== '' && matchedTenant.name !== tenant
+      ? matchedTenant.name
+      : userName !== tConsole(locale, 'user.menu')
+        ? userName
+        : tConsole(locale, 'tenant.personalKind')
+  /** Localized tenant kind subtitle. */
+  const tenantMeta = tConsole(
+    locale,
+    matchedTenant?.kind === 'team' ? 'tenant.teamKind' : 'tenant.personalKind'
+  )
+  /** Parsed workspaces & projects for the rail tree. */
+  const workspaces = parseWorkspaces(props.workspaces)
+  const projects = parseProjects(props.projects)
+  /** Human workspace and project titles for header breadcrumbs. */
+  const workspaceTitle = workspaces.find((w) => w.id === workspace)?.title ?? workspace
+  const projectTitle = projects.find((p) => p.id === project)?.title ?? project
+  /** Rail workspace tree entries. */
+  const railWorkspaces = buildRailWorkspaces(tenant, workspace, project, workspaces, projects)
+  /** Bottom rail nav items. */
+  const railNavItems = buildRailNavItems(locale, tenant, workspace, project, currentPath)
+  /** Connected-point header breadcrumbs. */
+  const crumbs = buildHeaderCrumbs(
+    tenantName,
+    tenant,
+    workspaceTitle,
+    workspace,
+    projectTitle,
+    project
+  )
+  /** Flat list of command palette destinations. */
+  const paletteAll: INavItem[] = [
+    ...(tenant !== '' ? [{ path: `/t/${encodeURIComponent(tenant)}`, label: tenantName }] : []),
+    ...railNavItems
+      .filter(
+        (item): item is ITianshuRailNavItem & { readonly href: string } =>
+          typeof item.href === 'string'
+      )
+      .map((item) => ({ path: item.href, label: item.label })),
+    { path: '/me', label: tConsole(locale, 'nav.profile') }
+  ]
   /** Filtered command palette results. */
-  const paletteItems = filterNavItems(navItems, paletteQuery)
-  /** Tenant route link. */
-  const tenantHref = tenant !== '' ? `/t/${encodeURIComponent(tenant)}` : '/login'
-  /** Project route link when workspace and project are present. */
-  const projectHref =
-    tenant !== '' && workspace !== '' && project !== ''
-      ? `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}`
-      : tenantHref
+  const paletteItems = filterNavItems(paletteAll, paletteQuery)
+  /** Next theme toggled by the quick header button. */
+  const quickNextTheme: ConsoleThemeMode = theme === 'light' ? 'dark' : 'light'
+  /** Next locale toggled by the quick header button. */
+  const quickNextLocale: ConsoleLocale = locale === 'zh' ? 'en' : 'zh'
+  /** Effective user ID for preference persistence. */
+  const effectiveUserId = props.userId || me.userId
+  /** User avatar initial. */
+  const userInitial = (userName.trim().slice(0, 1) || 'U').toUpperCase()
+  /** Tenant home path used by empty-workspace rail CTA. */
+  const tenantHomePath = tenant !== '' ? `/t/${encodeURIComponent(tenant)}` : '/login'
 
-  return (
+  /** Fixed 248px pivot rail with tenant switcher popover. */
+  const railNode = (
     <div
-      {...(props.attrs as object)}
-      style={props.style}
-      className="ts-shell"
-      data-console-shell="true"
+      className="ts-tenant-menu"
+      data-console-region="rail"
+      data-testid="pivot-path"
+      tabIndex={-1}
     >
-      <aside
-        className="ts-rail"
-        data-console-region="rail"
-        tabIndex={-1}
-        aria-label={tConsole(locale, 'app.title')}
-      >
-        <a href={tenantHref} className="ts-brand" onClick={(e) => handleNavClick(e, tenantHref)}>
-          <span>{tConsole(locale, 'app.title')}</span>
-        </a>
+      <TianshuRailTree
+        brandTitle={tConsole(locale, 'app.title')}
+        tenantName={tenantName}
+        tenantMeta={tenantMeta}
+        onTenantClick={() => setTenantMenuOpen(invertBoolean)}
+        sectionLabel={tConsole(locale, 'nav.workspaces')}
+        workspaces={railWorkspaces}
+        emptyHint={
+          <a
+            href={tenantHomePath}
+            className="ts-btn ts-btn-primary ts-btn-sm"
+            style={{ width: '100%', justifyContent: 'center', textDecoration: 'none' }}
+            onClick={(e) => handleNavClick(e, tenantHomePath)}
+          >
+            {tConsole(locale, 'workspace.createBtn')}
+          </a>
+        }
+        navItems={railNavItems}
+        ariaLabel={tConsole(locale, 'nav.railAria')}
+      />
+      {tenantMenuOpen && me.tenants.length > 0 ? (
+        <div className="ts-tenant-popover" role="menu" data-testid="tenant-switcher-menu">
+          {me.tenants.map((t) => {
+            /** Human display name for this tenant option. */
+            const label = t.name !== '' && t.name !== t.id ? t.name : userName
+            /** Target route for switching tenant. */
+            const href = `/t/${encodeURIComponent(t.id)}`
+            return (
+              <a
+                key={t.id}
+                href={href}
+                className="ts-palette-item"
+                onClick={(e) => {
+                  setTenantMenuOpen(false)
+                  handleNavClick(e, href)
+                }}
+              >
+                <span>{label}</span>
+                <span className="ts-tag">
+                  {tConsole(locale, t.kind === 'team' ? 'tenant.teamKind' : 'tenant.personalKind')}
+                </span>
+              </a>
+            )
+          })}
+        </div>
+      ) : null}
+    </div>
+  )
 
-        {tenant !== '' ? (
-          <nav className="ts-path" aria-label="Scope path" data-testid="pivot-path">
-            <a
-              href={tenantHref}
-              className="ts-path-item"
-              data-active={workspace === '' ? 'true' : 'false'}
-              onClick={(e) => handleNavClick(e, tenantHref)}
-            >
-              <span className="ts-path-dot" />
-              <span className="t-mono">{tenant}</span>
-            </a>
-            {workspace !== '' ? (
-              <>
-                <span className="ts-path-connector" aria-hidden="true" />
-                <a
-                  href={projectHref}
-                  className="ts-path-item"
-                  data-active={project === '' ? 'true' : 'false'}
-                  onClick={(e) => handleNavClick(e, projectHref)}
-                >
-                  <span className="ts-path-dot" />
-                  <span className="t-mono">{workspace}</span>
-                </a>
-              </>
-            ) : null}
-            {project !== '' ? (
-              <>
-                <span className="ts-path-connector" aria-hidden="true" />
-                <a
-                  href={projectHref}
-                  className="ts-path-item"
-                  data-active="true"
-                  onClick={(e) => handleNavClick(e, projectHref)}
-                >
-                  <span className="ts-path-dot" />
-                  <span className="t-mono">{project}</span>
-                </a>
-              </>
-            ) : null}
-          </nav>
-        ) : null}
-
-        <nav className="ts-nav-group" aria-label={tConsole(locale, 'nav.tenants')}>
-          {navItems.map((item) => (
-            <a
-              key={item.path}
-              href={item.path}
-              className="ts-nav-link"
-              aria-current={currentPath === item.path ? 'page' : undefined}
-              onClick={(e) => handleNavClick(e, item.path)}
-            >
-              <span>{item.label}</span>
-            </a>
-          ))}
-        </nav>
-      </aside>
-
-      <div className="ts-main-col">
-        <header className="ts-topbar" data-console-region="topbar" tabIndex={-1}>
-          <div className="t-mono" style={{ fontSize: '12px', color: 'var(--muted-foreground)' }}>
-            {[tenant, workspace, project].filter((s) => s.length > 0).join(' / ') ||
-              tConsole(locale, 'app.title')}
-          </div>
-
-          <div className="ts-topbar-actions">
+  /**
+   * Sticky 56px header bar with connected-point crumbs, ⌘K search, quick theme/locale, and user
+   * menu.
+   */
+  const headerNode = (
+    <div data-console-region="topbar" tabIndex={-1}>
+      <TianshuHeaderBar
+        crumbs={crumbs}
+        searchPlaceholder={tConsole(locale, 'nav.searchPlaceholder')}
+        onSearchClick={() => {
+          setPaletteOpen(true)
+          setPaletteQuery('')
+        }}
+        rightSlot={
+          <div className="ts-header-utils">
             <button
               type="button"
-              data-testid="command-palette-trigger"
-              onClick={() => {
-                setPaletteOpen(true)
-                setPaletteQuery('')
-              }}
+              className="ts-icon-btn"
+              data-testid="quick-theme-toggle"
+              aria-label={tConsole(locale, 'user.theme')}
+              onClick={() =>
+                applyAndSaveTheme(quickNextTheme, effectiveUserId, props.onThemeChange)
+              }
             >
-              <span>{tConsole(locale, 'nav.commandPalette')}</span>
-              <kbd className="t-mono" style={{ fontSize: '11px', opacity: 0.7 }}>
-                ⌘K
-              </kbd>
+              {theme === 'light' ? '☀' : '☾'}
             </button>
-
+            <button
+              type="button"
+              className="ts-icon-btn"
+              data-testid="quick-locale-toggle"
+              aria-label={tConsole(locale, 'user.locale')}
+              style={{ width: 'auto', padding: '0 8px', fontSize: '12px' }}
+              onClick={() =>
+                applyAndSaveLocale(quickNextLocale, effectiveUserId, props.onLocaleChange)
+              }
+            >
+              {tConsole(locale, 'nav.localeToggle')}
+            </button>
             <div style={{ position: 'relative' }}>
               <button
                 type="button"
+                className="ts-avatar-btn"
                 data-testid="user-menu-trigger"
+                aria-label={tConsole(locale, 'user.menu')}
                 aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((o) => !o)}
+                onClick={() => setMenuOpen(invertBoolean)}
               >
-                {props.displayName || props.email || tConsole(locale, 'user.menu')}
+                {userInitial}
               </button>
-
               {menuOpen ? (
                 <div className="ts-menu-popover" data-testid="user-menu" role="menu">
                   <div>
-                    <div className="ts-nav-label">{tConsole(locale, 'user.theme')}</div>
-                    <div style={{ display: 'flex', gap: '4px' }}>
+                    <div className="ts-menu-label">{tConsole(locale, 'user.theme')}</div>
+                    <div className="ts-menu-row">
                       {(['light', 'dark', 'system'] as const).map((mode) => (
                         <button
                           key={mode}
                           type="button"
                           data-theme-option={mode}
                           data-variant={theme === mode ? 'default' : 'outline'}
-                          style={{ flex: 1, height: '28px', fontSize: '12px', padding: '0 6px' }}
                           onClick={() =>
-                            applyAndSaveTheme(mode, props.userId ?? '', props.onThemeChange)
+                            applyAndSaveTheme(mode, effectiveUserId, props.onThemeChange)
                           }
                         >
                           {themeLabel(locale, mode)}
@@ -409,17 +751,15 @@ export function ConsoleShell(props: IConsoleShellProps) {
                       ))}
                     </div>
                   </div>
-
                   <div>
-                    <div className="ts-nav-label">{tConsole(locale, 'user.locale')}</div>
-                    <div style={{ display: 'flex', gap: '4px' }}>
+                    <div className="ts-menu-label">{tConsole(locale, 'user.locale')}</div>
+                    <div className="ts-menu-row">
                       <button
                         type="button"
                         data-locale-option="zh"
                         data-variant={locale === 'zh' ? 'default' : 'outline'}
-                        style={{ flex: 1, height: '28px', fontSize: '12px' }}
                         onClick={() =>
-                          applyAndSaveLocale('zh', props.userId ?? '', props.onLocaleChange)
+                          applyAndSaveLocale('zh', effectiveUserId, props.onLocaleChange)
                         }
                       >
                         {tConsole(locale, 'user.localeZh')}
@@ -428,19 +768,17 @@ export function ConsoleShell(props: IConsoleShellProps) {
                         type="button"
                         data-locale-option="en"
                         data-variant={locale === 'en' ? 'default' : 'outline'}
-                        style={{ flex: 1, height: '28px', fontSize: '12px' }}
                         onClick={() =>
-                          applyAndSaveLocale('en', props.userId ?? '', props.onLocaleChange)
+                          applyAndSaveLocale('en', effectiveUserId, props.onLocaleChange)
                         }
                       >
                         {tConsole(locale, 'user.localeEn')}
                       </button>
                     </div>
                   </div>
-
                   <a
                     href="/me"
-                    className="ts-nav-link"
+                    className="ts-palette-item"
                     onClick={(e) => {
                       setMenuOpen(false)
                       handleNavClick(e, '/me')
@@ -448,10 +786,11 @@ export function ConsoleShell(props: IConsoleShellProps) {
                   >
                     {tConsole(locale, 'nav.profile')}
                   </a>
-
                   {props.onLogout !== undefined ? (
                     <button
                       type="button"
+                      className="ts-btn ts-btn-ghost ts-btn-sm"
+                      style={{ justifyContent: 'flex-start' }}
                       onClick={() => {
                         setMenuOpen(false)
                         props.onLogout?.()
@@ -464,17 +803,23 @@ export function ConsoleShell(props: IConsoleShellProps) {
               ) : null}
             </div>
           </div>
-        </header>
+        }
+      />
+    </div>
+  )
 
-        <main className="ts-content" data-console-region="main" tabIndex={-1}>
+  return (
+    <div {...(props.attrs as object)} style={props.style} data-console-shell="true">
+      <TianshuAppShell rail={railNode} header={headerNode}>
+        <div data-console-region="main" tabIndex={-1} style={{ display: 'grid', gap: 'var(--s8)' }}>
           {props.toast && props.toast.length > 0 ? (
             <div className="ts-toast" role="status" data-testid="console-toast">
               {props.toast}
             </div>
           ) : null}
           {props.children}
-        </main>
-      </div>
+        </div>
+      </TianshuAppShell>
 
       {paletteOpen ? (
         <div
@@ -485,6 +830,7 @@ export function ConsoleShell(props: IConsoleShellProps) {
           <div className="ts-palette-dialog" onClick={(e) => e.stopPropagation()}>
             <input
               type="text"
+              className="ts-input"
               autoFocus
               value={paletteQuery}
               placeholder={tConsole(locale, 'nav.commandPlaceholder')}
@@ -492,7 +838,7 @@ export function ConsoleShell(props: IConsoleShellProps) {
               onKeyDown={(e) => handlePaletteEnter(e, paletteItems, setPaletteOpen)}
             />
             {paletteItems.length === 0 ? (
-              <div style={{ padding: '8px', fontSize: '12px', color: 'var(--muted-foreground)' }}>
+              <div className="ts-faint" style={{ padding: 'var(--s2)', fontSize: '13px' }}>
                 {tConsole(locale, 'nav.noMatches')}
               </div>
             ) : (
@@ -500,19 +846,14 @@ export function ConsoleShell(props: IConsoleShellProps) {
                 <a
                   key={item.path}
                   href={item.path}
-                  className="ts-nav-link"
+                  className="ts-palette-item"
                   onClick={(e) => {
                     setPaletteOpen(false)
                     handleNavClick(e, item.path)
                   }}
                 >
                   <span>{item.label}</span>
-                  <span
-                    className="t-mono"
-                    style={{ fontSize: '11px', color: 'var(--muted-foreground)' }}
-                  >
-                    {item.path}
-                  </span>
+                  <span className="ts-mono">{item.path}</span>
                 </a>
               ))
             )}

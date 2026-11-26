@@ -582,7 +582,10 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     cleanups.push(() => browser.close())
 
     /** Isolated browser context with desktop viewport for full workbench visibility. */
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      locale: 'zh-CN'
+    })
     /** Active Playwright page. */
     const page = await context.newPage()
     /** Collected uncaught page errors. */
@@ -614,12 +617,12 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     await page.getByPlaceholder('workspace-id').fill('studio')
     await page.getByPlaceholder('Workspace Title').fill('Studio Workspace')
     await page.getByRole('button', { name: '新建工作空间' }).click()
-    await page.getByText('workspace-created').first().waitFor({ timeout: 10_000 })
+    await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
     await page.getByPlaceholder('project-id').fill('demo-app')
     await page.getByPlaceholder('Project Title').fill('Demo App')
     await page.getByRole('button', { name: '基于预设新建项目' }).click()
-    await page.getByText('project-created').first().waitFor({ timeout: 10_000 })
+    await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
     const launchRes = await browserJson(
       page,
@@ -634,7 +637,7 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
 
     /** Step 2: Navigate to the launched editor URL and confirm live preview iframe boots. */
     await page.goto(launchUrl, { waitUntil: 'domcontentloaded' })
-    await page.waitForURL((url) => url.origin === stack.editorUrl && url.hash.includes('/e'), {
+    await page.waitForURL((url) => url.origin === stack.editorUrl && url.pathname.endsWith('/e'), {
       timeout: 15_000
     })
     await page.locator('[data-palette-part="action-btn"]').waitFor({

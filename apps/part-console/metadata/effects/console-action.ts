@@ -1,4 +1,5 @@
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Valid slug format for project identifiers. */
@@ -56,21 +57,11 @@ function routeCoordsFromLocation(): {
  * form list, and delivery mutations.
  */
 export async function runConsoleAction(
-  ctx: IEffectContext & {
-    readonly stores: {
-      readonly session: IMutableStore
-      readonly forms: IMutableStore
-    }
-    readonly resources: {
-      readonly catalog: {
-        mutate(args: {
-          readonly path: string
-          readonly payload: Readonly<Record<string, unknown>>
-        }): Promise<unknown>
-      }
-    }
-  }
+  ctx: IProjectEffectContext<'console-action'>
 ): Promise<void> {
+  /** Session and forms store handles with flexible field writer. */
+  const sessionStore = ctx.stores.session as unknown as IMutableStore
+  const formsStore = ctx.stores.forms as unknown as IMutableStore
   /** Detail payload from event dispatch or validated form submit callback. */
   const detailObj = (ctx.detail ?? {}) as {
     readonly action?: string
@@ -87,9 +78,9 @@ export async function runConsoleAction(
         ? 'create-project'
         : ''
   /** Session snapshot. */
-  const s = ctx.stores.session.get()
+  const s = sessionStore.get()
   /** Form snapshot. */
-  const f = ctx.stores.forms.get()
+  const f = formsStore.get()
   /** Fallback route coordinates from the current browser pathname. */
   const routeCoords = routeCoordsFromLocation()
   /** Active UI locale for localized feedback messages. */
@@ -107,23 +98,23 @@ export async function runConsoleAction(
     const next =
       detailObj.mode ??
       (s.layoutMode === 'grid' ? 'list' : s.layoutMode === 'list' ? 'split' : 'grid')
-    writeField(ctx.stores.session, 'layoutMode', next)
-    writeField(ctx.stores.session, 'gridColumns', next === 'grid' ? 3 : next === 'split' ? 2 : 1)
-    writeField(ctx.stores.session, 'stackDirection', next === 'list' ? 'column' : 'row')
+    writeField(sessionStore, 'layoutMode', next)
+    writeField(sessionStore, 'gridColumns', next === 'grid' ? 3 : next === 'split' ? 2 : 1)
+    writeField(sessionStore, 'stackDirection', next === 'list' ? 'column' : 'row')
     return
   }
   if (action === 'toggle-view') {
     const next = detailObj.mode ?? (s.viewMode === 'table' ? 'preview' : 'table')
-    writeField(ctx.stores.session, 'viewMode', next)
+    writeField(sessionStore, 'viewMode', next)
     return
   }
   if (action === 'toggle-advanced') {
-    writeField(ctx.stores.session, 'showAdvanced', !s.showAdvanced)
+    writeField(sessionStore, 'showAdvanced', !s.showAdvanced)
     return
   }
   if (action === 'add-invite-row') {
     const rows = Array.isArray(f.inviteRows) ? (f.inviteRows as IInviteRow[]) : []
-    writeField(ctx.stores.forms, 'inviteRows', [
+    writeField(formsStore, 'inviteRows', [
       ...rows,
       { id: `invite-${rows.length + 1}`, email: '', role: 'member' }
     ])
@@ -131,12 +122,12 @@ export async function runConsoleAction(
   }
   if (action === 'remove-invite-row') {
     const rows = Array.isArray(f.inviteRows) ? (f.inviteRows as IInviteRow[]) : []
-    writeField(ctx.stores.forms, 'inviteRows', rows.length > 1 ? rows.slice(0, -1) : rows)
+    writeField(formsStore, 'inviteRows', rows.length > 1 ? rows.slice(0, -1) : rows)
     return
   }
   if (action === 'add-preset-field') {
     const fields = Array.isArray(f.presetFields) ? (f.presetFields as IPresetFieldRow[]) : []
-    writeField(ctx.stores.forms, 'presetFields', [
+    writeField(formsStore, 'presetFields', [
       ...fields,
       { id: `token-${fields.length + 1}`, key: `token${fields.length + 1}`, value: '' }
     ])
@@ -144,7 +135,7 @@ export async function runConsoleAction(
   }
   if (action === 'remove-preset-field') {
     const fields = Array.isArray(f.presetFields) ? (f.presetFields as IPresetFieldRow[]) : []
-    writeField(ctx.stores.forms, 'presetFields', fields.length > 1 ? fields.slice(0, -1) : fields)
+    writeField(formsStore, 'presetFields', fields.length > 1 ? fields.slice(0, -1) : fields)
     return
   }
   if (action === 'create-tenant') {
@@ -154,9 +145,9 @@ export async function runConsoleAction(
       payload: { name: String(f.newTenantName ?? '') }
     })) as { readonly output?: { readonly tenant?: { readonly id?: string } } }
     if (res?.output?.tenant?.id) {
-      writeField(ctx.stores.session, 'activeTenant', res.output.tenant.id)
+      writeField(sessionStore, 'activeTenant', res.output.tenant.id)
     }
-    writeField(ctx.stores.session, 'statusMessage', 'tenant-created')
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'tenant.created'))
     return
   }
   if (action === 'rename-tenant') {
@@ -164,7 +155,7 @@ export async function runConsoleAction(
       path: `${tBase}/cmd/org.renameTenant`,
       payload: { name: String(f.renameTenantName ?? '') }
     })
-    writeField(ctx.stores.session, 'statusMessage', 'tenant-renamed')
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'tenant.renamed'))
     return
   }
   if (action === 'invite-member') {
@@ -172,7 +163,7 @@ export async function runConsoleAction(
       path: `${tBase}/cmd/org.inviteMember`,
       payload: { email: String(f.inviteEmail ?? ''), role: String(f.inviteRole ?? 'member') }
     })
-    writeField(ctx.stores.session, 'statusMessage', 'member-invited')
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'member.invited'))
     return
   }
   if (action === 'create-workspace') {
@@ -182,17 +173,17 @@ export async function runConsoleAction(
       path: `${tBase}/cmd/org.createWorkspace`,
       payload: { id: wsId, title: String(f.newWorkspaceTitle || wsId) }
     })
-    if (wsId !== '') writeField(ctx.stores.session, 'activeWorkspace', wsId)
-    writeField(ctx.stores.session, 'statusMessage', 'workspace-created')
+    if (wsId !== '') writeField(sessionStore, 'activeWorkspace', wsId)
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'workspace.created'))
     return
   }
   if (action === 'create-project') {
     const pid = String(f.newProjectId ?? '').trim()
     if (!PROJECT_ID_PATTERN.test(pid)) {
-      writeField(ctx.stores.forms, 'projectIdError', 'Invalid project slug')
+      writeField(formsStore, 'projectIdError', tConsole(locale, 'project.errInvalidSlug'))
       return
     }
-    writeField(ctx.stores.forms, 'projectIdError', '')
+    writeField(formsStore, 'projectIdError', '')
     await ctx.resources.catalog.mutate({
       path: `${wBase}/cmd/org.createProject`,
       payload: {
@@ -200,8 +191,8 @@ export async function runConsoleAction(
         title: String(f.newProjectTitle || pid)
       }
     })
-    writeField(ctx.stores.session, 'activeProject', pid)
-    writeField(ctx.stores.session, 'statusMessage', 'project-created')
+    writeField(sessionStore, 'activeProject', pid)
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'project.created'))
     return
   }
   if (action === 'copy-project') {
@@ -213,7 +204,7 @@ export async function runConsoleAction(
         workspace: activeWorkspace
       }
     })
-    writeField(ctx.stores.session, 'statusMessage', 'project-copied')
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'project.copied'))
     return
   }
   if (action === 'create-preset') {
@@ -228,7 +219,7 @@ export async function runConsoleAction(
         tokens: Array.isArray(f.presetFields) ? f.presetFields : []
       }
     })
-    writeField(ctx.stores.session, 'statusMessage', 'preset-created')
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'preset.created'))
     return
   }
   if (action === 'create-library') {
@@ -241,7 +232,7 @@ export async function runConsoleAction(
         scope: String(f.newLibraryScope ?? 'tenant')
       }
     })
-    writeField(ctx.stores.session, 'statusMessage', 'library-created')
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'material.created'))
     return
   }
   if (action === 'enqueue-build') {
@@ -256,7 +247,7 @@ export async function runConsoleAction(
         payload: { buildId: buildRes.build.id }
       })
     }
-    writeField(ctx.stores.session, 'statusMessage', 'build-queued')
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'delivery.buildQueued'))
     return
   }
   if (action === 'promote-env') {
@@ -264,7 +255,7 @@ export async function runConsoleAction(
       path: `${wBase}/p/${encodeURIComponent(activeProject)}/env/${encodeURIComponent(String(f.promoteToEnv || 'prod'))}/promote`,
       payload: { from: String(f.promoteFromEnv || 'dev') }
     })
-    writeField(ctx.stores.session, 'statusMessage', 'env-promoted')
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'delivery.promoted'))
     return
   }
   if (action === 'rollback-env') {
@@ -272,19 +263,19 @@ export async function runConsoleAction(
       path: `${wBase}/p/${encodeURIComponent(activeProject)}/env/${encodeURIComponent(String(f.rollbackEnv || 'prod'))}/rollback`,
       payload: {}
     })
-    writeField(ctx.stores.session, 'statusMessage', tConsole(locale, 'delivery.rolledBack'))
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'delivery.rolledBack'))
     return
   }
   if (action === 'save-version') {
-    writeField(ctx.stores.session, 'statusMessage', tConsole(locale, 'history.saved'))
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'history.saved'))
     return
   }
   if (action === 'restore-version') {
-    writeField(ctx.stores.session, 'statusMessage', tConsole(locale, 'history.restored'))
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'history.restored'))
     return
   }
   if (action === 'upload-asset') {
-    writeField(ctx.stores.session, 'statusMessage', tConsole(locale, 'assets.uploaded'))
+    writeField(sessionStore, 'statusMessage', tConsole(locale, 'assets.uploaded'))
   }
 }
 
@@ -292,5 +283,7 @@ export default defineEffect({
   run: 'runConsoleAction',
   reads: ['session', 'forms'],
   writes: ['session', 'forms'],
-  resources: ['catalog']
+  resources: ['catalog'],
+  input: 'console-action-input',
+  result: 'action-result'
 })

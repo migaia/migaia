@@ -4,6 +4,13 @@
   "root": {
     "id": "signup-form-shell",
     "part": "console-auth-form",
+    "props": {
+      "title": { "$t": "console:auth.signupTitle" },
+      "subtitle": { "$t": "console:auth.signupSubtitle" }
+    },
+    "bind": {
+      "locale": { "store": "session", "select": "locale" }
+    },
     "on": {
       "submit": {
         "steps": [
@@ -16,18 +23,22 @@
     },
     "children": [
       {
-        "id": "signup-card",
-        "part": "shadcn:card",
-        "props": {
-          "title": { "$t": "console:auth.signupTitle" },
-          "description": { "$t": "console:app.title" }
-        },
+        "id": "signup-stack",
+        "part": "shadcn:stack",
+        "props": { "direction": "column", "gap": 16 },
+        "style": { "display": "grid", "gap": "16px" },
         "children": [
           {
-            "id": "signup-stack",
+            "id": "signup-email-field",
             "part": "shadcn:stack",
-            "props": { "direction": "column", "gap": 12 },
+            "props": { "direction": "column", "gap": 8 },
+            "style": { "display": "grid", "gap": "8px" },
             "children": [
+              {
+                "id": "signup-email-label",
+                "part": "shadcn:label",
+                "props": { "text": { "$t": "console:auth.emailLabel" } }
+              },
               {
                 "id": "signup-email",
                 "part": "shadcn:input",
@@ -48,6 +59,19 @@
                     ]
                   }
                 }
+              }
+            ]
+          },
+          {
+            "id": "signup-name-field",
+            "part": "shadcn:stack",
+            "props": { "direction": "column", "gap": 8 },
+            "style": { "display": "grid", "gap": "8px" },
+            "children": [
+              {
+                "id": "signup-name-label",
+                "part": "shadcn:label",
+                "props": { "text": { "$t": "console:auth.displayNameLabel" } }
               },
               {
                 "id": "signup-name",
@@ -69,6 +93,19 @@
                     ]
                   }
                 }
+              }
+            ]
+          },
+          {
+            "id": "signup-password-field",
+            "part": "shadcn:stack",
+            "props": { "direction": "column", "gap": 8 },
+            "style": { "display": "grid", "gap": "8px" },
+            "children": [
+              {
+                "id": "signup-password-label",
+                "part": "shadcn:label",
+                "props": { "text": { "$t": "console:auth.passwordLabel" } }
               },
               {
                 "id": "signup-password",
@@ -90,42 +127,43 @@
                     ]
                   }
                 }
-              },
-              {
-                "id": "signup-error-alert",
-                "part": "shadcn:text",
-                "when": { "derive": "session-summary", "select": "hasError" },
-                "bind": {
-                  "text": { "store": "session", "select": "errorMessage" }
-                }
-              },
-              {
-                "id": "signup-submit-btn",
-                "part": "shadcn:button",
-                "props": {
-                  "label": { "$t": "console:auth.signupBtn" },
-                  "variant": "default"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "auth-action",
-                        "args": { "action": "signup" }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "signup-goto-login",
-                "part": "router:link",
-                "props": {
-                  "to": "/login",
-                  "label": { "$t": "console:auth.loginTitle" }
-                }
               }
             ]
+          },
+          {
+            "id": "signup-error-alert",
+            "part": "shadcn:text",
+            "when": { "derive": "session-summary", "select": "hasError" },
+            "bind": {
+              "text": { "store": "session", "select": "errorMessage" }
+            }
+          },
+          {
+            "id": "signup-submit-btn",
+            "part": "shadcn:button",
+            "props": {
+              "label": { "$t": "console:auth.signupBtn" },
+              "variant": "default"
+            },
+            "style": { "width": "100%", "height": "40px" },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "auth-action",
+                    "args": { "action": "signup" }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "signup-goto-login",
+            "part": "router:link",
+            "props": {
+              "to": "/login",
+              "label": { "$t": "console:auth.backToLoginBtn" }
+            }
           }
         ]
       }

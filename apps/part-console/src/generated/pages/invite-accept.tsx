@@ -9,16 +9,25 @@ import {
   i18n,
   run_auth_action,
   useStore_forms,
+  read_catalog_me,
+  read_catalog_workspaces,
+  read_catalog_projects,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
-import { useSelect, useT, useStoreInstance } from '@migaia/part-plugin-react/runtime'
+import {
+  useSelect,
+  useT,
+  useResourceSelect,
+  useStoreInstance
+} from '@migaia/part-plugin-react/runtime'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
+import { type ISnapshot } from '@migaia/part-runtime'
 
 const sel_session_inviteToken = (s: IState_session) => s.inviteToken
 const sel_session_statusMessage = (s: IState_session) => s.statusMessage
@@ -30,6 +39,7 @@ const sel_session_displayName = (s: IState_session) => s.displayName
 const sel_session_email = (s: IState_session) => s.email
 const sel_session_locale = (s: IState_session) => s.locale
 const sel_session_theme = (s: IState_session) => s.theme
+const sel_res_data = (s: ISnapshot<any>) => s.data
 
 /** Node "invite-route-token" · part shadcn:badge · pages/invite-accept.json */
 const Node_invite_route_token = memo(function Node_invite_route_token() {
@@ -137,6 +147,9 @@ const Node_invite_shell = memo(function Node_invite_shell() {
   const locale = useSelect(store_session, sel_session_locale)
   const theme = useSelect(store_session, sel_session_theme)
   const toast = useSelect(store_session, sel_session_statusMessage)
+  const me = useResourceSelect(read_catalog_me, sel_res_data)
+  const workspaces = useResourceSelect(read_catalog_workspaces, sel_res_data)
+  const projects = useResourceSelect(read_catalog_projects, sel_res_data)
   const onThemeChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('theme', detail)
@@ -177,6 +190,9 @@ const Node_invite_shell = memo(function Node_invite_shell() {
       locale={locale}
       theme={theme}
       toast={toast}
+      me={me}
+      workspaces={workspaces}
+      projects={projects}
       onThemeChange={onThemeChange}
       onLocaleChange={onLocaleChange}
       onLogout={onLogout}

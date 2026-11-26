@@ -134,6 +134,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       'profile-outbox',
       'signup',
       'tenant-audit',
+      'tenant-settings',
       'tenants',
       'workspaces-projects'
     ])
@@ -159,7 +160,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     )
 
     /** Local custom component `status-pill` is referenced directly in workspaces-projects. */
-    const pillNode = queryNode(result.graph, 'workspaces-projects', 'wp-status-pill')
+    const pillNode = queryNode(result.graph, 'workspaces-projects', 'wp-overview-badge')
     expect(pillNode?.part?.key).toBe('part:status-pill')
   })
 
@@ -279,7 +280,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       readonly payload: Readonly<Record<string, unknown>>
     }[] = []
     await runConsoleAction({
-      detail: { newProjectId: 'billing-app', newProjectTitle: 'Billing App' },
+      detail: { newProjectId: 'billing-app' },
       raise: (code: string): never => {
         throw new Error(code)
       },
@@ -293,29 +294,29 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
           }
         },
         forms: {
-          get: () => formsState,
+          get: () => formsState as never,
           set: (next) => Object.assign(formsState, next),
-          update: (fn) => Object.assign(formsState, fn(formsState)),
+          update: (fn) => Object.assign(formsState, fn(formsState as never)),
           setField: (k, v) => {
-            formsState[k] = v
+            formsState[k as string] = v
           }
         }
       },
       resources: {
         catalog: {
-          mutate: async (args: {
+          mutate: async (args?: {
             readonly path: string
             readonly payload: Readonly<Record<string, unknown>>
           }) => {
-            mutations.push(args)
-            return { ok: true }
+            if (args !== undefined) mutations.push(args)
+            return {}
           }
-        }
+        } as never
       }
     })
     expect(mutations).toHaveLength(1)
     expect(mutations[0]?.path).toBe('/api/t/acme/w/main/cmd/org.createProject')
-    expect(sessionState.statusMessage).toBe('project-created')
+    expect(sessionState.statusMessage).toBe('项目已创建')
 
     /** Generated console app written cleanly to `src/generated/`. */
     const generated = await generateConsoleMetadata({ dev: false })

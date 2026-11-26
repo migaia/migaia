@@ -13,7 +13,10 @@
       "email": { "store": "session", "select": "email" },
       "locale": { "store": "session", "select": "locale" },
       "theme": { "store": "session", "select": "theme" },
-      "toast": { "store": "session", "select": "statusMessage" }
+      "toast": { "store": "session", "select": "statusMessage" },
+      "me": { "resource": "catalog.me", "select": "data" },
+      "workspaces": { "resource": "catalog.workspaces", "select": "data" },
+      "projects": { "resource": "catalog.projects", "select": "data" }
     },
     "on": {
       "themeChange": {
@@ -30,101 +33,41 @@
     },
     "children": [
       {
-        "id": "tenants-grid",
-        "part": "shadcn:section",
-        "props": {},
-        "children": [
-          {
-            "id": "create-tenant-card",
-            "part": "shadcn:card",
-            "props": { "title": { "$t": "console:tenant.title" } },
-            "children": [
+        "id": "tenant-home-view",
+        "part": "console-tenant-home",
+        "bind": {
+          "tenant": { "$route": "tenant" },
+          "displayName": { "store": "session", "select": "displayName" },
+          "email": { "store": "session", "select": "email" },
+          "locale": { "store": "session", "select": "locale" },
+          "me": { "resource": "catalog.me", "select": "data" },
+          "workspaces": { "resource": "catalog.workspaces", "select": "data" },
+          "projects": { "resource": "catalog.projects", "select": "data" },
+          "audit": { "resource": "catalog.audit", "select": "data" },
+          "newWorkspaceId": { "store": "forms", "select": "newWorkspaceId" },
+          "newWorkspaceTitle": { "store": "forms", "select": "newWorkspaceTitle" }
+        },
+        "on": {
+          "workspaceIdChange": {
+            "steps": [
               {
-                "id": "create-tenant-stack",
-                "part": "shadcn:stack",
-                "props": { "direction": "column", "gap": 12 },
-                "children": [
-                  {
-                    "id": "new-tenant-name",
-                    "part": "shadcn:input",
-                    "props": { "placeholder": { "$t": "console:tenant.namePlaceholder" } },
-                    "bind": { "value": { "store": "forms", "select": "newTenantName" } },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": { "store": "forms", "select": "newTenantName" },
-                            "value": { "$event": true }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "create-tenant-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": { "$t": "console:tenant.createBtn" },
-                      "variant": "default"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          { "effect": "console-action", "args": { "action": "create-tenant" } }
-                        ]
-                      }
-                    }
-                  }
-                ]
+                "set": { "store": "forms", "select": "newWorkspaceId" },
+                "value": { "$event": true }
               }
             ]
           },
-          {
-            "id": "promote-shadow-card",
-            "part": "shadcn:card",
-            "props": { "title": { "$t": "console:tenant.renameBtn" } },
-            "children": [
+          "workspaceTitleChange": {
+            "steps": [
               {
-                "id": "rename-tenant-stack",
-                "part": "shadcn:stack",
-                "props": { "direction": "column", "gap": 12 },
-                "children": [
-                  {
-                    "id": "rename-tenant-name",
-                    "part": "shadcn:input",
-                    "props": { "placeholder": { "$t": "console:tenant.renamePlaceholder" } },
-                    "bind": { "value": { "store": "forms", "select": "renameTenantName" } },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": { "store": "forms", "select": "renameTenantName" },
-                            "value": { "$event": true }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "rename-tenant-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": { "$t": "console:tenant.renameBtn" },
-                      "variant": "outline"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          { "effect": "console-action", "args": { "action": "rename-tenant" } }
-                        ]
-                      }
-                    }
-                  }
-                ]
+                "set": { "store": "forms", "select": "newWorkspaceTitle" },
+                "value": { "$event": true }
               }
             ]
+          },
+          "createWorkspace": {
+            "steps": [{ "effect": "console-action", "args": { "action": "create-workspace" } }]
           }
-        ]
+        }
       }
     ]
   }

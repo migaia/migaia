@@ -192,6 +192,18 @@
       "toast": {
         "store": "session",
         "select": "statusMessage"
+      },
+      "me": {
+        "resource": "catalog.me",
+        "select": "data"
+      },
+      "workspaces": {
+        "resource": "catalog.workspaces",
+        "select": "data"
+      },
+      "projects": {
+        "resource": "catalog.projects",
+        "select": "data"
       }
     },
     "on": {

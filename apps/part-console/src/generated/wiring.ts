@@ -215,6 +215,148 @@ export function createForm_login_model<
     ...options
   } as any)
 }
+export const model_console_action_input = {
+  kind: 'model',
+  fields: {
+    action: { type: 'string', label: 'Console action' },
+    mode: { type: 'string', label: 'Layout or view mode' },
+    rowId: { type: 'string', label: 'Row id' },
+    fieldId: { type: 'string', label: 'Field id' },
+    newProjectId: { type: 'string', label: 'New project id' }
+  }
+} as const
+export const modelOptions_console_action_input = {} as const
+export function createForm_console_action_input<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('console-action-input', model_console_action_input, {
+    ...modelOptions_console_action_input,
+    ...options
+  } as any)
+}
+export const model_catalog_scope_query = {
+  kind: 'model',
+  fields: {
+    tenant: { type: 'string', label: 'Tenant id' },
+    workspace: { type: 'string', label: 'Workspace id' },
+    project: { type: 'string', label: 'Project id' }
+  }
+} as const
+export const modelOptions_catalog_scope_query = {} as const
+export function createForm_catalog_scope_query<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('catalog-scope-query', model_catalog_scope_query, {
+    ...modelOptions_catalog_scope_query,
+    ...options
+  } as any)
+}
+export const model_auth_action_input = {
+  kind: 'model',
+  fields: { action: { type: 'string', label: 'Auth action' } }
+} as const
+export const modelOptions_auth_action_input = {} as const
+export function createForm_auth_action_input<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('auth-action-input', model_auth_action_input, {
+    ...modelOptions_auth_action_input,
+    ...options
+  } as any)
+}
+export const model_catalog_mutation_result = {
+  kind: 'model',
+  fields: {
+    output: { type: 'object', label: 'Command output' },
+    error: { type: 'object', label: 'Command error' }
+  }
+} as const
+export const modelOptions_catalog_mutation_result = {} as const
+export function createForm_catalog_mutation_result<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('catalog-mutation-result', model_catalog_mutation_result, {
+    ...modelOptions_catalog_mutation_result,
+    ...options
+  } as any)
+}
+export const model_catalog_mutation_input = {
+  kind: 'model',
+  fields: {
+    path: { type: 'string', label: 'Relay API path', required: true },
+    payload: { type: 'object', label: 'Command payload', required: true }
+  }
+} as const
+export const modelOptions_catalog_mutation_input = {} as const
+export function createForm_catalog_mutation_input<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('catalog-mutation-input', model_catalog_mutation_input, {
+    ...modelOptions_catalog_mutation_input,
+    ...options
+  } as any)
+}
+export const model_catalog_list_result = {
+  kind: 'model',
+  fields: { items: { type: 'array', label: 'Result items', required: true } }
+} as const
+export const modelOptions_catalog_list_result = {} as const
+export function createForm_catalog_list_result<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('catalog-list-result', model_catalog_list_result, {
+    ...modelOptions_catalog_list_result,
+    ...options
+  } as any)
+}
+export const model_catalog_me_result = {
+  kind: 'model',
+  fields: {
+    user: { type: 'object', label: 'Current user' },
+    tenants: { type: 'array', label: 'Accessible tenants' }
+  }
+} as const
+export const modelOptions_catalog_me_result = {} as const
+export function createForm_catalog_me_result<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('catalog-me-result', model_catalog_me_result, {
+    ...modelOptions_catalog_me_result,
+    ...options
+  } as any)
+}
+export const model_catalog_map_result = {
+  kind: 'model',
+  fields: {
+    nodes: { type: 'array', label: 'Graph nodes', required: true },
+    edges: { type: 'array', label: 'Graph edges', required: true }
+  }
+} as const
+export const modelOptions_catalog_map_result = {} as const
+export function createForm_catalog_map_result<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('catalog-map-result', model_catalog_map_result, {
+    ...modelOptions_catalog_map_result,
+    ...options
+  } as any)
+}
+export const model_action_result = {
+  kind: 'model',
+  fields: {
+    ok: { type: 'boolean', label: 'Succeeded', required: true },
+    message: { type: 'string', label: 'Status message' }
+  }
+} as const
+export const modelOptions_action_result = {} as const
+export function createForm_action_result<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('action-result', model_action_result, {
+    ...modelOptions_action_result,
+    ...options
+  } as any)
+}
 const raiseAppError = createMergedErrorRaiser([])
 
 // effects: each run receives only its declared stores and resources
@@ -224,9 +366,9 @@ export const run_auth_action = (
   signal?: AbortSignal
 ) => {
   return effect_auth_action({
-    detail,
+    detail: detail as never,
     stores: { session: store_session, forms: scoped['forms'] },
-    resources: { catalog: resource_catalog },
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })
@@ -237,9 +379,9 @@ export const run_console_action = (
   signal?: AbortSignal
 ) => {
   return effect_console_action({
-    detail,
+    detail: detail as never,
     stores: { session: store_session, forms: scoped['forms'] },
-    resources: { catalog: resource_catalog },
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

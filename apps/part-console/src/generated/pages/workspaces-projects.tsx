@@ -4,13 +4,16 @@ import {
   store_session,
   type IState_session,
   read_catalog_projectMap,
-  run_console_action,
-  useStore_forms,
-  i18n,
+  read_catalog_builds,
   read_catalog_projects,
+  i18n,
+  useStore_forms,
   type IState_forms,
+  run_console_action,
   model_project_model,
   modelOptions_project_model,
+  read_catalog_me,
+  read_catalog_workspaces,
   run_auth_action,
   createStore_forms,
   StoreContext_forms
@@ -28,15 +31,13 @@ import {
 } from '@migaia/part-plugin-react/runtime'
 import { type ISnapshot } from '@migaia/part-runtime'
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
-import { memo, useRef, useCallback, useEffect } from 'react'
-import { WorkbenchCommandBar as Part_studio_command_bar } from '@migaia/part-plugin-studio/parts/command-bar'
-import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
-import { reportAppError } from '@migaia/part-runtime/shell'
+import { memo, useCallback, useRef, useEffect } from 'react'
 import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
-import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
-import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
+import { reportAppError } from '@migaia/part-runtime/shell'
+import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
+import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnFieldError as Part_shadcn_field_error } from '@migaia/part-plugin-shadcn/parts/field-error'
 import { ShadcnSection as Part_shadcn_section } from '@migaia/part-plugin-shadcn/parts/section'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
@@ -46,8 +47,6 @@ import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/cons
 const sel_session_locale = (s: IState_session) => s.locale
 const sel_session_theme = (s: IState_session) => s.theme
 const sel_res_data = (s: ISnapshot<any>) => s.data
-const sel_session_statusMessage = (s: IState_session) => s.statusMessage
-const sel_session_stackDirection = (s: IState_session) => s.stackDirection
 const sel_res_status = (s: ISnapshot<any>) => s.status
 const sel_session_showAdvanced = (s: IState_session) => s.showAdvanced
 const sel_session_layoutMode = (s: IState_session) => s.layoutMode
@@ -63,149 +62,29 @@ const sel_session_viewMode = (s: IState_session) => s.viewMode
 const sel_session_userId = (s: IState_session) => s.userId
 const sel_session_displayName = (s: IState_session) => s.displayName
 const sel_session_email = (s: IState_session) => s.email
+const sel_session_statusMessage = (s: IState_session) => s.statusMessage
 
 /** Node "wp-project-map" · part console-project-map · pages/workspaces-projects.json */
 const Node_wp_project_map = memo(function Node_wp_project_map() {
   const locale = useSelect(store_session, sel_session_locale)
   const theme = useSelect(store_session, sel_session_theme)
   const graph = useResourceSelect(read_catalog_projectMap, sel_res_data)
-  const project = useRouteParam('project')
-  return <Part_console_project_map locale={locale} theme={theme} graph={graph} project={project} />
-})
-
-/** Node "wp-command-bar" · part studio:command-bar · pages/workspaces-projects.json */
-const Node_wp_command_bar = memo(function Node_wp_command_bar() {
+  const builds = useResourceSelect(read_catalog_builds, sel_res_data)
+  const projects = useResourceSelect(read_catalog_projects, sel_res_data)
   const tenant = useRouteParam('tenant')
   const workspace = useRouteParam('workspace')
   const project = useRouteParam('project')
-  return <Part_studio_command_bar tenant={tenant} workspace={workspace} project={project} />
-})
-
-/** Node "wp-layout-toggle-btn" · part shadcn:button · pages/workspaces-projects.json */
-const Node_wp_layout_toggle_btn = memo(function Node_wp_layout_toggle_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_console_action({ action: 'toggle-layout' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
   return (
-    <Part_shadcn_button
-      label={t('console:layout.toggleBtn')}
-      variant={'outline'}
-      onPress={onPress}
+    <Part_console_project_map
+      locale={locale}
+      theme={theme}
+      graph={graph}
+      builds={builds}
+      projects={projects}
+      tenant={tenant}
+      workspace={workspace}
+      project={project}
     />
-  )
-})
-
-/** Node "wp-view-toggle-btn" · part shadcn:button · pages/workspaces-projects.json */
-const Node_wp_view_toggle_btn = memo(function Node_wp_view_toggle_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_console_action({ action: 'toggle-view' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return (
-    <Part_shadcn_button
-      label={t('console:view.toggleBtn')}
-      variant={'secondary'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "wp-advanced-toggle-btn" · part shadcn:button · pages/workspaces-projects.json */
-const Node_wp_advanced_toggle_btn = memo(function Node_wp_advanced_toggle_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_console_action({ action: 'toggle-advanced' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return (
-    <Part_shadcn_button
-      label={t('console:advanced.toggleBtn')}
-      variant={'ghost'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "wp-status-pill" · part status-pill · pages/workspaces-projects.json */
-const Node_wp_status_pill = memo(function Node_wp_status_pill() {
-  const status = useSelect(store_session, sel_session_statusMessage)
-  return <Part_status_pill status={status} />
-})
-
-/** Node "wp-status-text" · part shadcn:text · pages/workspaces-projects.json */
-const Node_wp_status_text = memo(function Node_wp_status_text() {
-  const text = useSelect(store_session, sel_session_statusMessage)
-  return <Part_shadcn_text text={text} />
-})
-
-/** Node "wp-toolbar" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_wp_toolbar = memo(function Node_wp_toolbar() {
-  const direction = useSelect(store_session, sel_session_stackDirection)
-  return (
-    <Part_shadcn_stack gap={8} direction={direction}>
-      <Node_wp_layout_toggle_btn />
-      <Node_wp_view_toggle_btn />
-      <Node_wp_advanced_toggle_btn />
-      <Node_wp_status_pill />
-      <Node_wp_status_text />
-    </Part_shadcn_stack>
   )
 })
 
@@ -598,6 +477,9 @@ const Node_wp_shell = memo(function Node_wp_shell() {
   const locale = useSelect(store_session, sel_session_locale)
   const theme = useSelect(store_session, sel_session_theme)
   const toast = useSelect(store_session, sel_session_statusMessage)
+  const me = useResourceSelect(read_catalog_me, sel_res_data)
+  const workspaces = useResourceSelect(read_catalog_workspaces, sel_res_data)
+  const projects = useResourceSelect(read_catalog_projects, sel_res_data)
   const onThemeChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('theme', detail)
@@ -638,6 +520,9 @@ const Node_wp_shell = memo(function Node_wp_shell() {
       locale={locale}
       theme={theme}
       toast={toast}
+      me={me}
+      workspaces={workspaces}
+      projects={projects}
       onThemeChange={onThemeChange}
       onLocaleChange={onLocaleChange}
       onLogout={onLogout}
@@ -646,8 +531,6 @@ const Node_wp_shell = memo(function Node_wp_shell() {
       project={project}
     >
       <Node_wp_project_map />
-      <Node_wp_command_bar />
-      <Node_wp_toolbar />
       <Node_wp_advanced_panel />
       <Node_wp_grid />
       <Node_projects_view_switch_table />

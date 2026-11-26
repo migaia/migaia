@@ -31,7 +31,12 @@ export default definePart({
     locale: 'string',
     builds: 'array'
   },
-  events: ['triggerBuild', 'promote', 'rollback']
+  events: ['triggerBuild', 'promote', 'rollback'],
+  eventPayloads: {
+    triggerBuild: { type: 'shape', fields: { project: 'string' } },
+    promote: { type: 'shape', fields: { from: 'string', to: 'string' } },
+    rollback: { type: 'shape', fields: { env: 'string' } }
+  }
 })
 
 /** Isolated builds, logs viewer, and environment pointers panel. */

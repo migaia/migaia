@@ -3,15 +3,19 @@ import { ConsoleNotFound as Part_console_not_found } from '../../../metadata/par
 import {
   store_session,
   type IState_session,
+  read_catalog_me,
+  read_catalog_workspaces,
+  read_catalog_projects,
   i18n,
   run_auth_action,
   useStore_forms,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
-import { useSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
+import { useSelect, useResourceSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
 import { memo, useCallback, useRef, useEffect } from 'react'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
+import { type ISnapshot } from '@migaia/part-runtime'
 import { reportAppError } from '@migaia/part-runtime/shell'
 
 const sel_session_activeTenant = (s: IState_session) => s.activeTenant
@@ -22,6 +26,7 @@ const sel_session_userId = (s: IState_session) => s.userId
 const sel_session_displayName = (s: IState_session) => s.displayName
 const sel_session_email = (s: IState_session) => s.email
 const sel_session_theme = (s: IState_session) => s.theme
+const sel_res_data = (s: ISnapshot<any>) => s.data
 
 /** Node "nf-view" · part console-not-found · pages/not-found.json */
 const Node_nf_view = memo(function Node_nf_view() {
@@ -47,6 +52,9 @@ const Node_nf_shell = memo(function Node_nf_shell() {
   const email = useSelect(store_session, sel_session_email)
   const locale = useSelect(store_session, sel_session_locale)
   const theme = useSelect(store_session, sel_session_theme)
+  const me = useResourceSelect(read_catalog_me, sel_res_data)
+  const workspaces = useResourceSelect(read_catalog_workspaces, sel_res_data)
+  const projects = useResourceSelect(read_catalog_projects, sel_res_data)
   const onThemeChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('theme', detail)
@@ -86,6 +94,9 @@ const Node_nf_shell = memo(function Node_nf_shell() {
       email={email}
       locale={locale}
       theme={theme}
+      me={me}
+      workspaces={workspaces}
+      projects={projects}
       onThemeChange={onThemeChange}
       onLocaleChange={onLocaleChange}
       onLogout={onLogout}

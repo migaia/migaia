@@ -90,5 +90,8 @@ export default definePart({
     label: 'string',
     tone: { type: 'string', options: ['success', 'warning', 'danger', 'info', 'neutral'] }
   },
-  events: ['press']
+  events: ['press'],
+  eventPayloads: {
+    press: { type: 'shape', fields: { status: 'string' } }
+  }
 })

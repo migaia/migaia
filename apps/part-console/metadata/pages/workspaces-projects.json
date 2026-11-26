@@ -13,7 +13,10 @@
       "email": { "store": "session", "select": "email" },
       "locale": { "store": "session", "select": "locale" },
       "theme": { "store": "session", "select": "theme" },
-      "toast": { "store": "session", "select": "statusMessage" }
+      "toast": { "store": "session", "select": "statusMessage" },
+      "me": { "resource": "catalog.me", "select": "data" },
+      "workspaces": { "resource": "catalog.workspaces", "select": "data" },
+      "projects": { "resource": "catalog.projects", "select": "data" }
     },
     "on": {
       "themeChange": {
@@ -33,127 +36,15 @@
         "id": "wp-project-map",
         "part": "console-project-map",
         "bind": {
+          "tenant": { "$route": "tenant" },
+          "workspace": { "$route": "workspace" },
           "project": { "$route": "project" },
           "locale": { "store": "session", "select": "locale" },
           "theme": { "store": "session", "select": "theme" },
-          "graph": { "resource": "catalog.projectMap", "select": "data" }
+          "graph": { "resource": "catalog.projectMap", "select": "data" },
+          "builds": { "resource": "catalog.builds", "select": "data" },
+          "projects": { "resource": "catalog.projects", "select": "data" }
         }
-      },
-      {
-        "id": "wp-command-bar",
-        "part": "studio:command-bar",
-        "bind": {
-          "tenant": {
-            "$route": "tenant"
-          },
-          "workspace": {
-            "$route": "workspace"
-          },
-          "project": {
-            "$route": "project"
-          }
-        }
-      },
-      {
-        "id": "wp-toolbar",
-        "part": "shadcn:stack",
-        "props": {
-          "gap": 8
-        },
-        "bind": {
-          "direction": {
-            "store": "session",
-            "select": "stackDirection"
-          }
-        },
-        "children": [
-          {
-            "id": "wp-layout-toggle-btn",
-            "part": "shadcn:button",
-            "props": {
-              "label": {
-                "$t": "console:layout.toggleBtn"
-              },
-              "variant": "outline"
-            },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "console-action",
-                    "args": {
-                      "action": "toggle-layout"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "wp-view-toggle-btn",
-            "part": "shadcn:button",
-            "props": {
-              "label": {
-                "$t": "console:view.toggleBtn"
-              },
-              "variant": "secondary"
-            },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "console-action",
-                    "args": {
-                      "action": "toggle-view"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "wp-advanced-toggle-btn",
-            "part": "shadcn:button",
-            "props": {
-              "label": {
-                "$t": "console:advanced.toggleBtn"
-              },
-              "variant": "ghost"
-            },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "effect": "console-action",
-                    "args": {
-                      "action": "toggle-advanced"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "wp-status-pill",
-            "part": "status-pill",
-            "bind": {
-              "status": {
-                "store": "session",
-                "select": "statusMessage"
-              }
-            }
-          },
-          {
-            "id": "wp-status-text",
-            "part": "shadcn:text",
-            "bind": {
-              "text": {
-                "store": "session",
-                "select": "statusMessage"
-              }
-            }
-          }
-        ]
       },
       {
         "id": "wp-advanced-panel",

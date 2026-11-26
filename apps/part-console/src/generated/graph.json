@@ -44,7 +44,7 @@
       "path": "resources/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/catalog.ts",
-        "line": 239,
+        "line": 249,
         "column": 16
       },
       "origin": "project"
@@ -56,7 +56,7 @@
       "path": "effects/console-action.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/console-action.ts",
-        "line": 58,
+        "line": 59,
         "column": 8
       },
       "origin": "project",
@@ -69,11 +69,23 @@
       "path": "effects/auth-action.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/auth-action.ts",
-        "line": 59,
+        "line": 51,
         "column": 8
       },
       "origin": "project",
       "material": "runAuthAction"
+    },
+    {
+      "key": "model:console-action-input",
+      "kind": "model",
+      "id": "console-action-input",
+      "path": "models/console-action-input.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/console-action-input.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
     },
     {
       "key": "model:project-model",
@@ -88,12 +100,108 @@
       "origin": "project"
     },
     {
+      "key": "model:catalog-scope-query",
+      "kind": "model",
+      "id": "catalog-scope-query",
+      "path": "models/catalog-scope-query.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/catalog-scope-query.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "model:login-model",
       "kind": "model",
       "id": "login-model",
       "path": "models/login-model.ts",
       "loc": {
         "file": "apps/part-console/metadata/models/login-model.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:auth-action-input",
+      "kind": "model",
+      "id": "auth-action-input",
+      "path": "models/auth-action-input.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/auth-action-input.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:catalog-mutation-result",
+      "kind": "model",
+      "id": "catalog-mutation-result",
+      "path": "models/catalog-mutation-result.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/catalog-mutation-result.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:catalog-mutation-input",
+      "kind": "model",
+      "id": "catalog-mutation-input",
+      "path": "models/catalog-mutation-input.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/catalog-mutation-input.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:catalog-list-result",
+      "kind": "model",
+      "id": "catalog-list-result",
+      "path": "models/catalog-list-result.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/catalog-list-result.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:catalog-me-result",
+      "kind": "model",
+      "id": "catalog-me-result",
+      "path": "models/catalog-me-result.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/catalog-me-result.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:catalog-map-result",
+      "kind": "model",
+      "id": "catalog-map-result",
+      "path": "models/catalog-map-result.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/catalog-map-result.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:action-result",
+      "kind": "model",
+      "id": "action-result",
+      "path": "models/action-result.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/action-result.ts",
         "line": 4,
         "column": 16
       },
@@ -137,13 +245,25 @@
       "material": "consoleMessages"
     },
     {
+      "key": "theme:tianshu",
+      "kind": "theme",
+      "id": "tianshu",
+      "path": "themes/tianshu.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/themes/tianshu.ts",
+        "line": 8,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "part:console-builds-view",
       "kind": "part",
       "id": "console-builds-view",
       "path": "parts/console-builds-view.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-builds-view.tsx",
-        "line": 38,
+        "line": 43,
         "column": 8
       },
       "origin": "project",
@@ -156,7 +276,7 @@
       "path": "parts/console-auth-form.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-auth-form.tsx",
-        "line": 58,
+        "line": 71,
         "column": 8
       },
       "origin": "project",
@@ -182,7 +302,7 @@
       "path": "parts/console-assets-view.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-assets-view.tsx",
-        "line": 59,
+        "line": 65,
         "column": 8
       },
       "origin": "project",
@@ -195,7 +315,7 @@
       "path": "parts/console-history-view.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-history-view.tsx",
-        "line": 51,
+        "line": 55,
         "column": 8
       },
       "origin": "project",
@@ -221,7 +341,7 @@
       "path": "parts/console-project-map.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-project-map.tsx",
-        "line": 51,
+        "line": 108,
         "column": 8
       },
       "origin": "project",
@@ -241,13 +361,26 @@
       "material": "ConsoleDataView"
     },
     {
+      "key": "part:console-tenant-home",
+      "kind": "part",
+      "id": "console-tenant-home",
+      "path": "parts/console-tenant-home.tsx",
+      "loc": {
+        "file": "apps/part-console/metadata/parts/console-tenant-home.tsx",
+        "line": 169,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "ConsoleTenantHome"
+    },
+    {
       "key": "part:console-shell",
       "kind": "part",
       "id": "console-shell",
       "path": "parts/console-shell.tsx",
       "loc": {
         "file": "apps/part-console/metadata/parts/console-shell.tsx",
-        "line": 245,
+        "line": 526,
         "column": 8
       },
       "origin": "project",
@@ -1326,27 +1459,39 @@
       }
     },
     {
-      "key": "node:signup/signup-card",
-      "kind": "node",
-      "id": "signup/signup-card",
-      "path": "pages/signup.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 18,
-        "column": 7,
-        "pointer": "/root/children/0"
-      }
-    },
-    {
       "key": "node:signup/signup-stack",
       "kind": "node",
       "id": "signup/signup-stack",
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 26,
+        "line": 25,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:signup/signup-email-field",
+      "kind": "node",
+      "id": "signup/signup-email-field",
+      "path": "pages/signup.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/signup.json",
+        "line": 31,
         "column": 11,
         "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:signup/signup-email-label",
+      "kind": "node",
+      "id": "signup/signup-email-label",
+      "path": "pages/signup.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/signup.json",
+        "line": 37,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/0"
       }
     },
     {
@@ -1356,9 +1501,33 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 31,
+        "line": 42,
         "column": 15,
-        "pointer": "/root/children/0/children/0/children/0"
+        "pointer": "/root/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:signup/signup-name-field",
+      "kind": "node",
+      "id": "signup/signup-name-field",
+      "path": "pages/signup.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/signup.json",
+        "line": 65,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:signup/signup-name-label",
+      "kind": "node",
+      "id": "signup/signup-name-label",
+      "path": "pages/signup.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/signup.json",
+        "line": 71,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
       }
     },
     {
@@ -1368,9 +1537,33 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 52,
+        "line": 76,
         "column": 15,
-        "pointer": "/root/children/0/children/0/children/1"
+        "pointer": "/root/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:signup/signup-password-field",
+      "kind": "node",
+      "id": "signup/signup-password-field",
+      "path": "pages/signup.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/signup.json",
+        "line": 99,
+        "column": 11,
+        "pointer": "/root/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:signup/signup-password-label",
+      "kind": "node",
+      "id": "signup/signup-password-label",
+      "path": "pages/signup.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/signup.json",
+        "line": 105,
+        "column": 15,
+        "pointer": "/root/children/0/children/2/children/0"
       }
     },
     {
@@ -1380,9 +1573,9 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 73,
+        "line": 110,
         "column": 15,
-        "pointer": "/root/children/0/children/0/children/2"
+        "pointer": "/root/children/0/children/2/children/1"
       }
     },
     {
@@ -1392,9 +1585,9 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 94,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/3"
+        "line": 133,
+        "column": 11,
+        "pointer": "/root/children/0/children/3"
       }
     },
     {
@@ -1404,9 +1597,9 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 102,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/4"
+        "line": 141,
+        "column": 11,
+        "pointer": "/root/children/0/children/4"
       }
     },
     {
@@ -1416,9 +1609,9 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 120,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/5"
+        "line": 160,
+        "column": 11,
+        "pointer": "/root/children/0/children/5"
       }
     },
     {
@@ -1445,111 +1638,15 @@
       }
     },
     {
-      "key": "node:tenants/tenants-grid",
+      "key": "node:tenants/tenant-home-view",
       "kind": "node",
-      "id": "tenants/tenants-grid",
+      "id": "tenants/tenant-home-view",
       "path": "pages/tenants.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 32,
+        "line": 35,
         "column": 7,
         "pointer": "/root/children/0"
-      }
-    },
-    {
-      "key": "node:tenants/create-tenant-card",
-      "kind": "node",
-      "id": "tenants/create-tenant-card",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 37,
-        "column": 11,
-        "pointer": "/root/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:tenants/create-tenant-stack",
-      "kind": "node",
-      "id": "tenants/create-tenant-stack",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 42,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:tenants/new-tenant-name",
-      "kind": "node",
-      "id": "tenants/new-tenant-name",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 47,
-        "column": 19,
-        "pointer": "/root/children/0/children/0/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:tenants/create-tenant-btn",
-      "kind": "node",
-      "id": "tenants/create-tenant-btn",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 63,
-        "column": 19,
-        "pointer": "/root/children/0/children/0/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:tenants/promote-shadow-card",
-      "kind": "node",
-      "id": "tenants/promote-shadow-card",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 82,
-        "column": 11,
-        "pointer": "/root/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:tenants/rename-tenant-stack",
-      "kind": "node",
-      "id": "tenants/rename-tenant-stack",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 87,
-        "column": 15,
-        "pointer": "/root/children/0/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:tenants/rename-tenant-name",
-      "kind": "node",
-      "id": "tenants/rename-tenant-name",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 92,
-        "column": 19,
-        "pointer": "/root/children/0/children/1/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:tenants/rename-tenant-btn",
-      "kind": "node",
-      "id": "tenants/rename-tenant-btn",
-      "path": "pages/tenants.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/tenants.json",
-        "line": 108,
-        "column": 19,
-        "pointer": "/root/children/0/children/1/children/0/children/1"
       }
     },
     {
@@ -1701,93 +1798,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 32,
+        "line": 35,
         "column": 7,
         "pointer": "/root/children/0"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/wp-command-bar",
-      "kind": "node",
-      "id": "workspaces-projects/wp-command-bar",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 42,
-        "column": 7,
-        "pointer": "/root/children/1"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/wp-toolbar",
-      "kind": "node",
-      "id": "workspaces-projects/wp-toolbar",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 57,
-        "column": 7,
-        "pointer": "/root/children/2"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/wp-layout-toggle-btn",
-      "kind": "node",
-      "id": "workspaces-projects/wp-layout-toggle-btn",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 70,
-        "column": 11,
-        "pointer": "/root/children/2/children/0"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/wp-view-toggle-btn",
-      "kind": "node",
-      "id": "workspaces-projects/wp-view-toggle-btn",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 92,
-        "column": 11,
-        "pointer": "/root/children/2/children/1"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/wp-advanced-toggle-btn",
-      "kind": "node",
-      "id": "workspaces-projects/wp-advanced-toggle-btn",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 114,
-        "column": 11,
-        "pointer": "/root/children/2/children/2"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/wp-status-pill",
-      "kind": "node",
-      "id": "workspaces-projects/wp-status-pill",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 136,
-        "column": 11,
-        "pointer": "/root/children/2/children/3"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/wp-status-text",
-      "kind": "node",
-      "id": "workspaces-projects/wp-status-text",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 146,
-        "column": 11,
-        "pointer": "/root/children/2/children/4"
       }
     },
     {
@@ -1797,9 +1810,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 158,
+        "line": 49,
         "column": 7,
-        "pointer": "/root/children/3"
+        "pointer": "/root/children/1"
       }
     },
     {
@@ -1809,9 +1822,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 184,
+        "line": 75,
         "column": 11,
-        "pointer": "/root/children/3/children/0"
+        "pointer": "/root/children/1/children/0"
       }
     },
     {
@@ -1821,9 +1834,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 196,
+        "line": 87,
         "column": 7,
-        "pointer": "/root/children/4"
+        "pointer": "/root/children/2"
       }
     },
     {
@@ -1833,9 +1846,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 202,
+        "line": 93,
         "column": 11,
-        "pointer": "/root/children/4/children/0"
+        "pointer": "/root/children/2/children/0"
       }
     },
     {
@@ -1845,9 +1858,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 211,
+        "line": 102,
         "column": 15,
-        "pointer": "/root/children/4/children/0/children/0"
+        "pointer": "/root/children/2/children/0/children/0"
       }
     },
     {
@@ -1857,9 +1870,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 219,
+        "line": 110,
         "column": 19,
-        "pointer": "/root/children/4/children/0/children/0/children/0"
+        "pointer": "/root/children/2/children/0/children/0/children/0"
       }
     },
     {
@@ -1869,9 +1882,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 247,
+        "line": 138,
         "column": 19,
-        "pointer": "/root/children/4/children/0/children/0/children/1"
+        "pointer": "/root/children/2/children/0/children/0/children/1"
       }
     },
     {
@@ -1881,9 +1894,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 275,
+        "line": 166,
         "column": 19,
-        "pointer": "/root/children/4/children/0/children/0/children/2"
+        "pointer": "/root/children/2/children/0/children/0/children/2"
       }
     },
     {
@@ -1893,9 +1906,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 300,
+        "line": 191,
         "column": 11,
-        "pointer": "/root/children/4/children/1"
+        "pointer": "/root/children/2/children/1"
       }
     },
     {
@@ -1905,9 +1918,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 309,
+        "line": 200,
         "column": 15,
-        "pointer": "/root/children/4/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0"
       }
     },
     {
@@ -1917,9 +1930,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 320,
+        "line": 211,
         "column": 19,
-        "pointer": "/root/children/4/children/1/children/0/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/0"
       }
     },
     {
@@ -1929,9 +1942,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 348,
+        "line": 239,
         "column": 19,
-        "pointer": "/root/children/4/children/1/children/0/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1"
       }
     },
     {
@@ -1941,9 +1954,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 362,
+        "line": 253,
         "column": 19,
-        "pointer": "/root/children/4/children/1/children/0/children/2"
+        "pointer": "/root/children/2/children/1/children/0/children/2"
       }
     },
     {
@@ -1953,9 +1966,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 390,
+        "line": 281,
         "column": 19,
-        "pointer": "/root/children/4/children/1/children/0/children/3"
+        "pointer": "/root/children/2/children/1/children/0/children/3"
       }
     },
     {
@@ -1965,9 +1978,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 418,
+        "line": 309,
         "column": 19,
-        "pointer": "/root/children/4/children/1/children/0/children/4"
+        "pointer": "/root/children/2/children/1/children/0/children/4"
       }
     },
     {
@@ -1977,9 +1990,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 443,
+        "line": 334,
         "column": 11,
-        "pointer": "/root/children/4/children/2"
+        "pointer": "/root/children/2/children/2"
       }
     },
     {
@@ -1989,9 +2002,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 452,
+        "line": 343,
         "column": 15,
-        "pointer": "/root/children/4/children/2/children/0"
+        "pointer": "/root/children/2/children/2/children/0"
       }
     },
     {
@@ -2001,9 +2014,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 460,
+        "line": 351,
         "column": 19,
-        "pointer": "/root/children/4/children/2/children/0/children/0"
+        "pointer": "/root/children/2/children/2/children/0/children/0"
       }
     },
     {
@@ -2013,9 +2026,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 488,
+        "line": 379,
         "column": 19,
-        "pointer": "/root/children/4/children/2/children/0/children/1"
+        "pointer": "/root/children/2/children/2/children/0/children/1"
       }
     },
     {
@@ -2025,9 +2038,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 516,
+        "line": 407,
         "column": 19,
-        "pointer": "/root/children/4/children/2/children/0/children/2"
+        "pointer": "/root/children/2/children/2/children/0/children/2"
       }
     },
     {
@@ -2037,9 +2050,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 544,
+        "line": 435,
         "column": 19,
-        "pointer": "/root/children/4/children/2/children/0/children/3"
+        "pointer": "/root/children/2/children/2/children/0/children/3"
       }
     },
     {
@@ -2049,9 +2062,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 572,
+        "line": 463,
         "column": 7,
-        "pointer": "/root/children/5"
+        "pointer": "/root/children/3"
       }
     },
     {
@@ -2061,9 +2074,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 591,
+        "line": 482,
         "column": 7,
-        "pointer": "/root/children/6"
+        "pointer": "/root/children/4"
       }
     },
     {
@@ -2073,9 +2086,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 610,
+        "line": 501,
         "column": 7,
-        "pointer": "/root/children/7"
+        "pointer": "/root/children/5"
       }
     },
     {
@@ -2406,7 +2419,7 @@
       "path": "pages/history.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/history.json",
-        "line": 32,
+        "line": 93,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -2441,7 +2454,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 32,
+        "line": 93,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -2643,7 +2656,7 @@
       "path": "pages/tenant-audit.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/tenant-audit.json",
-        "line": 32,
+        "line": 95,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -2678,7 +2691,7 @@
       "path": "pages/data.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/data.json",
-        "line": 32,
+        "line": 93,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -2707,27 +2720,39 @@
       }
     },
     {
-      "key": "node:login/login-card",
-      "kind": "node",
-      "id": "login/login-card",
-      "path": "pages/login.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/login.json",
-        "line": 18,
-        "column": 7,
-        "pointer": "/root/children/0"
-      }
-    },
-    {
       "key": "node:login/login-form-stack",
       "kind": "node",
       "id": "login/login-form-stack",
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 26,
+        "line": 25,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:login/login-email-field",
+      "kind": "node",
+      "id": "login/login-email-field",
+      "path": "pages/login.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/login.json",
+        "line": 32,
         "column": 11,
         "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:login/login-email-label",
+      "kind": "node",
+      "id": "login/login-email-label",
+      "path": "pages/login.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/login.json",
+        "line": 38,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/0"
       }
     },
     {
@@ -2737,9 +2762,9 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 32,
+        "line": 43,
         "column": 15,
-        "pointer": "/root/children/0/children/0/children/0"
+        "pointer": "/root/children/0/children/0/children/1"
       }
     },
     {
@@ -2749,9 +2774,33 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 53,
+        "line": 64,
         "column": 15,
-        "pointer": "/root/children/0/children/0/children/1"
+        "pointer": "/root/children/0/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:login/login-password-field",
+      "kind": "node",
+      "id": "login/login-password-field",
+      "path": "pages/login.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/login.json",
+        "line": 74,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:login/login-password-label",
+      "kind": "node",
+      "id": "login/login-password-label",
+      "path": "pages/login.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/login.json",
+        "line": 80,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
       }
     },
     {
@@ -2761,9 +2810,9 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 61,
+        "line": 85,
         "column": 15,
-        "pointer": "/root/children/0/children/0/children/2"
+        "pointer": "/root/children/0/children/1/children/1"
       }
     },
     {
@@ -2773,9 +2822,9 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 82,
+        "line": 106,
         "column": 15,
-        "pointer": "/root/children/0/children/0/children/3"
+        "pointer": "/root/children/0/children/1/children/2"
       }
     },
     {
@@ -2785,9 +2834,9 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 90,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/4"
+        "line": 116,
+        "column": 11,
+        "pointer": "/root/children/0/children/2"
       }
     },
     {
@@ -2797,9 +2846,9 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 98,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/5"
+        "line": 124,
+        "column": 11,
+        "pointer": "/root/children/0/children/3"
       }
     },
     {
@@ -2809,9 +2858,9 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 116,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/6"
+        "line": 143,
+        "column": 11,
+        "pointer": "/root/children/0/children/4"
       }
     },
     {
@@ -2821,9 +2870,9 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 121,
-        "column": 19,
-        "pointer": "/root/children/0/children/0/children/6/children/0"
+        "line": 154,
+        "column": 15,
+        "pointer": "/root/children/0/children/4/children/0"
       }
     },
     {
@@ -2833,9 +2882,9 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 129,
-        "column": 19,
-        "pointer": "/root/children/0/children/0/children/6/children/1"
+        "line": 162,
+        "column": 15,
+        "pointer": "/root/children/0/children/4/children/1"
       }
     },
     {
@@ -2868,9 +2917,140 @@
       "path": "pages/not-found.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/not-found.json",
-        "line": 31,
+        "line": 92,
         "column": 7,
         "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "page:tenant-settings",
+      "kind": "page",
+      "id": "tenant-settings",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 1,
+        "pointer": "/"
+      }
+    },
+    {
+      "key": "node:tenant-settings/tenant-settings-shell",
+      "kind": "node",
+      "id": "tenant-settings/tenant-settings-shell",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 4,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:tenant-settings/tenant-settings-grid",
+      "kind": "node",
+      "id": "tenant-settings/tenant-settings-grid",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 35,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/create-tenant-card",
+      "kind": "node",
+      "id": "tenant-settings/create-tenant-card",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 40,
+        "column": 11,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/create-tenant-stack",
+      "kind": "node",
+      "id": "tenant-settings/create-tenant-stack",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 45,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/new-tenant-name",
+      "kind": "node",
+      "id": "tenant-settings/new-tenant-name",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 50,
+        "column": 19,
+        "pointer": "/root/children/0/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/create-tenant-btn",
+      "kind": "node",
+      "id": "tenant-settings/create-tenant-btn",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 66,
+        "column": 19,
+        "pointer": "/root/children/0/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:tenant-settings/promote-shadow-card",
+      "kind": "node",
+      "id": "tenant-settings/promote-shadow-card",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 85,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:tenant-settings/rename-tenant-stack",
+      "kind": "node",
+      "id": "tenant-settings/rename-tenant-stack",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 90,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/rename-tenant-name",
+      "kind": "node",
+      "id": "tenant-settings/rename-tenant-name",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 95,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:tenant-settings/rename-tenant-btn",
+      "kind": "node",
+      "id": "tenant-settings/rename-tenant-btn",
+      "path": "pages/tenant-settings.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/tenant-settings.json",
+        "line": 111,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/1"
       }
     },
     {
@@ -2903,7 +3083,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 32,
+        "line": 93,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -2915,7 +3095,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 41,
+        "line": 102,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -2927,7 +3107,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 51,
+        "line": 112,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -2939,7 +3119,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 56,
+        "line": 117,
         "column": 11,
         "pointer": "/root/children/2/children/0"
       }
@@ -2951,7 +3131,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 65,
+        "line": 126,
         "column": 15,
         "pointer": "/root/children/2/children/0/children/0"
       }
@@ -2963,7 +3143,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 73,
+        "line": 134,
         "column": 19,
         "pointer": "/root/children/2/children/0/children/0/children/0"
       }
@@ -2975,7 +3155,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 101,
+        "line": 162,
         "column": 19,
         "pointer": "/root/children/2/children/0/children/0/children/1"
       }
@@ -2987,7 +3167,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 129,
+        "line": 190,
         "column": 19,
         "pointer": "/root/children/2/children/0/children/0/children/2"
       }
@@ -2999,7 +3179,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 150,
+        "line": 211,
         "column": 19,
         "pointer": "/root/children/2/children/0/children/0/children/3"
       }
@@ -3011,7 +3191,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 164,
+        "line": 225,
         "column": 11,
         "pointer": "/root/children/2/children/1"
       }
@@ -3023,7 +3203,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 173,
+        "line": 234,
         "column": 15,
         "pointer": "/root/children/2/children/1/children/0"
       }
@@ -3035,7 +3215,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 181,
+        "line": 242,
         "column": 19,
         "pointer": "/root/children/2/children/1/children/0/children/0"
       }
@@ -3047,7 +3227,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 189,
+        "line": 250,
         "column": 23,
         "pointer": "/root/children/2/children/1/children/0/children/0/children/0"
       }
@@ -3059,7 +3239,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 211,
+        "line": 272,
         "column": 23,
         "pointer": "/root/children/2/children/1/children/0/children/0/children/1"
       }
@@ -3071,7 +3251,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 233,
+        "line": 294,
         "column": 23,
         "pointer": "/root/children/2/children/1/children/0/children/0/children/2"
       }
@@ -3083,7 +3263,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 257,
+        "line": 318,
         "column": 19,
         "pointer": "/root/children/2/children/1/children/0/children/1"
       }
@@ -3118,7 +3298,7 @@
       "path": "pages/assets.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/assets.json",
-        "line": 32,
+        "line": 93,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -3325,7 +3505,17 @@
       "type": "uses-helper"
     },
     {
+      "from": "part:console-project-map",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
       "from": "part:console-data-view",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
+      "from": "part:console-tenant-home",
       "to": "helper:preferences",
       "type": "uses-helper"
     },
@@ -3346,31 +3536,48 @@
     },
     {
       "from": "node:signup/signup-form-shell",
+      "to": "store:session",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:signup/signup-form-shell",
       "to": "effect:auth-action",
       "type": "handled-by",
       "label": "submit"
     },
     {
-      "from": "node:signup/signup-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:signup/signup-card",
+      "from": "node:signup/signup-form-shell",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "title"
     },
     {
-      "from": "node:signup/signup-card",
+      "from": "node:signup/signup-form-shell",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "description"
+      "label": "subtitle"
     },
     {
       "from": "node:signup/signup-stack",
       "to": "part:shadcn:stack",
       "type": "instance-of"
+    },
+    {
+      "from": "node:signup/signup-email-field",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:signup/signup-email-label",
+      "to": "part:shadcn:label",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:signup/signup-email-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
     },
     {
       "from": "node:signup/signup-email",
@@ -3396,6 +3603,22 @@
       "label": "placeholder"
     },
     {
+      "from": "node:signup/signup-name-field",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:signup/signup-name-label",
+      "to": "part:shadcn:label",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:signup/signup-name-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
       "from": "node:signup/signup-name",
       "to": "part:shadcn:input",
       "type": "instance-of"
@@ -3417,6 +3640,22 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "placeholder"
+    },
+    {
+      "from": "node:signup/signup-password-field",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:signup/signup-password-label",
+      "to": "part:shadcn:label",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:signup/signup-password-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
     },
     {
       "from": "node:signup/signup-password",
@@ -3541,6 +3780,24 @@
     },
     {
       "from": "node:tenants/tenants-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:tenants/tenants-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:tenants/tenants-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:tenants/tenants-shell",
       "to": "store:session",
       "type": "writes",
       "label": "themeChange → theme"
@@ -3558,121 +3815,81 @@
       "label": "logout"
     },
     {
-      "from": "node:tenants/tenants-grid",
-      "to": "part:shadcn:section",
+      "from": "node:tenants/tenant-home-view",
+      "to": "part:console-tenant-home",
       "type": "instance-of"
     },
     {
-      "from": "node:tenants/create-tenant-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
+      "from": "node:tenants/tenant-home-view",
+      "to": "store:session",
+      "type": "reads",
+      "label": "displayName"
     },
     {
-      "from": "node:tenants/create-tenant-card",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
+      "from": "node:tenants/tenant-home-view",
+      "to": "store:session",
+      "type": "reads",
+      "label": "email"
     },
     {
-      "from": "node:tenants/create-tenant-stack",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
+      "from": "node:tenants/tenant-home-view",
+      "to": "store:session",
+      "type": "reads",
+      "label": "locale"
     },
     {
-      "from": "node:tenants/new-tenant-name",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
+      "from": "node:tenants/tenant-home-view",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
     },
     {
-      "from": "node:tenants/new-tenant-name",
+      "from": "node:tenants/tenant-home-view",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:tenants/tenant-home-view",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:tenants/tenant-home-view",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "audit ← catalog.audit.data"
+    },
+    {
+      "from": "node:tenants/tenant-home-view",
       "to": "store:forms",
       "type": "reads",
-      "label": "value"
+      "label": "newWorkspaceId"
     },
     {
-      "from": "node:tenants/new-tenant-name",
-      "to": "store:forms",
-      "type": "writes",
-      "label": "change → newTenantName"
-    },
-    {
-      "from": "node:tenants/new-tenant-name",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
-    },
-    {
-      "from": "node:tenants/create-tenant-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/create-tenant-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:tenants/create-tenant-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:tenants/promote-shadow-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/promote-shadow-card",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:tenants/rename-tenant-stack",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/rename-tenant-name",
-      "to": "part:shadcn:input",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/rename-tenant-name",
+      "from": "node:tenants/tenant-home-view",
       "to": "store:forms",
       "type": "reads",
-      "label": "value"
+      "label": "newWorkspaceTitle"
     },
     {
-      "from": "node:tenants/rename-tenant-name",
+      "from": "node:tenants/tenant-home-view",
       "to": "store:forms",
       "type": "writes",
-      "label": "change → renameTenantName"
+      "label": "workspaceIdChange → newWorkspaceId"
     },
     {
-      "from": "node:tenants/rename-tenant-name",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "placeholder"
+      "from": "node:tenants/tenant-home-view",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "workspaceTitleChange → newWorkspaceTitle"
     },
     {
-      "from": "node:tenants/rename-tenant-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:tenants/rename-tenant-btn",
+      "from": "node:tenants/tenant-home-view",
       "to": "effect:console-action",
       "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:tenants/rename-tenant-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
+      "label": "createWorkspace"
     },
     {
       "from": "node:profile-outbox/profile-shell",
@@ -3732,6 +3949,24 @@
       "to": "store:session",
       "type": "reads",
       "label": "toast"
+    },
+    {
+      "from": "node:profile-outbox/profile-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:profile-outbox/profile-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:profile-outbox/profile-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
     },
     {
       "from": "node:profile-outbox/profile-shell",
@@ -3894,6 +4129,24 @@
     },
     {
       "from": "node:workspaces-projects/wp-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:workspaces-projects/wp-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:workspaces-projects/wp-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:workspaces-projects/wp-shell",
       "to": "store:session",
       "type": "writes",
       "label": "themeChange → theme"
@@ -3934,93 +4187,16 @@
       "label": "graph ← catalog.projectMap.data"
     },
     {
-      "from": "node:workspaces-projects/wp-command-bar",
-      "to": "part:studio:command-bar",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/wp-toolbar",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/wp-toolbar",
-      "to": "store:session",
+      "from": "node:workspaces-projects/wp-project-map",
+      "to": "resource:catalog",
       "type": "reads",
-      "label": "direction"
+      "label": "builds ← catalog.builds.data"
     },
     {
-      "from": "node:workspaces-projects/wp-layout-toggle-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/wp-layout-toggle-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:workspaces-projects/wp-layout-toggle-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspaces-projects/wp-view-toggle-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/wp-view-toggle-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:workspaces-projects/wp-view-toggle-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspaces-projects/wp-advanced-toggle-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/wp-advanced-toggle-btn",
-      "to": "effect:console-action",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:workspaces-projects/wp-advanced-toggle-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspaces-projects/wp-status-pill",
-      "to": "part:status-pill",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/wp-status-pill",
-      "to": "store:session",
+      "from": "node:workspaces-projects/wp-project-map",
+      "to": "resource:catalog",
       "type": "reads",
-      "label": "status"
-    },
-    {
-      "from": "node:workspaces-projects/wp-status-text",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/wp-status-text",
-      "to": "store:session",
-      "type": "reads",
-      "label": "text"
+      "label": "projects ← catalog.projects.data"
     },
     {
       "from": "node:workspaces-projects/wp-advanced-panel",
@@ -4407,6 +4583,24 @@
     },
     {
       "from": "node:presets/presets-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:presets/presets-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:presets/presets-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:presets/presets-shell",
       "to": "store:session",
       "type": "writes",
       "label": "themeChange → theme"
@@ -4673,6 +4867,24 @@
     },
     {
       "from": "node:invite-accept/invite-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:invite-accept/invite-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:invite-accept/invite-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:invite-accept/invite-shell",
       "to": "store:session",
       "type": "writes",
       "label": "themeChange → theme"
@@ -4798,6 +5010,24 @@
     },
     {
       "from": "node:history/history-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:history/history-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:history/history-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:history/history-shell",
       "to": "store:session",
       "type": "writes",
       "label": "themeChange → theme"
@@ -4883,6 +5113,24 @@
       "to": "store:session",
       "type": "reads",
       "label": "toast"
+    },
+    {
+      "from": "node:builds-envs/builds-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:builds-envs/builds-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:builds-envs/builds-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
     },
     {
       "from": "node:builds-envs/builds-shell",
@@ -4989,6 +5237,24 @@
       "to": "store:session",
       "type": "reads",
       "label": "toast"
+    },
+    {
+      "from": "node:members/members-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:members/members-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:members/members-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
     },
     {
       "from": "node:members/members-shell",
@@ -5207,6 +5473,24 @@
     },
     {
       "from": "node:tenant-audit/audit-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:tenant-audit/audit-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:tenant-audit/audit-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:tenant-audit/audit-shell",
       "to": "store:session",
       "type": "writes",
       "label": "themeChange → theme"
@@ -5283,6 +5567,24 @@
     },
     {
       "from": "node:data/data-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:data/data-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:data/data-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:data/data-shell",
       "to": "store:session",
       "type": "writes",
       "label": "themeChange → theme"
@@ -5329,26 +5631,27 @@
     },
     {
       "from": "node:login/login-form-shell",
+      "to": "store:session",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:login/login-form-shell",
       "to": "effect:auth-action",
       "type": "handled-by",
       "label": "submit"
     },
     {
-      "from": "node:login/login-card",
-      "to": "part:shadcn:card",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:login/login-card",
+      "from": "node:login/login-form-shell",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "title"
     },
     {
-      "from": "node:login/login-card",
+      "from": "node:login/login-form-shell",
       "to": "messages:console",
       "type": "uses-i18n",
-      "label": "description"
+      "label": "subtitle"
     },
     {
       "from": "node:login/login-form-stack",
@@ -5360,6 +5663,22 @@
       "to": "model:login-model",
       "type": "reads",
       "label": "form"
+    },
+    {
+      "from": "node:login/login-email-field",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-email-label",
+      "to": "part:shadcn:label",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-email-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
     },
     {
       "from": "node:login/login-email",
@@ -5388,6 +5707,22 @@
       "from": "node:login/login-email-error",
       "to": "part:shadcn:field-error",
       "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-password-field",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-password-label",
+      "to": "part:shadcn:label",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:login/login-password-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
     },
     {
       "from": "node:login/login-password",
@@ -5533,6 +5868,24 @@
     },
     {
       "from": "node:not-found/nf-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:not-found/nf-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:not-found/nf-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:not-found/nf-shell",
       "to": "store:session",
       "type": "writes",
       "label": "themeChange → theme"
@@ -5565,6 +5918,212 @@
       "to": "store:session",
       "type": "reads",
       "label": "locale"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "part:console-shell",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "store:session",
+      "type": "reads",
+      "label": "workspace"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "store:session",
+      "type": "reads",
+      "label": "project"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "store:session",
+      "type": "reads",
+      "label": "userId"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "store:session",
+      "type": "reads",
+      "label": "displayName"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "store:session",
+      "type": "reads",
+      "label": "email"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "store:session",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "store:session",
+      "type": "reads",
+      "label": "theme"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "store:session",
+      "type": "reads",
+      "label": "toast"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "store:session",
+      "type": "writes",
+      "label": "themeChange → theme"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "store:session",
+      "type": "writes",
+      "label": "localeChange → locale"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-shell",
+      "to": "effect:auth-action",
+      "type": "handled-by",
+      "label": "logout"
+    },
+    {
+      "from": "node:tenant-settings/tenant-settings-grid",
+      "to": "part:shadcn:section",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/create-tenant-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/create-tenant-card",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:tenant-settings/create-tenant-stack",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/new-tenant-name",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/new-tenant-name",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:tenant-settings/new-tenant-name",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newTenantName"
+    },
+    {
+      "from": "node:tenant-settings/new-tenant-name",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:tenant-settings/create-tenant-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/create-tenant-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:tenant-settings/create-tenant-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:tenant-settings/promote-shadow-card",
+      "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/promote-shadow-card",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:tenant-settings/rename-tenant-stack",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/rename-tenant-name",
+      "to": "part:shadcn:input",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/rename-tenant-name",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:tenant-settings/rename-tenant-name",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → renameTenantName"
+    },
+    {
+      "from": "node:tenant-settings/rename-tenant-name",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:tenant-settings/rename-tenant-btn",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:tenant-settings/rename-tenant-btn",
+      "to": "effect:console-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:tenant-settings/rename-tenant-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "node:materials-delivery/md-shell",
@@ -5606,6 +6165,24 @@
       "to": "store:session",
       "type": "reads",
       "label": "toast"
+    },
+    {
+      "from": "node:materials-delivery/md-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:materials-delivery/md-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:materials-delivery/md-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
     },
     {
       "from": "node:materials-delivery/md-shell",
@@ -5856,6 +6433,24 @@
     },
     {
       "from": "node:assets/assets-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:assets/assets-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:assets/assets-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
+    },
+    {
+      "from": "node:assets/assets-shell",
       "to": "store:session",
       "type": "writes",
       "label": "themeChange → theme"
@@ -5953,6 +6548,24 @@
       "to": "store:session",
       "type": "reads",
       "label": "toast"
+    },
+    {
+      "from": "node:forgot-reset/forgot-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "me ← catalog.me.data"
+    },
+    {
+      "from": "node:forgot-reset/forgot-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "workspaces ← catalog.workspaces.data"
+    },
+    {
+      "from": "node:forgot-reset/forgot-shell",
+      "to": "resource:catalog",
+      "type": "reads",
+      "label": "projects ← catalog.projects.data"
     },
     {
       "from": "node:forgot-reset/forgot-shell",

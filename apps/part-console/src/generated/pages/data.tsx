@@ -4,6 +4,9 @@ import {
   store_session,
   type IState_session,
   read_catalog_materials,
+  read_catalog_me,
+  read_catalog_workspaces,
+  read_catalog_projects,
   i18n,
   run_auth_action,
   useStore_forms,
@@ -48,6 +51,9 @@ const Node_data_shell = memo(function Node_data_shell() {
   const locale = useSelect(store_session, sel_session_locale)
   const theme = useSelect(store_session, sel_session_theme)
   const toast = useSelect(store_session, sel_session_statusMessage)
+  const me = useResourceSelect(read_catalog_me, sel_res_data)
+  const workspaces = useResourceSelect(read_catalog_workspaces, sel_res_data)
+  const projects = useResourceSelect(read_catalog_projects, sel_res_data)
   const onThemeChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('theme', detail)
@@ -88,6 +94,9 @@ const Node_data_shell = memo(function Node_data_shell() {
       locale={locale}
       theme={theme}
       toast={toast}
+      me={me}
+      workspaces={workspaces}
+      projects={projects}
       onThemeChange={onThemeChange}
       onLocaleChange={onLocaleChange}
       onLogout={onLogout}

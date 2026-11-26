@@ -35,8 +35,30 @@ export type IConsoleServerOptions = {
 /** Default page entry. */
 const DEFAULT_ENTRY = join(dirname(fileURLToPath(import.meta.url)), 'client', 'main.tsx')
 
+/** Generated theme CSS from `metadata/themes/tianshu.ts` (`defineTheme`). */
+const GENERATED_THEME_CSS_PATH = join(
+  dirname(fileURLToPath(import.meta.url)),
+  'generated',
+  'theme.css'
+)
+
+/** Normative `@migaia/part-plugin-shadcn/theme.css` path resolved from the workspace package. */
+const SHADCN_THEME_CSS_PATH = fileURLToPath(
+  import.meta.resolve('@migaia/part-plugin-shadcn/theme.css')
+)
+
 /** Console stylesheet loaded by `ConsoleServer` for `/app.css`. */
 const CONSOLE_CSS_PATH = join(dirname(fileURLToPath(import.meta.url)), 'client', 'console.css')
+
+/**
+ * Strips Tailwind v4 compiler directives (`@import`, `@source`, `@custom-variant`, `@theme`) from
+ * `theme.css` so the browser receives pure CSS tokens and normative `.ts-*` rules directly.
+ */
+function stripTailwindDirectives(css: string): string {
+  /** Start of the first pure CSS rule (`:root`) after Tailwind directives. */
+  const rootIdx = css.indexOf(':root')
+  return rootIdx >= 0 ? css.slice(rootIdx) : css
+}
 
 /**
  * Attaches the console code and domain to a native error without replacing it, so the native type
@@ -104,7 +126,17 @@ export class ConsoleServer {
         PartConsoleErrorCode.bundleFailed
       )
     this.#bundle = result.outputs[0]
-    this.#css = existsSync(CONSOLE_CSS_PATH) ? readFileSync(CONSOLE_CSS_PATH, 'utf8') : ''
+    /** Normative `.ts-*` stylesheet from `@migaia/part-plugin-shadcn/theme.css`. */
+    const shadcnCss = existsSync(SHADCN_THEME_CSS_PATH)
+      ? stripTailwindDirectives(readFileSync(SHADCN_THEME_CSS_PATH, 'utf8'))
+      : ''
+    /** Generated `defineTheme` tokens CSS from `metadata/themes/tianshu.ts`. */
+    const themeCss = existsSync(GENERATED_THEME_CSS_PATH)
+      ? readFileSync(GENERATED_THEME_CSS_PATH, 'utf8')
+      : ''
+    /** Console-specific popover, command palette, and form spacing rules. */
+    const appCss = existsSync(CONSOLE_CSS_PATH) ? readFileSync(CONSOLE_CSS_PATH, 'utf8') : ''
+    this.#css = `${shadcnCss}\n${themeCss}\n${appCss}`
     this.#server = Bun.serve({
       hostname: '127.0.0.1',
       port,

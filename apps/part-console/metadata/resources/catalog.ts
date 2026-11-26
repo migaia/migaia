@@ -92,17 +92,27 @@ export async function fetchWorkspaces(params?: {
   )
 }
 
-/** Lists projects in the active workspace (`org.listProjects`). */
+/**
+ * Lists projects in the active workspace (`org.listProjects`), falling back to the tenant's first
+ * workspace on tenant home.
+ */
 export async function fetchProjects(params?: {
   readonly tenant?: string
   readonly workspace?: string
 }): Promise<readonly unknown[]> {
   /** Fallback route coordinates. */
   const coords = routeCoords()
-  /** Resolved tenant and workspace ids. */
+  /** Resolved tenant id. */
   const tenant = params?.tenant || coords.tenant || ''
-  const workspace = params?.workspace || coords.workspace || ''
-  if (tenant === '' || workspace === '') return []
+  if (tenant === '') return []
+  /** Resolved workspace id, falling back to first workspace in tenant when on `/t/:tenant`. */
+  let workspace = params?.workspace || coords.workspace || ''
+  if (workspace === '') {
+    const workspaces = await fetchWorkspaces({ tenant })
+    const first = workspaces[0] as { readonly id?: string } | undefined
+    workspace = typeof first?.id === 'string' ? first.id : ''
+  }
+  if (workspace === '') return []
   return unwrapArrayField(
     await postCommand(
       `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/org.listProjects`,
@@ -249,6 +259,19 @@ export default defineResource({
     audit: 'fetchAudit',
     projectMap: 'fetchProjectMap',
     mutate: 'runCatalogMutation'
+  },
+  io: {
+    me: { input: 'catalog-scope-query', output: 'catalog-me-result' },
+    workspaces: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    projects: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    members: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    presets: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    materials: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    builds: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    outbox: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    audit: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    projectMap: { input: 'catalog-scope-query', output: 'catalog-map-result' },
+    mutate: { input: 'catalog-mutation-input', output: 'catalog-mutation-result' }
   },
   reads: [
     'me',

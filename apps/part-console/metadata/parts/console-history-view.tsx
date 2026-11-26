@@ -44,7 +44,11 @@ export default definePart({
     locale: 'string',
     versions: 'array'
   },
-  events: ['saveVersion', 'restoreVersion']
+  events: ['saveVersion', 'restoreVersion'],
+  eventPayloads: {
+    saveVersion: { type: 'shape', fields: { name: 'string' } },
+    restoreVersion: { type: 'shape', fields: { versionId: 'string' } }
+  }
 })
 
 /** Named project versions / checkpoints screen with destructive restore confirmation. */

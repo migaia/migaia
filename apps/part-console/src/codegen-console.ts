@@ -4,14 +4,15 @@
  * `@migaia/part-plugin-react`, supporting interchangeable router, store, and resource engines with
  * zero page JSON edits while keeping Studio-only units isolated from the console.
  */
-import { rmSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   buildGraph,
   checkProject,
   createHostError,
   generate,
+  generateProjectTypes,
   HostErrorCode,
   queryOverview,
   scanProject,
@@ -170,6 +171,12 @@ export async function generateConsoleMetadata(
     { outDir, dev: options?.dev ?? false },
     reactTarget
   )
+  /** Metadata root where `.generated/project-types.d.ts` lives. */
+  const metadataRoot = resolve(options?.metadataRoot ?? CONSOLE_METADATA_ROOT)
+  /** Emitted project-scoped TypeScript declarations for typed effect/derive materials. */
+  const typesPath = join(metadataRoot, '.generated', 'project-types.d.ts')
+  mkdirSync(join(metadataRoot, '.generated'), { recursive: true })
+  writeFileSync(typesPath, generateProjectTypes(result.project))
   return { ...result, written }
 }
 

@@ -52,7 +52,13 @@ export default definePart({
     locale: 'string',
     assets: 'array'
   },
-  events: ['uploadAsset']
+  events: ['uploadAsset'],
+  eventPayloads: {
+    uploadAsset: {
+      type: 'shape',
+      fields: { name: 'string', size: 'number' }
+    }
+  }
 })
 
 /** Project assets upload, list, and reference-copy screen. */

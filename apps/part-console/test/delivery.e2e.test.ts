@@ -238,7 +238,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
     cleanups.push(() => browser.close())
 
     /** Isolated browser context preserving HttpOnly session cookies. */
-    const context = await browser.newContext()
+    const context = await browser.newContext({ locale: 'zh-CN' })
     const page = await context.newPage()
     /** Uncaught browser errors collected during the session. */
     const pageErrors: string[] = []
@@ -270,13 +270,13 @@ describe('generated console delivery browser flows (copy project, builds, env po
     await page.getByRole('button', { name: '登录' }).click()
     await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 10_000 })
 
-    // 3. Create team tenant on `/t/:tenant`.
-    await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(personalTenant)}`, {
+    // 3. Create team tenant on `/t/:tenant/settings` (tenant settings moved off tenant home).
+    await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(personalTenant)}/settings`, {
       waitUntil: 'networkidle'
     })
     await page.getByPlaceholder('团队租户名称').fill('Acme Team')
     await page.getByRole('button', { name: '新建团队租户' }).click()
-    await page.getByText('tenant-created').first().waitFor({ timeout: 10_000 })
+    await page.getByText('团队租户已创建').first().waitFor({ timeout: 10_000 })
 
     /** Verify created team tenant via `auth.me` tenants list. */
     const meWithTenants = await browserApiJson<{
@@ -301,12 +301,12 @@ describe('generated console delivery browser flows (copy project, builds, env po
     await page.getByPlaceholder('workspace-id').fill('shop')
     await page.getByPlaceholder('Workspace Title').fill('Shop Workspace')
     await page.getByRole('button', { name: '新建工作空间' }).click()
-    await page.getByText('workspace-created').first().waitFor({ timeout: 10_000 })
+    await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
     await page.getByPlaceholder('project-id').fill('orders')
     await page.getByPlaceholder('Project Title').fill('Orders App')
     await page.getByRole('button', { name: '基于预设新建项目' }).click()
-    await page.getByText('project-created').first().waitFor({ timeout: 10_000 })
+    await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
     /** Seed rev 1 source files on `orders` before copying and building. */
     const treePath = `/api/t/${encodeURIComponent(teamTenant)}/w/shop/p/orders/tree`
@@ -329,7 +329,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
     await page.getByPlaceholder('target-project').fill('orders-copy')
     await page.getByPlaceholder('Target Title').fill('Orders Copy')
     await page.getByRole('button', { name: '复制项目' }).click()
-    await page.getByText('project-copied').first().waitFor({ timeout: 10_000 })
+    await page.getByText('项目已复制').first().waitFor({ timeout: 10_000 })
 
     /** Copied project tree must be readable immediately through the console relay. */
     const copiedTree = await browserApiJson<{
