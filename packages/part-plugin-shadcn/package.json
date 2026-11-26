@@ -4,15 +4,31 @@
   "private": true,
   "description": "shadcn/ui parts, Radix primitives, table/form primitives, and declarative fragments for Tianshu.",
   "license": "MIT",
-  "files": ["dist", "plugin.json", "README.md", "README.en.md", "USEGUIDE.md", "USEGUIDE.en.md"],
+  "files": [
+    "dist",
+    "plugin.json",
+    "README.md",
+    "README.en.md",
+    "USEGUIDE.md",
+    "USEGUIDE.en.md"
+  ],
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./parts/*": { "types": "./dist/parts/*/index.d.ts", "default": "./dist/parts/*/index.js" },
-    "./ui/*": { "types": "./dist/ui/*.d.ts", "default": "./dist/ui/*.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./parts/*": {
+      "types": "./dist/parts/*/index.d.ts",
+      "default": "./dist/parts/*/index.js"
+    },
+    "./ui/*": {
+      "types": "./dist/ui/*.d.ts",
+      "default": "./dist/ui/*.js"
+    }
   },
   "scripts": {
     "fmt": "oxfmt src test",
@@ -52,9 +68,13 @@
     "@radix-ui/react-tooltip": "1.4.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "lucide-react": "1.74.0"
+    "lucide-react": "1.74.0",
+    "@radix-ui/react-alert-dialog": "1.2.1"
   },
-  "peerDependencies": { "react": ">=19", "react-dom": ">=19" },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
   "devDependencies": {
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

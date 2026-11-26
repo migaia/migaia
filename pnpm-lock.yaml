@@ -464,6 +464,93 @@ importers:
         specifier: 4.1.12
         version: 4.1.12(@types/node@24.13.2)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.0))
 
+  examples/product-admin:
+    dependencies:
+      '@migaia/example-ui-lib':
+        specifier: workspace:^
+        version: link:../ui-lib
+      '@migaia/part-host':
+        specifier: workspace:^
+        version: link:../../packages/part-host
+      '@migaia/part-layouts':
+        specifier: workspace:^
+        version: link:../../packages/part-layouts
+      '@migaia/part-plugin-chart':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-chart
+      '@migaia/part-plugin-devtools':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-devtools
+      '@migaia/part-plugin-dom':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-dom
+      '@migaia/part-plugin-form-mini':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-form-mini
+      '@migaia/part-plugin-form-rhf':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-form-rhf
+      '@migaia/part-plugin-graphics':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-graphics
+      '@migaia/part-plugin-hooks-ahooks':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-hooks-ahooks
+      '@migaia/part-plugin-query-ahooks':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-query-ahooks
+      '@migaia/part-plugin-query-tanstack':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-query-tanstack
+      '@migaia/part-plugin-react':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-react
+      '@migaia/part-plugin-router':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-router
+      '@migaia/part-plugin-router-react-router':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-router-react-router
+      '@migaia/part-plugin-router-tanstack':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-router-tanstack
+      '@migaia/part-plugin-shadcn':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-shadcn
+      '@migaia/part-plugin-store-jotai':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-store-jotai
+      '@migaia/part-plugin-store-zustand':
+        specifier: workspace:^
+        version: link:../../packages/part-plugin-store-zustand
+      '@migaia/part-runtime':
+        specifier: workspace:^
+        version: link:../../packages/part-runtime
+      '@migaia/partom-cli':
+        specifier: workspace:^
+        version: link:../../packages/partom-cli
+      react:
+        specifier: ^19.0.0
+        version: 19.2.7
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.2.7(react@19.2.7)
+      valibot:
+        specifier: 1.5.0
+        version: 1.5.0(typescript@7.0.2)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
+  examples/ui-lib:
+    dependencies:
+      '@migaia/part-host':
+        specifier: workspace:^
+        version: link:../../packages/part-host
+      react:
+        specifier: ^19.0.0
+        version: 19.2.7
+
   packages/capability:
     dependencies:
       '@migaia/lifecycle':
@@ -863,6 +950,37 @@ importers:
         specifier: 4.1.12
         version: 4.1.12(@types/node@24.13.2)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.0))
 
+  packages/part-plugin-form-rhf:
+    dependencies:
+      '@migaia/part-host':
+        specifier: workspace:^
+        version: link:../part-host
+      '@migaia/part-plugin-react':
+        specifier: workspace:^
+        version: link:../part-plugin-react
+      '@migaia/part-runtime':
+        specifier: workspace:^
+        version: link:../part-runtime
+      react-hook-form:
+        specifier: 7.92.0
+        version: 7.92.0(@types/react@19.2.18)(react@19.2.7)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.2.18
+      react:
+        specifier: ^19.0.0
+        version: 19.2.7
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@24.13.2)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.0))
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/part-plugin-graphics:
     dependencies:
       '@migaia/part-host':
@@ -1134,6 +1252,9 @@ importers:
       '@radix-ui/react-accordion':
         specifier: 1.3.1
         version: 1.3.1(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@radix-ui/react-alert-dialog':
+        specifier: 1.2.1
+        version: 1.2.1(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@radix-ui/react-aspect-ratio':
         specifier: 1.2.0
         version: 1.2.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -1228,6 +1349,31 @@ importers:
       react-dom:
         specifier: ^19.0.0
         version: 19.2.7(react@19.2.7)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@24.13.2)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.13.2)(esbuild@0.28.2)(jiti@1.21.7)(yaml@2.9.0))
+
+  packages/part-plugin-store-jotai:
+    dependencies:
+      '@migaia/part-host':
+        specifier: workspace:^
+        version: link:../part-host
+      '@migaia/part-runtime':
+        specifier: workspace:^
+        version: link:../part-runtime
+      jotai:
+        specifier: 3.0.2
+        version: 3.0.2(@types/react@19.2.18)(react@19.2.7)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.2.18
+      react:
+        specifier: ^19.0.0
+        version: 19.2.7
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3715,6 +3861,19 @@ packages:
       '@types/react-dom':
         optional: true
 
+  '@radix-ui/react-alert-dialog@1.2.1':
+    resolution: {integrity: sha512-MWC4N7RY+qsbNrFNo7yQ9ZbdoZEW+B5DtpWxJfUnVCqcQxxqqg3qis3RMPTDbCNaTIdHJSn5XDkl9ZdVWXknLg==}
+    peerDependencies:
+      '@types/react': '*'
+      '@types/react-dom': '*'
+      react: ^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
+      react-dom: ^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      '@types/react-dom':
+        optional: true
+
   '@radix-ui/react-arrow@1.1.17':
     resolution: {integrity: sha512-67jjcVvxjXCCStnTW3Z+M7jmaFMuMR7M2JgpDzH4w7JSRrikmzhjfYgP/09ECb8n7whnsgh1ifJ+Ie96qEj+pQ==}
     peerDependencies:
@@ -5219,6 +5378,18 @@ packages:
     resolution: {integrity: sha512-/imKNG4EbWNrVjoNC/1H5/9GFy+tqjGBHCaSsN+P2RnPqjsLmv6UD3Ej+Kj8nBWaRAwyk7kK5ZUc+OEatnTR3A==}
     hasBin: true
 
+  jotai@3.0.2:
+    resolution: {integrity: sha512-1h+H6BQN+D048zv8hRGVeNxghxRLFZCB+l2WhFe7RhRiF0JlC8516G2BtRUXhPvMQTGB9OHst2N/BW9aNpp5aA==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@types/react': '>=18.0.0'
+      react: '>=18.0.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
+        optional: true
+
   js-cookie@3.0.8:
     resolution: {integrity: sha512-yeJd4aNAdYZQjaon2bpD/Gb0B/omw7HQOsynXXcOiWVCacbBcPlgn8S/d1X6blFSaHao7ozqtW7NZW19xpCtIw==}
 
@@ -5552,6 +5723,16 @@ packages:
   react-fast-compare@3.2.4:
     resolution: {integrity: sha512-YbkgZfjvuokdt6zR8Oki8Bt4QXAZim/9HKSUr5J23GVyX2o8sYD/JlKSFrJvEFIPjotWvkGY7DgUS+udyr8cEw==}
 
+  react-hook-form@7.92.0:
+    resolution: {integrity: sha512-O5ILyY5fYHN7N13Pfxpe55KboyNFsJdM03BHpshQkClJd8raugiAUGY7VjifITrfhVxyx81ko25azXCoayhf1w==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      '@types/react': '*'
+      react: ^16.8.0 || ^17 || ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   react-is@19.3.1:
     resolution: {integrity: sha512-RRieF6IyxQBkcK6pP8xOHprLTPW6QjRkbGdImtqNme+/hYVwCZkLQLdlZGOhUqXwkS9IEynaGvPJtv6XB/cz0Q==}
 
@@ -5855,6 +6036,14 @@ packages:
     resolution: {integrity: sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A==}
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+
+  valibot@1.5.0:
+    resolution: {integrity: sha512-nil6AkP2TChWL43Z5uJ6GTxX01CUA+g8LWUM+N/rB9NBbkUMaUsi9PUNzlUPgoKASgmx9f7eGOYpJ04/fSa6FQ==}
+    peerDependencies:
+      typescript: '>=5'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   vega-canvas@2.0.0:
     resolution: {integrity: sha512-9x+4TTw/USYST5nx4yN272sy9WcqSRjAR0tkQYZJ4cQIeon7uVsnohvoPQK1JZu7K1QXGUqzj08z0u/UegBVMA==}
@@ -6881,6 +7070,19 @@ snapshots:
       '@radix-ui/react-id': 1.1.4(@types/react@19.2.18)(react@19.2.7)
       '@radix-ui/react-primitive': 2.2.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@radix-ui/react-use-controllable-state': 1.3.0(@types/react@19.2.18)(react@19.2.7)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+    optionalDependencies:
+      '@types/react': 19.2.18
+      '@types/react-dom': 19.2.4(@types/react@19.2.18)
+
+  '@radix-ui/react-alert-dialog@1.2.1(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@radix-ui/primitive': 1.2.0
+      '@radix-ui/react-compose-refs': 1.1.5(@types/react@19.2.18)(react@19.2.7)
+      '@radix-ui/react-context': 1.3.0(@types/react@19.2.18)(react@19.2.7)
+      '@radix-ui/react-dialog': 1.3.1(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@radix-ui/react-primitive': 2.2.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
     optionalDependencies:
@@ -8346,6 +8548,11 @@ snapshots:
   jiti@1.21.7:
     optional: true
 
+  jotai@3.0.2(@types/react@19.2.18)(react@19.2.7):
+    optionalDependencies:
+      '@types/react': 19.2.18
+      react: 19.2.7
+
   js-cookie@3.0.8: {}
 
   js-tokens@10.0.0: {}
@@ -8702,6 +8909,12 @@ snapshots:
 
   react-fast-compare@3.2.4: {}
 
+  react-hook-form@7.92.0(@types/react@19.2.18)(react@19.2.7):
+    dependencies:
+      react: 19.2.7
+    optionalDependencies:
+      '@types/react': 19.2.18
+
   react-is@19.3.1: {}
 
   react-redux@9.3.1(@types/react@19.2.18)(react@19.2.7)(redux@5.0.1):
@@ -9006,6 +9219,10 @@ snapshots:
   use-sync-external-store@1.7.0(react@19.2.7):
     dependencies:
       react: 19.2.7
+
+  valibot@1.5.0(typescript@7.0.2):
+    optionalDependencies:
+      typescript: 7.0.2
 
   vega-canvas@2.0.0: {}
 

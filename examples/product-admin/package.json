@@ -1,0 +1,38 @@
+{
+  "name": "@migaia/example-product-admin",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Acme Commerce back office: the Tianshu A-total example project (metadata pages, stores, resources, forms).",
+  "type": "module",
+  "scripts": {
+    "check": "partom check",
+    "generate": "partom generate"
+  },
+  "dependencies": {
+    "@migaia/example-ui-lib": "workspace:^",
+    "@migaia/part-host": "workspace:^",
+    "@migaia/part-layouts": "workspace:^",
+    "@migaia/part-plugin-chart": "workspace:^",
+    "@migaia/part-plugin-devtools": "workspace:^",
+    "@migaia/part-plugin-dom": "workspace:^",
+    "@migaia/part-plugin-form-mini": "workspace:^",
+    "@migaia/part-plugin-form-rhf": "workspace:^",
+    "@migaia/part-plugin-graphics": "workspace:^",
+    "@migaia/part-plugin-hooks-ahooks": "workspace:^",
+    "@migaia/part-plugin-query-ahooks": "workspace:^",
+    "@migaia/part-plugin-query-tanstack": "workspace:^",
+    "@migaia/part-plugin-react": "workspace:^",
+    "@migaia/part-plugin-router": "workspace:^",
+    "@migaia/part-plugin-router-react-router": "workspace:^",
+    "@migaia/part-plugin-router-tanstack": "workspace:^",
+    "@migaia/part-plugin-shadcn": "workspace:^",
+    "@migaia/part-plugin-store-jotai": "workspace:^",
+    "@migaia/part-plugin-store-zustand": "workspace:^",
+    "@migaia/part-runtime": "workspace:^",
+    "@migaia/partom-cli": "workspace:^",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "valibot": "1.5.0",
+    "zod": "4.6.7"
+  }
+}
