@@ -125,8 +125,8 @@ describe('metadata-first discipline checks', () => {
         "import { defineMessages } from '@migaia/part-host'",
         "export default defineMessages({ defaultLocale: 'zh', catalogs: 'messages' })",
         'export const messages = {',
-        "  zh: { 'home.heading': '工作台', 'home.action': '新建' },",
-        "  en: { 'home.heading': 'Dashboard', 'home.action': 'Create' }",
+        "  zh: { 'home.heading': '工作台', 'home.action': '新建', paletteTitle: '组件' },",
+        "  en: { 'home.heading': 'Dashboard', 'home.action': 'Create', paletteTitle: 'Palette' }",
         '} as const'
       ].join('\n'),
       'metadata/parts/stack/index.tsx': [
@@ -157,8 +157,9 @@ describe('metadata-first discipline checks', () => {
           id: 'home-stack',
           part: 'stack',
           children: [
-            { id: 'home-title', part: 'heading', props: { text: { $t: 'home.heading' } } },
-            { id: 'home-cta', part: 'action-btn', props: { label: { $t: 'home.action' } } }
+            { id: 'home-title', part: 'heading', props: { text: { $t: 'app:home.heading' } } },
+            { id: 'home-cta', part: 'action-btn', props: { label: { $t: 'home.action' } } },
+            { id: 'home-palette', part: 'heading', props: { text: { $t: 'app:paletteTitle' } } }
           ]
         }
       })

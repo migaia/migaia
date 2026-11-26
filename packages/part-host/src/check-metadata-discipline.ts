@@ -359,7 +359,7 @@ function scanAppSrcDir(
   }
 }
 
-/** Collects all `$t` message keys referenced in a JSON value tree. */
+/** Collects all `$t` message keys (both raw and `<ns>:`-stripped) referenced in a JSON value tree. */
 function collectJsonMessageKeys(value: unknown, out: Set<string>): void {
   if (value === null || typeof value !== 'object') return
   if (Array.isArray(value)) {
@@ -369,11 +369,18 @@ function collectJsonMessageKeys(value: unknown, out: Set<string>): void {
   const rec = value as Record<string, unknown>
   if (typeof rec.$t === 'string' && rec.$t.length > 0) {
     out.add(rec.$t)
+    const colon = rec.$t.indexOf(':')
+    if (colon > 0 && colon + 1 < rec.$t.length) {
+      out.add(rec.$t.slice(colon + 1))
+    }
   }
   for (const child of Object.values(rec)) {
     collectJsonMessageKeys(child, out)
   }
 }
+
+/** Pattern extracting `.propName` member accesses from source files in a single O(n) pass. */
+const MEMBER_PROP_PATTERN = /\.([A-Za-z_$][A-Za-z0-9_$]*)\b/g
 
 /** Collects all message keys referenced across pages, fragments, and project source files. */
 function collectReferencedMessageKeys(
@@ -392,9 +399,20 @@ function collectReferencedMessageKeys(
     if (unit.origin !== 'project' || unit.kind === 'messages') continue
     if (!existsSync(unit.file)) continue
     const src = readFileSync(unit.file, 'utf8')
+    for (const match of src.matchAll(MEMBER_PROP_PATTERN)) {
+      const prop = match[1]
+      if (prop !== undefined && declaredKeys.has(prop)) used.add(prop)
+    }
     for (const key of declaredKeys) {
       if (used.has(key)) continue
-      if (src.includes(`'${key}'`) || src.includes(`"${key}"`) || src.includes(`\`${key}\``)) {
+      if (
+        src.includes(`'${key}'`) ||
+        src.includes(`"${key}"`) ||
+        src.includes(`\`${key}\``) ||
+        src.includes(`:${key}'`) ||
+        src.includes(`:${key}"`) ||
+        src.includes(`:${key}\``)
+      ) {
         used.add(key)
       }
     }
