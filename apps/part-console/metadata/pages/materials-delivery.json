@@ -3,7 +3,31 @@
   "route": "/t/:tenant/w/:workspace/p/:project/materials",
   "root": {
     "id": "md-shell",
-    "part": "layout:shell-grid",
+    "part": "console-shell",
+    "bind": {
+      "tenant": { "$route": "tenant" },
+      "workspace": { "$route": "workspace" },
+      "project": { "$route": "project" },
+      "userId": { "store": "session", "select": "userId" },
+      "displayName": { "store": "session", "select": "displayName" },
+      "email": { "store": "session", "select": "email" },
+      "locale": { "store": "session", "select": "locale" },
+      "theme": { "store": "session", "select": "theme" },
+      "toast": { "store": "session", "select": "statusMessage" }
+    },
+    "on": {
+      "themeChange": {
+        "steps": [{ "set": { "store": "session", "select": "theme" }, "value": { "$event": true } }]
+      },
+      "localeChange": {
+        "steps": [
+          { "set": { "store": "session", "select": "locale" }, "value": { "$event": true } }
+        ]
+      },
+      "logout": {
+        "steps": [{ "effect": "auth-action", "args": { "action": "logout" } }]
+      }
+    },
     "children": [
       {
         "id": "md-scope-badge",
@@ -78,12 +102,7 @@
                     "id": "new-library-scope",
                     "part": "shadcn:select",
                     "props": {
-                      "options": [
-                        "platform",
-                        "tenant",
-                        "workspace",
-                        "project"
-                      ]
+                      "options": ["platform", "tenant", "workspace", "project"]
                     },
                     "bind": {
                       "value": {
@@ -130,7 +149,7 @@
                   },
                   {
                     "id": "material-library-browser",
-                    "part": "workbench:library-browser",
+                    "part": "studio:library-browser",
                     "bind": {
                       "items": {
                         "resource": "catalog.materials",
@@ -237,7 +256,7 @@
                   },
                   {
                     "id": "release-pipeline",
-                    "part": "workbench:release-pipeline",
+                    "part": "studio:release-pipeline",
                     "bind": {
                       "channels": {
                         "resource": "catalog.builds",

@@ -3,7 +3,7 @@
   "route": "/forgot-reset",
   "root": {
     "id": "forgot-shell",
-    "part": "layout:shell-grid",
+    "part": "console-shell",
     "children": [
       {
         "id": "forgot-card",
@@ -167,6 +167,82 @@
           }
         ]
       }
-    ]
+    ],
+    "bind": {
+      "tenant": {
+        "store": "session",
+        "select": "activeTenant"
+      },
+      "workspace": {
+        "store": "session",
+        "select": "activeWorkspace"
+      },
+      "project": {
+        "store": "session",
+        "select": "activeProject"
+      },
+      "userId": {
+        "store": "session",
+        "select": "userId"
+      },
+      "displayName": {
+        "store": "session",
+        "select": "displayName"
+      },
+      "email": {
+        "store": "session",
+        "select": "email"
+      },
+      "locale": {
+        "store": "session",
+        "select": "locale"
+      },
+      "theme": {
+        "store": "session",
+        "select": "theme"
+      },
+      "toast": {
+        "store": "session",
+        "select": "statusMessage"
+      }
+    },
+    "on": {
+      "themeChange": {
+        "steps": [
+          {
+            "set": {
+              "store": "session",
+              "select": "theme"
+            },
+            "value": {
+              "$event": true
+            }
+          }
+        ]
+      },
+      "localeChange": {
+        "steps": [
+          {
+            "set": {
+              "store": "session",
+              "select": "locale"
+            },
+            "value": {
+              "$event": true
+            }
+          }
+        ]
+      },
+      "logout": {
+        "steps": [
+          {
+            "effect": "auth-action",
+            "args": {
+              "action": "logout"
+            }
+          }
+        ]
+      }
+    }
   }
 }

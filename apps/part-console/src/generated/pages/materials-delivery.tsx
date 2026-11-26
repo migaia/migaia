@@ -10,6 +10,9 @@ import {
   i18n,
   run_console_action,
   read_catalog_materials,
+  store_session,
+  type IState_session,
+  run_auth_action,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
@@ -24,17 +27,23 @@ import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/par
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
-import { WorkbenchLibraryBrowser as Part_workbench_library_browser } from '@migaia/part-plugin-workbench/parts/library-browser'
+import { WorkbenchLibraryBrowser as Part_studio_library_browser } from '@migaia/part-plugin-studio/parts/library-browser'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
-import { WorkbenchReleasePipeline as Part_workbench_release_pipeline } from '@migaia/part-plugin-workbench/parts/release-pipeline'
+import { WorkbenchReleasePipeline as Part_studio_release_pipeline } from '@migaia/part-plugin-studio/parts/release-pipeline'
 import { ShadcnSection as Part_shadcn_section } from '@migaia/part-plugin-shadcn/parts/section'
-import { LayoutShellGrid as Part_layout_shell_grid } from '@migaia/part-layouts/parts/shell-grid'
+import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_res_status = (s: ISnapshot<any>) => s.status
 const sel_forms_newLibraryId = (s: IState_forms) => s.newLibraryId
 const sel_forms_newLibraryScope = (s: IState_forms) => s.newLibraryScope
 const sel_res_data = (s: ISnapshot<any>) => s.data
+const sel_session_userId = (s: IState_session) => s.userId
+const sel_session_displayName = (s: IState_session) => s.displayName
+const sel_session_email = (s: IState_session) => s.email
+const sel_session_locale = (s: IState_session) => s.locale
+const sel_session_theme = (s: IState_session) => s.theme
+const sel_session_statusMessage = (s: IState_session) => s.statusMessage
 
 /** Node "md-scope-badge" · part shadcn:badge · pages/materials-delivery.json */
 const Node_md_scope_badge = memo(function Node_md_scope_badge() {
@@ -117,10 +126,10 @@ const Node_create_library_btn = memo(function Node_create_library_btn() {
   return <Part_shadcn_button label={t('console:material.createLibBtn')} onPress={onPress} />
 })
 
-/** Node "material-library-browser" · part workbench:library-browser · pages/materials-delivery.json */
+/** Node "material-library-browser" · part studio:library-browser · pages/materials-delivery.json */
 const Node_material_library_browser = memo(function Node_material_library_browser() {
   const items = useResourceSelect(read_catalog_materials, sel_res_data)
-  return <Part_workbench_library_browser items={items} />
+  return <Part_studio_library_browser items={items} />
 })
 
 /** Node "materials-stack" · part shadcn:stack · pages/materials-delivery.json */
@@ -258,7 +267,7 @@ const Node_delivery_actions = memo(function Node_delivery_actions() {
   )
 })
 
-/** Node "release-pipeline" · part workbench:release-pipeline · pages/materials-delivery.json */
+/** Node "release-pipeline" · part studio:release-pipeline · pages/materials-delivery.json */
 const Node_release_pipeline = memo(function Node_release_pipeline() {
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -283,7 +292,7 @@ const Node_release_pipeline = memo(function Node_release_pipeline() {
     },
     [store_forms]
   )
-  return <Part_workbench_release_pipeline channels={channels} onReleaseAction={onReleaseAction} />
+  return <Part_studio_release_pipeline channels={channels} onReleaseAction={onReleaseAction} />
 })
 
 /** Node "delivery-stack" · part shadcn:stack · pages/materials-delivery.json */
@@ -316,14 +325,72 @@ const Node_md_grid = memo(function Node_md_grid() {
   )
 })
 
-/** Node "md-shell" · part layout:shell-grid · pages/materials-delivery.json */
+/** Node "md-shell" · part console-shell · pages/materials-delivery.json */
 const Node_md_shell = memo(function Node_md_shell() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const userId = useSelect(store_session, sel_session_userId)
+  const displayName = useSelect(store_session, sel_session_displayName)
+  const email = useSelect(store_session, sel_session_email)
+  const locale = useSelect(store_session, sel_session_locale)
+  const theme = useSelect(store_session, sel_session_theme)
+  const toast = useSelect(store_session, sel_session_statusMessage)
+  const onThemeChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_session.setField('theme', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const onLocaleChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_session.setField('locale', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_logout = useRef(0)
+  const store_forms = useStore_forms()
+  const onLogout = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_logout.current
+      try {
+        await run_auth_action({ action: 'logout' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_logout.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_logout.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  const tenant = useRouteParam('tenant')
+  const workspace = useRouteParam('workspace')
+  const project = useRouteParam('project')
   return (
-    <Part_layout_shell_grid>
+    <Part_console_shell
+      userId={userId}
+      displayName={displayName}
+      email={email}
+      locale={locale}
+      theme={theme}
+      toast={toast}
+      onThemeChange={onThemeChange}
+      onLocaleChange={onLocaleChange}
+      onLogout={onLogout}
+      tenant={tenant}
+      workspace={workspace}
+      project={project}
+    >
       <Node_md_scope_badge />
       <Node_md_governance_status />
       <Node_md_grid />
-    </Part_layout_shell_grid>
+    </Part_console_shell>
   )
 })
 

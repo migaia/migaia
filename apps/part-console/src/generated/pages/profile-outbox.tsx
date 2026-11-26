@@ -22,15 +22,23 @@ import { reportAppError } from '@migaia/part-runtime/shell'
 import { useCallback, memo, useRef, useEffect } from 'react'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
-import { WorkbenchAuditTable as Part_workbench_audit_table } from '@migaia/part-plugin-workbench/parts/audit-table'
+import { WorkbenchAuditTable as Part_studio_audit_table } from '@migaia/part-plugin-studio/parts/audit-table'
 import { type ISnapshot } from '@migaia/part-runtime'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
-import { LayoutShellGrid as Part_layout_shell_grid } from '@migaia/part-layouts/parts/shell-grid'
+import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_forms_tokenName = (s: IState_forms) => s.tokenName
 const sel_res_data = (s: ISnapshot<any>) => s.data
 const sel_session_locale = (s: IState_session) => s.locale
+const sel_session_activeTenant = (s: IState_session) => s.activeTenant
+const sel_session_activeWorkspace = (s: IState_session) => s.activeWorkspace
+const sel_session_activeProject = (s: IState_session) => s.activeProject
+const sel_session_userId = (s: IState_session) => s.userId
+const sel_session_displayName = (s: IState_session) => s.displayName
+const sel_session_email = (s: IState_session) => s.email
+const sel_session_theme = (s: IState_session) => s.theme
+const sel_session_statusMessage = (s: IState_session) => s.statusMessage
 
 /** Node "pat-name-input" · part shadcn:input · pages/profile-outbox.json */
 const Node_pat_name_input = memo(function Node_pat_name_input() {
@@ -130,10 +138,10 @@ const Node_pat_row = memo(function Node_pat_row() {
   )
 })
 
-/** Node "audit-table" · part workbench:audit-table · pages/profile-outbox.json */
+/** Node "audit-table" · part studio:audit-table · pages/profile-outbox.json */
 const Node_audit_table = memo(function Node_audit_table() {
   const entries = useResourceSelect(read_catalog_audit, sel_res_data)
-  return <Part_workbench_audit_table entries={entries} />
+  return <Part_studio_audit_table entries={entries} />
 })
 
 const PROP_dev_outbox_table_columns = [
@@ -170,12 +178,70 @@ const Node_profile_card = memo(function Node_profile_card() {
   )
 })
 
-/** Node "profile-shell" · part layout:shell-grid · pages/profile-outbox.json */
+/** Node "profile-shell" · part console-shell · pages/profile-outbox.json */
 const Node_profile_shell = memo(function Node_profile_shell() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const tenant = useSelect(store_session, sel_session_activeTenant)
+  const workspace = useSelect(store_session, sel_session_activeWorkspace)
+  const project = useSelect(store_session, sel_session_activeProject)
+  const userId = useSelect(store_session, sel_session_userId)
+  const displayName = useSelect(store_session, sel_session_displayName)
+  const email = useSelect(store_session, sel_session_email)
+  const locale = useSelect(store_session, sel_session_locale)
+  const theme = useSelect(store_session, sel_session_theme)
+  const toast = useSelect(store_session, sel_session_statusMessage)
+  const onThemeChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_session.setField('theme', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const onLocaleChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_session.setField('locale', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_logout = useRef(0)
+  const store_forms = useStore_forms()
+  const onLogout = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_logout.current
+      try {
+        await run_auth_action({ action: 'logout' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_logout.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_logout.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   return (
-    <Part_layout_shell_grid>
+    <Part_console_shell
+      tenant={tenant}
+      workspace={workspace}
+      project={project}
+      userId={userId}
+      displayName={displayName}
+      email={email}
+      locale={locale}
+      theme={theme}
+      toast={toast}
+      onThemeChange={onThemeChange}
+      onLocaleChange={onLocaleChange}
+      onLogout={onLogout}
+    >
       <Node_profile_card />
-    </Part_layout_shell_grid>
+    </Part_console_shell>
   )
 })
 

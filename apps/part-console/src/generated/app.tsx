@@ -8,6 +8,7 @@ import {
 } from '@migaia/part-plugin-router/runtime'
 import { Page_signup } from './pages/signup.tsx'
 import { lazy } from 'react'
+import { Page_not_found } from './pages/not-found.tsx'
 
 const load_tenants = () => import('./pages/tenants.tsx')
 const Lazy_tenants = lazy(() => load_tenants().then((m) => ({ default: m.Page_tenants })))
@@ -25,14 +26,28 @@ const load_invite_accept = () => import('./pages/invite-accept.tsx')
 const Lazy_invite_accept = lazy(() =>
   load_invite_accept().then((m) => ({ default: m.Page_invite_accept }))
 )
+const load_history = () => import('./pages/history.tsx')
+const Lazy_history = lazy(() => load_history().then((m) => ({ default: m.Page_history })))
+const load_builds_envs = () => import('./pages/builds-envs.tsx')
+const Lazy_builds_envs = lazy(() =>
+  load_builds_envs().then((m) => ({ default: m.Page_builds_envs }))
+)
 const load_members = () => import('./pages/members.tsx')
 const Lazy_members = lazy(() => load_members().then((m) => ({ default: m.Page_members })))
+const load_tenant_audit = () => import('./pages/tenant-audit.tsx')
+const Lazy_tenant_audit = lazy(() =>
+  load_tenant_audit().then((m) => ({ default: m.Page_tenant_audit }))
+)
+const load_data = () => import('./pages/data.tsx')
+const Lazy_data = lazy(() => load_data().then((m) => ({ default: m.Page_data })))
 const load_login = () => import('./pages/login.tsx')
 const Lazy_login = lazy(() => load_login().then((m) => ({ default: m.Page_login })))
 const load_materials_delivery = () => import('./pages/materials-delivery.tsx')
 const Lazy_materials_delivery = lazy(() =>
   load_materials_delivery().then((m) => ({ default: m.Page_materials_delivery }))
 )
+const load_assets = () => import('./pages/assets.tsx')
+const Lazy_assets = lazy(() => load_assets().then((m) => ({ default: m.Page_assets })))
 const load_forgot_reset = () => import('./pages/forgot-reset.tsx')
 const Lazy_forgot_reset = lazy(() =>
   load_forgot_reset().then((m) => ({ default: m.Page_forgot_reset }))
@@ -72,11 +87,39 @@ export const ROUTES: readonly IRouteRecord[] = [
     preload: load_invite_accept
   },
   {
+    id: 'history',
+    path: '/t/:tenant/w/:workspace/p/:project/history',
+    component: Lazy_history,
+    lazy: true,
+    preload: load_history
+  },
+  {
+    id: 'builds-envs',
+    path: '/t/:tenant/w/:workspace/p/:project/builds',
+    component: Lazy_builds_envs,
+    lazy: true,
+    preload: load_builds_envs
+  },
+  {
     id: 'members',
     path: '/t/:tenant/members',
     component: Lazy_members,
     lazy: true,
     preload: load_members
+  },
+  {
+    id: 'tenant-audit',
+    path: '/t/:tenant/audit',
+    component: Lazy_tenant_audit,
+    lazy: true,
+    preload: load_tenant_audit
+  },
+  {
+    id: 'data',
+    path: '/t/:tenant/w/:workspace/p/:project/data',
+    component: Lazy_data,
+    lazy: true,
+    preload: load_data
   },
   { id: 'login', path: '/login', component: Lazy_login, lazy: true, preload: load_login },
   {
@@ -85,6 +128,13 @@ export const ROUTES: readonly IRouteRecord[] = [
     component: Lazy_materials_delivery,
     lazy: true,
     preload: load_materials_delivery
+  },
+  {
+    id: 'assets',
+    path: '/t/:tenant/w/:workspace/p/:project/assets',
+    component: Lazy_assets,
+    lazy: true,
+    preload: load_assets
   },
   {
     id: 'forgot-reset',
@@ -102,9 +152,14 @@ export const ROUTE_PRELOADERS: Readonly<Record<string, () => Promise<unknown>>> 
   '/t/:tenant/w/:workspace/p/:project': load_workspaces_projects,
   '/t/:tenant/presets': load_presets,
   '/invite/:token': load_invite_accept,
+  '/t/:tenant/w/:workspace/p/:project/history': load_history,
+  '/t/:tenant/w/:workspace/p/:project/builds': load_builds_envs,
   '/t/:tenant/members': load_members,
+  '/t/:tenant/audit': load_tenant_audit,
+  '/t/:tenant/w/:workspace/p/:project/data': load_data,
   '/login': load_login,
   '/t/:tenant/w/:workspace/p/:project/materials': load_materials_delivery,
+  '/t/:tenant/w/:workspace/p/:project/assets': load_assets,
   '/forgot-reset': load_forgot_reset
 }
 
@@ -122,7 +177,7 @@ export function App(props: Partial<IRouterAppProps> = {}) {
   return (
     <ReactRouterApp
       routes={props.routes ?? ROUTES}
-      notFound={props.notFound}
+      notFound={props.notFound ?? Page_not_found}
       mode={props.mode ?? 'browser'}
       basepath={props.basepath}
       initialPath={props.initialPath}

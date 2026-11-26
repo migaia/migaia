@@ -9,6 +9,9 @@ import {
   i18n,
   run_console_action,
   read_catalog_presets,
+  store_session,
+  type IState_session,
+  run_auth_action,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
@@ -25,7 +28,7 @@ import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-p
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { type ISnapshot } from '@migaia/part-runtime'
 import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
-import { LayoutShellGrid as Part_layout_shell_grid } from '@migaia/part-layouts/parts/shell-grid'
+import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_forms_presetId = (s: IState_forms) => s.presetId
 const sel_forms_presetName = (s: IState_forms) => s.presetName
@@ -34,6 +37,14 @@ const sel_forms_presetBaseColor = (s: IState_forms) => s.presetBaseColor
 const sel_forms_presetRadius = (s: IState_forms) => s.presetRadius
 const sel_forms_presetFields = (s: IState_forms) => s.presetFields
 const sel_res_data = (s: ISnapshot<any>) => s.data
+const sel_session_activeWorkspace = (s: IState_session) => s.activeWorkspace
+const sel_session_activeProject = (s: IState_session) => s.activeProject
+const sel_session_userId = (s: IState_session) => s.userId
+const sel_session_displayName = (s: IState_session) => s.displayName
+const sel_session_email = (s: IState_session) => s.email
+const sel_session_locale = (s: IState_session) => s.locale
+const sel_session_theme = (s: IState_session) => s.theme
+const sel_session_statusMessage = (s: IState_session) => s.statusMessage
 
 /** Node "presets-tenant-badge" · part shadcn:badge · pages/presets.json */
 const Node_presets_tenant_badge = memo(function Node_presets_tenant_badge() {
@@ -305,13 +316,71 @@ const Node_presets_card = memo(function Node_presets_card() {
   )
 })
 
-/** Node "presets-shell" · part layout:shell-grid · pages/presets.json */
+/** Node "presets-shell" · part console-shell · pages/presets.json */
 const Node_presets_shell = memo(function Node_presets_shell() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const workspace = useSelect(store_session, sel_session_activeWorkspace)
+  const project = useSelect(store_session, sel_session_activeProject)
+  const userId = useSelect(store_session, sel_session_userId)
+  const displayName = useSelect(store_session, sel_session_displayName)
+  const email = useSelect(store_session, sel_session_email)
+  const locale = useSelect(store_session, sel_session_locale)
+  const theme = useSelect(store_session, sel_session_theme)
+  const toast = useSelect(store_session, sel_session_statusMessage)
+  const onThemeChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_session.setField('theme', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const onLocaleChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_session.setField('locale', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_logout = useRef(0)
+  const store_forms = useStore_forms()
+  const onLogout = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_logout.current
+      try {
+        await run_auth_action({ action: 'logout' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_logout.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_logout.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  const tenant = useRouteParam('tenant')
   return (
-    <Part_layout_shell_grid>
+    <Part_console_shell
+      workspace={workspace}
+      project={project}
+      userId={userId}
+      displayName={displayName}
+      email={email}
+      locale={locale}
+      theme={theme}
+      toast={toast}
+      onThemeChange={onThemeChange}
+      onLocaleChange={onLocaleChange}
+      onLogout={onLogout}
+      tenant={tenant}
+    >
       <Node_presets_tenant_badge />
       <Node_presets_card />
-    </Part_layout_shell_grid>
+    </Part_console_shell>
   )
 })
 

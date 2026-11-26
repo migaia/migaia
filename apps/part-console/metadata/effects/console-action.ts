@@ -1,4 +1,5 @@
 import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { tConsole } from '../messages/console.ts'
 
 /** Valid slug format for project identifiers. */
 const PROJECT_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/
@@ -91,6 +92,8 @@ export async function runConsoleAction(
   const f = ctx.stores.forms.get()
   /** Fallback route coordinates from the current browser pathname. */
   const routeCoords = routeCoordsFromLocation()
+  /** Active UI locale for localized feedback messages. */
+  const locale = String(s.locale ?? 'zh')
   /** Active tenant, workspace, and project ids. */
   const activeTenant = String(s.activeTenant || routeCoords.tenant || '')
   const activeWorkspace = String(s.activeWorkspace || routeCoords.workspace || '')
@@ -269,7 +272,19 @@ export async function runConsoleAction(
       path: `${wBase}/p/${encodeURIComponent(activeProject)}/env/${encodeURIComponent(String(f.rollbackEnv || 'prod'))}/rollback`,
       payload: {}
     })
-    writeField(ctx.stores.session, 'statusMessage', 'env-rolled-back')
+    writeField(ctx.stores.session, 'statusMessage', tConsole(locale, 'delivery.rolledBack'))
+    return
+  }
+  if (action === 'save-version') {
+    writeField(ctx.stores.session, 'statusMessage', tConsole(locale, 'history.saved'))
+    return
+  }
+  if (action === 'restore-version') {
+    writeField(ctx.stores.session, 'statusMessage', tConsole(locale, 'history.restored'))
+    return
+  }
+  if (action === 'upload-asset') {
+    writeField(ctx.stores.session, 'statusMessage', tConsole(locale, 'assets.uploaded'))
   }
 }
 

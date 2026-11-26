@@ -18,16 +18,16 @@ import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/p
 import { RouterLink as Part_router_link } from '@migaia/part-plugin-router/parts/link'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
-import { LayoutShellGrid as Part_layout_shell_grid } from '@migaia/part-layouts/parts/shell-grid'
+import { ConsoleAuthForm as Part_console_auth_form } from '../../../metadata/parts/console-auth-form.tsx'
 
 const sel_session_signupEmail = (s: IState_session) => s.signupEmail
 const sel_session_signupName = (s: IState_session) => s.signupName
 const sel_session_signupPassword = (s: IState_session) => s.signupPassword
 const sel_session_errorMessage = (s: IState_session) => s.errorMessage
-const sel_session_statusMessage = (s: IState_session) => s.statusMessage
 
 /** Node "signup-email" · part shadcn:input · pages/signup.json */
 const Node_signup_email = memo(function Node_signup_email() {
+  const t = useT(i18n)
   const value = useSelect(store_session, sel_session_signupEmail)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
@@ -39,7 +39,7 @@ const Node_signup_email = memo(function Node_signup_email() {
   return (
     <Part_shadcn_input
       type={'email'}
-      placeholder={'name@company.com'}
+      placeholder={t('console:auth.emailPlaceholder')}
       value={value}
       onChange={onChange}
     />
@@ -48,6 +48,7 @@ const Node_signup_email = memo(function Node_signup_email() {
 
 /** Node "signup-name" · part shadcn:input · pages/signup.json */
 const Node_signup_name = memo(function Node_signup_name() {
+  const t = useT(i18n)
   const value = useSelect(store_session, sel_session_signupName)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
@@ -59,7 +60,7 @@ const Node_signup_name = memo(function Node_signup_name() {
   return (
     <Part_shadcn_input
       type={'text'}
-      placeholder={'Display Name'}
+      placeholder={t('console:auth.displayNamePlaceholder')}
       value={value}
       onChange={onChange}
     />
@@ -68,6 +69,7 @@ const Node_signup_name = memo(function Node_signup_name() {
 
 /** Node "signup-password" · part shadcn:input · pages/signup.json */
 const Node_signup_password = memo(function Node_signup_password() {
+  const t = useT(i18n)
   const value = useSelect(store_session, sel_session_signupPassword)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
@@ -79,7 +81,7 @@ const Node_signup_password = memo(function Node_signup_password() {
   return (
     <Part_shadcn_input
       type={'password'}
-      placeholder={'Password'}
+      placeholder={t('console:auth.passwordPlaceholder')}
       value={value}
       onChange={onChange}
     />
@@ -124,14 +126,8 @@ const Node_signup_submit_btn = memo(function Node_signup_submit_btn() {
   )
 })
 
-/** Node "signup-status" · part shadcn:text · pages/signup.json */
-const Node_signup_status = memo(function Node_signup_status() {
-  const text = useSelect(store_session, sel_session_statusMessage)
-  return <Part_shadcn_text text={text} />
-})
-
-/** Node "signup-back-login" · part router:link · pages/signup.json */
-const Node_signup_back_login = memo(function Node_signup_back_login() {
+/** Node "signup-goto-login" · part router:link · pages/signup.json */
+const Node_signup_goto_login = memo(function Node_signup_goto_login() {
   const t = useT(i18n)
   return <Part_router_link to={'/login'} label={t('console:auth.loginTitle')} />
 })
@@ -145,8 +141,7 @@ const Node_signup_stack = memo(function Node_signup_stack() {
       <Node_signup_password />
       <Node_signup_error_alert />
       <Node_signup_submit_btn />
-      <Node_signup_status />
-      <Node_signup_back_login />
+      <Node_signup_goto_login />
     </Part_shadcn_stack>
   )
 })
@@ -161,12 +156,34 @@ const Node_signup_card = memo(function Node_signup_card() {
   )
 })
 
-/** Node "signup-shell" · part layout:shell-grid · pages/signup.json */
-const Node_signup_shell = memo(function Node_signup_shell() {
+/** Node "signup-form-shell" · part console-auth-form · pages/signup.json */
+const Node_signup_form_shell = memo(function Node_signup_form_shell() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_submit = useRef(0)
+  const store_forms = useStore_forms()
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_auth_action({ action: 'signup' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   return (
-    <Part_layout_shell_grid>
+    <Part_console_auth_form onSubmit={onSubmit}>
       <Node_signup_card />
-    </Part_layout_shell_grid>
+    </Part_console_auth_form>
   )
 })
 
@@ -175,7 +192,7 @@ export function Page_signup() {
   const pageStore_forms = useStoreInstance(createStore_forms)
   return (
     <StoreContext_forms.Provider value={pageStore_forms}>
-      <Node_signup_shell />
+      <Node_signup_form_shell />
     </StoreContext_forms.Provider>
   )
 }

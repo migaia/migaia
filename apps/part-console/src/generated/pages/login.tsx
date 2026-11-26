@@ -4,6 +4,7 @@ import {
   store_session,
   type IState_session,
   i18n,
+  useDerive_session_summary,
   run_auth_action,
   useStore_forms,
   model_login_model,
@@ -13,10 +14,9 @@ import {
 } from '../wiring.ts'
 import {
   useSelect,
+  useT,
   useFormScope,
   useBuiltinFieldHandle,
-  useT,
-  useBuiltinFormState,
   useFormModel,
   useFormScopeRef,
   FormScopeContext,
@@ -25,20 +25,20 @@ import {
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useCallback, memo, useRef, useEffect } from 'react'
 import { ShadcnFieldError as Part_shadcn_field_error } from '@migaia/part-plugin-shadcn/parts/field-error'
-import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
-import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
+import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { RouterLink as Part_router_link } from '@migaia/part-plugin-router/parts/link'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
-import { LayoutShellGrid as Part_layout_shell_grid } from '@migaia/part-layouts/parts/shell-grid'
+import { ConsoleAuthForm as Part_console_auth_form } from '../../../metadata/parts/console-auth-form.tsx'
 
 const sel_session_loginEmail = (s: IState_session) => s.loginEmail
 const sel_session_loginPassword = (s: IState_session) => s.loginPassword
-const sel_session_statusMessage = (s: IState_session) => s.statusMessage
+const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 
 /** Node "login-email" · part shadcn:input · pages/login.json */
 const Node_login_email = memo(function Node_login_email() {
+  const t = useT(i18n)
   const value = useSelect(store_session, sel_session_loginEmail)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
@@ -50,7 +50,7 @@ const Node_login_email = memo(function Node_login_email() {
   return (
     <Part_shadcn_input
       type={'email'}
-      placeholder={'name@company.com'}
+      placeholder={t('console:auth.emailPlaceholder')}
       value={value}
       onChange={onChange}
     />
@@ -68,6 +68,7 @@ const Node_login_email_error = memo(function Node_login_email_error() {
 
 /** Node "login-password" · part shadcn:input · pages/login.json */
 const Node_login_password = memo(function Node_login_password() {
+  const t = useT(i18n)
   const value = useSelect(store_session, sel_session_loginPassword)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
@@ -79,7 +80,7 @@ const Node_login_password = memo(function Node_login_password() {
   return (
     <Part_shadcn_input
       type={'password'}
-      placeholder={'Password'}
+      placeholder={t('console:auth.passwordPlaceholder')}
       value={value}
       onChange={onChange}
     />
@@ -93,6 +94,14 @@ const Node_login_password_error = memo(function Node_login_password_error() {
   const message = fld_loginPassword.error
   const errorId = fld_loginPassword.errorId
   return <Part_shadcn_field_error message={message} errorId={errorId} />
+})
+
+/** Node "login-error-text" · part shadcn:text · pages/login.json */
+const Node_login_error_text = memo(function Node_login_error_text() {
+  const cond_0 = (useDerive_session_summary() as any)?.['hasError']
+  const text = useSelect(store_session, sel_session_errorMessage)
+  if (!cond_0) return null
+  return <Part_shadcn_text text={text} />
 })
 
 /** Node "login-submit-btn" · part shadcn:button · pages/login.json */
@@ -123,21 +132,6 @@ const Node_login_submit_btn = memo(function Node_login_submit_btn() {
   return (
     <Part_shadcn_button label={t('console:auth.loginBtn')} variant={'default'} onPress={onPress} />
   )
-})
-
-/** Node "login-status-pill" · part status-pill · pages/login.json */
-const Node_login_status_pill = memo(function Node_login_status_pill() {
-  const status = useSelect(store_session, sel_session_statusMessage)
-  const formScope = useFormScope()
-  const formState = useBuiltinFormState(formScope)
-  const value = formState.canSubmit
-  return <Part_status_pill status={status} value={value} />
-})
-
-/** Node "login-status" · part shadcn:text · pages/login.json */
-const Node_login_status = memo(function Node_login_status() {
-  const text = useSelect(store_session, sel_session_statusMessage)
-  return <Part_shadcn_text text={text} />
 })
 
 /** Node "goto-signup" · part router:link · pages/login.json */
@@ -181,9 +175,8 @@ const Node_login_form_stack = memo(function Node_login_form_stack() {
         <Node_login_email_error />
         <Node_login_password />
         <Node_login_password_error />
+        <Node_login_error_text />
         <Node_login_submit_btn />
-        <Node_login_status_pill />
-        <Node_login_status />
         <Node_login_links />
       </Part_shadcn_stack>
     </FormScopeContext.Provider>
@@ -200,12 +193,34 @@ const Node_login_card = memo(function Node_login_card() {
   )
 })
 
-/** Node "login-shell" · part layout:shell-grid · pages/login.json */
-const Node_login_shell = memo(function Node_login_shell() {
+/** Node "login-form-shell" · part console-auth-form · pages/login.json */
+const Node_login_form_shell = memo(function Node_login_form_shell() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_submit = useRef(0)
+  const store_forms = useStore_forms()
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_auth_action({ action: 'login' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   return (
-    <Part_layout_shell_grid>
+    <Part_console_auth_form onSubmit={onSubmit}>
       <Node_login_card />
-    </Part_layout_shell_grid>
+    </Part_console_auth_form>
   )
 })
 
@@ -214,7 +229,7 @@ export function Page_login() {
   const pageStore_forms = useStoreInstance(createStore_forms)
   return (
     <StoreContext_forms.Provider value={pageStore_forms}>
-      <Node_login_shell />
+      <Node_login_form_shell />
     </StoreContext_forms.Provider>
   )
 }

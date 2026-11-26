@@ -120,21 +120,27 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     /** Overview summary across points, lines, and surfaces. */
     const overview = queryOverview(result.graph)
     expect([...overview.surfaces.pages].sort()).toEqual([
+      'assets',
+      'builds-envs',
+      'data',
       'forgot-reset',
+      'history',
       'invite-accept',
       'login',
       'materials-delivery',
       'members',
+      'not-found',
       'presets',
       'profile-outbox',
       'signup',
+      'tenant-audit',
       'tenants',
       'workspaces-projects'
     ])
 
-    /** Ensure zero `studio:*` parts exist in the console metadata graph. */
-    const studioNodes = result.graph.nodes.filter((n) => n.key.includes('studio:'))
-    expect(studioNodes).toEqual([])
+    /** Ensure retired `workbench:*` namespace is completely absent from the console graph. */
+    const retiredNodes = result.graph.nodes.filter((n) => n.key.includes('workbench:'))
+    expect(retiredNodes).toEqual([])
 
     /** Verify every expected page TSX + wiring + app was emitted cleanly. */
     expect(emittedBySuffix(result.files, '/devmap.json')).toBe('')
@@ -143,7 +149,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     )
     expect(emittedBySuffix(result.files, '/app.tsx')).toContain('/invite/:token')
     expect(emittedBySuffix(result.files, '/wiring.ts')).toContain('store_session')
-    expect(emittedBySuffix(result.files, '/pages/login.tsx')).toContain('StatusPill')
+    expect(emittedBySuffix(result.files, '/pages/login.tsx')).toContain('ConsoleAuthForm')
     expect(emittedBySuffix(result.files, '/pages/workspaces-projects.tsx')).toContain('StatusPill')
     expect(emittedBySuffix(result.files, '/pages/workspaces-projects.tsx')).not.toContain(
       'data-node='

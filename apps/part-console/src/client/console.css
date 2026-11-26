@@ -1,0 +1,436 @@
+/* 天枢 (Tianshu) console stylesheet consuming canonical OKLCH tokens from @migaia/part-plugin-shadcn/theme.css. */
+
+:root,
+[data-theme='light'] {
+  --background: oklch(0.985 0.004 250);
+  --foreground: oklch(0.17 0.02 260);
+  --card: oklch(0.995 0.002 250);
+  --card-foreground: oklch(0.17 0.02 260);
+  --popover: oklch(0.995 0.002 250);
+  --popover-foreground: oklch(0.17 0.02 260);
+  --primary: oklch(0.55 0.12 85);
+  --primary-foreground: oklch(0.99 0.004 250);
+  --secondary: oklch(0.94 0.014 260);
+  --secondary-foreground: oklch(0.28 0.05 260);
+  --muted: oklch(0.955 0.006 250);
+  --muted-foreground: oklch(0.45 0.02 260);
+  --accent: oklch(0.93 0.025 85);
+  --accent-foreground: oklch(0.22 0.03 260);
+  --destructive: oklch(0.54 0.16 25);
+  --destructive-foreground: oklch(0.985 0.004 250);
+  --success: oklch(0.52 0.11 155);
+  --warning: oklch(0.62 0.12 75);
+  --border: oklch(0.88 0.008 255);
+  --input: oklch(0.88 0.008 255);
+  --ring: oklch(0.55 0.12 85);
+  --sidebar: oklch(0.972 0.005 252);
+  --sidebar-foreground: oklch(0.17 0.02 260);
+  --sidebar-border: oklch(0.89 0.008 255);
+  --radius: 6px;
+  --radius-panel: 10px;
+  color-scheme: light;
+}
+
+.dark,
+[data-theme='dark'] {
+  --background: oklch(0.17 0.02 260);
+  --foreground: oklch(0.94 0.01 85);
+  --card: oklch(0.205 0.02 260);
+  --card-foreground: oklch(0.94 0.01 85);
+  --popover: oklch(0.225 0.02 260);
+  --popover-foreground: oklch(0.94 0.01 85);
+  --primary: oklch(0.83 0.12 85);
+  --primary-foreground: oklch(0.17 0.02 260);
+  --secondary: oklch(0.26 0.03 260);
+  --secondary-foreground: oklch(0.86 0.02 255);
+  --muted: oklch(0.23 0.018 260);
+  --muted-foreground: oklch(0.68 0.018 255);
+  --accent: oklch(0.27 0.025 260);
+  --accent-foreground: oklch(0.94 0.01 85);
+  --destructive: oklch(0.62 0.15 25);
+  --destructive-foreground: oklch(0.17 0.02 260);
+  --success: oklch(0.68 0.1 155);
+  --warning: oklch(0.76 0.1 75);
+  --border: oklch(0.29 0.02 260);
+  --input: oklch(0.29 0.02 260);
+  --ring: oklch(0.83 0.12 85);
+  --sidebar: oklch(0.155 0.02 260);
+  --sidebar-foreground: oklch(0.94 0.01 85);
+  --sidebar-border: oklch(0.27 0.02 260);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#console {
+  min-height: 100%;
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--ring) 22%, transparent);
+}
+
+.t-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.t-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+}
+
+/* Pivot shell grid: fixed 240px left rail + fluid content column */
+.ts-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.ts-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 12px;
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  border-right: 1px solid var(--sidebar-border);
+}
+
+.ts-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.ts-path {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+}
+
+.ts-path-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+
+.ts-path-item:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.ts-path-item[data-active='true'] {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.ts-path-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  border: 1px solid var(--muted-foreground);
+  background: var(--background);
+  flex-shrink: 0;
+}
+
+.ts-path-item[data-active='true'] .ts-path-dot {
+  border-color: var(--primary);
+  background: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 24%, transparent);
+}
+
+.ts-path-connector {
+  width: 1px;
+  height: 10px;
+  margin-left: 9px;
+  background: var(--border);
+}
+
+.ts-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ts-nav-label {
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.ts-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--sidebar-foreground);
+  text-decoration: none;
+  transition:
+    background-color 140ms ease-out,
+    color 140ms ease-out;
+}
+
+.ts-nav-link:hover {
+  background: var(--muted);
+}
+
+.ts-nav-link[aria-current='page'] {
+  background: color-mix(in oklch, var(--primary) 14%, transparent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.ts-main-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ts-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 52px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
+
+.ts-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ts-content {
+  flex: 1 1 auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1200px;
+  width: 100%;
+}
+
+/* Controls & cards (clean shadcn token mapping) */
+button,
+[data-slot='button'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out;
+}
+
+button:hover:not(:disabled) {
+  background: var(--muted);
+}
+
+button[data-variant='default'],
+.ts-btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+button[data-variant='default']:hover:not(:disabled),
+.ts-btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+button[data-variant='destructive'],
+.ts-btn-danger {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+  border-color: var(--destructive);
+}
+
+input,
+select,
+textarea {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--input);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 13px;
+  width: 100%;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted-foreground);
+}
+
+[data-slot='card'],
+.ts-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  padding: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.ts-auth-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--background);
+  overflow: hidden;
+}
+
+.ts-auth-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+}
+
+.ts-auth-box {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 400px;
+}
+
+.ts-menu-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  width: 228px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ts-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 14vh;
+  background: color-mix(in oklch, var(--background) 70%, transparent);
+}
+
+.ts-palette-dialog {
+  width: 100%;
+  max-width: 520px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ts-toast {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

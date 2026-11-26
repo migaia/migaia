@@ -592,10 +592,10 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     /** Step 1: Sign up in ConsoleServer and obtain a real one-time `editor.launch` ticket. */
     await page.goto(`${stack.consoleUrl}/signup`, { waitUntil: 'networkidle' })
     await page.getByPlaceholder('name@company.com').fill('editor-e2e@example.com')
-    await page.getByPlaceholder('Display Name').fill('Editor Operator')
-    await page.getByPlaceholder('Password').fill('editor-pass-12345')
+    await page.getByPlaceholder('请输入姓名').fill('Editor Operator')
+    await page.getByPlaceholder('请输入密码').fill('editor-pass-12345')
     await page.getByRole('button', { name: '注册' }).click()
-    await page.getByText('signed-up').first().waitFor({ timeout: 10_000 })
+    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 10_000 })
 
     /** Authenticated session scope (`auth.me` -> personal tenant id). */
     const me = await browserJson(page, '/api/cmd/auth.me', 'POST', { input: {} })
@@ -618,7 +618,7 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
 
     await page.getByPlaceholder('project-id').fill('demo-app')
     await page.getByPlaceholder('Project Title').fill('Demo App')
-    await page.getByRole('button', { name: '基于 Preset 新建项目' }).click()
+    await page.getByRole('button', { name: '基于预设新建项目' }).click()
     await page.getByText('project-created').first().waitFor({ timeout: 10_000 })
 
     const launchRes = await browserJson(

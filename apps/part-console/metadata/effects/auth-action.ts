@@ -1,4 +1,13 @@
 import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import {
+  applyThemeMode,
+  navigateTo,
+  readLocalePreference,
+  readThemePreference,
+  saveLastTenant,
+  saveLocalePreference
+} from '../helpers/preferences.ts'
+import { tConsole } from '../messages/console.ts'
 
 /** Simple email format matcher for client-side login/signup validation. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -23,8 +32,29 @@ function putField(
   }
 }
 
+/** Restores per-user theme & locale preferences after authentication succeeds. */
+function hydrateUserPreferences(
+  store: {
+    get(): Record<string, unknown>
+    set?(next: Record<string, unknown>): void
+    update?(fn: (cur: Record<string, unknown>) => Record<string, unknown>): void
+    setField?(key: string, value: unknown): void
+  },
+  userId: string
+): void {
+  /** Persisted theme for this user. */
+  const userTheme = readThemePreference(userId)
+  /** Persisted locale for this user. */
+  const userLocale = readLocalePreference(userId)
+  applyThemeMode(userTheme)
+  saveLocalePreference(userLocale, userId)
+  putField(store, 'theme', userTheme)
+  putField(store, 'locale', userLocale)
+}
+
 /**
- * Auth & profile mutation handler with client-side validation gating.
+ * Auth & profile mutation handler with localized validation, per-user preference restoration, and
+ * post-auth redirect to `/t/:tenant` (zero raw state tokens shown in the UI).
  */
 export async function runAuthAction(
   ctx: IEffectContext & {
@@ -55,6 +85,8 @@ export async function runAuthAction(
   const s = ctx.stores.session.get()
   /** Current forms store snapshot. */
   const f = ctx.stores.forms.get()
+  /** Active UI locale. */
+  const locale = String(s.locale ?? 'zh')
 
   if (action === 'signup') {
     /** Signup email trimmed. */
@@ -62,7 +94,7 @@ export async function runAuthAction(
     /** Signup password. */
     const password = String(s.signupPassword ?? '')
     if (!EMAIL_PATTERN.test(email) || password.length < 8) {
-      putField(ctx.stores.session, 'errorMessage', 'Valid email and 8+ char password required')
+      putField(ctx.stores.session, 'errorMessage', tConsole(locale, 'auth.errSignupInvalid'))
       return
     }
     putField(ctx.stores.session, 'errorMessage', '')
@@ -75,7 +107,7 @@ export async function runAuthAction(
       readonly output?: { readonly user?: { readonly id?: string; readonly displayName?: string } }
     }
     if (res?.error !== undefined) {
-      putField(ctx.stores.session, 'errorMessage', res.error.message ?? res.error.code ?? 'error')
+      putField(ctx.stores.session, 'errorMessage', res.error.message ?? res.error.code ?? '')
       return
     }
     /** Newly created user id. */
@@ -85,46 +117,61 @@ export async function runAuthAction(
       putField(ctx.stores.session, 'activeTenant', uid)
       putField(ctx.stores.session, 'email', email)
       putField(ctx.stores.session, 'displayName', res?.output?.user?.displayName ?? '')
+      hydrateUserPreferences(ctx.stores.session, uid)
+      saveLastTenant(uid)
+      putField(ctx.stores.session, 'statusMessage', '')
+      navigateTo(`/t/${encodeURIComponent(uid)}`)
     }
-    putField(ctx.stores.session, 'statusMessage', 'signed-up')
     return
   }
+
   if (action === 'forgot') {
     await ctx.resources.catalog.mutate({
       path: '/api/cmd/auth.requestPasswordReset',
       payload: { email: String(s.loginEmail ?? '') }
     })
-    putField(ctx.stores.session, 'statusMessage', 'reset-requested')
+    putField(ctx.stores.session, 'statusMessage', tConsole(locale, 'auth.forgotTitle'))
     return
   }
+
   if (action === 'reset') {
     await ctx.resources.catalog.mutate({
       path: '/api/cmd/auth.resetPassword',
       payload: { token: String(s.resetToken ?? ''), password: String(s.resetPassword ?? '') }
     })
-    putField(ctx.stores.session, 'statusMessage', 'password-reset')
+    putField(ctx.stores.session, 'statusMessage', '')
+    saveLastTenant('')
+    navigateTo('/login')
     return
   }
+
   if (action === 'accept-invite') {
     await ctx.resources.catalog.mutate({
       path: '/api/cmd/org.acceptInvite',
       payload: { token: String(s.inviteToken ?? '') }
     })
-    putField(ctx.stores.session, 'statusMessage', 'invite-accepted')
+    putField(ctx.stores.session, 'statusMessage', tConsole(locale, 'auth.inviteTitle'))
     return
   }
+
   if (action === 'logout') {
     await ctx.resources.catalog.mutate({ path: '/api/cmd/auth.logout', payload: {} })
     putField(ctx.stores.session, 'userId', '')
-    putField(ctx.stores.session, 'statusMessage', 'logged-out')
+    putField(ctx.stores.session, 'activeTenant', '')
+    putField(ctx.stores.session, 'activeWorkspace', '')
+    putField(ctx.stores.session, 'activeProject', '')
+    putField(ctx.stores.session, 'statusMessage', '')
+    saveLastTenant('')
+    navigateTo('/login')
     return
   }
+
   if (action === 'create-pat') {
     await ctx.resources.catalog.mutate({
       path: `/api/t/${encodeURIComponent(String(s.activeTenant ?? ''))}/cmd/auth.createPersonalToken`,
       payload: { name: String(f.tokenName ?? '') }
     })
-    putField(ctx.stores.session, 'statusMessage', 'token-created')
+    putField(ctx.stores.session, 'statusMessage', tConsole(locale, 'profile.tokenCreated'))
     return
   }
 
@@ -135,12 +182,12 @@ export async function runAuthAction(
   /** Email field validation message. */
   const emailErr =
     loginEmail.length === 0
-      ? 'Email is required'
+      ? tConsole(locale, 'auth.errEmailRequired')
       : EMAIL_PATTERN.test(loginEmail)
         ? ''
-        : 'Enter a valid email address'
+        : tConsole(locale, 'auth.errEmailInvalid')
   /** Password field validation message. */
-  const passErr = loginPassword.length < 6 ? 'Password must be at least 6 characters' : ''
+  const passErr = loginPassword.length < 6 ? tConsole(locale, 'auth.errPasswordShort') : ''
   putField(ctx.stores.session, 'loginEmailError', emailErr)
   putField(ctx.stores.session, 'loginPasswordError', passErr)
   if (emailErr.length > 0 || passErr.length > 0) {
@@ -160,7 +207,7 @@ export async function runAuthAction(
     putField(
       ctx.stores.session,
       'errorMessage',
-      loginRes.error.message ?? loginRes.error.code ?? 'error'
+      loginRes.error.message ?? loginRes.error.code ?? ''
     )
     return
   }
@@ -168,13 +215,16 @@ export async function runAuthAction(
   const signedInId = loginRes?.output?.user?.id ?? ''
   if (signedInId !== '') {
     putField(ctx.stores.session, 'userId', signedInId)
-    if (String(s.activeTenant ?? '') === '') {
-      putField(ctx.stores.session, 'activeTenant', signedInId)
-    }
+    /** Target tenant route after login. */
+    const targetTenant = String(s.activeTenant || signedInId)
+    putField(ctx.stores.session, 'activeTenant', targetTenant)
     putField(ctx.stores.session, 'email', loginEmail)
     putField(ctx.stores.session, 'displayName', loginRes?.output?.user?.displayName ?? '')
+    hydrateUserPreferences(ctx.stores.session, signedInId)
+    saveLastTenant(targetTenant)
+    putField(ctx.stores.session, 'statusMessage', '')
+    navigateTo(`/t/${encodeURIComponent(targetTenant)}`)
   }
-  putField(ctx.stores.session, 'statusMessage', 'logged-in')
 }
 
 export default defineEffect({

@@ -244,13 +244,13 @@ describe('generated console delivery browser flows (copy project, builds, env po
     const pageErrors: string[] = []
     collectPageErrors(page, pageErrors)
 
-    // 1. Sign up on `/signup` and confirm HttpOnly session cookie works via `auth.me`.
+    // 1. Sign up on `/signup` and confirm redirect to `/t/:tenant` and HttpOnly session cookie.
     await page.goto(`${stack.consoleUrl}/signup`, { waitUntil: 'networkidle' })
     await page.getByPlaceholder('name@company.com').fill('alice@tianshu.dev')
-    await page.getByPlaceholder('Display Name').fill('Alice')
-    await page.getByPlaceholder('Password').fill('correct-horse-battery')
+    await page.getByPlaceholder('请输入姓名').fill('Alice')
+    await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
     await page.getByRole('button', { name: '注册' }).click()
-    await page.getByText('signed-up').first().waitFor({ timeout: 10_000 })
+    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 10_000 })
 
     /** Authenticated user returned by `auth.me` using the HttpOnly console cookie. */
     const meAfterSignup = await browserApiJson<{
@@ -266,15 +266,15 @@ describe('generated console delivery browser flows (copy project, builds, env po
     await browserApiJson(page, '/api/cmd/auth.logout', 'POST', { input: {} })
     await page.goto(`${stack.consoleUrl}/login`, { waitUntil: 'networkidle' })
     await page.getByPlaceholder('name@company.com').fill('alice@tianshu.dev')
-    await page.getByPlaceholder('Password').fill('correct-horse-battery')
+    await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
     await page.getByRole('button', { name: '登录' }).click()
-    await page.getByText('logged-in').first().waitFor({ timeout: 10_000 })
+    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 10_000 })
 
     // 3. Create team tenant on `/t/:tenant`.
     await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(personalTenant)}`, {
       waitUntil: 'networkidle'
     })
-    await page.getByPlaceholder('Team Tenant Name').fill('Acme Team')
+    await page.getByPlaceholder('团队租户名称').fill('Acme Team')
     await page.getByRole('button', { name: '新建团队租户' }).click()
     await page.getByText('tenant-created').first().waitFor({ timeout: 10_000 })
 
@@ -305,7 +305,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
 
     await page.getByPlaceholder('project-id').fill('orders')
     await page.getByPlaceholder('Project Title').fill('Orders App')
-    await page.getByRole('button', { name: '基于 Preset 新建项目' }).click()
+    await page.getByRole('button', { name: '基于预设新建项目' }).click()
     await page.getByText('project-created').first().waitFor({ timeout: 10_000 })
 
     /** Seed rev 1 source files on `orders` before copying and building. */
@@ -366,7 +366,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
     expect(b1Id).toBeTruthy()
     expect(b1Hash).toMatch(/^[0-9a-f]{64}$/)
 
-    await page.getByRole('button', { name: '晋升环境（不重构建）' }).click()
+    await page.getByRole('button', { name: '晋升至生产环境' }).click()
     await waitForProdBuild(page, buildsPath, b1Id)
 
     // Push rev 2, trigger build 2 (dev), promote v2 to prod, then rollback prod back to v1.
@@ -391,10 +391,10 @@ describe('generated console delivery browser flows (copy project, builds, env po
     expect(b2Id).not.toBe(b1Id)
     expect(b2Hash).not.toBe(b1Hash)
 
-    await page.getByRole('button', { name: '晋升环境（不重构建）' }).click()
+    await page.getByRole('button', { name: '晋升至生产环境' }).click()
     await waitForProdBuild(page, buildsPath, b2Id)
 
-    await page.getByRole('button', { name: '回滚到上一版本' }).click()
+    await page.getByRole('button', { name: '回滚生产环境' }).click()
     await waitForProdBuild(page, buildsPath, b1Id)
 
     /** Final delivery state proves zero rebuild on promote and exact v1 restoration on rollback. */

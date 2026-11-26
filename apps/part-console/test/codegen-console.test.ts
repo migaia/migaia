@@ -51,9 +51,9 @@ describe('ConsoleMaterialInspector (apps/part-console)', () => {
     const libraries = inspector.listByLibrary().map((group) => group.library)
     expect(libraries).toContain('shadcn')
     expect(libraries).toContain('layout')
-    expect(libraries).toContain('workbench')
+    expect(libraries).toContain('studio')
     expect(libraries).toContain('router')
-    expect(libraries).not.toContain('studio')
+    expect(libraries).not.toContain('workbench')
 
     /** Audit report for the billing project. */
     const report = await inspector.inspectProject(projectRoot)

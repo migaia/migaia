@@ -1,0 +1,47 @@
+{
+  "id": "assets",
+  "route": "/t/:tenant/w/:workspace/p/:project/assets",
+  "root": {
+    "id": "assets-shell",
+    "part": "console-shell",
+    "bind": {
+      "tenant": { "$route": "tenant" },
+      "workspace": { "$route": "workspace" },
+      "project": { "$route": "project" },
+      "userId": { "store": "session", "select": "userId" },
+      "displayName": { "store": "session", "select": "displayName" },
+      "email": { "store": "session", "select": "email" },
+      "locale": { "store": "session", "select": "locale" },
+      "theme": { "store": "session", "select": "theme" },
+      "toast": { "store": "session", "select": "statusMessage" }
+    },
+    "on": {
+      "themeChange": {
+        "steps": [{ "set": { "store": "session", "select": "theme" }, "value": { "$event": true } }]
+      },
+      "localeChange": {
+        "steps": [
+          { "set": { "store": "session", "select": "locale" }, "value": { "$event": true } }
+        ]
+      },
+      "logout": {
+        "steps": [{ "effect": "auth-action", "args": { "action": "logout" } }]
+      }
+    },
+    "children": [
+      {
+        "id": "assets-view",
+        "part": "console-assets-view",
+        "bind": {
+          "locale": { "store": "session", "select": "locale" },
+          "assets": { "resource": "catalog.materials", "select": "data" }
+        },
+        "on": {
+          "uploadAsset": {
+            "steps": [{ "effect": "console-action", "args": { "action": "upload-asset" } }]
+          }
+        }
+      }
+    ]
+  }
+}

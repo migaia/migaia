@@ -4,11 +4,21 @@
  * catalog's session for the console's own cookie. It holds the start options, the bundle and the
  * HTTP server; sessions live only in the cookie and in the catalog.
  */
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ERROR_SOURCE, PartConsoleErrorCode } from './error-code.ts'
 import { CatalogRelay } from './relay.ts'
-import { API_PREFIX, APP_PATH, ConsoleServerText, PAGE_HEADERS, pageHtml } from './text.ts'
+import {
+  API_PREFIX,
+  APP_CSS_PATH,
+  APP_PATH,
+  ConsoleServerText,
+  PAGE_HEADERS,
+  THEME_INIT_PATH,
+  THEME_INIT_SCRIPT,
+  pageHtml
+} from './text.ts'
 
 /** Server configuration. */
 export type IConsoleServerOptions = {
@@ -24,6 +34,9 @@ export type IConsoleServerOptions = {
 
 /** Default page entry. */
 const DEFAULT_ENTRY = join(dirname(fileURLToPath(import.meta.url)), 'client', 'main.tsx')
+
+/** Console stylesheet loaded by `ConsoleServer` for `/app.css`. */
+const CONSOLE_CSS_PATH = join(dirname(fileURLToPath(import.meta.url)), 'client', 'console.css')
 
 /**
  * Attaches the console code and domain to a native error without replacing it, so the native type
@@ -49,6 +62,8 @@ export class ConsoleServer {
   readonly #stopping = new AbortController()
   /** Built page module. */
   #bundle: Blob | undefined
+  /** Console CSS stylesheet served at `/app.css`. */
+  #css = ''
   /** Running HTTP server; undefined before start and after stop. */
   #server: ReturnType<typeof Bun.serve> | undefined
 
@@ -89,6 +104,7 @@ export class ConsoleServer {
         PartConsoleErrorCode.bundleFailed
       )
     this.#bundle = result.outputs[0]
+    this.#css = existsSync(CONSOLE_CSS_PATH) ? readFileSync(CONSOLE_CSS_PATH, 'utf8') : ''
     this.#server = Bun.serve({
       hostname: '127.0.0.1',
       port,
@@ -115,6 +131,17 @@ export class ConsoleServer {
     if (path === APP_PATH && request.method === 'GET')
       return new Response(this.#bundle, {
         headers: { 'content-type': 'text/javascript', 'x-content-type-options': 'nosniff' }
+      })
+    if (path === APP_CSS_PATH && request.method === 'GET')
+      return new Response(this.#css, {
+        headers: { 'content-type': 'text/css; charset=utf-8', 'x-content-type-options': 'nosniff' }
+      })
+    if (path === THEME_INIT_PATH && request.method === 'GET')
+      return new Response(THEME_INIT_SCRIPT, {
+        headers: {
+          'content-type': 'text/javascript; charset=utf-8',
+          'x-content-type-options': 'nosniff'
+        }
       })
     if (path.startsWith(`${API_PREFIX}/`))
       return this.#relay.forward(

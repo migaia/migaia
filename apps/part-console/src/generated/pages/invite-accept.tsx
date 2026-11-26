@@ -18,10 +18,18 @@ import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/p
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
-import { LayoutShellGrid as Part_layout_shell_grid } from '@migaia/part-layouts/parts/shell-grid'
+import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_session_inviteToken = (s: IState_session) => s.inviteToken
 const sel_session_statusMessage = (s: IState_session) => s.statusMessage
+const sel_session_activeTenant = (s: IState_session) => s.activeTenant
+const sel_session_activeWorkspace = (s: IState_session) => s.activeWorkspace
+const sel_session_activeProject = (s: IState_session) => s.activeProject
+const sel_session_userId = (s: IState_session) => s.userId
+const sel_session_displayName = (s: IState_session) => s.displayName
+const sel_session_email = (s: IState_session) => s.email
+const sel_session_locale = (s: IState_session) => s.locale
+const sel_session_theme = (s: IState_session) => s.theme
 
 /** Node "invite-route-token" · part shadcn:badge · pages/invite-accept.json */
 const Node_invite_route_token = memo(function Node_invite_route_token() {
@@ -111,12 +119,70 @@ const Node_invite_card = memo(function Node_invite_card() {
   )
 })
 
-/** Node "invite-shell" · part layout:shell-grid · pages/invite-accept.json */
+/** Node "invite-shell" · part console-shell · pages/invite-accept.json */
 const Node_invite_shell = memo(function Node_invite_shell() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const tenant = useSelect(store_session, sel_session_activeTenant)
+  const workspace = useSelect(store_session, sel_session_activeWorkspace)
+  const project = useSelect(store_session, sel_session_activeProject)
+  const userId = useSelect(store_session, sel_session_userId)
+  const displayName = useSelect(store_session, sel_session_displayName)
+  const email = useSelect(store_session, sel_session_email)
+  const locale = useSelect(store_session, sel_session_locale)
+  const theme = useSelect(store_session, sel_session_theme)
+  const toast = useSelect(store_session, sel_session_statusMessage)
+  const onThemeChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_session.setField('theme', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const onLocaleChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_session.setField('locale', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_logout = useRef(0)
+  const store_forms = useStore_forms()
+  const onLogout = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_logout.current
+      try {
+        await run_auth_action({ action: 'logout' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_logout.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_logout.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   return (
-    <Part_layout_shell_grid>
+    <Part_console_shell
+      tenant={tenant}
+      workspace={workspace}
+      project={project}
+      userId={userId}
+      displayName={displayName}
+      email={email}
+      locale={locale}
+      theme={theme}
+      toast={toast}
+      onThemeChange={onThemeChange}
+      onLocaleChange={onLocaleChange}
+      onLogout={onLogout}
+    >
       <Node_invite_card />
-    </Part_layout_shell_grid>
+    </Part_console_shell>
   )
 })
 

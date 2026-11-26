@@ -36,6 +36,21 @@ export const ConsoleServerText = {
 /** Path of the bundled page module. */
 export const APP_PATH = '/app.js'
 
+/** Path of the compiled console stylesheet. */
+export const APP_CSS_PATH = '/app.css'
+
+/** Path of the synchronous pre-paint theme & locale initializer script (same-origin, CSP-safe). */
+export const THEME_INIT_PATH = '/theme-init.js'
+
+/** Synchronous pre-paint script applying persisted theme and locale before first paint (zero FOUC). */
+export const THEME_INIT_SCRIPT =
+  '(function(){try{var d=document.documentElement;' +
+  'var m=localStorage.getItem("part-console:theme:last")||"dark";' +
+  'var dark=m==="dark"||(m==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);' +
+  'd.classList.toggle("dark",dark);d.setAttribute("data-theme",dark?"dark":"light");d.setAttribute("data-theme-mode",m);' +
+  'var l=localStorage.getItem("part-console:locale:last")||((navigator.language||"").toLowerCase().indexOf("en")===0?"en":"zh");' +
+  'd.setAttribute("lang",l==="zh"?"zh-CN":"en");}catch(e){}})();'
+
 /** Same-origin forwarding prefix; the workbench `api` option of the page. */
 export const API_PREFIX = '/api'
 
@@ -248,7 +263,7 @@ function scriptSafe(json: string): string {
   return json.replace(/</g, '\\u003c')
 }
 
-/** Page shell: the configuration data block (no inline script) and the bundled module. */
+/** Page shell: pre-paint theme script, stylesheet, JSON config block (no inline script), and bundle. */
 export function pageHtml(config: IConsolePageConfig): string {
-  return `<!doctype html><html lang="${CONSOLE_DEFAULT_LOCALE}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${CONSOLE_DEFAULT_TITLE}</title><style>${PAGE_CSS}</style></head><body><div id="${CONSOLE_ROOT_ID}"></div><script type="application/json" id="${CONSOLE_CONFIG_ID}">${scriptSafe(JSON.stringify(config))}</script><script type="module" src="${APP_PATH}"></script></body></html>`
+  return `<!doctype html><html lang="${CONSOLE_DEFAULT_LOCALE}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${CONSOLE_DEFAULT_TITLE}</title><script src="${THEME_INIT_PATH}"></script><link rel="stylesheet" href="${APP_CSS_PATH}"><style>${PAGE_CSS}</style></head><body><div id="${CONSOLE_ROOT_ID}"></div><script type="application/json" id="${CONSOLE_CONFIG_ID}">${scriptSafe(JSON.stringify(config))}</script><script type="module" src="${APP_PATH}"></script></body></html>`
 }

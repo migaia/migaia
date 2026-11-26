@@ -1,6 +1,6 @@
 # apps/part-console
 
-part 平台的工作坊控制台（5176）。浏览器里的页面是一个 part-host 应用：入口只有三条装配语句，页面全部是随应用打包的蓝图，界面由 `@migaia/part-plugin-workbench` 的 `wbf-*` 片段和 `@migaia/part-plugin-shadcn` 的部件组成，应用自己不写部件。服务端只做三件事：返回页面、把白名单内的 `/api` 请求原样转发到目录服务、把目录服务的会话换成本站的 Cookie。它不写任何业务规则，也不保存会话。
+part 平台的工作坊控制台（5176）。浏览器界面是由天枢生成器根据 `metadata/` 目录下的页面与单元元数据生成的 React 应用，复用 `@migaia/part-plugin-studio` 与 `@migaia/part-plugin-shadcn` 的部件。服务端只做三件事：返回页面、把白名单内的 `/api` 请求原样转发到目录服务、把目录服务的会话换成本站的 Cookie。它不写任何业务规则，也不保存会话。
 
 ## 运行
 

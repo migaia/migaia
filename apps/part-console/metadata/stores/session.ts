@@ -1,6 +1,11 @@
 import { defineStore } from '@migaia/part-host'
+import {
+  readLocalePreference,
+  readThemePreference,
+  type ConsoleThemeMode
+} from '../helpers/preferences.ts'
 
-/** Initial console session, layout/view toggles, & authentication form state (PF1-PF3, PF9). */
+/** Initial console session, theme/locale preferences, layout toggles, and authentication form state. */
 export const initialSession = {
   userId: '',
   displayName: '',
@@ -8,7 +13,9 @@ export const initialSession = {
   activeTenant: '',
   activeWorkspace: '',
   activeProject: '',
-  locale: 'zh',
+  locale: readLocalePreference() as string,
+  theme: readThemePreference() as ConsoleThemeMode,
+  paletteOpen: false,
   layoutMode: 'grid',
   gridColumns: 3,
   stackDirection: 'column' as 'row' | 'column',

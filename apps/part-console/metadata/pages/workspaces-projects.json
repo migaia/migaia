@@ -3,11 +3,44 @@
   "route": "/t/:tenant/w/:workspace/p/:project",
   "root": {
     "id": "wp-shell",
-    "part": "layout:shell-grid",
+    "part": "console-shell",
+    "bind": {
+      "tenant": { "$route": "tenant" },
+      "workspace": { "$route": "workspace" },
+      "project": { "$route": "project" },
+      "userId": { "store": "session", "select": "userId" },
+      "displayName": { "store": "session", "select": "displayName" },
+      "email": { "store": "session", "select": "email" },
+      "locale": { "store": "session", "select": "locale" },
+      "theme": { "store": "session", "select": "theme" },
+      "toast": { "store": "session", "select": "statusMessage" }
+    },
+    "on": {
+      "themeChange": {
+        "steps": [{ "set": { "store": "session", "select": "theme" }, "value": { "$event": true } }]
+      },
+      "localeChange": {
+        "steps": [
+          { "set": { "store": "session", "select": "locale" }, "value": { "$event": true } }
+        ]
+      },
+      "logout": {
+        "steps": [{ "effect": "auth-action", "args": { "action": "logout" } }]
+      }
+    },
     "children": [
       {
+        "id": "wp-project-map",
+        "part": "console-project-map",
+        "bind": {
+          "project": { "$route": "project" },
+          "locale": { "store": "session", "select": "locale" },
+          "theme": { "store": "session", "select": "theme" }
+        }
+      },
+      {
         "id": "wp-command-bar",
-        "part": "workbench:command-bar",
+        "part": "studio:command-bar",
         "bind": {
           "tenant": {
             "$route": "tenant"
@@ -556,7 +589,7 @@
       },
       {
         "id": "projects-view-switch-preview",
-        "part": "workbench:library-browser",
+        "part": "studio:library-browser",
         "when": {
           "$eq": [
             {

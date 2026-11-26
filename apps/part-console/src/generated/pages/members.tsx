@@ -9,6 +9,9 @@ import {
   i18n,
   run_console_action,
   read_catalog_members,
+  store_session,
+  type IState_session,
+  run_auth_action,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
@@ -23,15 +26,23 @@ import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/p
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
-import { WorkbenchMemberList as Part_workbench_member_list } from '@migaia/part-plugin-workbench/parts/member-list'
+import { WorkbenchMemberList as Part_studio_member_list } from '@migaia/part-plugin-studio/parts/member-list'
 import { type ISnapshot } from '@migaia/part-runtime'
 import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
-import { LayoutShellGrid as Part_layout_shell_grid } from '@migaia/part-layouts/parts/shell-grid'
+import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_forms_inviteEmail = (s: IState_forms) => s.inviteEmail
 const sel_forms_inviteRole = (s: IState_forms) => s.inviteRole
 const sel_forms_inviteRows = (s: IState_forms) => s.inviteRows
 const sel_res_data = (s: ISnapshot<any>) => s.data
+const sel_session_activeWorkspace = (s: IState_session) => s.activeWorkspace
+const sel_session_activeProject = (s: IState_session) => s.activeProject
+const sel_session_userId = (s: IState_session) => s.userId
+const sel_session_displayName = (s: IState_session) => s.displayName
+const sel_session_email = (s: IState_session) => s.email
+const sel_session_locale = (s: IState_session) => s.locale
+const sel_session_theme = (s: IState_session) => s.theme
+const sel_session_statusMessage = (s: IState_session) => s.statusMessage
 
 /** Node "members-tenant-badge" · part shadcn:badge · pages/members.json */
 const Node_members_tenant_badge = memo(function Node_members_tenant_badge() {
@@ -230,7 +241,7 @@ const Node_dynamic_invite_list = memo(function Node_dynamic_invite_list() {
   )
 })
 
-/** Node "tenant-member-list" · part workbench:member-list · pages/members.json */
+/** Node "tenant-member-list" · part studio:member-list · pages/members.json */
 const Node_tenant_member_list = memo(function Node_tenant_member_list() {
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -255,7 +266,7 @@ const Node_tenant_member_list = memo(function Node_tenant_member_list() {
     },
     [store_forms]
   )
-  return <Part_workbench_member_list members={members} onRemoveMember={onRemoveMember} />
+  return <Part_studio_member_list members={members} onRemoveMember={onRemoveMember} />
 })
 
 /** Node "members-stack" · part shadcn:stack · pages/members.json */
@@ -279,13 +290,71 @@ const Node_members_card = memo(function Node_members_card() {
   )
 })
 
-/** Node "members-shell" · part layout:shell-grid · pages/members.json */
+/** Node "members-shell" · part console-shell · pages/members.json */
 const Node_members_shell = memo(function Node_members_shell() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const workspace = useSelect(store_session, sel_session_activeWorkspace)
+  const project = useSelect(store_session, sel_session_activeProject)
+  const userId = useSelect(store_session, sel_session_userId)
+  const displayName = useSelect(store_session, sel_session_displayName)
+  const email = useSelect(store_session, sel_session_email)
+  const locale = useSelect(store_session, sel_session_locale)
+  const theme = useSelect(store_session, sel_session_theme)
+  const toast = useSelect(store_session, sel_session_statusMessage)
+  const onThemeChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_session.setField('theme', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const onLocaleChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_session.setField('locale', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_logout = useRef(0)
+  const store_forms = useStore_forms()
+  const onLogout = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_logout.current
+      try {
+        await run_auth_action({ action: 'logout' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_logout.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_logout.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  const tenant = useRouteParam('tenant')
   return (
-    <Part_layout_shell_grid>
+    <Part_console_shell
+      workspace={workspace}
+      project={project}
+      userId={userId}
+      displayName={displayName}
+      email={email}
+      locale={locale}
+      theme={theme}
+      toast={toast}
+      onThemeChange={onThemeChange}
+      onLocaleChange={onLocaleChange}
+      onLogout={onLogout}
+      tenant={tenant}
+    >
       <Node_members_tenant_badge />
       <Node_members_card />
-    </Part_layout_shell_grid>
+    </Part_console_shell>
   )
 })
 
