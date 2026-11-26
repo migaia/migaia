@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { TianshuIconName } from './icons.tsx'
 
 /** Status tone of a small circular indicator dot. */
 export type ITianshuTone = 'neutral' | 'ok' | 'warn' | 'danger' | 'accent'
@@ -41,6 +42,7 @@ export type ITianshuRailNavItem = {
   readonly href?: string
   readonly active?: boolean
   readonly icon?: ReactNode
+  readonly iconName?: TianshuIconName
   readonly onClick?: () => void
 }
 
@@ -99,4 +101,33 @@ export type ITianshuEventStep = {
   readonly label: string
   readonly code?: string
   readonly accent?: boolean
+  readonly trailing?: ReactNode
+}
+
+/** One option inside `TianshuSegmentedControl`. */
+export type ITianshuSegmentOption = {
+  readonly id: string
+  readonly label: string
+  readonly disabled?: boolean
+}
+
+/** One segmented control group rendered inside `TianshuEditorBar`. */
+export type ITianshuEditorModeGroup = {
+  readonly id: string
+  readonly ariaLabel?: string
+  readonly value: string
+  readonly items: readonly ITianshuSegmentOption[]
+  readonly onChange: (id: string) => void
+}
+
+/** Sync pill displayed inside `TianshuEditorBar`. */
+export type ITianshuEditorSyncStatus = {
+  readonly label: string
+  readonly tone?: ITianshuTone
+}
+
+/** One option inside `TianshuInspectorSelect`. */
+export type ITianshuSelectOption = {
+  readonly value: string
+  readonly label: string
 }

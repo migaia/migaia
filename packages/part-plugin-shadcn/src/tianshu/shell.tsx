@@ -1,5 +1,6 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { cn } from '../lib/utils.ts'
+import { TianshuIcon, type TianshuIconName } from './icons.tsx'
 import type {
   ITianshuCrumb,
   ITianshuRailNavItem,
@@ -7,6 +8,26 @@ import type {
   ITianshuRailWorkspace,
   ITianshuTone
 } from './types.ts'
+
+/** Infers a normative rail icon name when the caller omits both `icon` and `iconName`. */
+function inferRailIconName(id: string): TianshuIconName {
+  /** Lowercased nav identifier used for matching canonical console routes. */
+  const lower = id.toLowerCase()
+  if (lower.includes('member') || lower.includes('user') || lower.includes('token')) return 'users'
+  if (lower.includes('preset') || lower.includes('layer') || lower.includes('catalog')) {
+    return 'layers'
+  }
+  if (lower.includes('audit') || lower.includes('log') || lower.includes('activity')) return 'log'
+  if (lower.includes('setting') || lower.includes('gear') || lower.includes('tenant')) return 'gear'
+  if (lower.includes('logout') || lower.includes('signout')) return 'logout'
+  return 'grid'
+}
+
+/** Resolves a crisp inline SVG icon for every rail navigation item. */
+function resolveRailNavIcon(item: ITianshuRailNavItem): ReactNode {
+  if (item.icon !== undefined) return item.icon
+  return <TianshuIcon name={item.iconName ?? inferRailIconName(item.id)} />
+}
 
 /** Maps a semantic tone to its normative `.ts-dot-*` class name. */
 export function toneDotClass(tone: ITianshuTone | undefined): string {
@@ -53,7 +74,7 @@ export type ITianshuCrumbsProps = {
 /** Connected-point breadcrumb trail rendered inside the 56px header or 48px editor bar. */
 export function TianshuCrumbs(props: ITianshuCrumbsProps): ReactElement {
   return (
-    <nav className={cn('ts-crumbs', props.className)} aria-label={props.ariaLabel ?? 'Breadcrumb'}>
+    <nav className={cn('ts-crumbs', props.className)} aria-label={props.ariaLabel}>
       {props.items.map((item, idx) => (
         <span key={item.id} className="inline-flex items-center gap-[var(--s2)]">
           {idx > 0 ? <span className="ts-link" aria-hidden="true" /> : null}
@@ -126,10 +147,15 @@ function RailWorkspaceBranch(props: { readonly workspace: ITianshuRailWorkspace 
     workspace.active ? 'ts-active' : undefined,
     workspace.onPath ? 'ts-on-path' : undefined
   )
-  /** Child project list if expanded. */
+  /** Child project list rendered underneath this workspace on all views. */
   const projects = workspace.projects ?? []
-  /** Whether any child project is currently active. */
-  const hasActiveChild = projects.some((p) => p.active === true)
+  /** Index of the currently active child project, if any. */
+  const activeChildIndex = projects.findIndex((p) => p.active === true)
+  /** Inline CSS custom property illuminating the branch hairline down to the active child. */
+  const litStyle =
+    activeChildIndex >= 0
+      ? ({ '--lit': `${activeChildIndex * 32 + 18}px` } as CSSProperties)
+      : undefined
   /** Branch inner label + optional numeric count. */
   const inner = (
     <>
@@ -156,7 +182,7 @@ function RailWorkspaceBranch(props: { readonly workspace: ITianshuRailWorkspace 
         </button>
       )}
       {projects.length > 0 ? (
-        <ul className={cn('ts-sub', hasActiveChild ? 'ts-lit' : undefined)}>
+        <ul className={cn('ts-sub', activeChildIndex >= 0 ? 'ts-lit' : undefined)} style={litStyle}>
           {projects.map((project) => (
             <RailProjectRow key={project.id} project={project} />
           ))}
@@ -183,13 +209,14 @@ export type ITianshuRailTreeProps = {
 
 /**
  * Normative 248px fixed pivot rail with tenant switcher, connected workspace/project tree, and
- * bottom nav.
+ * bottom nav. Never renders primary-styled buttons inside the rail so the single viewport primary
+ * remains in the page head.
  */
 export function TianshuRailTree(props: ITianshuRailTreeProps): ReactElement {
   /** Avatar monogram character derived from tenant display name. */
   const avatarChar = (props.tenantAvatar ?? props.tenantName.trim().slice(0, 1)) || 'T'
   return (
-    <aside className={cn('ts-rail', props.className)} aria-label={props.ariaLabel ?? 'Navigation'}>
+    <aside className={cn('ts-rail', props.className)} aria-label={props.ariaLabel}>
       <div className="ts-brand">
         <TianshuMark size={20} />
         <b>{props.brandTitle ?? '天枢'}</b>
@@ -200,6 +227,7 @@ export function TianshuRailTree(props: ITianshuRailTreeProps): ReactElement {
           <span className="truncate font-medium">{props.tenantName}</span>
           {props.tenantMeta !== undefined ? <small>{props.tenantMeta}</small> : null}
         </div>
+        <TianshuIcon name="chevrons" className="ml-auto text-[var(--text-3)]" />
       </button>
       <div className="ts-rail-sec">{props.sectionLabel}</div>
       {props.workspaces.length > 0 ? (
@@ -221,12 +249,12 @@ export function TianshuRailTree(props: ITianshuRailTreeProps): ReactElement {
                 onClick={item.onClick}
                 aria-current={item.active ? 'page' : undefined}
               >
-                {item.icon}
+                {resolveRailNavIcon(item)}
                 <span>{item.label}</span>
               </a>
             ) : (
               <button key={item.id} type="button" onClick={item.onClick}>
-                {item.icon}
+                {resolveRailNavIcon(item)}
                 <span>{item.label}</span>
               </button>
             )
@@ -240,6 +268,7 @@ export function TianshuRailTree(props: ITianshuRailTreeProps): ReactElement {
 /** Props for `TianshuHeaderBar`. */
 export type ITianshuHeaderBarProps = {
   readonly crumbs: readonly ITianshuCrumb[]
+  readonly crumbsAriaLabel?: string
   readonly searchPlaceholder?: string
   readonly searchShortcut?: string
   readonly onSearchClick?: () => void
@@ -254,9 +283,10 @@ export type ITianshuHeaderBarProps = {
 export function TianshuHeaderBar(props: ITianshuHeaderBarProps): ReactElement {
   return (
     <header className={cn('ts-header', props.className)}>
-      <TianshuCrumbs items={props.crumbs} />
+      <TianshuCrumbs items={props.crumbs} ariaLabel={props.crumbsAriaLabel} />
       {props.searchPlaceholder !== undefined ? (
         <button type="button" className="ts-search" onClick={props.onSearchClick}>
+          <TianshuIcon name="search" />
           <span>{props.searchPlaceholder}</span>
           <span className="ts-kbd">{props.searchShortcut ?? '⌘K'}</span>
         </button>

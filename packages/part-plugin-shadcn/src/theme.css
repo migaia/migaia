@@ -510,6 +510,23 @@
   background: var(--surface);
   color: var(--text);
 }
+/* Enforce single-primary-per-viewport: rail actions stay secondary/ghost. */
+.ts-rail .ts-btn-primary {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+  font-weight: 500;
+}
+.ts-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 /* Sticky 56px header & connected-point breadcrumb. */
 .ts-main {
@@ -962,22 +979,183 @@
   display: flex;
   align-items: center;
   gap: var(--s3);
+  height: 48px;
   padding: 0 var(--s4);
   border-bottom: 1px solid var(--line-soft);
   background: var(--bg-rail);
+}
+.ts-ed-bar .ts-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--line-soft);
+  flex: none;
+}
+.ts-ed-bar-right {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.ts-seg-ctl {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+}
+.ts-seg-ctl button {
+  border: 0;
+  background: transparent;
+  height: 26px;
+  padding: 0 var(--s3);
+  border-radius: 4px;
+  color: var(--text-2);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ts-seg-ctl button.ts-on {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.ts-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: nowrap;
 }
 .ts-ed-body {
   display: grid;
   grid-template-columns: 264px 1fr 320px;
   min-height: 0;
 }
+.ts-pane {
+  min-height: 0;
+  overflow: auto;
+  background: var(--bg-rail);
+}
+.ts-pane-left {
+  border-right: 1px solid var(--line-soft);
+}
+.ts-pane-right {
+  border-left: 1px solid var(--line-soft);
+}
+.ts-pane-h {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 40px;
+  padding: 0 var(--s4);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--bg-rail);
+  border-bottom: 1px solid var(--line-soft);
+}
+.ts-palette {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4) var(--s4);
+}
+.ts-chip {
+  display: grid;
+  gap: 6px;
+  padding: var(--s3);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  font-size: 12px;
+  cursor: grab;
+  text-align: left;
+  color: var(--text);
+}
+.ts-chip:hover {
+  border-color: var(--line);
+}
+.ts-chip-glyph {
+  height: 22px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+.ts-outline {
+  list-style: none;
+  margin: 0;
+  padding: var(--s2) var(--s3) var(--s4);
+  font-size: 13px;
+}
+.ts-outline li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 28px;
+  padding-left: calc(var(--d, 0) * 16px + 8px);
+  border-radius: 4px;
+  color: var(--text-2);
+  position: relative;
+}
+.ts-outline li.ts-sel {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.ts-outline li .ts-k {
+  margin-left: auto;
+  padding-right: var(--s2);
+  font: 11px var(--mono);
+  color: var(--text-3);
+}
 .ts-canvas-wrap {
   position: relative;
   min-width: 0;
+  border: 0;
+  outline: none;
   background:
     radial-gradient(circle, var(--line-soft) 1px, transparent 1.2px) 0 0 / 8px 8px,
     var(--bg);
   overflow: auto;
+}
+.ts-frame {
+  margin: var(--s10) auto;
+  width: 760px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-pop);
+  padding: var(--s6);
+  display: grid;
+  gap: var(--s4);
+}
+.ts-sel-box {
+  position: relative;
+  outline: 1.5px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.ts-sel-badge {
+  position: absolute;
+  left: -4px;
+  top: -26px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 11px var(--mono);
+  display: flex;
+  align-items: center;
+}
+.ts-guide-v {
+  position: absolute;
+  top: -40px;
+  bottom: -40px;
+  width: 1px;
+  background: var(--accent);
+  opacity: 0.7;
 }
 .ts-insp {
   padding: var(--s4);
@@ -999,6 +1177,11 @@
   grid-template-columns: 96px 1fr;
   gap: var(--s2) var(--s3);
   align-items: center;
+  font-size: 13px;
+}
+.ts-kv .ts-input,
+.ts-kv select.ts-input {
+  height: 32px;
   font-size: 13px;
 }
 .ts-chain {

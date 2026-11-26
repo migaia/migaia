@@ -14,9 +14,16 @@ import {
   TianshuAppShell,
   TianshuAuthSplit,
   TianshuDeliveryPipeline,
+  TianshuEditorBar,
+  TianshuEditorLayout,
+  TianshuEditorPaneHeader,
   TianshuEventChain,
   TianshuHeaderBar,
+  TianshuIcon,
+  TianshuInspectorInput,
   TianshuInspectorSection,
+  TianshuInspectorSelect,
+  TianshuInspectorSwitch,
   TianshuMapPanel,
   TianshuPageHead,
   TianshuProjectCard,
@@ -122,7 +129,12 @@ describe('Tianshu normative tokens and shared parts in real Chromium', () => {
                 ]
               }
             ],
-            navItems: [{ id: 'members', label: '成员与令牌', href: '#members' }]
+            navItems: [
+              { id: 'members', label: '成员与令牌', href: '#members' },
+              { id: 'presets', label: 'Preset', href: '#presets' },
+              { id: 'audit', label: '审计', href: '#audit' },
+              { id: 'settings', label: '租户设置', href: '#settings' }
+            ]
           }),
           header: createElement(TianshuHeaderBar, {
             crumbs: [
@@ -199,7 +211,7 @@ describe('Tianshu normative tokens and shared parts in real Chromium', () => {
                 live: true,
                 trailing: createElement(
                   'button',
-                  { type: 'button', className: 'ts-btn ts-btn-sm ts-btn-primary' },
+                  { type: 'button', className: 'ts-btn ts-btn-sm' },
                   '晋升到 prod'
                 )
               }
@@ -222,8 +234,18 @@ describe('Tianshu normative tokens and shared parts in real Chromium', () => {
     expect(getComputedStyle(page).paddingLeft).toBe('32px')
     expect(getComputedStyle(card).paddingTop).toBe('20px')
 
-    // Exactly one primary button inside page head.
+    // Whole-viewport single primary rule: 0 in rail, 1 in page head, <= 1 across entire viewport.
+    expect(rail.querySelectorAll('.ts-btn-primary')).toHaveLength(0)
     expect(head.querySelectorAll('.ts-btn-primary')).toHaveLength(1)
+    expect(mount.container.querySelectorAll('.ts-btn-primary')).toHaveLength(1)
+
+    // Every rail nav item renders a crisp inline SVG icon and nested projects stay visible.
+    const railNavLinks = Array.from(rail.querySelectorAll<HTMLElement>('.ts-rail-nav a'))
+    expect(railNavLinks).toHaveLength(4)
+    for (const link of railNavLinks) {
+      expect(link.querySelector('svg.ts-ico')).not.toBeNull()
+    }
+    expect(rail.querySelectorAll('.ts-sub li')).toHaveLength(2)
 
     // No two sibling blocks inside `.ts-page` have 0 gap.
     const children = Array.from(page.children) as HTMLElement[]
@@ -320,5 +342,164 @@ describe('Tianshu normative tokens and shared parts in real Chromium', () => {
     expect(
       mount.container.querySelector<HTMLElement>('.ts-input')!.getBoundingClientRect().height
     ).toBe(40)
+  })
+
+  it('renders 48px editor bar, 264px/1fr/320px panes without canvas gold border, and structured zh inspector controls', () => {
+    document.documentElement.dataset.theme = 'dark'
+    /** Mounted reference-grade Tianshu editor shell with 100% Chinese labels. */
+    const mount = mountInBrowser(
+      createElement(TianshuEditorLayout, {
+        leftAriaLabel: '部件与大纲',
+        canvasAriaLabel: '画布',
+        rightAriaLabel: '检查器',
+        bar: createElement(TianshuEditorBar, {
+          brandTitle: '天枢',
+          crumbsAriaLabel: '路径',
+          crumbs: [
+            { id: 'proj', label: '订单后台' },
+            { id: 'page', label: '订单列表', current: true }
+          ],
+          modeGroups: [
+            {
+              id: 'mode',
+              ariaLabel: '交互模式',
+              value: 'select',
+              onChange: () => {},
+              items: [
+                { id: 'select', label: '选择' },
+                { id: 'drag', label: '拖放' }
+              ]
+            },
+            {
+              id: 'snap',
+              ariaLabel: '网格吸附',
+              value: 'snap',
+              onChange: () => {},
+              items: [
+                { id: 'snap', label: '8px 吸附' },
+                { id: 'free', label: '自由' }
+              ]
+            }
+          ],
+          onUndo: () => {},
+          undoLabel: '撤销',
+          onRedo: () => {},
+          redoLabel: '重做',
+          syncStatus: { label: '已同步 · 预览 84ms', tone: 'ok' },
+          utilitySlot: createElement(
+            'button',
+            { type: 'button', className: 'ts-btn ts-btn-sm' },
+            createElement(TianshuIcon, { name: 'eye' }),
+            '预览'
+          ),
+          primaryAction: createElement(
+            'button',
+            { type: 'button', className: 'ts-btn ts-btn-sm ts-btn-primary' },
+            '保存'
+          )
+        }),
+        leftPane: createElement(
+          'div',
+          null,
+          createElement(TianshuEditorPaneHeader, {
+            title: '部件',
+            subtitle: '本项目 · 物料库 · 平台'
+          }),
+          createElement(TianshuEditorPaneHeader, { title: '大纲' })
+        ),
+        canvas: createElement(
+          'div',
+          { className: 'ts-frame' },
+          createElement(
+            'div',
+            { className: 'ts-sel-box' },
+            createElement('span', { className: 'ts-sel-badge' }, 'orders-table · table'),
+            createElement('div', null, '订单表格')
+          )
+        ),
+        rightPane: createElement(
+          'div',
+          null,
+          createElement(TianshuEditorPaneHeader, {
+            title: '检查器',
+            monoMeta: 'node:orders/orders-table'
+          }),
+          createElement(
+            'div',
+            { className: 'ts-insp' },
+            createElement(TianshuInspectorSection, {
+              title: '属性',
+              rows: [
+                {
+                  id: 'motion',
+                  label: '动效',
+                  control: createElement(TianshuInspectorSelect, {
+                    value: 'fade',
+                    ariaLabel: '动效预设',
+                    onChange: () => {},
+                    options: [
+                      { value: 'none', label: '无' },
+                      { value: 'fade', label: '淡入' }
+                    ]
+                  })
+                },
+                {
+                  id: 'pageSize',
+                  label: '每页条数',
+                  control: createElement(TianshuInspectorInput, {
+                    type: 'number',
+                    value: '20',
+                    ariaLabel: '每页条数',
+                    onChange: () => {}
+                  })
+                },
+                {
+                  id: 'dense',
+                  label: '紧凑模式',
+                  control: createElement(TianshuInspectorSwitch, {
+                    checked: true,
+                    onLabel: '开',
+                    offLabel: '关',
+                    ariaLabel: '紧凑模式',
+                    onChange: () => {}
+                  })
+                }
+              ]
+            }),
+            createElement(TianshuInspectorSection, {
+              title: '事件 · rowClick',
+              children: createElement(TianshuEventChain, {
+                steps: [
+                  { id: '1', label: '防抖', code: '300ms' },
+                  { id: '2', label: '执行动作', code: 'order-actions' },
+                  { id: '3', label: '打开对话框', code: 'order-detail', accent: true }
+                ],
+                addLabel: '添加步骤',
+                onAdd: () => {}
+              })
+            })
+          )
+        )
+      })
+    )
+
+    /** Rendered editor bar, left pane, canvas wrapper, and right inspector pane. */
+    const bar = mount.container.querySelector<HTMLElement>('.ts-ed-bar')!
+    const left = mount.container.querySelector<HTMLElement>('.ts-pane-left')!
+    const canvasWrap = mount.container.querySelector<HTMLElement>('.ts-canvas-wrap')!
+    const right = mount.container.querySelector<HTMLElement>('.ts-pane-right')!
+
+    expect(bar.getBoundingClientRect().height).toBe(48)
+    expect(left.getBoundingClientRect().width).toBe(264)
+    expect(right.getBoundingClientRect().width).toBe(320)
+    expect(getComputedStyle(canvasWrap).borderTopWidth).toBe('0px')
+    expect(getComputedStyle(canvasWrap).outlineStyle).toBe('none')
+    expect(mount.container.querySelectorAll('.ts-btn-primary')).toHaveLength(1)
+    expect(mount.container.querySelectorAll('textarea')).toHaveLength(0)
+    expect(mount.container.querySelectorAll('.ts-step')).toHaveLength(3)
+    expect(mount.container.textContent).toContain('天枢')
+    expect(mount.container.textContent).not.toContain('part studio')
+    expect(mount.container.textContent).not.toContain('Breadcrumb')
+    expect(mount.container.textContent).not.toContain('Navigation')
   })
 })

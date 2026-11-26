@@ -28,14 +28,33 @@ export {
   type ITianshuStatStripProps
 } from './dashboard.tsx'
 export {
+  TianshuEditorBar,
+  TianshuEditorLayout,
+  TianshuEditorPaneHeader,
+  TianshuSegmentedControl,
+  type ITianshuEditorBarProps,
+  type ITianshuEditorLayoutProps,
+  type ITianshuEditorPaneHeaderProps,
+  type ITianshuSegmentedControlProps
+} from './editor.tsx'
+export { TianshuIcon, TianshuIconName, type ITianshuIconProps } from './icons.tsx'
+export {
   TianshuEventChain,
+  TianshuInspectorInput,
   TianshuInspectorSection,
+  TianshuInspectorSelect,
+  TianshuInspectorSwitch,
   type ITianshuEventChainProps,
-  type ITianshuInspectorSectionProps
+  type ITianshuInspectorInputProps,
+  type ITianshuInspectorSectionProps,
+  type ITianshuInspectorSelectProps,
+  type ITianshuInspectorSwitchProps
 } from './inspector.tsx'
 export type {
   ITianshuActivityItem,
   ITianshuCrumb,
+  ITianshuEditorModeGroup,
+  ITianshuEditorSyncStatus,
   ITianshuEventStep,
   ITianshuInspectorRow,
   ITianshuMapLegendItem,
@@ -44,6 +63,8 @@ export type {
   ITianshuRailNavItem,
   ITianshuRailProject,
   ITianshuRailWorkspace,
+  ITianshuSegmentOption,
+  ITianshuSelectOption,
   ITianshuStatItem,
   ITianshuTone
 } from './types.ts'
