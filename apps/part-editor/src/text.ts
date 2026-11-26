@@ -20,6 +20,15 @@ export const APP_CLIENT_MISSING =
 /** Path of the bundled page module. */
 export const APP_PATH = '/app.js'
 
+/** Path of the compiled Tailwind v4 + shadcn theme stylesheet. */
+export const CSS_PATH = '/app.css'
+
+/** Browser storage key persisting the user's editor theme preference (`system` | `dark` | `light`). */
+export const THEME_STORAGE_KEY = 'tianshu:editor-theme'
+
+/** Browser storage key persisting the user's editor locale preference (`en` | `zh`). */
+export const LOCALE_STORAGE_KEY = 'tianshu:editor-locale'
+
 /** Same-origin forwarding prefix of the page transport. */
 export const API_PREFIX = '/api'
 
@@ -91,9 +100,19 @@ export const PAGE_CSS =
   '#app iframe[title="Live preview"]{width:100%;height:100%;min-height:480px;border:0;display:block}' +
   '#app [data-testid="drop-overlay"]{position:absolute;inset:0;z-index:10;cursor:crosshair}'
 
-/** Page shell: the configuration global and the bundled module. */
+/**
+ * Non-recursive fallback document returned by `/__preview/` when no project build or dev server
+ * exists yet.
+ */
+export const PREVIEW_UNAVAILABLE_HTML =
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Preview unavailable</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:oklch(0.17 0.02 260);color:oklch(0.95 0.006 250)}main{max-width:420px;padding:24px;border:1px solid oklch(0.28 0.02 260);border-radius:10px;background:oklch(0.2 0.02 260)}h1{margin:0 0 8px;font-size:15px}p{margin:0;font-size:13px;color:oklch(0.7 0.015 255)}</style></head><body><main data-testid="preview-unavailable"><h1>Project preview not running</h1><p>Start a project dev server or publish a dev build to preview live pages.</p></main></body></html>'
+
+/** Inline zero-FOUC bootstrap script applying persisted theme before first paint. */
+const THEME_INIT_SCRIPT = `(function(){try{var k='${THEME_STORAGE_KEY}';var v=localStorage.getItem(k)||'system';var d=v==='dark'||(v==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);var t=d?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.classList.toggle('dark',d)}catch(e){}})()`
+
+/** Page shell: zero-FOUC theme init, compiled stylesheet, configuration global, and bundled module. */
 export function pageHtml(config: unknown): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Part editor</title><style>${PAGE_CSS}</style></head><body><div id="app"></div><script>window.${CONFIG_GLOBAL}=${JSON.stringify(config).replace(/</g, '\\u003c')}</script><script type="module" src="${APP_PATH}"></script></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Part editor</title><script>${THEME_INIT_SCRIPT}</script><link rel="stylesheet" href="${CSS_PATH}"><style>${PAGE_CSS}</style></head><body><div id="app"></div><script>window.${CONFIG_GLOBAL}=${JSON.stringify(config).replace(/</g, '\\u003c')}</script><script type="module" src="${APP_PATH}"></script></body></html>`
 }
 
 /** Error messages of the editor's workspace resolution (`part.editor` codes). */

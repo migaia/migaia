@@ -1,0 +1,25 @@
+/**
+ * Persists the editor UI locale (`en` | `zh`) to `localStorage` and updates `ui.locale`.
+ */
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+
+/** Storage key persisting the chosen editor locale across reloads. */
+const LOCALE_KEY = 'tianshu:editor-locale'
+
+export default defineEffect({
+  run: 'setLocale',
+  writes: ['ui']
+})
+
+/** Updates `ui.locale` and persists it in `localStorage`. */
+export function setLocale(ctx: IProjectEffectContext<'set-locale'>): void {
+  /** Selected locale code. */
+  const locale: 'en' | 'zh' = ctx.detail === 'zh' ? 'zh' : 'en'
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(LOCALE_KEY, locale)
+  } catch {
+    // Ignore storage quota / private mode failures.
+  }
+  ctx.stores.ui.update((u) => ({ ...u, locale }))
+}

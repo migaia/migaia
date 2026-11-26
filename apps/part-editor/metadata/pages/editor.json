@@ -168,6 +168,22 @@
             }
           },
           {
+            "id": "theme-select",
+            "part": "shadcn:select",
+            "className": "h-7 w-24 text-xs",
+            "data": { "testid": "theme-select" },
+            "props": {
+              "size": "sm"
+            },
+            "bind": {
+              "value": { "store": "ui", "select": "themeMode" },
+              "options": { "derive": "toolbar-view", "select": "themeOptions" }
+            },
+            "on": {
+              "change": "set-theme"
+            }
+          },
+          {
             "id": "locale-select",
             "part": "shadcn:select",
             "className": "h-7 w-16 text-xs",
@@ -186,10 +202,7 @@
               "change": {
                 "steps": [
                   { "locale": { "$event": true } },
-                  {
-                    "set": { "store": "ui", "select": "locale" },
-                    "value": { "$event": true }
-                  }
+                  { "effect": "set-locale" }
                 ]
               }
             }
@@ -749,6 +762,20 @@
                     ]
                   }
                 ]
+              },
+              {
+                "id": "theme-tokens-section",
+                "part": "shadcn:section",
+                "props": { "title": { "$t": "studio:sectionThemeTokens" } },
+                "children": [
+                  {
+                    "id": "theme-token-editor",
+                    "part": "studio:theme-token-editor",
+                    "bind": {
+                      "theme": { "store": "ui", "select": "resolvedTheme" }
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -777,6 +804,23 @@
             "part": "shadcn:stack",
             "when": { "$eq": [{ "store": "ui", "select": "tab" }, "data"] },
             "children": [
+              {
+                "id": "assets-section",
+                "part": "shadcn:section",
+                "props": { "title": { "$t": "studio:sectionAssets" } },
+                "children": [
+                  {
+                    "id": "asset-picker",
+                    "part": "studio:asset-picker",
+                    "props": {
+                      "emptyLabel": { "$t": "studio:assetEmpty" },
+                      "applyLabel": { "$t": "studio:assetApplyProp" },
+                      "propPlaceholder": { "$t": "studio:assetPropPlaceholder" }
+                    },
+                    "on": { "bindAsset": "patch-node" }
+                  }
+                ]
+              },
               {
                 "id": "unit-config-section",
                 "part": "shadcn:section",
@@ -926,8 +970,59 @@
           {
             "id": "graph-panel",
             "part": "shadcn:stack",
+            "data": { "testid": "graph-panel" },
             "when": { "$eq": [{ "store": "ui", "select": "tab" }, "graph"] },
             "children": [
+              {
+                "id": "project-graph-map",
+                "part": "graphics:graph-map",
+                "props": {
+                  "layout": "radial",
+                  "width": 280,
+                  "height": 220,
+                  "testId": "editor-graph-map"
+                },
+                "bind": {
+                  "graph": { "derive": "graph-view", "select": "mapGraph" },
+                  "selection": { "derive": "graph-view", "select": "mapSelection" },
+                  "highlight": { "derive": "graph-view", "select": "mapHighlight" },
+                  "focus": { "derive": "graph-view", "select": "mapFocus" },
+                  "trail": { "derive": "graph-view", "select": "mapTrail" },
+                  "pulse": { "derive": "graph-view", "select": "mapPulse" },
+                  "theme": { "derive": "graph-view", "select": "mapTheme" }
+                },
+                "on": {
+                  "select": "graph-map-action",
+                  "hover": {
+                    "steps": [
+                      {
+                        "set": { "store": "ui", "select": "graphHovered" },
+                        "value": { "$event": "id" }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "agent-map-panel",
+                "part": "studio:agent-map-panel",
+                "props": {
+                  "pointLabel": { "$t": "studio:graphPointAgent" },
+                  "clearLabel": { "$t": "studio:graphClearFocus" },
+                  "activityTitle": { "$t": "studio:graphAgentActivity" },
+                  "emptyLabel": { "$t": "studio:graphNoActivity" }
+                },
+                "bind": {
+                  "selectedAddress": { "derive": "graph-view", "select": "mapSelection" },
+                  "focusIds": { "derive": "graph-view", "select": "mapFocus" },
+                  "activity": { "derive": "graph-view", "select": "agentActivity" }
+                },
+                "on": {
+                  "pointAgent": "graph-map-action",
+                  "clearFocus": "graph-map-action",
+                  "agentEvent": "graph-map-action"
+                }
+              },
               {
                 "id": "graph-target-select",
                 "part": "shadcn:select",

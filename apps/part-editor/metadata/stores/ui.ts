@@ -8,6 +8,18 @@ import type { IWriteStatus } from '../types.ts'
 /** Active right-rail tab identifier. */
 export type IStudioTab = 'inspect' | 'code' | 'data' | 'graph'
 
+/** User-selectable editor theme mode. */
+export type IStudioThemeMode = 'system' | 'dark' | 'light'
+
+/** One recent agent activity item received over Vite HMR `tianshu:agent-map`. */
+export type IAgentActivityItem = {
+  readonly type: 'read' | 'edit' | 'check' | 'impact'
+  readonly tool: string
+  readonly addresses: readonly string[]
+  readonly detail?: string
+  readonly ts: number
+}
+
 /** Shape of the studio UI store. */
 export type IUiState = {
   readonly tab: IStudioTab
@@ -17,6 +29,13 @@ export type IUiState = {
   readonly queryId: string
   readonly frameKey: number
   readonly locale: 'en' | 'zh'
+  readonly themeMode: IStudioThemeMode
+  readonly resolvedTheme: 'dark' | 'light'
+  readonly graphHovered: string
+  readonly agentTrail: readonly string[]
+  readonly agentPulse: readonly string[]
+  readonly agentFocus: readonly string[]
+  readonly agentActivity: readonly IAgentActivityItem[]
   readonly writeStatus: IWriteStatus
   readonly pendingWriteAt: number | undefined
 }
@@ -30,6 +49,13 @@ export const initial: IUiState = {
   queryId: 'filters',
   frameKey: 0,
   locale: 'en',
+  themeMode: 'system',
+  resolvedTheme: 'dark',
+  graphHovered: '',
+  agentTrail: [],
+  agentPulse: [],
+  agentFocus: [],
+  agentActivity: [],
   writeStatus: { phase: 'idle' },
   pendingWriteAt: undefined
 }

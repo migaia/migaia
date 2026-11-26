@@ -25,6 +25,19 @@ function isNestedPreview(): boolean {
   return new URLSearchParams(window.location.search).get('preview') === '1'
 }
 
+/** True when `src` resolves to the editor's own shell URL (prevents embedding studio inside itself). */
+function isSelfDocumentUrl(src: string | undefined): boolean {
+  if (!src || src.trim() === '') return true
+  if (typeof window === 'undefined') return false
+  try {
+    const target = new URL(src, window.location.href)
+    if (target.searchParams.get('preview') === '1') return false
+    return target.origin === window.location.origin && target.pathname === window.location.pathname
+  } catch {
+    return true
+  }
+}
+
 /** Static 8px snap grid + 24px baseline background style. */
 const GRID_STYLE = {
   backgroundImage:
@@ -73,17 +86,29 @@ export function StudioCanvas(props: IStudioCanvasProps) {
   const dropHint = overlay?.dropHint
   const guides = overlay?.guides ?? []
   const showOverlay = Boolean(props.selectMode || dragPart)
+  const previewBlocked = isSelfDocumentUrl(props.src)
 
   return (
     <main {...(props.attrs as object)} style={props.style} className="relative flex min-h-0 flex-1 overflow-hidden bg-muted/30">
-      <iframe
-        key={`${props.src ?? '/'}-${props.frameKey ?? 0}`}
-        ref={overlay?.iframeRef}
-        src={props.src ?? '/'}
-        title="Live preview"
-        onLoad={overlay?.onIframeLoad}
-        className="h-full w-full border-0 bg-background"
-      />
+      {previewBlocked ? (
+        <div
+          data-testid="preview-placeholder"
+          className="flex h-full w-full items-center justify-center bg-background p-6 text-center text-xs text-muted-foreground"
+        >
+          <div className="rounded-lg border border-dashed border-border bg-card px-6 py-8">
+            <div className="font-medium text-foreground">Project preview waiting for build</div>
+          </div>
+        </div>
+      ) : (
+        <iframe
+          key={`${props.src}-${props.frameKey ?? 0}`}
+          ref={overlay?.iframeRef}
+          src={props.src}
+          title="Live preview"
+          onLoad={overlay?.onIframeLoad}
+          className="h-full w-full border-0 bg-background"
+        />
+      )}
       {props.showGrid ? <div className="pointer-events-none absolute inset-0" style={GRID_STYLE} /> : null}
       {highlights.hovered ? (
         <OverlayBox highlightKind="hover" box={highlights.hovered.box} label={`${highlights.hovered.id} · ${highlights.hovered.part}`} frameClass="z-20 border border-dashed border-sky-500/80 bg-sky-500/5" tagClass="bg-sky-600" />

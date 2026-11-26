@@ -36,11 +36,17 @@ export function computeToolbarView(stores: {
       ? knownProjects.map((p) => ({ value: p.id, label: p.isStudio ? `${p.id} (self)` : p.id }))
       : [{ value: projectId, label: projectId }]
 
-  /** Base URL for opening the project standalone. */
-  const baseUrl = activeProject?.previewUrl ?? project.state?.previewUrl ?? (projectId === 'platform/studio' ? '/editor.html' : '/')
+  /** Base URL for opening the project standalone; never falls back to `'/'` (prevents studio self-embedding). */
+  const baseUrl =
+    activeProject?.previewUrl ??
+    project.state?.previewUrl ??
+    (projectId === 'platform/studio' ? '/editor.html' : '')
   /** Preview iframe URL (adds `?preview=1` recursion guard when self-editing studio). */
   const isStudioTarget = activeProject?.isStudio === true || projectId === 'platform/studio'
-  const previewUrl = isStudioTarget ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}preview=1` : baseUrl
+  const previewUrl =
+    baseUrl.length > 0 && isStudioTarget
+      ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}preview=1`
+      : baseUrl
   /** Localized message catalog for the current UI locale. */
   const catalog = studioMessages[ui.locale] ?? studioMessages.en
   /** Localized right-rail tab items passed to `shadcn:tabs`. */
@@ -50,14 +56,22 @@ export function computeToolbarView(stores: {
     { value: 'data', label: catalog.tabData },
     { value: 'graph', label: catalog.tabGraph }
   ]
+  /** Localized theme switcher options (`system`, `dark`, `light`). */
+  const themeOptions: ISelectOption[] = [
+    { value: 'system', label: catalog.themeSystem },
+    { value: 'dark', label: catalog.themeDark },
+    { value: 'light', label: catalog.themeLight }
+  ]
+  /** Locale-aware number formatter for write/paint latencies. */
+  const numFmt = new Intl.NumberFormat(ui.locale === 'zh' ? 'zh-CN' : 'en-US')
 
   const ws = ui.writeStatus
   /** Formatted timing or error detail displayed inside the status badge. */
   const statusDetail =
     ws.phase === 'error'
-      ? (ws.error ?? 'Write error')
+      ? (ws.error ?? catalog.statusError)
       : ws.phase === 'saved' && ws.lastWriteMs !== undefined
-        ? `${ws.lastWriteMs}ms${ws.paintMs !== undefined ? ` · paint ${ws.paintMs}ms` : ''}`
+        ? `${numFmt.format(ws.lastWriteMs)}ms${ws.paintMs !== undefined ? ` · ${numFmt.format(ws.paintMs)}ms` : ''}`
         : ''
 
   return {
@@ -70,6 +84,7 @@ export function computeToolbarView(stores: {
     previewUrl,
     openUrl: baseUrl,
     tabItems,
+    themeOptions,
     errorText: project.state?.error ?? '',
     statusPhase: ws.phase,
     statusDetail,

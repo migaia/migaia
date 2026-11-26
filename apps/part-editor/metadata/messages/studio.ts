@@ -60,7 +60,20 @@ export const studioMessages = {
     newStorePlaceholder: 'new store id',
     addStore: '+ Store',
     graphInspect: 'Inspect unit',
-    openSource: 'Open source'
+    openSource: 'Open source',
+    themeSystem: 'System',
+    themeDark: 'Dark',
+    themeLight: 'Light',
+    graphMapTitle: 'Project Map',
+    graphPointAgent: 'Point agent here',
+    graphClearFocus: 'Clear focus',
+    graphAgentActivity: 'Agent activity',
+    graphNoActivity: 'No agent activity yet',
+    sectionAssets: 'Project Assets ($asset)',
+    assetEmpty: 'No project assets',
+    assetApplyProp: 'Bind to prop',
+    assetPropPlaceholder: 'prop name (e.g. src)',
+    sectionThemeTokens: 'Theme Tokens'
   },
   zh: {
     brand: 'part 工作室',
@@ -116,7 +129,20 @@ export const studioMessages = {
     newStorePlaceholder: '新建 store 标识',
     addStore: '+ 新建仓库',
     graphInspect: '查看单元关系',
-    openSource: '打开源码'
+    openSource: '打开源码',
+    themeSystem: '跟随系统',
+    themeDark: '暗色',
+    themeLight: '亮色',
+    graphMapTitle: '项目关系图',
+    graphPointAgent: '指向此处',
+    graphClearFocus: '清除指向',
+    graphAgentActivity: '代理轨迹',
+    graphNoActivity: '暂无代理操作记录',
+    sectionAssets: '项目资源 ($asset)',
+    assetEmpty: '暂无项目资源',
+    assetApplyProp: '绑定到属性',
+    assetPropPlaceholder: '属性名（如 src）',
+    sectionThemeTokens: '主题令牌'
   }
 } as const
 

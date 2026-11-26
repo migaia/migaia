@@ -10,6 +10,8 @@ import {
   run_undo,
   run_redo,
   run_reload_frame,
+  run_set_theme,
+  run_set_locale,
   useDerive_palette,
   store_draft,
   type IState_draft,
@@ -31,6 +33,7 @@ import {
   run_save_store,
   useDerive_data_view,
   useDerive_graph_view,
+  run_graph_map_action,
   run_set_graph_query,
   run_load_studio
 } from '../wiring.ts'
@@ -62,18 +65,23 @@ import { StudioFreeBoxRow as Part_studio_free_box_row } from '../../../metadata/
 import { StudioBoundarySection as Part_studio_boundary_section } from '../../../metadata/parts/boundary-section/index.tsx'
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '../../../metadata/parts/layer-extras-section/index.tsx'
 import { StudioEventChainRow as Part_studio_event_chain_row } from '../../../metadata/parts/event-chain-row/index.tsx'
+import { ThemeTokenEditor as Part_studio_theme_token_editor } from '../../../metadata/parts/theme-token-editor/index.tsx'
 import { StudioCodeBlock as Part_studio_code_block } from '../../../metadata/parts/code-block/index.tsx'
+import { AssetPicker as Part_studio_asset_picker } from '../../../metadata/parts/asset-picker/index.tsx'
 import { StudioUnitConfigPanel as Part_studio_unit_config_panel } from '../../../metadata/parts/unit-config-panel/index.tsx'
 import { StudioStoreCard as Part_studio_store_card } from '../../../metadata/parts/store-card/index.tsx'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { StudioSourceRow as Part_studio_source_row } from '../../../metadata/parts/source-row/index.tsx'
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
 import { StudioDeriveRow as Part_studio_derive_row } from '../../../metadata/parts/derive-row/index.tsx'
+import { GraphicsGraphMap as Part_graphics_graph_map } from '@migaia/part-plugin-graphics/parts/graph-map'
+import { AgentMapPanel as Part_studio_agent_map_panel } from '../../../metadata/parts/agent-map-panel/index.tsx'
 import { StudioShell as Part_studio_shell } from '../../../metadata/parts/shell/index.tsx'
 import { setPageTitle } from '@migaia/part-plugin-dom'
 
 const sel_ui_selectMode = (s: IState_ui) => s.selectMode
 const sel_ui_showGrid = (s: IState_ui) => s.showGrid
+const sel_ui_themeMode = (s: IState_ui) => s.themeMode
 const sel_ui_locale = (s: IState_ui) => s.locale
 const sel_draft_page = (s: IState_draft) => s.page
 const sel_draft_selected = (s: IState_draft) => s.selected
@@ -81,6 +89,7 @@ const sel_draft_hovered = (s: IState_draft) => s.hovered
 const sel_draft_dragPart = (s: IState_draft) => s.dragPart
 const sel_ui_frameKey = (s: IState_ui) => s.frameKey
 const sel_ui_tab = (s: IState_ui) => s.tab
+const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
 const sel_project_storeMsg = (s: IState_project) => s.storeMsg
 const sel_project_newStoreId = (s: IState_project) => s.newStoreId
 
@@ -309,6 +318,41 @@ const Node_nav_presets_link = memo(function Node_nav_presets_link() {
   )
 })
 
+const ATTRS_theme_select = { 'data-testid': 'theme-select' } as const
+/** Node "theme-select" · part shadcn:select · pages/editor.json */
+const Node_theme_select = memo(function Node_theme_select() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = useSelect(store_ui, sel_ui_themeMode)
+  const options = (useDerive_toolbar_view() as any)?.['themeOptions']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_set_theme(detail)
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select
+      size={'sm'}
+      value={value}
+      options={options}
+      attrs={ATTRS_theme_select}
+      className={'h-7 w-24 text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
 const PROP_locale_select_options = [
   { value: 'en', label: 'EN' },
   { value: 'zh', label: '中文' }
@@ -316,12 +360,23 @@ const PROP_locale_select_options = [
 const ATTRS_locale_select = { 'data-testid': 'locale-select' } as const
 /** Node "locale-select" · part shadcn:select · pages/editor.json */
 const Node_locale_select = memo(function Node_locale_select() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const value = useSelect(store_ui, sel_ui_locale)
+  const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
     try {
       i18n.setLocale(String(detail ?? ''))
-      store_ui.setField('locale', detail)
+      await run_set_locale(detail)
+      if (!mountedRef.current || genRef_change.current !== __gen) return
     } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
@@ -380,6 +435,7 @@ const Node_toolbar = memo(function Node_toolbar() {
       <Node_reload_btn />
       <Node_open_app_btn />
       <Node_nav_presets_link />
+      <Node_theme_select />
       <Node_locale_select />
       <Node_error_banner />
       <Node_write_status />
@@ -1424,6 +1480,22 @@ const Node_events_section = memo(function Node_events_section() {
   )
 })
 
+/** Node "theme-token-editor" · part studio:theme-token-editor · pages/editor.json */
+const Node_theme_token_editor = memo(function Node_theme_token_editor() {
+  const theme = useSelect(store_ui, sel_ui_resolvedTheme)
+  return <Part_studio_theme_token_editor theme={theme} />
+})
+
+/** Node "theme-tokens-section" · part shadcn:section · pages/editor.json */
+const Node_theme_tokens_section = memo(function Node_theme_tokens_section() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_section title={t('studio:sectionThemeTokens')}>
+      <Node_theme_token_editor />
+    </Part_shadcn_section>
+  )
+})
+
 /** Node "inspect-panel" · part shadcn:stack · pages/editor.json */
 const Node_inspect_panel = memo(function Node_inspect_panel() {
   const cond_0 = useSelect(store_ui, sel_ui_tab)
@@ -1441,6 +1513,7 @@ const Node_inspect_panel = memo(function Node_inspect_panel() {
       <Node_boundary_section_panel />
       <Node_layer_extras_panel />
       <Node_events_section />
+      <Node_theme_tokens_section />
     </Part_shadcn_stack>
   )
 })
@@ -1469,6 +1542,47 @@ const Node_code_panel = memo(function Node_code_panel() {
       <Node_code_metadata_block />
       <Node_code_generated_block />
     </Part_shadcn_stack>
+  )
+})
+
+/** Node "asset-picker" · part studio:asset-picker · pages/editor.json */
+const Node_asset_picker = memo(function Node_asset_picker() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_bindAsset = useRef(0)
+  const onBindAsset = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_bindAsset.current
+    try {
+      await run_patch_node(detail)
+      if (!mountedRef.current || genRef_bindAsset.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_bindAsset.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_studio_asset_picker
+      emptyLabel={t('studio:assetEmpty')}
+      applyLabel={t('studio:assetApplyProp')}
+      propPlaceholder={t('studio:assetPropPlaceholder')}
+      onBindAsset={onBindAsset}
+    />
+  )
+})
+
+/** Node "assets-section" · part shadcn:section · pages/editor.json */
+const Node_assets_section = memo(function Node_assets_section() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_section title={t('studio:sectionAssets')}>
+      <Node_asset_picker />
+    </Part_shadcn_section>
   )
 })
 
@@ -1805,11 +1919,127 @@ const Node_data_panel = memo(function Node_data_panel() {
   if (!(cond_0 === 'data')) return null
   return (
     <Part_shadcn_stack>
+      <Node_assets_section />
       <Node_unit_config_section />
       <Node_stores_section />
       <Node_sources_section />
       <Node_derives_section />
     </Part_shadcn_stack>
+  )
+})
+
+/** Node "project-graph-map" · part graphics:graph-map · pages/editor.json */
+const Node_project_graph_map = memo(function Node_project_graph_map() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const graph = (useDerive_graph_view() as any)?.['mapGraph']
+  const selection = (useDerive_graph_view() as any)?.['mapSelection']
+  const highlight = (useDerive_graph_view() as any)?.['mapHighlight']
+  const focus = (useDerive_graph_view() as any)?.['mapFocus']
+  const trail = (useDerive_graph_view() as any)?.['mapTrail']
+  const pulse = (useDerive_graph_view() as any)?.['mapPulse']
+  const theme = (useDerive_graph_view() as any)?.['mapTheme']
+  const genRef_select = useRef(0)
+  const onSelect = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_select.current
+    try {
+      await run_graph_map_action(detail)
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const onHover = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('graphHovered', (detail as any)?.['id'])
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_graphics_graph_map
+      layout={'radial'}
+      width={280}
+      height={220}
+      testId={'editor-graph-map'}
+      graph={graph}
+      selection={selection}
+      highlight={highlight}
+      focus={focus}
+      trail={trail}
+      pulse={pulse}
+      theme={theme}
+      onSelect={onSelect}
+      onHover={onHover}
+    />
+  )
+})
+
+/** Node "agent-map-panel" · part studio:agent-map-panel · pages/editor.json */
+const Node_agent_map_panel = memo(function Node_agent_map_panel() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const selectedAddress = (useDerive_graph_view() as any)?.['mapSelection']
+  const focusIds = (useDerive_graph_view() as any)?.['mapFocus']
+  const activity = (useDerive_graph_view() as any)?.['agentActivity']
+  const genRef_pointAgent = useRef(0)
+  const onPointAgent = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_pointAgent.current
+    try {
+      await run_graph_map_action(detail)
+      if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_clearFocus = useRef(0)
+  const onClearFocus = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_clearFocus.current
+    try {
+      await run_graph_map_action(detail)
+      if (!mountedRef.current || genRef_clearFocus.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_clearFocus.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_agentEvent = useRef(0)
+  const onAgentEvent = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_agentEvent.current
+    try {
+      await run_graph_map_action(detail)
+      if (!mountedRef.current || genRef_agentEvent.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_agentEvent.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_studio_agent_map_panel
+      pointLabel={t('studio:graphPointAgent')}
+      clearLabel={t('studio:graphClearFocus')}
+      activityTitle={t('studio:graphAgentActivity')}
+      emptyLabel={t('studio:graphNoActivity')}
+      selectedAddress={selectedAddress}
+      focusIds={focusIds}
+      activity={activity}
+      onPointAgent={onPointAgent}
+      onClearFocus={onClearFocus}
+      onAgentEvent={onAgentEvent}
+    />
   )
 })
 
@@ -1853,12 +2083,15 @@ const Node_graph_output = memo(function Node_graph_output() {
   return <Part_studio_code_block title={t('studio:graphInspect')} code={code} />
 })
 
+const ATTRS_graph_panel = { 'data-testid': 'graph-panel' } as const
 /** Node "graph-panel" · part shadcn:stack · pages/editor.json */
 const Node_graph_panel = memo(function Node_graph_panel() {
   const cond_0 = useSelect(store_ui, sel_ui_tab)
   if (!(cond_0 === 'graph')) return null
   return (
-    <Part_shadcn_stack>
+    <Part_shadcn_stack attrs={ATTRS_graph_panel}>
+      <Node_project_graph_map />
+      <Node_agent_map_panel />
       <Node_graph_target_select />
       <Node_graph_output />
     </Part_shadcn_stack>

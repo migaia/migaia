@@ -36,6 +36,8 @@ import { redoDraft as effect_redo } from '../../metadata/effects/redo.ts'
 import { selectNode as effect_select_node } from '../../metadata/effects/select-node.ts'
 import { switchTarget as effect_switch_target } from '../../metadata/effects/switch-target.ts'
 import { reloadFrame as effect_reload_frame } from '../../metadata/effects/reload-frame.ts'
+import { setTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
+import { setLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
 import { hoverNode as effect_hover_node } from '../../metadata/effects/hover-node.ts'
 import { insertNode as effect_insert_node } from '../../metadata/effects/insert-node.ts'
 import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
@@ -46,6 +48,7 @@ import { patchNode as effect_patch_node } from '../../metadata/effects/patch-nod
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
 import { saveStore as effect_save_store } from '../../metadata/effects/save-store.ts'
+import { handleGraphMapAction as effect_graph_map_action } from '../../metadata/effects/graph-map-action.ts'
 import { setGraphQuery as effect_set_graph_query } from '../../metadata/effects/set-graph-query.ts'
 
 // stores
@@ -91,6 +94,12 @@ const sel_draft_selectedIds = (s: IState_draft) => s.selectedIds
 const sel_project_codeData = (s: IState_project) => s.codeData
 const sel_ui_queryKind = (s: IState_ui) => s.queryKind
 const sel_ui_queryId = (s: IState_ui) => s.queryId
+const sel_ui_graphHovered = (s: IState_ui) => s.graphHovered
+const sel_ui_agentTrail = (s: IState_ui) => s.agentTrail
+const sel_ui_agentPulse = (s: IState_ui) => s.agentPulse
+const sel_ui_agentFocus = (s: IState_ui) => s.agentFocus
+const sel_ui_agentActivity = (s: IState_ui) => s.agentActivity
+const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
 export function useDerive_presets_view(params?: Readonly<Record<string, unknown>>) {
   const read_presets = useSelect(store_presets, selectIdentity)
   return useMemo(
@@ -240,23 +249,64 @@ export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) 
 }
 export function useDerive_graph_view(params?: Readonly<Record<string, unknown>>) {
   const read_project_state = useSelect(store_project, sel_project_state)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
   const read_ui_queryKind = useSelect(store_ui, sel_ui_queryKind)
   const read_ui_queryId = useSelect(store_ui, sel_ui_queryId)
+  const read_ui_graphHovered = useSelect(store_ui, sel_ui_graphHovered)
+  const read_ui_agentTrail = useSelect(store_ui, sel_ui_agentTrail)
+  const read_ui_agentPulse = useSelect(store_ui, sel_ui_agentPulse)
+  const read_ui_agentFocus = useSelect(store_ui, sel_ui_agentFocus)
+  const read_ui_agentActivity = useSelect(store_ui, sel_ui_agentActivity)
+  const read_ui_resolvedTheme = useSelect(store_ui, sel_ui_resolvedTheme)
   return useMemo(
     () =>
       params === undefined
         ? (compute_graph_view as any)({
             project: { state: read_project_state },
-            ui: { queryKind: read_ui_queryKind, queryId: read_ui_queryId }
+            draft: { selected: read_draft_selected, page: read_draft_page },
+            ui: {
+              queryKind: read_ui_queryKind,
+              queryId: read_ui_queryId,
+              graphHovered: read_ui_graphHovered,
+              agentTrail: read_ui_agentTrail,
+              agentPulse: read_ui_agentPulse,
+              agentFocus: read_ui_agentFocus,
+              agentActivity: read_ui_agentActivity,
+              resolvedTheme: read_ui_resolvedTheme
+            }
           })
         : (compute_graph_view as any)(
             {
               project: { state: read_project_state },
-              ui: { queryKind: read_ui_queryKind, queryId: read_ui_queryId }
+              draft: { selected: read_draft_selected, page: read_draft_page },
+              ui: {
+                queryKind: read_ui_queryKind,
+                queryId: read_ui_queryId,
+                graphHovered: read_ui_graphHovered,
+                agentTrail: read_ui_agentTrail,
+                agentPulse: read_ui_agentPulse,
+                agentFocus: read_ui_agentFocus,
+                agentActivity: read_ui_agentActivity,
+                resolvedTheme: read_ui_resolvedTheme
+              }
             },
             params
           ),
-    [read_project_state, read_ui_queryKind, read_ui_queryId, params]
+    [
+      read_project_state,
+      read_draft_selected,
+      read_draft_page,
+      read_ui_queryKind,
+      read_ui_queryId,
+      read_ui_graphHovered,
+      read_ui_agentTrail,
+      read_ui_agentPulse,
+      read_ui_agentFocus,
+      read_ui_agentActivity,
+      read_ui_resolvedTheme,
+      params
+    ]
   )
 }
 const raiseAppError = createMergedErrorRaiser([])
@@ -327,6 +377,24 @@ export const run_switch_target = (detail?: unknown, signal?: AbortSignal) => {
 }
 export const run_reload_frame = (detail?: unknown, signal?: AbortSignal) => {
   return effect_reload_frame({
+    detail,
+    stores: { ui: store_ui },
+    resources: {},
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_set_theme = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_theme({
+    detail,
+    stores: { ui: store_ui },
+    resources: {},
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_set_locale = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_locale({
     detail,
     stores: { ui: store_ui },
     resources: {},
@@ -420,6 +488,15 @@ export const run_save_store = (detail?: unknown, signal?: AbortSignal) => {
     detail,
     stores: { project: store_project },
     resources: { 'dev-server': resource_dev_server },
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_map_action = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_map_action({
+    detail,
+    stores: { draft: store_draft, ui: store_ui },
+    resources: {},
     raise: raiseAppError,
     signal
   })

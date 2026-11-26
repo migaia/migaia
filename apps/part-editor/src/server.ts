@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { IEditorBinding } from '@migaia/part-contract/commands'
 import { AssetSigner, expiryOf } from './asset-url.ts'
+import { compileEditorStylesheet } from './compile-css.ts'
 import { CatalogLink, isForwardable, originAllowed, type ICatalogAnswer } from './forward.ts'
 import { notFound } from './not-found.ts'
 import { clearCookie, sessionOf, setCookie, slideHeaders } from './session.ts'
@@ -15,10 +16,12 @@ import {
   APP_PATH,
   ASSET_PREFIX,
   BUNDLE_FAILED,
+  CSS_PATH,
   CatalogHeader,
   EndingCode,
   LAUNCH_PATH,
   PREVIEW_PREFIX,
+  PREVIEW_UNAVAILABLE_HTML,
   pageHtml
 } from './text.ts'
 
@@ -121,6 +124,8 @@ export class EditorServer {
   readonly #devServer: string | undefined
   /** Built page module. */
   #bundle: Blob | undefined
+  /** Compiled Tailwind v4 + shadcn theme stylesheet served at `/app.css`. */
+  #stylesheet = ''
   /** Running server. */
   #server: ReturnType<typeof Bun.serve> | undefined
 
@@ -143,6 +148,7 @@ export class EditorServer {
     })
     if (!result.success) throw new AggregateError(result.logs, BUNDLE_FAILED)
     this.#bundle = result.outputs[0]
+    this.#stylesheet = await compileEditorStylesheet(dirname(SERVER_DIR))
     this.#server = Bun.serve({
       hostname: '127.0.0.1',
       port,
@@ -176,9 +182,21 @@ export class EditorServer {
           ...slideHeaders(session.id, session.me.response)
         }
       })
+    if (path === CSS_PATH && request.method === 'GET')
+      return new Response(this.#stylesheet, {
+        headers: {
+          'content-type': 'text/css; charset=utf-8',
+          ...slideHeaders(session.id, session.me.response)
+        }
+      })
     if (path.startsWith(`${API_PREFIX}/`))
       return this.#api(request, path.slice(API_PREFIX.length), session, address)
     if (this.#devServer !== undefined) return this.#proxyDevServer(request, url)
+    if (
+      (path === PREVIEW_PREFIX || path.startsWith(`${PREVIEW_PREFIX}/`)) &&
+      request.method === 'GET'
+    )
+      return this.#proxyCatalogPreview(url, session, address)
     return notFound()
   }
 
@@ -271,7 +289,7 @@ export class EditorServer {
   ): Promise<Response> {
     if (request.method !== 'GET' && !originAllowed(request, this.#options.editorOrigin))
       return notFound()
-    if (path === '/session' && request.method === 'GET') return this.#sessionInfo(session)
+    if (path === '/session' && request.method === 'GET') return this.#sessionInfo(session, address)
     if (path === '/asset-urls' && request.method === 'POST')
       return this.#assetUrls(request, session, address)
     if (!isForwardable(request.method, path)) return notFound()
@@ -281,14 +299,88 @@ export class EditorServer {
     return toBrowser(answer, slideHeaders(session.id, answer.response))
   }
 
-  /** `{api}/session`: `{ user, editor }`, never a credential. */
-  #sessionInfo(session: ISession): Response {
+  /**
+   * Resolves the project's catalog `preview.url` (trying `dev` env first) without ever returning
+   * self.
+   */
+  async #resolveCatalogPreviewUrl(session: ISession, address: string): Promise<string | null> {
+    /** Candidate `preview.url` inputs: explicit `dev` env, then catalog default. */
+    const attempts = [
+      { project: session.binding.project, env: 'dev' },
+      { project: session.binding.project }
+    ]
+    for (const input of attempts) {
+      const preview = await this.#catalog
+        .workspaceCommand(session.binding, 'preview.url', input, session.id, address)
+        .catch(() => undefined)
+      const url = (preview?.body as { output?: { url?: string | null } } | undefined)?.output?.url
+      if (typeof url === 'string' && url.length > 0 && !this.#isSelfEditorUrl(url)) return url
+    }
+    return null
+  }
+
+  /**
+   * True when `candidate` resolves to this editor server's own root shell (prevents iframe
+   * recursion).
+   */
+  #isSelfEditorUrl(candidate: string): boolean {
+    try {
+      const parsed = new URL(candidate, this.#options.editorOrigin)
+      return parsed.origin === new URL(this.#options.editorOrigin).origin && parsed.pathname === '/'
+    } catch {
+      return true
+    }
+  }
+
+  /** Proxies `/__preview/*` to the catalog-hosted project preview when no `--dev-server` is set. */
+  async #proxyCatalogPreview(url: URL, session: ISession, address: string): Promise<Response> {
+    /** Upstream preview URL configured for the project in the catalog. */
+    const base = await this.#resolveCatalogPreviewUrl(session, address)
+    if (base === null) {
+      return new Response(PREVIEW_UNAVAILABLE_HTML, {
+        status: 200,
+        headers: { 'content-type': 'text/html; charset=utf-8' }
+      })
+    }
+    /** Sub-path below `/__preview`. */
+    const suffix =
+      url.pathname === PREVIEW_PREFIX || url.pathname === `${PREVIEW_PREFIX}/`
+        ? ''
+        : url.pathname.slice(PREVIEW_PREFIX.length)
+    /** Resolved upstream target URL. */
+    const target = `${base.replace(/\/$/, '')}${suffix}${url.search}`
+    const upstream = await fetch(target).catch(() => undefined)
+    if (upstream === undefined) {
+      return new Response(PREVIEW_UNAVAILABLE_HTML, {
+        status: 200,
+        headers: { 'content-type': 'text/html; charset=utf-8' }
+      })
+    }
+    /** Filtered response headers returned to the browser. */
+    const responseHeaders = new Headers()
+    for (const [name, value] of upstream.headers) {
+      if (!STRIPPED_PROXY_RESPONSE_HEADERS.has(name.toLowerCase())) responseHeaders.set(name, value)
+    }
+    return new Response(upstream.body, { status: upstream.status, headers: responseHeaders })
+  }
+
+  /** `{api}/session`: `{ user, editor, previewUrl }`, never a credential. */
+  async #sessionInfo(session: ISession, address: string): Promise<Response> {
     /** `auth.me` output. */
     const output = (session.me.body as { output: { user: { id: string; displayName?: string } } })
       .output
+    /**
+     * Resolved project preview URL (`/__preview/` when `--dev-server` is set, else catalog
+     * `preview.url`).
+     */
+    const previewUrl =
+      this.#devServer !== undefined
+        ? `${PREVIEW_PREFIX}/`
+        : await this.#resolveCatalogPreviewUrl(session, address)
     return json({
       user: { id: output.user.id, displayName: output.user.displayName },
-      editor: session.binding
+      editor: session.binding,
+      previewUrl
     })
   }
 
