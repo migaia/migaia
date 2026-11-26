@@ -61,7 +61,8 @@ export default definePart({
   component: 'StudioShell',
   container: true,
   props: {},
-  events: ['undo', 'redo', 'escape']
+  events: ['undo', 'redo', 'escape'],
+  eventPayloads: { undo: 'studio-action', redo: 'studio-action', escape: 'studio-action' }
 })
 
 /** Root 3-column layout shell with `<TooltipProvider>` and window Undo/Redo/Escape shortcuts. */
@@ -83,7 +84,7 @@ export function StudioShell(props: IStudioShellProps) {
         style={props.style}
         className={
           props.className ??
-          'grid h-screen w-screen grid-cols-[240px_1fr_360px] grid-rows-[44px_1fr] overflow-hidden bg-background text-foreground'
+          'grid h-screen w-screen grid-cols-[264px_1fr_320px] grid-rows-[48px_1fr] overflow-hidden bg-background text-foreground'
         }
       >
         {props.children}

@@ -39,7 +39,8 @@ export default definePart({
     units: 'array',
     status: 'string'
   },
-  events: ['save', 'open']
+  events: ['save', 'open'],
+  eventPayloads: { save: 'studio-action', open: 'studio-action' }
 })
 
 /** Multi-kind unit configuration editor saving through `/__part/edit`. */

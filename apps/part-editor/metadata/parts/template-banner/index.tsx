@@ -21,7 +21,8 @@ export default definePart({
     hintLabel: 'string',
     backLabel: 'string'
   },
-  events: ['selectNode']
+  events: ['selectNode'],
+  eventPayloads: { selectNode: 'studio-action' }
 })
 
 /** Banner indicating active column template editing with quick navigation back to the owning table. */

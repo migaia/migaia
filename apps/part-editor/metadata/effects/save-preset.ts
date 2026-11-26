@@ -2,7 +2,8 @@
  * Updates the active preset draft, previews generated files via `POST /__part/presets/preview`, and
  * persists edited presets to disk via `POST /__part/presets/:id`.
  */
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { renderPresetFilesClient } from '../helpers/preset-ops.ts'
 import type { IPresetsState } from '../stores/presets.ts'
 import type { IPresetRenderedFile, IPresetSpec } from '../types-ext.ts'
@@ -10,11 +11,13 @@ import type { IPresetRenderedFile, IPresetSpec } from '../types-ext.ts'
 export default defineEffect({
   run: 'savePreset',
   writes: ['presets'],
-  resources: ['dev-server']
+  resources: ['dev-server'],
+  input: 'studio-action',
+  result: 'studio-result'
 })
 
 /** Applies a preset edit (live preview or disk save) and refreshes rendered preview files. */
-export async function savePreset(ctx: IEffectContext): Promise<void> {
+export async function savePreset(ctx: IProjectEffectContext<'save-preset'>): Promise<void> {
   /** Incoming edit payload (`{ preset, save? }` or empty to save current draft). */
   const detail = ctx.detail as
     | { readonly preset?: IPresetSpec; readonly save?: boolean }
@@ -28,7 +31,7 @@ export async function savePreset(ctx: IEffectContext): Promise<void> {
   /** Immediate optimistic client-rendered preview files. */
   const clientFiles = renderPresetFilesClient(spec)
 
-  ctx.stores.presets.update((p: IPresetsState) => ({
+  ctx.stores.presets.update((p) => ({
     ...p,
     draft: spec,
     files: clientFiles,
@@ -51,7 +54,7 @@ export async function savePreset(ctx: IEffectContext): Promise<void> {
   const nextActiveFile = nextFiles.some((f) => f.path === current.activeFile)
     ? current.activeFile
     : (nextFiles[0]?.path ?? '')
-  ctx.stores.presets.update((p: IPresetsState) => ({
+  ctx.stores.presets.update((p) => ({
     ...p,
     draft: spec,
     files: nextFiles,

@@ -19,7 +19,8 @@ export default definePart({
   props: {
     view: 'object'
   },
-  events: ['action']
+  events: ['action'],
+  eventPayloads: { action: 'studio-action' }
 })
 
 /**

@@ -9,7 +9,12 @@ import { App } from '../generated/app.tsx'
 /** Mount container element rendered by the editor HTML shell. */
 const container = document.getElementById('app')
 if (container !== null) {
-  /** Base path matching either standalone `EditorServer` (`/`) or mounted `/studio`. */
-  const basepath = window.location.pathname.startsWith('/studio') ? '/studio' : '/'
+  /** Base path matching standalone `/`, `/studio`, or scoped `/t/:tenant/w/:workspace/p/:project/e`. */
+  const path = window.location.pathname
+  const basepath = path.startsWith('/studio')
+    ? '/studio'
+    : path.startsWith('/t/') && path.endsWith('/e')
+      ? path
+      : '/'
   createRoot(container).render(<App basepath={basepath} />)
 }

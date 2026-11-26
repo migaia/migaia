@@ -37,7 +37,8 @@ export default definePart({
     effects: 'array',
     fieldOptions: 'array'
   },
-  events: ['patch']
+  events: ['patch'],
+  eventPayloads: { patch: 'studio-action' }
 })
 
 /** Fine-grained editor row for one step of an event chain. */

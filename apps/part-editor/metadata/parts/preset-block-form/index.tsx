@@ -24,7 +24,8 @@ export default definePart({
   props: {
     preset: 'object'
   },
-  events: ['change']
+  events: ['change'],
+  eventPayloads: { change: 'studio-action' }
 })
 
 /** Form listing all 9 versioned preset blocks with per-block live editing and save trigger. */

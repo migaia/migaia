@@ -475,12 +475,12 @@ describe('apps/part-editor real-Chromium acceptance', () => {
     await page.getByLabel(/Select|选择模式/).click()
     await accordionBtn.click()
     expect(await accordionBtn.getAttribute('data-open')).toBe('true')
-    /** Trigger a prop edit via `/__poc/page/home` to fire immediate codegen + Vite HMR. */
+    /** Trigger a prop edit via `/__part/page/home` to fire immediate codegen + Vite HMR. */
     const updatedPage = JSON.parse(readFileSync(seeded.homePagePath, 'utf8')) as {
       root: { children: { props: { heading: string } }[] }
     }
     updatedPage.root.children[0]!.props.heading = 'Updated via HMR'
-    const saveRes = await fetch(`${viteUrl}/__poc/page/home?project=acme%2Fdemo-app`, {
+    const saveRes = await fetch(`${viteUrl}/__part/page/home?project=acme%2Fdemo-app`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(updatedPage)
@@ -492,6 +492,10 @@ describe('apps/part-editor real-Chromium acceptance', () => {
       .waitFor({ state: 'visible', timeout: 10000 })
     const survived = await accordionBtn.getAttribute('data-open')
     console.log('HMR_LOCAL_STATE_SURVIVED=' + String(survived))
-    expect(['true', 'false']).toContain(survived)
+    /**
+     * With React Fast Refresh wired into `partCodegen` dev path, local component state survives
+     * HMR.
+     */
+    expect(survived).toBe('true')
   }, 45000)
 })

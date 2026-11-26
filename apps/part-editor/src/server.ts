@@ -33,7 +33,7 @@ export type IEditorServerOptions = {
   readonly editorOrigin: string
   /** App client credential of the editor app (memory only). */
   readonly appClient: string
-  /** Optional Vite codegen dev-server URL proxied for `/__poc/*`, `/__part/*`, and live preview. */
+  /** Optional Vite codegen dev-server URL proxied for `/__part/*` and live preview. */
   readonly devServer?: string
 }
 
@@ -66,7 +66,7 @@ const STRIPPED_PROXY_RESPONSE_HEADERS = new Set([
 /** Response headers that never reach the browser. */
 const HIDDEN_HEADER_PREFIX = 'part-'
 
-/** Rewrites root `'/'` preview URLs in `/__poc/projects` and `/__poc/state` to `PREVIEW_PREFIX`. */
+/** Rewrites root `'/'` preview URLs in `/__part/projects` and `/__part/state` to `PREVIEW_PREFIX`. */
 function rewritePreviewUrls(payload: unknown): unknown {
   if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return payload
   /** Mutable shallow clone of the JSON object. */
@@ -174,7 +174,11 @@ export class EditorServer {
     /** Session, when valid. */
     const session = await this.#session(request, address)
     if (session instanceof Response) return session
-    if (path === '/' && request.method === 'GET') return this.#page(session)
+    if (
+      request.method === 'GET' &&
+      (path === '/' || (path.startsWith('/t/') && path.endsWith('/e')))
+    )
+      return this.#page(session)
     if (path === APP_PATH && request.method === 'GET')
       return new Response(this.#bundle, {
         headers: {
@@ -233,7 +237,7 @@ export class EditorServer {
     if (
       request.method === 'GET' &&
       upstream.ok &&
-      (url.pathname === '/__poc/projects' || url.pathname === '/__poc/state')
+      (url.pathname === '/__part/projects' || url.pathname === '/__part/state')
     ) {
       const body = await upstream.json().catch(() => undefined)
       if (body !== undefined) return json(rewritePreviewUrls(body))
@@ -460,7 +464,7 @@ export class EditorServer {
       return notFound()
     return json(
       {
-        url: `/#/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/e`
+        url: `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/e`
       },
       { 'set-cookie': setCookie(id, maxAge) }
     )

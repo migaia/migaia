@@ -26,7 +26,7 @@ export function computeToolbarView(stores: {
   const { draft, project, ui } = stores
   /** Active project id (`<org>/<name>`). */
   const projectId = project.projectId
-  /** Known projects discovered from `/__poc/projects` or `/__poc/state`. */
+  /** Known projects discovered from `/__part/projects` or `/__part/state`. */
   const knownProjects = project.projects.length > 0 ? project.projects : (project.state?.projects ?? [])
   /** Summary descriptor for the active opened project. */
   const activeProject = knownProjects.find((p) => p.id === projectId)

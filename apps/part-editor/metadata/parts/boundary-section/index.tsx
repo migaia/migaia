@@ -63,7 +63,8 @@ export default definePart({
     fallbackTextLabel: 'string',
     resetOnLabel: 'string'
   },
-  events: ['patch']
+  events: ['patch'],
+  eventPayloads: { patch: 'studio-action' }
 })
 
 /** Inspector section editing the selected node's declarative `boundary` layer. */

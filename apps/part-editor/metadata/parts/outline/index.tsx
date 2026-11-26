@@ -11,7 +11,8 @@ export default definePart({
   library: 'studio',
   component: 'StudioOutline',
   props: { page: 'object', units: 'array', selected: 'string', hovered: 'string', dragPart: 'string' },
-  events: ['select', 'hover', 'dropPart']
+  events: ['select', 'hover', 'dropPart'],
+  eventPayloads: { select: 'studio-action', hover: 'studio-action', dropPart: 'studio-action' }
 })
 
 /** Page node tree outline with bidirectional highlight and drag-drop insertion. */

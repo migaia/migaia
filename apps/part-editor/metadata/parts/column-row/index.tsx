@@ -43,7 +43,8 @@ export default definePart({
   library: 'studio',
   component: 'StudioColumnRow',
   props: { item: 'object' },
-  events: ['patch', 'selectNode']
+  events: ['patch', 'selectNode'],
+  eventPayloads: { patch: 'studio-action', selectNode: 'studio-action' }
 })
 
 /** Fine-grained editor card for one DataTable column definition. */

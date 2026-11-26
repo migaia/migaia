@@ -2,7 +2,8 @@
  * Executes node structure operations (Move Up/Down, Duplicate, Wrap in Fragment, Multi-Select batch ops)
  * via the shared `POST /__part/edit` command endpoint with automatic fallback to `dev-server.writePage`.
  */
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyBatchNodes, applyCopyNode, applyMoveNode, applyWrapFragment } from '../helpers/structure-ops.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -77,11 +78,13 @@ function applyLocalFallback(
 export default defineEffect({
   run: 'structureOp',
   writes: ['draft', 'project', 'ui'],
-  resources: ['dev-server']
+  resources: ['dev-server'],
+  input: 'studio-action',
+  result: 'studio-result'
 })
 
 /** Executes a structure toolbar action through `/__part/edit` (falling back to `writePage`) and refreshes Studio state. */
-export async function structureOp(ctx: IEffectContext): Promise<void> {
+export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): Promise<void> {
   /** Incoming toolbar action payload. */
   const action = ctx.detail as IStructureAction | undefined
   if (!action) return
@@ -91,7 +94,7 @@ export async function structureOp(ctx: IEffectContext): Promise<void> {
   const project = ctx.stores.project.get() as IProjectState
 
   if (action.op === 'toggle-multi-select') {
-    ctx.stores.draft.update((d: IDraftState) => {
+    ctx.stores.draft.update((d) => {
       const nextMode = !d.multiSelectMode
       const seedIds = nextMode && d.selected ? [d.selected] : []
       return { ...d, multiSelectMode: nextMode, selectedIds: seedIds }
@@ -101,7 +104,7 @@ export async function structureOp(ctx: IEffectContext): Promise<void> {
   if (action.op === 'toggle-node-select') {
     const exists = draft.selectedIds.includes(action.nodeId)
     const nextIds = exists ? draft.selectedIds.filter((id) => id !== action.nodeId) : [...draft.selectedIds, action.nodeId]
-    ctx.stores.draft.update((d: IDraftState) => ({ ...d, selectedIds: nextIds }))
+    ctx.stores.draft.update((d) => ({ ...d, selectedIds: nextIds }))
     return
   }
 
@@ -113,10 +116,10 @@ export async function structureOp(ctx: IEffectContext): Promise<void> {
   /** Command request targeting `POST /__part/edit`. */
   const editReq = buildEditRequest(draft.page.id, draft.selected, draft.selectedIds, action)
 
-  ctx.stores.ui.update((u: IUiState) => ({
+  ctx.stores.ui.update((u) => ({
     ...u,
     pendingWriteAt: performance.now(),
-    writeStatus: { phase: 'writing', lastWriteMs: u.writeStatus.lastWriteMs, paintMs: undefined }
+    writeStatus: { phase: 'writing', lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs, paintMs: undefined }
   }))
 
   /** True once `/__part/edit` persisted the mutation cleanly. */
@@ -146,7 +149,7 @@ export async function structureOp(ctx: IEffectContext): Promise<void> {
       immediate: true
     })) as IWritePageResult
     if (!writeRes.ok) {
-      ctx.stores.ui.update((u: IUiState) => ({ ...u, writeStatus: { phase: 'error', error: writeRes.error } }))
+      ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'error', error: writeRes.error } }))
       return
     }
   }
@@ -159,14 +162,14 @@ export async function structureOp(ctx: IEffectContext): Promise<void> {
     nodeId: focusNodeId
   })) as { readonly metadata?: unknown; readonly code: string }
 
-  ctx.stores.draft.update((d: IDraftState) => ({
+  ctx.stores.draft.update((d) => ({
     ...d,
-    past: [...d.past, prevPage],
+    past: [...(d as unknown as IDraftState).past, prevPage],
     future: [],
     page: refreshedPage,
     selected: focusNodeId,
     selectedIds: nextSelectedIds
   }))
-  ctx.stores.project.update((s: IProjectState) => ({ ...s, state: nextState, codeData }))
-  ctx.stores.ui.update((u: IUiState) => ({ ...u, writeStatus: { phase: 'saved', lastWriteMs: u.writeStatus.lastWriteMs } }))
+  ctx.stores.project.update((s) => ({ ...s, state: nextState, codeData }))
+  ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'saved', lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs } }))
 }

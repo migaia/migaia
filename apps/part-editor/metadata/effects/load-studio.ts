@@ -72,7 +72,9 @@ async function loadTicketSession(): Promise<{
 export default defineEffect({
   run: 'loadStudio',
   writes: ['draft', 'project', 'ui'],
-  resources: ['dev-server']
+  resources: ['dev-server'],
+  input: 'studio-void',
+  result: 'studio-void'
 })
 
 /** Initializes theme/locale, discovered projects, active project state, selection, and Code snippet. */
@@ -91,7 +93,7 @@ export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Pro
     locale: initialLocale
   }))
 
-  /** Discovered projects list from `GET /__poc/projects`, or `undefined` when no dev server runs. */
+  /** Discovered projects list from `GET /__part/projects`, or `undefined` when no dev server runs. */
   let listing: IProjectsResponse | undefined
   try {
     listing = (await ctx.resources['dev-server'].listProjects()) as IProjectsResponse

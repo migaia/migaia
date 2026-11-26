@@ -82,7 +82,7 @@ export type INode = {
 /** One page draft. */
 export type IPage = { id: string; path?: string; onMount?: string; root: INode }
 
-/** One unit from `/__poc/state`. */
+/** One unit from `/__part/state`. */
 export type IUnit = {
   readonly kind: string
   readonly id: string
@@ -95,7 +95,7 @@ export type IUnit = {
 /** One relationship graph edge. */
 export type IEdge = { readonly from: string; readonly to: string; readonly type: string; readonly label?: string }
 
-/** One project summary returned by `/__poc/projects` and `/__poc/state`. */
+/** One project summary returned by `/__part/projects` and `/__part/state`. */
 export type IProjectSummary = {
   readonly id: string
   readonly org: string
@@ -105,13 +105,13 @@ export type IProjectSummary = {
   readonly previewUrl: string
 }
 
-/** Response payload of `GET /__poc/projects`. */
+/** Response payload of `GET /__part/projects`. */
 export type IProjectsResponse = {
   readonly projects: readonly IProjectSummary[]
   readonly defaultProject: string
 }
 
-/** Full state snapshot returned by `/__poc/state`. */
+/** Full state snapshot returned by `/__part/state`. */
 export type IState = {
   readonly project?: string
   readonly previewUrl?: string

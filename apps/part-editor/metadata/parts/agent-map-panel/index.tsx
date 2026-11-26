@@ -36,7 +36,8 @@ export default definePart({
     activityTitle: 'string',
     emptyLabel: 'string'
   },
-  events: ['pointAgent', 'clearFocus', 'agentEvent']
+  events: ['pointAgent', 'clearFocus', 'agentEvent'],
+  eventPayloads: { pointAgent: 'studio-action', clearFocus: 'studio-action', agentEvent: 'studio-action' }
 })
 
 /** Minimal Vite HMR client handle exposed on `import.meta.hot`. */

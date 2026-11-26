@@ -34,7 +34,8 @@ export default definePart({
   library: 'studio',
   component: 'StudioEventChainRow',
   props: { item: 'object' },
-  events: ['patch']
+  events: ['patch'],
+  eventPayloads: { patch: 'studio-action' }
 })
 
 /** Fine-grained event chain editor card preserving `data-testid="chain-<event>"`. */
@@ -48,14 +49,15 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
   const firstField = fieldOptions[0]
 
   return (
-    <div {...(props.attrs as object)} style={props.style} data-testid={`chain-${item.event}`} className="flex flex-col gap-1.5 rounded-md border border-border bg-card p-2 text-xs">
-      <div className="flex items-center justify-between gap-1">
-        <span className="font-mono font-medium">on:{item.event}</span>
-        <div className="flex gap-1">
-          <Button variant="outline" size="xs" disabled={!firstEffect} onClick={() => firstEffect && emitChain(item.event, appendChainStep(chain, { effect: firstEffect }), props.onPatch)}>+ Effect</Button>
+    <div {...(props.attrs as object)} style={props.style} data-testid={`chain-${item.event}`} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono font-medium text-foreground">on:{item.event}</span>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" className="h-8" disabled={!firstEffect} onClick={() => firstEffect && emitChain(item.event, appendChainStep(chain, { effect: firstEffect }), props.onPatch)}>+ Effect</Button>
           <Button
             variant="outline"
-            size="xs"
+            size="sm"
+            className="h-8"
             disabled={!firstField}
             onClick={() => {
               if (!firstField) return
@@ -66,13 +68,13 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
         </div>
       </div>
       {modifiers.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-2">
           {modifiers.map((m, i) => <ModifierChip key={`m-${i}`} event={item.event} chain={chain} mod={m} index={i} onPatch={props.onPatch} />)}
         </div>
       ) : null}
       {chain.steps.length > 0 ? (
         <Select onValueChange={(v) => emitChain(item.event, addChainModifier(chain, v as 'debounce' | 'throttle' | 'once'), props.onPatch)}>
-          <SelectTrigger size="sm" className="h-6 w-32 text-[10px]"><SelectValue placeholder="+ modifier" /></SelectTrigger>
+          <SelectTrigger size="sm" className="h-8 w-36 text-xs"><SelectValue placeholder="+ modifier" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="debounce" className="text-xs">debounce</SelectItem>
             <SelectItem value="throttle" className="text-xs">throttle</SelectItem>
@@ -80,9 +82,14 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
           </SelectContent>
         </Select>
       ) : null}
-      {chain.steps.map((step, i) => (
-        <StudioEventStepRow key={`s-${i}`} event={item.event} chain={chain} step={step} index={i} effects={item.effects} fieldOptions={fieldOptions} onPatch={props.onPatch} />
-      ))}
+      <div className="grid gap-1.5">
+        {chain.steps.map((step, i) => (
+          <div key={`s-${i}`} className="relative grid grid-cols-[12px_1fr] items-center gap-3">
+            <span className="h-3 w-3 rounded-full border border-primary bg-sidebar" />
+            <StudioEventStepRow event={item.event} chain={chain} step={step} index={i} effects={item.effects} fieldOptions={fieldOptions} onPatch={props.onPatch} />
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

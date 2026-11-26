@@ -20,7 +20,7 @@ export function StudioToolbar(props: { readonly children?: ReactNode } & IRootPr
       style={props.style}
       className={
         props.className ??
-        'col-span-3 flex h-11 items-center gap-2 overflow-hidden border-b border-border bg-background px-3 text-xs'
+        'col-span-3 flex h-12 items-center gap-3 overflow-hidden border-b border-border bg-sidebar px-4 text-xs'
       }
     >
       {props.children}

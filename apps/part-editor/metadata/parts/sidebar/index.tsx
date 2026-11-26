@@ -25,10 +25,10 @@ export function StudioSidebar(props: { readonly side?: 'left' | 'right'; readonl
     <aside
       {...(props.attrs as object)}
       style={props.style}
-      className={`${border} flex min-h-0 min-w-0 flex-col overflow-hidden bg-background ${props.className ?? ''}`}
+      className={`${border} flex min-h-0 min-w-0 flex-col overflow-hidden bg-sidebar ${props.className ?? ''}`}
     >
       <ScrollArea className="h-full w-full min-w-0 [&_[data-slot=scroll-area-viewport]>div]:!block">
-        <div className="flex w-full min-w-0 flex-col gap-3 p-3">{props.children}</div>
+        <div className="flex w-full min-w-0 flex-col gap-5 p-4">{props.children}</div>
       </ScrollArea>
     </aside>
   )

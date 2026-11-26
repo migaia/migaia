@@ -2,7 +2,8 @@
  * Selects a node by id, optionally scrolls it into view in the preview iframe,
  * and loads its metadata + generated React code via `dev-server`.
  */
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 
@@ -26,11 +27,13 @@ function scrollPreviewNode(nodeId: string): void {
 export default defineEffect({
   run: 'selectNode',
   writes: ['draft', 'project'],
-  resources: ['dev-server']
+  resources: ['dev-server'],
+  input: 'studio-action',
+  result: 'studio-result'
 })
 
 /** Selects a node (or clears selection when empty) and fetches its generated code snippet. */
-export async function selectNode(ctx: IEffectContext): Promise<void> {
+export async function selectNode(ctx: IProjectEffectContext<'select-node'>): Promise<void> {
   const detail = ctx.detail as string | { readonly id?: string; readonly scroll?: boolean } | undefined
   /** Normalized node id (empty string clears selection). */
   const id = typeof detail === 'string' ? detail : detail?.id
@@ -46,13 +49,13 @@ export async function selectNode(ctx: IEffectContext): Promise<void> {
       ? before.selectedIds.filter((x) => x !== id)
       : [...before.selectedIds, id]
   }
-  ctx.stores.draft.update((d: IDraftState) => ({ ...d, selected: id || undefined, selectedIds: nextSelectedIds }))
+  ctx.stores.draft.update((d) => ({ ...d, selected: id || undefined, selectedIds: nextSelectedIds }))
   if (id && shouldScroll) scrollPreviewNode(id)
 
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState
   if (!id || !draft.page) {
-    ctx.stores.project.update((s: IProjectState) => ({ ...s, codeData: { metadata: undefined, code: '' } }))
+    ctx.stores.project.update((s) => ({ ...s, codeData: { metadata: undefined, code: '' } }))
     return
   }
   const codeData = (await ctx.resources['dev-server'].getNodeCode({
@@ -60,5 +63,5 @@ export async function selectNode(ctx: IEffectContext): Promise<void> {
     pageId: draft.page.id,
     nodeId: id
   })) as { readonly metadata?: unknown; readonly code: string }
-  ctx.stores.project.update((s: IProjectState) => ({ ...s, codeData }))
+  ctx.stores.project.update((s) => ({ ...s, codeData }))
 }

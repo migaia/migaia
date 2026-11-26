@@ -14,7 +14,8 @@ export default definePart({
   library: 'studio',
   component: 'StudioColumnHeader',
   props: {},
-  events: ['patch']
+  events: ['patch'],
+  eventPayloads: { patch: 'studio-action' }
 })
 
 /** Action row for inferring columns from live preview rows or appending a new column. */

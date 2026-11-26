@@ -12,7 +12,8 @@ export default definePart({
   props: {
     item: 'object'
   },
-  events: ['open']
+  events: ['open'],
+  eventPayloads: { open: 'studio-action' }
 })
 
 /** Pure prop-driven derive summary row. */

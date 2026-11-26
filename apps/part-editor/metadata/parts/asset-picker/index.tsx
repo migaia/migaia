@@ -36,7 +36,8 @@ export default definePart({
     applyLabel: 'string',
     propPlaceholder: 'string'
   },
-  events: ['bindAsset']
+  events: ['bindAsset'],
+  eventPayloads: { bindAsset: 'studio-action' }
 })
 
 /** Renders project assets and binds `{ $asset: '<hash>' }` onto the chosen prop name. */

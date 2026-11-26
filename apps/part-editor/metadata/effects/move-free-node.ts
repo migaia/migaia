@@ -1,7 +1,8 @@
 /**
  * Moves a free-layout child to snapped `x`/`y` coordinates and schedules a debounced write via `dev-server`.
  */
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyMoveFreeNode } from '../helpers/draft-ops.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -11,11 +12,13 @@ import type { IState, IWritePageResult } from '../types.ts'
 export default defineEffect({
   run: 'moveFreeNode',
   writes: ['draft', 'project', 'ui'],
-  resources: ['dev-server']
+  resources: ['dev-server'],
+  input: 'studio-action',
+  result: 'studio-result'
 })
 
 /** Applies free-layout movement to the draft page and persists via debounced `dev-server.writePage`. */
-export async function moveFreeNode(ctx: IEffectContext): Promise<void> {
+export async function moveFreeNode(ctx: IProjectEffectContext<'move-free-node'>): Promise<void> {
   const detail = ctx.detail as { readonly id: string; readonly x: number; readonly y: number } | undefined
   if (!detail) return
   const draft = ctx.stores.draft.get() as IDraftState
@@ -25,11 +28,11 @@ export async function moveFreeNode(ctx: IEffectContext): Promise<void> {
   if (!next) return
 
   const prev = draft.page
-  ctx.stores.draft.update((d: IDraftState) => ({ ...d, past: [...d.past, prev], future: [], page: next }))
-  ctx.stores.ui.update((u: IUiState) => ({
+  ctx.stores.draft.update((d) => ({ ...d, past: [...(d as unknown as IDraftState).past, prev], future: [], page: next }))
+  ctx.stores.ui.update((u) => ({
     ...u,
     pendingWriteAt: performance.now(),
-    writeStatus: { phase: 'writing', lastWriteMs: u.writeStatus.lastWriteMs, paintMs: undefined }
+    writeStatus: { phase: 'writing', lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs, paintMs: undefined }
   }))
 
   const writeRes = (await ctx.resources['dev-server'].writePage({
@@ -39,13 +42,13 @@ export async function moveFreeNode(ctx: IEffectContext): Promise<void> {
   })) as IWritePageResult
   if (writeRes.coalesced) return
 
-  ctx.stores.ui.update((u: IUiState) => ({
+  ctx.stores.ui.update((u) => ({
     ...u,
     writeStatus: {
       phase: writeRes.ok ? 'saved' : 'error',
       error: writeRes.error,
-      lastWriteMs: writeRes.lastWriteMs ?? u.writeStatus.lastWriteMs,
-      paintMs: u.writeStatus.paintMs
+      lastWriteMs: writeRes.lastWriteMs ?? (u as unknown as IUiState).writeStatus.lastWriteMs,
+      paintMs: (u as unknown as IUiState).writeStatus.paintMs
     }
   }))
   if (!writeRes.ok) return
@@ -56,5 +59,5 @@ export async function moveFreeNode(ctx: IEffectContext): Promise<void> {
     pageId: next.id,
     nodeId: detail.id
   })) as { readonly metadata?: unknown; readonly code: string }
-  ctx.stores.project.update((s: IProjectState) => ({ ...s, state: nextState, codeData }))
+  ctx.stores.project.update((s) => ({ ...s, state: nextState, codeData }))
 }

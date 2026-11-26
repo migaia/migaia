@@ -27,7 +27,8 @@ export default definePart({
   props: {
     item: 'object'
   },
-  events: ['save', 'open']
+  events: ['save', 'open'],
+  eventPayloads: { save: 'studio-action', open: 'studio-action' }
 })
 
 /** Pure prop-driven store config editor card. */

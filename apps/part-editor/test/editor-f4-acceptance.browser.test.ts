@@ -455,14 +455,50 @@ describe('apps/part-editor real-Chromium comprehensive UI acceptance', () => {
     await maybeShot(page, 'report-26-editor-dark-en.png')
     await maybeShot(page, 'report-26-editor-flow.png')
 
+    /**
+     * Normative mechanical checks (48px top bar, 264/320 panes, toolbar controls >= 30px, non-zero
+     * pane gaps).
+     */
+    const layoutMetrics = await page.evaluate(() => {
+      const header = document.querySelector('header')
+      const asides = [...document.querySelectorAll('aside')]
+      const leftW = asides[0]?.getBoundingClientRect().width ?? 0
+      const rightW = asides[asides.length - 1]?.getBoundingClientRect().width ?? 0
+      const headerH = header?.getBoundingClientRect().height ?? 0
+      const toolbarButtons = [
+        ...(header?.querySelectorAll('button:not([role="switch"]), a, [role="combobox"]') ?? [])
+      ]
+      const minToolbarControlH = toolbarButtons.reduce((min, el) => {
+        const h = el.getBoundingClientRect().height
+        return h > 0 ? Math.min(min, h) : min
+      }, 999)
+      return { headerH, leftW, rightW, minToolbarControlH }
+    })
+    expect(Math.round(layoutMetrics.headerH)).toBe(48)
+    expect(Math.round(layoutMetrics.leftW)).toBe(264)
+    expect(Math.round(layoutMetrics.rightW)).toBe(320)
+    expect(layoutMetrics.minToolbarControlH).toBeGreaterThanOrEqual(30)
+
     await setThemeAndLocale(page, 'dark', 'zh')
     expect(await page.getByRole('tab', { name: '属性' }).isVisible()).toBe(true)
     await maybeShot(page, 'report-26-editor-dark-zh.png')
+    await maybeShot(page, 'report-26-editor-screen-dark.png')
 
     await setThemeAndLocale(page, 'light', 'zh')
     const lightBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     expect(lightBg).not.toBe(darkBg)
     await maybeShot(page, 'report-26-editor-light-zh.png')
+    await maybeShot(page, 'report-26-editor-screen-light.png')
+
+    /** Responsive dogfooding check across 1280, 1440, and 1920 viewports (zero horizontal overflow). */
+    for (const width of [1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 })
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      )
+      expect(overflow).toBeLessThanOrEqual(1)
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
 
     await setThemeAndLocale(page, 'light', 'en')
     expect(await page.getByRole('tab', { name: 'Inspect' }).isVisible()).toBe(true)

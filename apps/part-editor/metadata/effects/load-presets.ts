@@ -2,7 +2,8 @@
  * Loads local project presets from `GET /__part/presets` (falling back to bundled defaults) when
  * opening `/studio/presets` or switching presets.
  */
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { DEFAULT_ECOMMERCE_PRESET, renderPresetFilesClient } from '../helpers/preset-ops.ts'
 import type { IPresetsState } from '../stores/presets.ts'
 import type { IPresetRenderedFile, IPresetSpec, IPresetSummary } from '../types-ext.ts'
@@ -10,15 +11,17 @@ import type { IPresetRenderedFile, IPresetSpec, IPresetSummary } from '../types-
 export default defineEffect({
   run: 'loadPresets',
   writes: ['presets'],
-  resources: ['dev-server']
+  resources: ['dev-server'],
+  input: 'studio-void',
+  result: 'studio-void'
 })
 
 /** Loads the preset list and populates the active preset draft and live generated file preview. */
-export async function loadPresets(ctx: IEffectContext): Promise<void> {
+export async function loadPresets(ctx: IProjectEffectContext<'load-presets'>): Promise<void> {
   /** Optional explicit preset id requested by the selector. */
   const requestedId =
-    typeof ctx.detail === 'string' && ctx.detail.length > 0 ? ctx.detail : undefined
-  ctx.stores.presets.update((p: IPresetsState) => ({
+    typeof (ctx.detail as unknown) === 'string' && (ctx.detail as unknown as string).length > 0 ? (ctx.detail as unknown as string) : undefined
+  ctx.stores.presets.update((p) => ({
     ...p,
     loading: true,
     status: 'Loading presets…'
@@ -39,7 +42,7 @@ export async function loadPresets(ctx: IEffectContext): Promise<void> {
   const entries = res.presets ?? []
   if (entries.length === 0) {
     const files = renderPresetFilesClient(DEFAULT_ECOMMERCE_PRESET)
-    ctx.stores.presets.update((p: IPresetsState) => ({
+    ctx.stores.presets.update((p) => ({
       ...p,
       loading: false,
       draft: DEFAULT_ECOMMERCE_PRESET,
@@ -70,7 +73,7 @@ export async function loadPresets(ctx: IEffectContext): Promise<void> {
     ? prevActive
     : (files[0]?.path ?? '')
 
-  ctx.stores.presets.update((p: IPresetsState) => ({
+  ctx.stores.presets.update((p) => ({
     ...p,
     presets: summaries,
     activeId: chosen.id,

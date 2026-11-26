@@ -1,7 +1,8 @@
 /**
  * Applies a structured inspector patch to the selected node and persists via `dev-server.writePage`.
  */
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyNodePatch } from '../helpers/draft-ops.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -11,11 +12,13 @@ import type { INodePatch, IState, IWritePageResult } from '../types.ts'
 export default defineEffect({
   run: 'patchNode',
   writes: ['draft', 'project', 'ui'],
-  resources: ['dev-server']
+  resources: ['dev-server'],
+  input: 'studio-action',
+  result: 'studio-result'
 })
 
 /** Applies an inspector patch, writes via debounced/flushed `dev-server`, and syncs state + code. */
-export async function patchNode(ctx: IEffectContext): Promise<void> {
+export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promise<void> {
   const patch = ctx.detail as INodePatch | undefined
   if (!patch) return
   const draft = ctx.stores.draft.get() as IDraftState
@@ -26,11 +29,11 @@ export async function patchNode(ctx: IEffectContext): Promise<void> {
 
   const prev = draft.page
   const selectedId = draft.selected
-  ctx.stores.draft.update((d: IDraftState) => ({ ...d, past: [...d.past, prev], future: [], page: next }))
-  ctx.stores.ui.update((u: IUiState) => ({
+  ctx.stores.draft.update((d) => ({ ...d, past: [...(d as unknown as IDraftState).past, prev], future: [], page: next }))
+  ctx.stores.ui.update((u) => ({
     ...u,
     pendingWriteAt: performance.now(),
-    writeStatus: { phase: 'writing', lastWriteMs: u.writeStatus.lastWriteMs, paintMs: undefined }
+    writeStatus: { phase: 'writing', lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs, paintMs: undefined }
   }))
 
   const result = (await ctx.resources['dev-server'].writePage({
@@ -40,13 +43,13 @@ export async function patchNode(ctx: IEffectContext): Promise<void> {
   })) as IWritePageResult
   if (result.coalesced) return
 
-  ctx.stores.ui.update((u: IUiState) => ({
+  ctx.stores.ui.update((u) => ({
     ...u,
     writeStatus: {
       phase: result.ok ? 'saved' : 'error',
       error: result.error,
-      lastWriteMs: result.lastWriteMs ?? u.writeStatus.lastWriteMs,
-      paintMs: u.writeStatus.paintMs
+      lastWriteMs: result.lastWriteMs ?? (u as unknown as IUiState).writeStatus.lastWriteMs,
+      paintMs: (u as unknown as IUiState).writeStatus.paintMs
     }
   }))
   if (!result.ok) return
@@ -57,5 +60,5 @@ export async function patchNode(ctx: IEffectContext): Promise<void> {
     pageId: next.id,
     nodeId: selectedId
   })) as { readonly metadata?: unknown; readonly code: string }
-  ctx.stores.project.update((s: IProjectState) => ({ ...s, state: nextState, codeData }))
+  ctx.stores.project.update((s) => ({ ...s, state: nextState, codeData }))
 }

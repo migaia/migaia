@@ -17,7 +17,8 @@ export default definePart({
   library: 'studio',
   component: 'StudioFreeBoxRow',
   props: { box: 'object' },
-  events: ['patch']
+  events: ['patch'],
+  eventPayloads: { patch: 'studio-action' }
 })
 
 /** 4-column numeric placement row for free-layout node geometry. */

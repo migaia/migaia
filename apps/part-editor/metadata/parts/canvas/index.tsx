@@ -38,11 +38,10 @@ function isSelfDocumentUrl(src: string | undefined): boolean {
   }
 }
 
-/** Static 8px snap grid + 24px baseline background style. */
+/** Normative 8px dot-grid canvas background matching the 天枢 editor reference. */
 const GRID_STYLE = {
-  backgroundImage:
-    'linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(59,130,246,0.09) 1px, transparent 1px)',
-  backgroundSize: `${GRID}px ${GRID}px, ${GRID}px ${GRID}px, 100% ${BASELINE}px`
+  backgroundImage: 'radial-gradient(circle, var(--border) 1px, transparent 1.2px)',
+  backgroundSize: `${GRID}px ${GRID}px`
 } as const
 
 export default definePart({
@@ -60,7 +59,8 @@ export default definePart({
     units: 'array',
     overlay: 'object'
   },
-  events: ['select', 'hover', 'dropPart', 'moveFree', 'paint']
+  events: ['select', 'hover', 'dropPart', 'moveFree', 'paint'],
+  eventPayloads: { select: 'studio-action', hover: 'studio-action', dropPart: 'studio-action', moveFree: 'studio-action', paint: 'studio-action' }
 })
 
 /** Thin preview canvas delegating all overlay measurement and interaction logic to `hooks/canvas-overlay.ts`. */
@@ -111,18 +111,18 @@ export function StudioCanvas(props: IStudioCanvasProps) {
       )}
       {props.showGrid ? <div className="pointer-events-none absolute inset-0" style={GRID_STYLE} /> : null}
       {highlights.hovered ? (
-        <OverlayBox highlightKind="hover" box={highlights.hovered.box} label={`${highlights.hovered.id} · ${highlights.hovered.part}`} frameClass="z-20 border border-dashed border-sky-500/80 bg-sky-500/5" tagClass="bg-sky-600" />
+        <OverlayBox highlightKind="hover" box={highlights.hovered.box} label={`${highlights.hovered.id} · ${highlights.hovered.part}`} frameClass="z-20 border border-dashed border-primary/70 bg-primary/5" tagClass="bg-card text-foreground border border-border" />
       ) : null}
       {highlights.selected ? (
-        <OverlayBox highlightKind="select" box={highlights.selected.box} label={`${highlights.selected.id} · ${highlights.selected.part}`} frameClass="z-20 border-2 border-blue-600 bg-blue-500/5" tagClass="bg-blue-600" />
+        <OverlayBox highlightKind="select" box={highlights.selected.box} label={`${highlights.selected.id} · ${highlights.selected.part}`} frameClass="z-20 border-[1.5px] border-primary bg-primary/5" tagClass="bg-primary text-primary-foreground" />
       ) : null}
       {dropHint ? (
-        <OverlayBox box={dropHint.box} label={dropHint.label} frameClass="z-30 border-2 border-dashed border-emerald-500 bg-emerald-500/10" tagClass="bg-emerald-600" />
+        <OverlayBox box={dropHint.box} label={dropHint.label} frameClass="z-30 border-2 border-dashed border-primary bg-primary/10" tagClass="bg-primary text-primary-foreground" />
       ) : null}
       {guides.map((g, idx) => (
         <div
           key={`g-${g.axis}-${idx}`}
-          className={g.axis === 'x' ? 'pointer-events-none absolute top-0 bottom-0 z-30 w-px bg-rose-500' : 'pointer-events-none absolute right-0 left-0 z-30 h-px bg-rose-500'}
+          className={g.axis === 'x' ? 'pointer-events-none absolute top-0 bottom-0 z-30 w-px bg-primary/70' : 'pointer-events-none absolute right-0 left-0 z-30 h-px bg-primary/70'}
           style={g.axis === 'x' ? { left: g.at } : { top: g.at }}
         />
       ))}

@@ -1,6 +1,6 @@
 /**
  * Data tab projection: lists stores (with persist/scope metadata),
- * resource operations (data sources), and derives from `/__poc/state`.
+ * resource operations (data sources), and derives from `/__part/state`.
  */
 import { defineDerive } from '@migaia/part-host'
 import type { IDeriveItem, ISourceItem, IState, IStoreCardItem } from '../types.ts'

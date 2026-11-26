@@ -57,7 +57,8 @@ export default definePart({
     cellProps: 'object',
     cellParts: 'array'
   },
-  events: ['patch']
+  events: ['patch'],
+  eventPayloads: { patch: 'studio-action' }
 })
 
 /** Cell-part Select and validated `cellProps` JSON input for a `custom` DataTable column. */

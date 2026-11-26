@@ -1,7 +1,8 @@
 /**
  * Re-applies the next history entry to the active page draft and flushes via `dev-server.writePage`.
  */
-import { defineEffect, type IEffectContext } from '@migaia/part-host'
+import { defineEffect } from '@migaia/part-host'
+import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -10,26 +11,28 @@ import type { IState, IWritePageResult } from '../types.ts'
 export default defineEffect({
   run: 'redoDraft',
   writes: ['draft', 'project', 'ui'],
-  resources: ['dev-server']
+  resources: ['dev-server'],
+  input: 'studio-void',
+  result: 'studio-void'
 })
 
 /** Pops the redo stack, flushes the next page immediately, and refreshes state + code. */
-export async function redoDraft(ctx: IEffectContext): Promise<void> {
+export async function redoDraft(ctx: IProjectEffectContext<'redo'>): Promise<void> {
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState
   if (draft.future.length === 0 || !draft.page) return
   const next = draft.future[0]
 
-  ctx.stores.draft.update((d: IDraftState) => ({
+  ctx.stores.draft.update((d) => ({
     ...d,
-    past: d.page ? [...d.past, d.page] : d.past,
+    past: (d as unknown as IDraftState).page ? [...(d as unknown as IDraftState).past, (d as unknown as IDraftState).page] : (d as unknown as IDraftState).past,
     page: next,
-    future: d.future.slice(1)
+    future: (d as unknown as IDraftState).future.slice(1)
   }))
-  ctx.stores.ui.update((u: IUiState) => ({
+  ctx.stores.ui.update((u) => ({
     ...u,
     pendingWriteAt: performance.now(),
-    writeStatus: { phase: 'writing', lastWriteMs: u.writeStatus.lastWriteMs, paintMs: undefined }
+    writeStatus: { phase: 'writing', lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs, paintMs: undefined }
   }))
 
   const writeRes = (await ctx.resources['dev-server'].writePage({
@@ -39,13 +42,13 @@ export async function redoDraft(ctx: IEffectContext): Promise<void> {
   })) as IWritePageResult
   if (writeRes.coalesced) return
 
-  ctx.stores.ui.update((u: IUiState) => ({
+  ctx.stores.ui.update((u) => ({
     ...u,
     writeStatus: {
       phase: writeRes.ok ? 'saved' : 'error',
       error: writeRes.error,
-      lastWriteMs: writeRes.lastWriteMs ?? u.writeStatus.lastWriteMs,
-      paintMs: u.writeStatus.paintMs
+      lastWriteMs: writeRes.lastWriteMs ?? (u as unknown as IUiState).writeStatus.lastWriteMs,
+      paintMs: (u as unknown as IUiState).writeStatus.paintMs
     }
   }))
   if (!writeRes.ok) return
@@ -58,8 +61,8 @@ export async function redoDraft(ctx: IEffectContext): Promise<void> {
       pageId: next.id,
       nodeId: selectedId
     })) as { readonly metadata?: unknown; readonly code: string }
-    ctx.stores.project.update((s: IProjectState) => ({ ...s, state: nextState, codeData }))
+    ctx.stores.project.update((s) => ({ ...s, state: nextState, codeData }))
   } else {
-    ctx.stores.project.update((s: IProjectState) => ({ ...s, state: nextState }))
+    ctx.stores.project.update((s) => ({ ...s, state: nextState }))
   }
 }

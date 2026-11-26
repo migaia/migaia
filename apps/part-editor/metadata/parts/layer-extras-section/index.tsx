@@ -29,7 +29,8 @@ export default definePart({
   library: 'studio',
   component: 'StudioLayerExtrasSection',
   props: { extras: 'object' },
-  events: ['patch']
+  events: ['patch'],
+  eventPayloads: { patch: 'studio-action' }
 })
 
 /** Inspector section editing `motion`, `hooks`, `form`, `when`, `template`, and chain `when`. */

@@ -13,7 +13,8 @@ export default definePart({
     isCell: 'boolean',
     badge: 'string'
   },
-  events: ['dragStart', 'dragEnd']
+  events: ['dragStart', 'dragEnd'],
+  eventPayloads: { dragStart: 'studio-action', dragEnd: 'studio-action' }
 })
 
 /** Draggable canvas part chip or non-droppable cell part chip. */

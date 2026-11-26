@@ -27,7 +27,8 @@ export default definePart({
   library: 'studio',
   component: 'StudioPropFieldRow',
   props: { item: 'object' },
-  events: ['patch']
+  events: ['patch'],
+  eventPayloads: { patch: 'studio-action' }
 })
 
 /** Fine-grained inspector row for editing one part prop or binding it to store/derive/context/resource. */

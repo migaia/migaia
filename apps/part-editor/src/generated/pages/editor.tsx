@@ -125,12 +125,12 @@ const Node_target_switch = memo(function Node_target_switch() {
   }, [])
   return (
     <Part_shadcn_select
-      size={'sm'}
+      size={'default'}
       placeholder={t('studio:openProjectPlaceholder')}
       value={value}
       options={options}
       attrs={ATTRS_target_switch}
-      className={'h-7 w-44 text-xs'}
+      className={'h-8 w-44 text-xs'}
       onChange={onChange}
     />
   )
@@ -223,7 +223,7 @@ const Node_undo_btn = memo(function Node_undo_btn() {
     <Part_shadcn_button
       label={t('studio:undo')}
       variant={'outline'}
-      size={'xs'}
+      size={'default'}
       disabled={disabled}
       onPress={onPress}
     />
@@ -256,7 +256,7 @@ const Node_redo_btn = memo(function Node_redo_btn() {
     <Part_shadcn_button
       label={t('studio:redo')}
       variant={'outline'}
-      size={'xs'}
+      size={'default'}
       disabled={disabled}
       onPress={onPress}
     />
@@ -288,7 +288,7 @@ const Node_reload_btn = memo(function Node_reload_btn() {
     <Part_shadcn_button
       label={t('studio:reload')}
       variant={'outline'}
-      size={'xs'}
+      size={'default'}
       onPress={onPress}
     />
   )
@@ -299,7 +299,12 @@ const Node_open_app_btn = memo(function Node_open_app_btn() {
   const t = useT(i18n)
   const href = (useDerive_toolbar_view() as any)?.['openUrl']
   return (
-    <Part_shadcn_button label={t('studio:openApp')} variant={'ghost'} size={'xs'} href={href} />
+    <Part_shadcn_button
+      label={t('studio:openApp')}
+      variant={'default'}
+      size={'default'}
+      href={href}
+    />
   )
 })
 
@@ -312,7 +317,7 @@ const Node_nav_presets_link = memo(function Node_nav_presets_link() {
       label={t('studio:presetsNav')}
       testId={'nav-studio-presets'}
       className={
-        'inline-flex h-6 shrink-0 items-center rounded border border-border px-2 text-[11px] font-medium hover:bg-accent'
+        'inline-flex h-8 shrink-0 items-center rounded-md border border-border px-3 text-xs font-medium hover:bg-accent'
       }
     />
   )
@@ -343,11 +348,11 @@ const Node_theme_select = memo(function Node_theme_select() {
   }, [])
   return (
     <Part_shadcn_select
-      size={'sm'}
+      size={'default'}
       value={value}
       options={options}
       attrs={ATTRS_theme_select}
-      className={'h-7 w-24 text-xs'}
+      className={'h-8 w-24 text-xs'}
       onChange={onChange}
     />
   )
@@ -382,11 +387,11 @@ const Node_locale_select = memo(function Node_locale_select() {
   }, [])
   return (
     <Part_shadcn_select
-      size={'sm'}
+      size={'default'}
       options={PROP_locale_select_options}
       value={value}
       attrs={ATTRS_locale_select}
-      className={'h-7 w-16 text-xs'}
+      className={'h-8 w-16 text-xs'}
       onChange={onChange}
     />
   )

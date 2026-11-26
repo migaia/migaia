@@ -49,7 +49,9 @@ function splitKey(key: string): { readonly kind: string; readonly id: string } |
 
 export default defineEffect({
   run: 'handleGraphMapAction',
-  writes: ['draft', 'ui']
+  writes: ['draft', 'ui'],
+  input: 'studio-action',
+  result: 'studio-void'
 })
 
 /** Executes one graph-map interaction or agent-channel update. */

@@ -14,7 +14,8 @@ export default definePart({
     item: 'object',
     tick: 'number'
   },
-  events: ['open']
+  events: ['open'],
+  eventPayloads: { open: 'studio-action' }
 })
 
 /** Pure prop-driven resource data-source row. */

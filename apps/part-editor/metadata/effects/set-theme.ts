@@ -27,13 +27,15 @@ export function applyThemeToDocument(resolved: 'dark' | 'light'): void {
 
 export default defineEffect({
   run: 'setTheme',
-  writes: ['ui']
+  writes: ['ui'],
+  input: 'studio-action',
+  result: 'studio-void'
 })
 
 /** Updates `ui.themeMode`, `ui.resolvedTheme`, DOM theme attributes, and `localStorage`. */
 export function setTheme(ctx: IProjectEffectContext<'set-theme'>): void {
   /** Requested theme mode from select event detail. */
-  const raw = ctx.detail
+  const raw: unknown = ctx.detail
   const mode: IStudioThemeMode =
     raw === 'dark' || raw === 'light' || raw === 'system' ? raw : 'system'
   /** Effective dark/light polarity. */

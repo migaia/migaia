@@ -171,7 +171,7 @@
       "path": "effects/remove-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/remove-node.ts",
-        "line": 18,
+        "line": 21,
         "column": 8
       },
       "origin": "project",
@@ -184,7 +184,7 @@
       "path": "effects/select-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/select-node.ts",
-        "line": 33,
+        "line": 36,
         "column": 8
       },
       "origin": "project",
@@ -197,7 +197,7 @@
       "path": "effects/hover-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/hover-node.ts",
-        "line": 13,
+        "line": 16,
         "column": 8
       },
       "origin": "project",
@@ -210,7 +210,7 @@
       "path": "effects/set-theme.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/set-theme.ts",
-        "line": 34,
+        "line": 36,
         "column": 8
       },
       "origin": "project",
@@ -223,7 +223,7 @@
       "path": "effects/set-graph-query.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/set-graph-query.ts",
-        "line": 13,
+        "line": 16,
         "column": 8
       },
       "origin": "project",
@@ -236,7 +236,7 @@
       "path": "effects/save-preset.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/save-preset.ts",
-        "line": 17,
+        "line": 20,
         "column": 8
       },
       "origin": "project",
@@ -249,7 +249,7 @@
       "path": "effects/switch-target.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/switch-target.ts",
-        "line": 17,
+        "line": 20,
         "column": 8
       },
       "origin": "project",
@@ -262,7 +262,7 @@
       "path": "effects/redo.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/redo.ts",
-        "line": 17,
+        "line": 20,
         "column": 8
       },
       "origin": "project",
@@ -275,7 +275,7 @@
       "path": "effects/undo.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/undo.ts",
-        "line": 17,
+        "line": 20,
         "column": 8
       },
       "origin": "project",
@@ -288,7 +288,7 @@
       "path": "effects/patch-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/patch-node.ts",
-        "line": 18,
+        "line": 21,
         "column": 8
       },
       "origin": "project",
@@ -301,7 +301,7 @@
       "path": "effects/set-locale.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/set-locale.ts",
-        "line": 16,
+        "line": 18,
         "column": 8
       },
       "origin": "project",
@@ -314,7 +314,7 @@
       "path": "effects/graph-map-action.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/graph-map-action.ts",
-        "line": 56,
+        "line": 58,
         "column": 8
       },
       "origin": "project",
@@ -327,7 +327,7 @@
       "path": "effects/load-studio.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/load-studio.ts",
-        "line": 79,
+        "line": 81,
         "column": 8
       },
       "origin": "project",
@@ -340,7 +340,7 @@
       "path": "effects/insert-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/insert-node.ts",
-        "line": 19,
+        "line": 22,
         "column": 8
       },
       "origin": "project",
@@ -353,7 +353,7 @@
       "path": "effects/record-paint.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/record-paint.ts",
-        "line": 13,
+        "line": 16,
         "column": 8
       },
       "origin": "project",
@@ -366,7 +366,7 @@
       "path": "effects/structure-op.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/structure-op.ts",
-        "line": 84,
+        "line": 87,
         "column": 8
       },
       "origin": "project",
@@ -379,7 +379,7 @@
       "path": "effects/save-store.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/save-store.ts",
-        "line": 15,
+        "line": 18,
         "column": 8
       },
       "origin": "project",
@@ -392,7 +392,7 @@
       "path": "effects/open-source.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/open-source.ts",
-        "line": 14,
+        "line": 17,
         "column": 8
       },
       "origin": "project",
@@ -405,7 +405,7 @@
       "path": "effects/save-unit-config.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/save-unit-config.ts",
-        "line": 18,
+        "line": 21,
         "column": 8
       },
       "origin": "project",
@@ -418,7 +418,7 @@
       "path": "effects/load-presets.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/load-presets.ts",
-        "line": 17,
+        "line": 20,
         "column": 8
       },
       "origin": "project",
@@ -431,7 +431,7 @@
       "path": "effects/reload-frame.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/reload-frame.ts",
-        "line": 13,
+        "line": 16,
         "column": 8
       },
       "origin": "project",
@@ -444,11 +444,59 @@
       "path": "effects/move-free-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/move-free-node.ts",
-        "line": 18,
+        "line": 21,
         "column": 8
       },
       "origin": "project",
       "material": "moveFreeNode"
+    },
+    {
+      "key": "model:studio-action",
+      "kind": "model",
+      "id": "studio-action",
+      "path": "models/studio-action.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/models/studio-action.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:studio-project",
+      "kind": "model",
+      "id": "studio-project",
+      "path": "models/studio-project.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/models/studio-project.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:studio-result",
+      "kind": "model",
+      "id": "studio-result",
+      "path": "models/studio-result.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/models/studio-result.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:studio-void",
+      "kind": "model",
+      "id": "studio-void",
+      "path": "models/studio-void.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/models/studio-void.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
     },
     {
       "key": "hook:canvas-overlay",
@@ -570,7 +618,7 @@
       "path": "parts/asset-picker/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/asset-picker/index.tsx",
-        "line": 43,
+        "line": 44,
         "column": 8
       },
       "origin": "library",
@@ -584,7 +632,7 @@
       "path": "parts/preset-block-form/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/preset-block-form/index.tsx",
-        "line": 31,
+        "line": 32,
         "column": 8
       },
       "origin": "library",
@@ -598,7 +646,7 @@
       "path": "parts/structure-toolbar/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/structure-toolbar/index.tsx",
-        "line": 29,
+        "line": 30,
         "column": 8
       },
       "origin": "library",
@@ -640,7 +688,7 @@
       "path": "parts/palette-group/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/palette-group/index.tsx",
-        "line": 59,
+        "line": 60,
         "column": 8
       },
       "origin": "library",
@@ -654,7 +702,7 @@
       "path": "parts/shell/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/shell/index.tsx",
-        "line": 68,
+        "line": 69,
         "column": 8
       },
       "origin": "library",
@@ -668,7 +716,7 @@
       "path": "parts/prop-field-row/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/prop-field-row/index.tsx",
-        "line": 34,
+        "line": 35,
         "column": 8
       },
       "origin": "library",
@@ -682,7 +730,7 @@
       "path": "parts/event-step-row/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/event-step-row/index.tsx",
-        "line": 44,
+        "line": 45,
         "column": 8
       },
       "origin": "library",
@@ -696,7 +744,7 @@
       "path": "parts/layer-extras-section/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/layer-extras-section/index.tsx",
-        "line": 36,
+        "line": 37,
         "column": 8
       },
       "origin": "library",
@@ -738,7 +786,7 @@
       "path": "parts/boundary-section/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/boundary-section/index.tsx",
-        "line": 70,
+        "line": 71,
         "column": 8
       },
       "origin": "library",
@@ -752,7 +800,7 @@
       "path": "parts/layer-kv-row/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/layer-kv-row/index.tsx",
-        "line": 30,
+        "line": 31,
         "column": 8
       },
       "origin": "library",
@@ -780,7 +828,7 @@
       "path": "parts/event-chain-row/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/event-chain-row/index.tsx",
-        "line": 41,
+        "line": 42,
         "column": 8
       },
       "origin": "library",
@@ -794,7 +842,7 @@
       "path": "parts/store-card/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/store-card/index.tsx",
-        "line": 34,
+        "line": 35,
         "column": 8
       },
       "origin": "library",
@@ -808,7 +856,7 @@
       "path": "parts/outline/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/outline/index.tsx",
-        "line": 18,
+        "line": 19,
         "column": 8
       },
       "origin": "library",
@@ -822,7 +870,7 @@
       "path": "parts/column-header/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/column-header/index.tsx",
-        "line": 21,
+        "line": 22,
         "column": 8
       },
       "origin": "library",
@@ -836,7 +884,7 @@
       "path": "parts/palette-item/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/palette-item/index.tsx",
-        "line": 20,
+        "line": 21,
         "column": 8
       },
       "origin": "library",
@@ -850,7 +898,7 @@
       "path": "parts/preset-preview/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/preset-preview/index.tsx",
-        "line": 47,
+        "line": 48,
         "column": 8
       },
       "origin": "library",
@@ -864,7 +912,7 @@
       "path": "parts/template-banner/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/template-banner/index.tsx",
-        "line": 28,
+        "line": 29,
         "column": 8
       },
       "origin": "library",
@@ -878,7 +926,7 @@
       "path": "parts/column-cell-config/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/column-cell-config/index.tsx",
-        "line": 64,
+        "line": 65,
         "column": 8
       },
       "origin": "library",
@@ -892,7 +940,7 @@
       "path": "parts/source-row/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/source-row/index.tsx",
-        "line": 21,
+        "line": 22,
         "column": 8
       },
       "origin": "library",
@@ -906,7 +954,7 @@
       "path": "parts/unit-config-panel/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/unit-config-panel/index.tsx",
-        "line": 46,
+        "line": 47,
         "column": 8
       },
       "origin": "library",
@@ -920,7 +968,7 @@
       "path": "parts/agent-map-panel/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/agent-map-panel/index.tsx",
-        "line": 88,
+        "line": 89,
         "column": 8
       },
       "origin": "library",
@@ -934,7 +982,7 @@
       "path": "parts/derive-row/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/derive-row/index.tsx",
-        "line": 19,
+        "line": 20,
         "column": 8
       },
       "origin": "library",
@@ -948,7 +996,7 @@
       "path": "parts/free-box-row/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/free-box-row/index.tsx",
-        "line": 24,
+        "line": 25,
         "column": 8
       },
       "origin": "library",
@@ -962,7 +1010,7 @@
       "path": "parts/column-row/index.tsx",
       "loc": {
         "file": "apps/part-editor/metadata/parts/column-row/index.tsx",
-        "line": 50,
+        "line": 51,
         "column": 8
       },
       "origin": "library",

@@ -23,7 +23,8 @@ export default definePart({
   library: 'studio',
   component: 'StudioLayerKvRow',
   props: { item: 'object' },
-  events: ['patch']
+  events: ['patch'],
+  eventPayloads: { patch: 'studio-action' }
 })
 
 /** Fine-grained key-value editor row for one `aria-*` or CSS `style` property. */

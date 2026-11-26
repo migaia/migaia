@@ -27,10 +27,10 @@
           {
             "id": "target-switch",
             "part": "shadcn:select",
-            "className": "h-7 w-44 text-xs",
+            "className": "h-8 w-44 text-xs",
             "data": { "testid": "target-switch" },
             "props": {
-              "size": "sm",
+              "size": "default",
               "placeholder": { "$t": "studio:openProjectPlaceholder" }
             },
             "bind": {
@@ -109,7 +109,7 @@
             "props": {
               "label": { "$t": "studio:undo" },
               "variant": "outline",
-              "size": "xs"
+              "size": "default"
             },
             "bind": {
               "disabled": { "derive": "toolbar-view", "select": "undoDisabled" }
@@ -124,7 +124,7 @@
             "props": {
               "label": { "$t": "studio:redo" },
               "variant": "outline",
-              "size": "xs"
+              "size": "default"
             },
             "bind": {
               "disabled": { "derive": "toolbar-view", "select": "redoDisabled" }
@@ -139,7 +139,7 @@
             "props": {
               "label": { "$t": "studio:reload" },
               "variant": "outline",
-              "size": "xs"
+              "size": "default"
             },
             "on": {
               "press": "reload-frame"
@@ -150,8 +150,8 @@
             "part": "shadcn:button",
             "props": {
               "label": { "$t": "studio:openApp" },
-              "variant": "ghost",
-              "size": "xs"
+              "variant": "default",
+              "size": "default"
             },
             "bind": {
               "href": { "derive": "toolbar-view", "select": "openUrl" }
@@ -160,7 +160,7 @@
           {
             "id": "nav-presets-link",
             "part": "router:link",
-            "className": "inline-flex h-6 shrink-0 items-center rounded border border-border px-2 text-[11px] font-medium hover:bg-accent",
+            "className": "inline-flex h-8 shrink-0 items-center rounded-md border border-border px-3 text-xs font-medium hover:bg-accent",
             "props": {
               "to": "/presets",
               "label": { "$t": "studio:presetsNav" },
@@ -170,10 +170,10 @@
           {
             "id": "theme-select",
             "part": "shadcn:select",
-            "className": "h-7 w-24 text-xs",
+            "className": "h-8 w-24 text-xs",
             "data": { "testid": "theme-select" },
             "props": {
-              "size": "sm"
+              "size": "default"
             },
             "bind": {
               "value": { "store": "ui", "select": "themeMode" },
@@ -186,10 +186,10 @@
           {
             "id": "locale-select",
             "part": "shadcn:select",
-            "className": "h-7 w-16 text-xs",
+            "className": "h-8 w-16 text-xs",
             "data": { "testid": "locale-select" },
             "props": {
-              "size": "sm",
+              "size": "default",
               "options": [
                 { "value": "en", "label": "EN" },
                 { "value": "zh", "label": "中文" }

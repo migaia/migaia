@@ -9,13 +9,15 @@ const LOCALE_KEY = 'tianshu:editor-locale'
 
 export default defineEffect({
   run: 'setLocale',
-  writes: ['ui']
+  writes: ['ui'],
+  input: 'studio-action',
+  result: 'studio-void'
 })
 
 /** Updates `ui.locale` and persists it in `localStorage`. */
 export function setLocale(ctx: IProjectEffectContext<'set-locale'>): void {
   /** Selected locale code. */
-  const locale: 'en' | 'zh' = ctx.detail === 'zh' ? 'zh' : 'en'
+  const locale: 'en' | 'zh' = (ctx.detail as unknown) === 'zh' ? 'zh' : 'en'
   try {
     if (typeof localStorage !== 'undefined') localStorage.setItem(LOCALE_KEY, locale)
   } catch {

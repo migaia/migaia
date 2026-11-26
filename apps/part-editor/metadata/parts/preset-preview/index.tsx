@@ -40,7 +40,8 @@ export default definePart({
     activeFile: 'string',
     status: 'string'
   },
-  events: ['selectFile', 'reload', 'save']
+  events: ['selectFile', 'reload', 'save'],
+  eventPayloads: { selectFile: 'studio-action', reload: 'studio-action', save: 'studio-action' }
 })
 
 /** Live rendered file tree and code preview pane for `/studio/presets`. */

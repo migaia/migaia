@@ -19,7 +19,7 @@ async function main(argv: readonly string[]): Promise<number> {
   const service = flag(argv, '--service')
   /** Public origin of this server. */
   const editorOrigin = flag(argv, '--editor-origin')
-  /** Optional Vite codegen dev-server URL proxied for `/__poc/*`, `/__part/*`, and preview iframe. */
+  /** Optional Vite codegen dev-server URL proxied for `/__part/*` and preview iframe. */
   const devServer = flag(argv, '--dev-server')
   if (argv[0] !== 'serve' || service === undefined || editorOrigin === undefined) {
     console.error(USAGE)

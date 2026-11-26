@@ -42,13 +42,14 @@ function onBranchDrop(
   if (partId) props.onDropPart?.({ partId, parentId: props.node.id })
 }
 
-/** Computes highlight Tailwind classes for an outline row. */
+/** Computes highlight Tailwind classes for an outline row matching `tianshu-reference.html`. */
 function rowClassName(over: boolean, isSelected: boolean, isHovered: boolean): string {
-  const base = 'flex cursor-pointer items-center justify-between rounded px-1.5 py-1 text-xs transition-colors'
-  if (over) return `${base} bg-emerald-500/20 ring-1 ring-emerald-500`
-  if (isSelected) return `${base} bg-primary text-primary-foreground font-medium`
-  if (isHovered) return `${base} bg-sky-500/15 text-foreground`
-  return `${base} text-foreground hover:bg-muted`
+  const base =
+    'flex h-7 cursor-pointer items-center justify-between rounded px-2 text-xs transition-colors'
+  if (over) return `${base} bg-primary/20 ring-1 ring-primary`
+  if (isSelected) return `${base} bg-primary/15 text-foreground font-medium`
+  if (isHovered) return `${base} bg-secondary text-foreground`
+  return `${base} text-muted-foreground hover:bg-card hover:text-foreground`
 }
 
 /** Recursive node row + children + DataTable column template branches. */
@@ -66,7 +67,7 @@ export function OutlineBranch(props: IOutlineBranchProps) {
     <div>
       <div
         data-outline-node={node.id}
-        style={{ paddingLeft: `${depth * 12 + 6}px` }}
+        style={{ paddingLeft: `${depth * 16 + 8}px` }}
         onClick={() => props.onSelect?.({ id: node.id, scroll: true })}
         onMouseEnter={() => props.onHover?.(node.id)}
         onMouseLeave={() => props.onHover?.('')}

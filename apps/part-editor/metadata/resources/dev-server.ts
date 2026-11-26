@@ -25,7 +25,7 @@ class ProjectWriteSlot {
     this.#projectId = projectId
     this.#writer = new DraftWriter<IPage>({
       debounceMs: 120,
-      urlFor: (page) => `/__poc/page/${encodeURIComponent(page.id)}?project=${encodeURIComponent(this.#projectId)}`,
+      urlFor: (page) => `/__part/page/${encodeURIComponent(page.id)}?project=${encodeURIComponent(this.#projectId)}`,
       onStatus: this.#handleStatus,
       onWritten: this.#handleWritten,
       /** Wrapper prevents `this.#fetchImpl(...)` from throwing `Illegal invocation` on browser `window.fetch`. */
@@ -92,20 +92,20 @@ class ProjectWriterPool {
 /** Stateless pool allocating one `DraftWriter` slot per opened project id. */
 const writerPool = new ProjectWriterPool()
 
-/** Lists all projects discovered by the dev server (`GET /__poc/projects`). */
+/** Lists all projects discovered by the dev server (`GET /__part/projects`). */
 export async function listProjects(_args: unknown, opCtx: IResourceOpContext): Promise<IProjectsResponse> {
-  const res = await opCtx.http.request<IProjectsResponse>('/__poc/projects', { signal: opCtx.signal })
+  const res = await opCtx.http.request<IProjectsResponse>('/__part/projects', { signal: opCtx.signal })
   return res.data
 }
 
-/** Fetches scanned project state, graph, units, pages, and store shapes (`GET /__poc/state`). */
+/** Fetches scanned project state, graph, units, pages, and store shapes (`GET /__part/state`). */
 export async function getState(args: { readonly project: string }, opCtx: IResourceOpContext): Promise<IState> {
-  const url = `/__poc/state?project=${encodeURIComponent(args.project)}`
+  const url = `/__part/state?project=${encodeURIComponent(args.project)}`
   const res = await opCtx.http.request<IState>(url, { signal: opCtx.signal })
   return res.data
 }
 
-/** Persists a page draft through per-project debounced single-flight `DraftWriter` (`POST /__poc/page/:id`). */
+/** Persists a page draft through per-project debounced single-flight `DraftWriter` (`POST /__part/page/:id`). */
 export function writePage(args: {
   readonly project: string
   readonly page: IPage
@@ -114,12 +114,12 @@ export function writePage(args: {
   return writerPool.write(args.project, args.page, args.immediate === true)
 }
 
-/** Persists a store config rewrite or creates a new store file (`POST /__poc/store/:id`). */
+/** Persists a store config rewrite or creates a new store file (`POST /__part/store/:id`). */
 export async function writeStore(
   args: { readonly project: string; readonly id: string; readonly config: unknown; readonly create?: boolean },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly error?: string }> {
-  const url = `/__poc/store/${encodeURIComponent(args.id)}?project=${encodeURIComponent(args.project)}`
+  const url = `/__part/store/${encodeURIComponent(args.id)}?project=${encodeURIComponent(args.project)}`
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -129,24 +129,24 @@ export async function writeStore(
   return (await res.json()) as { readonly ok: boolean; readonly error?: string }
 }
 
-/** Fetches selected node metadata and generated React TSX snippet (`GET /__poc/node-code`). */
+/** Fetches selected node metadata and generated React TSX snippet (`GET /__part/node-code`). */
 export async function getNodeCode(
   args: { readonly project: string; readonly pageId: string; readonly nodeId: string },
   opCtx: IResourceOpContext
 ): Promise<{ readonly metadata?: unknown; readonly code: string }> {
-  const url = `/__poc/node-code?project=${encodeURIComponent(args.project)}&page=${encodeURIComponent(args.pageId)}&node=${encodeURIComponent(args.nodeId)}`
+  const url = `/__part/node-code?project=${encodeURIComponent(args.project)}&page=${encodeURIComponent(args.pageId)}&node=${encodeURIComponent(args.nodeId)}`
   const res = await opCtx.http.request<{ readonly metadata?: unknown; readonly code: string }>(url, {
     signal: opCtx.signal
   })
   return res.data
 }
 
-/** Resolves a `vscode://file...` URL for a unit file and opens it (`GET /__poc/open`). */
+/** Resolves a `vscode://file...` URL for a unit file and opens it (`GET /__part/open`). */
 export async function openSource(
   args: { readonly project: string; readonly relPath: string },
   opCtx: IResourceOpContext
 ): Promise<{ readonly url?: string }> {
-  const url = `/__poc/open?project=${encodeURIComponent(args.project)}&file=${encodeURIComponent(args.relPath)}`
+  const url = `/__part/open?project=${encodeURIComponent(args.project)}&file=${encodeURIComponent(args.relPath)}`
   const res = await opCtx.http.request<{ readonly url?: string }>(url, { signal: opCtx.signal })
   if (res.data.url && typeof window !== 'undefined') window.open(res.data.url)
   return res.data
@@ -246,5 +246,17 @@ export default defineResource({
     listPresets: 'listPresets',
     getPreset: 'getPreset',
     savePreset: 'savePreset'
+  },
+  io: {
+    listProjects: { input: 'studio-void', output: 'studio-project' },
+    getState: { input: 'studio-project', output: 'studio-result' },
+    writePage: { input: 'studio-project', output: 'studio-result' },
+    writeStore: { input: 'studio-action', output: 'studio-result' },
+    getNodeCode: { input: 'studio-project', output: 'studio-result' },
+    openSource: { input: 'studio-project', output: 'studio-result' },
+    runEditCommand: { input: 'studio-action', output: 'studio-result' },
+    listPresets: { input: 'studio-void', output: 'studio-result' },
+    getPreset: { input: 'studio-action', output: 'studio-result' },
+    savePreset: { input: 'studio-action', output: 'studio-result' }
   }
 })

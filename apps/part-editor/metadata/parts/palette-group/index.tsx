@@ -52,7 +52,8 @@ export default definePart({
     emptyLabel: 'string',
     testId: 'string'
   },
-  events: ['dragStart', 'dragEnd']
+  events: ['dragStart', 'dragEnd'],
+  eventPayloads: { dragStart: 'studio-action', dragEnd: 'studio-action' }
 })
 
 /** Renders one categorized tier of palette source groups (`Project`, `Libraries`, or `Plugins`). */
