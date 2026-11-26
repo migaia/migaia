@@ -128,6 +128,9 @@
               "label": { "$t": "console:auth.loginBtn" },
               "variant": "default"
             },
+            "bind": {
+              "disabled": { "store": "session", "select": "authSubmitting" }
+            },
             "style": { "width": "100%", "height": "40px" },
             "on": {
               "press": {

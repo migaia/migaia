@@ -611,17 +611,27 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
      * Create a workspace and project through the real Console UI, then obtain an `editor.launch`
      * ticket.
      */
-    await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(tenantId)}/w/studio/p/demo-app`, {
-      waitUntil: 'networkidle'
-    })
-    await page.getByPlaceholder('workspace-id').fill('studio')
-    await page.getByPlaceholder('Workspace Title').fill('Studio Workspace')
-    await page.getByRole('button', { name: '新建工作空间' }).click()
+    await page.locator('[data-testid="tenant-home-primary-btn"]').click()
+    await page.getByPlaceholder('工作空间名称').fill('Studio Workspace')
+    await page.locator('[data-testid="create-workspace-inline-form"] summary').click()
+    await page.getByPlaceholder('工作空间标识').fill('studio')
+    await page
+      .locator('[data-testid="create-workspace-inline-form"]')
+      .getByRole('button', { name: '新建工作空间' })
+      .click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
-    await page.getByPlaceholder('project-id').fill('demo-app')
-    await page.getByPlaceholder('Project Title').fill('Demo App')
-    await page.getByRole('button', { name: '基于预设新建项目' }).click()
+    await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(tenantId)}/w/studio`, {
+      waitUntil: 'networkidle'
+    })
+    await page.locator('[data-testid="workspace-create-project-btn"]').click()
+    await page.getByPlaceholder('项目名称').fill('Demo App')
+    await page.locator('[data-testid="create-project-inline-form"] summary').click()
+    await page.getByPlaceholder('项目标识').fill('demo-app')
+    await page
+      .locator('[data-testid="create-project-inline-form"]')
+      .getByRole('button', { name: '基于预设新建项目' })
+      .click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
     const launchRes = await browserJson(
@@ -707,7 +717,7 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     /** Step 6: Add one event-chain step (`+ Effect` -> `mark-triggered`) in Inspect panel. */
     const clickChain = page.locator('[data-testid="chain-click"]')
     await clickChain.waitFor({ state: 'visible', timeout: 10_000 })
-    await clickChain.getByRole('button', { name: '+ Effect' }).click()
+    await clickChain.getByRole('button', { name: /\+ (Effect|副作用)/ }).click()
 
     await expect
       .poll(

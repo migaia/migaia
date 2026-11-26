@@ -1,0 +1,338 @@
+/**
+ * No-seed click-only live Chromium journey test for `apps/part-console` + `apps/part-catalog` +
+ * `apps/part-editor`: starts from an empty data directory and executes the full product flow by
+ * clicking only — sign up (no re-login) -> create workspace -> navigate to workspace -> create
+ * project from preset -> open project home (rich map + delivery) -> open editor via console ->
+ * reload (state persists, still signed in) -> return to console -> build -> promote -> rollback ->
+ * log out -> log in. Fails on ANY unexpected 4xx/5xx HTTP response, pageerror, or console.error.
+ */
+import { spawn, spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium, type Page } from 'playwright'
+import { afterEach, describe, expect, it } from 'vitest'
+import { ConsoleServer } from '../src/server.ts'
+
+/** Repository workspace root resolved from this test file. */
+const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
+
+/** Entry script of `apps/part-catalog`. */
+const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-catalog/src/main.ts')
+
+/** Entry script of `apps/part-editor`. */
+const EDITOR_MAIN = resolve(REPO_ROOT, 'apps/part-editor/src/main.ts')
+
+/** Running servers and temporary directories cleaned up after each test. */
+const cleanups: (() => Promise<void> | void)[] = []
+
+afterEach(async () => {
+  for (const cleanup of cleanups.splice(0)) await cleanup()
+})
+
+/** Reserves an ephemeral free TCP port on `127.0.0.1`. */
+function pickFreePort(): number {
+  const probe = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: () => new Response(null) })
+  const port = probe.port as number
+  probe.stop(true)
+  return port
+}
+
+/** Spawns `apps/part-catalog serve` with both console and editor app origins. */
+function startCatalogProcess(
+  dataDir: string,
+  consoleOrigin: string,
+  editorOrigin: string
+): Promise<string> {
+  const deferred = Promise.withResolvers<string>()
+  const child = spawn(
+    process.execPath,
+    [
+      CATALOG_MAIN,
+      'serve',
+      '--data',
+      dataDir,
+      '--app-origin',
+      `console=${consoleOrigin}`,
+      '--app-origin',
+      `editor=${editorOrigin}`,
+      '--dev',
+      '--port',
+      '0'
+    ],
+    { stdio: ['ignore', 'pipe', 'pipe'] }
+  )
+  let stdoutBuffer = ''
+  let stderrBuffer = ''
+  let settled = false
+
+  child.stdout?.setEncoding('utf8')
+  child.stderr?.setEncoding('utf8')
+  child.stdout?.on('data', (chunk: string) => {
+    if (settled) return
+    stdoutBuffer += chunk
+    const newline = stdoutBuffer.indexOf('\n')
+    if (newline === -1) return
+    settled = true
+    const parsed = JSON.parse(stdoutBuffer.slice(0, newline).trim()) as { readonly url: string }
+    deferred.resolve(parsed.url)
+  })
+  child.stderr?.on('data', (chunk: string) => {
+    stderrBuffer += chunk
+  })
+  child.on('exit', (code) => {
+    if (!settled) {
+      settled = true
+      deferred.reject(new Error(`part-catalog exited early (${String(code)}): ${stderrBuffer}`))
+    }
+  })
+  cleanups.push(() => {
+    child.kill('SIGTERM')
+  })
+  return deferred.promise
+}
+
+/** Spawns `apps/part-editor serve` on `port` against `catalogUrl` and resolves its listening URL. */
+function startEditorProcess(
+  catalogUrl: string,
+  editorOrigin: string,
+  appClient: string,
+  port: number
+): Promise<string> {
+  const deferred = Promise.withResolvers<string>()
+  const child = spawn(
+    process.execPath,
+    [
+      EDITOR_MAIN,
+      'serve',
+      '--service',
+      catalogUrl,
+      '--editor-origin',
+      editorOrigin,
+      '--port',
+      String(port)
+    ],
+    {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, PART_APP_CLIENT: appClient }
+    }
+  )
+  let stdoutBuffer = ''
+  let stderrBuffer = ''
+  let settled = false
+  child.stdout?.setEncoding('utf8')
+  child.stderr?.setEncoding('utf8')
+  child.stdout?.on('data', (chunk: string) => {
+    if (settled) return
+    stdoutBuffer += chunk
+    const newline = stdoutBuffer.indexOf('\n')
+    if (newline === -1) return
+    settled = true
+    const parsed = JSON.parse(stdoutBuffer.slice(0, newline).trim()) as { readonly url: string }
+    deferred.resolve(parsed.url.replace(/\/$/, ''))
+  })
+  child.stderr?.on('data', (chunk: string) => {
+    stderrBuffer += chunk
+  })
+  child.on('exit', (code) => {
+    if (!settled) {
+      settled = true
+      deferred.reject(new Error(`part-editor exited early (${String(code)}): ${stderrBuffer}`))
+    }
+  })
+  cleanups.push(() => {
+    child.kill('SIGTERM')
+  })
+  return deferred.promise
+}
+
+/** Attaches strict listeners recording any 4xx/5xx HTTP response, pageerror, or console.error. */
+function attachStrictErrorCollectors(
+  page: Page,
+  editorLaunchUrl: string,
+  badResponses: string[],
+  pageErrors: string[],
+  consoleErrors: string[]
+): void {
+  page.on('response', (res) => {
+    const status = res.status()
+    /**
+     * Editor's anti-enumeration `/launch` shell intentionally answers 404 before `#ticket=`
+     * redemption.
+     */
+    if (status === 404 && res.request().method() === 'GET' && res.url() === editorLaunchUrl) {
+      return
+    }
+    if (status >= 400) {
+      badResponses.push(`${status} ${res.request().method()} ${res.url()}`)
+    }
+  })
+  page.on('pageerror', (err) => {
+    pageErrors.push(err.message)
+  })
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') {
+      /** Ignore the browser's built-in resource log for the intentional 404 `/launch` shell. */
+      if (msg.text().includes('status of 404')) return
+      consoleErrors.push(msg.text())
+    }
+  })
+}
+
+describe('no-seed click-only live journey (signup -> workspace -> project -> editor -> delivery -> logout -> login)', () => {
+  it('completes the full product journey from an empty data dir with zero unexpected 4xx/5xx or console errors', async () => {
+    /** Empty SQLite data directory (zero pre-seeded data). */
+    const dataDir = mkdtempSync(join(tmpdir(), 'part-console-journey-noseed-'))
+    cleanups.push(() => rmSync(dataDir, { recursive: true, force: true }))
+
+    const consoleClientRes = spawnSync(
+      process.execPath,
+      [CATALOG_MAIN, 'app-client', 'create', '--data', dataDir, '--app', 'console'],
+      { encoding: 'utf8' }
+    )
+    expect(consoleClientRes.status).toBe(0)
+    const editorClientRes = spawnSync(
+      process.execPath,
+      [CATALOG_MAIN, 'app-client', 'create', '--data', dataDir, '--app', 'editor'],
+      { encoding: 'utf8' }
+    )
+    expect(editorClientRes.status).toBe(0)
+
+    const consolePort = pickFreePort()
+    const editorPort = pickFreePort()
+    const consoleOrigin = `http://127.0.0.1:${consolePort}`
+    const editorOrigin = `http://127.0.0.1:${editorPort}`
+    const catalogUrl = await startCatalogProcess(dataDir, consoleOrigin, editorOrigin)
+
+    const consoleServer = new ConsoleServer({
+      service: catalogUrl,
+      appClient: consoleClientRes.stdout.trim(),
+      dev: true
+    })
+    const consoleUrl = (await consoleServer.start(consolePort)).replace(/\/$/, '')
+    cleanups.push(() => consoleServer.stop())
+
+    const editorUrl = await startEditorProcess(
+      catalogUrl,
+      editorOrigin,
+      editorClientRes.stdout.trim(),
+      editorPort
+    )
+
+    const browser = await chromium.launch({ headless: true })
+    cleanups.push(() => browser.close())
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      locale: 'zh-CN'
+    })
+    const page = await context.newPage()
+
+    const badResponses: string[] = []
+    const pageErrors: string[] = []
+    const consoleErrors: string[] = []
+    attachStrictErrorCollectors(
+      page,
+      `${editorUrl}/launch`,
+      badResponses,
+      pageErrors,
+      consoleErrors
+    )
+
+    /** 1. Sign up (no re-login) -> lands on `/t/:tenant` with live session & 200 audit.list. */
+    await page.goto(`${consoleUrl}/signup`, { waitUntil: 'networkidle' })
+    await page.getByPlaceholder('name@company.com').fill('journey@tianshu.dev')
+    await page.getByPlaceholder('请输入姓名').fill('Journey User')
+    await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
+    await page.getByPlaceholder('请输入密码').press('Enter')
+    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    const tenantPath = new URL(page.url()).pathname
+
+    /** 2. Create workspace via title-first form (click-only). */
+    await page.locator('[data-testid="tenant-home-primary-btn"]').click()
+    await page.getByPlaceholder('工作空间名称').fill('商城')
+    await page.locator('[data-testid="create-workspace-inline-form"] summary').click()
+    await page.getByPlaceholder('工作空间标识').fill('shop')
+    await page
+      .locator('[data-testid="create-workspace-inline-form"]')
+      .getByRole('button', { name: '新建工作空间' })
+      .click()
+    await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
+
+    /** 3. Click workspace in rail -> create project from preset on Workspace page. */
+    await page.reload({ waitUntil: 'networkidle' })
+    await page.locator('[data-console-region="rail"]').getByRole('link', { name: '商城' }).click()
+    await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
+    await page.locator('[data-testid="workspace-create-project-btn"]').click()
+    await page.getByPlaceholder('项目名称').fill('订单后台')
+    await page.locator('[data-testid="create-project-inline-form"] summary').click()
+    await page.getByPlaceholder('项目标识').fill('orders')
+    await page
+      .locator('[data-testid="create-project-inline-form"]')
+      .getByRole('button', { name: '基于预设新建项目' })
+      .click()
+    await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
+
+    /** 4. Open Project Home by clicking project card -> verify rich preset map & delivery pipeline. */
+    await page.reload({ waitUntil: 'networkidle' })
+    await page
+      .locator('[data-console-region="rail"]')
+      .getByRole('link', { name: '订单后台' })
+      .click()
+    await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop/p/orders`, {
+      timeout: 10_000
+    })
+    await page.locator('[data-testid="console-project-map"]').waitFor({ state: 'visible' })
+    const mapText = await page.locator('[data-testid="console-project-map"]').innerText()
+    expect(mapText).not.toContain('rev 0')
+
+    /** 5. Click "在编辑器中打开" -> launches real ticket-authenticated editor on `editorUrl`. */
+    await page.locator('[data-testid="project-home-primary-btn"]').click()
+    await page.waitForURL((url) => url.origin === editorUrl && url.pathname.endsWith('/e'), {
+      timeout: 15_000
+    })
+    /** Reload editor page: session and route persist cleanly. */
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    expect(new URL(page.url()).origin).toBe(editorUrl)
+
+    /** 6. Return to console -> click Materials & Delivery -> build -> promote -> rollback. */
+    await page.goto(`${consoleUrl}${tenantPath}/w/shop/p/orders`, { waitUntil: 'networkidle' })
+    await page
+      .locator('[data-console-region="rail"]')
+      .getByRole('link', { name: '物料与共享库' })
+      .click()
+    await page.getByRole('button', { name: '触发隔离构建' }).click()
+    await page.getByText('已触发隔离构建').first().waitFor({ timeout: 15_000 })
+
+    await page.getByRole('button', { name: '晋升至生产环境' }).click()
+    await page.getByText('环境已晋升').first().waitFor({ timeout: 10_000 })
+
+    await page.getByRole('button', { name: '触发隔离构建' }).click()
+    await page.getByText('已触发隔离构建').first().waitFor({ timeout: 15_000 })
+    await page.getByRole('button', { name: '晋升至生产环境' }).click()
+    await page.getByText('环境已晋升').first().waitFor({ timeout: 10_000 })
+    await page.getByRole('button', { name: '回滚生产环境' }).click()
+    await page.getByText('环境已回滚').first().waitFor({ timeout: 10_000 })
+
+    /** 7. Log out via user menu -> log back in on `/login` -> workspace & project persist. */
+    await page.locator('[data-testid="user-menu-trigger"]').click()
+    await page.locator('[data-testid="logout-btn"]').click()
+    await page.waitForURL((url) => url.pathname === '/login', { timeout: 10_000 })
+
+    await page.getByPlaceholder('name@company.com').fill('journey@tianshu.dev')
+    await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
+    await page.getByPlaceholder('请输入密码').press('Enter')
+    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    await page.locator('[data-testid="console-tenant-home"]').waitFor({ state: 'visible' })
+    await expect
+      .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
+      .toContain('商城')
+    await expect
+      .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
+      .toContain('订单后台')
+
+    expect(badResponses).toEqual([])
+    expect(pageErrors).toEqual([])
+    expect(consoleErrors).toEqual([])
+  }, 120_000)
+})

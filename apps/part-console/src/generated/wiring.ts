@@ -27,7 +27,8 @@ import {
   fetchOutbox as op_catalog_outbox,
   fetchAudit as op_catalog_audit,
   fetchProjectMap as op_catalog_projectMap,
-  runCatalogMutation as op_catalog_mutate
+  runCatalogMutation as op_catalog_mutate,
+  runCatalogLogout as op_catalog_logout
 } from '../../metadata/resources/catalog.ts'
 import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
 import { useSelect } from '@migaia/part-plugin-react/runtime'
@@ -126,6 +127,23 @@ export const resource_catalog = {
     void read_catalog_projectMap.refetch()
     return result
   },
+  logout: (args?: unknown) =>
+    runResourceWrite(
+      [
+        read_catalog_me,
+        read_catalog_workspaces,
+        read_catalog_projects,
+        read_catalog_members,
+        read_catalog_presets,
+        read_catalog_materials,
+        read_catalog_builds,
+        read_catalog_outbox,
+        read_catalog_audit,
+        read_catalog_projectMap
+      ],
+      op_catalog_logout,
+      args
+    ),
   abort: async () => {
     read_catalog_me.abort()
     read_catalog_workspaces.abort()
@@ -154,37 +172,6 @@ export function useDerive_session_summary(params?: Readonly<Record<string, unkno
 }
 
 // models
-export const model_project_model = {
-  kind: 'model',
-  fields: {
-    newProjectId: {
-      type: 'string',
-      label: 'Project ID',
-      default: '',
-      required: true,
-      pattern: '^[a-z0-9][a-z0-9-]*$',
-      message: 'Project ID must be lowercase alphanumeric with hyphens'
-    },
-    newProjectTitle: {
-      type: 'string',
-      label: 'Project Title',
-      default: '',
-      required: true,
-      minLength: 2,
-      message: 'Project title must be at least 2 characters'
-    },
-    newProjectPreset: { type: 'string', label: 'Preset', default: 'nova-zinc' }
-  }
-} as const
-export const modelOptions_project_model = {} as const
-export function createForm_project_model<
-  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
->(options?: Record<string, unknown>): FormRuntime<T> {
-  return new FormRuntime<T>('project-model', model_project_model, {
-    ...modelOptions_project_model,
-    ...options
-  } as any)
-}
 export const model_login_model = {
   kind: 'model',
   fields: {
@@ -231,6 +218,37 @@ export function createForm_console_action_input<
 >(options?: Record<string, unknown>): FormRuntime<T> {
   return new FormRuntime<T>('console-action-input', model_console_action_input, {
     ...modelOptions_console_action_input,
+    ...options
+  } as any)
+}
+export const model_project_model = {
+  kind: 'model',
+  fields: {
+    newProjectId: {
+      type: 'string',
+      label: 'Project ID',
+      default: '',
+      required: true,
+      pattern: '^[a-z0-9][a-z0-9-]*$',
+      message: 'Project ID must be lowercase alphanumeric with hyphens'
+    },
+    newProjectTitle: {
+      type: 'string',
+      label: 'Project Title',
+      default: '',
+      required: true,
+      minLength: 2,
+      message: 'Project title must be at least 2 characters'
+    },
+    newProjectPreset: { type: 'string', label: 'Preset', default: 'nova-zinc' }
+  }
+} as const
+export const modelOptions_project_model = {} as const
+export function createForm_project_model<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('project-model', model_project_model, {
+    ...modelOptions_project_model,
     ...options
   } as any)
 }

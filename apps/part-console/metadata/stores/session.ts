@@ -32,7 +32,8 @@ export const initialSession = {
   resetPassword: '',
   inviteToken: '',
   statusMessage: '',
-  errorMessage: ''
+  errorMessage: '',
+  authSubmitting: false
 }
 
 export default defineStore({ initial: 'initialSession', scope: 'app' })

@@ -28,6 +28,7 @@ const sel_session_displayName = (s: IState_session) => s.displayName
 const sel_session_email = (s: IState_session) => s.email
 const sel_session_theme = (s: IState_session) => s.theme
 const sel_session_statusMessage = (s: IState_session) => s.statusMessage
+const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 
 /** Node "history-view" · part console-history-view · pages/history.json */
 const Node_history_view = memo(function Node_history_view() {
@@ -97,6 +98,7 @@ const Node_history_shell = memo(function Node_history_shell() {
   const me = useResourceSelect(read_catalog_me, sel_res_data)
   const workspaces = useResourceSelect(read_catalog_workspaces, sel_res_data)
   const projects = useResourceSelect(read_catalog_projects, sel_res_data)
+  const errorMessage = useSelect(store_session, sel_session_errorMessage)
   const onThemeChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('theme', detail)
@@ -140,6 +142,7 @@ const Node_history_shell = memo(function Node_history_shell() {
       me={me}
       workspaces={workspaces}
       projects={projects}
+      errorMessage={errorMessage}
       onThemeChange={onThemeChange}
       onLocaleChange={onLocaleChange}
       onLogout={onLogout}

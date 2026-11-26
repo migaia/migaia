@@ -48,6 +48,10 @@
       "projects": {
         "resource": "catalog.projects",
         "select": "data"
+      },
+      "errorMessage": {
+        "store": "session",
+        "select": "errorMessage"
       }
     },
     "on": {

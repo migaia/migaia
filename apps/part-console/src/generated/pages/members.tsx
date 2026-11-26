@@ -46,6 +46,7 @@ const sel_session_email = (s: IState_session) => s.email
 const sel_session_locale = (s: IState_session) => s.locale
 const sel_session_theme = (s: IState_session) => s.theme
 const sel_session_statusMessage = (s: IState_session) => s.statusMessage
+const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 
 /** Node "members-tenant-badge" · part shadcn:badge · pages/members.json */
 const Node_members_tenant_badge = memo(function Node_members_tenant_badge() {
@@ -313,6 +314,7 @@ const Node_members_shell = memo(function Node_members_shell() {
   const me = useResourceSelect(read_catalog_me, sel_res_data)
   const workspaces = useResourceSelect(read_catalog_workspaces, sel_res_data)
   const projects = useResourceSelect(read_catalog_projects, sel_res_data)
+  const errorMessage = useSelect(store_session, sel_session_errorMessage)
   const onThemeChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('theme', detail)
@@ -356,6 +358,7 @@ const Node_members_shell = memo(function Node_members_shell() {
       me={me}
       workspaces={workspaces}
       projects={projects}
+      errorMessage={errorMessage}
       onThemeChange={onThemeChange}
       onLocaleChange={onLocaleChange}
       onLogout={onLogout}

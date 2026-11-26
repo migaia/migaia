@@ -2,6 +2,7 @@ import { defineResource } from '@migaia/part-host'
 
 /** Catalog command names that require an `idempotencyKey` inside `{ input }`. */
 const IDEMPOTENT_COMMANDS: ReadonlySet<string> = new Set([
+  'auth.logout',
   'org.createTenant',
   'org.renameTenant',
   'org.invite',
@@ -34,7 +35,10 @@ function routeCoords(): {
   }
 }
 
-/** Shared JSON POST helper targeting the stateless console `/api` relay. */
+/**
+ * Shared JSON POST helper targeting the stateless console `/api` relay; never masks HTTP/network
+ * errors as success.
+ */
 async function postCommand(
   path: string,
   payload: Readonly<Record<string, unknown>>
@@ -56,12 +60,45 @@ async function postCommand(
     body = { ...payload }
   }
   /** Response returned by the console relay. */
-  const res = await fetch(path, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body)
-  })
-  return res.json()
+  let res: Response
+  try {
+    res = await fetch(path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    })
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      error: {
+        code: 'NETWORK_ERROR',
+        message: err instanceof Error ? err.message : String(err)
+      }
+    }
+  }
+  /** Parsed JSON response body when valid JSON is returned. */
+  const parsed = (await res.json().catch(() => undefined)) as Record<string, unknown> | undefined
+  if (!res.ok) {
+    /** Structured error object from catalog response or synthesized HTTP status error. */
+    const errObj =
+      parsed !== undefined && typeof parsed.error === 'object' && parsed.error !== null
+        ? (parsed.error as Record<string, unknown>)
+        : {
+            code: typeof parsed?.code === 'string' ? parsed.code : `HTTP_${res.status}`,
+            message:
+              typeof parsed?.message === 'string' && parsed.message !== ''
+                ? parsed.message
+                : res.statusText || `HTTP ${res.status}`
+          }
+    return { ok: false, status: res.status, error: errObj }
+  }
+  if (parsed !== undefined && parsed.error !== undefined) {
+    return { ok: false, status: res.status, ...parsed }
+  }
+  return parsed !== undefined
+    ? { ok: true, status: res.status, ...parsed }
+    : { ok: true, status: res.status }
 }
 
 /** Extracts an array field from a catalog command response, defaulting to `[]`. */
@@ -246,6 +283,11 @@ export function runCatalogMutation(args: {
   return postCommand(args.path, args.payload)
 }
 
+/** Ends the active session (`auth.logout`) without invalidating authenticated tenant reads. */
+export function runCatalogLogout(): Promise<unknown> {
+  return postCommand('/api/cmd/auth.logout', {})
+}
+
 export default defineResource({
   operations: {
     me: 'fetchMe',
@@ -258,7 +300,8 @@ export default defineResource({
     outbox: 'fetchOutbox',
     audit: 'fetchAudit',
     projectMap: 'fetchProjectMap',
-    mutate: 'runCatalogMutation'
+    mutate: 'runCatalogMutation',
+    logout: 'runCatalogLogout'
   },
   io: {
     me: { input: 'catalog-scope-query', output: 'catalog-me-result' },
@@ -271,7 +314,8 @@ export default defineResource({
     outbox: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     audit: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     projectMap: { input: 'catalog-scope-query', output: 'catalog-map-result' },
-    mutate: { input: 'catalog-mutation-input', output: 'catalog-mutation-result' }
+    mutate: { input: 'catalog-mutation-input', output: 'catalog-mutation-result' },
+    logout: { input: 'catalog-scope-query', output: 'catalog-mutation-result' }
   },
   reads: [
     'me',

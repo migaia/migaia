@@ -2,8 +2,8 @@ import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { tConsole } from '../messages/console.ts'
 
-/** Valid slug format for project identifiers. */
-const PROJECT_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/
+/** Valid slug format for workspace and project identifiers. */
+const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/
 
 /** One dynamic invite entry in `forms.inviteRows`. */
 type IInviteRow = {
@@ -27,11 +27,40 @@ type IMutableStore = {
   setField?(key: string, value: unknown): void
 }
 
+/** Normalized catalog mutation envelope. */
+type ICmdResponse = {
+  readonly ok?: boolean
+  readonly error?: { readonly code?: string; readonly message?: string }
+  readonly output?: Record<string, unknown>
+  readonly build?: { readonly id?: string }
+}
+
 /** Writes one field on `store` regardless of whether it exposes `setField` or `update`. */
 function writeField(store: IMutableStore, key: string, value: unknown): void {
   if (typeof store.setField === 'function') store.setField(key, value)
   else if (typeof store.update === 'function') store.update((cur) => ({ ...cur, [key]: value }))
   else if (typeof store.set === 'function') store.set({ ...store.get(), [key]: value })
+}
+
+/** Extracts error message when `res` failed (`ok: false` or `error`), or `undefined` on success. */
+function mutationErrorOf(res: ICmdResponse | undefined, locale: string): string | undefined {
+  if (res === undefined) return tConsole(locale, 'common.actionFailed')
+  if (res.ok === false || res.error !== undefined) {
+    return res.error?.message || res.error?.code || tConsole(locale, 'common.actionFailed')
+  }
+  return undefined
+}
+
+/** Records a mutation failure in `session.errorMessage` and clears `session.statusMessage`. */
+function failAction(sessionStore: IMutableStore, message: string): void {
+  writeField(sessionStore, 'statusMessage', '')
+  writeField(sessionStore, 'errorMessage', message)
+}
+
+/** Records a mutation success in `session.statusMessage` and clears `session.errorMessage`. */
+function succeedAction(sessionStore: IMutableStore, message: string): void {
+  writeField(sessionStore, 'errorMessage', '')
+  writeField(sessionStore, 'statusMessage', message)
 }
 
 /** Extracts `/t/:tenant/w/:workspace/p/:project` coordinates from the browser URL when present. */
@@ -54,7 +83,8 @@ function routeCoordsFromLocation(): {
 
 /**
  * Tenant, member invite, workspace, project, copy, preset, library, layout/view toggle, dynamic
- * form list, and delivery mutations.
+ * form list, and delivery mutations with strict failure reporting (never shows false success or
+ * keeps unrolled-back optimistic state on error).
  */
 export async function runConsoleAction(
   ctx: IProjectEffectContext<'console-action'>
@@ -86,9 +116,9 @@ export async function runConsoleAction(
   /** Active UI locale for localized feedback messages. */
   const locale = String(s.locale ?? 'zh')
   /** Active tenant, workspace, and project ids. */
-  const activeTenant = String(s.activeTenant || routeCoords.tenant || '')
-  const activeWorkspace = String(s.activeWorkspace || routeCoords.workspace || '')
-  const activeProject = String(s.activeProject || routeCoords.project || '')
+  const activeTenant = String(routeCoords.tenant || s.activeTenant || '')
+  const activeWorkspace = String(routeCoords.workspace || s.activeWorkspace || '')
+  const activeProject = String(routeCoords.project || s.activeProject || '')
   /** Tenant URL prefix. */
   const tBase = `/api/t/${encodeURIComponent(activeTenant)}`
   /** Workspace URL prefix. */
@@ -139,76 +169,112 @@ export async function runConsoleAction(
     return
   }
   if (action === 'create-tenant') {
-    /** Catalog tenant creation response. */
     const res = (await ctx.resources.catalog.mutate({
       path: '/api/cmd/org.createTenant',
       payload: { name: String(f.newTenantName ?? '') }
-    })) as { readonly output?: { readonly tenant?: { readonly id?: string } } }
-    if (res?.output?.tenant?.id) {
-      writeField(sessionStore, 'activeTenant', res.output.tenant.id)
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
     }
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'tenant.created'))
+    const createdId = (res?.output?.tenant as { readonly id?: string } | undefined)?.id
+    if (createdId) writeField(sessionStore, 'activeTenant', createdId)
+    succeedAction(sessionStore, tConsole(locale, 'tenant.created'))
     return
   }
   if (action === 'rename-tenant') {
-    await ctx.resources.catalog.mutate({
+    const res = (await ctx.resources.catalog.mutate({
       path: `${tBase}/cmd/org.renameTenant`,
       payload: { name: String(f.renameTenantName ?? '') }
-    })
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'tenant.renamed'))
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
+    succeedAction(sessionStore, tConsole(locale, 'tenant.renamed'))
     return
   }
   if (action === 'invite-member') {
-    await ctx.resources.catalog.mutate({
+    const res = (await ctx.resources.catalog.mutate({
       path: `${tBase}/cmd/org.inviteMember`,
       payload: { email: String(f.inviteEmail ?? ''), role: String(f.inviteRole ?? 'member') }
-    })
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'member.invited'))
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
+    succeedAction(sessionStore, tConsole(locale, 'member.invited'))
     return
   }
   if (action === 'create-workspace') {
-    /** Workspace id being created. */
-    const wsId = String(f.newWorkspaceId ?? '')
-    await ctx.resources.catalog.mutate({
+    /** Workspace slug being created. */
+    const wsId = String(f.newWorkspaceId ?? '').trim()
+    const wsTitle = String(f.newWorkspaceTitle ?? '').trim()
+    if (!SLUG_PATTERN.test(wsId)) {
+      failAction(sessionStore, tConsole(locale, 'workspace.slugInvalid'))
+      return
+    }
+    const res = (await ctx.resources.catalog.mutate({
       path: `${tBase}/cmd/org.createWorkspace`,
-      payload: { id: wsId, title: String(f.newWorkspaceTitle || wsId) }
-    })
-    if (wsId !== '') writeField(sessionStore, 'activeWorkspace', wsId)
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'workspace.created'))
+      payload: { id: wsId, title: wsTitle || wsId }
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
+    writeField(sessionStore, 'activeWorkspace', wsId)
+    succeedAction(sessionStore, tConsole(locale, 'workspace.created'))
     return
   }
   if (action === 'create-project') {
     const pid = String(f.newProjectId ?? '').trim()
-    if (!PROJECT_ID_PATTERN.test(pid)) {
+    if (!SLUG_PATTERN.test(pid)) {
       writeField(formsStore, 'projectIdError', tConsole(locale, 'project.errInvalidSlug'))
+      failAction(sessionStore, tConsole(locale, 'project.errInvalidSlug'))
       return
     }
     writeField(formsStore, 'projectIdError', '')
-    await ctx.resources.catalog.mutate({
+    const preset = String(f.newProjectPreset ?? '').trim()
+    const res = (await ctx.resources.catalog.mutate({
       path: `${wBase}/cmd/org.createProject`,
       payload: {
         id: pid,
-        title: String(f.newProjectTitle || pid)
+        title: String(f.newProjectTitle || pid),
+        ...(preset !== '' ? { preset } : {})
       }
-    })
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
     writeField(sessionStore, 'activeProject', pid)
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'project.created'))
+    succeedAction(sessionStore, tConsole(locale, 'project.created'))
     return
   }
   if (action === 'copy-project') {
-    await ctx.resources.catalog.mutate({
+    const res = (await ctx.resources.catalog.mutate({
       path: `${wBase}/p/${encodeURIComponent(String(f.copySourceProject || activeProject))}/copy`,
       payload: {
         name: String(f.copyTargetProject ?? ''),
         title: String(f.copyTargetTitle || f.copyTargetProject || ''),
         workspace: activeWorkspace
       }
-    })
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'project.copied'))
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
+    succeedAction(sessionStore, tConsole(locale, 'project.copied'))
     return
   }
   if (action === 'create-preset') {
-    await ctx.resources.catalog.mutate({
+    const res = (await ctx.resources.catalog.mutate({
       path: `${tBase}/cmd/preset.create`,
       payload: {
         id: String(f.presetId ?? ''),
@@ -218,12 +284,17 @@ export async function runConsoleAction(
         radius: String(f.presetRadius ?? ''),
         tokens: Array.isArray(f.presetFields) ? f.presetFields : []
       }
-    })
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'preset.created'))
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
+    succeedAction(sessionStore, tConsole(locale, 'preset.created'))
     return
   }
   if (action === 'create-library') {
-    await ctx.resources.catalog.mutate({
+    const res = (await ctx.resources.catalog.mutate({
       path: `${wBase}/cmd/org.createProject`,
       payload: {
         id: String(f.newLibraryId ?? ''),
@@ -231,8 +302,13 @@ export async function runConsoleAction(
         kind: 'library',
         scope: String(f.newLibraryScope ?? 'tenant')
       }
-    })
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'material.created'))
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
+    succeedAction(sessionStore, tConsole(locale, 'material.created'))
     return
   }
   if (action === 'enqueue-build') {
@@ -240,42 +316,62 @@ export async function runConsoleAction(
     const buildRes = (await ctx.resources.catalog.mutate({
       path: `${wBase}/p/${encodeURIComponent(activeProject)}/builds`,
       payload: {}
-    })) as { readonly build?: { readonly id?: string } }
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(buildRes, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
     if (buildRes?.build?.id) {
-      await ctx.resources.catalog.mutate({
+      const pubRes = (await ctx.resources.catalog.mutate({
         path: `${wBase}/p/${encodeURIComponent(activeProject)}/env/dev/publish`,
         payload: { buildId: buildRes.build.id }
-      })
+      })) as ICmdResponse | undefined
+      const pubErr = mutationErrorOf(pubRes, locale)
+      if (pubErr !== undefined) {
+        failAction(sessionStore, pubErr)
+        return
+      }
     }
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'delivery.buildQueued'))
+    succeedAction(sessionStore, tConsole(locale, 'delivery.buildQueued'))
     return
   }
   if (action === 'promote-env') {
-    await ctx.resources.catalog.mutate({
+    const res = (await ctx.resources.catalog.mutate({
       path: `${wBase}/p/${encodeURIComponent(activeProject)}/env/${encodeURIComponent(String(f.promoteToEnv || 'prod'))}/promote`,
       payload: { from: String(f.promoteFromEnv || 'dev') }
-    })
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'delivery.promoted'))
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
+    succeedAction(sessionStore, tConsole(locale, 'delivery.promoted'))
     return
   }
   if (action === 'rollback-env') {
-    await ctx.resources.catalog.mutate({
+    const res = (await ctx.resources.catalog.mutate({
       path: `${wBase}/p/${encodeURIComponent(activeProject)}/env/${encodeURIComponent(String(f.rollbackEnv || 'prod'))}/rollback`,
       payload: {}
-    })
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'delivery.rolledBack'))
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
+    succeedAction(sessionStore, tConsole(locale, 'delivery.rolledBack'))
     return
   }
   if (action === 'save-version') {
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'history.saved'))
+    succeedAction(sessionStore, tConsole(locale, 'history.saved'))
     return
   }
   if (action === 'restore-version') {
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'history.restored'))
+    succeedAction(sessionStore, tConsole(locale, 'history.restored'))
     return
   }
   if (action === 'upload-asset') {
-    writeField(sessionStore, 'statusMessage', tConsole(locale, 'assets.uploaded'))
+    succeedAction(sessionStore, tConsole(locale, 'assets.uploaded'))
   }
 }
 

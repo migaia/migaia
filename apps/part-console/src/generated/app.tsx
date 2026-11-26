@@ -12,6 +12,8 @@ import { Page_not_found } from './pages/not-found.tsx'
 
 const load_tenants = () => import('./pages/tenants.tsx')
 const Lazy_tenants = lazy(() => load_tenants().then((m) => ({ default: m.Page_tenants })))
+const load_workspace = () => import('./pages/workspace.tsx')
+const Lazy_workspace = lazy(() => load_workspace().then((m) => ({ default: m.Page_workspace })))
 const load_profile_outbox = () => import('./pages/profile-outbox.tsx')
 const Lazy_profile_outbox = lazy(() =>
   load_profile_outbox().then((m) => ({ default: m.Page_profile_outbox }))
@@ -62,6 +64,13 @@ export const ROUTES: readonly IRouteRecord[] = [
   { id: '__root_redirect__', path: '/', redirect: '/signup' },
   { id: 'signup', path: '/signup', component: Page_signup },
   { id: 'tenants', path: '/t/:tenant', component: Lazy_tenants, lazy: true, preload: load_tenants },
+  {
+    id: 'workspace',
+    path: '/t/:tenant/w/:workspace',
+    component: Lazy_workspace,
+    lazy: true,
+    preload: load_workspace
+  },
   {
     id: 'profile-outbox',
     path: '/me',
@@ -159,6 +168,7 @@ export const ROUTES: readonly IRouteRecord[] = [
 /** Lazy chunk preloader map indexed by route pattern for intent/render prefetching. */
 export const ROUTE_PRELOADERS: Readonly<Record<string, () => Promise<unknown>>> = {
   '/t/:tenant': load_tenants,
+  '/t/:tenant/w/:workspace': load_workspace,
   '/me': load_profile_outbox,
   '/t/:tenant/w/:workspace/p/:project': load_workspaces_projects,
   '/t/:tenant/presets': load_presets,

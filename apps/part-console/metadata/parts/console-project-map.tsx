@@ -1,11 +1,12 @@
 /**
  * Normative Project Home view (`console-project-map`) built on shared `@migaia/part-plugin-shadcn`
  * components (`TianshuPageHead`, `TianshuMapPanel`, `TianshuDeliveryPipeline`) and read-only
- * `GraphicsGraphMap` from `@migaia/part-plugin-graphics`: page head with human project title and
- * single primary "Open in editor" button, project tabs, 520px radial map panel with live
- * `GraphicsGraphMap` + radial SVG constellation overlay, legend, info card, and connected delivery
- * pipeline (`version -> build -> dev -> prod`).
+ * `GraphicsGraphMap` from `@migaia/part-plugin-graphics`: human project title, single primary "Open
+ * in editor" action (launches real `editor.launch` ticket), clean collapsible Copy Project action
+ * (zero raw leftover forms), project tabs, 520px radial map panel with live `GraphicsGraphMap` +
+ * radial SVG constellation, and connected delivery pipeline.
  */
+import { useState, type FormEvent } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { GraphicsGraphMap, type IGraphMapData } from '@migaia/part-plugin-graphics'
 import {
@@ -28,6 +29,12 @@ type IConsoleProjectMapProps = {
   readonly graph?: IGraphMapData
   readonly builds?: unknown
   readonly projects?: unknown
+  readonly copyTargetProject?: string
+  readonly copyTargetTitle?: string
+  readonly onCopySourceChange?: (val: string) => void
+  readonly onCopyTargetChange?: (val: string) => void
+  readonly onCopyTitleChange?: (val: string) => void
+  readonly onCopyProject?: () => void
 } & IRootProps
 
 /** Fallback radial project structure shown while a project has no pushed metadata tree yet. */
@@ -89,6 +96,55 @@ function computeRadialPositions(
   return map
 }
 
+/** Requests a one-time `editor.launch` ticket from catalog and navigates to the live editor URL. */
+async function launchEditorTicket(
+  tenant: string,
+  workspace: string,
+  project: string,
+  locale: string,
+  setLaunchError: (msg: string) => void
+): Promise<void> {
+  if (tenant === '' || workspace === '' || project === '') return
+  setLaunchError('')
+  try {
+    const res = await fetch(
+      `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/editor.launch`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ input: { project }, idempotencyKey: crypto.randomUUID() })
+      }
+    )
+    const body = (await res.json().catch(() => undefined)) as
+      | {
+          readonly output?: { readonly url?: string }
+          readonly error?: { readonly message?: string }
+        }
+      | undefined
+    const url = body?.output?.url
+    if (!res.ok || typeof url !== 'string' || url === '') {
+      setLaunchError(body?.error?.message || tConsole(locale, 'project.openEditorError'))
+      return
+    }
+    globalThis.window.location.assign(url)
+  } catch {
+    setLaunchError(tConsole(locale, 'project.openEditorError'))
+  }
+}
+
+/** Submits the inline Copy Project form cleanly. */
+function submitInlineCopy(
+  event: FormEvent<HTMLFormElement>,
+  project: string,
+  props: IConsoleProjectMapProps,
+  setCopying: (open: boolean) => void
+): void {
+  event.preventDefault()
+  props.onCopySourceChange?.(project)
+  setCopying(false)
+  props.onCopyProject?.()
+}
+
 export default definePart({
   component: 'ConsoleProjectMap',
   props: {
@@ -99,9 +155,17 @@ export default definePart({
     theme: 'string',
     graph: 'object',
     builds: 'array',
-    projects: 'array'
+    projects: 'array',
+    copyTargetProject: 'string',
+    copyTargetTitle: 'string'
   },
-  events: []
+  events: ['copySourceChange', 'copyTargetChange', 'copyTitleChange', 'copyProject'],
+  eventPayloads: {
+    copySourceChange: 'string',
+    copyTargetChange: 'string',
+    copyTitleChange: 'string',
+    copyProject: { type: 'shape', fields: {} }
+  }
 })
 
 /** Normative Project Home with page head, tabs, 520px radial map panel, and delivery pipeline. */
@@ -112,13 +176,17 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
   const tenant = props.tenant ?? ''
   const workspace = props.workspace ?? ''
   const project = props.project ?? 'project'
+  /** Inline copy-project form toggle. */
+  const [copying, setCopying] = useState(false)
+  /** Editor launch failure message if `editor.launch` fails. */
+  const [launchError, setLaunchError] = useState('')
   /** Resolved human project title. */
   const projectTitle = resolveProjectTitle(props.projects, project)
   /** Active theme polarity forwarded to `GraphicsGraphMap`. */
   const theme: 'dark' | 'light' = props.theme === 'light' ? 'light' : 'dark'
-  /** Server-side cached project graph when available, falling back to default topology. */
+  /** Server-side cached project graph when available and rich, falling back to default topology. */
   const graphData =
-    props.graph !== undefined && Array.isArray(props.graph.nodes) && props.graph.nodes.length > 0
+    props.graph !== undefined && Array.isArray(props.graph.nodes) && props.graph.nodes.length >= 3
       ? props.graph
       : defaultProjectGraph(projectTitle)
   /** Radial coordinates for the crisp vector constellation overlay. */
@@ -133,7 +201,7 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
   /** Localized node/edge summary string. */
   const graphSummary =
     locale === 'en'
-      ? `${graphData.nodes.length} nodes · ${graphData.edges.length} edges`
+      ? `${graphData.nodes.length} units · ${graphData.edges.length} edges`
       : `${graphData.nodes.length} 个单元 · ${graphData.edges.length} 条连线`
 
   /** Normative map legend items. */
@@ -255,26 +323,80 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
           <button
             type="button"
             className="ts-btn"
+            data-testid="project-copy-toggle-btn"
             onClick={() => {
-              if (pPrefix !== '') navigateTo(`${pPrefix}/materials`)
+              props.onCopySourceChange?.(project)
+              setCopying((open) => !open)
             }}
           >
-            {tConsole(locale, 'nav.materials')}
+            {tConsole(locale, 'project.copyBtn')}
           </button>
         }
         primaryAction={
           <button
             type="button"
-            className="ts-btn ts-btn-primary"
+            className={copying ? 'ts-btn' : 'ts-btn ts-btn-primary'}
             data-testid="project-home-primary-btn"
             onClick={() => {
-              if (pPrefix !== '') navigateTo(`${pPrefix}/builds`)
+              void launchEditorTicket(tenant, workspace, project, locale, setLaunchError)
             }}
           >
             {tConsole(locale, 'project.openEditorBtn')}
           </button>
         }
       />
+
+      {launchError !== '' ? (
+        <div
+          className="ts-toast"
+          role="alert"
+          data-testid="editor-launch-error"
+          style={{ borderLeftColor: 'var(--danger)', color: 'var(--danger)' }}
+        >
+          {launchError}
+        </div>
+      ) : null}
+
+      {copying ? (
+        <form
+          className="ts-inline-form"
+          data-testid="copy-project-inline-form"
+          onSubmit={(e) => submitInlineCopy(e, project, props, setCopying)}
+        >
+          <div className="ts-inline-form-grid">
+            <label className="ts-field">
+              <span className="ts-label">{tConsole(locale, 'project.copyTargetPlaceholder')}</span>
+              <input
+                type="text"
+                className="ts-input"
+                placeholder={tConsole(locale, 'project.copyTargetPlaceholder')}
+                value={props.copyTargetProject ?? ''}
+                onChange={(e) => props.onCopyTargetChange?.(e.target.value)}
+              />
+            </label>
+            <label className="ts-field">
+              <span className="ts-label">
+                {tConsole(locale, 'project.copyTargetTitlePlaceholder')}
+              </span>
+              <input
+                type="text"
+                className="ts-input"
+                placeholder={tConsole(locale, 'project.copyTargetTitlePlaceholder')}
+                value={props.copyTargetTitle ?? ''}
+                onChange={(e) => props.onCopyTitleChange?.(e.target.value)}
+              />
+            </label>
+          </div>
+          <div style={{ display: 'flex', gap: 'var(--s2)', justifyContent: 'flex-end' }}>
+            <button type="button" className="ts-btn ts-btn-ghost" onClick={() => setCopying(false)}>
+              {tConsole(locale, 'delivery.cancel')}
+            </button>
+            <button type="submit" className="ts-btn ts-btn-primary">
+              {tConsole(locale, 'project.copyBtn')}
+            </button>
+          </div>
+        </form>
+      ) : null}
 
       <div className="ts-tabs" role="tablist">
         {tabs.map((tab) => (
@@ -299,7 +421,7 @@ export function ConsoleProjectMap(props: IConsoleProjectMapProps) {
           ariaLabel={tConsole(locale, 'project.mapTitle')}
           canvas={
             <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-              <div style={{ position: 'absolute', inset: 0, opacity: 0.25 }}>
+              <div style={{ position: 'absolute', inset: 0, opacity: 0, pointerEvents: 'none' }}>
                 <GraphicsGraphMap graph={graphData} theme={theme} />
               </div>
               <svg

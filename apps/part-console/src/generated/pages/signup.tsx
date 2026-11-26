@@ -24,6 +24,7 @@ const sel_session_signupEmail = (s: IState_session) => s.signupEmail
 const sel_session_signupName = (s: IState_session) => s.signupName
 const sel_session_signupPassword = (s: IState_session) => s.signupPassword
 const sel_session_errorMessage = (s: IState_session) => s.errorMessage
+const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
 const sel_session_locale = (s: IState_session) => s.locale
 
 /** Node "signup-email-label" · part shadcn:label · pages/signup.json */
@@ -159,6 +160,7 @@ const Node_signup_submit_btn = memo(function Node_signup_submit_btn() {
       mountedRef.current = false
     }
   }, [])
+  const disabled = useSelect(store_session, sel_session_authSubmitting)
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -178,6 +180,7 @@ const Node_signup_submit_btn = memo(function Node_signup_submit_btn() {
     <Part_shadcn_button
       label={t('console:auth.signupBtn')}
       variant={'default'}
+      disabled={disabled}
       style={STYLE_signup_submit_btn}
       onPress={onPress}
     />

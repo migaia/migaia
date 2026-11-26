@@ -5,30 +5,94 @@
     "id": "tenants-shell",
     "part": "console-shell",
     "bind": {
-      "tenant": { "$route": "tenant" },
-      "workspace": { "store": "session", "select": "activeWorkspace" },
-      "project": { "store": "session", "select": "activeProject" },
-      "userId": { "store": "session", "select": "userId" },
-      "displayName": { "store": "session", "select": "displayName" },
-      "email": { "store": "session", "select": "email" },
-      "locale": { "store": "session", "select": "locale" },
-      "theme": { "store": "session", "select": "theme" },
-      "toast": { "store": "session", "select": "statusMessage" },
-      "me": { "resource": "catalog.me", "select": "data" },
-      "workspaces": { "resource": "catalog.workspaces", "select": "data" },
-      "projects": { "resource": "catalog.projects", "select": "data" }
+      "tenant": {
+        "$route": "tenant"
+      },
+      "workspace": {
+        "store": "session",
+        "select": "activeWorkspace"
+      },
+      "project": {
+        "store": "session",
+        "select": "activeProject"
+      },
+      "userId": {
+        "store": "session",
+        "select": "userId"
+      },
+      "displayName": {
+        "store": "session",
+        "select": "displayName"
+      },
+      "email": {
+        "store": "session",
+        "select": "email"
+      },
+      "locale": {
+        "store": "session",
+        "select": "locale"
+      },
+      "theme": {
+        "store": "session",
+        "select": "theme"
+      },
+      "toast": {
+        "store": "session",
+        "select": "statusMessage"
+      },
+      "me": {
+        "resource": "catalog.me",
+        "select": "data"
+      },
+      "workspaces": {
+        "resource": "catalog.workspaces",
+        "select": "data"
+      },
+      "projects": {
+        "resource": "catalog.projects",
+        "select": "data"
+      },
+      "errorMessage": {
+        "store": "session",
+        "select": "errorMessage"
+      }
     },
     "on": {
       "themeChange": {
-        "steps": [{ "set": { "store": "session", "select": "theme" }, "value": { "$event": true } }]
+        "steps": [
+          {
+            "set": {
+              "store": "session",
+              "select": "theme"
+            },
+            "value": {
+              "$event": true
+            }
+          }
+        ]
       },
       "localeChange": {
         "steps": [
-          { "set": { "store": "session", "select": "locale" }, "value": { "$event": true } }
+          {
+            "set": {
+              "store": "session",
+              "select": "locale"
+            },
+            "value": {
+              "$event": true
+            }
+          }
         ]
       },
       "logout": {
-        "steps": [{ "effect": "auth-action", "args": { "action": "logout" } }]
+        "steps": [
+          {
+            "effect": "auth-action",
+            "args": {
+              "action": "logout"
+            }
+          }
+        ]
       }
     },
     "children": [
@@ -36,36 +100,82 @@
         "id": "tenant-home-view",
         "part": "console-tenant-home",
         "bind": {
-          "tenant": { "$route": "tenant" },
-          "displayName": { "store": "session", "select": "displayName" },
-          "email": { "store": "session", "select": "email" },
-          "locale": { "store": "session", "select": "locale" },
-          "me": { "resource": "catalog.me", "select": "data" },
-          "workspaces": { "resource": "catalog.workspaces", "select": "data" },
-          "projects": { "resource": "catalog.projects", "select": "data" },
-          "audit": { "resource": "catalog.audit", "select": "data" },
-          "newWorkspaceId": { "store": "forms", "select": "newWorkspaceId" },
-          "newWorkspaceTitle": { "store": "forms", "select": "newWorkspaceTitle" }
+          "tenant": {
+            "$route": "tenant"
+          },
+          "displayName": {
+            "store": "session",
+            "select": "displayName"
+          },
+          "email": {
+            "store": "session",
+            "select": "email"
+          },
+          "locale": {
+            "store": "session",
+            "select": "locale"
+          },
+          "me": {
+            "resource": "catalog.me",
+            "select": "data"
+          },
+          "workspaces": {
+            "resource": "catalog.workspaces",
+            "select": "data"
+          },
+          "projects": {
+            "resource": "catalog.projects",
+            "select": "data"
+          },
+          "audit": {
+            "resource": "catalog.audit",
+            "select": "data"
+          },
+          "newWorkspaceId": {
+            "store": "forms",
+            "select": "newWorkspaceId"
+          },
+          "newWorkspaceTitle": {
+            "store": "forms",
+            "select": "newWorkspaceTitle"
+          }
         },
         "on": {
           "workspaceIdChange": {
             "steps": [
               {
-                "set": { "store": "forms", "select": "newWorkspaceId" },
-                "value": { "$event": true }
+                "set": {
+                  "store": "forms",
+                  "select": "newWorkspaceId"
+                },
+                "value": {
+                  "$event": true
+                }
               }
             ]
           },
           "workspaceTitleChange": {
             "steps": [
               {
-                "set": { "store": "forms", "select": "newWorkspaceTitle" },
-                "value": { "$event": true }
+                "set": {
+                  "store": "forms",
+                  "select": "newWorkspaceTitle"
+                },
+                "value": {
+                  "$event": true
+                }
               }
             ]
           },
           "createWorkspace": {
-            "steps": [{ "effect": "console-action", "args": { "action": "create-workspace" } }]
+            "steps": [
+              {
+                "effect": "console-action",
+                "args": {
+                  "action": "create-workspace"
+                }
+              }
+            ]
           }
         }
       }

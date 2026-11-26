@@ -6,71 +6,95 @@ import {
   read_catalog_projectMap,
   read_catalog_builds,
   read_catalog_projects,
-  i18n,
   useStore_forms,
   type IState_forms,
+  i18n,
   run_console_action,
-  model_project_model,
-  modelOptions_project_model,
   read_catalog_me,
   read_catalog_workspaces,
   run_auth_action,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
-import {
-  useSelect,
-  useResourceSelect,
-  useT,
-  useFormScope,
-  useBuiltinFieldHandle,
-  useFormModel,
-  useFormScopeRef,
-  FormScopeContext,
-  useStoreInstance
-} from '@migaia/part-plugin-react/runtime'
+import { useSelect, useResourceSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
 import { type ISnapshot } from '@migaia/part-runtime'
-import { useRouteParam } from '@migaia/part-plugin-router/runtime'
-import { memo, useCallback, useRef, useEffect } from 'react'
-import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
-import { ShadcnCard as Part_shadcn_card } from '@migaia/part-plugin-shadcn/parts/card'
-import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
-import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
-import { ShadcnFieldError as Part_shadcn_field_error } from '@migaia/part-plugin-shadcn/parts/field-error'
-import { ShadcnSection as Part_shadcn_section } from '@migaia/part-plugin-shadcn/parts/section'
-import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
-import { WorkbenchLibraryBrowser as Part_studio_library_browser } from '@migaia/part-plugin-studio/parts/library-browser'
+import { useCallback, useRef, useEffect, memo } from 'react'
+import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_session_locale = (s: IState_session) => s.locale
 const sel_session_theme = (s: IState_session) => s.theme
 const sel_res_data = (s: ISnapshot<any>) => s.data
-const sel_res_status = (s: ISnapshot<any>) => s.status
-const sel_session_showAdvanced = (s: IState_session) => s.showAdvanced
-const sel_session_layoutMode = (s: IState_session) => s.layoutMode
-const sel_forms_newWorkspaceId = (s: IState_forms) => s.newWorkspaceId
-const sel_forms_newWorkspaceTitle = (s: IState_forms) => s.newWorkspaceTitle
-const sel_forms_newProjectId = (s: IState_forms) => s.newProjectId
-const sel_forms_newProjectTitle = (s: IState_forms) => s.newProjectTitle
-const sel_forms_newProjectPreset = (s: IState_forms) => s.newProjectPreset
-const sel_forms_copySourceProject = (s: IState_forms) => s.copySourceProject
 const sel_forms_copyTargetProject = (s: IState_forms) => s.copyTargetProject
 const sel_forms_copyTargetTitle = (s: IState_forms) => s.copyTargetTitle
-const sel_session_viewMode = (s: IState_session) => s.viewMode
 const sel_session_userId = (s: IState_session) => s.userId
 const sel_session_displayName = (s: IState_session) => s.displayName
 const sel_session_email = (s: IState_session) => s.email
 const sel_session_statusMessage = (s: IState_session) => s.statusMessage
+const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 
 /** Node "wp-project-map" · part console-project-map · pages/workspaces-projects.json */
 const Node_wp_project_map = memo(function Node_wp_project_map() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const locale = useSelect(store_session, sel_session_locale)
   const theme = useSelect(store_session, sel_session_theme)
   const graph = useResourceSelect(read_catalog_projectMap, sel_res_data)
   const builds = useResourceSelect(read_catalog_builds, sel_res_data)
   const projects = useResourceSelect(read_catalog_projects, sel_res_data)
+  const store_forms = useStore_forms()
+  const copyTargetProject = useSelect(store_forms, sel_forms_copyTargetProject)
+  const copyTargetTitle = useSelect(store_forms, sel_forms_copyTargetTitle)
+  const onCopySourceChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('copySourceProject', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  const onCopyTargetChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('copyTargetProject', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  const onCopyTitleChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('copyTargetTitle', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  const genRef_copyProject = useRef(0)
+  const onCopyProject = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_copyProject.current
+      try {
+        await run_console_action({ action: 'copy-project' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_copyProject.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_copyProject.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   const tenant = useRouteParam('tenant')
   const workspace = useRouteParam('workspace')
   const project = useRouteParam('project')
@@ -81,385 +105,17 @@ const Node_wp_project_map = memo(function Node_wp_project_map() {
       graph={graph}
       builds={builds}
       projects={projects}
+      copyTargetProject={copyTargetProject}
+      copyTargetTitle={copyTargetTitle}
+      onCopySourceChange={onCopySourceChange}
+      onCopyTargetChange={onCopyTargetChange}
+      onCopyTitleChange={onCopyTitleChange}
+      onCopyProject={onCopyProject}
       tenant={tenant}
       workspace={workspace}
       project={project}
     />
   )
-})
-
-/** Node "wp-overview-badge" · part status-pill · pages/workspaces-projects.json */
-const Node_wp_overview_badge = memo(function Node_wp_overview_badge() {
-  const value = useResourceSelect(read_catalog_projects, sel_res_status)
-  return <Part_status_pill value={value} />
-})
-
-/** Node "wp-advanced-panel" · part shadcn:card · pages/workspaces-projects.json */
-const Node_wp_advanced_panel = memo(function Node_wp_advanced_panel() {
-  const t = useT(i18n)
-  const cond_0 = useSelect(store_session, sel_session_showAdvanced)
-  const cond_1 = useSelect(store_session, sel_session_layoutMode)
-  if (!(cond_0 && cond_1 !== 'hidden')) return null
-  return (
-    <Part_shadcn_card title={t('console:advanced.title')}>
-      <Node_wp_overview_badge />
-    </Part_shadcn_card>
-  )
-})
-
-/** Node "new-ws-id" · part shadcn:input · pages/workspaces-projects.json */
-const Node_new_ws_id = memo(function Node_new_ws_id() {
-  const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newWorkspaceId)
-  const onChange = useCallback(
-    async (detail?: unknown) => {
-      try {
-        store_forms.setField('newWorkspaceId', detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return <Part_shadcn_input placeholder={'workspace-id'} value={value} onChange={onChange} />
-})
-
-/** Node "new-ws-title" · part shadcn:input · pages/workspaces-projects.json */
-const Node_new_ws_title = memo(function Node_new_ws_title() {
-  const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newWorkspaceTitle)
-  const onChange = useCallback(
-    async (detail?: unknown) => {
-      try {
-        store_forms.setField('newWorkspaceTitle', detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return <Part_shadcn_input placeholder={'Workspace Title'} value={value} onChange={onChange} />
-})
-
-/** Node "create-ws-btn" · part shadcn:button · pages/workspaces-projects.json */
-const Node_create_ws_btn = memo(function Node_create_ws_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_console_action({ action: 'create-workspace' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return <Part_shadcn_button label={t('console:workspace.createBtn')} onPress={onPress} />
-})
-
-/** Node "create-ws-stack" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_create_ws_stack = memo(function Node_create_ws_stack() {
-  return (
-    <Part_shadcn_stack direction={'column'} gap={8}>
-      <Node_new_ws_id />
-      <Node_new_ws_title />
-      <Node_create_ws_btn />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "create-workspace-card" · part shadcn:card · pages/workspaces-projects.json */
-const Node_create_workspace_card = memo(function Node_create_workspace_card() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_card title={t('console:workspace.title')}>
-      <Node_create_ws_stack />
-    </Part_shadcn_card>
-  )
-})
-
-/** Node "new-proj-id" · part shadcn:input · pages/workspaces-projects.json */
-const Node_new_proj_id = memo(function Node_new_proj_id() {
-  const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newProjectId)
-  const onChange = useCallback(
-    async (detail?: unknown) => {
-      try {
-        store_forms.setField('newProjectId', detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return <Part_shadcn_input placeholder={'project-id'} value={value} onChange={onChange} />
-})
-
-/** Node "new-proj-id-error" · part shadcn:field-error · pages/workspaces-projects.json */
-const Node_new_proj_id_error = memo(function Node_new_proj_id_error() {
-  const formScope = useFormScope()
-  const fld_newProjectId = useBuiltinFieldHandle(formScope, 'newProjectId')
-  const message = fld_newProjectId.error
-  const errorId = fld_newProjectId.errorId
-  return <Part_shadcn_field_error message={message} errorId={errorId} />
-})
-
-/** Node "new-proj-title" · part shadcn:input · pages/workspaces-projects.json */
-const Node_new_proj_title = memo(function Node_new_proj_title() {
-  const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newProjectTitle)
-  const onChange = useCallback(
-    async (detail?: unknown) => {
-      try {
-        store_forms.setField('newProjectTitle', detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return <Part_shadcn_input placeholder={'Project Title'} value={value} onChange={onChange} />
-})
-
-/** Node "new-proj-preset" · part shadcn:input · pages/workspaces-projects.json */
-const Node_new_proj_preset = memo(function Node_new_proj_preset() {
-  const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_newProjectPreset)
-  const onChange = useCallback(
-    async (detail?: unknown) => {
-      try {
-        store_forms.setField('newProjectPreset', detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return <Part_shadcn_input placeholder={'nova-zinc'} value={value} onChange={onChange} />
-})
-
-/** Node "create-proj-btn" · part shadcn:button · pages/workspaces-projects.json */
-const Node_create_proj_btn = memo(function Node_create_proj_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_console_action({ action: 'create-project' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return <Part_shadcn_button label={t('console:project.createBtn')} onPress={onPress} />
-})
-
-const ATTRS_create_proj_stack = { id: 'create-proj-stack' } as const
-/** Node "create-proj-stack" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_create_proj_stack = memo(function Node_create_proj_stack() {
-  const form_create_proj_stack = useFormModel('project-model', model_project_model, {
-    ...modelOptions_project_model,
-    formId: 'create-proj-stack',
-    registerOnMount: true
-  })
-  const formScopeRef_create_proj_stack = useFormScopeRef({
-    runtime: form_create_proj_stack.runtime,
-    formId: 'create-proj-stack'
-  })
-  return (
-    <FormScopeContext.Provider value={formScopeRef_create_proj_stack}>
-      <Part_shadcn_stack direction={'column'} gap={8} attrs={ATTRS_create_proj_stack}>
-        <Node_new_proj_id />
-        <Node_new_proj_id_error />
-        <Node_new_proj_title />
-        <Node_new_proj_preset />
-        <Node_create_proj_btn />
-      </Part_shadcn_stack>
-    </FormScopeContext.Provider>
-  )
-})
-
-/** Node "create-project-card" · part shadcn:card · pages/workspaces-projects.json */
-const Node_create_project_card = memo(function Node_create_project_card() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_card title={t('console:project.createBtn')}>
-      <Node_create_proj_stack />
-    </Part_shadcn_card>
-  )
-})
-
-/** Node "copy-source-project" · part shadcn:input · pages/workspaces-projects.json */
-const Node_copy_source_project = memo(function Node_copy_source_project() {
-  const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_copySourceProject)
-  const onChange = useCallback(
-    async (detail?: unknown) => {
-      try {
-        store_forms.setField('copySourceProject', detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return <Part_shadcn_input placeholder={'source-project'} value={value} onChange={onChange} />
-})
-
-/** Node "copy-target-project" · part shadcn:input · pages/workspaces-projects.json */
-const Node_copy_target_project = memo(function Node_copy_target_project() {
-  const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_copyTargetProject)
-  const onChange = useCallback(
-    async (detail?: unknown) => {
-      try {
-        store_forms.setField('copyTargetProject', detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return <Part_shadcn_input placeholder={'target-project'} value={value} onChange={onChange} />
-})
-
-/** Node "copy-target-title" · part shadcn:input · pages/workspaces-projects.json */
-const Node_copy_target_title = memo(function Node_copy_target_title() {
-  const store_forms = useStore_forms()
-  const value = useSelect(store_forms, sel_forms_copyTargetTitle)
-  const onChange = useCallback(
-    async (detail?: unknown) => {
-      try {
-        store_forms.setField('copyTargetTitle', detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return <Part_shadcn_input placeholder={'Target Title'} value={value} onChange={onChange} />
-})
-
-/** Node "copy-project-btn" · part shadcn:button · pages/workspaces-projects.json */
-const Node_copy_project_btn = memo(function Node_copy_project_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_console_action({ action: 'copy-project' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return (
-    <Part_shadcn_button
-      label={t('console:project.copyBtn')}
-      variant={'default'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "copy-proj-stack" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_copy_proj_stack = memo(function Node_copy_proj_stack() {
-  return (
-    <Part_shadcn_stack direction={'column'} gap={8}>
-      <Node_copy_source_project />
-      <Node_copy_target_project />
-      <Node_copy_target_title />
-      <Node_copy_project_btn />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "copy-project-card" · part shadcn:card · pages/workspaces-projects.json */
-const Node_copy_project_card = memo(function Node_copy_project_card() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_card title={t('console:project.copyBtn')}>
-      <Node_copy_proj_stack />
-    </Part_shadcn_card>
-  )
-})
-
-/** Node "wp-grid" · part shadcn:section · pages/workspaces-projects.json */
-const Node_wp_grid = memo(function Node_wp_grid() {
-  return (
-    <Part_shadcn_section>
-      <Node_create_workspace_card />
-      <Node_create_project_card />
-      <Node_copy_project_card />
-    </Part_shadcn_section>
-  )
-})
-
-/** Node "projects-view-switch-table" · part shadcn:table · pages/workspaces-projects.json */
-const Node_projects_view_switch_table = memo(function Node_projects_view_switch_table() {
-  const cond_0 = useSelect(store_session, sel_session_viewMode)
-  const rows = useResourceSelect(read_catalog_projects, sel_res_data)
-  if (!(cond_0 === 'table')) return null
-  return <Part_shadcn_table rows={rows} />
-})
-
-/**
- * Node "projects-view-switch-preview" · part studio:library-browser ·
- * pages/workspaces-projects.json
- */
-const Node_projects_view_switch_preview = memo(function Node_projects_view_switch_preview() {
-  const cond_0 = useSelect(store_session, sel_session_viewMode)
-  const items = useResourceSelect(read_catalog_projects, sel_res_data)
-  if (!(cond_0 === 'preview')) return null
-  return <Part_studio_library_browser items={items} />
-})
-
-const PROP_projects_table_columns = [
-  { key: 'id', header: 'Project' },
-  { key: 'title', header: 'Title' },
-  { key: 'kind', header: 'Kind' },
-  { key: 'preset', header: 'Preset' }
-] as const
-/** Node "projects-table" · part shadcn:table · pages/workspaces-projects.json */
-const Node_projects_table = memo(function Node_projects_table() {
-  const rows = useResourceSelect(read_catalog_projects, sel_res_data)
-  return <Part_shadcn_table columns={PROP_projects_table_columns} rows={rows} />
 })
 
 /** Node "wp-shell" · part console-shell · pages/workspaces-projects.json */
@@ -477,6 +133,7 @@ const Node_wp_shell = memo(function Node_wp_shell() {
   const locale = useSelect(store_session, sel_session_locale)
   const theme = useSelect(store_session, sel_session_theme)
   const toast = useSelect(store_session, sel_session_statusMessage)
+  const errorMessage = useSelect(store_session, sel_session_errorMessage)
   const me = useResourceSelect(read_catalog_me, sel_res_data)
   const workspaces = useResourceSelect(read_catalog_workspaces, sel_res_data)
   const projects = useResourceSelect(read_catalog_projects, sel_res_data)
@@ -520,6 +177,7 @@ const Node_wp_shell = memo(function Node_wp_shell() {
       locale={locale}
       theme={theme}
       toast={toast}
+      errorMessage={errorMessage}
       me={me}
       workspaces={workspaces}
       projects={projects}
@@ -531,11 +189,6 @@ const Node_wp_shell = memo(function Node_wp_shell() {
       project={project}
     >
       <Node_wp_project_map />
-      <Node_wp_advanced_panel />
-      <Node_wp_grid />
-      <Node_projects_view_switch_table />
-      <Node_projects_view_switch_preview />
-      <Node_projects_table />
     </Part_console_shell>
   )
 })

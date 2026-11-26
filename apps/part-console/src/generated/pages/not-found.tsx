@@ -27,6 +27,7 @@ const sel_session_displayName = (s: IState_session) => s.displayName
 const sel_session_email = (s: IState_session) => s.email
 const sel_session_theme = (s: IState_session) => s.theme
 const sel_res_data = (s: ISnapshot<any>) => s.data
+const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 
 /** Node "nf-view" · part console-not-found · pages/not-found.json */
 const Node_nf_view = memo(function Node_nf_view() {
@@ -55,6 +56,7 @@ const Node_nf_shell = memo(function Node_nf_shell() {
   const me = useResourceSelect(read_catalog_me, sel_res_data)
   const workspaces = useResourceSelect(read_catalog_workspaces, sel_res_data)
   const projects = useResourceSelect(read_catalog_projects, sel_res_data)
+  const errorMessage = useSelect(store_session, sel_session_errorMessage)
   const onThemeChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('theme', detail)
@@ -97,6 +99,7 @@ const Node_nf_shell = memo(function Node_nf_shell() {
       me={me}
       workspaces={workspaces}
       projects={projects}
+      errorMessage={errorMessage}
       onThemeChange={onThemeChange}
       onLocaleChange={onLocaleChange}
       onLogout={onLogout}

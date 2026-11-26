@@ -16,6 +16,7 @@ export type IProjectPartId =
   | 'console-data-view'
   | 'console-tenant-home'
   | 'console-shell'
+  | 'console-workspace-view'
   | 'console-audit-view'
   | 'shadcn:tabs'
   | 'shadcn:kbd'
@@ -220,6 +221,9 @@ export type IProjectResourceMap = {
     readonly mutate: (
       args?: IProjectModel_catalog_mutation_input
     ) => Promise<IProjectModel_catalog_mutation_result>
+    readonly logout: (
+      args?: IProjectModel_catalog_scope_query
+    ) => Promise<IProjectModel_catalog_mutation_result>
   }
 }
 
@@ -239,6 +243,7 @@ export type IProjectUnitExports = {
     | 'fetchAudit'
     | 'fetchProjectMap'
     | 'runCatalogMutation'
+    | 'runCatalogLogout'
   readonly 'effect:console-action': 'runConsoleAction'
   readonly 'effect:auth-action': 'runAuthAction'
   readonly 'model:console-action-input': never
@@ -278,6 +283,7 @@ export type IProjectUnitExports = {
   readonly 'part:console-data-view': 'ConsoleDataView'
   readonly 'part:console-tenant-home': 'ConsoleTenantHome'
   readonly 'part:console-shell': 'ConsoleShell'
+  readonly 'part:console-workspace-view': 'ConsoleWorkspaceView'
   readonly 'part:console-audit-view': 'ConsoleAuditView'
   readonly 'part:shadcn:tabs': 'ShadcnTabs'
   readonly 'part:shadcn:kbd': 'ShadcnKbd'

@@ -206,7 +206,21 @@ export const consoleMessages = {
     'nav.pathAria': '路径',
     'nav.railAria': '导航',
     'nav.searchPlaceholder': '跳转到项目、页面、单元…',
-    'nav.localeToggle': '中'
+    'nav.localeToggle': '中',
+    'common.actionFailed': '操作失败，请检查权限或网络连接后重试',
+    'tenant.personalWorkspace': '{name} 的空间',
+    'workspace.subtitle': '管理当前工作空间的项目、预设与发布',
+    'workspace.advancedToggle': '高级设置（标识）',
+    'workspace.nameRequired': '请输入工作空间名称',
+    'workspace.slugInvalid': '工作空间标识仅支持小写字母、数字和连字符',
+    'workspace.emptyProjects': '当前工作空间暂无项目，基于预设新建第一个项目以开始编辑与发布。',
+    'project.newBtn': '新建项目',
+    'project.nameLabel': '项目名称',
+    'project.slugLabel': '项目标识',
+    'project.presetLabel': '项目预设',
+    'project.advancedToggle': '高级设置（标识）',
+    'project.nameRequired': '请输入项目名称',
+    'project.openEditorError': '无法启动编辑器，请检查会话状态'
   },
   en: {
     'app.title': 'Tianshu',
@@ -413,7 +427,22 @@ export const consoleMessages = {
     'nav.pathAria': 'Breadcrumb',
     'nav.railAria': 'Navigation',
     'nav.searchPlaceholder': 'Jump to project, page, unit…',
-    'nav.localeToggle': 'EN'
+    'nav.localeToggle': 'EN',
+    'common.actionFailed': 'Action failed. Check your session or connection and try again.',
+    'tenant.personalWorkspace': "{name}'s space",
+    'workspace.subtitle': 'Manage projects, presets, and releases in this workspace',
+    'workspace.advancedToggle': 'Advanced (slug)',
+    'workspace.nameRequired': 'Enter a workspace name',
+    'workspace.slugInvalid': 'Workspace slug must use lowercase letters, digits, and hyphens',
+    'workspace.emptyProjects':
+      'No projects in this workspace yet. Create your first project from a preset to begin.',
+    'project.newBtn': 'New project',
+    'project.nameLabel': 'Project name',
+    'project.slugLabel': 'Project slug',
+    'project.presetLabel': 'Preset',
+    'project.advancedToggle': 'Advanced (slug)',
+    'project.nameRequired': 'Enter a project name',
+    'project.openEditorError': 'Could not launch editor. Check your session and try again.'
   }
 } as const
 

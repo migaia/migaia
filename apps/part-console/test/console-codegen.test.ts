@@ -136,6 +136,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       'tenant-audit',
       'tenant-settings',
       'tenants',
+      'workspace',
       'workspaces-projects'
     ])
 
@@ -151,7 +152,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     expect(emittedBySuffix(result.files, '/app.tsx')).toContain('/invite/:token')
     expect(emittedBySuffix(result.files, '/wiring.ts')).toContain('store_session')
     expect(emittedBySuffix(result.files, '/pages/login.tsx')).toContain('ConsoleAuthForm')
-    expect(emittedBySuffix(result.files, '/pages/workspaces-projects.tsx')).toContain('StatusPill')
+    expect(emittedBySuffix(result.files, '/pages/materials-delivery.tsx')).toContain('StatusPill')
     expect(emittedBySuffix(result.files, '/pages/workspaces-projects.tsx')).not.toContain(
       'data-node='
     )
@@ -159,8 +160,8 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       'WorkbenchReleasePipeline'
     )
 
-    /** Local custom component `status-pill` is referenced directly in workspaces-projects. */
-    const pillNode = queryNode(result.graph, 'workspaces-projects', 'wp-overview-badge')
+    /** Local custom component `status-pill` is referenced directly in materials-delivery. */
+    const pillNode = queryNode(result.graph, 'materials-delivery', 'md-governance-status')
     expect(pillNode?.part?.key).toBe('part:status-pill')
   })
 
@@ -175,16 +176,16 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     const loginTsx = emittedBySuffix(result.files, '/pages/login.tsx')
     expect(loginTsx).toContain('data-node="login-submit-btn"')
 
-    /** Point localization for the Copy Project trigger button. */
-    const copyBtn = queryNode(result.graph, 'workspaces-projects', 'copy-project-btn')
-    expect(copyBtn?.part?.key).toBe('part:shadcn:button')
+    /** Point localization for the Copy Project trigger on Project Home. */
+    const copyBtn = queryNode(result.graph, 'workspaces-projects', 'wp-project-map')
+    expect(copyBtn?.part?.key).toBe('part:console-project-map')
     expect(copyBtn?.events.map((e) => e.target.key)).toContain('effect:console-action')
 
     /**
      * End-to-end causal trace: clicking `copy-project-btn` -> `effect:console-action` ->
      * `resource:catalog` & `store:session`.
      */
-    const trace = queryTrace(result.graph, 'workspaces-projects', 'copy-project-btn', 'press')
+    const trace = queryTrace(result.graph, 'workspaces-projects', 'wp-project-map', 'copyProject')
     expect(trace).toBeDefined()
     expect(trace?.effects.map((e) => e.effect.key)).toEqual(['effect:console-action'])
     expect(trace?.calledResources.map((r) => r.key)).toEqual(['resource:catalog'])

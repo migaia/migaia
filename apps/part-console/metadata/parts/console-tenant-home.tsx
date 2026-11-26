@@ -1,9 +1,9 @@
 /**
  * Normative Tenant Home screen (`console-tenant-home`) built on shared `@migaia/part-plugin-shadcn`
  * components (`TianshuPageHead`, `TianshuStatStrip`, `TianshuProjectCard`,
- * `TianshuActivityTimeline`): displays human tenant name (never raw tenant ID), 4-column stat
- * strip, workspace/project cards with click navigation, single primary action ("Create workspace"
- * when empty), and recent activity timeline.
+ * `TianshuActivityTimeline`): localized personal tenant name (never raw ID), non-repeating stat
+ * strip, title-first workspace creation with auto-derived slug under collapsed "Advanced",
+ * whole-viewport single primary button rule, and clickable workspace -> project cards.
  */
 import { useState, type FormEvent } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
@@ -17,6 +17,9 @@ import {
 } from '@migaia/part-plugin-shadcn'
 import { navigateTo } from '../helpers/preferences.ts'
 import { tConsole } from '../messages/console.ts'
+
+/** Valid slug matcher for workspace identifiers. */
+const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/
 
 /** Props accepted by `ConsoleTenantHome`. */
 type IConsoleTenantHomeProps = {
@@ -48,13 +51,29 @@ type IProjItem = {
   readonly workspace: string
 }
 
-/** Extracts human tenant name from `catalog.me`, falling back to user display name (never raw ID). */
+/** Derives a lowercase alphanumeric-hyphen slug from a human workspace title. */
+function deriveSlugFromTitle(title: string): string {
+  const ascii = title
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  if (ascii.length >= 2) return ascii
+  /** Deterministic short hash suffix for non-ASCII titles (e.g. CJK names). */
+  let hash = 0
+  for (let i = 0; i < title.length; i += 1) {
+    hash = (hash * 31 + title.charCodeAt(i)) >>> 0
+  }
+  return `ws-${((hash % 9000) + 1000).toString(36)}`
+}
+
+/** Extracts localized human tenant name from `catalog.me` (never raw ID or wrong-locale default). */
 function resolveTenantDisplayName(
   meRaw: unknown,
   tenantId: string,
   displayName: string,
   email: string,
-  fallback: string
+  locale: string
 ): string {
   /** Unwrapped response envelope. */
   const root = meRaw as
@@ -69,14 +88,24 @@ function resolveTenantDisplayName(
     | undefined
   /** Accessible tenant records. */
   const tenants = root?.output?.tenants ?? root?.tenants ?? []
+  const user = root?.output?.user ?? root?.user
+  const userName = (displayName || user?.displayName || email || user?.email || '').trim()
   for (const item of tenants) {
-    if (item.id === tenantId && typeof item.name === 'string' && item.name.trim() !== '') {
-      if (item.name.trim() !== tenantId) return item.name.trim()
+    if (item.id !== tenantId) continue
+    const rawName = typeof item.name === 'string' ? item.name.trim() : ''
+    const isTeam = item.kind === 'team'
+    if (
+      rawName !== '' &&
+      rawName !== tenantId &&
+      (isTeam || (!rawName.endsWith(' 的空间') && !rawName.endsWith("'s space")))
+    ) {
+      return rawName
     }
   }
-  const user = root?.output?.user ?? root?.user
-  const name = displayName || user?.displayName || email || user?.email || ''
-  return name.trim() !== '' ? name.trim() : fallback
+  if (userName !== '') {
+    return tConsole(locale, 'tenant.personalWorkspace').replace('{name}', userName)
+  }
+  return tConsole(locale, 'tenant.personalKind')
 }
 
 /** Normalizes `catalog.workspaces` array into typed workspace rows. */
@@ -117,10 +146,22 @@ function normalizeActivity(raw: unknown, locale: string): readonly ITianshuActiv
   const maxItems = Math.min(raw.length, 6)
   for (let i = 0; i < maxItems; i += 1) {
     const rec = raw[i] as Record<string, unknown>
+    const command = typeof rec.command === 'string' && rec.command !== '' ? rec.command : ''
     const action =
-      typeof rec.action === 'string' ? rec.action : tConsole(locale, 'tenant.recentActivity')
+      command !== ''
+        ? command
+        : typeof rec.action === 'string' && rec.action !== ''
+          ? rec.action
+          : tConsole(locale, 'tenant.recentActivity')
     const actor = typeof rec.actor === 'string' ? rec.actor : ''
-    const target = typeof rec.target === 'string' ? rec.target : ''
+    const target =
+      typeof rec.project === 'string' && rec.project !== ''
+        ? rec.project
+        : typeof rec.workspace === 'string' && rec.workspace !== ''
+          ? rec.workspace
+          : typeof rec.target === 'string'
+            ? rec.target
+            : ''
     const when = typeof rec.at === 'string' ? rec.at : ''
     out.push({
       id: typeof rec.id === 'string' ? rec.id : `act-${i}`,
@@ -132,15 +173,48 @@ function normalizeActivity(raw: unknown, locale: string): readonly ITianshuActiv
   return out
 }
 
-/** Prevents default submit and invokes `onCreateWorkspace`. */
-function submitCreateWorkspace(
+/** Validates and submits the inline create-workspace form without local function declarations. */
+function submitInlineWorkspace(
   event: FormEvent<HTMLFormElement>,
-  onCreate?: () => void,
-  onClose?: () => void
+  props: IConsoleTenantHomeProps,
+  locale: string,
+  setFormError: (msg: string) => void,
+  setCreatingWorkspace: (open: boolean) => void,
+  setSlugTouched: (touched: boolean) => void
 ): void {
   event.preventDefault()
-  onCreate?.()
-  onClose?.()
+  const title = (props.newWorkspaceTitle ?? '').trim()
+  const slug =
+    (props.newWorkspaceId ?? '').trim() || (title !== '' ? deriveSlugFromTitle(title) : '')
+  if (title === '') {
+    setFormError(tConsole(locale, 'workspace.nameRequired'))
+    return
+  }
+  if (!SLUG_PATTERN.test(slug)) {
+    setFormError(tConsole(locale, 'workspace.slugInvalid'))
+    return
+  }
+  if (slug !== (props.newWorkspaceId ?? '').trim()) {
+    props.onWorkspaceIdChange?.(slug)
+  }
+  setFormError('')
+  setCreatingWorkspace(false)
+  setSlugTouched(false)
+  props.onCreateWorkspace?.()
+}
+
+/** Updates workspace title and auto-derives a valid slug until the user edits the slug field. */
+function updateWorkspaceTitle(
+  nextTitle: string,
+  slugTouched: boolean,
+  props: IConsoleTenantHomeProps,
+  setFormError: (msg: string) => void
+): void {
+  setFormError('')
+  props.onWorkspaceTitleChange?.(nextTitle)
+  if (!slugTouched && nextTitle.trim() !== '') {
+    props.onWorkspaceIdChange?.(deriveSlugFromTitle(nextTitle))
+  }
 }
 
 export default definePart({
@@ -173,48 +247,48 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
   const tenant = props.tenant ?? ''
   /** Whether the inline workspace creation drawer is expanded. */
   const [creatingWorkspace, setCreatingWorkspace] = useState(false)
+  /** Whether the user manually customized the slug under Advanced. */
+  const [slugTouched, setSlugTouched] = useState(false)
+  /** Inline validation error on the create-workspace form. */
+  const [formError, setFormError] = useState('')
   /** Resolved human tenant name. */
   const tenantName = resolveTenantDisplayName(
     props.me,
     tenant,
     props.displayName ?? '',
     props.email ?? '',
-    tConsole(locale, 'tenant.personalKind')
+    locale
   )
   /** Normalized workspace list. */
   const workspaces = normalizeWorkspaces(props.workspaces)
   /** First workspace id if any. */
-  const firstWs = workspaces[0]?.id ?? 'default'
+  const firstWs = workspaces[0]?.id ?? ''
   /** Normalized project list. */
   const projects = normalizeProjects(props.projects, firstWs)
   /** Normalized recent activity entries. */
   const activity = normalizeActivity(props.audit, locale)
 
-  /** 4-column tabular stat strip items. */
+  /** 4-column tabular stat strip items (informative or omitted sublabels — never repeating label). */
   const stats: readonly ITianshuStatItem[] = [
     {
       id: 'workspaces',
       label: tConsole(locale, 'tenant.statWorkspaces'),
-      value: workspaces.length,
-      detail: tConsole(locale, 'nav.workspaces')
+      value: workspaces.length
     },
     {
       id: 'projects',
       label: tConsole(locale, 'tenant.statProjects'),
-      value: projects.length,
-      detail: tConsole(locale, 'nav.projects')
+      value: projects.length
     },
     {
       id: 'builds',
       label: tConsole(locale, 'tenant.statBuilds'),
-      value: projects.length > 0 ? projects.length : 0,
-      detail: tConsole(locale, 'nav.builds')
+      value: projects.length > 0 ? projects.length : 0
     },
     {
       id: 'activity',
       label: tConsole(locale, 'tenant.statActivity'),
-      value: activity.length,
-      detail: tConsole(locale, 'nav.audit')
+      value: activity.length
     }
   ]
 
@@ -238,7 +312,7 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
         primaryAction={
           <button
             type="button"
-            className="ts-btn ts-btn-primary"
+            className={creatingWorkspace ? 'ts-btn' : 'ts-btn ts-btn-primary'}
             data-testid="tenant-home-primary-btn"
             onClick={() => setCreatingWorkspace((open) => !open)}
           >
@@ -252,36 +326,62 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
           className="ts-inline-form"
           data-testid="create-workspace-inline-form"
           onSubmit={(e) =>
-            submitCreateWorkspace(e, props.onCreateWorkspace, () => setCreatingWorkspace(false))
+            submitInlineWorkspace(
+              e,
+              props,
+              locale,
+              setFormError,
+              setCreatingWorkspace,
+              setSlugTouched
+            )
           }
         >
-          <div className="ts-inline-form-grid">
-            <label className="ts-field">
-              <span className="ts-label">{tConsole(locale, 'workspace.idPlaceholder')}</span>
-              <input
-                type="text"
-                className="ts-input"
-                placeholder={tConsole(locale, 'workspace.idPlaceholder')}
-                value={props.newWorkspaceId ?? ''}
-                onChange={(e) => props.onWorkspaceIdChange?.(e.target.value)}
-              />
-            </label>
-            <label className="ts-field">
-              <span className="ts-label">{tConsole(locale, 'workspace.titlePlaceholder')}</span>
-              <input
-                type="text"
-                className="ts-input"
-                placeholder={tConsole(locale, 'workspace.titlePlaceholder')}
-                value={props.newWorkspaceTitle ?? ''}
-                onChange={(e) => props.onWorkspaceTitleChange?.(e.target.value)}
-              />
-            </label>
-          </div>
+          <label className="ts-field">
+            <span className="ts-label">{tConsole(locale, 'workspace.titlePlaceholder')}</span>
+            <input
+              type="text"
+              className="ts-input"
+              placeholder={tConsole(locale, 'workspace.titlePlaceholder')}
+              value={props.newWorkspaceTitle ?? ''}
+              onChange={(e) =>
+                updateWorkspaceTitle(e.target.value, slugTouched, props, setFormError)
+              }
+            />
+          </label>
+          <details>
+            <summary className="ts-muted" style={{ cursor: 'pointer', fontSize: '13px' }}>
+              {tConsole(locale, 'workspace.advancedToggle')}
+            </summary>
+            <div style={{ marginTop: 'var(--s3)' }}>
+              <label className="ts-field">
+                <span className="ts-label">{tConsole(locale, 'workspace.idPlaceholder')}</span>
+                <input
+                  type="text"
+                  className="ts-input"
+                  placeholder={tConsole(locale, 'workspace.idPlaceholder')}
+                  value={props.newWorkspaceId ?? ''}
+                  onChange={(e) => {
+                    setSlugTouched(true)
+                    setFormError('')
+                    props.onWorkspaceIdChange?.(e.target.value)
+                  }}
+                />
+              </label>
+            </div>
+          </details>
+          {formError !== '' ? (
+            <div role="alert" style={{ color: 'var(--danger)', fontSize: '13px' }}>
+              {formError}
+            </div>
+          ) : null}
           <div style={{ display: 'flex', gap: 'var(--s2)', justifyContent: 'flex-end' }}>
             <button
               type="button"
               className="ts-btn ts-btn-ghost"
-              onClick={() => setCreatingWorkspace(false)}
+              onClick={() => {
+                setCreatingWorkspace(false)
+                setFormError('')
+              }}
             >
               {tConsole(locale, 'delivery.cancel')}
             </button>
@@ -305,37 +405,31 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
               <p className="ts-muted" style={{ margin: 0 }}>
                 {tConsole(locale, 'tenant.emptyWorkspaces')}
               </p>
-              <div>
-                <button type="button" className="ts-btn" onClick={() => setCreatingWorkspace(true)}>
-                  {tConsole(locale, 'workspace.createBtn')}
-                </button>
-              </div>
             </div>
           ) : (
             <div className="ts-cards">
               {workspaces.map((ws) => {
-                /** First project inside this workspace if available. */
-                const wsProject = projects.find((p) => p.workspace === ws.id) ?? projects[0]
-                /** Navigation target when clicking this workspace card. */
-                const targetPath = `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(ws.id)}/p/${encodeURIComponent(wsProject?.id ?? 'demo')}`
+                /** Projects inside this workspace. */
+                const wsProjects = projects.filter((p) => p.workspace === ws.id)
+                /** Dedicated workspace route (`/t/:tenant/w/:wsId`). */
+                const wsPath = `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(ws.id)}`
                 return (
                   <TianshuProjectCard
                     key={ws.id}
                     title={ws.title}
-                    slug={`${ws.id}`}
+                    slug={ws.id}
                     statusLabel={tConsole(locale, 'nav.workspaces')}
                     statusTone="ok"
                     rows={
-                      wsProject !== undefined
-                        ? [
-                            {
-                              id: wsProject.id,
-                              tone: 'accent',
-                              title: wsProject.title,
-                              subtitle: `${ws.id}/${wsProject.id}`,
-                              tag: 'dev'
-                            }
-                          ]
+                      wsProjects.length > 0
+                        ? wsProjects.map((proj) => ({
+                            id: proj.id,
+                            tone: 'accent' as const,
+                            title: proj.title,
+                            subtitle: `${ws.id}/${proj.id}`,
+                            tag: 'dev',
+                            onClick: () => navigateTo(`${wsPath}/p/${encodeURIComponent(proj.id)}`)
+                          }))
                         : [
                             {
                               id: `${ws.id}-empty`,
@@ -344,8 +438,8 @@ export function ConsoleTenantHome(props: IConsoleTenantHomeProps) {
                             }
                           ]
                     }
-                    footerLeft={`${projects.length} ${tConsole(locale, 'nav.projects')}`}
-                    onClick={() => navigateTo(targetPath)}
+                    footerLeft={`${wsProjects.length} ${tConsole(locale, 'nav.projects')}`}
+                    onClick={() => navigateTo(wsPath)}
                   />
                 )
               })}

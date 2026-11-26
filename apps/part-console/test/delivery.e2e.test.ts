@@ -294,28 +294,41 @@ describe('generated console delivery browser flows (copy project, builds, env po
     }
     expect(teamTenant).not.toBe(personalTenant)
 
-    // 4. Create workspace `shop`, project `orders`, seed source tree, and copy to `orders-copy`.
-    await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(teamTenant)}/w/shop/p/orders`, {
+    // 4. Create workspace `shop` on Tenant Home, project `orders` on Workspace Home, seed tree, and copy to `orders-copy`.
+    await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(teamTenant)}`, {
       waitUntil: 'networkidle'
     })
-    await page.getByPlaceholder('workspace-id').fill('shop')
-    await page.getByPlaceholder('Workspace Title').fill('Shop Workspace')
-    await page.getByRole('button', { name: '新建工作空间' }).click()
+    await page.locator('[data-testid="tenant-home-primary-btn"]').click()
+    await page.getByPlaceholder('工作空间名称').fill('Shop Workspace')
+    await page.locator('[data-testid="create-workspace-inline-form"] summary').click()
+    await page.getByPlaceholder('工作空间标识').fill('shop')
+    await page
+      .locator('[data-testid="create-workspace-inline-form"]')
+      .getByRole('button', { name: '新建工作空间' })
+      .click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
-    await page.getByPlaceholder('project-id').fill('orders')
-    await page.getByPlaceholder('Project Title').fill('Orders App')
-    await page.getByRole('button', { name: '基于预设新建项目' }).click()
+    await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(teamTenant)}/w/shop`, {
+      waitUntil: 'networkidle'
+    })
+    await page.locator('[data-testid="workspace-create-project-btn"]').click()
+    await page.getByPlaceholder('项目名称').fill('Orders App')
+    await page.locator('[data-testid="create-project-inline-form"] summary').click()
+    await page.getByPlaceholder('项目标识').fill('orders')
+    await page
+      .locator('[data-testid="create-project-inline-form"]')
+      .getByRole('button', { name: '基于预设新建项目' })
+      .click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
-    /** Seed rev 1 source files on `orders` before copying and building. */
+    /** Push rev 2 source files on top of preset-seeded rev 1 before copying and building. */
     const treePath = `/api/t/${encodeURIComponent(teamTenant)}/w/shop/p/orders/tree`
     const push1 = await browserApiJson<{ readonly ok?: boolean; readonly rev?: number }>(
       page,
       treePath,
       'PUT',
       {
-        base: 0,
+        base: 1,
         changes: [
           { path: 'parts/order-card.ts', content: 'export const version = "v1"\n' },
           { path: 'pages/home.json', content: '{"id":"home"}' }
@@ -323,12 +336,18 @@ describe('generated console delivery browser flows (copy project, builds, env po
       }
     )
     expect(push1.status).toBe(200)
-    expect(push1.data.rev).toBe(1)
+    expect(push1.data.rev).toBe(2)
 
-    await page.getByPlaceholder('source-project').fill('orders')
-    await page.getByPlaceholder('target-project').fill('orders-copy')
-    await page.getByPlaceholder('Target Title').fill('Orders Copy')
-    await page.getByRole('button', { name: '复制项目' }).click()
+    await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(teamTenant)}/w/shop/p/orders`, {
+      waitUntil: 'networkidle'
+    })
+    await page.locator('[data-testid="project-copy-toggle-btn"]').click()
+    await page.getByPlaceholder('目标项目标识').fill('orders-copy')
+    await page.getByPlaceholder('目标项目名称').fill('Orders Copy')
+    await page
+      .locator('[data-testid="copy-project-inline-form"]')
+      .getByRole('button', { name: '复制项目' })
+      .click()
     await page.getByText('项目已复制').first().waitFor({ timeout: 10_000 })
 
     /** Copied project tree must be readable immediately through the console relay. */
@@ -338,7 +357,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
     }>(page, `/api/t/${encodeURIComponent(teamTenant)}/w/shop/p/orders-copy/tree`)
     expect(copiedTree.status).toBe(200)
     expect(copiedTree.data.rev).toBe(1)
-    expect(copiedTree.data.files).toHaveLength(2)
+    expect(copiedTree.data.files.length).toBeGreaterThanOrEqual(2)
 
     // 5. Open `/materials` delivery page: build v1 -> promote prod -> build v2 -> promote prod -> rollback prod.
     await page.goto(
@@ -369,13 +388,13 @@ describe('generated console delivery browser flows (copy project, builds, env po
     await page.getByRole('button', { name: '晋升至生产环境' }).click()
     await waitForProdBuild(page, buildsPath, b1Id)
 
-    // Push rev 2, trigger build 2 (dev), promote v2 to prod, then rollback prod back to v1.
+    // Push rev 3, trigger build 2 (dev), promote v2 to prod, then rollback prod back to v1.
     const push2 = await browserApiJson<{ readonly rev?: number }>(page, treePath, 'PUT', {
-      base: 1,
+      base: 2,
       changes: [{ path: 'parts/order-card.ts', content: 'export const version = "v2"\n' }]
     })
     expect(push2.status).toBe(200)
-    expect(push2.data.rev).toBe(2)
+    expect(push2.data.rev).toBe(3)
 
     await page.getByRole('button', { name: '触发隔离构建' }).click()
     await waitForDevBuild(page, buildsPath, b1Id)

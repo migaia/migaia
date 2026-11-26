@@ -35,6 +35,7 @@ import { ConsoleAuthForm as Part_console_auth_form } from '../../../metadata/par
 const sel_session_loginEmail = (s: IState_session) => s.loginEmail
 const sel_session_loginPassword = (s: IState_session) => s.loginPassword
 const sel_session_errorMessage = (s: IState_session) => s.errorMessage
+const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
 const sel_session_locale = (s: IState_session) => s.locale
 
 /** Node "login-email-label" · part shadcn:label · pages/login.json */
@@ -152,6 +153,7 @@ const Node_login_submit_btn = memo(function Node_login_submit_btn() {
       mountedRef.current = false
     }
   }, [])
+  const disabled = useSelect(store_session, sel_session_authSubmitting)
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -171,6 +173,7 @@ const Node_login_submit_btn = memo(function Node_login_submit_btn() {
     <Part_shadcn_button
       label={t('console:auth.loginBtn')}
       variant={'default'}
+      disabled={disabled}
       style={STYLE_login_submit_btn}
       onPress={onPress}
     />

@@ -27,6 +27,7 @@ const sel_session_displayName = (s: IState_session) => s.displayName
 const sel_session_email = (s: IState_session) => s.email
 const sel_session_theme = (s: IState_session) => s.theme
 const sel_session_statusMessage = (s: IState_session) => s.statusMessage
+const sel_session_errorMessage = (s: IState_session) => s.errorMessage
 
 /** Node "data-view" · part console-data-view · pages/data.json */
 const Node_data_view = memo(function Node_data_view() {
@@ -54,6 +55,7 @@ const Node_data_shell = memo(function Node_data_shell() {
   const me = useResourceSelect(read_catalog_me, sel_res_data)
   const workspaces = useResourceSelect(read_catalog_workspaces, sel_res_data)
   const projects = useResourceSelect(read_catalog_projects, sel_res_data)
+  const errorMessage = useSelect(store_session, sel_session_errorMessage)
   const onThemeChange = useCallback(async (detail?: unknown) => {
     try {
       store_session.setField('theme', detail)
@@ -97,6 +99,7 @@ const Node_data_shell = memo(function Node_data_shell() {
       me={me}
       workspaces={workspaces}
       projects={projects}
+      errorMessage={errorMessage}
       onThemeChange={onThemeChange}
       onLocaleChange={onLocaleChange}
       onLogout={onLogout}
