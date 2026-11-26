@@ -1,7 +1,8 @@
-/** Class-name combiner backed by `clsx` for shadcn UI primitives. */
+/** Class-name combiner backed by `clsx` and `tailwind-merge` for shadcn UI primitives. */
 import { clsx, type ClassValue } from 'clsx'
+import { twMerge } from 'tailwind-merge'
 
-/** Merges conditional class values into one space-separated string. */
+/** Merges conditional class values and resolves conflicting Tailwind utility classes. */
 export function cn(...inputs: ClassValue[]): string {
-  return clsx(inputs)
+  return twMerge(clsx(inputs))
 }

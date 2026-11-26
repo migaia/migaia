@@ -190,13 +190,13 @@ describe('@migaia/part-host codegen core', () => {
     /** Generated entry file for `acme/demo`. */
     const devEntry = join(outDir, 'acme', 'demo', 'entry.ts')
     /** Vite plugin instance in serve mode. */
-    const devPlugin = partCodegen({ projectsRoot, outDir, target })
+    const [devPlugin] = partCodegen({ projectsRoot, outDir, target })
     devPlugin.config?.({}, { command: 'serve' })
     await devPlugin.configResolved?.({ command: 'serve' })
     expect(readFileSync(devEntry, 'utf8')).toContain("mode = 'dev'")
 
     /** Vite plugin instance in build mode writes to `<outDir>-build` and keeps dev untouched. */
-    const buildPlugin = partCodegen({ projectsRoot, outDir, target })
+    const [buildPlugin] = partCodegen({ projectsRoot, outDir, target })
     buildPlugin.config?.({}, { command: 'build' })
     await buildPlugin.configResolved?.({ command: 'build' })
     expect(readFileSync(devEntry, 'utf8')).toContain("mode = 'dev'")

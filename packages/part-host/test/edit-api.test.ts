@@ -168,11 +168,11 @@ describe('unified edit API parity (CLI vs POST /__part/edit)', () => {
       },
       resolve: { alias: [...buildTestViteAliases()] },
       plugins: [
-        partCodegen({
+        ...(partCodegen({
           projectsRoot: httpProjectsRoot,
           outDir: outRoot,
           target: reactMod.reactTarget
-        })
+        }) as unknown as import('vite').PluginOption[])
       ]
     })
 

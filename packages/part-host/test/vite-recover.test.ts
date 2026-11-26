@@ -107,7 +107,7 @@ describe('dev error overlay retention and automatic recovery', () => {
     )
 
     const reactTarget = await loadReactTarget()
-    const plugin = partCodegen({ projectsRoot, outDir, target: reactTarget })
+    const [plugin] = partCodegen({ projectsRoot, outDir, target: reactTarget })
 
     /** Watcher event listeners keyed by event name. */
     const listeners = new Map<string, ((file: string) => void)[]>()

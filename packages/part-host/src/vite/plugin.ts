@@ -23,6 +23,7 @@ import {
   sendJson
 } from './http.ts'
 import { attachDevHtmlMiddleware, type IViteDevServerLike } from './spa.ts'
+import { injectShadcnThemeImport, partTailwind, projectUsesShadcn } from './tailwind.ts'
 
 /** Minimal structural Vite plugin contract so `@migaia/part-host/vite` requires no Vite runtime dep. */
 export type IVitePluginLike = {
@@ -30,6 +31,7 @@ export type IVitePluginLike = {
   config?: (config: unknown, env: { readonly command: string }) => void
   configResolved?: (config: { readonly command: string }) => Promise<void> | void
   load?: (id: string) => string | null
+  transform?: (code: string, id: string) => string | null
   configureServer?: (server: IViteDevServerLike) => void
 }
 
@@ -450,10 +452,30 @@ class PartCodegenHost {
       })
     }
   }
+  /** Returns true when `modulePath` is the generated `app.tsx` of a `shadcn`-enabled project. */
+  shouldInjectShadcnTheme(modulePath: string): boolean {
+    if (!modulePath.endsWith('/app.tsx')) return false
+    for (const slot of this.#slots.values()) {
+      if (!projectUsesShadcn(slot.last?.project)) continue
+      /** Expected generated app entry path for this project slot. */
+      const slotApp = join(slot.info.outDir, 'app.tsx')
+      if (
+        modulePath === slotApp ||
+        modulePath.endsWith(`/${slot.info.org}/${slot.info.project}/app.tsx`)
+      ) {
+        return true
+      }
+    }
+    return false
+  }
 }
 
-/** Creates the Vite codegen plugin managing all projects under `options.projectsRoot`. */
-export function partCodegen(options: IPartCodegenOptions): IVitePluginLike {
+/**
+ * Creates the Vite codegen plugin array managing all projects under `options.projectsRoot`,
+ * bundling `@tailwindcss/vite` so any project enabling `shadcn` automatically compiles Tailwind v4
+ * and `@migaia/part-plugin-shadcn/theme.css` in dev and production builds.
+ */
+export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginLike[] {
   /** Per-plugin host instance holding discovered project slots. */
   const host = new PartCodegenHost(options)
   /** Resolved plugins directory to add to Vite's file watcher. */
@@ -465,9 +487,10 @@ export function partCodegen(options: IPartCodegenOptions): IVitePluginLike {
   /** True while running `vite build`; set in `config`. */
   let building = false
 
-  return {
+  /** Core codegen Vite plugin handling scan, HMR, `/__part/edit`, and shadcn theme CSS injection. */
+  const codegenPlugin: IVitePluginLike = {
     name: 'part-codegen',
-    config(_config, env) {
+    config(_userConfig, env) {
       building = env.command === 'build'
     },
     async configResolved(config) {
@@ -480,6 +503,12 @@ export function partCodegen(options: IPartCodegenOptions): IVitePluginLike {
       const path = id.split('?')[0]
       if (!path.startsWith(devOutPrefix)) return null
       return readFileSync(buildOutDir + path.slice(options.outDir.length), 'utf8')
+    },
+    transform(code, id) {
+      /** Normalized module path without Vite query suffixes. */
+      const path = id.split('?')[0]
+      if (!host.shouldInjectShadcnTheme(path)) return null
+      return injectShadcnThemeImport(code)
     },
     configureServer(server) {
       setPluginModuleLoader((entryPath) => server.ssrLoadModule(entryPath))
@@ -508,4 +537,6 @@ export function partCodegen(options: IPartCodegenOptions): IVitePluginLike {
       })
     }
   }
+
+  return [codegenPlugin, ...(partTailwind() as readonly IVitePluginLike[])]
 }

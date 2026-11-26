@@ -132,7 +132,7 @@ describe('dev/build output isolation and live plugin hot-reload', () => {
       }
 
       // 1. Start dev plugin -> writes dev output with data-node markers and ENGINE_V1.
-      const devPlugin = partCodegen({ projectsRoot, pluginsRoot, outDir, target: reactTarget })
+      const [devPlugin] = partCodegen({ projectsRoot, pluginsRoot, outDir, target: reactTarget })
       devPlugin.configureServer?.(serverAdapter)
       devPlugin.config?.({}, { command: 'serve' })
       await devPlugin.configResolved?.({ command: 'serve' })
@@ -144,7 +144,7 @@ describe('dev/build output isolation and live plugin hot-reload', () => {
       expect(devInitial).toContain('ENGINE_V1')
 
       // 2. Execute production build plugin -> writes to `<outDir>-build` without data-node; dev page keeps markers.
-      const buildPlugin = partCodegen({ projectsRoot, pluginsRoot, outDir, target: reactTarget })
+      const [buildPlugin] = partCodegen({ projectsRoot, pluginsRoot, outDir, target: reactTarget })
       buildPlugin.config?.({}, { command: 'build' })
       await buildPlugin.configResolved?.({ command: 'build' })
 

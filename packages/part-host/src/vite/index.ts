@@ -13,3 +13,10 @@ export {
   type IVitePluginLike
 } from './plugin.ts'
 export { attachDevHtmlMiddleware, type IViteDevServerLike } from './spa.ts'
+export {
+  buildTailwindViteConfig,
+  injectShadcnThemeImport,
+  partTailwind,
+  projectUsesShadcn,
+  SHADCN_THEME_CSS_ID
+} from './tailwind.ts'
