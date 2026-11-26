@@ -112,6 +112,55 @@ function collectParentIds(pages: readonly IPage[]): ReadonlySet<string> {
   return parents
 }
 
+/**
+ * Validates that route redirect definitions do not form a self-loop or multi-hop cycle in O(n).
+ * Throws a coded `INVALID_ROUTE` error if a redirect cycle is detected at generation time.
+ */
+function assertNoRedirectCycles(pages: readonly IPage[]): void {
+  /** Directed redirect edges: normalized source path -> normalized target path. */
+  const edges = new Map<string, string>()
+  for (const page of pages) {
+    /** Optional router metadata fields on this page. */
+    const meta = readPageMeta(page)
+    if (meta.redirect === undefined) continue
+    /** Normalized source route path. */
+    const from = resolveRoutePath(page, meta)
+    /** Normalized redirect destination path. */
+    const to = normalizePathname(meta.redirect)
+    edges.set(from, to)
+  }
+  if (edges.size === 0) return
+
+  /** Traversal state per path (`1` = currently visiting, `2` = verified acyclic). */
+  const state = new Map<string, 1 | 2>()
+  for (const start of edges.keys()) {
+    if (state.get(start) === 2) continue
+    /** Active chain visited from `start` for cycle reporting. */
+    const chain: string[] = []
+    /** Current cursor walking redirect edges. */
+    let cursor: string | undefined = start
+    while (cursor !== undefined && edges.has(cursor)) {
+      /** Existing traversal state of `cursor`. */
+      const status = state.get(cursor)
+      if (status === 1) {
+        /** Start index of the cycle inside `chain`. */
+        const cycleStart = chain.indexOf(cursor)
+        /** Formatted cycle path description. */
+        const cyclePath = [...chain.slice(cycleStart), cursor].join(' -> ')
+        throw createRouterError(
+          RouterErrorCode.INVALID_ROUTE,
+          `redirect cycle detected: ${cyclePath}`
+        )
+      }
+      if (status === 2) break
+      state.set(cursor, 1)
+      chain.push(cursor)
+      cursor = edges.get(cursor)
+    }
+    for (const node of chain) state.set(node, 2)
+  }
+}
+
 /** Result of registering one page component (eager import or lazy thunk + `React.lazy` wrapper). */
 type IRegisteredPageComp = {
   /** React component symbol wired into `IRouteRecord.component`. */
@@ -167,6 +216,8 @@ export function emitRouterApp(
       `unsupported router engine "${String(engine)}" (expected "react-router" or "tanstack")`
     )
   }
+
+  assertNoRedirectCycles(project.pages)
 
   /** Named import collector for the emitted app module. */
   const imports = new Imports()

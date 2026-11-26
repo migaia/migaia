@@ -33,6 +33,7 @@ type IErrorFields = {
   readonly code?: string
   readonly source?: string
   readonly message: string
+  readonly args?: Readonly<Record<string, unknown>>
 }
 
 /** Replaces `{name}` placeholders in `template` using values from `args`. */
@@ -40,7 +41,19 @@ function interpolateTemplate(template: string, args: Readonly<Record<string, unk
   return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, k) => String(args[k] ?? ''))
 }
 
-/** Extracts `code`, `source`, and fallback `message` from an unknown error value. */
+/** Extracts optional `messageArgs` or `params` record attached to a coded error object. */
+function extractErrorArgs(
+  rec: Readonly<Record<string, unknown>>
+): Readonly<Record<string, unknown>> | undefined {
+  /** Explicit `messageArgs` or `params` payload carried by the error. */
+  const raw = rec.messageArgs ?? rec.params
+  if (raw !== null && typeof raw === 'object' && !Array.isArray(raw)) {
+    return raw as Readonly<Record<string, unknown>>
+  }
+  return undefined
+}
+
+/** Extracts `code`, `source`, optional `messageArgs`/`params`, and fallback `message`. */
 function extractErrorFields(error: unknown): IErrorFields {
   if (error instanceof Error) {
     /** Record view over Error to inspect optional coded fields. */
@@ -48,7 +61,8 @@ function extractErrorFields(error: unknown): IErrorFields {
     return {
       code: typeof rec.code === 'string' ? rec.code : undefined,
       source: typeof rec.source === 'string' ? rec.source : undefined,
-      message: error.message || error.name
+      message: error.message || error.name,
+      args: extractErrorArgs(rec)
     }
   }
   if (typeof error === 'object' && error !== null) {
@@ -57,7 +71,8 @@ function extractErrorFields(error: unknown): IErrorFields {
     return {
       code: typeof rec.code === 'string' ? rec.code : undefined,
       source: typeof rec.source === 'string' ? rec.source : undefined,
-      message: typeof rec.message === 'string' ? rec.message : String(error)
+      message: typeof rec.message === 'string' ? rec.message : String(error),
+      args: extractErrorArgs(rec)
     }
   }
   return { message: String(error) }
@@ -112,6 +127,8 @@ export class I18nRuntime {
   readonly #errorMessages = new Map<string, Record<string, string>>()
   /** Subscribers notified whenever locale, lazy catalogs, or error messages change. */
   readonly #listeners = new Set<() => void>()
+  /** Monotonic revision incremented on every locale, catalog, or error-table change. */
+  #version = 0
 
   /** Creates an i18n runtime over precompiled catalogs with optional locale persistence. */
   constructor(defaultLocale: string, catalogs: II18nCatalogs = {}, options?: II18nOptions) {
@@ -127,6 +144,12 @@ export class I18nRuntime {
 
   /** Returns the active locale code. */
   getLocale = (): string => this.#locale
+
+  /**
+   * Returns a monotonic revision token changing on locale switch, lazy catalog load, or message
+   * updates.
+   */
+  getVersion = (): number => this.#version
 
   /** Switches active locale, persists when configured, and notifies subscribers on change. */
   setLocale(next: string): void {
@@ -189,22 +212,39 @@ export class I18nRuntime {
 
   /**
    * Formats a coded or plain error using registered localized error messages along the O(1)
-   * fallback chain.
+   * fallback chain (`source:code` preferred over bare `code`), interpolating
+   * `messageArgs`/`params`.
    */
   formatError = (error: unknown): string => {
-    /** Extracted code, source, and fallback message. */
+    /** Extracted code, source, messageArgs, and fallback message. */
     const fields = extractErrorFields(error)
     if (fields.code === undefined) return fields.message
+    /** Qualified `(source, code)` lookup key when `source` is present. */
+    const qualifiedKey = fields.source !== undefined ? `${fields.source}:${fields.code}` : undefined
     /** Base language tag of the active locale. */
     const base = baseLocaleTag(this.#locale)
-    /** Resolved localized template along `locale -> base -> defaultLocale -> defaultBase`. */
-    const template =
-      this.#errorMessages.get(this.#locale)?.[fields.code] ??
-      this.#errorMessages.get(base)?.[fields.code] ??
-      this.#errorMessages.get(this.#defaultLocale)?.[fields.code] ??
-      this.#errorMessages.get(this.#defaultBase)?.[fields.code]
+    /** Fixed 4-element fallback chain: active locale, its base, default locale, default base. */
+    const chain = [this.#locale, base, this.#defaultLocale, this.#defaultBase] as const
+    /** Resolved localized template along the fallback chain. */
+    let template: string | undefined
+    for (const tag of chain) {
+      /** Registered error message table for `tag`. */
+      const map = this.#errorMessages.get(tag)
+      if (map === undefined) continue
+      if (qualifiedKey !== undefined && map[qualifiedKey] !== undefined) {
+        template = map[qualifiedKey]
+        break
+      }
+      if (map[fields.code] !== undefined) {
+        template = map[fields.code]
+        break
+      }
+    }
     if (template === undefined) return fields.message
-    return interpolateTemplate(template, fields)
+    /** Interpolation context combining error metadata and optional `messageArgs`/`params`. */
+    const templateArgs: Readonly<Record<string, unknown>> =
+      fields.args === undefined ? fields : { ...fields, ...fields.args }
+    return interpolateTemplate(template, templateArgs)
   }
 
   /** Resolves `ns:key` along `locale -> baseLanguage -> defaultLocale -> key` in O(1) bounded steps. */
@@ -296,6 +336,7 @@ export class I18nRuntime {
 
   /** Notifies all subscribed listeners after state transitions. */
   #notify(): void {
+    this.#version += 1
     for (const listener of this.#listeners) listener()
   }
 }

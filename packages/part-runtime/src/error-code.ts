@@ -15,6 +15,10 @@ export const CoreErrorCode = {
   STATE_PERSIST_INVALID: 'STATE_PERSIST_INVALID',
   /** Persisting store state to Web Storage failed (e.g. quota or privacy mode). */
   STATE_PERSIST_WRITE_FAILED: 'STATE_PERSIST_WRITE_FAILED',
+  /** A state patch operation had an invalid shape, target type, or ambiguous match. */
+  STATE_PATCH_INVALID: 'STATE_PATCH_INVALID',
+  /** A state patch operation could not locate its target element or array index. */
+  STATE_PATCH_TARGET_MISSING: 'STATE_PATCH_TARGET_MISSING',
   /** HTTP server responded with a non-2xx status code. */
   HTTP_REQUEST_FAILED: 'HTTP_REQUEST_FAILED',
   /** HTTP transport failed before receiving a valid response. */

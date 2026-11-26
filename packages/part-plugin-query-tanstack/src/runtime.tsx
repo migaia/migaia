@@ -21,7 +21,8 @@ import {
   callWriteOp,
   CoreErrorCode,
   createCoreError,
-  createOpContext
+  createOpContext,
+  registerTagInvalidator
 } from '@migaia/part-runtime'
 
 /** Normalized read snapshot contract shared across all query engine plugins. */
@@ -42,6 +43,10 @@ export type ITanstackReadOptions<T = unknown> = {
   readonly fn: (...args: never[]) => Promise<T>
   /** Optional invalidation tags attached via query `meta.tags`. */
   readonly tags?: readonly string[]
+  /** Optional retry count or boolean forwarded to `useQuery`. */
+  readonly retry?: number | boolean
+  /** Optional retry delay in milliseconds forwarded to `useQuery`. */
+  readonly retryDelay?: number
 }
 
 /** Options accepted by `useTanstackMutation` and `runTanstackMutation`. */
@@ -82,6 +87,11 @@ export function createTanstackQueryClient(): QueryClient {
  * mutations.
  */
 export const defaultQueryClient: QueryClient = createTanstackQueryClient()
+
+// Bridge global `invalidateResourceTags` calls into the shared TanStack `defaultQueryClient`.
+registerTagInvalidator((tags) => {
+  void invalidateTanstackTargets(defaultQueryClient, undefined, tags)
+})
 
 /** No-op fulfillment transformer converting refetch results into `Promise<void>`. */
 function ignoreRefetchValue(): void {
@@ -196,7 +206,9 @@ export function useTanstackRead<T>(options: ITanstackReadOptions<T>): ITanstackR
   const query = useQuery<T, Error>({
     queryKey: options.queryKey,
     queryFn: ({ signal }) => callReadOp(options.fn, createOpContext(signal)),
-    meta: { tags: options.tags ?? [] }
+    meta: { tags: options.tags ?? [] },
+    ...(options.retry === undefined ? {} : { retry: options.retry }),
+    ...(options.retryDelay === undefined ? {} : { retryDelay: options.retryDelay })
   })
   return useNormalizedTanstackSnapshot(options.id, query)
 }

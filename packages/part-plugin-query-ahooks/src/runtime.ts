@@ -13,6 +13,7 @@ import {
   CoreErrorCode,
   createCoreError,
   createOpContext,
+  registerTagInvalidator,
   reportError
 } from '@migaia/part-runtime'
 
@@ -22,6 +23,7 @@ export type IAhooksReadSnapshot<T = unknown> = {
   readonly data?: T
   readonly error?: Error
   readonly refetch: () => Promise<void>
+  readonly cancel: () => void
 }
 
 /** Options accepted by `useAhooksRead` and `useAhooksReadSelect`. */
@@ -32,6 +34,10 @@ export type IAhooksReadOptions<T = unknown> = {
   readonly fn: (...args: never[]) => Promise<T>
   /** Optional invalidation tags subscribed on the invalidation bus. */
   readonly tags?: readonly string[]
+  /** Optional retry count forwarded to ahooks `useRequest` `retryCount`. */
+  readonly retry?: number
+  /** Optional retry interval in milliseconds forwarded to ahooks `useRequest` `retryInterval`. */
+  readonly retryDelay?: number
 }
 
 /** Options accepted by `useAhooksWrite` and `runAhooksWrite`. */
@@ -184,6 +190,11 @@ export class AhooksInvalidationBus {
  */
 export const ahooksInvalidationBus = new AhooksInvalidationBus()
 
+// Bridge global `invalidateResourceTags` calls into the shared ahooks invalidation bus.
+registerTagInvalidator((tags) => {
+  ahooksInvalidationBus.invalidateTargets(undefined, tags)
+})
+
 /** Invalidates every mounted ahooks read registered under `key`. */
 export function invalidateAhooksKey(key: string): void {
   ahooksInvalidationBus.invalidateKey(key)
@@ -199,6 +210,14 @@ export function invalidateAhooksTargets(keys?: readonly string[], tags?: readonl
   ahooksInvalidationBus.invalidateTargets(keys, tags)
 }
 
+/** Returns a cleanup callback aborting and clearing `controllerRef` on unmount. */
+function createAbortCleanup(controllerRef: { current: AbortController | null }): () => void {
+  return () => {
+    controllerRef.current?.abort()
+    controllerRef.current = null
+  }
+}
+
 /**
  * Executes an ahooks `useRequest`-backed resource read, subscribes its `refresh` handle to the
  * key/tag invalidation bus, and returns a normalized `{ status, data?, error?, refetch }`
@@ -207,15 +226,31 @@ export function invalidateAhooksTargets(keys?: readonly string[], tags?: readonl
 export function useAhooksRead<T>(options: IAhooksReadOptions<T>): IAhooksReadSnapshot<T> {
   /** Tracks whether the initial request has settled at least once (supports `undefined` payloads). */
   const settledRef = useRef(false)
-  /** Native ahooks `useRequest` instance executing `options.fn` with a fresh `IResourceOpContext`. */
-  const req = useRequest<T, []>(() => callReadOp(options.fn, createOpContext()), {
-    onSuccess: () => {
-      settledRef.current = true
+  /** Active AbortController cancelled on superseded request, explicit cancel, or unmount. */
+  const controllerRef = useRef<AbortController | null>(null)
+  /**
+   * Native ahooks `useRequest` instance executing `options.fn` with an abortable
+   * `IResourceOpContext`.
+   */
+  const req = useRequest<T, []>(
+    () => {
+      controllerRef.current?.abort()
+      /** Fresh AbortController owned by this request attempt. */
+      const controller = new AbortController()
+      controllerRef.current = controller
+      return callReadOp(options.fn, createOpContext(controller.signal))
     },
-    onError: () => {
-      settledRef.current = true
+    {
+      ...(options.retry === undefined ? {} : { retryCount: options.retry }),
+      ...(options.retryDelay === undefined ? {} : { retryInterval: options.retryDelay }),
+      onSuccess: () => {
+        settledRef.current = true
+      },
+      onError: () => {
+        settledRef.current = true
+      }
     }
-  })
+  )
   /** Stable tag key string for effect dependency tracking. */
   const tagSignature = options.tags ? options.tags.join('\0') : ''
 
@@ -223,27 +258,38 @@ export function useAhooksRead<T>(options: IAhooksReadOptions<T>): IAhooksReadSna
     return ahooksInvalidationBus.subscribe(options.key, options.tags ?? [], req.refresh)
   }, [options.key, tagSignature, req.refresh])
 
+  useEffect(() => createAbortCleanup(controllerRef), [])
+
   /** Stable refetch wrapper returning `Promise<void>`. */
   const refetch = useCallback(
     () => req.refreshAsync().then(ignoreRefreshResult, ignoreRefreshResult),
     [req.refreshAsync]
   )
 
+  /** Stable cancel wrapper aborting the in-flight AbortSignal and cancelling ahooks tracking. */
+  const cancel = useCallback(() => {
+    controllerRef.current?.abort()
+    controllerRef.current = null
+    req.cancel()
+  }, [req.cancel])
+
   if (req.error !== undefined) {
     return {
       status: 'error',
       ...(req.data === undefined ? {} : { data: req.data }),
       error: normalizeAhooksError(options.key, req.error),
-      refetch
+      refetch,
+      cancel
     }
   }
   if (req.data === undefined && (!settledRef.current || req.loading)) {
-    return { status: 'loading', refetch }
+    return { status: 'loading', refetch, cancel }
   }
   return {
     status: 'ready',
     data: req.data,
-    refetch
+    refetch,
+    cancel
   }
 }
 

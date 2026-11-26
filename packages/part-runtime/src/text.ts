@@ -13,6 +13,14 @@ export const coreErrorText = {
   persistWriteFailed(key: string): string {
     return `Failed to persist store payload for "${key}"`
   },
+  /** Thrown when a state patch operation has an invalid shape, target type, or ambiguous match. */
+  statePatchInvalid(path: string, detail: string): string {
+    return `Invalid state patch at "${path}": ${detail}`
+  },
+  /** Thrown when a state patch operation cannot find its requested array element or index. */
+  statePatchTargetMissing(path: string, detail: string): string {
+    return `State patch target missing at "${path}": ${detail}`
+  },
   /** Thrown when an HTTP response returns a non-2xx status code. */
   httpStatus(status: number, statusText: string): string {
     return `HTTP request failed with status ${status}${statusText ? ` ${statusText}` : ''}`
@@ -63,5 +71,9 @@ export const coreErrorText = {
   /** Thrown when `runTransaction` receives a store that lacks batch/rollback support. */
   transactionUnsupportedStore(): string {
     return 'Transaction requires built-in stores supporting beginBatch, commitBatch, and rollbackBatch'
+  },
+  /** Reported once per burst window when excess `app.error` events were dropped by the rate limit. */
+  errorEventsDropped(dropped: number): string {
+    return `Dropped ${dropped} error event(s) due to rate limit`
   }
 } as const

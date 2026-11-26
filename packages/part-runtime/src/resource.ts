@@ -43,6 +43,70 @@ export type IResourceOpContext = {
   readonly page?: IPageInfo
 }
 
+/**
+ * Optional configuration accepted by `ResourceRead` in addition to or instead of
+ * `PaginationController`.
+ */
+export type IResourceReadOptions = {
+  /** Optional pagination controller synchronized with `snapshot.page`. */
+  readonly pagination?: PaginationController
+  /** Maximum retry attempts after an initial failed read (default `0`). */
+  readonly retry?: number
+  /** Delay in milliseconds between retry attempts (default `0`). */
+  readonly retryDelayMs?: number
+}
+
+/** Manages one abortable retry sleep timer without nested callbacks. */
+class RetryDelayWaiter {
+  /** Promise resolve callback invoked when the timer completes or aborts. */
+  readonly #resolve: () => void
+  /** Signal cancelling the wait early. */
+  readonly #signal: AbortSignal
+  /** Active timer handle cleared on abort. */
+  #timer: ReturnType<typeof setTimeout> | undefined
+
+  /** Starts the abortable delay timer. */
+  constructor(delayMs: number, signal: AbortSignal, resolve: () => void) {
+    this.#resolve = resolve
+    this.#signal = signal
+    this.#signal.addEventListener('abort', this.#onAbort, { once: true })
+    this.#timer = setTimeout(this.#onDone, delayMs)
+  }
+
+  /** Cancels the timer and resolves immediately when `#signal` aborts. */
+  #onAbort = (): void => {
+    if (this.#timer !== undefined) {
+      clearTimeout(this.#timer)
+      this.#timer = undefined
+    }
+    this.#resolve()
+  }
+
+  /** Removes the abort listener and resolves when the delay elapses. */
+  #onDone = (): void => {
+    this.#timer = undefined
+    this.#signal.removeEventListener('abort', this.#onAbort)
+    this.#resolve()
+  }
+}
+
+/** Waits `delayMs` milliseconds unless `signal` aborts first. */
+function waitRetryDelay(delayMs: number, signal: AbortSignal): Promise<void> {
+  if (delayMs <= 0 || signal.aborted) return Promise.resolve()
+  return new Promise<void>((resolve) => {
+    new RetryDelayWaiter(delayMs, signal, resolve)
+  })
+}
+
+/** True when `candidate` is a `PaginationController` rather than `IResourceReadOptions`. */
+function isPaginationController(
+  candidate: PaginationController | IResourceReadOptions | undefined
+): candidate is PaginationController {
+  return (
+    candidate !== undefined && 'getPage' in candidate && typeof candidate.getPage === 'function'
+  )
+}
+
 /** Normalizes a caught rejection so `snapshot.error` preserves native Error objects and `cause`. */
 function normalizeResourceError(resourceId: string, error: unknown): Error {
   if (error instanceof Error) return error
@@ -193,20 +257,34 @@ export class ResourceRead<T> {
   readonly #load: (ctx: IResourceOpContext) => Promise<T>
   /** Optional pagination controller attached to paginated resources. */
   readonly #pagination: PaginationController | undefined
+  /** Maximum retry attempts after an initial read failure. */
+  readonly #retry: number
+  /** Delay in milliseconds between retry attempts. */
+  readonly #retryDelayMs: number
   /** Last observed `(index, size)` tuple preventing redundant refetches on `setTotal`. */
   #lastPageKey: string | undefined
   /** Stable identifier `<resource>.<operation>`. */
   readonly id: string
 
-  /** Creates a resource read over `load` with optional `pagination` controller. */
+  /** Creates a resource read over `load` with optional `pagination` or `IResourceReadOptions`. */
   constructor(
     id: string,
     load: (ctx: IResourceOpContext) => Promise<T>,
-    pagination?: PaginationController
+    paginationOrOptions?: PaginationController | IResourceReadOptions
   ) {
     this.id = id
     this.#load = load
+    /** Extracted pagination controller, if supplied directly or inside options. */
+    const pagination = isPaginationController(paginationOrOptions)
+      ? paginationOrOptions
+      : paginationOrOptions?.pagination
     this.#pagination = pagination
+    this.#retry = isPaginationController(paginationOrOptions)
+      ? 0
+      : Math.max(0, Math.floor(paginationOrOptions?.retry ?? 0))
+    this.#retryDelayMs = isPaginationController(paginationOrOptions)
+      ? 0
+      : Math.max(0, Math.floor(paginationOrOptions?.retryDelayMs ?? 0))
     if (pagination !== undefined) {
       const initialPage = pagination.getPage()
       this.#lastPageKey = `${initialPage.index}:${initialPage.size}`
@@ -293,25 +371,36 @@ export class ResourceRead<T> {
       this.#mergeProgress(event)
     })
     try {
-      /** Loaded payload from the resource read operation. */
-      const data = await this.#load(ctx)
-      if (seq === this.#readSeq) {
-        if (this.#pagination !== undefined) {
-          const total = extractPageTotal(data)
-          if (total !== undefined) this.#pagination.setTotal(total)
-          this.#set({ status: 'ready', data, page: this.#pagination.getPage() })
-        } else {
-          this.#set({ status: 'ready', data })
+      /** Attempt loop honoring `#retry` while stopping immediately on abort or superseding read. */
+      for (let attempt = 0; attempt <= this.#retry; attempt += 1) {
+        try {
+          /** Loaded payload from the resource read operation. */
+          const data = await this.#load(ctx)
+          if (seq === this.#readSeq && !controller.signal.aborted) {
+            if (this.#pagination !== undefined) {
+              const total = extractPageTotal(data)
+              if (total !== undefined) this.#pagination.setTotal(total)
+              this.#set({ status: 'ready', data, page: this.#pagination.getPage() })
+            } else {
+              this.#set({ status: 'ready', data })
+            }
+          }
+          return
+        } catch (error) {
+          if (controller.signal.aborted || seq !== this.#readSeq) return
+          if (attempt < this.#retry) {
+            await waitRetryDelay(this.#retryDelayMs, controller.signal)
+            if (controller.signal.aborted || seq !== this.#readSeq) return
+            continue
+          }
+          this.#set({
+            status: 'error',
+            ...(this.#snapshot.data === undefined ? {} : { data: this.#snapshot.data }),
+            ...(this.#pagination === undefined ? {} : { page: this.#pagination.getPage() }),
+            error: normalizeResourceError(this.id, error)
+          })
+          return
         }
-      }
-    } catch (error) {
-      if (seq === this.#readSeq) {
-        this.#set({
-          status: 'error',
-          ...(this.#snapshot.data === undefined ? {} : { data: this.#snapshot.data }),
-          ...(this.#pagination === undefined ? {} : { page: this.#pagination.getPage() }),
-          error: normalizeResourceError(this.id, error)
-        })
       }
     } finally {
       if (this.#readController === controller) this.#readController = undefined

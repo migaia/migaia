@@ -9,11 +9,13 @@ import { coreErrorText } from './text.ts'
 
 export { applyStatePatch, type IStatePatchOp }
 
-/** Persistence target of a built-in store. */
-export type IPersist = {
+/** Persistence target of a built-in store with optional version migration. */
+export type IPersist<S = unknown> = {
   readonly storage: 'local' | 'session'
   readonly key: string
   readonly version: number
+  /** Optional migration transforming an older stored snapshot into the current schema version. */
+  readonly migrate?: (persisted: unknown, fromVersion: number) => S
 }
 
 /** Action dispatched to a reducer-backed store. */
@@ -27,7 +29,7 @@ export type IStoreReducer<S> = (state: S, action: IStoreAction) => S
 
 /** Extended constructor options for a built-in `Store`. */
 export type IStoreOptions<S> = {
-  readonly persist?: IPersist
+  readonly persist?: IPersist<S>
   readonly reducer?: IStoreReducer<S>
   /** Allowed payload keys per action type, validated in dev mode on `dispatch`. */
   readonly actions?: Readonly<Record<string, readonly string[]>>
@@ -44,16 +46,16 @@ export type IExternalStore<S> = {
 }
 
 /** Storage area of a persistence target; undefined outside the browser. */
-function storageArea(persist: IPersist): Storage | undefined {
+function storageArea<S>(persist: IPersist<S>): Storage | undefined {
   if (typeof window === 'undefined') return undefined
   return persist.storage === 'local' ? window.localStorage : window.sessionStorage
 }
 
 /**
- * Restores persisted state when version matches. Reports `STATE_PERSIST_INVALID` via the runtime
- * error hook if the stored payload is corrupt, then falls back to `initial`.
+ * Restores persisted state when version matches, migrates when `migrate` is provided, or reports
+ * `STATE_PERSIST_INVALID` via the runtime error hook and falls back to `initial`.
  */
-function restore<S>(initial: S, persist: IPersist | undefined): S {
+function restore<S>(initial: S, persist: IPersist<S> | undefined): S {
   if (!persist) return initial
   /** Raw serialized string fetched from Web Storage. */
   let raw: string | null | undefined
@@ -90,7 +92,20 @@ function restore<S>(initial: S, persist: IPersist | undefined): S {
     }
     /** Typed persisted envelope. */
     const envelope = saved as { readonly v: number; readonly s: S }
-    return envelope.v === persist.version ? envelope.s : initial
+    if (envelope.v === persist.version) return envelope.s
+    if (persist.migrate !== undefined) {
+      /** Migrated state produced by the user-configured version migration function. */
+      const migrated = persist.migrate(envelope.s, envelope.v)
+      save(persist, migrated)
+      return migrated
+    }
+    reportError(
+      createCoreError(
+        CoreErrorCode.STATE_PERSIST_INVALID,
+        coreErrorText.persistInvalid(persist.key)
+      )
+    )
+    return initial
   } catch (error) {
     reportError(
       createCoreError(
@@ -104,7 +119,7 @@ function restore<S>(initial: S, persist: IPersist | undefined): S {
 }
 
 /** Writes a versioned value to Web Storage; reports write errors while keeping in-memory state. */
-function save(persist: IPersist, state: unknown): void {
+function save<S>(persist: IPersist<S>, state: unknown): void {
   try {
     storageArea(persist)?.setItem(persist.key, JSON.stringify({ v: persist.version, s: state }))
   } catch (error) {
@@ -119,7 +134,7 @@ function save(persist: IPersist, state: unknown): void {
 }
 
 /** Returns true when `arg` is a legacy `IPersist` descriptor rather than `IStoreOptions`. */
-function isPersistArg<S>(arg: IPersist | IStoreOptions<S> | undefined): arg is IPersist {
+function isPersistArg<S>(arg: IPersist<S> | IStoreOptions<S> | undefined): arg is IPersist<S> {
   return arg !== undefined && 'storage' in arg && 'key' in arg
 }
 
@@ -174,7 +189,7 @@ export class Store<S> implements IStoreHandle<S> {
   /** Initial state snapshot used by `reset`. */
   readonly #initial: S
   /** Optional persistence descriptor for localStorage or sessionStorage. */
-  readonly #persist: IPersist | undefined
+  readonly #persist: IPersist<S> | undefined
   /** Optional pure reducer function for `dispatch`. */
   readonly #reducer: IStoreReducer<S> | undefined
   /** Optional O(1) map of allowed payload keys per action type for dev validation. */
@@ -192,7 +207,7 @@ export class Store<S> implements IStoreHandle<S> {
   #batchInitial: S | undefined
 
   /** Creates a built-in store with optional persistence, reducer, and action payload schema. */
-  constructor(initial: S, persistOrOptions?: IPersist | IStoreOptions<S>) {
+  constructor(initial: S, persistOrOptions?: IPersist<S> | IStoreOptions<S>) {
     this.#initial = initial
     if (isPersistArg(persistOrOptions)) {
       this.#persist = persistOrOptions

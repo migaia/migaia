@@ -3,6 +3,17 @@
  * detection, and shell error codes.
  */
 export {
+  ERROR_EVENT_RATE,
+  ErrorOrigin,
+  ErrorOutlet,
+  type IAppErrorEvent,
+  type IAppErrorSubscriber,
+  type IErrorOutletConfig,
+  type IErrorReportContext,
+  type IErrorSummary,
+  type IOnErrorCallback
+} from '../errors.ts'
+export {
   createShellError,
   ERROR_SOURCE,
   reportShellError,

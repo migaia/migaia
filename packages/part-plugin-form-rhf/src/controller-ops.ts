@@ -94,12 +94,16 @@ export function readNonSubscribingLinkage<T extends FieldValues>(
   const errors = form.getErrors() as Readonly<Record<string, unknown>>
   /** Raw RHF internal form state flags without triggering Proxy subscription. */
   const rawState = form.control._formState
+  /** Computed dirty state bypassing RHF lazy Proxy tracking so the host does not subscribe. */
+  const isDirty =
+    rawState.isDirty ||
+    (typeof form.control._getDirty === 'function' ? form.control._getDirty() : false)
   /** Total currently recorded field errors. */
   const errorCount = buildRhfErrorSummary(errors).count
   return computeRhfSubmitLinkage({
     valid: errorCount === 0,
     submitting: rawState.isSubmitting,
-    dirty: rawState.isDirty,
+    dirty: isDirty,
     errorCount,
     requireDirty
   })

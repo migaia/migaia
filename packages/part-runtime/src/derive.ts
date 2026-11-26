@@ -1,8 +1,11 @@
 /**
- * Core derive runtime (`framework/core/derive.ts`): Provides TTL-aware `DeriveCache`, cached derive
- * evaluation, and async derive snapshot types supporting `AbortController` cancellation on
- * superseded runs.
+ * Core derive runtime (`framework/core/derive.ts`): Provides bounded O(1) TTL-aware `DeriveCache`,
+ * cached sync derive evaluation, and framework-neutral `AsyncDeriveController` supporting
+ * `AbortController` cancellation on superseded parameter changes.
  */
+
+/** Default maximum entries retained per `DeriveCache` instance before FIFO eviction. */
+export const DEFAULT_DERIVE_CACHE_MAX_ENTRIES = 256
 
 /** One cached derive value with optional expiration epoch in milliseconds. */
 type IDeriveCacheEntry<T> = {
@@ -10,7 +13,7 @@ type IDeriveCacheEntry<T> = {
   readonly expiresAt: number
 }
 
-/** Snapshot returned by an async derive hook (`useAsyncDerive`). */
+/** Snapshot returned by async derives (`useAsyncDerive` and `AsyncDeriveController`). */
 export type IAsyncDeriveSnapshot<T> = {
   readonly status: 'loading' | 'ready' | 'error'
   readonly data?: T
@@ -23,6 +26,16 @@ export type IAsyncDeriveContext = {
   readonly params?: Readonly<Record<string, unknown>>
 }
 
+/** Options configuring cache behavior on `AsyncDeriveController`. */
+export type IAsyncDeriveOptions<R> = {
+  /** Optional explicit cache instance, or `false` to disable caching completely. */
+  readonly cache?: DeriveCache<R> | false
+  /** Optional key prefix prepended to serialized `(deps, params)`. */
+  readonly keyPrefix?: string
+  /** Optional TTL in milliseconds for cached async results. */
+  readonly ttl?: number
+}
+
 /** Bounded insertion-ordered TTL cache for sync and async derive results (O(1) get/set). */
 export class DeriveCache<T = unknown> {
   /** Maximum retained entries before evicting the oldest entry. */
@@ -30,9 +43,14 @@ export class DeriveCache<T = unknown> {
   /** Cache key -> stored value and expiration timestamp. */
   readonly #entries = new Map<string, IDeriveCacheEntry<T>>()
 
-  /** Creates a bounded derive cache (`maxEntries` defaults to 128). */
-  constructor(maxEntries = 128) {
+  /** Creates a bounded derive cache (`maxEntries` defaults to 256). */
+  constructor(maxEntries = DEFAULT_DERIVE_CACHE_MAX_ENTRIES) {
     this.#maxEntries = Math.max(1, maxEntries)
+  }
+
+  /** Number of entries currently retained in the cache. */
+  get size(): number {
+    return this.#entries.size
   }
 
   /** Reads a valid unexpired entry, deleting stale entries lazily in O(1). */
@@ -76,15 +94,19 @@ export function buildDeriveCacheKey(
   return keyPrefix ? `${keyPrefix}:${serialized}` : serialized
 }
 
-/** Evaluates a synchronous derive function through a `DeriveCache` with optional `ttl` ms. */
+/**
+ * Evaluates a synchronous derive function through a `DeriveCache` with optional `ttl` ms. Passing
+ * `cache === false` bypasses caching so `compute` runs on every call.
+ */
 export function evalCachedDerive<D, R>(
-  cache: DeriveCache<R>,
+  cache: DeriveCache<R> | false,
   keyPrefix: string | undefined,
   ttl: number | undefined,
   deps: D,
   params: Readonly<Record<string, unknown>> | undefined,
   compute: (deps: D, params?: Readonly<Record<string, unknown>>) => R
 ): R {
+  if (cache === false) return compute(deps, params)
   /** Cache key derived from `keyPrefix`, `deps`, and `params`. */
   const cacheKey = buildDeriveCacheKey(keyPrefix, deps, params)
   /** Cache lookup result. */
@@ -94,4 +116,125 @@ export function evalCachedDerive<D, R>(
   const value = compute(deps, params)
   cache.set(cacheKey, value, ttl)
   return value
+}
+
+/** Creates an unsubscribe handle bound to a listener set without nested closures. */
+function detachDeriveListener(listeners: Set<() => void>, listener: () => void): () => void {
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+/**
+ * Framework-neutral controller for async derives: aborts any in-flight computation whenever `run`
+ * is invoked with updated inputs or `dispose` is called, drops stale completions, and supports
+ * optional `DeriveCache` (`ttl` or `false`).
+ */
+export class AsyncDeriveController<D, R> {
+  /** Underlying async compute callback receiving `(deps, { signal, params })`. */
+  readonly #compute: (deps: D, ctx: IAsyncDeriveContext) => Promise<R>
+  /** Optional cache store (`undefined` when `cache: false`). */
+  readonly #cache: DeriveCache<R> | undefined
+  /** Optional cache key prefix. */
+  readonly #keyPrefix: string | undefined
+  /** Optional cache TTL in milliseconds. */
+  readonly #ttl: number | undefined
+  /** Current reactive async snapshot. */
+  #snapshot: IAsyncDeriveSnapshot<R> = { status: 'loading' }
+  /** Monotonic run sequence counter dropping superseded resolutions. */
+  #seq = 0
+  /** Active `AbortController` for the current in-flight run, if any. */
+  #controller: AbortController | undefined
+  /** Registered subscribers notified on snapshot changes. */
+  readonly #listeners = new Set<() => void>()
+
+  /** Creates an async derive controller over `compute` with optional cache settings. */
+  constructor(
+    compute: (deps: D, ctx: IAsyncDeriveContext) => Promise<R>,
+    options?: IAsyncDeriveOptions<R>
+  ) {
+    this.#compute = compute
+    this.#cache = options?.cache === false ? undefined : options?.cache
+    this.#keyPrefix = options?.keyPrefix
+    this.#ttl = options?.ttl
+  }
+
+  /** Returns the current immutable async derive snapshot. */
+  get = (): IAsyncDeriveSnapshot<R> => this.#snapshot
+
+  /** Subscribes to snapshot updates and returns an unsubscribe handle. */
+  subscribe = (listener: () => void): (() => void) => {
+    this.#listeners.add(listener)
+    return detachDeriveListener(this.#listeners, listener)
+  }
+
+  /**
+   * Starts evaluating `deps` and `params`, aborting any previous in-flight run first. Returns a
+   * promise settling once this run finishes (or immediately on cache hit).
+   */
+  async run(deps: D, params?: Readonly<Record<string, unknown>>): Promise<IAsyncDeriveSnapshot<R>> {
+    this.#controller?.abort()
+    this.#controller = undefined
+
+    /** Deterministic cache key when caching is enabled. */
+    const cacheKey =
+      this.#cache !== undefined ? buildDeriveCacheKey(this.#keyPrefix, deps, params) : undefined
+    if (this.#cache !== undefined && cacheKey !== undefined) {
+      /** Existing fresh cache entry, if any. */
+      const hit = this.#cache.get(cacheKey)
+      if (hit.hit) {
+        this.#seq += 1
+        this.#set({ status: 'ready', data: hit.value })
+        return this.#snapshot
+      }
+    }
+
+    /** Fresh AbortController owned by this invocation. */
+    const controller = new AbortController()
+    this.#controller = controller
+    /** Sequence token identifying this invocation. */
+    const seq = ++this.#seq
+    this.#set(
+      this.#snapshot.data === undefined
+        ? { status: 'loading' }
+        : { status: 'loading', data: this.#snapshot.data }
+    )
+
+    try {
+      /** Resolved async derive output. */
+      const data = await this.#compute(deps, { signal: controller.signal, params })
+      if (controller.signal.aborted || seq !== this.#seq) return this.#snapshot
+      if (this.#cache !== undefined && cacheKey !== undefined) {
+        this.#cache.set(cacheKey, data, this.#ttl)
+      }
+      this.#set({ status: 'ready', data })
+    } catch (error) {
+      if (controller.signal.aborted || seq !== this.#seq) return this.#snapshot
+      /** Normalized Error instance preserving original cause when non-Error. */
+      const normalized = error instanceof Error ? error : new Error(String(error), { cause: error })
+      this.#set({ status: 'error', error: normalized })
+    } finally {
+      if (this.#controller === controller) this.#controller = undefined
+    }
+    return this.#snapshot
+  }
+
+  /** Aborts any active in-flight computation and prevents stale updates from committing. */
+  abort(): void {
+    this.#seq += 1
+    this.#controller?.abort()
+    this.#controller = undefined
+  }
+
+  /** Aborts active work and clears all subscribers. */
+  dispose(): void {
+    this.abort()
+    this.#listeners.clear()
+  }
+
+  /** Publishes `next` and notifies all registered subscribers. */
+  #set(next: IAsyncDeriveSnapshot<R>): void {
+    this.#snapshot = next
+    for (const listener of this.#listeners) listener()
+  }
 }

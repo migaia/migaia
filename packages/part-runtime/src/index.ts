@@ -13,12 +13,26 @@ export {
   type IErrorRaiser
 } from './app-error.ts'
 export {
+  AsyncDeriveController,
+  DEFAULT_DERIVE_CACHE_MAX_ENTRIES,
   DeriveCache,
   buildDeriveCacheKey,
   evalCachedDerive,
   type IAsyncDeriveContext,
+  type IAsyncDeriveOptions,
   type IAsyncDeriveSnapshot
 } from './derive.ts'
+export {
+  ERROR_EVENT_RATE,
+  ErrorOrigin,
+  ErrorOutlet,
+  type IAppErrorEvent,
+  type IAppErrorSubscriber,
+  type IErrorOutletConfig,
+  type IErrorReportContext,
+  type IErrorSummary,
+  type IOnErrorCallback
+} from './errors.ts'
 export { devRecord } from './dev.ts'
 export {
   CORE_ERROR_SOURCE,
@@ -125,6 +139,7 @@ export {
   runResourceWrite,
   unregisterResourceTags,
   type IResourceOpContext,
+  type IResourceReadOptions,
   type ISnapshot,
   type ISnapshotProgress,
   type ITagInvalidator

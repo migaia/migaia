@@ -19,7 +19,9 @@ export const ShellErrorCode = {
   /** Formatting a value with `Intl` failed (e.g. invalid currency or locale tag). */
   I18N_FORMAT_FAILED: 'I18N_FORMAT_FAILED',
   /** A resettable React error boundary caught a child render failure. */
-  BOUNDARY_CAUGHT: 'BOUNDARY_CAUGHT'
+  BOUNDARY_CAUGHT: 'BOUNDARY_CAUGHT',
+  /** One or more error events were dropped after exceeding the per-second dispatch rate limit. */
+  ERROR_EVENTS_DROPPED: 'ERROR_EVENTS_DROPPED'
 } as const
 
 /** Union of all shell error code strings. */
