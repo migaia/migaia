@@ -18,6 +18,8 @@ import {
   type IProject
 } from '@migaia/part-host'
 import { reactTarget } from '@migaia/part-plugin-react'
+import { PartEditorErrorCode, tagEditorError } from './error-code.ts'
+import { WorkspaceText } from './text.ts'
 
 /** Valid single path segment pattern for `<org|tenant>` and `<project>` slugs. */
 const SAFE_SLUG = /^[a-z0-9][a-z0-9_-]*$/i
@@ -65,17 +67,26 @@ export function resolveStudioWorkspace(
   project: string
 ): IStudioWorkspacePaths {
   if (!SAFE_SLUG.test(org)) {
-    throw new RangeError(`invalid org/tenant slug "${org}"`)
+    throw tagEditorError(
+      new RangeError(WorkspaceText.invalidSlug('org/tenant', org)),
+      PartEditorErrorCode.invalidSlug
+    )
   }
   if (!SAFE_SLUG.test(project)) {
-    throw new RangeError(`invalid project slug "${project}"`)
+    throw tagEditorError(
+      new RangeError(WorkspaceText.invalidSlug('project', project)),
+      PartEditorErrorCode.invalidSlug
+    )
   }
   /** Canonical workspace root directory. */
   const base = resolve(workspaceRoot)
   /** Target application metadata root `<base>/<org>/<project>`. */
   const appRoot = resolve(base, org, project)
   if (!appRoot.startsWith(`${base}${sep}`)) {
-    throw new RangeError(`resolved project root "${appRoot}" escapes workspace "${base}"`)
+    throw tagEditorError(
+      new RangeError(WorkspaceText.workspaceEscape(appRoot, base)),
+      PartEditorErrorCode.workspaceEscape
+    )
   }
   return {
     org,

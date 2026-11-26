@@ -89,3 +89,13 @@ export const PAGE_CSS =
 export function pageHtml(config: unknown): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Part editor</title><style>${PAGE_CSS}</style></head><body><div id="app"></div><script>window.${CONFIG_GLOBAL}=${JSON.stringify(config).replace(/</g, '\\u003c')}</script><script type="module" src="${APP_PATH}"></script></body></html>`
 }
+
+/** Error messages of the editor's workspace resolution (`part.editor` codes). */
+export const WorkspaceText = {
+  /** Message of `INVALID_SLUG`: which slug kind was rejected and its value. */
+  invalidSlug: (kind: 'org/tenant' | 'project', value: string): string =>
+    `invalid ${kind} slug "${value}"`,
+  /** Message of `WORKSPACE_ESCAPE`: the resolved root and the workspace it left. */
+  workspaceEscape: (root: string, base: string): string =>
+    `resolved project root "${root}" escapes workspace "${base}"`
+} as const
