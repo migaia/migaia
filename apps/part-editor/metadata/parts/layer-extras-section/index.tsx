@@ -110,60 +110,72 @@ export function StudioLayerExtrasSection(props: ILayerExtrasProps) {
       style={props.style}
       className="grid gap-4 rounded-lg border border-border bg-card p-3 text-xs"
     >
-      <div data-testid="inspector-motion" className="grid gap-2">
-        <Label className="text-xs font-medium text-muted-foreground">{catalog.motionTitle}</Label>
-        <div className="grid grid-cols-2 gap-2">
-          <Select
-            value={draft.motionPreset}
-            onValueChange={(v) => {
-              const preset = v as IStructuredDraft['motionPreset']
-              setDraft({ ...draft, motionPreset: preset })
-              props.onPatch?.({
-                op: 'motion',
-                value:
-                  preset === 'none'
-                    ? undefined
-                    : { preset, duration: Number(draft.motionDuration) || 180 },
-                immediate: true
-              })
-            }}
-          >
-            <SelectTrigger className="h-8 text-xs">
-              <SelectValue placeholder={catalog.motionPreset} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">{catalog.motionNone}</SelectItem>
-              <SelectItem value="fade">{catalog.motionFade}</SelectItem>
-              <SelectItem value="slide">{catalog.motionSlide}</SelectItem>
-              <SelectItem value="scale">{catalog.motionScale}</SelectItem>
-            </SelectContent>
-          </Select>
-          <Input
-            type="number"
-            value={draft.motionDuration}
-            placeholder={catalog.motionDuration}
-            onChange={(e) => setDraft({ ...draft, motionDuration: e.target.value })}
-            className="h-8 font-mono text-xs"
-          />
+      <div data-testid="inspector-motion" className="grid gap-4">
+        <Label className="text-xs font-medium text-foreground">{catalog.motionTitle}</Label>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-2">
+            <Label className="text-xs text-muted-foreground">{catalog.motionPreset}</Label>
+            <Select
+              value={draft.motionPreset}
+              onValueChange={(v) => {
+                const preset = v as IStructuredDraft['motionPreset']
+                setDraft({ ...draft, motionPreset: preset })
+                props.onPatch?.({
+                  op: 'motion',
+                  value:
+                    preset === 'none'
+                      ? undefined
+                      : { preset, duration: Number(draft.motionDuration) || 180 },
+                  immediate: true
+                })
+              }}
+            >
+              <SelectTrigger className="h-8 text-xs">
+                <SelectValue placeholder={catalog.motionNone} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">{catalog.motionNone}</SelectItem>
+                <SelectItem value="fade">{catalog.motionFade}</SelectItem>
+                <SelectItem value="slide">{catalog.motionSlide}</SelectItem>
+                <SelectItem value="scale">{catalog.motionScale}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <label className="grid gap-2 text-xs text-muted-foreground">
+            <span>{catalog.motionDuration}</span>
+            <Input
+              type="number"
+              value={draft.motionDuration}
+              placeholder="180"
+              onChange={(e) => setDraft({ ...draft, motionDuration: e.target.value })}
+              className="h-8 font-mono text-xs text-foreground"
+            />
+          </label>
         </div>
       </div>
 
-      <div data-testid="inspector-hooks" className="grid gap-2">
-        <Label className="text-xs font-medium text-muted-foreground">{catalog.hooksTitle}</Label>
-        <div className="grid grid-cols-[1fr_76px_auto] gap-2">
-          <Input
-            value={draft.hookName}
-            placeholder={catalog.hookName}
-            onChange={(e) => setDraft({ ...draft, hookName: e.target.value })}
-            className="h-8 text-xs"
-          />
-          <Input
-            type="number"
-            value={draft.hookInterval}
-            placeholder={catalog.hookInterval}
-            onChange={(e) => setDraft({ ...draft, hookInterval: e.target.value })}
-            className="h-8 font-mono text-xs"
-          />
+      <div data-testid="inspector-hooks" className="grid gap-4 border-t border-border pt-4">
+        <Label className="text-xs font-medium text-foreground">{catalog.hooksTitle}</Label>
+        <div className="grid gap-4">
+          <label className="grid gap-2 text-xs text-muted-foreground">
+            <span>{catalog.hookName}</span>
+            <Input
+              value={draft.hookName}
+              placeholder="live-tick"
+              onChange={(e) => setDraft({ ...draft, hookName: e.target.value })}
+              className="h-8 text-xs text-foreground"
+            />
+          </label>
+          <label className="grid gap-2 text-xs text-muted-foreground">
+            <span>{catalog.hookInterval}</span>
+            <Input
+              type="number"
+              value={draft.hookInterval}
+              placeholder="1000"
+              onChange={(e) => setDraft({ ...draft, hookInterval: e.target.value })}
+              className="h-8 font-mono text-xs text-foreground"
+            />
+          </label>
           <Button
             size="default"
             variant="outline"
@@ -183,27 +195,33 @@ export function StudioLayerExtrasSection(props: ILayerExtrasProps) {
         </div>
       </div>
 
-      <div data-testid="inspector-form" className="grid gap-2">
-        <Label className="text-xs font-medium text-muted-foreground">{catalog.formTitle}</Label>
-        <div className="grid grid-cols-2 gap-2">
-          <Input
-            value={draft.formModel}
-            placeholder={catalog.formModel}
-            onChange={(e) => setDraft({ ...draft, formModel: e.target.value })}
-            className="h-8 text-xs"
-          />
-          <Select
-            value={draft.formEngine}
-            onValueChange={(v) => setDraft({ ...draft, formEngine: v === 'mini' ? 'mini' : 'rhf' })}
-          >
-            <SelectTrigger className="h-8 text-xs">
-              <SelectValue placeholder={catalog.formEngine} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="rhf">rhf</SelectItem>
-              <SelectItem value="mini">mini</SelectItem>
-            </SelectContent>
-          </Select>
+      <div data-testid="inspector-form" className="grid gap-4 border-t border-border pt-4">
+        <Label className="text-xs font-medium text-foreground">{catalog.formTitle}</Label>
+        <div className="grid gap-4">
+          <label className="grid gap-2 text-xs text-muted-foreground">
+            <span>{catalog.formModel}</span>
+            <Input
+              value={draft.formModel}
+              placeholder="order-form"
+              onChange={(e) => setDraft({ ...draft, formModel: e.target.value })}
+              className="h-8 text-xs text-foreground"
+            />
+          </label>
+          <div className="grid gap-2">
+            <Label className="text-xs text-muted-foreground">{catalog.formEngine}</Label>
+            <Select
+              value={draft.formEngine}
+              onValueChange={(v) => setDraft({ ...draft, formEngine: v === 'mini' ? 'mini' : 'rhf' })}
+            >
+              <SelectTrigger className="h-8 text-xs">
+                <SelectValue placeholder="rhf" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="rhf">rhf</SelectItem>
+                <SelectItem value="mini">mini</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         <div className="flex items-center justify-between gap-2">
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -236,21 +254,27 @@ export function StudioLayerExtrasSection(props: ILayerExtrasProps) {
         </div>
       </div>
 
-      <div data-testid="inspector-when" className="grid gap-2">
-        <Label className="text-xs font-medium text-muted-foreground">{catalog.whenTitle}</Label>
-        <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
-          <Input
-            value={draft.whenStore}
-            placeholder={catalog.whenStore}
-            onChange={(e) => setDraft({ ...draft, whenStore: e.target.value })}
-            className="h-8 text-xs"
-          />
-          <Input
-            value={draft.whenField}
-            placeholder={catalog.whenField}
-            onChange={(e) => setDraft({ ...draft, whenField: e.target.value })}
-            className="h-8 text-xs"
-          />
+      <div data-testid="inspector-when" className="grid gap-4 border-t border-border pt-4">
+        <Label className="text-xs font-medium text-foreground">{catalog.whenTitle}</Label>
+        <div className="grid gap-4">
+          <label className="grid gap-2 text-xs text-muted-foreground">
+            <span>{catalog.whenStore}</span>
+            <Input
+              value={draft.whenStore}
+              placeholder="ui"
+              onChange={(e) => setDraft({ ...draft, whenStore: e.target.value })}
+              className="h-8 text-xs text-foreground"
+            />
+          </label>
+          <label className="grid gap-2 text-xs text-muted-foreground">
+            <span>{catalog.whenField}</span>
+            <Input
+              value={draft.whenField}
+              placeholder="open"
+              onChange={(e) => setDraft({ ...draft, whenField: e.target.value })}
+              className="h-8 text-xs text-foreground"
+            />
+          </label>
           <Button
             size="default"
             variant="outline"
@@ -270,29 +294,38 @@ export function StudioLayerExtrasSection(props: ILayerExtrasProps) {
         </div>
       </div>
 
-      <div data-testid="inspector-template" className="grid gap-2">
-        <Label className="text-xs font-medium text-muted-foreground">{catalog.templateTitle}</Label>
-        <div className="grid grid-cols-2 gap-2">
-          <Input
-            value={draft.tplStore}
-            placeholder={catalog.tplRowsStore}
-            onChange={(e) => setDraft({ ...draft, tplStore: e.target.value })}
-            className="h-8 text-xs"
-          />
-          <Input
-            value={draft.tplField}
-            placeholder={catalog.tplRowsField}
-            onChange={(e) => setDraft({ ...draft, tplField: e.target.value })}
-            className="h-8 text-xs"
-          />
+      <div data-testid="inspector-template" className="grid gap-4 border-t border-border pt-4">
+        <Label className="text-xs font-medium text-foreground">{catalog.templateTitle}</Label>
+        <div className="grid gap-4">
+          <label className="grid gap-2 text-xs text-muted-foreground">
+            <span>{catalog.tplRowsStore}</span>
+            <Input
+              value={draft.tplStore}
+              placeholder="orders"
+              onChange={(e) => setDraft({ ...draft, tplStore: e.target.value })}
+              className="h-8 text-xs text-foreground"
+            />
+          </label>
+          <label className="grid gap-2 text-xs text-muted-foreground">
+            <span>{catalog.tplRowsField}</span>
+            <Input
+              value={draft.tplField}
+              placeholder="rows"
+              onChange={(e) => setDraft({ ...draft, tplField: e.target.value })}
+              className="h-8 text-xs text-foreground"
+            />
+          </label>
+          <label className="grid gap-2 text-xs text-muted-foreground">
+            <span>{catalog.tplItemKey}</span>
+            <Input
+              value={draft.tplItemKey}
+              placeholder="id"
+              onChange={(e) => setDraft({ ...draft, tplItemKey: e.target.value })}
+              className="h-8 text-xs text-foreground"
+            />
+          </label>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <Input
-            value={draft.tplItemKey}
-            placeholder={catalog.tplItemKey}
-            onChange={(e) => setDraft({ ...draft, tplItemKey: e.target.value })}
-            className="h-8 w-24 text-xs"
-          />
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <Switch
               checked={draft.tplRowSubscribe}

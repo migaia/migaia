@@ -44,6 +44,7 @@
           {
             "id": "page-name",
             "part": "shadcn:text",
+            "className": "shrink-0 whitespace-nowrap",
             "props": {
               "prefix": { "$t": "studio:pagePrefix" },
               "variant": "mono"
@@ -210,6 +211,7 @@
           {
             "id": "error-banner",
             "part": "shadcn:text",
+            "className": "max-w-[260px] truncate",
             "props": {
               "variant": "error"
             },
@@ -376,7 +378,8 @@
                   "units": { "derive": "toolbar-view", "select": "units" },
                   "selected": { "store": "draft", "select": "selected" },
                   "hovered": { "store": "draft", "select": "hovered" },
-                  "dragPart": { "store": "draft", "select": "dragPart" }
+                  "dragPart": { "store": "draft", "select": "dragPart" },
+                  "locale": { "store": "ui", "select": "locale" }
                 },
                 "on": {
                   "select": "select-node",
@@ -834,7 +837,8 @@
                     "part": "studio:unit-config-panel",
                     "bind": {
                       "units": { "derive": "toolbar-view", "select": "units" },
-                      "status": { "store": "project", "select": "storeMsg" }
+                      "status": { "store": "project", "select": "storeMsg" },
+                      "locale": { "store": "ui", "select": "locale" }
                     },
                     "on": {
                       "save": "save-unit-config",
@@ -860,6 +864,7 @@
                         "id": "store-card",
                         "part": "studio:store-card",
                         "props": { "item": { "$item": true } },
+                        "bind": { "locale": { "store": "ui", "select": "locale" } },
                         "on": {
                           "save": "save-store",
                           "open": "open-source"
@@ -868,47 +873,63 @@
                     ]
                   },
                   {
-                    "id": "new-store-row",
+                    "id": "new-store-group",
                     "part": "shadcn:stack",
-                    "props": { "direction": "row" },
+                    "props": { "gap": "2" },
                     "children": [
                       {
-                        "id": "new-store-input",
-                        "part": "shadcn:input",
-                        "className": "h-7 text-xs",
-                        "props": { "placeholder": { "$t": "studio:newStorePlaceholder" } },
-                        "bind": { "value": { "store": "project", "select": "newStoreId" } },
-                        "on": {
-                          "change": {
-                            "steps": [
-                              {
-                                "set": { "store": "project", "select": "newStoreId" },
-                                "value": { "$event": true }
-                              }
-                            ]
-                          },
-                          "submit": {
-                            "steps": [
-                              { "effect": "save-store", "args": { "create": true } }
-                            ]
-                          }
+                        "id": "new-store-label",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": { "$t": "studio:newStorePlaceholder" },
+                          "variant": "muted"
                         }
                       },
                       {
-                        "id": "new-store-btn",
-                        "part": "shadcn:button",
-                        "props": {
-                          "label": { "$t": "studio:addStore" },
-                          "variant": "default",
-                          "size": "xs"
-                        },
-                        "on": {
-                          "press": {
-                            "steps": [
-                              { "effect": "save-store", "args": { "create": true } }
-                            ]
+                        "id": "new-store-row",
+                        "part": "shadcn:stack",
+                        "props": { "direction": "row", "gap": "2" },
+                        "children": [
+                          {
+                            "id": "new-store-input",
+                            "part": "shadcn:input",
+                            "className": "h-8 text-xs",
+                            "aria": { "label": "New store id" },
+                            "props": { "placeholder": "orders-filter" },
+                            "bind": { "value": { "store": "project", "select": "newStoreId" } },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "set": { "store": "project", "select": "newStoreId" },
+                                    "value": { "$event": true }
+                                  }
+                                ]
+                              },
+                              "submit": {
+                                "steps": [
+                                  { "effect": "save-store", "args": { "create": true } }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "new-store-btn",
+                            "part": "shadcn:button",
+                            "props": {
+                              "label": { "$t": "studio:addStore" },
+                              "variant": "outline",
+                              "size": "default"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  { "effect": "save-store", "args": { "create": true } }
+                                ]
+                              }
+                            }
                           }
-                        }
+                        ]
                       }
                     ]
                   },

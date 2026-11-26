@@ -28,6 +28,7 @@ import {
 type IUnitConfigPanelProps = {
   readonly units?: readonly IUnit[]
   readonly status?: string
+  readonly locale?: string
   readonly onSave?: (detail: IUnitConfigSaveDetail) => void
   readonly onOpen?: (path: string) => void
 } & IRootProps
@@ -37,7 +38,8 @@ export default definePart({
   component: 'StudioUnitConfigPanel',
   props: {
     units: 'array',
-    status: 'string'
+    status: 'string',
+    locale: 'string'
   },
   events: ['save', 'open'],
   eventPayloads: { save: 'studio-action', open: 'studio-action' }
@@ -45,6 +47,8 @@ export default definePart({
 
 /** Multi-kind unit configuration editor saving through `/__part/edit`. */
 export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
+  /** Whether Chinese UI labels are active. */
+  const zh = props.locale !== 'en'
   /** All scanned units of the active target project. */
   const allUnits = props.units ?? []
   /** Currently selected unit kind filter. */
@@ -119,8 +123,8 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
             <Badge variant="outline" className="font-mono text-[10px]">
               {activeUnit.path}
             </Badge>
-            <Button size="xs" variant="ghost" onClick={() => props.onOpen?.(activeUnit.path)}>
-              Open
+            <Button size="sm" variant="ghost" onClick={() => props.onOpen?.(activeUnit.path)}>
+              {zh ? '打开' : 'Open'}
             </Button>
           </div>
           <Textarea
@@ -135,7 +139,8 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
               {parseError || props.status || `${kind}:${activeUnit.id}`}
             </span>
             <Button
-              size="xs"
+              size="default"
+              variant="outline"
               data-testid="unit-config-save"
               onClick={() => {
                 const parsed = parseUnitConfigText(configText)
@@ -147,12 +152,14 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
                 props.onSave?.({ kind, id: activeUnit.id, config: parsed.config })
               }}
             >
-              Save Config
+              {zh ? '保存配置' : 'Save Config'}
             </Button>
           </div>
         </div>
       ) : (
-        <p className="text-[11px] text-muted-foreground">No `{kind}` units in this project.</p>
+        <p className="text-[11px] text-muted-foreground">
+          {zh ? `当前项目暂无 ${kind} 单元。` : `No \`${kind}\` units in this project.`}
+        </p>
       )}
     </div>
   )

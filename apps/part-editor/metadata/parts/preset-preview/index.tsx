@@ -14,6 +14,7 @@ type IPresetPreviewProps = {
   readonly files?: readonly IPresetRenderedFile[]
   readonly activeFile?: string
   readonly status?: string
+  readonly locale?: string
   readonly onSelectFile?: (path: string) => void
   readonly onReload?: () => void
   readonly onSave?: () => void
@@ -38,7 +39,8 @@ export default definePart({
   props: {
     files: 'array',
     activeFile: 'string',
-    status: 'string'
+    status: 'string',
+    locale: 'string'
   },
   events: ['selectFile', 'reload', 'save'],
   eventPayloads: { selectFile: 'studio-action', reload: 'studio-action', save: 'studio-action' }
@@ -46,6 +48,8 @@ export default definePart({
 
 /** Live rendered file tree and code preview pane for `/studio/presets`. */
 export function StudioPresetPreview(props: IPresetPreviewProps) {
+  /** Whether Chinese UI labels are active. */
+  const zh = props.locale !== 'en'
   /** Rendered preview files produced by all 9 preset blocks. */
   const files = props.files ?? []
   /** Currently selected preview file falling back to the first rendered file. */
@@ -56,46 +60,46 @@ export function StudioPresetPreview(props: IPresetPreviewProps) {
       {...(props.attrs as object)}
       style={props.style}
       data-testid="preset-file-preview"
-      className="flex h-full min-h-0 flex-col gap-2 py-2.5"
+      className="flex h-full min-h-0 flex-col gap-3 py-3"
     >
-      <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-0">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 px-4 py-0">
         <div className="flex items-center gap-2">
           <CardTitle className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Generated Files Preview
+            {zh ? '生成文件预览' : 'Generated Files Preview'}
           </CardTitle>
           <Badge variant="secondary" className="font-mono text-[10px]">
-            {files.length} files
+            {zh ? `${files.length} 个文件` : `${files.length} files`}
           </Badge>
         </div>
-        <div className="flex items-center gap-1">
-          <Button size="xs" variant="outline" onClick={() => props.onReload?.()}>
-            Reload
+        <div className="flex items-center gap-2">
+          <Button size="default" variant="outline" onClick={() => props.onReload?.()}>
+            {zh ? '重新加载' : 'Reload'}
           </Button>
-          <Button size="xs" onClick={() => props.onSave?.()}>
-            Save to Disk
+          <Button size="default" onClick={() => props.onSave?.()}>
+            {zh ? '保存到磁盘' : 'Save to Disk'}
           </Button>
         </div>
       </CardHeader>
 
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-2 px-3 py-0">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-0">
         {props.status ? (
-          <p className="rounded bg-muted px-2 py-1 font-mono text-[10px] text-muted-foreground">
+          <p className="rounded bg-muted px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground">
             {props.status}
           </p>
         ) : null}
 
         <div
-          className="flex flex-wrap gap-1"
+          className="flex flex-wrap gap-1.5"
           data-testid="preset-file-list"
           onClick={(e) => handleFileListClick(e, props.onSelectFile)}
         >
           {files.map((file) => (
             <Button
               key={file.path}
-              size="xs"
-              variant={current?.path === file.path ? 'default' : 'outline'}
+              size="sm"
+              variant={current?.path === file.path ? 'secondary' : 'outline'}
               data-preset-file={file.path}
-              className="font-mono text-[10px]"
+              className="font-mono text-[11px]"
             >
               {file.path}
             </Button>
@@ -103,22 +107,24 @@ export function StudioPresetPreview(props: IPresetPreviewProps) {
         </div>
 
         {current ? (
-          <div className="flex min-h-0 flex-1 flex-col gap-1">
-            <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+          <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
               <span className="font-mono font-medium text-foreground">{current.path}</span>
-              <Badge variant="outline" className="font-mono text-[9px]">
-                block: {current.block}
+              <Badge variant="outline" className="font-mono text-[10px]">
+                {zh ? `块: ${current.block || '-'}` : `block: ${current.block || '-'}`}
               </Badge>
             </div>
             <pre
               data-testid="preset-file-content"
-              className="max-h-[420px] flex-1 overflow-auto rounded-md border border-border bg-muted/50 p-2.5 font-mono text-[11px] leading-relaxed"
+              className="max-h-[420px] flex-1 overflow-auto rounded-md border border-border bg-muted/50 p-3 font-mono text-[11px] leading-relaxed"
             >
               {current.content}
             </pre>
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">No generated files to preview.</p>
+          <p className="text-xs text-muted-foreground">
+            {zh ? '暂无可预览的生成文件。' : 'No generated files to preview.'}
+          </p>
         )}
       </CardContent>
     </Card>

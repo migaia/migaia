@@ -47,25 +47,32 @@ export function AssetPicker(props: IAssetPickerProps) {
   const assets = props.assets ?? []
 
   return (
-    <div {...(props.attrs as object)} style={props.style} className="grid gap-2" data-testid="asset-picker">
-      <div className="flex items-center gap-1.5">
-        <Input
-          className="h-7 text-xs"
-          data-testid="asset-prop-input"
-          value={propName}
-          placeholder={props.propPlaceholder ?? 'prop name (e.g. src)'}
-          onChange={(e) => setPropName(e.target.value)}
-        />
-        <Input
-          className="h-7 font-mono text-xs"
-          data-testid="asset-hash-input"
-          value={customHash}
-          placeholder="sha256..."
-          onChange={(e) => setCustomHash(e.target.value)}
-        />
+    <div {...(props.attrs as object)} style={props.style} className="grid gap-4" data-testid="asset-picker">
+      <div className="grid gap-4">
+        <label className="grid gap-2 text-xs text-muted-foreground">
+          <span>{props.propPlaceholder ?? 'Property'}</span>
+          <Input
+            className="h-8 text-xs text-foreground"
+            data-testid="asset-prop-input"
+            value={propName}
+            placeholder="src"
+            onChange={(e) => setPropName(e.target.value)}
+          />
+        </label>
+        <label className="grid gap-2 text-xs text-muted-foreground">
+          <span>Hash</span>
+          <Input
+            className="h-8 font-mono text-xs text-foreground"
+            data-testid="asset-hash-input"
+            value={customHash}
+            placeholder="sha256-..."
+            onChange={(e) => setCustomHash(e.target.value)}
+          />
+        </label>
         <Button
           type="button"
-          size="xs"
+          size="default"
+          variant="outline"
           data-testid="asset-bind-btn"
           disabled={propName.trim() === '' || customHash.trim() === ''}
           onClick={() => {

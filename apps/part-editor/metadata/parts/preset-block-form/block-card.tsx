@@ -16,11 +16,14 @@ export type IPresetBlockCardProps = {
   readonly block: IPresetBlock | undefined
   readonly preset: IPresetSpec
   readonly presetName: string
+  readonly locale?: string
   readonly onChange?: (detail: { readonly preset: IPresetSpec; readonly save?: boolean }) => void
 }
 
 /** Editable form card for one of the 9 versioned blocks in an `IPresetSpec`. */
 export function PresetBlockCard(props: IPresetBlockCardProps) {
+  /** Whether Chinese UI labels are active. */
+  const zh = props.locale !== 'en'
   /** Static title, output file, and summary for this block. */
   const meta = PRESET_BLOCK_META[props.blockKey]
   /** Serialized JSON string of the incoming block prop. */
@@ -58,14 +61,16 @@ export function PresetBlockCard(props: IPresetBlockCardProps) {
           className="font-mono text-[11px] leading-snug"
         />
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate font-mono text-[10px] text-destructive">{error}</span>
+          <span role="alert" className="truncate font-mono text-[11px] text-destructive">
+            {error}
+          </span>
           <Button
-            size="xs"
+            size="default"
             variant="outline"
             onClick={() => {
               const parsed = safeParseJson(text)
               if (!parsed.ok || typeof parsed.value !== 'object' || parsed.value === null || Array.isArray(parsed.value)) {
-                setError(parsed.ok ? 'Block must be a JSON object' : parsed.error)
+                setError(parsed.ok ? (zh ? '配置块必须为 JSON 对象' : 'Block must be a JSON object') : parsed.error)
                 return
               }
               setError('')
@@ -77,7 +82,7 @@ export function PresetBlockCard(props: IPresetBlockCardProps) {
               props.onChange?.({ preset: nextPreset, save: false })
             }}
           >
-            Apply {props.blockKey}
+            {zh ? `应用 ${props.blockKey}` : `Apply ${props.blockKey}`}
           </Button>
         </div>
       </CardContent>

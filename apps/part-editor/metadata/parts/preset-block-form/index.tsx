@@ -15,6 +15,7 @@ import { PresetBlockCard } from './block-card.tsx'
 /** Props accepted by `StudioPresetBlockForm`. */
 type IPresetBlockFormProps = {
   readonly preset?: IPresetSpec
+  readonly locale?: string
   readonly onChange?: (detail: { readonly preset: IPresetSpec; readonly save?: boolean }) => void
 } & IRootProps
 
@@ -22,7 +23,8 @@ export default definePart({
   library: 'studio',
   component: 'StudioPresetBlockForm',
   props: {
-    preset: 'object'
+    preset: 'object',
+    locale: 'string'
   },
   events: ['change'],
   eventPayloads: { change: 'studio-action' }
@@ -32,6 +34,8 @@ export default definePart({
 export function StudioPresetBlockForm(props: IPresetBlockFormProps) {
   /** Active preset spec being edited. */
   const preset = props.preset
+  /** Whether Chinese UI labels are active. */
+  const zh = props.locale !== 'en'
   /** Editable preset display name. */
   const [name, setName] = useState(preset?.name ?? '')
 
@@ -46,27 +50,33 @@ export function StudioPresetBlockForm(props: IPresetBlockFormProps) {
       {...(props.attrs as object)}
       style={props.style}
       data-testid="preset-block-form"
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-4"
     >
-      <div className="flex items-center gap-2 rounded-md border border-border bg-card p-2.5">
-        <Input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Preset name"
-          className="h-7 flex-1 text-xs"
-        />
-        <Badge variant="outline" className="font-mono text-[10px]">
+      <div className="flex items-end gap-3 rounded-md border border-border bg-card p-3">
+        <label className="grid flex-1 gap-2">
+          <span className="text-xs font-medium text-muted-foreground">
+            {zh ? '预设名称' : 'Preset name'}
+          </span>
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="product-admin"
+            className="h-8 text-xs"
+          />
+        </label>
+        <Badge variant="outline" className="h-8 px-2.5 font-mono text-[11px]">
           {preset.id}
         </Badge>
         <Button
-          size="xs"
+          size="default"
+          variant="outline"
           data-testid="btn-preset-save"
           onClick={() => props.onChange?.({ preset: { ...preset, name }, save: true })}
         >
-          Save Preset
+          {zh ? '保存预设' : 'Save Preset'}
         </Button>
       </div>
-      <div className="grid grid-cols-1 gap-2.5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {PRESET_BLOCK_KEYS.map((key) => (
           <PresetBlockCard
             key={key}
@@ -74,6 +84,7 @@ export function StudioPresetBlockForm(props: IPresetBlockFormProps) {
             block={preset.blocks?.[key]}
             preset={preset}
             presetName={name}
+            locale={props.locale}
             onChange={props.onChange}
           />
         ))}

@@ -10,7 +10,14 @@ import { OutlineBranch } from './outline-branch.tsx'
 export default definePart({
   library: 'studio',
   component: 'StudioOutline',
-  props: { page: 'object', units: 'array', selected: 'string', hovered: 'string', dragPart: 'string' },
+  props: {
+    page: 'object',
+    units: 'array',
+    selected: 'string',
+    hovered: 'string',
+    dragPart: 'string',
+    locale: 'string'
+  },
   events: ['select', 'hover', 'dropPart'],
   eventPayloads: { select: 'studio-action', hover: 'studio-action', dropPart: 'studio-action' }
 })
@@ -23,12 +30,19 @@ export function StudioOutline(
     readonly selected?: string
     readonly hovered?: string
     readonly dragPart?: string
+    readonly locale?: string
     readonly onSelect?: (detail: { id: string; scroll: boolean }) => void
     readonly onHover?: (id: string) => void
     readonly onDropPart?: (detail: { partId: string; parentId: string }) => void
   } & IRootProps
 ) {
-  if (!props.page) return <div className="text-xs text-muted-foreground">Loading…</div>
+  if (!props.page) {
+    return (
+      <div className="text-xs text-muted-foreground">
+        {props.locale === 'en' ? 'No nodes loaded' : '暂无节点'}
+      </div>
+    )
+  }
   const partLookup = buildPartLookup(props.units)
   return (
     <div {...(props.attrs as object)} style={props.style} className="flex flex-col gap-0.5">

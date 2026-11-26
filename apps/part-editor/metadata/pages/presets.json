@@ -1,7 +1,7 @@
 {
   "id": "presets",
   "route": "/presets",
-  "title": "Part Studio — Presets",
+  "title": "天枢 — 预设",
   "onMount": "load-presets",
   "root": {
     "id": "presets-root",
@@ -11,18 +11,18 @@
       {
         "id": "presets-toolbar",
         "part": "studio:toolbar",
-        "className": "flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-3 text-xs",
+        "className": "flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border bg-sidebar px-4 text-xs",
         "children": [
           {
             "id": "presets-toolbar-left",
             "part": "shadcn:stack",
-            "props": { "direction": "row", "gap": "2" },
+            "props": { "direction": "row", "gap": "3" },
             "className": "items-center",
             "children": [
               {
                 "id": "presets-back-link",
                 "part": "router:link",
-                "className": "inline-flex h-6 items-center rounded border border-border px-2 text-[11px] font-medium hover:bg-accent",
+                "className": "inline-flex h-8 items-center rounded-md border border-border px-3 text-xs font-medium hover:bg-accent",
                 "props": {
                   "to": "/",
                   "label": { "$t": "studio:backToEditor" },
@@ -48,9 +48,9 @@
               {
                 "id": "preset-selector",
                 "part": "shadcn:select",
-                "className": "h-7 w-56 text-xs",
+                "className": "h-8 w-56 text-xs",
                 "data": { "testid": "preset-selector" },
-                "props": { "size": "sm" },
+                "props": { "size": "default" },
                 "bind": {
                   "value": { "derive": "presets-view", "select": "activeId" },
                   "options": { "derive": "presets-view", "select": "presetOptions" }
@@ -66,13 +66,14 @@
       {
         "id": "presets-body",
         "part": "shadcn:stack",
-        "className": "grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-auto p-3 lg:grid-cols-[1.35fr_1fr]",
+        "className": "grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-auto p-6 lg:grid-cols-[1.35fr_1fr]",
         "children": [
           {
             "id": "presets-form",
             "part": "studio:preset-block-form",
             "bind": {
-              "preset": { "derive": "presets-view", "select": "draft" }
+              "preset": { "derive": "presets-view", "select": "draft" },
+              "locale": { "store": "ui", "select": "locale" }
             },
             "on": {
               "change": "save-preset"
@@ -84,7 +85,8 @@
             "bind": {
               "files": { "derive": "presets-view", "select": "files" },
               "activeFile": { "derive": "presets-view", "select": "activeFile" },
-              "status": { "derive": "presets-view", "select": "status" }
+              "status": { "derive": "presets-view", "select": "status" },
+              "locale": { "store": "ui", "select": "locale" }
             },
             "on": {
               "selectFile": {

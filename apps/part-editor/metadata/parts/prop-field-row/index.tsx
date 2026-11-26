@@ -35,22 +35,25 @@ export default definePart({
 export function StudioPropFieldRow(props: IPropFieldRowProps) {
   const item = props.item
   if (!item) return null
+  const inputId = `prop-input-${item.name}`
 
   return (
     <div
       {...(props.attrs as object)}
       style={props.style}
-      className="flex flex-col gap-1 rounded-md border border-border bg-card p-2 text-xs"
+      className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3 text-xs"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] font-medium">{item.name}</span>
+        <label htmlFor={inputId} className="font-mono text-xs font-medium text-foreground">
+          {item.name}
+        </label>
         {item.isItem ? (
           <Badge variant="secondary" className="font-mono text-[10px]">
             $item.{item.itemField}
           </Badge>
         ) : (
           <Select value={item.boundKey} onValueChange={(v) => handleBindChange(item.name, v, props.onPatch)}>
-            <SelectTrigger size="sm" className="h-6 w-40 font-mono text-[10px]">
+            <SelectTrigger size="default" className="h-8 w-40 font-mono text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -66,7 +69,9 @@ export function StudioPropFieldRow(props: IPropFieldRowProps) {
           </Select>
         )}
       </div>
-      {!item.bound && !item.isItem ? <LiteralControl item={item} onPatch={props.onPatch} /> : null}
+      {!item.bound && !item.isItem ? (
+        <LiteralControl id={inputId} item={item} onPatch={props.onPatch} />
+      ) : null}
     </div>
   )
 }

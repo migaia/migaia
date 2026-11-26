@@ -140,7 +140,14 @@ const Node_target_switch = memo(function Node_target_switch() {
 const Node_page_name = memo(function Node_page_name() {
   const t = useT(i18n)
   const text = (useDerive_toolbar_view() as any)?.['pageId']
-  return <Part_shadcn_text prefix={t('studio:pagePrefix')} variant={'mono'} text={text} />
+  return (
+    <Part_shadcn_text
+      prefix={t('studio:pagePrefix')}
+      variant={'mono'}
+      text={text}
+      className={'shrink-0 whitespace-nowrap'}
+    />
+  )
 })
 
 /** Node "select-toggle" · part shadcn:switch · pages/editor.json */
@@ -400,7 +407,7 @@ const Node_locale_select = memo(function Node_locale_select() {
 /** Node "error-banner" · part shadcn:text · pages/editor.json */
 const Node_error_banner = memo(function Node_error_banner() {
   const text = (useDerive_toolbar_view() as any)?.['errorText']
-  return <Part_shadcn_text variant={'error'} text={text} />
+  return <Part_shadcn_text variant={'error'} text={text} className={'max-w-[260px] truncate'} />
 })
 
 /** Node "write-status" · part studio:status-badge · pages/editor.json */
@@ -606,6 +613,7 @@ const Node_outline_tree = memo(function Node_outline_tree() {
   const selected = useSelect(store_draft, sel_draft_selected)
   const hovered = useSelect(store_draft, sel_draft_hovered)
   const dragPart = useSelect(store_draft, sel_draft_dragPart)
+  const locale = useSelect(store_ui, sel_ui_locale)
   const genRef_select = useRef(0)
   const onSelect = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_select.current
@@ -646,6 +654,7 @@ const Node_outline_tree = memo(function Node_outline_tree() {
       selected={selected}
       hovered={hovered}
       dragPart={dragPart}
+      locale={locale}
       onSelect={onSelect}
       onHover={onHover}
       onDropPart={onDropPart}
@@ -1605,6 +1614,7 @@ const Node_unit_config_editor = memo(function Node_unit_config_editor() {
   }, [])
   const units = (useDerive_toolbar_view() as any)?.['units']
   const status = useSelect(store_project, sel_project_storeMsg)
+  const locale = useSelect(store_ui, sel_ui_locale)
   const genRef_save = useRef(0)
   const onSave = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_save.current
@@ -1628,7 +1638,13 @@ const Node_unit_config_editor = memo(function Node_unit_config_editor() {
     }
   }, [])
   return (
-    <Part_studio_unit_config_panel units={units} status={status} onSave={onSave} onOpen={onOpen} />
+    <Part_studio_unit_config_panel
+      units={units}
+      status={status}
+      locale={locale}
+      onSave={onSave}
+      onOpen={onOpen}
+    />
   )
 })
 
@@ -1657,6 +1673,7 @@ const Node_store_card = memo(function Node_store_card(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  const locale = useSelect(store_ui, sel_ui_locale)
   const genRef_save = useRef(0)
   const onSave = useCallback(
     async (detail?: unknown) => {
@@ -1685,7 +1702,9 @@ const Node_store_card = memo(function Node_store_card(nodeProps: {
     },
     [item, itemIndex]
   )
-  return <Part_studio_store_card item={item as any} onSave={onSave} onOpen={onOpen} />
+  return (
+    <Part_studio_store_card item={item as any} locale={locale} onSave={onSave} onOpen={onOpen} />
+  )
 })
 
 /** Node "store-list" · part shadcn:stack · pages/editor.json */
@@ -1704,9 +1723,15 @@ const Node_store_list = memo(function Node_store_list() {
   )
 })
 
+/** Node "new-store-label" · part shadcn:text · pages/editor.json */
+const Node_new_store_label = memo(function Node_new_store_label() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('studio:newStorePlaceholder')} variant={'muted'} />
+})
+
+const ATTRS_new_store_input = { 'aria-label': 'New store id' } as const
 /** Node "new-store-input" · part shadcn:input · pages/editor.json */
 const Node_new_store_input = memo(function Node_new_store_input() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1735,9 +1760,10 @@ const Node_new_store_input = memo(function Node_new_store_input() {
   }, [])
   return (
     <Part_shadcn_input
-      placeholder={t('studio:newStorePlaceholder')}
+      placeholder={'orders-filter'}
       value={value}
-      className={'h-7 text-xs'}
+      attrs={ATTRS_new_store_input}
+      className={'h-8 text-xs'}
       onChange={onChange}
       onSubmit={onSubmit}
     />
@@ -1768,8 +1794,8 @@ const Node_new_store_btn = memo(function Node_new_store_btn() {
   return (
     <Part_shadcn_button
       label={t('studio:addStore')}
-      variant={'default'}
-      size={'xs'}
+      variant={'outline'}
+      size={'default'}
       onPress={onPress}
     />
   )
@@ -1778,9 +1804,19 @@ const Node_new_store_btn = memo(function Node_new_store_btn() {
 /** Node "new-store-row" · part shadcn:stack · pages/editor.json */
 const Node_new_store_row = memo(function Node_new_store_row() {
   return (
-    <Part_shadcn_stack direction={'row'}>
+    <Part_shadcn_stack direction={'row'} gap={'2'}>
       <Node_new_store_input />
       <Node_new_store_btn />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "new-store-group" · part shadcn:stack · pages/editor.json */
+const Node_new_store_group = memo(function Node_new_store_group() {
+  return (
+    <Part_shadcn_stack gap={'2'}>
+      <Node_new_store_label />
+      <Node_new_store_row />
     </Part_shadcn_stack>
   )
 })
@@ -1797,7 +1833,7 @@ const Node_stores_section = memo(function Node_stores_section() {
   return (
     <Part_shadcn_section title={t('studio:sectionStores')}>
       <Node_store_list />
-      <Node_new_store_row />
+      <Node_new_store_group />
       <Node_store_msg />
     </Part_shadcn_section>
   )

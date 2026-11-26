@@ -11,20 +11,21 @@ const UNSET = '__unset__'
 
 /** Props accepted by `LiteralControl`. */
 type ILiteralControlProps = {
+  readonly id?: string
   readonly item: IPropFieldRow
   readonly onPatch?: (patch: INodePatch) => void
 }
 
 /** Renders the literal input control matching `item.type` and optional `item.options`. */
 export function LiteralControl(props: ILiteralControlProps) {
-  const { item, onPatch } = props
+  const { id, item, onPatch } = props
   if (item.options) {
     return (
       <Select
         value={String(item.rawValue ?? item.options[0] ?? UNSET)}
         onValueChange={(v) => onPatch?.({ op: 'prop', name: item.name, value: v, immediate: true })}
       >
-        <SelectTrigger size="sm" className="h-7 text-xs">
+        <SelectTrigger id={id} size="default" className="h-8 text-xs">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -40,6 +41,7 @@ export function LiteralControl(props: ILiteralControlProps) {
   if (item.type === 'boolean') {
     return (
       <Switch
+        id={id}
         checked={Boolean(item.rawValue)}
         onCheckedChange={(v) => onPatch?.({ op: 'prop', name: item.name, value: Boolean(v), immediate: true })}
       />
@@ -48,19 +50,21 @@ export function LiteralControl(props: ILiteralControlProps) {
   if (item.type === 'number') {
     return (
       <Input
+        id={id}
         type="number"
         value={item.rawValue === undefined ? '' : String(item.rawValue)}
         onChange={(e) => onPatch?.({ op: 'prop', name: item.name, value: Number(e.target.value) })}
-        className="h-7 text-xs"
+        className="h-8 text-xs"
       />
     )
   }
   if (item.type === 'string') {
     return (
       <Input
+        id={id}
         value={String(item.rawValue ?? '')}
         onChange={(e) => onPatch?.({ op: 'prop', name: item.name, value: e.target.value })}
-        className="h-7 text-xs"
+        className="h-8 text-xs"
       />
     )
   }

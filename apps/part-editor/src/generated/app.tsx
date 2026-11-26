@@ -20,7 +20,7 @@ export const ROUTES: readonly IRouteRecord[] = [
     component: Lazy_presets,
     lazy: true,
     preload: load_presets,
-    title: 'Part Studio — Presets'
+    title: '天枢 — 预设'
   },
   { id: 'editor', path: '/', component: Page_editor, title: '天枢' }
 ]
