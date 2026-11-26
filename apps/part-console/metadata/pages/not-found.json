@@ -2,109 +2,38 @@
   "id": "not-found",
   "route": "*",
   "root": {
-    "id": "nf-shell",
-    "part": "console-shell",
-    "bind": {
-      "tenant": {
-        "store": "session",
-        "select": "activeTenant"
-      },
-      "workspace": {
-        "store": "session",
-        "select": "activeWorkspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
-          }
-        ]
-      }
+    "id": "nf-layout",
+    "part": "shadcn:stack",
+    "props": { "direction": "column", "gap": 16 },
+    "style": {
+      "position": "relative",
+      "minHeight": "100dvh",
+      "display": "grid",
+      "placeItems": "center",
+      "padding": "24px",
+      "overflow": "hidden"
     },
     "children": [
       {
-        "id": "nf-view",
+        "id": "nf-bg-map",
+        "part": "graphics:radial-map",
+        "props": { "dimmed": true, "rings": 3, "nodes": 5, "edges": 4, "animate": false },
+        "style": {
+          "position": "absolute",
+          "inset": "0",
+          "width": "100%",
+          "height": "100%",
+          "opacity": 0.35,
+          "pointerEvents": "none"
+        }
+      },
+      {
+        "id": "nf-card",
         "part": "console-not-found",
+        "style": { "position": "relative", "zIndex": 1, "width": "100%", "maxWidth": "480px" },
         "bind": {
-          "tenant": {
-            "store": "session",
-            "select": "activeTenant"
-          },
-          "locale": {
-            "store": "session",
-            "select": "locale"
-          }
+          "tenant": { "store": "session", "select": "activeTenant" },
+          "locale": { "store": "session", "select": "locale" }
         }
       }
     ]

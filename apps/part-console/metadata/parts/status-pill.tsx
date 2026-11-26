@@ -86,7 +86,7 @@ export default definePart({
   role: 'cell',
   props: {
     status: 'string',
-    value: 'any',
+    value: 'string',
     label: 'string',
     tone: { type: 'string', options: ['success', 'warning', 'danger', 'info', 'neutral'] }
   },

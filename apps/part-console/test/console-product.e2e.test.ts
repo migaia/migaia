@@ -436,7 +436,10 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
       timeout: 10_000
     })
     await page.locator('[data-testid="console-project-map"]').waitFor({ state: 'visible' })
-    await page.locator('[data-testid="console-project-map"] canvas').waitFor({ state: 'visible' })
+    await page
+      .locator('[data-testid="console-project-map"] canvas')
+      .first()
+      .waitFor({ state: 'visible' })
     const projectPageText = await page.locator('[data-console-region="main"]').innerText()
     expect(projectPageText).not.toContain('workspace-id')
     expect(projectPageText).not.toContain('Workspace Title')

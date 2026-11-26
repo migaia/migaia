@@ -17,6 +17,7 @@ import { useSelect, useResourceSelect, useStoreInstance } from '@migaia/part-plu
 import { type ISnapshot } from '@migaia/part-runtime'
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 import { memo, useCallback, useRef, useEffect } from 'react'
+import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 
@@ -49,6 +50,20 @@ const Node_data_view = memo(function Node_data_view() {
       workspace={workspace}
       project={project}
     />
+  )
+})
+
+const STYLE_data_content_stack = {
+  display: 'grid',
+  gap: 'var(--s6)',
+  position: 'relative'
+} as const
+/** Node "data-content-stack" · part shadcn:stack · pages/data.json */
+const Node_data_content_stack = memo(function Node_data_content_stack() {
+  return (
+    <Part_shadcn_stack direction={'column'} gap={24} style={STYLE_data_content_stack}>
+      <Node_data_view />
+    </Part_shadcn_stack>
   )
 })
 
@@ -122,7 +137,7 @@ const Node_data_shell = memo(function Node_data_shell() {
       workspace={workspace}
       project={project}
     >
-      <Node_data_view />
+      <Node_data_content_stack />
     </Part_console_shell>
   )
 })

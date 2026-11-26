@@ -97,87 +97,102 @@
     },
     "children": [
       {
-        "id": "tenant-home-view",
-        "part": "console-tenant-home",
-        "bind": {
-          "tenant": {
-            "$route": "tenant"
-          },
-          "displayName": {
-            "store": "session",
-            "select": "displayName"
-          },
-          "email": {
-            "store": "session",
-            "select": "email"
-          },
-          "locale": {
-            "store": "session",
-            "select": "locale"
-          },
-          "me": {
-            "resource": "catalog.me",
-            "select": "data"
-          },
-          "workspaces": {
-            "resource": "catalog.workspaces",
-            "select": "data"
-          },
-          "projects": {
-            "resource": "catalog.projects",
-            "select": "data"
-          },
-          "audit": {
-            "resource": "catalog.audit",
-            "select": "data"
-          },
-          "newWorkspaceId": {
-            "store": "forms",
-            "select": "newWorkspaceId"
-          },
-          "newWorkspaceTitle": {
-            "store": "forms",
-            "select": "newWorkspaceTitle"
-          }
+        "id": "tenants-content-stack",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": 24
         },
-        "on": {
-          "workspaceIdChange": {
-            "steps": [
-              {
-                "set": {
-                  "store": "forms",
-                  "select": "newWorkspaceId"
-                },
-                "value": {
-                  "$event": true
-                }
+        "style": {
+          "display": "grid",
+          "gap": "var(--s6)",
+          "position": "relative"
+        },
+        "children": [
+          {
+            "id": "tenant-home-view",
+            "part": "console-tenant-home",
+            "bind": {
+              "tenant": {
+                "$route": "tenant"
+              },
+              "displayName": {
+                "store": "session",
+                "select": "displayName"
+              },
+              "email": {
+                "store": "session",
+                "select": "email"
+              },
+              "locale": {
+                "store": "session",
+                "select": "locale"
+              },
+              "me": {
+                "resource": "catalog.me",
+                "select": "data"
+              },
+              "workspaces": {
+                "resource": "catalog.workspaces",
+                "select": "data"
+              },
+              "projects": {
+                "resource": "catalog.projects",
+                "select": "data"
+              },
+              "audit": {
+                "resource": "catalog.audit",
+                "select": "data"
+              },
+              "newWorkspaceId": {
+                "store": "forms",
+                "select": "newWorkspaceId"
+              },
+              "newWorkspaceTitle": {
+                "store": "forms",
+                "select": "newWorkspaceTitle"
               }
-            ]
-          },
-          "workspaceTitleChange": {
-            "steps": [
-              {
-                "set": {
-                  "store": "forms",
-                  "select": "newWorkspaceTitle"
-                },
-                "value": {
-                  "$event": true
-                }
+            },
+            "on": {
+              "workspaceIdChange": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "forms",
+                      "select": "newWorkspaceId"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              },
+              "workspaceTitleChange": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "forms",
+                      "select": "newWorkspaceTitle"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              },
+              "createWorkspace": {
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "create-workspace"
+                    }
+                  }
+                ]
               }
-            ]
-          },
-          "createWorkspace": {
-            "steps": [
-              {
-                "effect": "console-action",
-                "args": {
-                  "action": "create-workspace"
-                }
-              }
-            ]
+            }
           }
-        }
+        ]
       }
     ]
   }

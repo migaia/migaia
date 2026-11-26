@@ -21,6 +21,7 @@ import { type ISnapshot } from '@migaia/part-runtime'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useCallback, useRef, useEffect, memo } from 'react'
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
+import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_session_locale = (s: IState_session) => s.locale
@@ -133,6 +134,26 @@ const Node_wp_project_map = memo(function Node_wp_project_map() {
   )
 })
 
+const STYLE_workspaces_projects_content_stack = {
+  display: 'grid',
+  gap: 'var(--s6)',
+  position: 'relative'
+} as const
+/** Node "workspaces-projects-content-stack" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_workspaces_projects_content_stack = memo(
+  function Node_workspaces_projects_content_stack() {
+    return (
+      <Part_shadcn_stack
+        direction={'column'}
+        gap={24}
+        style={STYLE_workspaces_projects_content_stack}
+      >
+        <Node_wp_project_map />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
 /** Node "wp-shell" · part console-shell · pages/workspaces-projects.json */
 const Node_wp_shell = memo(function Node_wp_shell() {
   const mountedRef = useRef(true)
@@ -203,7 +224,7 @@ const Node_wp_shell = memo(function Node_wp_shell() {
       workspace={workspace}
       project={project}
     >
-      <Node_wp_project_map />
+      <Node_workspaces_projects_content_stack />
     </Part_console_shell>
   )
 })

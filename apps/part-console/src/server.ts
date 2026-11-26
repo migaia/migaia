@@ -49,9 +49,6 @@ const SHADCN_THEME_CSS_PATH = fileURLToPath(
   import.meta.resolve('@migaia/part-plugin-shadcn/theme.css')
 )
 
-/** Console stylesheet loaded by `ConsoleServer` for `/app.css`. */
-const CONSOLE_CSS_PATH = join(dirname(fileURLToPath(import.meta.url)), 'client', 'console.css')
-
 /** Console metadata directory watched in `--dev` mode for live codegen rebuilds. */
 const CONSOLE_METADATA_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'metadata')
 
@@ -148,9 +145,7 @@ export class ConsoleServer {
     const themeCss = existsSync(GENERATED_THEME_CSS_PATH)
       ? readFileSync(GENERATED_THEME_CSS_PATH, 'utf8')
       : ''
-    /** Console-specific popover, command palette, and form spacing rules. */
-    const appCss = existsSync(CONSOLE_CSS_PATH) ? readFileSync(CONSOLE_CSS_PATH, 'utf8') : ''
-    this.#css = `${shadcnCss}\n${themeCss}\n${appCss}`
+    this.#css = `${shadcnCss}\n${themeCss}`
   }
 
   /** Schedules a debounced dev-mode codegen + bundle rebuild when source files change. */
@@ -241,6 +236,9 @@ export class ConsoleServer {
   async #respond(request: Request, address: string): Promise<Response> {
     /** Request path. */
     const path = new URL(request.url).pathname
+    if (path === '/dev/gallery' && !this.#options.dev) {
+      return new Response(null, { status: 404 })
+    }
     if (this.#options.dev && path === DEV_VERSION_PATH && request.method === 'GET')
       return new Response(JSON.stringify({ version: this.#devVersion }), {
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }

@@ -19,6 +19,7 @@ import { type ISnapshot } from '@migaia/part-runtime'
 import { useRef, useCallback, useEffect, memo } from 'react'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
+import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_session_locale = (s: IState_session) => s.locale
@@ -86,6 +87,20 @@ const Node_history_view = memo(function Node_history_view() {
       workspace={workspace}
       project={project}
     />
+  )
+})
+
+const STYLE_history_content_stack = {
+  display: 'grid',
+  gap: 'var(--s6)',
+  position: 'relative'
+} as const
+/** Node "history-content-stack" · part shadcn:stack · pages/history.json */
+const Node_history_content_stack = memo(function Node_history_content_stack() {
+  return (
+    <Part_shadcn_stack direction={'column'} gap={24} style={STYLE_history_content_stack}>
+      <Node_history_view />
+    </Part_shadcn_stack>
   )
 })
 
@@ -159,7 +174,7 @@ const Node_history_shell = memo(function Node_history_shell() {
       workspace={workspace}
       project={project}
     >
-      <Node_history_view />
+      <Node_history_content_stack />
     </Part_console_shell>
   )
 })

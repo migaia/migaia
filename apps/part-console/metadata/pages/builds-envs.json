@@ -95,61 +95,82 @@
     },
     "children": [
       {
-        "id": "builds-view",
-        "part": "console-builds-view",
-        "bind": {
-          "tenant": { "$route": "tenant" },
-          "workspace": { "$route": "workspace" },
-          "project": { "$route": "project" },
-          "locale": {
-            "store": "session",
-            "select": "locale"
-          },
-          "projects": {
-            "resource": "catalog.projects",
-            "select": "data"
-          },
-          "builds": {
-            "resource": "catalog.builds",
-            "select": "data"
-          },
-          "status": {
-            "resource": "catalog.builds",
-            "select": "status"
-          }
+        "id": "builds-envs-content-stack",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": 24
         },
-        "on": {
-          "triggerBuild": {
-            "steps": [
-              {
-                "effect": "console-action",
-                "args": {
-                  "action": "enqueue-build"
-                }
+        "style": {
+          "display": "grid",
+          "gap": "var(--s6)",
+          "position": "relative"
+        },
+        "children": [
+          {
+            "id": "builds-view",
+            "part": "console-builds-view",
+            "bind": {
+              "tenant": {
+                "$route": "tenant"
+              },
+              "workspace": {
+                "$route": "workspace"
+              },
+              "project": {
+                "$route": "project"
+              },
+              "locale": {
+                "store": "session",
+                "select": "locale"
+              },
+              "projects": {
+                "resource": "catalog.projects",
+                "select": "data"
+              },
+              "builds": {
+                "resource": "catalog.builds",
+                "select": "data"
+              },
+              "status": {
+                "resource": "catalog.builds",
+                "select": "status"
               }
-            ]
-          },
-          "promote": {
-            "steps": [
-              {
-                "effect": "console-action",
-                "args": {
-                  "action": "promote-env"
-                }
+            },
+            "on": {
+              "triggerBuild": {
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "enqueue-build"
+                    }
+                  }
+                ]
+              },
+              "promote": {
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "promote-env"
+                    }
+                  }
+                ]
+              },
+              "rollback": {
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "rollback-env"
+                    }
+                  }
+                ]
               }
-            ]
-          },
-          "rollback": {
-            "steps": [
-              {
-                "effect": "console-action",
-                "args": {
-                  "action": "rollback-env"
-                }
-              }
-            ]
+            }
           }
-        }
+        ]
       }
     ]
   }

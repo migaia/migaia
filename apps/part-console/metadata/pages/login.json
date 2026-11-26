@@ -5,20 +5,35 @@
     "id": "login-form-shell",
     "part": "console-auth-form",
     "props": {
-      "title": { "$t": "console:auth.loginTitle" },
-      "subtitle": { "$t": "console:auth.loginSubtitle" }
+      "title": {
+        "$t": "console:auth.loginTitle"
+      },
+      "subtitle": {
+        "$t": "console:auth.loginSubtitle"
+      }
     },
     "bind": {
-      "locale": { "store": "session", "select": "locale" },
-      "theme": { "store": "session", "select": "theme" },
-      "errorMessage": { "store": "session", "select": "errorMessage" }
+      "locale": {
+        "store": "session",
+        "select": "locale"
+      },
+      "theme": {
+        "store": "session",
+        "select": "theme"
+      },
+      "errorMessage": {
+        "store": "session",
+        "select": "errorMessage"
+      }
     },
     "on": {
       "submit": {
         "steps": [
           {
             "effect": "auth-action",
-            "args": { "action": "login" }
+            "args": {
+              "action": "login"
+            }
           }
         ]
       }
@@ -27,9 +42,17 @@
       {
         "id": "login-form-stack",
         "part": "shadcn:stack",
-        "props": { "direction": "column", "gap": 16 },
-        "style": { "display": "grid", "gap": "16px" },
-        "form": { "model": "login-model" },
+        "props": {
+          "direction": "column",
+          "gap": 16
+        },
+        "style": {
+          "display": "grid",
+          "gap": "16px"
+        },
+        "form": {
+          "model": "login-model"
+        },
         "children": [
           {
             "id": "login-email",
@@ -37,22 +60,40 @@
             "props": {
               "fieldId": "login-email",
               "type": "email",
-              "label": { "$t": "console:auth.emailLabel" },
-              "placeholder": { "$t": "console:auth.emailPlaceholder" }
+              "label": {
+                "$t": "console:auth.emailLabel"
+              },
+              "placeholder": {
+                "$t": "console:auth.emailPlaceholder"
+              }
             },
             "bind": {
-              "value": { "store": "session", "select": "loginEmail" },
-              "error": { "store": "session", "select": "loginEmailError" }
+              "value": {
+                "store": "session",
+                "select": "loginEmail"
+              },
+              "error": {
+                "store": "session",
+                "select": "loginEmailError"
+              }
             },
             "on": {
               "change": {
                 "steps": [
                   {
-                    "set": { "store": "session", "select": "loginEmail" },
-                    "value": { "$event": true }
+                    "set": {
+                      "store": "session",
+                      "select": "loginEmail"
+                    },
+                    "value": {
+                      "$event": true
+                    }
                   },
                   {
-                    "set": { "store": "session", "select": "loginEmailError" },
+                    "set": {
+                      "store": "session",
+                      "select": "loginEmailError"
+                    },
                     "value": ""
                   }
                 ]
@@ -65,22 +106,40 @@
             "props": {
               "fieldId": "login-password",
               "type": "password",
-              "label": { "$t": "console:auth.passwordLabel" },
-              "placeholder": { "$t": "console:auth.passwordPlaceholder" }
+              "label": {
+                "$t": "console:auth.passwordLabel"
+              },
+              "placeholder": {
+                "$t": "console:auth.passwordPlaceholder"
+              }
             },
             "bind": {
-              "value": { "store": "session", "select": "loginPassword" },
-              "error": { "store": "session", "select": "loginPasswordError" }
+              "value": {
+                "store": "session",
+                "select": "loginPassword"
+              },
+              "error": {
+                "store": "session",
+                "select": "loginPasswordError"
+              }
             },
             "on": {
               "change": {
                 "steps": [
                   {
-                    "set": { "store": "session", "select": "loginPassword" },
-                    "value": { "$event": true }
+                    "set": {
+                      "store": "session",
+                      "select": "loginPassword"
+                    },
+                    "value": {
+                      "$event": true
+                    }
                   },
                   {
-                    "set": { "store": "session", "select": "loginPasswordError" },
+                    "set": {
+                      "store": "session",
+                      "select": "loginPasswordError"
+                    },
                     "value": ""
                   }
                 ]
@@ -91,19 +150,39 @@
             "id": "login-submit-btn",
             "part": "shadcn:button",
             "props": {
-              "label": { "$t": "console:auth.loginBtn" },
+              "label": {
+                "$t": "console:auth.loginBtn"
+              },
               "variant": "default"
             },
             "bind": {
-              "disabled": { "store": "session", "select": "authSubmitting" }
+              "disabled": {
+                "store": "session",
+                "select": "authSubmitting"
+              }
             },
-            "style": { "width": "100%", "height": "40px" },
+            "style": {
+              "width": "100%",
+              "height": "40px",
+              "display": "inline-flex",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "borderRadius": "var(--r-ctl)",
+              "border": "1px solid transparent",
+              "background": "var(--btn-primary-bg, var(--accent))",
+              "color": "var(--btn-primary-fg, var(--accent-ink))",
+              "fontSize": "14px",
+              "fontWeight": 600,
+              "cursor": "pointer"
+            },
             "on": {
               "press": {
                 "steps": [
                   {
                     "effect": "auth-action",
-                    "args": { "action": "login" }
+                    "args": {
+                      "action": "login"
+                    }
                   }
                 ]
               }
@@ -112,7 +191,10 @@
           {
             "id": "login-links",
             "part": "shadcn:stack",
-            "props": { "direction": "row", "gap": 16 },
+            "props": {
+              "direction": "row",
+              "gap": 16
+            },
             "style": {
               "display": "flex",
               "justifyContent": "space-between",
@@ -125,7 +207,14 @@
                 "part": "router:link",
                 "props": {
                   "to": "/signup",
-                  "label": { "$t": "console:auth.createAccountBtn" }
+                  "label": {
+                    "$t": "console:auth.createAccountBtn"
+                  }
+                },
+                "style": {
+                  "color": "var(--indigo)",
+                  "textDecoration": "none",
+                  "fontSize": "13px"
                 }
               },
               {
@@ -133,7 +222,14 @@
                 "part": "router:link",
                 "props": {
                   "to": "/forgot-reset",
-                  "label": { "$t": "console:auth.forgotLink" }
+                  "label": {
+                    "$t": "console:auth.forgotLink"
+                  }
+                },
+                "style": {
+                  "color": "var(--indigo)",
+                  "textDecoration": "none",
+                  "fontSize": "13px"
                 }
               }
             ]

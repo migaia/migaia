@@ -5,20 +5,35 @@
     "id": "forgot-form-shell",
     "part": "console-auth-form",
     "props": {
-      "title": { "$t": "console:auth.forgotTitle" },
-      "subtitle": { "$t": "console:auth.forgotSubtitle" }
+      "title": {
+        "$t": "console:auth.forgotTitle"
+      },
+      "subtitle": {
+        "$t": "console:auth.forgotSubtitle"
+      }
     },
     "bind": {
-      "locale": { "store": "session", "select": "locale" },
-      "theme": { "store": "session", "select": "theme" },
-      "errorMessage": { "store": "session", "select": "errorMessage" }
+      "locale": {
+        "store": "session",
+        "select": "locale"
+      },
+      "theme": {
+        "store": "session",
+        "select": "theme"
+      },
+      "errorMessage": {
+        "store": "session",
+        "select": "errorMessage"
+      }
     },
     "on": {
       "submit": {
         "steps": [
           {
             "effect": "auth-action",
-            "args": { "action": "reset" }
+            "args": {
+              "action": "reset"
+            }
           }
         ]
       }
@@ -27,8 +42,14 @@
       {
         "id": "forgot-stack",
         "part": "shadcn:stack",
-        "props": { "direction": "column", "gap": 16 },
-        "style": { "display": "grid", "gap": "16px" },
+        "props": {
+          "direction": "column",
+          "gap": 16
+        },
+        "style": {
+          "display": "grid",
+          "gap": "16px"
+        },
         "children": [
           {
             "id": "forgot-email",
@@ -36,22 +57,40 @@
             "props": {
               "fieldId": "forgot-email",
               "type": "email",
-              "label": { "$t": "console:auth.emailLabel" },
-              "placeholder": { "$t": "console:auth.emailPlaceholder" }
+              "label": {
+                "$t": "console:auth.emailLabel"
+              },
+              "placeholder": {
+                "$t": "console:auth.emailPlaceholder"
+              }
             },
             "bind": {
-              "value": { "store": "session", "select": "loginEmail" },
-              "error": { "store": "session", "select": "loginEmailError" }
+              "value": {
+                "store": "session",
+                "select": "loginEmail"
+              },
+              "error": {
+                "store": "session",
+                "select": "loginEmailError"
+              }
             },
             "on": {
               "change": {
                 "steps": [
                   {
-                    "set": { "store": "session", "select": "loginEmail" },
-                    "value": { "$event": true }
+                    "set": {
+                      "store": "session",
+                      "select": "loginEmail"
+                    },
+                    "value": {
+                      "$event": true
+                    }
                   },
                   {
-                    "set": { "store": "session", "select": "loginEmailError" },
+                    "set": {
+                      "store": "session",
+                      "select": "loginEmailError"
+                    },
                     "value": ""
                   }
                 ]
@@ -62,16 +101,23 @@
             "id": "request-reset-btn",
             "part": "shadcn:button",
             "props": {
-              "label": { "$t": "console:auth.forgotTitle" },
+              "label": {
+                "$t": "console:auth.forgotTitle"
+              },
               "variant": "outline"
             },
-            "style": { "width": "100%", "height": "40px" },
+            "style": {
+              "width": "100%",
+              "height": "40px"
+            },
             "on": {
               "press": {
                 "steps": [
                   {
                     "effect": "auth-action",
-                    "args": { "action": "forgot" }
+                    "args": {
+                      "action": "forgot"
+                    }
                   }
                 ]
               }
@@ -83,22 +129,40 @@
             "props": {
               "fieldId": "reset-token",
               "type": "text",
-              "label": { "$t": "console:auth.resetTokenLabel" },
-              "placeholder": { "$t": "console:auth.resetTokenPlaceholder" }
+              "label": {
+                "$t": "console:auth.resetTokenLabel"
+              },
+              "placeholder": {
+                "$t": "console:auth.resetTokenPlaceholder"
+              }
             },
             "bind": {
-              "value": { "store": "session", "select": "resetToken" },
-              "error": { "store": "session", "select": "resetTokenError" }
+              "value": {
+                "store": "session",
+                "select": "resetToken"
+              },
+              "error": {
+                "store": "session",
+                "select": "resetTokenError"
+              }
             },
             "on": {
               "change": {
                 "steps": [
                   {
-                    "set": { "store": "session", "select": "resetToken" },
-                    "value": { "$event": true }
+                    "set": {
+                      "store": "session",
+                      "select": "resetToken"
+                    },
+                    "value": {
+                      "$event": true
+                    }
                   },
                   {
-                    "set": { "store": "session", "select": "resetTokenError" },
+                    "set": {
+                      "store": "session",
+                      "select": "resetTokenError"
+                    },
                     "value": ""
                   }
                 ]
@@ -111,22 +175,40 @@
             "props": {
               "fieldId": "reset-password",
               "type": "password",
-              "label": { "$t": "console:auth.newPasswordLabel" },
-              "placeholder": { "$t": "console:auth.newPasswordPlaceholder" }
+              "label": {
+                "$t": "console:auth.newPasswordLabel"
+              },
+              "placeholder": {
+                "$t": "console:auth.newPasswordPlaceholder"
+              }
             },
             "bind": {
-              "value": { "store": "session", "select": "resetPassword" },
-              "error": { "store": "session", "select": "resetPasswordError" }
+              "value": {
+                "store": "session",
+                "select": "resetPassword"
+              },
+              "error": {
+                "store": "session",
+                "select": "resetPasswordError"
+              }
             },
             "on": {
               "change": {
                 "steps": [
                   {
-                    "set": { "store": "session", "select": "resetPassword" },
-                    "value": { "$event": true }
+                    "set": {
+                      "store": "session",
+                      "select": "resetPassword"
+                    },
+                    "value": {
+                      "$event": true
+                    }
                   },
                   {
-                    "set": { "store": "session", "select": "resetPasswordError" },
+                    "set": {
+                      "store": "session",
+                      "select": "resetPasswordError"
+                    },
                     "value": ""
                   }
                 ]
@@ -137,16 +219,33 @@
             "id": "reset-submit-btn",
             "part": "shadcn:button",
             "props": {
-              "label": { "$t": "console:auth.resetBtn" },
+              "label": {
+                "$t": "console:auth.resetBtn"
+              },
               "variant": "default"
             },
-            "style": { "width": "100%", "height": "40px" },
+            "style": {
+              "width": "100%",
+              "height": "40px",
+              "display": "inline-flex",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "borderRadius": "var(--r-ctl)",
+              "border": "1px solid transparent",
+              "background": "var(--btn-primary-bg, var(--accent))",
+              "color": "var(--btn-primary-fg, var(--accent-ink))",
+              "fontSize": "14px",
+              "fontWeight": 600,
+              "cursor": "pointer"
+            },
             "on": {
               "press": {
                 "steps": [
                   {
                     "effect": "auth-action",
-                    "args": { "action": "reset" }
+                    "args": {
+                      "action": "reset"
+                    }
                   }
                 ]
               }
@@ -157,7 +256,14 @@
             "part": "router:link",
             "props": {
               "to": "/login",
-              "label": { "$t": "console:auth.backToLoginBtn" }
+              "label": {
+                "$t": "console:auth.backToLoginBtn"
+              }
+            },
+            "style": {
+              "color": "var(--indigo)",
+              "textDecoration": "none",
+              "fontSize": "13px"
             }
           }
         ]

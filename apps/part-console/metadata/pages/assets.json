@@ -95,37 +95,58 @@
     },
     "children": [
       {
-        "id": "assets-view",
-        "part": "console-assets-view",
-        "bind": {
-          "tenant": { "$route": "tenant" },
-          "workspace": { "$route": "workspace" },
-          "project": { "$route": "project" },
-          "locale": {
-            "store": "session",
-            "select": "locale"
-          },
-          "assets": {
-            "resource": "catalog.materials",
-            "select": "data"
-          },
-          "status": {
-            "resource": "catalog.materials",
-            "select": "status"
-          }
+        "id": "assets-content-stack",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": 24
         },
-        "on": {
-          "uploadAsset": {
-            "steps": [
-              {
-                "effect": "console-action",
-                "args": {
-                  "action": "upload-asset"
-                }
+        "style": {
+          "display": "grid",
+          "gap": "var(--s6)",
+          "position": "relative"
+        },
+        "children": [
+          {
+            "id": "assets-view",
+            "part": "console-assets-view",
+            "bind": {
+              "tenant": {
+                "$route": "tenant"
+              },
+              "workspace": {
+                "$route": "workspace"
+              },
+              "project": {
+                "$route": "project"
+              },
+              "locale": {
+                "store": "session",
+                "select": "locale"
+              },
+              "assets": {
+                "resource": "catalog.materials",
+                "select": "data"
+              },
+              "status": {
+                "resource": "catalog.materials",
+                "select": "status"
               }
-            ]
+            },
+            "on": {
+              "uploadAsset": {
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "upload-asset"
+                    }
+                  }
+                ]
+              }
+            }
           }
-        }
+        ]
       }
     ]
   }

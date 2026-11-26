@@ -87,7 +87,20 @@ const Node_login_password = memo(function Node_login_password() {
   )
 })
 
-const STYLE_login_submit_btn = { width: '100%', height: '40px' } as const
+const STYLE_login_submit_btn = {
+  width: '100%',
+  height: '40px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: 'var(--r-ctl)',
+  border: '1px solid transparent',
+  background: 'var(--btn-primary-bg, var(--accent))',
+  color: 'var(--btn-primary-fg, var(--accent-ink))',
+  fontSize: '14px',
+  fontWeight: 600,
+  cursor: 'pointer'
+} as const
 /** Node "login-submit-btn" · part shadcn:button · pages/login.json */
 const Node_login_submit_btn = memo(function Node_login_submit_btn() {
   const t = useT(i18n)
@@ -125,16 +138,38 @@ const Node_login_submit_btn = memo(function Node_login_submit_btn() {
   )
 })
 
+const STYLE_goto_signup = {
+  color: 'var(--indigo)',
+  textDecoration: 'none',
+  fontSize: '13px'
+} as const
 /** Node "goto-signup" · part router:link · pages/login.json */
 const Node_goto_signup = memo(function Node_goto_signup() {
   const t = useT(i18n)
-  return <Part_router_link to={'/signup'} label={t('console:auth.createAccountBtn')} />
+  return (
+    <Part_router_link
+      to={'/signup'}
+      label={t('console:auth.createAccountBtn')}
+      style={STYLE_goto_signup}
+    />
+  )
 })
 
+const STYLE_goto_forgot = {
+  color: 'var(--indigo)',
+  textDecoration: 'none',
+  fontSize: '13px'
+} as const
 /** Node "goto-forgot" · part router:link · pages/login.json */
 const Node_goto_forgot = memo(function Node_goto_forgot() {
   const t = useT(i18n)
-  return <Part_router_link to={'/forgot-reset'} label={t('console:auth.forgotLink')} />
+  return (
+    <Part_router_link
+      to={'/forgot-reset'}
+      label={t('console:auth.forgotLink')}
+      style={STYLE_goto_forgot}
+    />
+  )
 })
 
 const STYLE_login_links = {

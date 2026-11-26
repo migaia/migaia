@@ -16,6 +16,7 @@ import {
 import { useSelect, useResourceSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
 import { type ISnapshot } from '@migaia/part-runtime'
 import { memo, useCallback, useRef, useEffect } from 'react'
+import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
@@ -38,6 +39,20 @@ const Node_tenant_audit_view = memo(function Node_tenant_audit_view() {
   const rows = useResourceSelect(read_catalog_audit, sel_res_data)
   const status = useResourceSelect(read_catalog_audit, sel_res_status)
   return <Part_console_audit_view locale={locale} rows={rows} status={status} />
+})
+
+const STYLE_tenant_audit_content_stack = {
+  display: 'grid',
+  gap: 'var(--s6)',
+  position: 'relative'
+} as const
+/** Node "tenant-audit-content-stack" · part shadcn:stack · pages/tenant-audit.json */
+const Node_tenant_audit_content_stack = memo(function Node_tenant_audit_content_stack() {
+  return (
+    <Part_shadcn_stack direction={'column'} gap={24} style={STYLE_tenant_audit_content_stack}>
+      <Node_tenant_audit_view />
+    </Part_shadcn_stack>
+  )
 })
 
 /** Node "audit-shell" · part console-shell · pages/tenant-audit.json */
@@ -110,7 +125,7 @@ const Node_audit_shell = memo(function Node_audit_shell() {
       onLogout={onLogout}
       tenant={tenant}
     >
-      <Node_tenant_audit_view />
+      <Node_tenant_audit_content_stack />
     </Part_console_shell>
   )
 })

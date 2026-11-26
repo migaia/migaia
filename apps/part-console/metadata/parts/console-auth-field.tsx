@@ -42,25 +42,31 @@ export function ConsoleAuthField(props: IConsoleAuthFieldProps) {
   const errorId = `${inputId}-error`
   const errorText = (props.error ?? '').trim()
   const invalid = errorText !== ''
+  const ariaInvalid = invalid ? 'true' : undefined
+  const ariaDescribedBy = invalid ? errorId : undefined
+  const inputType = props.type ?? 'text'
+  const fieldError = invalid ? errorText : undefined
 
   return (
-    <TianshuFormField
-      label={props.label ?? ''}
-      htmlFor={inputId}
-      error={invalid ? errorText : undefined}
-      errorId={errorId}
-    >
-      <input
-        id={inputId}
-        data-field-id={props.fieldId}
-        type={props.type ?? 'text'}
-        className="ts-input"
-        placeholder={props.placeholder}
-        value={props.value ?? ''}
-        aria-invalid={invalid ? 'true' : undefined}
-        aria-describedby={invalid ? errorId : undefined}
-        onChange={(e) => props.onChange?.(e.target.value)}
-      />
-    </TianshuFormField>
+    <div style={{ marginBottom: '16px' }}>
+      <TianshuFormField
+        label={props.label ?? ''}
+        htmlFor={inputId}
+        error={fieldError}
+        errorId={errorId}
+      >
+        <input
+          id={inputId}
+          data-field-id={props.fieldId}
+          type={inputType}
+          className="ts-input"
+          placeholder={props.placeholder}
+          value={props.value ?? ''}
+          aria-invalid={ariaInvalid}
+          aria-describedby={ariaDescribedBy}
+          onChange={(e) => props.onChange?.(e.target.value)}
+        />
+      </TianshuFormField>
+    </div>
   )
 }

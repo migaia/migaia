@@ -19,6 +19,7 @@ import { type ISnapshot } from '@migaia/part-runtime'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useCallback, useRef, useEffect, memo } from 'react'
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
+import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_session_locale = (s: IState_session) => s.locale
@@ -116,6 +117,20 @@ const Node_tenant_settings_view = memo(function Node_tenant_settings_view() {
   )
 })
 
+const STYLE_tenant_settings_content_stack = {
+  display: 'grid',
+  gap: 'var(--s6)',
+  position: 'relative'
+} as const
+/** Node "tenant-settings-content-stack" · part shadcn:stack · pages/tenant-settings.json */
+const Node_tenant_settings_content_stack = memo(function Node_tenant_settings_content_stack() {
+  return (
+    <Part_shadcn_stack direction={'column'} gap={24} style={STYLE_tenant_settings_content_stack}>
+      <Node_tenant_settings_view />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "tenant-settings-shell" · part console-shell · pages/tenant-settings.json */
 const Node_tenant_settings_shell = memo(function Node_tenant_settings_shell() {
   const mountedRef = useRef(true)
@@ -186,7 +201,7 @@ const Node_tenant_settings_shell = memo(function Node_tenant_settings_shell() {
       onLogout={onLogout}
       tenant={tenant}
     >
-      <Node_tenant_settings_view />
+      <Node_tenant_settings_content_stack />
     </Part_console_shell>
   )
 })

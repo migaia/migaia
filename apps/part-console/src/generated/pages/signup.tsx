@@ -102,7 +102,20 @@ const Node_signup_password = memo(function Node_signup_password() {
   )
 })
 
-const STYLE_signup_submit_btn = { width: '100%', height: '40px' } as const
+const STYLE_signup_submit_btn = {
+  width: '100%',
+  height: '40px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: 'var(--r-ctl)',
+  border: '1px solid transparent',
+  background: 'var(--btn-primary-bg, var(--accent))',
+  color: 'var(--btn-primary-fg, var(--accent-ink))',
+  fontSize: '14px',
+  fontWeight: 600,
+  cursor: 'pointer'
+} as const
 /** Node "signup-submit-btn" · part shadcn:button · pages/signup.json */
 const Node_signup_submit_btn = memo(function Node_signup_submit_btn() {
   const t = useT(i18n)
@@ -140,10 +153,21 @@ const Node_signup_submit_btn = memo(function Node_signup_submit_btn() {
   )
 })
 
+const STYLE_signup_goto_login = {
+  color: 'var(--indigo)',
+  textDecoration: 'none',
+  fontSize: '13px'
+} as const
 /** Node "signup-goto-login" · part router:link · pages/signup.json */
 const Node_signup_goto_login = memo(function Node_signup_goto_login() {
   const t = useT(i18n)
-  return <Part_router_link to={'/login'} label={t('console:auth.backToLoginBtn')} />
+  return (
+    <Part_router_link
+      to={'/login'}
+      label={t('console:auth.backToLoginBtn')}
+      style={STYLE_signup_goto_login}
+    />
+  )
 })
 
 const STYLE_signup_stack = { display: 'grid', gap: '16px' } as const

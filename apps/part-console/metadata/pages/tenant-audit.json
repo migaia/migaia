@@ -97,22 +97,37 @@
     },
     "children": [
       {
-        "id": "tenant-audit-view",
-        "part": "console-audit-view",
-        "bind": {
-          "locale": {
-            "store": "session",
-            "select": "locale"
-          },
-          "rows": {
-            "resource": "catalog.audit",
-            "select": "data"
-          },
-          "status": {
-            "resource": "catalog.audit",
-            "select": "status"
+        "id": "tenant-audit-content-stack",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": 24
+        },
+        "style": {
+          "display": "grid",
+          "gap": "var(--s6)",
+          "position": "relative"
+        },
+        "children": [
+          {
+            "id": "tenant-audit-view",
+            "part": "console-audit-view",
+            "bind": {
+              "locale": {
+                "store": "session",
+                "select": "locale"
+              },
+              "rows": {
+                "resource": "catalog.audit",
+                "select": "data"
+              },
+              "status": {
+                "resource": "catalog.audit",
+                "select": "status"
+              }
+            }
           }
-        }
+        ]
       }
     ]
   }

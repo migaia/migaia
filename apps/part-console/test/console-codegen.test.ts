@@ -123,6 +123,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       'assets',
       'builds-envs',
       'data',
+      'dev-gallery',
       'forgot-reset',
       'history',
       'invite-accept',

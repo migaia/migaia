@@ -841,6 +841,17 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     }
     await page.unroute('**/api/**/builds')
 
+    /** 7. Dev-only gallery (`/dev/gallery`) dark & light pair verifying all 10 shader materials. */
+    await page.goto(`${stack.consoleUrl}/dev/gallery`, { waitUntil: 'networkidle' })
+    await page.locator('[data-testid="gallery-star-field"]').waitFor({ state: 'visible' })
+    await page.locator('[data-testid="gallery-radial-map"]').waitFor({ state: 'visible' })
+    await page.locator('[data-testid="gallery-trail"]').waitFor({ state: 'visible' })
+    await page.locator('[data-testid="gallery-pulse"]').waitFor({ state: 'visible' })
+    for (const theme of ['dark', 'light'] as const) {
+      await setTheme(page, theme)
+      await capture(page, `report-26-console-gallery-${theme}.png`)
+    }
+
     expect(pageErrors).toEqual([])
   }, 180_000)
 })

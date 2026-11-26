@@ -58,6 +58,10 @@ const load_forgot_reset = () => import('./pages/forgot-reset.tsx')
 const Lazy_forgot_reset = lazy(() =>
   load_forgot_reset().then((m) => ({ default: m.Page_forgot_reset }))
 )
+const load_dev_gallery = () => import('./pages/dev-gallery.tsx')
+const Lazy_dev_gallery = lazy(() =>
+  load_dev_gallery().then((m) => ({ default: m.Page_dev_gallery }))
+)
 
 /** Generated route table wired into ReactRouterApp. */
 export const ROUTES: readonly IRouteRecord[] = [
@@ -162,6 +166,13 @@ export const ROUTES: readonly IRouteRecord[] = [
     component: Lazy_forgot_reset,
     lazy: true,
     preload: load_forgot_reset
+  },
+  {
+    id: 'dev-gallery',
+    path: '/dev/gallery',
+    component: Lazy_dev_gallery,
+    lazy: true,
+    preload: load_dev_gallery
   }
 ]
 
@@ -182,7 +193,8 @@ export const ROUTE_PRELOADERS: Readonly<Record<string, () => Promise<unknown>>> 
   '/t/:tenant/settings': load_tenant_settings,
   '/t/:tenant/w/:workspace/p/:project/materials': load_materials_delivery,
   '/t/:tenant/w/:workspace/p/:project/assets': load_assets,
-  '/forgot-reset': load_forgot_reset
+  '/forgot-reset': load_forgot_reset,
+  '/dev/gallery': load_dev_gallery
 }
 
 routePrefetchRegistry.registerRoutes(ROUTES)

@@ -20,6 +20,7 @@ import { type ISnapshot } from '@migaia/part-runtime'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useCallback, useRef, useEffect, memo } from 'react'
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
+import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_session_locale = (s: IState_session) => s.locale
@@ -117,6 +118,20 @@ const Node_workspace_home_view = memo(function Node_workspace_home_view() {
   )
 })
 
+const STYLE_workspace_content_stack = {
+  display: 'grid',
+  gap: 'var(--s6)',
+  position: 'relative'
+} as const
+/** Node "workspace-content-stack" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_content_stack = memo(function Node_workspace_content_stack() {
+  return (
+    <Part_shadcn_stack direction={'column'} gap={24} style={STYLE_workspace_content_stack}>
+      <Node_workspace_home_view />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "workspace-shell" · part console-shell · pages/workspace.json */
 const Node_workspace_shell = memo(function Node_workspace_shell() {
   const mountedRef = useRef(true)
@@ -187,7 +202,7 @@ const Node_workspace_shell = memo(function Node_workspace_shell() {
       tenant={tenant}
       workspace={workspace}
     >
-      <Node_workspace_home_view />
+      <Node_workspace_content_stack />
     </Part_console_shell>
   )
 })

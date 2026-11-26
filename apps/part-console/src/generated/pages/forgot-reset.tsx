@@ -141,7 +141,20 @@ const Node_reset_password_input = memo(function Node_reset_password_input() {
   )
 })
 
-const STYLE_reset_submit_btn = { width: '100%', height: '40px' } as const
+const STYLE_reset_submit_btn = {
+  width: '100%',
+  height: '40px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: 'var(--r-ctl)',
+  border: '1px solid transparent',
+  background: 'var(--btn-primary-bg, var(--accent))',
+  color: 'var(--btn-primary-fg, var(--accent-ink))',
+  fontSize: '14px',
+  fontWeight: 600,
+  cursor: 'pointer'
+} as const
 /** Node "reset-submit-btn" · part shadcn:button · pages/forgot-reset.json */
 const Node_reset_submit_btn = memo(function Node_reset_submit_btn() {
   const t = useT(i18n)
@@ -177,10 +190,21 @@ const Node_reset_submit_btn = memo(function Node_reset_submit_btn() {
   )
 })
 
+const STYLE_forgot_back_login = {
+  color: 'var(--indigo)',
+  textDecoration: 'none',
+  fontSize: '13px'
+} as const
 /** Node "forgot-back-login" · part router:link · pages/forgot-reset.json */
 const Node_forgot_back_login = memo(function Node_forgot_back_login() {
   const t = useT(i18n)
-  return <Part_router_link to={'/login'} label={t('console:auth.backToLoginBtn')} />
+  return (
+    <Part_router_link
+      to={'/login'}
+      label={t('console:auth.backToLoginBtn')}
+      style={STYLE_forgot_back_login}
+    />
+  )
 })
 
 const STYLE_forgot_stack = { display: 'grid', gap: '16px' } as const

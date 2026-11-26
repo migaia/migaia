@@ -1,0 +1,137 @@
+{
+  "id": "dev-gallery",
+  "route": "/dev/gallery",
+  "root": {
+    "id": "gallery-root",
+    "part": "shadcn:stack",
+    "props": { "direction": "column", "gap": 24 },
+    "style": {
+      "maxWidth": "1280px",
+      "margin": "0 auto",
+      "padding": "32px 24px",
+      "display": "grid",
+      "gap": "32px"
+    },
+    "children": [
+      {
+        "id": "gallery-head",
+        "part": "shadcn:tianshu-page-head",
+        "props": {
+          "title": { "$t": "console:gallery.title" },
+          "subtitle": { "$t": "console:gallery.subtitle" }
+        }
+      },
+      {
+        "id": "gallery-alert",
+        "part": "shadcn:tianshu-alert",
+        "props": {
+          "lead": { "$t": "console:gallery.alertLead" },
+          "message": { "$t": "console:gallery.alertMessage" }
+        }
+      },
+      {
+        "id": "gallery-stats",
+        "part": "shadcn:tianshu-stat-strip",
+        "props": {
+          "items": []
+        }
+      },
+      {
+        "id": "gallery-shaders-head",
+        "part": "shadcn:tianshu-page-head",
+        "props": {
+          "title": { "$t": "console:gallery.shadersTitle" },
+          "subtitle": { "$t": "console:gallery.shadersSubtitle" }
+        }
+      },
+      {
+        "id": "gallery-shaders-grid",
+        "part": "shadcn:stack",
+        "props": { "direction": "row", "gap": 16 },
+        "style": {
+          "display": "grid",
+          "gridTemplateColumns": "repeat(5, minmax(0, 1fr))",
+          "gap": "16px"
+        },
+        "children": [
+          {
+            "id": "gallery-star-field",
+            "part": "graphics:star-field",
+            "props": { "density": 48, "depth": 0.7, "twinkle": 0.4, "height": 140, "testId": "gallery-star-field" },
+            "style": { "borderRadius": "10px", "border": "1px solid var(--line-soft)", "overflow": "hidden" }
+          },
+          {
+            "id": "gallery-radial-map",
+            "part": "graphics:radial-map",
+            "props": { "rings": 4, "nodes": 7, "edges": 7, "height": 140, "testId": "gallery-radial-map" },
+            "style": { "borderRadius": "10px", "border": "1px solid var(--line-soft)", "overflow": "hidden" }
+          },
+          {
+            "id": "gallery-trail",
+            "part": "graphics:trail",
+            "props": { "speed": 1, "showHuman": true, "height": 140, "testId": "gallery-trail" },
+            "style": { "borderRadius": "10px", "border": "1px solid var(--line-soft)", "overflow": "hidden" }
+          },
+          {
+            "id": "gallery-pivot-glow",
+            "part": "graphics:pivot-glow",
+            "props": { "x": 0.5, "y": 0.5, "radius": 0.45, "intensity": 0.8, "height": 140, "testId": "gallery-pivot-glow" },
+            "style": { "borderRadius": "10px", "border": "1px solid var(--line-soft)", "overflow": "hidden" }
+          },
+          {
+            "id": "gallery-grain",
+            "part": "graphics:grain",
+            "props": { "opacity": 0.14, "scale": 1.2, "height": 140, "testId": "gallery-grain" },
+            "style": { "borderRadius": "10px", "border": "1px solid var(--line-soft)", "overflow": "hidden" }
+          },
+          {
+            "id": "gallery-sheen",
+            "part": "graphics:sheen",
+            "props": { "active": true, "intensity": 0.5, "height": 140, "testId": "gallery-sheen" },
+            "style": { "borderRadius": "10px", "border": "1px solid var(--line-soft)", "overflow": "hidden" }
+          },
+          {
+            "id": "gallery-gradient-field",
+            "part": "graphics:gradient-field",
+            "props": { "speed": 0.6, "intensity": 0.55, "height": 140, "testId": "gallery-gradient-field" },
+            "style": { "borderRadius": "10px", "border": "1px solid var(--line-soft)", "overflow": "hidden" }
+          },
+          {
+            "id": "gallery-dot-grid",
+            "part": "graphics:dot-grid",
+            "props": { "snapStep": 16, "dotRadius": 1.2, "height": 140, "testId": "gallery-dot-grid" },
+            "style": { "borderRadius": "10px", "border": "1px solid var(--line-soft)", "overflow": "hidden" }
+          },
+          {
+            "id": "gallery-pulse",
+            "part": "graphics:pulse",
+            "props": { "trigger": 1, "x": 0.5, "y": 0.5, "height": 140, "testId": "gallery-pulse" },
+            "style": { "borderRadius": "10px", "border": "1px solid var(--line-soft)", "overflow": "hidden" }
+          },
+          {
+            "id": "gallery-graph-map",
+            "part": "graphics:graph-map",
+            "props": { "width": 230, "height": 140 },
+            "style": { "width": "100%", "maxWidth": "100%", "borderRadius": "10px", "border": "1px solid var(--line-soft)", "overflow": "hidden" }
+          }
+        ]
+      },
+      {
+        "id": "gallery-empty",
+        "part": "shadcn:tianshu-empty-state",
+        "props": {
+          "title": { "$t": "console:gallery.emptyTitle" },
+          "description": { "$t": "console:gallery.emptyDesc" }
+        }
+      },
+      {
+        "id": "gallery-danger",
+        "part": "shadcn:tianshu-danger-zone",
+        "props": {
+          "title": { "$t": "console:settings.dangerTitle" },
+          "description": { "$t": "console:settings.dangerDesc" }
+        }
+      }
+    ]
+  }
+}

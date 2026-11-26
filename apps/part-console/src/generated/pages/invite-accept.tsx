@@ -49,7 +49,20 @@ const Node_invite_token_input = memo(function Node_invite_token_input() {
   )
 })
 
-const STYLE_accept_invite_btn = { width: '100%', height: '40px' } as const
+const STYLE_accept_invite_btn = {
+  width: '100%',
+  height: '40px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: 'var(--r-ctl)',
+  border: '1px solid transparent',
+  background: 'var(--btn-primary-bg, var(--accent))',
+  color: 'var(--btn-primary-fg, var(--accent-ink))',
+  fontSize: '14px',
+  fontWeight: 600,
+  cursor: 'pointer'
+} as const
 /** Node "accept-invite-btn" · part shadcn:button · pages/invite-accept.json */
 const Node_accept_invite_btn = memo(function Node_accept_invite_btn() {
   const t = useT(i18n)
@@ -85,10 +98,21 @@ const Node_accept_invite_btn = memo(function Node_accept_invite_btn() {
   )
 })
 
+const STYLE_invite_back_login = {
+  color: 'var(--indigo)',
+  textDecoration: 'none',
+  fontSize: '13px'
+} as const
 /** Node "invite-back-login" · part router:link · pages/invite-accept.json */
 const Node_invite_back_login = memo(function Node_invite_back_login() {
   const t = useT(i18n)
-  return <Part_router_link to={'/login'} label={t('console:auth.backToLoginBtn')} />
+  return (
+    <Part_router_link
+      to={'/login'}
+      label={t('console:auth.backToLoginBtn')}
+      style={STYLE_invite_back_login}
+    />
+  )
 })
 
 const STYLE_invite_stack = { display: 'grid', gap: '16px' } as const

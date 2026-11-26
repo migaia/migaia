@@ -18,6 +18,7 @@ import { useSelect, useResourceSelect, useStoreInstance } from '@migaia/part-plu
 import { type ISnapshot } from '@migaia/part-runtime'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useCallback, useRef, useEffect, memo } from 'react'
+import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 
 const sel_session_locale = (s: IState_session) => s.locale
@@ -99,6 +100,20 @@ const Node_profile_view = memo(function Node_profile_view() {
   )
 })
 
+const STYLE_profile_outbox_content_stack = {
+  display: 'grid',
+  gap: 'var(--s6)',
+  position: 'relative'
+} as const
+/** Node "profile-outbox-content-stack" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_outbox_content_stack = memo(function Node_profile_outbox_content_stack() {
+  return (
+    <Part_shadcn_stack direction={'column'} gap={24} style={STYLE_profile_outbox_content_stack}>
+      <Node_profile_view />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "profile-shell" · part console-shell · pages/profile-outbox.json */
 const Node_profile_shell = memo(function Node_profile_shell() {
   const mountedRef = useRef(true)
@@ -169,7 +184,7 @@ const Node_profile_shell = memo(function Node_profile_shell() {
       onLocaleChange={onLocaleChange}
       onLogout={onLogout}
     >
-      <Node_profile_view />
+      <Node_profile_outbox_content_stack />
     </Part_console_shell>
   )
 })

@@ -19,6 +19,7 @@ import { useSelect, useResourceSelect, useStoreInstance } from '@migaia/part-plu
 import { type ISnapshot } from '@migaia/part-runtime'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useCallback, useRef, useEffect, memo } from 'react'
+import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleShell as Part_console_shell } from '../../../metadata/parts/console-shell.tsx'
 import { useRouteParam } from '@migaia/part-plugin-router/runtime'
 
@@ -105,6 +106,20 @@ const Node_members_view = memo(function Node_members_view() {
   )
 })
 
+const STYLE_members_content_stack = {
+  display: 'grid',
+  gap: 'var(--s6)',
+  position: 'relative'
+} as const
+/** Node "members-content-stack" · part shadcn:stack · pages/members.json */
+const Node_members_content_stack = memo(function Node_members_content_stack() {
+  return (
+    <Part_shadcn_stack direction={'column'} gap={24} style={STYLE_members_content_stack}>
+      <Node_members_view />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "members-shell" · part console-shell · pages/members.json */
 const Node_members_shell = memo(function Node_members_shell() {
   const mountedRef = useRef(true)
@@ -175,7 +190,7 @@ const Node_members_shell = memo(function Node_members_shell() {
       onLogout={onLogout}
       tenant={tenant}
     >
-      <Node_members_view />
+      <Node_members_content_stack />
     </Part_console_shell>
   )
 })

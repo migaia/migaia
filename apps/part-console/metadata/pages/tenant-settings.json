@@ -5,34 +5,82 @@
     "id": "tenant-settings-shell",
     "part": "console-shell",
     "bind": {
-      "tenant": { "$route": "tenant" },
-      "workspace": { "store": "session", "select": "activeWorkspace" },
-      "project": { "store": "session", "select": "activeProject" },
-      "userId": { "store": "session", "select": "userId" },
-      "displayName": { "store": "session", "select": "displayName" },
-      "email": { "store": "session", "select": "email" },
-      "locale": { "store": "session", "select": "locale" },
-      "theme": { "store": "session", "select": "theme" },
-      "toast": { "store": "session", "select": "statusMessage" },
-      "me": { "resource": "catalog.me", "select": "data" },
-      "workspaces": { "resource": "catalog.workspaces", "select": "data" },
-      "projects": { "resource": "catalog.projects", "select": "data" },
-      "errorMessage": { "store": "session", "select": "errorMessage" }
+      "tenant": {
+        "$route": "tenant"
+      },
+      "workspace": {
+        "store": "session",
+        "select": "activeWorkspace"
+      },
+      "project": {
+        "store": "session",
+        "select": "activeProject"
+      },
+      "userId": {
+        "store": "session",
+        "select": "userId"
+      },
+      "displayName": {
+        "store": "session",
+        "select": "displayName"
+      },
+      "email": {
+        "store": "session",
+        "select": "email"
+      },
+      "locale": {
+        "store": "session",
+        "select": "locale"
+      },
+      "theme": {
+        "store": "session",
+        "select": "theme"
+      },
+      "toast": {
+        "store": "session",
+        "select": "statusMessage"
+      },
+      "me": {
+        "resource": "catalog.me",
+        "select": "data"
+      },
+      "workspaces": {
+        "resource": "catalog.workspaces",
+        "select": "data"
+      },
+      "projects": {
+        "resource": "catalog.projects",
+        "select": "data"
+      },
+      "errorMessage": {
+        "store": "session",
+        "select": "errorMessage"
+      }
     },
     "on": {
       "themeChange": {
         "steps": [
           {
-            "set": { "store": "session", "select": "theme" },
-            "value": { "$event": true }
+            "set": {
+              "store": "session",
+              "select": "theme"
+            },
+            "value": {
+              "$event": true
+            }
           }
         ]
       },
       "localeChange": {
         "steps": [
           {
-            "set": { "store": "session", "select": "locale" },
-            "value": { "$event": true }
+            "set": {
+              "store": "session",
+              "select": "locale"
+            },
+            "value": {
+              "$event": true
+            }
           }
         ]
       },
@@ -40,58 +88,109 @@
         "steps": [
           {
             "effect": "auth-action",
-            "args": { "action": "logout" }
+            "args": {
+              "action": "logout"
+            }
           }
         ]
       }
     },
     "children": [
       {
-        "id": "tenant-settings-view",
-        "part": "console-tenant-settings-view",
-        "bind": {
-          "tenant": { "$route": "tenant" },
-          "locale": { "store": "session", "select": "locale" },
-          "displayName": { "store": "session", "select": "displayName" },
-          "email": { "store": "session", "select": "email" },
-          "me": { "resource": "catalog.me", "select": "data" },
-          "newTenantName": { "store": "forms", "select": "newTenantName" },
-          "renameTenantName": { "store": "forms", "select": "renameTenantName" }
+        "id": "tenant-settings-content-stack",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": 24
         },
-        "on": {
-          "newTenantNameChange": {
-            "steps": [
-              {
-                "set": { "store": "forms", "select": "newTenantName" },
-                "value": { "$event": true }
+        "style": {
+          "display": "grid",
+          "gap": "var(--s6)",
+          "position": "relative"
+        },
+        "children": [
+          {
+            "id": "tenant-settings-view",
+            "part": "console-tenant-settings-view",
+            "bind": {
+              "tenant": {
+                "$route": "tenant"
+              },
+              "locale": {
+                "store": "session",
+                "select": "locale"
+              },
+              "displayName": {
+                "store": "session",
+                "select": "displayName"
+              },
+              "email": {
+                "store": "session",
+                "select": "email"
+              },
+              "me": {
+                "resource": "catalog.me",
+                "select": "data"
+              },
+              "newTenantName": {
+                "store": "forms",
+                "select": "newTenantName"
+              },
+              "renameTenantName": {
+                "store": "forms",
+                "select": "renameTenantName"
               }
-            ]
-          },
-          "renameTenantNameChange": {
-            "steps": [
-              {
-                "set": { "store": "forms", "select": "renameTenantName" },
-                "value": { "$event": true }
+            },
+            "on": {
+              "newTenantNameChange": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "forms",
+                      "select": "newTenantName"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              },
+              "renameTenantNameChange": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "forms",
+                      "select": "renameTenantName"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              },
+              "createTenant": {
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "create-tenant"
+                    }
+                  }
+                ]
+              },
+              "renameTenant": {
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "rename-tenant"
+                    }
+                  }
+                ]
               }
-            ]
-          },
-          "createTenant": {
-            "steps": [
-              {
-                "effect": "console-action",
-                "args": { "action": "create-tenant" }
-              }
-            ]
-          },
-          "renameTenant": {
-            "steps": [
-              {
-                "effect": "console-action",
-                "args": { "action": "rename-tenant" }
-              }
-            ]
+            }
           }
-        }
+        ]
       }
     ]
   }

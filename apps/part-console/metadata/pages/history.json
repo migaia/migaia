@@ -95,47 +95,68 @@
     },
     "children": [
       {
-        "id": "history-view",
-        "part": "console-history-view",
-        "bind": {
-          "tenant": { "$route": "tenant" },
-          "workspace": { "$route": "workspace" },
-          "project": { "$route": "project" },
-          "locale": {
-            "store": "session",
-            "select": "locale"
-          },
-          "versions": {
-            "resource": "catalog.builds",
-            "select": "data"
-          },
-          "status": {
-            "resource": "catalog.builds",
-            "select": "status"
-          }
+        "id": "history-content-stack",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": 24
         },
-        "on": {
-          "saveVersion": {
-            "steps": [
-              {
-                "effect": "console-action",
-                "args": {
-                  "action": "save-version"
-                }
+        "style": {
+          "display": "grid",
+          "gap": "var(--s6)",
+          "position": "relative"
+        },
+        "children": [
+          {
+            "id": "history-view",
+            "part": "console-history-view",
+            "bind": {
+              "tenant": {
+                "$route": "tenant"
+              },
+              "workspace": {
+                "$route": "workspace"
+              },
+              "project": {
+                "$route": "project"
+              },
+              "locale": {
+                "store": "session",
+                "select": "locale"
+              },
+              "versions": {
+                "resource": "catalog.builds",
+                "select": "data"
+              },
+              "status": {
+                "resource": "catalog.builds",
+                "select": "status"
               }
-            ]
-          },
-          "restoreVersion": {
-            "steps": [
-              {
-                "effect": "console-action",
-                "args": {
-                  "action": "restore-version"
-                }
+            },
+            "on": {
+              "saveVersion": {
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "save-version"
+                    }
+                  }
+                ]
+              },
+              "restoreVersion": {
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "restore-version"
+                    }
+                  }
+                ]
               }
-            ]
+            }
           }
-        }
+        ]
       }
     ]
   }

@@ -5,34 +5,82 @@
     "id": "presets-shell",
     "part": "console-shell",
     "bind": {
-      "tenant": { "$route": "tenant" },
-      "workspace": { "store": "session", "select": "activeWorkspace" },
-      "project": { "store": "session", "select": "activeProject" },
-      "userId": { "store": "session", "select": "userId" },
-      "displayName": { "store": "session", "select": "displayName" },
-      "email": { "store": "session", "select": "email" },
-      "locale": { "store": "session", "select": "locale" },
-      "theme": { "store": "session", "select": "theme" },
-      "toast": { "store": "session", "select": "statusMessage" },
-      "me": { "resource": "catalog.me", "select": "data" },
-      "workspaces": { "resource": "catalog.workspaces", "select": "data" },
-      "projects": { "resource": "catalog.projects", "select": "data" },
-      "errorMessage": { "store": "session", "select": "errorMessage" }
+      "tenant": {
+        "$route": "tenant"
+      },
+      "workspace": {
+        "store": "session",
+        "select": "activeWorkspace"
+      },
+      "project": {
+        "store": "session",
+        "select": "activeProject"
+      },
+      "userId": {
+        "store": "session",
+        "select": "userId"
+      },
+      "displayName": {
+        "store": "session",
+        "select": "displayName"
+      },
+      "email": {
+        "store": "session",
+        "select": "email"
+      },
+      "locale": {
+        "store": "session",
+        "select": "locale"
+      },
+      "theme": {
+        "store": "session",
+        "select": "theme"
+      },
+      "toast": {
+        "store": "session",
+        "select": "statusMessage"
+      },
+      "me": {
+        "resource": "catalog.me",
+        "select": "data"
+      },
+      "workspaces": {
+        "resource": "catalog.workspaces",
+        "select": "data"
+      },
+      "projects": {
+        "resource": "catalog.projects",
+        "select": "data"
+      },
+      "errorMessage": {
+        "store": "session",
+        "select": "errorMessage"
+      }
     },
     "on": {
       "themeChange": {
         "steps": [
           {
-            "set": { "store": "session", "select": "theme" },
-            "value": { "$event": true }
+            "set": {
+              "store": "session",
+              "select": "theme"
+            },
+            "value": {
+              "$event": true
+            }
           }
         ]
       },
       "localeChange": {
         "steps": [
           {
-            "set": { "store": "session", "select": "locale" },
-            "value": { "$event": true }
+            "set": {
+              "store": "session",
+              "select": "locale"
+            },
+            "value": {
+              "$event": true
+            }
           }
         ]
       },
@@ -40,75 +88,143 @@
         "steps": [
           {
             "effect": "auth-action",
-            "args": { "action": "logout" }
+            "args": {
+              "action": "logout"
+            }
           }
         ]
       }
     },
     "children": [
       {
-        "id": "presets-view",
-        "part": "console-presets-view",
-        "bind": {
-          "locale": { "store": "session", "select": "locale" },
-          "presets": { "resource": "catalog.presets", "select": "data" },
-          "status": { "resource": "catalog.presets", "select": "status" },
-          "presetId": { "store": "forms", "select": "presetId" },
-          "presetName": { "store": "forms", "select": "presetName" },
-          "presetStyle": { "store": "forms", "select": "presetStyle" },
-          "presetBaseColor": { "store": "forms", "select": "presetBaseColor" },
-          "presetRadius": { "store": "forms", "select": "presetRadius" }
+        "id": "presets-content-stack",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": 24
         },
-        "on": {
-          "presetIdChange": {
-            "steps": [
-              {
-                "set": { "store": "forms", "select": "presetId" },
-                "value": { "$event": true }
+        "style": {
+          "display": "grid",
+          "gap": "var(--s6)",
+          "position": "relative"
+        },
+        "children": [
+          {
+            "id": "presets-view",
+            "part": "console-presets-view",
+            "bind": {
+              "locale": {
+                "store": "session",
+                "select": "locale"
+              },
+              "presets": {
+                "resource": "catalog.presets",
+                "select": "data"
+              },
+              "status": {
+                "resource": "catalog.presets",
+                "select": "status"
+              },
+              "presetId": {
+                "store": "forms",
+                "select": "presetId"
+              },
+              "presetName": {
+                "store": "forms",
+                "select": "presetName"
+              },
+              "presetStyle": {
+                "store": "forms",
+                "select": "presetStyle"
+              },
+              "presetBaseColor": {
+                "store": "forms",
+                "select": "presetBaseColor"
+              },
+              "presetRadius": {
+                "store": "forms",
+                "select": "presetRadius"
               }
-            ]
-          },
-          "presetNameChange": {
-            "steps": [
-              {
-                "set": { "store": "forms", "select": "presetName" },
-                "value": { "$event": true }
+            },
+            "on": {
+              "presetIdChange": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "forms",
+                      "select": "presetId"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              },
+              "presetNameChange": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "forms",
+                      "select": "presetName"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              },
+              "presetStyleChange": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "forms",
+                      "select": "presetStyle"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              },
+              "presetBaseColorChange": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "forms",
+                      "select": "presetBaseColor"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              },
+              "presetRadiusChange": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "forms",
+                      "select": "presetRadius"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              },
+              "createPreset": {
+                "steps": [
+                  {
+                    "effect": "console-action",
+                    "args": {
+                      "action": "create-preset"
+                    }
+                  }
+                ]
               }
-            ]
-          },
-          "presetStyleChange": {
-            "steps": [
-              {
-                "set": { "store": "forms", "select": "presetStyle" },
-                "value": { "$event": true }
-              }
-            ]
-          },
-          "presetBaseColorChange": {
-            "steps": [
-              {
-                "set": { "store": "forms", "select": "presetBaseColor" },
-                "value": { "$event": true }
-              }
-            ]
-          },
-          "presetRadiusChange": {
-            "steps": [
-              {
-                "set": { "store": "forms", "select": "presetRadius" },
-                "value": { "$event": true }
-              }
-            ]
-          },
-          "createPreset": {
-            "steps": [
-              {
-                "effect": "console-action",
-                "args": { "action": "create-preset" }
-              }
-            ]
+            }
           }
-        }
+        ]
       }
     ]
   }
