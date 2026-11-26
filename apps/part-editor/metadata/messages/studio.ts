@@ -8,12 +8,10 @@ import { defineMessages } from '@migaia/part-host'
 export const studioMessages = {
   en: {
     brand: 'Tianshu',
-    pagePrefix: 'page:',
     selectMode: 'Select',
     dragMode: 'Drag',
     gridLabel: '8px Snap',
     freeSnap: 'Free',
-    altHint: 'Alt = free',
     undo: 'Undo',
     redo: 'Redo',
     reload: 'Reload',
@@ -24,9 +22,6 @@ export const studioMessages = {
     presetsNav: 'Presets',
     backToEditor: 'Back to Editor',
     presetsTitle: 'Local Project Presets',
-    openProjectPlaceholder: 'Open project',
-    statusIdle: 'Live sync',
-    statusPending: 'Syncing…',
     statusSaving: 'Writing…',
     statusSaved: 'Saved',
     statusError: 'Write error',
@@ -69,7 +64,6 @@ export const studioMessages = {
     themeSystem: 'System',
     themeDark: 'Dark',
     themeLight: 'Light',
-    graphMapTitle: 'Project Map',
     graphPointAgent: 'Point agent here',
     graphClearFocus: 'Clear focus',
     graphAgentActivity: 'Agent activity',
@@ -116,16 +110,18 @@ export const studioMessages = {
     apply: 'Apply',
     addEffect: '+ Effect',
     addSet: '+ Set',
-    addModifier: '+ modifier'
+    addModifier: '+ modifier',
+    addAriaPlaceholder: '+ aria',
+    addStylePlaceholder: '+ style',
+    newStoreExample: 'orders-filter',
+    previewWaiting: 'Project preview waiting for build'
   },
   zh: {
     brand: '天枢',
-    pagePrefix: '页面:',
     selectMode: '选择',
     dragMode: '拖放',
     gridLabel: '8px 吸附',
     freeSnap: '自由',
-    altHint: 'Alt 自由拖拽',
     undo: '撤销',
     redo: '重做',
     reload: '刷新预览',
@@ -136,9 +132,6 @@ export const studioMessages = {
     presetsNav: '本地预设',
     backToEditor: '返回编辑器',
     presetsTitle: '本地项目预设',
-    openProjectPlaceholder: '打开项目',
-    statusIdle: '实时同步',
-    statusPending: '待写入…',
     statusSaving: '写入中…',
     statusSaved: '已同步',
     statusError: '写入失败',
@@ -181,7 +174,6 @@ export const studioMessages = {
     themeSystem: '跟随系统',
     themeDark: '暗色',
     themeLight: '亮色',
-    graphMapTitle: '项目关系图',
     graphPointAgent: '指向此处',
     graphClearFocus: '清除指向',
     graphAgentActivity: '代理轨迹',
@@ -228,7 +220,11 @@ export const studioMessages = {
     apply: '应用',
     addEffect: '+ 副作用',
     addSet: '+ 赋值',
-    addModifier: '+ 修饰器'
+    addModifier: '+ 修饰器',
+    addAriaPlaceholder: '+ 无障碍属性',
+    addStylePlaceholder: '+ 样式属性',
+    newStoreExample: 'orders-filter',
+    previewWaiting: '项目预览构建中…'
   }
 } as const
 

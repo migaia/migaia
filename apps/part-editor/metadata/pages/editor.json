@@ -227,6 +227,9 @@
       {
         "id": "canvas-stage",
         "part": "studio:canvas",
+        "props": {
+          "waitingLabel": { "$t": "studio:previewWaiting" }
+        },
         "boundary": { "fallbackText": "Preview canvas failed to render" },
         "hooks": [{ "use": "canvas-overlay", "as": "overlay" }],
         "bind": {
@@ -472,7 +475,7 @@
                     "part": "shadcn:select",
                     "className": "h-6 w-32 text-[10px]",
                     "when": { "derive": "selection", "select": "hasAvailableAria" },
-                    "props": { "size": "sm", "placeholder": "+ aria" },
+                    "props": { "size": "sm", "placeholder": { "$t": "studio:addAriaPlaceholder" } },
                     "bind": {
                       "options": { "derive": "selection", "select": "availableAriaOptions" }
                     },
@@ -516,7 +519,7 @@
                     "id": "style-add-select",
                     "part": "shadcn:select",
                     "className": "h-6 w-32 text-[10px]",
-                    "props": { "size": "sm", "placeholder": "+ style" },
+                    "props": { "size": "sm", "placeholder": { "$t": "studio:addStylePlaceholder" } },
                     "bind": {
                       "options": { "derive": "selection", "select": "styleAddOptions" }
                     },
@@ -751,7 +754,7 @@
                             "part": "shadcn:input",
                             "className": "h-8 text-xs",
                             "aria": { "label": "New store id" },
-                            "props": { "placeholder": "orders-filter" },
+                            "props": { "placeholder": { "$t": "studio:newStoreExample" } },
                             "bind": { "value": { "store": "project", "select": "newStoreId" } },
                             "on": {
                               "change": {

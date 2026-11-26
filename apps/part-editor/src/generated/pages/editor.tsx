@@ -478,6 +478,7 @@ const Node_left_rail = memo(function Node_left_rail() {
 
 /** Node "canvas-stage" · part studio:canvas · pages/editor.json */
 const Node_canvas_stage = memo(function Node_canvas_stage() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -554,6 +555,7 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
   return (
     <NodeErrorBoundary fallbackText={'Preview canvas failed to render'}>
       <Part_studio_canvas
+        waitingLabel={t('studio:previewWaiting')}
         overlay={overlay}
         src={src}
         frameKey={frameKey}
@@ -969,6 +971,7 @@ const Node_context_section = memo(function Node_context_section() {
 
 /** Node "aria-add-select" · part shadcn:select · pages/editor.json */
 const Node_aria_add_select = memo(function Node_aria_add_select() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -993,7 +996,7 @@ const Node_aria_add_select = memo(function Node_aria_add_select() {
   return (
     <Part_shadcn_select
       size={'sm'}
-      placeholder={'+ aria'}
+      placeholder={t('studio:addAriaPlaceholder')}
       options={options}
       className={'h-6 w-32 text-[10px]'}
       onChange={onChange}
@@ -1064,6 +1067,7 @@ const Node_aria_section = memo(function Node_aria_section() {
 
 /** Node "style-add-select" · part shadcn:select · pages/editor.json */
 const Node_style_add_select = memo(function Node_style_add_select() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1086,7 +1090,7 @@ const Node_style_add_select = memo(function Node_style_add_select() {
   return (
     <Part_shadcn_select
       size={'sm'}
-      placeholder={'+ style'}
+      placeholder={t('studio:addStylePlaceholder')}
       options={options}
       className={'h-6 w-32 text-[10px]'}
       onChange={onChange}
@@ -1565,6 +1569,7 @@ const Node_new_store_label = memo(function Node_new_store_label() {
 const ATTRS_new_store_input = { 'aria-label': 'New store id' } as const
 /** Node "new-store-input" · part shadcn:input · pages/editor.json */
 const Node_new_store_input = memo(function Node_new_store_input() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1593,7 +1598,7 @@ const Node_new_store_input = memo(function Node_new_store_input() {
   }, [])
   return (
     <Part_shadcn_input
-      placeholder={'orders-filter'}
+      placeholder={t('studio:newStoreExample')}
       value={value}
       attrs={ATTRS_new_store_input}
       className={'h-8 text-xs'}

@@ -5,7 +5,8 @@
  */
 import { useEffect } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { BASELINE, GRID } from '../../helpers/tree.ts'
+import { GraphicsDotGrid, GraphicsPulse } from '@migaia/part-plugin-graphics'
+import { GRID } from '../../helpers/tree.ts'
 import type { ICanvasOverlayApi, ICanvasOverlayContext } from '../../types.ts'
 import { OverlayBox } from './overlay-box.tsx'
 
@@ -15,6 +16,7 @@ type IStudioCanvasProps = {
   readonly frameKey?: number
   readonly selectMode?: boolean
   readonly showGrid?: boolean
+  readonly waitingLabel?: string
   readonly overlay?: ICanvasOverlayApi
 } & ICanvasOverlayContext &
   IRootProps
@@ -38,12 +40,6 @@ function isSelfDocumentUrl(src: string | undefined): boolean {
   }
 }
 
-/** Normative 8px dot-grid canvas background matching the 天枢 editor reference. */
-const GRID_STYLE = {
-  backgroundImage: 'radial-gradient(circle, var(--border) 1px, transparent 1.2px)',
-  backgroundSize: `${GRID}px ${GRID}px`
-} as const
-
 export default definePart({
   library: 'studio',
   component: 'StudioCanvas',
@@ -52,6 +48,7 @@ export default definePart({
     frameKey: 'number',
     selectMode: 'boolean',
     showGrid: 'boolean',
+    waitingLabel: 'string',
     dragPart: 'string',
     selected: 'string',
     hovered: 'string',
@@ -96,7 +93,7 @@ export function StudioCanvas(props: IStudioCanvasProps) {
           className="flex h-full w-full items-center justify-center bg-background p-6 text-center text-xs text-muted-foreground"
         >
           <div className="rounded-lg border border-dashed border-border bg-card px-6 py-8">
-            <div className="font-medium text-foreground">Project preview waiting for build</div>
+            <div className="font-medium text-foreground">{props.waitingLabel ?? ''}</div>
           </div>
         </div>
       ) : (
@@ -109,7 +106,16 @@ export function StudioCanvas(props: IStudioCanvasProps) {
           className="h-full w-full border-0 bg-background"
         />
       )}
-      {props.showGrid ? <div className="pointer-events-none absolute inset-0 opacity-35" style={GRID_STYLE} /> : null}
+      {props.showGrid ? (
+        <div className="pointer-events-none absolute inset-0 opacity-35">
+          <GraphicsDotGrid snapStep={GRID} width={1200} height={860} testId="editor-dot-grid" />
+        </div>
+      ) : null}
+      {(props.frameKey ?? 0) > 0 ? (
+        <div className="pointer-events-none absolute inset-0 z-15">
+          <GraphicsPulse trigger={props.frameKey} width={1200} height={860} testId="editor-preview-pulse" />
+        </div>
+      ) : null}
       {highlights.hovered ? (
         <OverlayBox highlightKind="hover" box={highlights.hovered.box} label={`${highlights.hovered.id} · ${highlights.hovered.part}`} frameClass="z-20 border border-dashed border-primary/70 bg-primary/5" tagClass="bg-card text-foreground border border-border" />
       ) : null}
