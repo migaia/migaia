@@ -57,6 +57,20 @@
                 }
               },
               {
+                "id": "project-link-local-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": { "$t": "console:project.linkLocalBtn" },
+                  "variant": "ghost",
+                  "testId": "project-link-local-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [{ "effect": "ui-action", "args": { "action": "open-dialog", "dialog": "linkLocalOpen" } }]
+                  }
+                }
+              },
+              {
                 "id": "project-open-editor-btn",
                 "part": "console-action-btn",
                 "props": {
@@ -706,6 +720,148 @@
               "position": "relative",
               "zIndex": 50
             }
+          },
+          {
+            "id": "project-link-local-dialog-wrap",
+            "part": "shadcn:stack",
+            "when": { "store": "ui", "select": "linkLocalOpen" },
+            "data": { "testid": "project-link-local-dialog" },
+            "children": [
+              {
+                "id": "project-link-local-dialog",
+                "part": "shadcn:tianshu-dialog",
+                "props": {
+                  "title": { "$t": "console:project.linkLocalTitle" },
+                  "description": { "$t": "console:project.linkLocalDesc" }
+                },
+                "bind": {
+                  "open": { "store": "ui", "select": "linkLocalOpen" }
+                },
+                "on": {
+                  "close": {
+                    "steps": [{ "effect": "ui-action", "args": { "action": "close-dialog", "dialog": "linkLocalOpen" } }]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "project-link-dir-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "project-link-dir",
+                      "label": { "$t": "console:project.linkDirLabel" },
+                      "placeholder": "./apps/orders"
+                    },
+                    "bind": { "value": { "store": "ui", "select": "linkLocalDir" } },
+                    "on": {
+                      "change": {
+                        "steps": [{ "set": { "store": "ui", "select": "linkLocalDir" }, "value": { "$event": true } }]
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-meta-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "project-link-meta",
+                      "label": { "$t": "console:project.linkMetaLabel" },
+                      "placeholder": "./metadata"
+                    },
+                    "bind": { "value": { "store": "ui", "select": "linkLocalMetaDir" } },
+                    "on": {
+                      "change": {
+                        "steps": [{ "set": { "store": "ui", "select": "linkLocalMetaDir" }, "value": { "$event": true } }]
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-format-picker",
+                    "part": "shadcn:tianshu-segmented-control",
+                    "props": { "ariaLabel": { "$t": "console:project.linkConfigLabel" } },
+                    "bind": {
+                      "value": { "store": "ui", "select": "linkLocalFormat" },
+                      "items": { "derive": "project-view", "select": "linkFormatOptions" }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [{ "set": { "store": "ui", "select": "linkLocalFormat" }, "value": { "$event": true } }]
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-cmd-label",
+                    "part": "shadcn:text",
+                    "className": "console-section-title",
+                    "props": { "text": { "$t": "console:project.linkCmdLabel" } }
+                  },
+                  {
+                    "id": "project-link-cmd-preview",
+                    "part": "shadcn:text",
+                    "className": "manifest-preview-code",
+                    "data": { "testid": "project-link-cmd-preview" },
+                    "bind": { "text": { "derive": "project-view", "select": "linkCommandText" } }
+                  },
+                  {
+                    "id": "project-link-config-label",
+                    "part": "shadcn:text",
+                    "className": "console-section-title",
+                    "props": { "text": { "$t": "console:project.linkConfigLabel" } }
+                  },
+                  {
+                    "id": "project-link-config-preview",
+                    "part": "shadcn:text",
+                    "className": "manifest-preview-code",
+                    "data": { "testid": "project-link-config-preview" },
+                    "bind": { "text": { "derive": "project-view", "select": "linkConfigPreview" } }
+                  },
+                  {
+                    "id": "project-link-actions",
+                    "part": "shadcn:stack",
+                    "props": { "direction": "row", "gap": "2" },
+                    "children": [
+                      {
+                        "id": "project-link-copy-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": { "$t": "console:project.linkCopyBtn" },
+                          "variant": "primary",
+                          "testId": "project-link-copy-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "ui-action",
+                                "args": {
+                                  "action": "copy-text",
+                                  "value": { "derive": "project-view", "select": "linkCommandText" }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "project-link-gov-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": { "$t": "console:project.linkOpenGovBtn" },
+                          "variant": "ghost",
+                          "testId": "project-link-gov-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "effect": "ui-action", "args": { "action": "close-dialog", "dialog": "linkLocalOpen" } },
+                              { "effect": "ui-action", "args": { "action": "open-governance-domain", "value": "ui-layout" } }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ],
         "data": {

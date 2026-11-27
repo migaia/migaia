@@ -59,6 +59,10 @@ const sel_ui_advancedSlugOpen = (s: IState_ui) => s.advancedSlugOpen
 const sel_forms_copyTargetProject = (s: IState_forms) => s.copyTargetProject
 const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
 const sel_ui_copyProjOpen = (s: IState_ui) => s.copyProjOpen
+const sel_ui_linkLocalDir = (s: IState_ui) => s.linkLocalDir
+const sel_ui_linkLocalMetaDir = (s: IState_ui) => s.linkLocalMetaDir
+const sel_ui_linkLocalFormat = (s: IState_ui) => s.linkLocalFormat
+const sel_ui_linkLocalOpen = (s: IState_ui) => s.linkLocalOpen
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteOpen = (s: IState_ui) => s.paletteOpen
 const sel_forms_newWorkspaceTitle = (s: IState_forms) => s.newWorkspaceTitle
@@ -1636,6 +1640,50 @@ const Node_project_copy_btn = memo(function Node_project_copy_btn() {
   )
 })
 
+/** Node "project-link-local-btn" · part console-action-btn · pages/workspaces-projects.json */
+const Node_project_link_local_btn = memo(function Node_project_link_local_btn() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_ui_action(
+          { action: 'open-dialog', dialog: 'linkLocalOpen' },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <div
+      data-node="project-link-local-btn"
+      data-part="console-action-btn"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_action_btn
+        label={t('console:project.linkLocalBtn')}
+        variant={'ghost'}
+        testId={'project-link-local-btn'}
+        onPress={onPress}
+      />
+    </div>
+  )
+})
+
 /** Node "project-open-editor-btn" · part console-action-btn · pages/workspaces-projects.json */
 const Node_project_open_editor_btn = memo(function Node_project_open_editor_btn() {
   const t = useT(i18n)
@@ -1690,6 +1738,7 @@ const Node_project_head = memo(function Node_project_head() {
     >
       <Part_shadcn_tianshu_page_head title={title} subtitle={subtitle}>
         <Node_project_copy_btn />
+        <Node_project_link_local_btn />
         <Node_project_open_editor_btn />
       </Part_shadcn_tianshu_page_head>
     </div>
@@ -2447,6 +2496,344 @@ const Node_project_copy_dialog_wrap = memo(function Node_project_copy_dialog_wra
   )
 })
 
+/** Node "project-link-dir-field" · part console-auth-field · pages/workspaces-projects.json */
+const Node_project_link_dir_field = memo(function Node_project_link_dir_field() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_linkLocalDir)
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('linkLocalDir', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  devRecord('project-link-dir-field', { value: value })
+  return (
+    <div
+      data-node="project-link-dir-field"
+      data-part="console-auth-field"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_auth_field
+        fieldId={'project-link-dir'}
+        label={t('console:project.linkDirLabel')}
+        placeholder={'./apps/orders'}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "project-link-meta-field" · part console-auth-field · pages/workspaces-projects.json */
+const Node_project_link_meta_field = memo(function Node_project_link_meta_field() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_linkLocalMetaDir)
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('linkLocalMetaDir', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  devRecord('project-link-meta-field', { value: value })
+  return (
+    <div
+      data-node="project-link-meta-field"
+      data-part="console-auth-field"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_auth_field
+        fieldId={'project-link-meta'}
+        label={t('console:project.linkMetaLabel')}
+        placeholder={'./metadata'}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/**
+ * Node "project-link-format-picker" · part shadcn:tianshu-segmented-control ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_link_format_picker = memo(function Node_project_link_format_picker() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_linkLocalFormat)
+  const items = (useDerive_project_view() as any)?.['linkFormatOptions']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('linkLocalFormat', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  devRecord('project-link-format-picker', { value: value, items: items })
+  return (
+    <div
+      data-node="project-link-format-picker"
+      data-part="shadcn:tianshu-segmented-control"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_segmented_control
+        ariaLabel={t('console:project.linkConfigLabel')}
+        value={value}
+        items={items}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "project-link-cmd-label" · part shadcn:text · pages/workspaces-projects.json */
+const Node_project_link_cmd_label = memo(function Node_project_link_cmd_label() {
+  const t = useT(i18n)
+  return (
+    <div data-node="project-link-cmd-label" data-part="shadcn:text" style={{ display: 'contents' }}>
+      <Part_shadcn_text
+        text={t('console:project.linkCmdLabel')}
+        className={'console-section-title'}
+      />
+    </div>
+  )
+})
+
+const ATTRS_project_link_cmd_preview = { 'data-testid': 'project-link-cmd-preview' } as const
+/** Node "project-link-cmd-preview" · part shadcn:text · pages/workspaces-projects.json */
+const Node_project_link_cmd_preview = memo(function Node_project_link_cmd_preview() {
+  const text = (useDerive_project_view() as any)?.['linkCommandText']
+  devRecord('project-link-cmd-preview', { text: text })
+  return (
+    <div
+      data-node="project-link-cmd-preview"
+      data-part="shadcn:text"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_text
+        text={text}
+        attrs={ATTRS_project_link_cmd_preview}
+        className={'manifest-preview-code'}
+      />
+    </div>
+  )
+})
+
+/** Node "project-link-config-label" · part shadcn:text · pages/workspaces-projects.json */
+const Node_project_link_config_label = memo(function Node_project_link_config_label() {
+  const t = useT(i18n)
+  return (
+    <div
+      data-node="project-link-config-label"
+      data-part="shadcn:text"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_text
+        text={t('console:project.linkConfigLabel')}
+        className={'console-section-title'}
+      />
+    </div>
+  )
+})
+
+const ATTRS_project_link_config_preview = { 'data-testid': 'project-link-config-preview' } as const
+/** Node "project-link-config-preview" · part shadcn:text · pages/workspaces-projects.json */
+const Node_project_link_config_preview = memo(function Node_project_link_config_preview() {
+  const text = (useDerive_project_view() as any)?.['linkConfigPreview']
+  devRecord('project-link-config-preview', { text: text })
+  return (
+    <div
+      data-node="project-link-config-preview"
+      data-part="shadcn:text"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_text
+        text={text}
+        attrs={ATTRS_project_link_config_preview}
+        className={'manifest-preview-code'}
+      />
+    </div>
+  )
+})
+
+/** Node "project-link-copy-btn" · part console-action-btn · pages/workspaces-projects.json */
+const Node_project_link_copy_btn = memo(function Node_project_link_copy_btn() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_ui_action(
+          { action: 'copy-text', value: { derive: 'project-view', select: 'linkCommandText' } },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <div
+      data-node="project-link-copy-btn"
+      data-part="console-action-btn"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_action_btn
+        label={t('console:project.linkCopyBtn')}
+        variant={'primary'}
+        testId={'project-link-copy-btn'}
+        onPress={onPress}
+      />
+    </div>
+  )
+})
+
+/** Node "project-link-gov-btn" · part console-action-btn · pages/workspaces-projects.json */
+const Node_project_link_gov_btn = memo(function Node_project_link_gov_btn() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_ui_action(
+          { action: 'close-dialog', dialog: 'linkLocalOpen' },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        await run_ui_action(
+          { action: 'open-governance-domain', value: 'ui-layout' },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <div
+      data-node="project-link-gov-btn"
+      data-part="console-action-btn"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_action_btn
+        label={t('console:project.linkOpenGovBtn')}
+        variant={'ghost'}
+        testId={'project-link-gov-btn'}
+        onPress={onPress}
+      />
+    </div>
+  )
+})
+
+/** Node "project-link-actions" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_link_actions = memo(function Node_project_link_actions() {
+  return (
+    <div data-node="project-link-actions" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack direction={'row'} gap={'2'}>
+        <Node_project_link_copy_btn />
+        <Node_project_link_gov_btn />
+      </Part_shadcn_stack>
+    </div>
+  )
+})
+
+/** Node "project-link-local-dialog" · part shadcn:tianshu-dialog · pages/workspaces-projects.json */
+const Node_project_link_local_dialog = memo(function Node_project_link_local_dialog() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const open = useSelect(store_ui, sel_ui_linkLocalOpen)
+  const genRef_close = useRef(0)
+  const store_forms = useStore_forms()
+  const onClose = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_close.current
+      try {
+        await run_ui_action(
+          { action: 'close-dialog', dialog: 'linkLocalOpen' },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  devRecord('project-link-local-dialog', { open: open })
+  return (
+    <div
+      data-node="project-link-local-dialog"
+      data-part="shadcn:tianshu-dialog"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_dialog
+        title={t('console:project.linkLocalTitle')}
+        description={t('console:project.linkLocalDesc')}
+        open={open}
+        onClose={onClose}
+      >
+        <Node_project_link_dir_field />
+        <Node_project_link_meta_field />
+        <Node_project_link_format_picker />
+        <Node_project_link_cmd_label />
+        <Node_project_link_cmd_preview />
+        <Node_project_link_config_label />
+        <Node_project_link_config_preview />
+        <Node_project_link_actions />
+      </Part_shadcn_tianshu_dialog>
+    </div>
+  )
+})
+
+const ATTRS_project_link_local_dialog_wrap = { 'data-testid': 'project-link-local-dialog' } as const
+/** Node "project-link-local-dialog-wrap" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_link_local_dialog_wrap = memo(function Node_project_link_local_dialog_wrap() {
+  const cond_0 = useSelect(store_ui, sel_ui_linkLocalOpen)
+  if (!cond_0) return null
+  return (
+    <div
+      data-node="project-link-local-dialog-wrap"
+      data-part="shadcn:stack"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_stack attrs={ATTRS_project_link_local_dialog_wrap}>
+        <Node_project_link_local_dialog />
+      </Part_shadcn_stack>
+    </div>
+  )
+})
+
 const ATTRS_workspaces_projects_content = { 'data-testid': 'console-project-map' } as const
 const STYLE_workspaces_projects_content = {
   display: 'flex',
@@ -2471,6 +2858,7 @@ const Node_workspaces_projects_content = memo(function Node_workspaces_projects_
         <Node_project_graph_toolbar />
         <Node_project_map_split />
         <Node_project_copy_dialog_wrap />
+        <Node_project_link_local_dialog_wrap />
       </Part_shadcn_stack>
     </div>
   )

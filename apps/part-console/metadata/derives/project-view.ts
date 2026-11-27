@@ -232,6 +232,32 @@ export function computeProjectView(stores: {
       ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/env/dev/artifact`
       : ''
 
+  const linkDir = String(u.linkLocalDir || '.')
+  const linkMeta = String(u.linkLocalMetaDir || './metadata')
+  const linkFmt =
+    u.linkLocalFormat === 'json' || u.linkLocalFormat === 'yaml' ? u.linkLocalFormat : 'ts'
+  const linkCommandText = `partom link --org ${tenant || '<org>'} --workspace ${workspace || '<workspace>'} --project ${project || '<project>'} --dir ${linkDir} --metadata ${linkMeta} --format ${linkFmt}`
+  const linkConfigPreview = JSON.stringify(
+    {
+      version: 1,
+      org: { id: tenant || '<org>', catalogUrl: 'http://127.0.0.1:5173' },
+      workspace: { id: workspace || '<workspace>' },
+      user: { id: String(s.userId || 'local'), email: String(s.email || '') },
+      link: {
+        daemonPort: 5179,
+        projects: {
+          [project || '<project>']: {
+            projectId: project || '<project>',
+            dir: linkDir,
+            metadataDir: linkMeta
+          }
+        }
+      }
+    },
+    null,
+    2
+  )
+
   return {
     projectTitle,
     isReadOnlyDemo,
@@ -241,6 +267,13 @@ export function computeProjectView(stores: {
     activeTabId,
     devAppHref,
     hasDevApp: devAppHref !== '',
+    linkCommandText,
+    linkConfigPreview,
+    linkFormatOptions: [
+      { id: 'ts', label: 'config.ts' },
+      { id: 'json', label: 'config.json' },
+      { id: 'yaml', label: 'config.yaml' }
+    ],
     graph,
     nodeCount: graph.nodes.length,
     hasGraph: graph.nodes.length > 0,

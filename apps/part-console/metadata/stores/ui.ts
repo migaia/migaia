@@ -52,7 +52,11 @@ export const initialUi = {
   assetScope: 'workspace',
   assetDomain: 'theme-preset',
   assetKindFilter: 'all',
-  assetSearch: ''
+  assetSearch: '',
+  linkLocalOpen: false,
+  linkLocalDir: '.',
+  linkLocalMetaDir: './metadata',
+  linkLocalFormat: 'ts'
 }
 
 export default defineStore({ initial: 'initialUi', scope: 'app' })

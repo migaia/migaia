@@ -134,6 +134,15 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
     if (target !== '') navigateTo(`/t/${encodeURIComponent(target)}/settings`)
     return
   }
+  if (action === 'copy-text' && input.value) {
+    try {
+      await globalThis.navigator?.clipboard?.writeText(input.value)
+    } catch {
+      /* ignore clipboard permission errors in headless environments */
+    }
+    setF(session, 'statusMessage', tConsole(locale, 'project.linkCopied'))
+    return
+  }
   if (action === 'open-governance-domain' && input.value) {
     const scope = s.activeProject ? 'project' : s.activeWorkspace ? 'workspace' : 'org'
     setF(ui, 'assetScope', scope)
