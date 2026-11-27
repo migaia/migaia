@@ -292,6 +292,17 @@ function walkNode(
   for (const storeId of sectionStoresOf(node)) {
     addRef(project, edges, problems, where, key, 'store', storeId, 'provides', 'section-store')
   }
+  if (node.fragment !== undefined) {
+    edges.push({ from: key, to: `fragment:${node.fragment}`, type: 'uses-fragment' })
+    for (const slotName of Object.keys(node.slots ?? {})) {
+      edges.push({
+        from: key,
+        to: `slot:${node.fragment}#${slotName}`,
+        type: 'fills-slot',
+        label: slotName
+      })
+    }
+  }
   for (const h of node.hooks ?? []) {
     const resolvedHook = resolveHookUnit(project.units, h.use)
     addRef(
@@ -655,10 +666,21 @@ export function buildGraph(project: IProject): IGraph {
     }
     if (c.kind === 'resource') {
       for (const [op, fn] of Object.entries(c.operations)) {
-        if (!unit.exports.has(fn))
+        if (!unit.exports.has(fn)) {
           problems.push(
             `[${HostErrorCode.MATERIAL_MISSING}] ${hostErrorText.materialMissing(unit.path, `operation "${op}"`, fn)}`
           )
+        }
+        const opKey = `${fromKey}#${op}`
+        nodes.push({
+          key: opKey,
+          kind: 'resource-op',
+          id: `${unit.id}#${op}`,
+          path: unit.path,
+          material: fn,
+          origin: unit.origin
+        })
+        edges.push({ from: fromKey, to: opKey, type: 'has-operation', label: op })
       }
     }
 
@@ -673,6 +695,31 @@ export function buildGraph(project: IProject): IGraph {
     }
   }
 
+  /** Emit fragment and declared slot nodes from `project.fragments`. */
+  for (const frag of project.fragments?.values() ?? []) {
+    const fragKey = `fragment:${frag.id}`
+    nodes.push({
+      key: fragKey,
+      kind: 'fragment',
+      id: frag.id,
+      path: frag.path,
+      loc: { file: frag.path, line: 1, pointer: '/' },
+      origin: frag.origin,
+      ...(frag.source === undefined ? {} : { source: frag.source })
+    })
+    for (const slotName of Object.keys(frag.definition.slots ?? {})) {
+      const slotKey = `slot:${frag.id}#${slotName}`
+      nodes.push({
+        key: slotKey,
+        kind: 'slot',
+        id: `${frag.id}#${slotName}`,
+        path: frag.path,
+        origin: frag.origin
+      })
+      edges.push({ from: fragKey, to: slotKey, type: 'contains', label: slotName })
+    }
+  }
+
   /** Empty context scope set reused for top-level page roots. */
   const emptyScope: ReadonlySet<string> = new Set()
   for (const page of project.pages) {
@@ -682,6 +729,7 @@ export function buildGraph(project: IProject): IGraph {
       pointer: '/'
     }
     nodes.push({ key: `page:${page.id}`, kind: 'page', id: page.id, path: page.path, loc: pageLoc })
+    edges.push({ from: `page:${page.id}`, to: nodeKey(page.id, page.root.id), type: 'contains' })
     if (page.onMount !== undefined)
       addRef(
         project,

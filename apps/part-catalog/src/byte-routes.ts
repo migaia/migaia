@@ -393,6 +393,7 @@ export class ProjectBytes {
       treeBlobRead: (c) => this.#treeBlobRead(c),
       treePush: (c) => this.#treePush(c),
       projectMap: (c) => this.#projectMap(c),
+      projectMapNode: (c) => this.#projectMapNode(c),
       projectCopy: (c) => this.#projectCopy(c),
       buildsList: (c) => this.#buildsList(c),
       buildCreate: (c) => this.#buildCreate(c),
@@ -455,6 +456,21 @@ export class ProjectBytes {
     /** Cached or freshly built read-only relationship map with live delivery overlay. */
     const map = await this.#maps.readMap(this.#options.store.kv, ref)
     return jsonResponse(map)
+  }
+
+  /** `GET …/map/node?address=...`: returns full inspector details for one metadata node. */
+  async #projectMapNode(context: IByteContext): Promise<Response> {
+    /** Target project reference. */
+    const ref = refOf(context)
+    /** Project prefix. */
+    const prefix = prefixOf(ref)
+    await this.#assertProjectActive(this.#options.store.kv, prefix)
+    /** Requested canonical node address from query string. */
+    const address = new URL(context.request.url).searchParams.get('address')?.trim() ?? ''
+    if (address.length === 0) throw inputIssue('address', 'address query parameter is required')
+    /** Per-node inspector payload. */
+    const detail = await this.#maps.readNode(this.#options.store.kv, ref, address)
+    return jsonResponse(detail)
   }
 
   /** `GET …/tree/blobs/:hash`: reads one content-addressed blob from the project tree. */

@@ -163,7 +163,29 @@ export const HostErrorCode = {
   /** A message catalog key is missing from a required locale (`zh` or `en`). */
   MESSAGE_KEY_MISSING: 'MESSAGE_KEY_MISSING',
   /** A message catalog key is declared in `messages/` but never referenced in the project. */
-  MESSAGE_KEY_UNUSED: 'MESSAGE_KEY_UNUSED'
+  MESSAGE_KEY_UNUSED: 'MESSAGE_KEY_UNUSED',
+  /**
+   * An app part renders more than one library/external component in JSX (composition belongs in
+   * page JSON or fragments).
+   */
+  APP_PART_COMPOSES: 'APP_PART_COMPOSES',
+  /**
+   * An app part calls `useState`, `useReducer`, `useEffect`, or `useLayoutEffect` (state/effects
+   * belong in stores, derives, and effects).
+   */
+  APP_PART_STATE: 'APP_PART_STATE',
+  /** An app part exceeds 60 code lines or 12 JSX elements. */
+  APP_PART_TOO_LARGE: 'APP_PART_TOO_LARGE',
+  /**
+   * A file in `helpers/` or `hooks/` contains JSX or a helper exceeds 80 code lines (helpers must
+   * be pure data functions).
+   */
+  APP_HELPER_UI: 'APP_HELPER_UI',
+  /**
+   * An app part calls a message function (e.g. `tConsole`) or renders literal user-facing text
+   * instead of receiving text via `$t`-bound props.
+   */
+  APP_PART_TEXT: 'APP_PART_TEXT'
 } as const
 
 /** Union of all host toolchain error code strings. */

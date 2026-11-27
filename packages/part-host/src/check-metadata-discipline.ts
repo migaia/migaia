@@ -1,19 +1,23 @@
 /**
  * Metadata-first discipline checker (`@migaia/part-host`):
  *
- * Enforces the seven mechanical checks that keep apps composed in metadata from fine-grained,
- * i18n-clean, network-free parts:
+ * Enforces the mechanical rules that keep apps composed in metadata from fine-grained, i18n-clean,
+ * network-free parts:
  *
- * - `PART_TOO_LARGE`: project/app part TSX file exceeding 150 code lines;
- * - `PART_LITERAL_TEXT`: literal user-facing JSX text or string in a project part, or literal
- *   user-facing string prop in a page JSON instead of `$t` / bound props;
+ * - `APP_PART_COMPOSES`: app part may render only intrinsic DOM elements + at most 1 library
+ *   component in JSX;
+ * - `APP_PART_STATE`: `useState`, `useReducer`, `useEffect`, `useLayoutEffect` forbidden in app
+ *   parts;
+ * - `APP_PART_TOO_LARGE`: app part exceeding 60 code lines OR 12 JSX elements;
+ * - `APP_HELPER_UI`: any JSX in `helpers/` or `hooks/`, or any helper exceeding 80 code lines;
+ * - `APP_PART_TEXT`: app part calling a message function (`tConsole`, `t`, etc.) or rendering literal
+ *   user-facing text, or page JSON with literal user-facing string props;
+ * - `PAGE_TOO_COARSE`: route page whose JSON tree collapses (even through layout/shell wrappers) to a
+ *   single coarse app part, or references an oversized app part;
  * - `PART_FETCHES`: `fetch`, `httpRequest`, or direct resource call inside a part;
- * - `PAGE_TOO_COARSE`: page JSON tree that is a single non-library part (or shell + 1 hand-written
- *   app view blob), or references an app part exceeding the 150-line ceiling;
- * - `APP_HANDWRITTEN_UI`: TSX or CSS under `<appRoot>/src` outside declared bootstrap files, or
- *   inline GLSL inside app parts;
- * - `MESSAGE_KEY_MISSING`: message key missing from `zh` or `en`;
- * - `MESSAGE_KEY_UNUSED`: message key declared in `messages/` never referenced in the project.
+ * - `APP_HANDWRITTEN_UI`: TSX/CSS under `<appRoot>/src` outside declared bootstrap files, or inline
+ *   GLSL inside app parts;
+ * - `MESSAGE_KEY_MISSING` / `MESSAGE_KEY_UNUSED`: balanced `zh`/`en` catalogs with zero dead keys.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
@@ -24,20 +28,37 @@ import { HostErrorCode } from './error-code.ts'
 import { resolvePartId, type IPage, type IPageNode, type IProject, type IUnit } from './scan.ts'
 import { hostErrorText } from './text.ts'
 
-/** Maximum non-blank, non-comment code lines allowed for a single project/app part file. */
-export const MAX_PART_CODE_LINES = 150
+/** Maximum non-blank, non-comment code lines allowed for a single app part file. */
+export const MAX_PART_CODE_LINES = 60
+
+/** Maximum JSX opening elements allowed inside a single app part file. */
+export const MAX_PART_JSX_ELEMENTS = 12
+
+/** Maximum non-blank, non-comment code lines allowed for a pure data helper file. */
+export const MAX_HELPER_CODE_LINES = 80
 
 /** Options controlling `checkMetadataDiscipline`. */
 export type IMetadataDisciplineOptions = {
   /**
-   * When `true`, enforces all 7 checks as errors (`PART_TOO_LARGE`, `PART_LITERAL_TEXT`,
-   * `PART_FETCHES`, `PAGE_TOO_COARSE`, `APP_HANDWRITTEN_UI`, `MESSAGE_KEY_MISSING`,
-   * `MESSAGE_KEY_UNUSED`). When `false`, only `PART_FETCHES` and `MESSAGE_KEY_MISSING` run.
+   * When `true`, enforces all strict metadata-first checks as errors. When `false`, only
+   * `PART_FETCHES` and `MESSAGE_KEY_MISSING` run.
    */
   readonly strict?: boolean
   /** Optional app root directory containing `src/` for `APP_HANDWRITTEN_UI` checks. */
   readonly appRoot?: string
 }
+
+/** React state/effect hooks forbidden inside app parts (`APP_PART_STATE`). */
+const FORBIDDEN_PART_HOOKS: ReadonlySet<string> = new Set([
+  'useState',
+  'useReducer',
+  'useEffect',
+  'useLayoutEffect'
+])
+
+/** Message-lookup function names forbidden inside app parts (`APP_PART_TEXT`). */
+const MESSAGE_FN_PATTERN =
+  /^(?:t|tConsole|tStudio|resolveCatalogMessage|formatMessage|localizeCatalogError)$/
 
 /** JSX attribute names whose literal string values are user-facing copy (must use `$t` / props). */
 const USER_FACING_ATTRS: ReadonlySet<string> = new Set([
@@ -93,8 +114,11 @@ const ALLOWED_BOOTSTRAP_SRC: ReadonlySet<string> = new Set([
   'server.ts'
 ])
 
-/** Pure punctuation / whitespace / icon-separator strings exempted from `PART_LITERAL_TEXT`. */
+/** Pure punctuation / whitespace / icon-separator strings exempted from `APP_PART_TEXT`. */
 const NON_TEXT_ONLY = /^[\s\d.,:;!?/\\|·•›‹—–\-+*=()[\]{}<>#@%&~^`'"]+$/
+
+/** Pattern extracting `.propName` member accesses from source files in a single O(n) pass. */
+const MEMBER_PROP_PATTERN = /\.([A-Za-z_$][A-Za-z0-9_$]*)\b/g
 
 /** True when `raw` looks like user-visible human text (contains letters or CJK characters). */
 function isUserFacingLiteral(raw: string): boolean {
@@ -122,6 +146,37 @@ function walkAst(node: unknown, visit: (n: Record<string, unknown>) => void): vo
 /** Returns true when `unit` is a project-local part (not from a plugin or external library). */
 function isProjectPart(unit: IUnit): boolean {
   return unit.kind === 'part' && unit.origin === 'project'
+}
+
+/** Extracts the component name of a JSXOpeningElement when it is a non-intrinsic component. */
+function jsxComponentName(opening: Record<string, unknown>): string | undefined {
+  const name = opening.name as Record<string, unknown> | undefined
+  if (name === undefined) return undefined
+  if (name.type === 'JSXIdentifier' && typeof name.name === 'string') {
+    const raw = name.name
+    if (raw === 'Fragment') return undefined
+    return /^[A-Z]/.test(raw) ? raw : undefined
+  }
+  if (name.type === 'JSXMemberExpression') {
+    const obj = name.object as Record<string, unknown> | undefined
+    const prop = name.property as Record<string, unknown> | undefined
+    const objName = obj?.type === 'JSXIdentifier' ? String(obj.name) : ''
+    const propName = prop?.type === 'JSXIdentifier' ? String(prop.name) : ''
+    if (objName === 'React' && propName === 'Fragment') return undefined
+    return `${objName}.${propName}`
+  }
+  return undefined
+}
+
+/** Extracts callee name for `fn(...)` or `obj.fn(...)` calls. */
+function callIdentifierName(callee: Record<string, unknown> | undefined): string | undefined {
+  if (callee === undefined) return undefined
+  if (callee.type === 'Identifier' && typeof callee.name === 'string') return callee.name
+  if (callee.type === 'MemberExpression') {
+    const prop = callee.property as Record<string, unknown> | undefined
+    if (prop?.type === 'Identifier' && typeof prop.name === 'string') return prop.name
+  }
+  return undefined
 }
 
 /** Checks a single project part AST for `PART_FETCHES` (`fetch`, `httpRequest`, resource calls). */
@@ -176,21 +231,50 @@ function checkPartFetchesAst(unit: IUnit, program: unknown, findings: IFinding[]
   })
 }
 
-/** Checks a single project part AST for `PART_LITERAL_TEXT` in JSX text and user-facing props. */
-function checkPartLiteralTextAst(unit: IUnit, program: unknown, findings: IFinding[]): void {
-  /** Guard emitting at most one representative finding per part to avoid noisy floods. */
-  let reported = false
+/** Metrics gathered in one O(N) AST walk over an app part for strict discipline checks. */
+type IAppPartAstMetrics = {
+  jsxCount: number
+  readonly components: Set<string>
+  firstHook?: string
+  firstTextSample?: string
+}
+
+/** Collects JSX count, composed components, hooks, and text ownership in one O(N) AST pass. */
+function analyzeAppPartAst(unit: IUnit, program: unknown): IAppPartAstMetrics {
+  /** Exported component name of this part (exempt from composition count if self-recursive). */
+  const selfComponent = unit.config.kind === 'part' ? unit.config.component : undefined
+  /** Accumulated AST metrics. */
+  const metrics: IAppPartAstMetrics = {
+    jsxCount: 0,
+    components: new Set<string>()
+  }
   walkAst(program, (n) => {
-    if (reported) return
+    if (n.type === 'JSXOpeningElement') {
+      metrics.jsxCount += 1
+      const comp = jsxComponentName(n)
+      if (comp !== undefined && comp !== selfComponent) {
+        metrics.components.add(comp)
+      }
+      return
+    }
+    if (n.type === 'CallExpression') {
+      const callee = n.callee as Record<string, unknown> | undefined
+      const name = callIdentifierName(callee)
+      if (name !== undefined && FORBIDDEN_PART_HOOKS.has(name) && metrics.firstHook === undefined) {
+        metrics.firstHook = name
+      }
+      if (
+        name !== undefined &&
+        MESSAGE_FN_PATTERN.test(name) &&
+        metrics.firstTextSample === undefined
+      ) {
+        metrics.firstTextSample = `${name}(...)`
+      }
+      return
+    }
+    if (metrics.firstTextSample !== undefined) return
     if (n.type === 'JSXText' && typeof n.value === 'string' && isUserFacingLiteral(n.value)) {
-      reported = true
-      findings.push({
-        level: 'error',
-        path: unit.path,
-        code: HostErrorCode.PART_LITERAL_TEXT,
-        address: `part:${unit.id}`,
-        message: `[${HostErrorCode.PART_LITERAL_TEXT}] ${hostErrorText.partLiteralText(`part "${unit.id}"`, n.value.trim().slice(0, 40))}`
-      })
+      metrics.firstTextSample = n.value.trim().slice(0, 40)
       return
     }
     if (n.type === 'JSXAttribute') {
@@ -203,14 +287,7 @@ function checkPartLiteralTextAst(unit: IUnit, program: unknown, findings: IFindi
         typeof valNode.value === 'string' &&
         isUserFacingLiteral(valNode.value)
       ) {
-        reported = true
-        findings.push({
-          level: 'error',
-          path: unit.path,
-          code: HostErrorCode.PART_LITERAL_TEXT,
-          address: `part:${unit.id}`,
-          message: `[${HostErrorCode.PART_LITERAL_TEXT}] ${hostErrorText.partLiteralText(`part "${unit.id}" attr "${attrName}"`, valNode.value.trim().slice(0, 40))}`
-        })
+        metrics.firstTextSample = valNode.value.trim().slice(0, 40)
       }
       return
     }
@@ -221,14 +298,7 @@ function checkPartLiteralTextAst(unit: IUnit, program: unknown, findings: IFindi
         typeof expr.value === 'string' &&
         isUserFacingLiteral(expr.value)
       ) {
-        reported = true
-        findings.push({
-          level: 'error',
-          path: unit.path,
-          code: HostErrorCode.PART_LITERAL_TEXT,
-          address: `part:${unit.id}`,
-          message: `[${HostErrorCode.PART_LITERAL_TEXT}] ${hostErrorText.partLiteralText(`part "${unit.id}"`, expr.value.trim().slice(0, 40))}`
-        })
+        metrics.firstTextSample = expr.value.trim().slice(0, 40)
       } else if (expr?.type === 'ConditionalExpression') {
         const cons = expr.consequent as Record<string, unknown> | undefined
         const alt = expr.alternate as Record<string, unknown> | undefined
@@ -242,41 +312,52 @@ function checkPartLiteralTextAst(unit: IUnit, program: unknown, findings: IFindi
                 isUserFacingLiteral(alt.value)
               ? alt.value
               : undefined
-        if (sample !== undefined) {
-          reported = true
-          findings.push({
-            level: 'error',
-            path: unit.path,
-            code: HostErrorCode.PART_LITERAL_TEXT,
-            address: `part:${unit.id}`,
-            message: `[${HostErrorCode.PART_LITERAL_TEXT}] ${hostErrorText.partLiteralText(`part "${unit.id}"`, sample.trim().slice(0, 40))}`
-          })
-        }
+        if (sample !== undefined) metrics.firstTextSample = sample.trim().slice(0, 40)
       }
     }
   })
+  return metrics
 }
 
-/** Counts total nodes and collects referenced project-local part ids in a page subtree. */
+/** Collects project-local part ids and non-wrapper leaf counts across a page subtree. */
 function inspectPageSubtree(
   project: IProject,
   node: IPageNode,
-  stats: { count: number; projectParts: Set<string>; hasFragment: boolean }
+  stats: {
+    totalNodes: number
+    leafNodes: number
+    projectParts: Set<string>
+    hasFragment: boolean
+  }
 ): void {
-  stats.count += 1
+  stats.totalNodes += 1
   if (node.fragment !== undefined) stats.hasFragment = true
+  const children = node.children ?? []
+  if (children.length === 0) stats.leafNodes += 1
   if (typeof node.part === 'string' && node.part.length > 0) {
     const resolved = resolvePartId(project, node.part)
     if (resolved.status === 'found' && isProjectPart(resolved.unit)) {
       stats.projectParts.add(resolved.unit.id)
     }
   }
-  for (const child of node.children ?? []) {
+  for (const child of children) {
     inspectPageSubtree(project, child, stats)
   }
 }
 
-/** Checks a page node subtree for literal user-facing string props (`PART_LITERAL_TEXT`). */
+/**
+ * Unwraps single-child wrapper chains (`shadcn:stack` -> `shell` -> `single-view`) to detect
+ * gaming.
+ */
+function unwrapSingleChildChain(node: IPageNode): IPageNode {
+  let cur = node
+  while (cur.fragment === undefined && Array.isArray(cur.children) && cur.children.length === 1) {
+    cur = cur.children[0] as IPageNode
+  }
+  return cur
+}
+
+/** Checks a page node subtree for literal user-facing string props (`APP_PART_TEXT`). */
 function checkPageLiteralProps(page: IPage, node: IPageNode, findings: IFinding[]): void {
   for (const [prop, val] of Object.entries(node.props ?? {})) {
     if (!USER_FACING_PAGE_PROPS.has(prop)) continue
@@ -284,9 +365,9 @@ function checkPageLiteralProps(page: IPage, node: IPageNode, findings: IFinding[
       findings.push({
         level: 'error',
         path: page.path,
-        code: HostErrorCode.PART_LITERAL_TEXT,
+        code: HostErrorCode.APP_PART_TEXT,
         address: `node:${page.id}/${node.id}`,
-        message: `[${HostErrorCode.PART_LITERAL_TEXT}] ${hostErrorText.partLiteralText(`page "${page.id}" node "${node.id}" prop "${prop}"`, val.trim().slice(0, 40))}`
+        message: `[${HostErrorCode.APP_PART_TEXT}] ${hostErrorText.appPartText(`page "${page.id}" node "${node.id}" prop "${prop}"`, val.trim().slice(0, 40))}`
       })
     }
   }
@@ -295,37 +376,105 @@ function checkPageLiteralProps(page: IPage, node: IPageNode, findings: IFinding[
   }
 }
 
-/** Checks a single page JSON for `PAGE_TOO_COARSE`. */
+/** Checks a single page JSON for `PAGE_TOO_COARSE` (including wrapper-chain unwrapping). */
 function checkPageCoarseness(
   project: IProject,
   page: IPage,
-  partLineCounts: ReadonlyMap<string, number>,
+  partStats: ReadonlyMap<string, { readonly lines: number; readonly jsxCount: number }>,
   findings: IFinding[]
 ): void {
   /** Collected node and project-part statistics for `page`. */
-  const stats = { count: 0, projectParts: new Set<string>(), hasFragment: false }
-  inspectPageSubtree(project, page.root, stats)
-  if (!stats.hasFragment && stats.count <= 2 && stats.projectParts.size > 0) {
-    findings.push({
-      level: 'error',
-      path: page.path,
-      code: HostErrorCode.PAGE_TOO_COARSE,
-      address: `page:${page.id}`,
-      message: `[${HostErrorCode.PAGE_TOO_COARSE}] ${hostErrorText.pageTooCoarse(page.id, `${stats.count} node(s) delegating to project part(s): ${[...stats.projectParts].join(', ')}`)}`
-    })
-    return
+  const stats = {
+    totalNodes: 0,
+    leafNodes: 0,
+    projectParts: new Set<string>(),
+    hasFragment: false
   }
-  for (const partId of stats.projectParts) {
-    const lines = partLineCounts.get(partId) ?? 0
-    if (lines > MAX_PART_CODE_LINES) {
+  inspectPageSubtree(project, page.root, stats)
+  /** Unwrapped effective leaf when the entire page is a linear single-child wrapper chain. */
+  const unwrapped = unwrapSingleChildChain(page.root)
+  if (!stats.hasFragment && stats.leafNodes === 1 && stats.projectParts.size > 0) {
+    const resolvedLeaf =
+      typeof unwrapped.part === 'string' ? resolvePartId(project, unwrapped.part) : undefined
+    if (resolvedLeaf?.status === 'found' && isProjectPart(resolvedLeaf.unit)) {
       findings.push({
         level: 'error',
         path: page.path,
         code: HostErrorCode.PAGE_TOO_COARSE,
         address: `page:${page.id}`,
-        message: `[${HostErrorCode.PAGE_TOO_COARSE}] ${hostErrorText.pageTooCoarse(page.id, `references oversized app part "${partId}" (${lines} lines > ${MAX_PART_CODE_LINES})`)}`
+        message: `[${HostErrorCode.PAGE_TOO_COARSE}] ${hostErrorText.pageTooCoarse(page.id, `collapses through ${stats.totalNodes} wrapper node(s) to single app part "${resolvedLeaf.unit.id}"`)}`
       })
       return
+    }
+  }
+  for (const partId of stats.projectParts) {
+    const m = partStats.get(partId)
+    if (m !== undefined && (m.lines > MAX_PART_CODE_LINES || m.jsxCount > MAX_PART_JSX_ELEMENTS)) {
+      findings.push({
+        level: 'error',
+        path: page.path,
+        code: HostErrorCode.PAGE_TOO_COARSE,
+        address: `page:${page.id}`,
+        message: `[${HostErrorCode.PAGE_TOO_COARSE}] ${hostErrorText.pageTooCoarse(page.id, `references oversized app part "${partId}" (${m.lines} lines, ${m.jsxCount} JSX)`)}`
+      })
+      return
+    }
+  }
+}
+
+/** Recursively checks `helpers/` and `hooks/` directories for `APP_HELPER_UI`. */
+function scanHelpersAndHooksDir(
+  projectRoot: string,
+  dirPath: string,
+  enforceLineCap: boolean,
+  findings: IFinding[]
+): void {
+  if (!existsSync(dirPath) || !statSync(dirPath).isDirectory()) return
+  for (const entry of readdirSync(dirPath, { withFileTypes: true })) {
+    const full = join(dirPath, entry.name)
+    if (entry.isDirectory()) {
+      scanHelpersAndHooksDir(projectRoot, full, enforceLineCap, findings)
+      continue
+    }
+    if (!entry.isFile()) continue
+    if (!entry.name.endsWith('.ts') && !entry.name.endsWith('.tsx')) continue
+    /** Path relative to project root. */
+    const rel = relative(projectRoot, full).replaceAll('\\', '/')
+    /** Raw source content. */
+    const source = readFileSync(full, 'utf8')
+    if (entry.name.endsWith('.tsx')) {
+      findings.push({
+        level: 'error',
+        path: rel,
+        code: HostErrorCode.APP_HELPER_UI,
+        message: `[${HostErrorCode.APP_HELPER_UI}] ${hostErrorText.appHelperUi(rel, 'JSX file forbidden in helpers/ or hooks/; move UI to fine-grained parts or fragments')}`
+      })
+      continue
+    }
+    const parsed = parseSync(full, source)
+    let hasJsx = false
+    walkAst(parsed.program, (n) => {
+      if (n.type === 'JSXElement' || n.type === 'JSXFragment') hasJsx = true
+    })
+    if (hasJsx) {
+      findings.push({
+        level: 'error',
+        path: rel,
+        code: HostErrorCode.APP_HELPER_UI,
+        message: `[${HostErrorCode.APP_HELPER_UI}] ${hostErrorText.appHelperUi(rel, 'JSX syntax forbidden in helpers/ or hooks/')}`
+      })
+      continue
+    }
+    if (enforceLineCap) {
+      const lines = countCodeLines(source)
+      if (lines > MAX_HELPER_CODE_LINES) {
+        findings.push({
+          level: 'error',
+          path: rel,
+          code: HostErrorCode.APP_HELPER_UI,
+          message: `[${HostErrorCode.APP_HELPER_UI}] ${hostErrorText.appHelperUi(rel, `helper has ${lines} code lines (max ${MAX_HELPER_CODE_LINES})`)}`
+        })
+      }
     }
   }
 }
@@ -378,9 +527,6 @@ function collectJsonMessageKeys(value: unknown, out: Set<string>): void {
     collectJsonMessageKeys(child, out)
   }
 }
-
-/** Pattern extracting `.propName` member accesses from source files in a single O(n) pass. */
-const MEMBER_PROP_PATTERN = /\.([A-Za-z_$][A-Za-z0-9_$]*)\b/g
 
 /** Collects all message keys referenced across pages, fragments, and project source files. */
 function collectReferencedMessageKeys(
@@ -549,18 +695,19 @@ function checkMessageCatalogs(project: IProject, strict: boolean, findings: IFin
  * Runs the mechanical metadata-discipline checks on `project` and appends findings.
  *
  * `PART_FETCHES` and `MESSAGE_KEY_MISSING` always run. When `options.strict` is `true` (or
- * `project.config.strictMetadata === true`), `PART_TOO_LARGE`, `PART_LITERAL_TEXT`,
- * `PAGE_TOO_COARSE`, `APP_HANDWRITTEN_UI`, and `MESSAGE_KEY_UNUSED` also run as errors.
+ * `project.config.strictMetadata === true`), all strict checks (`APP_PART_COMPOSES`,
+ * `APP_PART_STATE`, `APP_PART_TOO_LARGE`, `APP_HELPER_UI`, `APP_PART_TEXT`, `PAGE_TOO_COARSE`,
+ * `APP_HANDWRITTEN_UI`, `MESSAGE_KEY_UNUSED`) run as errors with exact non-negotiable thresholds.
  */
 export function checkMetadataDiscipline(
   project: IProject,
   findings: IFinding[],
   options?: IMetadataDisciplineOptions
 ): void {
-  /** Whether strict metadata-first enforcement is enabled. */
-  const strict = options?.strict === true || project.config.strictMetadata === true
-  /** Code line counts per project-local part id. */
-  const partLineCounts = new Map<string, number>()
+  /** Whether strict metadata-first enforcement is enabled (explicit `--strict` or `strict: true`). */
+  const strict = options?.strict === true
+  /** Per-part code line and JSX element counts. */
+  const partStats = new Map<string, { readonly lines: number; readonly jsxCount: number }>()
 
   for (const unit of project.units.values()) {
     if (!isProjectPart(unit)) continue
@@ -569,18 +716,52 @@ export function checkMetadataDiscipline(
     const source = readFileSync(unit.file, 'utf8')
     /** Non-blank, non-comment code line count. */
     const lines = countCodeLines(source)
-    partLineCounts.set(unit.id, lines)
+    /** Parsed AST for fetch, composition, hook, JSX count, and text checks. */
+    const parsed = parseSync(unit.file, source)
+    checkPartFetchesAst(unit, parsed.program, findings)
 
-    if (strict && lines > MAX_PART_CODE_LINES) {
+    if (!strict) continue
+
+    const metrics = analyzeAppPartAst(unit, parsed.program)
+    partStats.set(unit.id, { lines, jsxCount: metrics.jsxCount })
+
+    if (lines > MAX_PART_CODE_LINES || metrics.jsxCount > MAX_PART_JSX_ELEMENTS) {
       findings.push({
         level: 'error',
         path: unit.path,
-        code: HostErrorCode.PART_TOO_LARGE,
+        code: HostErrorCode.APP_PART_TOO_LARGE,
         address: `part:${unit.id}`,
-        message: `[${HostErrorCode.PART_TOO_LARGE}] ${hostErrorText.partTooLarge(unit.id, lines, MAX_PART_CODE_LINES)}`
+        message: `[${HostErrorCode.APP_PART_TOO_LARGE}] ${hostErrorText.appPartTooLarge(unit.id, lines, metrics.jsxCount)}`
       })
     }
-    if (strict && INLINE_GLSL_PATTERN.test(source)) {
+    if (metrics.components.size > 1) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        code: HostErrorCode.APP_PART_COMPOSES,
+        address: `part:${unit.id}`,
+        message: `[${HostErrorCode.APP_PART_COMPOSES}] ${hostErrorText.appPartComposes(unit.id, [...metrics.components])}`
+      })
+    }
+    if (metrics.firstHook !== undefined) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        code: HostErrorCode.APP_PART_STATE,
+        address: `part:${unit.id}`,
+        message: `[${HostErrorCode.APP_PART_STATE}] ${hostErrorText.appPartState(unit.id, metrics.firstHook)}`
+      })
+    }
+    if (metrics.firstTextSample !== undefined) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        code: HostErrorCode.APP_PART_TEXT,
+        address: `part:${unit.id}`,
+        message: `[${HostErrorCode.APP_PART_TEXT}] ${hostErrorText.appPartText(`part "${unit.id}"`, metrics.firstTextSample)}`
+      })
+    }
+    if (INLINE_GLSL_PATTERN.test(source)) {
       findings.push({
         level: 'error',
         path: unit.path,
@@ -589,18 +770,14 @@ export function checkMetadataDiscipline(
         message: `[${HostErrorCode.APP_HANDWRITTEN_UI}] ${hostErrorText.appHandwrittenUi(unit.path, 'inline GLSL shader in app part; use @migaia/part-plugin-graphics material parts')}`
       })
     }
-
-    /** Parsed AST for `PART_FETCHES` and `PART_LITERAL_TEXT`. */
-    const parsed = parseSync(unit.file, source)
-    checkPartFetchesAst(unit, parsed.program, findings)
-    if (strict) {
-      checkPartLiteralTextAst(unit, parsed.program, findings)
-    }
   }
 
   if (strict) {
+    scanHelpersAndHooksDir(project.root, join(project.root, 'helpers'), true, findings)
+    scanHelpersAndHooksDir(project.root, join(project.root, 'hooks'), false, findings)
+
     for (const page of project.pages) {
-      checkPageCoarseness(project, page, partLineCounts, findings)
+      checkPageCoarseness(project, page, partStats, findings)
       checkPageLiteralProps(page, page.root, findings)
     }
 

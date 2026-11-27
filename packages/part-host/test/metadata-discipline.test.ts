@@ -1,6 +1,8 @@
 /**
- * Unit tests for the metadata-first discipline checks in `@migaia/part-host`: `PART_TOO_LARGE`,
- * `PART_LITERAL_TEXT`, `PART_FETCHES`, `PAGE_TOO_COARSE`, `APP_HANDWRITTEN_UI`,
+ * Unit tests for the strict metadata-first discipline checks in `@migaia/part-host`:
+ * `APP_PART_COMPOSES`, `APP_PART_STATE`, `APP_PART_TOO_LARGE` (exact boundaries: 60 lines / 12
+ * JSX), `APP_HELPER_UI` (JSX in helpers/hooks & > 80 lines), `APP_PART_TEXT` (message fn & literal
+ * text), `PAGE_TOO_COARSE` (including wrapper-chain gaming), `PART_FETCHES`, `APP_HANDWRITTEN_UI`,
  * `MESSAGE_KEY_MISSING`, and `MESSAGE_KEY_UNUSED`.
  */
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -29,32 +31,43 @@ function makeFixture(files: Readonly<Record<string, string>>): string {
   return root
 }
 
-/** Generates a valid TSX part file with `bodyLines` non-blank code lines. */
-function makeLargePartSource(bodyLines: number): string {
-  const lines = [
+/** Generates a valid TSX part file with exact non-blank code line count `targetCodeLines`. */
+function makePartWithCodeLines(name: string, targetCodeLines: number): string {
+  const header = [
     "import { definePart } from '@migaia/part-host'",
-    "export default definePart({ component: 'HugePart', props: { label: 'string' }, events: [] })",
-    'export function HugePart(props: { label?: string }) {',
+    `export default definePart({ component: '${name}', props: { label: 'string' }, events: [] })`,
+    `export function ${name}(props: { label?: string }) {`,
     '  let total = 0'
   ]
-  for (let i = 0; i < bodyLines; i += 1) {
-    lines.push(`  total += ${i}`)
-  }
-  lines.push('  return <div data-total={total}>{props.label}</div>', '}')
-  return lines.join('\n')
+  const footer = ['  return <div data-total={total}>{props.label}</div>', '}']
+  const fillerCount = Math.max(0, targetCodeLines - (header.length + footer.length))
+  const filler: string[] = []
+  for (let i = 0; i < fillerCount; i += 1) filler.push(`  total += ${i}`)
+  return [...header, ...filler, ...footer].join('\n')
 }
 
-describe('metadata-first discipline checks', () => {
-  it('flags all 7 violation codes on violating fixtures', async () => {
-    /**
-     * App root with `metadata/` project and hand-written `src/client/console.css` +
-     * `src/Extra.tsx`.
-     */
+/** Generates a helper `.ts` file with exact non-blank code line count `targetCodeLines`. */
+function makeHelperWithCodeLines(targetCodeLines: number): string {
+  const header = [
+    "import { defineHelper } from '@migaia/part-host'",
+    'export default defineHelper({})',
+    'export function compute(seed: number): number {',
+    '  let acc = seed'
+  ]
+  const footer = ['  return acc', '}']
+  const fillerCount = Math.max(0, targetCodeLines - (header.length + footer.length))
+  const filler: string[] = []
+  for (let i = 0; i < fillerCount; i += 1) filler.push(`  acc += ${i}`)
+  return [...header, ...filler, ...footer].join('\n')
+}
+
+describe('strict metadata-first discipline checks', () => {
+  it('flags exact boundaries for all 6 strict codes plus fetch, handwritten UI, and i18n', async () => {
+    /** App root exercising every violation at exact boundary thresholds. */
     const appRoot = makeFixture({
       'src/client/main.tsx': 'export const boot = true\n',
       'src/server.ts': 'export const srv = true\n',
       'src/client/console.css': '.custom { color: red; }\n',
-      'src/ExtraView.tsx': 'export function ExtraView() { return <div /> }\n',
       'metadata/part.project.json': JSON.stringify({ org: 'acme', project: 'bad-app' }),
       'metadata/part.config.ts': 'export default { strictMetadata: true }\n',
       'metadata/messages/app.ts': [
@@ -65,23 +78,67 @@ describe('metadata-first discipline checks', () => {
         "  en: { 'app.title': 'Title', 'app.unused': 'Unused' }",
         '} as const'
       ].join('\n'),
-      'metadata/parts/huge-view/index.tsx': makeLargePartSource(155),
+      // 61 code lines -> APP_PART_TOO_LARGE
+      'metadata/parts/over-lines/index.tsx': makePartWithCodeLines('OverLines', 61),
+      // 13 JSX elements -> APP_PART_TOO_LARGE
+      'metadata/parts/over-jsx/index.tsx': [
+        "import { definePart } from '@migaia/part-host'",
+        "export default definePart({ component: 'OverJsx', props: {}, events: [] })",
+        'export function OverJsx() {',
+        '  return <div><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div>',
+        '}'
+      ].join('\n'),
+      // 2 library components + useState + tConsole + fetch + inline GLSL
       'metadata/parts/bad-widget/index.tsx': [
+        "import { useState } from 'react'",
         "import { definePart } from '@migaia/part-host'",
         "export default definePart({ component: 'BadWidget', props: {}, events: [] })",
         'const frag = "precision mediump float; void main() { gl_FragColor = vec4(1.0); }"',
+        'declare function tConsole(k: string): string',
+        'declare const Card: (p: { children?: unknown }) => unknown',
+        'declare const Button: (p: { children?: unknown }) => unknown',
         'export function BadWidget() {',
+        '  const [x] = useState(0)',
         '  void fetch("/api/items")',
-        '  return <button title="Click me" data-shader={frag}>Save Changes</button>',
+        '  return <Card data-x={x} data-f={frag}><Button>{tConsole("app.title")}</Button></Card>',
         '}'
       ].join('\n'),
+      // Wrapper shell part used to test wrapper-node gaming for PAGE_TOO_COARSE
+      'metadata/parts/shell-wrap/index.tsx': [
+        "import { definePart } from '@migaia/part-host'",
+        "export default definePart({ component: 'ShellWrap', props: {}, events: [], container: true })",
+        'export function ShellWrap(props: { children?: unknown }) {',
+        '  return <main>{props.children}</main>',
+        '}'
+      ].join('\n'),
+      // JSX in helpers/ -> APP_HELPER_UI
+      'metadata/helpers/bad-jsx.tsx': [
+        "import { defineHelper } from '@migaia/part-host'",
+        'export default defineHelper({})',
+        'export function BadHelper() { return <div /> }'
+      ].join('\n'),
+      // 81 code lines in helpers/ -> APP_HELPER_UI
+      'metadata/helpers/long-helper.ts': makeHelperWithCodeLines(81),
+      // Page wrapped through 2 single-child containers down to 1 app part -> PAGE_TOO_COARSE
       'metadata/pages/home.json': JSON.stringify({
         id: 'home',
         route: '/',
         root: {
-          id: 'home-root',
-          part: 'huge-view',
-          props: { label: 'Hardcoded Heading' }
+          id: 'w1',
+          part: 'shell-wrap',
+          children: [
+            {
+              id: 'w2',
+              part: 'shell-wrap',
+              children: [
+                {
+                  id: 'view-blob',
+                  part: 'over-lines',
+                  props: { label: 'Hardcoded Heading' }
+                }
+              ]
+            }
+          ]
         }
       })
     })
@@ -93,28 +150,34 @@ describe('metadata-first discipline checks', () => {
     /** Set of emitted error codes. */
     const codes = new Set(findings.map((f) => f.code))
 
-    expect(codes.has(HostErrorCode.PART_TOO_LARGE)).toBe(true)
-    expect(codes.has(HostErrorCode.PART_LITERAL_TEXT)).toBe(true)
-    expect(codes.has(HostErrorCode.PART_FETCHES)).toBe(true)
+    expect(codes.has(HostErrorCode.APP_PART_COMPOSES)).toBe(true)
+    expect(codes.has(HostErrorCode.APP_PART_STATE)).toBe(true)
+    expect(codes.has(HostErrorCode.APP_PART_TOO_LARGE)).toBe(true)
+    expect(codes.has(HostErrorCode.APP_HELPER_UI)).toBe(true)
+    expect(codes.has(HostErrorCode.APP_PART_TEXT)).toBe(true)
     expect(codes.has(HostErrorCode.PAGE_TOO_COARSE)).toBe(true)
+    expect(codes.has(HostErrorCode.PART_FETCHES)).toBe(true)
     expect(codes.has(HostErrorCode.APP_HANDWRITTEN_UI)).toBe(true)
     expect(codes.has(HostErrorCode.MESSAGE_KEY_MISSING)).toBe(true)
     expect(codes.has(HostErrorCode.MESSAGE_KEY_UNUSED)).toBe(true)
 
-    // APP_HANDWRITTEN_UI flags both `src/client/console.css`, `src/ExtraView.tsx`, and inline GLSL,
-    // while allowing declared bootstrap files (`src/client/main.tsx`, `src/server.ts`).
-    const handwrittenPaths = findings
-      .filter((f) => f.code === HostErrorCode.APP_HANDWRITTEN_UI)
+    // Both 61-line and 13-JSX parts trigger APP_PART_TOO_LARGE.
+    const largeParts = findings
+      .filter((f) => f.code === HostErrorCode.APP_PART_TOO_LARGE)
+      .map((f) => f.address)
+    expect(largeParts).toContain('part:over-lines')
+    expect(largeParts).toContain('part:over-jsx')
+
+    // Both JSX helper and 81-line helper trigger APP_HELPER_UI.
+    const helperPaths = findings
+      .filter((f) => f.code === HostErrorCode.APP_HELPER_UI)
       .map((f) => f.path)
-    expect(handwrittenPaths).toContain('src/client/console.css')
-    expect(handwrittenPaths).toContain('src/ExtraView.tsx')
-    expect(handwrittenPaths.some((p) => p.includes('bad-widget'))).toBe(true)
-    expect(handwrittenPaths).not.toContain('src/client/main.tsx')
-    expect(handwrittenPaths).not.toContain('src/server.ts')
+    expect(helperPaths).toContain('helpers/bad-jsx.tsx')
+    expect(helperPaths).toContain('helpers/long-helper.ts')
   })
 
-  it('clears to 0 findings on a clean metadata-first project', async () => {
-    /** Clean app root with thin bootstrap and fine-grained i18n-bound metadata parts. */
+  it('clears to 0 findings at exact passing boundaries (60 lines, 12 JSX, 80-line helper, 1 lib comp, $t)', async () => {
+    /** Clean app root right at the allowed ceilings. */
     const appRoot = makeFixture({
       'src/client/main.tsx': 'export const boot = true\n',
       'src/server.ts': 'export const srv = true\n',
@@ -129,25 +192,24 @@ describe('metadata-first discipline checks', () => {
         "  en: { 'home.heading': 'Dashboard', 'home.action': 'Create', paletteTitle: 'Palette' }",
         '} as const'
       ].join('\n'),
+      // Exactly 80 code lines -> passes APP_HELPER_UI
+      'metadata/helpers/math.ts': makeHelperWithCodeLines(80),
+      // Exactly 60 code lines -> passes APP_PART_TOO_LARGE
+      'metadata/parts/exact-sixty/index.tsx': makePartWithCodeLines('ExactSixty', 60),
+      // Exactly 12 JSX elements + 1 library component -> passes APP_PART_TOO_LARGE & APP_PART_COMPOSES
+      'metadata/parts/exact-twelve/index.tsx': [
+        "import { definePart } from '@migaia/part-host'",
+        "export default definePart({ component: 'ExactTwelve', props: { label: 'string' }, events: [] })",
+        'declare const Badge: (p: { children?: unknown }) => unknown',
+        'export function ExactTwelve(props: { label?: string }) {',
+        '  return <div><Badge>{props.label}</Badge><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div>',
+        '}'
+      ].join('\n'),
       'metadata/parts/stack/index.tsx': [
         "import { definePart } from '@migaia/part-host'",
         "export default definePart({ component: 'Stack', props: {}, events: [], container: true })",
         'export function Stack(props: { children?: unknown }) {',
         '  return <section className="flex flex-col gap-4">{props.children}</section>',
-        '}'
-      ].join('\n'),
-      'metadata/parts/heading/index.tsx': [
-        "import { definePart } from '@migaia/part-host'",
-        "export default definePart({ component: 'Heading', props: { text: 'string' }, events: [] })",
-        'export function Heading(props: { text?: string }) {',
-        '  return <h1 className="text-xl font-semibold">{props.text}</h1>',
-        '}'
-      ].join('\n'),
-      'metadata/parts/action-btn/index.tsx': [
-        "import { definePart } from '@migaia/part-host'",
-        "export default definePart({ component: 'ActionBtn', props: { label: 'string' }, events: [] })",
-        'export function ActionBtn(props: { label?: string }) {',
-        '  return <button type="button" data-slot="button">{props.label}</button>',
         '}'
       ].join('\n'),
       'metadata/pages/home.json': JSON.stringify({
@@ -157,9 +219,13 @@ describe('metadata-first discipline checks', () => {
           id: 'home-stack',
           part: 'stack',
           children: [
-            { id: 'home-title', part: 'heading', props: { text: { $t: 'app:home.heading' } } },
-            { id: 'home-cta', part: 'action-btn', props: { label: { $t: 'home.action' } } },
-            { id: 'home-palette', part: 'heading', props: { text: { $t: 'app:paletteTitle' } } }
+            { id: 'home-title', part: 'exact-sixty', props: { label: { $t: 'app:home.heading' } } },
+            { id: 'home-cta', part: 'exact-twelve', props: { label: { $t: 'home.action' } } },
+            {
+              id: 'home-palette',
+              part: 'exact-twelve',
+              props: { label: { $t: 'app:paletteTitle' } }
+            }
           ]
         }
       })

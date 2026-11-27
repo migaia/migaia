@@ -110,11 +110,16 @@ describe('server-side read-only cached project relationship map', () => {
     expect(first.overlay.rev).toBe(1)
 
     const nodeIds = new Set(first.nodes.map((n) => n.id))
-    expect(nodeIds.has('project:site')).toBe(true)
     expect(nodeIds.has('version:rev-1')).toBe(false)
     expect(nodeIds.has('page:home')).toBe(true)
     expect(nodeIds.has('part:hero')).toBe(true)
     expect(nodeIds.has('store:counter')).toBe(true)
+    // Every node carries deterministic 3D shell coordinates `{ x, y, z }`.
+    for (const node of first.nodes) {
+      expect(typeof node.x).toBe('number')
+      expect(typeof node.y).toBe('number')
+      expect(typeof node.z).toBe('number')
+    }
     expect(
       first.edges.some(
         (e) => e.from === 'node:home/hero-1' && e.to === 'part:hero' && e.kind === 'instance-of'
@@ -125,6 +130,32 @@ describe('server-side read-only cached project relationship map', () => {
         (e) => e.from === 'node:home/hero-1' && e.to === 'store:counter' && e.kind === 'reads'
       )
     ).toBe(true)
+
+    // Per-node inspector endpoint (`GET .../map/node?address=store:counter`) returns contract & relations.
+    const nodeDetailRes = await org.h.request(
+      'GET',
+      `${base}/map/node?address=${encodeURIComponent('store:counter')}`,
+      undefined,
+      { session: reader.session }
+    )
+    expect(nodeDetailRes.status).toBe(200)
+    const detail = nodeDetailRes.body as {
+      readonly node: { readonly id: string; readonly kind: string }
+      readonly contract: { readonly kind: string; readonly id: string } | null
+      readonly incoming: readonly {
+        readonly kind: string
+        readonly items: readonly { readonly id: string }[]
+      }[]
+      readonly usedBy: readonly { readonly id: string }[]
+    }
+    expect(detail.node.id).toBe('store:counter')
+    expect(detail.contract?.kind).toBe('store')
+    expect(
+      detail.incoming.some(
+        (g) => g.kind === 'reads' && g.items.some((i) => i.id === 'node:home/hero-1')
+      )
+    ).toBe(true)
+    expect(detail.usedBy.some((u) => u.id === 'node:home/hero-1')).toBe(true)
 
     // Second read on the unchanged tree hits the content-hash cache.
     const secondRes = await org.h.request('GET', `${base}/map`, undefined, {
@@ -161,14 +192,8 @@ describe('server-side read-only cached project relationship map', () => {
     const withOverlay = withOverlayRes.body as IProjectMapResponse
     expect(withOverlay.cached).toBe(true)
     expect(withOverlay.overlay.envs.dev?.buildId).toBe(buildId)
-    expect(withOverlay.nodes.some((n) => n.id === `build:${buildId}` && n.kind === 'build')).toBe(
-      true
-    )
-    expect(withOverlay.nodes.some((n) => n.id === 'env:dev' && n.kind === 'env')).toBe(true)
     expect(
-      withOverlay.edges.some(
-        (e) => e.from === `build:${buildId}` && e.to === 'env:dev' && e.kind === 'deploys'
-      )
+      withOverlay.overlay.builds.some((b) => b.id === buildId && b.status === 'succeeded')
     ).toBe(true)
 
     // Push rev 2 adding a second page -> content hash changes, cache invalidates, new page appears.

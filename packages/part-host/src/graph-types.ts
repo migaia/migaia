@@ -16,6 +16,10 @@ export type IEdgeType =
   | 'on-mount' // page -> effect
   | 'raises' // effect -> errors:<id>#<code>
   | 'handles' // page node -> errors:<id>#<code>
+  | 'has-operation' // resource -> resource:<id>#<op>
+  | 'uses-fragment' // page node -> fragment:<id>
+  | 'fills-slot' // page node -> slot:<fragment>#<slot>
+  | 'contains' // page -> root node, fragment -> slot
 
 /** Standard DOM and observer event names allowed on any node even if not listed in `part.events`. */
 export const STANDARD_DOM_EVENTS = new Set([

@@ -1,42 +1,103 @@
 /**
- * Server-side read-only cached project relationship map (`GET /t/:t/w/:w/p/:p/map`).
+ * Read-only server-side cached project relationship map (`GET /t/:t/w/:w/p/:p/map`) and per-node
+ * metadata inspector (`GET /t/:t/w/:w/p/:p/map/node?address=...`).
  *
- * Builds the project graph via `@migaia/part-host` (`scanProject` + `buildGraph`), caches the
- * compiled graph by deterministic tree content hash (automatically invalidating on any tree push,
- * draft save, or checkpoint restore), and overlays live version, build, and environment pointers.
+ * Materializes the project's committed tree (and any referenced sibling workspace libraries) into
+ * an isolated temp workspace, runs `@migaia/part-host` `scanProject` + `buildGraph` so node and
+ * edge counts match `graph_overview` exactly, assigns deterministic O(n) layered 3D shell
+ * coordinates cached by content hash, and overlays live rev, build, and environment pointers.
  */
+import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { buildGraph, scanProject } from '@migaia/part-host'
+import { buildGraph, scanProject, unitKey, type ILocation, type IProject } from '@migaia/part-host'
 import { DeliveryKey, type IBuildRecord, type IEnvDeliveryState } from './build/index.ts'
 import { loadDraft } from './drafts.ts'
+import { CatalogFailure, Code } from './failure.ts'
 import { prefixOf, type IProjectRef } from './project-core.ts'
-import { ProjectTreeStore, sha256Bytes } from './project-tree/index.ts'
+import { ProjectTreeStore } from './project-tree/index.ts'
 import type { ICatalogKv } from './store.ts'
-import { ENVIRONMENTS } from './text.ts'
 
-/** Maximum number of cached compiled host graphs retained in memory (FIFO eviction). */
+/** Maximum cached host graph entries retained in memory (FIFO eviction). */
 const MAX_CACHE_ENTRIES = 64
 
-/** Shared UTF-8 encoder for tree file hashing and draft materialization. */
-const ENCODER = new TextEncoder()
+/** Known deployment environments checked when assembling the live map overlay. */
+const ENVIRONMENTS = ['dev', 'staging', 'prod'] as const
 
-/** One node in the read-only project relationship map response. */
+/** Golden angle in radians used for deterministic O(n) Fibonacci-sphere 3D shell placement. */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
+
+/** Concentric 3D shell radius by metadata node kind (inner data core -> outer UI surface). */
+const SHELL_RADIUS_BY_KIND: Readonly<Record<string, number>> = {
+  store: 1.8,
+  model: 2.0,
+  context: 2.2,
+  derive: 2.8,
+  resource: 3.1,
+  'resource-op': 3.5,
+  effect: 3.8,
+  errors: 4.1,
+  'error-code': 4.3,
+  messages: 4.4,
+  theme: 4.5,
+  helper: 4.6,
+  hook: 4.8,
+  layout: 5.0,
+  fragment: 5.2,
+  slot: 5.4,
+  part: 5.8,
+  page: 6.4,
+  node: 7.4
+}
+
+/** One node in the cached project map with deterministic 3D coordinates and metadata location. */
 export type IProjectMapNode = {
   readonly id: string
   readonly kind: string
   readonly label: string
   readonly path?: string
+  readonly loc?: ILocation
+  readonly material?: string
+  readonly origin?: string
+  readonly source?: string
+  readonly description?: string
+  readonly x: number
+  readonly y: number
+  readonly z: number
   readonly meta?: Readonly<Record<string, unknown>>
 }
 
-/** One directed edge in the read-only project relationship map response. */
+/** One directed relationship edge in the cached project map. */
 export type IProjectMapEdge = {
   readonly from: string
   readonly to: string
   readonly kind: string
   readonly label?: string
+}
+
+/** One related node entry returned by `GET .../map/node`. */
+export type IProjectMapRelationItem = {
+  readonly id: string
+  readonly kind: string
+  readonly label: string
+  readonly path?: string
+  readonly edgeLabel?: string
+}
+
+/** Grouped incoming or outgoing relations by edge kind for the node inspector. */
+export type IProjectMapRelationGroup = {
+  readonly kind: string
+  readonly items: readonly IProjectMapRelationItem[]
+}
+
+/** Full per-node inspector payload returned by `GET .../map/node?address=...`. */
+export type IProjectMapNodeDetail = {
+  readonly node: IProjectMapNode
+  readonly contract: Readonly<Record<string, unknown>> | null
+  readonly incoming: readonly IProjectMapRelationGroup[]
+  readonly outgoing: readonly IProjectMapRelationGroup[]
+  readonly usedBy: readonly IProjectMapRelationItem[]
 }
 
 /** Summary of one build record included in the project map overlay. */
@@ -74,11 +135,32 @@ export type IProjectMapResponse = {
   readonly overlay: IProjectMapOverlay
 }
 
-/** Cached `@migaia/part-host` graph output keyed by tree content hash. */
+/** Cached `@migaia/part-host` graph output with per-node contracts keyed by tree content hash. */
 type ICachedHostGraph = {
   readonly nodes: readonly IProjectMapNode[]
   readonly edges: readonly IProjectMapEdge[]
   readonly problems: readonly string[]
+  readonly nodeById: ReadonlyMap<string, IProjectMapNode>
+  readonly contractById: ReadonlyMap<string, Readonly<Record<string, unknown>>>
+}
+
+/** Pattern matching relative sibling library paths like `'../ui-lib'` in `part.config.ts`. */
+const SIBLING_LIB_PATTERN = /['"]\.\.\/([a-zA-Z0-9._-]+)['"]/g
+
+/** Extracts unique relative sibling project ids referenced from `part.config.ts` (when present). */
+function extractSiblingLibIds(files: ReadonlyMap<string, Uint8Array>): readonly string[] {
+  /** Raw bytes of `part.config.ts` when present. */
+  const configBytes = files.get('part.config.ts')
+  if (configBytes === undefined) return []
+  /** Decoded config text. */
+  const text = new TextDecoder().decode(configBytes)
+  /** Unique sibling project ids in appearance order. */
+  const ids = new Set<string>()
+  for (const match of text.matchAll(SIBLING_LIB_PATTERN)) {
+    const id = match[1]
+    if (id !== undefined && id.length > 0 && id !== '.' && id !== '..') ids.add(id)
+  }
+  return [...ids]
 }
 
 /** Collects effective project tree bytes from `ProjectTreeStore` overlaid with any server draft. */
@@ -103,42 +185,111 @@ async function collectEffectiveFiles(
 
   for (const entry of Object.values(head.files)) {
     const blob = await tree.readBlob(kv, prefix, entry.hash)
-    if (blob !== null) {
-      files.set(entry.path, blob)
-      hashEntries.push(`${entry.path}:${entry.hash}`)
-    }
+    if (blob === null) continue
+    files.set(entry.path, blob)
+    hashEntries.push(`${entry.path}:${entry.hash}`)
   }
 
-  for (const [path, content] of Object.entries(draft.files)) {
-    const bytes = ENCODER.encode(content)
-    files.set(path, bytes)
-    hashEntries.push(`draft:${path}:${sha256Bytes(bytes)}`)
+  /** UTF-8 encoder for overlaid server-mode draft files. */
+  const encoder = new TextEncoder()
+  for (const [relPath, text] of Object.entries(draft.files)) {
+    const bytes = encoder.encode(text)
+    const hash = createHash('sha256').update(bytes).digest('hex')
+    files.set(relPath, bytes)
+    hashEntries.push(`draft:${relPath}:${hash}`)
   }
 
-  /** Effective revision across tree head and server draft. */
-  const rev = Math.max(head.rev, draft.baseRev)
-  /** Content hash uniquely identifying the effective file set. */
-  const treeHash = sha256Bytes(ENCODER.encode(JSON.stringify(hashEntries)))
-  return { rev, draftVersion: draft.version, files, treeHash }
+  /** Content hash of the effective file set. */
+  const treeHash = createHash('sha256')
+    .update(`rev:${head.rev}|draft:${draft.version}|${hashEntries.join('|')}`)
+    .digest('hex')
+  return { rev: head.rev, draftVersion: draft.version, files, treeHash }
 }
 
-/** Pattern matching relative sibling library paths like `'../ui-lib'` in `part.config.ts`. */
-const SIBLING_LIB_PATTERN = /['"]\.\.\/([a-zA-Z0-9._-]+)['"]/g
-
-/** Extracts unique relative sibling project ids referenced from `part.config.ts` (when present). */
-function extractSiblingLibIds(files: ReadonlyMap<string, Uint8Array>): readonly string[] {
-  /** Raw bytes of `part.config.ts` when present. */
-  const configBytes = files.get('part.config.ts')
-  if (configBytes === undefined) return []
-  /** Decoded config text. */
-  const text = new TextDecoder().decode(configBytes)
-  /** Unique sibling project ids in appearance order. */
-  const ids = new Set<string>()
-  for (const match of text.matchAll(SIBLING_LIB_PATTERN)) {
-    const id = match[1]
-    if (id !== undefined && id.length > 0 && id !== '.' && id !== '..') ids.add(id)
+/** Computes deterministic O(n) layered 3D shell coordinates grouped by node kind. */
+function computeLayered3DPositions(
+  rawNodes: readonly { readonly key: string; readonly kind: string }[]
+): ReadonlyMap<string, { readonly x: number; readonly y: number; readonly z: number }> {
+  /** Node indices grouped by kind in insertion order. */
+  const byKind = new Map<string, string[]>()
+  for (const node of rawNodes) {
+    let bucket = byKind.get(node.kind)
+    if (bucket === undefined) {
+      bucket = []
+      byKind.set(node.kind, bucket)
+    }
+    bucket.push(node.key)
   }
-  return [...ids]
+  /** Computed 3D coordinates keyed by node address. */
+  const positions = new Map<
+    string,
+    { readonly x: number; readonly y: number; readonly z: number }
+  >()
+  for (const [kind, keys] of byKind) {
+    /** Shell radius for this metadata kind. */
+    const radius = SHELL_RADIUS_BY_KIND[kind] ?? 6.8
+    /** Total nodes on this shell. */
+    const count = keys.length
+    for (let i = 0; i < count; i += 1) {
+      const yUnit = count === 1 ? 0 : 1 - (2 * (i + 0.5)) / count
+      const radial = Math.sqrt(Math.max(0, 1 - yUnit * yUnit))
+      const theta = GOLDEN_ANGLE * i
+      positions.set(keys[i] as string, {
+        x: Math.round(Math.cos(theta) * radial * radius * 1000) / 1000,
+        y: Math.round(yUnit * radius * 1000) / 1000,
+        z: Math.round(Math.sin(theta) * radial * radius * 1000) / 1000
+      })
+    }
+  }
+  return positions
+}
+
+/** Extracts a concise description and contract snapshot for every scanned unit & page. */
+function indexContractsAndDescriptions(project: IProject): {
+  readonly contracts: ReadonlyMap<string, Readonly<Record<string, unknown>>>
+  readonly descriptions: ReadonlyMap<string, string>
+} {
+  /** Contract snapshots keyed by canonical graph address. */
+  const contracts = new Map<string, Readonly<Record<string, unknown>>>()
+  /** Short human descriptions keyed by canonical graph address. */
+  const descriptions = new Map<string, string>()
+
+  for (const unit of project.units.values()) {
+    const key = unitKey(unit.kind, unit.id)
+    contracts.set(key, {
+      kind: unit.kind,
+      id: unit.id,
+      path: unit.path,
+      origin: unit.origin,
+      ...(unit.source === undefined ? {} : { source: unit.source }),
+      config: unit.config
+    })
+    const cfg = unit.config as Readonly<Record<string, unknown>>
+    const editor = cfg.editor as { readonly description?: unknown } | undefined
+    if (typeof editor?.description === 'string' && editor.description.length > 0) {
+      descriptions.set(key, editor.description)
+    } else if (typeof cfg.description === 'string' && cfg.description.length > 0) {
+      descriptions.set(key, cfg.description)
+    }
+  }
+  for (const page of project.pages) {
+    contracts.set(`page:${page.id}`, {
+      kind: 'page',
+      id: page.id,
+      route: page.route,
+      path: page.path,
+      ...(page.onMount === undefined ? {} : { onMount: page.onMount })
+    })
+  }
+  for (const frag of project.fragments?.values() ?? []) {
+    contracts.set(`fragment:${frag.id}`, {
+      kind: 'fragment',
+      id: frag.id,
+      path: frag.path,
+      slots: Object.keys(frag.definition.slots ?? {})
+    })
+  }
+  return { contracts, descriptions }
 }
 
 /**
@@ -179,17 +330,34 @@ async function compileHostGraph(
     const project = await scanProject(dir)
     /** Static relationship graph built by `@migaia/part-host`. */
     const graph = buildGraph(project)
-    /** Mapped graph nodes compatible with `GraphicsGraphMap`. */
+    /** Deterministic O(n) 3D shell coordinates. */
+    const positions = computeLayered3DPositions(graph.nodes)
+    /** Contract snapshots and descriptions indexed by node key. */
+    const { contracts, descriptions } = indexContractsAndDescriptions(project)
+    /** Mapped graph nodes matching `buildGraph` / `graph_overview` 1:1. */
     const nodes: IProjectMapNode[] = []
-    for (const node of graph.nodes.values()) {
-      nodes.push({
+    const nodeById = new Map<string, IProjectMapNode>()
+    for (const node of graph.nodes) {
+      const pos = positions.get(node.key) ?? { x: 0, y: 0, z: 0 }
+      const desc = descriptions.get(node.key)
+      const mapped: IProjectMapNode = {
         id: node.key,
         kind: node.kind,
         label: node.id,
-        path: node.path
-      })
+        path: node.path,
+        ...(node.loc === undefined ? {} : { loc: node.loc }),
+        ...(node.material === undefined ? {} : { material: node.material }),
+        ...(node.origin === undefined ? {} : { origin: node.origin }),
+        ...(node.source === undefined ? {} : { source: node.source }),
+        ...(desc === undefined ? {} : { description: desc }),
+        x: pos.x,
+        y: pos.y,
+        z: pos.z
+      }
+      nodes.push(mapped)
+      nodeById.set(mapped.id, mapped)
     }
-    /** Mapped directed graph edges compatible with `GraphicsGraphMap`. */
+    /** Mapped directed graph edges matching `buildGraph` / `graph_overview` 1:1. */
     const edges: IProjectMapEdge[] = []
     for (const edge of graph.edges) {
       edges.push({
@@ -199,14 +367,34 @@ async function compileHostGraph(
         ...(edge.label === undefined ? {} : { label: edge.label })
       })
     }
-    return { nodes, edges, problems: [...graph.problems] }
+    return { nodes, edges, problems: [...graph.problems], nodeById, contractById: contracts }
   } finally {
     rmSync(wsRoot, { recursive: true, force: true })
   }
 }
 
+/** Groups relation items by edge kind in insertion order in O(E) time. */
+function groupRelations(
+  items: readonly { readonly edgeKind: string; readonly item: IProjectMapRelationItem }[]
+): IProjectMapRelationGroup[] {
+  const byKind = new Map<string, IProjectMapRelationItem[]>()
+  for (const entry of items) {
+    let list = byKind.get(entry.edgeKind)
+    if (list === undefined) {
+      list = []
+      byKind.set(entry.edgeKind, list)
+    }
+    list.push(entry.item)
+  }
+  const groups: IProjectMapRelationGroup[] = []
+  for (const [kind, list] of byKind) {
+    groups.push({ kind, items: list })
+  }
+  return groups
+}
+
 /**
- * Server-side read-only project map builder with content-hash caching.
+ * Server-side read-only project map builder with content-hash caching and per-node inspector.
  *
  * Repeated reads for an unchanged project tree hit `#cache` in O(1); any change to tree files or
  * server draft alters `treeHash` and automatically triggers a fresh `@migaia/part-host` build.
@@ -224,11 +412,18 @@ export class ProjectMapService {
     return this.#rebuildCount
   }
 
-  /**
-   * Reads the cached relationship graph for `ref` and overlays live version, build, and env
-   * pointers.
-   */
-  async readMap(kv: ICatalogKv, ref: IProjectRef): Promise<IProjectMapResponse> {
+  /** Resolves or compiles the cached host graph for `ref`. */
+  async #getCompiled(
+    kv: ICatalogKv,
+    ref: IProjectRef
+  ): Promise<{
+    readonly prefix: string
+    readonly rev: number
+    readonly draftVersion: number
+    readonly treeHash: string
+    readonly cached: boolean
+    readonly compiled: ICachedHostGraph
+  }> {
     /** Tenant-scoped project storage prefix. */
     const prefix = prefixOf(ref)
     /** Effective file set and content hash. */
@@ -264,30 +459,31 @@ export class ProjectMapService {
       }
       this.#cache.set(cacheKey, compiled)
     }
+    return {
+      prefix,
+      rev: effective.rev,
+      draftVersion: effective.draftVersion,
+      treeHash: effective.treeHash,
+      cached,
+      compiled
+    }
+  }
 
+  /**
+   * Reads the cached relationship graph for `ref` (matching `buildGraph`/`graph_overview` 1:1) and
+   * overlays live version, build, and env pointers.
+   */
+  async readMap(kv: ICatalogKv, ref: IProjectRef): Promise<IProjectMapResponse> {
+    const { prefix, rev, draftVersion, treeHash, cached, compiled } = await this.#getCompiled(
+      kv,
+      ref
+    )
     /** Stored build records for this project. */
     const buildRows = await kv.scan<IBuildRecord>(DeliveryKey.buildPrefix(prefix))
     /** Stored environment delivery state for this project. */
     const envState = await kv.json<IEnvDeliveryState>(DeliveryKey.envs(prefix))
-    /** Root project node identifier. */
-    const rootId = `project:${ref.project}`
-    /** Combined node list starting with the root project (versions live in the delivery overlay). */
-    const nodes: IProjectMapNode[] = [
-      { id: rootId, kind: 'project', label: ref.project },
-      ...compiled.nodes
-    ]
-    /** Combined edge list starting with project -> page edges. */
-    const edges: IProjectMapEdge[] = [...compiled.edges]
-    for (const node of compiled.nodes) {
-      if (node.kind === 'page') {
-        edges.push({ from: rootId, to: node.id, kind: 'contains' })
-      }
-    }
-
     /** Compact build summaries for the overlay payload. */
     const builds: IProjectMapBuildSummary[] = []
-    /** Known build node ids so env pointers only link to present build nodes. */
-    const buildNodeIds = new Set<string>()
     for (const row of buildRows) {
       const record = row.value
       builds.push({
@@ -296,17 +492,7 @@ export class ProjectMapService {
         status: record.status,
         ...(record.artifactHash === undefined ? {} : { artifactHash: record.artifactHash })
       })
-      const buildNodeId = `build:${record.id}`
-      buildNodeIds.add(buildNodeId)
-      nodes.push({
-        id: buildNodeId,
-        kind: 'build',
-        label: `${record.id} (${record.status})`,
-        meta: { rev: record.rev, status: record.status }
-      })
-      edges.push({ from: rootId, to: buildNodeId, kind: 'builds' })
     }
-
     /** Active environment pointers keyed by environment name. */
     const envs: Record<string, IProjectMapEnvPointer> = {}
     // Bounded compile-time constant (`ENVIRONMENTS` has 3 entries: dev, staging, prod).
@@ -314,35 +500,79 @@ export class ProjectMapService {
       const ptr = envState?.pointers[env]
       if (ptr === undefined) continue
       envs[env] = { buildId: ptr.buildId, artifactHash: ptr.artifactHash, seq: ptr.seq }
-      const envNodeId = `env:${env}`
-      nodes.push({
-        id: envNodeId,
-        kind: 'env',
-        label: `env:${env}`,
-        meta: { buildId: ptr.buildId, artifactHash: ptr.artifactHash, seq: ptr.seq }
-      })
-      const targetId = `build:${ptr.buildId}`
-      edges.push({
-        from: buildNodeIds.has(targetId) ? targetId : rootId,
-        to: envNodeId,
-        kind: 'deploys'
-      })
     }
 
     return {
       project: ref.project,
-      treeHash: effective.treeHash,
+      treeHash,
       cached,
-      nodes,
-      edges,
+      nodes: compiled.nodes,
+      edges: compiled.edges,
       problems: compiled.problems,
       overlay: {
-        rev: effective.rev,
-        draftVersion: effective.draftVersion,
-        treeHash: effective.treeHash,
+        rev,
+        draftVersion,
+        treeHash,
         builds,
         envs
       }
+    }
+  }
+
+  /**
+   * Reads full per-node inspector details (contract, grouped incoming/outgoing relations, used-by)
+   * for `address` from the cached host graph. Throws `SCOPE_NOT_FOUND` when absent.
+   */
+  async readNode(
+    kv: ICatalogKv,
+    ref: IProjectRef,
+    address: string
+  ): Promise<IProjectMapNodeDetail> {
+    const { compiled } = await this.#getCompiled(kv, ref)
+    const node = compiled.nodeById.get(address)
+    if (node === undefined) throw new CatalogFailure(Code.scopeNotFound)
+    const incomingRaw: { readonly edgeKind: string; readonly item: IProjectMapRelationItem }[] = []
+    const outgoingRaw: { readonly edgeKind: string; readonly item: IProjectMapRelationItem }[] = []
+    const usedBy: IProjectMapRelationItem[] = []
+    const seenUsedBy = new Set<string>()
+
+    for (const edge of compiled.edges) {
+      if (edge.to === address) {
+        const peer = compiled.nodeById.get(edge.from)
+        const item: IProjectMapRelationItem = {
+          id: edge.from,
+          kind: peer?.kind ?? edge.from.split(':')[0] ?? 'unit',
+          label: peer?.label ?? edge.from,
+          ...(peer?.path === undefined ? {} : { path: peer.path }),
+          ...(edge.label === undefined ? {} : { edgeLabel: edge.label })
+        }
+        incomingRaw.push({ edgeKind: edge.kind, item })
+        if (!seenUsedBy.has(edge.from)) {
+          seenUsedBy.add(edge.from)
+          usedBy.push(item)
+        }
+      }
+      if (edge.from === address) {
+        const peer = compiled.nodeById.get(edge.to)
+        outgoingRaw.push({
+          edgeKind: edge.kind,
+          item: {
+            id: edge.to,
+            kind: peer?.kind ?? edge.to.split(':')[0] ?? 'unit',
+            label: peer?.label ?? edge.to,
+            ...(peer?.path === undefined ? {} : { path: peer.path }),
+            ...(edge.label === undefined ? {} : { edgeLabel: edge.label })
+          }
+        })
+      }
+    }
+
+    return {
+      node,
+      contract: compiled.contractById.get(address) ?? null,
+      incoming: groupRelations(incomingRaw),
+      outgoing: groupRelations(outgoingRaw),
+      usedBy
     }
   }
 }

@@ -508,9 +508,14 @@ export async function seedDemoCatalog(options: ISeedDemoOptions): Promise<ISeedD
 
   for (const spec of DEMO_PROJECTS) {
     const projectDir = resolve(repoRoot, spec.sourceRelDir)
-    if (!existsSync(projectDir)) continue
+    if (!existsSync(projectDir)) {
+      throw createPartCliError(
+        PartCliErrorCode.syncRequestFailed,
+        PartCliText.syncRequestFailed(`demo source missing: ${spec.sourceRelDir}`, 404)
+      )
+    }
 
-    await callJson(
+    const createdProj = await callJson(
       fetchImpl,
       `${baseUrl}/t/${encodeURIComponent(demoTenantId)}/w/${encodeURIComponent(spec.workspace)}/cmd/org.createProject`,
       'POST',
@@ -524,6 +529,15 @@ export async function seedDemoCatalog(options: ISeedDemoOptions): Promise<ISeedD
         }
       }
     )
+    if (createdProj.status !== 200 && createdProj.status !== 409) {
+      throw createPartCliError(
+        PartCliErrorCode.syncRequestFailed,
+        PartCliText.syncRequestFailed(
+          `org.createProject (${spec.workspace}/${spec.project})`,
+          createdProj.status
+        )
+      )
+    }
 
     /** Project delivery base URL. */
     const projBase = `${baseUrl}/t/${encodeURIComponent(demoTenantId)}/w/${encodeURIComponent(spec.workspace)}/p/${encodeURIComponent(spec.project)}`

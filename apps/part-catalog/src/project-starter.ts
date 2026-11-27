@@ -49,11 +49,56 @@ export function buildStarterTreeChanges(
     ),
     treeFile(
       'parts/hero-card/index.tsx',
-      `import { definePart } from '@migaia/part-host'\nexport default definePart({\n  component: 'HeroCard',\n  props: { title: 'string', count: 'number' },\n  events: ['refresh'],\n  eventPayloads: { refresh: 'item-query' }\n})\nexport function HeroCard() { return null }\n`
+      [
+        "import { definePart } from '@migaia/part-host'",
+        'export default definePart({',
+        "  component: 'HeroCard',",
+        "  props: { title: 'string', count: 'number' },",
+        "  events: ['refresh'],",
+        "  eventPayloads: { refresh: 'item-query' }",
+        '})',
+        'export function HeroCard(props: { title?: string; count?: number; onRefresh?: (detail: { search: string; limit: number }) => void }) {',
+        '  return (',
+        '    <section style={{ padding: 24, borderRadius: 10, background: "var(--surface)", border: "1px solid var(--line-soft)", color: "var(--text)" }}>',
+        '      <h1 style={{ margin: "0 0 8px", fontSize: 22, fontWeight: 600 }}>{props.title}</h1>',
+        '      <p style={{ margin: "0 0 16px", fontSize: 14, color: "var(--text-2)" }}>{String(props.count ?? 0)}</p>',
+        '      <button type="button" onClick={() => props.onRefresh?.({ search: "", limit: 20 })} style={{ height: 36, padding: "0 14px", borderRadius: 6, background: "var(--accent)", color: "var(--accent-ink)", border: "none", fontWeight: 500, cursor: "pointer" }}>Refresh</button>',
+        '    </section>',
+        '  )',
+        '}',
+        ''
+      ].join('\n')
     ),
     treeFile(
       'themes/tianshu.ts',
-      `import { defineTheme } from '@migaia/part-host'\nexport default defineTheme({\n  modes: {\n    dark: { background: 'oklch(0.165 0.018 262)', primary: 'oklch(0.83 0.12 85)' },\n    light: { background: 'oklch(0.985 0.004 250)', primary: 'oklch(0.55 0.12 85)' }\n  }\n})\n`
+      [
+        "import { defineTheme } from '@migaia/part-host'",
+        'export default defineTheme({',
+        "  default: 'dark',",
+        '  system: true,',
+        '  tokens: {',
+        '    dark: {',
+        "      '--bg': 'oklch(0.165 0.018 262)',",
+        "      '--surface': 'oklch(0.205 0.02 262)',",
+        "      '--line-soft': 'oklch(0.26 0.018 262)',",
+        "      '--text': 'oklch(0.95 0.008 85)',",
+        "      '--text-2': 'oklch(0.76 0.012 262)',",
+        "      '--accent': 'oklch(0.83 0.12 85)',",
+        "      '--accent-ink': 'oklch(0.22 0.03 85)'",
+        '    },',
+        '    light: {',
+        "      '--bg': 'oklch(0.985 0.004 250)',",
+        "      '--surface': 'oklch(1 0 0)',",
+        "      '--line-soft': 'oklch(0.92 0.008 255)',",
+        "      '--text': 'oklch(0.20 0.02 262)',",
+        "      '--text-2': 'oklch(0.42 0.02 262)',",
+        "      '--accent': 'oklch(0.66 0.13 75)',",
+        "      '--accent-ink': 'oklch(0.99 0.01 85)'",
+        '    }',
+        '  }',
+        '})',
+        ''
+      ].join('\n')
     ),
     treeFile(
       'pages/home.json',
@@ -65,7 +110,7 @@ export function buildStarterTreeChanges(
             id: 'hero-1',
             part: 'hero-card',
             props: { title },
-            bind: { count: { store: 'workspace-items', field: 'count' } },
+            bind: { count: { store: 'workspace-items', select: 'count' } },
             on: { refresh: { steps: [{ effect: 'refresh-items' }] } }
           }
         },

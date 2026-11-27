@@ -229,5 +229,25 @@ export const hostErrorText = {
   /** Reported when a message key is never referenced in the project. */
   messageKeyUnused(unitId: string, key: string): string {
     return `messages "${unitId}": key "${key}" is unused`
+  },
+  /** Reported when an app part renders more than one non-intrinsic component in JSX. */
+  appPartComposes(partId: string, components: readonly string[]): string {
+    return `app part "${partId}" composes ${components.length} components (${components.join(', ')}); at most 1 library component is allowed per app part`
+  },
+  /** Reported when an app part uses React state/effect hooks. */
+  appPartState(partId: string, hookName: string): string {
+    return `app part "${partId}" uses "${hookName}"; move state and side effects to stores, derives, and effects`
+  },
+  /** Reported when an app part exceeds 60 code lines or 12 JSX elements. */
+  appPartTooLarge(partId: string, lines: number, jsxCount: number): string {
+    return `app part "${partId}" has ${lines} code lines (max 60) and ${jsxCount} JSX elements (max 12)`
+  },
+  /** Reported when a helper/hook contains JSX or exceeds 80 code lines. */
+  appHelperUi(filePath: string, reason: string): string {
+    return `${filePath}: ${reason}`
+  },
+  /** Reported when an app part calls a message function or renders literal user-facing text. */
+  appPartText(where: string, sample: string): string {
+    return `${where} owns text ("${sample}"); bind all user-facing text via $t props in page JSON`
   }
 } as const

@@ -34,14 +34,20 @@ function no(code: IPartCatalogErrorCode): IPermissionResult {
 /** Every access value; the full set tenant owners and admins hold. */
 const ALL_ACCESS: readonly GrantAccess[] = Object.values(GrantAccess)
 
-/** Byte route ids an editor session may read (the bound project's tree, builds, and assets). */
-const EDITOR_BYTE_READS: ReadonlySet<string> = new Set([
+/** Byte route ids an editor session may call (bound project reads/pushes + sibling library reads). */
+const EDITOR_BYTE_ROUTES: ReadonlySet<string> = new Set([
   'assetRead',
   'treeRead',
   'treeBlobRead',
+  'treePush',
+  'projectMap',
+  'projectMapNode',
   'buildsList',
   'libraryRead'
 ])
+
+/** Byte routes where an editor session may also read sibling library projects in `bound.workspace`. */
+const EDITOR_SIBLING_READS: ReadonlySet<string> = new Set(['treeRead', 'treeBlobRead'])
 
 /** Service commands an editor session may call. */
 const EDITOR_SERVICE: ReadonlySet<string> = new Set(['auth.me', 'auth.logout'])
@@ -53,6 +59,8 @@ const BYTE_READS: ReadonlySet<string> = new Set([
   'avatarRead',
   'treeRead',
   'treeBlobRead',
+  'projectMap',
+  'projectMapNode',
   'buildsList',
   'libraryRead',
   'presetList',
@@ -285,7 +293,7 @@ export class PermissionChecker {
     if (scope.level === 'tenant') return no(Code.authForbidden)
     /** Byte route (not a contract command and not an internal visibility check). */
     const isByte = command !== '' && !(command in Commands)
-    if (isByte && !EDITOR_BYTE_READS.has(command)) return no(Code.authForbidden)
+    if (isByte && !EDITOR_BYTE_ROUTES.has(command)) return no(Code.authForbidden)
     if (!isByte) {
       if ('app' in requirement && requirement.app !== undefined) return no(Code.authForbidden)
       if (!['project', 'release', 'material', 'versionTarget'].includes(requirement.kind))
@@ -313,7 +321,11 @@ export class PermissionChecker {
         return target.level === 'project' ? no(Code.scopeNotFound) : no(Code.authForbidden)
       }
     }
-    if (input.project !== undefined && input.project !== bound.project)
+    if (
+      input.project !== undefined &&
+      input.project !== bound.project &&
+      !EDITOR_SIBLING_READS.has(command)
+    )
       return no(Code.scopeNotFound)
     return undefined
   }
