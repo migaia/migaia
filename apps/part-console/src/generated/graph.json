@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 63,
+        "line": 79,
         "column": 16
       },
       "origin": "project"
@@ -254,7 +254,7 @@
       "path": "effects/ui-action.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/ui-action.ts",
-        "line": 59,
+        "line": 81,
         "column": 8
       },
       "origin": "project",
@@ -7034,13 +7034,25 @@
       }
     },
     {
+      "key": "node:governance/governance-create-btn",
+      "kind": "node",
+      "id": "governance/governance-create-btn",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 23,
+        "column": 15,
+        "pointer": "/root/slots/content/children/0/children/0"
+      }
+    },
+    {
       "key": "node:governance/governance-scope-bar",
       "kind": "node",
       "id": "governance/governance-scope-bar",
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 23,
+        "line": 40,
         "column": 11,
         "pointer": "/root/slots/content/children/1"
       }
@@ -7052,7 +7064,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 29,
+        "line": 46,
         "column": 15,
         "pointer": "/root/slots/content/children/1/children/0"
       }
@@ -7064,7 +7076,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 44,
+        "line": 61,
         "column": 15,
         "pointer": "/root/slots/content/children/1/children/1"
       }
@@ -7076,7 +7088,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 64,
+        "line": 81,
         "column": 11,
         "pointer": "/root/slots/content/children/2"
       }
@@ -7088,7 +7100,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 79,
+        "line": 96,
         "column": 11,
         "pointer": "/root/slots/content/children/3"
       }
@@ -7100,7 +7112,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 92,
+        "line": 109,
         "column": 15,
         "pointer": "/root/slots/content/children/3/children/0"
       }
@@ -7112,7 +7124,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 99,
+        "line": 116,
         "column": 19,
         "pointer": "/root/slots/content/children/3/children/0/children/0"
       }
@@ -7124,7 +7136,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 105,
+        "line": 122,
         "column": 23,
         "pointer": "/root/slots/content/children/3/children/0/children/0/children/0"
       }
@@ -7136,7 +7148,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 111,
+        "line": 128,
         "column": 23,
         "pointer": "/root/slots/content/children/3/children/0/children/0/children/1"
       }
@@ -7148,7 +7160,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 119,
+        "line": 136,
         "column": 19,
         "pointer": "/root/slots/content/children/3/children/0/children/1"
       }
@@ -7160,7 +7172,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 125,
+        "line": 142,
         "column": 23,
         "pointer": "/root/slots/content/children/3/children/0/children/1/children/0"
       }
@@ -7172,7 +7184,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 131,
+        "line": 148,
         "column": 23,
         "pointer": "/root/slots/content/children/3/children/0/children/1/children/1"
       }
@@ -7184,9 +7196,69 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 137,
+        "line": 154,
         "column": 23,
         "pointer": "/root/slots/content/children/3/children/0/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:governance/governance-row-actions",
+      "kind": "node",
+      "id": "governance/governance-row-actions",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 160,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/0/children/1/children/3"
+      }
+    },
+    {
+      "key": "node:governance/governance-preview-btn",
+      "kind": "node",
+      "id": "governance/governance-preview-btn",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 166,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/1/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:governance/governance-edit-btn",
+      "kind": "node",
+      "id": "governance/governance-edit-btn",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 191,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/1/children/3/children/1"
+      }
+    },
+    {
+      "key": "node:governance/governance-ship-btn",
+      "kind": "node",
+      "id": "governance/governance-ship-btn",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 216,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/1/children/3/children/2"
+      }
+    },
+    {
+      "key": "node:governance/governance-delete-btn",
+      "kind": "node",
+      "id": "governance/governance-delete-btn",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 241,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/1/children/3/children/3"
       }
     },
     {
@@ -7196,9 +7268,213 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 149,
+        "line": 269,
         "column": 11,
         "pointer": "/root/slots/content/children/4"
+      }
+    },
+    {
+      "key": "node:governance/governance-editor-dialog",
+      "kind": "node",
+      "id": "governance/governance-editor-dialog",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 278,
+        "column": 11,
+        "pointer": "/root/slots/content/children/5"
+      }
+    },
+    {
+      "key": "node:governance/governance-editor-form",
+      "kind": "node",
+      "id": "governance/governance-editor-form",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 293,
+        "column": 15,
+        "pointer": "/root/slots/content/children/5/children/0"
+      }
+    },
+    {
+      "key": "node:governance/gov-draft-name",
+      "kind": "node",
+      "id": "governance/gov-draft-name",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 303,
+        "column": 19,
+        "pointer": "/root/slots/content/children/5/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:governance/gov-draft-id",
+      "kind": "node",
+      "id": "governance/gov-draft-id",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 322,
+        "column": 19,
+        "pointer": "/root/slots/content/children/5/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:governance/gov-draft-version",
+      "kind": "node",
+      "id": "governance/gov-draft-version",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 337,
+        "column": 19,
+        "pointer": "/root/slots/content/children/5/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:governance/gov-draft-spec",
+      "kind": "node",
+      "id": "governance/gov-draft-spec",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 352,
+        "column": 19,
+        "pointer": "/root/slots/content/children/5/children/0/children/3"
+      }
+    },
+    {
+      "key": "node:governance/gov-draft-submit",
+      "kind": "node",
+      "id": "governance/gov-draft-submit",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 367,
+        "column": 19,
+        "pointer": "/root/slots/content/children/5/children/0/children/4"
+      }
+    },
+    {
+      "key": "node:governance/governance-preview-dialog",
+      "kind": "node",
+      "id": "governance/governance-preview-dialog",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 381,
+        "column": 11,
+        "pointer": "/root/slots/content/children/6"
+      }
+    },
+    {
+      "key": "node:governance/gov-preview-name",
+      "kind": "node",
+      "id": "governance/gov-preview-name",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 396,
+        "column": 15,
+        "pointer": "/root/slots/content/children/6/children/0"
+      }
+    },
+    {
+      "key": "node:governance/gov-preview-meta",
+      "kind": "node",
+      "id": "governance/gov-preview-meta",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 402,
+        "column": 15,
+        "pointer": "/root/slots/content/children/6/children/1"
+      }
+    },
+    {
+      "key": "node:governance/gov-preview-spec",
+      "kind": "node",
+      "id": "governance/gov-preview-spec",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 408,
+        "column": 15,
+        "pointer": "/root/slots/content/children/6/children/2"
+      }
+    },
+    {
+      "key": "node:governance/governance-ship-dialog",
+      "kind": "node",
+      "id": "governance/governance-ship-dialog",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 417,
+        "column": 11,
+        "pointer": "/root/slots/content/children/7"
+      }
+    },
+    {
+      "key": "node:governance/gov-ship-form",
+      "kind": "node",
+      "id": "governance/gov-ship-form",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 432,
+        "column": 15,
+        "pointer": "/root/slots/content/children/7/children/0"
+      }
+    },
+    {
+      "key": "node:governance/gov-ship-target",
+      "kind": "node",
+      "id": "governance/gov-ship-target",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 442,
+        "column": 19,
+        "pointer": "/root/slots/content/children/7/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:governance/gov-ship-bump-picker",
+      "kind": "node",
+      "id": "governance/gov-ship-bump-picker",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 448,
+        "column": 19,
+        "pointer": "/root/slots/content/children/7/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:governance/gov-ship-channel-picker",
+      "kind": "node",
+      "id": "governance/gov-ship-channel-picker",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 462,
+        "column": 19,
+        "pointer": "/root/slots/content/children/7/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:governance/gov-ship-submit",
+      "kind": "node",
+      "id": "governance/gov-ship-submit",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 476,
+        "column": 19,
+        "pointer": "/root/slots/content/children/7/children/0/children/3"
       }
     },
     {
@@ -7303,7 +7579,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 124,
+        "line": 128,
         "column": 11,
         "pointer": "/root/slots/content/children/3"
       }
@@ -7315,7 +7591,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 138,
+        "line": 142,
         "column": 15,
         "pointer": "/root/slots/content/children/3/children/0"
       }
@@ -7327,7 +7603,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 152,
+        "line": 156,
         "column": 11,
         "pointer": "/root/slots/content/children/4"
       }
@@ -7339,7 +7615,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 161,
+        "line": 165,
         "column": 15,
         "pointer": "/root/slots/content/children/4/children/0"
       }
@@ -7351,7 +7627,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 184,
+        "line": 188,
         "column": 11,
         "pointer": "/root/slots/content/children/5"
       }
@@ -7363,7 +7639,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 193,
+        "line": 197,
         "column": 15,
         "pointer": "/root/slots/content/children/5/children/0"
       }
@@ -7375,7 +7651,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 217,
+        "line": 221,
         "column": 11,
         "pointer": "/root/slots/content/children/6"
       }
@@ -7387,7 +7663,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 230,
+        "line": 234,
         "column": 15,
         "pointer": "/root/slots/content/children/6/children/0"
       }
@@ -7399,7 +7675,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 246,
+        "line": 250,
         "column": 19,
         "pointer": "/root/slots/content/children/6/children/0/children/0"
       }
@@ -7411,7 +7687,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 274,
+        "line": 278,
         "column": 11,
         "pointer": "/root/slots/content/children/7"
       }
@@ -7423,7 +7699,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 284,
+        "line": 288,
         "column": 15,
         "pointer": "/root/slots/content/children/7/children/0"
       }
@@ -7435,7 +7711,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 295,
+        "line": 299,
         "column": 15,
         "pointer": "/root/slots/content/children/7/children/1"
       }
@@ -7447,7 +7723,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 305,
+        "line": 309,
         "column": 15,
         "pointer": "/root/slots/content/children/7/children/2"
       }
@@ -7459,7 +7735,7 @@
       "path": "pages/materials-delivery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/materials-delivery.json",
-        "line": 316,
+        "line": 320,
         "column": 15,
         "pointer": "/root/slots/content/children/7/children/3"
       }
@@ -14418,6 +14694,29 @@
       "label": "subtitle"
     },
     {
+      "from": "node:governance/governance-create-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-create-btn",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:governance/governance-create-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:governance/governance-create-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
       "from": "node:governance/governance-scope-bar",
       "to": "part:shadcn:stack",
       "type": "instance-of"
@@ -14567,6 +14866,79 @@
       "type": "instance-of"
     },
     {
+      "from": "node:governance/governance-row-actions",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-preview-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-preview-btn",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:governance/governance-preview-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:governance/governance-edit-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-edit-btn",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:governance/governance-edit-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:governance/governance-ship-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-ship-btn",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:governance/governance-ship-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:governance/governance-delete-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-delete-btn",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:governance/governance-delete-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
       "from": "node:governance/governance-asset-empty",
       "to": "part:shadcn:tianshu-empty-state",
       "type": "instance-of"
@@ -14588,6 +14960,355 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "description"
+    },
+    {
+      "from": "node:governance/governance-editor-dialog",
+      "to": "part:shadcn:tianshu-dialog",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-editor-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:governance/governance-editor-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "open"
+    },
+    {
+      "from": "node:governance/governance-editor-dialog",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "close"
+    },
+    {
+      "from": "node:governance/governance-editor-dialog",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:governance/governance-editor-dialog",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "description"
+    },
+    {
+      "from": "node:governance/governance-editor-form",
+      "to": "part:console-form-box",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-editor-form",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:governance/gov-draft-name",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-draft-name",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:governance/gov-draft-name",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "error"
+    },
+    {
+      "from": "node:governance/gov-draft-name",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → govDraftName"
+    },
+    {
+      "from": "node:governance/gov-draft-name",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:governance/gov-draft-id",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-draft-id",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:governance/gov-draft-id",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → govDraftId"
+    },
+    {
+      "from": "node:governance/gov-draft-id",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:governance/gov-draft-version",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-draft-version",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:governance/gov-draft-version",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → govDraftVersion"
+    },
+    {
+      "from": "node:governance/gov-draft-version",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:governance/gov-draft-spec",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-draft-spec",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:governance/gov-draft-spec",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → govDraftSpec"
+    },
+    {
+      "from": "node:governance/gov-draft-spec",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:governance/gov-draft-submit",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-draft-submit",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:governance/governance-preview-dialog",
+      "to": "part:shadcn:tianshu-dialog",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-preview-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:governance/governance-preview-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "open"
+    },
+    {
+      "from": "node:governance/governance-preview-dialog",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "close"
+    },
+    {
+      "from": "node:governance/governance-preview-dialog",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:governance/governance-preview-dialog",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "description"
+    },
+    {
+      "from": "node:governance/gov-preview-name",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-preview-name",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:governance/gov-preview-meta",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-preview-meta",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:governance/gov-preview-spec",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-preview-spec",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:governance/governance-ship-dialog",
+      "to": "part:shadcn:tianshu-dialog",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-ship-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:governance/governance-ship-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "open"
+    },
+    {
+      "from": "node:governance/governance-ship-dialog",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "close"
+    },
+    {
+      "from": "node:governance/governance-ship-dialog",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:governance/governance-ship-dialog",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "description"
+    },
+    {
+      "from": "node:governance/gov-ship-form",
+      "to": "part:console-form-box",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-ship-form",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "submit"
+    },
+    {
+      "from": "node:governance/gov-ship-target",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-ship-target",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:governance/gov-ship-bump-picker",
+      "to": "part:shadcn:tianshu-segmented-control",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-ship-bump-picker",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:governance/gov-ship-bump-picker",
+      "to": "derive:governance-view",
+      "type": "reads",
+      "label": "items"
+    },
+    {
+      "from": "node:governance/gov-ship-bump-picker",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → govShipBump"
+    },
+    {
+      "from": "node:governance/gov-ship-bump-picker",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:governance/gov-ship-channel-picker",
+      "to": "part:shadcn:tianshu-segmented-control",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-ship-channel-picker",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:governance/gov-ship-channel-picker",
+      "to": "derive:governance-view",
+      "type": "reads",
+      "label": "items"
+    },
+    {
+      "from": "node:governance/gov-ship-channel-picker",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → govShipChannel"
+    },
+    {
+      "from": "node:governance/gov-ship-channel-picker",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:governance/gov-ship-submit",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/gov-ship-submit",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "page:materials-delivery",
@@ -14680,7 +15401,7 @@
     },
     {
       "from": "node:materials-delivery/materials-scope-filter",
-      "to": "part:shadcn:tianshu-project-tabs",
+      "to": "part:shadcn:tianshu-segmented-control",
       "type": "instance-of"
     },
     {
@@ -14693,13 +15414,19 @@
       "from": "node:materials-delivery/materials-scope-filter",
       "to": "store:ui",
       "type": "reads",
-      "label": "activeId"
+      "label": "value"
     },
     {
       "from": "node:materials-delivery/materials-scope-filter",
       "to": "store:ui",
       "type": "writes",
-      "label": "select → scopeFilter"
+      "label": "change → scopeFilter"
+    },
+    {
+      "from": "node:materials-delivery/materials-scope-filter",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
     },
     {
       "from": "node:materials-delivery/materials-table",

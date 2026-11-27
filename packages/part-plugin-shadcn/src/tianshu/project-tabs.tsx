@@ -1,5 +1,18 @@
-import type { ReactElement } from 'react'
+import type { MouseEvent, ReactElement } from 'react'
 import { cn } from '../lib/utils.ts'
+
+/** Prevents full-page reload on plain primary-button tab clicks and invokes SPA selection handlers. */
+function handleTabAnchorClick(
+  e: MouseEvent<HTMLAnchorElement>,
+  item: ITianshuProjectTabItem,
+  onSelect?: (id: string) => void
+): void {
+  if (item.onSelect === undefined && onSelect === undefined) return
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+  e.preventDefault()
+  item.onSelect?.()
+  onSelect?.(item.id)
+}
 
 /** One tab entry in `TianshuProjectTabs`. */
 export type ITianshuProjectTabItem = {
@@ -33,10 +46,7 @@ export function TianshuProjectTabs(props: ITianshuProjectTabsProps): ReactElemen
             role="tab"
             aria-selected={active}
             className={cn('ts-tab', active ? 'ts-tab-on' : undefined)}
-            onClick={() => {
-              item.onSelect?.()
-              props.onSelect?.(item.id)
-            }}
+            onClick={(e) => handleTabAnchorClick(e, item, props.onSelect)}
           >
             {item.label}
           </a>

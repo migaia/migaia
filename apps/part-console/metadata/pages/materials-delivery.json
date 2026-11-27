@@ -94,19 +94,23 @@
           },
           {
             "id": "materials-scope-filter",
-            "part": "shadcn:tianshu-project-tabs",
+            "part": "shadcn:tianshu-segmented-control",
+            "className": "gov-seg-compact",
+            "props": {
+              "ariaLabel": { "$t": "console:materials.colScope" }
+            },
             "bind": {
               "items": {
                 "derive": "list-view",
                 "select": "scopeOptions"
               },
-              "activeId": {
+              "value": {
                 "store": "ui",
                 "select": "scopeFilter"
               }
             },
             "on": {
-              "select": {
+              "change": {
                 "steps": [
                   {
                     "set": {

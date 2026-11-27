@@ -57,7 +57,23 @@ export const initialUi = {
   linkLocalOpen: false,
   linkLocalDir: '.',
   linkLocalMetaDir: './metadata',
-  linkLocalFormat: 'ts'
+  linkLocalFormat: 'ts',
+  govCustomAssets: [] as readonly Record<string, unknown>[],
+  govEditorOpen: false,
+  govPreviewOpen: false,
+  govShipOpen: false,
+  govEditMode: 'create',
+  govDraftId: '',
+  govDraftName: '',
+  govDraftKind: 'theme',
+  govDraftVersion: '0.1.0',
+  govDraftSpec: '',
+  govShipBump: 'patch',
+  govShipChannel: 'staging',
+  govActiveAssetKey: '',
+  govActiveAssetName: '',
+  govActiveAssetMeta: '',
+  govActiveAssetSpec: ''
 }
 
 export default defineStore({ initial: 'initialUi', scope: 'app' })

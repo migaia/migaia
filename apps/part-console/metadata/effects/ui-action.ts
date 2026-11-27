@@ -55,6 +55,28 @@ function focusByFieldId(fieldId: string): void {
   el?.focus()
 }
 
+/** Increments a semver string by `patch`, `minor`, or `major`. */
+function bumpSemver(version: string, bump: string): string {
+  const m = /^(\d+)\.(\d+)\.(\d+)/.exec(version.trim())
+  const maj = m ? Number(m[1]) : 0
+  const min = m ? Number(m[2]) : 1
+  const pat = m ? Number(m[3]) : 0
+  if (bump === 'major') return `${maj + 1}.0.0`
+  if (bump === 'minor') return `${maj}.${min + 1}.0`
+  return `${maj}.${min}.${pat + 1}`
+}
+
+type IGovAssetItem = {
+  readonly scope: string
+  readonly id: string
+  readonly kind: string
+  readonly name: string
+  readonly version: string
+  readonly digest: string
+  readonly spec?: string
+  readonly channel?: string
+}
+
 /** Runs one declarative UI interaction without any React component state hooks. */
 export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
   const input = ctx.detail ?? {}
@@ -132,6 +154,148 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
     setF(ui, 'tenantMenuOpen', false)
     const target = tenant || readLastTenant()
     if (target !== '') navigateTo(`/t/${encodeURIComponent(target)}/settings`)
+    return
+  }
+  if (action === 'gov-open-create') {
+    const activeKind =
+      String(u.assetKindFilter ?? 'all') !== 'all'
+        ? String(u.assetKindFilter)
+        : String(u.assetDomain ?? 'theme-preset') === 'theme-preset'
+          ? 'theme'
+          : String(u.assetDomain) === 'state-logic'
+            ? 'model'
+            : String(u.assetDomain) === 'ui-layout'
+              ? 'part'
+              : 'errors'
+    setF(ui, 'govEditMode', 'create')
+    setF(ui, 'govDraftId', '')
+    setF(ui, 'govDraftName', '')
+    setF(ui, 'govDraftKind', activeKind)
+    setF(ui, 'govDraftVersion', '0.1.0')
+    setF(ui, 'govDraftSpec', JSON.stringify({ kind: activeKind, scope: u.assetScope ?? 'org' }, null, 2))
+    setF(ui, 'dialogNameError', '')
+    setF(ui, 'govEditorOpen', true)
+    return
+  }
+  if (action === 'gov-open-edit' && input.value) {
+    const list = (Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []) as readonly IGovAssetItem[]
+    const found = list.find((item) => `${item.kind}:${item.id}` === input.value)
+    const [rawKind, rawId] = input.value.split(':')
+    setF(ui, 'govEditMode', 'edit')
+    setF(ui, 'govDraftId', found?.id ?? rawId ?? '')
+    setF(ui, 'govDraftName', found?.name ?? input.name ?? rawId ?? '')
+    setF(ui, 'govDraftKind', found?.kind ?? rawKind ?? 'theme')
+    setF(ui, 'govDraftVersion', found?.version ?? input.role ?? '1.0.0')
+    setF(
+      ui,
+      'govDraftSpec',
+      found?.spec ?? JSON.stringify({ id: rawId, kind: rawKind, name: input.name ?? rawId, scope: u.assetScope ?? 'org' }, null, 2)
+    )
+    setF(ui, 'dialogNameError', '')
+    setF(ui, 'govEditorOpen', true)
+    return
+  }
+  if (action === 'gov-save-asset') {
+    const name = String(u.govDraftName ?? '').trim()
+    const rawId = String(u.govDraftId ?? '').trim() || deriveSlugFromTitle(name, 'asset')
+    const kind = String(u.govDraftKind ?? 'theme').trim()
+    const version = String(u.govDraftVersion ?? '0.1.0').trim() || '0.1.0'
+    const spec = String(u.govDraftSpec ?? '').trim()
+    const scope = String(u.assetScope ?? 'org')
+    if (name === '') {
+      setF(ui, 'dialogNameError', tConsole(locale, 'workspace.nameRequired'))
+      return
+    }
+    const prev = (Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []) as readonly IGovAssetItem[]
+    const nextItem: IGovAssetItem = {
+      scope,
+      id: rawId,
+      kind,
+      name,
+      version,
+      digest: `sha256:${scope}-${kind}-${rawId}-${version}`,
+      spec: spec || JSON.stringify({ id: rawId, kind, name, scope, version }, null, 2)
+    }
+    const nextList = [
+      ...prev.filter((item) => !(item.scope === scope && item.kind === kind && item.id === rawId)),
+      nextItem
+    ]
+    setF(ui, 'govCustomAssets', nextList)
+    setF(ui, 'govEditorOpen', false)
+    setF(session, 'statusMessage', tConsole(locale, 'gov.savedToast'))
+    return
+  }
+  if (action === 'gov-open-preview' && input.value) {
+    const list = (Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []) as readonly IGovAssetItem[]
+    const found = list.find((item) => `${item.kind}:${item.id}` === input.value)
+    const [rawKind, rawId] = input.value.split(':')
+    const previewPayload =
+      found?.spec ??
+      (rawKind === 'theme'
+        ? `/* token.css */\n:root {\n  --bg: oklch(0.20 0.02 262);\n  --text: oklch(0.98 0.005 85);\n}\n\n/* root.css */\n@import './token.css';\n@import 'tailwindcss';`
+        : JSON.stringify(
+            {
+              key: input.value,
+              id: rawId,
+              kind: rawKind,
+              name: input.name ?? rawId,
+              scope: u.assetScope ?? 'org',
+              version: input.role ?? '1.0.0'
+            },
+            null,
+            2
+          ))
+    setF(ui, 'govActiveAssetKey', input.value)
+    setF(ui, 'govActiveAssetName', input.name ?? rawId ?? input.value)
+    setF(ui, 'govActiveAssetMeta', `${rawKind} · ${u.assetScope ?? 'org'} · ${input.role ?? '1.0.0'}`)
+    setF(ui, 'govActiveAssetSpec', previewPayload)
+    setF(ui, 'govPreviewOpen', true)
+    return
+  }
+  if (action === 'gov-open-ship' && input.value) {
+    setF(ui, 'govActiveAssetKey', input.value)
+    setF(ui, 'govActiveAssetName', input.name ?? input.value)
+    setF(ui, 'govActiveAssetMeta', input.role ?? '1.0.0')
+    setF(ui, 'govShipBump', 'patch')
+    setF(ui, 'govShipChannel', 'staging')
+    setF(ui, 'govShipOpen', true)
+    return
+  }
+  if (action === 'gov-confirm-ship') {
+    const key = String(u.govActiveAssetKey ?? '')
+    const [rawKind, rawId] = key.split(':')
+    if (!rawKind || !rawId) return
+    const scope = String(u.assetScope ?? 'org')
+    const bump = String(u.govShipBump ?? 'patch')
+    const channel = String(u.govShipChannel ?? 'staging')
+    const prev = (Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []) as readonly IGovAssetItem[]
+    const existing = prev.find((item) => item.kind === rawKind && item.id === rawId)
+    const nextVersion = bumpSemver(existing?.version ?? String(u.govActiveAssetMeta ?? '1.0.0'), bump)
+    const shipped: IGovAssetItem = {
+      scope,
+      id: rawId,
+      kind: rawKind,
+      name: existing?.name ?? String(u.govActiveAssetName ?? rawId),
+      version: `${nextVersion} (${channel})`,
+      digest: `sha256:ship-${rawKind}-${rawId}-${nextVersion}`,
+      spec: existing?.spec,
+      channel
+    }
+    const nextList = [
+      ...prev.filter((item) => !(item.scope === scope && item.kind === rawKind && item.id === rawId)),
+      shipped
+    ]
+    setF(ui, 'govCustomAssets', nextList)
+    setF(ui, 'govShipOpen', false)
+    setF(session, 'statusMessage', `${tConsole(locale, 'gov.shippedToast')}: ${nextVersion} (${channel})`)
+    return
+  }
+  if (action === 'gov-delete-asset' && input.value) {
+    const [rawKind, rawId] = input.value.split(':')
+    const prev = (Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []) as readonly IGovAssetItem[]
+    const nextList = prev.filter((item) => !(item.kind === rawKind && item.id === rawId))
+    setF(ui, 'govCustomAssets', nextList)
+    setF(session, 'statusMessage', tConsole(locale, 'gov.deletedToast'))
     return
   }
   if (action === 'copy-text' && input.value) {

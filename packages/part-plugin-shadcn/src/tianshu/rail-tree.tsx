@@ -1,8 +1,16 @@
-import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import type { CSSProperties, MouseEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../lib/utils.ts'
 import { TianshuIcon } from './icons.tsx'
 import { TianshuMark, toneDotClass } from './mark.tsx'
 import type { ITianshuRailNavItem, ITianshuRailProject, ITianshuRailWorkspace } from './types.ts'
+
+/** Prevents full-page reload on plain primary-button anchor clicks when an SPA handler is present. */
+function handleSpaAnchorClick(e: MouseEvent<HTMLAnchorElement>, handler?: () => void): void {
+  if (handler === undefined) return
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+  e.preventDefault()
+  handler()
+}
 
 /** Renders one project row inside a workspace subtree. */
 function RailProjectRow(props: { readonly project: ITianshuRailProject }): ReactElement {
@@ -23,7 +31,7 @@ function RailProjectRow(props: { readonly project: ITianshuRailProject }): React
       {project.href !== undefined ? (
         <a
           href={project.href}
-          onClick={project.onClick}
+          onClick={(e) => handleSpaAnchorClick(e, project.onClick)}
           className={cls}
           aria-current={project.active ? 'page' : undefined}
         >
@@ -65,7 +73,7 @@ function RailWorkspaceBranch(props: { readonly workspace: ITianshuRailWorkspace 
       {workspace.href !== undefined ? (
         <a
           href={workspace.href}
-          onClick={workspace.onClick}
+          onClick={(e) => handleSpaAnchorClick(e, workspace.onClick)}
           className={cls}
           aria-current={workspace.active ? 'page' : undefined}
         >

@@ -158,6 +158,23 @@ export function computeGovernanceView(stores: {
     })
   }
 
+  /** Merge user-created / edited / shipped assets from `ui.govCustomAssets` into their target tier. */
+  for (const raw of asRecords(u.govCustomAssets)) {
+    const kind = toGovernedKind(raw.kind)
+    const id = typeof raw.id === 'string' ? raw.id : ''
+    if (kind === undefined || id === '') continue
+    const rec: IScopedAssetRecord = {
+      id,
+      kind,
+      name: typeof raw.name === 'string' && raw.name !== '' ? raw.name : id,
+      version: typeof raw.version === 'string' ? raw.version : '0.1.0',
+      digest: typeof raw.digest === 'string' ? raw.digest : `custom:${kind}:${id}`
+    }
+    if (raw.scope === 'org') orgRecords.push(rec)
+    else if (raw.scope === 'workspace') workspaceRecords.push(rec)
+    else projectRecords.push(rec)
+  }
+
   const allResolved = resolveScopedAssets({
     targetScope,
     org: orgRecords,
@@ -220,12 +237,25 @@ export function computeGovernanceView(stores: {
     ...domainKinds.map((k) => ({ id: k, label: tConsole(locale, `gov.kind.${k}`) }))
   ]
 
+  const bumpOptions: readonly ITianshuSegmentOption[] = [
+    { id: 'patch', label: tConsole(locale, 'gov.bumpPatch') },
+    { id: 'minor', label: tConsole(locale, 'gov.bumpMinor') },
+    { id: 'major', label: tConsole(locale, 'gov.bumpMajor') }
+  ]
+  const channelOptions: readonly ITianshuSegmentOption[] = [
+    { id: 'dev', label: 'dev' },
+    { id: 'staging', label: 'staging' },
+    { id: 'prod', label: 'prod' }
+  ]
+
   return {
     targetScope,
     activeDomain,
     scopeOptions,
     domainOptions,
     kindOptions,
+    bumpOptions,
+    channelOptions,
     resolvedAssets: visibleAssets,
     hasResolvedAssets: visibleAssets.length > 0,
     isEmptyResolvedAssets: visibleAssets.length === 0

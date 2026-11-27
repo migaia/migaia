@@ -1733,25 +1733,35 @@ const Node_materials_tabs_wrap = memo(function Node_materials_tabs_wrap() {
   )
 })
 
-/** Node "materials-scope-filter" · part shadcn:tianshu-project-tabs · pages/materials-delivery.json */
+/**
+ * Node "materials-scope-filter" · part shadcn:tianshu-segmented-control ·
+ * pages/materials-delivery.json
+ */
 const Node_materials_scope_filter = memo(function Node_materials_scope_filter() {
+  const t = useT(i18n)
   const items = (useDerive_list_view() as any)?.['scopeOptions']
-  const activeId = useSelect(store_ui, sel_ui_scopeFilter)
-  const onSelect = useCallback(async (detail?: unknown) => {
+  const value = useSelect(store_ui, sel_ui_scopeFilter)
+  const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('scopeFilter', detail)
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('materials-scope-filter', { items: items, activeId: activeId })
+  devRecord('materials-scope-filter', { items: items, value: value })
   return (
     <div
       data-node="materials-scope-filter"
-      data-part="shadcn:tianshu-project-tabs"
+      data-part="shadcn:tianshu-segmented-control"
       style={{ display: 'contents' }}
     >
-      <Part_shadcn_tianshu_project_tabs items={items} activeId={activeId} onSelect={onSelect} />
+      <Part_shadcn_tianshu_segmented_control
+        ariaLabel={t('console:materials.colScope')}
+        items={items}
+        value={value}
+        className={'gov-seg-compact'}
+        onChange={onChange}
+      />
     </div>
   )
 })

@@ -916,6 +916,18 @@ export default defineTheme({
       'min-width': '48px',
       'text-align': 'right'
     },
+    'gov-row-actions': {
+      display: 'flex',
+      'flex-direction': 'row',
+      'align-items': 'center',
+      gap: '4px',
+      'margin-left': '8px'
+    },
+    'ts-table': {
+      background: 'color-mix(in oklch, var(--surface) 62%, transparent)',
+      'backdrop-filter': 'blur(12px)',
+      '-webkit-backdrop-filter': 'blur(12px)'
+    },
     'manifest-preview-code': {
       display: 'block',
       width: '100%',

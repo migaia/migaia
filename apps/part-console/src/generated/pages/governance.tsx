@@ -37,9 +37,9 @@ import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plug
 import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/part-plugin-shadcn/parts/tianshu-page-head'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
-import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
-import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
+import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_pointerX = (s: IState_ui) => s.pointerX
@@ -51,10 +51,22 @@ const sel_ui_menuOpen = (s: IState_ui) => s.menuOpen
 const sel_ui_assetScope = (s: IState_ui) => s.assetScope
 const sel_ui_assetSearch = (s: IState_ui) => s.assetSearch
 const sel_ui_assetKindFilter = (s: IState_ui) => s.assetKindFilter
+const sel_ui_govDraftName = (s: IState_ui) => s.govDraftName
+const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
+const sel_ui_govDraftId = (s: IState_ui) => s.govDraftId
+const sel_ui_govDraftVersion = (s: IState_ui) => s.govDraftVersion
+const sel_ui_govDraftSpec = (s: IState_ui) => s.govDraftSpec
+const sel_ui_govEditorOpen = (s: IState_ui) => s.govEditorOpen
+const sel_ui_govActiveAssetName = (s: IState_ui) => s.govActiveAssetName
+const sel_ui_govActiveAssetMeta = (s: IState_ui) => s.govActiveAssetMeta
+const sel_ui_govActiveAssetSpec = (s: IState_ui) => s.govActiveAssetSpec
+const sel_ui_govPreviewOpen = (s: IState_ui) => s.govPreviewOpen
+const sel_ui_govShipBump = (s: IState_ui) => s.govShipBump
+const sel_ui_govShipChannel = (s: IState_ui) => s.govShipChannel
+const sel_ui_govShipOpen = (s: IState_ui) => s.govShipOpen
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteOpen = (s: IState_ui) => s.paletteOpen
 const sel_forms_newWorkspaceTitle = (s: IState_forms) => s.newWorkspaceTitle
-const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_ui_advancedSlugOpen = (s: IState_ui) => s.advancedSlugOpen
 const sel_forms_newWorkspaceId = (s: IState_forms) => s.newWorkspaceId
 const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
@@ -1541,6 +1553,48 @@ const Node_governance_shell__shell_error_wrap = memo(
   }
 )
 
+/** Node "governance-create-btn" · part console-action-btn · pages/governance.json */
+const Node_governance_create_btn = memo(function Node_governance_create_btn() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_ui_action({ action: 'gov-open-create' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <div
+      data-node="governance-create-btn"
+      data-part="console-action-btn"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_action_btn
+        label={t('console:gov.createBtn')}
+        ariaLabel={t('console:gov.createBtn')}
+        variant={'primary'}
+        testId={'governance-create-btn'}
+        onPress={onPress}
+      />
+    </div>
+  )
+})
+
 /** Node "governance-head" · part shadcn:tianshu-page-head · pages/governance.json */
 const Node_governance_head = memo(function Node_governance_head() {
   const t = useT(i18n)
@@ -1553,7 +1607,9 @@ const Node_governance_head = memo(function Node_governance_head() {
       <Part_shadcn_tianshu_page_head
         title={t('console:gov.title')}
         subtitle={t('console:gov.subtitle')}
-      />
+      >
+        <Node_governance_create_btn />
+      </Part_shadcn_tianshu_page_head>
     </div>
   )
 })
@@ -1742,6 +1798,219 @@ const Node_governance_asset_version = memo(function Node_governance_asset_versio
   return <Part_shadcn_text text={text} className={'gov-version-text'} />
 })
 
+/** Node "governance-preview-btn" · part console-action-btn · pages/governance.json */
+const Node_governance_preview_btn = memo(function Node_governance_preview_btn(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_ui_action(
+          {
+            action: 'gov-open-preview',
+            value: (item as any)?.['key'],
+            name: (item as any)?.['name'],
+            role: (item as any)?.['versionText']
+          },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, store_forms]
+  )
+  return (
+    <Part_console_action_btn
+      label={t('console:gov.previewBtn')}
+      variant={'ghost'}
+      size={'sm'}
+      testId={'governance-preview-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "governance-edit-btn" · part console-action-btn · pages/governance.json */
+const Node_governance_edit_btn = memo(function Node_governance_edit_btn(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_ui_action(
+          {
+            action: 'gov-open-edit',
+            value: (item as any)?.['key'],
+            name: (item as any)?.['name'],
+            role: (item as any)?.['versionText']
+          },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, store_forms]
+  )
+  return (
+    <Part_console_action_btn
+      label={t('console:gov.editBtn')}
+      variant={'ghost'}
+      size={'sm'}
+      testId={'governance-edit-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "governance-ship-btn" · part console-action-btn · pages/governance.json */
+const Node_governance_ship_btn = memo(function Node_governance_ship_btn(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_ui_action(
+          {
+            action: 'gov-open-ship',
+            value: (item as any)?.['key'],
+            name: (item as any)?.['name'],
+            role: (item as any)?.['versionText']
+          },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, store_forms]
+  )
+  return (
+    <Part_console_action_btn
+      label={t('console:gov.shipBtn')}
+      variant={'ghost'}
+      size={'sm'}
+      testId={'governance-ship-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "governance-delete-btn" · part console-action-btn · pages/governance.json */
+const Node_governance_delete_btn = memo(function Node_governance_delete_btn(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_ui_action(
+          { action: 'gov-delete-asset', value: (item as any)?.['key'] },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, store_forms]
+  )
+  return (
+    <Part_console_action_btn
+      label={t('console:gov.deleteBtn')}
+      variant={'ghost'}
+      size={'sm'}
+      testId={'governance-delete-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "governance-row-actions" · part shadcn:stack · pages/governance.json */
+const Node_governance_row_actions = memo(function Node_governance_row_actions(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'1'} className={'gov-row-actions'}>
+      <Node_governance_preview_btn item={item} itemIndex={itemIndex} />
+      <Node_governance_edit_btn item={item} itemIndex={itemIndex} />
+      <Node_governance_ship_btn item={item} itemIndex={itemIndex} />
+      <Node_governance_delete_btn item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "governance-asset-meta" · part shadcn:stack · pages/governance.json */
 const Node_governance_asset_meta = memo(function Node_governance_asset_meta(nodeProps: {
   readonly item: any
@@ -1755,6 +2024,7 @@ const Node_governance_asset_meta = memo(function Node_governance_asset_meta(node
       <Node_governance_asset_kind item={item} itemIndex={itemIndex} />
       <Node_governance_asset_provenance item={item} itemIndex={itemIndex} />
       <Node_governance_asset_version item={item} itemIndex={itemIndex} />
+      <Node_governance_row_actions item={item} itemIndex={itemIndex} />
     </Part_shadcn_stack>
   )
 })
@@ -1828,6 +2098,483 @@ const Node_governance_asset_empty = memo(function Node_governance_asset_empty() 
   )
 })
 
+/** Node "gov-draft-name" · part console-auth-field · pages/governance.json */
+const Node_gov_draft_name = memo(function Node_gov_draft_name() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_govDraftName)
+  const error = useSelect(store_ui, sel_ui_dialogNameError)
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('govDraftName', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  devRecord('gov-draft-name', { value: value, error: error })
+  return (
+    <div data-node="gov-draft-name" data-part="console-auth-field" style={{ display: 'contents' }}>
+      <Part_console_auth_field
+        fieldId={'gov-draft-name'}
+        autoFocus={true}
+        required={true}
+        label={t('console:gov.fieldName')}
+        value={value}
+        error={error}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "gov-draft-id" · part console-auth-field · pages/governance.json */
+const Node_gov_draft_id = memo(function Node_gov_draft_id() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_govDraftId)
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('govDraftId', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  devRecord('gov-draft-id', { value: value })
+  return (
+    <div data-node="gov-draft-id" data-part="console-auth-field" style={{ display: 'contents' }}>
+      <Part_console_auth_field
+        fieldId={'gov-draft-id'}
+        label={t('console:gov.fieldId')}
+        placeholder={'brand-theme'}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "gov-draft-version" · part console-auth-field · pages/governance.json */
+const Node_gov_draft_version = memo(function Node_gov_draft_version() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_govDraftVersion)
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('govDraftVersion', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  devRecord('gov-draft-version', { value: value })
+  return (
+    <div
+      data-node="gov-draft-version"
+      data-part="console-auth-field"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_auth_field
+        fieldId={'gov-draft-version'}
+        label={t('console:gov.fieldVersion')}
+        placeholder={'1.0.0'}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "gov-draft-spec" · part console-auth-field · pages/governance.json */
+const Node_gov_draft_spec = memo(function Node_gov_draft_spec() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_govDraftSpec)
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('govDraftSpec', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  devRecord('gov-draft-spec', { value: value })
+  return (
+    <div data-node="gov-draft-spec" data-part="console-auth-field" style={{ display: 'contents' }}>
+      <Part_console_auth_field
+        fieldId={'gov-draft-spec'}
+        mono={true}
+        label={t('console:gov.fieldSpec')}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "gov-draft-submit" · part console-action-btn · pages/governance.json */
+const Node_gov_draft_submit = memo(function Node_gov_draft_submit() {
+  const t = useT(i18n)
+  return (
+    <div
+      data-node="gov-draft-submit"
+      data-part="console-action-btn"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_action_btn
+        label={t('console:gov.saveBtn')}
+        variant={'primary'}
+        type={'submit'}
+        testId={'gov-save-asset-btn'}
+      />
+    </div>
+  )
+})
+
+/** Node "governance-editor-form" · part console-form-box · pages/governance.json */
+const Node_governance_editor_form = memo(function Node_governance_editor_form() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_submit = useRef(0)
+  const store_forms = useStore_forms()
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_ui_action({ action: 'gov-save-asset' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <div
+      data-node="governance-editor-form"
+      data-part="console-form-box"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+        <Node_gov_draft_name />
+        <Node_gov_draft_id />
+        <Node_gov_draft_version />
+        <Node_gov_draft_spec />
+        <Node_gov_draft_submit />
+      </Part_console_form_box>
+    </div>
+  )
+})
+
+/** Node "governance-editor-dialog" · part shadcn:tianshu-dialog · pages/governance.json */
+const Node_governance_editor_dialog = memo(function Node_governance_editor_dialog() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_govEditorOpen)
+  const open = useSelect(store_ui, sel_ui_govEditorOpen)
+  const genRef_close = useRef(0)
+  const store_forms = useStore_forms()
+  const onClose = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_close.current
+      try {
+        await run_ui_action(
+          { action: 'close-dialog', dialog: 'govEditorOpen' },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  if (!cond_0) return null
+  devRecord('governance-editor-dialog', { open: open })
+  return (
+    <div
+      data-node="governance-editor-dialog"
+      data-part="shadcn:tianshu-dialog"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_dialog
+        title={t('console:gov.editorTitle')}
+        description={t('console:gov.editorDesc')}
+        open={open}
+        onClose={onClose}
+      >
+        <Node_governance_editor_form />
+      </Part_shadcn_tianshu_dialog>
+    </div>
+  )
+})
+
+/** Node "gov-preview-name" · part shadcn:text · pages/governance.json */
+const Node_gov_preview_name = memo(function Node_gov_preview_name() {
+  const text = useSelect(store_ui, sel_ui_govActiveAssetName)
+  devRecord('gov-preview-name', { text: text })
+  return (
+    <div data-node="gov-preview-name" data-part="shadcn:text" style={{ display: 'contents' }}>
+      <Part_shadcn_text text={text} className={'gov-ledger-name'} />
+    </div>
+  )
+})
+
+/** Node "gov-preview-meta" · part shadcn:text · pages/governance.json */
+const Node_gov_preview_meta = memo(function Node_gov_preview_meta() {
+  const text = useSelect(store_ui, sel_ui_govActiveAssetMeta)
+  devRecord('gov-preview-meta', { text: text })
+  return (
+    <div data-node="gov-preview-meta" data-part="shadcn:text" style={{ display: 'contents' }}>
+      <Part_shadcn_text text={text} className={'gov-ledger-id'} />
+    </div>
+  )
+})
+
+const ATTRS_gov_preview_spec = { 'data-testid': 'gov-preview-spec' } as const
+/** Node "gov-preview-spec" · part shadcn:text · pages/governance.json */
+const Node_gov_preview_spec = memo(function Node_gov_preview_spec() {
+  const text = useSelect(store_ui, sel_ui_govActiveAssetSpec)
+  devRecord('gov-preview-spec', { text: text })
+  return (
+    <div data-node="gov-preview-spec" data-part="shadcn:text" style={{ display: 'contents' }}>
+      <Part_shadcn_text
+        text={text}
+        attrs={ATTRS_gov_preview_spec}
+        className={'manifest-preview-code'}
+      />
+    </div>
+  )
+})
+
+/** Node "governance-preview-dialog" · part shadcn:tianshu-dialog · pages/governance.json */
+const Node_governance_preview_dialog = memo(function Node_governance_preview_dialog() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_govPreviewOpen)
+  const open = useSelect(store_ui, sel_ui_govPreviewOpen)
+  const genRef_close = useRef(0)
+  const store_forms = useStore_forms()
+  const onClose = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_close.current
+      try {
+        await run_ui_action(
+          { action: 'close-dialog', dialog: 'govPreviewOpen' },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  if (!cond_0) return null
+  devRecord('governance-preview-dialog', { open: open })
+  return (
+    <div
+      data-node="governance-preview-dialog"
+      data-part="shadcn:tianshu-dialog"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_dialog
+        title={t('console:gov.previewTitle')}
+        description={t('console:gov.previewDesc')}
+        open={open}
+        onClose={onClose}
+      >
+        <Node_gov_preview_name />
+        <Node_gov_preview_meta />
+        <Node_gov_preview_spec />
+      </Part_shadcn_tianshu_dialog>
+    </div>
+  )
+})
+
+/** Node "gov-ship-target" · part shadcn:text · pages/governance.json */
+const Node_gov_ship_target = memo(function Node_gov_ship_target() {
+  const text = useSelect(store_ui, sel_ui_govActiveAssetName)
+  devRecord('gov-ship-target', { text: text })
+  return (
+    <div data-node="gov-ship-target" data-part="shadcn:text" style={{ display: 'contents' }}>
+      <Part_shadcn_text text={text} className={'gov-ledger-name'} />
+    </div>
+  )
+})
+
+/** Node "gov-ship-bump-picker" · part shadcn:tianshu-segmented-control · pages/governance.json */
+const Node_gov_ship_bump_picker = memo(function Node_gov_ship_bump_picker() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_govShipBump)
+  const items = (useDerive_governance_view() as any)?.['bumpOptions']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('govShipBump', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  devRecord('gov-ship-bump-picker', { value: value, items: items })
+  return (
+    <div
+      data-node="gov-ship-bump-picker"
+      data-part="shadcn:tianshu-segmented-control"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_segmented_control
+        ariaLabel={t('console:gov.shipBumpLabel')}
+        value={value}
+        items={items}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "gov-ship-channel-picker" · part shadcn:tianshu-segmented-control · pages/governance.json */
+const Node_gov_ship_channel_picker = memo(function Node_gov_ship_channel_picker() {
+  const t = useT(i18n)
+  const value = useSelect(store_ui, sel_ui_govShipChannel)
+  const items = (useDerive_governance_view() as any)?.['channelOptions']
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('govShipChannel', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  devRecord('gov-ship-channel-picker', { value: value, items: items })
+  return (
+    <div
+      data-node="gov-ship-channel-picker"
+      data-part="shadcn:tianshu-segmented-control"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_segmented_control
+        ariaLabel={t('console:gov.shipChannelLabel')}
+        value={value}
+        items={items}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "gov-ship-submit" · part console-action-btn · pages/governance.json */
+const Node_gov_ship_submit = memo(function Node_gov_ship_submit() {
+  const t = useT(i18n)
+  return (
+    <div data-node="gov-ship-submit" data-part="console-action-btn" style={{ display: 'contents' }}>
+      <Part_console_action_btn
+        label={t('console:gov.shipConfirmBtn')}
+        variant={'primary'}
+        type={'submit'}
+        testId={'gov-confirm-ship-btn'}
+      />
+    </div>
+  )
+})
+
+/** Node "gov-ship-form" · part console-form-box · pages/governance.json */
+const Node_gov_ship_form = memo(function Node_gov_ship_form() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_submit = useRef(0)
+  const store_forms = useStore_forms()
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_ui_action({ action: 'gov-confirm-ship' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <div data-node="gov-ship-form" data-part="console-form-box" style={{ display: 'contents' }}>
+      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+        <Node_gov_ship_target />
+        <Node_gov_ship_bump_picker />
+        <Node_gov_ship_channel_picker />
+        <Node_gov_ship_submit />
+      </Part_console_form_box>
+    </div>
+  )
+})
+
+/** Node "governance-ship-dialog" · part shadcn:tianshu-dialog · pages/governance.json */
+const Node_governance_ship_dialog = memo(function Node_governance_ship_dialog() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_govShipOpen)
+  const open = useSelect(store_ui, sel_ui_govShipOpen)
+  const genRef_close = useRef(0)
+  const store_forms = useStore_forms()
+  const onClose = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_close.current
+      try {
+        await run_ui_action(
+          { action: 'close-dialog', dialog: 'govShipOpen' },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  if (!cond_0) return null
+  devRecord('governance-ship-dialog', { open: open })
+  return (
+    <div
+      data-node="governance-ship-dialog"
+      data-part="shadcn:tianshu-dialog"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_dialog
+        title={t('console:gov.shipTitle')}
+        description={t('console:gov.shipDesc')}
+        open={open}
+        onClose={onClose}
+      >
+        <Node_gov_ship_form />
+      </Part_shadcn_tianshu_dialog>
+    </div>
+  )
+})
+
 const ATTRS_governance_content = { 'data-testid': 'console-governance-view' } as const
 /** Node "governance-content" · part shadcn:stack · pages/governance.json */
 const Node_governance_content = memo(function Node_governance_content() {
@@ -1839,6 +2586,9 @@ const Node_governance_content = memo(function Node_governance_content() {
         <Node_governance_kind_picker />
         <Node_governance_asset_list />
         <Node_governance_asset_empty />
+        <Node_governance_editor_dialog />
+        <Node_governance_preview_dialog />
+        <Node_governance_ship_dialog />
       </Part_shadcn_stack>
     </div>
   )

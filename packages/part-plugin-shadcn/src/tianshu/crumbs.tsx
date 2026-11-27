@@ -1,6 +1,14 @@
-import type { ReactElement } from 'react'
+import type { MouseEvent, ReactElement } from 'react'
 import { cn } from '../lib/utils.ts'
 import type { ITianshuCrumb } from './types.ts'
+
+/** Prevents full-page reload on plain primary-button breadcrumb clicks when an SPA handler is bound. */
+function handleCrumbClick(e: MouseEvent<HTMLAnchorElement>, handler?: () => void): void {
+  if (handler === undefined) return
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+  e.preventDefault()
+  handler()
+}
 
 /** Props for `TianshuCrumbs`. */
 export type ITianshuCrumbsProps = {
@@ -19,7 +27,7 @@ export function TianshuCrumbs(props: ITianshuCrumbsProps): ReactElement {
           {item.href !== undefined ? (
             <a
               href={item.href}
-              onClick={item.onClick}
+              onClick={(e) => handleCrumbClick(e, item.onClick)}
               className={cn('ts-seg', item.current ? 'ts-seg-cur' : undefined)}
               aria-current={item.current ? 'page' : undefined}
             >
