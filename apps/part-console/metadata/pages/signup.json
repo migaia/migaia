@@ -1,128 +1,179 @@
 {
   "id": "signup",
   "route": "/signup",
+  "layout": "auth-stage",
+  "layoutAria": { "label": { "$t": "console:auth.signupTitle" } },
+  "document": {
+    "title": {
+      "text": { "$t": "console:auth.signupTitle" },
+      "data": { "page": "signup" }
+    },
+    "meta": [
+      {
+        "key": "description",
+        "name": "description",
+        "content": { "$t": "console:auth.signupSubtitle" }
+      }
+    ]
+  },
   "root": {
-    "id": "signup-root",
+    "id": "signup-card",
     "part": "shadcn:stack",
-    "className": "ts-auth",
+    "className": "auth-veil",
+    "props": { "gap": "4" },
+    "aria": { "role": "region", "label": { "$t": "console:auth.signupTitle" } },
+    "data": { "testid": "signup-glass-card" },
     "children": [
       {
-        "id": "signup-bg-stars",
-        "part": "graphics:star-field",
-        "className": "ts-auth-bg",
-        "props": { "density": 56, "depth": 0.65, "twinkle": 0.35, "height": 900 }
+        "id": "signup-head",
+        "part": "shadcn:tianshu-page-head",
+        "props": {
+          "title": { "$t": "console:auth.signupTitle" },
+          "subtitle": { "$t": "console:auth.signupSubtitle" }
+        }
       },
       {
-        "id": "signup-card",
-        "part": "shadcn:stack",
-        "className": "ts-auth-card",
+        "id": "signup-alert",
+        "part": "shadcn:tianshu-alert",
+        "when": { "derive": "shell-view", "select": "hasError" },
+        "aria": { "live": "assertive" },
+        "props": { "lead": { "$t": "console:auth.alertLead" }, "tone": "err" },
+        "bind": { "message": { "derive": "shell-view", "select": "errorMessage" } }
+      },
+      {
+        "id": "signup-form",
+        "part": "console-form-box",
+        "className": "auth-veil-form",
+        "aria": { "role": "form", "label": { "$t": "console:auth.signupTitle" } },
+        "on": {
+          "submit": {
+            "steps": [{ "effect": "auth-action", "args": { "action": "signup" } }]
+          }
+        },
         "children": [
           {
-            "id": "signup-head",
-            "part": "shadcn:tianshu-page-head",
+            "id": "signup-email",
+            "part": "console-auth-field",
+            "className": "auth-veil-field",
             "props": {
-              "title": { "$t": "console:auth.signupTitle" },
-              "subtitle": { "$t": "console:auth.signupSubtitle" }
+              "fieldId": "signup-email",
+              "type": "email",
+              "tabIndex": 0,
+              "autoComplete": "email",
+              "required": true,
+              "autoFocus": true,
+              "label": { "$t": "console:auth.emailLabel" },
+              "placeholder": { "$t": "console:auth.emailPlaceholder" }
+            },
+            "bind": {
+              "value": { "store": "session", "select": "signupEmail" },
+              "error": { "store": "session", "select": "signupEmailError" }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  { "set": { "store": "session", "select": "signupEmail" }, "value": { "$event": true } },
+                  { "set": { "store": "session", "select": "signupEmailError" }, "value": "" }
+                ]
+              }
             }
           },
           {
-            "id": "signup-alert",
-            "part": "shadcn:tianshu-alert",
-            "when": { "derive": "shell-view", "select": "hasError" },
-            "props": { "lead": { "$t": "console:auth.alertLead" }, "tone": "err" },
-            "bind": { "message": { "derive": "shell-view", "select": "errorMessage" } }
+            "id": "signup-display-name",
+            "part": "console-auth-field",
+            "className": "auth-veil-field",
+            "props": {
+              "fieldId": "signup-display-name",
+              "tabIndex": 0,
+              "autoComplete": "name",
+              "label": { "$t": "console:auth.displayNameLabel" },
+              "placeholder": { "$t": "console:auth.displayNamePlaceholder" }
+            },
+            "bind": { "value": { "store": "session", "select": "signupName" } },
+            "on": {
+              "change": {
+                "steps": [{ "set": { "store": "session", "select": "signupName" }, "value": { "$event": true } }]
+              }
+            }
           },
           {
-            "id": "signup-form",
-            "part": "console-form-box",
-            "className": "ts-auth-form",
-            "on": {
-              "submit": {
-                "steps": [{ "effect": "auth-action", "args": { "action": "signup" } }]
-              }
+            "id": "signup-org-name",
+            "part": "console-auth-field",
+            "className": "auth-veil-field",
+            "props": {
+              "fieldId": "signup-org-name",
+              "tabIndex": 0,
+              "autoComplete": "organization",
+              "required": true,
+              "label": { "$t": "console:auth.orgNameLabel" },
+              "placeholder": { "$t": "console:auth.orgNamePlaceholder" }
             },
+            "bind": {
+              "value": { "store": "session", "select": "signupOrgName" },
+              "error": { "store": "session", "select": "signupOrgNameError" }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  { "set": { "store": "session", "select": "signupOrgName" }, "value": { "$event": true } },
+                  { "set": { "store": "session", "select": "signupOrgNameError" }, "value": "" }
+                ]
+              }
+            }
+          },
+          {
+            "id": "signup-password",
+            "part": "console-auth-field",
+            "className": "auth-veil-field",
+            "props": {
+              "fieldId": "signup-password",
+              "type": "password",
+              "tabIndex": 0,
+              "autoComplete": "new-password",
+              "required": true,
+              "label": { "$t": "console:auth.passwordLabel" },
+              "placeholder": { "$t": "console:auth.passwordPlaceholder" }
+            },
+            "bind": {
+              "value": { "store": "session", "select": "signupPassword" },
+              "error": { "store": "session", "select": "signupPasswordError" }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  { "set": { "store": "session", "select": "signupPassword" }, "value": { "$event": true } },
+                  { "set": { "store": "session", "select": "signupPasswordError" }, "value": "" }
+                ]
+              }
+            }
+          },
+          {
+            "id": "signup-submit-btn",
+            "part": "console-action-btn",
+            "className": "auth-veil-submit",
+            "props": {
+              "label": { "$t": "console:auth.signupBtn" },
+              "ariaLabel": { "$t": "console:auth.signupBtn" },
+              "variant": "primary",
+              "type": "submit",
+              "tabIndex": 0,
+              "testId": "signup-submit"
+            },
+            "bind": {
+              "disabled": { "store": "session", "select": "authSubmitting" },
+              "ariaBusy": { "store": "session", "select": "authSubmitting" }
+            }
+          },
+          {
+            "id": "signup-links",
+            "part": "shadcn:stack",
+            "className": "auth-veil-links ts-auth-links",
             "children": [
               {
-                "id": "signup-email",
-                "part": "console-auth-field",
-                "props": {
-                  "fieldId": "signup-email",
-                  "type": "email",
-                  "label": { "$t": "console:auth.emailLabel" },
-                  "placeholder": { "$t": "console:auth.emailPlaceholder" }
-                },
-                "bind": {
-                  "value": { "store": "session", "select": "signupEmail" },
-                  "error": { "store": "session", "select": "signupEmailError" }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      { "set": { "store": "session", "select": "signupEmail" }, "value": { "$event": true } },
-                      { "set": { "store": "session", "select": "signupEmailError" }, "value": "" }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "signup-display-name",
-                "part": "console-auth-field",
-                "props": {
-                  "fieldId": "signup-display-name",
-                  "label": { "$t": "console:auth.displayNameLabel" },
-                  "placeholder": { "$t": "console:auth.displayNamePlaceholder" }
-                },
-                "bind": { "value": { "store": "session", "select": "signupName" } },
-                "on": {
-                  "change": {
-                    "steps": [{ "set": { "store": "session", "select": "signupName" }, "value": { "$event": true } }]
-                  }
-                }
-              },
-              {
-                "id": "signup-password",
-                "part": "console-auth-field",
-                "props": {
-                  "fieldId": "signup-password",
-                  "type": "password",
-                  "label": { "$t": "console:auth.passwordLabel" },
-                  "placeholder": { "$t": "console:auth.passwordPlaceholder" }
-                },
-                "bind": {
-                  "value": { "store": "session", "select": "signupPassword" },
-                  "error": { "store": "session", "select": "signupPasswordError" }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      { "set": { "store": "session", "select": "signupPassword" }, "value": { "$event": true } },
-                      { "set": { "store": "session", "select": "signupPasswordError" }, "value": "" }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "signup-submit-btn",
-                "part": "console-action-btn",
-                "props": {
-                  "label": { "$t": "console:auth.signupBtn" },
-                  "variant": "primary",
-                  "type": "submit",
-                  "testId": "signup-submit"
-                },
-                "bind": { "disabled": { "store": "session", "select": "authSubmitting" } }
-              },
-              {
-                "id": "signup-links",
-                "part": "shadcn:stack",
-                "className": "ts-auth-links",
-                "children": [
-                  {
-                    "id": "goto-login",
-                    "part": "router:link",
-                    "props": { "to": "/login", "label": { "$t": "console:auth.backToLoginBtn" } }
-                  }
-                ]
+                "id": "goto-login",
+                "part": "router:link",
+                "aria": { "label": { "$t": "console:auth.backToLoginBtn" } },
+                "props": { "to": "/login", "label": { "$t": "console:auth.backToLoginBtn" } }
               }
             ]
           }

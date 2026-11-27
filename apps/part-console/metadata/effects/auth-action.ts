@@ -90,6 +90,7 @@ export async function runAuthAction(ctx: IProjectEffectContext<'auth-action'>): 
 
   if (action === 'signup') {
     const email = String(s.signupEmail ?? '').trim()
+    const orgName = String(s.signupOrgName ?? '').trim()
     const password = String(s.signupPassword ?? '')
     const emailErr =
       email.length === 0
@@ -97,13 +98,21 @@ export async function runAuthAction(ctx: IProjectEffectContext<'auth-action'>): 
         : EMAIL_PATTERN.test(email)
           ? ''
           : tConsole(locale, 'auth.errEmailInvalid')
+    const orgErr = orgName.length === 0 ? tConsole(locale, 'auth.errOrgNameRequired') : ''
     const passErr = password.length < 8 ? tConsole(locale, 'auth.errSignupPasswordShort') : ''
     putField(sessionStore, 'signupEmailError', emailErr)
+    putField(sessionStore, 'signupOrgNameError', orgErr)
     putField(sessionStore, 'signupPasswordError', passErr)
-    if (emailErr !== '' || passErr !== '') {
+    if (emailErr !== '' || orgErr !== '' || passErr !== '') {
       putField(sessionStore, 'statusMessage', '')
       putField(sessionStore, 'errorMessage', '')
-      focusInvalidField(emailErr !== '' ? '[data-field-id="signup-email"]' : '[data-field-id="signup-password"]')
+      focusInvalidField(
+        emailErr !== ''
+          ? '[data-field-id="signup-email"]'
+          : orgErr !== ''
+            ? '[data-field-id="signup-org-name"]'
+            : '[data-field-id="signup-password"]'
+      )
       return
     }
     authRequestInFlight = true
@@ -126,14 +135,21 @@ export async function runAuthAction(ctx: IProjectEffectContext<'auth-action'>): 
         putField(sessionStore, 'errorMessage', tConsole(locale, 'common.actionFailed'))
         return
       }
+      /** Self-registered users immediately create and own their organization tenant. */
+      const tenantRes = (await ctx.resources.catalog.mutate({
+        path: '/api/cmd/org.createTenant',
+        payload: { name: orgName }
+      })) as { readonly output?: { readonly tenant?: { readonly id?: string } } } | undefined
+      const targetTenant = tenantRes?.output?.tenant?.id || uid
       putField(sessionStore, 'userId', uid)
-      putField(sessionStore, 'activeTenant', uid)
+      putField(sessionStore, 'activeTenant', targetTenant)
       putField(sessionStore, 'email', email)
       putField(sessionStore, 'displayName', res?.output?.user?.displayName ?? '')
+      putField(sessionStore, 'signupOrgName', '')
       hydrateUserPreferences(sessionStore, uid)
-      saveLastTenant(uid)
+      saveLastTenant(targetTenant)
       putField(sessionStore, 'statusMessage', '')
-      navigateTo(`/t/${encodeURIComponent(uid)}`)
+      navigateTo(`/t/${encodeURIComponent(targetTenant)}`)
     } finally {
       authRequestInFlight = false
       putField(sessionStore, 'authSubmitting', false)
@@ -224,14 +240,14 @@ export async function runAuthAction(ctx: IProjectEffectContext<'auth-action'>): 
   }
 
   if (action === 'logout') {
-    const res = (await ctx.resources.catalog.logout({})) as IAuthCmdResponse | undefined
-    const err = localizeCatalogError(res, locale)
-    if (err !== undefined) {
-      putField(sessionStore, 'statusMessage', '')
-      putField(sessionStore, 'errorMessage', err)
-      return
+    try {
+      await ctx.resources.catalog.logout({})
+    } catch {
+      /* always clear local session even if server session already expired */
     }
     putField(sessionStore, 'userId', '')
+    putField(sessionStore, 'email', '')
+    putField(sessionStore, 'displayName', '')
     putField(sessionStore, 'activeTenant', '')
     putField(sessionStore, 'activeWorkspace', '')
     putField(sessionStore, 'activeProject', '')
@@ -302,14 +318,24 @@ export async function runAuthAction(ctx: IProjectEffectContext<'auth-action'>): 
       return
     }
     putField(sessionStore, 'userId', signedInId)
-    const targetTenant = String(s.activeTenant || signedInId)
-    putField(sessionStore, 'activeTenant', targetTenant)
     putField(sessionStore, 'email', loginEmail)
     putField(sessionStore, 'displayName', loginRes?.output?.user?.displayName ?? '')
     hydrateUserPreferences(sessionStore, signedInId)
-    saveLastTenant(targetTenant)
     putField(sessionStore, 'statusMessage', '')
-    navigateTo(`/t/${encodeURIComponent(targetTenant)}`)
+    const meRes = (await ctx.resources.catalog.me({})) as
+      | { readonly output?: { readonly tenants?: readonly { readonly id?: string }[] } }
+      | undefined
+    const tenants = (meRes?.output?.tenants ?? []).filter(
+      (t): t is { readonly id: string } => typeof t?.id === 'string' && t.id !== ''
+    )
+    if (tenants.length > 1) {
+      navigateTo('/select-tenant')
+    } else {
+      const onlyTenant = tenants[0]?.id ?? signedInId
+      putField(sessionStore, 'activeTenant', onlyTenant)
+      saveLastTenant(onlyTenant)
+      navigateTo(`/t/${encodeURIComponent(onlyTenant)}`)
+    }
   } finally {
     authRequestInFlight = false
     putField(sessionStore, 'authSubmitting', false)

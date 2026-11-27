@@ -48,10 +48,10 @@ export const DEV_VERSION_PATH = '/__dev/version'
 /** Synchronous pre-paint script applying persisted theme and locale before first paint (zero FOUC). */
 export const THEME_INIT_SCRIPT =
   '(function(){try{var d=document.documentElement;' +
-  'var m=localStorage.getItem("part-console:theme:last")||"dark";' +
+  'var m=localStorage.getItem("tianshu:theme")||"dark";' +
   'var dark=m==="dark"||(m==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);' +
   'd.classList.toggle("dark",dark);d.setAttribute("data-theme",dark?"dark":"light");d.setAttribute("data-theme-mode",m);' +
-  'var l=localStorage.getItem("part-console:locale:last")||((navigator.language||"").toLowerCase().indexOf("en")===0?"en":"zh");' +
+  'var l=localStorage.getItem("tianshu:locale")||((navigator.language||"").toLowerCase().indexOf("en")===0?"en":"zh");' +
   'd.setAttribute("lang",l==="zh"?"zh-CN":"en");}catch(e){}})();'
 
 /** Same-origin forwarding prefix; the workbench `api` option of the page. */

@@ -1,6 +1,9 @@
 {
   "id": "assets",
   "route": "/t/:tenant/w/:workspace/p/:project/assets",
+  "title": {
+    "$t": "console:assets.title"
+  },
   "root": {
     "id": "assets-shell",
     "fragment": "console-shell",

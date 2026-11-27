@@ -1,6 +1,12 @@
 /** App-scoped UI interaction effect (`ui-action`) replacing all legacy component handlers. */
 import { defineEffect } from '@migaia/part-host'
-import { deriveSlugFromTitle, navigateTo, readLastTenant, SLUG_PATTERN } from '../helpers/nav.ts'
+import {
+  deriveSlugFromTitle,
+  navigateTo,
+  readLastTenant,
+  saveLastTenant,
+  SLUG_PATTERN
+} from '../helpers/nav.ts'
 import {
   saveLocalePreference,
   saveThemePreference,
@@ -31,6 +37,8 @@ type IUiActionCtx = {
 type IUiActionInput = {
   readonly action?: string
   readonly value?: string
+  readonly name?: string
+  readonly role?: string
   readonly dialog?: string
   readonly path?: string
   readonly depth?: number
@@ -59,6 +67,10 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
   const tenant = String(s.activeTenant ?? '')
   const action = input.action ?? ''
 
+  if (action === 'toggle-rail') {
+    setF(ui, 'railCollapsed', !u.railCollapsed)
+    return
+  }
   if (action === 'toggle-menu') {
     setF(ui, 'tenantMenuOpen', false)
     setF(ui, 'menuOpen', !u.menuOpen)
@@ -107,6 +119,21 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
     setF(session, 'locale', next)
     return
   }
+  if (action === 'select-tenant' && input.value) {
+    setF(ui, 'menuOpen', false)
+    setF(ui, 'tenantMenuOpen', false)
+    setF(session, 'activeTenant', input.value)
+    saveLastTenant(input.value)
+    navigateTo(`/t/${encodeURIComponent(input.value)}`)
+    return
+  }
+  if (action === 'open-create-tenant') {
+    setF(ui, 'menuOpen', false)
+    setF(ui, 'tenantMenuOpen', false)
+    const target = tenant || readLastTenant()
+    if (target !== '') navigateTo(`/t/${encodeURIComponent(target)}/settings`)
+    return
+  }
   if (action === 'navigate' && input.path) {
     setF(ui, 'menuOpen', false)
     setF(ui, 'tenantMenuOpen', false)
@@ -134,10 +161,38 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
     return
   }
   if (action === 'navigate-demo') {
-    navigateTo('/t/demo')
+    const rawMe = ctx.stores.catalog.get().me as
+      | { readonly output?: { readonly tenants?: readonly Record<string, unknown>[] }; readonly tenants?: readonly Record<string, unknown>[] }
+      | undefined
+    const tenants = rawMe?.output?.tenants ?? rawMe?.tenants ?? []
+    const demoTenant = tenants.find((t) => t.name === 'Demo' || t.id === 'demo')
+    const demoId = typeof demoTenant?.id === 'string' && demoTenant.id !== '' ? demoTenant.id : 'demo'
+    navigateTo(`/t/${encodeURIComponent(demoId)}`)
+    return
+  }
+  if (action === 'open-edit-role' && input.value) {
+    setF(ui, 'selectedMemberId', input.value)
+    setF(ui, 'selectedMemberName', input.name ?? input.value)
+    setF(ui, 'selectedMemberRole', input.role ?? 'member')
+    setF(ui, 'editRoleOpen', true)
+    return
+  }
+  if (action === 'open-edit-grant' && input.value) {
+    const rawWs = ctx.stores.catalog.get().workspaces
+    const firstWs =
+      Array.isArray(rawWs) && typeof (rawWs[0] as { readonly id?: string } | undefined)?.id === 'string'
+        ? (rawWs[0] as { readonly id: string }).id
+        : ''
+    setF(ui, 'selectedMemberId', input.value)
+    setF(ui, 'selectedMemberName', input.name ?? input.value)
+    setF(ui, 'grantWorkspaceId', String(s.activeWorkspace || firstWs))
+    setF(ui, 'grantAccess', 'write')
+    setF(ui, 'editGrantOpen', true)
     return
   }
   if (action === 'open-dialog' && input.dialog) {
+    setF(ui, 'menuOpen', false)
+    setF(ui, 'tenantMenuOpen', false)
     setF(ui, 'dialogNameError', '')
     setF(ui, 'dialogSlugError', '')
     setF(ui, 'advancedSlugOpen', false)

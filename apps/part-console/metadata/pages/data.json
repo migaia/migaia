@@ -1,6 +1,9 @@
 {
   "id": "data",
   "route": "/t/:tenant/w/:workspace/p/:project/data",
+  "title": {
+    "$t": "console:data.title"
+  },
   "root": {
     "id": "data-shell",
     "fragment": "console-shell",
@@ -60,19 +63,59 @@
           {
             "id": "data-sub-tabs",
             "part": "shadcn:stack",
-            "style": { "display": "flex", "flexDirection": "row", "gap": "8px" },
+            "style": {
+              "display": "flex",
+              "flexDirection": "row",
+              "gap": "8px"
+            },
             "children": [
               {
                 "id": "data-tab-resources-btn",
                 "part": "console-action-btn",
-                "props": { "label": { "$t": "console:data.tabResources" }, "variant": "default", "size": "sm" },
-                "on": { "press": { "steps": [{ "effect": "ui-action", "args": { "action": "set-data-tab", "value": "resources" } }] } }
+                "props": {
+                  "label": {
+                    "$t": "console:data.tabResources"
+                  },
+                  "variant": "default",
+                  "size": "sm"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "set-data-tab",
+                          "value": "resources"
+                        }
+                      }
+                    ]
+                  }
+                }
               },
               {
                 "id": "data-tab-models-btn",
                 "part": "console-action-btn",
-                "props": { "label": { "$t": "console:data.tabModels" }, "variant": "default", "size": "sm" },
-                "on": { "press": { "steps": [{ "effect": "ui-action", "args": { "action": "set-data-tab", "value": "models" } }] } }
+                "props": {
+                  "label": {
+                    "$t": "console:data.tabModels"
+                  },
+                  "variant": "default",
+                  "size": "sm"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "set-data-tab",
+                          "value": "models"
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             ]
           },

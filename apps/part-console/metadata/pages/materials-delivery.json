@@ -1,6 +1,9 @@
 {
   "id": "materials-delivery",
   "route": "/t/:tenant/w/:workspace/p/:project/materials",
+  "title": {
+    "$t": "console:material.title"
+  },
   "root": {
     "id": "materials-shell",
     "fragment": "console-shell",

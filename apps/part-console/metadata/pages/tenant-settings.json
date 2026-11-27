@@ -1,6 +1,9 @@
 {
   "id": "tenant-settings",
   "route": "/t/:tenant/settings",
+  "title": {
+    "$t": "console:tenant.settingsTitle"
+  },
   "root": {
     "id": "settings-shell",
     "fragment": "console-shell",

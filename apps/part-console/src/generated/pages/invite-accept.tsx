@@ -14,12 +14,14 @@ import {
   StoreContext_forms
 } from '../wiring.ts'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
+import { devRecord } from '@migaia/part-runtime'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { RouterLink as Part_router_link } from '@migaia/part-plugin-router/parts/link'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_session_inviteToken = (s: IState_session) => s.inviteToken
 const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
@@ -27,13 +29,19 @@ const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
 /** Node "invite-bg-stars" · part graphics:star-field · pages/invite-accept.json */
 const Node_invite_bg_stars = memo(function Node_invite_bg_stars() {
   return (
-    <Part_graphics_star_field
-      density={56}
-      depth={0.65}
-      twinkle={0.35}
-      height={900}
-      className={'ts-auth-bg'}
-    />
+    <div
+      data-node="invite-bg-stars"
+      data-part="graphics:star-field"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_star_field
+        density={56}
+        depth={0.65}
+        twinkle={0.35}
+        height={900}
+        className={'ts-auth-bg'}
+      />
+    </div>
   )
 })
 
@@ -41,10 +49,16 @@ const Node_invite_bg_stars = memo(function Node_invite_bg_stars() {
 const Node_invite_head = memo(function Node_invite_head() {
   const t = useT(i18n)
   return (
-    <Part_shadcn_tianshu_page_head
-      title={t('console:auth.inviteTitle')}
-      subtitle={t('console:auth.inviteSubtitle')}
-    />
+    <div
+      data-node="invite-head"
+      data-part="shadcn:tianshu-page-head"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_page_head
+        title={t('console:auth.inviteTitle')}
+        subtitle={t('console:auth.inviteSubtitle')}
+      />
+    </div>
   )
 })
 
@@ -54,8 +68,15 @@ const Node_invite_alert = memo(function Node_invite_alert() {
   const cond_0 = (useDerive_shell_view() as any)?.['hasError']
   const message = (useDerive_shell_view() as any)?.['errorMessage']
   if (!cond_0) return null
+  devRecord('invite-alert', { message: message })
   return (
-    <Part_shadcn_tianshu_alert lead={t('console:auth.alertLead')} tone={'err'} message={message} />
+    <div data-node="invite-alert" data-part="shadcn:tianshu-alert" style={{ display: 'contents' }}>
+      <Part_shadcn_tianshu_alert
+        lead={t('console:auth.alertLead')}
+        tone={'err'}
+        message={message}
+      />
+    </div>
   )
 })
 
@@ -70,14 +91,17 @@ const Node_invite_token = memo(function Node_invite_token() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  devRecord('invite-token', { value: value })
   return (
-    <Part_console_auth_field
-      fieldId={'invite-token'}
-      label={t('console:auth.inviteTokenLabel')}
-      placeholder={t('console:auth.inviteTokenPlaceholder')}
-      value={value}
-      onChange={onChange}
-    />
+    <div data-node="invite-token" data-part="console-auth-field" style={{ display: 'contents' }}>
+      <Part_console_auth_field
+        fieldId={'invite-token'}
+        label={t('console:auth.inviteTokenLabel')}
+        placeholder={t('console:auth.inviteTokenPlaceholder')}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
   )
 })
 
@@ -85,28 +109,41 @@ const Node_invite_token = memo(function Node_invite_token() {
 const Node_invite_submit_btn = memo(function Node_invite_submit_btn() {
   const t = useT(i18n)
   const disabled = useSelect(store_session, sel_session_authSubmitting)
+  devRecord('invite-submit-btn', { disabled: disabled })
   return (
-    <Part_console_action_btn
-      label={t('console:auth.acceptInviteBtn')}
-      variant={'primary'}
-      type={'submit'}
-      disabled={disabled}
-    />
+    <div
+      data-node="invite-submit-btn"
+      data-part="console-action-btn"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_action_btn
+        label={t('console:auth.acceptInviteBtn')}
+        variant={'primary'}
+        type={'submit'}
+        disabled={disabled}
+      />
+    </div>
   )
 })
 
 /** Node "invite-goto-login" · part router:link · pages/invite-accept.json */
 const Node_invite_goto_login = memo(function Node_invite_goto_login() {
   const t = useT(i18n)
-  return <Part_router_link to={'/login'} label={t('console:auth.backToLoginBtn')} />
+  return (
+    <div data-node="invite-goto-login" data-part="router:link" style={{ display: 'contents' }}>
+      <Part_router_link to={'/login'} label={t('console:auth.backToLoginBtn')} />
+    </div>
+  )
 })
 
 /** Node "invite-links" · part shadcn:stack · pages/invite-accept.json */
 const Node_invite_links = memo(function Node_invite_links() {
   return (
-    <Part_shadcn_stack className={'ts-auth-links'}>
-      <Node_invite_goto_login />
-    </Part_shadcn_stack>
+    <div data-node="invite-links" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack className={'ts-auth-links'}>
+        <Node_invite_goto_login />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
@@ -135,38 +172,49 @@ const Node_invite_form = memo(function Node_invite_form() {
     [store_forms]
   )
   return (
-    <Part_console_form_box className={'ts-auth-form'} onSubmit={onSubmit}>
-      <Node_invite_token />
-      <Node_invite_submit_btn />
-      <Node_invite_links />
-    </Part_console_form_box>
+    <div data-node="invite-form" data-part="console-form-box" style={{ display: 'contents' }}>
+      <Part_console_form_box className={'ts-auth-form'} onSubmit={onSubmit}>
+        <Node_invite_token />
+        <Node_invite_submit_btn />
+        <Node_invite_links />
+      </Part_console_form_box>
+    </div>
   )
 })
 
 /** Node "invite-card" · part shadcn:stack · pages/invite-accept.json */
 const Node_invite_card = memo(function Node_invite_card() {
   return (
-    <Part_shadcn_stack className={'ts-auth-card'}>
-      <Node_invite_head />
-      <Node_invite_alert />
-      <Node_invite_form />
-    </Part_shadcn_stack>
+    <div data-node="invite-card" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack className={'ts-auth-card'}>
+        <Node_invite_head />
+        <Node_invite_alert />
+        <Node_invite_form />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
 /** Node "invite-root" · part shadcn:stack · pages/invite-accept.json */
 const Node_invite_root = memo(function Node_invite_root() {
   return (
-    <Part_shadcn_stack className={'ts-auth'}>
-      <Node_invite_bg_stars />
-      <Node_invite_card />
-    </Part_shadcn_stack>
+    <div data-node="invite-root" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack className={'ts-auth'}>
+        <Node_invite_bg_stars />
+        <Node_invite_card />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
 /** Page "invite-accept" (pages/invite-accept.json). */
 export function Page_invite_accept() {
+  const t = useT(i18n)
   const pageStore_forms = useStoreInstance(createStore_forms)
+  useEffect(
+    () => applyDocumentHead({ title: t('console:auth.inviteTitle'), titleTemplate: '%s(天枢)' }),
+    [t]
+  )
   return (
     <StoreContext_forms.Provider value={pageStore_forms}>
       <Node_invite_root />

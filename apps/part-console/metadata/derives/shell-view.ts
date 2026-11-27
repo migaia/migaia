@@ -9,7 +9,7 @@ import type {
   ITianshuToastItem
 } from '@migaia/part-plugin-shadcn'
 import { formatMessage } from '@migaia/part-runtime'
-import { navigateTo } from '../helpers/nav.ts'
+import { navigateTo, readLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ITenantItem = {
@@ -90,12 +90,15 @@ export function computeShellView(stores: {
   const userEmail = String(s.email || me.userEmail || '') || undefined
   const matched = me.tenants.find((t) => t.id === tenant)
   const tenantName = resolveTenantLabel(matched, tenant, userName, locale)
-  const isReadOnlyDemo = matched?.name === 'Demo' || tenant === 'demo' || matched?.role === 'viewer'
-  const tenantMeta = isReadOnlyDemo
-    ? tConsole(locale, 'tenant.readOnlyTag')
-    : matched?.kind === 'team'
-      ? tConsole(locale, 'tenant.teamKind')
-      : tConsole(locale, 'tenant.personalKind')
+  const currentRole = matched?.role ?? 'member'
+  const isReadOnlyDemo = matched?.name === 'Demo' || tenant === 'demo' || currentRole === 'member'
+  const isOrgAdmin = !isReadOnlyDemo && (currentRole === 'owner' || currentRole === 'admin')
+  const tenantMeta =
+    currentRole === 'owner'
+      ? tConsole(locale, 'role.owner')
+      : currentRole === 'admin'
+        ? tConsole(locale, 'role.admin')
+        : tConsole(locale, 'role.memberReadOnly')
 
   const rawWs = Array.isArray(c.workspaces) ? (c.workspaces as readonly Record<string, unknown>[]) : []
   const rawProj = Array.isArray(c.projects) ? (c.projects as readonly Record<string, unknown>[]) : []
@@ -112,7 +115,19 @@ export function computeShellView(stores: {
 
   const tPrefix = tenant !== '' ? `/t/${encodeURIComponent(tenant)}` : ''
   const expandedWs = workspace || wsList[0]?.id || ''
-  const railWorkspaces: readonly ITianshuRailWorkspace[] = wsList.map((ws) => {
+  const activeWsItem = wsList.find((w) => w.id === workspace) ?? wsList[0]
+  const workspaceSwitcherTitle =
+    activeWsItem?.title ?? tConsole(locale, 'workspace.noneSelected')
+  const workspaceSwitcherMeta = tenantName
+  const workspaceMenuItems = wsList.map((ws) => ({
+    id: ws.id,
+    name: ws.title,
+    href: `${tPrefix}/w/${encodeURIComponent(ws.id)}`,
+    active: ws.id === workspace
+  }))
+  const visibleRailWsList =
+    activeWsItem !== undefined ? [activeWsItem] : wsList
+  const railWorkspaces: readonly ITianshuRailWorkspace[] = visibleRailWsList.map((ws) => {
     const isActiveWs = ws.id === workspace
     const children = ws.id === expandedWs ? projList.filter((p) => p.workspace === undefined || p.workspace === ws.id) : []
     const wsHref = `${tPrefix}/w/${encodeURIComponent(ws.id)}`
@@ -143,6 +158,7 @@ export function computeShellView(stores: {
     return {
       id: t.id,
       name: resolveTenantLabel(t, t.id, userName, locale),
+      href: `/t/${encodeURIComponent(t.id)}`,
       active: t.id === tenant,
       readOnly: isDemo,
       readOnlyLabel: isDemo ? tConsole(locale, 'tenant.readOnlyTag') : undefined,
@@ -191,17 +207,63 @@ export function computeShellView(stores: {
       ? [{ id: toast, message: toast, tone: 'ok', durationMs: 3500 }]
       : []
 
+  const lastTenantId = readLastTenant()
+  const tenantFilter = String(u.tenantQuery ?? '').trim().toLowerCase()
+  const rawSelectRows = me.tenants.map((t) => {
+    const label = resolveTenantLabel(t, t.id, userName, locale)
+    const roleTag =
+      t.role === 'owner'
+        ? tConsole(locale, 'role.owner')
+        : t.role === 'admin'
+          ? tConsole(locale, 'role.admin')
+          : tConsole(locale, 'role.memberReadOnly')
+    const isLastUsed = lastTenantId !== '' && t.id === lastTenantId
+    const suffix = isLastUsed
+      ? ` · ${roleTag} · ${tConsole(locale, 'tenant.lastUsedTag')}`
+      : ` · ${roleTag}`
+    return {
+      id: t.id,
+      name: label,
+      kindTag: roleTag,
+      displayLabel: `${label}${suffix}`,
+      isLastUsed
+    }
+  })
+  const filteredSelectRows =
+    tenantFilter === ''
+      ? rawSelectRows
+      : rawSelectRows.filter(
+          (r) =>
+            r.name.toLowerCase().includes(tenantFilter) ||
+            r.id.toLowerCase().includes(tenantFilter) ||
+            r.kindTag.toLowerCase().includes(tenantFilter)
+        )
+  const selectTenantRows = [
+    ...filteredSelectRows.filter((r) => r.isLastUsed),
+    ...filteredSelectRows.filter((r) => !r.isLastUsed)
+  ]
+
+  const rawAvatarSource = String(s.displayName || me.userDisplayName || s.email || me.userEmail || '').trim()
   return {
     tenantName,
     tenantMeta,
     isReadOnlyDemo,
-    canWrite: !isReadOnlyDemo,
+    isOrgAdmin,
+    canWrite: isOrgAdmin,
+    hasMultipleTenants: me.tenants.length > 1,
+    hasSingleTenant: me.tenants.length <= 1,
+    selectTenantRows,
+    selectTenantEmpty: me.tenants.length > 0 && selectTenantRows.length === 0,
     userName,
     userEmail,
-    userInitial: (userName.trim().slice(0, 1) || 'U').toUpperCase(),
+    userInitial: (rawAvatarSource.slice(0, 1) || 'U').toUpperCase(),
     quickLocaleLabel: locale === 'zh' ? tConsole(locale, 'user.localeShortZh') : tConsole(locale, 'user.localeShortEn'),
     crumbs,
     railWorkspaces,
+    workspaceSwitcherTitle,
+    workspaceSwitcherMeta,
+    workspaceMenuItems,
+    hasNoWorkspaces: workspaceMenuItems.length === 0,
     tenantMenuItems,
     tenantPages,
     themeOptions,

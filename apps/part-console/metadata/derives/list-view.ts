@@ -110,14 +110,65 @@ export function computeListView(stores: {
   const rawMembers = asRecords(c.members)
   const roleFilter = String(u.roleFilter ?? 'all')
   const memberRows = rawMembers
-    .map((m, i) => ({
-      id: typeof m.id === 'string' ? m.id : typeof m.email === 'string' ? m.email : `mem-${i}`,
-      name: typeof m.displayName === 'string' && m.displayName !== '' ? m.displayName : String(m.email ?? m.id ?? ''),
-      email: typeof m.email === 'string' ? m.email : '',
-      role: typeof m.role === 'string' ? m.role : 'member',
-      status: typeof m.status === 'string' ? m.status : 'active'
-    }))
-    .filter((r) => (roleFilter === 'all' || r.role === roleFilter) && (query === '' || r.name.toLowerCase().includes(query) || r.email.toLowerCase().includes(query)))
+    .map((m, i) => {
+      const principal =
+        typeof m.principal === 'string'
+          ? m.principal
+          : typeof m.id === 'string'
+            ? m.id
+            : typeof m.email === 'string'
+              ? m.email
+              : `mem-${i}`
+      const name =
+        typeof m.displayName === 'string' && m.displayName !== ''
+          ? m.displayName
+          : String(m.email ?? principal)
+      const email = typeof m.email === 'string' ? m.email : ''
+      const role = typeof m.role === 'string' ? m.role : 'member'
+      const roleLabel =
+        role === 'owner'
+          ? tConsole(locale, 'role.owner')
+          : role === 'admin'
+            ? tConsole(locale, 'role.admin')
+            : tConsole(locale, 'role.member')
+      const summary = email !== '' && email !== name ? `${name} · ${email} · ${roleLabel}` : `${name} · ${roleLabel}`
+      return {
+        id: principal,
+        principal,
+        name,
+        email,
+        role,
+        roleLabel,
+        summary,
+        status: typeof m.status === 'string' ? m.status : 'active'
+      }
+    })
+    .filter(
+      (r) =>
+        (roleFilter === 'all' || r.role === roleFilter) &&
+        (query === '' ||
+          r.name.toLowerCase().includes(query) ||
+          r.email.toLowerCase().includes(query) ||
+          r.principal.toLowerCase().includes(query))
+    )
+
+  const roleFilterOptions: readonly ITianshuSegmentOption[] = [
+    { id: 'all', label: tConsole(locale, 'common.all') },
+    { id: 'owner', label: tConsole(locale, 'role.owner') },
+    { id: 'admin', label: tConsole(locale, 'role.admin') },
+    { id: 'member', label: tConsole(locale, 'role.member') }
+  ]
+  const roleEditOptions: readonly ITianshuSegmentOption[] = [
+    { id: 'owner', label: tConsole(locale, 'role.owner') },
+    { id: 'admin', label: tConsole(locale, 'role.admin') },
+    { id: 'member', label: tConsole(locale, 'role.member') }
+  ]
+  const grantAccessOptions: readonly ITianshuSegmentOption[] = [
+    { id: 'read', label: 'read' },
+    { id: 'write', label: 'write' },
+    { id: 'admin', label: 'admin' },
+    { id: 'publish', label: 'publish' }
+  ]
 
   const memberColumns: readonly IRowCol[] = [
     { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
@@ -258,6 +309,9 @@ export function computeListView(stores: {
     isEmptyMaterials: effectiveMaterialRows.length === 0,
     memberRows,
     memberColumns,
+    roleFilterOptions,
+    roleEditOptions,
+    grantAccessOptions,
     hasMembers: memberRows.length > 0,
     isEmptyMembers: memberRows.length === 0,
     presetRows,

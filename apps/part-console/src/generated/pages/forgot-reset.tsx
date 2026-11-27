@@ -14,12 +14,14 @@ import {
   StoreContext_forms
 } from '../wiring.ts'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
+import { devRecord } from '@migaia/part-runtime'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { RouterLink as Part_router_link } from '@migaia/part-plugin-router/parts/link'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_session_loginEmail = (s: IState_session) => s.loginEmail
 const sel_session_resetToken = (s: IState_session) => s.resetToken
@@ -29,13 +31,19 @@ const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
 /** Node "forgot-bg-stars" · part graphics:star-field · pages/forgot-reset.json */
 const Node_forgot_bg_stars = memo(function Node_forgot_bg_stars() {
   return (
-    <Part_graphics_star_field
-      density={56}
-      depth={0.65}
-      twinkle={0.35}
-      height={900}
-      className={'ts-auth-bg'}
-    />
+    <div
+      data-node="forgot-bg-stars"
+      data-part="graphics:star-field"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_star_field
+        density={56}
+        depth={0.65}
+        twinkle={0.35}
+        height={900}
+        className={'ts-auth-bg'}
+      />
+    </div>
   )
 })
 
@@ -43,10 +51,16 @@ const Node_forgot_bg_stars = memo(function Node_forgot_bg_stars() {
 const Node_forgot_head = memo(function Node_forgot_head() {
   const t = useT(i18n)
   return (
-    <Part_shadcn_tianshu_page_head
-      title={t('console:auth.forgotTitle')}
-      subtitle={t('console:auth.forgotSubtitle')}
-    />
+    <div
+      data-node="forgot-head"
+      data-part="shadcn:tianshu-page-head"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_page_head
+        title={t('console:auth.forgotTitle')}
+        subtitle={t('console:auth.forgotSubtitle')}
+      />
+    </div>
   )
 })
 
@@ -56,8 +70,15 @@ const Node_forgot_alert = memo(function Node_forgot_alert() {
   const cond_0 = (useDerive_shell_view() as any)?.['hasError']
   const message = (useDerive_shell_view() as any)?.['errorMessage']
   if (!cond_0) return null
+  devRecord('forgot-alert', { message: message })
   return (
-    <Part_shadcn_tianshu_alert lead={t('console:auth.alertLead')} tone={'err'} message={message} />
+    <div data-node="forgot-alert" data-part="shadcn:tianshu-alert" style={{ display: 'contents' }}>
+      <Part_shadcn_tianshu_alert
+        lead={t('console:auth.alertLead')}
+        tone={'err'}
+        message={message}
+      />
+    </div>
   )
 })
 
@@ -72,15 +93,18 @@ const Node_forgot_email = memo(function Node_forgot_email() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  devRecord('forgot-email', { value: value })
   return (
-    <Part_console_auth_field
-      fieldId={'forgot-email'}
-      type={'email'}
-      label={t('console:auth.emailLabel')}
-      placeholder={t('console:auth.emailPlaceholder')}
-      value={value}
-      onChange={onChange}
-    />
+    <div data-node="forgot-email" data-part="console-auth-field" style={{ display: 'contents' }}>
+      <Part_console_auth_field
+        fieldId={'forgot-email'}
+        type={'email'}
+        label={t('console:auth.emailLabel')}
+        placeholder={t('console:auth.emailPlaceholder')}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
   )
 })
 
@@ -95,14 +119,17 @@ const Node_forgot_token = memo(function Node_forgot_token() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  devRecord('forgot-token', { value: value })
   return (
-    <Part_console_auth_field
-      fieldId={'forgot-token'}
-      label={t('console:auth.resetTokenLabel')}
-      placeholder={t('console:auth.resetTokenPlaceholder')}
-      value={value}
-      onChange={onChange}
-    />
+    <div data-node="forgot-token" data-part="console-auth-field" style={{ display: 'contents' }}>
+      <Part_console_auth_field
+        fieldId={'forgot-token'}
+        label={t('console:auth.resetTokenLabel')}
+        placeholder={t('console:auth.resetTokenPlaceholder')}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
   )
 })
 
@@ -117,15 +144,22 @@ const Node_forgot_new_password = memo(function Node_forgot_new_password() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  devRecord('forgot-new-password', { value: value })
   return (
-    <Part_console_auth_field
-      fieldId={'forgot-new-password'}
-      type={'password'}
-      label={t('console:auth.newPasswordLabel')}
-      placeholder={t('console:auth.newPasswordPlaceholder')}
-      value={value}
-      onChange={onChange}
-    />
+    <div
+      data-node="forgot-new-password"
+      data-part="console-auth-field"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_auth_field
+        fieldId={'forgot-new-password'}
+        type={'password'}
+        label={t('console:auth.newPasswordLabel')}
+        placeholder={t('console:auth.newPasswordPlaceholder')}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
   )
 })
 
@@ -133,28 +167,41 @@ const Node_forgot_new_password = memo(function Node_forgot_new_password() {
 const Node_forgot_submit_btn = memo(function Node_forgot_submit_btn() {
   const t = useT(i18n)
   const disabled = useSelect(store_session, sel_session_authSubmitting)
+  devRecord('forgot-submit-btn', { disabled: disabled })
   return (
-    <Part_console_action_btn
-      label={t('console:auth.resetBtn')}
-      variant={'primary'}
-      type={'submit'}
-      disabled={disabled}
-    />
+    <div
+      data-node="forgot-submit-btn"
+      data-part="console-action-btn"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_action_btn
+        label={t('console:auth.resetBtn')}
+        variant={'primary'}
+        type={'submit'}
+        disabled={disabled}
+      />
+    </div>
   )
 })
 
 /** Node "forgot-goto-login" · part router:link · pages/forgot-reset.json */
 const Node_forgot_goto_login = memo(function Node_forgot_goto_login() {
   const t = useT(i18n)
-  return <Part_router_link to={'/login'} label={t('console:auth.backToLoginBtn')} />
+  return (
+    <div data-node="forgot-goto-login" data-part="router:link" style={{ display: 'contents' }}>
+      <Part_router_link to={'/login'} label={t('console:auth.backToLoginBtn')} />
+    </div>
+  )
 })
 
 /** Node "forgot-links" · part shadcn:stack · pages/forgot-reset.json */
 const Node_forgot_links = memo(function Node_forgot_links() {
   return (
-    <Part_shadcn_stack className={'ts-auth-links'}>
-      <Node_forgot_goto_login />
-    </Part_shadcn_stack>
+    <div data-node="forgot-links" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack className={'ts-auth-links'}>
+        <Node_forgot_goto_login />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
@@ -183,40 +230,51 @@ const Node_forgot_form = memo(function Node_forgot_form() {
     [store_forms]
   )
   return (
-    <Part_console_form_box className={'ts-auth-form'} onSubmit={onSubmit}>
-      <Node_forgot_email />
-      <Node_forgot_token />
-      <Node_forgot_new_password />
-      <Node_forgot_submit_btn />
-      <Node_forgot_links />
-    </Part_console_form_box>
+    <div data-node="forgot-form" data-part="console-form-box" style={{ display: 'contents' }}>
+      <Part_console_form_box className={'ts-auth-form'} onSubmit={onSubmit}>
+        <Node_forgot_email />
+        <Node_forgot_token />
+        <Node_forgot_new_password />
+        <Node_forgot_submit_btn />
+        <Node_forgot_links />
+      </Part_console_form_box>
+    </div>
   )
 })
 
 /** Node "forgot-card" · part shadcn:stack · pages/forgot-reset.json */
 const Node_forgot_card = memo(function Node_forgot_card() {
   return (
-    <Part_shadcn_stack className={'ts-auth-card'}>
-      <Node_forgot_head />
-      <Node_forgot_alert />
-      <Node_forgot_form />
-    </Part_shadcn_stack>
+    <div data-node="forgot-card" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack className={'ts-auth-card'}>
+        <Node_forgot_head />
+        <Node_forgot_alert />
+        <Node_forgot_form />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
 /** Node "forgot-root" · part shadcn:stack · pages/forgot-reset.json */
 const Node_forgot_root = memo(function Node_forgot_root() {
   return (
-    <Part_shadcn_stack className={'ts-auth'}>
-      <Node_forgot_bg_stars />
-      <Node_forgot_card />
-    </Part_shadcn_stack>
+    <div data-node="forgot-root" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack className={'ts-auth'}>
+        <Node_forgot_bg_stars />
+        <Node_forgot_card />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
 /** Page "forgot-reset" (pages/forgot-reset.json). */
 export function Page_forgot_reset() {
+  const t = useT(i18n)
   const pageStore_forms = useStoreInstance(createStore_forms)
+  useEffect(
+    () => applyDocumentHead({ title: t('console:auth.forgotTitle'), titleTemplate: '%s(天枢)' }),
+    [t]
+  )
   return (
     <StoreContext_forms.Provider value={pageStore_forms}>
       <Node_forgot_root />

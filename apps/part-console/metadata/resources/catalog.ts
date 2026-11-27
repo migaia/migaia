@@ -1,4 +1,40 @@
 import { defineResource } from '@migaia/part-host'
+import { navigateTo } from '../helpers/nav.ts'
+
+/** Public auth endpoints whose 401 responses should stay on the auth form instead of redirecting. */
+const PUBLIC_AUTH_ENDPOINTS: ReadonlySet<string> = new Set([
+  '/api/cmd/auth.login',
+  '/api/cmd/auth.signup',
+  '/api/cmd/auth.requestPasswordReset',
+  '/api/cmd/auth.resetPassword'
+])
+
+/** Auth error codes indicating an expired or missing browser session. */
+const SESSION_EXPIRED_CODES: ReadonlySet<string> = new Set([
+  'AUTH_REQUIRED',
+  'SESSION_EXPIRED',
+  'UNAUTHENTICATED',
+  'UNAUTHORIZED',
+  'HTTP_401'
+])
+
+/** Redirects protected console routes back to `/login` when the session is missing or expired. */
+function redirectOnExpiredSession(path: string, status: number, errCode: string): void {
+  if (PUBLIC_AUTH_ENDPOINTS.has(path)) return
+  if (status !== 401 && !SESSION_EXPIRED_CODES.has(errCode)) return
+  if (typeof globalThis.location !== 'object') return
+  const p = globalThis.location.pathname
+  if (
+    p === '/login' ||
+    p === '/signup' ||
+    p === '/forgot-reset' ||
+    p.startsWith('/invite/') ||
+    p === '/dev/gallery'
+  ) {
+    return
+  }
+  navigateTo('/login')
+}
 
 /** Catalog command names that require an `idempotencyKey` inside `{ input }`. */
 const IDEMPOTENT_COMMANDS: ReadonlySet<string> = new Set([
@@ -7,6 +43,10 @@ const IDEMPOTENT_COMMANDS: ReadonlySet<string> = new Set([
   'org.renameTenant',
   'org.invite',
   'org.acceptInvite',
+  'org.setMemberRole',
+  'org.removeMember',
+  'org.grant',
+  'org.revoke',
   'org.createWorkspace',
   'org.createProject',
   'org.updateProject',
@@ -91,6 +131,8 @@ async function postCommand(
                 ? parsed.message
                 : res.statusText || `HTTP ${res.status}`
           }
+    const errCode = typeof errObj.code === 'string' ? errObj.code : `HTTP_${res.status}`
+    redirectOnExpiredSession(path, res.status, errCode)
     return { ok: false, status: res.status, error: errObj }
   }
   if (parsed !== undefined && parsed.error !== undefined) {
@@ -168,7 +210,7 @@ export async function fetchMembers(params?: {
   if (tenant === '') return []
   return unwrapArrayField(
     await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/org.members`, {}),
-    'members'
+    'items'
   )
 }
 

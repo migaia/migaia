@@ -2,6 +2,7 @@
  * Client runtime bridge syncing catalog reads, SPA route coordinates, theme/locale, and global
  * keyboard shortcuts.
  */
+import { saveLastTenant } from '../metadata/helpers/nav.ts'
 import { applyThemeMode, type ConsoleThemeMode } from '../metadata/helpers/preferences.ts'
 import {
   fetchMapNode,
@@ -40,26 +41,45 @@ function parseRoute(pathname: string): {
   }
 }
 
-/** Syncs `i18n` locale and document `data-theme` from `store_session`. */
+/** Last applied locale so unrelated `store_session` field writes do not churn `i18n`. */
+let lastAppliedLocale = ''
+
+/** Last applied theme mode so unrelated `store_session` field writes do not clobber `data-theme`. */
+let lastAppliedTheme = ''
+
+/** Syncs `i18n` locale and document `data-theme` from `store_session` only when they change. */
 function syncSessionPresentation(): void {
   const s = store_session.get()
-  i18n.setLocale(s.locale === 'en' ? 'en' : 'zh')
+  const nextLocale = s.locale === 'en' ? 'en' : 'zh'
+  if (nextLocale !== lastAppliedLocale) {
+    lastAppliedLocale = nextLocale
+    i18n.setLocale(nextLocale)
+  }
   const mode = (s.theme === 'light' || s.theme === 'system' ? s.theme : 'dark') as ConsoleThemeMode
-  applyThemeMode(mode)
+  const currentDomTheme =
+    typeof globalThis.document === 'object' ? globalThis.document.documentElement.dataset.theme : ''
+  if (mode !== lastAppliedTheme || currentDomTheme === '' || currentDomTheme === undefined) {
+    lastAppliedTheme = mode
+    applyThemeMode(mode)
+  }
 }
 
 /** Syncs current SPA pathname and route coordinates into `store_catalog` and `store_session`. */
 function syncRouteAndRefetch(): void {
   store_session.setField('statusMessage', '')
   store_session.setField('errorMessage', '')
+  store_ui.setField('tenantQuery', '')
   if (typeof globalThis.location !== 'object') return
   const pathname = globalThis.location.pathname
   store_catalog.setField('currentPath', pathname)
   const coords = parseRoute(pathname)
-  if (coords.tenant !== '') store_session.setField('activeTenant', coords.tenant)
+  if (coords.tenant !== '') {
+    store_session.setField('activeTenant', coords.tenant)
+    saveLastTenant(coords.tenant)
+  }
   store_session.setField('activeWorkspace', coords.workspace)
   store_session.setField('activeProject', coords.project)
-  if (!pathname.startsWith('/t/') && pathname !== '/me') return
+  if (!pathname.startsWith('/t/') && pathname !== '/me' && pathname !== '/select-tenant') return
   void read_catalog_me.refetch()
   if (coords.tenant !== '') {
     void read_catalog_workspaces.refetch()
@@ -131,16 +151,27 @@ type ICatalogReader = {
   readonly subscribe: (fn: () => void) => () => void
 }
 
-/** Subscribes one resource read into `store_catalog` so derives stay reactive. */
+/** Returns true when a catalog read payload succeeded and is safe to mirror into `store_catalog`. */
+function isOkCatalogPayload(data: unknown): boolean {
+  return (
+    data !== undefined &&
+    (typeof data !== 'object' || data === null || (data as { ok?: unknown }).ok !== false)
+  )
+}
+
+/**
+ * Subscribes one resource read into `store_catalog` so derives stay reactive without wiping data on
+ * errors.
+ */
 function mirrorCatalogRead(reader: ICatalogReader, field: string, statusField?: string): void {
   const snap0 = reader.get()
-  if (snap0.data !== undefined) store_catalog.setField(field, snap0.data)
+  if (isOkCatalogPayload(snap0.data)) store_catalog.setField(field, snap0.data)
   if (statusField !== undefined && snap0.status !== undefined) {
     store_catalog.setField(statusField, snap0.status)
   }
   reader.subscribe(() => {
     const snap = reader.get()
-    if (snap.data !== undefined) store_catalog.setField(field, snap.data)
+    if (isOkCatalogPayload(snap.data)) store_catalog.setField(field, snap.data)
     if (statusField !== undefined && snap.status !== undefined) {
       store_catalog.setField(statusField, snap.status)
     }

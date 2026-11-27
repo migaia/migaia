@@ -1,6 +1,9 @@
 {
   "id": "presets",
   "route": "/t/:tenant/presets",
+  "title": {
+    "$t": "console:preset.title"
+  },
   "root": {
     "id": "presets-shell",
     "fragment": "console-shell",

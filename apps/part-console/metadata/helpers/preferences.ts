@@ -39,23 +39,22 @@ export function applyThemeMode(mode: ConsoleThemeMode): 'light' | 'dark' {
   return effective
 }
 
-/** Reads the persisted theme mode (default `'dark'`). */
-export function readThemePreference(userId?: string): ConsoleThemeMode {
-  const raw = (userId ? safeGet(`${THEME_KEY}:${userId}`) : null) ?? safeGet(THEME_KEY)
+/** Reads the persisted global theme mode from `tianshu:theme` (default `'dark'`). */
+export function readThemePreference(_userId?: string): ConsoleThemeMode {
+  const raw = safeGet(THEME_KEY)
   if (raw === 'light' || raw === 'dark' || raw === 'system') return raw
   return 'dark'
 }
 
-/** Persists `mode` and applies it to the document immediately. */
-export function saveThemePreference(mode: ConsoleThemeMode, userId?: string): void {
+/** Persists `mode` to `tianshu:theme` and applies it to the document immediately. */
+export function saveThemePreference(mode: ConsoleThemeMode, _userId?: string): void {
   safeSet(THEME_KEY, mode)
-  if (userId) safeSet(`${THEME_KEY}:${userId}`, mode)
   applyThemeMode(mode)
 }
 
-/** Reads the persisted console locale (default `'zh'`). */
-export function readLocalePreference(userId?: string): ConsoleLocale {
-  const raw = (userId ? safeGet(`${LOCALE_KEY}:${userId}`) : null) ?? safeGet(LOCALE_KEY)
+/** Reads the persisted global console locale from `tianshu:locale` (default `'zh'`). */
+export function readLocalePreference(_userId?: string): ConsoleLocale {
+  const raw = safeGet(LOCALE_KEY)
   if (raw === 'en' || raw === 'zh') return raw
   if (typeof globalThis.navigator === 'object' && globalThis.navigator.language.toLowerCase().startsWith('en')) {
     return 'en'
@@ -63,10 +62,9 @@ export function readLocalePreference(userId?: string): ConsoleLocale {
   return 'zh'
 }
 
-/** Persists `locale` and syncs `<html lang>`. */
-export function saveLocalePreference(locale: ConsoleLocale, userId?: string): void {
+/** Persists `locale` to `tianshu:locale` and syncs `<html lang>`. */
+export function saveLocalePreference(locale: ConsoleLocale, _userId?: string): void {
   safeSet(LOCALE_KEY, locale)
-  if (userId) safeSet(`${LOCALE_KEY}:${userId}`, locale)
   if (typeof globalThis.document === 'object') {
     globalThis.document.documentElement.lang = locale === 'en' ? 'en' : 'zh-CN'
   }

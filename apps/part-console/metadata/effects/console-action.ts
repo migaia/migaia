@@ -1,6 +1,7 @@
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import { navigateTo, saveLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Valid slug format for workspace and project identifiers. */
@@ -164,9 +165,14 @@ export async function runConsoleAction(
     return
   }
   if (action === 'create-tenant') {
+    const tenantName = String(f.newTenantName ?? '').trim()
+    if (tenantName === '') {
+      failAction(sessionStore, tConsole(locale, 'workspace.nameRequired'))
+      return
+    }
     const res = (await ctx.resources.catalog.mutate({
       path: '/api/cmd/org.createTenant',
-      payload: { name: String(f.newTenantName ?? '') }
+      payload: { name: tenantName }
     })) as ICmdResponse | undefined
     const err = mutationErrorOf(res, locale)
     if (err !== undefined) {
@@ -174,7 +180,15 @@ export async function runConsoleAction(
       return
     }
     const createdId = (res?.output?.tenant as { readonly id?: string } | undefined)?.id
-    if (createdId) writeField(sessionStore, 'activeTenant', createdId)
+    const formsStore = ctx.stores.forms as unknown as IMutableStore
+    writeField(formsStore, 'newTenantName', '')
+    if (createdId) {
+      writeField(sessionStore, 'activeTenant', createdId)
+      saveLastTenant(createdId)
+      succeedAction(sessionStore, tConsole(locale, 'tenant.created'))
+      navigateTo(`/t/${encodeURIComponent(createdId)}`)
+      return
+    }
     succeedAction(sessionStore, tConsole(locale, 'tenant.created'))
     return
   }
@@ -193,7 +207,7 @@ export async function runConsoleAction(
   }
   if (action === 'invite-member') {
     const res = (await ctx.resources.catalog.mutate({
-      path: `${tBase}/cmd/org.inviteMember`,
+      path: `${tBase}/cmd/org.invite`,
       payload: { email: String(f.inviteEmail ?? ''), role: String(f.inviteRole ?? 'member') }
     })) as ICmdResponse | undefined
     const err = mutationErrorOf(res, locale)
@@ -202,6 +216,61 @@ export async function runConsoleAction(
       return
     }
     succeedAction(sessionStore, tConsole(locale, 'member.invited'))
+    return
+  }
+  if (action === 'set-member-role') {
+    const u = ctx.stores.ui.get() as Record<string, unknown>
+    const principal = String(u.selectedMemberId ?? '').trim()
+    const role = String(u.selectedMemberRole ?? 'member')
+    if (principal === '') return
+    const res = (await ctx.resources.catalog.mutate({
+      path: `${tBase}/cmd/org.setMemberRole`,
+      payload: { principal, role }
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
+    succeedAction(sessionStore, tConsole(locale, 'member.roleUpdated'))
+    return
+  }
+  if (action === 'remove-member') {
+    const u = ctx.stores.ui.get() as Record<string, unknown>
+    const principal = String((ctx.detail as { readonly value?: string } | undefined)?.value ?? u.selectedMemberId ?? '').trim()
+    if (principal === '') return
+    const res = (await ctx.resources.catalog.mutate({
+      path: `${tBase}/cmd/org.removeMember`,
+      payload: { principal }
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
+    succeedAction(sessionStore, tConsole(locale, 'member.removed'))
+    return
+  }
+  if (action === 'grant-workspace' || action === 'revoke-workspace') {
+    const u = ctx.stores.ui.get() as Record<string, unknown>
+    const principal = String(u.selectedMemberId ?? '').trim()
+    const wsId = String(u.grantWorkspaceId ?? '').trim()
+    const access = String(u.grantAccess ?? 'write')
+    if (principal === '' || wsId === '') {
+      failAction(sessionStore, tConsole(locale, 'workspace.nameRequired'))
+      return
+    }
+    const cmd = action === 'grant-workspace' ? 'org.grant' : 'org.revoke'
+    const res = (await ctx.resources.catalog.mutate({
+      path: `${tBase}/w/${encodeURIComponent(wsId)}/cmd/${cmd}`,
+      payload: { principal, scope: { workspace: wsId }, access }
+    })) as ICmdResponse | undefined
+    const err = mutationErrorOf(res, locale)
+    if (err !== undefined) {
+      failAction(sessionStore, err)
+      return
+    }
+    succeedAction(sessionStore, tConsole(locale, 'member.grantUpdated'))
     return
   }
   if (action === 'create-workspace') {
@@ -389,7 +458,7 @@ export async function runConsoleAction(
 
 export default defineEffect({
   run: 'runConsoleAction',
-  reads: ['session', 'forms'],
+  reads: ['session', 'forms', 'ui'],
   writes: ['session', 'forms'],
   resources: ['catalog'],
   input: 'console-action-input',

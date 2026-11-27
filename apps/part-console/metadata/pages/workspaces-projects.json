@@ -1,6 +1,9 @@
 {
   "id": "workspaces-projects",
   "route": "/t/:tenant/w/:workspace/p/:project",
+  "title": {
+    "$t": "console:project.deliveryTitle"
+  },
   "root": {
     "id": "project-home-shell",
     "fragment": "console-shell",

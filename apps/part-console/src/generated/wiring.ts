@@ -498,7 +498,7 @@ export const run_console_action = (
 ) => {
   return effect_console_action({
     detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'] },
+    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal

@@ -1,6 +1,9 @@
 {
   "id": "members",
   "route": "/t/:tenant/members",
+  "title": {
+    "$t": "console:member.title"
+  },
   "root": {
     "id": "members-shell",
     "fragment": "console-shell",
@@ -50,30 +53,328 @@
             ]
           },
           {
-            "id": "members-table",
-            "part": "shadcn:tianshu-data-table",
-            "bind": {
-              "columns": {
-                "derive": "list-view",
-                "select": "memberColumns"
+            "id": "members-toolbar",
+            "part": "shadcn:stack",
+            "className": "member-toolbar",
+            "props": { "direction": "row", "align": "center", "justify": "between", "gap": "3" },
+            "children": [
+              {
+                "id": "members-search",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "members-search-input",
+                  "type": "search",
+                  "placeholder": { "$t": "console:nav.commandPlaceholder" }
+                },
+                "bind": {
+                  "value": { "store": "ui", "select": "searchQuery" }
+                },
+                "on": {
+                  "change": {
+                    "steps": [{ "set": { "store": "ui", "select": "searchQuery" }, "value": { "$event": true } }]
+                  }
+                }
               },
-              "rows": {
-                "derive": "list-view",
-                "select": "memberRows"
+              {
+                "id": "members-role-filter",
+                "part": "shadcn:tianshu-segmented-control",
+                "props": { "ariaLabel": { "$t": "console:members.colRole" } },
+                "bind": {
+                  "value": { "store": "ui", "select": "roleFilter" },
+                  "items": { "derive": "list-view", "select": "roleFilterOptions" }
+                },
+                "on": {
+                  "change": {
+                    "steps": [{ "set": { "store": "ui", "select": "roleFilter" }, "value": { "$event": true } }]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "members-list",
+            "part": "shadcn:stack",
+            "className": "member-list",
+            "when": { "derive": "list-view", "select": "hasMembers" },
+            "props": { "gap": "0" },
+            "aria": { "role": "list", "label": { "$t": "console:member.title" } },
+            "data": { "testid": "members-directory-list" },
+            "template": {
+              "rows": { "derive": "list-view", "select": "memberRows" },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "member-row",
+                "part": "shadcn:stack",
+                "className": "member-row",
+                "props": { "direction": "row", "align": "center", "justify": "between", "gap": "3" },
+                "aria": { "role": "listitem" },
+                "children": [
+                  {
+                    "id": "member-row-summary",
+                    "part": "shadcn:text",
+                    "className": "member-row-summary",
+                    "bind": { "text": { "$item": "summary" } }
+                  },
+                  {
+                    "id": "member-row-actions",
+                    "part": "shadcn:stack",
+                    "className": "member-row-actions",
+                    "when": { "derive": "shell-view", "select": "isOrgAdmin" },
+                    "props": { "direction": "row", "align": "center", "gap": "2" },
+                    "children": [
+                      {
+                        "id": "member-edit-role-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": { "$t": "console:member.editRoleBtn" },
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tabIndex": 0,
+                          "testId": "member-edit-role-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "ui-action",
+                                "args": {
+                                  "action": "open-edit-role",
+                                  "value": { "$item": "principal" },
+                                  "name": { "$item": "name" },
+                                  "role": { "$item": "role" }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "member-edit-grant-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": { "$t": "console:member.editGrantBtn" },
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tabIndex": 0,
+                          "testId": "member-edit-grant-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "ui-action",
+                                "args": {
+                                  "action": "open-edit-grant",
+                                  "value": { "$item": "principal" },
+                                  "name": { "$item": "name" }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "member-remove-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": { "$t": "console:member.removeBtn" },
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tabIndex": 0,
+                          "testId": "member-remove-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "console-action",
+                                "args": { "action": "remove-member", "value": { "$item": "principal" } }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "members-empty",
+            "part": "shadcn:tianshu-empty-state",
+            "when": { "derive": "list-view", "select": "isEmptyMembers" },
+            "props": {
+              "title": { "$t": "console:nav.members" },
+              "description": { "$t": "console:members.empty" }
+            }
+          },
+          {
+            "id": "members-role-dialog",
+            "part": "shadcn:tianshu-dialog",
+            "when": { "store": "ui", "select": "editRoleOpen" },
+            "props": {
+              "title": { "$t": "console:member.editRoleTitle" },
+              "description": { "$t": "console:member.editRoleDesc" }
+            },
+            "bind": {
+              "open": { "store": "ui", "select": "editRoleOpen" }
+            },
+            "on": {
+              "close": {
+                "steps": [{ "effect": "ui-action", "args": { "action": "close-dialog", "dialog": "editRoleOpen" } }]
               }
             },
             "children": [
               {
-                "id": "members-empty",
-                "part": "shadcn:tianshu-empty-state",
-                "props": {
-                  "title": {
-                    "$t": "console:nav.members"
-                  },
-                  "description": {
-                    "$t": "console:members.empty"
+                "id": "members-role-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "on": {
+                  "submit": {
+                    "steps": [
+                      { "effect": "console-action", "args": { "action": "set-member-role" } },
+                      { "effect": "ui-action", "args": { "action": "close-dialog-if-ok", "dialog": "editRoleOpen" } }
+                    ]
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "members-role-target",
+                    "part": "shadcn:text",
+                    "bind": { "text": { "store": "ui", "select": "selectedMemberName" } }
+                  },
+                  {
+                    "id": "members-role-picker",
+                    "part": "shadcn:tianshu-segmented-control",
+                    "props": { "ariaLabel": { "$t": "console:members.colRole" } },
+                    "bind": {
+                      "value": { "store": "ui", "select": "selectedMemberRole" },
+                      "items": { "derive": "list-view", "select": "roleEditOptions" }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [{ "set": { "store": "ui", "select": "selectedMemberRole" }, "value": { "$event": true } }]
+                      }
+                    }
+                  },
+                  {
+                    "id": "members-role-submit",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": { "$t": "console:member.saveRoleBtn" },
+                      "variant": "primary",
+                      "type": "submit",
+                      "testId": "member-save-role-btn"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "members-grant-dialog",
+            "part": "shadcn:tianshu-dialog",
+            "when": { "store": "ui", "select": "editGrantOpen" },
+            "props": {
+              "title": { "$t": "console:member.editGrantTitle" },
+              "description": { "$t": "console:member.editGrantDesc" }
+            },
+            "bind": {
+              "open": { "store": "ui", "select": "editGrantOpen" }
+            },
+            "on": {
+              "close": {
+                "steps": [{ "effect": "ui-action", "args": { "action": "close-dialog", "dialog": "editGrantOpen" } }]
+              }
+            },
+            "children": [
+              {
+                "id": "members-grant-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "on": {
+                  "submit": {
+                    "steps": [
+                      { "effect": "console-action", "args": { "action": "grant-workspace" } },
+                      { "effect": "ui-action", "args": { "action": "close-dialog-if-ok", "dialog": "editGrantOpen" } }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "members-grant-target",
+                    "part": "shadcn:text",
+                    "bind": { "text": { "store": "ui", "select": "selectedMemberName" } }
+                  },
+                  {
+                    "id": "members-grant-ws-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "member-grant-ws-input",
+                      "label": { "$t": "console:member.workspaceIdLabel" },
+                      "placeholder": "ws-id"
+                    },
+                    "bind": {
+                      "value": { "store": "ui", "select": "grantWorkspaceId" }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [{ "set": { "store": "ui", "select": "grantWorkspaceId" }, "value": { "$event": true } }]
+                      }
+                    }
+                  },
+                  {
+                    "id": "members-grant-access-picker",
+                    "part": "shadcn:tianshu-segmented-control",
+                    "props": { "ariaLabel": { "$t": "console:member.accessLabel" } },
+                    "bind": {
+                      "value": { "store": "ui", "select": "grantAccess" },
+                      "items": { "derive": "list-view", "select": "grantAccessOptions" }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [{ "set": { "store": "ui", "select": "grantAccess" }, "value": { "$event": true } }]
+                      }
+                    }
+                  },
+                  {
+                    "id": "members-grant-actions",
+                    "part": "shadcn:stack",
+                    "props": { "direction": "row", "gap": "2" },
+                    "children": [
+                      {
+                        "id": "members-grant-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": { "$t": "console:member.grantBtn" },
+                          "variant": "primary",
+                          "type": "submit",
+                          "testId": "member-grant-submit-btn"
+                        }
+                      },
+                      {
+                        "id": "members-revoke-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": { "$t": "console:member.revokeBtn" },
+                          "variant": "ghost",
+                          "testId": "member-revoke-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              { "effect": "console-action", "args": { "action": "revoke-workspace" } },
+                              { "effect": "ui-action", "args": { "action": "close-dialog-if-ok", "dialog": "editGrantOpen" } }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },

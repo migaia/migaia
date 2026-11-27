@@ -1,6 +1,9 @@
 {
   "id": "workspace",
   "route": "/t/:tenant/w/:workspace",
+  "title": {
+    "$t": "console:nav.projects"
+  },
   "root": {
     "id": "workspace-home-shell",
     "fragment": "console-shell",
@@ -357,7 +360,7 @@
                           }
                         },
                         "on": {
-                          "select": {
+                          "change": {
                             "steps": [
                               {
                                 "set": {

@@ -1,6 +1,9 @@
 {
   "id": "profile-outbox",
   "route": "/me",
+  "title": {
+    "$t": "console:nav.profile"
+  },
   "root": {
     "id": "profile-shell",
     "fragment": "console-shell",

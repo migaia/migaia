@@ -14,6 +14,10 @@ const load_tenants = () => import('./pages/tenants.tsx')
 const Lazy_tenants = lazy(() => load_tenants().then((m) => ({ default: m.Page_tenants })))
 const load_workspace = () => import('./pages/workspace.tsx')
 const Lazy_workspace = lazy(() => load_workspace().then((m) => ({ default: m.Page_workspace })))
+const load_select_tenant = () => import('./pages/select-tenant.tsx')
+const Lazy_select_tenant = lazy(() =>
+  load_select_tenant().then((m) => ({ default: m.Page_select_tenant }))
+)
 const load_profile_outbox = () => import('./pages/profile-outbox.tsx')
 const Lazy_profile_outbox = lazy(() =>
   load_profile_outbox().then((m) => ({ default: m.Page_profile_outbox }))
@@ -74,6 +78,13 @@ export const ROUTES: readonly IRouteRecord[] = [
     component: Lazy_workspace,
     lazy: true,
     preload: load_workspace
+  },
+  {
+    id: 'select-tenant',
+    path: '/select-tenant',
+    component: Lazy_select_tenant,
+    lazy: true,
+    preload: load_select_tenant
   },
   {
     id: 'profile-outbox',
@@ -180,6 +191,7 @@ export const ROUTES: readonly IRouteRecord[] = [
 export const ROUTE_PRELOADERS: Readonly<Record<string, () => Promise<unknown>>> = {
   '/t/:tenant': load_tenants,
   '/t/:tenant/w/:workspace': load_workspace,
+  '/select-tenant': load_select_tenant,
   '/me': load_profile_outbox,
   '/t/:tenant/w/:workspace/p/:project': load_workspaces_projects,
   '/t/:tenant/presets': load_presets,

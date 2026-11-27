@@ -1,17 +1,28 @@
 {
   "id": "not-found",
   "route": "/*",
+  "title": {
+    "$t": "console:notFound.title"
+  },
   "root": {
     "id": "not-found-root",
     "part": "shadcn:stack",
     "className": "ts-auth",
-    "data": { "testid": "console-not-found" },
+    "data": {
+      "testid": "console-not-found"
+    },
     "children": [
       {
         "id": "not-found-bg",
         "part": "graphics:noise-field",
         "className": "ts-auth-bg",
-        "props": { "speed": 0.35, "scale": 1.6, "intensity": 0.25, "height": 900, "testId": "not-found-noise" }
+        "props": {
+          "speed": 0.35,
+          "scale": 1.6,
+          "intensity": 0.25,
+          "height": 900,
+          "testId": "not-found-noise"
+        }
       },
       {
         "id": "not-found-card",
@@ -22,21 +33,34 @@
             "id": "not-found-empty",
             "part": "shadcn:tianshu-empty-state",
             "props": {
-              "title": { "$t": "console:notFound.title" },
-              "description": { "$t": "console:notFound.description" }
+              "title": {
+                "$t": "console:notFound.title"
+              },
+              "description": {
+                "$t": "console:notFound.description"
+              }
             },
             "children": [
               {
                 "id": "not-found-home-btn",
                 "part": "console-action-btn",
                 "props": {
-                  "label": { "$t": "console:notFound.homeBtn" },
+                  "label": {
+                    "$t": "console:notFound.homeBtn"
+                  },
                   "variant": "primary",
                   "testId": "not-found-home"
                 },
                 "on": {
                   "press": {
-                    "steps": [{ "effect": "ui-action", "args": { "action": "navigate-home" } }]
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "navigate-home"
+                        }
+                      }
+                    ]
                   }
                 }
               }

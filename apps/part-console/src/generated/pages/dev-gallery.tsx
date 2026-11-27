@@ -2,7 +2,7 @@
 import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/part-plugin-shadcn/parts/tianshu-page-head'
 import { useT } from '@migaia/part-plugin-react/runtime'
 import { i18n } from '../wiring.ts'
-import { memo } from 'react'
+import { memo, useEffect } from 'react'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { GraphicsStarField as Part_graphics_star_field } from '@migaia/part-plugin-graphics/parts/star-field'
 import { GraphicsRadialMap as Part_graphics_radial_map } from '@migaia/part-plugin-graphics/parts/radial-map'
@@ -26,15 +26,22 @@ import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/par
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
 import { TianshuDangerZonePart as Part_shadcn_tianshu_danger_zone } from '@migaia/part-plugin-shadcn/parts/tianshu-danger-zone'
+import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 /** Node "gallery-head" · part shadcn:tianshu-page-head · pages/dev-gallery.json */
 const Node_gallery_head = memo(function Node_gallery_head() {
   const t = useT(i18n)
   return (
-    <Part_shadcn_tianshu_page_head
-      title={t('console:gallery.title')}
-      subtitle={t('console:gallery.subtitle')}
-    />
+    <div
+      data-node="gallery-head"
+      data-part="shadcn:tianshu-page-head"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_page_head
+        title={t('console:gallery.title')}
+        subtitle={t('console:gallery.subtitle')}
+      />
+    </div>
   )
 })
 
@@ -42,10 +49,12 @@ const Node_gallery_head = memo(function Node_gallery_head() {
 const Node_gallery_alert = memo(function Node_gallery_alert() {
   const t = useT(i18n)
   return (
-    <Part_shadcn_tianshu_alert
-      lead={t('console:gallery.alertLead')}
-      message={t('console:gallery.alertMessage')}
-    />
+    <div data-node="gallery-alert" data-part="shadcn:tianshu-alert" style={{ display: 'contents' }}>
+      <Part_shadcn_tianshu_alert
+        lead={t('console:gallery.alertLead')}
+        message={t('console:gallery.alertMessage')}
+      />
+    </div>
   )
 })
 
@@ -53,10 +62,16 @@ const Node_gallery_alert = memo(function Node_gallery_alert() {
 const Node_gallery_shaders_head = memo(function Node_gallery_shaders_head() {
   const t = useT(i18n)
   return (
-    <Part_shadcn_tianshu_page_head
-      title={t('console:gallery.shadersTitle')}
-      subtitle={t('console:gallery.shadersSubtitle')}
-    />
+    <div
+      data-node="gallery-shaders-head"
+      data-part="shadcn:tianshu-page-head"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_page_head
+        title={t('console:gallery.shadersTitle')}
+        subtitle={t('console:gallery.shadersSubtitle')}
+      />
+    </div>
   )
 })
 
@@ -68,14 +83,20 @@ const STYLE_gallery_star_field = {
 /** Node "gallery-star-field" · part graphics:star-field · pages/dev-gallery.json */
 const Node_gallery_star_field = memo(function Node_gallery_star_field() {
   return (
-    <Part_graphics_star_field
-      density={48}
-      depth={0.7}
-      twinkle={0.4}
-      height={130}
-      testId={'gallery-star-field'}
-      style={STYLE_gallery_star_field}
-    />
+    <div
+      data-node="gallery-star-field"
+      data-part="graphics:star-field"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_star_field
+        density={48}
+        depth={0.7}
+        twinkle={0.4}
+        height={130}
+        testId={'gallery-star-field'}
+        style={STYLE_gallery_star_field}
+      />
+    </div>
   )
 })
 
@@ -87,14 +108,20 @@ const STYLE_gallery_radial_map = {
 /** Node "gallery-radial-map" · part graphics:radial-map · pages/dev-gallery.json */
 const Node_gallery_radial_map = memo(function Node_gallery_radial_map() {
   return (
-    <Part_graphics_radial_map
-      rings={4}
-      nodes={7}
-      edges={7}
-      height={130}
-      testId={'gallery-radial-map'}
-      style={STYLE_gallery_radial_map}
-    />
+    <div
+      data-node="gallery-radial-map"
+      data-part="graphics:radial-map"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_radial_map
+        rings={4}
+        nodes={7}
+        edges={7}
+        height={130}
+        testId={'gallery-radial-map'}
+        style={STYLE_gallery_radial_map}
+      />
+    </div>
   )
 })
 
@@ -106,13 +133,15 @@ const STYLE_gallery_trail = {
 /** Node "gallery-trail" · part graphics:trail · pages/dev-gallery.json */
 const Node_gallery_trail = memo(function Node_gallery_trail() {
   return (
-    <Part_graphics_trail
-      speed={1}
-      showHuman={true}
-      height={130}
-      testId={'gallery-trail'}
-      style={STYLE_gallery_trail}
-    />
+    <div data-node="gallery-trail" data-part="graphics:trail" style={{ display: 'contents' }}>
+      <Part_graphics_trail
+        speed={1}
+        showHuman={true}
+        height={130}
+        testId={'gallery-trail'}
+        style={STYLE_gallery_trail}
+      />
+    </div>
   )
 })
 
@@ -124,15 +153,21 @@ const STYLE_gallery_pivot_glow = {
 /** Node "gallery-pivot-glow" · part graphics:pivot-glow · pages/dev-gallery.json */
 const Node_gallery_pivot_glow = memo(function Node_gallery_pivot_glow() {
   return (
-    <Part_graphics_pivot_glow
-      x={0.5}
-      y={0.5}
-      radius={0.45}
-      intensity={0.8}
-      height={130}
-      testId={'gallery-pivot-glow'}
-      style={STYLE_gallery_pivot_glow}
-    />
+    <div
+      data-node="gallery-pivot-glow"
+      data-part="graphics:pivot-glow"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_pivot_glow
+        x={0.5}
+        y={0.5}
+        radius={0.45}
+        intensity={0.8}
+        height={130}
+        testId={'gallery-pivot-glow'}
+        style={STYLE_gallery_pivot_glow}
+      />
+    </div>
   )
 })
 
@@ -144,13 +179,15 @@ const STYLE_gallery_grain = {
 /** Node "gallery-grain" · part graphics:grain · pages/dev-gallery.json */
 const Node_gallery_grain = memo(function Node_gallery_grain() {
   return (
-    <Part_graphics_grain
-      opacity={0.14}
-      scale={1.2}
-      height={130}
-      testId={'gallery-grain'}
-      style={STYLE_gallery_grain}
-    />
+    <div data-node="gallery-grain" data-part="graphics:grain" style={{ display: 'contents' }}>
+      <Part_graphics_grain
+        opacity={0.14}
+        scale={1.2}
+        height={130}
+        testId={'gallery-grain'}
+        style={STYLE_gallery_grain}
+      />
+    </div>
   )
 })
 
@@ -162,13 +199,15 @@ const STYLE_gallery_sheen = {
 /** Node "gallery-sheen" · part graphics:sheen · pages/dev-gallery.json */
 const Node_gallery_sheen = memo(function Node_gallery_sheen() {
   return (
-    <Part_graphics_sheen
-      active={true}
-      intensity={0.5}
-      height={130}
-      testId={'gallery-sheen'}
-      style={STYLE_gallery_sheen}
-    />
+    <div data-node="gallery-sheen" data-part="graphics:sheen" style={{ display: 'contents' }}>
+      <Part_graphics_sheen
+        active={true}
+        intensity={0.5}
+        height={130}
+        testId={'gallery-sheen'}
+        style={STYLE_gallery_sheen}
+      />
+    </div>
   )
 })
 
@@ -180,13 +219,19 @@ const STYLE_gallery_gradient_field = {
 /** Node "gallery-gradient-field" · part graphics:gradient-field · pages/dev-gallery.json */
 const Node_gallery_gradient_field = memo(function Node_gallery_gradient_field() {
   return (
-    <Part_graphics_gradient_field
-      speed={0.6}
-      intensity={0.55}
-      height={130}
-      testId={'gallery-gradient-field'}
-      style={STYLE_gallery_gradient_field}
-    />
+    <div
+      data-node="gallery-gradient-field"
+      data-part="graphics:gradient-field"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_gradient_field
+        speed={0.6}
+        intensity={0.55}
+        height={130}
+        testId={'gallery-gradient-field'}
+        style={STYLE_gallery_gradient_field}
+      />
+    </div>
   )
 })
 
@@ -198,13 +243,15 @@ const STYLE_gallery_dot_grid = {
 /** Node "gallery-dot-grid" · part graphics:dot-grid · pages/dev-gallery.json */
 const Node_gallery_dot_grid = memo(function Node_gallery_dot_grid() {
   return (
-    <Part_graphics_dot_grid
-      snapStep={16}
-      dotRadius={1.2}
-      height={130}
-      testId={'gallery-dot-grid'}
-      style={STYLE_gallery_dot_grid}
-    />
+    <div data-node="gallery-dot-grid" data-part="graphics:dot-grid" style={{ display: 'contents' }}>
+      <Part_graphics_dot_grid
+        snapStep={16}
+        dotRadius={1.2}
+        height={130}
+        testId={'gallery-dot-grid'}
+        style={STYLE_gallery_dot_grid}
+      />
+    </div>
   )
 })
 
@@ -216,14 +263,16 @@ const STYLE_gallery_pulse = {
 /** Node "gallery-pulse" · part graphics:pulse · pages/dev-gallery.json */
 const Node_gallery_pulse = memo(function Node_gallery_pulse() {
   return (
-    <Part_graphics_pulse
-      trigger={1}
-      x={0.5}
-      y={0.5}
-      height={130}
-      testId={'gallery-pulse'}
-      style={STYLE_gallery_pulse}
-    />
+    <div data-node="gallery-pulse" data-part="graphics:pulse" style={{ display: 'contents' }}>
+      <Part_graphics_pulse
+        trigger={1}
+        x={0.5}
+        y={0.5}
+        height={130}
+        testId={'gallery-pulse'}
+        style={STYLE_gallery_pulse}
+      />
+    </div>
   )
 })
 
@@ -235,7 +284,15 @@ const STYLE_gallery_graph_map = {
 } as const
 /** Node "gallery-graph-map" · part graphics:graph-map · pages/dev-gallery.json */
 const Node_gallery_graph_map = memo(function Node_gallery_graph_map() {
-  return <Part_graphics_graph_map width={200} height={130} style={STYLE_gallery_graph_map} />
+  return (
+    <div
+      data-node="gallery-graph-map"
+      data-part="graphics:graph-map"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_graph_map width={200} height={130} style={STYLE_gallery_graph_map} />
+    </div>
+  )
 })
 
 const STYLE_gallery_shimmer = {
@@ -246,13 +303,15 @@ const STYLE_gallery_shimmer = {
 /** Node "gallery-shimmer" · part graphics:shimmer · pages/dev-gallery.json */
 const Node_gallery_shimmer = memo(function Node_gallery_shimmer() {
   return (
-    <Part_graphics_shimmer
-      speed={1}
-      intensity={0.55}
-      height={130}
-      testId={'gallery-shimmer'}
-      style={STYLE_gallery_shimmer}
-    />
+    <div data-node="gallery-shimmer" data-part="graphics:shimmer" style={{ display: 'contents' }}>
+      <Part_graphics_shimmer
+        speed={1}
+        intensity={0.55}
+        height={130}
+        testId={'gallery-shimmer'}
+        style={STYLE_gallery_shimmer}
+      />
+    </div>
   )
 })
 
@@ -264,14 +323,20 @@ const STYLE_gallery_transition = {
 /** Node "gallery-transition" · part graphics:transition · pages/dev-gallery.json */
 const Node_gallery_transition = memo(function Node_gallery_transition() {
   return (
-    <Part_graphics_transition
-      trigger={1}
-      mode={'dissolve'}
-      durationMs={180}
-      height={130}
-      testId={'gallery-transition'}
-      style={STYLE_gallery_transition}
-    />
+    <div
+      data-node="gallery-transition"
+      data-part="graphics:transition"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_transition
+        trigger={1}
+        mode={'dissolve'}
+        durationMs={180}
+        height={130}
+        testId={'gallery-transition'}
+        style={STYLE_gallery_transition}
+      />
+    </div>
   )
 })
 
@@ -283,13 +348,15 @@ const STYLE_gallery_vignette = {
 /** Node "gallery-vignette" · part graphics:vignette · pages/dev-gallery.json */
 const Node_gallery_vignette = memo(function Node_gallery_vignette() {
   return (
-    <Part_graphics_vignette
-      strength={0.55}
-      radius={0.72}
-      height={130}
-      testId={'gallery-vignette'}
-      style={STYLE_gallery_vignette}
-    />
+    <div data-node="gallery-vignette" data-part="graphics:vignette" style={{ display: 'contents' }}>
+      <Part_graphics_vignette
+        strength={0.55}
+        radius={0.72}
+        height={130}
+        testId={'gallery-vignette'}
+        style={STYLE_gallery_vignette}
+      />
+    </div>
   )
 })
 
@@ -301,13 +368,19 @@ const STYLE_gallery_backdrop_blur = {
 /** Node "gallery-backdrop-blur" · part graphics:backdrop-blur · pages/dev-gallery.json */
 const Node_gallery_backdrop_blur = memo(function Node_gallery_backdrop_blur() {
   return (
-    <Part_graphics_backdrop_blur
-      strength={0.65}
-      tint={0.3}
-      height={130}
-      testId={'gallery-backdrop-blur'}
-      style={STYLE_gallery_backdrop_blur}
-    />
+    <div
+      data-node="gallery-backdrop-blur"
+      data-part="graphics:backdrop-blur"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_backdrop_blur
+        strength={0.65}
+        tint={0.3}
+        height={130}
+        testId={'gallery-backdrop-blur'}
+        style={STYLE_gallery_backdrop_blur}
+      />
+    </div>
   )
 })
 
@@ -319,14 +392,16 @@ const STYLE_gallery_ripple = {
 /** Node "gallery-ripple" · part graphics:ripple · pages/dev-gallery.json */
 const Node_gallery_ripple = memo(function Node_gallery_ripple() {
   return (
-    <Part_graphics_ripple
-      trigger={1}
-      x={0.5}
-      y={0.5}
-      height={130}
-      testId={'gallery-ripple'}
-      style={STYLE_gallery_ripple}
-    />
+    <div data-node="gallery-ripple" data-part="graphics:ripple" style={{ display: 'contents' }}>
+      <Part_graphics_ripple
+        trigger={1}
+        x={0.5}
+        y={0.5}
+        height={130}
+        testId={'gallery-ripple'}
+        style={STYLE_gallery_ripple}
+      />
+    </div>
   )
 })
 
@@ -338,13 +413,19 @@ const STYLE_gallery_focus_glow = {
 /** Node "gallery-focus-glow" · part graphics:focus-glow · pages/dev-gallery.json */
 const Node_gallery_focus_glow = memo(function Node_gallery_focus_glow() {
   return (
-    <Part_graphics_focus_glow
-      active={true}
-      intensity={0.7}
-      height={130}
-      testId={'gallery-focus-glow'}
-      style={STYLE_gallery_focus_glow}
-    />
+    <div
+      data-node="gallery-focus-glow"
+      data-part="graphics:focus-glow"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_focus_glow
+        active={true}
+        intensity={0.7}
+        height={130}
+        testId={'gallery-focus-glow'}
+        style={STYLE_gallery_focus_glow}
+      />
+    </div>
   )
 })
 
@@ -356,14 +437,20 @@ const STYLE_gallery_chart_glow = {
 /** Node "gallery-chart-glow" · part graphics:chart-glow · pages/dev-gallery.json */
 const Node_gallery_chart_glow = memo(function Node_gallery_chart_glow() {
   return (
-    <Part_graphics_chart_glow
-      activeIndex={1}
-      count={4}
-      intensity={0.65}
-      height={130}
-      testId={'gallery-chart-glow'}
-      style={STYLE_gallery_chart_glow}
-    />
+    <div
+      data-node="gallery-chart-glow"
+      data-part="graphics:chart-glow"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_chart_glow
+        activeIndex={1}
+        count={4}
+        intensity={0.65}
+        height={130}
+        testId={'gallery-chart-glow'}
+        style={STYLE_gallery_chart_glow}
+      />
+    </div>
   )
 })
 
@@ -375,14 +462,20 @@ const STYLE_gallery_noise_field = {
 /** Node "gallery-noise-field" · part graphics:noise-field · pages/dev-gallery.json */
 const Node_gallery_noise_field = memo(function Node_gallery_noise_field() {
   return (
-    <Part_graphics_noise_field
-      speed={0.5}
-      scale={1.8}
-      intensity={0.45}
-      height={130}
-      testId={'gallery-noise-field'}
-      style={STYLE_gallery_noise_field}
-    />
+    <div
+      data-node="gallery-noise-field"
+      data-part="graphics:noise-field"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_noise_field
+        speed={0.5}
+        scale={1.8}
+        intensity={0.45}
+        height={130}
+        testId={'gallery-noise-field'}
+        style={STYLE_gallery_noise_field}
+      />
+    </div>
   )
 })
 
@@ -394,26 +487,28 @@ const STYLE_gallery_shaders_grid = {
 /** Node "gallery-shaders-grid" · part shadcn:stack · pages/dev-gallery.json */
 const Node_gallery_shaders_grid = memo(function Node_gallery_shaders_grid() {
   return (
-    <Part_shadcn_stack direction={'row'} gap={16} style={STYLE_gallery_shaders_grid}>
-      <Node_gallery_star_field />
-      <Node_gallery_radial_map />
-      <Node_gallery_trail />
-      <Node_gallery_pivot_glow />
-      <Node_gallery_grain />
-      <Node_gallery_sheen />
-      <Node_gallery_gradient_field />
-      <Node_gallery_dot_grid />
-      <Node_gallery_pulse />
-      <Node_gallery_graph_map />
-      <Node_gallery_shimmer />
-      <Node_gallery_transition />
-      <Node_gallery_vignette />
-      <Node_gallery_backdrop_blur />
-      <Node_gallery_ripple />
-      <Node_gallery_focus_glow />
-      <Node_gallery_chart_glow />
-      <Node_gallery_noise_field />
-    </Part_shadcn_stack>
+    <div data-node="gallery-shaders-grid" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack direction={'row'} gap={16} style={STYLE_gallery_shaders_grid}>
+        <Node_gallery_star_field />
+        <Node_gallery_radial_map />
+        <Node_gallery_trail />
+        <Node_gallery_pivot_glow />
+        <Node_gallery_grain />
+        <Node_gallery_sheen />
+        <Node_gallery_gradient_field />
+        <Node_gallery_dot_grid />
+        <Node_gallery_pulse />
+        <Node_gallery_graph_map />
+        <Node_gallery_shimmer />
+        <Node_gallery_transition />
+        <Node_gallery_vignette />
+        <Node_gallery_backdrop_blur />
+        <Node_gallery_ripple />
+        <Node_gallery_focus_glow />
+        <Node_gallery_chart_glow />
+        <Node_gallery_noise_field />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
@@ -425,11 +520,17 @@ const STYLE_gallery_graph_3d = {
 /** Node "gallery-graph-3d" · part graphics:graph-map-3d · pages/dev-gallery.json */
 const Node_gallery_graph_3d = memo(function Node_gallery_graph_3d() {
   return (
-    <Part_graphics_graph_map_3d
-      height={260}
-      testId={'gallery-graph-map-3d'}
-      style={STYLE_gallery_graph_3d}
-    />
+    <div
+      data-node="gallery-graph-3d"
+      data-part="graphics:graph-map-3d"
+      style={{ display: 'contents' }}
+    >
+      <Part_graphics_graph_map_3d
+        height={260}
+        testId={'gallery-graph-map-3d'}
+        style={STYLE_gallery_graph_3d}
+      />
+    </div>
   )
 })
 
@@ -437,10 +538,16 @@ const Node_gallery_graph_3d = memo(function Node_gallery_graph_3d() {
 const Node_gallery_empty = memo(function Node_gallery_empty() {
   const t = useT(i18n)
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:gallery.emptyTitle')}
-      description={t('console:gallery.emptyDesc')}
-    />
+    <div
+      data-node="gallery-empty"
+      data-part="shadcn:tianshu-empty-state"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_empty_state
+        title={t('console:gallery.emptyTitle')}
+        description={t('console:gallery.emptyDesc')}
+      />
+    </div>
   )
 })
 
@@ -448,10 +555,16 @@ const Node_gallery_empty = memo(function Node_gallery_empty() {
 const Node_gallery_danger = memo(function Node_gallery_danger() {
   const t = useT(i18n)
   return (
-    <Part_shadcn_tianshu_danger_zone
-      title={t('console:settings.dangerTitle')}
-      description={t('console:settings.dangerDesc')}
-    />
+    <div
+      data-node="gallery-danger"
+      data-part="shadcn:tianshu-danger-zone"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_danger_zone
+        title={t('console:settings.dangerTitle')}
+        description={t('console:settings.dangerDesc')}
+      />
+    </div>
   )
 })
 
@@ -465,19 +578,26 @@ const STYLE_gallery_root = {
 /** Node "gallery-root" · part shadcn:stack · pages/dev-gallery.json */
 const Node_gallery_root = memo(function Node_gallery_root() {
   return (
-    <Part_shadcn_stack direction={'column'} gap={24} style={STYLE_gallery_root}>
-      <Node_gallery_head />
-      <Node_gallery_alert />
-      <Node_gallery_shaders_head />
-      <Node_gallery_shaders_grid />
-      <Node_gallery_graph_3d />
-      <Node_gallery_empty />
-      <Node_gallery_danger />
-    </Part_shadcn_stack>
+    <div data-node="gallery-root" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack direction={'column'} gap={24} style={STYLE_gallery_root}>
+        <Node_gallery_head />
+        <Node_gallery_alert />
+        <Node_gallery_shaders_head />
+        <Node_gallery_shaders_grid />
+        <Node_gallery_graph_3d />
+        <Node_gallery_empty />
+        <Node_gallery_danger />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
 /** Page "dev-gallery" (pages/dev-gallery.json). */
 export function Page_dev_gallery() {
+  const t = useT(i18n)
+  useEffect(
+    () => applyDocumentHead({ title: t('console:gallery.title'), titleTemplate: '%s(天枢)' }),
+    [t]
+  )
   return <Node_gallery_root />
 }

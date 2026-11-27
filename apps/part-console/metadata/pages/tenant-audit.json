@@ -1,6 +1,9 @@
 {
   "id": "tenant-audit",
   "route": "/t/:tenant/audit",
+  "title": {
+    "$t": "console:audit.title"
+  },
   "root": {
     "id": "audit-shell",
     "fragment": "console-shell",

@@ -1,6 +1,9 @@
 {
   "id": "forgot-reset",
   "route": "/forgot-reset",
+  "title": {
+    "$t": "console:auth.forgotTitle"
+  },
   "root": {
     "id": "forgot-root",
     "part": "shadcn:stack",
@@ -10,7 +13,12 @@
         "id": "forgot-bg-stars",
         "part": "graphics:star-field",
         "className": "ts-auth-bg",
-        "props": { "density": 56, "depth": 0.65, "twinkle": 0.35, "height": 900 }
+        "props": {
+          "density": 56,
+          "depth": 0.65,
+          "twinkle": 0.35,
+          "height": 900
+        }
       },
       {
         "id": "forgot-card",
@@ -21,16 +29,33 @@
             "id": "forgot-head",
             "part": "shadcn:tianshu-page-head",
             "props": {
-              "title": { "$t": "console:auth.forgotTitle" },
-              "subtitle": { "$t": "console:auth.forgotSubtitle" }
+              "title": {
+                "$t": "console:auth.forgotTitle"
+              },
+              "subtitle": {
+                "$t": "console:auth.forgotSubtitle"
+              }
             }
           },
           {
             "id": "forgot-alert",
             "part": "shadcn:tianshu-alert",
-            "when": { "derive": "shell-view", "select": "hasError" },
-            "props": { "lead": { "$t": "console:auth.alertLead" }, "tone": "err" },
-            "bind": { "message": { "derive": "shell-view", "select": "errorMessage" } }
+            "when": {
+              "derive": "shell-view",
+              "select": "hasError"
+            },
+            "props": {
+              "lead": {
+                "$t": "console:auth.alertLead"
+              },
+              "tone": "err"
+            },
+            "bind": {
+              "message": {
+                "derive": "shell-view",
+                "select": "errorMessage"
+              }
+            }
           },
           {
             "id": "forgot-form",
@@ -38,7 +63,14 @@
             "className": "ts-auth-form",
             "on": {
               "submit": {
-                "steps": [{ "effect": "auth-action", "args": { "action": "reset" } }]
+                "steps": [
+                  {
+                    "effect": "auth-action",
+                    "args": {
+                      "action": "reset"
+                    }
+                  }
+                ]
               }
             },
             "children": [
@@ -48,13 +80,32 @@
                 "props": {
                   "fieldId": "forgot-email",
                   "type": "email",
-                  "label": { "$t": "console:auth.emailLabel" },
-                  "placeholder": { "$t": "console:auth.emailPlaceholder" }
+                  "label": {
+                    "$t": "console:auth.emailLabel"
+                  },
+                  "placeholder": {
+                    "$t": "console:auth.emailPlaceholder"
+                  }
                 },
-                "bind": { "value": { "store": "session", "select": "loginEmail" } },
+                "bind": {
+                  "value": {
+                    "store": "session",
+                    "select": "loginEmail"
+                  }
+                },
                 "on": {
                   "change": {
-                    "steps": [{ "set": { "store": "session", "select": "loginEmail" }, "value": { "$event": true } }]
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "session",
+                          "select": "loginEmail"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
                   }
                 }
               },
@@ -63,13 +114,32 @@
                 "part": "console-auth-field",
                 "props": {
                   "fieldId": "forgot-token",
-                  "label": { "$t": "console:auth.resetTokenLabel" },
-                  "placeholder": { "$t": "console:auth.resetTokenPlaceholder" }
+                  "label": {
+                    "$t": "console:auth.resetTokenLabel"
+                  },
+                  "placeholder": {
+                    "$t": "console:auth.resetTokenPlaceholder"
+                  }
                 },
-                "bind": { "value": { "store": "session", "select": "resetToken" } },
+                "bind": {
+                  "value": {
+                    "store": "session",
+                    "select": "resetToken"
+                  }
+                },
                 "on": {
                   "change": {
-                    "steps": [{ "set": { "store": "session", "select": "resetToken" }, "value": { "$event": true } }]
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "session",
+                          "select": "resetToken"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
                   }
                 }
               },
@@ -79,13 +149,32 @@
                 "props": {
                   "fieldId": "forgot-new-password",
                   "type": "password",
-                  "label": { "$t": "console:auth.newPasswordLabel" },
-                  "placeholder": { "$t": "console:auth.newPasswordPlaceholder" }
+                  "label": {
+                    "$t": "console:auth.newPasswordLabel"
+                  },
+                  "placeholder": {
+                    "$t": "console:auth.newPasswordPlaceholder"
+                  }
                 },
-                "bind": { "value": { "store": "session", "select": "resetPassword" } },
+                "bind": {
+                  "value": {
+                    "store": "session",
+                    "select": "resetPassword"
+                  }
+                },
                 "on": {
                   "change": {
-                    "steps": [{ "set": { "store": "session", "select": "resetPassword" }, "value": { "$event": true } }]
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "session",
+                          "select": "resetPassword"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
                   }
                 }
               },
@@ -93,11 +182,18 @@
                 "id": "forgot-submit-btn",
                 "part": "console-action-btn",
                 "props": {
-                  "label": { "$t": "console:auth.resetBtn" },
+                  "label": {
+                    "$t": "console:auth.resetBtn"
+                  },
                   "variant": "primary",
                   "type": "submit"
                 },
-                "bind": { "disabled": { "store": "session", "select": "authSubmitting" } }
+                "bind": {
+                  "disabled": {
+                    "store": "session",
+                    "select": "authSubmitting"
+                  }
+                }
               },
               {
                 "id": "forgot-links",
@@ -107,7 +203,12 @@
                   {
                     "id": "forgot-goto-login",
                     "part": "router:link",
-                    "props": { "to": "/login", "label": { "$t": "console:auth.backToLoginBtn" } }
+                    "props": {
+                      "to": "/login",
+                      "label": {
+                        "$t": "console:auth.backToLoginBtn"
+                      }
+                    }
                   }
                 ]
               }

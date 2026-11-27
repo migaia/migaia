@@ -9,6 +9,14 @@ export const initialUi = {
   paletteQuery: '',
   dismissedToast: '',
   createWsOpen: false,
+  createTenantOpen: false,
+  editRoleOpen: false,
+  editGrantOpen: false,
+  selectedMemberId: '',
+  selectedMemberName: '',
+  selectedMemberRole: 'member',
+  grantWorkspaceId: '',
+  grantAccess: 'write',
   createProjOpen: false,
   copyProjOpen: false,
   rollbackConfirmOpen: false,
@@ -36,7 +44,11 @@ export const initialUi = {
   hoveredNodeId: '',
   mapSearch: '',
   mapKindFilter: 'all',
-  localGraphDepth: 0
+  localGraphDepth: 0,
+  pointerX: 0,
+  pointerY: 0,
+  railCollapsed: false,
+  tenantQuery: ''
 }
 
 export default defineStore({ initial: 'initialUi', scope: 'app' })

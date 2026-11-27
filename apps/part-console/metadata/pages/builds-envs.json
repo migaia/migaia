@@ -1,6 +1,9 @@
 {
   "id": "builds-envs",
   "route": "/t/:tenant/w/:workspace/p/:project/builds",
+  "title": {
+    "$t": "console:nav.builds"
+  },
   "root": {
     "id": "builds-shell",
     "fragment": "console-shell",

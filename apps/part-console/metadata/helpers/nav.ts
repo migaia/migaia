@@ -15,11 +15,14 @@ export function navigateTo(path: string): void {
   globalThis.window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
-/** Saves the last active tenant id so 404 recovery returns to the right tenant. */
+/** Saves or clears the last active tenant id (`''` removes the stored entry). */
 export function saveLastTenant(tenantId: string): void {
-  if (tenantId === '') return
   try {
-    globalThis.localStorage?.setItem(LAST_TENANT_KEY, tenantId)
+    if (tenantId === '') {
+      globalThis.localStorage?.removeItem(LAST_TENANT_KEY)
+    } else {
+      globalThis.localStorage?.setItem(LAST_TENANT_KEY, tenantId)
+    }
   } catch {
     /* ignore private browsing */
   }

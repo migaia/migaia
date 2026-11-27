@@ -17,5 +17,8 @@ export default defineProjectConfig({
     'form-mini'
   ],
   router: 'react-router',
-  strictMetadata: true
+  strictMetadata: true,
+  document: {
+    titleTemplate: '%s(天枢)'
+  }
 })

@@ -27,6 +27,8 @@ export const initialSession = {
   loginPasswordError: '',
   signupEmail: '',
   signupName: '',
+  signupOrgName: '',
+  signupOrgNameError: '',
   signupPassword: '',
   signupEmailError: '',
   signupPasswordError: '',
