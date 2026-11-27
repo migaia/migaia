@@ -1,4 +1,7 @@
 {
   "name": "query-ahooks",
-  "entry": "./dist/plugin.js"
+  "entry": "./dist/plugin.js",
+  "requires": {
+    "ahooks": "integration:ahooks"
+  }
 }

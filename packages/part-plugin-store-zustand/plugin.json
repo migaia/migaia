@@ -1,4 +1,7 @@
 {
   "name": "store-zustand",
-  "entry": "./dist/plugin.js"
+  "entry": "./dist/plugin.js",
+  "requires": {
+    "zustand": "integration:zustand"
+  }
 }

@@ -1,4 +1,7 @@
 {
   "name": "store-jotai",
-  "entry": "./dist/plugin.js"
+  "entry": "./dist/plugin.js",
+  "requires": {
+    "jotai": "integration:jotai"
+  }
 }

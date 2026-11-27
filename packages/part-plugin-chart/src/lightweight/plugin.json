@@ -1,4 +1,7 @@
 {
   "name": "chart-lightweight",
-  "partsDir": "./parts"
+  "partsDir": "./parts",
+  "requires": {
+    "lightweight-charts": "integration:lightweight-charts"
+  }
 }

@@ -15,6 +15,7 @@ type ITianshuDataTablePartProps = Readonly<Record<string, unknown>> & {
 export default definePart({
   library: 'shadcn',
   component: 'TianshuDataTablePart',
+  container: true,
   props: {
     columns: 'array',
     rows: 'array',
@@ -38,7 +39,6 @@ export function TianshuDataTablePart(props: ITianshuDataTablePartProps) {
       {Component({
         columns: [],
         rows: [],
-        rowKey: (_r: unknown) => 'row',
         ...(props as Record<string, unknown>)
       })}
     </>

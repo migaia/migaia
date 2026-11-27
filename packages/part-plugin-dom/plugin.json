@@ -1,5 +1,8 @@
 {
   "name": "motion",
   "entry": "./dist/motion/plugin.js",
-  "partsDir": "./src/motion/parts"
+  "partsDir": "./src/motion/parts",
+  "requires": {
+    "gsap": "integration:gsap"
+  }
 }

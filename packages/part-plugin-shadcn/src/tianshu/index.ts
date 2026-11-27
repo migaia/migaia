@@ -91,6 +91,38 @@ export {
   type ITianshuProjectTabItem,
   type ITianshuProjectTabsProps
 } from './project-tabs.tsx'
+export {
+  TianshuGraphInspector,
+  type ITianshuContractRow,
+  type ITianshuGraphInspectorProps,
+  type ITianshuGraphRelationItem
+} from './graph-inspector.tsx'
+export {
+  TianshuGraphToolbar,
+  type ITianshuGraphKindChip,
+  type ITianshuGraphToolbarProps
+} from './graph-toolbar.tsx'
+export {
+  TianshuMaterialDetail,
+  type ITianshuMaterialAction,
+  type ITianshuMaterialDetailProps
+} from './material-detail.tsx'
+export {
+  TianshuTokenSwatches,
+  type ITianshuTokenSwatchRow,
+  type ITianshuTokenSwatchesProps
+} from './token-swatches.tsx'
+export {
+  TianshuMessageMatrix,
+  type ITianshuMessageMatrixProps,
+  type ITianshuMessageRow
+} from './message-matrix.tsx'
+export { TianshuIntegrationCard, type ITianshuIntegrationCardProps } from './integration-card.tsx'
+export {
+  TianshuUpgradeDiff,
+  type ITianshuUpgradeDiffProps,
+  type ITianshuUpgradeDiffRow
+} from './upgrade-diff.tsx'
 export type {
   ITianshuActivityItem,
   ITianshuCrumb,

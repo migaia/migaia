@@ -1,4 +1,7 @@
 {
   "name": "query-tanstack",
-  "entry": "./dist/plugin.js"
+  "entry": "./dist/plugin.js",
+  "requires": {
+    "@tanstack/react-query": "integration:tanstack-query"
+  }
 }

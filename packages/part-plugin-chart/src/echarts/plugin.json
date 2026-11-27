@@ -1,4 +1,7 @@
 {
   "name": "chart-echarts",
-  "partsDir": "./parts"
+  "partsDir": "./parts",
+  "requires": {
+    "echarts": "integration:echarts"
+  }
 }

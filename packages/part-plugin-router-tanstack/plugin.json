@@ -3,5 +3,8 @@
   "entry": "./dist/plugin.js",
   "plugins": [
     "router"
-  ]
+  ],
+  "requires": {
+    "@tanstack/react-router": "integration:tanstack-router"
+  }
 }

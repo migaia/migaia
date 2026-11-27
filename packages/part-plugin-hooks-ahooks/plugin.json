@@ -1,5 +1,8 @@
 {
   "name": "hooks-ahooks",
   "hooksDir": "./src/hooks",
-  "entry": "./dist/plugin.js"
+  "entry": "./dist/plugin.js",
+  "requires": {
+    "ahooks": "integration:ahooks"
+  }
 }

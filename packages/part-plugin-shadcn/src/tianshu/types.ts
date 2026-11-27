@@ -142,11 +142,14 @@ export type ITianshuListFilter = {
 export type ITianshuTableColumn<T> = {
   readonly id: string
   readonly header: ReactNode
+  readonly field?: string
   readonly align?: 'left' | 'right'
   readonly numeric?: boolean
   readonly mono?: boolean
   readonly muted?: boolean
-  readonly render: (row: T) => ReactNode
+  readonly bold?: boolean
+  readonly tag?: boolean
+  readonly render?: (row: T) => ReactNode
 }
 
 /** One selectable preset card inside `TianshuPresetCards`. */

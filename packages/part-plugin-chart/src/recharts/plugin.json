@@ -1,4 +1,7 @@
 {
   "name": "chart-recharts",
-  "partsDir": "./parts"
+  "partsDir": "./parts",
+  "requires": {
+    "recharts": "integration:recharts"
+  }
 }

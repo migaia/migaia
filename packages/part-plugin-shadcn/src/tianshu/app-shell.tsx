@@ -12,6 +12,7 @@ export type ITianshuHeaderBarProps = {
   readonly searchShortcut?: string
   readonly onSearchClick?: () => void
   readonly rightSlot?: ReactNode
+  readonly children?: ReactNode
   readonly className?: string
 }
 
@@ -32,7 +33,7 @@ export function TianshuHeaderBar(props: ITianshuHeaderBarProps): ReactElement {
           ) : null}
         </button>
       ) : null}
-      {props.rightSlot}
+      {props.rightSlot ?? props.children}
     </header>
   )
 }
@@ -43,6 +44,7 @@ export type ITianshuPageHeadProps = {
   readonly subtitle?: ReactNode
   readonly secondaryAction?: ReactNode
   readonly primaryAction?: ReactNode
+  readonly children?: ReactNode
   readonly className?: string
 }
 
@@ -51,16 +53,21 @@ export type ITianshuPageHeadProps = {
  * slot.
  */
 export function TianshuPageHead(props: ITianshuPageHeadProps): ReactElement {
+  const hasActions =
+    props.secondaryAction !== undefined ||
+    props.primaryAction !== undefined ||
+    props.children !== undefined
   return (
     <div className={cn('ts-page-head', props.className)}>
       <div>
         <h1>{props.title}</h1>
         {props.subtitle !== undefined ? <p>{props.subtitle}</p> : null}
       </div>
-      {props.secondaryAction !== undefined || props.primaryAction !== undefined ? (
+      {hasActions ? (
         <div className="ts-actions">
           {props.secondaryAction}
           {props.primaryAction}
+          {props.children}
         </div>
       ) : null}
     </div>

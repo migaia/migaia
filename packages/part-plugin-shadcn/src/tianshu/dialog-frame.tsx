@@ -8,6 +8,7 @@ export type ITianshuDialogProps = {
   readonly description?: ReactNode
   readonly onClose?: () => void
   readonly closeOnScrim?: boolean
+  readonly backdrop?: ReactNode
   readonly footer?: ReactNode
   readonly children?: ReactNode
   readonly className?: string
@@ -43,8 +44,13 @@ export function TianshuDialog(props: ITianshuDialogProps): ReactElement | null {
         }
       }}
     >
+      {props.backdrop !== undefined ? (
+        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+          {props.backdrop}
+        </div>
+      ) : null}
       <div
-        className={cn('ts-dialog', props.className)}
+        className={cn('ts-dialog relative z-[1]', props.className)}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

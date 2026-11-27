@@ -1,5 +1,14 @@
 {
   "name": "shadcn",
   "partsDir": "./src/parts",
-  "fragmentsDir": "./src/fragments"
+  "fragmentsDir": "./src/fragments",
+  "requires": {
+    "tailwindcss": "integration:tailwindcss",
+    "@radix-ui/react-slot": "integration:radix",
+    "lucide-react": "integration:lucide-react",
+    "class-variance-authority": "integration:cva",
+    "clsx": "integration:clsx",
+    "tailwind-merge": "integration:tailwind-merge",
+    "tw-animate-css": "integration:tw-animate-css"
+  }
 }

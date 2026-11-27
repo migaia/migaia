@@ -1,4 +1,8 @@
 {
   "name": "form-rhf",
-  "entry": "./dist/plugin.js"
+  "entry": "./dist/plugin.js",
+  "requires": {
+    "react-hook-form": "integration:react-hook-form",
+    "valibot": "integration:valibot"
+  }
 }

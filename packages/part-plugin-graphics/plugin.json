@@ -1,4 +1,7 @@
 {
   "name": "graphics",
-  "partsDir": "./src/parts"
+  "partsDir": "./src/parts",
+  "requires": {
+    "three": "integration:three"
+  }
 }

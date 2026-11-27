@@ -1,4 +1,9 @@
 {
   "name": "chart-vega",
-  "partsDir": "./parts"
+  "partsDir": "./parts",
+  "requires": {
+    "vega": "integration:vega",
+    "vega-lite": "integration:vega",
+    "vega-embed": "integration:vega"
+  }
 }

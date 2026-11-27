@@ -52,7 +52,8 @@ export function TianshuFormFooter(props: ITianshuFormFooterProps): ReactElement 
 export type ITianshuDangerZoneProps = {
   readonly title: string
   readonly description: ReactNode
-  readonly action: ReactNode
+  readonly action?: ReactNode
+  readonly children?: ReactNode
   readonly confirmation?: ReactNode
   readonly className?: string
 }
@@ -67,7 +68,7 @@ export function TianshuDangerZone(props: ITianshuDangerZoneProps): ReactElement 
       className={props.className}
     >
       <div className="grid gap-[var(--s4)]">
-        <div className="flex items-center justify-end">{props.action}</div>
+        <div className="flex items-center justify-end">{props.action ?? props.children}</div>
         {props.confirmation}
       </div>
     </TianshuSettingsSection>
