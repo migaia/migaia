@@ -10,12 +10,15 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync
 } from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import type { BunPlugin } from 'bun'
 import type { IEditorBinding } from '@migaia/part-contract/commands'
 import {
   buildGraph,
@@ -49,6 +52,7 @@ type IWorkspaceSlot = {
   readonly binding: IEditorBinding
   readonly wsRoot: string
   readonly projectDir: string
+  readonly siblingDirs: readonly string[]
   readonly outDir: string
   readonly title: string
   readonly readOnly: boolean
@@ -129,6 +133,132 @@ function previewShellHtml(title: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css"><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/app.js"></script></body></html>`
 }
 
+/**
+ * Normalizes legacy theme units whose `config` defines `{ modes: { dark: {...}, light: {...} } }`
+ * without a top-level `tokens` map or `default` key so `emitThemesCss` never throws on existing
+ * catalog projects.
+ */
+function normalizeLegacyThemes(project: IProject): IProject {
+  /** Lazily cloned unit map populated only when a legacy theme config is encountered. */
+  let nextUnits: Map<
+    string,
+    typeof project.units extends ReadonlyMap<string, infer U> ? U : never
+  > | null = null
+  for (const [key, unit] of project.units) {
+    if (unit.kind !== 'theme') continue
+    const cfg = unit.config as Record<string, unknown>
+    const modes = cfg.modes
+    if (
+      cfg.tokens === undefined &&
+      modes !== null &&
+      typeof modes === 'object' &&
+      !Array.isArray(modes)
+    ) {
+      if (nextUnits === null) nextUnits = new Map(project.units)
+      const modeNames = Object.keys(modes as Record<string, unknown>)
+      const defaultMode =
+        typeof cfg.default === 'string' && cfg.default.length > 0
+          ? cfg.default
+          : (modeNames[0] ?? 'light')
+      nextUnits.set(key, {
+        ...unit,
+        config: {
+          ...cfg,
+          kind: 'theme',
+          default: defaultMode,
+          tokens: modes as Readonly<Record<string, Readonly<Record<string, string>>>>
+        }
+      })
+    }
+  }
+  return nextUnits === null ? project : { ...project, units: nextUnits }
+}
+
+/**
+ * Resolves bare workspace specifiers from fallback `package.json` anchors when a catalog project
+ * imports optional plugins (e.g. `ahooks`, `rhf`, `zustand`, `jotai`, `@tanstack/react-query`) not
+ * listed in `apps/part-editor/package.json`.
+ */
+function resolveFromAnchors(specifier: string, anchors: readonly NodeRequire[]): string | null {
+  for (const req of anchors) {
+    try {
+      const hit = req.resolve(specifier)
+      if (typeof hit === 'string' && hit.startsWith('/')) return hit
+    } catch {
+      // Try next anchor.
+    }
+  }
+  return null
+}
+
+/**
+ * Creates a `Bun.build` plugin for catalog preview bundles that:
+ *
+ * 1. Rewrites generated `dist/.../*.ts` imports (e.g. `packages/part-host/dist/browser/index.ts`) to
+ *    their emitted `.js` counterparts on disk.
+ * 2. Resolves optional workspace plugin packages from monorepo anchors.
+ */
+function createPreviewResolverPlugin(editorDir: string): BunPlugin {
+  /** Monorepo root directory (`apps/part-editor` -> `../..`). */
+  const repoRoot = resolve(editorDir, '..', '..')
+  /** Candidate `package.json` anchor paths for `createRequire`. */
+  const anchorPaths = [
+    join(editorDir, 'package.json'),
+    join(repoRoot, 'examples', 'product-admin', 'package.json'),
+    join(repoRoot, 'packages', 'part-plugin-query-tanstack', 'package.json'),
+    join(repoRoot, 'package.json')
+  ]
+  /** Active `createRequire` resolvers for existing anchors. */
+  const anchors: NodeRequire[] = []
+  for (const p of anchorPaths) {
+    if (existsSync(p)) anchors.push(createRequire(p))
+  }
+  /** Canonical path to `@migaia/part-plugin-dom` exporting `xhrHttp`. */
+  const domPluginJs = join(repoRoot, 'packages', 'part-plugin-dom', 'dist', 'index.js')
+  /** Canonical path to `@migaia/part-runtime` exporting `fetchHttp`. */
+  const runtimeJs = join(repoRoot, 'packages', 'part-runtime', 'dist', 'index.js')
+
+  return {
+    name: 'part-editor-preview-resolver',
+    setup(build) {
+      build.onResolve(
+        { filter: /(?:part-host\/(?:dist|src)\/(?:browser|core)\/index\.ts|\/dist\/.*\.ts)$/ },
+        (args) => {
+          if (
+            args.path.includes('part-host/') &&
+            args.path.endsWith('/browser/index.ts') &&
+            existsSync(domPluginJs)
+          ) {
+            return { path: domPluginJs }
+          }
+          if (
+            args.path.includes('part-host/') &&
+            args.path.endsWith('/core/index.ts') &&
+            existsSync(runtimeJs)
+          ) {
+            return { path: runtimeJs }
+          }
+          const candidate = resolve(dirname(args.importer), args.path).replace(/\.ts$/, '.js')
+          if (existsSync(candidate)) return { path: candidate }
+          return undefined
+        }
+      )
+      build.onResolve({ filter: /^[^./]/ }, (args) => {
+        if (
+          args.path.startsWith('node:') ||
+          args.path.startsWith('bun:') ||
+          args.path === '@migaia/part-host' ||
+          args.path.startsWith('@migaia/part-host/')
+        ) {
+          return undefined
+        }
+        const hit = resolveFromAnchors(args.path, anchors)
+        return hit === null ? undefined : { path: hit }
+      })
+    }
+  }
+}
+
 /** JSON response helper. */
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -185,8 +315,11 @@ export class CatalogWorkspaceManager {
 
     /** Resolve display title & read-only flag from catalog metadata. */
     const { title, readOnly } = await this.#resolveProjectMeta(binding, sessionId, address)
-    /** Temp workspace root holding `<project>/`, sibling libraries, and `.preview-gen/`. */
-    const wsRoot = existing?.wsRoot ?? mkdtempSync(join(tmpdir(), 'part-editor-ws-'))
+    /**
+     * Canonical temp workspace root holding `<project>/`, sibling libraries, and `.preview-gen/`.
+     * Uses `realpathSync` so macOS `/var` -> `/private/var` never shifts relative import depths.
+     */
+    const wsRoot = existing?.wsRoot ?? realpathSync(mkdtempSync(join(tmpdir(), 'part-editor-ws-')))
     /** Materialized project directory. */
     const projectDir = join(wsRoot, binding.project)
     /** Generated preview output directory. */
@@ -208,6 +341,8 @@ export class CatalogWorkspaceManager {
 
     /** Fetch any sibling workspace libraries referenced via `'../<lib>'` in `part.config.ts`. */
     const siblingIds = extractSiblingLibIds(join(projectDir, 'part.config.ts'))
+    /** Materialized sibling library directories included in Tailwind CSS content scanning. */
+    const siblingDirs: string[] = []
     for (const sibId of siblingIds) {
       const sibScope = { tenant: binding.tenant, workspace: binding.workspace, project: sibId }
       const sibAnswer = await this.#catalog
@@ -220,6 +355,7 @@ export class CatalogWorkspaceManager {
         rmSync(sibDir, { recursive: true, force: true })
         mkdirSync(sibDir, { recursive: true })
         await this.#materializeFiles(sibScope, sibParsed.files, sibDir, sessionId, address)
+        siblingDirs.push(sibDir)
       }
     }
 
@@ -229,6 +365,7 @@ export class CatalogWorkspaceManager {
       binding,
       wsRoot,
       projectDir,
+      siblingDirs,
       outDir,
       title,
       readOnly,
@@ -320,29 +457,45 @@ export class CatalogWorkspaceManager {
       slot.lastError = graph.problems.length > 0 ? graph.problems.join('\n') : undefined
 
       if (graph.problems.length === 0) {
+        const normalizedProject = normalizeLegacyThemes(project)
         rmSync(slot.outDir, { recursive: true, force: true })
-        generate(project, graph, { outDir: slot.outDir, dev: true }, reactTarget)
+        generate(normalizedProject, graph, { outDir: slot.outDir, dev: true }, reactTarget)
         const entryFile = join(slot.outDir, '_preview_entry.tsx')
         writeFileSync(
           entryFile,
-          `import { createRoot } from 'react-dom/client'\nimport { App } from './app.tsx'\nconst el = document.getElementById('app')\nif (el) createRoot(el).render(<App />)\n`
+          `import type { ComponentType } from 'react'\nimport { createRoot } from 'react-dom/client'\nimport { App } from './app.tsx'\nconst RootApp = App as ComponentType<{ readonly basepath?: string }>\nconst el = document.getElementById('app')\nif (el) createRoot(el).render(<RootApp basepath="${PREVIEW_PREFIX}" />)\n`
         )
         const built = await Bun.build({
           entrypoints: [entryFile],
           target: 'browser',
           format: 'esm',
-          define: { 'process.env.NODE_ENV': '"development"' }
+          define: { 'process.env.NODE_ENV': '"development"' },
+          plugins: [createPreviewResolverPlugin(this.#editorDir)]
         })
         if (built.success) {
           slot.previewJs = built.outputs[0]
+        } else {
+          slot.previewJs = undefined
+          slot.lastError =
+            built.logs.map((entry) => entry.message).join('\n') || 'Preview bundle build failed'
         }
-        slot.previewCss = await compileEditorStylesheet(this.#editorDir, [
+        const compiledCss = await compileEditorStylesheet(this.#editorDir, [
           slot.projectDir,
-          slot.outDir
+          slot.outDir,
+          ...slot.siblingDirs
         ])
+        const themesCssPath = join(slot.outDir, 'themes.css')
+        const themesCss = existsSync(themesCssPath) ? readFileSync(themesCssPath, 'utf8') : ''
+        slot.previewCss = themesCss.length > 0 ? `${compiledCss}\n${themesCss}` : compiledCss
       }
     } catch (error) {
-      slot.lastError = error instanceof Error ? error.message : String(error)
+      if (error instanceof AggregateError && error.errors.length > 0) {
+        slot.lastError = error.errors
+          .map((item) => (item instanceof Error ? item.message : String(item)))
+          .join('\n')
+      } else {
+        slot.lastError = error instanceof Error ? error.message : String(error)
+      }
     }
   }
 

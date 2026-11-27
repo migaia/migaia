@@ -165,6 +165,86 @@
       "origin": "project"
     },
     {
+      "key": "resource:dev-server#listProjects",
+      "kind": "resource-op",
+      "id": "dev-server#listProjects",
+      "path": "resources/dev-server.ts",
+      "material": "listProjects",
+      "origin": "project"
+    },
+    {
+      "key": "resource:dev-server#getState",
+      "kind": "resource-op",
+      "id": "dev-server#getState",
+      "path": "resources/dev-server.ts",
+      "material": "getState",
+      "origin": "project"
+    },
+    {
+      "key": "resource:dev-server#writePage",
+      "kind": "resource-op",
+      "id": "dev-server#writePage",
+      "path": "resources/dev-server.ts",
+      "material": "writePage",
+      "origin": "project"
+    },
+    {
+      "key": "resource:dev-server#writeStore",
+      "kind": "resource-op",
+      "id": "dev-server#writeStore",
+      "path": "resources/dev-server.ts",
+      "material": "writeStore",
+      "origin": "project"
+    },
+    {
+      "key": "resource:dev-server#getNodeCode",
+      "kind": "resource-op",
+      "id": "dev-server#getNodeCode",
+      "path": "resources/dev-server.ts",
+      "material": "getNodeCode",
+      "origin": "project"
+    },
+    {
+      "key": "resource:dev-server#openSource",
+      "kind": "resource-op",
+      "id": "dev-server#openSource",
+      "path": "resources/dev-server.ts",
+      "material": "openSource",
+      "origin": "project"
+    },
+    {
+      "key": "resource:dev-server#runEditCommand",
+      "kind": "resource-op",
+      "id": "dev-server#runEditCommand",
+      "path": "resources/dev-server.ts",
+      "material": "runEditCommand",
+      "origin": "project"
+    },
+    {
+      "key": "resource:dev-server#listPresets",
+      "kind": "resource-op",
+      "id": "dev-server#listPresets",
+      "path": "resources/dev-server.ts",
+      "material": "listPresets",
+      "origin": "project"
+    },
+    {
+      "key": "resource:dev-server#getPreset",
+      "kind": "resource-op",
+      "id": "dev-server#getPreset",
+      "path": "resources/dev-server.ts",
+      "material": "getPreset",
+      "origin": "project"
+    },
+    {
+      "key": "resource:dev-server#savePreset",
+      "kind": "resource-op",
+      "id": "dev-server#savePreset",
+      "path": "resources/dev-server.ts",
+      "material": "savePreset",
+      "origin": "project"
+    },
+    {
       "key": "effect:remove-node",
       "kind": "effect",
       "id": "remove-node",
@@ -1186,6 +1266,20 @@
       "material": "ShadcnTooltip"
     },
     {
+      "key": "part:shadcn:tianshu-upgrade-diff",
+      "kind": "part",
+      "id": "shadcn:tianshu-upgrade-diff",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-upgrade-diff/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-upgrade-diff/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuUpgradeDiffPart"
+    },
+    {
       "key": "part:shadcn:input-otp",
       "kind": "part",
       "id": "shadcn:input-otp",
@@ -1366,6 +1460,20 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnAlertDialog"
+    },
+    {
+      "key": "part:shadcn:tianshu-integration-card",
+      "kind": "part",
+      "id": "shadcn:tianshu-integration-card",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-integration-card/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-integration-card/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuIntegrationCardPart"
     },
     {
       "key": "part:shadcn:tianshu-form-footer",
@@ -1564,6 +1672,20 @@
       "material": "TianshuRailTreePart"
     },
     {
+      "key": "part:shadcn:tianshu-message-matrix",
+      "kind": "part",
+      "id": "shadcn:tianshu-message-matrix",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-message-matrix/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-message-matrix/index.tsx",
+        "line": 31,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuMessageMatrixPart"
+    },
+    {
       "key": "part:shadcn:checkbox",
       "kind": "part",
       "id": "shadcn:checkbox",
@@ -1648,6 +1770,20 @@
       "material": "ShadcnSlider"
     },
     {
+      "key": "part:shadcn:tianshu-material-detail",
+      "kind": "part",
+      "id": "shadcn:tianshu-material-detail",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-material-detail/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-material-detail/index.tsx",
+        "line": 43,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuMaterialDetailPart"
+    },
+    {
       "key": "part:shadcn:spinner",
       "kind": "part",
       "id": "shadcn:spinner",
@@ -1724,7 +1860,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-data-table/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-data-table/index.tsx",
-        "line": 34,
+        "line": 35,
         "column": 8
       },
       "origin": "plugin",
@@ -2040,6 +2176,20 @@
       "material": "ShadcnResizable"
     },
     {
+      "key": "part:shadcn:tianshu-token-swatches",
+      "kind": "part",
+      "id": "shadcn:tianshu-token-swatches",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-token-swatches/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-token-swatches/index.tsx",
+        "line": 30,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuTokenSwatchesPart"
+    },
+    {
       "key": "part:shadcn:cell-date",
       "kind": "part",
       "id": "shadcn:cell-date",
@@ -2194,6 +2344,20 @@
       "material": "ShadcnSheet"
     },
     {
+      "key": "part:shadcn:tianshu-graph-toolbar",
+      "kind": "part",
+      "id": "shadcn:tianshu-graph-toolbar",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-graph-toolbar/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-graph-toolbar/index.tsx",
+        "line": 31,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuGraphToolbarPart"
+    },
+    {
       "key": "part:shadcn:tianshu-table-skeleton",
       "kind": "part",
       "id": "shadcn:tianshu-table-skeleton",
@@ -2248,6 +2412,20 @@
       "origin": "plugin",
       "source": "shadcn",
       "material": "TianshuAlertPart"
+    },
+    {
+      "key": "part:shadcn:tianshu-graph-inspector",
+      "kind": "part",
+      "id": "shadcn:tianshu-graph-inspector",
+      "path": "packages/part-plugin-shadcn/src/parts/tianshu-graph-inspector/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/tianshu-graph-inspector/index.tsx",
+        "line": 56,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "TianshuGraphInspectorPart"
     },
     {
       "key": "part:shadcn:cell-select",
@@ -2320,6 +2498,20 @@
       "material": "RouterLink"
     },
     {
+      "key": "part:graphics:transition",
+      "kind": "part",
+      "id": "graphics:transition",
+      "path": "packages/part-plugin-graphics/src/parts/transition/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/parts/transition/index.tsx",
+        "line": 31,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "graphics",
+      "material": "GraphicsTransition"
+    },
+    {
       "key": "part:graphics:dot-grid",
       "kind": "part",
       "id": "graphics:dot-grid",
@@ -2346,6 +2538,62 @@
       "origin": "plugin",
       "source": "graphics",
       "material": "GraphicsTrail"
+    },
+    {
+      "key": "part:graphics:chart-glow",
+      "kind": "part",
+      "id": "graphics:chart-glow",
+      "path": "packages/part-plugin-graphics/src/parts/chart-glow/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/parts/chart-glow/index.tsx",
+        "line": 28,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "graphics",
+      "material": "GraphicsChartGlow"
+    },
+    {
+      "key": "part:graphics:backdrop-blur",
+      "kind": "part",
+      "id": "graphics:backdrop-blur",
+      "path": "packages/part-plugin-graphics/src/parts/backdrop-blur/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/parts/backdrop-blur/index.tsx",
+        "line": 26,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "graphics",
+      "material": "GraphicsBackdropBlur"
+    },
+    {
+      "key": "part:graphics:graph-map-3d",
+      "kind": "part",
+      "id": "graphics:graph-map-3d",
+      "path": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "graphics",
+      "material": "GraphicsGraphMap3d"
+    },
+    {
+      "key": "part:graphics:focus-glow",
+      "kind": "part",
+      "id": "graphics:focus-glow",
+      "path": "packages/part-plugin-graphics/src/parts/focus-glow/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/parts/focus-glow/index.tsx",
+        "line": 31,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "graphics",
+      "material": "GraphicsFocusGlow"
     },
     {
       "key": "part:graphics:three-scene",
@@ -2376,6 +2624,20 @@
       "material": "GraphicsPulse"
     },
     {
+      "key": "part:graphics:ripple",
+      "kind": "part",
+      "id": "graphics:ripple",
+      "path": "packages/part-plugin-graphics/src/parts/ripple/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/parts/ripple/index.tsx",
+        "line": 33,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "graphics",
+      "material": "GraphicsRipple"
+    },
+    {
       "key": "part:graphics:graph-map",
       "kind": "part",
       "id": "graphics:graph-map",
@@ -2402,6 +2664,20 @@
       "origin": "plugin",
       "source": "graphics",
       "material": "GraphicsGrain"
+    },
+    {
+      "key": "part:graphics:noise-field",
+      "kind": "part",
+      "id": "graphics:noise-field",
+      "path": "packages/part-plugin-graphics/src/parts/noise-field/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/parts/noise-field/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "graphics",
+      "material": "GraphicsNoiseField"
     },
     {
       "key": "part:graphics:gradient-field",
@@ -2474,6 +2750,20 @@
       "material": "GraphicsPivotGlow"
     },
     {
+      "key": "part:graphics:vignette",
+      "kind": "part",
+      "id": "graphics:vignette",
+      "path": "packages/part-plugin-graphics/src/parts/vignette/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/parts/vignette/index.tsx",
+        "line": 26,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "graphics",
+      "material": "GraphicsVignette"
+    },
+    {
       "key": "part:graphics:star-field",
       "kind": "part",
       "id": "graphics:star-field",
@@ -2500,6 +2790,154 @@
       "origin": "plugin",
       "source": "graphics",
       "material": "GraphicsScene"
+    },
+    {
+      "key": "part:graphics:shimmer",
+      "kind": "part",
+      "id": "graphics:shimmer",
+      "path": "packages/part-plugin-graphics/src/parts/shimmer/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/parts/shimmer/index.tsx",
+        "line": 29,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "graphics",
+      "material": "GraphicsShimmer"
+    },
+    {
+      "key": "fragment:shadcn:top-nav",
+      "kind": "fragment",
+      "id": "shadcn:top-nav",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/top-nav.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "slot:shadcn:top-nav#brand",
+      "kind": "slot",
+      "id": "shadcn:top-nav#brand",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "origin": "plugin"
+    },
+    {
+      "key": "slot:shadcn:top-nav#rightActions",
+      "kind": "slot",
+      "id": "shadcn:top-nav#rightActions",
+      "path": "plugins/shadcn/./src/fragments/top-nav.json",
+      "origin": "plugin"
+    },
+    {
+      "key": "fragment:shadcn:confirm-dialog",
+      "kind": "fragment",
+      "id": "shadcn:confirm-dialog",
+      "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "slot:shadcn:confirm-dialog#body",
+      "kind": "slot",
+      "id": "shadcn:confirm-dialog#body",
+      "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
+      "origin": "plugin"
+    },
+    {
+      "key": "fragment:shadcn:transfer-list",
+      "kind": "fragment",
+      "id": "shadcn:transfer-list",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "slot:shadcn:transfer-list#leftItems",
+      "kind": "slot",
+      "id": "shadcn:transfer-list#leftItems",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "origin": "plugin"
+    },
+    {
+      "key": "slot:shadcn:transfer-list#rightItems",
+      "kind": "slot",
+      "id": "shadcn:transfer-list#rightItems",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "origin": "plugin"
+    },
+    {
+      "key": "fragment:shadcn:multi-select",
+      "kind": "fragment",
+      "id": "shadcn:multi-select",
+      "path": "plugins/shadcn/./src/fragments/multi-select.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/multi-select.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "slot:shadcn:multi-select#selectedTags",
+      "kind": "slot",
+      "id": "shadcn:multi-select#selectedTags",
+      "path": "plugins/shadcn/./src/fragments/multi-select.json",
+      "origin": "plugin"
+    },
+    {
+      "key": "fragment:shadcn:download-button",
+      "kind": "fragment",
+      "id": "shadcn:download-button",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/download-button.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "slot:shadcn:download-button#extraActions",
+      "kind": "slot",
+      "id": "shadcn:download-button#extraActions",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "origin": "plugin"
+    },
+    {
+      "key": "fragment:shadcn:tree",
+      "kind": "fragment",
+      "id": "shadcn:tree",
+      "path": "plugins/shadcn/./src/fragments/tree.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/tree.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "slot:shadcn:tree#node",
+      "kind": "slot",
+      "id": "shadcn:tree#node",
+      "path": "plugins/shadcn/./src/fragments/tree.json",
+      "origin": "plugin"
     },
     {
       "key": "page:presets",
@@ -3846,6 +4284,66 @@
       "label": "locale"
     },
     {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#listProjects",
+      "type": "has-operation",
+      "label": "listProjects"
+    },
+    {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#getState",
+      "type": "has-operation",
+      "label": "getState"
+    },
+    {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#writePage",
+      "type": "has-operation",
+      "label": "writePage"
+    },
+    {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#writeStore",
+      "type": "has-operation",
+      "label": "writeStore"
+    },
+    {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#getNodeCode",
+      "type": "has-operation",
+      "label": "getNodeCode"
+    },
+    {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#openSource",
+      "type": "has-operation",
+      "label": "openSource"
+    },
+    {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#runEditCommand",
+      "type": "has-operation",
+      "label": "runEditCommand"
+    },
+    {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#listPresets",
+      "type": "has-operation",
+      "label": "listPresets"
+    },
+    {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#getPreset",
+      "type": "has-operation",
+      "label": "getPreset"
+    },
+    {
+      "from": "resource:dev-server",
+      "to": "resource:dev-server#savePreset",
+      "type": "has-operation",
+      "label": "savePreset"
+    },
+    {
       "from": "effect:remove-node",
       "to": "store:draft",
       "type": "writes"
@@ -4226,6 +4724,59 @@
       "type": "uses-helper"
     },
     {
+      "from": "fragment:shadcn:top-nav",
+      "to": "slot:shadcn:top-nav#brand",
+      "type": "contains",
+      "label": "brand"
+    },
+    {
+      "from": "fragment:shadcn:top-nav",
+      "to": "slot:shadcn:top-nav#rightActions",
+      "type": "contains",
+      "label": "rightActions"
+    },
+    {
+      "from": "fragment:shadcn:confirm-dialog",
+      "to": "slot:shadcn:confirm-dialog#body",
+      "type": "contains",
+      "label": "body"
+    },
+    {
+      "from": "fragment:shadcn:transfer-list",
+      "to": "slot:shadcn:transfer-list#leftItems",
+      "type": "contains",
+      "label": "leftItems"
+    },
+    {
+      "from": "fragment:shadcn:transfer-list",
+      "to": "slot:shadcn:transfer-list#rightItems",
+      "type": "contains",
+      "label": "rightItems"
+    },
+    {
+      "from": "fragment:shadcn:multi-select",
+      "to": "slot:shadcn:multi-select#selectedTags",
+      "type": "contains",
+      "label": "selectedTags"
+    },
+    {
+      "from": "fragment:shadcn:download-button",
+      "to": "slot:shadcn:download-button#extraActions",
+      "type": "contains",
+      "label": "extraActions"
+    },
+    {
+      "from": "fragment:shadcn:tree",
+      "to": "slot:shadcn:tree#node",
+      "type": "contains",
+      "label": "node"
+    },
+    {
+      "from": "page:presets",
+      "to": "node:presets/presets-root",
+      "type": "contains"
+    },
+    {
       "from": "page:presets",
       "to": "effect:load-presets",
       "type": "on-mount"
@@ -4369,6 +4920,11 @@
       "to": "effect:save-preset",
       "type": "handled-by",
       "label": "save"
+    },
+    {
+      "from": "page:editor",
+      "to": "node:editor/studio-root",
+      "type": "contains"
     },
     {
       "from": "page:editor",
