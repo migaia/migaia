@@ -188,6 +188,10 @@ export const HostErrorCode = {
   APP_PART_TEXT: 'APP_PART_TEXT',
   /** Project or generated code imports a third-party package not in the enabled integration closure. */
   UNDECLARED_DEPENDENCY: 'UNDECLARED_DEPENDENCY',
+  /** A Preset theme strategy specifies a non-whitelisted or path-traversing entry CSS filename. */
+  INVALID_THEME_ENTRY_CSS: 'INVALID_THEME_ENTRY_CSS',
+  /** A downstream scope attempts to replace or remove a locked Org/Workspace risk override rule. */
+  PRESET_OVERRIDE_LOCKED: 'PRESET_OVERRIDE_LOCKED',
   /** An enabled integration plugin is not referenced by any metadata in the project. */
   UNUSED_INTEGRATION: 'UNUSED_INTEGRATION',
   /** A project enables an integration that is blocked or not permitted for its tenant. */

@@ -37,3 +37,15 @@ export {
   type IResolvedAssetEntry,
   type IScopedAssetRecord
 } from './scoped-assets.ts'
+export {
+  deriveProjectPackageManifest,
+  deriveThemeCssEntries,
+  ProjectPackageKind,
+  ThemeStrategyMode,
+  type IDerivedPackageManifest,
+  type IDeriveProjectPackageInput,
+  type IDeriveThemeCssInput,
+  type IPackageRepositorySpec,
+  type IRiskOverrideRule,
+  type IThemeStrategy
+} from './preset-manifest.ts'
