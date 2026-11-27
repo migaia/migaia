@@ -37,6 +37,7 @@ import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plug
 import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/part-plugin-shadcn/parts/tianshu-page-head'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
+import { ConsoleCodeEditor as Part_console_code_editor } from '../../../metadata/parts/console-code-editor.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
@@ -56,6 +57,7 @@ const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_ui_govDraftId = (s: IState_ui) => s.govDraftId
 const sel_ui_govDraftVersion = (s: IState_ui) => s.govDraftVersion
 const sel_ui_govDraftSpec = (s: IState_ui) => s.govDraftSpec
+const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
 const sel_ui_govEditorOpen = (s: IState_ui) => s.govEditorOpen
 const sel_ui_govActiveAssetName = (s: IState_ui) => s.govActiveAssetName
 const sel_ui_govActiveAssetMeta = (s: IState_ui) => s.govActiveAssetMeta
@@ -69,7 +71,6 @@ const sel_ui_paletteOpen = (s: IState_ui) => s.paletteOpen
 const sel_forms_newWorkspaceTitle = (s: IState_forms) => s.newWorkspaceTitle
 const sel_ui_advancedSlugOpen = (s: IState_ui) => s.advancedSlugOpen
 const sel_forms_newWorkspaceId = (s: IState_forms) => s.newWorkspaceId
-const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
 const sel_ui_createWsOpen = (s: IState_ui) => s.createWsOpen
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
@@ -2180,26 +2181,68 @@ const Node_gov_draft_version = memo(function Node_gov_draft_version() {
   )
 })
 
-/** Node "gov-draft-spec" · part console-auth-field · pages/governance.json */
+/** Node "gov-draft-spec" · part console-code-editor · pages/governance.json */
 const Node_gov_draft_spec = memo(function Node_gov_draft_spec() {
   const t = useT(i18n)
   const value = useSelect(store_ui, sel_ui_govDraftSpec)
+  const error = useSelect(store_ui, sel_ui_dialogSlugError)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('govDraftSpec', detail)
+      store_ui.setField('dialogSlugError', '')
     } catch (__unhandled) {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('gov-draft-spec', { value: value })
+  devRecord('gov-draft-spec', { value: value, error: error })
   return (
-    <div data-node="gov-draft-spec" data-part="console-auth-field" style={{ display: 'contents' }}>
-      <Part_console_auth_field
+    <div data-node="gov-draft-spec" data-part="console-code-editor" style={{ display: 'contents' }}>
+      <Part_console_code_editor
         fieldId={'gov-draft-spec'}
-        mono={true}
+        rows={10}
         label={t('console:gov.fieldSpec')}
         value={value}
+        error={error}
         onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "gov-draft-extracted-label" · part shadcn:text · pages/governance.json */
+const Node_gov_draft_extracted_label = memo(function Node_gov_draft_extracted_label() {
+  const t = useT(i18n)
+  return (
+    <div
+      data-node="gov-draft-extracted-label"
+      data-part="shadcn:text"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_text
+        text={t('console:gov.extractedPreviewLabel')}
+        className={'console-section-title'}
+      />
+    </div>
+  )
+})
+
+const ATTRS_gov_draft_extracted_preview = {
+  'data-testid': 'gov-extracted-metadata-preview'
+} as const
+/** Node "gov-draft-extracted-preview" · part shadcn:text · pages/governance.json */
+const Node_gov_draft_extracted_preview = memo(function Node_gov_draft_extracted_preview() {
+  const text = (useDerive_governance_view() as any)?.['draftExtractedPreview']
+  devRecord('gov-draft-extracted-preview', { text: text })
+  return (
+    <div
+      data-node="gov-draft-extracted-preview"
+      data-part="shadcn:text"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_text
+        text={text}
+        attrs={ATTRS_gov_draft_extracted_preview}
+        className={'manifest-preview-code'}
       />
     </div>
   )
@@ -2259,6 +2302,8 @@ const Node_governance_editor_form = memo(function Node_governance_editor_form() 
         <Node_gov_draft_id />
         <Node_gov_draft_version />
         <Node_gov_draft_spec />
+        <Node_gov_draft_extracted_label />
+        <Node_gov_draft_extracted_preview />
         <Node_gov_draft_submit />
       </Part_console_form_box>
     </div>

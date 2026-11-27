@@ -592,6 +592,11 @@ export {
   type IRiskOverrideRule,
   type IThemeStrategy
 } from './preset-manifest.ts'
+export {
+  buildDefineTemplate,
+  extractDefineMetadata,
+  type IExtractedDefineMetadata
+} from './define-extract.ts'
 
 /**
  * What an effect run receives: event detail/args, declared stores/resources, `raise`, and optional

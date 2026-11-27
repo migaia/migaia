@@ -6,6 +6,7 @@ import {
   ASSET_DOMAINS,
   AssetKind,
   defineDerive,
+  extractDefineMetadata,
   listAssetKindsByDomain,
   resolveScopedAssets,
   type AssetDomain,
@@ -59,7 +60,9 @@ export function computeGovernanceView(stores: {
   const targetScope = toAssetScope(u.assetScope)
   const activeDomain = toAssetDomain(u.assetDomain)
   const kindFilter = String(u.assetKindFilter ?? 'all')
-  const query = String(u.assetSearch ?? '').trim().toLowerCase()
+  const query = String(u.assetSearch ?? '')
+    .trim()
+    .toLowerCase()
 
   /** Org-level governed assets (presets, global theme/policy defaults, shared libraries). */
   const orgRecords: IScopedAssetRecord[] = [
@@ -143,7 +146,10 @@ export function computeGovernanceView(stores: {
 
   /** Project-level governed assets projected from `catalog.projectMap`. */
   const projectRecords: IScopedAssetRecord[] = []
-  const rawMap = c.projectMap as { readonly nodes?: readonly Record<string, unknown>[] } | null | undefined
+  const rawMap = c.projectMap as
+    | { readonly nodes?: readonly Record<string, unknown>[] }
+    | null
+    | undefined
   for (const node of Array.isArray(rawMap?.nodes) ? rawMap.nodes : []) {
     const kind = toGovernedKind(node.kind)
     const id = typeof node.id === 'string' ? node.id : ''
@@ -248,6 +254,24 @@ export function computeGovernanceView(stores: {
     { id: 'prod', label: 'prod' }
   ]
 
+  const draftCode = String(u.govDraftSpec ?? '')
+  const draftExtracted = draftCode.trim() !== '' ? extractDefineMetadata(draftCode) : undefined
+  const draftExtractedPreview =
+    draftExtracted === undefined
+      ? ''
+      : draftExtracted.valid
+        ? JSON.stringify(
+            {
+              defineCall: draftExtracted.defineCall,
+              kind: draftExtracted.kind,
+              exports: draftExtracted.exports,
+              metadata: draftExtracted.metadata
+            },
+            null,
+            2
+          )
+        : draftExtracted.error
+
   return {
     targetScope,
     activeDomain,
@@ -256,6 +280,7 @@ export function computeGovernanceView(stores: {
     kindOptions,
     bumpOptions,
     channelOptions,
+    draftExtractedPreview,
     resolvedAssets: visibleAssets,
     hasResolvedAssets: visibleAssets.length > 0,
     isEmptyResolvedAssets: visibleAssets.length === 0

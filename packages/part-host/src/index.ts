@@ -49,3 +49,8 @@ export {
   type IRiskOverrideRule,
   type IThemeStrategy
 } from './preset-manifest.ts'
+export {
+  buildDefineTemplate,
+  extractDefineMetadata,
+  type IExtractedDefineMetadata
+} from './define-extract.ts'

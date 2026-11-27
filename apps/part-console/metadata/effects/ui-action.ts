@@ -1,5 +1,5 @@
 /** App-scoped UI interaction effect (`ui-action`) replacing all legacy component handlers. */
-import { defineEffect } from '@migaia/part-host'
+import { buildDefineTemplate, defineEffect, extractDefineMetadata } from '@migaia/part-host'
 import {
   deriveSlugFromTitle,
   navigateTo,
@@ -124,7 +124,9 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
     return
   }
   if (action === 'set-theme') {
-    const mode = (input.value === 'light' || input.value === 'system' ? input.value : 'dark') as ConsoleThemeMode
+    const mode = (
+      input.value === 'light' || input.value === 'system' ? input.value : 'dark'
+    ) as ConsoleThemeMode
     saveThemePreference(mode, userId)
     setF(session, 'theme', mode)
     return
@@ -172,13 +174,16 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
     setF(ui, 'govDraftName', '')
     setF(ui, 'govDraftKind', activeKind)
     setF(ui, 'govDraftVersion', '0.1.0')
-    setF(ui, 'govDraftSpec', JSON.stringify({ kind: activeKind, scope: u.assetScope ?? 'org' }, null, 2))
+    setF(ui, 'govDraftSpec', buildDefineTemplate(activeKind, `my-${activeKind}`))
     setF(ui, 'dialogNameError', '')
+    setF(ui, 'dialogSlugError', '')
     setF(ui, 'govEditorOpen', true)
     return
   }
   if (action === 'gov-open-edit' && input.value) {
-    const list = (Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []) as readonly IGovAssetItem[]
+    const list = (
+      Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []
+    ) as readonly IGovAssetItem[]
     const found = list.find((item) => `${item.kind}:${item.id}` === input.value)
     const [rawKind, rawId] = input.value.split(':')
     setF(ui, 'govEditMode', 'edit')
@@ -189,16 +194,16 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
     setF(
       ui,
       'govDraftSpec',
-      found?.spec ?? JSON.stringify({ id: rawId, kind: rawKind, name: input.name ?? rawId, scope: u.assetScope ?? 'org' }, null, 2)
+      found?.spec ?? buildDefineTemplate(rawKind ?? 'theme', rawId ?? 'custom')
     )
     setF(ui, 'dialogNameError', '')
+    setF(ui, 'dialogSlugError', '')
     setF(ui, 'govEditorOpen', true)
     return
   }
   if (action === 'gov-save-asset') {
     const name = String(u.govDraftName ?? '').trim()
     const rawId = String(u.govDraftId ?? '').trim() || deriveSlugFromTitle(name, 'asset')
-    const kind = String(u.govDraftKind ?? 'theme').trim()
     const version = String(u.govDraftVersion ?? '0.1.0').trim() || '0.1.0'
     const spec = String(u.govDraftSpec ?? '').trim()
     const scope = String(u.assetScope ?? 'org')
@@ -206,7 +211,15 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
       setF(ui, 'dialogNameError', tConsole(locale, 'workspace.nameRequired'))
       return
     }
-    const prev = (Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []) as readonly IGovAssetItem[]
+    const extracted = extractDefineMetadata(spec)
+    if (!extracted.valid) {
+      setF(ui, 'dialogSlugError', extracted.error)
+      return
+    }
+    const kind = extracted.kind
+    const prev = (
+      Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []
+    ) as readonly IGovAssetItem[]
     const nextItem: IGovAssetItem = {
       scope,
       id: rawId,
@@ -214,40 +227,45 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
       name,
       version,
       digest: `sha256:${scope}-${kind}-${rawId}-${version}`,
-      spec: spec || JSON.stringify({ id: rawId, kind, name, scope, version }, null, 2)
+      spec
     }
     const nextList = [
       ...prev.filter((item) => !(item.scope === scope && item.kind === kind && item.id === rawId)),
       nextItem
     ]
     setF(ui, 'govCustomAssets', nextList)
+    setF(ui, 'dialogSlugError', '')
     setF(ui, 'govEditorOpen', false)
     setF(session, 'statusMessage', tConsole(locale, 'gov.savedToast'))
     return
   }
   if (action === 'gov-open-preview' && input.value) {
-    const list = (Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []) as readonly IGovAssetItem[]
+    const list = (
+      Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []
+    ) as readonly IGovAssetItem[]
     const found = list.find((item) => `${item.kind}:${item.id}` === input.value)
     const [rawKind, rawId] = input.value.split(':')
-    const previewPayload =
-      found?.spec ??
-      (rawKind === 'theme'
-        ? `/* token.css */\n:root {\n  --bg: oklch(0.20 0.02 262);\n  --text: oklch(0.98 0.005 85);\n}\n\n/* root.css */\n@import './token.css';\n@import 'tailwindcss';`
-        : JSON.stringify(
-            {
-              key: input.value,
-              id: rawId,
-              kind: rawKind,
-              name: input.name ?? rawId,
-              scope: u.assetScope ?? 'org',
-              version: input.role ?? '1.0.0'
-            },
-            null,
-            2
-          ))
+    const sourceCode = found?.spec ?? buildDefineTemplate(rawKind ?? 'theme', rawId ?? 'custom')
+    const extracted = extractDefineMetadata(sourceCode)
+    const metaJson = extracted.valid
+      ? JSON.stringify(
+          {
+            defineCall: extracted.defineCall,
+            exports: extracted.exports,
+            metadata: extracted.metadata
+          },
+          null,
+          2
+        )
+      : extracted.error
+    const previewPayload = `// Source (${rawKind ?? 'unit'})\n${sourceCode.trim()}\n\n// Auto-extracted Metadata\n${metaJson}`
     setF(ui, 'govActiveAssetKey', input.value)
     setF(ui, 'govActiveAssetName', input.name ?? rawId ?? input.value)
-    setF(ui, 'govActiveAssetMeta', `${rawKind} · ${u.assetScope ?? 'org'} · ${input.role ?? '1.0.0'}`)
+    setF(
+      ui,
+      'govActiveAssetMeta',
+      `${rawKind} · ${u.assetScope ?? 'org'} · ${input.role ?? '1.0.0'}`
+    )
     setF(ui, 'govActiveAssetSpec', previewPayload)
     setF(ui, 'govPreviewOpen', true)
     return
@@ -268,9 +286,14 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
     const scope = String(u.assetScope ?? 'org')
     const bump = String(u.govShipBump ?? 'patch')
     const channel = String(u.govShipChannel ?? 'staging')
-    const prev = (Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []) as readonly IGovAssetItem[]
+    const prev = (
+      Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []
+    ) as readonly IGovAssetItem[]
     const existing = prev.find((item) => item.kind === rawKind && item.id === rawId)
-    const nextVersion = bumpSemver(existing?.version ?? String(u.govActiveAssetMeta ?? '1.0.0'), bump)
+    const nextVersion = bumpSemver(
+      existing?.version ?? String(u.govActiveAssetMeta ?? '1.0.0'),
+      bump
+    )
     const shipped: IGovAssetItem = {
       scope,
       id: rawId,
@@ -282,17 +305,25 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
       channel
     }
     const nextList = [
-      ...prev.filter((item) => !(item.scope === scope && item.kind === rawKind && item.id === rawId)),
+      ...prev.filter(
+        (item) => !(item.scope === scope && item.kind === rawKind && item.id === rawId)
+      ),
       shipped
     ]
     setF(ui, 'govCustomAssets', nextList)
     setF(ui, 'govShipOpen', false)
-    setF(session, 'statusMessage', `${tConsole(locale, 'gov.shippedToast')}: ${nextVersion} (${channel})`)
+    setF(
+      session,
+      'statusMessage',
+      `${tConsole(locale, 'gov.shippedToast')}: ${nextVersion} (${channel})`
+    )
     return
   }
   if (action === 'gov-delete-asset' && input.value) {
     const [rawKind, rawId] = input.value.split(':')
-    const prev = (Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []) as readonly IGovAssetItem[]
+    const prev = (
+      Array.isArray(u.govCustomAssets) ? u.govCustomAssets : []
+    ) as readonly IGovAssetItem[]
     const nextList = prev.filter((item) => !(item.kind === rawKind && item.id === rawId))
     setF(ui, 'govCustomAssets', nextList)
     setF(session, 'statusMessage', tConsole(locale, 'gov.deletedToast'))
@@ -362,11 +393,15 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
   }
   if (action === 'navigate-demo') {
     const rawMe = ctx.stores.catalog.get().me as
-      | { readonly output?: { readonly tenants?: readonly Record<string, unknown>[] }; readonly tenants?: readonly Record<string, unknown>[] }
+      | {
+          readonly output?: { readonly tenants?: readonly Record<string, unknown>[] }
+          readonly tenants?: readonly Record<string, unknown>[]
+        }
       | undefined
     const tenants = rawMe?.output?.tenants ?? rawMe?.tenants ?? []
     const demoTenant = tenants.find((t) => t.name === 'Demo' || t.id === 'demo')
-    const demoId = typeof demoTenant?.id === 'string' && demoTenant.id !== '' ? demoTenant.id : 'demo'
+    const demoId =
+      typeof demoTenant?.id === 'string' && demoTenant.id !== '' ? demoTenant.id : 'demo'
     navigateTo(`/t/${encodeURIComponent(demoId)}`)
     return
   }
@@ -380,7 +415,8 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
   if (action === 'open-edit-grant' && input.value) {
     const rawWs = ctx.stores.catalog.get().workspaces
     const firstWs =
-      Array.isArray(rawWs) && typeof (rawWs[0] as { readonly id?: string } | undefined)?.id === 'string'
+      Array.isArray(rawWs) &&
+      typeof (rawWs[0] as { readonly id?: string } | undefined)?.id === 'string'
         ? (rawWs[0] as { readonly id: string }).id
         : ''
     setF(ui, 'selectedMemberId', input.value)
@@ -453,7 +489,9 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
   }
   if (action === 'validate-ws') {
     const title = String(f.newWorkspaceTitle ?? '').trim()
-    const slug = String(f.newWorkspaceId ?? '').trim() || (title !== '' ? deriveSlugFromTitle(title, 'ws') : '')
+    const slug =
+      String(f.newWorkspaceId ?? '').trim() ||
+      (title !== '' ? deriveSlugFromTitle(title, 'ws') : '')
     if (title === '') {
       setF(ui, 'dialogNameError', tConsole(locale, 'workspace.nameRequired'))
       focusByFieldId('create-ws-name')
@@ -470,7 +508,9 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
   }
   if (action === 'validate-proj') {
     const title = String(f.newProjectTitle ?? '').trim()
-    const slug = String(f.newProjectId ?? '').trim() || (title !== '' ? deriveSlugFromTitle(title, 'proj') : '')
+    const slug =
+      String(f.newProjectId ?? '').trim() ||
+      (title !== '' ? deriveSlugFromTitle(title, 'proj') : '')
     if (title === '') {
       setF(ui, 'dialogNameError', tConsole(locale, 'project.nameRequired'))
       focusByFieldId('create-proj-name')
@@ -487,7 +527,9 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
   }
   if (action === 'validate-copy') {
     const title = String(f.copyTargetTitle ?? '').trim()
-    const slug = String(f.copyTargetProject ?? '').trim() || (title !== '' ? deriveSlugFromTitle(title, 'copy') : '')
+    const slug =
+      String(f.copyTargetProject ?? '').trim() ||
+      (title !== '' ? deriveSlugFromTitle(title, 'copy') : '')
     if (title === '') {
       setF(ui, 'dialogNameError', tConsole(locale, 'project.nameRequired'))
       focusByFieldId('copy-proj-title')

@@ -54,7 +54,12 @@
                 },
                 "on": {
                   "change": {
-                    "steps": [{ "set": { "store": "ui", "select": "assetScope" }, "value": { "$event": true } }]
+                    "steps": [
+                      {
+                        "set": { "store": "ui", "select": "assetScope" },
+                        "value": { "$event": true }
+                      }
+                    ]
                   }
                 }
               },
@@ -72,7 +77,12 @@
                 },
                 "on": {
                   "change": {
-                    "steps": [{ "set": { "store": "ui", "select": "assetSearch" }, "value": { "$event": true } }]
+                    "steps": [
+                      {
+                        "set": { "store": "ui", "select": "assetSearch" },
+                        "value": { "$event": true }
+                      }
+                    ]
                   }
                 }
               }
@@ -89,7 +99,12 @@
             },
             "on": {
               "change": {
-                "steps": [{ "set": { "store": "ui", "select": "assetKindFilter" }, "value": { "$event": true } }]
+                "steps": [
+                  {
+                    "set": { "store": "ui", "select": "assetKindFilter" },
+                    "value": { "$event": true }
+                  }
+                ]
               }
             }
           },
@@ -110,7 +125,12 @@
                 "id": "governance-asset-row",
                 "part": "shadcn:stack",
                 "className": "gov-ledger-row",
-                "props": { "direction": "row", "align": "center", "justify": "between", "gap": "4" },
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "between",
+                  "gap": "4"
+                },
                 "aria": { "role": "listitem" },
                 "children": [
                   {
@@ -252,7 +272,10 @@
                                 "steps": [
                                   {
                                     "effect": "ui-action",
-                                    "args": { "action": "gov-delete-asset", "value": { "$item": "key" } }
+                                    "args": {
+                                      "action": "gov-delete-asset",
+                                      "value": { "$item": "key" }
+                                    }
                                   }
                                 ]
                               }
@@ -286,7 +309,12 @@
             "bind": { "open": { "store": "ui", "select": "govEditorOpen" } },
             "on": {
               "close": {
-                "steps": [{ "effect": "ui-action", "args": { "action": "close-dialog", "dialog": "govEditorOpen" } }]
+                "steps": [
+                  {
+                    "effect": "ui-action",
+                    "args": { "action": "close-dialog", "dialog": "govEditorOpen" }
+                  }
+                ]
               }
             },
             "children": [
@@ -315,7 +343,12 @@
                     },
                     "on": {
                       "change": {
-                        "steps": [{ "set": { "store": "ui", "select": "govDraftName" }, "value": { "$event": true } }]
+                        "steps": [
+                          {
+                            "set": { "store": "ui", "select": "govDraftName" },
+                            "value": { "$event": true }
+                          }
+                        ]
                       }
                     }
                   },
@@ -330,7 +363,12 @@
                     "bind": { "value": { "store": "ui", "select": "govDraftId" } },
                     "on": {
                       "change": {
-                        "steps": [{ "set": { "store": "ui", "select": "govDraftId" }, "value": { "$event": true } }]
+                        "steps": [
+                          {
+                            "set": { "store": "ui", "select": "govDraftId" },
+                            "value": { "$event": true }
+                          }
+                        ]
                       }
                     }
                   },
@@ -345,23 +383,52 @@
                     "bind": { "value": { "store": "ui", "select": "govDraftVersion" } },
                     "on": {
                       "change": {
-                        "steps": [{ "set": { "store": "ui", "select": "govDraftVersion" }, "value": { "$event": true } }]
+                        "steps": [
+                          {
+                            "set": { "store": "ui", "select": "govDraftVersion" },
+                            "value": { "$event": true }
+                          }
+                        ]
                       }
                     }
                   },
                   {
                     "id": "gov-draft-spec",
-                    "part": "console-auth-field",
+                    "part": "console-code-editor",
                     "props": {
                       "fieldId": "gov-draft-spec",
-                      "mono": true,
+                      "rows": 10,
                       "label": { "$t": "console:gov.fieldSpec" }
                     },
-                    "bind": { "value": { "store": "ui", "select": "govDraftSpec" } },
+                    "bind": {
+                      "value": { "store": "ui", "select": "govDraftSpec" },
+                      "error": { "store": "ui", "select": "dialogSlugError" }
+                    },
                     "on": {
                       "change": {
-                        "steps": [{ "set": { "store": "ui", "select": "govDraftSpec" }, "value": { "$event": true } }]
+                        "steps": [
+                          {
+                            "set": { "store": "ui", "select": "govDraftSpec" },
+                            "value": { "$event": true }
+                          },
+                          { "set": { "store": "ui", "select": "dialogSlugError" }, "value": "" }
+                        ]
                       }
+                    }
+                  },
+                  {
+                    "id": "gov-draft-extracted-label",
+                    "part": "shadcn:text",
+                    "className": "console-section-title",
+                    "props": { "text": { "$t": "console:gov.extractedPreviewLabel" } }
+                  },
+                  {
+                    "id": "gov-draft-extracted-preview",
+                    "part": "shadcn:text",
+                    "className": "manifest-preview-code",
+                    "data": { "testid": "gov-extracted-metadata-preview" },
+                    "bind": {
+                      "text": { "derive": "governance-view", "select": "draftExtractedPreview" }
                     }
                   },
                   {
@@ -389,7 +456,12 @@
             "bind": { "open": { "store": "ui", "select": "govPreviewOpen" } },
             "on": {
               "close": {
-                "steps": [{ "effect": "ui-action", "args": { "action": "close-dialog", "dialog": "govPreviewOpen" } }]
+                "steps": [
+                  {
+                    "effect": "ui-action",
+                    "args": { "action": "close-dialog", "dialog": "govPreviewOpen" }
+                  }
+                ]
               }
             },
             "children": [
@@ -425,7 +497,12 @@
             "bind": { "open": { "store": "ui", "select": "govShipOpen" } },
             "on": {
               "close": {
-                "steps": [{ "effect": "ui-action", "args": { "action": "close-dialog", "dialog": "govShipOpen" } }]
+                "steps": [
+                  {
+                    "effect": "ui-action",
+                    "args": { "action": "close-dialog", "dialog": "govShipOpen" }
+                  }
+                ]
               }
             },
             "children": [
@@ -455,7 +532,12 @@
                     },
                     "on": {
                       "change": {
-                        "steps": [{ "set": { "store": "ui", "select": "govShipBump" }, "value": { "$event": true } }]
+                        "steps": [
+                          {
+                            "set": { "store": "ui", "select": "govShipBump" },
+                            "value": { "$event": true }
+                          }
+                        ]
                       }
                     }
                   },
@@ -469,7 +551,12 @@
                     },
                     "on": {
                       "change": {
-                        "steps": [{ "set": { "store": "ui", "select": "govShipChannel" }, "value": { "$event": true } }]
+                        "steps": [
+                          {
+                            "set": { "store": "ui", "select": "govShipChannel" },
+                            "value": { "$event": true }
+                          }
+                        ]
                       }
                     }
                   },
