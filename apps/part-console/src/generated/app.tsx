@@ -52,6 +52,8 @@ const load_tenant_settings = () => import('./pages/tenant-settings.tsx')
 const Lazy_tenant_settings = lazy(() =>
   load_tenant_settings().then((m) => ({ default: m.Page_tenant_settings }))
 )
+const load_governance = () => import('./pages/governance.tsx')
+const Lazy_governance = lazy(() => load_governance().then((m) => ({ default: m.Page_governance })))
 const load_materials_delivery = () => import('./pages/materials-delivery.tsx')
 const Lazy_materials_delivery = lazy(() =>
   load_materials_delivery().then((m) => ({ default: m.Page_materials_delivery }))
@@ -158,6 +160,13 @@ export const ROUTES: readonly IRouteRecord[] = [
     preload: load_tenant_settings
   },
   {
+    id: 'governance',
+    path: '/t/:tenant/governance',
+    component: Lazy_governance,
+    lazy: true,
+    preload: load_governance
+  },
+  {
     id: 'materials-delivery',
     path: '/t/:tenant/w/:workspace/p/:project/materials',
     component: Lazy_materials_delivery,
@@ -203,6 +212,7 @@ export const ROUTE_PRELOADERS: Readonly<Record<string, () => Promise<unknown>>> 
   '/t/:tenant/w/:workspace/p/:project/data': load_data,
   '/login': load_login,
   '/t/:tenant/settings': load_tenant_settings,
+  '/t/:tenant/governance': load_governance,
   '/t/:tenant/w/:workspace/p/:project/materials': load_materials_delivery,
   '/t/:tenant/w/:workspace/p/:project/assets': load_assets,
   '/forgot-reset': load_forgot_reset,

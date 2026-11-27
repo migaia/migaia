@@ -1,0 +1,136 @@
+{
+  "id": "governance",
+  "route": "/t/:tenant/governance",
+  "title": { "$t": "console:gov.title" },
+  "root": {
+    "id": "governance-shell",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "governance-content",
+        "part": "shadcn:stack",
+        "className": "console-page-stack",
+        "data": { "testid": "console-governance-view" },
+        "children": [
+          {
+            "id": "governance-head",
+            "part": "shadcn:tianshu-page-head",
+            "props": {
+              "title": { "$t": "console:gov.title" },
+              "subtitle": { "$t": "console:gov.subtitle" }
+            }
+          },
+          {
+            "id": "governance-scope-bar",
+            "part": "shadcn:stack",
+            "className": "gov-toolbar",
+            "props": { "direction": "row", "align": "center", "justify": "between", "gap": "3" },
+            "children": [
+              {
+                "id": "governance-scope-picker",
+                "part": "shadcn:tianshu-segmented-control",
+                "props": { "ariaLabel": { "$t": "console:nav.governance" } },
+                "bind": {
+                  "value": { "store": "ui", "select": "assetScope" },
+                  "items": { "derive": "governance-view", "select": "scopeOptions" }
+                },
+                "on": {
+                  "change": {
+                    "steps": [{ "set": { "store": "ui", "select": "assetScope" }, "value": { "$event": true } }]
+                  }
+                }
+              },
+              {
+                "id": "governance-search",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "governance-search-input",
+                  "type": "search",
+                  "placeholder": { "$t": "console:gov.searchPlaceholder" }
+                },
+                "bind": {
+                  "value": { "store": "ui", "select": "assetSearch" }
+                },
+                "on": {
+                  "change": {
+                    "steps": [{ "set": { "store": "ui", "select": "assetSearch" }, "value": { "$event": true } }]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "governance-domain-picker",
+            "part": "shadcn:tianshu-segmented-control",
+            "props": { "ariaLabel": { "$t": "console:gov.title" } },
+            "bind": {
+              "value": { "store": "ui", "select": "assetDomain" },
+              "items": { "derive": "governance-view", "select": "domainOptions" }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  { "set": { "store": "ui", "select": "assetDomain" }, "value": { "$event": true } },
+                  { "set": { "store": "ui", "select": "assetKindFilter" }, "value": "all" }
+                ]
+              }
+            }
+          },
+          {
+            "id": "governance-kind-picker",
+            "part": "shadcn:tianshu-segmented-control",
+            "props": { "ariaLabel": { "$t": "console:common.kind" } },
+            "bind": {
+              "value": { "store": "ui", "select": "assetKindFilter" },
+              "items": { "derive": "governance-view", "select": "kindOptions" }
+            },
+            "on": {
+              "change": {
+                "steps": [{ "set": { "store": "ui", "select": "assetKindFilter" }, "value": { "$event": true } }]
+              }
+            }
+          },
+          {
+            "id": "governance-asset-list",
+            "part": "shadcn:stack",
+            "className": "member-list",
+            "when": { "derive": "governance-view", "select": "hasResolvedAssets" },
+            "props": { "gap": "0" },
+            "aria": { "role": "list", "label": { "$t": "console:gov.title" } },
+            "data": { "testid": "governance-asset-list" },
+            "template": {
+              "rows": { "derive": "governance-view", "select": "resolvedAssets" },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "governance-asset-row",
+                "part": "shadcn:stack",
+                "className": "member-row",
+                "props": { "direction": "row", "align": "center", "justify": "between", "gap": "3" },
+                "aria": { "role": "listitem" },
+                "children": [
+                  {
+                    "id": "governance-asset-summary",
+                    "part": "shadcn:text",
+                    "className": "member-row-summary",
+                    "bind": { "text": { "$item": "summary" } }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "governance-asset-empty",
+            "part": "shadcn:tianshu-empty-state",
+            "when": { "derive": "governance-view", "select": "isEmptyResolvedAssets" },
+            "props": {
+              "title": { "$t": "console:gov.title" },
+              "description": { "$t": "console:gov.empty" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

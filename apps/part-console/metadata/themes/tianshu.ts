@@ -763,6 +763,38 @@ export default defineTheme({
       'align-items': 'center',
       gap: '6px'
     },
+    'rail-domain-wrap': {
+      padding: '12px 10px 16px',
+      'border-top': '1px solid var(--line-soft)',
+      'margin-top': 'auto'
+    },
+    'rail-domain-sec': {
+      display: 'block',
+      padding: '0 8px 6px',
+      'font-size': '11px',
+      'font-weight': '600',
+      'letter-spacing': '0.06em',
+      'text-transform': 'uppercase',
+      color: 'var(--text-3)'
+    },
+    'rail-domain-item': {
+      width: '100%',
+      height: '32px',
+      padding: '0 8px',
+      'justify-content': 'flex-start',
+      'font-size': '13px',
+      color: 'var(--text-2)',
+      'border-radius': '6px'
+    },
+    'gov-toolbar': {
+      display: 'flex',
+      'flex-direction': 'row',
+      'flex-wrap': 'wrap',
+      'align-items': 'center',
+      'justify-content': 'space-between',
+      gap: '12px',
+      width: '100%'
+    },
     'console-section .ts-panel': {
       border: 'none',
       'border-radius': '0',

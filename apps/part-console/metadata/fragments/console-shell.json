@@ -77,6 +77,50 @@
             }
           },
           {
+            "id": "shell-domain-nav-wrap",
+            "part": "shadcn:stack",
+            "className": "rail-domain-wrap",
+            "props": { "gap": "0" },
+            "aria": { "role": "region", "label": { "$t": "console:nav.governance" } },
+            "data": { "testid": "rail-domain-nav" },
+            "children": [
+              {
+                "id": "shell-domain-nav-title",
+                "part": "shadcn:text",
+                "className": "rail-domain-sec",
+                "props": { "text": { "$t": "console:nav.governance" } }
+              },
+              {
+                "id": "shell-domain-nav-list",
+                "part": "shadcn:stack",
+                "props": { "gap": "0" },
+                "template": {
+                  "rows": { "derive": "shell-view", "select": "domainNavItems" },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "shell-domain-nav-item",
+                    "part": "console-action-btn",
+                    "className": "rail-domain-item",
+                    "props": { "variant": "ghost", "tabIndex": 0 },
+                    "bind": {
+                      "label": { "$item": "label" },
+                      "ariaLabel": { "$item": "label" }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          { "effect": "ui-action", "args": { "action": "open-governance-domain", "value": { "$item": "id" } } }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "id": "shell-tenant-menu-wrap",
             "part": "shadcn:stack",
             "className": "console-tenant-menu-pop",

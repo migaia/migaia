@@ -34,6 +34,7 @@ import {
 } from '../../metadata/resources/catalog.ts'
 import { computeShellView as compute_shell_view } from '../../metadata/derives/shell-view.ts'
 import { useSelect } from '@migaia/part-plugin-react/runtime'
+import { computeGovernanceView as compute_governance_view } from '../../metadata/derives/governance-view.ts'
 import { computeProjectView as compute_project_view } from '../../metadata/derives/project-view.ts'
 import { computeListView as compute_list_view } from '../../metadata/derives/list-view.ts'
 import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
@@ -180,6 +181,25 @@ export function useDerive_shell_view(params?: Readonly<Record<string, unknown>>)
       params === undefined
         ? (compute_shell_view as any)({ session: read_session, ui: read_ui, catalog: read_catalog })
         : (compute_shell_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_ui, read_catalog, params]
+  )
+}
+export function useDerive_governance_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_governance_view as any)({
+            session: read_session,
+            ui: read_ui,
+            catalog: read_catalog
+          })
+        : (compute_governance_view as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
           ),

@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 54,
+        "line": 58,
         "column": 16
       },
       "origin": "project"
@@ -60,6 +60,19 @@
       },
       "origin": "project",
       "material": "computeShellView"
+    },
+    {
+      "key": "derive:governance-view",
+      "kind": "derive",
+      "id": "governance-view",
+      "path": "derives/governance-view.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/derives/governance-view.ts",
+        "line": 50,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computeGovernanceView"
     },
     {
       "key": "derive:project-view",
@@ -2587,6 +2600,50 @@
       }
     },
     {
+      "key": "node:fragment:console-shell/shell-domain-nav-wrap",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-domain-nav-wrap",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 1,
+        "pointer": "/root/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-domain-nav-title",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-domain-nav-title",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 1,
+        "pointer": "/root/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-domain-nav-list",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-domain-nav-list",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 1,
+        "pointer": "/root/children/1/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-domain-nav-item",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-domain-nav-item",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 1,
+        "pointer": "/root/children/1/children/1/children/1/children/0"
+      }
+    },
+    {
       "key": "node:fragment:console-shell/shell-tenant-menu-wrap",
       "kind": "node",
       "id": "fragment:console-shell/shell-tenant-menu-wrap",
@@ -2594,7 +2651,7 @@
       "loc": {
         "file": "fragments/console-shell.json",
         "line": 1,
-        "pointer": "/root/children/1/children/1"
+        "pointer": "/root/children/1/children/2"
       }
     },
     {
@@ -2605,7 +2662,7 @@
       "loc": {
         "file": "fragments/console-shell.json",
         "line": 1,
-        "pointer": "/root/children/1/children/1/children/0"
+        "pointer": "/root/children/1/children/2/children/0"
       }
     },
     {
@@ -2616,7 +2673,7 @@
       "loc": {
         "file": "fragments/console-shell.json",
         "line": 1,
-        "pointer": "/root/children/1/children/1/children/0/children/0"
+        "pointer": "/root/children/1/children/2/children/0/children/0"
       }
     },
     {
@@ -2627,7 +2684,7 @@
       "loc": {
         "file": "fragments/console-shell.json",
         "line": 1,
-        "pointer": "/root/children/1/children/1/children/0/children/1"
+        "pointer": "/root/children/1/children/2/children/0/children/1"
       }
     },
     {
@@ -2638,7 +2695,7 @@
       "loc": {
         "file": "fragments/console-shell.json",
         "line": 1,
-        "pointer": "/root/children/1/children/1/children/0/children/2"
+        "pointer": "/root/children/1/children/2/children/0/children/2"
       }
     },
     {
@@ -2649,7 +2706,7 @@
       "loc": {
         "file": "fragments/console-shell.json",
         "line": 1,
-        "pointer": "/root/children/1/children/1/children/0/children/2/children/0"
+        "pointer": "/root/children/1/children/2/children/0/children/2/children/0"
       }
     },
     {
@@ -2660,7 +2717,7 @@
       "loc": {
         "file": "fragments/console-shell.json",
         "line": 1,
-        "pointer": "/root/children/1/children/1/children/0/children/3"
+        "pointer": "/root/children/1/children/2/children/0/children/3"
       }
     },
     {
@@ -2671,7 +2728,7 @@
       "loc": {
         "file": "fragments/console-shell.json",
         "line": 1,
-        "pointer": "/root/children/1/children/1/children/0/children/4"
+        "pointer": "/root/children/1/children/2/children/0/children/4"
       }
     },
     {
@@ -2682,7 +2739,7 @@
       "loc": {
         "file": "fragments/console-shell.json",
         "line": 1,
-        "pointer": "/root/children/1/children/1/children/0/children/5"
+        "pointer": "/root/children/1/children/2/children/0/children/5"
       }
     },
     {
@@ -2693,7 +2750,7 @@
       "loc": {
         "file": "fragments/console-shell.json",
         "line": 1,
-        "pointer": "/root/children/1/children/1/children/0/children/6"
+        "pointer": "/root/children/1/children/2/children/0/children/6"
       }
     },
     {
@@ -2704,7 +2761,7 @@
       "loc": {
         "file": "fragments/console-shell.json",
         "line": 1,
-        "pointer": "/root/children/1/children/1/children/0/children/6/children/0"
+        "pointer": "/root/children/1/children/2/children/0/children/6/children/0"
       }
     },
     {
@@ -6679,6 +6736,161 @@
       }
     },
     {
+      "key": "page:governance",
+      "kind": "page",
+      "id": "governance",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 1,
+        "pointer": "/"
+      }
+    },
+    {
+      "key": "node:governance/governance-shell",
+      "kind": "node",
+      "id": "governance/governance-shell",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 5,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:governance/governance-content",
+      "kind": "node",
+      "id": "governance/governance-content",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 9,
+        "column": 7,
+        "pointer": "/root/slots/content"
+      }
+    },
+    {
+      "key": "node:governance/governance-head",
+      "kind": "node",
+      "id": "governance/governance-head",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 15,
+        "column": 11,
+        "pointer": "/root/slots/content/children/0"
+      }
+    },
+    {
+      "key": "node:governance/governance-scope-bar",
+      "kind": "node",
+      "id": "governance/governance-scope-bar",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 23,
+        "column": 11,
+        "pointer": "/root/slots/content/children/1"
+      }
+    },
+    {
+      "key": "node:governance/governance-scope-picker",
+      "kind": "node",
+      "id": "governance/governance-scope-picker",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 29,
+        "column": 15,
+        "pointer": "/root/slots/content/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:governance/governance-search",
+      "kind": "node",
+      "id": "governance/governance-search",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 43,
+        "column": 15,
+        "pointer": "/root/slots/content/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:governance/governance-domain-picker",
+      "kind": "node",
+      "id": "governance/governance-domain-picker",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 62,
+        "column": 11,
+        "pointer": "/root/slots/content/children/2"
+      }
+    },
+    {
+      "key": "node:governance/governance-kind-picker",
+      "kind": "node",
+      "id": "governance/governance-kind-picker",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 79,
+        "column": 11,
+        "pointer": "/root/slots/content/children/3"
+      }
+    },
+    {
+      "key": "node:governance/governance-asset-list",
+      "kind": "node",
+      "id": "governance/governance-asset-list",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 93,
+        "column": 11,
+        "pointer": "/root/slots/content/children/4"
+      }
+    },
+    {
+      "key": "node:governance/governance-asset-row",
+      "kind": "node",
+      "id": "governance/governance-asset-row",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 106,
+        "column": 15,
+        "pointer": "/root/slots/content/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:governance/governance-asset-summary",
+      "kind": "node",
+      "id": "governance/governance-asset-summary",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 113,
+        "column": 19,
+        "pointer": "/root/slots/content/children/4/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:governance/governance-asset-empty",
+      "kind": "node",
+      "id": "governance/governance-asset-empty",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 123,
+        "column": 11,
+        "pointer": "/root/slots/content/children/5"
+      }
+    },
+    {
       "key": "page:materials-delivery",
       "kind": "page",
       "id": "materials-delivery",
@@ -7566,6 +7778,21 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:governance-view",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "derive:governance-view",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "derive:governance-view",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
       "from": "derive:project-view",
       "to": "store:session",
       "type": "reads"
@@ -8075,6 +8302,50 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "sectionLabel"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-domain-nav-wrap",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-domain-nav-wrap",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-domain-nav-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-domain-nav-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-domain-nav-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-domain-nav-list",
+      "to": "derive:shell-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-domain-nav-item",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-domain-nav-item",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "press"
     },
     {
       "from": "node:fragment:console-shell/shell-tenant-menu-wrap",
@@ -13403,6 +13674,227 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
+    },
+    {
+      "from": "page:governance",
+      "to": "node:governance/governance-shell",
+      "type": "contains"
+    },
+    {
+      "from": "node:governance/governance-shell",
+      "to": "fragment:console-shell",
+      "type": "uses-fragment"
+    },
+    {
+      "from": "node:governance/governance-shell",
+      "to": "slot:console-shell#content",
+      "type": "fills-slot",
+      "label": "content"
+    },
+    {
+      "from": "node:governance/governance-shell",
+      "to": "node:governance/governance-content",
+      "type": "contains",
+      "label": "content"
+    },
+    {
+      "from": "node:governance/governance-content",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-head",
+      "to": "part:shadcn:tianshu-page-head",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-head",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:governance/governance-head",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "subtitle"
+    },
+    {
+      "from": "node:governance/governance-scope-bar",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-scope-picker",
+      "to": "part:shadcn:tianshu-segmented-control",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-scope-picker",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:governance/governance-scope-picker",
+      "to": "derive:governance-view",
+      "type": "reads",
+      "label": "items"
+    },
+    {
+      "from": "node:governance/governance-scope-picker",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → assetScope"
+    },
+    {
+      "from": "node:governance/governance-scope-picker",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:governance/governance-search",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-search",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:governance/governance-search",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → assetSearch"
+    },
+    {
+      "from": "node:governance/governance-search",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:governance/governance-domain-picker",
+      "to": "part:shadcn:tianshu-segmented-control",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-domain-picker",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:governance/governance-domain-picker",
+      "to": "derive:governance-view",
+      "type": "reads",
+      "label": "items"
+    },
+    {
+      "from": "node:governance/governance-domain-picker",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → assetDomain"
+    },
+    {
+      "from": "node:governance/governance-domain-picker",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → assetKindFilter"
+    },
+    {
+      "from": "node:governance/governance-domain-picker",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:governance/governance-kind-picker",
+      "to": "part:shadcn:tianshu-segmented-control",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-kind-picker",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:governance/governance-kind-picker",
+      "to": "derive:governance-view",
+      "type": "reads",
+      "label": "items"
+    },
+    {
+      "from": "node:governance/governance-kind-picker",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → assetKindFilter"
+    },
+    {
+      "from": "node:governance/governance-kind-picker",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:governance/governance-asset-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-asset-list",
+      "to": "derive:governance-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:governance/governance-asset-list",
+      "to": "derive:governance-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:governance/governance-asset-list",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:governance/governance-asset-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-asset-summary",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-asset-empty",
+      "to": "part:shadcn:tianshu-empty-state",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-asset-empty",
+      "to": "derive:governance-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:governance/governance-asset-empty",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:governance/governance-asset-empty",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "description"
     },
     {
       "from": "page:materials-delivery",

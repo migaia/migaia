@@ -169,6 +169,119 @@ const Node_assets_shell__shell_rail_tree = memo(function Node_assets_shell__shel
   )
 })
 
+/** Node "assets-shell__shell-domain-nav-title" · part shadcn:text · pages/assets.json */
+const Node_assets_shell__shell_domain_nav_title = memo(
+  function Node_assets_shell__shell_domain_nav_title() {
+    const t = useT(i18n)
+    return (
+      <div
+        data-node="assets-shell__shell-domain-nav-title"
+        data-part="shadcn:text"
+        style={{ display: 'contents' }}
+      >
+        <Part_shadcn_text text={t('console:nav.governance')} className={'rail-domain-sec'} />
+      </div>
+    )
+  }
+)
+
+/** Node "assets-shell__shell-domain-nav-item" · part console-action-btn · pages/assets.json */
+const Node_assets_shell__shell_domain_nav_item = memo(
+  function Node_assets_shell__shell_domain_nav_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const label = (item as any)?.['label']
+    const ariaLabel = (item as any)?.['label']
+    const genRef_press = useRef(0)
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_ui_action(
+            { action: 'open-governance-domain', value: (item as any)?.['id'] },
+            { forms: store_forms }
+          )
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex, store_forms]
+    )
+    return (
+      <Part_console_action_btn
+        variant={'ghost'}
+        tabIndex={0}
+        label={label}
+        ariaLabel={ariaLabel}
+        className={'rail-domain-item'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/** Node "assets-shell__shell-domain-nav-list" · part shadcn:stack · pages/assets.json */
+const Node_assets_shell__shell_domain_nav_list = memo(
+  function Node_assets_shell__shell_domain_nav_list() {
+    const tplRows = (useDerive_shell_view() as any)?.['domainNavItems']
+    return (
+      <div
+        data-node="assets-shell__shell-domain-nav-list"
+        data-part="shadcn:stack"
+        style={{ display: 'contents' }}
+      >
+        <Part_shadcn_stack gap={'0'}>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_assets_shell__shell_domain_nav_item
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      </div>
+    )
+  }
+)
+
+/** Node "assets-shell__shell-domain-nav-wrap" · part shadcn:stack · pages/assets.json */
+const Node_assets_shell__shell_domain_nav_wrap = memo(
+  function Node_assets_shell__shell_domain_nav_wrap() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:nav.governance')
+    const attrs = useMemo(
+      () => ({ role: 'region', 'aria-label': attr_aria_label, 'data-testid': 'rail-domain-nav' }),
+      [attr_aria_label]
+    )
+    return (
+      <div
+        data-node="assets-shell__shell-domain-nav-wrap"
+        data-part="shadcn:stack"
+        style={{ display: 'contents' }}
+      >
+        <Part_shadcn_stack gap={'0'} attrs={attrs} className={'rail-domain-wrap'}>
+          <Node_assets_shell__shell_domain_nav_title />
+          <Node_assets_shell__shell_domain_nav_list />
+        </Part_shadcn_stack>
+      </div>
+    )
+  }
+)
+
 /** Node "assets-shell__shell-tenant-switch-sec" · part shadcn:text · pages/assets.json */
 const Node_assets_shell__shell_tenant_switch_sec = memo(
   function Node_assets_shell__shell_tenant_switch_sec() {
@@ -531,6 +644,7 @@ const Node_assets_shell__shell_rail_wrap = memo(function Node_assets_shell__shel
     >
       <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-rail console-rail'}>
         <Node_assets_shell__shell_rail_tree />
+        <Node_assets_shell__shell_domain_nav_wrap />
         <Node_assets_shell__shell_tenant_menu_wrap />
       </Part_shadcn_stack>
     </div>

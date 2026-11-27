@@ -48,7 +48,11 @@ export const initialUi = {
   pointerX: 0,
   pointerY: 0,
   railCollapsed: false,
-  tenantQuery: ''
+  tenantQuery: '',
+  assetScope: 'workspace',
+  assetDomain: 'theme-preset',
+  assetKindFilter: 'all',
+  assetSearch: ''
 }
 
 export default defineStore({ initial: 'initialUi', scope: 'app' })

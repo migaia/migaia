@@ -166,6 +166,16 @@ export function computeShellView(stores: {
     }
   })
 
+  const domainNavItems =
+    tPrefix === ''
+      ? []
+      : [
+          { id: 'theme-preset', label: tConsole(locale, 'gov.domainThemePreset') },
+          { id: 'state-logic', label: tConsole(locale, 'gov.domainStateLogic') },
+          { id: 'ui-layout', label: tConsole(locale, 'gov.domainUiLayout') },
+          { id: 'contract-i18n', label: tConsole(locale, 'gov.domainContractI18n') }
+        ]
+
   const tenantPages: readonly ITianshuRailNavItem[] =
     tPrefix === ''
       ? []
@@ -265,6 +275,7 @@ export function computeShellView(stores: {
     workspaceMenuItems,
     hasNoWorkspaces: workspaceMenuItems.length === 0,
     tenantMenuItems,
+    domainNavItems,
     tenantPages,
     themeOptions,
     localeOptions,

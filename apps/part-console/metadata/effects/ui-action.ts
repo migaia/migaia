@@ -134,6 +134,17 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
     if (target !== '') navigateTo(`/t/${encodeURIComponent(target)}/settings`)
     return
   }
+  if (action === 'open-governance-domain' && input.value) {
+    const scope = s.activeProject ? 'project' : s.activeWorkspace ? 'workspace' : 'org'
+    setF(ui, 'assetScope', scope)
+    setF(ui, 'assetDomain', input.value)
+    setF(ui, 'assetKindFilter', 'all')
+    setF(ui, 'assetSearch', '')
+    setF(ui, 'menuOpen', false)
+    setF(ui, 'tenantMenuOpen', false)
+    if (tenant !== '') navigateTo(`/t/${encodeURIComponent(tenant)}/governance`)
+    return
+  }
   if (action === 'navigate' && input.path) {
     setF(ui, 'menuOpen', false)
     setF(ui, 'tenantMenuOpen', false)

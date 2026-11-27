@@ -567,6 +567,20 @@ export function defineProjectConfig(config: IProjectConfig): IProjectConfig {
   return config
 }
 
+export {
+  ASSET_DOMAINS,
+  ASSET_KIND_DOMAIN,
+  AssetDomain,
+  AssetKind,
+  AssetScope,
+  listAssetKindsByDomain,
+  resolveScopedAssets,
+  type IAssetVersionLock,
+  type IResolveScopedAssetsInput,
+  type IResolvedAssetEntry,
+  type IScopedAssetRecord
+} from './scoped-assets.ts'
+
 /**
  * What an effect run receives: event detail/args, declared stores/resources, `raise`, and optional
  * `signal`.
