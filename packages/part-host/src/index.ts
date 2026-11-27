@@ -24,3 +24,16 @@ export * from './scan.ts'
 export * from './static-read.ts'
 export { hostErrorText } from './text.ts'
 export { generateProjectTypes } from './types-gen.ts'
+export {
+  ASSET_DOMAINS,
+  ASSET_KIND_DOMAIN,
+  AssetDomain,
+  AssetKind,
+  AssetScope,
+  listAssetKindsByDomain,
+  resolveScopedAssets,
+  type IAssetVersionLock,
+  type IResolveScopedAssetsInput,
+  type IResolvedAssetEntry,
+  type IScopedAssetRecord
+} from './scoped-assets.ts'
