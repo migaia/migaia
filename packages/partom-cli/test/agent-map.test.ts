@@ -139,7 +139,19 @@ describe('two-way agent-map channel (Vite HMR relay + graph_focus MCP tool)', ()
 
       // 3. MCP tool call fires activity -> Vite dev server relays `tianshu:agent-map`.
       await executeMcpTool(projRoot, 'graph_impact', { address: 'store:orders' })
-      await new Promise((r) => setTimeout(r, 120))
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        if (
+          hmrEvents.some(
+            (e) =>
+              (e as { channel?: string }).channel === 'activity' &&
+              (e as { tool?: string }).tool === 'graph_impact' &&
+              (e as { addresses?: string[] }).addresses?.includes('store:orders')
+          )
+        ) {
+          break
+        }
+        await new Promise((r) => setTimeout(r, 25))
+      }
       expect(
         hmrEvents.some(
           (e) =>
