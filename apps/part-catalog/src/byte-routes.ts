@@ -7,6 +7,7 @@ import type { IByteContext, IByteHandlers } from './command-http.ts'
 import type { IPermissionGate } from './commands/engine.ts'
 import { copyProject } from './copy.ts'
 import { CatalogFailure, Code } from './failure.ts'
+import { GovernanceScope, GovernanceService } from './governance.ts'
 import { authorOf } from './history-index.ts'
 import { IntegrationsService } from './integrations-service.ts'
 import { LibraryService } from './libraries.ts'
@@ -383,6 +384,8 @@ export class ProjectBytes {
   readonly #integrations = new IntegrationsService()
   /** Unified 25-kind Material Management Center service. */
   readonly #materialCenter = new MaterialCenterService()
+  /** Persisted three-tier governance asset service. */
+  readonly #governance = new GovernanceService()
 
   /** Binds the collaborators. */
   constructor(options: IProjectBytesOptions) {
@@ -421,7 +424,11 @@ export class ProjectBytes {
       presetListCmd: (c) => this.#presetList(c, true),
       presetCreateCmd: (c) => this.#presetCreate(c, true),
       deliveryListBuildsCmd: (c) => this.#deliveryListBuildsCmd(c),
-      auditListTenantCmd: (c) => this.#auditListTenantCmd(c)
+      auditListTenantCmd: (c) => this.#auditListTenantCmd(c),
+      governanceListCmd: (c) => this.#governanceList(c),
+      governanceUpsertCmd: (c) => this.#governanceUpsert(c),
+      governanceShipCmd: (c) => this.#governanceShip(c),
+      governanceDeleteCmd: (c) => this.#governanceDelete(c)
     }
   }
 
@@ -1178,5 +1185,127 @@ export class ProjectBytes {
       })
     )
     return asCommand ? ok({ output: { preset }, preset }) : ok({ preset })
+  }
+
+  /** Parses a governance scope value, defaulting to `'org'`. */
+  #parseGovScope(raw: unknown): GovernanceScope {
+    if (raw === 'workspace' || raw === 'project' || raw === 'org') return raw
+    return GovernanceScope.org
+  }
+
+  /** `POST /t/:t/cmd/governance.list`: lists persisted three-tier governance assets. */
+  async #governanceList(context: IByteContext): Promise<Response> {
+    await readJsonObject(context.request, true)
+    /** Tenant id. */
+    const tenant = context.params.tenant as string
+    /** Persisted governance records. */
+    const items = await this.#governance.list(this.#options.store.kv, tenant)
+    return ok({ output: { items }, items })
+  }
+
+  /** `POST /t/:t/cmd/governance.upsert`: validates `defineXXX` source and persists the asset. */
+  async #governanceUpsert(context: IByteContext): Promise<Response> {
+    this.#admitWrite(context)
+    /** Tenant id. */
+    const tenant = context.params.tenant as string
+    /** Command input payload. */
+    const payload = unwrapCommandPayload(await readJsonObject(context.request))
+    if (typeof payload.id !== 'string' || payload.id.trim().length === 0) {
+      throw inputIssue('id', 'asset id is required')
+    }
+    if (typeof payload.source !== 'string' || payload.source.trim().length === 0) {
+      throw inputIssue('source', 'defineXXX TypeScript source is required')
+    }
+    /** Persisted governance asset record. */
+    const asset = await this.#options.queue.run([StoreKey.tenant.scope(tenant)], () =>
+      this.#governance.upsert(
+        this.#options.store.kv,
+        tenant,
+        {
+          id: payload.id as string,
+          scope: this.#parseGovScope(payload.scope),
+          ...(typeof payload.workspace === 'string' ? { workspace: payload.workspace } : {}),
+          ...(typeof payload.project === 'string' ? { project: payload.project } : {}),
+          name: typeof payload.name === 'string' ? payload.name : (payload.id as string),
+          ...(typeof payload.version === 'string' ? { version: payload.version } : {}),
+          source: payload.source as string,
+          ...(typeof payload.channel === 'string' ? { channel: payload.channel } : {})
+        },
+        context.principal.actor,
+        context.now()
+      )
+    )
+    return ok({ output: { asset }, asset })
+  }
+
+  /** `POST /t/:t/cmd/governance.ship`: bumps version and ships one governance asset. */
+  async #governanceShip(context: IByteContext): Promise<Response> {
+    this.#admitWrite(context)
+    /** Tenant id. */
+    const tenant = context.params.tenant as string
+    /** Command input payload. */
+    const payload = unwrapCommandPayload(await readJsonObject(context.request))
+    if (typeof payload.id !== 'string' || payload.id.trim().length === 0) {
+      throw inputIssue('id', 'asset id is required')
+    }
+    if (typeof payload.kind !== 'string' || payload.kind.trim().length === 0) {
+      throw inputIssue('kind', 'asset kind is required')
+    }
+    /** Validated semver bump mode. */
+    const bump =
+      payload.bump === 'major' || payload.bump === 'minor' || payload.bump === 'patch'
+        ? payload.bump
+        : 'patch'
+    /** Validated release channel. */
+    const channel = payload.channel === 'prod' ? 'prod' : 'staging'
+    /** Updated shipped governance asset record. */
+    const asset = await this.#options.queue.run([StoreKey.tenant.scope(tenant)], () =>
+      this.#governance.ship(
+        this.#options.store.kv,
+        tenant,
+        {
+          id: payload.id as string,
+          kind: payload.kind as string,
+          scope: this.#parseGovScope(payload.scope),
+          ...(typeof payload.workspace === 'string' ? { workspace: payload.workspace } : {}),
+          ...(typeof payload.project === 'string' ? { project: payload.project } : {}),
+          bump,
+          channel,
+          ...(typeof payload.name === 'string' ? { name: payload.name } : {}),
+          ...(typeof payload.fallbackVersion === 'string'
+            ? { fallbackVersion: payload.fallbackVersion }
+            : {})
+        },
+        context.principal.actor,
+        context.now()
+      )
+    )
+    return ok({ output: { asset }, asset })
+  }
+
+  /** `POST /t/:t/cmd/governance.delete`: deletes one persisted governance asset. */
+  async #governanceDelete(context: IByteContext): Promise<Response> {
+    this.#admitWrite(context)
+    /** Tenant id. */
+    const tenant = context.params.tenant as string
+    /** Command input payload. */
+    const payload = unwrapCommandPayload(await readJsonObject(context.request))
+    if (typeof payload.id !== 'string' || payload.id.trim().length === 0) {
+      throw inputIssue('id', 'asset id is required')
+    }
+    if (typeof payload.kind !== 'string' || payload.kind.trim().length === 0) {
+      throw inputIssue('kind', 'asset kind is required')
+    }
+    /** Deletion result. */
+    const result = await this.#options.queue.run([StoreKey.tenant.scope(tenant)], () =>
+      this.#governance.remove(this.#options.store.kv, tenant, {
+        id: payload.id as string,
+        kind: payload.kind as string,
+        scope: this.#parseGovScope(payload.scope),
+        ...(typeof payload.workspace === 'string' ? { workspace: payload.workspace } : {}),
+        ...(typeof payload.project === 'string' ? { project: payload.project } : {})
+      })
+    )
+    return ok({ output: result, ...result })
   }
 }

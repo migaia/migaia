@@ -101,7 +101,18 @@ export const ByteRouteId = {
    * Tenant-level console command alias for listing audit entries (`POST
    * /t/:tenant/cmd/audit.list`).
    */
-  auditListTenantCmd: 'auditListTenantCmd'
+  auditListTenantCmd: 'auditListTenantCmd',
+  /** Lists persisted three-tier governance assets (`POST /t/:tenant/cmd/governance.list`). */
+  governanceListCmd: 'governanceListCmd',
+  /**
+   * Validates and persists one `defineXXX` governance asset (`POST
+   * /t/:tenant/cmd/governance.upsert`).
+   */
+  governanceUpsertCmd: 'governanceUpsertCmd',
+  /** Bumps version and ships one governance asset (`POST /t/:tenant/cmd/governance.ship`). */
+  governanceShipCmd: 'governanceShipCmd',
+  /** Deletes one persisted governance asset (`POST /t/:tenant/cmd/governance.delete`). */
+  governanceDeleteCmd: 'governanceDeleteCmd'
 } as const
 export type ByteRouteId = keyof typeof ByteRouteId
 
@@ -388,6 +399,39 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     pattern: ['t', ':tenant', 'w', ':workspace', 'cmd', 'delivery.listBuilds'],
     accepts: READERS,
     readOnly: true,
+    commandAlias: true
+  },
+  {
+    id: 'governanceListCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'cmd', 'governance.list'],
+    accepts: TENANT_READERS,
+    access: { kind: 'tenant', role: 'member' },
+    readOnly: true,
+    commandAlias: true
+  },
+  {
+    id: 'governanceUpsertCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'cmd', 'governance.upsert'],
+    accepts: DELIVERY_WRITERS,
+    access: { kind: 'tenant', role: 'member' },
+    commandAlias: true
+  },
+  {
+    id: 'governanceShipCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'cmd', 'governance.ship'],
+    accepts: DELIVERY_WRITERS,
+    access: { kind: 'tenant', role: 'member' },
+    commandAlias: true
+  },
+  {
+    id: 'governanceDeleteCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'cmd', 'governance.delete'],
+    accepts: DELIVERY_WRITERS,
+    access: { kind: 'tenant', role: 'member' },
     commandAlias: true
   }
 ]
