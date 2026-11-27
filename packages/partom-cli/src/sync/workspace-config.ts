@@ -289,6 +289,28 @@ export async function linkWorkspaceProject(
     sync: { autoCodegen: true }
   }
   const configPath = writeWorkspaceConfig(workspaceRoot, nextConfig, format)
+  /**
+   * Ensure `part.project.json` exists in the linked project directory so `partom pull/push/doctor`
+   * work immediately.
+   */
+  const resolvedProjectDir = resolve(workspaceRoot, input.projectDir)
+  const manifestPath = join(resolvedProjectDir, 'part.project.json')
+  if (!existsSync(manifestPath)) {
+    mkdirSync(resolvedProjectDir, { recursive: true })
+    writeFileSync(
+      manifestPath,
+      `${JSON.stringify(
+        {
+          org: input.org.id,
+          workspace: input.workspace.id,
+          project: input.projectId
+        },
+        null,
+        2
+      )}\n`,
+      'utf8'
+    )
+  }
   return { configPath, config: nextConfig }
 }
 

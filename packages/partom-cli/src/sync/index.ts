@@ -133,6 +133,7 @@ export type IJsonMergeResult = {
 const IGNORED_DIRS: ReadonlySet<string> = new Set([
   '.git',
   '.generated',
+  '.partom',
   '.partom-sync',
   '.partom-tmp',
   'node_modules',
