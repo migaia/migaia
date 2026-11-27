@@ -1,5 +1,5 @@
 /**
- * Addendum 16 §2 extended GPU shader material specifications (`shimmer`, `transition`, `vignette`,
+ * Extended GPU shader material specifications (`shimmer`, `transition`, `vignette`,
  * `backdrop-blur`, `ripple`, `focus-glow`, `chart-glow`, `noise-field`). Every material combines a
  * GLSL ES 3.00 fragment shader with a Canvas2D fallback painter and reads all colours from live CSS
  * theme token uniforms.

@@ -88,7 +88,7 @@ function mountNode(element: ReactElement): IMountHandle {
   return handle
 }
 
-/** Renders all 8 extended Addendum 16 §2 shader materials in one grid. */
+/** Renders all 8 extended shader materials in one grid. */
 function renderExtendedShaders(): ReactElement {
   return createElement(
     'div',
