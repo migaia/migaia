@@ -14,6 +14,7 @@ import {
   i18n,
   read_catalog_audit,
   read_catalog_builds,
+  read_catalog_governance,
   read_catalog_materials,
   read_catalog_me,
   read_catalog_members,
@@ -87,6 +88,7 @@ function syncRouteAndRefetch(): void {
     void read_catalog_audit.refetch()
     void read_catalog_members.refetch()
     void read_catalog_presets.refetch()
+    void read_catalog_governance.refetch()
   }
   if (coords.workspace !== '') void read_catalog_materials.refetch()
   if (coords.project !== '') {
@@ -185,6 +187,7 @@ export function startConsoleClientSync(): void {
   mirrorCatalogRead(read_catalog_projects, 'projects')
   mirrorCatalogRead(read_catalog_members, 'members', 'membersStatus')
   mirrorCatalogRead(read_catalog_presets, 'presets', 'presetsStatus')
+  mirrorCatalogRead(read_catalog_governance, 'governance')
   mirrorCatalogRead(read_catalog_materials, 'materials', 'materialsStatus')
   mirrorCatalogRead(read_catalog_builds, 'builds', 'buildsStatus')
   mirrorCatalogRead(read_catalog_outbox, 'outbox', 'outboxStatus')

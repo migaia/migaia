@@ -227,6 +227,19 @@ export async function fetchPresets(params?: {
   )
 }
 
+/** Lists persisted three-tier governance assets (`governance.list`). */
+export async function fetchGovernanceAssets(params?: {
+  readonly tenant?: string
+}): Promise<readonly unknown[]> {
+  /** Resolved tenant id. */
+  const tenant = params?.tenant || routeCoords().tenant || ''
+  if (tenant === '') return []
+  return unwrapArrayField(
+    await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/governance.list`, {}),
+    'items'
+  )
+}
+
 /** Lists materials and shared libraries grouped by scope (`material.list`). */
 export async function fetchMaterials(params?: {
   readonly tenant?: string
@@ -406,6 +419,7 @@ export default defineResource({
     projects: 'fetchProjects',
     members: 'fetchMembers',
     presets: 'fetchPresets',
+    governance: 'fetchGovernanceAssets',
     materials: 'fetchMaterials',
     builds: 'fetchBuilds',
     outbox: 'fetchOutbox',
@@ -420,6 +434,7 @@ export default defineResource({
     projects: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     members: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     presets: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    governance: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     materials: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     builds: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     outbox: { input: 'catalog-scope-query', output: 'catalog-list-result' },
@@ -434,6 +449,7 @@ export default defineResource({
     'projects',
     'members',
     'presets',
+    'governance',
     'materials',
     'builds',
     'outbox',

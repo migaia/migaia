@@ -9,6 +9,7 @@ export const initialCatalog = {
   projects: [] as readonly unknown[],
   members: [] as readonly unknown[],
   presets: [] as readonly unknown[],
+  governance: [] as readonly unknown[],
   materials: [] as readonly unknown[],
   builds: [] as readonly unknown[],
   outbox: [] as readonly unknown[],

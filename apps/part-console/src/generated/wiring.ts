@@ -24,6 +24,7 @@ import {
   fetchProjects as op_catalog_projects,
   fetchMembers as op_catalog_members,
   fetchPresets as op_catalog_presets,
+  fetchGovernanceAssets as op_catalog_governance,
   fetchMaterials as op_catalog_materials,
   fetchBuilds as op_catalog_builds,
   fetchOutbox as op_catalog_outbox,
@@ -84,6 +85,9 @@ export const read_catalog_members = new ResourceRead('catalog.members', (opCtx) 
 export const read_catalog_presets = new ResourceRead('catalog.presets', (opCtx) =>
   callReadOp(op_catalog_presets, opCtx)
 )
+export const read_catalog_governance = new ResourceRead('catalog.governance', (opCtx) =>
+  callReadOp(op_catalog_governance, opCtx)
+)
 export const read_catalog_materials = new ResourceRead('catalog.materials', (opCtx) =>
   callReadOp(op_catalog_materials, opCtx)
 )
@@ -105,6 +109,7 @@ export const resource_catalog = {
   projects: () => callReadOp(op_catalog_projects, createOpContext()),
   members: () => callReadOp(op_catalog_members, createOpContext()),
   presets: () => callReadOp(op_catalog_presets, createOpContext()),
+  governance: () => callReadOp(op_catalog_governance, createOpContext()),
   materials: () => callReadOp(op_catalog_materials, createOpContext()),
   builds: () => callReadOp(op_catalog_builds, createOpContext()),
   outbox: () => callReadOp(op_catalog_outbox, createOpContext()),
@@ -118,6 +123,7 @@ export const resource_catalog = {
         read_catalog_projects,
         read_catalog_members,
         read_catalog_presets,
+        read_catalog_governance,
         read_catalog_materials,
         read_catalog_builds,
         read_catalog_outbox,
@@ -147,6 +153,7 @@ export const resource_catalog = {
         read_catalog_projects,
         read_catalog_members,
         read_catalog_presets,
+        read_catalog_governance,
         read_catalog_materials,
         read_catalog_builds,
         read_catalog_outbox,
@@ -162,6 +169,7 @@ export const resource_catalog = {
     read_catalog_projects.abort()
     read_catalog_members.abort()
     read_catalog_presets.abort()
+    read_catalog_governance.abort()
     read_catalog_materials.abort()
     read_catalog_builds.abort()
     read_catalog_outbox.abort()

@@ -164,17 +164,19 @@ export function computeGovernanceView(stores: {
     })
   }
 
-  /** Merge user-created / edited / shipped assets from `ui.govCustomAssets` into their target tier. */
-  for (const raw of asRecords(u.govCustomAssets)) {
+  /** Merge persisted three-tier governance assets from `catalog.governance` (SQLite-backed `part-catalog`). */
+  for (const raw of asRecords(c.governance)) {
     const kind = toGovernedKind(raw.kind)
     const id = typeof raw.id === 'string' ? raw.id : ''
     if (kind === undefined || id === '') continue
+    const baseVer = typeof raw.version === 'string' ? raw.version : '0.1.0'
+    const channel = typeof raw.channel === 'string' && raw.channel !== '' ? ` (${raw.channel})` : ''
     const rec: IScopedAssetRecord = {
       id,
       kind,
       name: typeof raw.name === 'string' && raw.name !== '' ? raw.name : id,
-      version: typeof raw.version === 'string' ? raw.version : '0.1.0',
-      digest: typeof raw.digest === 'string' ? raw.digest : `custom:${kind}:${id}`
+      version: `${baseVer}${channel}`,
+      digest: typeof raw.digest === 'string' ? raw.digest : `gov:${kind}:${id}`
     }
     if (raw.scope === 'org') orgRecords.push(rec)
     else if (raw.scope === 'workspace') workspaceRecords.push(rec)
