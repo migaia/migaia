@@ -50,7 +50,6 @@ const sel_session_locale = (s: IState_session) => s.locale
 const sel_ui_menuOpen = (s: IState_ui) => s.menuOpen
 const sel_ui_assetScope = (s: IState_ui) => s.assetScope
 const sel_ui_assetSearch = (s: IState_ui) => s.assetSearch
-const sel_ui_assetDomain = (s: IState_ui) => s.assetDomain
 const sel_ui_assetKindFilter = (s: IState_ui) => s.assetKindFilter
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteOpen = (s: IState_ui) => s.paletteOpen
@@ -1582,6 +1581,7 @@ const Node_governance_scope_picker = memo(function Node_governance_scope_picker(
         ariaLabel={t('console:nav.governance')}
         value={value}
         items={items}
+        className={'gov-seg-compact'}
         onChange={onChange}
       />
     </div>
@@ -1611,6 +1611,7 @@ const Node_governance_search = memo(function Node_governance_search() {
         type={'search'}
         placeholder={t('console:gov.searchPlaceholder')}
         value={value}
+        className={'gov-search-field'}
         onChange={onChange}
       />
     </div>
@@ -1631,36 +1632,6 @@ const Node_governance_scope_bar = memo(function Node_governance_scope_bar() {
         <Node_governance_scope_picker />
         <Node_governance_search />
       </Part_shadcn_stack>
-    </div>
-  )
-})
-
-/** Node "governance-domain-picker" · part shadcn:tianshu-segmented-control · pages/governance.json */
-const Node_governance_domain_picker = memo(function Node_governance_domain_picker() {
-  const t = useT(i18n)
-  const value = useSelect(store_ui, sel_ui_assetDomain)
-  const items = (useDerive_governance_view() as any)?.['domainOptions']
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('assetDomain', detail)
-      store_ui.setField('assetKindFilter', 'all')
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  devRecord('governance-domain-picker', { value: value, items: items })
-  return (
-    <div
-      data-node="governance-domain-picker"
-      data-part="shadcn:tianshu-segmented-control"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_tianshu_segmented_control
-        ariaLabel={t('console:gov.title')}
-        value={value}
-        items={items}
-        onChange={onChange}
-      />
     </div>
   )
 })
@@ -1688,22 +1659,104 @@ const Node_governance_kind_picker = memo(function Node_governance_kind_picker() 
         ariaLabel={t('console:common.kind')}
         value={value}
         items={items}
+        className={'gov-kind-strip'}
         onChange={onChange}
       />
     </div>
   )
 })
 
-/** Node "governance-asset-summary" · part shadcn:text · pages/governance.json */
-const Node_governance_asset_summary = memo(function Node_governance_asset_summary(nodeProps: {
+/** Node "governance-asset-name" · part shadcn:text · pages/governance.json */
+const Node_governance_asset_name = memo(function Node_governance_asset_name(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const text = (item as any)?.['summary']
-  return <Part_shadcn_text text={text} className={'member-row-summary'} />
+  const text = (item as any)?.['name']
+  return <Part_shadcn_text text={text} className={'gov-ledger-name'} />
+})
+
+/** Node "governance-asset-id" · part shadcn:text · pages/governance.json */
+const Node_governance_asset_id = memo(function Node_governance_asset_id(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['id']
+  return <Part_shadcn_text text={text} className={'gov-ledger-id'} />
+})
+
+/** Node "governance-asset-main" · part shadcn:stack · pages/governance.json */
+const Node_governance_asset_main = memo(function Node_governance_asset_main(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'0'} className={'gov-ledger-main'}>
+      <Node_governance_asset_name item={item} itemIndex={itemIndex} />
+      <Node_governance_asset_id item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "governance-asset-kind" · part shadcn:text · pages/governance.json */
+const Node_governance_asset_kind = memo(function Node_governance_asset_kind(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['kindLabel']
+  return <Part_shadcn_text text={text} className={'gov-kind-badge'} />
+})
+
+/** Node "governance-asset-provenance" · part shadcn:text · pages/governance.json */
+const Node_governance_asset_provenance = memo(function Node_governance_asset_provenance(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['provenance']
+  return <Part_shadcn_text text={text} className={'gov-provenance-text'} />
+})
+
+/** Node "governance-asset-version" · part shadcn:text · pages/governance.json */
+const Node_governance_asset_version = memo(function Node_governance_asset_version(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['versionText']
+  return <Part_shadcn_text text={text} className={'gov-version-text'} />
+})
+
+/** Node "governance-asset-meta" · part shadcn:stack · pages/governance.json */
+const Node_governance_asset_meta = memo(function Node_governance_asset_meta(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'3'} className={'gov-ledger-meta'}>
+      <Node_governance_asset_kind item={item} itemIndex={itemIndex} />
+      <Node_governance_asset_provenance item={item} itemIndex={itemIndex} />
+      <Node_governance_asset_version item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
 })
 
 const ATTRS_governance_asset_row = { role: 'listitem' } as const
@@ -1720,11 +1773,12 @@ const Node_governance_asset_row = memo(function Node_governance_asset_row(nodePr
       direction={'row'}
       align={'center'}
       justify={'between'}
-      gap={'3'}
+      gap={'4'}
       attrs={ATTRS_governance_asset_row}
-      className={'member-row'}
+      className={'gov-ledger-row'}
     >
-      <Node_governance_asset_summary item={item} itemIndex={itemIndex} />
+      <Node_governance_asset_main item={item} itemIndex={itemIndex} />
+      <Node_governance_asset_meta item={item} itemIndex={itemIndex} />
     </Part_shadcn_stack>
   )
 })
@@ -1742,7 +1796,7 @@ const Node_governance_asset_list = memo(function Node_governance_asset_list() {
   if (!cond_0) return null
   return (
     <div data-node="governance-asset-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'member-list'}>
+      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'gov-ledger'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_governance_asset_row
             key={String((item as any)?.['key'] ?? itemIndex)}
@@ -1779,10 +1833,9 @@ const ATTRS_governance_content = { 'data-testid': 'console-governance-view' } as
 const Node_governance_content = memo(function Node_governance_content() {
   return (
     <div data-node="governance-content" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack attrs={ATTRS_governance_content} className={'console-page-stack'}>
+      <Part_shadcn_stack attrs={ATTRS_governance_content} className={'gov-page-stack'}>
         <Node_governance_head />
         <Node_governance_scope_bar />
-        <Node_governance_domain_picker />
         <Node_governance_kind_picker />
         <Node_governance_asset_list />
         <Node_governance_asset_empty />

@@ -9,7 +9,7 @@
       "content": {
         "id": "governance-content",
         "part": "shadcn:stack",
-        "className": "console-page-stack",
+        "className": "gov-page-stack",
         "data": { "testid": "console-governance-view" },
         "children": [
           {
@@ -29,6 +29,7 @@
               {
                 "id": "governance-scope-picker",
                 "part": "shadcn:tianshu-segmented-control",
+                "className": "gov-seg-compact",
                 "props": { "ariaLabel": { "$t": "console:nav.governance" } },
                 "bind": {
                   "value": { "store": "ui", "select": "assetScope" },
@@ -43,6 +44,7 @@
               {
                 "id": "governance-search",
                 "part": "console-auth-field",
+                "className": "gov-search-field",
                 "props": {
                   "fieldId": "governance-search-input",
                   "type": "search",
@@ -60,25 +62,9 @@
             ]
           },
           {
-            "id": "governance-domain-picker",
-            "part": "shadcn:tianshu-segmented-control",
-            "props": { "ariaLabel": { "$t": "console:gov.title" } },
-            "bind": {
-              "value": { "store": "ui", "select": "assetDomain" },
-              "items": { "derive": "governance-view", "select": "domainOptions" }
-            },
-            "on": {
-              "change": {
-                "steps": [
-                  { "set": { "store": "ui", "select": "assetDomain" }, "value": { "$event": true } },
-                  { "set": { "store": "ui", "select": "assetKindFilter" }, "value": "all" }
-                ]
-              }
-            }
-          },
-          {
             "id": "governance-kind-picker",
             "part": "shadcn:tianshu-segmented-control",
+            "className": "gov-kind-strip",
             "props": { "ariaLabel": { "$t": "console:common.kind" } },
             "bind": {
               "value": { "store": "ui", "select": "assetKindFilter" },
@@ -93,7 +79,7 @@
           {
             "id": "governance-asset-list",
             "part": "shadcn:stack",
-            "className": "member-list",
+            "className": "gov-ledger",
             "when": { "derive": "governance-view", "select": "hasResolvedAssets" },
             "props": { "gap": "0" },
             "aria": { "role": "list", "label": { "$t": "console:gov.title" } },
@@ -106,15 +92,55 @@
               {
                 "id": "governance-asset-row",
                 "part": "shadcn:stack",
-                "className": "member-row",
-                "props": { "direction": "row", "align": "center", "justify": "between", "gap": "3" },
+                "className": "gov-ledger-row",
+                "props": { "direction": "row", "align": "center", "justify": "between", "gap": "4" },
                 "aria": { "role": "listitem" },
                 "children": [
                   {
-                    "id": "governance-asset-summary",
-                    "part": "shadcn:text",
-                    "className": "member-row-summary",
-                    "bind": { "text": { "$item": "summary" } }
+                    "id": "governance-asset-main",
+                    "part": "shadcn:stack",
+                    "className": "gov-ledger-main",
+                    "props": { "gap": "0" },
+                    "children": [
+                      {
+                        "id": "governance-asset-name",
+                        "part": "shadcn:text",
+                        "className": "gov-ledger-name",
+                        "bind": { "text": { "$item": "name" } }
+                      },
+                      {
+                        "id": "governance-asset-id",
+                        "part": "shadcn:text",
+                        "className": "gov-ledger-id",
+                        "bind": { "text": { "$item": "id" } }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "governance-asset-meta",
+                    "part": "shadcn:stack",
+                    "className": "gov-ledger-meta",
+                    "props": { "direction": "row", "align": "center", "gap": "3" },
+                    "children": [
+                      {
+                        "id": "governance-asset-kind",
+                        "part": "shadcn:text",
+                        "className": "gov-kind-badge",
+                        "bind": { "text": { "$item": "kindLabel" } }
+                      },
+                      {
+                        "id": "governance-asset-provenance",
+                        "part": "shadcn:text",
+                        "className": "gov-provenance-text",
+                        "bind": { "text": { "$item": "provenance" } }
+                      },
+                      {
+                        "id": "governance-asset-version",
+                        "part": "shadcn:text",
+                        "className": "gov-version-text",
+                        "bind": { "text": { "$item": "versionText" } }
+                      }
+                    ]
                   }
                 ]
               }

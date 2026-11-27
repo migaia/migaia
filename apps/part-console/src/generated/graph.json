@@ -7064,21 +7064,9 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 43,
+        "line": 44,
         "column": 15,
         "pointer": "/root/slots/content/children/1/children/1"
-      }
-    },
-    {
-      "key": "node:governance/governance-domain-picker",
-      "kind": "node",
-      "id": "governance/governance-domain-picker",
-      "path": "pages/governance.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 62,
-        "column": 11,
-        "pointer": "/root/slots/content/children/2"
       }
     },
     {
@@ -7088,9 +7076,9 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 79,
+        "line": 64,
         "column": 11,
-        "pointer": "/root/slots/content/children/3"
+        "pointer": "/root/slots/content/children/2"
       }
     },
     {
@@ -7100,9 +7088,9 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 93,
+        "line": 79,
         "column": 11,
-        "pointer": "/root/slots/content/children/4"
+        "pointer": "/root/slots/content/children/3"
       }
     },
     {
@@ -7112,21 +7100,93 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 106,
+        "line": 92,
         "column": 15,
-        "pointer": "/root/slots/content/children/4/children/0"
+        "pointer": "/root/slots/content/children/3/children/0"
       }
     },
     {
-      "key": "node:governance/governance-asset-summary",
+      "key": "node:governance/governance-asset-main",
       "kind": "node",
-      "id": "governance/governance-asset-summary",
+      "id": "governance/governance-asset-main",
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 113,
+        "line": 99,
         "column": 19,
-        "pointer": "/root/slots/content/children/4/children/0/children/0"
+        "pointer": "/root/slots/content/children/3/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:governance/governance-asset-name",
+      "kind": "node",
+      "id": "governance/governance-asset-name",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 105,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:governance/governance-asset-id",
+      "kind": "node",
+      "id": "governance/governance-asset-id",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 111,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:governance/governance-asset-meta",
+      "kind": "node",
+      "id": "governance/governance-asset-meta",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 119,
+        "column": 19,
+        "pointer": "/root/slots/content/children/3/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:governance/governance-asset-kind",
+      "kind": "node",
+      "id": "governance/governance-asset-kind",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 125,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:governance/governance-asset-provenance",
+      "kind": "node",
+      "id": "governance/governance-asset-provenance",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 131,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:governance/governance-asset-version",
+      "kind": "node",
+      "id": "governance/governance-asset-version",
+      "path": "pages/governance.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/governance.json",
+        "line": 137,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/0/children/1/children/2"
       }
     },
     {
@@ -7136,9 +7196,9 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 123,
+        "line": 149,
         "column": 11,
-        "pointer": "/root/slots/content/children/5"
+        "pointer": "/root/slots/content/children/4"
       }
     },
     {
@@ -14415,41 +14475,6 @@
       "label": "placeholder"
     },
     {
-      "from": "node:governance/governance-domain-picker",
-      "to": "part:shadcn:tianshu-segmented-control",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:governance/governance-domain-picker",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "value"
-    },
-    {
-      "from": "node:governance/governance-domain-picker",
-      "to": "derive:governance-view",
-      "type": "reads",
-      "label": "items"
-    },
-    {
-      "from": "node:governance/governance-domain-picker",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → assetDomain"
-    },
-    {
-      "from": "node:governance/governance-domain-picker",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "change → assetKindFilter"
-    },
-    {
-      "from": "node:governance/governance-domain-picker",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "ariaLabel"
-    },
-    {
       "from": "node:governance/governance-kind-picker",
       "to": "part:shadcn:tianshu-segmented-control",
       "type": "instance-of"
@@ -14507,7 +14532,37 @@
       "type": "instance-of"
     },
     {
-      "from": "node:governance/governance-asset-summary",
+      "from": "node:governance/governance-asset-main",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-asset-name",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-asset-id",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-asset-meta",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-asset-kind",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-asset-provenance",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:governance/governance-asset-version",
       "to": "part:shadcn:text",
       "type": "instance-of"
     },

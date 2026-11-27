@@ -804,13 +804,21 @@ export default defineTheme({
       'border-radius': '6px'
     },
     'rail-domain-subitem': {
-      width: '100%',
+      width: 'calc(100% - 14px)',
+      'margin-left': '14px',
       height: '28px',
-      padding: '0 8px 0 24px',
+      padding: '0 8px 0 12px',
       'justify-content': 'flex-start',
       'font-size': '12.5px',
       color: 'var(--text-3)',
-      'border-radius': '6px'
+      'border-radius': '0 6px 6px 0',
+      'border-left': '1px solid var(--line-soft)'
+    },
+    'gov-page-stack': {
+      display: 'flex',
+      'flex-direction': 'column',
+      gap: '18px',
+      width: '100%'
     },
     'gov-toolbar': {
       display: 'flex',
@@ -820,6 +828,93 @@ export default defineTheme({
       'justify-content': 'space-between',
       gap: '12px',
       width: '100%'
+    },
+    'gov-controls-left': {
+      display: 'flex',
+      'flex-direction': 'row',
+      'flex-wrap': 'wrap',
+      'align-items': 'center',
+      gap: '10px'
+    },
+    'gov-seg-compact': {
+      width: 'fit-content',
+      'flex-shrink': '0'
+    },
+    'gov-kind-strip': {
+      width: 'fit-content',
+      'max-width': '100%',
+      'overflow-x': 'auto'
+    },
+    'gov-search-field': {
+      width: '240px',
+      'margin-bottom': '0 !important'
+    },
+    'gov-search-field input': {
+      height: '34px',
+      'font-size': '13px'
+    },
+    'gov-ledger': {
+      display: 'flex',
+      'flex-direction': 'column',
+      width: '100%',
+      'border-top': '1px solid color-mix(in oklch, var(--text) 14%, transparent)'
+    },
+    'gov-ledger-row': {
+      display: 'flex',
+      'flex-direction': 'row',
+      'align-items': 'center',
+      'justify-content': 'space-between',
+      gap: '16px',
+      padding: '13px 6px',
+      'border-bottom': '1px solid color-mix(in oklch, var(--text) 10%, transparent)',
+      transition: 'background 120ms var(--ease-out)'
+    },
+    'gov-ledger-row:hover': {
+      background: 'color-mix(in oklch, var(--text) 4%, transparent)'
+    },
+    'gov-ledger-main': {
+      display: 'flex',
+      'flex-direction': 'column',
+      gap: '2px',
+      'min-width': '0'
+    },
+    'gov-ledger-name': {
+      'font-size': '14px',
+      'font-weight': '550',
+      color: 'var(--text)'
+    },
+    'gov-ledger-id': {
+      'font-family': 'var(--mono)',
+      'font-size': '11.5px',
+      color: 'var(--text-3)'
+    },
+    'gov-ledger-meta': {
+      display: 'flex',
+      'flex-direction': 'row',
+      'align-items': 'center',
+      gap: '14px',
+      'flex-shrink': '0'
+    },
+    'gov-kind-badge': {
+      padding: '2px 8px',
+      'border-radius': '999px',
+      'font-size': '11.5px',
+      'font-weight': '500',
+      color: 'var(--text-2)',
+      background: 'color-mix(in oklch, var(--text) 7%, transparent)',
+      border: '1px solid color-mix(in oklch, var(--text) 12%, transparent)'
+    },
+    'gov-provenance-text': {
+      'font-size': '12.5px',
+      color: 'var(--text-2)'
+    },
+    'gov-version-text': {
+      'font-family': 'var(--mono)',
+      'font-size': '12px',
+      'font-variant-numeric': 'tabular-nums',
+      color: 'var(--text-3)',
+      'min-width': '48px',
+      'text-align': 'right'
     },
     'manifest-preview-code': {
       display: 'block',

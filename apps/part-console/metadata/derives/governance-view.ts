@@ -180,18 +180,21 @@ export function computeGovernanceView(stores: {
       const scopeText = tConsole(locale, `gov.scopeShort.${entry.definedAt}`)
       const provenance =
         entry.overriddenFrom !== undefined
-          ? `${scopeText} (${tConsole(locale, 'gov.overridesLabel')} ${tConsole(locale, `gov.scopeShort.${entry.overriddenFrom}`)})`
+          ? `${scopeText} · ${tConsole(locale, 'gov.overridesLabel')} ${tConsole(locale, `gov.scopeShort.${entry.overriddenFrom}`)}`
           : scopeText
       const lockInfo =
         entry.upgradeAvailable !== undefined
-          ? `${tConsole(locale, 'gov.lockedLabel')} ${entry.lockedVersion} -> ${entry.upgradeAvailable}`
+          ? `${tConsole(locale, 'gov.lockedLabel')} ${entry.lockedVersion} → ${entry.upgradeAvailable}`
           : entry.version
       const kindLabel = tConsole(locale, `gov.kind.${entry.kind}`)
       return {
         key: entry.key,
         id: entry.id,
         kind: entry.kind,
+        kindLabel,
         name: entry.name,
+        provenance,
+        versionText: lockInfo,
         definedAt: entry.definedAt,
         summary: `${entry.name} · ${kindLabel} · ${provenance} · ${lockInfo}`
       }
