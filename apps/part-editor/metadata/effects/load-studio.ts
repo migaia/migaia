@@ -176,4 +176,19 @@ export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Pro
     })) as { readonly metadata?: unknown; readonly code: string }
     ctx.stores.project.update((s) => ({ ...s, codeData }))
   }
+  if (typeof fetch === 'function') {
+    const intRes = await fetch('/__part/integrations').catch(() => undefined)
+    if (intRes?.ok) {
+      const intBody = (await intRes.json().catch(() => ({}))) as {
+        readonly items?: readonly import('../types-ext.ts').IProjectIntegrationItem[]
+        readonly derivedPackageJson?: Record<string, unknown> | null
+      }
+      ctx.stores.project.update((s) => ({
+        ...s,
+        integrations: intBody.items ?? [],
+        derivedPackageJson: intBody.derivedPackageJson ?? null,
+        integrationsError: ''
+      }))
+    }
+  }
 }

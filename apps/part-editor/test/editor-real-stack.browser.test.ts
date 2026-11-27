@@ -418,6 +418,44 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
       return res.status
     })
     expect(demoWriteStatus).toBe(403)
+
+    /** Verify 4-scope palette groups + Material Center detail links on Demo product-admin. */
+    await demoPage.getByTestId('palette-group-project').waitFor({ state: 'visible', timeout: 5000 })
+    await demoPage
+      .getByTestId('palette-group-workspace-library')
+      .waitFor({ state: 'visible', timeout: 5000 })
+    await demoPage
+      .getByTestId('palette-group-tenant-library')
+      .waitFor({ state: 'visible', timeout: 5000 })
+    await demoPage
+      .getByTestId('palette-group-platform')
+      .waitFor({ state: 'visible', timeout: 5000 })
+    const materialLinkHref = await demoPage
+      .locator('[data-palette-material-link]')
+      .first()
+      .getAttribute('href')
+    expect(materialLinkHref ?? '').toContain('/materials?address=part%3A')
+
+    /**
+     * Verify 3D Graph panel (`graphics:graph-map-3d` + toolbar + inspector + focus-glow +
+     * transition).
+     */
+    await demoPage.getByRole('tab', { name: /Graph|关系图/ }).click()
+    const demoGraph3d = demoPage.getByTestId('editor-graph-map')
+    await demoGraph3d.waitFor({ state: 'visible', timeout: 10_000 })
+    expect(['webgl2', 'canvas2d']).toContain(await demoGraph3d.getAttribute('data-graph3d-mode'))
+    expect(Number(await demoGraph3d.getAttribute('data-graph3d-total-nodes'))).toBeGreaterThan(0)
+    await demoPage
+      .getByTestId('editor-graph-focus-glow')
+      .waitFor({ state: 'attached', timeout: 5000 })
+    await demoPage
+      .getByTestId('editor-panel-transition')
+      .waitFor({ state: 'attached', timeout: 5000 })
+    const inspectorAside = demoPage.locator('aside.ts-panel').first()
+    await inspectorAside.waitFor({ state: 'visible', timeout: 5000 })
+    const inspectorText = (await inspectorAside.textContent()) ?? ''
+    expect(inspectorText).toContain('Open in editor')
+
     expect(demoConsoleErrors).toEqual([])
 
     // ─────────────────────────────────────────────────────────────────────
@@ -540,6 +578,15 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
       },
       { timeout: 15_000 }
     )
+
+    /** Verify Data tab renders live Project Integrations + derived package.json from catalog. */
+    await userPage.getByRole('tab', { name: /Data|数据/ }).click()
+    await userPage
+      .getByTestId('editor-integrations-section')
+      .waitFor({ state: 'visible', timeout: 10_000 })
+    const derivedPkgText = await userPage.getByTestId('editor-derived-package-json').textContent()
+    expect(derivedPkgText ?? '').toContain('"react"')
+
     expect(userConsoleErrors).toEqual([])
   }, 120_000)
 })

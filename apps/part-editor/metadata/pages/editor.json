@@ -111,14 +111,14 @@
                 }
               },
               {
-                "id": "palette-library-group",
+                "id": "palette-workspace-library-group",
                 "part": "studio:palette-group",
                 "props": {
-                  "testId": "palette-group-library",
-                  "emptyLabel": { "$t": "studio:paletteLibraryEmpty" }
+                  "testId": "palette-group-workspace-library",
+                  "emptyLabel": { "$t": "studio:paletteWorkspaceLibraryEmpty" }
                 },
                 "bind": {
-                  "groups": { "derive": "palette", "select": "libraryGroups" }
+                  "groups": { "derive": "palette", "select": "workspaceLibraryGroups" }
                 },
                 "on": {
                   "dragStart": {
@@ -140,14 +140,43 @@
                 }
               },
               {
-                "id": "palette-plugin-group",
+                "id": "palette-tenant-library-group",
                 "part": "studio:palette-group",
                 "props": {
-                  "testId": "palette-group-plugin",
+                  "testId": "palette-group-tenant-library",
+                  "emptyLabel": { "$t": "studio:paletteTenantLibraryEmpty" }
+                },
+                "bind": {
+                  "groups": { "derive": "palette", "select": "tenantLibraryGroups" }
+                },
+                "on": {
+                  "dragStart": {
+                    "steps": [
+                      {
+                        "set": { "store": "draft", "select": "dragPart" },
+                        "value": { "$event": true }
+                      }
+                    ]
+                  },
+                  "dragEnd": {
+                    "steps": [
+                      {
+                        "set": { "store": "draft", "select": "dragPart" },
+                        "value": null
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "palette-platform-group",
+                "part": "studio:palette-group",
+                "props": {
+                  "testId": "palette-group-platform",
                   "emptyLabel": { "$t": "studio:palettePluginEmpty" }
                 },
                 "bind": {
-                  "groups": { "derive": "palette", "select": "pluginGroups" }
+                  "groups": { "derive": "palette", "select": "platformGroups" }
                 },
                 "on": {
                   "dragStart": {
@@ -273,6 +302,20 @@
                   }
                 ]
               }
+            }
+          },
+          {
+            "id": "panel-transition-fx",
+            "part": "graphics:transition",
+            "className": "pointer-events-none h-1 w-full shrink-0",
+            "props": {
+              "mode": "dissolve",
+              "durationMs": 160,
+              "height": 4,
+              "testId": "editor-panel-transition"
+            },
+            "bind": {
+              "trigger": { "store": "ui", "select": "tab" }
             }
           },
           {
@@ -847,6 +890,69 @@
                     ]
                   }
                 ]
+              },
+              {
+                "id": "integrations-section",
+                "part": "shadcn:section",
+                "data": { "testid": "editor-integrations-section" },
+                "props": { "title": { "$t": "studio:sectionIntegrations" } },
+                "children": [
+                  {
+                    "id": "integrations-error-text",
+                    "part": "shadcn:text",
+                    "data": { "testid": "editor-integrations-error" },
+                    "className": "text-xs text-destructive",
+                    "bind": { "text": { "derive": "data-view", "select": "integrationsError" } }
+                  },
+                  {
+                    "id": "integrations-list",
+                    "part": "shadcn:stack",
+                    "props": { "gap": "2" },
+                    "template": {
+                      "rows": { "derive": "data-view", "select": "integrations" },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "integration-card",
+                        "part": "shadcn:tianshu-integration-card",
+                        "props": {
+                          "name": { "$item": "name" },
+                          "category": { "$item": "category" },
+                          "version": { "$item": "version" },
+                          "statusLabel": { "$item": "statusLabel" },
+                          "statusTone": { "$item": "statusTone" },
+                          "packages": { "$item": "packages" },
+                          "usedByLabel": { "$item": "usedByLabel" },
+                          "enabled": { "$item": "enabled" },
+                          "toggleLabel": { "$item": "toggleLabel" },
+                          "disabled": { "$item": "disabled" },
+                          "disabledReason": { "$item": "disabledReason" }
+                        },
+                        "on": {
+                          "toggle": {
+                            "steps": [
+                              {
+                                "effect": "integrations-action",
+                                "args": {
+                                  "id": { "$item": "id" },
+                                  "enabled": { "$item": "enabled" }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "derived-pkg-block",
+                    "part": "studio:code-block",
+                    "data": { "testid": "editor-derived-package-json" },
+                    "props": { "title": { "$t": "studio:derivedPackageJson" } },
+                    "bind": { "code": { "derive": "data-view", "select": "derivedPackageJsonText" } }
+                  }
+                ]
               }
             ]
           },
@@ -857,10 +963,50 @@
             "when": { "$eq": [{ "store": "ui", "select": "tab" }, "graph"] },
             "children": [
               {
-                "id": "project-graph-map",
-                "part": "graphics:graph-map",
+                "id": "graph-toolbar",
+                "part": "shadcn:tianshu-graph-toolbar",
                 "props": {
-                  "layout": "radial",
+                  "searchPlaceholder": { "$t": "studio:graphSearchPlaceholder" },
+                  "searchAriaLabel": { "$t": "studio:graphSearchAria" }
+                },
+                "bind": {
+                  "searchValue": { "store": "ui", "select": "graphSearch" },
+                  "kinds": { "derive": "graph-view", "select": "toolbarKinds" },
+                  "countLabel": { "derive": "graph-view", "select": "toolbarCountLabel" }
+                },
+                "on": {
+                  "searchChange": {
+                    "steps": [
+                      {
+                        "effect": "graph-map-action",
+                        "args": { "action": "searchChange", "value": { "$event": true } }
+                      }
+                    ]
+                  },
+                  "toggleKind": {
+                    "steps": [
+                      {
+                        "effect": "graph-map-action",
+                        "args": { "action": "toggleKind", "kind": { "$event": true } }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "graph-focus-glow",
+                "part": "graphics:focus-glow",
+                "className": "pointer-events-none h-1.5 w-full shrink-0",
+                "props": {
+                  "active": true,
+                  "height": 6,
+                  "testId": "editor-graph-focus-glow"
+                }
+              },
+              {
+                "id": "project-graph-map",
+                "part": "graphics:graph-map-3d",
+                "props": {
                   "width": 280,
                   "height": 220,
                   "testId": "editor-graph-map"
@@ -868,19 +1014,105 @@
                 "bind": {
                   "graph": { "derive": "graph-view", "select": "mapGraph" },
                   "selection": { "derive": "graph-view", "select": "mapSelection" },
-                  "highlight": { "derive": "graph-view", "select": "mapHighlight" },
-                  "focus": { "derive": "graph-view", "select": "mapFocus" },
-                  "trail": { "derive": "graph-view", "select": "mapTrail" },
-                  "pulse": { "derive": "graph-view", "select": "mapPulse" },
-                  "theme": { "derive": "graph-view", "select": "mapTheme" }
+                  "localGraphDepth": { "store": "ui", "select": "graphDepth" },
+                  "searchQuery": { "store": "ui", "select": "graphSearch" },
+                  "kindFilters": { "store": "ui", "select": "graphKinds" },
+                  "agentTrail": { "derive": "graph-view", "select": "mapTrail" },
+                  "humanFocus": { "derive": "graph-view", "select": "mapFocus" }
                 },
                 "on": {
                   "select": "graph-map-action",
+                  "open": {
+                    "steps": [
+                      {
+                        "effect": "graph-map-action",
+                        "args": { "action": "openEditor", "id": { "$event": "id" } }
+                      }
+                    ]
+                  },
                   "hover": {
                     "steps": [
                       {
                         "set": { "store": "ui", "select": "graphHovered" },
                         "value": { "$event": "id" }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "graph-inspector",
+                "part": "shadcn:tianshu-graph-inspector",
+                "data": { "testid": "editor-graph-inspector" },
+                "props": {
+                  "copyLabel": { "$t": "studio:graphCopyAddress" },
+                  "contractLabel": { "$t": "studio:graphContract" },
+                  "incomingLabel": { "$t": "studio:graphIncoming" },
+                  "outgoingLabel": { "$t": "studio:graphOutgoing" },
+                  "usedByLabel": { "$t": "studio:graphUsedBy" },
+                  "depthLabel": { "$t": "studio:graphDepth" },
+                  "openEditorLabel": { "$t": "studio:graphOpenEditor" },
+                  "pointAgentLabel": { "$t": "studio:graphPointAgent" }
+                },
+                "bind": {
+                  "kindLabel": { "derive": "graph-view", "select": "inspectorKind" },
+                  "title": { "derive": "graph-view", "select": "inspectorTitle" },
+                  "address": { "derive": "graph-view", "select": "inspectorAddress" },
+                  "location": { "derive": "graph-view", "select": "inspectorLocation" },
+                  "contractRows": { "derive": "graph-view", "select": "inspectorContractRows" },
+                  "incoming": { "derive": "graph-view", "select": "inspectorIncoming" },
+                  "outgoing": { "derive": "graph-view", "select": "inspectorOutgoing" },
+                  "usedBy": { "derive": "graph-view", "select": "inspectorUsedBy" },
+                  "depth": { "derive": "graph-view", "select": "depthStr" },
+                  "depthOptions": { "derive": "graph-view", "select": "depthOptions" }
+                },
+                "on": {
+                  "selectNode": {
+                    "steps": [
+                      {
+                        "effect": "graph-map-action",
+                        "args": { "action": "select", "id": { "$event": true } }
+                      }
+                    ]
+                  },
+                  "depthChange": {
+                    "steps": [
+                      {
+                        "effect": "graph-map-action",
+                        "args": { "action": "depthChange", "depth": { "$event": true } }
+                      }
+                    ]
+                  },
+                  "openEditor": {
+                    "steps": [
+                      {
+                        "effect": "graph-map-action",
+                        "args": {
+                          "action": "openEditor",
+                          "id": { "derive": "graph-view", "select": "inspectorAddress" }
+                        }
+                      }
+                    ]
+                  },
+                  "pointAgent": {
+                    "steps": [
+                      {
+                        "effect": "graph-map-action",
+                        "args": {
+                          "action": "pointAgent",
+                          "address": { "derive": "graph-view", "select": "inspectorAddress" }
+                        }
+                      }
+                    ]
+                  },
+                  "copyAddress": {
+                    "steps": [
+                      {
+                        "effect": "graph-map-action",
+                        "args": {
+                          "action": "copyAddress",
+                          "address": { "derive": "graph-view", "select": "inspectorAddress" }
+                        }
                       }
                     ]
                   }

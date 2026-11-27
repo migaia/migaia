@@ -542,6 +542,8 @@ export class CatalogWorkspaceManager {
     }
     return {
       project: projectId,
+      tenant: slot.binding.tenant,
+      workspace: slot.binding.workspace,
       title: slot.title,
       readOnly: slot.readOnly,
       previewUrl: `${PREVIEW_PREFIX}/`,
@@ -633,6 +635,33 @@ export class CatalogWorkspaceManager {
 
     if (url.pathname === '/__part/presets' && request.method === 'GET') {
       return json({ presets: [] })
+    }
+
+    if (url.pathname === '/__part/integrations' && request.method === 'GET') {
+      const answer = await this.#catalog
+        .integrationsList(binding, sessionId, address)
+        .catch(() => undefined)
+      if (answer === undefined) {
+        return json({ items: [], derivedPackageJson: null, findings: [], upgradeOffers: [] })
+      }
+      return json(answer.body ?? {}, answer.response.status)
+    }
+
+    if (url.pathname === '/__part/integrations' && request.method === 'POST') {
+      if (slot.readOnly) {
+        return json({ ok: false, error: 'Read-only project (Demo tenant cannot be modified)' }, 403)
+      }
+      const payload = (await request.json().catch(() => ({}))) as Readonly<Record<string, unknown>>
+      const answer = await this.#catalog
+        .integrationsMutate(binding, payload, sessionId, address)
+        .catch(() => undefined)
+      if (answer === undefined) {
+        return json({ ok: false, error: 'Catalog integration request failed' }, 502)
+      }
+      if (answer.response.ok) {
+        await this.#rebuildSlot(slot)
+      }
+      return json(answer.body ?? {}, answer.response.status)
     }
 
     if (request.method === 'POST') {

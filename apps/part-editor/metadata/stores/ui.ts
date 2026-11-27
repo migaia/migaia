@@ -32,6 +32,10 @@ export type IUiState = {
   readonly themeMode: IStudioThemeMode
   readonly resolvedTheme: 'dark' | 'light'
   readonly graphHovered: string
+  readonly graphSearch: string
+  readonly graphKinds: readonly string[]
+  readonly graphDepth: number
+  readonly tabTransitionTick: number
   readonly agentTrail: readonly string[]
   readonly agentPulse: readonly string[]
   readonly agentFocus: readonly string[]
@@ -52,6 +56,10 @@ export const initial: IUiState = {
   themeMode: 'system',
   resolvedTheme: 'dark',
   graphHovered: '',
+  graphSearch: '',
+  graphKinds: [],
+  graphDepth: 1,
+  tabTransitionTick: 0,
   agentTrail: [],
   agentPulse: [],
   agentFocus: [],

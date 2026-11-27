@@ -426,9 +426,9 @@ describe('apps/part-editor real-Chromium acceptance', () => {
     await page.getByRole('tab', { name: /Graph|关系图/ }).click()
     const graphMap = page.getByTestId('editor-graph-map')
     await graphMap.waitFor({ state: 'visible', timeout: 10000 })
-    const rendererKind = await graphMap.getAttribute('data-graph-mode')
+    const rendererKind = await graphMap.getAttribute('data-graph3d-mode')
     expect(['webgl2', 'canvas2d']).toContain(rendererKind)
-    expect(Number(await graphMap.getAttribute('data-graph-nodes'))).toBeGreaterThan(0)
+    expect(Number(await graphMap.getAttribute('data-graph3d-total-nodes'))).toBeGreaterThan(0)
 
     await page.evaluate(() => {
       window.dispatchEvent(

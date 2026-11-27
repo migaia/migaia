@@ -653,8 +653,8 @@ describe('apps/part-editor real-Chromium comprehensive UI acceptance', () => {
     await page.getByRole('tab', { name: 'Graph' }).click()
     const graphMap = page.getByTestId('editor-graph-map')
     await graphMap.waitFor({ state: 'visible', timeout: 10000 })
-    expect(['webgl2', 'canvas2d']).toContain(await graphMap.getAttribute('data-graph-mode'))
-    expect(Number(await graphMap.getAttribute('data-graph-nodes'))).toBeGreaterThan(0)
+    expect(['webgl2', 'canvas2d']).toContain(await graphMap.getAttribute('data-graph3d-mode'))
+    expect(Number(await graphMap.getAttribute('data-graph3d-total-nodes'))).toBeGreaterThan(0)
 
     /** Hover trace/impact screenshots (dark & light). */
     const canvasBox = await graphMap.boundingBox()

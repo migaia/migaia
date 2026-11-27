@@ -115,6 +115,8 @@ export type IProjectsResponse = {
 /** Full state snapshot returned by `/__part/state`. */
 export type IState = {
   readonly project?: string
+  readonly tenant?: string
+  readonly workspace?: string
   readonly title?: string
   readonly readOnly?: boolean
   readonly previewUrl?: string
@@ -302,7 +304,12 @@ export type IColumnRowItem = {
 }
 
 /** One palette item. */
-export type IPaletteItem = { readonly id: string; readonly isCell: boolean; readonly badge: string }
+export type IPaletteItem = {
+  readonly id: string
+  readonly isCell: boolean
+  readonly badge: string
+  readonly materialUrl?: string
+}
 
 /** Store card view model. */
 export type IStoreCardItem = {

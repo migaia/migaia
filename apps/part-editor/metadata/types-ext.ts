@@ -4,8 +4,21 @@
  */
 import type { IPaletteItem } from './types.ts'
 
-/** Origin tier for palette part grouping. */
-export type IPaletteOrigin = 'project' | 'library' | 'plugin'
+/** Origin tier for 4-scope palette part grouping (project, workspace library, tenant library, platform). */
+export type IPaletteOrigin = 'project' | 'workspace-library' | 'tenant-library' | 'platform'
+
+/** One project integration item returned by `GET /__part/integrations`. */
+export type IProjectIntegrationItem = {
+  readonly id: string
+  readonly name: string
+  readonly category: string
+  readonly version: string
+  readonly status: 'approved' | 'deprecated' | 'blocked'
+  readonly packages: readonly { readonly name: string; readonly version: string }[]
+  readonly enabled: boolean
+  readonly referrers: readonly string[]
+  readonly lockedVersion?: string
+}
 
 /**
  * One source-grouped bucket inside a palette tier (`Project`, `Libraries (<source>)`, `Plugins

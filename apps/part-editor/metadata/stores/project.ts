@@ -4,6 +4,7 @@
  */
 import { defineStore } from '@migaia/part-host'
 import type { IProjectSummary, IState } from '../types.ts'
+import type { IProjectIntegrationItem } from '../types-ext.ts'
 
 /** Shape of the studio project store. */
 export type IProjectState = {
@@ -13,6 +14,9 @@ export type IProjectState = {
   readonly codeData: { readonly metadata?: unknown; readonly code: string }
   readonly storeMsg: string
   readonly newStoreId: string
+  readonly integrations: readonly IProjectIntegrationItem[]
+  readonly derivedPackageJson: Record<string, unknown> | null
+  readonly integrationsError: string
 }
 
 /** Initial state of the project store. */
@@ -22,7 +26,10 @@ export const initial: IProjectState = {
   state: undefined,
   codeData: { metadata: undefined, code: '' },
   storeMsg: '',
-  newStoreId: ''
+  newStoreId: '',
+  integrations: [],
+  derivedPackageJson: null,
+  integrationsError: ''
 }
 
 export default defineStore({

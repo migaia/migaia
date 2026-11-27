@@ -32,10 +32,15 @@ type IAgentMapPayload =
       } | null
     }
 
-/** Action payload dispatched by `graphics:graph-map` or `studio:agent-map-panel`. */
+/** Action payload dispatched by `graphics:graph-map-3d`, `shadcn:tianshu-graph-*`, or `studio:agent-map-panel`. */
 type IGraphMapAction =
   | { readonly action: 'select'; readonly id?: string }
   | { readonly action: 'hover'; readonly id?: string | null }
+  | { readonly action: 'searchChange'; readonly value?: string }
+  | { readonly action: 'toggleKind'; readonly kind?: string }
+  | { readonly action: 'depthChange'; readonly depth?: string | number }
+  | { readonly action: 'openEditor'; readonly id?: string }
+  | { readonly action: 'copyAddress'; readonly address?: string }
   | { readonly action: 'pointAgent'; readonly address?: string }
   | { readonly action: 'clearFocus' }
   | { readonly action: 'agentEvent'; readonly payload?: IAgentMapPayload }
@@ -66,6 +71,53 @@ export async function handleGraphMapAction(
     if (raw.action === 'hover') {
       const hoveredId = typeof raw.id === 'string' ? raw.id : ''
       ctx.stores.ui.update((u) => ({ ...u, graphHovered: hoveredId }))
+      return
+    }
+    if (raw.action === 'searchChange') {
+      const next = typeof raw.value === 'string' ? raw.value : ''
+      ctx.stores.ui.update((u) => ({ ...u, graphSearch: next }))
+      return
+    }
+    if (raw.action === 'toggleKind') {
+      const kind = typeof raw.kind === 'string' ? raw.kind : ''
+      if (!kind) return
+      ctx.stores.ui.update((u) => {
+        const current = (u.graphKinds as readonly string[] | undefined) ?? []
+        const exists = current.includes(kind)
+        return {
+          ...u,
+          graphKinds: exists ? current.filter((k) => k !== kind) : [...current, kind]
+        }
+      })
+      return
+    }
+    if (raw.action === 'depthChange') {
+      const parsed = Number(raw.depth)
+      if (parsed === 1 || parsed === 2 || parsed === 3) {
+        ctx.stores.ui.update((u) => ({ ...u, graphDepth: parsed }))
+      }
+      return
+    }
+    if (raw.action === 'openEditor') {
+      const targetKey = typeof raw.id === 'string' ? raw.id : ''
+      const parts = splitKey(targetKey)
+      if (parts?.kind === 'node') {
+        const slash = parts.id.indexOf('/')
+        const nodeId = slash >= 0 ? parts.id.slice(slash + 1) : parts.id
+        ctx.stores.draft.update((d) => ({ ...d, selected: nodeId }))
+      }
+      ctx.stores.ui.update((u) => ({
+        ...u,
+        tab: 'inspect',
+        tabTransitionTick: ((u.tabTransitionTick as number | undefined) ?? 0) + 1
+      }))
+      return
+    }
+    if (raw.action === 'copyAddress') {
+      const text = typeof raw.address === 'string' ? raw.address : ''
+      if (text && typeof navigator !== 'undefined' && navigator.clipboard) {
+        void navigator.clipboard.writeText(text).catch(() => undefined)
+      }
       return
     }
     if (raw.action === 'pointAgent') {

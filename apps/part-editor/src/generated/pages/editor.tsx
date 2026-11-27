@@ -32,6 +32,7 @@ import {
   run_open_source,
   run_save_store,
   useDerive_data_view,
+  run_integrations_action,
   useDerive_graph_view,
   run_graph_map_action,
   run_set_graph_query,
@@ -49,6 +50,7 @@ import { StudioSidebar as Part_studio_sidebar } from '../../../metadata/parts/si
 import { StudioCanvas as Part_studio_canvas } from '../../../metadata/parts/canvas/index.tsx'
 import { useCanvasOverlay as hookFn_canvas_overlay } from '../../../metadata/hooks/canvas-overlay.ts'
 import { ShadcnTabs as Part_shadcn_tabs } from '@migaia/part-plugin-shadcn/parts/tabs'
+import { GraphicsTransition as Part_graphics_transition } from '@migaia/part-plugin-graphics/parts/transition'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/parts/badge'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
@@ -72,7 +74,11 @@ import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/par
 import { StudioSourceRow as Part_studio_source_row } from '../../../metadata/parts/source-row/index.tsx'
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
 import { StudioDeriveRow as Part_studio_derive_row } from '../../../metadata/parts/derive-row/index.tsx'
-import { GraphicsGraphMap as Part_graphics_graph_map } from '@migaia/part-plugin-graphics/parts/graph-map'
+import { TianshuIntegrationCardPart as Part_shadcn_tianshu_integration_card } from '@migaia/part-plugin-shadcn/parts/tianshu-integration-card'
+import { TianshuGraphToolbarPart as Part_shadcn_tianshu_graph_toolbar } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-toolbar'
+import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plugin-graphics/parts/focus-glow'
+import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
+import { TianshuGraphInspectorPart as Part_shadcn_tianshu_graph_inspector } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-inspector'
 import { AgentMapPanel as Part_studio_agent_map_panel } from '../../../metadata/parts/agent-map-panel/index.tsx'
 import { StudioShell as Part_studio_shell } from '../../../metadata/parts/shell/index.tsx'
 import { setPageTitle } from '@migaia/part-plugin-dom'
@@ -90,6 +96,9 @@ const sel_ui_tab = (s: IState_ui) => s.tab
 const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
 const sel_project_storeMsg = (s: IState_project) => s.storeMsg
 const sel_project_newStoreId = (s: IState_project) => s.newStoreId
+const sel_ui_graphSearch = (s: IState_ui) => s.graphSearch
+const sel_ui_graphDepth = (s: IState_ui) => s.graphDepth
+const sel_ui_graphKinds = (s: IState_ui) => s.graphKinds
 
 /** Node "nav-presets-link" · part router:link · pages/editor.json */
 const Node_nav_presets_link = memo(function Node_nav_presets_link() {
@@ -277,10 +286,10 @@ const Node_palette_project_group = memo(function Node_palette_project_group() {
   )
 })
 
-/** Node "palette-library-group" · part studio:palette-group · pages/editor.json */
-const Node_palette_library_group = memo(function Node_palette_library_group() {
+/** Node "palette-workspace-library-group" · part studio:palette-group · pages/editor.json */
+const Node_palette_workspace_library_group = memo(function Node_palette_workspace_library_group() {
   const t = useT(i18n)
-  const groups = (useDerive_palette() as any)?.['libraryGroups']
+  const groups = (useDerive_palette() as any)?.['workspaceLibraryGroups']
   const onDragStart = useCallback(async (detail?: unknown) => {
     try {
       store_draft.setField('dragPart', detail)
@@ -297,8 +306,8 @@ const Node_palette_library_group = memo(function Node_palette_library_group() {
   }, [])
   return (
     <Part_studio_palette_group
-      testId={'palette-group-library'}
-      emptyLabel={t('studio:paletteLibraryEmpty')}
+      testId={'palette-group-workspace-library'}
+      emptyLabel={t('studio:paletteWorkspaceLibraryEmpty')}
       groups={groups}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
@@ -306,10 +315,10 @@ const Node_palette_library_group = memo(function Node_palette_library_group() {
   )
 })
 
-/** Node "palette-plugin-group" · part studio:palette-group · pages/editor.json */
-const Node_palette_plugin_group = memo(function Node_palette_plugin_group() {
+/** Node "palette-tenant-library-group" · part studio:palette-group · pages/editor.json */
+const Node_palette_tenant_library_group = memo(function Node_palette_tenant_library_group() {
   const t = useT(i18n)
-  const groups = (useDerive_palette() as any)?.['pluginGroups']
+  const groups = (useDerive_palette() as any)?.['tenantLibraryGroups']
   const onDragStart = useCallback(async (detail?: unknown) => {
     try {
       store_draft.setField('dragPart', detail)
@@ -326,7 +335,36 @@ const Node_palette_plugin_group = memo(function Node_palette_plugin_group() {
   }, [])
   return (
     <Part_studio_palette_group
-      testId={'palette-group-plugin'}
+      testId={'palette-group-tenant-library'}
+      emptyLabel={t('studio:paletteTenantLibraryEmpty')}
+      groups={groups}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+    />
+  )
+})
+
+/** Node "palette-platform-group" · part studio:palette-group · pages/editor.json */
+const Node_palette_platform_group = memo(function Node_palette_platform_group() {
+  const t = useT(i18n)
+  const groups = (useDerive_palette() as any)?.['platformGroups']
+  const onDragStart = useCallback(async (detail?: unknown) => {
+    try {
+      store_draft.setField('dragPart', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const onDragEnd = useCallback(async (_detail?: unknown) => {
+    try {
+      store_draft.setField('dragPart', null)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_studio_palette_group
+      testId={'palette-group-platform'}
       emptyLabel={t('studio:palettePluginEmpty')}
       groups={groups}
       onDragStart={onDragStart}
@@ -341,8 +379,9 @@ const Node_palette_section = memo(function Node_palette_section() {
   return (
     <Part_shadcn_section title={t('studio:paletteTitle')}>
       <Node_palette_project_group />
-      <Node_palette_library_group />
-      <Node_palette_plugin_group />
+      <Node_palette_workspace_library_group />
+      <Node_palette_tenant_library_group />
+      <Node_palette_platform_group />
     </Part_shadcn_section>
   )
 })
@@ -588,6 +627,21 @@ const Node_right_tabs = memo(function Node_right_tabs() {
     }
   }, [])
   return <Part_shadcn_tabs value={value} items={items} onChange={onChange} />
+})
+
+/** Node "panel-transition-fx" · part graphics:transition · pages/editor.json */
+const Node_panel_transition_fx = memo(function Node_panel_transition_fx() {
+  const trigger = useSelect(store_ui, sel_ui_tab)
+  return (
+    <Part_graphics_transition
+      mode={'dissolve'}
+      durationMs={160}
+      height={4}
+      testId={'editor-panel-transition'}
+      trigger={trigger}
+      className={'pointer-events-none h-1 w-full shrink-0'}
+    />
+  )
 })
 
 const ATTRS_readonly_notice = { 'data-testid': 'editor-readonly-hint' } as const
@@ -1795,6 +1849,112 @@ const Node_derives_section = memo(function Node_derives_section() {
   )
 })
 
+const ATTRS_integrations_error_text = { 'data-testid': 'editor-integrations-error' } as const
+/** Node "integrations-error-text" · part shadcn:text · pages/editor.json */
+const Node_integrations_error_text = memo(function Node_integrations_error_text() {
+  const text = (useDerive_data_view() as any)?.['integrationsError']
+  return (
+    <Part_shadcn_text
+      text={text}
+      attrs={ATTRS_integrations_error_text}
+      className={'text-xs text-destructive'}
+    />
+  )
+})
+
+/** Node "integration-card" · part shadcn:tianshu-integration-card · pages/editor.json */
+const Node_integration_card = memo(function Node_integration_card(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_toggle = useRef(0)
+  const onToggle = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_toggle.current
+      try {
+        await run_integrations_action({
+          id: (item as any)?.['id'],
+          enabled: (item as any)?.['enabled']
+        })
+        if (!mountedRef.current || genRef_toggle.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_toggle.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_tianshu_integration_card
+      name={(item as any)?.['name'] as any}
+      category={(item as any)?.['category'] as any}
+      version={(item as any)?.['version'] as any}
+      statusLabel={(item as any)?.['statusLabel'] as any}
+      statusTone={(item as any)?.['statusTone'] as any}
+      packages={(item as any)?.['packages'] as any}
+      usedByLabel={(item as any)?.['usedByLabel'] as any}
+      enabled={(item as any)?.['enabled'] as any}
+      toggleLabel={(item as any)?.['toggleLabel'] as any}
+      disabled={(item as any)?.['disabled'] as any}
+      disabledReason={(item as any)?.['disabledReason'] as any}
+      onToggle={onToggle}
+    />
+  )
+})
+
+/** Node "integrations-list" · part shadcn:stack · pages/editor.json */
+const Node_integrations_list = memo(function Node_integrations_list() {
+  const tplRows = (useDerive_data_view() as any)?.['integrations']
+  return (
+    <Part_shadcn_stack gap={'2'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_integration_card
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_derived_pkg_block = { 'data-testid': 'editor-derived-package-json' } as const
+/** Node "derived-pkg-block" · part studio:code-block · pages/editor.json */
+const Node_derived_pkg_block = memo(function Node_derived_pkg_block() {
+  const t = useT(i18n)
+  const code = (useDerive_data_view() as any)?.['derivedPackageJsonText']
+  return (
+    <Part_studio_code_block
+      title={t('studio:derivedPackageJson')}
+      code={code}
+      attrs={ATTRS_derived_pkg_block}
+    />
+  )
+})
+
+const ATTRS_integrations_section = { 'data-testid': 'editor-integrations-section' } as const
+/** Node "integrations-section" · part shadcn:section · pages/editor.json */
+const Node_integrations_section = memo(function Node_integrations_section() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_section title={t('studio:sectionIntegrations')} attrs={ATTRS_integrations_section}>
+      <Node_integrations_error_text />
+      <Node_integrations_list />
+      <Node_derived_pkg_block />
+    </Part_shadcn_section>
+  )
+})
+
 /** Node "data-panel" · part shadcn:stack · pages/editor.json */
 const Node_data_panel = memo(function Node_data_panel() {
   const cond_0 = useSelect(store_ui, sel_ui_tab)
@@ -1806,11 +1966,72 @@ const Node_data_panel = memo(function Node_data_panel() {
       <Node_stores_section />
       <Node_sources_section />
       <Node_derives_section />
+      <Node_integrations_section />
     </Part_shadcn_stack>
   )
 })
 
-/** Node "project-graph-map" · part graphics:graph-map · pages/editor.json */
+/** Node "graph-toolbar" · part shadcn:tianshu-graph-toolbar · pages/editor.json */
+const Node_graph_toolbar = memo(function Node_graph_toolbar() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const searchValue = useSelect(store_ui, sel_ui_graphSearch)
+  const kinds = (useDerive_graph_view() as any)?.['toolbarKinds']
+  const countLabel = (useDerive_graph_view() as any)?.['toolbarCountLabel']
+  const genRef_searchChange = useRef(0)
+  const onSearchChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_searchChange.current
+    try {
+      await run_graph_map_action({ action: 'searchChange', value: detail })
+      if (!mountedRef.current || genRef_searchChange.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_searchChange.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_toggleKind = useRef(0)
+  const onToggleKind = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_toggleKind.current
+    try {
+      await run_graph_map_action({ action: 'toggleKind', kind: detail })
+      if (!mountedRef.current || genRef_toggleKind.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_toggleKind.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_tianshu_graph_toolbar
+      searchPlaceholder={t('studio:graphSearchPlaceholder')}
+      searchAriaLabel={t('studio:graphSearchAria')}
+      searchValue={searchValue}
+      kinds={kinds}
+      countLabel={countLabel}
+      onSearchChange={onSearchChange}
+      onToggleKind={onToggleKind}
+    />
+  )
+})
+
+/** Node "graph-focus-glow" · part graphics:focus-glow · pages/editor.json */
+const Node_graph_focus_glow = memo(function Node_graph_focus_glow() {
+  return (
+    <Part_graphics_focus_glow
+      active={true}
+      height={6}
+      testId={'editor-graph-focus-glow'}
+      className={'pointer-events-none h-1.5 w-full shrink-0'}
+    />
+  )
+})
+
+/** Node "project-graph-map" · part graphics:graph-map-3d · pages/editor.json */
 const Node_project_graph_map = memo(function Node_project_graph_map() {
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -1821,11 +2042,11 @@ const Node_project_graph_map = memo(function Node_project_graph_map() {
   }, [])
   const graph = (useDerive_graph_view() as any)?.['mapGraph']
   const selection = (useDerive_graph_view() as any)?.['mapSelection']
-  const highlight = (useDerive_graph_view() as any)?.['mapHighlight']
-  const focus = (useDerive_graph_view() as any)?.['mapFocus']
-  const trail = (useDerive_graph_view() as any)?.['mapTrail']
-  const pulse = (useDerive_graph_view() as any)?.['mapPulse']
-  const theme = (useDerive_graph_view() as any)?.['mapTheme']
+  const localGraphDepth = useSelect(store_ui, sel_ui_graphDepth)
+  const searchQuery = useSelect(store_ui, sel_ui_graphSearch)
+  const kindFilters = useSelect(store_ui, sel_ui_graphKinds)
+  const agentTrail = (useDerive_graph_view() as any)?.['mapTrail']
+  const humanFocus = (useDerive_graph_view() as any)?.['mapFocus']
   const genRef_select = useRef(0)
   const onSelect = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_select.current
@@ -1837,6 +2058,17 @@ const Node_project_graph_map = memo(function Node_project_graph_map() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const genRef_open = useRef(0)
+  const onOpen = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_open.current
+    try {
+      await run_graph_map_action({ action: 'openEditor', id: (detail as any)?.['id'] })
+      if (!mountedRef.current || genRef_open.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_open.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   const onHover = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('graphHovered', (detail as any)?.['id'])
@@ -1845,20 +2077,135 @@ const Node_project_graph_map = memo(function Node_project_graph_map() {
     }
   }, [])
   return (
-    <Part_graphics_graph_map
-      layout={'radial'}
+    <Part_graphics_graph_map_3d
       width={280}
       height={220}
       testId={'editor-graph-map'}
       graph={graph}
       selection={selection}
-      highlight={highlight}
-      focus={focus}
-      trail={trail}
-      pulse={pulse}
-      theme={theme}
+      localGraphDepth={localGraphDepth}
+      searchQuery={searchQuery}
+      kindFilters={kindFilters}
+      agentTrail={agentTrail}
+      humanFocus={humanFocus}
       onSelect={onSelect}
+      onOpen={onOpen}
       onHover={onHover}
+    />
+  )
+})
+
+const ATTRS_graph_inspector = { 'data-testid': 'editor-graph-inspector' } as const
+/** Node "graph-inspector" · part shadcn:tianshu-graph-inspector · pages/editor.json */
+const Node_graph_inspector = memo(function Node_graph_inspector() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const kindLabel = (useDerive_graph_view() as any)?.['inspectorKind']
+  const title = (useDerive_graph_view() as any)?.['inspectorTitle']
+  const address = (useDerive_graph_view() as any)?.['inspectorAddress']
+  const location = (useDerive_graph_view() as any)?.['inspectorLocation']
+  const contractRows = (useDerive_graph_view() as any)?.['inspectorContractRows']
+  const incoming = (useDerive_graph_view() as any)?.['inspectorIncoming']
+  const outgoing = (useDerive_graph_view() as any)?.['inspectorOutgoing']
+  const usedBy = (useDerive_graph_view() as any)?.['inspectorUsedBy']
+  const depth = (useDerive_graph_view() as any)?.['depthStr']
+  const depthOptions = (useDerive_graph_view() as any)?.['depthOptions']
+  const genRef_selectNode = useRef(0)
+  const onSelectNode = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_selectNode.current
+    try {
+      await run_graph_map_action({ action: 'select', id: detail })
+      if (!mountedRef.current || genRef_selectNode.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_selectNode.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_depthChange = useRef(0)
+  const onDepthChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_depthChange.current
+    try {
+      await run_graph_map_action({ action: 'depthChange', depth: detail })
+      if (!mountedRef.current || genRef_depthChange.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_depthChange.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_openEditor = useRef(0)
+  const onOpenEditor = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_openEditor.current
+    try {
+      await run_graph_map_action({
+        action: 'openEditor',
+        id: { derive: 'graph-view', select: 'inspectorAddress' }
+      })
+      if (!mountedRef.current || genRef_openEditor.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_openEditor.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_pointAgent = useRef(0)
+  const onPointAgent = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_pointAgent.current
+    try {
+      await run_graph_map_action({
+        action: 'pointAgent',
+        address: { derive: 'graph-view', select: 'inspectorAddress' }
+      })
+      if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_copyAddress = useRef(0)
+  const onCopyAddress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_copyAddress.current
+    try {
+      await run_graph_map_action({
+        action: 'copyAddress',
+        address: { derive: 'graph-view', select: 'inspectorAddress' }
+      })
+      if (!mountedRef.current || genRef_copyAddress.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_copyAddress.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_tianshu_graph_inspector
+      copyLabel={t('studio:graphCopyAddress')}
+      contractLabel={t('studio:graphContract')}
+      incomingLabel={t('studio:graphIncoming')}
+      outgoingLabel={t('studio:graphOutgoing')}
+      usedByLabel={t('studio:graphUsedBy')}
+      depthLabel={t('studio:graphDepth')}
+      openEditorLabel={t('studio:graphOpenEditor')}
+      pointAgentLabel={t('studio:graphPointAgent')}
+      kindLabel={kindLabel}
+      title={title}
+      address={address}
+      location={location}
+      contractRows={contractRows}
+      incoming={incoming}
+      outgoing={outgoing}
+      usedBy={usedBy}
+      depth={depth}
+      depthOptions={depthOptions}
+      attrs={ATTRS_graph_inspector}
+      onSelectNode={onSelectNode}
+      onDepthChange={onDepthChange}
+      onOpenEditor={onOpenEditor}
+      onPointAgent={onPointAgent}
+      onCopyAddress={onCopyAddress}
     />
   )
 })
@@ -1972,7 +2319,10 @@ const Node_graph_panel = memo(function Node_graph_panel() {
   if (!(cond_0 === 'graph')) return null
   return (
     <Part_shadcn_stack attrs={ATTRS_graph_panel}>
+      <Node_graph_toolbar />
+      <Node_graph_focus_glow />
       <Node_project_graph_map />
+      <Node_graph_inspector />
       <Node_agent_map_panel />
       <Node_graph_target_select />
       <Node_graph_output />
@@ -1985,6 +2335,7 @@ const Node_right_rail = memo(function Node_right_rail() {
   return (
     <Part_studio_sidebar side={'right'}>
       <Node_right_tabs />
+      <Node_panel_transition_fx />
       <Node_inspect_panel />
       <Node_code_panel />
       <Node_data_panel />

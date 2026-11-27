@@ -48,6 +48,7 @@ import { patchNode as effect_patch_node } from '../../metadata/effects/patch-nod
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
 import { saveStore as effect_save_store } from '../../metadata/effects/save-store.ts'
+import { toggleProjectIntegration as effect_integrations_action } from '../../metadata/effects/integrations-action.ts'
 import { handleGraphMapAction as effect_graph_map_action } from '../../metadata/effects/graph-map-action.ts'
 import { setGraphQuery as effect_set_graph_query } from '../../metadata/effects/set-graph-query.ts'
 
@@ -92,9 +93,15 @@ const sel_draft_selected = (s: IState_draft) => s.selected
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_draft_selectedIds = (s: IState_draft) => s.selectedIds
 const sel_project_codeData = (s: IState_project) => s.codeData
+const sel_project_integrations = (s: IState_project) => s.integrations
+const sel_project_derivedPackageJson = (s: IState_project) => s.derivedPackageJson
+const sel_project_integrationsError = (s: IState_project) => s.integrationsError
 const sel_ui_queryKind = (s: IState_ui) => s.queryKind
 const sel_ui_queryId = (s: IState_ui) => s.queryId
 const sel_ui_graphHovered = (s: IState_ui) => s.graphHovered
+const sel_ui_graphSearch = (s: IState_ui) => s.graphSearch
+const sel_ui_graphKinds = (s: IState_ui) => s.graphKinds
+const sel_ui_graphDepth = (s: IState_ui) => s.graphDepth
 const sel_ui_agentTrail = (s: IState_ui) => s.agentTrail
 const sel_ui_agentPulse = (s: IState_ui) => s.agentPulse
 const sel_ui_agentFocus = (s: IState_ui) => s.agentFocus
@@ -246,12 +253,42 @@ export function useDerive_code_view(params?: Readonly<Record<string, unknown>>) 
 }
 export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) {
   const read_project_state = useSelect(store_project, sel_project_state)
+  const read_project_integrations = useSelect(store_project, sel_project_integrations)
+  const read_project_derivedPackageJson = useSelect(store_project, sel_project_derivedPackageJson)
+  const read_project_integrationsError = useSelect(store_project, sel_project_integrationsError)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
   return useMemo(
     () =>
       params === undefined
-        ? (compute_data_view as any)({ project: { state: read_project_state } })
-        : (compute_data_view as any)({ project: { state: read_project_state } }, params),
-    [read_project_state, params]
+        ? (compute_data_view as any)({
+            project: {
+              state: read_project_state,
+              integrations: read_project_integrations,
+              derivedPackageJson: read_project_derivedPackageJson,
+              integrationsError: read_project_integrationsError
+            },
+            ui: { locale: read_ui_locale }
+          })
+        : (compute_data_view as any)(
+            {
+              project: {
+                state: read_project_state,
+                integrations: read_project_integrations,
+                derivedPackageJson: read_project_derivedPackageJson,
+                integrationsError: read_project_integrationsError
+              },
+              ui: { locale: read_ui_locale }
+            },
+            params
+          ),
+    [
+      read_project_state,
+      read_project_integrations,
+      read_project_derivedPackageJson,
+      read_project_integrationsError,
+      read_ui_locale,
+      params
+    ]
   )
 }
 export function useDerive_graph_view(params?: Readonly<Record<string, unknown>>) {
@@ -261,6 +298,9 @@ export function useDerive_graph_view(params?: Readonly<Record<string, unknown>>)
   const read_ui_queryKind = useSelect(store_ui, sel_ui_queryKind)
   const read_ui_queryId = useSelect(store_ui, sel_ui_queryId)
   const read_ui_graphHovered = useSelect(store_ui, sel_ui_graphHovered)
+  const read_ui_graphSearch = useSelect(store_ui, sel_ui_graphSearch)
+  const read_ui_graphKinds = useSelect(store_ui, sel_ui_graphKinds)
+  const read_ui_graphDepth = useSelect(store_ui, sel_ui_graphDepth)
   const read_ui_agentTrail = useSelect(store_ui, sel_ui_agentTrail)
   const read_ui_agentPulse = useSelect(store_ui, sel_ui_agentPulse)
   const read_ui_agentFocus = useSelect(store_ui, sel_ui_agentFocus)
@@ -276,6 +316,9 @@ export function useDerive_graph_view(params?: Readonly<Record<string, unknown>>)
               queryKind: read_ui_queryKind,
               queryId: read_ui_queryId,
               graphHovered: read_ui_graphHovered,
+              graphSearch: read_ui_graphSearch,
+              graphKinds: read_ui_graphKinds,
+              graphDepth: read_ui_graphDepth,
               agentTrail: read_ui_agentTrail,
               agentPulse: read_ui_agentPulse,
               agentFocus: read_ui_agentFocus,
@@ -291,6 +334,9 @@ export function useDerive_graph_view(params?: Readonly<Record<string, unknown>>)
                 queryKind: read_ui_queryKind,
                 queryId: read_ui_queryId,
                 graphHovered: read_ui_graphHovered,
+                graphSearch: read_ui_graphSearch,
+                graphKinds: read_ui_graphKinds,
+                graphDepth: read_ui_graphDepth,
                 agentTrail: read_ui_agentTrail,
                 agentPulse: read_ui_agentPulse,
                 agentFocus: read_ui_agentFocus,
@@ -307,6 +353,9 @@ export function useDerive_graph_view(params?: Readonly<Record<string, unknown>>)
       read_ui_queryKind,
       read_ui_queryId,
       read_ui_graphHovered,
+      read_ui_graphSearch,
+      read_ui_graphKinds,
+      read_ui_graphDepth,
       read_ui_agentTrail,
       read_ui_agentPulse,
       read_ui_agentFocus,
@@ -572,6 +621,15 @@ export const run_save_store = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { project: store_project },
     resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_integrations_action = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_integrations_action({
+    detail: detail as never,
+    stores: { project: store_project },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })

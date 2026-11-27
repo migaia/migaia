@@ -35,6 +35,7 @@ function renderSourceGroup(
             id={item.id}
             isCell={item.isCell}
             badge={item.badge}
+            materialUrl={item.materialUrl}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
           />

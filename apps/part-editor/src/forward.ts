@@ -248,4 +248,36 @@ export class CatalogLink {
       })
     )
   }
+
+  /** Reads project integrations via `GET /t/:t/w/:w/p/:p/integrations`. */
+  async integrationsList(
+    scope: { readonly tenant: string; readonly workspace: string; readonly project: string },
+    session: string,
+    address: string
+  ): Promise<ICatalogAnswer> {
+    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/integrations`
+    return decode(
+      await fetch(`${this.#service}${path}`, {
+        method: 'GET',
+        headers: this.#userHeaders(session, address)
+      })
+    )
+  }
+
+  /** Mutates one project integration via `POST /t/:t/w/:w/p/:p/integrations`. */
+  async integrationsMutate(
+    scope: { readonly tenant: string; readonly workspace: string; readonly project: string },
+    payload: Readonly<Record<string, unknown>>,
+    session: string,
+    address: string
+  ): Promise<ICatalogAnswer> {
+    const path = `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/integrations`
+    return decode(
+      await fetch(`${this.#service}${path}`, {
+        method: 'POST',
+        headers: { ...this.#userHeaders(session, address), 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+    )
+  }
 }

@@ -11,7 +11,8 @@ export default definePart({
   props: {
     id: 'string',
     isCell: 'boolean',
-    badge: 'string'
+    badge: 'string',
+    materialUrl: 'string'
   },
   events: ['dragStart', 'dragEnd'],
   eventPayloads: { dragStart: 'studio-action', dragEnd: 'studio-action' }
@@ -23,6 +24,7 @@ export function StudioPaletteItem(
     readonly id?: string
     readonly isCell?: boolean
     readonly badge?: string
+    readonly materialUrl?: string
     readonly onDragStart?: (id: string) => void
     readonly onDragEnd?: () => void
   } & IRootProps
@@ -64,12 +66,27 @@ export function StudioPaletteItem(
       onDragEnd={() => props.onDragEnd?.()}
       className="flex cursor-grab items-center justify-between rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent active:cursor-grabbing"
     >
-      <span className="font-mono">{id}</span>
-      {props.badge ? (
-        <Badge variant="secondary" className="h-4 px-1 text-[10px]">
-          {props.badge}
-        </Badge>
-      ) : null}
+      <span className="truncate font-mono">{id}</span>
+      <span className="flex shrink-0 items-center gap-1">
+        {props.badge ? (
+          <Badge variant="secondary" className="h-4 px-1 text-[10px]">
+            {props.badge}
+          </Badge>
+        ) : null}
+        {props.materialUrl ? (
+          <a
+            href={props.materialUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-palette-material-link={id}
+            aria-label={id}
+            className="text-[10px] text-muted-foreground hover:text-foreground"
+            onClick={(e) => e.stopPropagation()}
+          >
+            ↗
+          </a>
+        ) : null}
+      </span>
     </div>
   )
 }
