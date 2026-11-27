@@ -134,15 +134,15 @@
 .dark,
 :root[data-theme='dark'],
 [data-theme='dark'] {
-  --bg: oklch(0.165 0.018 262);
-  --bg-rail: oklch(0.185 0.02 262);
-  --surface: oklch(0.205 0.02 262);
-  --surface-2: oklch(0.235 0.022 262);
-  --line: oklch(0.3 0.02 262);
-  --line-soft: oklch(0.26 0.018 262);
-  --text: oklch(0.95 0.008 85);
-  --text-2: oklch(0.76 0.012 262);
-  --text-3: oklch(0.6 0.014 262);
+  --bg: oklch(0.2 0.02 262);
+  --bg-rail: oklch(0.225 0.022 262);
+  --surface: oklch(0.25 0.022 262);
+  --surface-2: oklch(0.29 0.024 262);
+  --line: oklch(0.36 0.022 262);
+  --line-soft: oklch(0.31 0.02 262);
+  --text: oklch(0.98 0.005 85);
+  --text-2: oklch(0.89 0.008 255);
+  --text-3: oklch(0.78 0.01 255);
   --accent: oklch(0.83 0.12 85);
   --accent-ink: oklch(0.22 0.03 85);
   --accent-soft: oklch(0.83 0.12 85 / 0.14);
@@ -1087,25 +1087,38 @@
 }
 .ts-seg-ctl {
   display: inline-flex;
-  padding: 2px;
+  gap: 2px;
+  padding: 3px;
   border: 1px solid var(--line-soft);
-  border-radius: var(--r-ctl);
-  background: var(--surface);
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--text) 6%, transparent);
 }
 .ts-seg-ctl button {
   border: 0;
   background: transparent;
   height: 26px;
   padding: 0 var(--s3);
-  border-radius: 4px;
-  color: var(--text-2);
+  border-radius: 6px;
+  color: var(--text-3);
   font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    background var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out);
+}
+.ts-seg-ctl button:hover:not(.ts-on) {
+  color: var(--text);
 }
 .ts-seg-ctl button.ts-on {
-  background: var(--surface-2);
+  background: var(--surface);
   color: var(--text);
+  font-weight: 600;
+  box-shadow:
+    0 1px 3px oklch(0 0 0 / 0.16),
+    0 0 0 1px color-mix(in oklch, var(--text) 9%, transparent);
 }
 .ts-sync {
   display: inline-flex;
@@ -1628,7 +1641,13 @@
   gap: 2px;
 }
 .ts-menu-user {
-  width: 260px;
+  width: 288px;
+}
+.ts-menu-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 .ts-menu-sec {
   padding: var(--s2) var(--s3) var(--s1);

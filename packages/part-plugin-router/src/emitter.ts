@@ -293,7 +293,9 @@ export function emitRouterApp(
       }
     }
     if (meta.parent !== undefined) fields.push(`parent: ${JSON.stringify(meta.parent)}`)
-    if (meta.title !== undefined) fields.push(`title: ${JSON.stringify(meta.title)}`)
+    if (typeof meta.title === 'string' && project.config.document?.titleTemplate === undefined) {
+      fields.push(`title: ${JSON.stringify(meta.title)}`)
+    }
     appendRouteExtraFields(project, imports, appFile, meta, fields)
     routeEntries.push(`  { ${fields.join(', ')} },`)
   }

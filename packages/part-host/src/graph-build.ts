@@ -249,6 +249,7 @@ function walkNode(
   edges: IEdge[],
   problems: string[]
 ): void {
+  if (node.slot !== undefined) return
   /** Graph key of this page node. */
   const key = nodeKey(page.id, node.id)
   /** Human-readable diagnostic location. */
@@ -294,13 +295,40 @@ function walkNode(
   }
   if (node.fragment !== undefined) {
     edges.push({ from: key, to: `fragment:${node.fragment}`, type: 'uses-fragment' })
-    for (const slotName of Object.keys(node.slots ?? {})) {
+    for (const [slotName, slotOverride] of Object.entries(node.slots ?? {})) {
       edges.push({
         from: key,
         to: `slot:${node.fragment}#${slotName}`,
         type: 'fills-slot',
         label: slotName
       })
+      if (
+        slotOverride !== null &&
+        typeof slotOverride === 'object' &&
+        'id' in slotOverride &&
+        typeof slotOverride.id === 'string' &&
+        slotOverride.id.length > 0
+      ) {
+        edges.push({
+          from: key,
+          to: nodeKey(page.id, slotOverride.id),
+          type: 'contains',
+          label: slotName
+        })
+        walkNode(
+          project,
+          page,
+          slotOverride as IPageNode,
+          `${pointer}/slots/${slotName}`,
+          inScope,
+          inTemplate,
+          errorOwners,
+          resourceTagOwners,
+          nodes,
+          edges,
+          problems
+        )
+      }
     }
   }
   for (const h of node.hooks ?? []) {
@@ -695,7 +723,10 @@ export function buildGraph(project: IProject): IGraph {
     }
   }
 
-  /** Emit fragment and declared slot nodes from `project.fragments`. */
+  /** Empty context scope set reused for top-level page, fragment, and layout roots. */
+  const emptyScope: ReadonlySet<string> = new Set()
+
+  /** Emit fragment, declared slot nodes, and internal metadata trees from `project.fragments`. */
   for (const frag of project.fragments?.values() ?? []) {
     const fragKey = `fragment:${frag.id}`
     nodes.push({
@@ -718,10 +749,79 @@ export function buildGraph(project: IProject): IGraph {
       })
       edges.push({ from: fragKey, to: slotKey, type: 'contains', label: slotName })
     }
+    if (frag.definition.root !== undefined) {
+      const fragRoot = frag.definition.root as unknown as IPageNode
+      const fragPageId = `fragment:${frag.id}`
+      const syntheticPage: IPage = {
+        id: fragPageId,
+        path: frag.path,
+        repoPath: frag.path,
+        root: fragRoot
+      }
+      edges.push({ from: fragKey, to: nodeKey(fragPageId, fragRoot.id), type: 'contains' })
+      walkNode(
+        project,
+        syntheticPage,
+        fragRoot,
+        '/root',
+        emptyScope,
+        frag.definition.maxDepth !== undefined,
+        errorOwners,
+        resourceTagOwners,
+        nodes,
+        edges,
+        problems
+      )
+    }
   }
 
-  /** Empty context scope set reused for top-level page roots. */
-  const emptyScope: ReadonlySet<string> = new Set()
+  /** Emit declared slot nodes and walk internal metadata trees of `defineLayout({ root })` units. */
+  for (const unit of project.units.values()) {
+    if (unit.config.kind !== 'layout') continue
+    const layoutKey = unitKey('layout', unit.id)
+    const slotNames = Array.isArray(unit.config.slots)
+      ? unit.config.slots
+      : unit.config.slots !== undefined
+        ? Object.keys(unit.config.slots)
+        : []
+    for (const slotName of slotNames) {
+      const slotKey = `slot:${layoutKey}#${slotName}`
+      nodes.push({
+        key: slotKey,
+        kind: 'slot',
+        id: `${unit.id}#${slotName}`,
+        path: unit.path,
+        loc: { file: unit.path, line: 1, pointer: `/slots/${slotName}` },
+        origin: unit.origin
+      })
+      edges.push({ from: layoutKey, to: slotKey, type: 'contains', label: slotName })
+    }
+    if (unit.config.root !== undefined) {
+      const layoutRoot = unit.config.root as unknown as IPageNode
+      const layoutPageId = `layout:${unit.id}`
+      const syntheticPage: IPage = {
+        id: layoutPageId,
+        path: unit.path,
+        repoPath: unit.path,
+        root: layoutRoot
+      }
+      edges.push({ from: layoutKey, to: nodeKey(layoutPageId, layoutRoot.id), type: 'contains' })
+      walkNode(
+        project,
+        syntheticPage,
+        layoutRoot,
+        '/root',
+        emptyScope,
+        false,
+        errorOwners,
+        resourceTagOwners,
+        nodes,
+        edges,
+        problems
+      )
+    }
+  }
+
   for (const page of project.pages) {
     const pageLoc: ILocation = {
       file: page.repoPath ?? page.path,
@@ -730,6 +830,45 @@ export function buildGraph(project: IProject): IGraph {
     }
     nodes.push({ key: `page:${page.id}`, kind: 'page', id: page.id, path: page.path, loc: pageLoc })
     edges.push({ from: `page:${page.id}`, to: nodeKey(page.id, page.root.id), type: 'contains' })
+    if (page.layout !== undefined) {
+      addRef(
+        project,
+        edges,
+        problems,
+        page.path,
+        `page:${page.id}`,
+        'layout',
+        page.layout,
+        'uses-layout'
+      )
+    }
+    if (page.layoutSlots !== undefined) {
+      for (const [slotName, override] of Object.entries(page.layoutSlots)) {
+        if (page.layout !== undefined) {
+          edges.push({
+            from: `page:${page.id}`,
+            to: `slot:${unitKey('layout', page.layout)}#${slotName}`,
+            type: 'fills-slot',
+            label: slotName
+          })
+        }
+        if ('id' in override && typeof override.id === 'string' && override.id.length > 0) {
+          walkNode(
+            project,
+            page,
+            override,
+            `/layoutSlots/${slotName}`,
+            emptyScope,
+            false,
+            errorOwners,
+            resourceTagOwners,
+            nodes,
+            edges,
+            problems
+          )
+        }
+      }
+    }
     if (page.onMount !== undefined)
       addRef(
         project,

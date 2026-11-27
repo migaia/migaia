@@ -21,6 +21,17 @@ export {
   type ILastDownloadRecord
 } from './download.ts'
 export {
+  applyDocumentHead,
+  type IRuntimeAttrValue,
+  type IRuntimeDocumentSpec,
+  type IRuntimeHtmlSpec,
+  type IRuntimeLinkSpec,
+  type IRuntimeMetaSpec,
+  type IRuntimeScriptSpec,
+  type IRuntimeTagAttrs,
+  type IRuntimeTitleSpec
+} from './document-head.ts'
+export {
   attachLeavePrompt,
   copyClipboard,
   EnvRuntime,

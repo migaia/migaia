@@ -20,6 +20,7 @@ import {
   isItemRef,
   resolveHookUnit,
   resolvePartId,
+  unitKey,
   type IPage,
   type IPageNode,
   type IProject
@@ -257,6 +258,61 @@ function checkPageNode(
     checkPageNode(project, page, child, childInTemplate, findings)
 }
 
+/**
+ * Checks `page.layout` reference, dual-mode layout config (`component` or `root`), and
+ * `layoutSlots`.
+ */
+function checkPageLayout(project: IProject, page: IPage, findings: IFinding[]): void {
+  if (page.layout === undefined) return
+  /** Resolved layout unit declared by `page.layout`. */
+  const layoutUnit = project.units.get(unitKey('layout', page.layout))
+  if (layoutUnit === undefined || layoutUnit.config.kind !== 'layout') {
+    findings.push({
+      level: 'error',
+      path: page.path,
+      code: HostErrorCode.UNIT_NOT_FOUND,
+      message: `[${HostErrorCode.UNIT_NOT_FOUND}] page "${page.id}": ${hostErrorText.unitNotFound('layout', page.layout)}`
+    })
+    return
+  }
+  const cfg = layoutUnit.config
+  if (cfg.component === undefined && cfg.root === undefined) {
+    findings.push({
+      level: 'error',
+      path: layoutUnit.path,
+      message: `layout "${layoutUnit.id}" must declare either "component" or metadata "root"`
+    })
+  }
+  if (cfg.component !== undefined && !layoutUnit.exports.has(cfg.component)) {
+    findings.push({
+      level: 'error',
+      path: layoutUnit.path,
+      message: `layout "${layoutUnit.id}" references missing export "${cfg.component}"`
+    })
+  }
+  if (page.layoutSlots !== undefined) {
+    /** Declared slot name set when the layout restricts slot names. */
+    const declaredSlots = Array.isArray(cfg.slots)
+      ? new Set(cfg.slots)
+      : cfg.slots !== undefined
+        ? new Set(Object.keys(cfg.slots))
+        : undefined
+    for (const [slotName, override] of Object.entries(page.layoutSlots)) {
+      if (declaredSlots !== undefined && !declaredSlots.has(slotName)) {
+        findings.push({
+          level: 'error',
+          path: page.path,
+          code: HostErrorCode.UNKNOWN_SLOT,
+          message: `[${HostErrorCode.UNKNOWN_SLOT}] page "${page.id}": ${hostErrorText.unknownSlot(layoutUnit.id, slotName)}`
+        })
+      }
+      if ('id' in override && typeof override.id === 'string' && override.id.length > 0) {
+        checkPageNode(project, page, override, false, findings)
+      }
+    }
+  }
+}
+
 /** Checks every unit, project plugin config (`http`/`router`), and page of the project. */
 export function checkProject(project: IProject, options?: ICheckProjectOptions): IFinding[] {
   /** Collected error and warning findings. */
@@ -289,6 +345,7 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
   const errorIndex = buildErrorCodeIndex(project, findings)
   for (const unit of project.units.values()) checkUnit(project, unit, findings, errorIndex)
   for (const page of project.pages) {
+    checkPageLayout(project, page, findings)
     checkPageRouterExtras(project, page, findings)
     checkPageNode(project, page, page.root, false, findings)
     checkPageChainErrors(page, page.root, errorIndex, findings)

@@ -2,7 +2,7 @@
  * Shared flex layout container part (`shadcn:stack`) for rows, columns, toolbars, and grouped
  * lists.
  */
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import type { IShadcnPartInput } from '../../helpers.ts'
 
@@ -24,6 +24,10 @@ type IShadcnStackProps = {
   readonly wrap?: boolean
   readonly padding?: string | number
   readonly testId?: string
+  readonly onPointerMove?: (detail: {
+    readonly pointerX: number
+    readonly pointerY: number
+  }) => void
   readonly children?: ReactNode
 } & IRootProps
 
@@ -103,7 +107,7 @@ export default definePart({
     className: 'string',
     testId: 'string'
   },
-  events: [],
+  events: ['pointerMove'],
   editor: {
     category: 'layout',
     label: 'Stack',
@@ -138,11 +142,26 @@ export function ShadcnStack(props: IShadcnStackProps) {
   /** Optional explicit `data-testid` override when `testId` prop is supplied. */
   const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
 
+  /** Optional pointer tracking handler emitting normalized `[-1, 1]` coordinates. */
+  const handlePointerMove =
+    props.onPointerMove !== undefined
+      ? (ev: PointerEvent<HTMLDivElement>) => {
+          const rect = ev.currentTarget.getBoundingClientRect()
+          const w = Math.max(1, rect.width)
+          const h = Math.max(1, rect.height)
+          props.onPointerMove?.({
+            pointerX: ((ev.clientX - rect.left) / w) * 2 - 1,
+            pointerY: ((ev.clientY - rect.top) / h) * 2 - 1
+          })
+        }
+      : undefined
+
   return (
     <div
       {...(props.attrs as object)}
       {...testAttr}
       style={mergedStyle}
+      onPointerMove={handlePointerMove}
       className={`flex min-w-0 ${dirClass} ${alignClass} ${justifyClass} ${gapClass} ${paddingClass} ${wrapClass} ${props.className ?? ''}`}
     >
       {props.children}

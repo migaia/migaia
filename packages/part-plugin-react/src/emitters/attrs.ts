@@ -28,11 +28,15 @@ export const attrsLayerEmitter: ILayerEmitter = {
   name: 'attrs',
   emit(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode, part: IUnit): void {
     /**
-     * Merged attribute map: behavior-derived attrs first, then explicit `node.aria` and
-     * `node.data`.
+     * Merged attribute map: behavior-derived attrs first, then explicit `node.attrs`,
+     * `node.tabIndex`, `node.aria`, and `node.data`.
      */
     const mergedAttrs = new Map<string, unknown>(state.extraAttrs)
-    for (const [k, v] of Object.entries(node.aria ?? {})) mergedAttrs.set(`aria-${k}`, v)
+    for (const [k, v] of Object.entries(node.attrs ?? {})) mergedAttrs.set(k, v)
+    if (node.tabIndex !== undefined) mergedAttrs.set('tabIndex', node.tabIndex)
+    for (const [k, v] of Object.entries(node.aria ?? {})) {
+      mergedAttrs.set(k === 'role' ? 'role' : `aria-${k}`, v)
+    }
     for (const [k, v] of Object.entries(node.data ?? {})) mergedAttrs.set(`data-${k}`, v)
     const attrPairs: [string, unknown][] = [...mergedAttrs.entries()]
     if (attrPairs.length > 0) {

@@ -66,10 +66,10 @@ export function normalizeSlotOverride(
 }
 
 /**
- * Rewrites node ids under a fragment tree with a host prefix and substitutes `{ slot: '<name>' }`
- * nodes.
+ * Rewrites node ids under a fragment or layout tree with a host prefix and substitutes `{ slot:
+ * '<name>' }` nodes.
  */
-function instantiateFragmentNode(
+export function instantiateFragmentNode(
   project: IProject,
   node: IPageNode,
   prefix: string,
@@ -164,7 +164,17 @@ function expandFragmentUsage(
     ...(host.bind === undefined ? {} : { bind: { ...rootExpanded.bind, ...host.bind } }),
     ...(host.on === undefined ? {} : { on: { ...rootExpanded.on, ...host.on } }),
     ...(host.when === undefined ? {} : { when: host.when }),
-    ...(host.className === undefined ? {} : { className: host.className }),
+    ...(host.className === undefined
+      ? {}
+      : {
+          className:
+            rootExpanded.className !== undefined && rootExpanded.className !== host.className
+              ? `${rootExpanded.className} ${host.className}`
+              : host.className
+        }),
+    ...(host.style === undefined ? {} : { style: { ...rootExpanded.style, ...host.style } }),
+    ...(host.tabIndex === undefined ? {} : { tabIndex: host.tabIndex }),
+    ...(host.attrs === undefined ? {} : { attrs: { ...rootExpanded.attrs, ...host.attrs } }),
     ...(host.data === undefined ? {} : { data: { ...rootExpanded.data, ...host.data } }),
     ...(host.aria === undefined ? {} : { aria: { ...rootExpanded.aria, ...host.aria } })
   }

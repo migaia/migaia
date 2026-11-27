@@ -1,8 +1,28 @@
-import { useEffect, type ReactElement } from 'react'
+import { useEffect, useRef, type ReactElement, type RefObject } from 'react'
 import { cn } from '../lib/utils.ts'
 import { TianshuSegmentedControl } from './segmented-control.tsx'
 import { subscribeMenuEscape } from './tenant-menu.tsx'
 import type { ITianshuSegmentOption } from './types.ts'
+
+/**
+ * Subscribes to `pointerdown` outside `menuRef` (ignoring the avatar trigger button) to close the
+ * menu.
+ */
+function subscribeMenuOutsideClick(
+  menuRef: RefObject<HTMLDivElement | null>,
+  onClose: () => void
+): () => void {
+  if (typeof document === 'undefined') return () => {}
+  const onPointerDown = (ev: PointerEvent): void => {
+    const target = ev.target as Element | null
+    if (target === null) return
+    if (menuRef.current !== null && menuRef.current.contains(target)) return
+    if (target.closest('[data-testid="user-menu-trigger"]') !== null) return
+    onClose()
+  }
+  document.addEventListener('pointerdown', onPointerDown, true)
+  return () => document.removeEventListener('pointerdown', onPointerDown, true)
+}
 
 /** Props for `TianshuAvatarMenu`. */
 export type ITianshuAvatarMenuProps = {
@@ -29,26 +49,35 @@ export type ITianshuAvatarMenuProps = {
 
 /** Normative user-level avatar menu opened from the top-right header avatar. */
 export function TianshuAvatarMenu(props: ITianshuAvatarMenuProps): ReactElement | null {
+  /** Root element reference used to detect outside-click dismissal. */
+  const menuRef = useRef<HTMLDivElement | null>(null)
+
   useEffect(() => {
     if (!props.open || props.onClose === undefined) return
-    return subscribeMenuEscape(props.onClose)
+    const offEscape = subscribeMenuEscape(props.onClose)
+    const offOutside = subscribeMenuOutsideClick(menuRef, props.onClose)
+    return () => {
+      offEscape()
+      offOutside()
+    }
   }, [props.open, props.onClose])
 
   if (!props.open) return null
 
   return (
     <div
+      ref={menuRef}
       className={cn('ts-menu ts-menu-user', props.className)}
       role="menu"
       aria-label={props.ariaLabel ?? props.userName}
     >
       <div className="ts-menu-row">
-        <span className="grid min-w-0">
+        <div className="ts-menu-user-info">
           <b className="truncate text-[var(--text)]">{props.userName}</b>
           {props.userEmail !== undefined ? (
             <span className="ts-faint truncate text-[12px]">{props.userEmail}</span>
           ) : null}
-        </span>
+        </div>
       </div>
       <div className="ts-menu-sep" role="separator" />
       <div className="ts-menu-row">

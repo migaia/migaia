@@ -265,8 +265,10 @@ export type IPageRouteMeta = {
   readonly parent?: string
   /** Optional redirect destination path. */
   readonly redirect?: string
-  /** Optional document title applied while this page is active. */
-  readonly title?: string
+  /** Optional document title (literal or i18n `$t` ref) applied while this page is active. */
+  readonly title?:
+    | string
+    | { readonly $t: string; readonly args?: Readonly<Record<string, unknown>> }
   /** Explicit lazy-loading override (`true` forces `React.lazy`, `false` forces eager import). */
   readonly lazy?: boolean
   /** Optional route data loader in `<resourceId>.<op>` format. */

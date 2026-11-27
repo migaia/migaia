@@ -48,6 +48,10 @@ export type {
   IGraphicsGraphMap3dProps
 } from './parts/graph-map-3d/types.ts'
 export { GraphicsNoiseField, type IGraphicsNoiseFieldProps } from './parts/noise-field/index.tsx'
+export {
+  GraphicsOrbitalField,
+  type IGraphicsOrbitalFieldProps
+} from './parts/orbital-field/index.tsx'
 export { GraphicsPivotGlow, type IGraphicsPivotGlowProps } from './parts/pivot-glow/index.tsx'
 export { GraphicsPulse, type IGraphicsPulseProps } from './parts/pulse/index.tsx'
 export { GraphicsRadialMap, type IGraphicsRadialMapProps } from './parts/radial-map/index.tsx'

@@ -1,0 +1,97 @@
+/** 3D volumetric orbital astrolabe & luminous comet-trail backdrop (`graphics:orbital-field`). */
+import { useEffect, useRef } from 'react'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { OrbitalFieldController, type IOrbitalFieldOptions } from './controller.ts'
+
+/** Props accepted by `GraphicsOrbitalField`. */
+export type IGraphicsOrbitalFieldProps = IOrbitalFieldOptions & {
+  readonly width?: number
+  readonly height?: number
+  readonly testId?: string
+} & IRootProps
+
+export default definePart({
+  library: 'graphics',
+  component: 'GraphicsOrbitalField',
+  props: {
+    starCount: 'number',
+    orbitCount: 'number',
+    speed: 'number',
+    parallax: 'number',
+    focusOffsetX: 'number',
+    focusOffsetY: 'number',
+    pointerX: 'number',
+    pointerY: 'number',
+    width: 'number',
+    height: 'number',
+    animate: 'boolean',
+    testId: 'string'
+  },
+  description:
+    'Immersive 3D inclined celestial orbits, volumetric nebula glow, twinkling stars, and luminous comet trails.'
+})
+
+/** Immersive 3D orbital astrolabe backdrop bound to theme tokens. */
+export function GraphicsOrbitalField(props: IGraphicsOrbitalFieldProps) {
+  /** Mounted canvas reference. */
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  /** Active controller reference for option updates. */
+  const controllerRef = useRef<OrbitalFieldController | null>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (canvas === null) return
+    const controller = new OrbitalFieldController(canvas, {
+      starCount: props.starCount,
+      orbitCount: props.orbitCount,
+      speed: props.speed,
+      parallax: props.parallax,
+      focusOffsetX: props.focusOffsetX,
+      focusOffsetY: props.focusOffsetY,
+      animate: props.animate
+    })
+    controllerRef.current = controller
+    return () => {
+      controller.dispose()
+      controllerRef.current = null
+    }
+  }, [props.starCount, props.orbitCount])
+
+  useEffect(() => {
+    controllerRef.current?.updateOptions({
+      speed: props.speed,
+      parallax: props.parallax,
+      focusOffsetX: props.focusOffsetX,
+      focusOffsetY: props.focusOffsetY,
+      pointerX: props.pointerX,
+      pointerY: props.pointerY,
+      animate: props.animate
+    })
+  }, [
+    props.speed,
+    props.parallax,
+    props.focusOffsetX,
+    props.focusOffsetY,
+    props.pointerX,
+    props.pointerY,
+    props.animate
+  ])
+
+  /** Resolved CSS dimensions filling container when explicit pixels are omitted. */
+  const style = {
+    display: 'block',
+    width: props.width !== undefined ? `${props.width}px` : '100%',
+    height: props.height !== undefined ? `${props.height}px` : '100%',
+    ...props.style
+  }
+
+  return (
+    <canvas
+      ref={canvasRef}
+      data-testid={props.testId}
+      className={props.className}
+      style={style}
+      {...(props.attrs as Record<string, unknown> | undefined)}
+    />
+  )
+}

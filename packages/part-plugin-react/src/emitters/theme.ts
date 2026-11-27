@@ -15,7 +15,16 @@ function formatCssVars(vars: Readonly<Record<string, string>>): string {
   return lines.join('\n')
 }
 
-/** Emits combined CSS custom property rules for all `theme` units in `project`, or `undefined`. */
+/** Formats one CSS declaration map into indented property lines. */
+function formatCssProps(props: Readonly<Record<string, string>>): string {
+  const lines: string[] = []
+  for (const [key, value] of Object.entries(props)) {
+    lines.push(`  ${key}: ${value};`)
+  }
+  return lines.join('\n')
+}
+
+/** Emits combined CSS custom property and metadata class rules for all `theme` units in `project`. */
 export function emitThemesCss(project: IProject): string | undefined {
   const blocks: string[] = []
   for (const unit of project.units.values()) {
@@ -38,6 +47,13 @@ export function emitThemesCss(project: IProject): string | undefined {
       blocks.push(
         `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n${formatCssVars(cfg.tokens.dark)}\n  }\n}`
       )
+    }
+    if (cfg.classes !== undefined) {
+      for (const [selector, props] of Object.entries(cfg.classes)) {
+        if (Object.keys(props).length === 0) continue
+        const fullSelector = selector.startsWith('.') ? selector : `.${selector}`
+        blocks.push(`${fullSelector} {\n${formatCssProps(props)}\n}`)
+      }
     }
   }
   if (blocks.length === 0) return undefined

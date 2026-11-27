@@ -11,7 +11,6 @@ import {
   Imports,
   notePageStore,
   requirePart,
-  RUNTIME_BROWSER,
   RUNTIME_FRAGMENT_DEPTH,
   RUNTIME_REACT,
   scopedStoresOfEffect,
@@ -23,6 +22,7 @@ import {
   type IPageEmitCtx
 } from '../layer-emitter.ts'
 import { bindingExpr } from './bindings.ts'
+import { emitPageDocumentEffect } from './document.ts'
 import {
   DEFAULT_FRAGMENT_MAX_DEPTH,
   emitRecursiveFragmentWrapper,
@@ -31,6 +31,7 @@ import {
   type IRecursiveRefs,
   resolveFragmentUnit
 } from './fragments.ts'
+import { emitComponentLayoutWrapper, resolvePageLayout } from './layouts.ts'
 import { emitNodeChildren } from './template.ts'
 
 /** Runtime module providing `FragmentDepthContext` to recursive fragment levels. */
@@ -209,9 +210,33 @@ export function emitPage(
    * wrappers.
    */
   const recursiveRefs: IRecursiveRefs = new Map()
-  /** Expanded page root with all non-recursive fragments and named slots resolved in place. */
-  const expandedRoot = expandPageTree(project, page.root, new Set(), recursiveRefs)
-  emitNode(ctx, expandedRoot, emitters, components, false, false)
+  /** Resolved page layout (none, metadata-tree expansion, or component wrapper). */
+  const layoutRes = resolvePageLayout(project, page, recursiveRefs)
+  /** Effective root node emitted for the page tree. */
+  const effectiveRoot =
+    layoutRes.kind === 'component'
+      ? expandPageTree(project, page.root, new Set(), recursiveRefs)
+      : expandPageTree(project, layoutRes.root, new Set(), recursiveRefs)
+  emitNode(ctx, effectiveRoot, emitters, components, false, false)
+
+  /** Optional component-mode layout wrapper identifier rendered at the page root. */
+  let layoutWrapperName: string | undefined
+  if (layoutRes.kind === 'component') {
+    const expandedSlots: Record<string, IPageNode> = {}
+    for (const [slotName, slotNode] of Object.entries(layoutRes.slotNodes)) {
+      const expandedSlot = expandPageTree(project, slotNode, new Set(), recursiveRefs)
+      expandedSlots[slotName] = expandedSlot
+      emitNode(ctx, expandedSlot, emitters, components, false, false)
+    }
+    layoutWrapperName = emitComponentLayoutWrapper(
+      ctx,
+      page,
+      layoutRes.unit,
+      layoutRes.config,
+      expandedSlots,
+      components
+    )
+  }
   for (const [fragId, hostSlots] of recursiveRefs) {
     const frag = resolveFragmentUnit(project, fragId)
     if (frag === undefined) continue
@@ -244,11 +269,7 @@ export function emitPage(
     pageLines.push(`  const pageStore_${sid} = useStoreInstance(createStore_${sid})`)
   }
 
-  if (page.title !== undefined) {
-    ctx.imports.add('react', 'useEffect')
-    ctx.imports.add(spec(file, RUNTIME_BROWSER), 'setPageTitle')
-    pageLines.push(`  useEffect(() => { setPageTitle(${JSON.stringify(page.title)}) }, [])`)
-  }
+  emitPageDocumentEffect(ctx, page, pageLines)
 
   if (mount !== undefined) {
     ctx.imports.add('react', 'useEffect')
@@ -264,7 +285,10 @@ export function emitPage(
     }
   }
 
-  let rootJsx = `<Node_${ident(page.root.id)} />`
+  let rootJsx =
+    layoutWrapperName !== undefined
+      ? `<${layoutWrapperName} />`
+      : `<Node_${ident(effectiveRoot.id)} />`
   for (let i = pageStoreIds.length - 1; i >= 0; i -= 1) {
     const sid = ident(pageStoreIds[i])
     rootJsx = `<StoreContext_${sid}.Provider value={pageStore_${sid}}>${rootJsx}</StoreContext_${sid}.Provider>`

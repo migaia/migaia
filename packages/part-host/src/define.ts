@@ -270,15 +270,115 @@ export type ILayoutSlotSpec = {
   readonly description?: string
 }
 
-/** Layout config: reusable page layout shell unit (`layouts/<id>.tsx` or `layouts/<id>/index.tsx`). */
+/** Literal string or i18n `$t` reference usable inside document/head metadata. */
+export type IDocumentText =
+  | string
+  | { readonly $t: string; readonly args?: Readonly<Record<string, unknown>> }
+
+/**
+ * Attribute value allowed on document/head tags (`html`, `head`, `title`, `meta`, `link`,
+ * `script`).
+ */
+export type IDocumentAttrValue = IDocumentText | number | boolean
+
+/** Shared `attrs`, `data` (dataset), and `aria` fields supported on every document/head tag. */
+export type IDocumentTagAttrs = {
+  /** Arbitrary HTML attributes (`lang`, `dir`, `rel`, `href`, `src`, `nonce`, etc.). */
+  readonly attrs?: Readonly<Record<string, IDocumentAttrValue>>
+  /** `data-*` dataset attributes (literal or `$t`). */
+  readonly data?: Readonly<Record<string, IDocumentAttrValue>>
+  /** ARIA attributes (`role` -> `role`, other keys -> `aria-*`; literal or `$t`). */
+  readonly aria?: Readonly<Record<string, IDocumentAttrValue>>
+}
+
+/** `<html>` element metadata specification. */
+export type IDocumentHtmlSpec = IDocumentTagAttrs & {
+  readonly lang?: IDocumentText
+  readonly dir?: IDocumentText
+  readonly className?: string
+}
+
+/** `<head>` element metadata specification. */
+export type IDocumentHeadSpec = IDocumentTagAttrs
+
+/** `<title>` element metadata specification (string, `$t`, or `{ text, attrs?, data?, aria? }`). */
+export type IDocumentTitleSpec =
+  | IDocumentText
+  | (IDocumentTagAttrs & { readonly text: IDocumentText })
+
+/** `<meta>` element metadata specification. */
+export type IDocumentMetaSpec = IDocumentTagAttrs & {
+  readonly key?: string
+  readonly name?: string
+  readonly property?: string
+  readonly httpEquiv?: string
+  readonly charset?: string
+  readonly content?: IDocumentText
+}
+
+/** `<link>` element metadata specification. */
+export type IDocumentLinkSpec = IDocumentTagAttrs & {
+  readonly key?: string
+  readonly rel?: string
+  readonly href?: IDocumentText
+  readonly as?: string
+  readonly type?: string
+  readonly media?: string
+  readonly sizes?: string
+  readonly crossOrigin?: string
+  readonly integrity?: string
+}
+
+/** `<script>` element metadata specification. */
+export type IDocumentScriptSpec = IDocumentTagAttrs & {
+  readonly key?: string
+  readonly src?: IDocumentText
+  readonly type?: string
+  readonly async?: boolean
+  readonly defer?: boolean
+  readonly crossOrigin?: string
+  readonly integrity?: string
+  readonly noModule?: boolean
+  readonly text?: IDocumentText
+}
+
+/** Declarative document & `<head>` metadata attached to a project, layout, or page. */
+export type IDocumentSpec = {
+  readonly html?: IDocumentHtmlSpec
+  readonly head?: IDocumentHeadSpec
+  readonly title?: IDocumentTitleSpec
+  /** Optional title template (e.g. `'%s(天枢)'`), wrapping resolved page `title` text. */
+  readonly titleTemplate?: IDocumentText
+  readonly meta?: readonly IDocumentMetaSpec[]
+  readonly link?: readonly IDocumentLinkSpec[]
+  readonly script?: readonly IDocumentScriptSpec[]
+}
+
+/** Layout config: reusable page layout shell unit (`layouts/<id>.ts` or `layouts/<id>.tsx`). */
 export type ILayoutConfig = {
   readonly kind: 'layout'
-  /** Exported React component rendering the layout shell. */
-  readonly component: string
-  /** Declared layout slots (`['header', 'main']` or keyed slot specs). */
+  /** Exported React component rendering the layout shell (component mode). */
+  readonly component?: string
+  /** Pure metadata node tree rendering the layout shell (metadata-tree mode). */
+  readonly root?: Readonly<Record<string, unknown>>
+  /** Declared layout slots (`['header', 'content']` or keyed slot specs). */
   readonly slots?: readonly string[] | Readonly<Record<string, ILayoutSlotSpec>>
-  /** Optional typed props accepted by the layout component. */
+  /** Optional typed props accepted by the layout component or forwarded to its metadata root. */
   readonly props?: Readonly<Record<string, IPropSpec>>
+  /** Optional default ARIA attributes applied to the layout root (`role`, `label`, etc.). */
+  readonly aria?: Readonly<Record<string, unknown>>
+  /** Optional default `data-*` attributes applied to the layout root. */
+  readonly data?: Readonly<Record<string, unknown>>
+  /** Optional default `tabIndex` applied to the layout root. */
+  readonly tabIndex?: number
+  /** Optional default inline CSS style applied to the layout root. */
+  readonly style?: Readonly<Record<string, string | number>>
+  /** Optional default CSS class name applied to the layout root. */
+  readonly className?: string
+  /** Optional default raw HTML attributes applied to the layout root. */
+  readonly attrs?: Readonly<Record<string, unknown>>
+  /** Optional document/head metadata (`html`, `head`, `title`, `meta`, `link`, `script`). */
+  readonly document?: IDocumentSpec
 }
 
 /** Theme config: design token sets per theme name, default theme, and system-follow option. */
@@ -293,6 +393,12 @@ export type IThemeConfig = {
    * ... } }`).
    */
   readonly tokens: Readonly<Record<string, Readonly<Record<string, string>>>>
+  /**
+   * Optional semantic CSS class rules expressed as metadata (keyed by class selector without
+   * leading dot, mapping CSS property names to token-based values) emitted into generated
+   * `theme.css`.
+   */
+  readonly classes?: Readonly<Record<string, Readonly<Record<string, string>>>>
 }
 
 /** Part config: plain React component (plugin material, domain widget, layout, or custom cell). */
@@ -349,6 +455,11 @@ export type IProjectConfig = {
   readonly pluginOptions?: Readonly<Record<string, Readonly<Record<string, unknown>>>>
   /** When true, `checkProject` enforces all metadata-first granularity, i18n, and app-UI gates. */
   readonly strictMetadata?: boolean
+  /**
+   * Optional project-wide document/head metadata (`html`, `head`, `title`, `meta`, `link`,
+   * `script`).
+   */
+  readonly document?: IDocumentSpec
 }
 
 /** Any unit config. */

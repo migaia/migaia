@@ -18,6 +18,7 @@ export type IEdgeType =
   | 'handles' // page node -> errors:<id>#<code>
   | 'has-operation' // resource -> resource:<id>#<op>
   | 'uses-fragment' // page node -> fragment:<id>
+  | 'uses-layout' // page -> layout:<id>
   | 'fills-slot' // page node -> slot:<fragment>#<slot>
   | 'contains' // page -> root node, fragment -> slot
 

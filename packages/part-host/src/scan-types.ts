@@ -1,5 +1,5 @@
 /** Shared scanner metadata types and pure lookup/guard helpers (`framework/scan-types.ts`). */
-import type { IColumn, IConfig, IProjectConfig } from './define.ts'
+import type { IColumn, IConfig, IDocumentSpec, IDocumentText, IProjectConfig } from './define.ts'
 import type { ILineCol } from './loc.ts'
 import type { IPluginRegistry } from './plugin-registry.ts'
 import type {
@@ -210,10 +210,14 @@ export type IPageNode = {
   readonly behavior?: IBehaviorSpec
   /** Tailwind utility / semantic className passed to the part. */
   readonly className?: string
-  /** Aria attributes: literal values or bindings. */
+  /** Aria attributes: literal values or bindings (`role` emits `role`, others `aria-*`). */
   readonly aria?: Readonly<Record<string, unknown>>
   /** `data-*` attributes (e.g. `testid` -> `data-testid`): literal values or bindings. */
   readonly data?: Readonly<Record<string, unknown>>
+  /** Optional keyboard focus order (`tabIndex`): literal number or binding. */
+  readonly tabIndex?: number | IBinding
+  /** Arbitrary HTML attributes (`id`, `title`, `dir`, `lang`, etc.): literal values or bindings. */
+  readonly attrs?: Readonly<Record<string, unknown>>
   /** Style: CSS properties, styleHooks, or free-layout `x`/`y`/`w`/`h`. */
   readonly style?: Readonly<Record<string, string | number>>
   /** Optional declarative motion layer configuration owned by a motion plugin. */
@@ -237,8 +241,26 @@ export type IPage = {
   readonly route?: string
   readonly parent?: string
   readonly redirect?: string
-  readonly title?: string
+  readonly title?: IDocumentText
+  /** Declarative document & `<head>` metadata (`html`, `head`, `title`, `meta`, `link`, `script`). */
+  readonly document?: IDocumentSpec
   readonly layout?: string
+  /** Props passed from the page (literals, `$t`, `$route`, or store/derive bindings) into `layout`. */
+  readonly layoutProps?: Readonly<Record<string, unknown>>
+  /** Additional named slots supplied by the page to `layout` alongside the primary `root` content. */
+  readonly layoutSlots?: Readonly<Record<string, IPageNode | IPartSlotOverride>>
+  /** ARIA attributes merged onto the page's `layout` root. */
+  readonly layoutAria?: Readonly<Record<string, unknown>>
+  /** `data-*` attributes merged onto the page's `layout` root. */
+  readonly layoutData?: Readonly<Record<string, unknown>>
+  /** `tabIndex` override applied to the page's `layout` root. */
+  readonly layoutTabIndex?: number | IBinding
+  /** Inline CSS style merged onto the page's `layout` root. */
+  readonly layoutStyle?: Readonly<Record<string, string | number>>
+  /** CSS class name merged onto the page's `layout` root. */
+  readonly layoutClassName?: string
+  /** Raw HTML attributes merged onto the page's `layout` root. */
+  readonly layoutAttrs?: Readonly<Record<string, unknown>>
   readonly lazy?: boolean
   readonly loader?: string
   readonly action?: string
