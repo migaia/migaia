@@ -53,6 +53,7 @@ export const initialUi = {
   assetDomain: 'theme-preset',
   assetKindFilter: 'all',
   assetSearch: '',
+  expandedRailDomain: '',
   linkLocalOpen: false,
   linkLocalDir: '.',
   linkLocalMetaDir: './metadata',

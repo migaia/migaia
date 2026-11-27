@@ -23,7 +23,7 @@ import {
   useStoreInstance
 } from '@migaia/part-plugin-react/runtime'
 import { devRecord } from '@migaia/part-runtime'
-import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
+import { memo, useRef, useCallback, useEffect, Fragment, useMemo } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { TianshuRailTreePart as Part_shadcn_tianshu_rail_tree } from '@migaia/part-plugin-shadcn/parts/tianshu-rail-tree'
 import { reportAppError } from '@migaia/part-runtime/shell'
@@ -218,7 +218,7 @@ const Node_settings_shell__shell_domain_nav_item = memo(
         const __gen = ++genRef_press.current
         try {
           await run_ui_action(
-            { action: 'open-governance-domain', value: (item as any)?.['id'] },
+            { action: 'toggle-rail-domain', value: (item as any)?.['domain'] },
             { forms: store_forms }
           )
           if (!mountedRef.current || genRef_press.current !== __gen) return
@@ -229,6 +229,7 @@ const Node_settings_shell__shell_domain_nav_item = memo(
       },
       [item, itemIndex, store_forms]
     )
+    if (!(item as any)?.['isParent']) return null
     return (
       <Part_console_action_btn
         variant={'ghost'}
@@ -236,6 +237,63 @@ const Node_settings_shell__shell_domain_nav_item = memo(
         label={label}
         ariaLabel={ariaLabel}
         className={'rail-domain-item'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "settings-shell__shell-domain-subitem" · part console-action-btn ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_shell__shell_domain_subitem = memo(
+  function Node_settings_shell__shell_domain_subitem(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const label = (item as any)?.['label']
+    const ariaLabel = (item as any)?.['label']
+    const genRef_press = useRef(0)
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_ui_action(
+            {
+              action: 'open-governance-kind',
+              role: (item as any)?.['domain'],
+              value: (item as any)?.['kind']
+            },
+            { forms: store_forms }
+          )
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex, store_forms]
+    )
+    if (!(item as any)?.['isChild']) return null
+    return (
+      <Part_console_action_btn
+        variant={'ghost'}
+        tabIndex={0}
+        label={label}
+        ariaLabel={ariaLabel}
+        className={'rail-domain-subitem'}
         onPress={onPress}
       />
     )
@@ -254,11 +312,10 @@ const Node_settings_shell__shell_domain_nav_list = memo(
       >
         <Part_shadcn_stack gap={'0'}>
           {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-            <Node_settings_shell__shell_domain_nav_item
-              key={String((item as any)?.['id'] ?? itemIndex)}
-              item={item}
-              itemIndex={itemIndex}
-            />
+            <Fragment key={String((item as any)?.['id'] ?? itemIndex)}>
+              <Node_settings_shell__shell_domain_nav_item item={item} itemIndex={itemIndex} />
+              <Node_settings_shell__shell_domain_subitem item={item} itemIndex={itemIndex} />
+            </Fragment>
           ))}
         </Part_shadcn_stack>
       </div>

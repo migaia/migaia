@@ -1,5 +1,5 @@
 /** Reactive derivation projecting all shell rail, header, menu, breadcrumb, and toast models. */
-import { defineDerive } from '@migaia/part-host'
+import { defineDerive, listAssetKindsByDomain, type AssetDomain } from '@migaia/part-host'
 import type {
   ITianshuCrumb,
   ITianshuRailNavItem,
@@ -166,15 +166,46 @@ export function computeShellView(stores: {
     }
   })
 
-  const domainNavItems =
-    tPrefix === ''
-      ? []
-      : [
-          { id: 'theme-preset', label: tConsole(locale, 'gov.domainThemePreset') },
-          { id: 'state-logic', label: tConsole(locale, 'gov.domainStateLogic') },
-          { id: 'ui-layout', label: tConsole(locale, 'gov.domainUiLayout') },
-          { id: 'contract-i18n', label: tConsole(locale, 'gov.domainContractI18n') }
-        ]
+  const expandedDomain = String(u.expandedRailDomain ?? '')
+  const domainSpecs: readonly { readonly id: AssetDomain; readonly label: string }[] = [
+    { id: 'theme-preset', label: tConsole(locale, 'gov.domainThemePreset') },
+    { id: 'state-logic', label: tConsole(locale, 'gov.domainStateLogic') },
+    { id: 'ui-layout', label: tConsole(locale, 'gov.domainUiLayout') },
+    { id: 'contract-i18n', label: tConsole(locale, 'gov.domainContractI18n') }
+  ]
+  const domainNavItems: Array<{
+    readonly id: string
+    readonly domain: string
+    readonly kind: string
+    readonly label: string
+    readonly isParent: boolean
+    readonly isChild: boolean
+  }> = []
+  if (tPrefix !== '') {
+    for (const d of domainSpecs) {
+      const open = expandedDomain === d.id
+      domainNavItems.push({
+        id: `domain:${d.id}`,
+        domain: d.id,
+        kind: 'all',
+        label: `${open ? '▾' : '▸'} ${d.label}`,
+        isParent: true,
+        isChild: false
+      })
+      if (open) {
+        for (const k of listAssetKindsByDomain(d.id)) {
+          domainNavItems.push({
+            id: `kind:${d.id}:${k}`,
+            domain: d.id,
+            kind: k,
+            label: k,
+            isParent: false,
+            isChild: true
+          })
+        }
+      }
+    }
+  }
 
   const tenantPages: readonly ITianshuRailNavItem[] =
     tPrefix === ''

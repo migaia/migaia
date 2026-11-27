@@ -764,9 +764,25 @@ export default defineTheme({
       gap: '6px'
     },
     'rail-domain-wrap': {
-      padding: '12px 10px 16px',
+      padding: '10px 10px 16px',
       'border-top': '1px solid var(--line-soft)',
-      'margin-top': 'auto'
+      'margin-top': '8px',
+      flex: 'none'
+    },
+    'console-rail': {
+      'overflow-y': 'auto',
+      'justify-content': 'flex-start'
+    },
+    'console-rail .ts-rail': {
+      position: 'static',
+      height: 'auto',
+      overflow: 'visible',
+      'border-right': 'none',
+      flex: 'none'
+    },
+    'console-rail .ts-tree': {
+      flex: 'none',
+      'padding-bottom': '8px'
     },
     'rail-domain-sec': {
       display: 'block',
@@ -783,7 +799,17 @@ export default defineTheme({
       padding: '0 8px',
       'justify-content': 'flex-start',
       'font-size': '13px',
+      'font-weight': '500',
       color: 'var(--text-2)',
+      'border-radius': '6px'
+    },
+    'rail-domain-subitem': {
+      width: '100%',
+      height: '28px',
+      padding: '0 8px 0 24px',
+      'justify-content': 'flex-start',
+      'font-size': '12.5px',
+      color: 'var(--text-3)',
       'border-radius': '6px'
     },
     'gov-toolbar': {

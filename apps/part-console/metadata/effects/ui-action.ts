@@ -143,6 +143,22 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
     setF(session, 'statusMessage', tConsole(locale, 'project.linkCopied'))
     return
   }
+  if (action === 'toggle-rail-domain' && input.value) {
+    const next = String(u.expandedRailDomain ?? '') === input.value ? '' : input.value
+    setF(ui, 'expandedRailDomain', next)
+    return
+  }
+  if (action === 'open-governance-kind' && input.value) {
+    const scope = s.activeProject ? 'project' : s.activeWorkspace ? 'workspace' : 'org'
+    setF(ui, 'assetScope', scope)
+    setF(ui, 'assetDomain', input.role ?? 'theme-preset')
+    setF(ui, 'assetKindFilter', input.value)
+    setF(ui, 'assetSearch', '')
+    setF(ui, 'menuOpen', false)
+    setF(ui, 'tenantMenuOpen', false)
+    if (tenant !== '') navigateTo(`/t/${encodeURIComponent(tenant)}/governance`)
+    return
+  }
   if (action === 'open-governance-domain' && input.value) {
     const scope = s.activeProject ? 'project' : s.activeWorkspace ? 'workspace' : 'org'
     setF(ui, 'assetScope', scope)

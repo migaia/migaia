@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 62,
+        "line": 63,
         "column": 16
       },
       "origin": "project"
@@ -2641,6 +2641,17 @@
         "file": "fragments/console-shell.json",
         "line": 1,
         "pointer": "/root/children/1/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:console-shell/shell-domain-subitem",
+      "kind": "node",
+      "id": "fragment:console-shell/shell-domain-subitem",
+      "path": "fragments/console-shell.json",
+      "loc": {
+        "file": "fragments/console-shell.json",
+        "line": 1,
+        "pointer": "/root/children/1/children/1/children/1/children/1"
       }
     },
     {
@@ -8583,6 +8594,17 @@
     },
     {
       "from": "node:fragment:console-shell/shell-domain-nav-item",
+      "to": "effect:ui-action",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-domain-subitem",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-domain-subitem",
       "to": "effect:ui-action",
       "type": "handled-by",
       "label": "press"
