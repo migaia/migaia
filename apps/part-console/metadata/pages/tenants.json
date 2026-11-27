@@ -2,198 +2,470 @@
   "id": "tenants",
   "route": "/t/:tenant",
   "root": {
-    "id": "tenants-shell",
-    "part": "console-shell",
-    "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "store": "session",
-        "select": "activeWorkspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
-          }
-        ]
-      }
-    },
-    "children": [
-      {
-        "id": "tenants-content-stack",
+    "id": "tenant-home-shell",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "tenants-content",
         "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": 24
-        },
-        "style": {
-          "display": "grid",
-          "gap": "var(--s6)",
-          "position": "relative"
-        },
+        "className": "ts-stack",
         "children": [
           {
-            "id": "tenant-home-view",
-            "part": "console-tenant-home",
-            "bind": {
-              "tenant": {
-                "$route": "tenant"
-              },
-              "displayName": {
-                "store": "session",
-                "select": "displayName"
-              },
-              "email": {
-                "store": "session",
-                "select": "email"
-              },
-              "locale": {
-                "store": "session",
-                "select": "locale"
-              },
-              "me": {
-                "resource": "catalog.me",
-                "select": "data"
-              },
-              "workspaces": {
-                "resource": "catalog.workspaces",
-                "select": "data"
-              },
-              "projects": {
-                "resource": "catalog.projects",
-                "select": "data"
-              },
-              "audit": {
-                "resource": "catalog.audit",
-                "select": "data"
-              },
-              "newWorkspaceId": {
-                "store": "forms",
-                "select": "newWorkspaceId"
-              },
-              "newWorkspaceTitle": {
-                "store": "forms",
-                "select": "newWorkspaceTitle"
+            "id": "tenant-home-head",
+            "part": "shadcn:tianshu-page-head",
+            "props": {
+              "subtitle": {
+                "$t": "console:tenant.homeSubtitle"
               }
             },
-            "on": {
-              "workspaceIdChange": {
-                "steps": [
+            "bind": {
+              "title": {
+                "derive": "shell-view",
+                "select": "tenantName"
+              }
+            },
+            "children": [
+              {
+                "id": "tenant-create-ws-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "home-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:workspace.createBtn"
+                  },
+                  "testId": "tenant-home-primary-btn"
+                },
+                "bind": {
+                  "variant": {
+                    "derive": "home-view",
+                    "select": "workspaceHeadVariant"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "open-dialog",
+                          "dialog": "createWsOpen"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "tenant-stat-strip",
+            "part": "shadcn:tianshu-stat-strip",
+            "bind": {
+              "items": {
+                "derive": "home-view",
+                "select": "stats"
+              }
+            }
+          },
+          {
+            "id": "tenant-home-grid",
+            "part": "shadcn:stack",
+            "className": "ts-split-2",
+            "children": [
+              {
+                "id": "tenant-workspaces-panel",
+                "part": "shadcn:stack",
+                "className": "ts-panel",
+                "data": {
+                  "testid": "tenant-workspaces-panel"
+                },
+                "children": [
                   {
-                    "set": {
-                      "store": "forms",
-                      "select": "newWorkspaceId"
+                    "id": "tenant-ws-list",
+                    "part": "shadcn:stack",
+                    "className": "ts-list",
+                    "when": {
+                      "derive": "home-view",
+                      "select": "hasWorkspaces"
                     },
-                    "value": {
-                      "$event": true
-                    }
+                    "template": {
+                      "rows": {
+                        "derive": "home-view",
+                        "select": "workspaceRows"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "tenant-ws-row",
+                        "part": "console-action-btn",
+                        "props": {
+                          "variant": "ghost"
+                        },
+                        "bind": {
+                          "label": {
+                            "$item": "title"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "ui-action",
+                                "args": {
+                                  "action": "navigate",
+                                  "path": {
+                                    "$item": "href"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tenant-ws-empty",
+                    "part": "shadcn:tianshu-empty-state",
+                    "when": {
+                      "derive": "home-view",
+                      "select": "isEmptyWorkspaces"
+                    },
+                    "props": {
+                      "title": {
+                        "$t": "console:nav.workspaces"
+                      },
+                      "description": {
+                        "$t": "console:tenant.emptyWorkspaces"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "tenant-ws-empty-actions",
+                        "part": "shadcn:stack",
+                        "style": {
+                          "display": "flex",
+                          "gap": "10px",
+                          "justifyContent": "center",
+                          "flexWrap": "wrap"
+                        },
+                        "children": [
+                          {
+                            "id": "tenant-ws-empty-cta",
+                            "part": "console-action-btn",
+                            "when": {
+                              "derive": "home-view",
+                              "select": "canWrite"
+                            },
+                            "props": {
+                              "label": {
+                                "$t": "console:workspace.createBtn"
+                              }
+                            },
+                            "bind": {
+                              "variant": {
+                                "derive": "home-view",
+                                "select": "workspaceEmptyVariant"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "ui-action",
+                                    "args": {
+                                      "action": "open-dialog",
+                                      "dialog": "createWsOpen"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "tenant-ws-demo-cta",
+                            "part": "console-action-btn",
+                            "when": {
+                              "derive": "home-view",
+                              "select": "showExploreDemo"
+                            },
+                            "props": {
+                              "label": {
+                                "$t": "console:tenant.exploreDemoBtn"
+                              },
+                              "variant": "ghost",
+                              "testId": "explore-demo-btn"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "ui-action",
+                                    "args": {
+                                      "action": "navigate-demo"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
-              "workspaceTitleChange": {
-                "steps": [
+              {
+                "id": "tenant-activity-panel",
+                "part": "shadcn:stack",
+                "className": "ts-panel",
+                "data": {
+                  "testid": "tenant-activity-panel"
+                },
+                "children": [
                   {
-                    "set": {
-                      "store": "forms",
-                      "select": "newWorkspaceTitle"
+                    "id": "tenant-activity-timeline",
+                    "part": "shadcn:tianshu-activity-timeline",
+                    "props": {
+                      "emptyText": {
+                        "$t": "console:audit.empty"
+                      }
                     },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "createWorkspace": {
-                "steps": [
-                  {
-                    "effect": "console-action",
-                    "args": {
-                      "action": "create-workspace"
+                    "bind": {
+                      "items": {
+                        "derive": "home-view",
+                        "select": "activity"
+                      }
                     }
                   }
                 ]
               }
+            ],
+            "style": {
+              "display": "grid",
+              "gridTemplateColumns": "minmax(0, 1.35fr) minmax(0, 1fr)",
+              "gap": "20px",
+              "alignItems": "start"
+            }
+          },
+          {
+            "id": "tenant-create-ws-dialog-wrap",
+            "part": "shadcn:stack",
+            "when": {
+              "store": "ui",
+              "select": "createWsOpen"
+            },
+            "data": {
+              "testid": "create-workspace-dialog"
+            },
+            "children": [
+              {
+                "id": "tenant-create-ws-dialog",
+                "part": "shadcn:tianshu-dialog",
+                "props": {
+                  "title": {
+                    "$t": "console:workspace.createBtn"
+                  },
+                  "description": {
+                    "$t": "console:dialog.createWorkspaceDesc"
+                  }
+                },
+                "bind": {
+                  "open": {
+                    "store": "ui",
+                    "select": "createWsOpen"
+                  }
+                },
+                "on": {
+                  "close": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "close-dialog",
+                          "dialog": "createWsOpen"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "create-ws-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "on": {
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "validate-ws"
+                            }
+                          },
+                          {
+                            "effect": "console-action",
+                            "args": {
+                              "action": "create-workspace"
+                            }
+                          },
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "close-dialog-if-ok",
+                              "dialog": "createWsOpen"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "create-ws-name",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "create-ws-name",
+                          "label": {
+                            "$t": "console:dialog.workspaceNameLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.workspaceNameExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newWorkspaceTitle"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogNameError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "ui-action",
+                                "args": {
+                                  "action": "ws-title-change",
+                                  "value": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "tenant-create-ws-dialog-adv-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:common.id"
+                          },
+                          "variant": "disclosure"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "ui-action",
+                                "args": {
+                                  "action": "toggle-advanced"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-ws-slug",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "create-ws-slug",
+                          "label": {
+                            "$t": "console:dialog.workspaceSlugLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.workspaceSlugExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newWorkspaceId"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogSlugError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "slugTouched"
+                                },
+                                "value": true
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newWorkspaceId"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "when": {
+                          "store": "ui",
+                          "select": "advancedSlugOpen"
+                        }
+                      },
+                      {
+                        "id": "create-ws-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:workspace.createBtn"
+                          },
+                          "variant": "primary",
+                          "type": "submit",
+                          "testId": "create-workspace-submit-btn"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "style": {
+              "minHeight": "1px",
+              "position": "relative",
+              "zIndex": 50
             }
           }
-        ]
+        ],
+        "data": {
+          "testid": "console-tenant-home"
+        },
+        "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "20px"
+        }
       }
-    ]
+    }
   }
 }

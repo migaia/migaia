@@ -192,6 +192,9 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
     await expect
       .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 10_000 })
       .toContain('Acme')
+    /** 3b. F-13b: Demo tenant hides write actions ("新建工作空间", "租户设置"). */
+    expect(await page.locator('[data-testid="tenant-home-primary-btn"]').count()).toBe(0)
+
     await page
       .locator('[data-console-region="rail"]')
       .getByRole('link', { name: /Acme/ })
@@ -205,21 +208,43 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
       .click()
     await page.locator('[data-testid="console-project-map"]').waitFor({ state: 'visible' })
 
-    /** 4. Verify product-admin map has > 400 nodes and zero `version:` nodes. */
+    /** 4. Read-only Demo: Copy project is primary; 3D graph renders >400 nodes. */
+    const copyBtnClass =
+      (await page.locator('[data-testid="project-copy-toggle-btn"]').getAttribute('class')) ?? ''
+    expect(copyBtnClass).toContain('ts-btn-primary')
+    await page.locator('[data-testid="project-graph-map-3d"]').waitFor({ state: 'visible' })
     await expect
       .poll(
-        async () =>
-          Number(
-            (await page
-              .locator('[data-testid="console-project-map"]')
-              .getAttribute('data-graph-node-count')) ?? '0'
-          ),
+        async () => {
+          const text = await page.locator('[data-testid="console-project-map"]').innerText()
+          const match = /(\d+)\s*(?:节点|nodes)/.exec(text)
+          return match ? Number(match[1]) : 0
+        },
         { timeout: 10_000 }
       )
       .toBeGreaterThan(400)
     const mapText = await page.locator('[data-testid="console-project-map"]').innerText()
     expect(mapText).not.toContain('rev 1')
+
+    /** F-map: Delivery column sits beside the 3D map (two-column split), never below. */
+    const mapBox = await page.locator('[data-testid="project-map-stage"]').boundingBox()
+    const sideBox = await page.locator('[data-testid="project-side-column"]').boundingBox()
+    expect(mapBox).toBeTruthy()
+    expect(sideBox).toBeTruthy()
+    if (mapBox && sideBox) {
+      expect(sideBox.x).toBeGreaterThan(mapBox.x + mapBox.width * 0.5)
+    }
+
+    /** Capture 3D map screenshots: overview + hover. */
     await capture(page, 'report-26-demo-product-admin-dark.png')
+    await capture(page, 'addendum16-3d-map-overview-dark.png')
+    const canvas = page.locator('[data-testid="project-graph-map-3d"] canvas').first()
+    const cbox = await canvas.boundingBox()
+    if (cbox) {
+      await page.mouse.move(cbox.x + cbox.width * 0.5, cbox.y + cbox.height * 0.5)
+      await page.waitForTimeout(250)
+      await capture(page, 'addendum16-3d-map-hover-dark.png')
+    }
 
     /** 5. Verify dev environment link opens a real styled HTML built app. */
     const devHref = await page.locator('[data-testid="open-dev-app-link"]').getAttribute('href')
@@ -232,7 +257,7 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
     await devPage.close()
 
     /** 6. Verify Builds tab has >= 1 successful build. */
-    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '构建' }).click()
+    await page.getByRole('tab', { name: /构建|Builds/ }).click()
     await page.locator('[data-testid="console-builds-view"]').waitFor({ state: 'visible' })
     await expect
       .poll(() => page.locator('[data-testid="console-builds-view"] tbody tr').count(), {

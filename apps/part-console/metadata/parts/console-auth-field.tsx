@@ -1,9 +1,4 @@
-/**
- * Normative auth form field (`console-auth-field`) built on `TianshuFormField`: renders a visible
- * `<label>` above the input (8px gap), red inline validation message directly under the input,
- * danger border, `aria-invalid="true"`, and `aria-describedby` pointing at the error element.
- */
-import { useId } from 'react'
+/** Thin leaf form field (`console-auth-field`): 1 library component (`TianshuFormField`), 0 hooks. */
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { TianshuFormField } from '@migaia/part-plugin-shadcn'
 
@@ -11,59 +6,50 @@ import { TianshuFormField } from '@migaia/part-plugin-shadcn'
 type IConsoleAuthFieldProps = {
   readonly fieldId?: string
   readonly label?: string
+  readonly help?: string
   readonly type?: string
   readonly placeholder?: string
   readonly value?: string
   readonly error?: string
+  readonly disabled?: boolean
+  readonly mono?: boolean
   readonly onChange?: (value: string) => void
 } & IRootProps
 
 export default definePart({
   component: 'ConsoleAuthField',
   props: {
-    fieldId: 'string',
-    label: 'string',
-    type: 'string',
-    placeholder: 'string',
-    value: 'string',
-    error: 'string'
+    fieldId: 'string', label: 'string', help: 'string', type: 'string',
+    placeholder: 'string', value: 'string', error: 'string', disabled: 'boolean', mono: 'boolean'
   },
   events: ['change'],
-  eventPayloads: {
-    change: 'string'
-  }
+  eventPayloads: { change: 'string' }
 })
 
-/** Normative auth form field with red inline error, `aria-invalid`, and `aria-describedby`. */
+/** Pure field wrapper with red inline validation, `aria-invalid`, and `aria-describedby`. */
 export function ConsoleAuthField(props: IConsoleAuthFieldProps) {
-  /** Stable input id for `<label htmlFor>`. */
-  const generatedId = useId()
-  const inputId = props.fieldId ? `auth-field-${props.fieldId}` : generatedId
-  const errorId = `${inputId}-error`
+  const inputId = props.fieldId || undefined
+  const errorId = inputId ? `${inputId}-error` : undefined
   const errorText = (props.error ?? '').trim()
   const invalid = errorText !== ''
-  const ariaInvalid = invalid ? 'true' : undefined
-  const ariaDescribedBy = invalid ? errorId : undefined
+  const inputClass = props.mono ? 'ts-input ts-mono' : 'ts-input'
   const inputType = props.type ?? 'text'
   const fieldError = invalid ? errorText : undefined
-
+  const ariaInvalid = invalid ? 'true' : undefined
+  const ariaDesc = invalid ? errorId : undefined
   return (
-    <div style={{ marginBottom: '16px' }}>
-      <TianshuFormField
-        label={props.label ?? ''}
-        htmlFor={inputId}
-        error={fieldError}
-        errorId={errorId}
-      >
+    <div {...(props.attrs as object)} style={{ marginBottom: '16px', ...props.style }}>
+      <TianshuFormField label={props.label ?? ''} help={props.help} htmlFor={inputId} error={fieldError} errorId={errorId}>
         <input
           id={inputId}
           data-field-id={props.fieldId}
           type={inputType}
-          className="ts-input"
+          className={inputClass}
           placeholder={props.placeholder}
           value={props.value ?? ''}
+          disabled={props.disabled}
           aria-invalid={ariaInvalid}
-          aria-describedby={ariaDescribedBy}
+          aria-describedby={ariaDesc}
           onChange={(e) => props.onChange?.(e.target.value)}
         />
       </TianshuFormField>

@@ -1,0 +1,29 @@
+/** App-scoped catalog mirror store synced from `catalog` resource reads and SPA location. */
+import { defineStore } from '@migaia/part-host'
+
+/** Initial mirrored catalog read state and active pathname. */
+export const initialCatalog = {
+  currentPath: typeof globalThis.location === 'object' ? globalThis.location.pathname : '/',
+  me: null as unknown,
+  workspaces: [] as readonly unknown[],
+  projects: [] as readonly unknown[],
+  members: [] as readonly unknown[],
+  presets: [] as readonly unknown[],
+  materials: [] as readonly unknown[],
+  builds: [] as readonly unknown[],
+  outbox: [] as readonly unknown[],
+  audit: [] as readonly unknown[],
+  projectMap: null as unknown,
+  nodeDetail: null as unknown,
+  materialCenter: null as unknown,
+  projectIntegrations: null as unknown,
+  platformIntegrations: null as unknown,
+  buildsStatus: 'idle',
+  membersStatus: 'idle',
+  presetsStatus: 'idle',
+  materialsStatus: 'idle',
+  outboxStatus: 'idle',
+  auditStatus: 'idle'
+}
+
+export default defineStore({ initial: 'initialCatalog', scope: 'app' })

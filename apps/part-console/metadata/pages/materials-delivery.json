@@ -2,186 +2,333 @@
   "id": "materials-delivery",
   "route": "/t/:tenant/w/:workspace/p/:project/materials",
   "root": {
-    "id": "md-shell",
-    "part": "console-shell",
-    "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "$route": "workspace"
-      },
-      "project": {
-        "$route": "project"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
-          }
-        ]
-      }
-    },
-    "children": [
-      {
-        "id": "materials-delivery-content-stack",
+    "id": "materials-shell",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "materials-delivery-content",
         "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": 24
-        },
-        "style": {
-          "display": "grid",
-          "gap": "var(--s6)",
-          "position": "relative"
+        "className": "ts-stack",
+        "data": {
+          "testid": "console-materials-view"
         },
         "children": [
           {
-            "id": "materials-view",
-            "part": "console-materials-view",
+            "id": "materials-head",
+            "part": "shadcn:tianshu-page-head",
+            "props": {
+              "title": {
+                "$t": "console:material.title"
+              }
+            },
+            "children": [
+              {
+                "id": "materials-create-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:material.createLibBtn"
+                  },
+                  "variant": "primary"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "open-dialog",
+                          "dialog": "createLibOpen"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "materials-tabs-wrap",
+            "part": "shadcn:stack",
+            "data": {
+              "testid": "project-tabs"
+            },
+            "children": [
+              {
+                "id": "materials-project-tabs",
+                "part": "shadcn:tianshu-project-tabs",
+                "bind": {
+                  "items": {
+                    "derive": "project-view",
+                    "select": "tabs"
+                  },
+                  "activeId": {
+                    "derive": "project-view",
+                    "select": "activeTabId"
+                  }
+                },
+                "on": {
+                  "select": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "navigate-project-tab",
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "materials-scope-filter",
+            "part": "shadcn:tianshu-project-tabs",
             "bind": {
-              "tenant": {
-                "$route": "tenant"
-              },
-              "workspace": {
-                "$route": "workspace"
-              },
-              "project": {
-                "$route": "project"
-              },
-              "locale": {
-                "store": "session",
-                "select": "locale"
-              },
               "items": {
-                "resource": "catalog.materials",
-                "select": "data"
+                "derive": "list-view",
+                "select": "scopeOptions"
               },
-              "status": {
-                "resource": "catalog.materials",
-                "select": "status"
-              },
-              "newLibraryId": {
-                "store": "forms",
-                "select": "newLibraryId"
-              },
-              "newLibraryScope": {
-                "store": "forms",
-                "select": "newLibraryScope"
+              "activeId": {
+                "store": "ui",
+                "select": "scopeFilter"
               }
             },
             "on": {
-              "libraryIdChange": {
+              "select": {
                 "steps": [
                   {
                     "set": {
-                      "store": "forms",
-                      "select": "newLibraryId"
+                      "store": "ui",
+                      "select": "scopeFilter"
                     },
                     "value": {
                       "$event": true
-                    }
-                  }
-                ]
-              },
-              "libraryScopeChange": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "forms",
-                      "select": "newLibraryScope"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "createLibrary": {
-                "steps": [
-                  {
-                    "effect": "console-action",
-                    "args": {
-                      "action": "create-library"
                     }
                   }
                 ]
               }
             }
+          },
+          {
+            "id": "materials-table",
+            "part": "shadcn:tianshu-data-table",
+            "bind": {
+              "columns": {
+                "derive": "list-view",
+                "select": "materialColumns"
+              },
+              "rows": {
+                "derive": "list-view",
+                "select": "materialRows"
+              }
+            },
+            "children": [
+              {
+                "id": "materials-empty",
+                "part": "shadcn:tianshu-empty-state",
+                "props": {
+                  "title": {
+                    "$t": "console:material.title"
+                  },
+                  "description": {
+                    "$t": "console:materials.empty"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "materials-tokens-sec",
+            "part": "shadcn:tianshu-settings-section",
+            "props": {
+              "title": {
+                "$t": "console:materials.tokensTitle"
+              }
+            },
+            "children": [
+              {
+                "id": "materials-token-swatches",
+                "part": "shadcn:tianshu-token-swatches",
+                "props": {
+                  "tokenHeader": {
+                    "$t": "console:materials.colToken"
+                  },
+                  "darkHeader": {
+                    "$t": "console:materials.colDark"
+                  },
+                  "lightHeader": {
+                    "$t": "console:materials.colLight"
+                  }
+                },
+                "bind": {
+                  "rows": {
+                    "derive": "list-view",
+                    "select": "tokenSwatchRows"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "materials-messages-sec",
+            "part": "shadcn:tianshu-settings-section",
+            "props": {
+              "title": {
+                "$t": "console:materials.messagesTitle"
+              }
+            },
+            "children": [
+              {
+                "id": "materials-message-matrix",
+                "part": "shadcn:tianshu-message-matrix",
+                "props": {
+                  "keyHeader": {
+                    "$t": "console:materials.colKey"
+                  },
+                  "zhHeader": {
+                    "$t": "console:materials.colZh"
+                  },
+                  "enHeader": {
+                    "$t": "console:materials.colEn"
+                  },
+                  "readOnly": true
+                },
+                "bind": {
+                  "rows": {
+                    "derive": "list-view",
+                    "select": "messageMatrixRows"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "materials-integrations-sec",
+            "part": "shadcn:tianshu-settings-section",
+            "when": {
+              "derive": "list-view",
+              "select": "hasIntegrations"
+            },
+            "props": {
+              "title": {
+                "$t": "console:materials.integrationsTitle"
+              }
+            },
+            "children": [
+              {
+                "id": "materials-integrations-grid",
+                "part": "shadcn:stack",
+                "style": {
+                  "display": "grid",
+                  "gridTemplateColumns": "repeat(3, minmax(0, 1fr))",
+                  "gap": "12px"
+                },
+                "template": {
+                  "rows": {
+                    "derive": "list-view",
+                    "select": "integrationCards"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "materials-integration-card",
+                    "part": "shadcn:tianshu-integration-card",
+                    "bind": {
+                      "name": {
+                        "$item": "name"
+                      },
+                      "category": {
+                        "$item": "category"
+                      },
+                      "version": {
+                        "$item": "version"
+                      },
+                      "statusLabel": {
+                        "$item": "statusLabel"
+                      },
+                      "statusTone": {
+                        "$item": "statusTone"
+                      },
+                      "enabled": {
+                        "$item": "enabled"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "materials-fx-bar",
+            "part": "shadcn:stack",
+            "style": {
+              "display": "grid",
+              "gridTemplateColumns": "repeat(4, minmax(0, 1fr))",
+              "gap": "8px",
+              "opacity": 0.85
+            },
+            "children": [
+              {
+                "id": "materials-fx-transition",
+                "part": "graphics:transition",
+                "props": {
+                  "trigger": 1,
+                  "mode": "dissolve",
+                  "durationMs": 160,
+                  "height": 20,
+                  "testId": "console-transition-fx"
+                }
+              },
+              {
+                "id": "materials-fx-focus",
+                "part": "graphics:focus-glow",
+                "props": {
+                  "active": true,
+                  "intensity": 0.45,
+                  "height": 20,
+                  "testId": "console-focus-glow-fx"
+                }
+              },
+              {
+                "id": "materials-fx-ripple",
+                "part": "graphics:ripple",
+                "props": {
+                  "trigger": 1,
+                  "x": 0.5,
+                  "y": 0.5,
+                  "height": 20,
+                  "testId": "console-ripple-fx"
+                }
+              },
+              {
+                "id": "materials-fx-blur",
+                "part": "graphics:backdrop-blur",
+                "props": {
+                  "strength": 0.4,
+                  "tint": 0.2,
+                  "height": 20,
+                  "testId": "console-backdrop-blur-fx"
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "20px"
+        }
       }
-    ]
+    }
   }
 }

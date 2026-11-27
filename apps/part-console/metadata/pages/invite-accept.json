@@ -2,151 +2,84 @@
   "id": "invite-accept",
   "route": "/invite/:token",
   "root": {
-    "id": "invite-form-shell",
-    "part": "console-auth-form",
-    "props": {
-      "title": {
-        "$t": "console:auth.inviteTitle"
-      },
-      "subtitle": {
-        "$t": "console:auth.inviteSubtitle"
-      }
-    },
-    "bind": {
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
-    },
-    "on": {
-      "submit": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "accept-invite"
-            }
-          }
-        ]
-      }
-    },
+    "id": "invite-root",
+    "part": "shadcn:stack",
+    "className": "ts-auth",
     "children": [
       {
-        "id": "invite-stack",
+        "id": "invite-bg-stars",
+        "part": "graphics:star-field",
+        "className": "ts-auth-bg",
+        "props": { "density": 56, "depth": 0.65, "twinkle": 0.35, "height": 900 }
+      },
+      {
+        "id": "invite-card",
         "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": 16
-        },
-        "style": {
-          "display": "grid",
-          "gap": "16px"
-        },
+        "className": "ts-auth-card",
         "children": [
           {
-            "id": "invite-token-input",
-            "part": "console-auth-field",
+            "id": "invite-head",
+            "part": "shadcn:tianshu-page-head",
             "props": {
-              "fieldId": "invite-token",
-              "type": "text",
-              "label": {
-                "$t": "console:auth.inviteTokenLabel"
-              },
-              "placeholder": {
-                "$t": "console:auth.inviteTokenPlaceholder"
-              }
-            },
-            "bind": {
-              "value": {
-                "store": "session",
-                "select": "inviteToken"
-              },
-              "error": {
-                "store": "session",
-                "select": "inviteTokenError"
-              }
-            },
-            "on": {
-              "change": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "session",
-                      "select": "inviteToken"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  },
-                  {
-                    "set": {
-                      "store": "session",
-                      "select": "inviteTokenError"
-                    },
-                    "value": ""
-                  }
-                ]
-              }
+              "title": { "$t": "console:auth.inviteTitle" },
+              "subtitle": { "$t": "console:auth.inviteSubtitle" }
             }
           },
           {
-            "id": "accept-invite-btn",
-            "part": "shadcn:button",
-            "props": {
-              "label": {
-                "$t": "console:auth.acceptInviteBtn"
-              },
-              "variant": "default"
-            },
-            "style": {
-              "width": "100%",
-              "height": "40px",
-              "display": "inline-flex",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "borderRadius": "var(--r-ctl)",
-              "border": "1px solid transparent",
-              "background": "var(--btn-primary-bg, var(--accent))",
-              "color": "var(--btn-primary-fg, var(--accent-ink))",
-              "fontSize": "14px",
-              "fontWeight": 600,
-              "cursor": "pointer"
-            },
+            "id": "invite-alert",
+            "part": "shadcn:tianshu-alert",
+            "when": { "derive": "shell-view", "select": "hasError" },
+            "props": { "lead": { "$t": "console:auth.alertLead" }, "tone": "err" },
+            "bind": { "message": { "derive": "shell-view", "select": "errorMessage" } }
+          },
+          {
+            "id": "invite-form",
+            "part": "console-form-box",
+            "className": "ts-auth-form",
             "on": {
-              "press": {
-                "steps": [
+              "submit": {
+                "steps": [{ "effect": "auth-action", "args": { "action": "accept-invite" } }]
+              }
+            },
+            "children": [
+              {
+                "id": "invite-token",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "invite-token",
+                  "label": { "$t": "console:auth.inviteTokenLabel" },
+                  "placeholder": { "$t": "console:auth.inviteTokenPlaceholder" }
+                },
+                "bind": { "value": { "store": "session", "select": "inviteToken" } },
+                "on": {
+                  "change": {
+                    "steps": [{ "set": { "store": "session", "select": "inviteToken" }, "value": { "$event": true } }]
+                  }
+                }
+              },
+              {
+                "id": "invite-submit-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": { "$t": "console:auth.acceptInviteBtn" },
+                  "variant": "primary",
+                  "type": "submit"
+                },
+                "bind": { "disabled": { "store": "session", "select": "authSubmitting" } }
+              },
+              {
+                "id": "invite-links",
+                "part": "shadcn:stack",
+                "className": "ts-auth-links",
+                "children": [
                   {
-                    "effect": "auth-action",
-                    "args": {
-                      "action": "accept-invite"
-                    }
+                    "id": "invite-goto-login",
+                    "part": "router:link",
+                    "props": { "to": "/login", "label": { "$t": "console:auth.backToLoginBtn" } }
                   }
                 ]
               }
-            }
-          },
-          {
-            "id": "invite-back-login",
-            "part": "router:link",
-            "props": {
-              "to": "/login",
-              "label": {
-                "$t": "console:auth.backToLoginBtn"
-              }
-            },
-            "style": {
-              "color": "var(--indigo)",
-              "textDecoration": "none",
-              "fontSize": "13px"
-            }
+            ]
           }
         ]
       }

@@ -2,160 +2,152 @@
   "id": "workspaces-projects",
   "route": "/t/:tenant/w/:workspace/p/:project",
   "root": {
-    "id": "wp-shell",
-    "part": "console-shell",
-    "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "$route": "workspace"
-      },
-      "project": {
-        "$route": "project"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
-          }
-        ]
-      }
-    },
-    "children": [
-      {
-        "id": "workspaces-projects-content-stack",
+    "id": "project-home-shell",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "workspaces-projects-content",
         "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": 24
-        },
-        "style": {
-          "display": "grid",
-          "gap": "var(--s6)",
-          "position": "relative"
-        },
+        "className": "ts-stack",
         "children": [
           {
-            "id": "wp-project-map",
-            "part": "console-project-map",
+            "id": "project-head",
+            "part": "shadcn:tianshu-page-head",
             "bind": {
-              "tenant": {
-                "$route": "tenant"
+              "title": {
+                "derive": "project-view",
+                "select": "projectTitle"
               },
-              "workspace": {
-                "$route": "workspace"
+              "subtitle": {
+                "derive": "project-view",
+                "select": "graphCountLabel"
+              }
+            },
+            "children": [
+              {
+                "id": "project-copy-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:project.copyBtn"
+                  },
+                  "testId": "project-copy-toggle-btn"
+                },
+                "bind": {
+                  "variant": {
+                    "derive": "project-view",
+                    "select": "copyActionVariant"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "open-dialog",
+                          "dialog": "copyProjOpen"
+                        }
+                      }
+                    ]
+                  }
+                }
               },
-              "project": {
-                "$route": "project"
+              {
+                "id": "project-open-editor-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:project.openEditorBtn"
+                  },
+                  "variant": "default",
+                  "testId": "project-home-primary-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "console-action",
+                        "args": {
+                          "action": "launch-editor"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "project-tabs-wrap",
+            "part": "shadcn:stack",
+            "data": {
+              "testid": "project-tabs"
+            },
+            "children": [
+              {
+                "id": "project-tabs",
+                "part": "shadcn:tianshu-project-tabs",
+                "bind": {
+                  "items": {
+                    "derive": "project-view",
+                    "select": "tabs"
+                  },
+                  "activeId": {
+                    "derive": "project-view",
+                    "select": "activeTabId"
+                  }
+                },
+                "on": {
+                  "select": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "navigate-project-tab",
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "project-graph-toolbar",
+            "part": "shadcn:tianshu-graph-toolbar",
+            "props": {
+              "searchPlaceholder": {
+                "$t": "console:map.searchPlaceholder"
               },
-              "locale": {
-                "store": "session",
-                "select": "locale"
+              "searchAriaLabel": {
+                "$t": "console:map.searchPlaceholder"
+              }
+            },
+            "bind": {
+              "searchValue": {
+                "store": "ui",
+                "select": "mapSearch"
               },
-              "theme": {
-                "store": "session",
-                "select": "theme"
+              "kinds": {
+                "derive": "project-view",
+                "select": "kindChips"
               },
-              "graph": {
-                "resource": "catalog.projectMap",
-                "select": "data"
-              },
-              "builds": {
-                "resource": "catalog.builds",
-                "select": "data"
-              },
-              "projects": {
-                "resource": "catalog.projects",
-                "select": "data"
-              },
-              "copyTargetProject": {
-                "store": "forms",
-                "select": "copyTargetProject"
-              },
-              "copyTargetTitle": {
-                "store": "forms",
-                "select": "copyTargetTitle"
+              "countLabel": {
+                "derive": "project-view",
+                "select": "graphCountLabel"
               }
             },
             "on": {
-              "copySourceChange": {
+              "searchChange": {
                 "steps": [
                   {
                     "set": {
-                      "store": "forms",
-                      "select": "copySourceProject"
+                      "store": "ui",
+                      "select": "mapSearch"
                     },
                     "value": {
                       "$event": true
@@ -163,56 +155,565 @@
                   }
                 ]
               },
-              "copyTargetChange": {
+              "toggleKind": {
                 "steps": [
                   {
                     "set": {
-                      "store": "forms",
-                      "select": "copyTargetProject"
+                      "store": "ui",
+                      "select": "mapKindFilter"
                     },
                     "value": {
                       "$event": true
-                    }
-                  }
-                ]
-              },
-              "copyTitleChange": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "forms",
-                      "select": "copyTargetTitle"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "copyProject": {
-                "steps": [
-                  {
-                    "effect": "console-action",
-                    "args": {
-                      "action": "copy-project"
-                    }
-                  }
-                ]
-              },
-              "openEditor": {
-                "steps": [
-                  {
-                    "effect": "console-action",
-                    "args": {
-                      "action": "launch-editor"
                     }
                   }
                 ]
               }
             }
+          },
+          {
+            "id": "project-map-split",
+            "part": "shadcn:stack",
+            "className": "ts-split-2",
+            "data": {
+              "testid": "project-map-split"
+            },
+            "children": [
+              {
+                "id": "project-graph-3d-panel",
+                "part": "shadcn:stack",
+                "className": "ts-panel",
+                "data": {
+                  "testid": "project-map-stage"
+                },
+                "children": [
+                  {
+                    "id": "project-graph-map-3d",
+                    "part": "graphics:graph-map-3d",
+                    "props": {
+                      "height": 520,
+                      "testId": "project-graph-map-3d"
+                    },
+                    "bind": {
+                      "graph": {
+                        "derive": "project-view",
+                        "select": "graph"
+                      },
+                      "selection": {
+                        "derive": "project-view",
+                        "select": "selectedNodeId"
+                      },
+                      "localGraphDepth": {
+                        "derive": "project-view",
+                        "select": "localGraphDepth"
+                      },
+                      "searchQuery": {
+                        "store": "ui",
+                        "select": "mapSearch"
+                      },
+                      "kindFilters": {
+                        "derive": "project-view",
+                        "select": "kindFilters"
+                      }
+                    },
+                    "on": {
+                      "select": {
+                        "steps": [
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "select-map-node",
+                              "value": {
+                                "$event": "id"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "hover": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "hoveredNodeId"
+                            },
+                            "value": {
+                              "$event": "id"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "project-side-column",
+                "part": "shadcn:stack",
+                "className": "ts-stack",
+                "data": {
+                  "testid": "project-side-column"
+                },
+                "children": [
+                  {
+                    "id": "project-graph-inspector",
+                    "part": "shadcn:tianshu-graph-inspector",
+                    "when": {
+                      "derive": "project-view",
+                      "select": "hasSelection"
+                    },
+                    "props": {
+                      "copyLabel": {
+                        "$t": "console:assets.useBtn"
+                      },
+                      "contractLabel": {
+                        "$t": "console:map.contractLabel"
+                      },
+                      "incomingLabel": {
+                        "$t": "console:map.incomingLabel"
+                      },
+                      "outgoingLabel": {
+                        "$t": "console:map.outgoingLabel"
+                      },
+                      "usedByLabel": {
+                        "$t": "console:map.usedByLabel"
+                      },
+                      "depthLabel": {
+                        "$t": "console:map.localGraphLabel"
+                      },
+                      "openEditorLabel": {
+                        "$t": "console:project.openEditorBtn"
+                      },
+                      "pointAgentLabel": {
+                        "$t": "console:map.pointAgentBtn"
+                      },
+                      "closeLabel": {
+                        "$t": "console:delivery.cancel"
+                      }
+                    },
+                    "bind": {
+                      "kindLabel": {
+                        "derive": "project-view",
+                        "select": "inspector.kindLabel"
+                      },
+                      "title": {
+                        "derive": "project-view",
+                        "select": "inspector.title"
+                      },
+                      "address": {
+                        "derive": "project-view",
+                        "select": "inspector.address"
+                      },
+                      "location": {
+                        "derive": "project-view",
+                        "select": "inspector.location"
+                      },
+                      "description": {
+                        "derive": "project-view",
+                        "select": "inspector.description"
+                      },
+                      "contractRows": {
+                        "derive": "project-view",
+                        "select": "inspector.contractRows"
+                      },
+                      "incoming": {
+                        "derive": "project-view",
+                        "select": "inspector.incoming"
+                      },
+                      "outgoing": {
+                        "derive": "project-view",
+                        "select": "inspector.outgoing"
+                      },
+                      "usedBy": {
+                        "derive": "project-view",
+                        "select": "inspector.usedBy"
+                      },
+                      "depth": {
+                        "derive": "project-view",
+                        "select": "inspector.depth"
+                      },
+                      "depthOptions": {
+                        "derive": "project-view",
+                        "select": "inspector.depthOptions"
+                      }
+                    },
+                    "on": {
+                      "copyAddress": {
+                        "steps": [
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "copy-address",
+                              "value": {
+                                "derive": "project-view",
+                                "select": "inspector.address"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "depthChange": {
+                        "steps": [
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "set-local-depth",
+                              "depth": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "selectNode": {
+                        "steps": [
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "select-map-node",
+                              "value": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "openEditor": {
+                        "steps": [
+                          {
+                            "effect": "console-action",
+                            "args": {
+                              "action": "launch-editor"
+                            }
+                          }
+                        ]
+                      },
+                      "pointAgent": {
+                        "steps": [
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "copy-address",
+                              "value": {
+                                "derive": "project-view",
+                                "select": "inspector.address"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "close": {
+                        "steps": [
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "select-map-node",
+                              "value": ""
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-delivery-panel",
+                    "part": "shadcn:stack",
+                    "className": "ts-panel",
+                    "data": {
+                      "testid": "project-delivery-panel"
+                    },
+                    "children": [
+                      {
+                        "id": "project-delivery-pipeline",
+                        "part": "shadcn:tianshu-delivery-pipeline",
+                        "props": {
+                          "title": {
+                            "$t": "console:project.deliveryTitle"
+                          }
+                        },
+                        "bind": {
+                          "steps": {
+                            "derive": "project-view",
+                            "select": "deliverySteps"
+                          }
+                        }
+                      },
+                      {
+                        "id": "project-build-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "project-view",
+                          "select": "canWrite"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:delivery.buildBtn"
+                          },
+                          "variant": "default",
+                          "size": "sm",
+                          "testId": "trigger-build-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "console-action",
+                                "args": {
+                                  "action": "enqueue-build"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "project-open-dev-app",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "project-view",
+                          "select": "hasDevApp"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:delivery.stageStaging"
+                          },
+                          "variant": "ghost",
+                          "size": "sm",
+                          "target": "_blank",
+                          "testId": "open-dev-app-link"
+                        },
+                        "bind": {
+                          "href": {
+                            "derive": "project-view",
+                            "select": "devAppHref"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "style": {
+              "display": "grid",
+              "gridTemplateColumns": "minmax(0, 1fr) 340px",
+              "gap": "20px",
+              "alignItems": "start"
+            }
+          },
+          {
+            "id": "project-copy-dialog-wrap",
+            "part": "shadcn:stack",
+            "when": {
+              "store": "ui",
+              "select": "copyProjOpen"
+            },
+            "data": {
+              "testid": "copy-project-dialog"
+            },
+            "children": [
+              {
+                "id": "project-copy-dialog",
+                "part": "shadcn:tianshu-dialog",
+                "props": {
+                  "title": {
+                    "$t": "console:project.copyTitle"
+                  },
+                  "description": {
+                    "$t": "console:dialog.copyProjectDesc"
+                  }
+                },
+                "bind": {
+                  "open": {
+                    "store": "ui",
+                    "select": "copyProjOpen"
+                  }
+                },
+                "on": {
+                  "close": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "close-dialog",
+                          "dialog": "copyProjOpen"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "copy-proj-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "on": {
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "validate-copy"
+                            }
+                          },
+                          {
+                            "effect": "console-action",
+                            "args": {
+                              "action": "copy-project"
+                            }
+                          },
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "close-dialog-if-ok",
+                              "dialog": "copyProjOpen"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "copy-proj-title",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "copy-proj-title",
+                          "label": {
+                            "$t": "console:project.copyTitleLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.copyTitleExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "copyTargetTitle"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogNameError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "ui-action",
+                                "args": {
+                                  "action": "copy-title-change",
+                                  "value": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "project-copy-dialog-adv-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:common.id"
+                          },
+                          "variant": "disclosure"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "ui-action",
+                                "args": {
+                                  "action": "toggle-advanced"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "copy-proj-slug",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "copy-proj-slug",
+                          "label": {
+                            "$t": "console:project.copySlugLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.copySlugExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "copyTargetProject"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogSlugError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "slugTouched"
+                                },
+                                "value": true
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "copyTargetProject"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "when": {
+                          "store": "ui",
+                          "select": "advancedSlugOpen"
+                        }
+                      },
+                      {
+                        "id": "copy-proj-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:project.copySubmitBtn"
+                          },
+                          "variant": "primary",
+                          "type": "submit",
+                          "testId": "copy-project-submit-btn"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "style": {
+              "minHeight": "1px",
+              "position": "relative",
+              "zIndex": 50
+            }
           }
-        ]
+        ],
+        "data": {
+          "testid": "console-project-map"
+        },
+        "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "20px"
+        }
       }
-    ]
+    }
   }
 }

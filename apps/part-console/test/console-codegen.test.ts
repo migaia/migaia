@@ -152,18 +152,20 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     )
     expect(emittedBySuffix(result.files, '/app.tsx')).toContain('/invite/:token')
     expect(emittedBySuffix(result.files, '/wiring.ts')).toContain('store_session')
-    expect(emittedBySuffix(result.files, '/pages/login.tsx')).toContain('ConsoleAuthForm')
+    expect(emittedBySuffix(result.files, '/pages/login.tsx')).toContain('ConsoleFormBox')
     expect(emittedBySuffix(result.files, '/pages/materials-delivery.tsx')).toContain(
-      'ConsoleMaterialsView'
+      'TianshuDataTablePart'
     )
     expect(emittedBySuffix(result.files, '/pages/workspaces-projects.tsx')).not.toContain(
       'data-node='
     )
-    expect(emittedBySuffix(result.files, '/pages/builds-envs.tsx')).toContain('ConsoleBuildsView')
+    expect(emittedBySuffix(result.files, '/pages/builds-envs.tsx')).toContain(
+      'TianshuDeliveryPipelinePart'
+    )
 
-    /** Local custom component `console-materials-view` is referenced directly in materials-delivery. */
-    const matNode = queryNode(result.graph, 'materials-delivery', 'materials-view')
-    expect(matNode?.part?.key).toBe('part:console-materials-view')
+    /** Fragment shell node is referenced directly in materials-delivery. */
+    const matShell = queryNode(result.graph, 'materials-delivery', 'materials-shell')
+    expect(matShell).toBeDefined()
   })
 
   it('supports Agent point-line-surface trace & impact queries across copy-project and auth flows', async () => {
@@ -177,18 +179,18 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     const loginTsx = emittedBySuffix(result.files, '/pages/login.tsx')
     expect(loginTsx).toContain('data-node="login-submit-btn"')
 
-    /** Point localization for the Copy Project trigger on Project Home. */
-    const copyBtn = queryNode(result.graph, 'workspaces-projects', 'wp-project-map')
-    expect(copyBtn?.part?.key).toBe('part:console-project-map')
-    expect(copyBtn?.events.map((e) => e.target.key)).toContain('effect:console-action')
+    /** Point localization for the Login form on `/login`. */
+    const loginForm = queryNode(result.graph, 'login', 'login-form')
+    expect(loginForm?.part?.key).toBe('part:console-form-box')
+    expect(loginForm?.events.map((e) => e.target.key)).toContain('effect:auth-action')
 
     /**
-     * End-to-end causal trace: clicking `copy-project-btn` -> `effect:console-action` ->
+     * End-to-end causal trace: submitting `login-form` -> `effect:auth-action` ->
      * `resource:catalog` & `store:session`.
      */
-    const trace = queryTrace(result.graph, 'workspaces-projects', 'wp-project-map', 'copyProject')
+    const trace = queryTrace(result.graph, 'login', 'login-form', 'submit')
     expect(trace).toBeDefined()
-    expect(trace?.effects.map((e) => e.effect.key)).toEqual(['effect:console-action'])
+    expect(trace?.effects.map((e) => e.effect.key)).toContain('effect:auth-action')
     expect(trace?.calledResources.map((r) => r.key)).toEqual(['resource:catalog'])
     expect(trace?.mutatedStores.map((s) => s.key)).toContain('store:session')
 

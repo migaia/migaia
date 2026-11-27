@@ -3,229 +3,231 @@
   "route": "/t/:tenant/presets",
   "root": {
     "id": "presets-shell",
-    "part": "console-shell",
-    "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "store": "session",
-        "select": "activeWorkspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
-          }
-        ]
-      }
-    },
-    "children": [
-      {
-        "id": "presets-content-stack",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "presets-content",
         "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": 24
-        },
-        "style": {
-          "display": "grid",
-          "gap": "var(--s6)",
-          "position": "relative"
-        },
+        "className": "ts-stack",
         "children": [
           {
-            "id": "presets-view",
-            "part": "console-presets-view",
+            "id": "presets-head",
+            "part": "shadcn:tianshu-page-head",
+            "props": {
+              "title": {
+                "$t": "console:preset.title"
+              }
+            },
+            "children": [
+              {
+                "id": "presets-create-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "shell-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:preset.createBtn"
+                  },
+                  "variant": "primary"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "open-dialog",
+                          "dialog": "createPresetOpen"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "presets-table",
+            "part": "shadcn:tianshu-data-table",
             "bind": {
-              "locale": {
-                "store": "session",
-                "select": "locale"
+              "columns": {
+                "derive": "list-view",
+                "select": "presetColumns"
               },
-              "presets": {
-                "resource": "catalog.presets",
-                "select": "data"
+              "rows": {
+                "derive": "list-view",
+                "select": "presetRows"
+              }
+            },
+            "children": [
+              {
+                "id": "presets-empty",
+                "part": "shadcn:tianshu-empty-state",
+                "props": {
+                  "title": {
+                    "$t": "console:nav.presets"
+                  },
+                  "description": {
+                    "$t": "console:presets.empty"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "presets-create-dialog",
+            "part": "shadcn:tianshu-dialog",
+            "when": {
+              "store": "ui",
+              "select": "createPresetOpen"
+            },
+            "props": {
+              "title": {
+                "$t": "console:preset.createBtn"
               },
-              "status": {
-                "resource": "catalog.presets",
-                "select": "status"
-              },
-              "presetId": {
-                "store": "forms",
-                "select": "presetId"
-              },
-              "presetName": {
-                "store": "forms",
-                "select": "presetName"
-              },
-              "presetStyle": {
-                "store": "forms",
-                "select": "presetStyle"
-              },
-              "presetBaseColor": {
-                "store": "forms",
-                "select": "presetBaseColor"
-              },
-              "presetRadius": {
-                "store": "forms",
-                "select": "presetRadius"
+              "description": {
+                "$t": "console:presets.createDialogDesc"
+              }
+            },
+            "bind": {
+              "open": {
+                "store": "ui",
+                "select": "createPresetOpen"
               }
             },
             "on": {
-              "presetIdChange": {
+              "close": {
                 "steps": [
                   {
-                    "set": {
-                      "store": "forms",
-                      "select": "presetId"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "presetNameChange": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "forms",
-                      "select": "presetName"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "presetStyleChange": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "forms",
-                      "select": "presetStyle"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "presetBaseColorChange": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "forms",
-                      "select": "presetBaseColor"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "presetRadiusChange": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "forms",
-                      "select": "presetRadius"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "createPreset": {
-                "steps": [
-                  {
-                    "effect": "console-action",
+                    "effect": "ui-action",
                     "args": {
-                      "action": "create-preset"
+                      "action": "close-dialog",
+                      "dialog": "createPresetOpen"
                     }
                   }
                 ]
               }
-            }
+            },
+            "children": [
+              {
+                "id": "presets-create-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "on": {
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "console-action",
+                        "args": {
+                          "action": "create-preset"
+                        }
+                      },
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "close-dialog",
+                          "dialog": "createPresetOpen"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "preset-name-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "preset-name",
+                      "label": {
+                        "$t": "console:presets.nameLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:presets.nameExample"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "presetName"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "presetName"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "preset-id-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "preset-id",
+                      "label": {
+                        "$t": "console:presets.idLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:presets.idExample"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "presetId"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "presetId"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "preset-submit-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:preset.createBtn"
+                      },
+                      "variant": "primary",
+                      "type": "submit"
+                    }
+                  }
+                ]
+              }
+            ]
           }
-        ]
+        ],
+        "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "20px"
+        },
+        "data": {
+          "testid": "console-presets-view"
+        }
       }
-    ]
+    }
   }
 }

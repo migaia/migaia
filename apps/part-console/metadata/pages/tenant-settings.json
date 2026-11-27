@@ -2,196 +2,298 @@
   "id": "tenant-settings",
   "route": "/t/:tenant/settings",
   "root": {
-    "id": "tenant-settings-shell",
-    "part": "console-shell",
-    "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "store": "session",
-        "select": "activeWorkspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
-          }
-        ]
-      }
-    },
-    "children": [
-      {
-        "id": "tenant-settings-content-stack",
+    "id": "settings-shell",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "tenant-settings-content",
         "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": 24
-        },
-        "style": {
-          "display": "grid",
-          "gap": "var(--s6)",
-          "position": "relative"
-        },
+        "className": "ts-stack",
         "children": [
           {
-            "id": "tenant-settings-view",
-            "part": "console-tenant-settings-view",
+            "id": "settings-head",
+            "part": "shadcn:tianshu-page-head",
+            "props": {
+              "title": {
+                "$t": "console:tenant.settingsTitle"
+              },
+              "subtitle": {
+                "$t": "console:settings.tenantSubtitle"
+              }
+            }
+          },
+          {
+            "id": "settings-basic-section",
+            "part": "shadcn:tianshu-settings-section",
+            "props": {
+              "title": {
+                "$t": "console:settings.basicTitle"
+              },
+              "description": {
+                "$t": "console:settings.basicDesc"
+              }
+            },
+            "children": [
+              {
+                "id": "settings-rename-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "on": {
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "console-action",
+                        "args": {
+                          "action": "rename-tenant"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "settings-tenant-name",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "settings-tenant-name",
+                      "label": {
+                        "$t": "console:settings.tenantNameLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:settings.tenantNameExample"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "derive": "home-view",
+                        "select": "effectiveTenantName"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "renameTenantName"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "settings-save-btn",
+                    "part": "console-action-btn",
+                    "when": {
+                      "derive": "home-view",
+                      "select": "canWrite"
+                    },
+                    "props": {
+                      "label": {
+                        "$t": "console:settings.saveBtn"
+                      },
+                      "variant": "primary",
+                      "type": "submit"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "settings-team-section",
+            "part": "shadcn:tianshu-settings-section",
+            "props": {
+              "title": {
+                "$t": "console:settings.teamTitle"
+              },
+              "description": {
+                "$t": "console:settings.teamDesc"
+              }
+            },
+            "children": [
+              {
+                "id": "settings-team-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "on": {
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "console-action",
+                        "args": {
+                          "action": "create-tenant"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "settings-new-team-name",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "settings-new-team-name",
+                      "label": {
+                        "$t": "console:settings.newTeamLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:settings.newTeamExample"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "newTenantName"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "newTenantName"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "settings-create-team-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:tenant.createBtn"
+                      },
+                      "variant": "default",
+                      "type": "submit",
+                      "testId": "tenant-create-team-btn"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "settings-danger-zone",
+            "part": "shadcn:tianshu-danger-zone",
+            "when": {
+              "derive": "home-view",
+              "select": "canWrite"
+            },
+            "props": {
+              "title": {
+                "$t": "console:settings.dangerTitle"
+              },
+              "description": {
+                "$t": "console:settings.dangerDesc"
+              }
+            },
+            "children": [
+              {
+                "id": "settings-danger-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:settings.dangerAction"
+                  },
+                  "variant": "danger"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "open-dialog",
+                          "dialog": "dangerConfirmOpen"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "settings-danger-dialog",
+            "part": "shadcn:tianshu-dialog",
+            "when": {
+              "store": "ui",
+              "select": "dangerConfirmOpen"
+            },
+            "props": {
+              "title": {
+                "$t": "console:settings.dangerConfirmTitle"
+              },
+              "description": {
+                "$t": "console:settings.dangerConfirmDesc"
+              }
+            },
             "bind": {
-              "tenant": {
-                "$route": "tenant"
-              },
-              "locale": {
-                "store": "session",
-                "select": "locale"
-              },
-              "displayName": {
-                "store": "session",
-                "select": "displayName"
-              },
-              "email": {
-                "store": "session",
-                "select": "email"
-              },
-              "me": {
-                "resource": "catalog.me",
-                "select": "data"
-              },
-              "newTenantName": {
-                "store": "forms",
-                "select": "newTenantName"
-              },
-              "renameTenantName": {
-                "store": "forms",
-                "select": "renameTenantName"
+              "open": {
+                "store": "ui",
+                "select": "dangerConfirmOpen"
               }
             },
             "on": {
-              "newTenantNameChange": {
+              "close": {
                 "steps": [
                   {
-                    "set": {
-                      "store": "forms",
-                      "select": "newTenantName"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "renameTenantNameChange": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "forms",
-                      "select": "renameTenantName"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "createTenant": {
-                "steps": [
-                  {
-                    "effect": "console-action",
+                    "effect": "ui-action",
                     "args": {
-                      "action": "create-tenant"
-                    }
-                  }
-                ]
-              },
-              "renameTenant": {
-                "steps": [
-                  {
-                    "effect": "console-action",
-                    "args": {
-                      "action": "rename-tenant"
+                      "action": "close-dialog",
+                      "dialog": "dangerConfirmOpen"
                     }
                   }
                 ]
               }
-            }
+            },
+            "children": [
+              {
+                "id": "settings-danger-cancel",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:delivery.cancel"
+                  },
+                  "variant": "ghost"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "close-dialog",
+                          "dialog": "dangerConfirmOpen"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "data": {
+          "testid": "console-tenant-settings-view"
+        },
+        "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "20px"
+        }
       }
-    ]
+    }
   }
 }

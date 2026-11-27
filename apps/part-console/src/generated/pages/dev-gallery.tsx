@@ -4,7 +4,6 @@ import { useT } from '@migaia/part-plugin-react/runtime'
 import { i18n } from '../wiring.ts'
 import { memo } from 'react'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
-import { TianshuStatStripPart as Part_shadcn_tianshu_stat_strip } from '@migaia/part-plugin-shadcn/parts/tianshu-stat-strip'
 import { GraphicsStarField as Part_graphics_star_field } from '@migaia/part-plugin-graphics/parts/star-field'
 import { GraphicsRadialMap as Part_graphics_radial_map } from '@migaia/part-plugin-graphics/parts/radial-map'
 import { GraphicsTrail as Part_graphics_trail } from '@migaia/part-plugin-graphics/parts/trail'
@@ -15,7 +14,16 @@ import { GraphicsGradientField as Part_graphics_gradient_field } from '@migaia/p
 import { GraphicsDotGrid as Part_graphics_dot_grid } from '@migaia/part-plugin-graphics/parts/dot-grid'
 import { GraphicsPulse as Part_graphics_pulse } from '@migaia/part-plugin-graphics/parts/pulse'
 import { GraphicsGraphMap as Part_graphics_graph_map } from '@migaia/part-plugin-graphics/parts/graph-map'
+import { GraphicsShimmer as Part_graphics_shimmer } from '@migaia/part-plugin-graphics/parts/shimmer'
+import { GraphicsTransition as Part_graphics_transition } from '@migaia/part-plugin-graphics/parts/transition'
+import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-graphics/parts/vignette'
+import { GraphicsBackdropBlur as Part_graphics_backdrop_blur } from '@migaia/part-plugin-graphics/parts/backdrop-blur'
+import { GraphicsRipple as Part_graphics_ripple } from '@migaia/part-plugin-graphics/parts/ripple'
+import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plugin-graphics/parts/focus-glow'
+import { GraphicsChartGlow as Part_graphics_chart_glow } from '@migaia/part-plugin-graphics/parts/chart-glow'
+import { GraphicsNoiseField as Part_graphics_noise_field } from '@migaia/part-plugin-graphics/parts/noise-field'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
+import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
 import { TianshuDangerZonePart as Part_shadcn_tianshu_danger_zone } from '@migaia/part-plugin-shadcn/parts/tianshu-danger-zone'
 
@@ -41,12 +49,6 @@ const Node_gallery_alert = memo(function Node_gallery_alert() {
   )
 })
 
-const PROP_gallery_stats_items = [] as const
-/** Node "gallery-stats" · part shadcn:tianshu-stat-strip · pages/dev-gallery.json */
-const Node_gallery_stats = memo(function Node_gallery_stats() {
-  return <Part_shadcn_tianshu_stat_strip items={PROP_gallery_stats_items} />
-})
-
 /** Node "gallery-shaders-head" · part shadcn:tianshu-page-head · pages/dev-gallery.json */
 const Node_gallery_shaders_head = memo(function Node_gallery_shaders_head() {
   const t = useT(i18n)
@@ -70,7 +72,7 @@ const Node_gallery_star_field = memo(function Node_gallery_star_field() {
       density={48}
       depth={0.7}
       twinkle={0.4}
-      height={140}
+      height={130}
       testId={'gallery-star-field'}
       style={STYLE_gallery_star_field}
     />
@@ -89,7 +91,7 @@ const Node_gallery_radial_map = memo(function Node_gallery_radial_map() {
       rings={4}
       nodes={7}
       edges={7}
-      height={140}
+      height={130}
       testId={'gallery-radial-map'}
       style={STYLE_gallery_radial_map}
     />
@@ -107,7 +109,7 @@ const Node_gallery_trail = memo(function Node_gallery_trail() {
     <Part_graphics_trail
       speed={1}
       showHuman={true}
-      height={140}
+      height={130}
       testId={'gallery-trail'}
       style={STYLE_gallery_trail}
     />
@@ -127,7 +129,7 @@ const Node_gallery_pivot_glow = memo(function Node_gallery_pivot_glow() {
       y={0.5}
       radius={0.45}
       intensity={0.8}
-      height={140}
+      height={130}
       testId={'gallery-pivot-glow'}
       style={STYLE_gallery_pivot_glow}
     />
@@ -145,7 +147,7 @@ const Node_gallery_grain = memo(function Node_gallery_grain() {
     <Part_graphics_grain
       opacity={0.14}
       scale={1.2}
-      height={140}
+      height={130}
       testId={'gallery-grain'}
       style={STYLE_gallery_grain}
     />
@@ -163,7 +165,7 @@ const Node_gallery_sheen = memo(function Node_gallery_sheen() {
     <Part_graphics_sheen
       active={true}
       intensity={0.5}
-      height={140}
+      height={130}
       testId={'gallery-sheen'}
       style={STYLE_gallery_sheen}
     />
@@ -181,7 +183,7 @@ const Node_gallery_gradient_field = memo(function Node_gallery_gradient_field() 
     <Part_graphics_gradient_field
       speed={0.6}
       intensity={0.55}
-      height={140}
+      height={130}
       testId={'gallery-gradient-field'}
       style={STYLE_gallery_gradient_field}
     />
@@ -199,7 +201,7 @@ const Node_gallery_dot_grid = memo(function Node_gallery_dot_grid() {
     <Part_graphics_dot_grid
       snapStep={16}
       dotRadius={1.2}
-      height={140}
+      height={130}
       testId={'gallery-dot-grid'}
       style={STYLE_gallery_dot_grid}
     />
@@ -218,7 +220,7 @@ const Node_gallery_pulse = memo(function Node_gallery_pulse() {
       trigger={1}
       x={0.5}
       y={0.5}
-      height={140}
+      height={130}
       testId={'gallery-pulse'}
       style={STYLE_gallery_pulse}
     />
@@ -227,19 +229,166 @@ const Node_gallery_pulse = memo(function Node_gallery_pulse() {
 
 const STYLE_gallery_graph_map = {
   width: '100%',
-  maxWidth: '100%',
   borderRadius: '10px',
   border: '1px solid var(--line-soft)',
   overflow: 'hidden'
 } as const
 /** Node "gallery-graph-map" · part graphics:graph-map · pages/dev-gallery.json */
 const Node_gallery_graph_map = memo(function Node_gallery_graph_map() {
-  return <Part_graphics_graph_map width={230} height={140} style={STYLE_gallery_graph_map} />
+  return <Part_graphics_graph_map width={200} height={130} style={STYLE_gallery_graph_map} />
+})
+
+const STYLE_gallery_shimmer = {
+  borderRadius: '10px',
+  border: '1px solid var(--line-soft)',
+  overflow: 'hidden'
+} as const
+/** Node "gallery-shimmer" · part graphics:shimmer · pages/dev-gallery.json */
+const Node_gallery_shimmer = memo(function Node_gallery_shimmer() {
+  return (
+    <Part_graphics_shimmer
+      speed={1}
+      intensity={0.55}
+      height={130}
+      testId={'gallery-shimmer'}
+      style={STYLE_gallery_shimmer}
+    />
+  )
+})
+
+const STYLE_gallery_transition = {
+  borderRadius: '10px',
+  border: '1px solid var(--line-soft)',
+  overflow: 'hidden'
+} as const
+/** Node "gallery-transition" · part graphics:transition · pages/dev-gallery.json */
+const Node_gallery_transition = memo(function Node_gallery_transition() {
+  return (
+    <Part_graphics_transition
+      trigger={1}
+      mode={'dissolve'}
+      durationMs={180}
+      height={130}
+      testId={'gallery-transition'}
+      style={STYLE_gallery_transition}
+    />
+  )
+})
+
+const STYLE_gallery_vignette = {
+  borderRadius: '10px',
+  border: '1px solid var(--line-soft)',
+  overflow: 'hidden'
+} as const
+/** Node "gallery-vignette" · part graphics:vignette · pages/dev-gallery.json */
+const Node_gallery_vignette = memo(function Node_gallery_vignette() {
+  return (
+    <Part_graphics_vignette
+      strength={0.55}
+      radius={0.72}
+      height={130}
+      testId={'gallery-vignette'}
+      style={STYLE_gallery_vignette}
+    />
+  )
+})
+
+const STYLE_gallery_backdrop_blur = {
+  borderRadius: '10px',
+  border: '1px solid var(--line-soft)',
+  overflow: 'hidden'
+} as const
+/** Node "gallery-backdrop-blur" · part graphics:backdrop-blur · pages/dev-gallery.json */
+const Node_gallery_backdrop_blur = memo(function Node_gallery_backdrop_blur() {
+  return (
+    <Part_graphics_backdrop_blur
+      strength={0.65}
+      tint={0.3}
+      height={130}
+      testId={'gallery-backdrop-blur'}
+      style={STYLE_gallery_backdrop_blur}
+    />
+  )
+})
+
+const STYLE_gallery_ripple = {
+  borderRadius: '10px',
+  border: '1px solid var(--line-soft)',
+  overflow: 'hidden'
+} as const
+/** Node "gallery-ripple" · part graphics:ripple · pages/dev-gallery.json */
+const Node_gallery_ripple = memo(function Node_gallery_ripple() {
+  return (
+    <Part_graphics_ripple
+      trigger={1}
+      x={0.5}
+      y={0.5}
+      height={130}
+      testId={'gallery-ripple'}
+      style={STYLE_gallery_ripple}
+    />
+  )
+})
+
+const STYLE_gallery_focus_glow = {
+  borderRadius: '10px',
+  border: '1px solid var(--line-soft)',
+  overflow: 'hidden'
+} as const
+/** Node "gallery-focus-glow" · part graphics:focus-glow · pages/dev-gallery.json */
+const Node_gallery_focus_glow = memo(function Node_gallery_focus_glow() {
+  return (
+    <Part_graphics_focus_glow
+      active={true}
+      intensity={0.7}
+      height={130}
+      testId={'gallery-focus-glow'}
+      style={STYLE_gallery_focus_glow}
+    />
+  )
+})
+
+const STYLE_gallery_chart_glow = {
+  borderRadius: '10px',
+  border: '1px solid var(--line-soft)',
+  overflow: 'hidden'
+} as const
+/** Node "gallery-chart-glow" · part graphics:chart-glow · pages/dev-gallery.json */
+const Node_gallery_chart_glow = memo(function Node_gallery_chart_glow() {
+  return (
+    <Part_graphics_chart_glow
+      activeIndex={1}
+      count={4}
+      intensity={0.65}
+      height={130}
+      testId={'gallery-chart-glow'}
+      style={STYLE_gallery_chart_glow}
+    />
+  )
+})
+
+const STYLE_gallery_noise_field = {
+  borderRadius: '10px',
+  border: '1px solid var(--line-soft)',
+  overflow: 'hidden'
+} as const
+/** Node "gallery-noise-field" · part graphics:noise-field · pages/dev-gallery.json */
+const Node_gallery_noise_field = memo(function Node_gallery_noise_field() {
+  return (
+    <Part_graphics_noise_field
+      speed={0.5}
+      scale={1.8}
+      intensity={0.45}
+      height={130}
+      testId={'gallery-noise-field'}
+      style={STYLE_gallery_noise_field}
+    />
+  )
 })
 
 const STYLE_gallery_shaders_grid = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+  gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
   gap: '16px'
 } as const
 /** Node "gallery-shaders-grid" · part shadcn:stack · pages/dev-gallery.json */
@@ -256,7 +405,31 @@ const Node_gallery_shaders_grid = memo(function Node_gallery_shaders_grid() {
       <Node_gallery_dot_grid />
       <Node_gallery_pulse />
       <Node_gallery_graph_map />
+      <Node_gallery_shimmer />
+      <Node_gallery_transition />
+      <Node_gallery_vignette />
+      <Node_gallery_backdrop_blur />
+      <Node_gallery_ripple />
+      <Node_gallery_focus_glow />
+      <Node_gallery_chart_glow />
+      <Node_gallery_noise_field />
     </Part_shadcn_stack>
+  )
+})
+
+const STYLE_gallery_graph_3d = {
+  borderRadius: '10px',
+  border: '1px solid var(--line-soft)',
+  overflow: 'hidden'
+} as const
+/** Node "gallery-graph-3d" · part graphics:graph-map-3d · pages/dev-gallery.json */
+const Node_gallery_graph_3d = memo(function Node_gallery_graph_3d() {
+  return (
+    <Part_graphics_graph_map_3d
+      height={260}
+      testId={'gallery-graph-map-3d'}
+      style={STYLE_gallery_graph_3d}
+    />
   )
 })
 
@@ -295,9 +468,9 @@ const Node_gallery_root = memo(function Node_gallery_root() {
     <Part_shadcn_stack direction={'column'} gap={24} style={STYLE_gallery_root}>
       <Node_gallery_head />
       <Node_gallery_alert />
-      <Node_gallery_stats />
       <Node_gallery_shaders_head />
       <Node_gallery_shaders_grid />
+      <Node_gallery_graph_3d />
       <Node_gallery_empty />
       <Node_gallery_danger />
     </Part_shadcn_stack>

@@ -3,161 +3,130 @@
   "route": "/t/:tenant/w/:workspace/p/:project/history",
   "root": {
     "id": "history-shell",
-    "part": "console-shell",
-    "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "$route": "workspace"
-      },
-      "project": {
-        "$route": "project"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
-          }
-        ]
-      }
-    },
-    "children": [
-      {
-        "id": "history-content-stack",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "history-content",
         "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": 24
-        },
-        "style": {
-          "display": "grid",
-          "gap": "var(--s6)",
-          "position": "relative"
-        },
+        "className": "ts-stack",
+        "data": { "testid": "console-history-view" },
+        "style": { "display": "flex", "flexDirection": "column", "gap": "20px" },
         "children": [
           {
-            "id": "history-view",
-            "part": "console-history-view",
-            "bind": {
-              "tenant": {
-                "$route": "tenant"
+            "id": "history-head",
+            "part": "shadcn:tianshu-page-head",
+            "props": { "title": { "$t": "console:history.title" } },
+            "children": [
+              {
+                "id": "history-restore-btn",
+                "part": "console-action-btn",
+                "when": { "derive": "project-view", "select": "canWrite" },
+                "props": { "label": { "$t": "console:history.restoreBtn" }, "variant": "default", "testId": "history-restore-btn" },
+                "on": { "press": { "steps": [{ "set": { "store": "ui", "select": "restoreVersionId" }, "value": "latest" }] } }
               },
-              "workspace": {
-                "$route": "workspace"
-              },
-              "project": {
-                "$route": "project"
-              },
-              "locale": {
-                "store": "session",
-                "select": "locale"
-              },
-              "versions": {
-                "resource": "catalog.builds",
-                "select": "data"
-              },
-              "status": {
-                "resource": "catalog.builds",
-                "select": "status"
+              {
+                "id": "history-save-btn",
+                "part": "console-action-btn",
+                "when": { "derive": "project-view", "select": "canWrite" },
+                "props": { "label": { "$t": "console:history.createBtn" }, "variant": "primary" },
+                "on": { "press": { "steps": [{ "effect": "ui-action", "args": { "action": "open-dialog", "dialog": "saveVersionOpen" } }] } }
               }
-            },
-            "on": {
-              "saveVersion": {
-                "steps": [
-                  {
-                    "effect": "console-action",
-                    "args": {
-                      "action": "save-version"
-                    }
-                  }
-                ]
-              },
-              "restoreVersion": {
-                "steps": [
-                  {
-                    "effect": "console-action",
-                    "args": {
-                      "action": "restore-version"
-                    }
-                  }
-                ]
+            ]
+          },
+          {
+            "id": "history-tabs-wrap",
+            "part": "shadcn:stack",
+            "data": { "testid": "project-tabs" },
+            "children": [
+              {
+                "id": "history-project-tabs",
+                "part": "shadcn:tianshu-project-tabs",
+                "bind": {
+                  "items": { "derive": "project-view", "select": "tabs" },
+                  "activeId": { "derive": "project-view", "select": "activeTabId" }
+                },
+                "on": {
+                  "select": { "steps": [{ "effect": "ui-action", "args": { "action": "navigate-project-tab", "value": { "$event": true } } }] }
+                }
               }
+            ]
+          },
+          {
+            "id": "history-empty",
+            "part": "shadcn:tianshu-empty-state",
+            "props": {
+              "title": { "$t": "console:history.empty" },
+              "description": { "$t": "console:history.saveDialogDesc" }
             }
+          },
+          {
+            "id": "history-save-dialog-wrap",
+            "part": "shadcn:stack",
+            "when": { "store": "ui", "select": "saveVersionOpen" },
+            "data": { "testid": "save-version-dialog" },
+            "style": { "minHeight": "1px", "position": "relative", "zIndex": 50 },
+            "children": [
+              {
+                "id": "history-save-dialog",
+                "part": "shadcn:tianshu-dialog",
+                "props": {
+                  "title": { "$t": "console:history.saveDialogTitle" },
+                  "description": { "$t": "console:history.saveDialogDesc" }
+                },
+                "bind": { "open": { "store": "ui", "select": "saveVersionOpen" } },
+                "on": { "close": { "steps": [{ "effect": "ui-action", "args": { "action": "close-dialog", "dialog": "saveVersionOpen" } }] } },
+                "children": [
+                  {
+                    "id": "history-version-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "history-version-name",
+                      "label": { "$t": "console:history.versionNameLabel" },
+                      "placeholder": { "$t": "console:history.versionNameExample" }
+                    },
+                    "bind": { "value": { "store": "ui", "select": "versionNameDraft" } },
+                    "on": { "change": { "steps": [{ "set": { "store": "ui", "select": "versionNameDraft" }, "value": { "$event": true } }] } }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "history-restore-dialog-wrap",
+            "part": "shadcn:stack",
+            "when": { "store": "ui", "select": "restoreVersionId" },
+            "data": { "testid": "restore-confirm-dialog" },
+            "style": { "minHeight": "1px", "position": "relative", "zIndex": 50 },
+            "children": [
+              {
+                "id": "history-restore-dialog",
+                "part": "shadcn:tianshu-dialog",
+                "props": {
+                  "title": { "$t": "console:history.restoreConfirmTitle" },
+                  "description": { "$t": "console:history.restoreConfirmDesc" }
+                },
+                "bind": { "open": { "store": "ui", "select": "restoreVersionId" } },
+                "on": { "close": { "steps": [{ "set": { "store": "ui", "select": "restoreVersionId" }, "value": "" }] } },
+                "children": [
+                  {
+                    "id": "history-restore-confirm-btn",
+                    "part": "console-action-btn",
+                    "props": { "label": { "$t": "console:delivery.confirm" }, "variant": "danger" },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          { "effect": "console-action", "args": { "action": "restore-version" } },
+                          { "set": { "store": "ui", "select": "restoreVersionId" }, "value": "" }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
-    ]
+    }
   }
 }

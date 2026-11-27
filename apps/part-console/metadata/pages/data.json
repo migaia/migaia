@@ -3,143 +3,153 @@
   "route": "/t/:tenant/w/:workspace/p/:project/data",
   "root": {
     "id": "data-shell",
-    "part": "console-shell",
-    "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "$route": "workspace"
-      },
-      "project": {
-        "$route": "project"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
-          }
-        ]
-      }
-    },
-    "children": [
-      {
-        "id": "data-content-stack",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "data-content",
         "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": 24
-        },
-        "style": {
-          "display": "grid",
-          "gap": "var(--s6)",
-          "position": "relative"
-        },
+        "className": "ts-stack",
         "children": [
           {
-            "id": "data-view",
-            "part": "console-data-view",
-            "bind": {
-              "tenant": {
-                "$route": "tenant"
-              },
-              "workspace": {
-                "$route": "workspace"
-              },
-              "project": {
-                "$route": "project"
-              },
-              "locale": {
-                "store": "session",
-                "select": "locale"
-              },
-              "resources": {
-                "resource": "catalog.materials",
-                "select": "data"
-              },
-              "models": {
-                "resource": "catalog.materials",
-                "select": "data"
-              },
-              "status": {
-                "resource": "catalog.materials",
-                "select": "status"
+            "id": "data-head",
+            "part": "shadcn:tianshu-page-head",
+            "props": {
+              "title": {
+                "$t": "console:data.title"
               }
             }
+          },
+          {
+            "id": "data-project-tabs-wrap",
+            "part": "shadcn:stack",
+            "data": {
+              "testid": "project-tabs"
+            },
+            "children": [
+              {
+                "id": "data-project-tabs",
+                "part": "shadcn:tianshu-project-tabs",
+                "bind": {
+                  "items": {
+                    "derive": "project-view",
+                    "select": "tabs"
+                  },
+                  "activeId": {
+                    "derive": "project-view",
+                    "select": "activeTabId"
+                  }
+                },
+                "on": {
+                  "select": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "navigate-project-tab",
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "data-sub-tabs",
+            "part": "shadcn:stack",
+            "style": { "display": "flex", "flexDirection": "row", "gap": "8px" },
+            "children": [
+              {
+                "id": "data-tab-resources-btn",
+                "part": "console-action-btn",
+                "props": { "label": { "$t": "console:data.tabResources" }, "variant": "default", "size": "sm" },
+                "on": { "press": { "steps": [{ "effect": "ui-action", "args": { "action": "set-data-tab", "value": "resources" } }] } }
+              },
+              {
+                "id": "data-tab-models-btn",
+                "part": "console-action-btn",
+                "props": { "label": { "$t": "console:data.tabModels" }, "variant": "default", "size": "sm" },
+                "on": { "press": { "steps": [{ "effect": "ui-action", "args": { "action": "set-data-tab", "value": "models" } }] } }
+              }
+            ]
+          },
+          {
+            "id": "data-resources-table",
+            "part": "shadcn:tianshu-data-table",
+            "when": {
+              "derive": "list-view",
+              "select": "isResourcesTab"
+            },
+            "bind": {
+              "columns": {
+                "derive": "list-view",
+                "select": "dataColumns"
+              },
+              "rows": {
+                "derive": "list-view",
+                "select": "resourceRows"
+              }
+            },
+            "children": [
+              {
+                "id": "data-resources-empty",
+                "part": "shadcn:tianshu-empty-state",
+                "props": {
+                  "title": {
+                    "$t": "console:data.emptyResources"
+                  },
+                  "description": {
+                    "$t": "console:common.empty"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "data-models-table",
+            "part": "shadcn:tianshu-data-table",
+            "when": {
+              "derive": "list-view",
+              "select": "isModelsTab"
+            },
+            "bind": {
+              "columns": {
+                "derive": "list-view",
+                "select": "dataColumns"
+              },
+              "rows": {
+                "derive": "list-view",
+                "select": "modelRows"
+              }
+            },
+            "children": [
+              {
+                "id": "data-models-empty",
+                "part": "shadcn:tianshu-empty-state",
+                "props": {
+                  "title": {
+                    "$t": "console:data.emptyModels"
+                  },
+                  "description": {
+                    "$t": "console:common.empty"
+                  }
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "20px"
+        },
+        "data": {
+          "testid": "console-data-view"
+        }
       }
-    ]
+    }
   }
 }

@@ -3,172 +3,189 @@
   "route": "/me",
   "root": {
     "id": "profile-shell",
-    "part": "console-shell",
-    "bind": {
-      "tenant": {
-        "store": "session",
-        "select": "activeTenant"
-      },
-      "workspace": {
-        "store": "session",
-        "select": "activeWorkspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
-          }
-        ]
-      }
-    },
-    "children": [
-      {
-        "id": "profile-outbox-content-stack",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "profile-outbox-content",
         "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": 24
-        },
-        "style": {
-          "display": "grid",
-          "gap": "var(--s6)",
-          "position": "relative"
-        },
+        "className": "ts-stack",
         "children": [
           {
-            "id": "profile-view",
-            "part": "console-profile-view",
-            "bind": {
-              "locale": {
-                "store": "session",
-                "select": "locale"
+            "id": "profile-head",
+            "part": "shadcn:tianshu-page-head",
+            "props": {
+              "title": {
+                "$t": "console:nav.profile"
               },
-              "tokenName": {
-                "store": "forms",
-                "select": "tokenName"
-              },
-              "outbox": {
-                "resource": "catalog.outbox",
-                "select": "data"
-              },
-              "status": {
-                "resource": "catalog.outbox",
-                "select": "status"
-              }
-            },
-            "on": {
-              "tokenNameChange": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "forms",
-                      "select": "tokenName"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "createPat": {
-                "steps": [
-                  {
-                    "effect": "auth-action",
-                    "args": {
-                      "action": "create-pat"
-                    }
-                  }
-                ]
-              },
-              "logout": {
-                "steps": [
-                  {
-                    "effect": "auth-action",
-                    "args": {
-                      "action": "logout"
-                    }
-                  }
-                ]
+              "subtitle": {
+                "$t": "console:profile.subtitle"
               }
             }
+          },
+          {
+            "id": "profile-pat-section",
+            "part": "shadcn:tianshu-settings-section",
+            "props": {
+              "title": {
+                "$t": "console:profile.tokenSecTitle"
+              },
+              "description": {
+                "$t": "console:profile.tokenSecDesc"
+              }
+            },
+            "children": [
+              {
+                "id": "profile-pat-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "on": {
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "auth-action",
+                        "args": {
+                          "action": "create-pat"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "profile-pat-name",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "profile-pat-name",
+                      "label": {
+                        "$t": "console:profile.tokenNameLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:profile.tokenNameExample"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "tokenName"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "tokenName"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "profile-pat-submit",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:profile.createPatBtn"
+                      },
+                      "variant": "primary",
+                      "type": "submit"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "profile-outbox-section",
+            "part": "shadcn:tianshu-settings-section",
+            "props": {
+              "title": {
+                "$t": "console:profile.outboxTitle"
+              }
+            },
+            "children": [
+              {
+                "id": "profile-outbox-table",
+                "part": "shadcn:tianshu-data-table",
+                "bind": {
+                  "columns": {
+                    "derive": "list-view",
+                    "select": "outboxColumns"
+                  },
+                  "rows": {
+                    "derive": "list-view",
+                    "select": "outboxRows"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "profile-outbox-empty",
+                    "part": "shadcn:tianshu-empty-state",
+                    "props": {
+                      "title": {
+                        "$t": "console:profile.outboxTitle"
+                      },
+                      "description": {
+                        "$t": "console:profile.outboxEmpty"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "profile-session-section",
+            "part": "shadcn:tianshu-settings-section",
+            "props": {
+              "title": {
+                "$t": "console:profile.sessionTitle"
+              },
+              "description": {
+                "$t": "console:profile.sessionDesc"
+              }
+            },
+            "children": [
+              {
+                "id": "profile-logout-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:profile.logoutBtn"
+                  },
+                  "variant": "danger",
+                  "testId": "profile-logout-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "auth-action",
+                        "args": {
+                          "action": "logout"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "20px"
+        },
+        "data": {
+          "testid": "console-profile-view"
+        }
       }
-    ]
+    }
   }
 }

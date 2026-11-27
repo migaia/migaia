@@ -3,132 +3,60 @@
   "route": "/t/:tenant/audit",
   "root": {
     "id": "audit-shell",
-    "part": "console-shell",
-    "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "store": "session",
-        "select": "activeWorkspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
-          }
-        ]
-      }
-    },
-    "children": [
-      {
-        "id": "tenant-audit-content-stack",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "tenant-audit-content",
         "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": 24
-        },
-        "style": {
-          "display": "grid",
-          "gap": "var(--s6)",
-          "position": "relative"
-        },
+        "className": "ts-stack",
         "children": [
           {
-            "id": "tenant-audit-view",
-            "part": "console-audit-view",
-            "bind": {
-              "locale": {
-                "store": "session",
-                "select": "locale"
-              },
-              "rows": {
-                "resource": "catalog.audit",
-                "select": "data"
-              },
-              "status": {
-                "resource": "catalog.audit",
-                "select": "status"
+            "id": "audit-head",
+            "part": "shadcn:tianshu-page-head",
+            "props": {
+              "title": {
+                "$t": "console:audit.title"
               }
             }
+          },
+          {
+            "id": "audit-table",
+            "part": "shadcn:tianshu-data-table",
+            "bind": {
+              "columns": {
+                "derive": "list-view",
+                "select": "auditColumns"
+              },
+              "rows": {
+                "derive": "list-view",
+                "select": "auditRows"
+              }
+            },
+            "children": [
+              {
+                "id": "audit-empty",
+                "part": "shadcn:tianshu-empty-state",
+                "props": {
+                  "title": {
+                    "$t": "console:audit.title"
+                  },
+                  "description": {
+                    "$t": "console:audit.empty"
+                  }
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "data": {
+          "testid": "console-audit-view"
+        },
+        "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "20px"
+        }
       }
-    ]
+    }
   }
 }

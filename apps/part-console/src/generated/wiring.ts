@@ -12,6 +12,8 @@ import {
   createMergedErrorRaiser
 } from '@migaia/part-runtime'
 import { initialSession as initial_session } from '../../metadata/stores/session.ts'
+import { initialUi as initial_ui } from '../../metadata/stores/ui.ts'
+import { initialCatalog as initial_catalog } from '../../metadata/stores/catalog.ts'
 import { initialConsoleForms as initial_forms } from '../../metadata/stores/forms.ts'
 import { createContext, useContext, useMemo } from 'react'
 import { I18nRuntime } from '@migaia/part-runtime/shell'
@@ -30,14 +32,23 @@ import {
   runCatalogMutation as op_catalog_mutate,
   runCatalogLogout as op_catalog_logout
 } from '../../metadata/resources/catalog.ts'
-import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
+import { computeShellView as compute_shell_view } from '../../metadata/derives/shell-view.ts'
 import { useSelect } from '@migaia/part-plugin-react/runtime'
+import { computeProjectView as compute_project_view } from '../../metadata/derives/project-view.ts'
+import { computeListView as compute_list_view } from '../../metadata/derives/list-view.ts'
+import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
+import { computeHomeView as compute_home_view } from '../../metadata/derives/home-view.ts'
 import { runAuthAction as effect_auth_action } from '../../metadata/effects/auth-action.ts'
+import { runUiAction as effect_ui_action } from '../../metadata/effects/ui-action.ts'
 import { runConsoleAction as effect_console_action } from '../../metadata/effects/console-action.ts'
 
 // stores
 export type IState_session = typeof initial_session
 export const store_session = new Store(initial_session)
+export type IState_ui = typeof initial_ui
+export const store_ui = new Store(initial_ui)
+export type IState_catalog = typeof initial_catalog
+export const store_catalog = new Store(initial_catalog)
 export type IState_forms = typeof initial_forms
 export function createStore_forms(): Store<IState_forms> {
   return new Store(initial_forms)
@@ -160,6 +171,55 @@ export const resource_catalog = {
 
 // derives: hoisted module-level selectors with field-level subscriptions
 const selectIdentity = <T>(state: T): T => state
+export function useDerive_shell_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_shell_view as any)({ session: read_session, ui: read_ui, catalog: read_catalog })
+        : (compute_shell_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_ui, read_catalog, params]
+  )
+}
+export function useDerive_project_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_project_view as any)({
+            session: read_session,
+            ui: read_ui,
+            catalog: read_catalog
+          })
+        : (compute_project_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_ui, read_catalog, params]
+  )
+}
+export function useDerive_list_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_list_view as any)({ session: read_session, ui: read_ui, catalog: read_catalog })
+        : (compute_list_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_ui, read_catalog, params]
+  )
+}
 export function useDerive_session_summary(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   return useMemo(
@@ -168,6 +228,28 @@ export function useDerive_session_summary(params?: Readonly<Record<string, unkno
         ? (compute_session_summary as any)({ session: read_session })
         : (compute_session_summary as any)({ session: read_session }, params),
     [read_session, params]
+  )
+}
+export function useDerive_home_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  const ctxStore_forms = useStore_forms()
+  const read_forms = useSelect(ctxStore_forms, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_home_view as any)({
+            session: read_session,
+            ui: read_ui,
+            catalog: read_catalog,
+            forms: read_forms
+          })
+        : (compute_home_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog, forms: read_forms },
+            params
+          ),
+    [read_session, read_ui, read_catalog, read_forms, params]
   )
 }
 
@@ -387,6 +469,24 @@ export const run_auth_action = (
     detail: detail as never,
     stores: { session: store_session, forms: scoped['forms'] },
     resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_ui_action = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_ui_action({
+    detail: detail as never,
+    stores: {
+      session: store_session,
+      ui: store_ui,
+      forms: scoped['forms'],
+      catalog: store_catalog
+    },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })

@@ -1,0 +1,329 @@
+{
+  "id": "console-shell",
+  "slots": {
+    "content": { "required": true }
+  },
+  "root": {
+    "id": "shell-root",
+    "part": "shadcn:stack",
+    "className": "ts-app",
+    "data": { "testid": "console-shell" },
+    "children": [
+      {
+        "id": "shell-rail-wrap",
+        "part": "shadcn:stack",
+        "className": "ts-rail",
+        "data": { "testid": "shell-rail", "console-region": "rail" },
+        "children": [
+          {
+            "id": "shell-rail-tree",
+            "part": "shadcn:tianshu-rail-tree",
+            "props": {
+              "ariaLabel": { "$t": "console:nav.railAria" },
+              "sectionLabel": { "$t": "console:nav.workspaces" }
+            },
+            "bind": {
+              "tenantName": { "derive": "shell-view", "select": "tenantName" },
+              "tenantMeta": { "derive": "shell-view", "select": "tenantMeta" },
+              "tenantMenuOpen": { "store": "ui", "select": "tenantMenuOpen" },
+              "workspaces": { "derive": "shell-view", "select": "railWorkspaces" }
+            },
+            "on": {
+              "tenantClick": {
+                "steps": [{ "effect": "ui-action", "args": { "action": "toggle-tenant-menu" } }]
+              }
+            }
+          },
+          {
+            "id": "shell-tenant-menu-wrap",
+            "part": "shadcn:stack",
+            "when": { "store": "ui", "select": "tenantMenuOpen" },
+            "data": { "testid": "tenant-switcher-menu" },
+            "children": [
+              {
+                "id": "shell-tenant-menu",
+                "part": "shadcn:tianshu-tenant-menu",
+                "props": {
+                  "switchSectionLabel": { "$t": "console:tenant.switchLabel" },
+                  "currentTenantLabel": { "$t": "console:nav.tenantSettings" }
+                },
+                "bind": {
+                  "open": { "store": "ui", "select": "tenantMenuOpen" },
+                  "tenants": { "derive": "shell-view", "select": "tenantMenuItems" },
+                  "tenantPages": { "derive": "shell-view", "select": "tenantPages" }
+                },
+                "on": {
+                  "close": {
+                    "steps": [{ "effect": "ui-action", "args": { "action": "close-menus" } }]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "shell-body",
+        "part": "shadcn:stack",
+        "className": "ts-body",
+        "children": [
+          {
+            "id": "shell-topbar-wrap",
+            "part": "shadcn:stack",
+            "data": { "console-region": "topbar" },
+            "children": [
+              {
+                "id": "shell-header",
+                "part": "shadcn:tianshu-header-bar",
+            "props": {
+              "crumbsAriaLabel": { "$t": "console:nav.breadcrumbAria" },
+              "searchPlaceholder": { "$t": "console:nav.commandPlaceholder" }
+            },
+            "bind": {
+              "crumbs": { "derive": "shell-view", "select": "crumbs" }
+            },
+            "on": {
+              "searchClick": {
+                "steps": [{ "effect": "ui-action", "args": { "action": "open-palette" } }]
+              }
+            },
+            "children": [
+              {
+                "id": "shell-header-actions",
+                "part": "shadcn:stack",
+                "style": { "display": "flex", "flexDirection": "row", "alignItems": "center", "gap": "8px" },
+                "children": [
+              {
+                "id": "shell-palette-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": { "$t": "console:nav.commandShort" },
+                  "variant": "ghost",
+                  "size": "sm",
+                  "testId": "cmd-palette-trigger"
+                },
+                "on": {
+                  "press": {
+                    "steps": [{ "effect": "ui-action", "args": { "action": "open-palette" } }]
+                  }
+                }
+              },
+              {
+                "id": "shell-theme-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": { "$t": "console:user.theme" },
+                  "variant": "ghost",
+                  "size": "sm",
+                  "testId": "quick-theme-toggle"
+                },
+                "on": {
+                  "press": {
+                    "steps": [{ "effect": "ui-action", "args": { "action": "toggle-theme" } }]
+                  }
+                }
+              },
+              {
+                "id": "shell-locale-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "variant": "ghost",
+                  "size": "sm",
+                  "testId": "quick-locale-toggle"
+                },
+                "bind": {
+                  "label": { "derive": "shell-view", "select": "quickLocaleLabel" }
+                },
+                "on": {
+                  "press": {
+                    "steps": [{ "effect": "ui-action", "args": { "action": "toggle-locale" } }]
+                  }
+                }
+              },
+              {
+                "id": "shell-avatar-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "variant": "ghost",
+                  "size": "sm",
+                  "testId": "user-menu-trigger"
+                },
+                "bind": {
+                  "label": { "derive": "shell-view", "select": "userInitial" }
+                },
+                "on": {
+                  "press": {
+                    "steps": [{ "effect": "ui-action", "args": { "action": "toggle-menu" } }]
+                  }
+                }
+              },
+              {
+                "id": "shell-avatar-menu-wrap",
+                "part": "shadcn:stack",
+                "when": { "store": "ui", "select": "menuOpen" },
+                "data": { "testid": "user-menu" },
+                "children": [
+                  {
+                    "id": "shell-avatar-menu",
+                    "part": "shadcn:tianshu-avatar-menu",
+                    "props": {
+                      "themeLabel": { "$t": "console:user.theme" },
+                      "localeLabel": { "$t": "console:user.locale" },
+                      "profileLabel": { "$t": "console:nav.profile" },
+                      "signOutLabel": { "$t": "console:auth.logoutBtn" }
+                    },
+                    "bind": {
+                      "open": { "store": "ui", "select": "menuOpen" },
+                      "userName": { "derive": "shell-view", "select": "userName" },
+                      "userEmail": { "derive": "shell-view", "select": "userEmail" },
+                      "themeValue": { "store": "session", "select": "theme" },
+                      "themeOptions": { "derive": "shell-view", "select": "themeOptions" },
+                      "localeValue": { "store": "session", "select": "locale" },
+                      "localeOptions": { "derive": "shell-view", "select": "localeOptions" }
+                    },
+                    "on": {
+                      "close": {
+                        "steps": [{ "effect": "ui-action", "args": { "action": "close-menus" } }]
+                      },
+                      "themeChange": {
+                        "steps": [{ "effect": "ui-action", "args": { "action": "set-theme", "value": { "$event": true } } }]
+                      },
+                      "localeChange": {
+                        "steps": [{ "effect": "ui-action", "args": { "action": "set-locale", "value": { "$event": true } } }]
+                      },
+                      "profileClick": {
+                        "steps": [{ "effect": "ui-action", "args": { "action": "navigate", "path": "/me" } }]
+                      },
+                      "signOut": {
+                        "steps": [{ "effect": "auth-action", "args": { "action": "logout" } }]
+                      }
+                    }
+                  }
+                ]
+              }
+                ]
+              }
+            ]
+          }
+          ]
+          },
+          {
+            "id": "shell-main",
+            "part": "shadcn:stack",
+            "className": "ts-main",
+            "data": { "console-region": "main" },
+            "children": [
+              {
+                "id": "shell-error-wrap",
+                "part": "shadcn:stack",
+                "when": { "derive": "shell-view", "select": "hasError" },
+                "data": { "testid": "console-error" },
+                "children": [
+                  {
+                    "id": "shell-error-alert",
+                    "part": "shadcn:tianshu-alert",
+                    "props": {
+                      "lead": { "$t": "console:auth.alertLead" },
+                      "tone": "err"
+                    },
+                    "bind": {
+                      "message": { "derive": "shell-view", "select": "errorMessage" }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "shell-content-slot",
+                "slot": "content"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "shell-toast-wrap",
+        "part": "shadcn:stack",
+        "data": { "testid": "console-toast-root" },
+        "children": [
+          {
+            "id": "shell-toast-stack",
+            "part": "shadcn:tianshu-toast-stack",
+            "bind": {
+              "items": { "derive": "shell-view", "select": "activeToasts" }
+            },
+            "on": {
+              "dismiss": {
+                "steps": [{ "effect": "ui-action", "args": { "action": "dismiss-toast", "value": { "$event": true } } }]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "shell-palette-wrap",
+        "part": "shadcn:stack",
+        "when": { "store": "ui", "select": "paletteOpen" },
+        "data": { "testid": "command-palette" },
+        "style": { "minHeight": "1px", "position": "relative", "zIndex": 50 },
+        "children": [
+          {
+            "id": "shell-palette-dialog",
+            "part": "shadcn:tianshu-dialog",
+            "props": {
+              "title": { "$t": "console:nav.commandPlaceholder" }
+            },
+            "bind": {
+              "open": { "store": "ui", "select": "paletteOpen" }
+            },
+            "on": {
+              "close": {
+                "steps": [{ "effect": "ui-action", "args": { "action": "close-palette" } }]
+              }
+            },
+            "children": [
+              {
+                "id": "shell-palette-input",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "palette-search",
+                  "label": { "$t": "console:nav.commandShort" },
+                  "placeholder": { "$t": "console:nav.commandPlaceholder" }
+                },
+                "bind": {
+                  "value": { "store": "ui", "select": "paletteQuery" }
+                },
+                "on": {
+                  "change": {
+                    "steps": [{ "set": { "store": "ui", "select": "paletteQuery" }, "value": { "$event": true } }]
+                  }
+                }
+              },
+              {
+                "id": "shell-palette-list",
+                "part": "shadcn:stack",
+                "className": "ts-list",
+                "template": {
+                  "rows": { "derive": "shell-view", "select": "paletteRows" },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "shell-palette-row",
+                    "part": "console-action-btn",
+                    "props": { "variant": "ghost" },
+                    "bind": { "label": { "$item": "label" } },
+                    "on": {
+                      "press": {
+                        "steps": [{ "effect": "ui-action", "args": { "action": "navigate", "path": { "$item": "path" } } }]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

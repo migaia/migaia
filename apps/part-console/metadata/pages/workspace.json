@@ -2,205 +2,409 @@
   "id": "workspace",
   "route": "/t/:tenant/w/:workspace",
   "root": {
-    "id": "workspace-shell",
-    "part": "console-shell",
-    "bind": {
-      "tenant": {
-        "$route": "tenant"
-      },
-      "workspace": {
-        "$route": "workspace"
-      },
-      "project": {
-        "store": "session",
-        "select": "activeProject"
-      },
-      "userId": {
-        "store": "session",
-        "select": "userId"
-      },
-      "displayName": {
-        "store": "session",
-        "select": "displayName"
-      },
-      "email": {
-        "store": "session",
-        "select": "email"
-      },
-      "locale": {
-        "store": "session",
-        "select": "locale"
-      },
-      "theme": {
-        "store": "session",
-        "select": "theme"
-      },
-      "toast": {
-        "store": "session",
-        "select": "statusMessage"
-      },
-      "errorMessage": {
-        "store": "session",
-        "select": "errorMessage"
-      },
-      "me": {
-        "resource": "catalog.me",
-        "select": "data"
-      },
-      "workspaces": {
-        "resource": "catalog.workspaces",
-        "select": "data"
-      },
-      "projects": {
-        "resource": "catalog.projects",
-        "select": "data"
-      }
-    },
-    "on": {
-      "themeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "theme"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "localeChange": {
-        "steps": [
-          {
-            "set": {
-              "store": "session",
-              "select": "locale"
-            },
-            "value": {
-              "$event": true
-            }
-          }
-        ]
-      },
-      "logout": {
-        "steps": [
-          {
-            "effect": "auth-action",
-            "args": {
-              "action": "logout"
-            }
-          }
-        ]
-      }
-    },
-    "children": [
-      {
-        "id": "workspace-content-stack",
+    "id": "workspace-home-shell",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "workspace-content",
         "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": 24
-        },
-        "style": {
-          "display": "grid",
-          "gap": "var(--s6)",
-          "position": "relative"
-        },
+        "className": "ts-stack",
         "children": [
           {
-            "id": "workspace-home-view",
-            "part": "console-workspace-view",
-            "bind": {
-              "tenant": {
-                "$route": "tenant"
-              },
-              "workspace": {
-                "$route": "workspace"
-              },
-              "locale": {
-                "store": "session",
-                "select": "locale"
-              },
-              "workspaces": {
-                "resource": "catalog.workspaces",
-                "select": "data"
-              },
-              "projects": {
-                "resource": "catalog.projects",
-                "select": "data"
-              },
-              "presets": {
-                "resource": "catalog.presets",
-                "select": "data"
-              },
-              "newProjectId": {
-                "store": "forms",
-                "select": "newProjectId"
-              },
-              "newProjectTitle": {
-                "store": "forms",
-                "select": "newProjectTitle"
-              },
-              "newProjectPreset": {
-                "store": "forms",
-                "select": "newProjectPreset"
+            "id": "workspace-head",
+            "part": "shadcn:tianshu-page-head",
+            "props": {
+              "subtitle": {
+                "$t": "console:workspace.subtitle"
               }
             },
-            "on": {
-              "projectIdChange": {
-                "steps": [
+            "bind": {
+              "title": {
+                "derive": "home-view",
+                "select": "workspaceTitle"
+              }
+            },
+            "children": [
+              {
+                "id": "workspace-create-proj-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "home-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:project.newBtn"
+                  },
+                  "testId": "workspace-create-project-btn"
+                },
+                "bind": {
+                  "variant": {
+                    "derive": "home-view",
+                    "select": "projectHeadVariant"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "open-dialog",
+                          "dialog": "createProjOpen"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "workspace-projects-panel",
+            "part": "shadcn:stack",
+            "className": "ts-panel",
+            "children": [
+              {
+                "id": "workspace-project-list",
+                "part": "shadcn:stack",
+                "className": "ts-list",
+                "when": {
+                  "derive": "home-view",
+                  "select": "hasProjects"
+                },
+                "template": {
+                  "rows": {
+                    "derive": "home-view",
+                    "select": "projectRows"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
                   {
-                    "set": {
-                      "store": "forms",
-                      "select": "newProjectId"
+                    "id": "workspace-project-row",
+                    "part": "console-action-btn",
+                    "props": {
+                      "variant": "ghost"
                     },
-                    "value": {
-                      "$event": true
+                    "bind": {
+                      "label": {
+                        "$item": "title"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "navigate",
+                              "path": {
+                                "$item": "href"
+                              }
+                            }
+                          }
+                        ]
+                      }
                     }
                   }
                 ]
               },
-              "projectTitleChange": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "forms",
-                      "select": "newProjectTitle"
-                    },
-                    "value": {
-                      "$event": true
-                    }
+              {
+                "id": "workspace-projects-empty",
+                "part": "shadcn:tianshu-empty-state",
+                "when": {
+                  "derive": "home-view",
+                  "select": "isEmptyProjects"
+                },
+                "props": {
+                  "title": {
+                    "$t": "console:project.empty"
+                  },
+                  "description": {
+                    "$t": "console:workspace.emptyProjects"
                   }
-                ]
-              },
-              "projectPresetChange": {
-                "steps": [
+                },
+                "children": [
                   {
-                    "set": {
-                      "store": "forms",
-                      "select": "newProjectPreset"
+                    "id": "workspace-empty-create-btn",
+                    "part": "console-action-btn",
+                    "when": {
+                      "derive": "home-view",
+                      "select": "canWrite"
                     },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              },
-              "createProject": {
-                "steps": [
-                  {
-                    "effect": "console-action",
-                    "args": {
-                      "action": "create-project"
+                    "props": {
+                      "label": {
+                        "$t": "console:project.newBtn"
+                      }
+                    },
+                    "bind": {
+                      "variant": {
+                        "derive": "home-view",
+                        "select": "projectEmptyVariant"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "open-dialog",
+                              "dialog": "createProjOpen"
+                            }
+                          }
+                        ]
+                      }
                     }
                   }
                 ]
               }
+            ]
+          },
+          {
+            "id": "workspace-create-proj-dialog-wrap",
+            "part": "shadcn:stack",
+            "when": {
+              "store": "ui",
+              "select": "createProjOpen"
+            },
+            "data": {
+              "testid": "create-project-dialog"
+            },
+            "children": [
+              {
+                "id": "workspace-create-proj-dialog",
+                "part": "shadcn:tianshu-dialog",
+                "props": {
+                  "title": {
+                    "$t": "console:project.title"
+                  },
+                  "description": {
+                    "$t": "console:dialog.createProjectDesc"
+                  }
+                },
+                "bind": {
+                  "open": {
+                    "store": "ui",
+                    "select": "createProjOpen"
+                  }
+                },
+                "on": {
+                  "close": {
+                    "steps": [
+                      {
+                        "effect": "ui-action",
+                        "args": {
+                          "action": "close-dialog",
+                          "dialog": "createProjOpen"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "create-proj-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "on": {
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "validate-proj"
+                            }
+                          },
+                          {
+                            "effect": "console-action",
+                            "args": {
+                              "action": "create-project"
+                            }
+                          },
+                          {
+                            "effect": "ui-action",
+                            "args": {
+                              "action": "close-dialog-if-ok",
+                              "dialog": "createProjOpen"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "create-proj-name",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "create-proj-name",
+                          "label": {
+                            "$t": "console:project.nameLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.projectNameExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectTitle"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogNameError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "ui-action",
+                                "args": {
+                                  "action": "proj-title-change",
+                                  "value": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "workspace-create-proj-dialog-adv-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:common.id"
+                          },
+                          "variant": "disclosure"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "ui-action",
+                                "args": {
+                                  "action": "toggle-advanced"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-slug",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "create-proj-slug",
+                          "label": {
+                            "$t": "console:project.slugLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.projectSlugExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectId"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogSlugError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "slugTouched"
+                                },
+                                "value": true
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectId"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "when": {
+                          "store": "ui",
+                          "select": "advancedSlugOpen"
+                        }
+                      },
+                      {
+                        "id": "create-proj-preset-grid",
+                        "part": "shadcn:tianshu-preset-cards",
+                        "bind": {
+                          "items": {
+                            "derive": "home-view",
+                            "select": "presetCards"
+                          },
+                          "value": {
+                            "derive": "home-view",
+                            "select": "selectedPreset"
+                          }
+                        },
+                        "on": {
+                          "select": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectPreset"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:project.createBtn"
+                          },
+                          "variant": "primary",
+                          "type": "submit",
+                          "testId": "create-project-submit-btn"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "style": {
+              "minHeight": "1px",
+              "position": "relative",
+              "zIndex": 50
             }
           }
-        ]
+        ],
+        "data": {
+          "testid": "console-workspace-view"
+        },
+        "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": "20px"
+        }
       }
-    ]
+    }
   }
 }

@@ -1,145 +1,75 @@
-/**
- * Declared helper unit (`defineHelper`): per-user theme (`light | dark | system`) and locale (`zh |
- * en`) persistence, zero-FOUC DOM application, and client-side SPA navigation.
- */
+/** Pure theme and locale persistence helpers (`<= 68` lines). */
 import { defineHelper } from '@migaia/part-host'
+export { navigateTo, readLastTenant, saveLastTenant } from './nav.ts'
 
 /** Supported console theme modes. */
-export const ConsoleThemeMode = {
-  light: 'light',
-  dark: 'dark',
-  system: 'system'
-} as const
-
-/** Theme mode key union. */
-export type ConsoleThemeMode = keyof typeof ConsoleThemeMode
+export type ConsoleThemeMode = 'light' | 'dark' | 'system'
 
 /** Supported console UI locales. */
-export const ConsoleLocale = {
-  zh: 'zh',
-  en: 'en'
-} as const
+export type ConsoleLocale = 'zh' | 'en'
 
-/** Locale key union. */
-export type ConsoleLocale = keyof typeof ConsoleLocale
+const THEME_KEY = 'tianshu:theme'
+const LOCALE_KEY = 'tianshu:locale'
 
-/** Storage key prefix for per-user theme preference. */
-const THEME_PREFIX = 'part-console:theme:'
+function safeGet(key: string): string | null {
+  try { return globalThis.localStorage?.getItem(key) ?? null } catch { return null }
+}
 
-/** Storage key prefix for per-user locale preference. */
-const LOCALE_PREFIX = 'part-console:locale:'
+function safeSet(key: string, value: string): void {
+  try { globalThis.localStorage?.setItem(key, value) } catch { /* ignore */ }
+}
 
-/** Storage key for last active theme (read synchronously before first paint). */
-const LAST_THEME_KEY = 'part-console:theme:last'
-
-/** Storage key for last active locale (read synchronously before first paint). */
-const LAST_LOCALE_KEY = 'part-console:locale:last'
-
-/** Storage key for last signed-in tenant id (used by 404 home button across full reloads). */
-const LAST_TENANT_KEY = 'part-console:tenant:last'
-
-/** Safely reads one `localStorage` entry without throwing in private/SSR contexts. */
-function readStorage(key: string): string | undefined {
-  if (typeof globalThis.localStorage === 'undefined') return undefined
-  try {
-    return globalThis.localStorage.getItem(key) ?? undefined
-  } catch {
-    return undefined
+/** Resolves effective `'light' | 'dark'` theme for `mode`. */
+export function resolveEffectiveTheme(mode: ConsoleThemeMode): 'light' | 'dark' {
+  if (mode === 'light' || mode === 'dark') return mode
+  if (typeof globalThis.matchMedia === 'function') {
+    return globalThis.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
   }
+  return 'dark'
 }
 
-/** Safely writes one `localStorage` entry without throwing in private/SSR contexts. */
-function writeStorage(key: string, value: string): void {
-  if (typeof globalThis.localStorage === 'undefined') return
-  try {
-    globalThis.localStorage.setItem(key, value)
-  } catch {
-    // Ignore storage quota or sandbox denials.
-  }
-}
-
-/** Resolves whether `'system'` currently maps to dark mode in this browser. */
-export function systemPrefersDark(): boolean {
-  if (typeof globalThis.matchMedia !== 'function') return true
-  return globalThis.matchMedia('(prefers-color-scheme: dark)').matches
-}
-
-/** Resolves effective `'dark' | 'light'` from a stored `ConsoleThemeMode`. */
-export function resolveEffectiveTheme(mode: ConsoleThemeMode): 'dark' | 'light' {
-  if (mode === 'light') return 'light'
-  if (mode === 'dark') return 'dark'
-  return systemPrefersDark() ? 'dark' : 'light'
-}
-
-/** Applies `mode` to `document.documentElement` immediately (`.dark` class + `data-theme`). */
-export function applyThemeMode(mode: ConsoleThemeMode): 'dark' | 'light' {
-  /** Resolved concrete palette. */
+/** Applies `mode` to `document.documentElement` (`data-theme` and `.dark` class). */
+export function applyThemeMode(mode: ConsoleThemeMode): 'light' | 'dark' {
   const effective = resolveEffectiveTheme(mode)
-  if (typeof globalThis.document !== 'undefined') {
-    /** Document root element. */
+  if (typeof globalThis.document === 'object') {
     const root = globalThis.document.documentElement
+    root.dataset.theme = effective
     root.classList.toggle('dark', effective === 'dark')
-    root.setAttribute('data-theme', effective)
-    root.setAttribute('data-theme-mode', mode)
   }
   return effective
 }
 
-/** Detects initial theme mode for `userId` (per-user key -> last key -> `'dark'`). */
-export function readThemePreference(userId = ''): ConsoleThemeMode {
-  /** Candidate persisted value. */
-  const raw =
-    (userId !== '' ? readStorage(`${THEME_PREFIX}${userId}`) : undefined) ??
-    readStorage(LAST_THEME_KEY)
+/** Reads the persisted theme mode (default `'dark'`). */
+export function readThemePreference(userId?: string): ConsoleThemeMode {
+  const raw = (userId ? safeGet(`${THEME_KEY}:${userId}`) : null) ?? safeGet(THEME_KEY)
   if (raw === 'light' || raw === 'dark' || raw === 'system') return raw
   return 'dark'
 }
 
-/** Persists `mode` for `userId` (and `:last` for pre-paint restore) and applies it immediately. */
-export function saveThemePreference(mode: ConsoleThemeMode, userId = ''): 'dark' | 'light' {
-  if (userId !== '') writeStorage(`${THEME_PREFIX}${userId}`, mode)
-  writeStorage(LAST_THEME_KEY, mode)
-  return applyThemeMode(mode)
+/** Persists `mode` and applies it to the document immediately. */
+export function saveThemePreference(mode: ConsoleThemeMode, userId?: string): void {
+  safeSet(THEME_KEY, mode)
+  if (userId) safeSet(`${THEME_KEY}:${userId}`, mode)
+  applyThemeMode(mode)
 }
 
-/** Detects initial locale for `userId` (per-user key -> last key -> `navigator.language`). */
-export function readLocalePreference(userId = ''): ConsoleLocale {
-  /** Candidate persisted value. */
-  const raw =
-    (userId !== '' ? readStorage(`${LOCALE_PREFIX}${userId}`) : undefined) ??
-    readStorage(LAST_LOCALE_KEY)
-  if (raw === 'zh' || raw === 'en') return raw
-  /** Browser language tag on first visit. */
-  const navLang =
-    typeof globalThis.navigator === 'object' ? (globalThis.navigator.language ?? '') : ''
-  return navLang.toLowerCase().startsWith('en') ? 'en' : 'zh'
-}
-
-/** Persists `locale` for `userId` (and `:last` for pre-paint restore) and updates `<html lang>`. */
-export function saveLocalePreference(locale: ConsoleLocale, userId = ''): void {
-  if (userId !== '') writeStorage(`${LOCALE_PREFIX}${userId}`, locale)
-  writeStorage(LAST_LOCALE_KEY, locale)
-  if (typeof globalThis.document !== 'undefined') {
-    globalThis.document.documentElement.setAttribute('lang', locale === 'zh' ? 'zh-CN' : 'en')
+/** Reads the persisted console locale (default `'zh'`). */
+export function readLocalePreference(userId?: string): ConsoleLocale {
+  const raw = (userId ? safeGet(`${LOCALE_KEY}:${userId}`) : null) ?? safeGet(LOCALE_KEY)
+  if (raw === 'en' || raw === 'zh') return raw
+  if (typeof globalThis.navigator === 'object' && globalThis.navigator.language.toLowerCase().startsWith('en')) {
+    return 'en'
   }
+  return 'zh'
 }
 
-/** Persists the active tenant id for post-reload home navigation (empty string clears it). */
-export function saveLastTenant(tenant: string): void {
-  writeStorage(LAST_TENANT_KEY, tenant)
-}
-
-/** Reads the last signed-in tenant id, or empty string when none is stored. */
-export function readLastTenant(): string {
-  return readStorage(LAST_TENANT_KEY) ?? ''
-}
-
-/** Navigates within the SPA without full reload so React Router updates immediately. */
-export function navigateTo(path: string): void {
-  if (typeof globalThis.window === 'undefined') return
-  if (globalThis.window.location.pathname + globalThis.window.location.search === path) return
-  globalThis.window.history.pushState(null, '', path)
-  globalThis.window.dispatchEvent(new PopStateEvent('popstate'))
+/** Persists `locale` and syncs `<html lang>`. */
+export function saveLocalePreference(locale: ConsoleLocale, userId?: string): void {
+  safeSet(LOCALE_KEY, locale)
+  if (userId) safeSet(`${LOCALE_KEY}:${userId}`, locale)
+  if (typeof globalThis.document === 'object') {
+    globalThis.document.documentElement.lang = locale === 'en' ? 'en' : 'zh-CN'
+  }
 }
 
 export default defineHelper({})

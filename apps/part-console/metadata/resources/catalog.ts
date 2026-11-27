@@ -275,6 +275,75 @@ export async function fetchProjectMap(params?: {
   return { nodes: body.nodes, edges: body.edges }
 }
 
+/** Fetches contract, file location, and relation details for one 3D graph node (`GET .../map/node?address=...`). */
+export async function fetchMapNode(params?: {
+  readonly tenant?: string
+  readonly workspace?: string
+  readonly project?: string
+  readonly id?: string
+}): Promise<unknown> {
+  const coords = routeCoords()
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  const project = params?.project || coords.project || ''
+  const id = params?.id ?? ''
+  if (tenant === '' || workspace === '' || project === '' || id === '') return undefined
+  const res = await fetch(
+    `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/map/node?address=${encodeURIComponent(id)}`,
+    { method: 'GET', headers: { accept: 'application/json' } }
+  )
+  if (!res.ok) return undefined
+  return res.json().catch(() => undefined)
+}
+
+/** Fetches the 25-kind Material Management Center index (`GET .../material-center`). */
+export async function fetchMaterialCenter(params?: {
+  readonly tenant?: string
+  readonly workspace?: string
+  readonly project?: string
+}): Promise<unknown> {
+  const coords = routeCoords()
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  const project = params?.project || coords.project || ''
+  if (tenant === '' || workspace === '' || project === '') return undefined
+  const res = await fetch(
+    `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/material-center`,
+    { method: 'GET', headers: { accept: 'application/json' } }
+  )
+  if (!res.ok) return undefined
+  return res.json().catch(() => undefined)
+}
+
+/** Fetches Project Integrations & derived `package.json` (`GET .../integrations`). */
+export async function fetchProjectIntegrations(params?: {
+  readonly tenant?: string
+  readonly workspace?: string
+  readonly project?: string
+}): Promise<unknown> {
+  const coords = routeCoords()
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  const project = params?.project || coords.project || ''
+  if (tenant === '' || workspace === '' || project === '') return undefined
+  const res = await fetch(
+    `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/integrations`,
+    { method: 'GET', headers: { accept: 'application/json' } }
+  )
+  if (!res.ok) return undefined
+  return res.json().catch(() => undefined)
+}
+
+/** Fetches Platform Integration Registry (`GET /platform/integrations`). */
+export async function fetchPlatformIntegrations(): Promise<unknown> {
+  const res = await fetch('/api/platform/integrations', {
+    method: 'GET',
+    headers: { accept: 'application/json' }
+  })
+  if (!res.ok) return undefined
+  return res.json().catch(() => undefined)
+}
+
 /** Executes any catalog mutation command through `/api`. */
 export function runCatalogMutation(args: {
   readonly path: string
