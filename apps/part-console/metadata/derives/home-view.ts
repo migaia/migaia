@@ -1,5 +1,9 @@
 /** Reactive derivation for Tenant Home, Workspace Home, and Tenant Settings (incl. F-13b & F-activity). */
-import { defineDerive } from '@migaia/part-host'
+import {
+  defineDerive,
+  deriveProjectPackageManifest,
+  deriveThemeCssEntries
+} from '@migaia/part-host'
 import type { ITianshuActivityItem, ITianshuPresetCard, ITianshuStatItem } from '@migaia/part-plugin-shadcn'
 import { formatAuditSentence } from '../helpers/audit-format.ts'
 import { formatRelativeTime } from '../helpers/format.ts'
@@ -100,6 +104,71 @@ export function computeHomeView(stores: {
   const previewProjSlug = String(f.newProjectId ?? '').trim() || (String(f.newProjectTitle ?? '').trim() !== '' ? deriveSlugFromTitle(String(f.newProjectTitle ?? ''), 'proj') : 'project')
   const effectiveTenantName = String(f.renameTenantName ?? '').trim() !== '' ? String(f.renameTenantName ?? '') : String(matched?.name ?? tenant)
 
+  const selectedPreset = String(f.newProjectPreset || presetCards[0]?.id || 'nova-zinc')
+  const pkgKind = f.newProjectKind === 'library' ? 'library' : 'app'
+  const themeMode =
+    f.newProjectThemeMode === 'global-style' || f.newProjectThemeMode === 'style-hooks'
+      ? f.newProjectThemeMode
+      : 'hybrid'
+  const entryCss = f.newProjectEntryCss === 'main.css' ? 'main.css' : 'root.css'
+  const repoUrl = String(f.newProjectRepoUrl ?? '').trim()
+  const rawCustomScript = String(f.newProjectCustomScript ?? '').trim()
+  const eqIdx = rawCustomScript.indexOf('=')
+  const customScripts =
+    eqIdx > 0
+      ? { [rawCustomScript.slice(0, eqIdx).trim()]: rawCustomScript.slice(eqIdx + 1).trim() }
+      : undefined
+  const derivedManifest = deriveProjectPackageManifest({
+    packageName: `@${tenant || 'org'}/${previewProjSlug || 'app'}`,
+    projectKind: pkgKind,
+    presetId: selectedPreset,
+    plugins: ['@migaia/part-plugin-shadcn', '@migaia/part-plugin-graphics'],
+    themeStrategy: {
+      mode: themeMode,
+      entryCss,
+      tokenCss: 'token.css',
+      importTokensInEntry: true,
+      tailwind: true
+    },
+    ...(repoUrl !== '' ? { repository: { type: 'git' as const, url: repoUrl } } : {}),
+    ...(customScripts !== undefined ? { customScripts } : {}),
+    orgOverrides: [
+      {
+        pkg: 'esbuild',
+        range: '>=0.25.0',
+        reason: 'Org security floor',
+        source: 'org',
+        locked: true
+      }
+    ]
+  })
+  const derivedCss = deriveThemeCssEntries({
+    strategy: {
+      mode: themeMode,
+      entryCss,
+      tokenCss: 'token.css',
+      importTokensInEntry: true,
+      tailwind: true
+    },
+    tokens: { '--bg': 'oklch(0.20 0.02 262)', '--text': 'oklch(0.98 0.005 85)' }
+  })
+  const derivedManifestPreview = `${JSON.stringify(
+    {
+      name: derivedManifest.name,
+      private: derivedManifest.private,
+      type: derivedManifest.type,
+      sideEffects: derivedManifest.sideEffects,
+      ...(derivedManifest.repository !== undefined ? { repository: derivedManifest.repository } : {}),
+      ...(derivedManifest.exports !== undefined ? { exports: derivedManifest.exports } : {}),
+      scripts: derivedManifest.scripts,
+      dependencies: derivedManifest.dependencies,
+      ...(derivedManifest.peerDependencies !== undefined ? { peerDependencies: derivedManifest.peerDependencies } : {}),
+      overrides: derivedManifest.overrides
+    },
+    null,
+    2
+  )}\n\n/* ${entryCss} */\n${derivedCss[entryCss] ?? ''}`
+
   return {
     isReadOnlyDemo,
     canWrite,
@@ -117,7 +186,21 @@ export function computeHomeView(stores: {
     hasProjects: !isEmptyProjects,
     isEmptyProjects,
     presetCards,
-    selectedPreset: String(f.newProjectPreset || presetCards[0]?.id || 'nova-zinc'),
+    selectedPreset,
+    projectKindOptions: [
+      { id: 'app', label: 'App' },
+      { id: 'library', label: 'Library' }
+    ],
+    themeModeOptions: [
+      { id: 'global-style', label: 'Global Style' },
+      { id: 'style-hooks', label: 'Style Hooks' },
+      { id: 'hybrid', label: 'Hybrid' }
+    ],
+    entryCssOptions: [
+      { id: 'root.css', label: 'root.css' },
+      { id: 'main.css', label: 'main.css' }
+    ],
+    derivedManifestPreview,
     projectHeadVariant: u.createProjOpen || isEmptyProjects ? 'default' : 'primary',
     projectEmptyVariant: u.createProjOpen ? 'default' : 'primary',
     previewProjSlug,

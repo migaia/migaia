@@ -376,6 +376,91 @@
                         }
                       },
                       {
+                        "id": "create-proj-pkg-kind",
+                        "part": "shadcn:tianshu-segmented-control",
+                        "props": { "ariaLabel": { "$t": "console:project.kindLabel" } },
+                        "bind": {
+                          "value": { "store": "forms", "select": "newProjectKind" },
+                          "items": { "derive": "home-view", "select": "projectKindOptions" }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [{ "set": { "store": "forms", "select": "newProjectKind" }, "value": { "$event": true } }]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-theme-mode",
+                        "part": "shadcn:tianshu-segmented-control",
+                        "props": { "ariaLabel": { "$t": "console:project.themeModeLabel" } },
+                        "bind": {
+                          "value": { "store": "forms", "select": "newProjectThemeMode" },
+                          "items": { "derive": "home-view", "select": "themeModeOptions" }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [{ "set": { "store": "forms", "select": "newProjectThemeMode" }, "value": { "$event": true } }]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-entry-css",
+                        "part": "shadcn:tianshu-segmented-control",
+                        "props": { "ariaLabel": { "$t": "console:project.entryCssLabel" } },
+                        "bind": {
+                          "value": { "store": "forms", "select": "newProjectEntryCss" },
+                          "items": { "derive": "home-view", "select": "entryCssOptions" }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [{ "set": { "store": "forms", "select": "newProjectEntryCss" }, "value": { "$event": true } }]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-repo",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "create-proj-repo",
+                          "label": { "$t": "console:project.repoLabel" },
+                          "placeholder": "https://github.com/org/repo.git"
+                        },
+                        "bind": { "value": { "store": "forms", "select": "newProjectRepoUrl" } },
+                        "on": {
+                          "change": {
+                            "steps": [{ "set": { "store": "forms", "select": "newProjectRepoUrl" }, "value": { "$event": true } }]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-custom-script",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "create-proj-custom-script",
+                          "label": { "$t": "console:project.customScriptLabel" },
+                          "placeholder": "preview=vite preview"
+                        },
+                        "bind": { "value": { "store": "forms", "select": "newProjectCustomScript" } },
+                        "on": {
+                          "change": {
+                            "steps": [{ "set": { "store": "forms", "select": "newProjectCustomScript" }, "value": { "$event": true } }]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-manifest-label",
+                        "part": "shadcn:text",
+                        "className": "console-section-title",
+                        "props": { "text": { "$t": "console:project.manifestPreviewLabel" } }
+                      },
+                      {
+                        "id": "create-proj-manifest-preview",
+                        "part": "shadcn:text",
+                        "className": "manifest-preview-code",
+                        "data": { "testid": "derived-manifest-preview" },
+                        "bind": { "text": { "derive": "home-view", "select": "derivedManifestPreview" } }
+                      },
+                      {
                         "id": "create-proj-submit",
                         "part": "console-action-btn",
                         "props": {

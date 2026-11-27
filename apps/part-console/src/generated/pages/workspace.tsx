@@ -54,6 +54,11 @@ const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_ui_advancedSlugOpen = (s: IState_ui) => s.advancedSlugOpen
 const sel_forms_newProjectId = (s: IState_forms) => s.newProjectId
 const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
+const sel_forms_newProjectKind = (s: IState_forms) => s.newProjectKind
+const sel_forms_newProjectThemeMode = (s: IState_forms) => s.newProjectThemeMode
+const sel_forms_newProjectEntryCss = (s: IState_forms) => s.newProjectEntryCss
+const sel_forms_newProjectRepoUrl = (s: IState_forms) => s.newProjectRepoUrl
+const sel_forms_newProjectCustomScript = (s: IState_forms) => s.newProjectCustomScript
 const sel_ui_createProjOpen = (s: IState_ui) => s.createProjOpen
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteOpen = (s: IState_ui) => s.paletteOpen
@@ -1866,6 +1871,208 @@ const Node_create_proj_preset_grid = memo(function Node_create_proj_preset_grid(
   )
 })
 
+/** Node "create-proj-pkg-kind" · part shadcn:tianshu-segmented-control · pages/workspace.json */
+const Node_create_proj_pkg_kind = memo(function Node_create_proj_pkg_kind() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const value = useSelect(store_forms, sel_forms_newProjectKind)
+  const items = (useDerive_home_view() as any)?.['projectKindOptions']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('newProjectKind', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  devRecord('create-proj-pkg-kind', { value: value, items: items })
+  return (
+    <div
+      data-node="create-proj-pkg-kind"
+      data-part="shadcn:tianshu-segmented-control"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_segmented_control
+        ariaLabel={t('console:project.kindLabel')}
+        value={value}
+        items={items}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "create-proj-theme-mode" · part shadcn:tianshu-segmented-control · pages/workspace.json */
+const Node_create_proj_theme_mode = memo(function Node_create_proj_theme_mode() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const value = useSelect(store_forms, sel_forms_newProjectThemeMode)
+  const items = (useDerive_home_view() as any)?.['themeModeOptions']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('newProjectThemeMode', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  devRecord('create-proj-theme-mode', { value: value, items: items })
+  return (
+    <div
+      data-node="create-proj-theme-mode"
+      data-part="shadcn:tianshu-segmented-control"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_segmented_control
+        ariaLabel={t('console:project.themeModeLabel')}
+        value={value}
+        items={items}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "create-proj-entry-css" · part shadcn:tianshu-segmented-control · pages/workspace.json */
+const Node_create_proj_entry_css = memo(function Node_create_proj_entry_css() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const value = useSelect(store_forms, sel_forms_newProjectEntryCss)
+  const items = (useDerive_home_view() as any)?.['entryCssOptions']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('newProjectEntryCss', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  devRecord('create-proj-entry-css', { value: value, items: items })
+  return (
+    <div
+      data-node="create-proj-entry-css"
+      data-part="shadcn:tianshu-segmented-control"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_tianshu_segmented_control
+        ariaLabel={t('console:project.entryCssLabel')}
+        value={value}
+        items={items}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "create-proj-repo" · part console-auth-field · pages/workspace.json */
+const Node_create_proj_repo = memo(function Node_create_proj_repo() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const value = useSelect(store_forms, sel_forms_newProjectRepoUrl)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('newProjectRepoUrl', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  devRecord('create-proj-repo', { value: value })
+  return (
+    <div
+      data-node="create-proj-repo"
+      data-part="console-auth-field"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_auth_field
+        fieldId={'create-proj-repo'}
+        label={t('console:project.repoLabel')}
+        placeholder={'https://github.com/org/repo.git'}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "create-proj-custom-script" · part console-auth-field · pages/workspace.json */
+const Node_create_proj_custom_script = memo(function Node_create_proj_custom_script() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const value = useSelect(store_forms, sel_forms_newProjectCustomScript)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('newProjectCustomScript', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  devRecord('create-proj-custom-script', { value: value })
+  return (
+    <div
+      data-node="create-proj-custom-script"
+      data-part="console-auth-field"
+      style={{ display: 'contents' }}
+    >
+      <Part_console_auth_field
+        fieldId={'create-proj-custom-script'}
+        label={t('console:project.customScriptLabel')}
+        placeholder={'preview=vite preview'}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  )
+})
+
+/** Node "create-proj-manifest-label" · part shadcn:text · pages/workspace.json */
+const Node_create_proj_manifest_label = memo(function Node_create_proj_manifest_label() {
+  const t = useT(i18n)
+  return (
+    <div
+      data-node="create-proj-manifest-label"
+      data-part="shadcn:text"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_text
+        text={t('console:project.manifestPreviewLabel')}
+        className={'console-section-title'}
+      />
+    </div>
+  )
+})
+
+const ATTRS_create_proj_manifest_preview = { 'data-testid': 'derived-manifest-preview' } as const
+/** Node "create-proj-manifest-preview" · part shadcn:text · pages/workspace.json */
+const Node_create_proj_manifest_preview = memo(function Node_create_proj_manifest_preview() {
+  const text = (useDerive_home_view() as any)?.['derivedManifestPreview']
+  devRecord('create-proj-manifest-preview', { text: text })
+  return (
+    <div
+      data-node="create-proj-manifest-preview"
+      data-part="shadcn:text"
+      style={{ display: 'contents' }}
+    >
+      <Part_shadcn_text
+        text={text}
+        attrs={ATTRS_create_proj_manifest_preview}
+        className={'manifest-preview-code'}
+      />
+    </div>
+  )
+})
+
 /** Node "create-proj-submit" · part console-action-btn · pages/workspace.json */
 const Node_create_proj_submit = memo(function Node_create_proj_submit() {
   const t = useT(i18n)
@@ -1923,6 +2130,13 @@ const Node_create_proj_form = memo(function Node_create_proj_form() {
         <Node_workspace_create_proj_dialog_adv_btn />
         <Node_create_proj_slug />
         <Node_create_proj_preset_grid />
+        <Node_create_proj_pkg_kind />
+        <Node_create_proj_theme_mode />
+        <Node_create_proj_entry_css />
+        <Node_create_proj_repo />
+        <Node_create_proj_custom_script />
+        <Node_create_proj_manifest_label />
+        <Node_create_proj_manifest_preview />
         <Node_create_proj_submit />
       </Part_console_form_box>
     </div>
