@@ -66,28 +66,28 @@ export function computeGovernanceView(stores: {
     {
       id: 'tianshu-default',
       kind: 'theme',
-      name: 'Tianshu Token Theme (token.css + root.css)',
+      name: tConsole(locale, 'gov.builtin.theme'),
       version: '1.0.0',
       digest: 'sha256:org-theme-tianshu'
     },
     {
       id: 'org-security-overrides',
       kind: 'policy',
-      name: 'Org Security Overrides Policy',
+      name: tConsole(locale, 'gov.builtin.policy'),
       version: '1.0.0',
       digest: 'sha256:org-policy-sec'
     },
     {
       id: 'core-errors',
       kind: 'errors',
-      name: 'Core Error Code Registry',
+      name: tConsole(locale, 'gov.builtin.errors'),
       version: '1.0.0',
       digest: 'sha256:org-errors'
     },
     {
       id: 'core-messages',
       kind: 'messages',
-      name: 'Shared zh/en UI Messages',
+      name: tConsole(locale, 'gov.builtin.messages'),
       version: '1.0.0',
       digest: 'sha256:org-messages'
     }
@@ -110,14 +110,14 @@ export function computeGovernanceView(stores: {
     {
       id: 'workspace-shell',
       kind: 'layout',
-      name: 'Workspace Shell Layout',
+      name: tConsole(locale, 'gov.builtin.layout'),
       version: '1.0.0',
       digest: 'sha256:ws-shell'
     },
     {
       id: 'workspace-context',
       kind: 'context',
-      name: 'Workspace Session Context',
+      name: tConsole(locale, 'gov.builtin.context'),
       version: '1.0.0',
       digest: 'sha256:ws-ctx'
     },
@@ -177,21 +177,23 @@ export function computeGovernanceView(stores: {
         entry.kind.toLowerCase().includes(query)
     )
     .map((entry) => {
+      const scopeText = tConsole(locale, `gov.scopeShort.${entry.definedAt}`)
       const provenance =
         entry.overriddenFrom !== undefined
-          ? `${entry.definedAt} (overrides ${entry.overriddenFrom})`
-          : entry.definedAt
+          ? `${scopeText} (${tConsole(locale, 'gov.overridesLabel')} ${tConsole(locale, `gov.scopeShort.${entry.overriddenFrom}`)})`
+          : scopeText
       const lockInfo =
         entry.upgradeAvailable !== undefined
-          ? `locked ${entry.lockedVersion} -> ${entry.upgradeAvailable}`
+          ? `${tConsole(locale, 'gov.lockedLabel')} ${entry.lockedVersion} -> ${entry.upgradeAvailable}`
           : entry.version
+      const kindLabel = tConsole(locale, `gov.kind.${entry.kind}`)
       return {
         key: entry.key,
         id: entry.id,
         kind: entry.kind,
         name: entry.name,
         definedAt: entry.definedAt,
-        summary: `${entry.name} · ${entry.kind} · ${provenance} · ${lockInfo}`
+        summary: `${entry.name} · ${kindLabel} · ${provenance} · ${lockInfo}`
       }
     })
 
@@ -212,7 +214,7 @@ export function computeGovernanceView(stores: {
   }))
   const kindOptions: readonly ITianshuSegmentOption[] = [
     { id: 'all', label: tConsole(locale, 'common.all') },
-    ...domainKinds.map((k) => ({ id: k, label: k }))
+    ...domainKinds.map((k) => ({ id: k, label: tConsole(locale, `gov.kind.${k}`) }))
   ]
 
   return {

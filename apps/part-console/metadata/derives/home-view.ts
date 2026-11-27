@@ -188,13 +188,13 @@ export function computeHomeView(stores: {
     presetCards,
     selectedPreset,
     projectKindOptions: [
-      { id: 'app', label: 'App' },
-      { id: 'library', label: 'Library' }
+      { id: 'app', label: tConsole(locale, 'project.kindApp') },
+      { id: 'library', label: tConsole(locale, 'project.kindLibrary') }
     ],
     themeModeOptions: [
-      { id: 'global-style', label: 'Global Style' },
-      { id: 'style-hooks', label: 'Style Hooks' },
-      { id: 'hybrid', label: 'Hybrid' }
+      { id: 'global-style', label: tConsole(locale, 'project.themeGlobal') },
+      { id: 'style-hooks', label: tConsole(locale, 'project.themeHooks') },
+      { id: 'hybrid', label: tConsole(locale, 'project.themeHybrid') }
     ],
     entryCssOptions: [
       { id: 'root.css', label: 'root.css' },

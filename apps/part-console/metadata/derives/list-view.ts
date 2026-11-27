@@ -164,10 +164,10 @@ export function computeListView(stores: {
     { id: 'member', label: tConsole(locale, 'role.member') }
   ]
   const grantAccessOptions: readonly ITianshuSegmentOption[] = [
-    { id: 'read', label: 'read' },
-    { id: 'write', label: 'write' },
-    { id: 'admin', label: 'admin' },
-    { id: 'publish', label: 'publish' }
+    { id: 'read', label: tConsole(locale, 'grant.read') },
+    { id: 'write', label: tConsole(locale, 'grant.write') },
+    { id: 'admin', label: tConsole(locale, 'grant.admin') },
+    { id: 'publish', label: tConsole(locale, 'grant.publish') }
   ]
 
   const memberColumns: readonly IRowCol[] = [

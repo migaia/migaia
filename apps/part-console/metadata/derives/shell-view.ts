@@ -198,7 +198,7 @@ export function computeShellView(stores: {
             id: `kind:${d.id}:${k}`,
             domain: d.id,
             kind: k,
-            label: k,
+            label: tConsole(locale, `gov.kind.${k}`),
             isParent: false,
             isChild: true
           })
