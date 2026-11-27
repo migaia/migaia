@@ -515,28 +515,47 @@ export async function seedDemoCatalog(options: ISeedDemoOptions): Promise<ISeedD
       )
     }
 
-    const createdProj = await callJson(
-      fetchImpl,
-      `${baseUrl}/t/${encodeURIComponent(demoTenantId)}/w/${encodeURIComponent(spec.workspace)}/cmd/org.createProject`,
-      'POST',
-      authHeaders,
-      {
-        input: {
-          idempotencyKey: `demo-proj-${spec.workspace}-${spec.project}`,
-          id: spec.project,
-          title: spec.title,
-          description: spec.description
-        }
-      }
-    )
-    if (createdProj.status !== 200 && createdProj.status !== 409) {
-      throw createPartCliError(
-        PartCliErrorCode.syncRequestFailed,
-        PartCliText.syncRequestFailed(
-          `org.createProject (${spec.workspace}/${spec.project})`,
-          createdProj.status
-        )
+    if (spec.isLibrary) {
+      const createdLib = await callJson(
+        fetchImpl,
+        `${baseUrl}/t/${encodeURIComponent(demoTenantId)}/w/${encodeURIComponent(spec.workspace)}/libraries`,
+        'POST',
+        authHeaders,
+        { id: spec.project, scope: 'workspace', title: spec.title }
       )
+      if (createdLib.status !== 200 && createdLib.status !== 201 && createdLib.status !== 409) {
+        throw createPartCliError(
+          PartCliErrorCode.syncRequestFailed,
+          PartCliText.syncRequestFailed(
+            `POST libraries (${spec.workspace}/${spec.project})`,
+            createdLib.status
+          )
+        )
+      }
+    } else {
+      const createdProj = await callJson(
+        fetchImpl,
+        `${baseUrl}/t/${encodeURIComponent(demoTenantId)}/w/${encodeURIComponent(spec.workspace)}/cmd/org.createProject`,
+        'POST',
+        authHeaders,
+        {
+          input: {
+            idempotencyKey: `demo-proj-${spec.workspace}-${spec.project}`,
+            id: spec.project,
+            title: spec.title,
+            description: spec.description
+          }
+        }
+      )
+      if (createdProj.status !== 200 && createdProj.status !== 409) {
+        throw createPartCliError(
+          PartCliErrorCode.syncRequestFailed,
+          PartCliText.syncRequestFailed(
+            `org.createProject (${spec.workspace}/${spec.project})`,
+            createdProj.status
+          )
+        )
+      }
     }
 
     /** Project delivery base URL. */
@@ -573,15 +592,6 @@ export async function seedDemoCatalog(options: ISeedDemoOptions): Promise<ISeedD
     )
     const pushed = await pushDemoProjectViaSync(repoRoot, projectDir, spec.project, transport)
 
-    if (spec.isLibrary) {
-      await callJson(
-        fetchImpl,
-        `${baseUrl}/t/${encodeURIComponent(demoTenantId)}/w/${encodeURIComponent(spec.workspace)}/libraries`,
-        'POST',
-        authHeaders,
-        { id: spec.project, scope: 'workspace', title: spec.title }
-      )
-    }
     if (spec.isPresets) {
       presets = await registerDemoPresets(fetchImpl, baseUrl, demoTenantId, projectDir, authHeaders)
     }
