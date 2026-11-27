@@ -32,6 +32,7 @@ import {
   pushCommand,
   rollbackCommand
 } from './sync/command.ts'
+import { linkCommand } from './sync/workspace-config.ts'
 
 export { seedDemoCatalog, type ISeedDemoOptions, type ISeedDemoResult }
 
@@ -64,6 +65,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     if (command === 'init') return initCommand(args)
     if (command === 'preset') return presetCommand(args)
     if (command === 'doctor') return await doctorCommand(args)
+    if (command === 'link') return await linkCommand(args)
     if (command === 'pull') return await pullCommand(args)
     if (command === 'push') return await pushCommand(args)
     if (command === 'publish') return await publishCommand(args)

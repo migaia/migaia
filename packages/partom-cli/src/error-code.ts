@@ -67,7 +67,14 @@ export const PartCliErrorCode = {
    */
   presetStepFailed: 'PRESET_STEP_FAILED',
   /** Command-line usage is invalid. Exit code 2. */
-  usageInvalid: 'USAGE_INVALID'
+  usageInvalid: 'USAGE_INVALID',
+  /** `<workspace>/.partom/` contains more than one of `config.ts`, `config.json`, or `config.yaml`. */
+  ambiguousWorkspaceConfig: 'AMBIGUOUS_WORKSPACE_CONFIG',
+  /**
+   * Attempted to read or write a workspace config outside
+   * `<workspace>/.partom/config.{ts,json,yaml}`.
+   */
+  invalidWorkspaceConfigPath: 'INVALID_WORKSPACE_CONFIG_PATH'
 } as const
 
 /** Value union of every `part.cli` error code. */

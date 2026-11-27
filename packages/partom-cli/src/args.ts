@@ -34,7 +34,13 @@ const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--public-read',
   '--preset',
   '--library',
-  '--app-root'
+  '--app-root',
+  '--org',
+  '--workspace',
+  '--metadata',
+  '--format',
+  '--user',
+  '--email'
 ])
 
 /** Parses argv into positional arguments and flags. */
