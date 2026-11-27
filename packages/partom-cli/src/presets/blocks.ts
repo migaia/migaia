@@ -5,9 +5,13 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
-import { literal } from '@migaia/part-host'
-import { createHostError, HostErrorCode } from '@migaia/part-host'
-import { hostErrorText } from '@migaia/part-host'
+import {
+  createHostError,
+  derivePresetPackageJson,
+  HostErrorCode,
+  hostErrorText,
+  literal
+} from '@migaia/part-host'
 import {
   PRESET_BLOCK_NAMES,
   type IPresetBlockName,
@@ -260,29 +264,18 @@ function renderPackageManagerBlock(spec: IPresetSpec): IPresetRenderedFile {
   return makeFile('bunfig.toml', 'packageManager', b.version, lines.join('\n'))
 }
 
-/** Renders the `packageJson` block into `package.json`. */
+/** Renders the `packageJson` block into `package.json` from the platform integration registry. */
 function renderPackageJsonBlock(spec: IPresetSpec, projectName: string): IPresetRenderedFile {
   const b = spec.blocks.packageJson
+  const plugins = spec.blocks.partConfig.plugins ?? ['shadcn', 'shell', 'router-react-router']
+  const derived = derivePresetPackageJson(b.name ?? projectName, plugins)
   const payload = {
-    name: b.name ?? projectName,
-    private: b.private ?? true,
-    type: 'module',
-    scripts: b.scripts ?? {
-      dev: 'vite',
-      build: 'vite build',
-      typecheck: 'tsc --noEmit'
-    },
-    dependencies: b.dependencies ?? {
-      react: '^19.0.0',
-      'react-dom': '^19.0.0',
-      tailwindcss: '^4.0.0'
-    },
-    devDependencies: b.devDependencies ?? {
-      typescript: '^5.9.0',
-      vite: '^8.0.0',
-      '@vitejs/plugin-react': '^6.0.0',
-      '@tailwindcss/vite': '^4.0.0'
-    }
+    name: derived.name,
+    private: b.private ?? derived.private,
+    type: derived.type,
+    scripts: b.scripts ?? derived.scripts,
+    dependencies: b.dependencies ?? derived.dependencies,
+    devDependencies: b.devDependencies ?? derived.devDependencies
   }
   return makeFile('package.json', 'packageJson', b.version, `${JSON.stringify(payload, null, 2)}\n`)
 }

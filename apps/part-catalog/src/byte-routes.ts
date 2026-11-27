@@ -8,7 +8,9 @@ import type { IPermissionGate } from './commands/engine.ts'
 import { copyProject } from './copy.ts'
 import { CatalogFailure, Code } from './failure.ts'
 import { authorOf } from './history-index.ts'
+import { IntegrationsService } from './integrations-service.ts'
 import { LibraryService } from './libraries.ts'
+import { MaterialCenterService } from './material-center.ts'
 import {
   PresetService,
   type IPresetShadcnConfig,
@@ -377,6 +379,10 @@ export class ProjectBytes {
   readonly #libraries: LibraryService
   /** Content-hash cached server-side project map builder. */
   readonly #maps = new ProjectMapService()
+  /** Platform & project Integration Registry service. */
+  readonly #integrations = new IntegrationsService()
+  /** Unified 25-kind Material Management Center service. */
+  readonly #materialCenter = new MaterialCenterService()
 
   /** Binds the collaborators. */
   constructor(options: IProjectBytesOptions) {
@@ -394,6 +400,12 @@ export class ProjectBytes {
       treePush: (c) => this.#treePush(c),
       projectMap: (c) => this.#projectMap(c),
       projectMapNode: (c) => this.#projectMapNode(c),
+      platformIntegrationsList: (c) => this.#platformIntegrationsList(c),
+      platformIntegrationUpdate: (c) => this.#platformIntegrationUpdate(c),
+      projectIntegrationsList: (c) => this.#projectIntegrationsList(c),
+      projectIntegrationMutate: (c) => this.#projectIntegrationMutate(c),
+      materialCenterList: (c) => this.#materialCenterList(c),
+      materialCenterDetail: (c) => this.#materialCenterDetail(c),
       projectCopy: (c) => this.#projectCopy(c),
       buildsList: (c) => this.#buildsList(c),
       buildCreate: (c) => this.#buildCreate(c),
@@ -471,6 +483,106 @@ export class ProjectBytes {
     /** Per-node inspector payload. */
     const detail = await this.#maps.readNode(this.#options.store.kv, ref, address)
     return jsonResponse(detail)
+  }
+
+  /** `GET /platform/integrations`: lists platform-approved third-party integrations. */
+  async #platformIntegrationsList(_context: IByteContext): Promise<Response> {
+    return jsonResponse(await this.#integrations.listPlatform(this.#options.store.kv))
+  }
+
+  /** `PUT /platform/integrations/:id`: updates a platform integration entry (audited). */
+  async #platformIntegrationUpdate(context: IByteContext): Promise<Response> {
+    this.#admitWrite(context)
+    const id = context.params.id as string
+    const body = await readJsonObject(context.request)
+    const updated = await this.#integrations.updatePlatformIntegration(
+      this.#options.store,
+      id,
+      {
+        ...(typeof body.packages === 'object' && body.packages !== null
+          ? { packages: body.packages as Readonly<Record<string, string>> }
+          : {}),
+        ...(body.status === 'approved' || body.status === 'deprecated' || body.status === 'blocked'
+          ? { status: body.status }
+          : {}),
+        ...(body.allowedTenants === '*' || Array.isArray(body.allowedTenants)
+          ? { allowedTenants: body.allowedTenants as readonly string[] | '*' }
+          : {}),
+        ...(typeof body.releaseNotes === 'string' ? { releaseNotes: body.releaseNotes } : {})
+      },
+      context.principal.actor,
+      context.now()
+    )
+    return ok({ integration: updated })
+  }
+
+  /** `GET …/integrations`: lists project integrations, derived `package.json`, and upgrade offers. */
+  async #projectIntegrationsList(context: IByteContext): Promise<Response> {
+    const ref = refOf(context)
+    await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
+    return jsonResponse(
+      await this.#integrations.listProjectIntegrations(this.#options.store.kv, ref)
+    )
+  }
+
+  /** `POST …/integrations`: enables, disables (refused if referenced), configures, or upgrades. */
+  async #projectIntegrationMutate(context: IByteContext): Promise<Response> {
+    this.#admitWrite(context)
+    const ref = refOf(context)
+    await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
+    const body = await readJsonObject(context.request)
+    const action = body.action
+    if (
+      action !== 'enable' &&
+      action !== 'disable' &&
+      action !== 'configure' &&
+      action !== 'upgrade' &&
+      action !== 'undoUpgrade'
+    ) {
+      throw inputIssue('action', 'invalid integration action')
+    }
+    if (typeof body.integration !== 'string' || body.integration.length === 0) {
+      throw inputIssue('integration', 'integration id is required')
+    }
+    const result = await this.#integrations.mutateProjectIntegration(
+      this.#options.store,
+      ref,
+      {
+        action,
+        integration: body.integration,
+        ...(typeof body.options === 'object' && body.options !== null
+          ? { options: body.options as Readonly<Record<string, unknown>> }
+          : {})
+      },
+      context.principal.actor,
+      context.now()
+    )
+    return ok(result)
+  }
+
+  /** `GET …/material-center`: lists all 25 metadata taxonomy kinds and project/scoped materials. */
+  async #materialCenterList(context: IByteContext): Promise<Response> {
+    const ref = refOf(context)
+    await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
+    const url = new URL(context.request.url)
+    return jsonResponse(
+      await this.#materialCenter.list(this.#options.store.kv, ref, {
+        kind: url.searchParams.get('kind') ?? undefined,
+        scope: url.searchParams.get('scope') ?? undefined,
+        q: url.searchParams.get('q') ?? undefined
+      })
+    )
+  }
+
+  /** `GET …/material-center/detail?address=...`: returns unit detail, source, contract & map links. */
+  async #materialCenterDetail(context: IByteContext): Promise<Response> {
+    const ref = refOf(context)
+    await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
+    const address = new URL(context.request.url).searchParams.get('address')?.trim() ?? ''
+    if (address.length === 0) throw inputIssue('address', 'address query parameter is required')
+    return jsonResponse(
+      await this.#materialCenter.detail(this.#options.store.kv, this.#maps, ref, address)
+    )
   }
 
   /** `GET …/tree/blobs/:hash`: reads one content-addressed blob from the project tree. */

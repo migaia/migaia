@@ -12,15 +12,20 @@ import {
   catalogParts,
   catalogUnits,
   checkProject,
+  checkProjectIntegrations,
   createHostError,
   createUnit,
+  DEFAULT_PLATFORM_INTEGRATIONS,
+  deriveProjectPackageJson,
   EDIT_COMMANDS,
   executeEditCommand,
   findInProject,
+  findIntegrationReferrers,
   generatePageJsonSchema,
   generateProjectTypes,
   HostErrorCode,
   hostErrorText,
+  literal,
   parseAddress,
   queryContext,
   queryEvent,
@@ -103,6 +108,38 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
         limit: { type: 'number' },
         cursor: { type: 'string' }
       }
+    }
+  },
+  {
+    name: 'catalog_integrations',
+    description: 'List platform-approved third-party integrations with exact versions and status.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        category: { type: 'string' },
+        status: { type: 'string', enum: ['approved', 'deprecated', 'blocked'] }
+      }
+    }
+  },
+  {
+    name: 'project_integrations',
+    description:
+      'Inspect enabled project integrations, derived package.json closure, usage referrers, and integration findings.',
+    inputSchema: { type: 'object', properties: {} }
+  },
+  {
+    name: 'edit_integration',
+    description:
+      'Enable, disable, or configure a platform integration in part.config.ts (supports dryRun; refuses disable while referenced).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['enable', 'disable', 'configure'] },
+        integration: { type: 'string' },
+        options: { type: 'object' },
+        dryRun: { type: 'boolean' }
+      },
+      required: ['action', 'integration']
     }
   },
   {
@@ -540,6 +577,83 @@ async function runMcpToolCore(
       }
     }
     return { focus: focusRes.focus, impacts, trail: focusRes.trail }
+  }
+  if (name === 'catalog_integrations') {
+    const category = strArg(rawArgs, 'category') || undefined
+    const status = strArg(rawArgs, 'status') || undefined
+    const items = DEFAULT_PLATFORM_INTEGRATIONS.filter(
+      (i) =>
+        (category === undefined || i.category === category) &&
+        (status === undefined || i.status === status)
+    )
+    return { items, total: items.length }
+  }
+  if (name === 'project_integrations') {
+    const derived = deriveProjectPackageJson(project)
+    const findings = checkProjectIntegrations(project)
+    const items = DEFAULT_PLATFORM_INTEGRATIONS.map((entry) => ({
+      ...entry,
+      enabled: derived.enabledIntegrations.includes(entry.id),
+      referrers: findIntegrationReferrers(project, entry.id)
+    }))
+    return { derivedPackageJson: derived, items, findings }
+  }
+  if (name === 'edit_integration') {
+    const action = strArg(rawArgs, 'action')
+    const integrationId = strArg(rawArgs, 'integration')
+    const dryRun = rawArgs.dryRun === true
+    const entry = DEFAULT_PLATFORM_INTEGRATIONS.find((i) => i.id === integrationId)
+    if (entry === undefined) {
+      throw createHostError(
+        HostErrorCode.UNIT_NOT_FOUND,
+        hostErrorText.unitNotFound('integration', integrationId)
+      )
+    }
+    const pluginName = entry.adapterPlugin ?? entry.id
+    const currentPlugins = [...(project.config.plugins ?? [])]
+    if (action === 'disable') {
+      const referrers = findIntegrationReferrers(project, integrationId)
+      if (referrers.length > 0) {
+        throw createHostError(
+          HostErrorCode.UNIT_REFERENCED,
+          hostErrorText.unitReferenced(`integration:${integrationId}`, referrers)
+        )
+      }
+    }
+    const nextPlugins =
+      action === 'enable'
+        ? currentPlugins.includes(pluginName)
+          ? currentPlugins
+          : [...currentPlugins, pluginName]
+        : action === 'disable'
+          ? currentPlugins.filter((p) => p !== pluginName)
+          : currentPlugins
+    const nextPluginOptions = {
+      ...project.config.pluginOptions,
+      ...(action === 'configure' && rawArgs.options !== null && typeof rawArgs.options === 'object'
+        ? { [pluginName]: rawArgs.options as Readonly<Record<string, unknown>> }
+        : {})
+    }
+    const nextConfig = {
+      ...project.config,
+      plugins: nextPlugins,
+      ...(Object.keys(nextPluginOptions).length > 0 ? { pluginOptions: nextPluginOptions } : {})
+    }
+    const nextText = `import { defineProjectConfig } from '@migaia/part-host'\nexport default defineProjectConfig(${literal(nextConfig)})\n`
+    if (!dryRun) {
+      const { writeFileSync } = await import('node:fs')
+      writeFileSync(join(projectRoot, 'part.config.ts'), nextText, 'utf8')
+    }
+    const updatedProject = dryRun
+      ? { ...project, config: nextConfig }
+      : await scanProject(projectRoot)
+    return {
+      ok: true,
+      dryRun,
+      action,
+      integration: integrationId,
+      derivedPackageJson: deriveProjectPackageJson(updatedProject)
+    }
   }
   if (name === 'project_check') {
     const scope = strArg(rawArgs, 'address') || undefined

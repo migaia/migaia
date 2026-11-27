@@ -42,6 +42,10 @@ const EDITOR_BYTE_ROUTES: ReadonlySet<string> = new Set([
   'treePush',
   'projectMap',
   'projectMapNode',
+  'platformIntegrationsList',
+  'projectIntegrationsList',
+  'materialCenterList',
+  'materialCenterDetail',
   'buildsList',
   'libraryRead'
 ])
@@ -61,6 +65,10 @@ const BYTE_READS: ReadonlySet<string> = new Set([
   'treeBlobRead',
   'projectMap',
   'projectMapNode',
+  'platformIntegrationsList',
+  'projectIntegrationsList',
+  'materialCenterList',
+  'materialCenterDetail',
   'buildsList',
   'libraryRead',
   'presetList',
@@ -209,7 +217,7 @@ export class PermissionChecker {
   ): Promise<IPermissionResult> {
     if (principal.session?.record.app === SessionApp.editor) {
       /** Editor allow list result, enforced before public or authenticated shortcuts. */
-      const editor = this.#editorScope(principal, requirement, scope, input)
+      const editor = await this.#editorScope(tx, principal, requirement, scope, input)
       if (editor !== undefined) return editor
     }
     /** Credential-kind result, decided without reading any scope. */
@@ -277,12 +285,13 @@ export class PermissionChecker {
    * and the bound project's draft module and asset reads. The credential kind is judged before the
    * scope, so a refused exit answers `AUTH_FORBIDDEN` whatever the scope.
    */
-  #editorScope(
+  async #editorScope(
+    tx: ICatalogKv,
     principal: IResolvedPrincipal,
     requirement: ICommandRequirement,
     scope: ICommandScope,
     input: Readonly<Record<string, unknown>>
-  ): IPermissionResult | undefined {
+  ): Promise<IPermissionResult | undefined> {
     /** Binding. */
     const bound = principal.session?.record.bound
     /** Command or route. */
@@ -321,12 +330,14 @@ export class PermissionChecker {
         return target.level === 'project' ? no(Code.scopeNotFound) : no(Code.authForbidden)
       }
     }
-    if (
-      input.project !== undefined &&
-      input.project !== bound.project &&
-      !EDITOR_SIBLING_READS.has(command)
-    )
+    if (input.project !== undefined && input.project !== bound.project) {
+      if (EDITOR_SIBLING_READS.has(command) && typeof input.project === 'string') {
+        const siblingPrefix = `t/${bound.tenant}/w/${bound.workspace}/p/${input.project}`
+        const sibling = await tx.json<{ readonly kind?: string }>(StoreKey.p.record(siblingPrefix))
+        if (sibling?.kind === 'library') return undefined
+      }
       return no(Code.scopeNotFound)
+    }
     return undefined
   }
 
@@ -1046,7 +1057,8 @@ export class PermissionChecker {
   ): Promise<boolean> {
     if (principal.session?.record.app === SessionApp.editor) {
       /** Editor allow list judgement for the listed command. */
-      const editor = this.#editorScope(
+      const editor = await this.#editorScope(
+        tx,
         principal,
         requirement,
         narrow === undefined ? scope : { ...scope, workspace: narrow.workspace },

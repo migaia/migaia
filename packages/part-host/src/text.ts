@@ -249,5 +249,25 @@ export const hostErrorText = {
   /** Reported when an app part calls a message function or renders literal user-facing text. */
   appPartText(where: string, sample: string): string {
     return `${where} owns text ("${sample}"); bind all user-facing text via $t props in page JSON`
+  },
+  /** Reported when project code imports a third-party package absent from the derived closure. */
+  undeclaredDependency(filePath: string, pkgName: string): string {
+    return `${filePath}: imports undeclared third-party package "${pkgName}"; enable its integration in part.config.ts`
+  },
+  /** Reported when an enabled integration has no references in project metadata. */
+  unusedIntegration(integrationId: string, pluginName: string): string {
+    return `integration "${integrationId}" (plugin "${pluginName}") is enabled but unused in project metadata`
+  },
+  /** Reported when a project enables a blocked or tenant-disallowed integration. */
+  integrationNotApproved(integrationId: string, reason: string): string {
+    return `integration "${integrationId}" is not approved (${reason})`
+  },
+  /** Reported when a project's locked integration version drifts from the platform registry. */
+  integrationVersionDrift(
+    integrationId: string,
+    lockedVersion: string,
+    registryVersion: string
+  ): string {
+    return `integration "${integrationId}" version drift: project has "${lockedVersion}", registry has "${registryVersion}"`
   }
 } as const

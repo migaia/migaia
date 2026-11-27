@@ -32,7 +32,7 @@ export function renderProjectSkillMarkdown(project: IProject): string {
     '',
     '## Progressive-Disclosure Workflow',
     '1. **Check Focus & Locate:** Call `graph_focus` first if the user pointed you at a node on the editor map; otherwise call `graph_find` (text/kind filter) or `catalog_parts` / `catalog_units` (paginated with `limit`/`cursor`) to get canonical `address` values and exact `loc`.',
-    '2. **Read Contract & Graph:** Every targeted MCP tool takes `{ "address": "<canonical-address>" }` (`contract_get`, `graph_node`, `graph_part`, `graph_store`, `graph_resource`, `graph_context`, `graph_event`, `graph_trace`, `graph_impact`), or read `partom://contract/<address>`, `partom://source/<address>`, `partom://types`, `partom://page-schema`.',
+    '2. **Read Contract & Graph:** Every targeted MCP tool takes `{ "address": "<canonical-address>" }` (`contract_get`, `graph_node`, `graph_part`, `graph_store`, `graph_resource`, `graph_context`, `graph_event`, `graph_trace`, `graph_impact`), or read `partom://contract/<address>`, `partom://source/<address>`, `partom://types`, `partom://page-schema`. Use `catalog_integrations`, `project_integrations`, and `edit_integration` (with `dryRun: true`) to inspect and manage third-party integrations.',
     '3. **Dry-Run Edit:** Call `edit_node`, `edit_unit_config`, `create_unit`, `remove_unit`, or `rename` with `{ "address": "<canonical-address>", ..., "dryRun": true }` to inspect exact diffs and `check` findings before writing.',
     '4. **Apply & Verify:** Re-run without `dryRun`, then run `project_check` (optionally scoped by `{ "address": "..." }`) and `partom check --types`.',
     '',

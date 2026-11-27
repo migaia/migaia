@@ -55,6 +55,12 @@ export const ByteRouteId = {
   /** Server-side read-only cached project relationship map (`GET .../map`). */
   projectMap: 'projectMap',
   projectMapNode: 'projectMapNode',
+  platformIntegrationsList: 'platformIntegrationsList',
+  platformIntegrationUpdate: 'platformIntegrationUpdate',
+  projectIntegrationsList: 'projectIntegrationsList',
+  projectIntegrationMutate: 'projectIntegrationMutate',
+  materialCenterList: 'materialCenterList',
+  materialCenterDetail: 'materialCenterDetail',
   /** Atomic project copy (`POST .../copy`). */
   projectCopy: 'projectCopy',
   /** Isolated project build listing (`GET .../builds`). */
@@ -188,22 +194,20 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     method: 'GET',
     pattern: [...PROJECT, 'tree'],
     accepts: READERS,
-    access: 'read',
-    readOnly: true
+    access: 'read'
   },
   {
     id: 'treeBlobRead',
     method: 'GET',
     pattern: [...PROJECT, 'tree', 'blobs', ':hash'],
     accepts: READERS,
-    access: 'read',
-    readOnly: true
+    access: 'read'
   },
   {
     id: 'treePush',
     method: 'PUT',
     pattern: [...PROJECT, 'tree'],
-    accepts: DELIVERY_WRITERS,
+    accepts: [...DELIVERY_WRITERS, ByteCredential.editorSession],
     access: 'write'
   },
   {
@@ -218,6 +222,50 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     id: 'projectMapNode',
     method: 'GET',
     pattern: [...PROJECT, 'map', 'node'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    id: 'platformIntegrationsList',
+    method: 'GET',
+    pattern: ['platform', 'integrations'],
+    accepts: TENANT_READERS,
+    readOnly: true
+  },
+  {
+    id: 'platformIntegrationUpdate',
+    method: 'PUT',
+    pattern: ['platform', 'integrations', ':id'],
+    accepts: WRITERS
+  },
+  {
+    id: 'projectIntegrationsList',
+    method: 'GET',
+    pattern: [...PROJECT, 'integrations'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    id: 'projectIntegrationMutate',
+    method: 'POST',
+    pattern: [...PROJECT, 'integrations'],
+    accepts: WRITERS,
+    access: 'write'
+  },
+  {
+    id: 'materialCenterList',
+    method: 'GET',
+    pattern: [...PROJECT, 'material-center'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    id: 'materialCenterDetail',
+    method: 'GET',
+    pattern: [...PROJECT, 'material-center', 'detail'],
     accepts: READERS,
     access: 'read',
     readOnly: true

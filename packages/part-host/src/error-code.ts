@@ -185,7 +185,15 @@ export const HostErrorCode = {
    * An app part calls a message function (e.g. `tConsole`) or renders literal user-facing text
    * instead of receiving text via `$t`-bound props.
    */
-  APP_PART_TEXT: 'APP_PART_TEXT'
+  APP_PART_TEXT: 'APP_PART_TEXT',
+  /** Project or generated code imports a third-party package not in the enabled integration closure. */
+  UNDECLARED_DEPENDENCY: 'UNDECLARED_DEPENDENCY',
+  /** An enabled integration plugin is not referenced by any metadata in the project. */
+  UNUSED_INTEGRATION: 'UNUSED_INTEGRATION',
+  /** A project enables an integration that is blocked or not permitted for its tenant. */
+  INTEGRATION_NOT_APPROVED: 'INTEGRATION_NOT_APPROVED',
+  /** A project's locked integration version differs from the platform registry version. */
+  INTEGRATION_VERSION_DRIFT: 'INTEGRATION_VERSION_DRIFT'
 } as const
 
 /** Union of all host toolchain error code strings. */
