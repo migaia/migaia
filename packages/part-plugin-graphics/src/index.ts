@@ -11,7 +11,13 @@ export {
   type IRgbaTuple
 } from './material-runtime.ts'
 export { graphicsText } from './text.ts'
+export {
+  GraphicsBackdropBlur,
+  type IGraphicsBackdropBlurProps
+} from './parts/backdrop-blur/index.tsx'
+export { GraphicsChartGlow, type IGraphicsChartGlowProps } from './parts/chart-glow/index.tsx'
 export { GraphicsDotGrid, type IGraphicsDotGridProps } from './parts/dot-grid/index.tsx'
+export { GraphicsFocusGlow, type IGraphicsFocusGlowProps } from './parts/focus-glow/index.tsx'
 export {
   GraphicsGradientField,
   type IGraphicsGradientFieldProps
@@ -29,12 +35,29 @@ export type {
   IGraphMapLayoutNode,
   IGraphMapNode
 } from './parts/graph-map/types.ts'
+export { GraphicsGraphMap3d } from './parts/graph-map-3d/index.tsx'
+export { compute3dShellLayout, computeGraph3dVisibility } from './parts/graph-map-3d/layout.ts'
+export type {
+  IGraph3dData,
+  IGraph3dEdge,
+  IGraph3dEventDetail,
+  IGraph3dLayout,
+  IGraph3dLayoutEdge,
+  IGraph3dLayoutNode,
+  IGraph3dNode,
+  IGraphicsGraphMap3dProps
+} from './parts/graph-map-3d/types.ts'
+export { GraphicsNoiseField, type IGraphicsNoiseFieldProps } from './parts/noise-field/index.tsx'
 export { GraphicsPivotGlow, type IGraphicsPivotGlowProps } from './parts/pivot-glow/index.tsx'
 export { GraphicsPulse, type IGraphicsPulseProps } from './parts/pulse/index.tsx'
 export { GraphicsRadialMap, type IGraphicsRadialMapProps } from './parts/radial-map/index.tsx'
+export { GraphicsRipple, type IGraphicsRippleProps } from './parts/ripple/index.tsx'
 export { GraphicsScene } from './parts/scene/index.tsx'
 export { GraphicsShader } from './parts/shader/index.tsx'
 export { GraphicsSheen, type IGraphicsSheenProps } from './parts/sheen/index.tsx'
+export { GraphicsShimmer, type IGraphicsShimmerProps } from './parts/shimmer/index.tsx'
 export { GraphicsStarField, type IGraphicsStarFieldProps } from './parts/star-field/index.tsx'
 export { GraphicsThreeScene } from './parts/three-scene/index.tsx'
 export { GraphicsTrail, type IGraphicsTrailProps } from './parts/trail/index.tsx'
+export { GraphicsTransition, type IGraphicsTransitionProps } from './parts/transition/index.tsx'
+export { GraphicsVignette, type IGraphicsVignetteProps } from './parts/vignette/index.tsx'

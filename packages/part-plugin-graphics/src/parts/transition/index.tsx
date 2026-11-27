@@ -1,0 +1,52 @@
+/** One-shot route/panel dissolve or light slide transition under 200ms (`graphics:transition`). */
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { MaterialSurface, type IMaterialCommonProps } from '../../material-host.tsx'
+import { TRANSITION_SPEC } from '../../materials-extra.ts'
+
+/** Props accepted by `GraphicsTransition`. */
+export type IGraphicsTransitionProps = {
+  readonly trigger?: string | number
+  readonly mode?: 'dissolve' | 'slide'
+  readonly durationMs?: number
+  readonly intensity?: number
+} & IMaterialCommonProps &
+  IRootProps
+
+export default definePart({
+  library: 'graphics',
+  component: 'GraphicsTransition',
+  props: {
+    trigger: 'string',
+    mode: { type: 'string', options: ['dissolve', 'slide'] },
+    durationMs: 'number',
+    intensity: 'number',
+    width: 'number',
+    height: 'number',
+    animate: 'boolean',
+    testId: 'string'
+  }
+})
+
+/** One-shot token-bound route/panel transition effect capped under 200ms. */
+export function GraphicsTransition(props: IGraphicsTransitionProps) {
+  return (
+    <MaterialSurface
+      spec={TRANSITION_SPEC}
+      params={{
+        trigger: props.trigger,
+        mode: props.mode,
+        durationMs: props.durationMs,
+        intensity: props.intensity,
+        width: props.width,
+        height: props.height,
+        animate: props.animate
+      }}
+      width={props.width}
+      height={props.height}
+      testId={props.testId}
+      className={props.className}
+      style={props.style}
+      attrs={props.attrs as Readonly<Record<string, unknown>> | undefined}
+    />
+  )
+}

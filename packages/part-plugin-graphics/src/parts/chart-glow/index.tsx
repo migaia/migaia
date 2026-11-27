@@ -1,0 +1,47 @@
+/** GPU chart series emphasis highlight material (`graphics:chart-glow`). */
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { MaterialSurface, type IMaterialCommonProps } from '../../material-host.tsx'
+import { CHART_GLOW_SPEC } from '../../materials-extra.ts'
+
+/** Props accepted by `GraphicsChartGlow`. */
+export type IGraphicsChartGlowProps = {
+  readonly activeIndex?: number
+  readonly count?: number
+  readonly intensity?: number
+} & IMaterialCommonProps &
+  IRootProps
+
+export default definePart({
+  library: 'graphics',
+  component: 'GraphicsChartGlow',
+  props: {
+    activeIndex: 'number',
+    count: 'number',
+    intensity: 'number',
+    width: 'number',
+    height: 'number',
+    testId: 'string'
+  }
+})
+
+/** Token-bound series highlight overlay used by `part-plugin-chart` adapters. */
+export function GraphicsChartGlow(props: IGraphicsChartGlowProps) {
+  return (
+    <MaterialSurface
+      spec={CHART_GLOW_SPEC}
+      params={{
+        activeIndex: props.activeIndex,
+        count: props.count,
+        intensity: props.intensity,
+        width: props.width,
+        height: props.height
+      }}
+      width={props.width}
+      height={props.height}
+      testId={props.testId}
+      className={props.className}
+      style={props.style}
+      attrs={props.attrs as Readonly<Record<string, unknown>> | undefined}
+    />
+  )
+}
