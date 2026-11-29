@@ -18,7 +18,7 @@ import { reportAppError } from '@migaia/part-runtime/shell'
 import { StudioToolbar as Part_studio_toolbar } from '../../../metadata/parts/toolbar/index.tsx'
 import { StudioPresetBlockForm as Part_studio_preset_block_form } from '../../../metadata/parts/preset-block-form/index.tsx'
 import { StudioPresetPreview as Part_studio_preset_preview } from '../../../metadata/parts/preset-preview/index.tsx'
-import { setPageTitle } from '@migaia/part-plugin-dom'
+import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_locale = (s: IState_ui) => s.locale
 
@@ -219,9 +219,7 @@ const Node_presets_root = memo(function Node_presets_root() {
 
 /** Page "presets" (pages/presets.json). */
 export function Page_presets() {
-  useEffect(() => {
-    setPageTitle('天枢 — 预设')
-  }, [])
+  useEffect(() => applyDocumentHead({ title: '天枢 — 预设' }), [])
   useEffect(() => {
     void run_load_presets()
   }, [])

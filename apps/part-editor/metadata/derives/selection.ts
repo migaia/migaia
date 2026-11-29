@@ -67,6 +67,7 @@ function emptySelection() {
     ariaRows: [] as ILayerKvRow[],
     styleAddOptions: STYLE_ADD_OPTIONS,
     styleRows: [] as ILayerKvRow[],
+    className: '',
     boundary: {
       nodeId: '',
       enabled: false,
@@ -120,6 +121,15 @@ function collectProjectMaterials(state: IState, page: IPage, selectedId: string)
     } else if (u.kind === 'derive') {
       const binding: IBinding = { derive: u.id }
       bindOptions.push({ value: JSON.stringify(binding), label: bindingText(binding), binding })
+      const selBinding = { derive: u.id, select: 'value' } as unknown as IBinding
+      bindOptions.push({ value: JSON.stringify(selBinding), label: `derive:${u.id}.value`, binding: selBinding })
+    } else if (u.kind === 'messages') {
+      const catalogs = (u.config?.catalogs as Record<string, Record<string, string>> | undefined) ?? {}
+      const firstLocale = Object.values(catalogs)[0] ?? {}
+      for (const msgKey of Object.keys(firstLocale).slice(0, 40)) {
+        const tBind = { $t: `${u.id}:${msgKey}` } as unknown as IBinding
+        bindOptions.push({ value: JSON.stringify(tBind), label: `$t:${u.id}:${msgKey}`, binding: tBind })
+      }
     } else if (u.kind === 'resource') {
       for (const op of Object.keys(u.config?.operations ?? {})) {
         const binding: IBinding = { resource: `${u.id}.${op}` }
@@ -273,6 +283,7 @@ export function computeSelection(stores: {
     ariaRows,
     styleAddOptions: STYLE_ADD_OPTIONS,
     styleRows,
+    className: (node as { readonly className?: string }).className ?? '',
     boundary,
     hasEvents: eventRows.length > 0,
     eventRows

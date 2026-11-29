@@ -55,7 +55,7 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
     <div {...(props.attrs as object)} style={props.style} data-testid={`chain-${item.event}`} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 text-xs">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono font-medium text-foreground">on:{item.event}</span>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-1.5">
           <Button variant="outline" size="default" disabled={!firstEffect} onClick={() => firstEffect && emitChain(item.event, appendChainStep(chain, { effect: firstEffect }), props.onPatch)}>{catalog.addEffect}</Button>
           <Button
             variant="outline"
@@ -67,6 +67,11 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
               emitChain(item.event, appendChainStep(chain, { set: { store, select }, value: { $event: true } }), props.onPatch)
             }}
           >{catalog.addSet}</Button>
+          <Button
+            variant="outline"
+            size="default"
+            onClick={() => emitChain(item.event, appendChainStep(chain, { navigate: '/' } as unknown as Parameters<typeof appendChainStep>[1]), props.onPatch)}
+          >{catalog.addNavigate}</Button>
         </div>
       </div>
       {modifiers.length > 0 ? (

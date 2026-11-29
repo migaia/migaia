@@ -60,6 +60,8 @@ export function StudioPaletteItem(
       data-palette-part={id}
       onDragStart={(e) => {
         e.dataTransfer.setData('text/part', id)
+        e.dataTransfer.setData('application/x-part-id', id)
+        e.dataTransfer.setData('text/plain', id)
         e.dataTransfer.effectAllowed = 'copy'
         props.onDragStart?.(id)
       }}

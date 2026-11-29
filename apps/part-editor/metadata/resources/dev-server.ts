@@ -234,6 +234,61 @@ export async function savePreset(
   }
 }
 
+/** Creates a new metadata page (`POST /__part/page`). */
+export async function createPage(
+  args: { readonly project: string; readonly id: string; readonly route?: string; readonly title?: string },
+  opCtx: IResourceOpContext
+): Promise<{ readonly ok: boolean; readonly id?: string; readonly error?: string }> {
+  const url = `/__part/page?project=${encodeURIComponent(args.project)}`
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: args.id, route: args.route, title: args.title }),
+      signal: opCtx.signal
+    })
+    const data = (await res.json().catch(() => ({}))) as { readonly ok?: boolean; readonly id?: string; readonly error?: string }
+    return res.ok ? { ok: true, id: data.id ?? args.id } : { ok: false, error: data.error ?? `HTTP ${res.status}` }
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+/** Deletes a metadata page (`DELETE /__part/page/:id`). */
+export async function deletePage(
+  args: { readonly project: string; readonly id: string },
+  opCtx: IResourceOpContext
+): Promise<{ readonly ok: boolean; readonly id?: string; readonly error?: string }> {
+  const url = `/__part/page/${encodeURIComponent(args.id)}?project=${encodeURIComponent(args.project)}`
+  try {
+    const res = await fetch(url, { method: 'DELETE', signal: opCtx.signal })
+    const data = (await res.json().catch(() => ({}))) as { readonly ok?: boolean; readonly id?: string; readonly error?: string }
+    return res.ok ? { ok: true, id: data.id ?? args.id } : { ok: false, error: data.error ?? `HTTP ${res.status}` }
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+/** Creates any `defineXXX` metadata unit file (`POST /__part/unit`). */
+export async function createUnit(
+  args: { readonly project: string; readonly kind: string; readonly id: string; readonly source?: string },
+  opCtx: IResourceOpContext
+): Promise<{ readonly ok: boolean; readonly path?: string; readonly error?: string }> {
+  const url = `/__part/unit?project=${encodeURIComponent(args.project)}`
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ kind: args.kind, id: args.id, ...(args.source ? { source: args.source } : {}) }),
+      signal: opCtx.signal
+    })
+    const data = (await res.json().catch(() => ({}))) as { readonly ok?: boolean; readonly path?: string; readonly error?: string }
+    return res.ok ? { ok: true, path: data.path } : { ok: false, error: data.error ?? `HTTP ${res.status}` }
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
 export default defineResource({
   operations: {
     listProjects: 'listProjects',
@@ -245,7 +300,10 @@ export default defineResource({
     runEditCommand: 'runEditCommand',
     listPresets: 'listPresets',
     getPreset: 'getPreset',
-    savePreset: 'savePreset'
+    savePreset: 'savePreset',
+    createPage: 'createPage',
+    deletePage: 'deletePage',
+    createUnit: 'createUnit'
   },
   io: {
     listProjects: { input: 'studio-void', output: 'studio-project' },
@@ -257,6 +315,9 @@ export default defineResource({
     runEditCommand: { input: 'studio-action', output: 'studio-result' },
     listPresets: { input: 'studio-void', output: 'studio-result' },
     getPreset: { input: 'studio-action', output: 'studio-result' },
-    savePreset: { input: 'studio-action', output: 'studio-result' }
+    savePreset: { input: 'studio-action', output: 'studio-result' },
+    createPage: { input: 'studio-action', output: 'studio-result' },
+    deletePage: { input: 'studio-action', output: 'studio-result' },
+    createUnit: { input: 'studio-action', output: 'studio-result' }
   }
 })

@@ -17,6 +17,7 @@ type IEditorBarProps = {
   readonly projectId?: string
   readonly projectTitle?: string
   readonly pageId?: string
+  readonly pageOptions?: readonly ISelectOption[]
   readonly readOnly?: boolean
   readonly projectOptions?: readonly ISelectOption[]
   readonly selectMode?: boolean
@@ -33,6 +34,8 @@ type IEditorBarProps = {
   readonly paintMs?: number
   readonly errorText?: string
   readonly onSwitchTarget?: (projectId: string) => void
+  readonly onSwitchPage?: (pageId: string) => void
+  readonly onAddPage?: () => void
   readonly onSelectModeChange?: (on: boolean) => void
   readonly onShowGridChange?: (on: boolean) => void
   readonly onUndo?: () => void
@@ -47,15 +50,16 @@ export default definePart({
   component: 'StudioEditorBar',
   container: true,
   props: {
-    projectId: 'string', projectTitle: 'string', pageId: 'string', readOnly: 'boolean',
+    projectId: 'string', projectTitle: 'string', pageId: 'string', pageOptions: 'array', readOnly: 'boolean',
     projectOptions: 'array', selectMode: 'boolean', showGrid: 'boolean', undoDisabled: 'boolean',
     redoDisabled: 'boolean', openUrl: 'string', themeMode: 'string', themeOptions: 'array',
     locale: 'string', statusPhase: 'string', statusDetail: 'string', lastWriteMs: 'number',
     paintMs: 'number', errorText: 'string'
   },
-  events: ['switchTarget', 'selectModeChange', 'showGridChange', 'undo', 'redo', 'reload', 'themeChange', 'localeChange'],
+  events: ['switchTarget', 'switchPage', 'addPage', 'selectModeChange', 'showGridChange', 'undo', 'redo', 'reload', 'themeChange', 'localeChange'],
   eventPayloads: {
-    switchTarget: 'studio-action', selectModeChange: 'studio-action', showGridChange: 'studio-action',
+    switchTarget: 'studio-action', switchPage: 'studio-action', addPage: 'studio-action',
+    selectModeChange: 'studio-action', showGridChange: 'studio-action',
     undo: 'studio-action', redo: 'studio-action', reload: 'studio-action', themeChange: 'studio-action', localeChange: 'studio-action'
   }
 })
@@ -78,10 +82,14 @@ export function StudioEditorBar(props: IEditorBarProps) {
         projectId={props.projectId}
         projectTitle={props.projectTitle}
         pageId={props.pageId}
+        pageOptions={props.pageOptions}
+        addPageLabel={catalog.addPage}
         readOnly={props.readOnly}
         readOnlyLabel={catalog.readOnlyBadge}
         options={props.projectOptions ?? []}
         onSwitchTarget={props.onSwitchTarget}
+        onSwitchPage={props.onSwitchPage}
+        onAddPage={props.onAddPage}
       />
       <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
       <div data-testid="seg-mode" className="shrink-0">

@@ -12,6 +12,7 @@ import {
   run_reload_frame,
   run_set_theme,
   run_set_locale,
+  run_page_action,
   useDerive_palette,
   store_draft,
   type IState_draft,
@@ -26,6 +27,7 @@ import {
   run_structure_op,
   run_patch_node,
   useDerive_code_view,
+  run_create_unit,
   store_project,
   type IState_project,
   run_save_unit_config,
@@ -61,16 +63,17 @@ import { StudioColumnRow as Part_studio_column_row } from '../../../metadata/par
 import { StudioPropFieldRow as Part_studio_prop_field_row } from '../../../metadata/parts/prop-field-row/index.tsx'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { StudioLayerKvRow as Part_studio_layer_kv_row } from '../../../metadata/parts/layer-kv-row/index.tsx'
+import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { StudioFreeBoxRow as Part_studio_free_box_row } from '../../../metadata/parts/free-box-row/index.tsx'
 import { StudioBoundarySection as Part_studio_boundary_section } from '../../../metadata/parts/boundary-section/index.tsx'
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '../../../metadata/parts/layer-extras-section/index.tsx'
 import { StudioEventChainRow as Part_studio_event_chain_row } from '../../../metadata/parts/event-chain-row/index.tsx'
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '../../../metadata/parts/theme-token-editor/index.tsx'
 import { StudioCodeBlock as Part_studio_code_block } from '../../../metadata/parts/code-block/index.tsx'
+import { StudioUnitCreator as Part_studio_unit_creator } from '../../../metadata/parts/unit-creator/index.tsx'
 import { AssetPicker as Part_studio_asset_picker } from '../../../metadata/parts/asset-picker/index.tsx'
 import { StudioUnitConfigPanel as Part_studio_unit_config_panel } from '../../../metadata/parts/unit-config-panel/index.tsx'
 import { StudioStoreCard as Part_studio_store_card } from '../../../metadata/parts/store-card/index.tsx'
-import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { StudioSourceRow as Part_studio_source_row } from '../../../metadata/parts/source-row/index.tsx'
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
 import { StudioDeriveRow as Part_studio_derive_row } from '../../../metadata/parts/derive-row/index.tsx'
@@ -81,7 +84,7 @@ import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-p
 import { TianshuGraphInspectorPart as Part_shadcn_tianshu_graph_inspector } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-inspector'
 import { AgentMapPanel as Part_studio_agent_map_panel } from '../../../metadata/parts/agent-map-panel/index.tsx'
 import { StudioShell as Part_studio_shell } from '../../../metadata/parts/shell/index.tsx'
-import { setPageTitle } from '@migaia/part-plugin-dom'
+import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_selectMode = (s: IState_ui) => s.selectMode
 const sel_ui_showGrid = (s: IState_ui) => s.showGrid
@@ -142,6 +145,7 @@ const Node_toolbar = memo(function Node_toolbar() {
   const lastWriteMs = (useDerive_toolbar_view() as any)?.['lastWriteMs']
   const paintMs = (useDerive_toolbar_view() as any)?.['paintMs']
   const errorText = (useDerive_toolbar_view() as any)?.['errorText']
+  const pageOptions = (useDerive_toolbar_view() as any)?.['pageOptions']
   const genRef_switchTarget = useRef(0)
   const onSwitchTarget = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_switchTarget.current
@@ -223,6 +227,28 @@ const Node_toolbar = memo(function Node_toolbar() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const genRef_switchPage = useRef(0)
+  const onSwitchPage = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_switchPage.current
+    try {
+      await run_page_action({ action: 'switch', pageId: detail })
+      if (!mountedRef.current || genRef_switchPage.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_switchPage.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_addPage = useRef(0)
+  const onAddPage = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_addPage.current
+    try {
+      await run_page_action({ action: 'create' })
+      if (!mountedRef.current || genRef_addPage.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_addPage.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_studio_editor_bar
       projectId={projectId}
@@ -243,6 +269,7 @@ const Node_toolbar = memo(function Node_toolbar() {
       lastWriteMs={lastWriteMs}
       paintMs={paintMs}
       errorText={errorText}
+      pageOptions={pageOptions}
       onSwitchTarget={onSwitchTarget}
       onSelectModeChange={onSelectModeChange}
       onShowGridChange={onShowGridChange}
@@ -251,6 +278,8 @@ const Node_toolbar = memo(function Node_toolbar() {
       onReload={onReload}
       onThemeChange={onThemeChange}
       onLocaleChange={onLocaleChange}
+      onSwitchPage={onSwitchPage}
+      onAddPage={onAddPage}
     >
       <Node_nav_presets_link />
     </Part_studio_editor_bar>
@@ -615,6 +644,7 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
   )
 })
 
+const STYLE_right_tabs = { minWidth: 0, maxWidth: '100%' } as const
 /** Node "right-tabs" · part shadcn:tabs · pages/editor.json */
 const Node_right_tabs = memo(function Node_right_tabs() {
   const value = useSelect(store_ui, sel_ui_tab)
@@ -626,7 +656,9 @@ const Node_right_tabs = memo(function Node_right_tabs() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  return <Part_shadcn_tabs value={value} items={items} onChange={onChange} />
+  return (
+    <Part_shadcn_tabs value={value} items={items} style={STYLE_right_tabs} onChange={onChange} />
+  )
 })
 
 /** Node "panel-transition-fx" · part graphics:transition · pages/editor.json */
@@ -1119,6 +1151,39 @@ const Node_aria_section = memo(function Node_aria_section() {
   )
 })
 
+const ATTRS_style_classname_input = { 'data-testid': 'style-classname-input' } as const
+/** Node "style-classname-input" · part shadcn:input · pages/editor.json */
+const Node_style_classname_input = memo(function Node_style_classname_input() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_selection() as any)?.['className']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_patch_node({ op: 'className', value: detail, immediate: true })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      placeholder={t('studio:classNameLabel')}
+      value={value}
+      attrs={ATTRS_style_classname_input}
+      onChange={onChange}
+    />
+  )
+})
+
 /** Node "style-add-select" · part shadcn:select · pages/editor.json */
 const Node_style_add_select = memo(function Node_style_add_select() {
   const t = useT(i18n)
@@ -1233,6 +1298,7 @@ const Node_style_section = memo(function Node_style_section() {
   if (!cond_0) return null
   return (
     <Part_shadcn_section title={t('studio:sectionStyle')}>
+      <Node_style_classname_input />
       <Node_style_add_select />
       <Node_free_box_row />
       <Node_style_list />
@@ -1402,12 +1468,13 @@ const Node_theme_tokens_section = memo(function Node_theme_tokens_section() {
   )
 })
 
+const STYLE_inspect_panel = { minWidth: 0, maxWidth: '100%' } as const
 /** Node "inspect-panel" · part shadcn:stack · pages/editor.json */
 const Node_inspect_panel = memo(function Node_inspect_panel() {
   const cond_0 = useSelect(store_ui, sel_ui_tab)
   if (!(cond_0 === 'inspect')) return null
   return (
-    <Part_shadcn_stack gap={'3'}>
+    <Part_shadcn_stack gap={'3'} style={STYLE_inspect_panel}>
       <Node_readonly_notice />
       <Node_empty_selection_hint />
       <Node_inspect_header />
@@ -1441,15 +1508,56 @@ const Node_code_generated_block = memo(function Node_code_generated_block() {
 })
 
 const ATTRS_code_panel = { 'data-testid': 'code-panel' } as const
+const STYLE_code_panel = { minWidth: 0, maxWidth: '100%' } as const
 /** Node "code-panel" · part shadcn:stack · pages/editor.json */
 const Node_code_panel = memo(function Node_code_panel() {
   const cond_0 = useSelect(store_ui, sel_ui_tab)
   if (!(cond_0 === 'code')) return null
   return (
-    <Part_shadcn_stack attrs={ATTRS_code_panel}>
+    <Part_shadcn_stack attrs={ATTRS_code_panel} style={STYLE_code_panel}>
       <Node_code_metadata_block />
       <Node_code_generated_block />
     </Part_shadcn_stack>
+  )
+})
+
+/** Node "create-unit-form" · part studio:unit-creator · pages/editor.json */
+const Node_create_unit_form = memo(function Node_create_unit_form() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_createUnit = useRef(0)
+  const onCreateUnit = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_createUnit.current
+    try {
+      await run_create_unit(detail)
+      if (!mountedRef.current || genRef_createUnit.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_createUnit.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_studio_unit_creator
+      idPlaceholder={t('studio:unitIdPlaceholder')}
+      createLabel={t('studio:createUnitBtn')}
+      onCreateUnit={onCreateUnit}
+    />
+  )
+})
+
+/** Node "create-unit-section" · part shadcn:section · pages/editor.json */
+const Node_create_unit_section = memo(function Node_create_unit_section() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_section title={t('studio:sectionCreateUnit')}>
+      <Node_create_unit_form />
+    </Part_shadcn_section>
   )
 })
 
@@ -1955,12 +2063,14 @@ const Node_integrations_section = memo(function Node_integrations_section() {
   )
 })
 
+const STYLE_data_panel = { minWidth: 0, maxWidth: '100%' } as const
 /** Node "data-panel" · part shadcn:stack · pages/editor.json */
 const Node_data_panel = memo(function Node_data_panel() {
   const cond_0 = useSelect(store_ui, sel_ui_tab)
   if (!(cond_0 === 'data')) return null
   return (
-    <Part_shadcn_stack>
+    <Part_shadcn_stack style={STYLE_data_panel}>
+      <Node_create_unit_section />
       <Node_assets_section />
       <Node_unit_config_section />
       <Node_stores_section />
@@ -2313,12 +2423,13 @@ const Node_graph_output = memo(function Node_graph_output() {
 })
 
 const ATTRS_graph_panel = { 'data-testid': 'graph-panel' } as const
+const STYLE_graph_panel = { minWidth: 0, maxWidth: '100%' } as const
 /** Node "graph-panel" · part shadcn:stack · pages/editor.json */
 const Node_graph_panel = memo(function Node_graph_panel() {
   const cond_0 = useSelect(store_ui, sel_ui_tab)
   if (!(cond_0 === 'graph')) return null
   return (
-    <Part_shadcn_stack attrs={ATTRS_graph_panel}>
+    <Part_shadcn_stack attrs={ATTRS_graph_panel} style={STYLE_graph_panel}>
       <Node_graph_toolbar />
       <Node_graph_focus_glow />
       <Node_project_graph_map />
@@ -2398,9 +2509,7 @@ const Node_studio_root = memo(function Node_studio_root() {
 
 /** Page "editor" (pages/editor.json). */
 export function Page_editor() {
-  useEffect(() => {
-    setPageTitle('天枢')
-  }, [])
+  useEffect(() => applyDocumentHead({ title: '天枢' }), [])
   useEffect(() => {
     void run_load_studio()
   }, [])

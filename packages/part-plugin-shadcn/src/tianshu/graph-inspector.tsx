@@ -20,9 +20,9 @@ function RelationGroup(props: {
     <div className="grid gap-[var(--s2)]">
       {props.title !== undefined ? <div className="ts-label">{props.title}</div> : null}
       <div className="grid gap-[4px]">
-        {props.items.map((rel) => (
+        {props.items.map((rel, index) => (
           <button
-            key={`${rel.edgeKind}:${rel.id}`}
+            key={`${rel.edgeKind ?? ''}:${rel.id ?? ''}:${index}`}
             type="button"
             className="ts-menu-item"
             onClick={() => props.onSelect?.(rel.id)}
@@ -87,8 +87,8 @@ export function TianshuGraphInspector(props: ITianshuGraphInspectorProps): React
             <div className="ts-label">{props.contractLabel}</div>
           ) : null}
           <div className="ts-kv">
-            {props.contractRows.map((row) => (
-              <div key={row.id} className="contents">
+            {props.contractRows.map((row, index) => (
+              <div key={row.id ?? `${row.label}:${index}`} className="contents">
                 <span className="ts-muted">{row.label}</span>
                 <span className="ts-mono truncate">{row.value}</span>
               </div>

@@ -85,31 +85,68 @@
                 },
                 "children": [
                   {
-                    "id": "workspace-project-row",
-                    "part": "console-action-btn",
+                    "id": "workspace-project-item-row",
+                    "part": "shadcn:stack",
+                    "className": "flex items-center justify-between gap-2",
                     "props": {
-                      "variant": "ghost"
+                      "direction": "row",
+                      "justify": "between"
                     },
-                    "bind": {
-                      "label": {
-                        "$item": "title"
-                      }
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "ui-action",
-                            "args": {
-                              "action": "navigate",
-                              "path": {
-                                "$item": "href"
-                              }
-                            }
+                    "children": [
+                      {
+                        "id": "workspace-project-row",
+                        "part": "console-action-btn",
+                        "props": {
+                          "variant": "ghost"
+                        },
+                        "bind": {
+                          "label": {
+                            "$item": "title"
                           }
-                        ]
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "ui-action",
+                                "args": {
+                                  "action": "navigate",
+                                  "path": {
+                                    "$item": "href"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "workspace-open-editor-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:project.openEditorBtn"
+                          },
+                          "variant": "default",
+                          "testId": "workspace-open-editor-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "console-action",
+                                "args": {
+                                  "action": "open-editor",
+                                  "project": {
+                                    "$item": "id"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 ]
               },

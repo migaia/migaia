@@ -11,8 +11,8 @@ import {
   type IState_session,
   run_auth_action,
   useDerive_home_view,
-  type IState_forms,
   run_console_action,
+  type IState_forms,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
@@ -1361,6 +1361,70 @@ const Node_workspace_project_row = memo(function Node_workspace_project_row(node
   return <Part_console_action_btn variant={'ghost'} label={label} onPress={onPress} />
 })
 
+/** Node "workspace-open-editor-btn" · part console-action-btn · pages/workspace.json */
+const Node_workspace_open_editor_btn = memo(function Node_workspace_open_editor_btn(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_console_action(
+          { action: 'open-editor', project: (item as any)?.['id'] },
+          { forms: store_forms }
+        )
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, store_forms]
+  )
+  return (
+    <Part_console_action_btn
+      label={t('console:project.openEditorBtn')}
+      variant={'default'}
+      testId={'workspace-open-editor-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "workspace-project-item-row" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_project_item_row = memo(function Node_workspace_project_item_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      justify={'between'}
+      className={'flex items-center justify-between gap-2'}
+    >
+      <Node_workspace_project_row item={item} itemIndex={itemIndex} />
+      <Node_workspace_open_editor_btn item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "workspace-project-list" · part shadcn:stack · pages/workspace.json */
 const Node_workspace_project_list = memo(function Node_workspace_project_list() {
   const cond_0 = (useDerive_home_view() as any)?.['hasProjects']
@@ -1369,7 +1433,7 @@ const Node_workspace_project_list = memo(function Node_workspace_project_list() 
   return (
     <Part_shadcn_stack className={'ts-list'}>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_workspace_project_row
+        <Node_workspace_project_item_row
           key={String((item as any)?.['id'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}

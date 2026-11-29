@@ -16,7 +16,10 @@ import {
   runEditCommand as op_dev_server_runEditCommand,
   listPresets as op_dev_server_listPresets,
   getPreset as op_dev_server_getPreset,
-  savePreset as op_dev_server_savePreset
+  savePreset as op_dev_server_savePreset,
+  createPage as op_dev_server_createPage,
+  deletePage as op_dev_server_deletePage,
+  createUnit as op_dev_server_createUnit
 } from '../../metadata/resources/dev-server.ts'
 import { computePresetsView as compute_presets_view } from '../../metadata/derives/presets-view.ts'
 import { useSelect } from '@migaia/part-plugin-react/runtime'
@@ -38,6 +41,7 @@ import { switchTarget as effect_switch_target } from '../../metadata/effects/swi
 import { reloadFrame as effect_reload_frame } from '../../metadata/effects/reload-frame.ts'
 import { setTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
 import { setLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
+import { pageAction as effect_page_action } from '../../metadata/effects/page-action.ts'
 import { hoverNode as effect_hover_node } from '../../metadata/effects/hover-node.ts'
 import { insertNode as effect_insert_node } from '../../metadata/effects/insert-node.ts'
 import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
@@ -45,6 +49,7 @@ import { recordPaint as effect_record_paint } from '../../metadata/effects/recor
 import { removeNode as effect_remove_node } from '../../metadata/effects/remove-node.ts'
 import { structureOp as effect_structure_op } from '../../metadata/effects/structure-op.ts'
 import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
+import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
 import { saveStore as effect_save_store } from '../../metadata/effects/save-store.ts'
@@ -76,7 +81,10 @@ export const resource_dev_server = {
   runEditCommand: (args?: unknown) => runResourceWrite([], op_dev_server_runEditCommand, args),
   listPresets: (args?: unknown) => runResourceWrite([], op_dev_server_listPresets, args),
   getPreset: (args?: unknown) => runResourceWrite([], op_dev_server_getPreset, args),
-  savePreset: (args?: unknown) => runResourceWrite([], op_dev_server_savePreset, args)
+  savePreset: (args?: unknown) => runResourceWrite([], op_dev_server_savePreset, args),
+  createPage: (args?: unknown) => runResourceWrite([], op_dev_server_createPage, args),
+  deletePage: (args?: unknown) => runResourceWrite([], op_dev_server_deletePage, args),
+  createUnit: (args?: unknown) => runResourceWrite([], op_dev_server_createUnit, args)
 }
 
 // derives: hoisted module-level selectors with field-level subscriptions
@@ -535,6 +543,15 @@ export const run_set_locale = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_page_action = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_page_action({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_hover_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_hover_node({
     detail: detail as never,
@@ -598,10 +615,19 @@ export const run_patch_node = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_create_unit = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_create_unit({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_save_unit_config = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_unit_config({
     detail: detail as never,
-    stores: { project: store_project },
+    stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
@@ -619,7 +645,7 @@ export const run_open_source = (detail?: unknown, signal?: AbortSignal) => {
 export const run_save_store = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_store({
     detail: detail as never,
-    stores: { project: store_project },
+    stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal

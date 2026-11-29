@@ -4,7 +4,7 @@
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyInsertNode } from '../helpers/draft-ops.ts'
-import { buildPartLookup, lookupPart } from '../helpers/tree.ts'
+import { buildPartLookup, locate, lookupPart } from '../helpers/tree.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -27,10 +27,19 @@ export async function insertNode(ctx: IProjectEffectContext<'insert-node'>): Pro
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState
   if (!draft.page || !project.state) return
-  const partUnit = lookupPart(buildPartLookup(project.state.units), detail.partId)
+  const partLookup = buildPartLookup(project.state.units)
+  const partUnit = lookupPart(partLookup, detail.partId)
   if (!partUnit || partUnit.config?.role === 'cell') return
 
-  const res = applyInsertNode(draft.page, partUnit, detail.parentId, detail.at)
+  /** Safe container fallback: if target node is not a container, insert into its parent container or page root. */
+  const locatedTarget = locate(draft.page.root, detail.parentId)
+  const targetPart = locatedTarget ? lookupPart(partLookup, locatedTarget.node.part) : undefined
+  const resolvedParentId =
+    targetPart?.config?.container === true
+      ? detail.parentId
+      : (locatedTarget?.parent?.id ?? draft.page.root.id)
+
+  const res = applyInsertNode(draft.page, partUnit, resolvedParentId, detail.at)
   if (!res) return
 
   const prev = draft.page
@@ -57,6 +66,7 @@ export async function insertNode(ctx: IProjectEffectContext<'insert-node'>): Pro
 
   ctx.stores.ui.update((u) => ({
     ...u,
+    ...(writeRes.ok ? { frameKey: Number((u as unknown as IUiState).frameKey ?? 0) + 1 } : {}),
     writeStatus: {
       phase: writeRes.ok ? 'saved' : 'error',
       error: writeRes.error,

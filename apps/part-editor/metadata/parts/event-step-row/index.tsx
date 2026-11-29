@@ -52,12 +52,37 @@ export function StudioEventStepRow(props: IEventStepRowProps) {
   return (
     <div {...(props.attrs as object)} style={props.style} className="flex items-center gap-1 rounded bg-muted/50 p-1">
       {'effect' in step ? (
-        <Select value={step.effect} onValueChange={(eff) => commitStep(event, replaceChainStep(chain, index, { effect: eff }), onPatch)}>
-          <SelectTrigger size="sm" className="h-6 flex-1 font-mono text-[11px]"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {effects.map((ef) => <SelectItem key={ef.id} value={ef.id} className="font-mono text-xs">effect:{ef.id}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <div className="flex min-w-0 flex-1 items-center gap-1">
+          <Select value={step.effect} onValueChange={(eff) => commitStep(event, replaceChainStep(chain, index, { ...step, effect: eff }), onPatch)}>
+            <SelectTrigger size="sm" className="h-6 min-w-0 flex-1 font-mono text-[11px]"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {effects.map((ef) => <SelectItem key={ef.id} value={ef.id} className="font-mono text-xs">effect:{ef.id}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Input
+            placeholder="args JSON"
+            defaultValue={(step as { readonly args?: unknown }).args ? JSON.stringify((step as { readonly args?: unknown }).args) : ''}
+            onBlur={(e) => {
+              const raw = e.target.value.trim()
+              if (raw === '') {
+                commitStep(event, replaceChainStep(chain, index, { effect: step.effect }), onPatch)
+                return
+              }
+              try {
+                const parsed = JSON.parse(raw) as Record<string, unknown>
+                commitStep(event, replaceChainStep(chain, index, { effect: step.effect, args: parsed } as unknown as IStep), onPatch)
+              } catch { /* ignore invalid JSON until complete */ }
+            }}
+            className="h-6 w-20 font-mono text-[10px]"
+          />
+        </div>
+      ) : 'navigate' in (step as Record<string, unknown>) ? (
+        <Input
+          placeholder="/path"
+          value={String((step as unknown as { readonly navigate?: string }).navigate ?? '')}
+          onChange={(e) => commitStep(event, replaceChainStep(chain, index, { navigate: e.target.value } as unknown as IStep), onPatch)}
+          className="h-6 min-w-0 flex-1 font-mono text-[10px]"
+        />
       ) : 'set' in step ? (
         <div className="flex flex-1 items-center gap-1">
           <Select

@@ -110,6 +110,7 @@ export async function runConsoleAction(
     readonly mode?: string
     readonly rowId?: string
     readonly fieldId?: string
+    readonly project?: string
     readonly newProjectId?: unknown
   }
   /** Requested action discriminator. */
@@ -472,11 +473,12 @@ export async function runConsoleAction(
     succeedAction(sessionStore, tConsole(locale, 'assets.uploaded'))
     return
   }
-  if (action === 'launch-editor') {
-    if (activeTenant === '' || activeWorkspace === '' || activeProject === '') return
+  if (action === 'launch-editor' || action === 'open-editor') {
+    const targetProject = String(detailObj.project ?? activeProject).trim()
+    if (activeTenant === '' || activeWorkspace === '' || targetProject === '') return
     const res = (await ctx.resources.catalog.mutate({
       path: `${wBase}/cmd/editor.launch`,
-      payload: { project: activeProject }
+      payload: { project: targetProject }
     })) as (ICmdResponse & { readonly output?: { readonly url?: string } }) | undefined
     const url = res?.output?.url
     if (res?.ok !== true || typeof url !== 'string' || url === '') {

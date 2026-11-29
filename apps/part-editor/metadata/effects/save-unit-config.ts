@@ -11,7 +11,7 @@ import type { IUnitConfigSaveDetail } from '../types-ext.ts'
 
 export default defineEffect({
   run: 'saveUnitConfig',
-  writes: ['project'],
+  writes: ['project', 'ui'],
   resources: ['dev-server'],
   input: 'studio-action',
   result: 'studio-result'
@@ -55,4 +55,5 @@ export async function saveUnitConfig(ctx: IProjectEffectContext<'save-unit-confi
     state: nextState,
     storeMsg: `saved ${detail.kind}:${detail.id}`
   }))
+  ctx.stores.ui.update((u) => ({ ...u, frameKey: Number(u.frameKey ?? 0) + 1 }))
 }

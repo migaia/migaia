@@ -127,8 +127,16 @@ export function computeToolbarView(stores: {
     apply: catalog.apply,
     addEffect: catalog.addEffect,
     addSet: catalog.addSet,
+    addNavigate: catalog.addNavigate,
+    addPage: catalog.addPage,
     addModifier: catalog.addModifier
   }
+
+  /** Select options for all pages in the active project (`data-testid="page-switch"`). */
+  const pageOptions: ISelectOption[] = (project.state?.pages ?? []).map((p) => ({
+    value: p.id,
+    label: p.id
+  }))
 
   return {
     projectId,
@@ -136,6 +144,7 @@ export function computeToolbarView(stores: {
     readOnly,
     projectOptions,
     pageId: draft.page?.id ?? '',
+    pageOptions,
     undoDisabled: readOnly || draft.past.length === 0,
     redoDisabled: readOnly || draft.future.length === 0,
     units: project.state?.units ?? [],

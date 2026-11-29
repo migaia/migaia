@@ -15,12 +15,12 @@ export type ITianshuSegmentedControlProps = {
 export function TianshuSegmentedControl(props: ITianshuSegmentedControlProps): ReactElement {
   return (
     <div className={cn('ts-seg-ctl', props.className)} role="group" aria-label={props.ariaLabel}>
-      {props.items.map((item) => {
+      {props.items.map((item, index) => {
         /** Whether this segment is active. */
         const active = item.id === props.value
         return (
           <button
-            key={item.id}
+            key={item.id ?? String(index)}
             type="button"
             disabled={item.disabled}
             aria-pressed={active}

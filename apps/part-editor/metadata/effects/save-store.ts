@@ -8,7 +8,7 @@ import type { IState } from '../types.ts'
 
 export default defineEffect({
   run: 'saveStore',
-  writes: ['project'],
+  writes: ['project', 'ui'],
   resources: ['dev-server'],
   input: 'studio-action',
   result: 'studio-result'
@@ -43,4 +43,5 @@ export async function saveStore(ctx: IProjectEffectContext<'save-store'>): Promi
     storeMsg: create ? `created stores/${id}.ts` : `saved stores/${id}.ts`,
     ...(create ? { newStoreId: '' } : {})
   }))
+  ctx.stores.ui.update((u) => ({ ...u, frameKey: Number(u.frameKey ?? 0) + 1 }))
 }

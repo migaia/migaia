@@ -212,6 +212,28 @@ export function buildStarterTreeChanges(
     )}\n`
   )
   files.set(
+    'part.config.ts',
+    [
+      "import { defineProjectConfig } from '@migaia/part-host'",
+      '',
+      'export default defineProjectConfig({',
+      '  plugins: [',
+      "    'shadcn',",
+      "    'layout',",
+      "    'motion',",
+      "    'graphics',",
+      "    'router',",
+      "    'shell',",
+      "    'devtools',",
+      "    'context-react'",
+      '  ],',
+      "  router: 'react-router',",
+      "  http: 'xhr'",
+      '})',
+      ''
+    ].join('\n')
+  )
+  files.set(
     'package.json',
     `${JSON.stringify(
       {
@@ -299,11 +321,18 @@ export function buildStarterTreeChanges(
         id: 'home',
         route: '/',
         root: {
-          id: 'hero-1',
-          part: 'hero-card',
-          props: { title },
-          bind: { count: { store: 'workspace-items', select: 'count' } },
-          on: { refresh: { steps: [{ effect: 'refresh-items' }] } }
+          id: 'home-root',
+          part: 'shadcn:stack',
+          props: { direction: 'column', gap: '4' },
+          children: [
+            {
+              id: 'hero-1',
+              part: 'hero-card',
+              props: { title },
+              bind: { count: { store: 'workspace-items', select: 'count' } },
+              on: { refresh: { steps: [{ effect: 'refresh-items' }] } }
+            }
+          ]
         }
       },
       null,

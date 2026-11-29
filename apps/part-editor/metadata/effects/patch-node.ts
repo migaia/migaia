@@ -7,7 +7,35 @@ import { applyNodePatch } from '../helpers/draft-ops.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
-import type { INodePatch, IState, IWritePageResult } from '../types.ts'
+import type { INode, INodePatch, IPage, IState, IWritePageResult } from '../types.ts'
+
+/** Returns a new node tree with `className` updated on `targetId`. */
+function patchNodeClassName(node: INode, targetId: string, value: string): INode {
+  if (node.id === targetId) {
+    const trimmed = value.trim()
+    const next = { ...(node as Record<string, unknown>) }
+    if (trimmed === '') delete next.className
+    else next.className = trimmed
+    return next as INode
+  }
+  if (!node.children || node.children.length === 0) return node
+  let changed = false
+  const nextChildren = node.children.map((child) => {
+    const updated = patchNodeClassName(child, targetId, value)
+    if (updated !== child) changed = true
+    return updated
+  })
+  return changed ? { ...node, children: nextChildren } : node
+}
+
+/** Applies either a standard `INodePatch` or a `className` patch to `page`. */
+function applyPatchOrClassName(page: IPage, selectedId: string, patch: INodePatch | { readonly op: 'className'; readonly value?: string }): IPage | undefined {
+  if (patch.op === 'className') {
+    const nextRoot = patchNodeClassName(page.root, selectedId, String(patch.value ?? ''))
+    return nextRoot === page.root ? page : { ...page, root: nextRoot }
+  }
+  return applyNodePatch(page, selectedId, patch)
+}
 
 export default defineEffect({
   run: 'patchNode',
@@ -24,7 +52,7 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState
   if (!draft.page || !draft.selected) return
-  const next = applyNodePatch(draft.page, draft.selected, patch)
+  const next = applyPatchOrClassName(draft.page, draft.selected, patch)
   if (!next) return
 
   const prev = draft.page
@@ -45,6 +73,7 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
 
   ctx.stores.ui.update((u) => ({
     ...u,
+    ...(result.ok ? { frameKey: Number((u as unknown as IUiState).frameKey ?? 0) + 1 } : {}),
     writeStatus: {
       phase: result.ok ? 'saved' : 'error',
       error: result.error,

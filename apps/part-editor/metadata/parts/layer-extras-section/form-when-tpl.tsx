@@ -85,13 +85,17 @@ export function FormWhenTemplateFields(props: {
           <Button
             size="default"
             variant="outline"
-            onClick={() =>
-              onPatch?.({
-                op: 'when',
-                value: draft.whenStore.trim() && draft.whenField.trim() ? { store: draft.whenStore.trim(), select: draft.whenField.trim() } : undefined,
-                immediate: true
-              })
-            }
+            onClick={() => {
+              const raw = draft.whenStore.trim()
+              const sel = draft.whenField.trim()
+              const nextWhen =
+                raw && sel
+                  ? raw.startsWith('derive:')
+                    ? { derive: raw.slice(7), select: sel }
+                    : { store: raw, select: sel }
+                  : undefined
+              onPatch?.({ op: 'when', value: nextWhen as never, immediate: true })
+            }}
           >
             {catalog.apply}
           </Button>
@@ -122,15 +126,18 @@ export function FormWhenTemplateFields(props: {
           <Button
             size="default"
             variant="outline"
-            onClick={() =>
+            onClick={() => {
+              const raw = draft.tplStore.trim()
+              const sel = draft.tplField.trim()
+              const rowsBind = raw.startsWith('derive:') ? { derive: raw.slice(7), select: sel } : { store: raw, select: sel }
               onPatch?.({
                 op: 'template',
-                value: draft.tplStore.trim() && draft.tplField.trim()
-                  ? { rows: { store: draft.tplStore.trim(), select: draft.tplField.trim() }, itemKey: draft.tplItemKey.trim() || 'id', rowSubscribe: draft.tplRowSubscribe }
+                value: raw && sel
+                  ? { rows: rowsBind as never, itemKey: draft.tplItemKey.trim() || 'id', rowSubscribe: draft.tplRowSubscribe }
                   : undefined,
                 immediate: true
               })
-            }
+            }}
           >
             {catalog.apply}
           </Button>

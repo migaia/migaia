@@ -21,10 +21,12 @@ import { dirname, join, resolve } from 'node:path'
 import type { BunPlugin } from 'bun'
 import type { IEditorBinding } from '@migaia/part-contract/commands'
 import {
+  buildDefineTemplate,
   buildGraph,
   checkProject,
   createStore,
   executeEditCommand,
+  extractDefineMetadata,
   generate,
   rewriteConfig,
   scanProject,
@@ -38,6 +40,31 @@ import { PREVIEW_PREFIX, PREVIEW_UNAVAILABLE_HTML } from './text.ts'
 
 /** Pattern matching relative sibling library paths like `'../ui-lib'` in `part.config.ts`. */
 const SIBLING_LIB_PATTERN = /['"]\.\.\/([a-zA-Z0-9._-]+)['"]/g
+/** Pattern validating kebab-case page and metadata unit identifiers. */
+const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/
+/** Canonical project directory for each metadata unit kind supported by `POST /__part/unit`. */
+const UNIT_DIR_BY_KIND: Readonly<Record<string, string>> = {
+  model: 'models',
+  store: 'stores',
+  derive: 'derives',
+  context: 'contexts',
+  resource: 'resources',
+  effect: 'effects',
+  hook: 'hooks',
+  helper: 'helpers',
+  theme: 'themes',
+  layout: 'layouts',
+  errors: 'errors',
+  messages: 'messages'
+}
+
+/** Resolves the canonical project-relative file path for a metadata unit kind and kebab-case id. */
+function unitPathFor(kind: string, id: string): string | null {
+  if (kind === 'part') return `parts/${id}/index.tsx`
+  /** Plural directory name for `kind`. */
+  const dir = UNIT_DIR_BY_KIND[kind]
+  return dir === undefined ? null : `${dir}/${id}.ts`
+}
 
 /** Tree listing entry returned by `GET /t/:t/w/:w/p/:p/tree`. */
 type ITreeEntry = {
@@ -637,6 +664,14 @@ export class CatalogWorkspaceManager {
       return json({ presets: [] })
     }
 
+    if (url.pathname === '/__part/open' && request.method === 'GET') {
+      return json({ ok: true })
+    }
+
+    if (url.pathname === '/__part/agent/focus' && request.method === 'POST') {
+      return json({ ok: true })
+    }
+
     if (url.pathname === '/__part/integrations' && request.method === 'GET') {
       const answer = await this.#catalog
         .integrationsList(binding, sessionId, address)
@@ -664,6 +699,10 @@ export class CatalogWorkspaceManager {
       return json(answer.body ?? {}, answer.response.status)
     }
 
+    if (request.method === 'DELETE') {
+      return this.#handleDelete(url, slot, sessionId, address)
+    }
+
     if (request.method === 'POST') {
       return this.#handleWrite(request, url, slot, sessionId, address)
     }
@@ -671,8 +710,85 @@ export class CatalogWorkspaceManager {
     return new Response(PREVIEW_UNAVAILABLE_HTML, { status: 404 })
   }
 
+  /** Pushes modified/deleted relative paths to the catalog and rebuilds the preview slot. */
+  async #pushAndRebuild(
+    slot: IWorkspaceSlot,
+    changedPaths: readonly string[],
+    deletedPaths: readonly string[],
+    sessionId: string,
+    address: string
+  ): Promise<{ readonly errorResponse?: Response }> {
+    /** Encoded file updates existing on disk. */
+    const changes = changedPaths
+      .filter((p) => existsSync(join(slot.projectDir, p)))
+      .map((p) => ({ path: p, content: readFileSync(join(slot.projectDir, p), 'utf8') }))
+    /** Catalog optimistic tree push response. */
+    const pushRes = await this.#catalog.treePush(
+      slot.binding,
+      { base: slot.rev, changes, deletes: [...deletedPaths] },
+      sessionId,
+      address
+    )
+    if (pushRes.response.status === 403) {
+      return { errorResponse: json({ ok: false, error: 'Read-only project (403 Forbidden)' }, 403) }
+    }
+    if (!pushRes.response.ok) {
+      return {
+        errorResponse: json(
+          { ok: false, error: pushRes.code ?? `Catalog push failed (${pushRes.response.status})` },
+          pushRes.response.status
+        )
+      }
+    }
+    /** Next revision returned by the catalog. */
+    const nextRev = (pushRes.body as { readonly output?: { readonly rev?: number } })?.output?.rev
+    if (typeof nextRev === 'number') slot.rev = nextRev
+    await this.#rebuildSlot(slot)
+    return {}
+  }
+
+  /** Handles `DELETE /__part/page/:id`, refusing to remove the last remaining page. */
+  async #handleDelete(
+    url: URL,
+    slot: IWorkspaceSlot,
+    sessionId: string,
+    address: string
+  ): Promise<Response> {
+    if (slot.readOnly) {
+      return json({ ok: false, error: 'Read-only project (Demo tenant cannot be modified)' }, 403)
+    }
+    /** Matched page id from `/__part/page/:id`. */
+    const pageMatch = /^\/__part\/page\/([a-z0-9-]+)$/.exec(url.pathname)
+    if (!pageMatch) {
+      return json({ ok: false, error: 'Unsupported delete path' }, 404)
+    }
+    /** Target page slug. */
+    const pageId = pageMatch[1] as string
+    /** Existing pages in the scanned project. */
+    const pages = slot.project?.pages ?? []
+    if (!pages.some((p) => p.id === pageId)) {
+      return json({ ok: false, error: `Page not found: ${pageId}` }, 404)
+    }
+    if (pages.length <= 1) {
+      return json({ ok: false, error: 'Cannot delete the last remaining page' }, 400)
+    }
+    /** Relative path of the deleted page file. */
+    const relPath = `pages/${pageId}.json`
+    rmSync(join(slot.projectDir, relPath), { force: true })
+    /** Tree push and slot rebuild result. */
+    const pushed = await this.#pushAndRebuild(slot, [], [relPath], sessionId, address)
+    if (pushed.errorResponse !== undefined) return pushed.errorResponse
+    return json({
+      ok: slot.lastError === undefined,
+      id: pageId,
+      pages: slot.project?.pages ?? [],
+      error: slot.lastError,
+      rev: slot.rev
+    })
+  }
+
   /**
-   * Applies a page, store, or edit-command mutation locally, rebuilds preview, and pushes to
+   * Applies a page, unit, store, or edit-command mutation locally, rebuilds preview, and pushes to
    * catalog.
    */
   async #handleWrite(
@@ -684,6 +800,104 @@ export class CatalogWorkspaceManager {
   ): Promise<Response> {
     if (slot.readOnly) {
       return json({ ok: false, error: 'Read-only project (Demo tenant cannot be modified)' }, 403)
+    }
+
+    if (url.pathname === '/__part/page') {
+      /** Incoming page creation payload. */
+      const body = (await request.json().catch(() => ({}))) as {
+        readonly id?: unknown
+        readonly route?: unknown
+        readonly title?: unknown
+      }
+      if (typeof body.id !== 'string' || !SLUG_PATTERN.test(body.id)) {
+        return json({ ok: false, error: 'Page id must be kebab-case ([a-z0-9-])' }, 400)
+      }
+      /** Page slug. */
+      const id = body.id
+      /** Normalized route path. */
+      const route =
+        typeof body.route === 'string' && body.route.trim().length > 0
+          ? body.route.trim()
+          : `/${id}`
+      /** Page relative file path. */
+      const relPath = `pages/${id}.json`
+      /** Page absolute file path. */
+      const absPath = join(slot.projectDir, relPath)
+      mkdirSync(dirname(absPath), { recursive: true })
+      /** Initial page JSON with a `shadcn:stack` container root. */
+      const pageDoc = {
+        id,
+        route,
+        ...(typeof body.title === 'string' && body.title.trim().length > 0
+          ? { title: body.title.trim() }
+          : {}),
+        root: {
+          id: `${id}-root`,
+          part: 'shadcn:stack',
+          props: { direction: 'column', gap: '4' },
+          children: []
+        }
+      }
+      writeFileSync(absPath, `${JSON.stringify(pageDoc, null, 2)}\n`)
+      /** Tree push and slot rebuild result. */
+      const pushed = await this.#pushAndRebuild(slot, [relPath], [], sessionId, address)
+      if (pushed.errorResponse !== undefined) return pushed.errorResponse
+      return json({
+        ok: slot.lastError === undefined,
+        id,
+        pages: slot.project?.pages ?? [],
+        error: slot.lastError,
+        rev: slot.rev
+      })
+    }
+
+    if (url.pathname === '/__part/unit') {
+      /** Incoming metadata unit creation payload. */
+      const body = (await request.json().catch(() => ({}))) as {
+        readonly kind?: unknown
+        readonly id?: unknown
+        readonly source?: unknown
+      }
+      if (typeof body.id !== 'string' || !SLUG_PATTERN.test(body.id)) {
+        return json({ ok: false, error: 'Unit id must be kebab-case ([a-z0-9-])' }, 400)
+      }
+      if (typeof body.kind !== 'string' || body.kind.trim().length === 0) {
+        return json({ ok: false, error: 'Unit kind is required' }, 400)
+      }
+      /** Metadata unit kind. */
+      const kind = body.kind.trim()
+      /** Metadata unit slug. */
+      const id = body.id
+      /** Canonical project-relative file path for `(kind, id)`. */
+      const relPath = unitPathFor(kind, id)
+      if (relPath === null) {
+        return json({ ok: false, error: `Unsupported unit kind: ${kind}` }, 400)
+      }
+      /** TypeScript `defineXXX(...)` source code (caller-supplied or template default). */
+      const source =
+        typeof body.source === 'string' && body.source.trim().length > 0
+          ? body.source
+          : buildDefineTemplate(kind, id)
+      /** Extracted metadata validation result. */
+      const extracted = extractDefineMetadata(source)
+      if (!extracted.valid) {
+        return json({ ok: false, error: extracted.error }, 400)
+      }
+      /** Absolute file path inside the materialized workspace. */
+      const absPath = join(slot.projectDir, relPath)
+      mkdirSync(dirname(absPath), { recursive: true })
+      writeFileSync(absPath, `${source.trimEnd()}\n`)
+      /** Tree push and slot rebuild result. */
+      const pushed = await this.#pushAndRebuild(slot, [relPath], [], sessionId, address)
+      if (pushed.errorResponse !== undefined) return pushed.errorResponse
+      return json({
+        ok: slot.lastError === undefined,
+        path: relPath,
+        kind,
+        id,
+        error: slot.lastError,
+        rev: slot.rev
+      })
     }
 
     /** Relative file paths modified on disk that must be pushed back to the catalog tree. */
@@ -738,30 +952,9 @@ export class CatalogWorkspaceManager {
       return json({ ok: false, error: 'Unsupported write path' }, 404)
     }
 
-    /** Push updated files back to the catalog via optimistic `PUT /t/:t/w/:w/p/:p/tree`. */
-    const changes = changedPaths
-      .filter((p) => existsSync(join(slot.projectDir, p)))
-      .map((p) => ({ path: p, content: readFileSync(join(slot.projectDir, p), 'utf8') }))
-
-    const pushRes = await this.#catalog.treePush(
-      slot.binding,
-      { base: slot.rev, changes, deletes: [] },
-      sessionId,
-      address
-    )
-    if (pushRes.response.status === 403) {
-      return json({ ok: false, error: 'Read-only project (403 Forbidden)' }, 403)
-    }
-    if (!pushRes.response.ok) {
-      return json(
-        { ok: false, error: pushRes.code ?? `Catalog push failed (${pushRes.response.status})` },
-        pushRes.response.status
-      )
-    }
-    const nextRev = (pushRes.body as { readonly output?: { readonly rev?: number } })?.output?.rev
-    if (typeof nextRev === 'number') slot.rev = nextRev
-
-    await this.#rebuildSlot(slot)
+    /** Tree push and slot rebuild result. */
+    const pushed = await this.#pushAndRebuild(slot, changedPaths, [], sessionId, address)
+    if (pushed.errorResponse !== undefined) return pushed.errorResponse
     return json({ ok: slot.lastError === undefined, error: slot.lastError, rev: slot.rev })
   }
 }

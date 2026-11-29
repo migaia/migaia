@@ -48,6 +48,7 @@ export async function removeNode(ctx: IProjectEffectContext<'remove-node'>): Pro
 
   ctx.stores.ui.update((u) => ({
     ...u,
+    ...(writeRes.ok ? { frameKey: Number((u as unknown as IUiState).frameKey ?? 0) + 1 } : {}),
     writeStatus: {
       phase: writeRes.ok ? 'saved' : 'error',
       error: writeRes.error,

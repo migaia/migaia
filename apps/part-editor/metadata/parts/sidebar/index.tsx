@@ -25,10 +25,12 @@ export function StudioSidebar(props: { readonly side?: 'left' | 'right'; readonl
     <aside
       {...(props.attrs as object)}
       style={props.style}
-      className={`${border} flex min-h-0 min-w-0 flex-col overflow-hidden bg-sidebar ${props.className ?? ''}`}
+      className={`${border} box-border flex min-h-0 max-w-full min-w-0 flex-col overflow-x-hidden overflow-y-hidden bg-sidebar ${props.className ?? ''}`}
     >
-      <ScrollArea className="h-full w-full min-w-0 [&_[data-slot=scroll-area-viewport]>div]:!block">
-        <div className="flex w-full min-w-0 flex-col gap-5 p-4">{props.children}</div>
+      <ScrollArea className="h-full w-full max-w-full min-w-0 overflow-x-hidden [&_[data-slot=scroll-area-viewport]]:!overflow-x-hidden [&_[data-slot=scroll-area-viewport]>div]:!block [&_[data-slot=scroll-area-viewport]>div]:!max-w-full [&_[data-slot=scroll-area-viewport]>div]:!min-w-0">
+        <div className="box-border flex w-full max-w-full min-w-0 flex-col gap-5 overflow-x-hidden p-4 [&_input]:max-w-full [&_input]:min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_textarea]:max-w-full [&_textarea]:min-w-0">
+          {props.children}
+        </div>
       </ScrollArea>
     </aside>
   )

@@ -171,5 +171,9 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
     selectedIds: nextSelectedIds
   }))
   ctx.stores.project.update((s) => ({ ...s, state: nextState, codeData }))
-  ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'saved', lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs } }))
+  ctx.stores.ui.update((u) => ({
+    ...u,
+    frameKey: Number((u as unknown as IUiState).frameKey ?? 0) + 1,
+    writeStatus: { phase: 'saved', lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs }
+  }))
 }
