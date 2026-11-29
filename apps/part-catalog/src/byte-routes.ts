@@ -1260,39 +1260,115 @@ export class ProjectBytes {
     return ok({ output: { items }, items })
   }
 
-  /** `POST /t/:t/cmd/governance.upsert`: validates `defineXXX` source and persists the asset. */
+  /** Validates and normalizes one governance upsert payload item. */
+  #parseGovUpsertItem(
+    raw: unknown,
+    fieldPrefix: string
+  ): Parameters<GovernanceService['upsert']>[2] {
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+      throw inputIssue(fieldPrefix || 'input', 'governance asset item must be an object')
+    }
+    /** Record view of the raw item payload. */
+    const item = raw as Record<string, unknown>
+    /** Normalized target governance scope. */
+    const scope = this.#parseGovScope(item.scope)
+    /** Optional workspace qualifier. */
+    const workspace = typeof item.workspace === 'string' ? item.workspace : undefined
+    /** Optional project qualifier. */
+    const project = typeof item.project === 'string' ? item.project : undefined
+    if (typeof item.id !== 'string' || item.id.trim().length === 0) {
+      throw inputIssue(`${fieldPrefix}id`, 'asset id is required')
+    }
+    if (typeof item.source !== 'string' || item.source.trim().length === 0) {
+      throw inputIssue(`${fieldPrefix}source`, 'defineXXX TypeScript source is required')
+    }
+    return {
+      id: item.id,
+      scope,
+      ...(workspace !== undefined ? { workspace } : {}),
+      ...(project !== undefined ? { project } : {}),
+      name: typeof item.name === 'string' ? item.name : item.id,
+      ...(typeof item.version === 'string' ? { version: item.version } : {}),
+      source: item.source,
+      ...(typeof item.channel === 'string' ? { channel: item.channel } : {})
+    }
+  }
+
+  /**
+   * `POST /t/:t/cmd/governance.upsert`: validates `defineXXX` source and persists either a single
+   * asset (`{ id, scope, source, ... }`) or an atomic batch (`{ items: [...] }`).
+   */
   async #governanceUpsert(context: IByteContext): Promise<Response> {
     this.#admitWrite(context)
     /** Tenant id. */
     const tenant = context.params.tenant as string
     /** Command input payload. */
     const payload = unwrapCommandPayload(await readJsonObject(context.request))
-    /** Normalized target governance scope and qualifiers. */
-    const scope = this.#parseGovScope(payload.scope)
-    const workspace = typeof payload.workspace === 'string' ? payload.workspace : undefined
-    const project = typeof payload.project === 'string' ? payload.project : undefined
-    await this.#authorizeGovWrite(context, tenant, scope, workspace, project)
-    if (typeof payload.id !== 'string' || payload.id.trim().length === 0) {
-      throw inputIssue('id', 'asset id is required')
+    if (Array.isArray(payload.items)) {
+      /** Parsed batch items in request order. */
+      const parsed: Parameters<GovernanceService['upsert']>[2][] = []
+      /** Deduplicated `(scope, workspace, project)` authorization keys. */
+      const seenScopes = new Set<string>()
+      /** Unique targets requiring RBAC authorization. */
+      const authTargets: {
+        readonly scope: GovernanceScope
+        readonly workspace?: string
+        readonly project?: string
+      }[] = []
+      for (let i = 0; i < payload.items.length; i += 1) {
+        /** Validated batch item. */
+        const item = this.#parseGovUpsertItem(payload.items[i], `items[${i}].`)
+        parsed.push(item)
+        /** Deduplication key for target scope RBAC check. */
+        const scopeKey = `${item.scope}\0${item.workspace ?? ''}\0${item.project ?? ''}`
+        if (!seenScopes.has(scopeKey)) {
+          seenScopes.add(scopeKey)
+          authTargets.push({
+            scope: item.scope,
+            ...(item.workspace !== undefined ? { workspace: item.workspace } : {}),
+            ...(item.project !== undefined ? { project: item.project } : {})
+          })
+        }
+      }
+      for (const target of authTargets) {
+        await this.#authorizeGovWrite(
+          context,
+          tenant,
+          target.scope,
+          target.workspace,
+          target.project
+        )
+      }
+      /** Timestamp shared by all items in the batch. */
+      const now = context.now()
+      /** Saved governance asset records in request order. */
+      const saved = await this.#options.queue.run([StoreKey.tenant.scope(tenant)], () =>
+        this.#options.store.transaction(async (tx) => {
+          /** Persisted records collected inside the transaction. */
+          const records: Awaited<ReturnType<GovernanceService['upsert']>>[] = []
+          for (const item of parsed) {
+            records.push(
+              await this.#governance.upsert(tx, tenant, item, context.principal.actor, now)
+            )
+          }
+          return records
+        })
+      )
+      return ok({
+        output: { items: saved, count: saved.length },
+        items: saved,
+        count: saved.length
+      })
     }
-    if (typeof payload.source !== 'string' || payload.source.trim().length === 0) {
-      throw inputIssue('source', 'defineXXX TypeScript source is required')
-    }
+    /** Validated single-item payload. */
+    const item = this.#parseGovUpsertItem(payload, '')
+    await this.#authorizeGovWrite(context, tenant, item.scope, item.workspace, item.project)
     /** Persisted governance asset record. */
     const asset = await this.#options.queue.run([StoreKey.tenant.scope(tenant)], () =>
       this.#governance.upsert(
         this.#options.store.kv,
         tenant,
-        {
-          id: payload.id as string,
-          scope,
-          ...(workspace !== undefined ? { workspace } : {}),
-          ...(project !== undefined ? { project } : {}),
-          name: typeof payload.name === 'string' ? payload.name : (payload.id as string),
-          ...(typeof payload.version === 'string' ? { version: payload.version } : {}),
-          source: payload.source as string,
-          ...(typeof payload.channel === 'string' ? { channel: payload.channel } : {})
-        },
+        item,
         context.principal.actor,
         context.now()
       )

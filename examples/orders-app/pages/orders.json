@@ -1,25 +1,324 @@
 {
   "id": "orders",
-  "route": "/",
+  "route": "/orders",
+  "title": "Orders",
+  "onMount": "load-orders",
   "root": {
-    "id": "orders-shell",
-    "part": "status-filter",
-    "bind": {
-      "value": { "store": "filters", "field": "status" }
+    "id": "layout",
+    "part": "page-layout",
+    "props": {
+      "title": "Orders",
+      "description": "Built from pages/orders.json — every node below is metadata, every component is shadcn."
     },
-    "on": {
-      "change": {
-        "steps": [{ "effect": "set-status-filter" }]
-      }
-    },
+    "context": "shop",
     "children": [
       {
-        "id": "orders-grid",
-        "part": "order-table",
+        "id": "toolbar",
+        "part": "shadcn:card",
+        "props": {
+          "title": "Filters",
+          "description": "Status filter writes the page-scoped filters store.",
+          "contentClassName": "flex flex-wrap items-end gap-3"
+        },
+        "children": [
+          {
+            "id": "filter",
+            "part": "status-filter",
+            "props": {
+              "label": "Status"
+            },
+            "bind": {
+              "value": {
+                "store": "filters",
+                "select": "status"
+              }
+            },
+            "aria": {
+              "label": "Order status filter"
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "filters",
+                      "select": "status"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "currency-toggle",
+            "part": "shadcn:button",
+            "props": {
+              "label": "Toggle currency",
+              "variant": "outline"
+            },
+            "on": {
+              "press": {
+                "modifiers": [
+                  {
+                    "use": "throttle",
+                    "ms": 500
+                  }
+                ],
+                "steps": [
+                  {
+                    "effect": "toggle-currency"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "reload",
+            "part": "shadcn:button",
+            "props": {
+              "label": "Reload",
+              "variant": "secondary"
+            },
+            "on": {
+              "press": "load-orders"
+            }
+          },
+          {
+            "id": "show-paid",
+            "part": "shadcn:button",
+            "props": {
+              "label": "Show paid",
+              "variant": "ghost"
+            },
+            "aria": {
+              "label": "Filter to paid orders"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "filters",
+                      "select": "status"
+                    },
+                    "value": "paid"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "stats",
+        "part": "stats-card",
         "bind": {
-          "rows": { "store": "orders", "field": "items" },
-          "total": { "store": "orders", "field": "total" }
+          "stats": {
+            "derive": "order-stats"
+          },
+          "currency": {
+            "context": "shop",
+            "field": "currency"
+          }
         }
+      },
+      {
+        "id": "table",
+        "part": "data-table",
+        "aria": {
+          "label": "Orders",
+          "live": "polite"
+        },
+        "props": {
+          "columns": [
+            {
+              "field": "id",
+              "header": "Order"
+            },
+            {
+              "field": "customer",
+              "header": "Customer"
+            },
+            {
+              "field": "amount",
+              "header": "Amount",
+              "format": "custom",
+              "cell": "amount-cell",
+              "cellProps": {
+                "max": 240
+              },
+              "align": "right"
+            },
+            {
+              "field": "status",
+              "header": "Status",
+              "format": "custom",
+              "cell": "status-cell"
+            },
+            {
+              "field": "next",
+              "header": "",
+              "format": "button",
+              "label": "Advance",
+              "action": "advance",
+              "align": "right"
+            }
+          ],
+          "emptyText": "No orders match this status."
+        },
+        "bind": {
+          "rows": {
+            "derive": "visible-orders"
+          },
+          "currency": {
+            "context": "shop",
+            "field": "currency"
+          }
+        },
+        "on": {
+          "rowAction": "update-order-status"
+        }
+      },
+      {
+        "id": "live",
+        "part": "shadcn:card",
+        "props": {
+          "title": "Live from the API",
+          "description": "Bound to the resource read order-list.list (loading / error / empty states)."
+        },
+        "children": [
+          {
+            "id": "live-table",
+            "part": "data-table",
+            "props": {
+              "columns": [
+                {
+                  "field": "id",
+                  "header": "Order"
+                },
+                {
+                  "field": "customer",
+                  "header": "Customer",
+                  "template": {
+                    "id": "live-customer-tpl",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "text": {
+                        "$item": "customer"
+                      },
+                      "variant": "outline"
+                    }
+                  }
+                },
+                {
+                  "field": "status",
+                  "header": "Status",
+                  "format": "badge"
+                }
+              ],
+              "caption": "Refetches after every status change (invalidates: setStatus → list)."
+            },
+            "bind": {
+              "source": {
+                "resource": "order-list.list"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "board",
+        "part": "free-canvas",
+        "props": {
+          "height": 120
+        },
+        "children": [
+          {
+            "id": "badge",
+            "part": "shadcn:badge",
+            "props": {
+              "text": "Free layout · snapped to 8px",
+              "variant": "default"
+            },
+            "style": {
+              "x": 16,
+              "y": 16
+            }
+          },
+          {
+            "id": "note",
+            "part": "shadcn:text",
+            "props": {
+              "text": "Drag me in the editor",
+              "variant": "muted"
+            },
+            "style": {
+              "x": 240,
+              "y": 64
+            }
+          }
+        ]
+      },
+      {
+        "id": "ctx-panel",
+        "part": "shadcn:card",
+        "context": "locale-currency",
+        "props": {
+          "title": "Context partial subscription",
+          "description": "Toggling locale updates only the locale consumer; currency consumer stays untouched.",
+          "contentClassName": "flex flex-wrap items-center gap-3"
+        },
+        "children": [
+          {
+            "id": "ctx-currency",
+            "part": "ctx-currency-badge",
+            "props": {
+              "testId": "bench-ctx-currency",
+              "renderTestId": "bench-ctx-currency-renders"
+            },
+            "bind": {
+              "currency": {
+                "context": "locale-currency",
+                "field": "currency"
+              }
+            }
+          },
+          {
+            "id": "ctx-locale",
+            "part": "ctx-locale-badge",
+            "props": {
+              "testId": "bench-ctx-locale",
+              "renderTestId": "bench-ctx-locale-renders"
+            },
+            "bind": {
+              "locale": {
+                "context": "locale-currency",
+                "field": "locale"
+              }
+            }
+          },
+          {
+            "id": "locale-toggle",
+            "part": "shadcn:button",
+            "props": {
+              "label": "Toggle locale",
+              "variant": "outline",
+              "testId": "locale-toggle"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "toggle-locale"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     ]
   }

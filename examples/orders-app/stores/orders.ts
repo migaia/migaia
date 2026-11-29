@@ -1,9 +1,17 @@
 import { defineStore } from '@migaia/part-host'
 
-/** Initial orders collection state. */
-export const initialOrders = { items: [] as readonly unknown[], total: 0 }
-
+/** Orders loaded from the order API. */
 export default defineStore({
-  initial: 'initialOrders',
-  fields: { items: 'array', total: 'number' }
+  initial: 'initial'
 })
+
+/** One order row. */
+export type IOrder = {
+  id: string
+  customer: string
+  amount: number
+  status: 'new' | 'paid' | 'shipped'
+}
+
+/** Initial state: nothing loaded yet. */
+export const initial: { items: IOrder[]; loading: boolean } = { items: [], loading: false }

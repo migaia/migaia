@@ -1,9 +1,7 @@
 import { defineStore } from '@migaia/part-host'
 
-/** Initial order filter state. */
-export const initialFilters = { status: 'all', search: '' }
+/** UI filters of the order list. */
+export default defineStore({ initial: 'initial', scope: 'page' })
 
-export default defineStore({
-  initial: 'initialFilters',
-  fields: { status: 'string', search: 'string' }
-})
+/** `all` shows every status. */
+export const initial = { status: 'all' as string }

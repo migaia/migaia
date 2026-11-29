@@ -2,5 +2,5 @@
   "org": "acme",
   "project": "orders-app",
   "title": "Acme Orders App",
-  "description": "Fulfillment orders list, status filtering, and derived metrics built with Tianshu."
+  "description": "Full fine-grained fulfillment orders app with stores, derives, effects, resources, contexts, models, and shadcn parts."
 }

@@ -1,8 +1,17 @@
 import { defineProjectConfig } from '@migaia/part-host'
 
-/** Project configuration for the Acme Orders demo application. */
+/** Project configuration for the Acme Orders application. */
 export default defineProjectConfig({
-  plugins: ['shadcn', 'layout', 'router'],
+  plugins: [
+    'shadcn',
+    'layout',
+    'motion',
+    'graphics',
+    'router',
+    'shell',
+    'devtools',
+    'context-react'
+  ],
   router: 'react-router',
-  http: 'fetch'
+  http: 'xhr'
 })

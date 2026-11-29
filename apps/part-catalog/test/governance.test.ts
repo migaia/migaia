@@ -6,6 +6,8 @@ import { describe, expect, test } from 'bun:test'
 import { GovernanceService } from '../src/governance.ts'
 import { buildStarterTreeChanges } from '../src/project-starter.ts'
 import { CatalogStore } from '../src/store.ts'
+import { IdentityHeader } from '../src/text.ts'
+import { Harness, key } from './identity/harness.ts'
 
 describe('GovernanceService persistence and project starter inheritance', () => {
   test('persists defineXXX assets in SQLite, ships versions, deletes, and materializes into starter project tree', async () => {
@@ -220,6 +222,110 @@ describe('GovernanceService persistence and project starter inheritance', () => 
     } finally {
       await store.close()
       rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  test('governance.upsert accepts batch { items: [...] } across org, workspace, and project scopes in a single request', async () => {
+    /** In-process catalog harness. */
+    const h = await Harness.open({ catalogFacts: true })
+    try {
+      /** Owner signup response. */
+      const signup = await h.call(
+        'auth.signup',
+        {
+          email: 'batch-owner@acme.test',
+          displayName: 'Batch Owner',
+          password: 'strong-password-1234'
+        },
+        {}
+      )
+      expect(signup.status).toBe(200)
+      /** Owner session token. */
+      const session = signup.headers.get(IdentityHeader.sessionSet)!
+      /** Authenticated identity snapshot. */
+      const me = await h.call('auth.me', {}, { session })
+      /** Tenant slug. */
+      const tenant = (
+        me.body as { readonly output: { readonly tenants: readonly { readonly id: string }[] } }
+      ).output.tenants[0]!.id
+      /** Workspace creation response. */
+      const wsRes = await h.call(
+        'org.createWorkspace',
+        { idempotencyKey: key(), id: 'ws-batch', title: 'Batch Workspace' },
+        { session, tenant }
+      )
+      expect(wsRes.status).toBe(200)
+      /** Project creation response. */
+      const projRes = await h.call(
+        'org.createProject',
+        { idempotencyKey: key(), id: 'proj-batch', title: 'Batch Project', preset: 'tianshu-web' },
+        { session, tenant, workspace: 'ws-batch' }
+      )
+      expect(projRes.status).toBe(200)
+
+      /** Valid defineModel source reused across batch items. */
+      const modelSource = [
+        "import { defineModel } from '@migaia/part-host'",
+        'export default defineModel({ fields: { id: { type: "string" } } })'
+      ].join('\n')
+
+      /** 70 items spanning org, workspace, and project scopes (exceeds 60/min single-call limit). */
+      const batchItems: Record<string, unknown>[] = []
+      for (let i = 0; i < 70; i += 1) {
+        if (i < 10) {
+          batchItems.push({
+            id: `org-m-${i}`,
+            scope: 'org',
+            name: `Org Model ${i}`,
+            source: modelSource
+          })
+        } else if (i < 30) {
+          batchItems.push({
+            id: `ws-m-${i}`,
+            scope: 'workspace',
+            workspace: 'ws-batch',
+            name: `WS Model ${i}`,
+            source: modelSource
+          })
+        } else {
+          batchItems.push({
+            id: `proj-m-${i}`,
+            scope: 'project',
+            workspace: 'ws-batch',
+            project: 'proj-batch',
+            name: `Proj Model ${i}`,
+            source: modelSource
+          })
+        }
+      }
+
+      /** Batch upsert response. */
+      const batchRes = await h.request(
+        'POST',
+        `/t/${tenant}/cmd/governance.upsert`,
+        { input: { items: batchItems } },
+        { session }
+      )
+      expect(batchRes.status).toBe(200)
+      /** Parsed batch response body. */
+      const body = batchRes.body as {
+        readonly count: number
+        readonly items: readonly { readonly id: string; readonly scope: string }[]
+        readonly output: { readonly count: number; readonly items: readonly unknown[] }
+      }
+      expect(body.count).toBe(70)
+      expect(body.items).toHaveLength(70)
+      expect(body.output.count).toBe(70)
+      expect(body.output.items).toHaveLength(70)
+
+      /** List all persisted governance assets to verify persistence. */
+      const listRes = await h.request('POST', `/t/${tenant}/cmd/governance.list`, {}, { session })
+      expect(listRes.status).toBe(200)
+      /** Listed items. */
+      const listed = (listRes.body as { readonly items: readonly unknown[] }).items
+      expect(listed).toHaveLength(70)
+    } finally {
+      await h.close()
     }
   })
 })

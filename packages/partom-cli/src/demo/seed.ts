@@ -6,9 +6,10 @@
  * path, registers `acme/ui-lib` as a library and `platform/presets` as tenant presets, then runs
  * isolated builds and publishes `dev` for every project. Never writes catalog storage directly.
  */
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join, resolve } from 'node:path'
+import { basename, join, relative, resolve } from 'node:path'
+import { extractDefineMetadata } from '@migaia/part-host'
 import { ExitCode, flag, type IArgs } from '../args.ts'
 import { PartCliErrorCode } from '../error-code.ts'
 import { createPartCliError, PartCliText } from '../errors.ts'
@@ -104,6 +105,7 @@ export type ISeedDemoResult = {
     readonly buildId: string
   }[]
   readonly presets: readonly string[]
+  readonly governanceAssetsSeeded: number
 }
 
 /** Session-authenticated HTTP sync transport targeting one project in the `Demo` tenant. */
@@ -632,13 +634,183 @@ export async function seedDemoCatalog(options: ISeedDemoOptions): Promise<ISeedD
     })
   }
 
+  /** Register valid `defineXXX` metadata assets into Three-Tier Governance idempotently. */
+  const governanceAssetsSeeded = await seedDemoGovernanceAssets(
+    fetchImpl,
+    baseUrl,
+    demoTenantId,
+    repoRoot,
+    authHeaders
+  )
+
   return {
     ok: true,
     demoTenantId,
     workspaces: [...seenWorkspaces],
     projects: seededProjects,
-    presets
+    presets,
+    governanceAssetsSeeded
   }
+}
+
+/** Governed metadata subdirectories scanned when registering Demo playground assets. */
+const GOVERNANCE_SCAN_DIRS: readonly string[] = [
+  'themes',
+  'models',
+  'stores',
+  'derives',
+  'contexts',
+  'resources',
+  'effects',
+  'hooks',
+  'helpers',
+  'parts',
+  'layouts',
+  'errors',
+  'messages'
+]
+
+/** Directories whose Acme app assets are promoted to `org` scope in the Demo tenant. */
+const ORG_SHARED_DIRS: ReadonlySet<string> = new Set(['themes', 'errors', 'messages'])
+
+/** Recursively collects `.ts`/`.tsx` source files under `dir` into `out` in O(n). */
+function collectTsSourceFiles(dir: string, out: string[]): void {
+  if (!existsSync(dir)) return
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) {
+      collectTsSourceFiles(full, out)
+    } else if (
+      entry.isFile() &&
+      (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) &&
+      !entry.name.endsWith('.d.ts') &&
+      !entry.name.endsWith('.test.ts') &&
+      !entry.name.endsWith('.test.tsx')
+    ) {
+      out.push(full)
+    }
+  }
+}
+
+/** Derives a canonical governance asset id from a file path relative to its kind directory. */
+function deriveGovernanceAssetId(kindDir: string, absFile: string): string {
+  const rel = relative(kindDir, absFile).replace(/\\/g, '/')
+  const withoutExt = rel.replace(/\.tsx?$/, '')
+  const normalized = withoutExt.endsWith('/index')
+    ? withoutExt.slice(0, -'/index'.length)
+    : withoutExt
+  return normalized.replace(/\//g, '-')
+}
+
+/** Determines the Three-Tier Governance scope and qualifiers for a Demo playground asset. */
+function resolveDemoGovernanceTarget(
+  spec: IDemoProjectSpec,
+  dirName: string
+): {
+  readonly scope: 'org' | 'workspace' | 'project'
+  readonly workspace?: string
+  readonly project?: string
+} {
+  if (spec.isLibrary) {
+    return { scope: 'workspace', workspace: spec.workspace }
+  }
+  if (
+    spec.workspace === 'acme' &&
+    (spec.project === 'product-admin' || spec.project === 'orders-app') &&
+    ORG_SHARED_DIRS.has(dirName)
+  ) {
+    return { scope: 'org' }
+  }
+  return { scope: 'project', workspace: spec.workspace, project: spec.project }
+}
+
+/** One governance asset payload queued for batched `governance.upsert`. */
+type ISeedGovernanceItem = {
+  readonly id: string
+  readonly scope: 'org' | 'workspace' | 'project'
+  readonly workspace?: string
+  readonly project?: string
+  readonly name: string
+  readonly source: string
+  readonly channel: 'prod'
+}
+
+/**
+ * Scans all seeded Demo playground projects for valid `defineXXX(...)` TypeScript modules and
+ * idempotently registers them via batched `POST /t/:tenant/cmd/governance.upsert` calls grouped by
+ * `(scope, workspace, project)`.
+ */
+async function seedDemoGovernanceAssets(
+  fetchImpl: typeof fetch,
+  baseUrl: string,
+  demoTenantId: string,
+  repoRoot: string,
+  authHeaders: Readonly<Record<string, string>>
+): Promise<number> {
+  /** Deduplication set keyed by `scope:workspace:project:kind:id`. */
+  const seen = new Set<string>()
+  /** Batched asset items grouped by `scope:workspace:project` target key. */
+  const groups = new Map<string, ISeedGovernanceItem[]>()
+  /** Target governance upsert endpoint. */
+  const upsertUrl = `${baseUrl}/t/${encodeURIComponent(demoTenantId)}/cmd/governance.upsert`
+
+  for (const spec of DEMO_PROJECTS) {
+    if (spec.isPresets) continue
+    const projectDir = resolve(repoRoot, spec.sourceRelDir)
+    if (!existsSync(projectDir)) continue
+
+    for (const dirName of GOVERNANCE_SCAN_DIRS) {
+      const kindDir = join(projectDir, dirName)
+      const files: string[] = []
+      collectTsSourceFiles(kindDir, files)
+      for (const absFile of files) {
+        let source: string
+        try {
+          source = readFileSync(absFile, 'utf8')
+        } catch {
+          continue
+        }
+        const extracted = extractDefineMetadata(source)
+        if (!extracted.valid) continue
+        const id = deriveGovernanceAssetId(kindDir, absFile)
+        if (id === '') continue
+        const target = resolveDemoGovernanceTarget(spec, dirName)
+        const groupKey = `${target.scope}:${target.workspace ?? ''}:${target.project ?? ''}`
+        const dedupKey = `${groupKey}:${extracted.kind}:${id}`
+        if (seen.has(dedupKey)) continue
+        seen.add(dedupKey)
+        const item: ISeedGovernanceItem = {
+          id,
+          scope: target.scope,
+          ...(target.workspace !== undefined ? { workspace: target.workspace } : {}),
+          ...(target.project !== undefined ? { project: target.project } : {}),
+          name: id,
+          source,
+          channel: 'prod'
+        }
+        const bucket = groups.get(groupKey)
+        if (bucket !== undefined) bucket.push(item)
+        else groups.set(groupKey, [item])
+      }
+    }
+  }
+
+  /** Count of governance assets successfully upserted across all scope batches. */
+  let seeded = 0
+  for (const items of groups.values()) {
+    try {
+      const res = await callJson(fetchImpl, upsertUrl, 'POST', authHeaders, {
+        input: { items }
+      })
+      if (res.status === 200) {
+        if (typeof res.body.count === 'number') seeded += res.body.count
+        else if (Array.isArray(res.body.items)) seeded += res.body.items.length
+      }
+    } catch {
+      /* Non-fatal: individual batch failure never blocks Demo seeding. */
+    }
+  }
+  return seeded
 }
 
 /** CLI handler for `partom demo seed [--service <url>] [--origin <url>] [--repo-root <dir>]`. */
