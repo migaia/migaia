@@ -102,4 +102,124 @@ describe('GovernanceService persistence and project starter inheritance', () => 
       rmSync(dir, { recursive: true, force: true })
     }
   })
+
+  test('rejects missing workspace/project qualifiers and isolates workspace/project assets strictly', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'part-catalog-gov-scope-'))
+    const store = await CatalogStore.open(join(dir, 'catalog.db'))
+    const gov = new GovernanceService()
+    const modelSource = [
+      "import { defineModel } from '@migaia/part-host'",
+      'export default defineModel({ fields: { id: { type: "string" } } })'
+    ].join('\n')
+    try {
+      // Missing workspace on workspace-scoped upsert/ship/remove is rejected with 422
+      await expect(
+        gov.upsert(
+          store.kv,
+          'acme',
+          { id: 'ws-m', scope: 'workspace', name: 'WS', source: modelSource },
+          'user:1',
+          '2026-11-29T00:00:00Z'
+        )
+      ).rejects.toThrow()
+      await expect(
+        gov.ship(
+          store.kv,
+          'acme',
+          { id: 'ws-m', kind: 'model', scope: 'workspace', bump: 'patch', channel: 'prod' },
+          'user:1',
+          '2026-11-29T00:00:00Z'
+        )
+      ).rejects.toThrow()
+      await expect(
+        gov.remove(store.kv, 'acme', { id: 'ws-m', kind: 'model', scope: 'workspace' })
+      ).rejects.toThrow()
+
+      // Missing workspace or project on project-scoped upsert/ship/remove is rejected
+      await expect(
+        gov.upsert(
+          store.kv,
+          'acme',
+          { id: 'p-m', scope: 'project', workspace: 'ws-a', name: 'P', source: modelSource },
+          'user:1',
+          '2026-11-29T00:00:00Z'
+        )
+      ).rejects.toThrow()
+      await expect(
+        gov.ship(
+          store.kv,
+          'acme',
+          {
+            id: 'p-m',
+            kind: 'model',
+            scope: 'project',
+            workspace: 'ws-a',
+            bump: 'patch',
+            channel: 'prod'
+          },
+          'user:1',
+          '2026-11-29T00:00:00Z'
+        )
+      ).rejects.toThrow()
+      await expect(
+        gov.remove(store.kv, 'acme', {
+          id: 'p-m',
+          kind: 'model',
+          scope: 'project',
+          workspace: 'ws-a'
+        })
+      ).rejects.toThrow()
+
+      // Persist valid org, workspace-a, and project-a1 assets
+      await gov.upsert(
+        store.kv,
+        'acme',
+        { id: 'org-only', scope: 'org', name: 'Org', source: modelSource },
+        'user:1',
+        '2026-11-29T00:00:00Z'
+      )
+      await gov.upsert(
+        store.kv,
+        'acme',
+        {
+          id: 'ws-a-only',
+          scope: 'workspace',
+          workspace: 'ws-a',
+          name: 'WS A',
+          source: modelSource
+        },
+        'user:1',
+        '2026-11-29T00:00:00Z'
+      )
+      await gov.upsert(
+        store.kv,
+        'acme',
+        {
+          id: 'proj-a1-only',
+          scope: 'project',
+          workspace: 'ws-a',
+          project: 'p-1',
+          name: 'Proj A1',
+          source: modelSource
+        },
+        'user:1',
+        '2026-11-29T00:00:00Z'
+      )
+
+      // Strict resolution: ws-a/p-1 gets all 3; ws-a/p-2 gets org + ws-a only; ws-b/p-1 gets org only
+      const a1 = (await gov.resolveProjectFiles(store.kv, 'acme', 'ws-a', 'p-1')).map((f) => f.path)
+      const a2 = (await gov.resolveProjectFiles(store.kv, 'acme', 'ws-a', 'p-2')).map((f) => f.path)
+      const b1 = (await gov.resolveProjectFiles(store.kv, 'acme', 'ws-b', 'p-1')).map((f) => f.path)
+      expect(a1).toContain('models/org-only.ts')
+      expect(a1).toContain('models/ws-a-only.ts')
+      expect(a1).toContain('models/proj-a1-only.ts')
+      expect(a2).toContain('models/org-only.ts')
+      expect(a2).toContain('models/ws-a-only.ts')
+      expect(a2).not.toContain('models/proj-a1-only.ts')
+      expect(b1).toEqual(['models/org-only.ts'])
+    } finally {
+      await store.close()
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
 })

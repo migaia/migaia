@@ -14,7 +14,6 @@ import {
   StoreContext_forms
 } from '../wiring.ts'
 import { useSelect, useT, useStoreInstance } from '@migaia/part-plugin-react/runtime'
-import { devRecord } from '@migaia/part-runtime'
 import { memo, useCallback, useRef, useEffect, useMemo } from 'react'
 import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-graphics/parts/vignette'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
@@ -41,29 +40,19 @@ const Node_select_tenant__layout_auth_stage__auth_stage_orbital = memo(
   function Node_select_tenant__layout_auth_stage__auth_stage_orbital() {
     const pointerX = useSelect(store_ui, sel_ui_pointerX)
     const pointerY = useSelect(store_ui, sel_ui_pointerY)
-    devRecord('select-tenant__layout_auth_stage__auth-stage-orbital', {
-      pointerX: pointerX,
-      pointerY: pointerY
-    })
     return (
-      <div
-        data-node="select-tenant__layout_auth_stage__auth-stage-orbital"
-        data-part="graphics:orbital-field"
-        style={{ display: 'contents' }}
-      >
-        <Part_graphics_orbital_field
-          starCount={1600}
-          orbitCount={11}
-          speed={0.9}
-          parallax={1.35}
-          focusOffsetX={0}
-          focusOffsetY={0}
-          testId={'auth-orbital-field'}
-          pointerX={pointerX}
-          pointerY={pointerY}
-          className={'auth-layer-fill'}
-        />
-      </div>
+      <Part_graphics_orbital_field
+        starCount={1600}
+        orbitCount={11}
+        speed={0.9}
+        parallax={1.35}
+        focusOffsetX={0}
+        focusOffsetY={0}
+        testId={'auth-orbital-field'}
+        pointerX={pointerX}
+        pointerY={pointerY}
+        className={'auth-layer-fill'}
+      />
     )
   }
 )
@@ -75,19 +64,13 @@ const Node_select_tenant__layout_auth_stage__auth_stage_orbital = memo(
 const Node_select_tenant__layout_auth_stage__auth_stage_vignette = memo(
   function Node_select_tenant__layout_auth_stage__auth_stage_vignette() {
     return (
-      <div
-        data-node="select-tenant__layout_auth_stage__auth-stage-vignette"
-        data-part="graphics:vignette"
-        style={{ display: 'contents' }}
-      >
-        <Part_graphics_vignette
-          strength={0.42}
-          radius={0.84}
-          height={1080}
-          testId={'auth-vignette'}
-          className={'auth-layer-fill'}
-        />
-      </div>
+      <Part_graphics_vignette
+        strength={0.42}
+        radius={0.84}
+        height={1080}
+        testId={'auth-vignette'}
+        className={'auth-layer-fill'}
+      />
     )
   }
 )
@@ -103,20 +86,14 @@ const ATTRS_select_tenant__layout_auth_stage__auth_stage_backdrop = {
 const Node_select_tenant__layout_auth_stage__auth_stage_backdrop = memo(
   function Node_select_tenant__layout_auth_stage__auth_stage_backdrop() {
     return (
-      <div
-        data-node="select-tenant__layout_auth_stage__auth-stage-backdrop"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
+      <Part_shadcn_stack
+        gap={'0'}
+        attrs={ATTRS_select_tenant__layout_auth_stage__auth_stage_backdrop}
+        className={'auth-backdrop'}
       >
-        <Part_shadcn_stack
-          gap={'0'}
-          attrs={ATTRS_select_tenant__layout_auth_stage__auth_stage_backdrop}
-          className={'auth-backdrop'}
-        >
-          <Node_select_tenant__layout_auth_stage__auth_stage_orbital />
-          <Node_select_tenant__layout_auth_stage__auth_stage_vignette />
-        </Part_shadcn_stack>
-      </div>
+        <Node_select_tenant__layout_auth_stage__auth_stage_orbital />
+        <Node_select_tenant__layout_auth_stage__auth_stage_vignette />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -125,9 +102,7 @@ const Node_select_tenant__layout_auth_stage__auth_stage_backdrop = memo(
 const Node_select_tenant_title = memo(function Node_select_tenant_title() {
   const t = useT(i18n)
   return (
-    <div data-node="select-tenant-title" data-part="shadcn:text" style={{ display: 'contents' }}>
-      <Part_shadcn_text text={t('console:tenant.selectTitle')} className={'console-hero-title'} />
-    </div>
+    <Part_shadcn_text text={t('console:tenant.selectTitle')} className={'console-hero-title'} />
   )
 })
 
@@ -135,12 +110,10 @@ const Node_select_tenant_title = memo(function Node_select_tenant_title() {
 const Node_select_tenant_subtitle = memo(function Node_select_tenant_subtitle() {
   const t = useT(i18n)
   return (
-    <div data-node="select-tenant-subtitle" data-part="shadcn:text" style={{ display: 'contents' }}>
-      <Part_shadcn_text
-        text={t('console:tenant.selectSubtitle')}
-        className={'console-hero-subtitle'}
-      />
-    </div>
+    <Part_shadcn_text
+      text={t('console:tenant.selectSubtitle')}
+      className={'console-hero-subtitle'}
+    />
   )
 })
 
@@ -155,24 +128,17 @@ const Node_select_tenant_search = memo(function Node_select_tenant_search() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('select-tenant-search', { value: value })
   return (
-    <div
-      data-node="select-tenant-search"
-      data-part="console-auth-field"
-      style={{ display: 'contents' }}
-    >
-      <Part_console_auth_field
-        fieldId={'select-tenant-search-input'}
-        type={'search'}
-        tabIndex={0}
-        autoFocus={true}
-        placeholder={t('console:tenant.searchPlaceholder')}
-        value={value}
-        className={'auth-veil-field select-tenant-search'}
-        onChange={onChange}
-      />
-    </div>
+    <Part_console_auth_field
+      fieldId={'select-tenant-search-input'}
+      type={'search'}
+      tabIndex={0}
+      autoFocus={true}
+      placeholder={t('console:tenant.searchPlaceholder')}
+      value={value}
+      className={'auth-veil-field select-tenant-search'}
+      onChange={onChange}
+    />
   )
 })
 
@@ -230,17 +196,15 @@ const Node_select_tenant_list = memo(function Node_select_tenant_list() {
   const attrs = useMemo(() => ({ role: 'list', 'aria-label': attr_aria_label }), [attr_aria_label])
   const tplRows = (useDerive_shell_view() as any)?.['selectTenantRows']
   return (
-    <div data-node="select-tenant-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'select-tenant-list'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_select_tenant_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'0'} attrs={attrs} className={'select-tenant-list'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_select_tenant_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -250,9 +214,7 @@ const Node_select_tenant_empty = memo(function Node_select_tenant_empty() {
   const cond_0 = (useDerive_shell_view() as any)?.['selectTenantEmpty']
   if (!cond_0) return null
   return (
-    <div data-node="select-tenant-empty" data-part="shadcn:text" style={{ display: 'contents' }}>
-      <Part_shadcn_text text={t('console:tenant.searchEmpty')} className={'select-tenant-empty'} />
-    </div>
+    <Part_shadcn_text text={t('console:tenant.searchEmpty')} className={'select-tenant-empty'} />
   )
 })
 
@@ -285,21 +247,15 @@ const Node_select_tenant_create_btn = memo(function Node_select_tenant_create_bt
     [store_forms]
   )
   return (
-    <div
-      data-node="select-tenant-create-btn"
-      data-part="console-action-btn"
-      style={{ display: 'contents' }}
-    >
-      <Part_console_action_btn
-        label={t('console:tenant.createAction')}
-        ariaLabel={t('console:tenant.createAction')}
-        variant={'primary'}
-        size={'sm'}
-        tabIndex={0}
-        testId={'select-tenant-create-btn'}
-        onPress={onPress}
-      />
-    </div>
+    <Part_console_action_btn
+      label={t('console:tenant.createAction')}
+      ariaLabel={t('console:tenant.createAction')}
+      variant={'primary'}
+      size={'sm'}
+      tabIndex={0}
+      testId={'select-tenant-create-btn'}
+      onPress={onPress}
+    />
   )
 })
 
@@ -329,37 +285,29 @@ const Node_select_tenant_logout = memo(function Node_select_tenant_logout() {
     [store_forms]
   )
   return (
-    <div
-      data-node="select-tenant-logout"
-      data-part="console-action-btn"
-      style={{ display: 'contents' }}
-    >
-      <Part_console_action_btn
-        label={t('console:auth.logoutBtn')}
-        ariaLabel={t('console:auth.logoutBtn')}
-        variant={'ghost'}
-        size={'sm'}
-        tabIndex={0}
-        onPress={onPress}
-      />
-    </div>
+    <Part_console_action_btn
+      label={t('console:auth.logoutBtn')}
+      ariaLabel={t('console:auth.logoutBtn')}
+      variant={'ghost'}
+      size={'sm'}
+      tabIndex={0}
+      onPress={onPress}
+    />
   )
 })
 
 /** Node "select-tenant-footer" · part shadcn:stack · pages/select-tenant.json */
 const Node_select_tenant_footer = memo(function Node_select_tenant_footer() {
   return (
-    <div data-node="select-tenant-footer" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack
-        direction={'row'}
-        justify={'between'}
-        gap={'0'}
-        className={'auth-veil-links auth-veil-links-spread'}
-      >
-        <Node_select_tenant_create_btn />
-        <Node_select_tenant_logout />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack
+      direction={'row'}
+      justify={'between'}
+      gap={'0'}
+      className={'auth-veil-links auth-veil-links-spread'}
+    >
+      <Node_select_tenant_create_btn />
+      <Node_select_tenant_logout />
+    </Part_shadcn_stack>
   )
 })
 
@@ -384,24 +332,17 @@ const Node_select_tenant_create_dialog__create_tenant_name = memo(
       },
       [store_forms]
     )
-    devRecord('select-tenant-create-dialog__create-tenant-name', { value: value, error: error })
     return (
-      <div
-        data-node="select-tenant-create-dialog__create-tenant-name"
-        data-part="console-auth-field"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_auth_field
-          fieldId={'create-tenant-name-input'}
-          autoFocus={true}
-          required={true}
-          label={t('console:tenant.nameLabel')}
-          placeholder={t('console:tenant.namePlaceholder')}
-          value={value}
-          error={error}
-          onChange={onChange}
-        />
-      </div>
+      <Part_console_auth_field
+        fieldId={'create-tenant-name-input'}
+        autoFocus={true}
+        required={true}
+        label={t('console:tenant.nameLabel')}
+        placeholder={t('console:tenant.namePlaceholder')}
+        value={value}
+        error={error}
+        onChange={onChange}
+      />
     )
   }
 )
@@ -414,18 +355,12 @@ const Node_select_tenant_create_dialog__create_tenant_submit = memo(
   function Node_select_tenant_create_dialog__create_tenant_submit() {
     const t = useT(i18n)
     return (
-      <div
-        data-node="select-tenant-create-dialog__create-tenant-submit"
-        data-part="console-action-btn"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_action_btn
-          label={t('console:tenant.createAction')}
-          variant={'primary'}
-          type={'submit'}
-          testId={'create-tenant-submit-btn'}
-        />
-      </div>
+      <Part_console_action_btn
+        label={t('console:tenant.createAction')}
+        variant={'primary'}
+        type={'submit'}
+        testId={'create-tenant-submit-btn'}
+      />
     )
   }
 )
@@ -464,16 +399,10 @@ const Node_select_tenant_create_dialog__create_tenant_form = memo(
       [store_forms]
     )
     return (
-      <div
-        data-node="select-tenant-create-dialog__create-tenant-form"
-        data-part="console-form-box"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
-          <Node_select_tenant_create_dialog__create_tenant_name />
-          <Node_select_tenant_create_dialog__create_tenant_submit />
-        </Part_console_form_box>
-      </div>
+      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+        <Node_select_tenant_create_dialog__create_tenant_name />
+        <Node_select_tenant_create_dialog__create_tenant_submit />
+      </Part_console_form_box>
     )
   }
 )
@@ -511,22 +440,15 @@ const Node_select_tenant_create_dialog__create_tenant_modal = memo(
       },
       [store_forms]
     )
-    devRecord('select-tenant-create-dialog__create-tenant-modal', { open: open })
     return (
-      <div
-        data-node="select-tenant-create-dialog__create-tenant-modal"
-        data-part="shadcn:tianshu-dialog"
-        style={{ display: 'contents' }}
+      <Part_shadcn_tianshu_dialog
+        title={t('console:tenant.createAction')}
+        description={t('console:tenant.createDialogDesc')}
+        open={open}
+        onClose={onClose}
       >
-        <Part_shadcn_tianshu_dialog
-          title={t('console:tenant.createAction')}
-          description={t('console:tenant.createDialogDesc')}
-          open={open}
-          onClose={onClose}
-        >
-          <Node_select_tenant_create_dialog__create_tenant_form />
-        </Part_shadcn_tianshu_dialog>
-      </div>
+        <Node_select_tenant_create_dialog__create_tenant_form />
+      </Part_shadcn_tianshu_dialog>
     )
   }
 )
@@ -542,18 +464,12 @@ const Node_select_tenant_create_dialog = memo(function Node_select_tenant_create
   const cond_0 = useSelect(store_ui, sel_ui_createTenantOpen)
   if (!cond_0) return null
   return (
-    <div
-      data-node="select-tenant-create-dialog"
-      data-part="shadcn:stack"
-      style={{ display: 'contents' }}
+    <Part_shadcn_stack
+      attrs={ATTRS_select_tenant_create_dialog}
+      style={STYLE_select_tenant_create_dialog}
     >
-      <Part_shadcn_stack
-        attrs={ATTRS_select_tenant_create_dialog}
-        style={STYLE_select_tenant_create_dialog}
-      >
-        <Node_select_tenant_create_dialog__create_tenant_modal />
-      </Part_shadcn_stack>
-    </div>
+      <Node_select_tenant_create_dialog__create_tenant_modal />
+    </Part_shadcn_stack>
   )
 })
 
@@ -566,17 +482,15 @@ const Node_select_tenant_card = memo(function Node_select_tenant_card() {
     [attr_aria_label]
   )
   return (
-    <div data-node="select-tenant-card" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'4'} attrs={attrs} className={'auth-veil select-tenant-veil'}>
-        <Node_select_tenant_title />
-        <Node_select_tenant_subtitle />
-        <Node_select_tenant_search />
-        <Node_select_tenant_list />
-        <Node_select_tenant_empty />
-        <Node_select_tenant_footer />
-        <Node_select_tenant_create_dialog />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'4'} attrs={attrs} className={'auth-veil select-tenant-veil'}>
+      <Node_select_tenant_title />
+      <Node_select_tenant_subtitle />
+      <Node_select_tenant_search />
+      <Node_select_tenant_list />
+      <Node_select_tenant_empty />
+      <Node_select_tenant_footer />
+      <Node_select_tenant_create_dialog />
+    </Part_shadcn_stack>
   )
 })
 
@@ -601,23 +515,17 @@ const Node_select_tenant__layout_auth_stage__auth_stage_root = memo(
       }
     }, [])
     return (
-      <div
-        data-node="select-tenant__layout_auth_stage__auth-stage-root"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
+      <Part_shadcn_stack
+        align={'center'}
+        justify={'center'}
+        gap={'0'}
+        attrs={attrs}
+        className={'auth-stage'}
+        onPointerMove={onPointerMove}
       >
-        <Part_shadcn_stack
-          align={'center'}
-          justify={'center'}
-          gap={'0'}
-          attrs={attrs}
-          className={'auth-stage'}
-          onPointerMove={onPointerMove}
-        >
-          <Node_select_tenant__layout_auth_stage__auth_stage_backdrop />
-          <Node_select_tenant_card />
-        </Part_shadcn_stack>
-      </div>
+        <Node_select_tenant__layout_auth_stage__auth_stage_backdrop />
+        <Node_select_tenant_card />
+      </Part_shadcn_stack>
     )
   }
 )

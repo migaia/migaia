@@ -18,16 +18,14 @@ import { applyDocumentHead } from '@migaia/part-plugin-dom'
 /** Node "not-found-bg" · part graphics:noise-field · pages/not-found.json */
 const Node_not_found_bg = memo(function Node_not_found_bg() {
   return (
-    <div data-node="not-found-bg" data-part="graphics:noise-field" style={{ display: 'contents' }}>
-      <Part_graphics_noise_field
-        speed={0.35}
-        scale={1.6}
-        intensity={0.25}
-        height={900}
-        testId={'not-found-noise'}
-        className={'ts-auth-bg'}
-      />
-    </div>
+    <Part_graphics_noise_field
+      speed={0.35}
+      scale={1.6}
+      intensity={0.25}
+      height={900}
+      testId={'not-found-noise'}
+      className={'ts-auth-bg'}
+    />
   )
 })
 
@@ -57,18 +55,12 @@ const Node_not_found_home_btn = memo(function Node_not_found_home_btn() {
     [store_forms]
   )
   return (
-    <div
-      data-node="not-found-home-btn"
-      data-part="console-action-btn"
-      style={{ display: 'contents' }}
-    >
-      <Part_console_action_btn
-        label={t('console:notFound.homeBtn')}
-        variant={'primary'}
-        testId={'not-found-home'}
-        onPress={onPress}
-      />
-    </div>
+    <Part_console_action_btn
+      label={t('console:notFound.homeBtn')}
+      variant={'primary'}
+      testId={'not-found-home'}
+      onPress={onPress}
+    />
   )
 })
 
@@ -76,29 +68,21 @@ const Node_not_found_home_btn = memo(function Node_not_found_home_btn() {
 const Node_not_found_empty = memo(function Node_not_found_empty() {
   const t = useT(i18n)
   return (
-    <div
-      data-node="not-found-empty"
-      data-part="shadcn:tianshu-empty-state"
-      style={{ display: 'contents' }}
+    <Part_shadcn_tianshu_empty_state
+      title={t('console:notFound.title')}
+      description={t('console:notFound.description')}
     >
-      <Part_shadcn_tianshu_empty_state
-        title={t('console:notFound.title')}
-        description={t('console:notFound.description')}
-      >
-        <Node_not_found_home_btn />
-      </Part_shadcn_tianshu_empty_state>
-    </div>
+      <Node_not_found_home_btn />
+    </Part_shadcn_tianshu_empty_state>
   )
 })
 
 /** Node "not-found-card" · part shadcn:stack · pages/not-found.json */
 const Node_not_found_card = memo(function Node_not_found_card() {
   return (
-    <div data-node="not-found-card" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack className={'ts-auth-card'}>
-        <Node_not_found_empty />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack className={'ts-auth-card'}>
+      <Node_not_found_empty />
+    </Part_shadcn_stack>
   )
 })
 
@@ -106,12 +90,10 @@ const ATTRS_not_found_root = { 'data-testid': 'console-not-found' } as const
 /** Node "not-found-root" · part shadcn:stack · pages/not-found.json */
 const Node_not_found_root = memo(function Node_not_found_root() {
   return (
-    <div data-node="not-found-root" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack attrs={ATTRS_not_found_root} className={'ts-auth'}>
-        <Node_not_found_bg />
-        <Node_not_found_card />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack attrs={ATTRS_not_found_root} className={'ts-auth'}>
+      <Node_not_found_bg />
+      <Node_not_found_card />
+    </Part_shadcn_stack>
   )
 })
 

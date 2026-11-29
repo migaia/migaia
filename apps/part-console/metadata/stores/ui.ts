@@ -58,7 +58,6 @@ export const initialUi = {
   linkLocalDir: '.',
   linkLocalMetaDir: './metadata',
   linkLocalFormat: 'ts',
-  govCustomAssets: [] as readonly Record<string, unknown>[],
   govEditorOpen: false,
   govPreviewOpen: false,
   govShipOpen: false,

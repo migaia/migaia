@@ -132,8 +132,8 @@ export async function run${pascal}(ctx: unknown): Promise<void> {
 
 export default defineEffect({
   run: 'run${pascal}',
-  reads: ['session'],
-  writes: ['ui'],
+  reads: [],
+  writes: [],
   resources: []
 })
 `
@@ -220,13 +220,108 @@ export default defineHelper({
 `
 }
 
-/** Finds the balanced `{ ... }` object slice starting at `openBraceIdx` in O(n). */
+/** Returns true when `ch` is ASCII whitespace. */
+function isAsciiWhitespace(ch: string): boolean {
+  return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r'
+}
+
+/** Returns true when `ch` can start a JavaScript/TypeScript identifier. */
+function isIdentStart(ch: string): boolean {
+  const code = ch.charCodeAt(0)
+  return (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95 || code === 36
+}
+
+/** Returns true when `ch` can continue a JavaScript/TypeScript identifier. */
+function isIdentContinue(ch: string): boolean {
+  const code = ch.charCodeAt(0)
+  return isIdentStart(ch) || (code >= 48 && code <= 57)
+}
+
+/** Advances past whitespace and `//` or `/* ... *\/` comments starting at `start` in O(k). */
+function skipWsAndComments(source: string, start: number): number {
+  let i = start
+  while (i < source.length) {
+    const ch = source[i]!
+    if (isAsciiWhitespace(ch)) {
+      i += 1
+      continue
+    }
+    if (ch === '/' && source[i + 1] === '/') {
+      i += 2
+      while (i < source.length && source[i] !== '\n') i += 1
+      continue
+    }
+    if (ch === '/' && source[i + 1] === '*') {
+      i += 2
+      while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) i += 1
+      if (i < source.length) i += 2
+      continue
+    }
+    break
+  }
+  return i
+}
+
+/**
+ * Scans a single-quoted, double-quoted, or simple backtick string literal starting at `start` and
+ * returns a strict JSON-encoded string token plus the index immediately after the closing quote.
+ */
+function scanStringToken(
+  source: string,
+  start: number
+): { readonly token: string; readonly next: number } {
+  /** Opening quote character (`'`, `"`, or `` ` ``). */
+  const quote = source[start]!
+  /** Accumulated JSON string characters. */
+  const chars: string[] = ['"']
+  let i = start + 1
+  while (i < source.length) {
+    const ch = source[i]!
+    if (ch === '\\' && i + 1 < source.length) {
+      const next = source[i + 1]!
+      if (next === "'" || next === '`') {
+        chars.push(next)
+      } else if (
+        next === '"' ||
+        next === '\\' ||
+        next === '/' ||
+        next === 'b' ||
+        next === 'f' ||
+        next === 'n' ||
+        next === 'r' ||
+        next === 't' ||
+        next === 'u'
+      ) {
+        chars.push(`\\${next}`)
+      } else {
+        chars.push(next)
+      }
+      i += 2
+      continue
+    }
+    if (ch === quote) {
+      i += 1
+      break
+    }
+    if (ch === '"') chars.push('\\"')
+    else if (ch === '\n') chars.push('\\n')
+    else if (ch === '\r') chars.push('\\r')
+    else if (ch === '\t') chars.push('\\t')
+    else chars.push(ch)
+    i += 1
+  }
+  chars.push('"')
+  return { token: chars.join(''), next: i }
+}
+
+/** Finds the balanced `{ ... }` object slice starting at `openBraceIdx` in O(n), skipping comments. */
 function sliceBalancedObject(code: string, openBraceIdx: number): string | undefined {
   let depth = 0
   let quote: string | null = null
   let escaped = false
-  for (let i = openBraceIdx; i < code.length; i += 1) {
-    const ch = code[i]
+  let i = openBraceIdx
+  while (i < code.length) {
+    const ch = code[i]!
     if (quote !== null) {
       if (escaped) {
         escaped = false
@@ -235,70 +330,91 @@ function sliceBalancedObject(code: string, openBraceIdx: number): string | undef
       } else if (ch === quote) {
         quote = null
       }
+      i += 1
+      continue
+    }
+    if (ch === '/' && code[i + 1] === '/') {
+      i += 2
+      while (i < code.length && code[i] !== '\n') i += 1
+      continue
+    }
+    if (ch === '/' && code[i + 1] === '*') {
+      i += 2
+      while (i < code.length && !(code[i] === '*' && code[i + 1] === '/')) i += 1
+      if (i < code.length) i += 2
       continue
     }
     if (ch === "'" || ch === '"' || ch === '`') {
       quote = ch
+      i += 1
       continue
     }
-    if (ch === '{') depth += 1
-    else if (ch === '}') {
+    if (ch === '{') {
+      depth += 1
+    } else if (ch === '}') {
       depth -= 1
       if (depth === 0) return code.slice(openBraceIdx, i + 1)
     }
+    i += 1
   }
   return undefined
 }
 
 /**
- * Converts a TypeScript object literal (single quotes, unquoted keys, trailing commas) into strict
- * JSON.
+ * Converts a TypeScript object literal (comments, single/backtick quotes, unquoted keys, trailing
+ * commas) into strict JSON in a single O(n) pass without mutating string contents.
  */
 function objectLiteralToJson(literal: string): string {
+  /** Emitted strict JSON chunks. */
   const out: string[] = []
+  /** Most recent significant non-whitespace/non-comment punctuation token. */
+  let lastSig = ''
   let i = 0
   while (i < literal.length) {
     const ch = literal[i]!
-    if (ch === "'" || ch === '"') {
-      const q = ch
-      let str = '"'
-      i += 1
-      while (i < literal.length) {
-        const c = literal[i]!
-        if (c === '\\' && i + 1 < literal.length) {
-          const next = literal[i + 1]!
-          str += next === "'" ? "'" : `\\${next}`
-          i += 2
-          continue
-        }
-        if (c === q) {
-          i += 1
-          break
-        }
-        str += c === '"' ? '\\"' : c
-        i += 1
+    if (
+      isAsciiWhitespace(ch) ||
+      (ch === '/' && (literal[i + 1] === '/' || literal[i + 1] === '*'))
+    ) {
+      i = skipWsAndComments(literal, i)
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') {
+      const scanned = scanStringToken(literal, i)
+      out.push(scanned.token)
+      lastSig = '"'
+      i = scanned.next
+      continue
+    }
+    if (ch === ',') {
+      const next = skipWsAndComments(literal, i + 1)
+      if (next < literal.length && (literal[next] === '}' || literal[next] === ']')) {
+        i = next
+        continue
       }
-      str += '"'
-      out.push(str)
+      out.push(',')
+      lastSig = ','
+      i = next
       continue
     }
-    if (ch === '/' && literal[i + 1] === '/') {
-      while (i < literal.length && literal[i] !== '\n') i += 1
-      continue
-    }
-    if (ch === '/' && literal[i + 1] === '*') {
-      i += 2
-      while (i < literal.length && !(literal[i] === '*' && literal[i + 1] === '/')) i += 1
-      i += 2
+    if (isIdentStart(ch) && (lastSig === '{' || lastSig === ',')) {
+      let end = i + 1
+      while (end < literal.length && isIdentContinue(literal[end]!)) end += 1
+      const afterIdent = skipWsAndComments(literal, end)
+      if (afterIdent < literal.length && literal[afterIdent] === ':') {
+        out.push(`"${literal.slice(i, end)}"`)
+      } else {
+        out.push(literal.slice(i, end))
+      }
+      lastSig = 'id'
+      i = afterIdent
       continue
     }
     out.push(ch)
+    lastSig = ch
     i += 1
   }
-  return out
-    .join('')
-    .replace(/([{,]\s*)([a-zA-Z_$][a-zA-Z0-9_$-]*)(\s*:)/g, '$1"$2"$3')
-    .replace(/,\s*([}\]])/g, '$1')
+  return out.join('')
 }
 
 /**

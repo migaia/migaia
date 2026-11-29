@@ -27,9 +27,18 @@ describe('defineXXX code template and automatic metadata extraction', () => {
 
       const extracted = extractDefineMetadata(code)
       expect(extracted.valid).toBe(true)
+      if (!extracted.valid) throw new Error(extracted.error)
       expect(extracted.kind).toBe(kind)
       expect(extracted.metadata).toBeDefined()
     }
+
+    /** Default effect template exports a matching async handler referenced by `run`. */
+    const effectTemplate = buildDefineTemplate('effect', '')
+    const effectExtracted = extractDefineMetadata(effectTemplate)
+    expect(effectExtracted.valid).toBe(true)
+    if (!effectExtracted.valid) throw new Error(effectExtracted.error)
+    expect(effectExtracted.exports).toContain('runEffect')
+    expect(effectExtracted.metadata.run).toBe('runEffect')
   })
 
   it('extracts config fields and exported symbols from custom defineEffect TypeScript code', () => {
@@ -49,6 +58,7 @@ export default defineEffect({
 `
     const extracted = extractDefineMetadata(code)
     expect(extracted.valid).toBe(true)
+    if (!extracted.valid) throw new Error(extracted.error)
     expect(extracted.defineCall).toBe('defineEffect')
     expect(extracted.kind).toBe('effect')
     expect(extracted.exports).toContain('runSyncOrders')
@@ -61,9 +71,45 @@ export default defineEffect({
     })
   })
 
+  it('skips comments with quotes/braces and preserves string values containing colons and trailing-comma tokens', () => {
+    /** Author module with tricky comments, quotes, braces, and JSON-like string literals. */
+    const code = `import { defineMessages } from '@migaia/part-host'
+
+export default defineMessages({
+  // user's config shouldn't break } balancing
+  defaultLocale: 'en',
+  /* block comment with "double" and 'single' quotes and { unmatched } braces */
+  locales: {
+    en: {
+      kvHint: 'a, b: c',
+      braceHint: "keep , } and , ] verbatim",
+      templateHint: \`line 1: a, b: c
+line 2, }\`,
+    },
+  },
+})
+`
+    const extracted = extractDefineMetadata(code)
+    expect(extracted.valid).toBe(true)
+    if (!extracted.valid) throw new Error(extracted.error)
+    expect(extracted.kind).toBe('messages')
+    expect(extracted.metadata).toMatchObject({
+      kind: 'messages',
+      defaultLocale: 'en',
+      locales: {
+        en: {
+          kvHint: 'a, b: c',
+          braceHint: 'keep , } and , ] verbatim',
+          templateHint: 'line 1: a, b: c\nline 2, }'
+        }
+      }
+    })
+  })
+
   it('reports invalid status when code does not contain a valid defineXXX call', () => {
     const extracted = extractDefineMetadata('export const foo = 123\n')
     expect(extracted.valid).toBe(false)
+    if (extracted.valid) throw new Error('Expected invalid extraction result')
     expect(extracted.error).toContain('define')
   })
 })

@@ -23,6 +23,7 @@ import {
   CatalogHeader,
   EndingCode,
   LAUNCH_PATH,
+  NOT_FOUND_HTML,
   PREVIEW_PREFIX,
   PREVIEW_UNAVAILABLE_HTML,
   pageHtml
@@ -215,6 +216,12 @@ export class EditorServer {
     const url = new URL(request.url)
     /** Request path. */
     const path = url.pathname
+    if (path === LAUNCH_PATH && request.method === 'GET') {
+      return new Response(NOT_FOUND_HTML, {
+        status: 200,
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }
+      })
+    }
     if (path === LAUNCH_PATH && request.method === 'POST') return this.#launch(request, address)
     if (path.startsWith(ASSET_PREFIX) && request.method === 'GET')
       return this.#asset(path.slice(ASSET_PREFIX.length))

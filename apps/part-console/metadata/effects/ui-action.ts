@@ -13,13 +13,20 @@ import {
   type ConsoleLocale,
   type ConsoleThemeMode
 } from '../helpers/preferences.ts'
-import { fetchGovernanceAssets, runCatalogMutation } from '../resources/catalog.ts'
 import { tConsole } from '../messages/console.ts'
 
 type IStoreRef = {
   get(): Record<string, unknown>
   setField?(field: string, value: unknown): void
   set?(patch: Record<string, unknown>): void
+}
+
+type ICatalogResourceRef = {
+  mutate(args: {
+    readonly path: string
+    readonly payload: Readonly<Record<string, unknown>>
+  }): Promise<unknown>
+  governance(args: { readonly tenant: string }): Promise<unknown>
 }
 
 type IUiActionCtx = {
@@ -30,7 +37,9 @@ type IUiActionCtx = {
     readonly forms: IStoreRef
     readonly catalog: IStoreRef
   }
-  readonly resources?: unknown
+  readonly resources: {
+    readonly catalog: ICatalogResourceRef
+  }
   readonly raise?: unknown
   readonly signal?: AbortSignal
 }
@@ -79,10 +88,219 @@ type IGovAssetItem = {
   readonly channel?: string
 }
 
+/** Handles all governance-studio create/edit/save/preview/ship/delete actions via `ctx.resources.catalog`. */
+async function handleGovernanceAction(
+  ctx: IUiActionCtx,
+  action: string,
+  input: IUiActionInput,
+  locale: 'en' | 'zh',
+  tenant: string
+): Promise<boolean> {
+  const { session, ui, catalog } = ctx.stores
+  const s = session.get()
+  const u = ui.get()
+  const catalogRes = ctx.resources.catalog
+
+  if (action === 'gov-open-create') {
+    const activeKind =
+      String(u.assetKindFilter ?? 'all') !== 'all'
+        ? String(u.assetKindFilter)
+        : String(u.assetDomain ?? 'theme-preset') === 'theme-preset'
+          ? 'theme'
+          : String(u.assetDomain) === 'state-logic'
+            ? 'model'
+            : String(u.assetDomain) === 'ui-layout'
+              ? 'part'
+              : 'errors'
+    setF(ui, 'govEditMode', 'create')
+    setF(ui, 'govDraftId', '')
+    setF(ui, 'govDraftName', '')
+    setF(ui, 'govDraftKind', activeKind)
+    setF(ui, 'govDraftVersion', '0.1.0')
+    setF(ui, 'govDraftSpec', buildDefineTemplate(activeKind, `my-${activeKind}`))
+    setF(ui, 'dialogNameError', '')
+    setF(ui, 'dialogSlugError', '')
+    setF(ui, 'govEditorOpen', true)
+    return true
+  }
+  if (action === 'gov-open-edit' && input.value) {
+    const list = (
+      Array.isArray(catalog.get().governance) ? catalog.get().governance : []
+    ) as readonly IGovAssetItem[]
+    const found = list.find((item) => `${item.kind}:${item.id}` === input.value)
+    const [rawKind, rawId] = input.value.split(':')
+    setF(ui, 'govEditMode', 'edit')
+    setF(ui, 'govDraftId', found?.id ?? rawId ?? '')
+    setF(ui, 'govDraftName', found?.name ?? input.name ?? rawId ?? '')
+    setF(ui, 'govDraftKind', found?.kind ?? rawKind ?? 'theme')
+    setF(ui, 'govDraftVersion', found?.version ?? input.role ?? '1.0.0')
+    setF(
+      ui,
+      'govDraftSpec',
+      found?.source ?? found?.spec ?? buildDefineTemplate(rawKind ?? 'theme', rawId ?? 'custom')
+    )
+    setF(ui, 'dialogNameError', '')
+    setF(ui, 'dialogSlugError', '')
+    setF(ui, 'govEditorOpen', true)
+    return true
+  }
+  if (action === 'gov-save-asset') {
+    const name = String(u.govDraftName ?? '').trim()
+    const rawId = String(u.govDraftId ?? '').trim() || deriveSlugFromTitle(name, 'asset')
+    const version = String(u.govDraftVersion ?? '0.1.0').trim() || '0.1.0'
+    const source = String(u.govDraftSpec ?? '').trim()
+    const scope = String(u.assetScope ?? 'org')
+    if (name === '') {
+      setF(ui, 'dialogNameError', tConsole(locale, 'workspace.nameRequired'))
+      return true
+    }
+    const extracted = extractDefineMetadata(source)
+    if (!extracted.valid) {
+      setF(ui, 'dialogSlugError', extracted.error)
+      return true
+    }
+    const activeTenant = tenant || readLastTenant()
+    if (activeTenant === '') return true
+    const res = (await catalogRes.mutate({
+      path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.upsert`,
+      payload: {
+        id: rawId,
+        scope,
+        ...(s.activeWorkspace ? { workspace: String(s.activeWorkspace) } : {}),
+        ...(s.activeProject ? { project: String(s.activeProject) } : {}),
+        name,
+        version,
+        source
+      }
+    })) as { readonly ok?: boolean; readonly error?: { readonly message?: string } }
+    if (res?.ok === false) {
+      setF(ui, 'dialogSlugError', res.error?.message ?? 'Failed to save governance asset')
+      return true
+    }
+    const refreshed = await catalogRes.governance({ tenant: activeTenant })
+    setF(catalog, 'governance', refreshed)
+    setF(ui, 'dialogSlugError', '')
+    setF(ui, 'govEditorOpen', false)
+    setF(session, 'statusMessage', tConsole(locale, 'gov.savedToast'))
+    return true
+  }
+  if (action === 'gov-open-preview' && input.value) {
+    const list = (
+      Array.isArray(catalog.get().governance) ? catalog.get().governance : []
+    ) as readonly IGovAssetItem[]
+    const found = list.find((item) => `${item.kind}:${item.id}` === input.value)
+    const [rawKind, rawId] = input.value.split(':')
+    const sourceCode =
+      found?.source ?? found?.spec ?? buildDefineTemplate(rawKind ?? 'theme', rawId ?? 'custom')
+    const extracted = extractDefineMetadata(sourceCode)
+    const metaJson = extracted.valid
+      ? JSON.stringify(
+          {
+            defineCall: extracted.defineCall,
+            exports: extracted.exports,
+            metadata: extracted.metadata
+          },
+          null,
+          2
+        )
+      : extracted.error
+    const previewPayload = `// Source (${rawKind ?? 'unit'})\n${sourceCode.trim()}\n\n// Auto-extracted Metadata\n${metaJson}`
+    setF(ui, 'govActiveAssetKey', input.value)
+    setF(ui, 'govActiveAssetName', input.name ?? rawId ?? input.value)
+    setF(
+      ui,
+      'govActiveAssetMeta',
+      `${rawKind} · ${u.assetScope ?? 'org'} · ${input.role ?? '1.0.0'}`
+    )
+    setF(ui, 'govActiveAssetSpec', previewPayload)
+    setF(ui, 'govPreviewOpen', true)
+    return true
+  }
+  if (action === 'gov-open-ship' && input.value) {
+    setF(ui, 'govActiveAssetKey', input.value)
+    setF(ui, 'govActiveAssetName', input.name ?? input.value)
+    setF(ui, 'govActiveAssetMeta', input.role ?? '1.0.0')
+    setF(ui, 'govShipBump', 'patch')
+    setF(ui, 'govShipChannel', 'staging')
+    setF(ui, 'dialogSlugError', '')
+    setF(ui, 'govShipOpen', true)
+    return true
+  }
+  if (action === 'gov-confirm-ship') {
+    const key = String(u.govActiveAssetKey ?? '')
+    const [rawKind, rawId] = key.split(':')
+    const activeTenant = tenant || readLastTenant()
+    if (!rawKind || !rawId || activeTenant === '') return true
+    const scope = String(u.assetScope ?? 'org')
+    const bump = String(u.govShipBump ?? 'patch')
+    const channel = String(u.govShipChannel ?? 'staging')
+    const res = (await catalogRes.mutate({
+      path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.ship`,
+      payload: {
+        id: rawId,
+        kind: rawKind,
+        scope,
+        ...(s.activeWorkspace ? { workspace: String(s.activeWorkspace) } : {}),
+        ...(s.activeProject ? { project: String(s.activeProject) } : {}),
+        bump,
+        channel,
+        name: String(u.govActiveAssetName ?? rawId),
+        fallbackVersion: String(u.govActiveAssetMeta ?? '1.0.0')
+      }
+    })) as {
+      readonly ok?: boolean
+      readonly error?: { readonly message?: string }
+      readonly asset?: { readonly version?: string; readonly channel?: string }
+    }
+    if (res?.ok === false) {
+      const msg = res.error?.message ?? 'Failed to ship governance asset'
+      setF(ui, 'dialogSlugError', msg)
+      setF(session, 'errorMessage', msg)
+      return true
+    }
+    const refreshed = await catalogRes.governance({ tenant: activeTenant })
+    setF(catalog, 'governance', refreshed)
+    setF(ui, 'dialogSlugError', '')
+    setF(ui, 'govShipOpen', false)
+    const nextVer = res?.asset?.version ?? bumpSemver(String(u.govActiveAssetMeta ?? '1.0.0'), bump)
+    setF(
+      session,
+      'statusMessage',
+      `${tConsole(locale, 'gov.shippedToast')}: ${nextVer} (${channel})`
+    )
+    return true
+  }
+  if (action === 'gov-delete-asset' && input.value) {
+    const [rawKind, rawId] = input.value.split(':')
+    const activeTenant = tenant || readLastTenant()
+    if (!rawKind || !rawId || activeTenant === '') return true
+    const scope = String(u.assetScope ?? 'org')
+    const res = (await catalogRes.mutate({
+      path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.delete`,
+      payload: {
+        id: rawId,
+        kind: rawKind,
+        scope,
+        ...(s.activeWorkspace ? { workspace: String(s.activeWorkspace) } : {}),
+        ...(s.activeProject ? { project: String(s.activeProject) } : {})
+      }
+    })) as { readonly ok?: boolean; readonly error?: { readonly message?: string } }
+    if (res?.ok === false) {
+      setF(session, 'errorMessage', res.error?.message ?? 'Failed to delete governance asset')
+      return true
+    }
+    const refreshed = await catalogRes.governance({ tenant: activeTenant })
+    setF(catalog, 'governance', refreshed)
+    setF(session, 'statusMessage', tConsole(locale, 'gov.deletedToast'))
+    return true
+  }
+  return false
+}
+
 /** Runs one declarative UI interaction without any React component state hooks. */
 export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
   const input = ctx.detail ?? {}
-  const { session, ui, forms, catalog } = ctx.stores
+  const { session, ui, forms } = ctx.stores
   const s = session.get()
   const u = ui.get()
   const f = forms.get()
@@ -90,6 +308,10 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
   const userId = String(s.userId ?? '')
   const tenant = String(s.activeTenant ?? '')
   const action = input.action ?? ''
+
+  if (action.startsWith('gov-')) {
+    if (await handleGovernanceAction(ctx, action, input, locale, tenant)) return
+  }
 
   if (action === 'toggle-rail') {
     setF(ui, 'railCollapsed', !u.railCollapsed)
@@ -158,188 +380,6 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
     setF(ui, 'tenantMenuOpen', false)
     const target = tenant || readLastTenant()
     if (target !== '') navigateTo(`/t/${encodeURIComponent(target)}/settings`)
-    return
-  }
-  if (action === 'gov-open-create') {
-    const activeKind =
-      String(u.assetKindFilter ?? 'all') !== 'all'
-        ? String(u.assetKindFilter)
-        : String(u.assetDomain ?? 'theme-preset') === 'theme-preset'
-          ? 'theme'
-          : String(u.assetDomain) === 'state-logic'
-            ? 'model'
-            : String(u.assetDomain) === 'ui-layout'
-              ? 'part'
-              : 'errors'
-    setF(ui, 'govEditMode', 'create')
-    setF(ui, 'govDraftId', '')
-    setF(ui, 'govDraftName', '')
-    setF(ui, 'govDraftKind', activeKind)
-    setF(ui, 'govDraftVersion', '0.1.0')
-    setF(ui, 'govDraftSpec', buildDefineTemplate(activeKind, `my-${activeKind}`))
-    setF(ui, 'dialogNameError', '')
-    setF(ui, 'dialogSlugError', '')
-    setF(ui, 'govEditorOpen', true)
-    return
-  }
-  if (action === 'gov-open-edit' && input.value) {
-    const list = (
-      Array.isArray(catalog.get().governance) ? catalog.get().governance : []
-    ) as readonly IGovAssetItem[]
-    const found = list.find((item) => `${item.kind}:${item.id}` === input.value)
-    const [rawKind, rawId] = input.value.split(':')
-    setF(ui, 'govEditMode', 'edit')
-    setF(ui, 'govDraftId', found?.id ?? rawId ?? '')
-    setF(ui, 'govDraftName', found?.name ?? input.name ?? rawId ?? '')
-    setF(ui, 'govDraftKind', found?.kind ?? rawKind ?? 'theme')
-    setF(ui, 'govDraftVersion', found?.version ?? input.role ?? '1.0.0')
-    setF(
-      ui,
-      'govDraftSpec',
-      found?.source ?? found?.spec ?? buildDefineTemplate(rawKind ?? 'theme', rawId ?? 'custom')
-    )
-    setF(ui, 'dialogNameError', '')
-    setF(ui, 'dialogSlugError', '')
-    setF(ui, 'govEditorOpen', true)
-    return
-  }
-  if (action === 'gov-save-asset') {
-    const name = String(u.govDraftName ?? '').trim()
-    const rawId = String(u.govDraftId ?? '').trim() || deriveSlugFromTitle(name, 'asset')
-    const version = String(u.govDraftVersion ?? '0.1.0').trim() || '0.1.0'
-    const source = String(u.govDraftSpec ?? '').trim()
-    const scope = String(u.assetScope ?? 'org')
-    if (name === '') {
-      setF(ui, 'dialogNameError', tConsole(locale, 'workspace.nameRequired'))
-      return
-    }
-    const extracted = extractDefineMetadata(source)
-    if (!extracted.valid) {
-      setF(ui, 'dialogSlugError', extracted.error)
-      return
-    }
-    const activeTenant = tenant || readLastTenant()
-    if (activeTenant === '') return
-    const res = (await runCatalogMutation({
-      path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.upsert`,
-      payload: {
-        id: rawId,
-        scope,
-        ...(s.activeWorkspace ? { workspace: String(s.activeWorkspace) } : {}),
-        ...(s.activeProject ? { project: String(s.activeProject) } : {}),
-        name,
-        version,
-        source
-      }
-    })) as { readonly ok?: boolean; readonly error?: { readonly message?: string } }
-    if (res?.ok === false) {
-      setF(ui, 'dialogSlugError', res.error?.message ?? 'Failed to save governance asset')
-      return
-    }
-    const refreshed = await fetchGovernanceAssets({ tenant: activeTenant })
-    setF(catalog, 'governance', refreshed)
-    setF(ui, 'dialogSlugError', '')
-    setF(ui, 'govEditorOpen', false)
-    setF(session, 'statusMessage', tConsole(locale, 'gov.savedToast'))
-    return
-  }
-  if (action === 'gov-open-preview' && input.value) {
-    const list = (
-      Array.isArray(catalog.get().governance) ? catalog.get().governance : []
-    ) as readonly IGovAssetItem[]
-    const found = list.find((item) => `${item.kind}:${item.id}` === input.value)
-    const [rawKind, rawId] = input.value.split(':')
-    const sourceCode =
-      found?.source ?? found?.spec ?? buildDefineTemplate(rawKind ?? 'theme', rawId ?? 'custom')
-    const extracted = extractDefineMetadata(sourceCode)
-    const metaJson = extracted.valid
-      ? JSON.stringify(
-          {
-            defineCall: extracted.defineCall,
-            exports: extracted.exports,
-            metadata: extracted.metadata
-          },
-          null,
-          2
-        )
-      : extracted.error
-    const previewPayload = `// Source (${rawKind ?? 'unit'})\n${sourceCode.trim()}\n\n// Auto-extracted Metadata\n${metaJson}`
-    setF(ui, 'govActiveAssetKey', input.value)
-    setF(ui, 'govActiveAssetName', input.name ?? rawId ?? input.value)
-    setF(
-      ui,
-      'govActiveAssetMeta',
-      `${rawKind} · ${u.assetScope ?? 'org'} · ${input.role ?? '1.0.0'}`
-    )
-    setF(ui, 'govActiveAssetSpec', previewPayload)
-    setF(ui, 'govPreviewOpen', true)
-    return
-  }
-  if (action === 'gov-open-ship' && input.value) {
-    setF(ui, 'govActiveAssetKey', input.value)
-    setF(ui, 'govActiveAssetName', input.name ?? input.value)
-    setF(ui, 'govActiveAssetMeta', input.role ?? '1.0.0')
-    setF(ui, 'govShipBump', 'patch')
-    setF(ui, 'govShipChannel', 'staging')
-    setF(ui, 'govShipOpen', true)
-    return
-  }
-  if (action === 'gov-confirm-ship') {
-    const key = String(u.govActiveAssetKey ?? '')
-    const [rawKind, rawId] = key.split(':')
-    const activeTenant = tenant || readLastTenant()
-    if (!rawKind || !rawId || activeTenant === '') return
-    const scope = String(u.assetScope ?? 'org')
-    const bump = String(u.govShipBump ?? 'patch')
-    const channel = String(u.govShipChannel ?? 'staging')
-    const res = (await runCatalogMutation({
-      path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.ship`,
-      payload: {
-        id: rawId,
-        kind: rawKind,
-        scope,
-        ...(s.activeWorkspace ? { workspace: String(s.activeWorkspace) } : {}),
-        ...(s.activeProject ? { project: String(s.activeProject) } : {}),
-        bump,
-        channel,
-        name: String(u.govActiveAssetName ?? rawId),
-        fallbackVersion: String(u.govActiveAssetMeta ?? '1.0.0')
-      }
-    })) as {
-      readonly ok?: boolean
-      readonly asset?: { readonly version?: string; readonly channel?: string }
-    }
-    if (res?.ok !== false) {
-      const refreshed = await fetchGovernanceAssets({ tenant: activeTenant })
-      setF(catalog, 'governance', refreshed)
-      setF(ui, 'govShipOpen', false)
-      const nextVer = res?.asset?.version ?? bumpSemver(String(u.govActiveAssetMeta ?? '1.0.0'), bump)
-      setF(
-        session,
-        'statusMessage',
-        `${tConsole(locale, 'gov.shippedToast')}: ${nextVer} (${channel})`
-      )
-    }
-    return
-  }
-  if (action === 'gov-delete-asset' && input.value) {
-    const [rawKind, rawId] = input.value.split(':')
-    const activeTenant = tenant || readLastTenant()
-    if (!rawKind || !rawId || activeTenant === '') return
-    const scope = String(u.assetScope ?? 'org')
-    await runCatalogMutation({
-      path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.delete`,
-      payload: {
-        id: rawId,
-        kind: rawKind,
-        scope,
-        ...(s.activeWorkspace ? { workspace: String(s.activeWorkspace) } : {}),
-        ...(s.activeProject ? { project: String(s.activeProject) } : {})
-      }
-    })
-    const refreshed = await fetchGovernanceAssets({ tenant: activeTenant })
-    setF(catalog, 'governance', refreshed)
-    setF(session, 'statusMessage', tConsole(locale, 'gov.deletedToast'))
     return
   }
   if (action === 'copy-text' && input.value) {
@@ -584,5 +624,6 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
 export default defineEffect({
   run: 'runUiAction',
   reads: ['session', 'ui', 'forms', 'catalog'],
-  writes: ['session', 'ui', 'forms', 'catalog']
+  writes: ['session', 'ui', 'forms', 'catalog'],
+  resources: ['catalog']
 })

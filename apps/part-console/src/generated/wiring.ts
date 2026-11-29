@@ -514,7 +514,7 @@ export const run_ui_action = (
       forms: scoped['forms'],
       catalog: store_catalog
     },
-    resources: {} as never,
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

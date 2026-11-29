@@ -158,6 +158,35 @@ const SCOPE_RANK: Readonly<Record<GovernanceScope, number>> = {
   project: 3
 }
 
+/** Validates and normalizes `workspace`/`project` qualifiers required by `scope`. */
+function validateScopeTarget(
+  scope: GovernanceScope,
+  workspace: string | undefined,
+  project: string | undefined
+): { readonly workspace?: string; readonly project?: string } {
+  if (scope === 'org') return {}
+  /** Trimmed workspace qualifier. */
+  const ws = workspace?.trim() ?? ''
+  if (ws.length === 0) {
+    throw new CatalogFailure(Code.commandInputInvalid, {
+      extra: {
+        issues: [{ path: 'workspace', message: `workspace is required for ${scope} scope` }]
+      }
+    })
+  }
+  if (scope === 'workspace') return { workspace: ws }
+  /** Trimmed project qualifier. */
+  const proj = project?.trim() ?? ''
+  if (proj.length === 0) {
+    throw new CatalogFailure(Code.commandInputInvalid, {
+      extra: {
+        issues: [{ path: 'project', message: 'project is required for project scope' }]
+      }
+    })
+  }
+  return { workspace: ws, project: proj }
+}
+
 /** Persistent SQLite-backed service for three-tier governance assets. */
 export class GovernanceService {
   /** Lists all persisted governance assets for `tenant` in O(n) key scan order. */
@@ -187,6 +216,8 @@ export class GovernanceService {
         }
       })
     }
+    /** Validated scope qualifiers (`workspace` / `project`). */
+    const target = validateScopeTarget(input.scope, input.workspace, input.project)
     /** Extracted metadata from `defineXXX(...)` TypeScript source. */
     const extracted = extractDefineMetadata(input.source)
     if (!extracted.valid) {
@@ -195,14 +226,21 @@ export class GovernanceService {
       })
     }
     /** Storage key for the asset. */
-    const key = govAssetKey(tenant, input.scope, input.workspace, input.project, extracted.kind, id)
+    const key = govAssetKey(
+      tenant,
+      input.scope,
+      target.workspace,
+      target.project,
+      extracted.kind,
+      id
+    )
     /** Persisted record payload. */
     const record: IGovernanceAssetRecord = {
       id,
       kind: extracted.kind,
       scope: input.scope,
-      ...(input.scope !== 'org' && input.workspace ? { workspace: input.workspace } : {}),
-      ...(input.scope === 'project' && input.project ? { project: input.project } : {}),
+      ...(target.workspace !== undefined ? { workspace: target.workspace } : {}),
+      ...(target.project !== undefined ? { project: target.project } : {}),
       name: input.name.trim() || id,
       version: input.version?.trim() || '0.1.0',
       digest: sha256Text(input.source),
@@ -226,12 +264,14 @@ export class GovernanceService {
     actor: string,
     now: string
   ): Promise<IGovernanceAssetRecord> {
+    /** Validated scope qualifiers (`workspace` / `project`). */
+    const target = validateScopeTarget(input.scope, input.workspace, input.project)
     /** Canonical storage key. */
     const key = govAssetKey(
       tenant,
       input.scope,
-      input.workspace,
-      input.project,
+      target.workspace,
+      target.project,
       input.kind,
       input.id
     )
@@ -251,8 +291,8 @@ export class GovernanceService {
       id: input.id,
       kind: existing?.kind ?? (extracted.valid ? extracted.kind : input.kind),
       scope: input.scope,
-      ...(input.scope !== 'org' && input.workspace ? { workspace: input.workspace } : {}),
-      ...(input.scope === 'project' && input.project ? { project: input.project } : {}),
+      ...(target.workspace !== undefined ? { workspace: target.workspace } : {}),
+      ...(target.project !== undefined ? { project: target.project } : {}),
       name: existing?.name ?? input.name ?? input.id,
       version: nextVersion,
       digest: sha256Text(`${source}@${nextVersion}:${input.channel}`),
@@ -276,12 +316,14 @@ export class GovernanceService {
     tenant: string,
     input: IGovernanceDeleteInput
   ): Promise<{ readonly removed: boolean }> {
+    /** Validated scope qualifiers (`workspace` / `project`). */
+    const target = validateScopeTarget(input.scope, input.workspace, input.project)
     /** Canonical storage key. */
     const key = govAssetKey(
       tenant,
       input.scope,
-      input.workspace,
-      input.project,
+      target.workspace,
+      target.project,
       input.kind,
       input.id
     )
@@ -307,11 +349,10 @@ export class GovernanceService {
     /** Effective winning asset per `kind:id` key. */
     const winners = new Map<string, IGovernanceAssetRecord>()
     for (const asset of all) {
-      if (asset.scope === 'workspace' && asset.workspace && asset.workspace !== workspace) continue
+      if (asset.scope === 'workspace' && asset.workspace !== workspace) continue
       if (
         asset.scope === 'project' &&
-        ((asset.workspace && asset.workspace !== workspace) ||
-          (asset.project && asset.project !== project))
+        (asset.workspace !== workspace || asset.project !== project)
       ) {
         continue
       }

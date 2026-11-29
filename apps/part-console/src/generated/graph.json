@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 79,
+        "line": 78,
         "column": 16
       },
       "origin": "project"
@@ -262,7 +262,7 @@
       "path": "effects/ui-action.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/ui-action.ts",
-        "line": 83,
+        "line": 301,
         "column": 8
       },
       "origin": "project",
@@ -8671,6 +8671,11 @@
       "from": "effect:ui-action",
       "to": "store:catalog",
       "type": "writes"
+    },
+    {
+      "from": "effect:ui-action",
+      "to": "resource:catalog",
+      "type": "calls"
     },
     {
       "from": "effect:ui-action",

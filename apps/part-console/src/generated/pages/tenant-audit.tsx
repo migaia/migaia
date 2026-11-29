@@ -22,7 +22,6 @@ import {
   useNodeBehavior,
   useStoreInstance
 } from '@migaia/part-plugin-react/runtime'
-import { devRecord } from '@migaia/part-runtime'
 import { memo, useRef, useCallback, useEffect, Fragment, useMemo } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { TianshuRailTreePart as Part_shadcn_tianshu_rail_tree } from '@migaia/part-plugin-shadcn/parts/tianshu-rail-tree'
@@ -66,26 +65,19 @@ const Node_audit_shell__shell_ambient_orbital = memo(
   function Node_audit_shell__shell_ambient_orbital() {
     const pointerX = useSelect(store_ui, sel_ui_pointerX)
     const pointerY = useSelect(store_ui, sel_ui_pointerY)
-    devRecord('audit-shell__shell-ambient-orbital', { pointerX: pointerX, pointerY: pointerY })
     return (
-      <div
-        data-node="audit-shell__shell-ambient-orbital"
-        data-part="graphics:orbital-field"
-        style={{ display: 'contents' }}
-      >
-        <Part_graphics_orbital_field
-          starCount={1200}
-          orbitCount={11}
-          speed={0.55}
-          parallax={0.75}
-          focusOffsetX={0.1}
-          focusOffsetY={-0.05}
-          testId={'console-ambient-orbital'}
-          pointerX={pointerX}
-          pointerY={pointerY}
-          className={'auth-layer-fill'}
-        />
-      </div>
+      <Part_graphics_orbital_field
+        starCount={1200}
+        orbitCount={11}
+        speed={0.55}
+        parallax={0.75}
+        focusOffsetX={0.1}
+        focusOffsetY={-0.05}
+        testId={'console-ambient-orbital'}
+        pointerX={pointerX}
+        pointerY={pointerY}
+        className={'auth-layer-fill'}
+      />
     )
   }
 )
@@ -95,19 +87,13 @@ const ATTRS_audit_shell__shell_ambient_backdrop = { 'aria-hidden': 'true' } as c
 const Node_audit_shell__shell_ambient_backdrop = memo(
   function Node_audit_shell__shell_ambient_backdrop() {
     return (
-      <div
-        data-node="audit-shell__shell-ambient-backdrop"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
+      <Part_shadcn_stack
+        gap={'0'}
+        attrs={ATTRS_audit_shell__shell_ambient_backdrop}
+        className={'console-ambient-backdrop'}
       >
-        <Part_shadcn_stack
-          gap={'0'}
-          attrs={ATTRS_audit_shell__shell_ambient_backdrop}
-          className={'console-ambient-backdrop'}
-        >
-          <Node_audit_shell__shell_ambient_orbital />
-        </Part_shadcn_stack>
-      </div>
+        <Node_audit_shell__shell_ambient_orbital />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -141,29 +127,17 @@ const Node_audit_shell__shell_rail_tree = memo(function Node_audit_shell__shell_
     },
     [store_forms]
   )
-  devRecord('audit-shell__shell-rail-tree', {
-    tenantName: tenantName,
-    tenantMeta: tenantMeta,
-    tenantMenuOpen: tenantMenuOpen,
-    workspaces: workspaces
-  })
   return (
-    <div
-      data-node="audit-shell__shell-rail-tree"
-      data-part="shadcn:tianshu-rail-tree"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_tianshu_rail_tree
-        brandTitle={t('console:app.brand')}
-        ariaLabel={t('console:nav.railAria')}
-        sectionLabel={t('console:nav.workspaces')}
-        tenantName={tenantName}
-        tenantMeta={tenantMeta}
-        tenantMenuOpen={tenantMenuOpen}
-        workspaces={workspaces}
-        onTenantClick={onTenantClick}
-      />
-    </div>
+    <Part_shadcn_tianshu_rail_tree
+      brandTitle={t('console:app.brand')}
+      ariaLabel={t('console:nav.railAria')}
+      sectionLabel={t('console:nav.workspaces')}
+      tenantName={tenantName}
+      tenantMeta={tenantMeta}
+      tenantMenuOpen={tenantMenuOpen}
+      workspaces={workspaces}
+      onTenantClick={onTenantClick}
+    />
   )
 })
 
@@ -171,15 +145,7 @@ const Node_audit_shell__shell_rail_tree = memo(function Node_audit_shell__shell_
 const Node_audit_shell__shell_domain_nav_title = memo(
   function Node_audit_shell__shell_domain_nav_title() {
     const t = useT(i18n)
-    return (
-      <div
-        data-node="audit-shell__shell-domain-nav-title"
-        data-part="shadcn:text"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_text text={t('console:nav.governance')} className={'rail-domain-sec'} />
-      </div>
-    )
+    return <Part_shadcn_text text={t('console:nav.governance')} className={'rail-domain-sec'} />
   }
 )
 
@@ -292,20 +258,14 @@ const Node_audit_shell__shell_domain_nav_list = memo(
   function Node_audit_shell__shell_domain_nav_list() {
     const tplRows = (useDerive_shell_view() as any)?.['domainNavItems']
     return (
-      <div
-        data-node="audit-shell__shell-domain-nav-list"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_stack gap={'0'}>
-          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-            <Fragment key={String((item as any)?.['id'] ?? itemIndex)}>
-              <Node_audit_shell__shell_domain_nav_item item={item} itemIndex={itemIndex} />
-              <Node_audit_shell__shell_domain_subitem item={item} itemIndex={itemIndex} />
-            </Fragment>
-          ))}
-        </Part_shadcn_stack>
-      </div>
+      <Part_shadcn_stack gap={'0'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Fragment key={String((item as any)?.['id'] ?? itemIndex)}>
+            <Node_audit_shell__shell_domain_nav_item item={item} itemIndex={itemIndex} />
+            <Node_audit_shell__shell_domain_subitem item={item} itemIndex={itemIndex} />
+          </Fragment>
+        ))}
+      </Part_shadcn_stack>
     )
   }
 )
@@ -320,16 +280,10 @@ const Node_audit_shell__shell_domain_nav_wrap = memo(
       [attr_aria_label]
     )
     return (
-      <div
-        data-node="audit-shell__shell-domain-nav-wrap"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_stack gap={'0'} attrs={attrs} className={'rail-domain-wrap'}>
-          <Node_audit_shell__shell_domain_nav_title />
-          <Node_audit_shell__shell_domain_nav_list />
-        </Part_shadcn_stack>
-      </div>
+      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'rail-domain-wrap'}>
+        <Node_audit_shell__shell_domain_nav_title />
+        <Node_audit_shell__shell_domain_nav_list />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -339,16 +293,7 @@ const Node_audit_shell__shell_tenant_switch_sec = memo(
   function Node_audit_shell__shell_tenant_switch_sec() {
     const t = useT(i18n)
     return (
-      <div
-        data-node="audit-shell__shell-tenant-switch-sec"
-        data-part="shadcn:text"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_text
-          text={t('console:workspace.switchLabel')}
-          className={'console-menu-sec'}
-        />
-      </div>
+      <Part_shadcn_text text={t('console:workspace.switchLabel')} className={'console-menu-sec'} />
     )
   }
 )
@@ -360,16 +305,7 @@ const Node_audit_shell__shell_workspace_empty = memo(
     const cond_0 = (useDerive_shell_view() as any)?.['hasNoWorkspaces']
     if (!cond_0) return null
     return (
-      <div
-        data-node="audit-shell__shell-workspace-empty"
-        data-part="shadcn:text"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_text
-          text={t('console:workspace.emptyMenu')}
-          className={'console-menu-empty'}
-        />
-      </div>
+      <Part_shadcn_text text={t('console:workspace.emptyMenu')} className={'console-menu-empty'} />
     )
   }
 )
@@ -427,21 +363,15 @@ const Node_audit_shell__shell_tenant_item = memo(
 const Node_audit_shell__shell_tenant_list = memo(function Node_audit_shell__shell_tenant_list() {
   const tplRows = (useDerive_shell_view() as any)?.['workspaceMenuItems']
   return (
-    <div
-      data-node="audit-shell__shell-tenant-list"
-      data-part="shadcn:stack"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_stack gap={'0'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_audit_shell__shell_tenant_item
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'0'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_audit_shell__shell_tenant_item
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -480,36 +410,22 @@ const Node_audit_shell__shell_workspace_create_btn = memo(
     )
     if (!cond_0) return null
     return (
-      <div
-        data-node="audit-shell__shell-workspace-create-btn"
-        data-part="console-action-btn"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_action_btn
-          label={t('console:workspace.createBtn')}
-          ariaLabel={t('console:workspace.createBtn')}
-          variant={'ghost'}
-          tabIndex={0}
-          testId={'rail-create-workspace-btn'}
-          className={'console-menu-item'}
-          onPress={onPress}
-        />
-      </div>
+      <Part_console_action_btn
+        label={t('console:workspace.createBtn')}
+        ariaLabel={t('console:workspace.createBtn')}
+        variant={'ghost'}
+        tabIndex={0}
+        testId={'rail-create-workspace-btn'}
+        className={'console-menu-item'}
+        onPress={onPress}
+      />
     )
   }
 )
 
 /** Node "audit-shell__shell-tenant-sep" · part shadcn:separator · pages/tenant-audit.json */
 const Node_audit_shell__shell_tenant_sep = memo(function Node_audit_shell__shell_tenant_sep() {
-  return (
-    <div
-      data-node="audit-shell__shell-tenant-sep"
-      data-part="shadcn:separator"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_separator orientation={'horizontal'} className={'console-menu-sep'} />
-    </div>
-  )
+  return <Part_shadcn_separator orientation={'horizontal'} className={'console-menu-sep'} />
 })
 
 /** Node "audit-shell__shell-tenant-nav-sec" · part shadcn:text · pages/tenant-audit.json */
@@ -517,13 +433,7 @@ const Node_audit_shell__shell_tenant_nav_sec = memo(
   function Node_audit_shell__shell_tenant_nav_sec() {
     const t = useT(i18n)
     return (
-      <div
-        data-node="audit-shell__shell-tenant-nav-sec"
-        data-part="shadcn:text"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_text text={t('console:nav.tenantSettings')} className={'console-menu-sec'} />
-      </div>
+      <Part_shadcn_text text={t('console:nav.tenantSettings')} className={'console-menu-sec'} />
     )
   }
 )
@@ -582,21 +492,15 @@ const Node_audit_shell__shell_tenant_pages_list = memo(
   function Node_audit_shell__shell_tenant_pages_list() {
     const tplRows = (useDerive_shell_view() as any)?.['tenantPages']
     return (
-      <div
-        data-node="audit-shell__shell-tenant-pages-list"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_stack gap={'0'}>
-          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-            <Node_audit_shell__shell_tenant_page_item
-              key={String((item as any)?.['id'] ?? itemIndex)}
-              item={item}
-              itemIndex={itemIndex}
-            />
-          ))}
-        </Part_shadcn_stack>
-      </div>
+      <Part_shadcn_stack gap={'0'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_audit_shell__shell_tenant_page_item
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
     )
   }
 )
@@ -605,21 +509,15 @@ const Node_audit_shell__shell_tenant_pages_list = memo(
 const Node_audit_shell__shell_tenant_menu_card = memo(
   function Node_audit_shell__shell_tenant_menu_card() {
     return (
-      <div
-        data-node="audit-shell__shell-tenant-menu-card"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_stack gap={'0'} className={'console-menu-card console-tenant-menu-card'}>
-          <Node_audit_shell__shell_tenant_switch_sec />
-          <Node_audit_shell__shell_workspace_empty />
-          <Node_audit_shell__shell_tenant_list />
-          <Node_audit_shell__shell_workspace_create_btn />
-          <Node_audit_shell__shell_tenant_sep />
-          <Node_audit_shell__shell_tenant_nav_sec />
-          <Node_audit_shell__shell_tenant_pages_list />
-        </Part_shadcn_stack>
-      </div>
+      <Part_shadcn_stack gap={'0'} className={'console-menu-card console-tenant-menu-card'}>
+        <Node_audit_shell__shell_tenant_switch_sec />
+        <Node_audit_shell__shell_workspace_empty />
+        <Node_audit_shell__shell_tenant_list />
+        <Node_audit_shell__shell_workspace_create_btn />
+        <Node_audit_shell__shell_tenant_sep />
+        <Node_audit_shell__shell_tenant_nav_sec />
+        <Node_audit_shell__shell_tenant_pages_list />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -659,12 +557,7 @@ const Node_audit_shell__shell_tenant_menu_wrap = memo(
     )
     if (!cond_0) return null
     return (
-      <div
-        data-node="audit-shell__shell-tenant-menu-wrap"
-        data-part="shadcn:stack"
-        ref={obsRef}
-        style={{ display: 'contents' }}
-      >
+      <div ref={obsRef} style={{ display: 'contents' }}>
         <Part_shadcn_stack
           gap={'0'}
           testId={'workspace-switcher-menu'}
@@ -692,17 +585,11 @@ const Node_audit_shell__shell_rail_wrap = memo(function Node_audit_shell__shell_
     [attr_aria_label]
   )
   return (
-    <div
-      data-node="audit-shell__shell-rail-wrap"
-      data-part="shadcn:stack"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-rail console-rail'}>
-        <Node_audit_shell__shell_rail_tree />
-        <Node_audit_shell__shell_domain_nav_wrap />
-        <Node_audit_shell__shell_tenant_menu_wrap />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-rail console-rail'}>
+      <Node_audit_shell__shell_rail_tree />
+      <Node_audit_shell__shell_domain_nav_wrap />
+      <Node_audit_shell__shell_tenant_menu_wrap />
+    </Part_shadcn_stack>
   )
 })
 
@@ -732,22 +619,16 @@ const Node_audit_shell__shell_rail_toggle = memo(function Node_audit_shell__shel
     [store_forms]
   )
   return (
-    <div
-      data-node="audit-shell__shell-rail-toggle"
-      data-part="console-action-btn"
-      style={{ display: 'contents' }}
-    >
-      <Part_console_action_btn
-        label={'☰'}
-        variant={'ghost'}
-        size={'sm'}
-        tabIndex={0}
-        ariaLabel={t('console:nav.toggleRail')}
-        testId={'rail-toggle-btn'}
-        className={'console-rail-toggle'}
-        onPress={onPress}
-      />
-    </div>
+    <Part_console_action_btn
+      label={'☰'}
+      variant={'ghost'}
+      size={'sm'}
+      tabIndex={0}
+      ariaLabel={t('console:nav.toggleRail')}
+      testId={'rail-toggle-btn'}
+      className={'console-rail-toggle'}
+      onPress={onPress}
+    />
   )
 })
 
@@ -755,36 +636,21 @@ const Node_audit_shell__shell_rail_toggle = memo(function Node_audit_shell__shel
 const Node_audit_shell__shell_crumbs = memo(function Node_audit_shell__shell_crumbs() {
   const t = useT(i18n)
   const items = (useDerive_shell_view() as any)?.['crumbs']
-  devRecord('audit-shell__shell-crumbs', { items: items })
-  return (
-    <div
-      data-node="audit-shell__shell-crumbs"
-      data-part="shadcn:tianshu-crumbs"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_tianshu_crumbs ariaLabel={t('console:nav.breadcrumbAria')} items={items} />
-    </div>
-  )
+  return <Part_shadcn_tianshu_crumbs ariaLabel={t('console:nav.breadcrumbAria')} items={items} />
 })
 
 /** Node "audit-shell__shell-header-left" · part shadcn:stack · pages/tenant-audit.json */
 const Node_audit_shell__shell_header_left = memo(function Node_audit_shell__shell_header_left() {
   return (
-    <div
-      data-node="audit-shell__shell-header-left"
-      data-part="shadcn:stack"
-      style={{ display: 'contents' }}
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      gap={'0'}
+      className={'console-header-left'}
     >
-      <Part_shadcn_stack
-        direction={'row'}
-        align={'center'}
-        gap={'0'}
-        className={'console-header-left'}
-      >
-        <Node_audit_shell__shell_rail_toggle />
-        <Node_audit_shell__shell_crumbs />
-      </Part_shadcn_stack>
-    </div>
+      <Node_audit_shell__shell_rail_toggle />
+      <Node_audit_shell__shell_crumbs />
+    </Part_shadcn_stack>
   )
 })
 
@@ -818,19 +684,13 @@ const Node_audit_shell__shell_search_trigger = memo(
       [store_forms]
     )
     return (
-      <div
-        data-node="audit-shell__shell-search-trigger"
-        data-part="shadcn:tianshu-search-trigger"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_tianshu_search_trigger
-          placeholder={t('console:nav.commandPlaceholder')}
-          shortcut={'⌘K'}
-          testId={'cmd-palette-trigger'}
-          className={'console-search-bar'}
-          onPress={onPress}
-        />
-      </div>
+      <Part_shadcn_tianshu_search_trigger
+        placeholder={t('console:nav.commandPlaceholder')}
+        shortcut={'⌘K'}
+        testId={'cmd-palette-trigger'}
+        className={'console-search-bar'}
+        onPress={onPress}
+      />
     )
   }
 )
@@ -861,24 +721,17 @@ const Node_audit_shell__shell_avatar_btn = memo(function Node_audit_shell__shell
     },
     [store_forms]
   )
-  devRecord('audit-shell__shell-avatar-btn', { label: label })
   return (
-    <div
-      data-node="audit-shell__shell-avatar-btn"
-      data-part="console-action-btn"
-      style={{ display: 'contents' }}
-    >
-      <Part_console_action_btn
-        variant={'ghost'}
-        size={'sm'}
-        tabIndex={0}
-        ariaLabel={t('console:user.menu')}
-        testId={'user-menu-trigger'}
-        label={label}
-        className={'console-avatar-btn'}
-        onPress={onPress}
-      />
-    </div>
+    <Part_console_action_btn
+      variant={'ghost'}
+      size={'sm'}
+      tabIndex={0}
+      ariaLabel={t('console:user.menu')}
+      testId={'user-menu-trigger'}
+      label={label}
+      className={'console-avatar-btn'}
+      onPress={onPress}
+    />
   )
 })
 
@@ -886,16 +739,7 @@ const Node_audit_shell__shell_avatar_btn = memo(function Node_audit_shell__shell
 const Node_audit_shell__shell_avatar_user_name = memo(
   function Node_audit_shell__shell_avatar_user_name() {
     const text = (useDerive_shell_view() as any)?.['userName']
-    devRecord('audit-shell__shell-avatar-user-name', { text: text })
-    return (
-      <div
-        data-node="audit-shell__shell-avatar-user-name"
-        data-part="shadcn:text"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_text text={text} className={'console-menu-user-name'} />
-      </div>
-    )
+    return <Part_shadcn_text text={text} className={'console-menu-user-name'} />
   }
 )
 
@@ -903,16 +747,7 @@ const Node_audit_shell__shell_avatar_user_name = memo(
 const Node_audit_shell__shell_avatar_user_email = memo(
   function Node_audit_shell__shell_avatar_user_email() {
     const text = (useDerive_shell_view() as any)?.['userEmail']
-    devRecord('audit-shell__shell-avatar-user-email', { text: text })
-    return (
-      <div
-        data-node="audit-shell__shell-avatar-user-email"
-        data-part="shadcn:text"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_text text={text} className={'console-menu-user-email'} />
-      </div>
-    )
+    return <Part_shadcn_text text={text} className={'console-menu-user-email'} />
   }
 )
 
@@ -920,46 +755,24 @@ const Node_audit_shell__shell_avatar_user_email = memo(
 const Node_audit_shell__shell_avatar_user_info = memo(
   function Node_audit_shell__shell_avatar_user_info() {
     return (
-      <div
-        data-node="audit-shell__shell-avatar-user-info"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_stack gap={'0'} className={'console-menu-user-info'}>
-          <Node_audit_shell__shell_avatar_user_name />
-          <Node_audit_shell__shell_avatar_user_email />
-        </Part_shadcn_stack>
-      </div>
+      <Part_shadcn_stack gap={'0'} className={'console-menu-user-info'}>
+        <Node_audit_shell__shell_avatar_user_name />
+        <Node_audit_shell__shell_avatar_user_email />
+      </Part_shadcn_stack>
     )
   }
 )
 
 /** Node "audit-shell__shell-avatar-sep-1" · part shadcn:separator · pages/tenant-audit.json */
 const Node_audit_shell__shell_avatar_sep_1 = memo(function Node_audit_shell__shell_avatar_sep_1() {
-  return (
-    <div
-      data-node="audit-shell__shell-avatar-sep-1"
-      data-part="shadcn:separator"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_separator orientation={'horizontal'} className={'console-menu-sep'} />
-    </div>
-  )
+  return <Part_shadcn_separator orientation={'horizontal'} className={'console-menu-sep'} />
 })
 
 /** Node "audit-shell__shell-avatar-theme-label" · part shadcn:text · pages/tenant-audit.json */
 const Node_audit_shell__shell_avatar_theme_label = memo(
   function Node_audit_shell__shell_avatar_theme_label() {
     const t = useT(i18n)
-    return (
-      <div
-        data-node="audit-shell__shell-avatar-theme-label"
-        data-part="shadcn:text"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_text text={t('console:user.theme')} />
-      </div>
-    )
+    return <Part_shadcn_text text={t('console:user.theme')} />
   }
 )
 
@@ -994,20 +807,13 @@ const Node_audit_shell__shell_avatar_theme_seg = memo(
       },
       [store_forms]
     )
-    devRecord('audit-shell__shell-avatar-theme-seg', { items: items, value: value })
     return (
-      <div
-        data-node="audit-shell__shell-avatar-theme-seg"
-        data-part="shadcn:tianshu-segmented-control"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_tianshu_segmented_control
-          ariaLabel={t('console:user.theme')}
-          items={items}
-          value={value}
-          onChange={onChange}
-        />
-      </div>
+      <Part_shadcn_tianshu_segmented_control
+        ariaLabel={t('console:user.theme')}
+        items={items}
+        value={value}
+        onChange={onChange}
+      />
     )
   }
 )
@@ -1016,22 +822,16 @@ const Node_audit_shell__shell_avatar_theme_seg = memo(
 const Node_audit_shell__shell_avatar_theme_row = memo(
   function Node_audit_shell__shell_avatar_theme_row() {
     return (
-      <div
-        data-node="audit-shell__shell-avatar-theme-row"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
+      <Part_shadcn_stack
+        direction={'row'}
+        align={'center'}
+        justify={'between'}
+        gap={'0'}
+        className={'console-menu-row'}
       >
-        <Part_shadcn_stack
-          direction={'row'}
-          align={'center'}
-          justify={'between'}
-          gap={'0'}
-          className={'console-menu-row'}
-        >
-          <Node_audit_shell__shell_avatar_theme_label />
-          <Node_audit_shell__shell_avatar_theme_seg />
-        </Part_shadcn_stack>
-      </div>
+        <Node_audit_shell__shell_avatar_theme_label />
+        <Node_audit_shell__shell_avatar_theme_seg />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -1040,15 +840,7 @@ const Node_audit_shell__shell_avatar_theme_row = memo(
 const Node_audit_shell__shell_avatar_locale_label = memo(
   function Node_audit_shell__shell_avatar_locale_label() {
     const t = useT(i18n)
-    return (
-      <div
-        data-node="audit-shell__shell-avatar-locale-label"
-        data-part="shadcn:text"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_text text={t('console:user.locale')} />
-      </div>
-    )
+    return <Part_shadcn_text text={t('console:user.locale')} />
   }
 )
 
@@ -1083,20 +875,13 @@ const Node_audit_shell__shell_avatar_locale_seg = memo(
       },
       [store_forms]
     )
-    devRecord('audit-shell__shell-avatar-locale-seg', { items: items, value: value })
     return (
-      <div
-        data-node="audit-shell__shell-avatar-locale-seg"
-        data-part="shadcn:tianshu-segmented-control"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_tianshu_segmented_control
-          ariaLabel={t('console:user.locale')}
-          items={items}
-          value={value}
-          onChange={onChange}
-        />
-      </div>
+      <Part_shadcn_tianshu_segmented_control
+        ariaLabel={t('console:user.locale')}
+        items={items}
+        value={value}
+        onChange={onChange}
+      />
     )
   }
 )
@@ -1105,37 +890,23 @@ const Node_audit_shell__shell_avatar_locale_seg = memo(
 const Node_audit_shell__shell_avatar_locale_row = memo(
   function Node_audit_shell__shell_avatar_locale_row() {
     return (
-      <div
-        data-node="audit-shell__shell-avatar-locale-row"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
+      <Part_shadcn_stack
+        direction={'row'}
+        align={'center'}
+        justify={'between'}
+        gap={'0'}
+        className={'console-menu-row'}
       >
-        <Part_shadcn_stack
-          direction={'row'}
-          align={'center'}
-          justify={'between'}
-          gap={'0'}
-          className={'console-menu-row'}
-        >
-          <Node_audit_shell__shell_avatar_locale_label />
-          <Node_audit_shell__shell_avatar_locale_seg />
-        </Part_shadcn_stack>
-      </div>
+        <Node_audit_shell__shell_avatar_locale_label />
+        <Node_audit_shell__shell_avatar_locale_seg />
+      </Part_shadcn_stack>
     )
   }
 )
 
 /** Node "audit-shell__shell-avatar-sep-2" · part shadcn:separator · pages/tenant-audit.json */
 const Node_audit_shell__shell_avatar_sep_2 = memo(function Node_audit_shell__shell_avatar_sep_2() {
-  return (
-    <div
-      data-node="audit-shell__shell-avatar-sep-2"
-      data-part="shadcn:separator"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_separator orientation={'horizontal'} className={'console-menu-sep'} />
-    </div>
-  )
+  return <Part_shadcn_separator orientation={'horizontal'} className={'console-menu-sep'} />
 })
 
 /**
@@ -1175,21 +946,15 @@ const Node_audit_shell__shell_avatar_switch_tenant_btn = memo(
     )
     if (!cond_0) return null
     return (
-      <div
-        data-node="audit-shell__shell-avatar-switch-tenant-btn"
-        data-part="console-action-btn"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_action_btn
-          label={t('console:tenant.switchAction')}
-          ariaLabel={t('console:tenant.switchAction')}
-          variant={'ghost'}
-          tabIndex={0}
-          testId={'avatar-switch-tenant'}
-          className={'console-menu-item'}
-          onPress={onPress}
-        />
-      </div>
+      <Part_console_action_btn
+        label={t('console:tenant.switchAction')}
+        ariaLabel={t('console:tenant.switchAction')}
+        variant={'ghost'}
+        tabIndex={0}
+        testId={'avatar-switch-tenant'}
+        className={'console-menu-item'}
+        onPress={onPress}
+      />
     )
   }
 )
@@ -1227,21 +992,15 @@ const Node_audit_shell__shell_avatar_create_tenant_btn = memo(
       [store_forms]
     )
     return (
-      <div
-        data-node="audit-shell__shell-avatar-create-tenant-btn"
-        data-part="console-action-btn"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_action_btn
-          label={t('console:tenant.createAction')}
-          ariaLabel={t('console:tenant.createAction')}
-          variant={'ghost'}
-          tabIndex={0}
-          testId={'avatar-create-tenant'}
-          className={'console-menu-item'}
-          onPress={onPress}
-        />
-      </div>
+      <Part_console_action_btn
+        label={t('console:tenant.createAction')}
+        ariaLabel={t('console:tenant.createAction')}
+        variant={'ghost'}
+        tabIndex={0}
+        testId={'avatar-create-tenant'}
+        className={'console-menu-item'}
+        onPress={onPress}
+      />
     )
   }
 )
@@ -1275,19 +1034,13 @@ const Node_audit_shell__shell_avatar_profile_btn = memo(
       [store_forms]
     )
     return (
-      <div
-        data-node="audit-shell__shell-avatar-profile-btn"
-        data-part="console-action-btn"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_action_btn
-          label={t('console:nav.profile')}
-          variant={'ghost'}
-          tabIndex={0}
-          className={'console-menu-item'}
-          onPress={onPress}
-        />
-      </div>
+      <Part_console_action_btn
+        label={t('console:nav.profile')}
+        variant={'ghost'}
+        tabIndex={0}
+        className={'console-menu-item'}
+        onPress={onPress}
+      />
     )
   }
 )
@@ -1321,19 +1074,13 @@ const Node_audit_shell__shell_avatar_signout_btn = memo(
       [store_forms]
     )
     return (
-      <div
-        data-node="audit-shell__shell-avatar-signout-btn"
-        data-part="console-action-btn"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_action_btn
-          label={t('console:auth.logoutBtn')}
-          variant={'ghost'}
-          tabIndex={0}
-          className={'console-menu-item'}
-          onPress={onPress}
-        />
-      </div>
+      <Part_console_action_btn
+        label={t('console:auth.logoutBtn')}
+        variant={'ghost'}
+        tabIndex={0}
+        className={'console-menu-item'}
+        onPress={onPress}
+      />
     )
   }
 )
@@ -1342,23 +1089,17 @@ const Node_audit_shell__shell_avatar_signout_btn = memo(
 const Node_audit_shell__shell_avatar_menu_card = memo(
   function Node_audit_shell__shell_avatar_menu_card() {
     return (
-      <div
-        data-node="audit-shell__shell-avatar-menu-card"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
-      >
-        <Part_shadcn_stack gap={'0'} className={'console-menu-card'}>
-          <Node_audit_shell__shell_avatar_user_info />
-          <Node_audit_shell__shell_avatar_sep_1 />
-          <Node_audit_shell__shell_avatar_theme_row />
-          <Node_audit_shell__shell_avatar_locale_row />
-          <Node_audit_shell__shell_avatar_sep_2 />
-          <Node_audit_shell__shell_avatar_switch_tenant_btn />
-          <Node_audit_shell__shell_avatar_create_tenant_btn />
-          <Node_audit_shell__shell_avatar_profile_btn />
-          <Node_audit_shell__shell_avatar_signout_btn />
-        </Part_shadcn_stack>
-      </div>
+      <Part_shadcn_stack gap={'0'} className={'console-menu-card'}>
+        <Node_audit_shell__shell_avatar_user_info />
+        <Node_audit_shell__shell_avatar_sep_1 />
+        <Node_audit_shell__shell_avatar_theme_row />
+        <Node_audit_shell__shell_avatar_locale_row />
+        <Node_audit_shell__shell_avatar_sep_2 />
+        <Node_audit_shell__shell_avatar_switch_tenant_btn />
+        <Node_audit_shell__shell_avatar_create_tenant_btn />
+        <Node_audit_shell__shell_avatar_profile_btn />
+        <Node_audit_shell__shell_avatar_signout_btn />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -1398,12 +1139,7 @@ const Node_audit_shell__shell_avatar_menu_wrap = memo(
     )
     if (!cond_0) return null
     return (
-      <div
-        data-node="audit-shell__shell-avatar-menu-wrap"
-        data-part="shadcn:stack"
-        ref={obsRef}
-        style={{ display: 'contents' }}
-      >
+      <div ref={obsRef} style={{ display: 'contents' }}>
         <Part_shadcn_stack
           gap={'0'}
           testId={'user-menu'}
@@ -1421,22 +1157,16 @@ const Node_audit_shell__shell_avatar_menu_wrap = memo(
 const Node_audit_shell__shell_header_actions = memo(
   function Node_audit_shell__shell_header_actions() {
     return (
-      <div
-        data-node="audit-shell__shell-header-actions"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
+      <Part_shadcn_stack
+        direction={'row'}
+        align={'center'}
+        gap={'0'}
+        className={'console-header-actions'}
       >
-        <Part_shadcn_stack
-          direction={'row'}
-          align={'center'}
-          gap={'0'}
-          className={'console-header-actions'}
-        >
-          <Node_audit_shell__shell_search_trigger />
-          <Node_audit_shell__shell_avatar_btn />
-          <Node_audit_shell__shell_avatar_menu_wrap />
-        </Part_shadcn_stack>
-      </div>
+        <Node_audit_shell__shell_search_trigger />
+        <Node_audit_shell__shell_avatar_btn />
+        <Node_audit_shell__shell_avatar_menu_wrap />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -1448,23 +1178,17 @@ const ATTRS_audit_shell__shell_topbar_wrap = {
 /** Node "audit-shell__shell-topbar-wrap" · part shadcn:stack · pages/tenant-audit.json */
 const Node_audit_shell__shell_topbar_wrap = memo(function Node_audit_shell__shell_topbar_wrap() {
   return (
-    <div
-      data-node="audit-shell__shell-topbar-wrap"
-      data-part="shadcn:stack"
-      style={{ display: 'contents' }}
+    <Part_shadcn_stack
+      direction={'row'}
+      align={'center'}
+      justify={'between'}
+      gap={'0'}
+      attrs={ATTRS_audit_shell__shell_topbar_wrap}
+      className={'ts-header console-header'}
     >
-      <Part_shadcn_stack
-        direction={'row'}
-        align={'center'}
-        justify={'between'}
-        gap={'0'}
-        attrs={ATTRS_audit_shell__shell_topbar_wrap}
-        className={'ts-header console-header'}
-      >
-        <Node_audit_shell__shell_header_left />
-        <Node_audit_shell__shell_header_actions />
-      </Part_shadcn_stack>
-    </div>
+      <Node_audit_shell__shell_header_left />
+      <Node_audit_shell__shell_header_actions />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1472,19 +1196,8 @@ const Node_audit_shell__shell_topbar_wrap = memo(function Node_audit_shell__shel
 const Node_audit_shell__shell_error_alert = memo(function Node_audit_shell__shell_error_alert() {
   const t = useT(i18n)
   const message = (useDerive_shell_view() as any)?.['errorMessage']
-  devRecord('audit-shell__shell-error-alert', { message: message })
   return (
-    <div
-      data-node="audit-shell__shell-error-alert"
-      data-part="shadcn:tianshu-alert"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_tianshu_alert
-        lead={t('console:auth.alertLead')}
-        tone={'err'}
-        message={message}
-      />
-    </div>
+    <Part_shadcn_tianshu_alert lead={t('console:auth.alertLead')} tone={'err'} message={message} />
   )
 })
 
@@ -1494,46 +1207,26 @@ const Node_audit_shell__shell_error_wrap = memo(function Node_audit_shell__shell
   const cond_0 = (useDerive_shell_view() as any)?.['hasError']
   if (!cond_0) return null
   return (
-    <div
-      data-node="audit-shell__shell-error-wrap"
-      data-part="shadcn:stack"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_stack attrs={ATTRS_audit_shell__shell_error_wrap}>
-        <Node_audit_shell__shell_error_alert />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack attrs={ATTRS_audit_shell__shell_error_wrap}>
+      <Node_audit_shell__shell_error_alert />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "audit-head" · part shadcn:tianshu-page-head · pages/tenant-audit.json */
 const Node_audit_head = memo(function Node_audit_head() {
   const t = useT(i18n)
-  return (
-    <div
-      data-node="audit-head"
-      data-part="shadcn:tianshu-page-head"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_tianshu_page_head title={t('console:audit.title')} />
-    </div>
-  )
+  return <Part_shadcn_tianshu_page_head title={t('console:audit.title')} />
 })
 
 /** Node "audit-empty" · part shadcn:tianshu-empty-state · pages/tenant-audit.json */
 const Node_audit_empty = memo(function Node_audit_empty() {
   const t = useT(i18n)
   return (
-    <div
-      data-node="audit-empty"
-      data-part="shadcn:tianshu-empty-state"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_tianshu_empty_state
-        title={t('console:audit.title')}
-        description={t('console:audit.empty')}
-      />
-    </div>
+    <Part_shadcn_tianshu_empty_state
+      title={t('console:audit.title')}
+      description={t('console:audit.empty')}
+    />
   )
 })
 
@@ -1541,17 +1234,10 @@ const Node_audit_empty = memo(function Node_audit_empty() {
 const Node_audit_table = memo(function Node_audit_table() {
   const columns = (useDerive_list_view() as any)?.['auditColumns']
   const rows = (useDerive_list_view() as any)?.['auditRows']
-  devRecord('audit-table', { columns: columns, rows: rows })
   return (
-    <div
-      data-node="audit-table"
-      data-part="shadcn:tianshu-data-table"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_tianshu_data_table columns={columns} rows={rows}>
-        <Node_audit_empty />
-      </Part_shadcn_tianshu_data_table>
-    </div>
+    <Part_shadcn_tianshu_data_table columns={columns} rows={rows}>
+      <Node_audit_empty />
+    </Part_shadcn_tianshu_data_table>
   )
 })
 
@@ -1564,16 +1250,14 @@ const STYLE_tenant_audit_content = {
 /** Node "tenant-audit-content" · part shadcn:stack · pages/tenant-audit.json */
 const Node_tenant_audit_content = memo(function Node_tenant_audit_content() {
   return (
-    <div data-node="tenant-audit-content" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack
-        attrs={ATTRS_tenant_audit_content}
-        className={'ts-stack'}
-        style={STYLE_tenant_audit_content}
-      >
-        <Node_audit_head />
-        <Node_audit_table />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack
+      attrs={ATTRS_tenant_audit_content}
+      className={'ts-stack'}
+      style={STYLE_tenant_audit_content}
+    >
+      <Node_audit_head />
+      <Node_audit_table />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1581,36 +1265,24 @@ const ATTRS_audit_shell__shell_main = { role: 'main', 'data-console-region': 'ma
 /** Node "audit-shell__shell-main" · part shadcn:stack · pages/tenant-audit.json */
 const Node_audit_shell__shell_main = memo(function Node_audit_shell__shell_main() {
   return (
-    <div
-      data-node="audit-shell__shell-main"
-      data-part="shadcn:stack"
-      style={{ display: 'contents' }}
+    <Part_shadcn_stack
+      gap={'0'}
+      attrs={ATTRS_audit_shell__shell_main}
+      className={'ts-main console-main'}
     >
-      <Part_shadcn_stack
-        gap={'0'}
-        attrs={ATTRS_audit_shell__shell_main}
-        className={'ts-main console-main'}
-      >
-        <Node_audit_shell__shell_error_wrap />
-        <Node_tenant_audit_content />
-      </Part_shadcn_stack>
-    </div>
+      <Node_audit_shell__shell_error_wrap />
+      <Node_tenant_audit_content />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "audit-shell__shell-body" · part shadcn:stack · pages/tenant-audit.json */
 const Node_audit_shell__shell_body = memo(function Node_audit_shell__shell_body() {
   return (
-    <div
-      data-node="audit-shell__shell-body"
-      data-part="shadcn:stack"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_stack gap={'0'} className={'ts-body console-body'}>
-        <Node_audit_shell__shell_topbar_wrap />
-        <Node_audit_shell__shell_main />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'0'} className={'ts-body console-body'}>
+      <Node_audit_shell__shell_topbar_wrap />
+      <Node_audit_shell__shell_main />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1639,31 +1311,16 @@ const Node_audit_shell__shell_toast_stack = memo(function Node_audit_shell__shel
     },
     [store_forms]
   )
-  devRecord('audit-shell__shell-toast-stack', { items: items })
-  return (
-    <div
-      data-node="audit-shell__shell-toast-stack"
-      data-part="shadcn:tianshu-toast-stack"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_tianshu_toast_stack items={items} onDismiss={onDismiss} />
-    </div>
-  )
+  return <Part_shadcn_tianshu_toast_stack items={items} onDismiss={onDismiss} />
 })
 
 const ATTRS_audit_shell__shell_toast_wrap = { 'data-testid': 'console-toast-root' } as const
 /** Node "audit-shell__shell-toast-wrap" · part shadcn:stack · pages/tenant-audit.json */
 const Node_audit_shell__shell_toast_wrap = memo(function Node_audit_shell__shell_toast_wrap() {
   return (
-    <div
-      data-node="audit-shell__shell-toast-wrap"
-      data-part="shadcn:stack"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_stack attrs={ATTRS_audit_shell__shell_toast_wrap}>
-        <Node_audit_shell__shell_toast_stack />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack attrs={ATTRS_audit_shell__shell_toast_wrap}>
+      <Node_audit_shell__shell_toast_stack />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1679,21 +1336,14 @@ const Node_audit_shell__shell_palette_input = memo(
         reportAppError(__unhandled, i18n)
       }
     }, [])
-    devRecord('audit-shell__shell-palette-input', { value: value })
     return (
-      <div
-        data-node="audit-shell__shell-palette-input"
-        data-part="console-auth-field"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_auth_field
-          fieldId={'palette-search'}
-          label={t('console:nav.commandShort')}
-          placeholder={t('console:nav.commandPlaceholder')}
-          value={value}
-          onChange={onChange}
-        />
-      </div>
+      <Part_console_auth_field
+        fieldId={'palette-search'}
+        label={t('console:nav.commandShort')}
+        placeholder={t('console:nav.commandPlaceholder')}
+        value={value}
+        onChange={onChange}
+      />
     )
   }
 )
@@ -1741,21 +1391,15 @@ const Node_audit_shell__shell_palette_row = memo(
 const Node_audit_shell__shell_palette_list = memo(function Node_audit_shell__shell_palette_list() {
   const tplRows = (useDerive_shell_view() as any)?.['paletteRows']
   return (
-    <div
-      data-node="audit-shell__shell-palette-list"
-      data-part="shadcn:stack"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_stack className={'ts-list'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_audit_shell__shell_palette_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack className={'ts-list'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_audit_shell__shell_palette_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -1786,22 +1430,15 @@ const Node_audit_shell__shell_palette_dialog = memo(
       },
       [store_forms]
     )
-    devRecord('audit-shell__shell-palette-dialog', { open: open })
     return (
-      <div
-        data-node="audit-shell__shell-palette-dialog"
-        data-part="shadcn:tianshu-dialog"
-        style={{ display: 'contents' }}
+      <Part_shadcn_tianshu_dialog
+        title={t('console:nav.commandPlaceholder')}
+        open={open}
+        onClose={onClose}
       >
-        <Part_shadcn_tianshu_dialog
-          title={t('console:nav.commandPlaceholder')}
-          open={open}
-          onClose={onClose}
-        >
-          <Node_audit_shell__shell_palette_input />
-          <Node_audit_shell__shell_palette_list />
-        </Part_shadcn_tianshu_dialog>
-      </div>
+        <Node_audit_shell__shell_palette_input />
+        <Node_audit_shell__shell_palette_list />
+      </Part_shadcn_tianshu_dialog>
     )
   }
 )
@@ -1812,18 +1449,12 @@ const Node_audit_shell__shell_palette_wrap = memo(function Node_audit_shell__she
   const cond_0 = useSelect(store_ui, sel_ui_paletteOpen)
   if (!cond_0) return null
   return (
-    <div
-      data-node="audit-shell__shell-palette-wrap"
-      data-part="shadcn:stack"
-      style={{ display: 'contents' }}
+    <Part_shadcn_stack
+      attrs={ATTRS_audit_shell__shell_palette_wrap}
+      className={'console-palette-wrap'}
     >
-      <Part_shadcn_stack
-        attrs={ATTRS_audit_shell__shell_palette_wrap}
-        className={'console-palette-wrap'}
-      >
-        <Node_audit_shell__shell_palette_dialog />
-      </Part_shadcn_stack>
-    </div>
+      <Node_audit_shell__shell_palette_dialog />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1855,23 +1486,16 @@ const Node_audit_shell__shell_create_ws_name = memo(
       },
       [store_forms]
     )
-    devRecord('audit-shell__shell-create-ws-name', { value: value, error: error })
     return (
-      <div
-        data-node="audit-shell__shell-create-ws-name"
-        data-part="console-auth-field"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_auth_field
-          fieldId={'create-ws-name'}
-          autoFocus={true}
-          label={t('console:dialog.workspaceNameLabel')}
-          placeholder={t('console:dialog.workspaceNameExample')}
-          value={value}
-          error={error}
-          onChange={onChange}
-        />
-      </div>
+      <Part_console_auth_field
+        fieldId={'create-ws-name'}
+        autoFocus={true}
+        label={t('console:dialog.workspaceNameLabel')}
+        placeholder={t('console:dialog.workspaceNameExample')}
+        value={value}
+        error={error}
+        onChange={onChange}
+      />
     )
   }
 )
@@ -1903,17 +1527,11 @@ const Node_audit_shell__shell_create_ws_adv_btn = memo(
       [store_forms]
     )
     return (
-      <div
-        data-node="audit-shell__shell-create-ws-adv-btn"
-        data-part="console-action-btn"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_action_btn
-          label={t('console:common.id')}
-          variant={'disclosure'}
-          onPress={onPress}
-        />
-      </div>
+      <Part_console_action_btn
+        label={t('console:common.id')}
+        variant={'disclosure'}
+        onPress={onPress}
+      />
     )
   }
 )
@@ -1938,22 +1556,15 @@ const Node_audit_shell__shell_create_ws_slug = memo(
       [store_forms]
     )
     if (!cond_0) return null
-    devRecord('audit-shell__shell-create-ws-slug', { value: value, error: error })
     return (
-      <div
-        data-node="audit-shell__shell-create-ws-slug"
-        data-part="console-auth-field"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_auth_field
-          fieldId={'create-ws-slug'}
-          label={t('console:dialog.workspaceSlugLabel')}
-          placeholder={t('console:dialog.workspaceSlugExample')}
-          value={value}
-          error={error}
-          onChange={onChange}
-        />
-      </div>
+      <Part_console_auth_field
+        fieldId={'create-ws-slug'}
+        label={t('console:dialog.workspaceSlugLabel')}
+        placeholder={t('console:dialog.workspaceSlugExample')}
+        value={value}
+        error={error}
+        onChange={onChange}
+      />
     )
   }
 )
@@ -1963,18 +1574,12 @@ const Node_audit_shell__shell_create_ws_submit = memo(
   function Node_audit_shell__shell_create_ws_submit() {
     const t = useT(i18n)
     return (
-      <div
-        data-node="audit-shell__shell-create-ws-submit"
-        data-part="console-action-btn"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_action_btn
-          label={t('console:workspace.createBtn')}
-          variant={'primary'}
-          type={'submit'}
-          testId={'create-workspace-submit-btn'}
-        />
-      </div>
+      <Part_console_action_btn
+        label={t('console:workspace.createBtn')}
+        variant={'primary'}
+        type={'submit'}
+        testId={'create-workspace-submit-btn'}
+      />
     )
   }
 )
@@ -2012,18 +1617,12 @@ const Node_audit_shell__shell_create_ws_form = memo(
       [store_forms]
     )
     return (
-      <div
-        data-node="audit-shell__shell-create-ws-form"
-        data-part="console-form-box"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
-          <Node_audit_shell__shell_create_ws_name />
-          <Node_audit_shell__shell_create_ws_adv_btn />
-          <Node_audit_shell__shell_create_ws_slug />
-          <Node_audit_shell__shell_create_ws_submit />
-        </Part_console_form_box>
-      </div>
+      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+        <Node_audit_shell__shell_create_ws_name />
+        <Node_audit_shell__shell_create_ws_adv_btn />
+        <Node_audit_shell__shell_create_ws_slug />
+        <Node_audit_shell__shell_create_ws_submit />
+      </Part_console_form_box>
     )
   }
 )
@@ -2058,22 +1657,15 @@ const Node_audit_shell__shell_create_ws_dialog = memo(
       },
       [store_forms]
     )
-    devRecord('audit-shell__shell-create-ws-dialog', { open: open })
     return (
-      <div
-        data-node="audit-shell__shell-create-ws-dialog"
-        data-part="shadcn:tianshu-dialog"
-        style={{ display: 'contents' }}
+      <Part_shadcn_tianshu_dialog
+        title={t('console:workspace.createBtn')}
+        description={t('console:dialog.createWorkspaceDesc')}
+        open={open}
+        onClose={onClose}
       >
-        <Part_shadcn_tianshu_dialog
-          title={t('console:workspace.createBtn')}
-          description={t('console:dialog.createWorkspaceDesc')}
-          open={open}
-          onClose={onClose}
-        >
-          <Node_audit_shell__shell_create_ws_form />
-        </Part_shadcn_tianshu_dialog>
-      </div>
+        <Node_audit_shell__shell_create_ws_form />
+      </Part_shadcn_tianshu_dialog>
     )
   }
 )
@@ -2092,18 +1684,12 @@ const Node_audit_shell__shell_create_ws_dialog_wrap = memo(
     const cond_0 = useSelect(store_ui, sel_ui_createWsOpen)
     if (!cond_0) return null
     return (
-      <div
-        data-node="audit-shell__shell-create-ws-dialog-wrap"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
+      <Part_shadcn_stack
+        attrs={ATTRS_audit_shell__shell_create_ws_dialog_wrap}
+        style={STYLE_audit_shell__shell_create_ws_dialog_wrap}
       >
-        <Part_shadcn_stack
-          attrs={ATTRS_audit_shell__shell_create_ws_dialog_wrap}
-          style={STYLE_audit_shell__shell_create_ws_dialog_wrap}
-        >
-          <Node_audit_shell__shell_create_ws_dialog />
-        </Part_shadcn_stack>
-      </div>
+        <Node_audit_shell__shell_create_ws_dialog />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -2129,27 +1715,17 @@ const Node_audit_shell__shell_create_tenant_dialog__create_tenant_name = memo(
       },
       [store_forms]
     )
-    devRecord('audit-shell__shell-create-tenant-dialog__create-tenant-name', {
-      value: value,
-      error: error
-    })
     return (
-      <div
-        data-node="audit-shell__shell-create-tenant-dialog__create-tenant-name"
-        data-part="console-auth-field"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_auth_field
-          fieldId={'create-tenant-name-input'}
-          autoFocus={true}
-          required={true}
-          label={t('console:tenant.nameLabel')}
-          placeholder={t('console:tenant.namePlaceholder')}
-          value={value}
-          error={error}
-          onChange={onChange}
-        />
-      </div>
+      <Part_console_auth_field
+        fieldId={'create-tenant-name-input'}
+        autoFocus={true}
+        required={true}
+        label={t('console:tenant.nameLabel')}
+        placeholder={t('console:tenant.namePlaceholder')}
+        value={value}
+        error={error}
+        onChange={onChange}
+      />
     )
   }
 )
@@ -2162,18 +1738,12 @@ const Node_audit_shell__shell_create_tenant_dialog__create_tenant_submit = memo(
   function Node_audit_shell__shell_create_tenant_dialog__create_tenant_submit() {
     const t = useT(i18n)
     return (
-      <div
-        data-node="audit-shell__shell-create-tenant-dialog__create-tenant-submit"
-        data-part="console-action-btn"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_action_btn
-          label={t('console:tenant.createAction')}
-          variant={'primary'}
-          type={'submit'}
-          testId={'create-tenant-submit-btn'}
-        />
-      </div>
+      <Part_console_action_btn
+        label={t('console:tenant.createAction')}
+        variant={'primary'}
+        type={'submit'}
+        testId={'create-tenant-submit-btn'}
+      />
     )
   }
 )
@@ -2212,16 +1782,10 @@ const Node_audit_shell__shell_create_tenant_dialog__create_tenant_form = memo(
       [store_forms]
     )
     return (
-      <div
-        data-node="audit-shell__shell-create-tenant-dialog__create-tenant-form"
-        data-part="console-form-box"
-        style={{ display: 'contents' }}
-      >
-        <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
-          <Node_audit_shell__shell_create_tenant_dialog__create_tenant_name />
-          <Node_audit_shell__shell_create_tenant_dialog__create_tenant_submit />
-        </Part_console_form_box>
-      </div>
+      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+        <Node_audit_shell__shell_create_tenant_dialog__create_tenant_name />
+        <Node_audit_shell__shell_create_tenant_dialog__create_tenant_submit />
+      </Part_console_form_box>
     )
   }
 )
@@ -2259,22 +1823,15 @@ const Node_audit_shell__shell_create_tenant_dialog__create_tenant_modal = memo(
       },
       [store_forms]
     )
-    devRecord('audit-shell__shell-create-tenant-dialog__create-tenant-modal', { open: open })
     return (
-      <div
-        data-node="audit-shell__shell-create-tenant-dialog__create-tenant-modal"
-        data-part="shadcn:tianshu-dialog"
-        style={{ display: 'contents' }}
+      <Part_shadcn_tianshu_dialog
+        title={t('console:tenant.createAction')}
+        description={t('console:tenant.createDialogDesc')}
+        open={open}
+        onClose={onClose}
       >
-        <Part_shadcn_tianshu_dialog
-          title={t('console:tenant.createAction')}
-          description={t('console:tenant.createDialogDesc')}
-          open={open}
-          onClose={onClose}
-        >
-          <Node_audit_shell__shell_create_tenant_dialog__create_tenant_form />
-        </Part_shadcn_tianshu_dialog>
-      </div>
+        <Node_audit_shell__shell_create_tenant_dialog__create_tenant_form />
+      </Part_shadcn_tianshu_dialog>
     )
   }
 )
@@ -2293,18 +1850,12 @@ const Node_audit_shell__shell_create_tenant_dialog = memo(
     const cond_0 = useSelect(store_ui, sel_ui_createTenantOpen)
     if (!cond_0) return null
     return (
-      <div
-        data-node="audit-shell__shell-create-tenant-dialog"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
+      <Part_shadcn_stack
+        attrs={ATTRS_audit_shell__shell_create_tenant_dialog}
+        style={STYLE_audit_shell__shell_create_tenant_dialog}
       >
-        <Part_shadcn_stack
-          attrs={ATTRS_audit_shell__shell_create_tenant_dialog}
-          style={STYLE_audit_shell__shell_create_tenant_dialog}
-        >
-          <Node_audit_shell__shell_create_tenant_dialog__create_tenant_modal />
-        </Part_shadcn_stack>
-      </div>
+        <Node_audit_shell__shell_create_tenant_dialog__create_tenant_modal />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -2325,22 +1876,20 @@ const Node_audit_shell = memo(function Node_audit_shell() {
     }
   }, [])
   return (
-    <div data-node="audit-shell" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack
-        gap={'0'}
-        attrs={attrs}
-        className={'ts-app console-shell-root'}
-        onPointerMove={onPointerMove}
-      >
-        <Node_audit_shell__shell_ambient_backdrop />
-        <Node_audit_shell__shell_rail_wrap />
-        <Node_audit_shell__shell_body />
-        <Node_audit_shell__shell_toast_wrap />
-        <Node_audit_shell__shell_palette_wrap />
-        <Node_audit_shell__shell_create_ws_dialog_wrap />
-        <Node_audit_shell__shell_create_tenant_dialog />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack
+      gap={'0'}
+      attrs={attrs}
+      className={'ts-app console-shell-root'}
+      onPointerMove={onPointerMove}
+    >
+      <Node_audit_shell__shell_ambient_backdrop />
+      <Node_audit_shell__shell_rail_wrap />
+      <Node_audit_shell__shell_body />
+      <Node_audit_shell__shell_toast_wrap />
+      <Node_audit_shell__shell_palette_wrap />
+      <Node_audit_shell__shell_create_ws_dialog_wrap />
+      <Node_audit_shell__shell_create_tenant_dialog />
+    </Part_shadcn_stack>
   )
 })
 

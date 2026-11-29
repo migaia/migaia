@@ -1193,6 +1193,55 @@ export class ProjectBytes {
     return GovernanceScope.org
   }
 
+  /** Enforces scope-appropriate RBAC before any governance write (`upsert`, `ship`, `delete`). */
+  async #authorizeGovWrite(
+    context: IByteContext,
+    tenant: string,
+    scope: GovernanceScope,
+    workspace: string | undefined,
+    project: string | undefined
+  ): Promise<void> {
+    if (scope === 'org') {
+      /** Org-scoped governance mutations require tenant admin role. */
+      const allowed = await this.#options.gate.check(
+        this.#options.store.kv,
+        context.principal,
+        { kind: 'tenant', role: 'admin' },
+        { level: 'tenant', tenant, command: 'governanceWrite' },
+        {}
+      )
+      if (!allowed.ok) throw new CatalogFailure(allowed.code)
+      return
+    }
+    /** Trimmed workspace id required for workspace and project scopes. */
+    const ws = workspace?.trim() ?? ''
+    if (ws.length === 0) throw inputIssue('workspace', `workspace is required for ${scope} scope`)
+    if (scope === 'workspace') {
+      /** Workspace-scoped governance mutations require workspace write access. */
+      const allowed = await this.#options.gate.check(
+        this.#options.store.kv,
+        context.principal,
+        { kind: 'workspace', access: 'write' },
+        { level: 'workspace', tenant, workspace: ws, command: 'governanceWrite' },
+        {}
+      )
+      if (!allowed.ok) throw new CatalogFailure(allowed.code)
+      return
+    }
+    /** Trimmed project id required for project scope. */
+    const proj = project?.trim() ?? ''
+    if (proj.length === 0) throw inputIssue('project', 'project is required for project scope')
+    /** Project-scoped governance mutations require project write access. */
+    const allowed = await this.#options.gate.check(
+      this.#options.store.kv,
+      context.principal,
+      { kind: 'project', access: 'write' },
+      { level: 'workspace', tenant, workspace: ws, command: 'governanceWrite' },
+      { project: proj }
+    )
+    if (!allowed.ok) throw new CatalogFailure(allowed.code)
+  }
+
   /** `POST /t/:t/cmd/governance.list`: lists persisted three-tier governance assets. */
   async #governanceList(context: IByteContext): Promise<Response> {
     await readJsonObject(context.request, true)
@@ -1210,6 +1259,11 @@ export class ProjectBytes {
     const tenant = context.params.tenant as string
     /** Command input payload. */
     const payload = unwrapCommandPayload(await readJsonObject(context.request))
+    /** Normalized target governance scope and qualifiers. */
+    const scope = this.#parseGovScope(payload.scope)
+    const workspace = typeof payload.workspace === 'string' ? payload.workspace : undefined
+    const project = typeof payload.project === 'string' ? payload.project : undefined
+    await this.#authorizeGovWrite(context, tenant, scope, workspace, project)
     if (typeof payload.id !== 'string' || payload.id.trim().length === 0) {
       throw inputIssue('id', 'asset id is required')
     }
@@ -1223,9 +1277,9 @@ export class ProjectBytes {
         tenant,
         {
           id: payload.id as string,
-          scope: this.#parseGovScope(payload.scope),
-          ...(typeof payload.workspace === 'string' ? { workspace: payload.workspace } : {}),
-          ...(typeof payload.project === 'string' ? { project: payload.project } : {}),
+          scope,
+          ...(workspace !== undefined ? { workspace } : {}),
+          ...(project !== undefined ? { project } : {}),
           name: typeof payload.name === 'string' ? payload.name : (payload.id as string),
           ...(typeof payload.version === 'string' ? { version: payload.version } : {}),
           source: payload.source as string,
@@ -1245,6 +1299,11 @@ export class ProjectBytes {
     const tenant = context.params.tenant as string
     /** Command input payload. */
     const payload = unwrapCommandPayload(await readJsonObject(context.request))
+    /** Normalized target governance scope and qualifiers. */
+    const scope = this.#parseGovScope(payload.scope)
+    const workspace = typeof payload.workspace === 'string' ? payload.workspace : undefined
+    const project = typeof payload.project === 'string' ? payload.project : undefined
+    await this.#authorizeGovWrite(context, tenant, scope, workspace, project)
     if (typeof payload.id !== 'string' || payload.id.trim().length === 0) {
       throw inputIssue('id', 'asset id is required')
     }
@@ -1266,9 +1325,9 @@ export class ProjectBytes {
         {
           id: payload.id as string,
           kind: payload.kind as string,
-          scope: this.#parseGovScope(payload.scope),
-          ...(typeof payload.workspace === 'string' ? { workspace: payload.workspace } : {}),
-          ...(typeof payload.project === 'string' ? { project: payload.project } : {}),
+          scope,
+          ...(workspace !== undefined ? { workspace } : {}),
+          ...(project !== undefined ? { project } : {}),
           bump,
           channel,
           ...(typeof payload.name === 'string' ? { name: payload.name } : {}),
@@ -1290,6 +1349,11 @@ export class ProjectBytes {
     const tenant = context.params.tenant as string
     /** Command input payload. */
     const payload = unwrapCommandPayload(await readJsonObject(context.request))
+    /** Normalized target governance scope and qualifiers. */
+    const scope = this.#parseGovScope(payload.scope)
+    const workspace = typeof payload.workspace === 'string' ? payload.workspace : undefined
+    const project = typeof payload.project === 'string' ? payload.project : undefined
+    await this.#authorizeGovWrite(context, tenant, scope, workspace, project)
     if (typeof payload.id !== 'string' || payload.id.trim().length === 0) {
       throw inputIssue('id', 'asset id is required')
     }
@@ -1301,9 +1365,9 @@ export class ProjectBytes {
       this.#governance.remove(this.#options.store.kv, tenant, {
         id: payload.id as string,
         kind: payload.kind as string,
-        scope: this.#parseGovScope(payload.scope),
-        ...(typeof payload.workspace === 'string' ? { workspace: payload.workspace } : {}),
-        ...(typeof payload.project === 'string' ? { project: payload.project } : {})
+        scope,
+        ...(workspace !== undefined ? { workspace } : {}),
+        ...(project !== undefined ? { project } : {})
       })
     )
     return ok({ output: result, ...result })

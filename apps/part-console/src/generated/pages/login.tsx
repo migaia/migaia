@@ -22,7 +22,6 @@ import {
   FormScopeContext,
   useStoreInstance
 } from '@migaia/part-plugin-react/runtime'
-import { devRecord } from '@migaia/part-runtime'
 import { memo, useCallback, useMemo, useRef, useEffect } from 'react'
 import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-graphics/parts/vignette'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
@@ -51,29 +50,19 @@ const Node_login__layout_auth_stage__auth_stage_orbital = memo(
   function Node_login__layout_auth_stage__auth_stage_orbital() {
     const pointerX = useSelect(store_ui, sel_ui_pointerX)
     const pointerY = useSelect(store_ui, sel_ui_pointerY)
-    devRecord('login__layout_auth_stage__auth-stage-orbital', {
-      pointerX: pointerX,
-      pointerY: pointerY
-    })
     return (
-      <div
-        data-node="login__layout_auth_stage__auth-stage-orbital"
-        data-part="graphics:orbital-field"
-        style={{ display: 'contents' }}
-      >
-        <Part_graphics_orbital_field
-          starCount={1600}
-          orbitCount={11}
-          speed={0.9}
-          parallax={1.35}
-          focusOffsetX={0}
-          focusOffsetY={0}
-          testId={'auth-orbital-field'}
-          pointerX={pointerX}
-          pointerY={pointerY}
-          className={'auth-layer-fill'}
-        />
-      </div>
+      <Part_graphics_orbital_field
+        starCount={1600}
+        orbitCount={11}
+        speed={0.9}
+        parallax={1.35}
+        focusOffsetX={0}
+        focusOffsetY={0}
+        testId={'auth-orbital-field'}
+        pointerX={pointerX}
+        pointerY={pointerY}
+        className={'auth-layer-fill'}
+      />
     )
   }
 )
@@ -82,19 +71,13 @@ const Node_login__layout_auth_stage__auth_stage_orbital = memo(
 const Node_login__layout_auth_stage__auth_stage_vignette = memo(
   function Node_login__layout_auth_stage__auth_stage_vignette() {
     return (
-      <div
-        data-node="login__layout_auth_stage__auth-stage-vignette"
-        data-part="graphics:vignette"
-        style={{ display: 'contents' }}
-      >
-        <Part_graphics_vignette
-          strength={0.42}
-          radius={0.84}
-          height={1080}
-          testId={'auth-vignette'}
-          className={'auth-layer-fill'}
-        />
-      </div>
+      <Part_graphics_vignette
+        strength={0.42}
+        radius={0.84}
+        height={1080}
+        testId={'auth-vignette'}
+        className={'auth-layer-fill'}
+      />
     )
   }
 )
@@ -107,20 +90,14 @@ const ATTRS_login__layout_auth_stage__auth_stage_backdrop = {
 const Node_login__layout_auth_stage__auth_stage_backdrop = memo(
   function Node_login__layout_auth_stage__auth_stage_backdrop() {
     return (
-      <div
-        data-node="login__layout_auth_stage__auth-stage-backdrop"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
+      <Part_shadcn_stack
+        gap={'0'}
+        attrs={ATTRS_login__layout_auth_stage__auth_stage_backdrop}
+        className={'auth-backdrop'}
       >
-        <Part_shadcn_stack
-          gap={'0'}
-          attrs={ATTRS_login__layout_auth_stage__auth_stage_backdrop}
-          className={'auth-backdrop'}
-        >
-          <Node_login__layout_auth_stage__auth_stage_orbital />
-          <Node_login__layout_auth_stage__auth_stage_vignette />
-        </Part_shadcn_stack>
-      </div>
+        <Node_login__layout_auth_stage__auth_stage_orbital />
+        <Node_login__layout_auth_stage__auth_stage_vignette />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -129,16 +106,10 @@ const Node_login__layout_auth_stage__auth_stage_backdrop = memo(
 const Node_login_head = memo(function Node_login_head() {
   const t = useT(i18n)
   return (
-    <div
-      data-node="login-head"
-      data-part="shadcn:tianshu-page-head"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_tianshu_page_head
-        title={t('console:auth.loginTitle')}
-        subtitle={t('console:auth.loginSubtitle')}
-      />
-    </div>
+    <Part_shadcn_tianshu_page_head
+      title={t('console:auth.loginTitle')}
+      subtitle={t('console:auth.loginSubtitle')}
+    />
   )
 })
 
@@ -146,15 +117,8 @@ const Node_login_head = memo(function Node_login_head() {
 const Node_login_alert = memo(function Node_login_alert() {
   const t = useT(i18n)
   const message = (useDerive_shell_view() as any)?.['errorMessage']
-  devRecord('login-alert', { message: message })
   return (
-    <div data-node="login-alert" data-part="shadcn:tianshu-alert" style={{ display: 'contents' }}>
-      <Part_shadcn_tianshu_alert
-        lead={t('console:auth.alertLead')}
-        tone={'err'}
-        message={message}
-      />
-    </div>
+    <Part_shadcn_tianshu_alert lead={t('console:auth.alertLead')} tone={'err'} message={message} />
   )
 })
 
@@ -167,11 +131,9 @@ const Node_login_alert_wrap = memo(function Node_login_alert_wrap() {
   const cond_0 = (useDerive_shell_view() as any)?.['hasError']
   if (!cond_0) return null
   return (
-    <div data-node="login-alert-wrap" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack attrs={ATTRS_login_alert_wrap}>
-        <Node_login_alert />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack attrs={ATTRS_login_alert_wrap}>
+      <Node_login_alert />
+    </Part_shadcn_stack>
   )
 })
 
@@ -188,24 +150,21 @@ const Node_login_email = memo(function Node_login_email() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('login-email', { value: value, error: error })
   return (
-    <div data-node="login-email" data-part="console-auth-field" style={{ display: 'contents' }}>
-      <Part_console_auth_field
-        fieldId={'login-email'}
-        type={'email'}
-        tabIndex={0}
-        autoComplete={'email'}
-        required={true}
-        autoFocus={true}
-        label={t('console:auth.emailLabel')}
-        placeholder={t('console:auth.emailPlaceholder')}
-        value={value}
-        error={error}
-        className={'auth-veil-field'}
-        onChange={onChange}
-      />
-    </div>
+    <Part_console_auth_field
+      fieldId={'login-email'}
+      type={'email'}
+      tabIndex={0}
+      autoComplete={'email'}
+      required={true}
+      autoFocus={true}
+      label={t('console:auth.emailLabel')}
+      placeholder={t('console:auth.emailPlaceholder')}
+      value={value}
+      error={error}
+      className={'auth-veil-field'}
+      onChange={onChange}
+    />
   )
 })
 
@@ -222,23 +181,20 @@ const Node_login_password = memo(function Node_login_password() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('login-password', { value: value, error: error })
   return (
-    <div data-node="login-password" data-part="console-auth-field" style={{ display: 'contents' }}>
-      <Part_console_auth_field
-        fieldId={'login-password'}
-        type={'password'}
-        tabIndex={0}
-        autoComplete={'current-password'}
-        required={true}
-        label={t('console:auth.passwordLabel')}
-        placeholder={t('console:auth.passwordPlaceholder')}
-        value={value}
-        error={error}
-        className={'auth-veil-field'}
-        onChange={onChange}
-      />
-    </div>
+    <Part_console_auth_field
+      fieldId={'login-password'}
+      type={'password'}
+      tabIndex={0}
+      autoComplete={'current-password'}
+      required={true}
+      label={t('console:auth.passwordLabel')}
+      placeholder={t('console:auth.passwordPlaceholder')}
+      value={value}
+      error={error}
+      className={'auth-veil-field'}
+      onChange={onChange}
+    />
   )
 })
 
@@ -247,25 +203,18 @@ const Node_login_submit_btn = memo(function Node_login_submit_btn() {
   const t = useT(i18n)
   const disabled = useSelect(store_session, sel_session_authSubmitting)
   const ariaBusy = useSelect(store_session, sel_session_authSubmitting)
-  devRecord('login-submit-btn', { disabled: disabled, ariaBusy: ariaBusy })
   return (
-    <div
-      data-node="login-submit-btn"
-      data-part="console-action-btn"
-      style={{ display: 'contents' }}
-    >
-      <Part_console_action_btn
-        label={t('console:auth.loginBtn')}
-        ariaLabel={t('console:auth.loginBtn')}
-        variant={'primary'}
-        type={'submit'}
-        tabIndex={0}
-        testId={'login-submit'}
-        disabled={disabled}
-        ariaBusy={ariaBusy}
-        className={'auth-veil-submit'}
-      />
-    </div>
+    <Part_console_action_btn
+      label={t('console:auth.loginBtn')}
+      ariaLabel={t('console:auth.loginBtn')}
+      variant={'primary'}
+      type={'submit'}
+      tabIndex={0}
+      testId={'login-submit'}
+      disabled={disabled}
+      ariaBusy={ariaBusy}
+      className={'auth-veil-submit'}
+    />
   )
 })
 
@@ -275,9 +224,7 @@ const Node_goto_signup = memo(function Node_goto_signup() {
   const attr_aria_label = t('console:auth.createAccountBtn')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   return (
-    <div data-node="goto-signup" data-part="router:link" style={{ display: 'contents' }}>
-      <Part_router_link to={'/signup'} label={t('console:auth.createAccountBtn')} attrs={attrs} />
-    </div>
+    <Part_router_link to={'/signup'} label={t('console:auth.createAccountBtn')} attrs={attrs} />
   )
 })
 
@@ -287,21 +234,17 @@ const Node_goto_forgot = memo(function Node_goto_forgot() {
   const attr_aria_label = t('console:auth.forgotLink')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   return (
-    <div data-node="goto-forgot" data-part="router:link" style={{ display: 'contents' }}>
-      <Part_router_link to={'/forgot-reset'} label={t('console:auth.forgotLink')} attrs={attrs} />
-    </div>
+    <Part_router_link to={'/forgot-reset'} label={t('console:auth.forgotLink')} attrs={attrs} />
   )
 })
 
 /** Node "login-links" · part shadcn:stack · pages/login.json */
 const Node_login_links = memo(function Node_login_links() {
   return (
-    <div data-node="login-links" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack className={'auth-veil-links auth-veil-links-spread ts-auth-links'}>
-        <Node_goto_signup />
-        <Node_goto_forgot />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack className={'auth-veil-links auth-veil-links-spread ts-auth-links'}>
+      <Node_goto_signup />
+      <Node_goto_forgot />
+    </Part_shadcn_stack>
   )
 })
 
@@ -345,16 +288,14 @@ const Node_login_form = memo(function Node_login_form() {
     [store_forms]
   )
   return (
-    <div data-node="login-form" data-part="console-form-box" style={{ display: 'contents' }}>
-      <FormScopeContext.Provider value={formScopeRef_login_form}>
-        <Part_console_form_box attrs={attrs} className={'auth-veil-form'} onSubmit={onSubmit}>
-          <Node_login_email />
-          <Node_login_password />
-          <Node_login_submit_btn />
-          <Node_login_links />
-        </Part_console_form_box>
-      </FormScopeContext.Provider>
-    </div>
+    <FormScopeContext.Provider value={formScopeRef_login_form}>
+      <Part_console_form_box attrs={attrs} className={'auth-veil-form'} onSubmit={onSubmit}>
+        <Node_login_email />
+        <Node_login_password />
+        <Node_login_submit_btn />
+        <Node_login_links />
+      </Part_console_form_box>
+    </FormScopeContext.Provider>
   )
 })
 
@@ -367,13 +308,11 @@ const Node_login_card = memo(function Node_login_card() {
     [attr_aria_label]
   )
   return (
-    <div data-node="login-card" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'4'} attrs={attrs} className={'auth-veil'}>
-        <Node_login_head />
-        <Node_login_alert_wrap />
-        <Node_login_form />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'4'} attrs={attrs} className={'auth-veil'}>
+      <Node_login_head />
+      <Node_login_alert_wrap />
+      <Node_login_form />
+    </Part_shadcn_stack>
   )
 })
 
@@ -395,23 +334,17 @@ const Node_login__layout_auth_stage__auth_stage_root = memo(
       }
     }, [])
     return (
-      <div
-        data-node="login__layout_auth_stage__auth-stage-root"
-        data-part="shadcn:stack"
-        style={{ display: 'contents' }}
+      <Part_shadcn_stack
+        align={'center'}
+        justify={'center'}
+        gap={'0'}
+        attrs={attrs}
+        className={'auth-stage'}
+        onPointerMove={onPointerMove}
       >
-        <Part_shadcn_stack
-          align={'center'}
-          justify={'center'}
-          gap={'0'}
-          attrs={attrs}
-          className={'auth-stage'}
-          onPointerMove={onPointerMove}
-        >
-          <Node_login__layout_auth_stage__auth_stage_backdrop />
-          <Node_login_card />
-        </Part_shadcn_stack>
-      </div>
+        <Node_login__layout_auth_stage__auth_stage_backdrop />
+        <Node_login_card />
+      </Part_shadcn_stack>
     )
   }
 )

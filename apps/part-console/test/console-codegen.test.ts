@@ -125,6 +125,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       'data',
       'dev-gallery',
       'forgot-reset',
+      'governance',
       'history',
       'invite-accept',
       'login',
@@ -133,6 +134,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       'not-found',
       'presets',
       'profile-outbox',
+      'select-tenant',
       'signup',
       'tenant-audit',
       'tenant-settings',
@@ -279,6 +281,7 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       newProjectPreset: 'nova-zinc',
       projectIdError: ''
     }
+    const uiState: Record<string, unknown> = {}
     const mutations: {
       readonly path: string
       readonly payload: Readonly<Record<string, unknown>>
@@ -295,6 +298,14 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
           update: (fn) => Object.assign(sessionState, fn(sessionState)),
           setField: (k, v) => {
             sessionState[k] = v
+          }
+        },
+        ui: {
+          get: () => uiState as never,
+          set: (next) => Object.assign(uiState, next),
+          update: (fn) => Object.assign(uiState, fn(uiState as never)),
+          setField: (k, v) => {
+            uiState[k as string] = v
           }
         },
         forms: {
