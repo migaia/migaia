@@ -41,6 +41,118 @@ const DEFAULT_DARK_TOKENS: Readonly<Record<string, string>> = {
   '--accent-ink': 'oklch(0.22 0.03 85)'
 }
 
+/** Default Org security dependency overrides applied to all derived project manifests. */
+const DEFAULT_ORG_OVERRIDES = [
+  {
+    pkg: 'esbuild',
+    range: '^0.25.0',
+    reason: 'org-security-baseline',
+    source: 'org' as const,
+    locked: true
+  }
+] as const
+
+/** Optional scaffold customization accepted by `project.applyScaffold`. */
+export type IProjectScaffoldInput = {
+  readonly presetId?: string
+  readonly projectKind?: 'app' | 'library'
+  readonly themeStrategy?: {
+    readonly mode?: 'global-style' | 'hybrid' | 'style-hooks'
+    readonly entryCss?: 'root.css' | 'main.css'
+    readonly tokenCss?: 'token.css'
+    readonly importTokensInEntry?: boolean
+  }
+  readonly private?: boolean
+  readonly sideEffects?: boolean | readonly string[]
+  readonly repository?: string
+  readonly customScripts?: Readonly<Record<string, string>>
+  readonly projectOverrides?: Readonly<Record<string, string>>
+}
+
+/**
+ * Derives `package.json`, `themes/token.css`, and `themes/<entryCss>` for `ref` using the caller's
+ * scaffold options while preserving locked Org security overrides.
+ */
+export function buildScaffoldTreeChanges(
+  ref: IProjectRef,
+  input: IProjectScaffoldInput
+): readonly ITreeChangeInput[] {
+  /** Effective theme strategy with safe defaults. */
+  const themeStrategy = {
+    mode: input.themeStrategy?.mode ?? ('global-style' as const),
+    entryCss: input.themeStrategy?.entryCss ?? ('root.css' as const),
+    tokenCss: input.themeStrategy?.tokenCss ?? ('token.css' as const),
+    importTokensInEntry: input.themeStrategy?.importTokensInEntry ?? true
+  }
+  /** Converted project-level override rules (`locked: false` so locked Org rules win). */
+  const projectOverrideRules =
+    input.projectOverrides !== undefined
+      ? Object.entries(input.projectOverrides).map(([pkg, range]) => ({
+          pkg,
+          range,
+          reason: 'project-override',
+          source: 'project' as const,
+          locked: false
+        }))
+      : undefined
+  /** Derived `package.json` manifest preserving locked Org overrides. */
+  const pkgResult = deriveProjectPackageManifest({
+    packageName: `@${ref.tenant}/${ref.project}`,
+    version: '0.1.0',
+    projectKind: input.projectKind === 'library' ? 'library' : 'app',
+    presetId: input.presetId ?? 'tianshu-web',
+    themeStrategy,
+    private: input.private ?? input.projectKind !== 'library',
+    sideEffects: input.sideEffects ?? ['*.css'],
+    ...(input.repository && input.repository.trim().length > 0
+      ? { repository: { type: 'git', url: input.repository.trim() } }
+      : {}),
+    customScripts: {
+      sync: 'partom pull',
+      ...input.customScripts
+    },
+    orgOverrides: [...DEFAULT_ORG_OVERRIDES],
+    ...(projectOverrideRules !== undefined ? { projectOverrides: projectOverrideRules } : {})
+  })
+  /** Derived theme stylesheets (`token.css` and `<entryCss>`). */
+  const themeCssEntries = deriveThemeCssEntries({
+    strategy: themeStrategy,
+    tokens: DEFAULT_LIGHT_TOKENS
+  })
+  /** Tree changes emitted for `ProjectTreeStore.putTree`. */
+  const out: ITreeChangeInput[] = [
+    treeFile(
+      'package.json',
+      `${JSON.stringify(
+        {
+          name: pkgResult.name,
+          version: pkgResult.version,
+          private: pkgResult.private,
+          type: pkgResult.type,
+          sideEffects: pkgResult.sideEffects,
+          ...(pkgResult.repository ? { repository: pkgResult.repository } : {}),
+          ...(pkgResult.license ? { license: pkgResult.license } : {}),
+          ...(pkgResult.exports ? { exports: pkgResult.exports } : {}),
+          ...(pkgResult.files ? { files: pkgResult.files } : {}),
+          engines: pkgResult.engines,
+          packageManager: pkgResult.packageManager,
+          scripts: pkgResult.scripts,
+          dependencies: pkgResult.dependencies,
+          devDependencies: pkgResult.devDependencies,
+          ...(pkgResult.peerDependencies ? { peerDependencies: pkgResult.peerDependencies } : {}),
+          overrides: pkgResult.overrides
+        },
+        null,
+        2
+      )}\n`
+    )
+  ]
+  for (const [cssFile, cssContent] of Object.entries(themeCssEntries)) {
+    out.push(treeFile(`themes/${cssFile}`, `${cssContent}\n`))
+  }
+  return out
+}
+
 /**
  * Builds a valid starter Tianshu project tree for `ref` using `title`, `preset`, and inherited
  * governance assets.

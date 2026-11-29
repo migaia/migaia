@@ -329,8 +329,9 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
         } as never
       }
     })
-    expect(mutations).toHaveLength(1)
+    expect(mutations).toHaveLength(2)
     expect(mutations[0]?.path).toBe('/api/t/acme/w/main/cmd/org.createProject')
+    expect(mutations[1]?.path).toBe('/api/t/acme/w/main/p/billing-app/cmd/project.applyScaffold')
     expect(sessionState.statusMessage).toBe('项目已创建')
 
     /** Generated console app written cleanly to `src/generated/`. */

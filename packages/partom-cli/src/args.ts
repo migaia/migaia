@@ -40,7 +40,8 @@ const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--metadata',
   '--format',
   '--user',
-  '--email'
+  '--email',
+  '--code'
 ])
 
 /** Parses argv into positional arguments and flags. */

@@ -91,6 +91,8 @@ const IdentityKey = {
     `id/account-audit/${seg(user)}/${at}/${seqText(seq)}`,
   accountAuditPrefix: (user: string): string => `id/account-audit/${seg(user)}/`,
   accountAuditSeq: (user: string): string => `id/account-audit-seq/${seg(user)}`,
+  /** One-time CLI link authorization code record (`id/link-code/<sha256>`). */
+  linkCode: (hash: string): string => `id/link-code/${hash}`,
   /** Dev-mode read-only Demo tenant registry (`{ tenantId, workspaces }`). */
   demoTenant: 'id/demo-tenant'
 } as const
@@ -315,7 +317,9 @@ export const CatalogText = {
   projectDirRequired: 'part.project.json not found in current or parent directories',
   buildFailed: 'isolated project build failed',
   envNoPreviousBuild: 'environment has no previous build to roll back to',
-  copyFailed: 'project copy failed and rolled back cleanly'
+  copyFailed: 'project copy failed and rolled back cleanly',
+  linkCodeExpired: 'the link authorization code is invalid or expired',
+  linkCodeConsumed: 'the link authorization code has already been used'
 } as const
 
 /** Fixed messages of the command engine and exits; never carry request values. */

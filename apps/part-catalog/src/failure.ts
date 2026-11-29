@@ -68,7 +68,9 @@ const STATUS: Readonly<Record<IPartCatalogErrorCode, number>> = {
   PROJECT_DIR_REQUIRED: 400,
   BUILD_FAILED: 422,
   ENV_NO_PREVIOUS_BUILD: 409,
-  COPY_FAILED: 500
+  COPY_FAILED: 500,
+  LINK_CODE_EXPIRED: 410,
+  LINK_CODE_CONSUMED: 409
 }
 
 /** Fixed message of every code; messages never carry request values. */
@@ -133,7 +135,9 @@ const MESSAGE: Readonly<Record<IPartCatalogErrorCode, string>> = {
   PROJECT_DIR_REQUIRED: CatalogText.projectDirRequired,
   BUILD_FAILED: CatalogText.buildFailed,
   ENV_NO_PREVIOUS_BUILD: CatalogText.envNoPreviousBuild,
-  COPY_FAILED: CatalogText.copyFailed
+  COPY_FAILED: CatalogText.copyFailed,
+  LINK_CODE_EXPIRED: CatalogText.linkCodeExpired,
+  LINK_CODE_CONSUMED: CatalogText.linkCodeConsumed
 }
 
 /** Resolved principal recorded in audit entries when a public command resolves its own user. */

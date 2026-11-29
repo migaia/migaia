@@ -58,6 +58,7 @@ export const initialUi = {
   linkLocalDir: '.',
   linkLocalMetaDir: './metadata',
   linkLocalFormat: 'ts',
+  linkCommandText: '',
   govEditorOpen: false,
   govPreviewOpen: false,
   govShipOpen: false,

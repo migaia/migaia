@@ -11,6 +11,7 @@ import { GovernanceScope, GovernanceService } from './governance.ts'
 import { authorOf } from './history-index.ts'
 import { IntegrationsService } from './integrations-service.ts'
 import { LibraryService } from './libraries.ts'
+import { LinkCodeService } from './link-code.ts'
 import { MaterialCenterService } from './material-center.ts'
 import {
   PresetService,
@@ -19,7 +20,8 @@ import {
 } from './presets/index.ts'
 import { factOf, prefixOf, type IProjectRef } from './project-core.ts'
 import { ProjectMapService } from './project-map.ts'
-import { ProjectTreeStore, type ITreeChangeInput } from './project-tree/index.ts'
+import { buildScaffoldTreeChanges, type IProjectScaffoldInput } from './project-starter.ts'
+import { ProjectTreeStore, sha256Bytes, type ITreeChangeInput } from './project-tree/index.ts'
 import type { IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
@@ -386,6 +388,8 @@ export class ProjectBytes {
   readonly #materialCenter = new MaterialCenterService()
   /** Persisted three-tier governance asset service. */
   readonly #governance = new GovernanceService()
+  /** Short-lived single-use CLI link authorization code service. */
+  readonly #linkCodes = new LinkCodeService()
 
   /** Binds the collaborators. */
   constructor(options: IProjectBytesOptions) {
@@ -428,7 +432,11 @@ export class ProjectBytes {
       governanceListCmd: (c) => this.#governanceList(c),
       governanceUpsertCmd: (c) => this.#governanceUpsert(c),
       governanceShipCmd: (c) => this.#governanceShip(c),
-      governanceDeleteCmd: (c) => this.#governanceDelete(c)
+      governanceDeleteCmd: (c) => this.#governanceDelete(c),
+      governanceSyncCmd: (c) => this.#governanceSync(c),
+      projectApplyScaffoldCmd: (c) => this.#projectApplyScaffold(c),
+      linkMintCodeCmd: (c) => this.#linkMintCode(c),
+      linkRedeem: (c) => this.#linkRedeem(c)
     }
   }
 
@@ -1371,5 +1379,179 @@ export class ProjectBytes {
       })
     )
     return ok({ output: result, ...result })
+  }
+
+  /**
+   * `POST /t/:t/w/:w/p/:p/cmd/governance.sync`: computes upstream governance diff against the
+   * current project tree and optionally commits added/updated files when `apply === true`.
+   */
+  async #governanceSync(context: IByteContext): Promise<Response> {
+    this.#admitWrite(context)
+    /** Target project reference and KV prefix. */
+    const ref = refOf(context)
+    const prefix = prefixOf(ref)
+    await this.#assertProjectActive(this.#options.store.kv, prefix)
+    /** Unwrapped command payload (`{ apply?: boolean }`). */
+    const payload = unwrapCommandPayload(await readJsonObject(context.request, true))
+    const apply = payload.apply === true
+    /** UTF-8 encoder for asset source comparison and tree writes. */
+    const encoder = new TextEncoder()
+    /** Run read + optional commit inside the project scope queue for consistency. */
+    const summary = await this.#options.queue.run([prefix], async () => {
+      const head = await this.#tree.readHead(this.#options.store.kv, prefix)
+      const resolved = await this.#governance.resolveProjectFiles(
+        this.#options.store.kv,
+        ref.tenant,
+        ref.workspace,
+        ref.project
+      )
+      const added: string[] = []
+      const updated: string[] = []
+      const upToDate: string[] = []
+      const changes: ITreeChangeInput[] = []
+      for (const item of resolved) {
+        const bytes = encoder.encode(`${item.asset.source.trimEnd()}\n`)
+        const nextHash = sha256Bytes(bytes)
+        const existing = head.files[item.path]
+        if (existing === undefined) {
+          added.push(item.path)
+          changes.push({ path: item.path, bytes })
+        } else if (existing.hash !== nextHash) {
+          updated.push(item.path)
+          changes.push({ path: item.path, bytes })
+        } else {
+          upToDate.push(item.path)
+        }
+      }
+      if (!apply || changes.length === 0) {
+        return { applied: false, rev: head.rev, added, updated, upToDate }
+      }
+      const pushed = await this.#options.store.transaction((tx) =>
+        this.#tree.putTree(tx, prefix, {
+          base: head.rev,
+          changes,
+          actor: context.principal.actor,
+          now: context.now(),
+          reason: 'governance.sync'
+        })
+      )
+      return { applied: true, rev: pushed.rev, added, updated, upToDate }
+    })
+    return ok({ output: summary, ...summary })
+  }
+
+  /**
+   * `POST /t/:t/w/:w/p/:p/cmd/project.applyScaffold`: derives and commits customized
+   * `package.json`, `themes/token.css`, and `themes/<entryCss>` preserving Org locked overrides.
+   */
+  async #projectApplyScaffold(context: IByteContext): Promise<Response> {
+    this.#admitWrite(context)
+    /** Target project reference and KV prefix. */
+    const ref = refOf(context)
+    const prefix = prefixOf(ref)
+    await this.#assertProjectActive(this.#options.store.kv, prefix)
+    /** Unwrapped scaffold options payload. */
+    const payload = unwrapCommandPayload(await readJsonObject(context.request, true))
+    const rawTheme =
+      payload.themeStrategy !== null && typeof payload.themeStrategy === 'object'
+        ? (payload.themeStrategy as Record<string, unknown>)
+        : undefined
+    const scaffoldInput: IProjectScaffoldInput = {
+      ...(typeof payload.presetId === 'string' ? { presetId: payload.presetId } : {}),
+      ...(payload.projectKind === 'library' || payload.projectKind === 'app'
+        ? { projectKind: payload.projectKind }
+        : {}),
+      ...(rawTheme !== undefined
+        ? {
+            themeStrategy: {
+              ...(rawTheme.mode === 'global-style' ||
+              rawTheme.mode === 'hybrid' ||
+              rawTheme.mode === 'style-hooks'
+                ? { mode: rawTheme.mode }
+                : {}),
+              ...(rawTheme.entryCss === 'root.css' || rawTheme.entryCss === 'main.css'
+                ? { entryCss: rawTheme.entryCss }
+                : {}),
+              ...(rawTheme.tokenCss === 'token.css' ? { tokenCss: 'token.css' as const } : {}),
+              ...(typeof rawTheme.importTokensInEntry === 'boolean'
+                ? { importTokensInEntry: rawTheme.importTokensInEntry }
+                : {})
+            }
+          }
+        : {}),
+      ...(typeof payload.private === 'boolean' ? { private: payload.private } : {}),
+      ...(typeof payload.sideEffects === 'boolean' || Array.isArray(payload.sideEffects)
+        ? { sideEffects: payload.sideEffects as boolean | readonly string[] }
+        : {}),
+      ...(typeof payload.repository === 'string' ? { repository: payload.repository } : {}),
+      ...(payload.customScripts !== null && typeof payload.customScripts === 'object'
+        ? { customScripts: payload.customScripts as Readonly<Record<string, string>> }
+        : {}),
+      ...(payload.projectOverrides !== null && typeof payload.projectOverrides === 'object'
+        ? { projectOverrides: payload.projectOverrides as Readonly<Record<string, string>> }
+        : {})
+    }
+    /** Derived scaffold files (`package.json`, `themes/token.css`, `themes/<entryCss>`). */
+    let changes: ReturnType<typeof buildScaffoldTreeChanges>
+    try {
+      changes = buildScaffoldTreeChanges(ref, scaffoldInput)
+    } catch (error) {
+      /** Structured error code emitted by host preset derivation when a locked Org rule is violated. */
+      const hostCode =
+        error !== null && typeof error === 'object' && 'code' in error
+          ? (error as { code?: unknown }).code
+          : undefined
+      if (hostCode === 'PRESET_OVERRIDE_LOCKED') {
+        throw new CatalogFailure(Code.ruleLocked, { cause: error })
+      }
+      throw error
+    }
+    const files = changes.map((c) => c.path)
+    /** Commit into project tree under scope queue. */
+    const pushed = await this.#options.queue.run([prefix], async () => {
+      const head = await this.#tree.readHead(this.#options.store.kv, prefix)
+      return this.#options.store.transaction((tx) =>
+        this.#tree.putTree(tx, prefix, {
+          base: head.rev,
+          changes,
+          actor: context.principal.actor,
+          now: context.now(),
+          reason: 'project.applyScaffold'
+        })
+      )
+    })
+    return ok({ output: { rev: pushed.rev, files }, rev: pushed.rev, files })
+  }
+
+  /** `POST /t/:t/w/:w/p/:p/cmd/link.mintCode`: mints a 5-minute one-time CLI link code. */
+  async #linkMintCode(context: IByteContext): Promise<Response> {
+    this.#admitWrite(context)
+    /** Target project reference and KV prefix. */
+    const ref = refOf(context)
+    const prefix = prefixOf(ref)
+    await this.#assertProjectActive(this.#options.store.kv, prefix)
+    await readJsonObject(context.request, true)
+    /** Minted one-time code, expiry, and copyable CLI command. */
+    const minted = await this.#linkCodes.mint(
+      this.#options.store.kv,
+      ref,
+      context.principal.actor,
+      this.#options.clock()
+    )
+    return ok({ output: minted, ...minted })
+  }
+
+  /** `POST /link/redeem`: publicly redeems a one-time CLI link code once. */
+  async #linkRedeem(context: IByteContext): Promise<Response> {
+    /** Request body carrying `{ code }`. */
+    const payload = unwrapCommandPayload(await readJsonObject(context.request))
+    if (typeof payload.code !== 'string' || payload.code.trim().length === 0) {
+      throw inputIssue('code', 'link code is required')
+    }
+    /** Redeemed org/workspace/project binding. */
+    const redeemed = await this.#options.store.transaction((tx) =>
+      this.#linkCodes.redeem(tx, payload.code as string, this.#options.clock())
+    )
+    return ok({ output: redeemed, ...redeemed })
   }
 }

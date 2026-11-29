@@ -3,11 +3,12 @@
  * scanner for `@migaia/partom-cli`. Strictly enforces `<workspace>/.partom/config.*`.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { ExitCode, type IArgs } from '../args.ts'
-import { PartCliErrorCode } from '../error-code.ts'
+import { ERROR_SOURCE, PartCliErrorCode } from '../error-code.ts'
 import { createPartCliError } from '../errors.ts'
+import { hashBytesHex } from './index.ts'
 
 /** Supported serialization formats for `<workspace>/.partom/config.<ext>`. */
 export const WorkspaceConfigFormat = {
@@ -74,6 +75,31 @@ export type ILinkedMetadataBinding = {
   readonly kind: string
   readonly directory: string
   readonly files: readonly string[]
+}
+
+/** Sync status of one local metadata file against `.partom-sync/state.json`. */
+export const MetadataSyncState = {
+  synced: 'synced',
+  localModified: 'local-modified',
+  untracked: 'untracked'
+} as const
+export type MetadataSyncState = (typeof MetadataSyncState)[keyof typeof MetadataSyncState]
+
+/** Per-file sync status comparing local metadata content against `.partom-sync/state.json`. */
+export type IMetadataFileSyncStatus = {
+  readonly kind: string
+  readonly path: string
+  readonly status: MetadataSyncState
+  readonly localHash: string
+  readonly syncedHash?: string
+}
+
+/** Coordinates returned when redeeming a one-time `partom link --code` token. */
+export type IRedeemedLinkCode = {
+  readonly org: string
+  readonly workspace: string
+  readonly project: string
+  readonly expiresAt?: string
 }
 
 /** Mapping from metadata subdirectory names to governed Tianshu asset kinds. */
@@ -344,6 +370,173 @@ export function scanLinkedMetadataBindings(
   return results
 }
 
+/**
+ * Resolves the effective metadata scan directory: uses `metadataDir` when it exists on disk,
+ * otherwise falls back to `projectDir` (e.g. `.` when `partom pull` writes kind dirs at root).
+ */
+function resolveEffectiveMetadataDir(
+  workspaceRoot: string,
+  metadataDir: string,
+  projectDir: string
+): string {
+  return existsSync(resolve(workspaceRoot, metadataDir)) ? metadataDir : projectDir
+}
+
+/** Reads `.partom-sync/state.json` from the nearest project/workspace root if present. */
+function loadSyncedFileHashes(
+  workspaceRoot: string,
+  absMeta: string
+): { readonly stateRoot: string; readonly hashes: ReadonlyMap<string, string> } {
+  /** Candidate directories where `.partom-sync/state.json` may live. */
+  const candidates = [absMeta, resolve(workspaceRoot), dirname(absMeta)]
+  for (const root of candidates) {
+    const statePath = join(root, '.partom-sync', 'state.json')
+    if (!existsSync(statePath)) continue
+    try {
+      const parsed = JSON.parse(readFileSync(statePath, 'utf8')) as {
+        readonly files?: Readonly<Record<string, { readonly hash?: string }>>
+      }
+      /** Map of normalized relative file path to synced SHA-256 hex digest. */
+      const hashes = new Map<string, string>()
+      if (parsed.files !== undefined && typeof parsed.files === 'object') {
+        for (const [key, entry] of Object.entries(parsed.files)) {
+          if (typeof entry?.hash === 'string') {
+            hashes.set(key.replace(/\\/g, '/'), entry.hash)
+          }
+        }
+      }
+      return { stateRoot: root, hashes }
+    } catch {
+      return { stateRoot: root, hashes: new Map() }
+    }
+  }
+  return { stateRoot: resolve(workspaceRoot), hashes: new Map() }
+}
+
+/**
+ * Computes per-file sync status (`synced`, `local-modified`, or `untracked`) across all 19 governed
+ * metadata kinds in O(n) by comparing SHA-256 digests against `.partom-sync/state.json`.
+ */
+export function computeMetadataSyncStatuses(
+  workspaceRoot: string,
+  metadataDir: string
+): readonly IMetadataFileSyncStatus[] {
+  /** Resolved absolute metadata root. */
+  const absMeta = resolve(workspaceRoot, metadataDir)
+  /** Scanned local metadata bindings across all 19 governed kinds. */
+  const bindings = scanLinkedMetadataBindings(workspaceRoot, metadataDir)
+  /** Loaded `.partom-sync/state.json` file digest lookup. */
+  const { stateRoot, hashes } = loadSyncedFileHashes(workspaceRoot, absMeta)
+  /** Accumulated per-file sync status entries. */
+  const statuses: IMetadataFileSyncStatus[] = []
+  for (const binding of bindings) {
+    for (const relFromMeta of binding.files) {
+      const absFile = join(absMeta, relFromMeta)
+      const relFromState = relative(stateRoot, absFile).replace(/\\/g, '/')
+      const localHash = hashBytesHex(readFileSync(absFile))
+      const syncedHash = hashes.get(relFromState) ?? hashes.get(relFromMeta)
+      const status: MetadataSyncState =
+        syncedHash === undefined
+          ? MetadataSyncState.untracked
+          : syncedHash === localHash
+            ? MetadataSyncState.synced
+            : MetadataSyncState.localModified
+      statuses.push({
+        kind: binding.kind,
+        path: relFromMeta,
+        status,
+        localHash,
+        ...(syncedHash !== undefined ? { syncedHash } : {})
+      })
+    }
+  }
+  return statuses
+}
+
+/** Creates a coded CLI error preserving a catalog error code when one was returned. */
+function createLinkRedeemError(
+  code: string,
+  message: string
+): Error & {
+  readonly source: string
+  readonly code: string
+} {
+  /** Native Error decorated with `(source, code)`. */
+  const error = new Error(message) as Error & { source: string; code: string }
+  Object.defineProperty(error, 'source', { value: ERROR_SOURCE, enumerable: true })
+  Object.defineProperty(error, 'code', { value: code, enumerable: true })
+  return error
+}
+
+/**
+ * Redeems a one-time link code via `POST <serviceUrl>/link/redeem` and returns the bound `{ org,
+ * workspace, project }` coordinates. Throws a coded error preserving server error codes.
+ */
+export async function redeemLinkCode(
+  serviceUrl: string,
+  code: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<IRedeemedLinkCode> {
+  /** Target redeem endpoint URL. */
+  const endpoint = `${serviceUrl.replace(/\/+$/, '')}/link/redeem`
+  let response: Response
+  try {
+    response = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ code })
+    })
+  } catch (err) {
+    throw createPartCliError(
+      PartCliErrorCode.serviceUnreachable,
+      `Failed to reach ${endpoint}: ${err instanceof Error ? err.message : String(err)}`,
+      err
+    )
+  }
+  /** Parsed response JSON body, if any. */
+  let body: Record<string, unknown> = {}
+  try {
+    const raw = (await response.json()) as unknown
+    if (typeof raw === 'object' && raw !== null) body = raw as Record<string, unknown>
+  } catch {
+    body = {}
+  }
+  if (!response.ok || body.ok === false) {
+    const nestedError =
+      typeof body.error === 'object' && body.error !== null
+        ? (body.error as Record<string, unknown>)
+        : undefined
+    const serverCode =
+      typeof body.code === 'string'
+        ? body.code
+        : typeof nestedError?.code === 'string'
+          ? nestedError.code
+          : PartCliErrorCode.syncRequestFailed
+    const serverMsg =
+      typeof body.message === 'string'
+        ? body.message
+        : typeof nestedError?.message === 'string'
+          ? nestedError.message
+          : `POST /link/redeem failed with HTTP ${response.status}`
+    throw createLinkRedeemError(serverCode, `${serverCode}: ${serverMsg}`)
+  }
+  const org = typeof body.org === 'string' ? body.org : ''
+  const workspace = typeof body.workspace === 'string' ? body.workspace : ''
+  const project = typeof body.project === 'string' ? body.project : ''
+  if (org === '' || workspace === '' || project === '') {
+    throw createPartCliError(
+      PartCliErrorCode.syncRequestFailed,
+      'POST /link/redeem returned incomplete project coordinates'
+    )
+  }
+  return {
+    org,
+    workspace,
+    project,
+    ...(typeof body.expiresAt === 'string' ? { expiresAt: body.expiresAt } : {})
+  }
+}
+
 /** Reads a string flag from parsed CLI args, returning `undefined` when absent or boolean. */
 function stringFlag(args: IArgs, flag: string): string | undefined {
   const raw = args.flags.get(flag)
@@ -351,45 +544,122 @@ function stringFlag(args: IArgs, flag: string): string | undefined {
 }
 
 /**
- * CLI handler for `partom link --org <id> --workspace <id> --project <id> [--dir .] [--metadata
- * ./metadata] [--format ts|json|yaml]`.
+ * CLI handler for `partom link (--code <code> | --org <id> --workspace <id> --project <id>) [--dir
+ * .] [--metadata ./metadata] [--service <url>] [--format ts|json|yaml]`.
  */
-export async function linkCommand(args: IArgs): Promise<number> {
+export async function linkCommand(args: IArgs, fetchImpl: typeof fetch = fetch): Promise<number> {
+  /** Resolved workspace root directory. */
   const workspaceRoot = resolve(stringFlag(args, '--root') ?? process.cwd())
-  const orgId = stringFlag(args, '--org') ?? ''
-  const wsId = stringFlag(args, '--workspace') ?? ''
-  const projectId = stringFlag(args, '--project') ?? ''
+  /** Catalog service base URL. */
+  const catalogUrl =
+    stringFlag(args, '--service') ?? process.env.PARTOM_SERVICE ?? 'http://127.0.0.1:5173'
+  /** Optional one-time link authorization code. */
+  const code = stringFlag(args, '--code')
+  let orgId = stringFlag(args, '--org') ?? ''
+  let wsId = stringFlag(args, '--workspace') ?? ''
+  let projectId = stringFlag(args, '--project') ?? ''
+
+  if (code !== undefined && code.trim() !== '') {
+    const redeemed = await redeemLinkCode(catalogUrl, code.trim(), fetchImpl)
+    if (orgId !== '' && orgId !== redeemed.org) {
+      throw createPartCliError(
+        PartCliErrorCode.usageInvalid,
+        `--org "${orgId}" does not match redeemed link code org "${redeemed.org}"`
+      )
+    }
+    if (wsId !== '' && wsId !== redeemed.workspace) {
+      throw createPartCliError(
+        PartCliErrorCode.usageInvalid,
+        `--workspace "${wsId}" does not match redeemed link code workspace "${redeemed.workspace}"`
+      )
+    }
+    if (projectId !== '' && projectId !== redeemed.project) {
+      throw createPartCliError(
+        PartCliErrorCode.usageInvalid,
+        `--project "${projectId}" does not match redeemed link code project "${redeemed.project}"`
+      )
+    }
+    orgId = redeemed.org
+    wsId = redeemed.workspace
+    projectId = redeemed.project
+  }
+
   if (orgId === '' || wsId === '' || projectId === '') {
     throw createPartCliError(
       PartCliErrorCode.usageInvalid,
-      'Usage: partom link --org <orgId> --workspace <workspaceId> --project <projectId> [--dir <dir>] [--metadata <dir>] [--service <url>] [--format ts|json|yaml]'
+      'Usage: partom link (--code <code> | --org <orgId> --workspace <workspaceId> --project <projectId>) [--dir <dir>] [--metadata <dir>] [--service <url>] [--format ts|json|yaml]'
     )
   }
   const rawFmt = stringFlag(args, '--format')
   const format: WorkspaceConfigFormat = rawFmt === 'json' || rawFmt === 'yaml' ? rawFmt : 'ts'
   const projectDir = stringFlag(args, '--dir') ?? '.'
   const metadataDir = stringFlag(args, '--metadata') ?? join(projectDir, 'metadata')
-  const catalogUrl = stringFlag(args, '--service') ?? 'http://127.0.0.1:5173'
   const userId = stringFlag(args, '--user') ?? 'local'
   const email = stringFlag(args, '--email')
 
   const linked = await linkWorkspaceProject(workspaceRoot, {
     org: { id: orgId, catalogUrl },
     workspace: { id: wsId },
-    user: { id: userId, ...(email !== undefined ? { email } : {}) },
+    user: {
+      id: userId,
+      credentialRef: 'env:PARTOM_TOKEN',
+      ...(email !== undefined ? { email } : {})
+    },
     projectId,
     projectDir,
     metadataDir,
     format
   })
-  const bindings = scanLinkedMetadataBindings(workspaceRoot, metadataDir)
+  const effectiveMetadataDir = resolveEffectiveMetadataDir(workspaceRoot, metadataDir, projectDir)
+  const bindings = scanLinkedMetadataBindings(workspaceRoot, effectiveMetadataDir)
+  const syncStatuses = computeMetadataSyncStatuses(workspaceRoot, effectiveMetadataDir)
   console.log(
     JSON.stringify({
       ok: true,
       configPath: linked.configPath,
+      org: orgId,
+      workspace: wsId,
+      project: projectId,
       projectId,
       bindingsCount: bindings.length,
-      bindings
+      bindings,
+      syncStatuses
+    })
+  )
+  return ExitCode.ok
+}
+
+/**
+ * CLI handler for `partom status [--root <dir>]`: loads `<workspace>/.partom/config.*`, computes
+ * per-file metadata sync statuses for each linked project, and prints JSON.
+ */
+export async function statusCommand(args: IArgs): Promise<number> {
+  /** Resolved workspace root directory. */
+  const workspaceRoot = resolve(stringFlag(args, '--root') ?? process.cwd())
+  /** Loaded workspace configuration. */
+  const loaded = await loadWorkspaceConfig(workspaceRoot)
+  /** Linked project entries. */
+  const projects = Object.values(loaded.config.link?.projects ?? {})
+  /** Aggregated per-file sync statuses across all linked projects. */
+  const syncStatuses: Array<IMetadataFileSyncStatus & { readonly projectId: string }> = []
+  for (const project of projects) {
+    const effectiveMetadataDir = resolveEffectiveMetadataDir(
+      workspaceRoot,
+      project.metadataDir,
+      project.dir
+    )
+    const projectStatuses = computeMetadataSyncStatuses(workspaceRoot, effectiveMetadataDir)
+    for (const item of projectStatuses) {
+      syncStatuses.push({ projectId: project.projectId, ...item })
+    }
+  }
+  console.log(
+    JSON.stringify({
+      ok: true,
+      workspace: loaded.config.workspace.id,
+      configPath: loaded.path,
+      projects: projects.map((p) => p.projectId),
+      syncStatuses
     })
   )
   return ExitCode.ok

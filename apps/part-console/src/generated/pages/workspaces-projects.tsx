@@ -1398,6 +1398,43 @@ const Node_project_copy_btn = memo(function Node_project_copy_btn() {
   )
 })
 
+/** Node "project-sync-governance-btn" · part console-action-btn · pages/workspaces-projects.json */
+const Node_project_sync_governance_btn = memo(function Node_project_sync_governance_btn() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = (useDerive_project_view() as any)?.['canWrite']
+  const genRef_press = useRef(0)
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_ui_action({ action: 'sync-project-governance' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  if (!cond_0) return null
+  return (
+    <Part_console_action_btn
+      label={t('console:project.syncGovBtn')}
+      variant={'ghost'}
+      testId={'project-sync-governance-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
 /** Node "project-link-local-btn" · part console-action-btn · pages/workspaces-projects.json */
 const Node_project_link_local_btn = memo(function Node_project_link_local_btn() {
   const t = useT(i18n)
@@ -1414,10 +1451,7 @@ const Node_project_link_local_btn = memo(function Node_project_link_local_btn() 
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        await run_ui_action(
-          { action: 'open-dialog', dialog: 'linkLocalOpen' },
-          { forms: store_forms }
-        )
+        await run_ui_action({ action: 'open-link-folder' }, { forms: store_forms })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
@@ -1478,6 +1512,7 @@ const Node_project_head = memo(function Node_project_head() {
   return (
     <Part_shadcn_tianshu_page_head title={title} subtitle={subtitle}>
       <Node_project_copy_btn />
+      <Node_project_sync_governance_btn />
       <Node_project_link_local_btn />
       <Node_project_open_editor_btn />
     </Part_shadcn_tianshu_page_head>

@@ -27,6 +27,11 @@ type ICatalogResourceRef = {
     readonly payload: Readonly<Record<string, unknown>>
   }): Promise<unknown>
   governance(args: { readonly tenant: string }): Promise<unknown>
+  projectMap(args: {
+    readonly tenant: string
+    readonly workspace: string
+    readonly project: string
+  }): Promise<unknown>
 }
 
 type IUiActionCtx = {
@@ -294,6 +299,53 @@ async function handleGovernanceAction(
     setF(session, 'statusMessage', tConsole(locale, 'gov.deletedToast'))
     return true
   }
+  if (action === 'sync-project-governance') {
+    const activeTenant = tenant || readLastTenant()
+    const ws = String(s.activeWorkspace ?? '')
+    const proj = String(s.activeProject ?? '')
+    if (activeTenant === '' || ws === '' || proj === '') return true
+    const res = (await catalogRes.mutate({
+      path: `/api/t/${encodeURIComponent(activeTenant)}/w/${encodeURIComponent(ws)}/p/${encodeURIComponent(proj)}/cmd/governance.sync`,
+      payload: { apply: true }
+    })) as {
+      readonly ok?: boolean
+      readonly added?: readonly string[]
+      readonly updated?: readonly string[]
+      readonly error?: { readonly message?: string }
+    }
+    if (res?.ok === false) {
+      setF(session, 'errorMessage', res.error?.message ?? 'Failed to sync upstream governance assets')
+      return true
+    }
+    const nextMap = await catalogRes.projectMap({
+      tenant: activeTenant,
+      workspace: ws,
+      project: proj
+    })
+    if (nextMap !== undefined) setF(catalog, 'projectMap', nextMap)
+    const syncedCount = (res?.added?.length ?? 0) + (res?.updated?.length ?? 0)
+    setF(session, 'errorMessage', '')
+    setF(session, 'statusMessage', `${tConsole(locale, 'project.syncGovDone')} (${syncedCount})`)
+    return true
+  }
+  if (action === 'open-link-folder') {
+    setF(ui, 'menuOpen', false)
+    setF(ui, 'tenantMenuOpen', false)
+    setF(ui, 'linkCommandText', '')
+    setF(ui, 'linkLocalOpen', true)
+    const activeTenant = tenant || readLastTenant()
+    const ws = String(s.activeWorkspace ?? '')
+    const proj = String(s.activeProject ?? '')
+    if (activeTenant === '' || ws === '' || proj === '') return true
+    const res = (await catalogRes.mutate({
+      path: `/api/t/${encodeURIComponent(activeTenant)}/w/${encodeURIComponent(ws)}/p/${encodeURIComponent(proj)}/cmd/link.mintCode`,
+      payload: {}
+    })) as { readonly ok?: boolean; readonly command?: string } | undefined
+    if (res?.ok !== false && typeof res?.command === 'string' && res.command.trim() !== '') {
+      setF(ui, 'linkCommandText', res.command.trim())
+    }
+    return true
+  }
   return false
 }
 
@@ -309,7 +361,11 @@ export async function runUiAction(ctx: IUiActionCtx): Promise<void> {
   const tenant = String(s.activeTenant ?? '')
   const action = input.action ?? ''
 
-  if (action.startsWith('gov-')) {
+  if (
+    action.startsWith('gov-') ||
+    action === 'sync-project-governance' ||
+    action === 'open-link-folder'
+  ) {
     if (await handleGovernanceAction(ctx, action, input, locale, tenant)) return
   }
 

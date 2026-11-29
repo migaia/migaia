@@ -112,7 +112,15 @@ export const ByteRouteId = {
   /** Bumps version and ships one governance asset (`POST /t/:tenant/cmd/governance.ship`). */
   governanceShipCmd: 'governanceShipCmd',
   /** Deletes one persisted governance asset (`POST /t/:tenant/cmd/governance.delete`). */
-  governanceDeleteCmd: 'governanceDeleteCmd'
+  governanceDeleteCmd: 'governanceDeleteCmd',
+  /** Syncs upstream Org/Workspace governance assets into an existing project tree. */
+  governanceSyncCmd: 'governanceSyncCmd',
+  /** Applies real preset scaffold options (`package.json`, `themes/*`) to a project tree. */
+  projectApplyScaffoldCmd: 'projectApplyScaffoldCmd',
+  /** Mints a short-lived one-time CLI link authorization code for a project. */
+  linkMintCodeCmd: 'linkMintCodeCmd',
+  /** Publicly redeems a one-time CLI link authorization code (`POST /link/redeem`). */
+  linkRedeem: 'linkRedeem'
 } as const
 export type ByteRouteId = keyof typeof ByteRouteId
 
@@ -433,6 +441,36 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     accepts: DELIVERY_WRITERS,
     access: { kind: 'tenant', role: 'member' },
     commandAlias: true
+  },
+  {
+    id: 'governanceSyncCmd',
+    method: 'POST',
+    pattern: [...PROJECT, 'cmd', 'governance.sync'],
+    accepts: DELIVERY_WRITERS,
+    access: 'write',
+    commandAlias: true
+  },
+  {
+    id: 'projectApplyScaffoldCmd',
+    method: 'POST',
+    pattern: [...PROJECT, 'cmd', 'project.applyScaffold'],
+    accepts: DELIVERY_WRITERS,
+    access: 'write',
+    commandAlias: true
+  },
+  {
+    id: 'linkMintCodeCmd',
+    method: 'POST',
+    pattern: [...PROJECT, 'cmd', 'link.mintCode'],
+    accepts: DELIVERY_WRITERS,
+    access: 'write',
+    commandAlias: true
+  },
+  {
+    id: 'linkRedeem',
+    method: 'POST',
+    pattern: ['link', 'redeem'],
+    accepts: 'public'
   }
 ]
 

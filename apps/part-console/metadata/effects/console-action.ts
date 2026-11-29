@@ -77,6 +77,22 @@ function routeCoordsFromLocation(): {
   }
 }
 
+/** Parses optional `name=command` lines from `forms.newProjectCustomScript` into a scripts map. */
+function parseCustomScripts(raw: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const line of raw.split('\n')) {
+    const trimmed = line.trim()
+    if (trimmed === '') continue
+    const eq = trimmed.indexOf('=')
+    if (eq > 0) {
+      const key = trimmed.slice(0, eq).trim()
+      const val = trimmed.slice(eq + 1).trim()
+      if (key !== '' && val !== '') out[key] = val
+    }
+  }
+  return out
+}
+
 /**
  * Tenant, member invite, workspace, project, copy, preset, library, layout/view toggle, dynamic
  * form list, and delivery mutations with strict failure reporting (never shows false success or
@@ -316,6 +332,24 @@ export async function runConsoleAction(
       failAction(sessionStore, err)
       return
     }
+    const projectKind = String(f.newProjectKind || 'app')
+    const themeStrategy = String(f.newProjectThemeMode || 'hybrid')
+    const entryCss = String(f.newProjectEntryCss || 'root.css')
+    const repository = String(f.newProjectRepoUrl ?? '').trim()
+    const customScripts = parseCustomScripts(String(f.newProjectCustomScript ?? ''))
+    await ctx.resources.catalog.mutate({
+      path: `${wBase}/p/${encodeURIComponent(pid)}/cmd/project.applyScaffold`,
+      payload: {
+        presetId: preset || 'tianshu-web',
+        projectKind,
+        themeStrategy,
+        entryCss,
+        private: projectKind !== 'lib',
+        sideEffects: false,
+        ...(repository !== '' ? { repository } : {}),
+        ...(Object.keys(customScripts).length > 0 ? { customScripts } : {})
+      }
+    })
     writeField(sessionStore, 'activeProject', pid)
     succeedAction(sessionStore, tConsole(locale, 'project.created'))
     return

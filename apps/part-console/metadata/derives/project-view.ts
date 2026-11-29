@@ -236,7 +236,11 @@ export function computeProjectView(stores: {
   const linkMeta = String(u.linkLocalMetaDir || './metadata')
   const linkFmt =
     u.linkLocalFormat === 'json' || u.linkLocalFormat === 'yaml' ? u.linkLocalFormat : 'ts'
-  const linkCommandText = `partom link --org ${tenant || '<org>'} --workspace ${workspace || '<workspace>'} --project ${project || '<project>'} --dir ${linkDir} --metadata ${linkMeta} --format ${linkFmt}`
+  const mintedLinkCommand = String(u.linkCommandText ?? '').trim()
+  const linkCommandText =
+    mintedLinkCommand !== ''
+      ? mintedLinkCommand
+      : `partom link --org ${tenant || '<org>'} --workspace ${workspace || '<workspace>'} --project ${project || '<project>'} --dir ${linkDir} --metadata ${linkMeta} --format ${linkFmt}`
   const linkConfigPreview = JSON.stringify(
     {
       version: 1,

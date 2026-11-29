@@ -235,7 +235,11 @@ export const PartCatalogErrorCode = {
    * Project copy failed mid-operation and rolled back atomically so no partial project remains
    * (HTTP 500).
    */
-  copyFailed: 'COPY_FAILED'
+  copyFailed: 'COPY_FAILED',
+  /** A one-time CLI link authorization code does not exist or has expired (HTTP 410). */
+  linkCodeExpired: 'LINK_CODE_EXPIRED',
+  /** A one-time CLI link authorization code was already redeemed (HTTP 409). */
+  linkCodeConsumed: 'LINK_CODE_CONSUMED'
 } as const
 
 /** Value union of every `part.catalog` error code. */

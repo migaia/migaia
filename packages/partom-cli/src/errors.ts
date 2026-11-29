@@ -22,6 +22,8 @@ export const PartCliText = {
     '       partom import <openapi.json|yaml> --out <dir>\n' +
     '       partom init [--preset <id>] <target-dir> [--install]\n' +
     '       partom preset list|diff [<dir>] [--preset <path>]\n' +
+    '       partom link (--code <code> | --org <id> --workspace <id> --project <id>) [--service <url>]\n' +
+    '       partom status [--root <dir>]\n' +
     '       partom pull|push|publish|promote|rollback [--service <url>] [--project <dir>]\n' +
     '       partom demo seed [--service <url>] [--origin <url>] [--repo-root <dir>]\n' +
     '       partom skill [--project <dir>] [--out <file>]\n' +
