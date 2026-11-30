@@ -1,9 +1,11 @@
 /**
  * Triggers a real project build via `POST /api/publish` (`build.enqueue` in catalog), updating
- * `ui.writeStatus` with live progress, real build result, or real error feedback.
+ * `ui.writeStatus` with live progress, real build result, or localized error feedback from
+ * `studioMessages` (zero inline locale ternaries).
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IUiState } from '../stores/ui.ts'
 
 export default defineEffect({
@@ -29,38 +31,30 @@ export async function publishBuild(ctx: IProjectEffectContext<'publish-build'>):
     body: JSON.stringify({ env: 'staging' })
   }).catch(() => undefined)
 
+  const locale = (ctx.stores.ui.get().locale === 'zh' ? 'zh' : 'en') as 'en' | 'zh'
+  const catalog = studioMessages[locale] ?? studioMessages.en
+
   if (res === undefined) {
     ctx.stores.ui.update((u) => ({
       ...u,
-      writeStatus: {
-        phase: 'error',
-        error: u.locale === 'zh' ? '无法连接构建服务' : 'Failed to reach build service'
-      }
+      writeStatus: { phase: 'error', error: catalog.publishReachError }
     }))
     return
   }
 
   const body = (await res.json().catch(() => ({}))) as {
     readonly error?: string | { readonly message?: string; readonly code?: string }
-    readonly output?: { readonly id?: string; readonly buildId?: string; readonly status?: string }
   }
 
   if (!res.ok) {
-    const isZh = ctx.stores.ui.get().locale === 'zh'
+    const fallbackDetail =
+      typeof body.error === 'string' ? body.error : (body.error?.message ?? '')
     const msg =
       res.status === 403
-        ? isZh
-          ? '只读项目无法发布'
-          : 'Read-only project cannot be published'
+        ? catalog.publishReadOnlyError
         : res.status === 404
-          ? isZh
-            ? '当前环境暂不支持在线发布'
-            : 'Publishing is not available in this environment'
-          : isZh
-            ? `发布失败 (${res.status})`
-            : typeof body.error === 'string'
-              ? body.error
-              : body.error?.message ?? `Publish failed (${res.status})`
+          ? catalog.publishUnavailableError
+          : `${catalog.publishFailedPrefix} (${res.status})${fallbackDetail ? `: ${fallbackDetail}` : ''}`
     ctx.stores.ui.update((u) => ({
       ...u,
       writeStatus: { phase: 'error', error: msg }

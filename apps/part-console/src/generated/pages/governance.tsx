@@ -926,10 +926,6 @@ const Node_governance_shell__shell_tenant_menu_wrap = memo(
   }
 )
 
-const STYLE_governance_shell__shell_rail_wrap = {
-  padding: '0 8px 16px',
-  overflowY: 'auto'
-} as const
 /** Node "governance-shell__shell-rail-wrap" · part shadcn:stack · pages/governance.json */
 const Node_governance_shell__shell_rail_wrap = memo(
   function Node_governance_shell__shell_rail_wrap() {
@@ -950,8 +946,7 @@ const Node_governance_shell__shell_rail_wrap = memo(
         direction={'column'}
         align={'stretch'}
         attrs={attrs}
-        className={'ts-rail console-rail max-md:!hidden'}
-        style={STYLE_governance_shell__shell_rail_wrap}
+        className={'ts-rail console-rail max-md:!hidden px-2 pb-4 overflow-y-auto'}
       >
         <Node_governance_shell__shell_rail_up_btn />
         <Node_governance_shell__shell_scope_level_badge />
@@ -1499,18 +1494,6 @@ const Node_governance_shell__shell_avatar_menu_card = memo(
   }
 )
 
-const STYLE_governance_shell__shell_avatar_menu_wrap = {
-  position: 'fixed',
-  top: '56px',
-  right: '16px',
-  zIndex: 60,
-  minWidth: '240px',
-  padding: '12px',
-  background: 'var(--surface)',
-  border: '1px solid var(--line)',
-  borderRadius: 'var(--r-panel)',
-  boxShadow: '0 12px 32px oklch(0 0 0 / 0.24)'
-} as const
 /** Node "governance-shell__shell-avatar-menu-wrap" · part shadcn:stack · pages/governance.json */
 const Node_governance_shell__shell_avatar_menu_wrap = memo(
   function Node_governance_shell__shell_avatar_menu_wrap() {
@@ -1547,8 +1530,9 @@ const Node_governance_shell__shell_avatar_menu_wrap = memo(
           gap={'0'}
           testId={'user-menu'}
           attrs={attrs}
-          className={'console-user-menu-pop'}
-          style={STYLE_governance_shell__shell_avatar_menu_wrap}
+          className={
+            'fixed top-[56px] right-4 z-[60] min-w-[240px] p-3 bg-[var(--surface)] border border-[var(--line)] rounded-[var(--r-panel)] shadow-2xl'
+          }
         >
           <Node_governance_shell__shell_avatar_menu_card />
         </Part_shadcn_stack>
@@ -1557,10 +1541,6 @@ const Node_governance_shell__shell_avatar_menu_wrap = memo(
   }
 )
 
-const STYLE_governance_shell__shell_header_actions = {
-  position: 'relative',
-  flexShrink: 0
-} as const
 /** Node "governance-shell__shell-header-actions" · part shadcn:stack · pages/governance.json */
 const Node_governance_shell__shell_header_actions = memo(
   function Node_governance_shell__shell_header_actions() {
@@ -1570,7 +1550,6 @@ const Node_governance_shell__shell_header_actions = memo(
         align={'center'}
         gap={'3'}
         className={'console-header-actions'}
-        style={STYLE_governance_shell__shell_header_actions}
       >
         <Node_governance_shell__shell_search_trigger />
         <Node_governance_shell__shell_avatar_btn />
@@ -1584,12 +1563,6 @@ const ATTRS_governance_shell__shell_topbar_wrap = {
   role: 'banner',
   'data-console-region': 'topbar'
 } as const
-const STYLE_governance_shell__shell_topbar_wrap = {
-  height: 'var(--header-h)',
-  padding: '0 24px',
-  borderBottom: '1px solid var(--line-soft)',
-  width: '100%'
-} as const
 /** Node "governance-shell__shell-topbar-wrap" · part shadcn:stack · pages/governance.json */
 const Node_governance_shell__shell_topbar_wrap = memo(
   function Node_governance_shell__shell_topbar_wrap() {
@@ -1601,7 +1574,6 @@ const Node_governance_shell__shell_topbar_wrap = memo(
         gap={'4'}
         attrs={ATTRS_governance_shell__shell_topbar_wrap}
         className={'ts-header console-header'}
-        style={STYLE_governance_shell__shell_topbar_wrap}
       >
         <Node_governance_shell__shell_header_left />
         <Node_governance_shell__shell_header_actions />
@@ -2696,20 +2668,13 @@ const Node_governance_content = memo(function Node_governance_content() {
 })
 
 const ATTRS_governance_shell__shell_main = { role: 'main', 'data-console-region': 'main' } as const
-const STYLE_governance_shell__shell_main = {
-  width: '100%',
-  maxWidth: '1240px',
-  margin: '0 auto',
-  padding: '24px 32px 48px'
-} as const
 /** Node "governance-shell__shell-main" · part shadcn:stack · pages/governance.json */
 const Node_governance_shell__shell_main = memo(function Node_governance_shell__shell_main() {
   return (
     <Part_shadcn_stack
       gap={'0'}
       attrs={ATTRS_governance_shell__shell_main}
-      className={'ts-main console-main'}
-      style={STYLE_governance_shell__shell_main}
+      className={'ts-main console-main w-full max-w-[1240px] mx-auto px-8 pt-6 pb-12 max-md:px-4'}
     >
       <Node_governance_shell__shell_error_wrap />
       <Node_governance_content />
@@ -3108,11 +3073,6 @@ const Node_governance_shell__shell_create_ws_dialog = memo(
 const ATTRS_governance_shell__shell_create_ws_dialog_wrap = {
   'data-testid': 'create-workspace-dialog'
 } as const
-const STYLE_governance_shell__shell_create_ws_dialog_wrap = {
-  minHeight: '1px',
-  position: 'relative',
-  zIndex: 50
-} as const
 /** Node "governance-shell__shell-create-ws-dialog-wrap" · part shadcn:stack · pages/governance.json */
 const Node_governance_shell__shell_create_ws_dialog_wrap = memo(
   function Node_governance_shell__shell_create_ws_dialog_wrap() {
@@ -3121,7 +3081,7 @@ const Node_governance_shell__shell_create_ws_dialog_wrap = memo(
     return (
       <Part_shadcn_stack
         attrs={ATTRS_governance_shell__shell_create_ws_dialog_wrap}
-        style={STYLE_governance_shell__shell_create_ws_dialog_wrap}
+        className={'relative z-50 min-h-px'}
       >
         <Node_governance_shell__shell_create_ws_dialog />
       </Part_shadcn_stack>
@@ -3264,11 +3224,6 @@ const Node_governance_shell__shell_create_tenant_dialog__create_tenant_modal = m
 const ATTRS_governance_shell__shell_create_tenant_dialog = {
   'data-testid': 'create-tenant-dialog'
 } as const
-const STYLE_governance_shell__shell_create_tenant_dialog = {
-  minHeight: '1px',
-  position: 'relative',
-  zIndex: 60
-} as const
 /** Node "governance-shell__shell-create-tenant-dialog" · part shadcn:stack · pages/governance.json */
 const Node_governance_shell__shell_create_tenant_dialog = memo(
   function Node_governance_shell__shell_create_tenant_dialog() {
@@ -3277,7 +3232,7 @@ const Node_governance_shell__shell_create_tenant_dialog = memo(
     return (
       <Part_shadcn_stack
         attrs={ATTRS_governance_shell__shell_create_tenant_dialog}
-        style={STYLE_governance_shell__shell_create_tenant_dialog}
+        className={'relative z-[60] min-h-px'}
       >
         <Node_governance_shell__shell_create_tenant_dialog__create_tenant_modal />
       </Part_shadcn_stack>

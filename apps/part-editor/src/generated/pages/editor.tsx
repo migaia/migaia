@@ -15,9 +15,9 @@ import {
   run_switch_page,
   run_create_page,
   run_publish_build,
+  run_select_node,
   store_draft,
   type IState_draft,
-  run_select_node,
   run_hover_node,
   run_insert_node,
   useDerive_palette,
@@ -156,6 +156,7 @@ const Node_toolbar = memo(function Node_toolbar() {
   const lastWriteMs = (useDerive_toolbar_view() as any)?.['lastWriteMs']
   const paintMs = (useDerive_toolbar_view() as any)?.['paintMs']
   const errorText = (useDerive_toolbar_view() as any)?.['errorText']
+  const problems = (useDerive_toolbar_view() as any)?.['problems']
   const pageOptions = (useDerive_toolbar_view() as any)?.['pageOptions']
   const deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
   const genRef_switchTarget = useRef(0)
@@ -279,6 +280,17 @@ const Node_toolbar = memo(function Node_toolbar() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const genRef_selectProblem = useRef(0)
+  const onSelectProblem = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_selectProblem.current
+    try {
+      await run_select_node(detail)
+      if (!mountedRef.current || genRef_selectProblem.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_selectProblem.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_studio_editor_bar
       projectId={projectId}
@@ -300,6 +312,7 @@ const Node_toolbar = memo(function Node_toolbar() {
       lastWriteMs={lastWriteMs}
       paintMs={paintMs}
       errorText={errorText}
+      problems={problems}
       pageOptions={pageOptions}
       deviceWidth={deviceWidth}
       onSwitchTarget={onSwitchTarget}
@@ -314,6 +327,7 @@ const Node_toolbar = memo(function Node_toolbar() {
       onAddPage={onAddPage}
       onDeviceWidthChange={onDeviceWidthChange}
       onPublish={onPublish}
+      onSelectProblem={onSelectProblem}
     >
       <Node_nav_presets_link />
     </Part_studio_editor_bar>

@@ -335,12 +335,48 @@ export function buildStarterTreeChanges(
         "export default defineStore({ initial: 'initialOrdersState', fields: { search: 'string', total: 'number', rows: 'array' } })",
         'export const initialOrdersState = {',
         "  search: '',",
-        '  total: 2,',
+        '  total: 3,',
         '  rows: [',
-        "    { id: 'ORD-1001', customer: 'Acme Corp', status: 'paid' },",
-        "    { id: 'ORD-1002', customer: 'Northwind', status: 'pending' }",
+        "    { id: 'ORD-1001', customer: 'Acme Corp', status: 'paid', amount: '$1,240.00' },",
+        "    { id: 'ORD-1002', customer: 'Northwind', status: 'pending', amount: '$680.00' },",
+        "    { id: 'ORD-1003', customer: 'Globex', status: 'shipped', amount: '$2,150.00' }",
         '  ]',
         '}',
+        ''
+      ].join('\n')
+    )
+    files.set(
+      'derives/visible-orders.ts',
+      [
+        "import { defineDerive } from '@migaia/part-host'",
+        'type IOrderRow = {',
+        '  readonly id: string',
+        '  readonly customer: string',
+        '  readonly status: string',
+        '  readonly amount: string',
+        '}',
+        'type IVisibleOrdersInput = {',
+        "  readonly 'orders-state': {",
+        '    readonly search?: string',
+        '    readonly rows?: readonly IOrderRow[]',
+        '  }',
+        '}',
+        'export function computeVisibleOrders(inputs: IVisibleOrdersInput) {',
+        "  const state = inputs['orders-state']",
+        "  const q = (state.search ?? '').trim().toLowerCase()",
+        '  const all = state.rows ?? []',
+        '  const rows =',
+        '    q.length === 0',
+        '      ? all',
+        '      : all.filter((r) =>',
+        '          `${r.id} ${r.customer} ${r.status} ${r.amount}`.toLowerCase().includes(q)',
+        '        )',
+        '  return { rows, total: rows.length }',
+        '}',
+        'export default defineDerive({',
+        "  compute: 'computeVisibleOrders',",
+        "  reads: ['orders-state.search', 'orders-state.rows']",
+        '})',
         ''
       ].join('\n')
     )
@@ -351,16 +387,38 @@ export function buildStarterTreeChanges(
         'export async function listOrders() {',
         '  return {',
         '    items: [',
-        "      { id: 'ORD-1001', customer: 'Acme Corp', status: 'paid' },",
-        "      { id: 'ORD-1002', customer: 'Northwind', status: 'pending' }",
+        "      { id: 'ORD-1001', customer: 'Acme Corp', status: 'paid', amount: '$1,240.00' },",
+        "      { id: 'ORD-1002', customer: 'Northwind', status: 'pending', amount: '$680.00' },",
+        "      { id: 'ORD-1003', customer: 'Globex', status: 'shipped', amount: '$2,150.00' }",
         '    ],',
-        '    total: 2',
+        '    total: 3',
         '  }',
         '}',
         'export default defineResource({',
         "  operations: { list: 'listOrders' },",
         "  reads: ['list'],",
         "  io: { list: { input: 'item-query', output: 'item-list' } }",
+        '})',
+        ''
+      ].join('\n')
+    )
+    files.set(
+      'effects/set-order-search.ts',
+      [
+        "import { defineEffect } from '@migaia/part-host'",
+        'type ISearchCtx = {',
+        '  readonly detail?: string',
+        "  readonly stores: { readonly 'orders-state': { get(): { search: string; total: number; rows: unknown[] }; set(next: { search: string; total: number; rows: unknown[] }): void } }",
+        '}',
+        'export function runSetOrderSearch(ctx: ISearchCtx) {',
+        "  const cur = ctx.stores['orders-state'].get()",
+        "  ctx.stores['orders-state'].set({ ...cur, search: typeof ctx.detail === 'string' ? ctx.detail : '' })",
+        '}',
+        'export default defineEffect({',
+        "  run: 'runSetOrderSearch',",
+        "  reads: ['orders-state'],",
+        "  writes: ['orders-state'],",
+        '  resources: []',
         '})',
         ''
       ].join('\n')
@@ -415,7 +473,8 @@ export function buildStarterTreeChanges(
                         id: 'search-input',
                         part: 'shadcn:input',
                         props: { placeholder: { $t: 'app.filterPlaceholder' } },
-                        bind: { value: { store: 'orders-state', select: 'search' } }
+                        bind: { value: { store: 'orders-state', select: 'search' } },
+                        on: { change: { steps: [{ effect: 'set-order-search' }] } }
                       },
                       {
                         id: 'refresh-btn',
@@ -432,12 +491,13 @@ export function buildStarterTreeChanges(
                 part: 'shadcn:table',
                 props: {
                   columns: [
-                    { key: 'id', label: 'ID' },
-                    { key: 'customer', label: 'Customer' },
-                    { key: 'status', label: 'Status' }
+                    { key: 'id', header: 'Order' },
+                    { key: 'customer', header: 'Customer' },
+                    { key: 'status', header: 'Status' },
+                    { key: 'amount', header: 'Amount' }
                   ]
                 },
-                bind: { rows: { store: 'orders-state', select: 'rows' } }
+                bind: { rows: { derive: 'visible-orders', select: 'rows' } }
               }
             ]
           }

@@ -1,5 +1,5 @@
 /** Pure 3D/2D metadata graph normalizer and unused-library-part filter for `project-map-view`. */
-import { defineHelper } from '@migaia/part-host'
+import { defineHelper, resolvePartDisplayInfo } from '@migaia/part-host'
 import type { IGraph3dData, IGraph3dEdge, IGraph3dNode } from '@migaia/part-plugin-graphics'
 
 const STRIP_PREFIXES = new Set([
@@ -7,13 +7,15 @@ const STRIP_PREFIXES = new Set([
   'layout', 'fragment', 'hook', 'helper', 'theme', 'messages', 'errors'
 ])
 
-/** Strips technical `kind:` prefix from a raw graph node identifier for human display. */
-function humanNodeLabel(rawLabel: string, id: string): string {
+/** Strips technical `kind:` prefix and resolves human display label via `resolvePartDisplayInfo`. */
+function humanNodeLabel(rawLabel: string, id: string, locale: 'zh' | 'en' = 'zh'): string {
   const base = rawLabel.trim() !== '' ? rawLabel.trim() : id
   const idx = base.indexOf(':')
-  return idx > 0 && idx < base.length - 1 && STRIP_PREFIXES.has(base.slice(0, idx))
-    ? base.slice(idx + 1)
-    : base
+  const cleanId =
+    idx > 0 && idx < base.length - 1 && STRIP_PREFIXES.has(base.slice(0, idx))
+      ? base.slice(idx + 1)
+      : base
+  return resolvePartDisplayInfo({ id: cleanId, title: rawLabel.trim() || undefined }, locale).label
 }
 
 /** Normalizes raw graph payload from `catalog.projectMap` into typed `IGraph3dData`. */

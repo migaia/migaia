@@ -189,9 +189,7 @@ export function deriveProjectPackageManifest(
     const trimmed = rawPlugin.trim()
     if (trimmed.length === 0) continue
     const prefix = '@migaia/part-plugin-'
-    const shortName = trimmed.startsWith(prefix) ? trimmed.slice(prefix.length) : trimmed
-    if (input.presetId === 'admin' && (shortName === 'graphics' || shortName === 'three')) continue
-    normalizedPlugins.push(shortName)
+    normalizedPlugins.push(trimmed.startsWith(prefix) ? trimmed.slice(prefix.length) : trimmed)
   }
   /** Resolved npm package name honoring optional user-chosen `packageScope`. */
   const cleanScope = input.packageScope?.trim().replace(/^@+/, '') ?? ''

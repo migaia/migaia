@@ -169,6 +169,8 @@ describe('Addendum 25 §1 Console user flows (UI-driven Chromium E2E)', () => {
     await page.locator('[data-testid="wizard-step-3-pane"]').waitFor({ state: 'visible' })
     expect(await page.locator('[data-testid="wizard-step-1-pane"]').count()).toBe(0)
     expect(await page.locator('[data-testid="wizard-step-2-pane"]').count()).toBe(0)
+    expect(await page.locator('[data-testid="derived-manifest-preview"]').count()).toBe(0)
+    await page.locator('[data-testid="wizard-advanced-toggle"]').click()
     const manifestPreview = await page
       .locator('[data-testid="derived-manifest-preview"]')
       .innerText()

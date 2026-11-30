@@ -122,6 +122,8 @@ const ALLOWED_BOOTSTRAP_SRC: ReadonlySet<string> = new Set([
 
 /** Exact `.ts` paths under `<appRoot>/src` allowed as server or bootstrap infrastructure. */
 const ALLOWED_APP_SRC_TS_EXACT: ReadonlySet<string> = new Set([
+  'server.ts',
+  'relay.ts',
   'main.ts',
   'text.ts',
   'error-code.ts',
@@ -129,12 +131,14 @@ const ALLOWED_APP_SRC_TS_EXACT: ReadonlySet<string> = new Set([
   'forward.ts',
   'not-found.ts',
   'session.ts',
+  'app-client.ts',
+  'catalog-workspace.ts',
+  'catalog-workspace-preview.ts',
+  'codegen-console.ts',
+  'codegen-studio.ts',
+  'codegen-session.ts',
   'client/router-init.ts'
 ])
-
-/** Prefix pattern for top-level server/codegen `.ts` files allowed under `<appRoot>/src`. */
-const ALLOWED_APP_SRC_TS_PREFIX =
-  /^(?:server|relay|catalog-workspace|compile-css|app-client|codegen-)[^/]*\.ts$/
 
 /** Allowed relative import targets inside a thin client bootstrap entry (`src/client/main.tsx`). */
 const ALLOWED_CLIENT_BOOTSTRAP_IMPORT =
@@ -147,6 +151,47 @@ const FORBIDDEN_BOOTSTRAP_RUNTIME_APIS: ReadonlySet<string> = new Set([
   'addEventListener',
   'WebSocket',
   'EventSource'
+])
+
+/** BCP-47 locale tag literal pattern exempted from `LOCALE_TERNARY_TEXT` (e.g. `'zh-CN'`, `'en'`). */
+const LOCALE_TAG_ONLY = /^(?:zh|en)(?:-[A-Za-z]{2,4})?$/i
+
+/** Locale literals checked in `locale === 'zh' ? ... : ...` ternary expressions. */
+const LOCALE_COMPARE_LITERAL = /^(?:zh|en)(?:-(?:CN|TW|HK|US|GB))?$/i
+
+/** Canonical kebab-case CSS properties disallowed in inline `style: { ... }` metadata objects. */
+const FORBIDDEN_INLINE_STYLE_PROPS: ReadonlySet<string> = new Set([
+  'display',
+  'grid-template-columns',
+  'grid-template-rows',
+  'padding',
+  'padding-top',
+  'padding-right',
+  'padding-bottom',
+  'padding-left',
+  'padding-inline',
+  'padding-block',
+  'border',
+  'border-top',
+  'border-right',
+  'border-bottom',
+  'border-left',
+  'border-color',
+  'box-shadow',
+  'background',
+  'background-color',
+  'color',
+  'position',
+  'margin',
+  'margin-top',
+  'margin-right',
+  'margin-bottom',
+  'margin-left',
+  'margin-inline',
+  'margin-block',
+  'gap',
+  'row-gap',
+  'column-gap'
 ])
 
 /** Pure punctuation / whitespace / icon-separator strings exempted from `APP_PART_TEXT`. */
@@ -606,10 +651,9 @@ function scanHelpersAndHooksDir(
   }
 }
 
-/** Returns true when a `.ts` file under `<appRoot>/src` is an allowed server/bootstrap module. */
+/** Returns true when a `.ts` file under `<appRoot>/src` is an exact approved server/bootstrap file. */
 function isAllowedAppSrcTs(relFromSrc: string): boolean {
-  if (ALLOWED_APP_SRC_TS_EXACT.has(relFromSrc)) return true
-  return ALLOWED_APP_SRC_TS_PREFIX.test(relFromSrc)
+  return ALLOWED_APP_SRC_TS_EXACT.has(relFromSrc)
 }
 
 /**
@@ -1222,6 +1266,219 @@ function checkLibraryPartExamples(project: IProject, findings: IFinding[]): void
   }
 }
 
+/** Extracts a human-facing string sample from a Literal or TemplateLiteral AST branch. */
+function extractBranchTextSample(node: unknown): string | undefined {
+  const cur = unwrapAstExpr(node)
+  if (cur === undefined) return undefined
+  if (cur.type === 'Literal' && typeof cur.value === 'string') {
+    const trimmed = cur.value.trim()
+    if (trimmed.length === 0 || LOCALE_TAG_ONLY.test(trimmed)) return undefined
+    return isUserFacingLiteral(trimmed) ? trimmed.slice(0, 40) : undefined
+  }
+  if (cur.type === 'TemplateLiteral' && Array.isArray(cur.quasis)) {
+    const parts: string[] = []
+    for (const q of cur.quasis) {
+      const val = (q as { readonly value?: { readonly cooked?: unknown; readonly raw?: unknown } })
+        .value
+      const text =
+        typeof val?.cooked === 'string' ? val.cooked : typeof val?.raw === 'string' ? val.raw : ''
+      if (text.trim().length > 0) parts.push(text.trim())
+    }
+    const joined = parts.join(' ').trim()
+    if (joined.length > 0 && !LOCALE_TAG_ONLY.test(joined) && isUserFacingLiteral(joined)) {
+      return joined.slice(0, 40)
+    }
+  }
+  return undefined
+}
+
+/** Returns true when an AST test expression compares a locale against `'zh'` or `'en'`. */
+function isLocaleComparisonTest(node: unknown): boolean {
+  const cur = unwrapAstExpr(node)
+  if (cur === undefined) return false
+  if (
+    cur.type === 'BinaryExpression' &&
+    (cur.operator === '===' ||
+      cur.operator === '!==' ||
+      cur.operator === '==' ||
+      cur.operator === '!=')
+  ) {
+    const left = unwrapAstExpr(cur.left)
+    const right = unwrapAstExpr(cur.right)
+    if (
+      right?.type === 'Literal' &&
+      typeof right.value === 'string' &&
+      LOCALE_COMPARE_LITERAL.test(right.value)
+    ) {
+      return true
+    }
+    if (
+      left?.type === 'Literal' &&
+      typeof left.value === 'string' &&
+      LOCALE_COMPARE_LITERAL.test(left.value)
+    ) {
+      return true
+    }
+  }
+  if (cur.type === 'CallExpression' && Array.isArray(cur.arguments) && cur.arguments.length === 1) {
+    const name = callIdentifierName(cur.callee as Record<string, unknown> | undefined)
+    if (name === 'startsWith') {
+      const arg = unwrapAstExpr(cur.arguments[0])
+      if (
+        arg?.type === 'Literal' &&
+        typeof arg.value === 'string' &&
+        LOCALE_COMPARE_LITERAL.test(arg.value)
+      ) {
+        return true
+      }
+    }
+  }
+  return false
+}
+
+/** Scans a parsed AST for `locale === 'zh' ? '...' : '...'` text ternaries (`LOCALE_TERNARY_TEXT`). */
+function checkAstLocaleTernaryText(
+  program: unknown,
+  path: string,
+  where: string,
+  address: string | undefined,
+  findings: IFinding[]
+): void {
+  let reported = false
+  walkAst(program, (n) => {
+    if (reported || n.type !== 'ConditionalExpression') return
+    if (!isLocaleComparisonTest(n.test)) return
+    const sample = extractBranchTextSample(n.consequent) ?? extractBranchTextSample(n.alternate)
+    if (sample === undefined) return
+    reported = true
+    findings.push({
+      level: 'error',
+      path,
+      code: HostErrorCode.LOCALE_TERNARY_TEXT,
+      address,
+      message: `[${HostErrorCode.LOCALE_TERNARY_TEXT}] ${hostErrorText.localeTernaryText(where, sample)}`
+    })
+  })
+}
+
+/** Checks project-local effects, derives, helpers, and parts for `LOCALE_TERNARY_TEXT`. */
+function checkProjectLocaleTernaries(project: IProject, findings: IFinding[]): void {
+  for (const unit of project.units.values()) {
+    if (unit.origin !== 'project') continue
+    if (
+      unit.kind !== 'effect' &&
+      unit.kind !== 'derive' &&
+      unit.kind !== 'helper' &&
+      unit.kind !== 'part'
+    ) {
+      continue
+    }
+    if (!existsSync(unit.file)) continue
+    const source = readFileSync(unit.file, 'utf8')
+    const parsed = parseSync(unit.file, source)
+    checkAstLocaleTernaryText(
+      parsed.program,
+      unit.path,
+      `${unit.kind} "${unit.id}"`,
+      `${unit.kind}:${unit.id}`,
+      findings
+    )
+  }
+}
+
+/** Returns offending layout/color/spacing CSS property names inside an inline `style` record. */
+function findForbiddenInlineStyleProps(style: unknown): string[] {
+  if (style === null || typeof style !== 'object' || Array.isArray(style)) return []
+  const bad: string[] = []
+  for (const key of Object.keys(style as Readonly<Record<string, unknown>>)) {
+    const kebab = key.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`).toLowerCase()
+    if (FORBIDDEN_INLINE_STYLE_PROPS.has(kebab)) bad.push(key)
+  }
+  return bad
+}
+
+/** Recursively checks a page/fragment/layout metadata node tree for `INLINE_STYLE_LAYOUT`. */
+function checkNodeInlineStyleLayout(
+  node: Readonly<Record<string, unknown>>,
+  path: string,
+  ownerLabel: string,
+  addressPrefix: string,
+  findings: IFinding[]
+): void {
+  const nodeId = typeof node.id === 'string' ? node.id : 'root'
+  const bad = findForbiddenInlineStyleProps(node.style)
+  if (bad.length > 0) {
+    findings.push({
+      level: 'error',
+      path,
+      code: HostErrorCode.INLINE_STYLE_LAYOUT,
+      address: `${addressPrefix}/${nodeId}`,
+      message: `[${HostErrorCode.INLINE_STYLE_LAYOUT}] ${hostErrorText.inlineStyleLayout(`${ownerLabel} node "${nodeId}"`, bad)}`
+    })
+  }
+  const children = node.children
+  if (Array.isArray(children)) {
+    for (const child of children) {
+      if (child !== null && typeof child === 'object') {
+        checkNodeInlineStyleLayout(
+          child as Readonly<Record<string, unknown>>,
+          path,
+          ownerLabel,
+          addressPrefix,
+          findings
+        )
+      }
+    }
+  }
+}
+
+/** Checks pages, fragments, and project layouts for inline layout/color/spacing `style` objects. */
+function checkInlineStyleLayout(project: IProject, findings: IFinding[]): void {
+  for (const page of project.pages) {
+    checkNodeInlineStyleLayout(
+      page.root as unknown as Readonly<Record<string, unknown>>,
+      page.path,
+      `page "${page.id}"`,
+      `node:${page.id}`,
+      findings
+    )
+  }
+  for (const fragment of project.fragments?.values() ?? []) {
+    if (fragment.origin !== 'project') continue
+    checkNodeInlineStyleLayout(
+      fragment.definition.root as unknown as Readonly<Record<string, unknown>>,
+      fragment.path,
+      `fragment "${fragment.id}"`,
+      `fragment:${fragment.id}`,
+      findings
+    )
+  }
+  for (const unit of project.units.values()) {
+    if (unit.origin !== 'project' || unit.kind !== 'layout' || unit.config.kind !== 'layout') {
+      continue
+    }
+    const badTop = findForbiddenInlineStyleProps(unit.config.style)
+    if (badTop.length > 0) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        code: HostErrorCode.INLINE_STYLE_LAYOUT,
+        address: `layout:${unit.id}`,
+        message: `[${HostErrorCode.INLINE_STYLE_LAYOUT}] ${hostErrorText.inlineStyleLayout(`layout "${unit.id}"`, badTop)}`
+      })
+    }
+    if (unit.config.root !== undefined) {
+      checkNodeInlineStyleLayout(
+        unit.config.root,
+        unit.path,
+        `layout "${unit.id}"`,
+        `layout:${unit.id}`,
+        findings
+      )
+    }
+  }
+}
+
 /**
  * Runs the mechanical metadata-discipline checks on `project` and appends findings.
  *
@@ -1306,6 +1563,8 @@ export function checkMetadataDiscipline(
 
   if (strict) {
     checkEffectsAndDerivesStrict(project, findings)
+    checkProjectLocaleTernaries(project, findings)
+    checkInlineStyleLayout(project, findings)
     checkLibraryPartExamples(project, findings)
     checkThemeRawCss(project, findings)
     scanHelpersAndHooksDir(project.root, join(project.root, 'helpers'), true, findings)

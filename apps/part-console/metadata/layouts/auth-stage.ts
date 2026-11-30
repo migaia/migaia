@@ -22,18 +22,9 @@ export default defineLayout({
   root: {
     id: 'auth-stage-root',
     part: 'shadcn:stack',
+    className:
+      'relative !grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(440px,520px)] items-center w-screen h-[100dvh] overflow-hidden bg-[var(--bg)] text-[var(--text)]',
     props: { align: 'center', justify: 'center', gap: '0' },
-    style: {
-      position: 'relative',
-      display: 'grid',
-      gridTemplateColumns: 'minmax(0, 1fr) minmax(440px, 520px)',
-      alignItems: 'center',
-      width: '100vw',
-      height: '100dvh',
-      overflow: 'hidden',
-      background: 'var(--bg)',
-      color: 'var(--text)'
-    },
     on: {
       pointerMove: {
         steps: [
@@ -46,25 +37,16 @@ export default defineLayout({
       {
         id: 'auth-stage-backdrop',
         part: 'shadcn:stack',
+        className:
+          'hidden md:block absolute top-0 left-0 bottom-0 w-[calc(100%-480px)] h-full overflow-hidden pointer-events-none z-0',
         props: { gap: '0' },
-        style: {
-          position: 'absolute',
-          top: '0',
-          left: '0',
-          bottom: '0',
-          width: 'calc(100% - 480px)',
-          height: '100%',
-          overflow: 'hidden',
-          pointerEvents: 'none',
-          zIndex: 0
-        },
         aria: { hidden: 'true' },
         data: { testid: 'signin-webgl-art' },
         children: [
           {
             id: 'auth-stage-orbital',
             part: 'graphics:orbital-field',
-            style: { position: 'absolute', inset: '0', width: '100%', height: '100%' },
+            className: 'absolute inset-0 w-full h-full',
             props: {
               starCount: 1600,
               orbitCount: 11,
@@ -82,7 +64,7 @@ export default defineLayout({
           {
             id: 'auth-stage-vignette',
             part: 'graphics:vignette',
-            style: { position: 'absolute', inset: '0', width: '100%', height: '100%' },
+            className: 'absolute inset-0 w-full h-full',
             props: {
               strength: 0.42,
               radius: 0.84,

@@ -29,21 +29,10 @@
   "root": {
     "id": "login-card",
     "part": "shadcn:stack",
+    "className": "relative z-10 md:col-start-2 justify-self-center w-[min(400px,calc(100vw-48px))] px-7 py-8 bg-[var(--surface)] border border-[var(--line-soft)] rounded-[var(--r-panel)] shadow-xl",
     "props": {
       "direction": "column",
       "gap": "4"
-    },
-    "style": {
-      "position": "relative",
-      "zIndex": 1,
-      "gridColumn": "2",
-      "justifySelf": "center",
-      "width": "min(400px, calc(100vw - 48px))",
-      "padding": "32px 28px",
-      "background": "var(--surface)",
-      "border": "1px solid var(--line-soft)",
-      "borderRadius": "var(--r-panel)",
-      "boxShadow": "0 12px 32px oklch(0 0 0 / 0.14)"
     },
     "aria": {
       "role": "region",
@@ -253,27 +242,18 @@
           {
             "id": "login-links",
             "part": "shadcn:stack",
-            "className": "ts-auth-links",
+            "className": "w-full pt-2",
             "props": {
               "direction": "row",
               "align": "center",
               "justify": "between",
               "gap": "4"
             },
-            "style": {
-              "width": "100%",
-              "paddingTop": "8px"
-            },
             "children": [
               {
                 "id": "goto-signup",
                 "part": "router:link",
-                "style": {
-                  "color": "var(--accent)",
-                  "textDecoration": "none",
-                  "fontSize": "13px",
-                  "fontWeight": 500
-                },
+                "className": "text-[var(--accent)] no-underline text-[13px] font-medium",
                 "aria": {
                   "label": {
                     "$t": "console:auth.createAccountBtn"
@@ -289,12 +269,7 @@
               {
                 "id": "goto-forgot",
                 "part": "router:link",
-                "style": {
-                  "color": "var(--accent)",
-                  "textDecoration": "none",
-                  "fontSize": "13px",
-                  "fontWeight": 500
-                },
+                "className": "text-[var(--accent)] no-underline text-[13px] font-medium",
                 "aria": {
                   "label": {
                     "$t": "console:auth.forgotLink"

@@ -11,13 +11,6 @@
       "direction": "column",
       "gap": 24
     },
-    "style": {
-      "maxWidth": "1280px",
-      "margin": "0 auto",
-      "padding": "32px 24px",
-      "display": "grid",
-      "gap": "32px"
-    },
     "children": [
       {
         "id": "gallery-head",
@@ -62,11 +55,6 @@
           "direction": "row",
           "gap": 16
         },
-        "style": {
-          "display": "grid",
-          "gridTemplateColumns": "repeat(6, minmax(0, 1fr))",
-          "gap": "16px"
-        },
         "children": [
           {
             "id": "gallery-star-field",
@@ -78,11 +66,7 @@
               "height": 130,
               "testId": "gallery-star-field"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-radial-map",
@@ -94,11 +78,7 @@
               "height": 130,
               "testId": "gallery-radial-map"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-trail",
@@ -109,11 +89,7 @@
               "height": 130,
               "testId": "gallery-trail"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-pivot-glow",
@@ -126,11 +102,7 @@
               "height": 130,
               "testId": "gallery-pivot-glow"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-grain",
@@ -141,11 +113,7 @@
               "height": 130,
               "testId": "gallery-grain"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-sheen",
@@ -156,11 +124,7 @@
               "height": 130,
               "testId": "gallery-sheen"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-gradient-field",
@@ -171,11 +135,7 @@
               "height": 130,
               "testId": "gallery-gradient-field"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-dot-grid",
@@ -186,11 +146,7 @@
               "height": 130,
               "testId": "gallery-dot-grid"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-pulse",
@@ -202,11 +158,7 @@
               "height": 130,
               "testId": "gallery-pulse"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-graph-map",
@@ -215,12 +167,7 @@
               "width": 200,
               "height": 130
             },
-            "style": {
-              "width": "100%",
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-shimmer",
@@ -231,11 +178,7 @@
               "height": 130,
               "testId": "gallery-shimmer"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-transition",
@@ -247,11 +190,7 @@
               "height": 130,
               "testId": "gallery-transition"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-vignette",
@@ -262,11 +201,7 @@
               "height": 130,
               "testId": "gallery-vignette"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-backdrop-blur",
@@ -277,11 +212,7 @@
               "height": 130,
               "testId": "gallery-backdrop-blur"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-ripple",
@@ -293,11 +224,7 @@
               "height": 130,
               "testId": "gallery-ripple"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-focus-glow",
@@ -308,11 +235,7 @@
               "height": 130,
               "testId": "gallery-focus-glow"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-chart-glow",
@@ -324,11 +247,7 @@
               "height": 130,
               "testId": "gallery-chart-glow"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },
           {
             "id": "gallery-noise-field",
@@ -340,13 +259,10 @@
               "height": 130,
               "testId": "gallery-noise-field"
             },
-            "style": {
-              "borderRadius": "10px",
-              "border": "1px solid var(--line-soft)",
-              "overflow": "hidden"
-            }
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           }
-        ]
+        ],
+        "className": "grid grid-cols-1 md:grid-cols-3 gap-4"
       },
       {
         "id": "gallery-graph-3d",
@@ -355,11 +271,7 @@
           "height": 260,
           "testId": "gallery-graph-map-3d"
         },
-        "style": {
-          "borderRadius": "10px",
-          "border": "1px solid var(--line-soft)",
-          "overflow": "hidden"
-        }
+        "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
       },
       {
         "id": "gallery-empty",
@@ -385,6 +297,7 @@
           }
         }
       }
-    ]
+    ],
+    "className": "max-w-[1200px] mx-auto p-6 flex flex-col gap-6"
   }
 }

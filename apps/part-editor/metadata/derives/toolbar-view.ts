@@ -31,15 +31,9 @@ export function computeToolbarView(stores: {
   const knownProjects = project.projects.length > 0 ? project.projects : (project.state?.projects ?? [])
   /** Summary descriptor for the active opened project. */
   const activeProject = knownProjects.find((p) => p.id === projectId)
-  /** Human-readable project display title (never exposes a raw tenant id or ugly slug). */
+  /** Real catalog project display title (falls back to raw slug only when no title is provided). */
   const rawSlug = projectId.includes('/') ? (projectId.split('/').pop() ?? projectId) : projectId
-  const fallbackName = rawSlug
-    .split('-')
-    .filter(Boolean)
-    .map((w) => w.slice(0, 1).toUpperCase() + w.slice(1))
-    .join(' ')
-  const rawTitle = activeProject?.title || project.state?.title || ''
-  const projectTitle = rawTitle && rawTitle !== rawSlug ? rawTitle : fallbackName
+  const projectTitle = activeProject?.title || project.state?.title || rawSlug
   /** True when the opened project is read-only (e.g. Demo tenant viewer). */
   const readOnly = Boolean(project.state?.readOnly || activeProject?.readOnly)
   /** Select options for the open-project switcher (`data-testid="target-switch"`). */
@@ -107,6 +101,12 @@ export function computeToolbarView(stores: {
     draft.page?.id ||
     ''
 
+  const problems = (project.state?.error ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((message) => ({ message }))
+
   return {
     projectId,
     projectTitle,
@@ -124,6 +124,7 @@ export function computeToolbarView(stores: {
     themeOptions,
     labels,
     errorText: project.state?.error ?? '',
+    problems,
     statusPhase: ws.phase,
     statusDetail,
     lastWriteMs: ws.lastWriteMs,

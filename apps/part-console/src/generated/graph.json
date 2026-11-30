@@ -314,7 +314,7 @@
       "path": "effects/toggle-advanced.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/toggle-advanced.ts",
-        "line": 20,
+        "line": 21,
         "column": 8
       },
       "origin": "project",
@@ -743,7 +743,7 @@
       "path": "effects/open-dialog.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/open-dialog.ts",
-        "line": 47,
+        "line": 48,
         "column": 8
       },
       "origin": "project",
@@ -1356,7 +1356,7 @@
       "path": "helpers/map-inspector.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/map-inspector.ts",
-        "line": 73,
+        "line": 79,
         "column": 16
       },
       "origin": "project"
@@ -1380,7 +1380,7 @@
       "path": "helpers/map-graph.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/map-graph.ts",
-        "line": 84,
+        "line": 86,
         "column": 16
       },
       "origin": "project"
@@ -1416,7 +1416,7 @@
       "path": "helpers/rail-scope.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/rail-scope.ts",
-        "line": 83,
+        "line": 77,
         "column": 16
       },
       "origin": "project"
@@ -1536,7 +1536,7 @@
       "path": "helpers/audit-format.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/audit-format.ts",
-        "line": 87,
+        "line": 91,
         "column": 16
       },
       "origin": "project"
@@ -3749,7 +3749,7 @@
       "path": "packages/part-plugin-studio/src/parts/editor-bar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/editor-bar/index.tsx",
-        "line": 139,
+        "line": 148,
         "column": 8
       },
       "origin": "plugin",
@@ -5711,7 +5711,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 58,
+        "line": 47,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -5723,7 +5723,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 70,
+        "line": 59,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -5735,7 +5735,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 93,
+        "line": 82,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -5747,7 +5747,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 113,
+        "line": 102,
         "column": 11,
         "pointer": "/root/children/2/children/0"
       }
@@ -5759,7 +5759,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 164,
+        "line": 153,
         "column": 11,
         "pointer": "/root/children/2/children/1"
       }
@@ -5771,7 +5771,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 201,
+        "line": 190,
         "column": 11,
         "pointer": "/root/children/2/children/2"
       }
@@ -5783,7 +5783,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 250,
+        "line": 239,
         "column": 11,
         "pointer": "/root/children/2/children/3"
       }
@@ -5795,7 +5795,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 300,
+        "line": 289,
         "column": 11,
         "pointer": "/root/children/2/children/4"
       }
@@ -5807,7 +5807,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 327,
+        "line": 316,
         "column": 11,
         "pointer": "/root/children/2/children/5"
       }
@@ -5819,7 +5819,7 @@
       "path": "pages/signup.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/signup.json",
-        "line": 342,
+        "line": 327,
         "column": 15,
         "pointer": "/root/children/2/children/5/children/0"
       }
@@ -6591,9 +6591,9 @@
       }
     },
     {
-      "key": "node:workspace/create-proj-manifest-label",
+      "key": "node:workspace/wizard-advanced-toggle",
       "kind": "node",
-      "id": "workspace/create-proj-manifest-label",
+      "id": "workspace/wizard-advanced-toggle",
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
@@ -6603,39 +6603,39 @@
       }
     },
     {
-      "key": "node:workspace/create-proj-manifest-preview",
-      "kind": "node",
-      "id": "workspace/create-proj-manifest-preview",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 813,
-        "column": 27,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/2"
-      }
-    },
-    {
-      "key": "node:workspace/wizard-advanced-toggle",
-      "kind": "node",
-      "id": "workspace/wizard-advanced-toggle",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 833,
-        "column": 27,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/3"
-      }
-    },
-    {
       "key": "node:workspace/wizard-advanced-pane",
       "kind": "node",
       "id": "workspace/wizard-advanced-pane",
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 860,
+        "line": 826,
         "column": 27,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/4"
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/2"
+      }
+    },
+    {
+      "key": "node:workspace/create-proj-manifest-label",
+      "kind": "node",
+      "id": "workspace/create-proj-manifest-label",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 838,
+        "column": 31,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/create-proj-manifest-preview",
+      "kind": "node",
+      "id": "workspace/create-proj-manifest-preview",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 848,
+        "column": 31,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/2/children/1"
       }
     },
     {
@@ -6645,9 +6645,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 872,
+        "line": 862,
         "column": 31,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/4/children/0"
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/2/children/2"
       }
     },
     {
@@ -6657,9 +6657,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 906,
+        "line": 896,
         "column": 31,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/4/children/1"
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/2/children/3"
       }
     },
     {
@@ -6669,9 +6669,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 938,
+        "line": 928,
         "column": 31,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/4/children/2"
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/2/children/4"
       }
     },
     {
@@ -6681,7 +6681,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 974,
+        "line": 964,
         "column": 23,
         "pointer": "/root/slots/content/children/3/children/0/children/0/children/4"
       }
@@ -8998,7 +8998,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 58,
+        "line": 47,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -9010,7 +9010,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 70,
+        "line": 59,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -9022,7 +9022,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 84,
+        "line": 73,
         "column": 11,
         "pointer": "/root/children/1/children/0"
       }
@@ -9034,7 +9034,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 102,
+        "line": 91,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -9046,7 +9046,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 125,
+        "line": 114,
         "column": 11,
         "pointer": "/root/children/2/children/0"
       }
@@ -9058,7 +9058,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 176,
+        "line": 165,
         "column": 11,
         "pointer": "/root/children/2/children/1"
       }
@@ -9070,7 +9070,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 226,
+        "line": 215,
         "column": 11,
         "pointer": "/root/children/2/children/2"
       }
@@ -9082,7 +9082,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 253,
+        "line": 242,
         "column": 11,
         "pointer": "/root/children/2/children/3"
       }
@@ -9094,7 +9094,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 268,
+        "line": 253,
         "column": 15,
         "pointer": "/root/children/2/children/3/children/0"
       }
@@ -9106,7 +9106,7 @@
       "path": "pages/login.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/login.json",
-        "line": 289,
+        "line": 269,
         "column": 15,
         "pointer": "/root/children/2/children/3/children/1"
       }
@@ -10539,7 +10539,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 22,
+        "line": 15,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -10551,7 +10551,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 34,
+        "line": 27,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -10563,7 +10563,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 46,
+        "line": 39,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -10575,7 +10575,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 58,
+        "line": 51,
         "column": 7,
         "pointer": "/root/children/3"
       }
@@ -10587,7 +10587,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 71,
+        "line": 59,
         "column": 11,
         "pointer": "/root/children/3/children/0"
       }
@@ -10599,7 +10599,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 87,
+        "line": 71,
         "column": 11,
         "pointer": "/root/children/3/children/1"
       }
@@ -10611,7 +10611,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 103,
+        "line": 83,
         "column": 11,
         "pointer": "/root/children/3/children/2"
       }
@@ -10623,7 +10623,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 118,
+        "line": 94,
         "column": 11,
         "pointer": "/root/children/3/children/3"
       }
@@ -10635,7 +10635,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 135,
+        "line": 107,
         "column": 11,
         "pointer": "/root/children/3/children/4"
       }
@@ -10647,7 +10647,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 150,
+        "line": 118,
         "column": 11,
         "pointer": "/root/children/3/children/5"
       }
@@ -10659,7 +10659,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 165,
+        "line": 129,
         "column": 11,
         "pointer": "/root/children/3/children/6"
       }
@@ -10671,7 +10671,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 180,
+        "line": 140,
         "column": 11,
         "pointer": "/root/children/3/children/7"
       }
@@ -10683,7 +10683,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 195,
+        "line": 151,
         "column": 11,
         "pointer": "/root/children/3/children/8"
       }
@@ -10695,7 +10695,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 211,
+        "line": 163,
         "column": 11,
         "pointer": "/root/children/3/children/9"
       }
@@ -10707,7 +10707,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 225,
+        "line": 172,
         "column": 11,
         "pointer": "/root/children/3/children/10"
       }
@@ -10719,7 +10719,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 240,
+        "line": 183,
         "column": 11,
         "pointer": "/root/children/3/children/11"
       }
@@ -10731,7 +10731,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 256,
+        "line": 195,
         "column": 11,
         "pointer": "/root/children/3/children/12"
       }
@@ -10743,7 +10743,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 271,
+        "line": 206,
         "column": 11,
         "pointer": "/root/children/3/children/13"
       }
@@ -10755,7 +10755,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 286,
+        "line": 217,
         "column": 11,
         "pointer": "/root/children/3/children/14"
       }
@@ -10767,7 +10767,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 302,
+        "line": 229,
         "column": 11,
         "pointer": "/root/children/3/children/15"
       }
@@ -10779,7 +10779,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 317,
+        "line": 240,
         "column": 11,
         "pointer": "/root/children/3/children/16"
       }
@@ -10791,7 +10791,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 333,
+        "line": 252,
         "column": 11,
         "pointer": "/root/children/3/children/17"
       }
@@ -10803,7 +10803,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 351,
+        "line": 267,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -10815,7 +10815,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 364,
+        "line": 276,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -10827,7 +10827,7 @@
       "path": "pages/dev-gallery.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/dev-gallery.json",
-        "line": 376,
+        "line": 288,
         "column": 7,
         "pointer": "/root/children/6"
       }
@@ -15649,37 +15649,15 @@
       "label": "ariaLabel"
     },
     {
-      "from": "node:workspace/create-proj-manifest-label",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-manifest-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:workspace/create-proj-manifest-preview",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-manifest-preview",
-      "to": "derive:workspace-view",
-      "type": "reads",
-      "label": "text"
-    },
-    {
       "from": "node:workspace/wizard-advanced-toggle",
       "to": "part:console-action-btn",
       "type": "instance-of"
     },
     {
       "from": "node:workspace/wizard-advanced-toggle",
-      "to": "store:ui",
-      "type": "writes",
-      "label": "press → wizardAdvancedOpen"
+      "to": "effect:toggle-advanced",
+      "type": "handled-by",
+      "label": "press"
     },
     {
       "from": "node:workspace/wizard-advanced-toggle",
@@ -15697,6 +15675,28 @@
       "to": "derive:workspace-view",
       "type": "reads",
       "label": "when"
+    },
+    {
+      "from": "node:workspace/create-proj-manifest-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/create-proj-manifest-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:workspace/create-proj-manifest-preview",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/create-proj-manifest-preview",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "text"
     },
     {
       "from": "node:workspace/create-proj-entry-css",

@@ -61,11 +61,6 @@ const Node_gallery_shaders_head = memo(function Node_gallery_shaders_head() {
   )
 })
 
-const STYLE_gallery_star_field = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-star-field" · part graphics:star-field · pages/dev-gallery.json */
 const Node_gallery_star_field = memo(function Node_gallery_star_field() {
   return (
@@ -75,16 +70,11 @@ const Node_gallery_star_field = memo(function Node_gallery_star_field() {
       twinkle={0.4}
       height={130}
       testId={'gallery-star-field'}
-      style={STYLE_gallery_star_field}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_radial_map = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-radial-map" · part graphics:radial-map · pages/dev-gallery.json */
 const Node_gallery_radial_map = memo(function Node_gallery_radial_map() {
   return (
@@ -94,16 +84,11 @@ const Node_gallery_radial_map = memo(function Node_gallery_radial_map() {
       edges={7}
       height={130}
       testId={'gallery-radial-map'}
-      style={STYLE_gallery_radial_map}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_trail = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-trail" · part graphics:trail · pages/dev-gallery.json */
 const Node_gallery_trail = memo(function Node_gallery_trail() {
   return (
@@ -112,16 +97,11 @@ const Node_gallery_trail = memo(function Node_gallery_trail() {
       showHuman={true}
       height={130}
       testId={'gallery-trail'}
-      style={STYLE_gallery_trail}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_pivot_glow = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-pivot-glow" · part graphics:pivot-glow · pages/dev-gallery.json */
 const Node_gallery_pivot_glow = memo(function Node_gallery_pivot_glow() {
   return (
@@ -132,16 +112,11 @@ const Node_gallery_pivot_glow = memo(function Node_gallery_pivot_glow() {
       intensity={0.8}
       height={130}
       testId={'gallery-pivot-glow'}
-      style={STYLE_gallery_pivot_glow}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_grain = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-grain" · part graphics:grain · pages/dev-gallery.json */
 const Node_gallery_grain = memo(function Node_gallery_grain() {
   return (
@@ -150,16 +125,11 @@ const Node_gallery_grain = memo(function Node_gallery_grain() {
       scale={1.2}
       height={130}
       testId={'gallery-grain'}
-      style={STYLE_gallery_grain}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_sheen = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-sheen" · part graphics:sheen · pages/dev-gallery.json */
 const Node_gallery_sheen = memo(function Node_gallery_sheen() {
   return (
@@ -168,16 +138,11 @@ const Node_gallery_sheen = memo(function Node_gallery_sheen() {
       intensity={0.5}
       height={130}
       testId={'gallery-sheen'}
-      style={STYLE_gallery_sheen}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_gradient_field = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-gradient-field" · part graphics:gradient-field · pages/dev-gallery.json */
 const Node_gallery_gradient_field = memo(function Node_gallery_gradient_field() {
   return (
@@ -186,16 +151,11 @@ const Node_gallery_gradient_field = memo(function Node_gallery_gradient_field() 
       intensity={0.55}
       height={130}
       testId={'gallery-gradient-field'}
-      style={STYLE_gallery_gradient_field}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_dot_grid = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-dot-grid" · part graphics:dot-grid · pages/dev-gallery.json */
 const Node_gallery_dot_grid = memo(function Node_gallery_dot_grid() {
   return (
@@ -204,16 +164,11 @@ const Node_gallery_dot_grid = memo(function Node_gallery_dot_grid() {
       dotRadius={1.2}
       height={130}
       testId={'gallery-dot-grid'}
-      style={STYLE_gallery_dot_grid}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_pulse = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-pulse" · part graphics:pulse · pages/dev-gallery.json */
 const Node_gallery_pulse = memo(function Node_gallery_pulse() {
   return (
@@ -223,27 +178,22 @@ const Node_gallery_pulse = memo(function Node_gallery_pulse() {
       y={0.5}
       height={130}
       testId={'gallery-pulse'}
-      style={STYLE_gallery_pulse}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_graph_map = {
-  width: '100%',
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-graph-map" · part graphics:graph-map · pages/dev-gallery.json */
 const Node_gallery_graph_map = memo(function Node_gallery_graph_map() {
-  return <Part_graphics_graph_map width={200} height={130} style={STYLE_gallery_graph_map} />
+  return (
+    <Part_graphics_graph_map
+      width={200}
+      height={130}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+    />
+  )
 })
 
-const STYLE_gallery_shimmer = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-shimmer" · part graphics:shimmer · pages/dev-gallery.json */
 const Node_gallery_shimmer = memo(function Node_gallery_shimmer() {
   return (
@@ -252,16 +202,11 @@ const Node_gallery_shimmer = memo(function Node_gallery_shimmer() {
       intensity={0.55}
       height={130}
       testId={'gallery-shimmer'}
-      style={STYLE_gallery_shimmer}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_transition = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-transition" · part graphics:transition · pages/dev-gallery.json */
 const Node_gallery_transition = memo(function Node_gallery_transition() {
   return (
@@ -271,16 +216,11 @@ const Node_gallery_transition = memo(function Node_gallery_transition() {
       durationMs={180}
       height={130}
       testId={'gallery-transition'}
-      style={STYLE_gallery_transition}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_vignette = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-vignette" · part graphics:vignette · pages/dev-gallery.json */
 const Node_gallery_vignette = memo(function Node_gallery_vignette() {
   return (
@@ -289,16 +229,11 @@ const Node_gallery_vignette = memo(function Node_gallery_vignette() {
       radius={0.72}
       height={130}
       testId={'gallery-vignette'}
-      style={STYLE_gallery_vignette}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_backdrop_blur = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-backdrop-blur" · part graphics:backdrop-blur · pages/dev-gallery.json */
 const Node_gallery_backdrop_blur = memo(function Node_gallery_backdrop_blur() {
   return (
@@ -307,16 +242,11 @@ const Node_gallery_backdrop_blur = memo(function Node_gallery_backdrop_blur() {
       tint={0.3}
       height={130}
       testId={'gallery-backdrop-blur'}
-      style={STYLE_gallery_backdrop_blur}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_ripple = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-ripple" · part graphics:ripple · pages/dev-gallery.json */
 const Node_gallery_ripple = memo(function Node_gallery_ripple() {
   return (
@@ -326,16 +256,11 @@ const Node_gallery_ripple = memo(function Node_gallery_ripple() {
       y={0.5}
       height={130}
       testId={'gallery-ripple'}
-      style={STYLE_gallery_ripple}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_focus_glow = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-focus-glow" · part graphics:focus-glow · pages/dev-gallery.json */
 const Node_gallery_focus_glow = memo(function Node_gallery_focus_glow() {
   return (
@@ -344,16 +269,11 @@ const Node_gallery_focus_glow = memo(function Node_gallery_focus_glow() {
       intensity={0.7}
       height={130}
       testId={'gallery-focus-glow'}
-      style={STYLE_gallery_focus_glow}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_chart_glow = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-chart-glow" · part graphics:chart-glow · pages/dev-gallery.json */
 const Node_gallery_chart_glow = memo(function Node_gallery_chart_glow() {
   return (
@@ -363,16 +283,11 @@ const Node_gallery_chart_glow = memo(function Node_gallery_chart_glow() {
       intensity={0.65}
       height={130}
       testId={'gallery-chart-glow'}
-      style={STYLE_gallery_chart_glow}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_noise_field = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-noise-field" · part graphics:noise-field · pages/dev-gallery.json */
 const Node_gallery_noise_field = memo(function Node_gallery_noise_field() {
   return (
@@ -382,20 +297,19 @@ const Node_gallery_noise_field = memo(function Node_gallery_noise_field() {
       intensity={0.45}
       height={130}
       testId={'gallery-noise-field'}
-      style={STYLE_gallery_noise_field}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
 
-const STYLE_gallery_shaders_grid = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
-  gap: '16px'
-} as const
 /** Node "gallery-shaders-grid" · part shadcn:stack · pages/dev-gallery.json */
 const Node_gallery_shaders_grid = memo(function Node_gallery_shaders_grid() {
   return (
-    <Part_shadcn_stack direction={'row'} gap={16} style={STYLE_gallery_shaders_grid}>
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={16}
+      className={'grid grid-cols-1 md:grid-cols-3 gap-4'}
+    >
       <Node_gallery_star_field />
       <Node_gallery_radial_map />
       <Node_gallery_trail />
@@ -418,18 +332,13 @@ const Node_gallery_shaders_grid = memo(function Node_gallery_shaders_grid() {
   )
 })
 
-const STYLE_gallery_graph_3d = {
-  borderRadius: '10px',
-  border: '1px solid var(--line-soft)',
-  overflow: 'hidden'
-} as const
 /** Node "gallery-graph-3d" · part graphics:graph-map-3d · pages/dev-gallery.json */
 const Node_gallery_graph_3d = memo(function Node_gallery_graph_3d() {
   return (
     <Part_graphics_graph_map_3d
       height={260}
       testId={'gallery-graph-map-3d'}
-      style={STYLE_gallery_graph_3d}
+      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
 })
@@ -456,17 +365,14 @@ const Node_gallery_danger = memo(function Node_gallery_danger() {
   )
 })
 
-const STYLE_gallery_root = {
-  maxWidth: '1280px',
-  margin: '0 auto',
-  padding: '32px 24px',
-  display: 'grid',
-  gap: '32px'
-} as const
 /** Node "gallery-root" · part shadcn:stack · pages/dev-gallery.json */
 const Node_gallery_root = memo(function Node_gallery_root() {
   return (
-    <Part_shadcn_stack direction={'column'} gap={24} style={STYLE_gallery_root}>
+    <Part_shadcn_stack
+      direction={'column'}
+      gap={24}
+      className={'max-w-[1200px] mx-auto p-6 flex flex-col gap-6'}
+    >
       <Node_gallery_head />
       <Node_gallery_alert />
       <Node_gallery_shaders_head />

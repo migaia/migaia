@@ -22,6 +22,13 @@ import { EditorBarCrumbs } from './bar-crumbs.tsx'
 /** Supported canvas device frame widths (`desktop` = 1280, `tablet` = 768, `mobile` = 390). */
 export type IStudioDeviceWidth = 'desktop' | 'tablet' | 'mobile'
 
+/** Structured diagnostic item displayed inside the Editor problems popover. */
+export type IStudioProblemItem = {
+  readonly code?: string
+  readonly message: string
+  readonly nodeAddress?: string
+}
+
 /** Props accepted by `StudioEditorBar`. */
 type IEditorBarProps = {
   readonly children?: ReactNode
@@ -46,6 +53,7 @@ type IEditorBarProps = {
   readonly lastWriteMs?: number
   readonly paintMs?: number
   readonly errorText?: string
+  readonly problems?: readonly IStudioProblemItem[]
   readonly onSwitchTarget?: (projectId: string) => void
   readonly onSwitchPage?: (pageId: string) => void
   readonly onAddPage?: () => void
@@ -58,6 +66,7 @@ type IEditorBarProps = {
   readonly onPublish?: () => void
   readonly onThemeChange?: (mode: string) => void
   readonly onLocaleChange?: (locale: string) => void
+  readonly onSelectProblem?: (detail: { readonly id: string; readonly scroll: boolean }) => void
 } & IRootProps
 
 export default definePart({
@@ -86,7 +95,8 @@ export default definePart({
     statusDetail: 'string',
     lastWriteMs: 'number',
     paintMs: 'number',
-    errorText: 'string'
+    errorText: 'string',
+    problems: 'array'
   },
   events: [
     'switchTarget',
@@ -100,7 +110,8 @@ export default definePart({
     'reload',
     'publish',
     'themeChange',
-    'localeChange'
+    'localeChange',
+    'selectProblem'
   ],
   eventPayloads: {
     switchTarget: 'studio-action',
@@ -114,25 +125,23 @@ export default definePart({
     reload: 'studio-action',
     publish: 'studio-action',
     themeChange: 'studio-action',
-    localeChange: 'studio-action'
+    localeChange: 'studio-action',
+    selectProblem: 'studio-action'
   }
 })
 
-/** Parses raw multi-line diagnostic text into plain human-readable problem lines. */
-function parseProblemLines(raw: string | undefined, isZh: boolean): readonly string[] {
-  if (!raw || raw.trim() === '') return []
-  return raw
+/** Normalizes structured problems or fallback raw error lines without regex language rewriting. */
+function resolveProblems(
+  items: readonly IStudioProblemItem[] | undefined,
+  errorText: string | undefined
+): readonly IStudioProblemItem[] {
+  if (items && items.length > 0) return items
+  if (!errorText || errorText.trim() === '') return []
+  return errorText
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line.length > 0)
-    .map((line) => {
-      const cleaned = line.replace(/^[a-z0-9_./-]+\.(ts|tsx|json):\s*/i, '')
-      if (!isZh) return cleaned
-      return cleaned
-        .replace(/unknown store/i, '未找到引用的数据仓库')
-        .replace(/unknown derive/i, '未找到引用的派生计算')
-        .replace(/unknown part/i, '未找到引用的组件')
-    })
+    .map((message) => ({ message }))
 }
 
 /** Reference-matched 48px 天枢 editor top bar with tooltips, device width, Publish, and avatar menu. */
@@ -142,7 +151,7 @@ export function StudioEditorBar(props: IEditorBarProps) {
   const isZh = props.locale === 'zh'
   const catalog = studioMessages[props.locale ?? 'en'] ?? studioMessages.en
   const phase = props.statusPhase ?? 'idle'
-  const problems = parseProblemLines(props.errorText, isZh)
+  const problems = resolveProblems(props.problems, props.errorText)
   const dotClass =
     phase === 'error' || problems.length > 0
       ? 'bg-destructive'
@@ -334,9 +343,24 @@ export function StudioEditorBar(props: IEditorBarProps) {
                 {isZh ? '项目问题' : 'Project Problems'}
               </div>
               <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto text-[11px] text-muted-foreground">
-                {problems.map((msg, idx) => (
-                  <li key={`${idx}-${msg}`} className="rounded bg-muted/50 px-2 py-1">
-                    {msg}
+                {problems.map((item, idx) => (
+                  <li key={`${idx}-${item.message}`} className="rounded bg-muted/50 px-2 py-1">
+                    {item.nodeAddress ? (
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="ghost"
+                        className="h-auto w-full justify-start whitespace-normal px-0 py-0 text-left text-[11px]"
+                        onClick={() => {
+                          props.onSelectProblem?.({ id: item.nodeAddress!, scroll: true })
+                          setProblemsOpen(false)
+                        }}
+                      >
+                        {item.message}
+                      </Button>
+                    ) : (
+                      <span>{item.message}</span>
+                    )}
                   </li>
                 ))}
               </ul>

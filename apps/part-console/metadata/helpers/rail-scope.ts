@@ -38,12 +38,6 @@ export function buildScopedRail(a: IRailScopeArgs) {
       active: currentPath === `${pPrefix}/data`
     },
     {
-      id: 'proj-int',
-      label: tConsole(locale, 'nav.integrations'),
-      href: `${pPrefix}/materials`,
-      active: false
-    },
-    {
       id: 'proj-assets',
       label: tConsole(locale, 'nav.assets'),
       href: `${pPrefix}/assets`,
@@ -71,7 +65,7 @@ export function buildScopedRail(a: IRailScopeArgs) {
     upLinkHref: wPrefix,
     hasUpLink: true,
     scopeCardTitle: a.projTitle || a.project,
-    scopeCardMeta: `${a.workspace}/${a.project}`,
+    scopeCardMeta: a.wsTitle || '',
     primaryNavItems,
     secondarySectionTitle: tConsole(locale, 'nav.delivery'),
     secondaryNavItems,

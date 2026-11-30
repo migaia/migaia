@@ -2,6 +2,7 @@
 import { defineEffect } from '@migaia/part-host'
 import { routeCoordsFromLocation, type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
+import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -56,6 +57,12 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
   if (d === 'createProjOpen') {
     ctx.stores.ui.setField('createProjStep', 1)
     ctx.stores.ui.setField('wizardAdvancedOpen', false)
+    const coords = routeCoordsFromLocation()
+    const wsSlug = deriveSlugFromTitle(
+      String(coords.workspace || ctx.stores.session.get().activeWorkspace || ''),
+      'app'
+    )
+    ctx.stores.forms.setField('newProjectScope', wsSlug)
   }
   if (d === 'copyProjOpen') {
     const s = ctx.stores.session.get()
@@ -73,7 +80,7 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
       typeof projRec?.title === 'string' && projRec.title.trim() !== ''
         ? projRec.title.trim()
         : activeProject
-    const suffix = locale === 'en' ? 'Copy' : '副本'
+    const suffix = tConsole(locale, 'project.copySuffix')
     const defaultTitle = projTitle !== '' ? `${projTitle} ${suffix}` : ''
     const defaultSlug = deriveSlugFromTitle(
       activeProject !== '' ? `${activeProject}-copy` : 'project-copy',

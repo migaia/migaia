@@ -3,25 +3,35 @@
  * (label, category, description, key props, examples), and groups parts by 4 scopes and readable
  * categories with Material Center detail links.
  */
-import { defineDerive } from '@migaia/part-host'
-import { humanPartName } from '@migaia/part-plugin-studio'
+import { defineDerive, resolvePartDisplayInfo } from '@migaia/part-host'
 import { studioMessages } from '../messages/studio.ts'
 import type { IPaletteItem, IState, IUnit } from '../types.ts'
 import type { IPaletteGroup, IPaletteOrigin } from '../types-ext.ts'
 
-/** Readable category labels for platform palette grouping. */
-const CATEGORY_LABELS: Readonly<Record<string, readonly [string, string]>> = {
-  layout: ['Layout', '布局'],
-  form: ['Form & Input', '表单与输入'],
-  input: ['Form & Input', '表单与输入'],
-  display: ['Data Display', '数据展示'],
-  data: ['Data Display', '数据展示'],
-  navigation: ['Navigation', '导航'],
-  overlay: ['Overlay', '浮层与弹窗'],
-  feedback: ['Feedback', '反馈与状态'],
-  chart: ['Charts & Graphics', '图表与图形'],
-  graphics: ['Charts & Graphics', '图表与图形'],
-  other: ['Components', '通用部件']
+/** Message catalog keys for platform palette category headings. */
+type ICategoryMsgKey =
+  | 'catLayout'
+  | 'catForm'
+  | 'catDisplay'
+  | 'catNav'
+  | 'catOverlay'
+  | 'catFeedback'
+  | 'catChart'
+  | 'catOther'
+
+/** Maps raw category ids to `studioMessages` keys. */
+const CATEGORY_KEYS: Readonly<Record<string, ICategoryMsgKey>> = {
+  layout: 'catLayout',
+  form: 'catForm',
+  input: 'catForm',
+  display: 'catDisplay',
+  data: 'catDisplay',
+  navigation: 'catNav',
+  overlay: 'catOverlay',
+  feedback: 'catFeedback',
+  chart: 'catChart',
+  graphics: 'catChart',
+  other: 'catOther'
 }
 
 /** Infers canonical 4-scope origin tier and source label for a scanned part unit. */
@@ -80,6 +90,7 @@ export function computePalette(stores: {
 }) {
   const state = stores.project.state
   const locale = stores.ui?.locale ?? 'en'
+  const catalog = studioMessages[locale] ?? studioMessages.en
   const droppable: IPaletteItem[] = []
   const cells: IPaletteItem[] = []
   const projectBuckets = new Map<string, IPaletteItem[]>()
@@ -94,8 +105,12 @@ export function computePalette(stores: {
       continue
     }
     const ed = (u.config as { readonly editor?: Record<string, unknown> } | undefined)?.editor
-    const pair = CATEGORY_LABELS[typeof ed?.category === 'string' ? ed.category.toLowerCase() : 'other'] ?? CATEGORY_LABELS.other
-    const catTitle = locale === 'zh' ? pair[1] : pair[0]
+    const catKey = CATEGORY_KEYS[typeof ed?.category === 'string' ? ed.category.toLowerCase() : 'other'] ?? 'catOther'
+    const catTitle = catalog[catKey]
+    const display = resolvePartDisplayInfo(
+      { id: u.id, config: u.config as Parameters<typeof resolvePartDisplayInfo>[0]['config'] },
+      locale
+    )
     const rawExamples =
       ed?.examples ?? (u.config as { readonly examples?: unknown } | undefined)?.examples
     const examples = Array.isArray(rawExamples) ? rawExamples : []
@@ -105,9 +120,9 @@ export function computePalette(stores: {
       isCell: false,
       badge: u.config?.layout === 'free' ? 'free' : u.config?.container ? 'box' : '',
       materialUrl: buildMaterialUrl(state, u.id, origin),
-      label: humanPartName(u.id, typeof ed?.label === 'string' ? ed.label : undefined, locale),
+      label: display.label,
       category: catTitle,
-      description: typeof ed?.description === 'string' ? ed.description : undefined,
+      description: display.description || undefined,
       propNames: Object.keys(u.config?.props ?? {}),
       isContainer: Boolean(u.config?.container),
       example: examples[0] && typeof examples[0] === 'object' ? (examples[0] as Readonly<Record<string, unknown>>) : undefined
@@ -119,7 +134,6 @@ export function computePalette(stores: {
     else pushBucket(platformBuckets, catTitle, item)
   }
 
-  const catalog = studioMessages[locale] ?? studioMessages.en
   const projectGroups = toGroups('project', projectBuckets, catalog.paletteProject)
   const workspaceLibraryGroups = toGroups('workspace-library', workspaceLibBuckets, catalog.paletteWorkspaceLibraries)
   const tenantLibraryGroups = toGroups('tenant-library', tenantLibBuckets, catalog.paletteTenantLibraries)

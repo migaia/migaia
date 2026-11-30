@@ -92,6 +92,10 @@
             "derive": "toolbar-view",
             "select": "errorText"
           },
+          "problems": {
+            "derive": "toolbar-view",
+            "select": "problems"
+          },
           "pageOptions": {
             "derive": "toolbar-view",
             "select": "pageOptions"
@@ -177,7 +181,8 @@
               }
             ]
           },
-          "publish": "publish-build"
+          "publish": "publish-build",
+          "selectProblem": "select-node"
         },
         "children": [
           {

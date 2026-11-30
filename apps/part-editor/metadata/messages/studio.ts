@@ -145,7 +145,20 @@ export const studioMessages = {
     msgSavedStore: 'Saved store',
     errSaveUnit: 'Failed saving unit',
     msgSavedUnit: 'Saved unit',
-    promptNewPageId: 'New page name (lowercase letters and hyphens):'
+    promptNewPageId: 'New page name (lowercase letters and hyphens):',
+    noneLabel: 'None',
+    catLayout: 'Layout',
+    catForm: 'Form & Input',
+    catDisplay: 'Data Display',
+    catNav: 'Navigation',
+    catOverlay: 'Overlay',
+    catFeedback: 'Feedback',
+    catChart: 'Charts & Graphics',
+    catOther: 'Components',
+    publishReachError: 'Failed to reach build service',
+    publishReadOnlyError: 'Read-only project cannot be published',
+    publishUnavailableError: 'Publishing is not available in this environment',
+    publishFailedPrefix: 'Publish failed'
   },
   zh: {
     brand: '天枢',
@@ -286,7 +299,20 @@ export const studioMessages = {
     msgSavedStore: '已保存状态仓库',
     errSaveUnit: '保存单元失败',
     msgSavedUnit: '已保存单元',
-    promptNewPageId: '请输入新页面名称（小写字母和连字符）：'
+    promptNewPageId: '请输入新页面名称（小写字母和连字符）：',
+    noneLabel: '无',
+    catLayout: '布局',
+    catForm: '表单与输入',
+    catDisplay: '数据展示',
+    catNav: '导航',
+    catOverlay: '浮层与弹窗',
+    catFeedback: '反馈与状态',
+    catChart: '图表与图形',
+    catOther: '通用部件',
+    publishReachError: '无法连接构建服务',
+    publishReadOnlyError: '只读项目无法发布',
+    publishUnavailableError: '当前环境暂不支持在线发布',
+    publishFailedPrefix: '发布失败'
   }
 } as const
 

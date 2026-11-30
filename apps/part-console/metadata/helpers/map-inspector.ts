@@ -1,9 +1,9 @@
 /** Pure Obsidian-style node inspector projector for `project-map-view` (works for every node kind). */
-import { defineHelper } from '@migaia/part-host'
+import { defineHelper, resolvePartDisplayInfo } from '@migaia/part-host'
 import type { IGraph3dData, IGraph3dNode } from '@migaia/part-plugin-graphics'
 import type { ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
 import { govKindLabel } from './gov-labels.ts'
-import { buildMapRelations, humanDisplayName, sanitizeLocationPath } from './map-relations.ts'
+import { buildMapRelations, sanitizeLocationPath } from './map-relations.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Projects the Obsidian-style inspector model for any selected graph node, or project summary when idle. */
@@ -51,12 +51,18 @@ export function buildMapInspector(
   const line = typeof loc?.line === 'number' ? loc.line : matches && typeof dn.line === 'number' ? dn.line : undefined
   const rels = buildMapRelations(graph, nodeById, selectedId, matches ? (detail?.contract as Record<string, unknown> | undefined) : undefined, locale)
   const rawKind = (matches && typeof dn.kind === 'string' ? dn.kind : node?.kind) ?? 'part'
+  const rawTitle = (matches && typeof dn.label === 'string' ? dn.label : node?.label) ?? selectedId
+  const rawDesc = matches && typeof dn.description === 'string' ? dn.description : undefined
+  const resolved = resolvePartDisplayInfo(
+    { id: selectedId, title: rawTitle, description: rawDesc },
+    locale === 'en' ? 'en' : 'zh'
+  )
   return {
     kindLabel: govKindLabel(locale, rawKind),
-    title: humanDisplayName((matches && typeof dn.label === 'string' ? dn.label : node?.label) ?? selectedId),
+    title: resolved.label,
     address: (matches && typeof dn.address === 'string' ? dn.address : node?.address) ?? selectedId,
     location: file !== undefined ? (line !== undefined ? `${file}:${line}` : file) : undefined,
-    description: matches && typeof dn.description === 'string' ? dn.description : undefined,
+    description: resolved.description || rawDesc,
     ...rels,
     contractRows:
       rels.contractRows.length > 0

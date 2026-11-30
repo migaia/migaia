@@ -11,9 +11,17 @@
  * 5. Demo audit privacy filters inside the query before `LIMIT`/cursor paging so pages are never short
  *    or empty while `next` claims more.
  */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { prefixOf } from '../src/project-core.ts'
@@ -221,13 +229,91 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
       const pkg = JSON.parse(pkgText) as {
         name: string
         dependencies: Record<string, string>
+        devDependencies?: Record<string, string>
         overrides?: Record<string, string>
       }
+      const repoRoot = resolve(import.meta.dir, '..', '..', '..')
+      const runtimePkg = JSON.parse(
+        readFileSync(join(repoRoot, 'packages', 'part-runtime', 'package.json'), 'utf8')
+      ) as { version: string }
+      const hostPkg = JSON.parse(
+        readFileSync(join(repoRoot, 'packages', 'part-host', 'package.json'), 'utf8')
+      ) as { version: string }
       expect(pkg.name).toBe(`@my-space/${projId}`)
+      expect(pkg.dependencies['@migaia/part-runtime']).toBe(runtimePkg.version)
+      expect(pkg.dependencies['@migaia/part-host']).toBe(hostPkg.version)
+      for (const ver of [
+        ...Object.values(pkg.dependencies),
+        ...Object.values(pkg.devDependencies ?? {})
+      ]) {
+        expect(/^\d+\.\d+\.\d+$/.test(ver), `non-semver dep version: ${ver}`).toBe(true)
+      }
       expect(pkg.overrides?.esbuild).toBeUndefined()
       if (preset === 'admin') {
         expect(pkg.dependencies.three).toBeUndefined()
         expect(scanned.pages.length).toBeGreaterThanOrEqual(2)
+        expect(scanned.pages.some((p) => p.id === 'home' && p.route === '/')).toBe(true)
+        expect(scanned.units.has('derive:visible-orders')).toBe(true)
+        expect(scanned.units.has('effect:set-order-search')).toBe(true)
+        const homePageJson = JSON.parse(
+          readFileSync(join(workDir, 'pages', 'home.json'), 'utf8')
+        ) as {
+          root: {
+            children?: { id?: string; props?: { columns?: { key: string; header: string }[] } }[]
+          }
+        }
+        const tableNode = homePageJson.root.children?.find((c) => c.id === 'orders-table')
+        expect(tableNode?.props?.columns?.map((c) => c.header)).toEqual([
+          'Order',
+          'Customer',
+          'Status',
+          'Amount'
+        ])
+        // Prove generated package.json installs cleanly in an empty temp dir with local @migaia/* resolution
+        const installDir = mkdtempSync(join(tmpdir(), 'a26-install-'))
+        cleanups.push(() => rmSync(installDir, { recursive: true, force: true }))
+        const localWorkspaceMap: Record<string, string> = {}
+        for (const dirName of readdirSync(join(repoRoot, 'packages'))) {
+          const pkgJsonPath = join(repoRoot, 'packages', dirName, 'package.json')
+          if (!existsSync(pkgJsonPath)) continue
+          const meta = JSON.parse(readFileSync(pkgJsonPath, 'utf8')) as { name?: string }
+          if (meta.name?.startsWith('@migaia/')) {
+            localWorkspaceMap[meta.name] = `file:${join(repoRoot, 'packages', dirName)}`
+          }
+        }
+        const localDeps: Record<string, string> = {}
+        for (const [depName, depVer] of Object.entries(pkg.dependencies)) {
+          localDeps[depName] = localWorkspaceMap[depName] ?? depVer
+        }
+        const localDevDeps: Record<string, string> = {}
+        for (const [depName, depVer] of Object.entries(pkg.devDependencies ?? {})) {
+          localDevDeps[depName] = localWorkspaceMap[depName] ?? depVer
+        }
+        writeFileSync(
+          join(installDir, 'package.json'),
+          JSON.stringify(
+            {
+              ...pkg,
+              dependencies: localDeps,
+              ...(Object.keys(localDevDeps).length > 0 ? { devDependencies: localDevDeps } : {}),
+              overrides: { ...pkg.overrides, ...localWorkspaceMap }
+            },
+            null,
+            2
+          )
+        )
+        const installProc = Bun.spawnSync(
+          [process.execPath, 'install', '--ignore-scripts', '--no-progress'],
+          { cwd: installDir, stdout: 'pipe', stderr: 'pipe' }
+        )
+        expect(installProc.exitCode, `bun install failed: ${installProc.stderr.toString()}`).toBe(0)
+        const installedRuntimePkg = JSON.parse(
+          readFileSync(
+            join(installDir, 'node_modules', '@migaia', 'part-runtime', 'package.json'),
+            'utf8'
+          )
+        ) as { version: string }
+        expect(installedRuntimePkg.version).toBe(runtimePkg.version)
       }
     }
 

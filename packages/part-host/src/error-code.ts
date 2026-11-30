@@ -218,7 +218,17 @@ export const HostErrorCode = {
    * An app contains a hand-written client logic `.ts` module under `<appRoot>/src/` outside allowed
    * server/bootstrap infrastructure files.
    */
-  APP_SRC_HANDWRITTEN_LOGIC: 'APP_SRC_HANDWRITTEN_LOGIC'
+  APP_SRC_HANDWRITTEN_LOGIC: 'APP_SRC_HANDWRITTEN_LOGIC',
+  /**
+   * A metadata unit uses a hand-written `locale === 'zh' ? '...' : '...'` (or `'en'`) bilingual
+   * text ternary instead of declaring keys in `messages/*.ts`.
+   */
+  LOCALE_TERNARY_TEXT: 'LOCALE_TERNARY_TEXT',
+  /**
+   * A page, fragment, or layout metadata node uses an inline `style` object for layout, color, or
+   * spacing properties instead of layout parts and design tokens.
+   */
+  INLINE_STYLE_LAYOUT: 'INLINE_STYLE_LAYOUT'
 } as const
 
 /** Union of all host toolchain error code strings. */

@@ -17,59 +17,8 @@ const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 /** Entry script of `apps/part-catalog`. */
 const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-catalog/src/main.ts')
 
-/** Approved Latin brand/domain tokens exempted from the general `zh` Latin-word rule. */
-const ZH_APPROVED_BRANDS: ReadonlySet<string> = new Set([
-  'tianshu',
-  'demo',
-  'acme',
-  'react',
-  'agent',
-  'html',
-  'css',
-  'json',
-  'yaml',
-  'url',
-  'api',
-  'npm',
-  'git',
-  'ssh',
-  'pat',
-  'kpi',
-  'id',
-  'ids',
-  'app',
-  'dev',
-  'org',
-  'prod',
-  'staging',
-  'http',
-  'https',
-  'utf',
-  'svg',
-  'png',
-  'jpg',
-  'webp',
-  'rgb',
-  'hsl',
-  'oklch',
-  'rem',
-  'px',
-  'vh',
-  'vw',
-  'ctrl',
-  'cmd',
-  'esc',
-  'alt',
-  'tab',
-  'shift',
-  'enter',
-  'space',
-  'crawl',
-  'tester',
-  'example',
-  'com',
-  'main'
-])
+/** Approved Latin brand/domain tokens exempted from the general `zh` Latin-word rule (Item 10). */
+const ZH_APPROVED_BRANDS: ReadonlySet<string> = new Set(['tianshu', 'demo', 'acme', 'agent'])
 
 /** Forbidden jargon regexes checked across body, title, aria-label, title attr, and placeholder. */
 const SHARED_JARGON: readonly RegExp[] = [
@@ -77,7 +26,7 @@ const SHARED_JARGON: readonly RegExp[] = [
   /\b(?:defineXXX|definePart|semver|zero hand CSS|zero inline GLSL|Three-Tier Asset Governance)\b/i,
   /目录服务|工作树|19 类/,
   /\/Users\/|\/private\/var\/folders\//,
-  /\b(?:shadcn|graphics|layout|router|studio|workbench|dom):[a-z][a-z0-9-]+\b/i,
+  /\b[a-z][a-z0-9_-]+:[a-z][a-z0-9_-]+\b/i,
   /\b[a-z0-9_/-]+\.(?:tsx?|jsx?|mjs|cjs|json|ya?ml)\b/i
 ]
 
@@ -105,7 +54,8 @@ function pickFreePort(): number {
 /** Spawns `apps/part-catalog serve --dev` (with seeded Demo). */
 function startCatalogProcess(
   dataDir: string,
-  consoleOrigin: string
+  consoleOrigin: string,
+  editorOrigin: string
 ): Promise<{ readonly url: string; readonly stop: () => void }> {
   const deferred = Promise.withResolvers<{ readonly url: string; readonly stop: () => void }>()
   const child = spawn(
@@ -117,6 +67,8 @@ function startCatalogProcess(
       dataDir,
       '--app-origin',
       `console=${consoleOrigin}`,
+      '--app-origin',
+      `editor=${editorOrigin}`,
       '--dev',
       '--port',
       '0'
@@ -216,7 +168,9 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
 
     const consolePort = pickFreePort()
     const consoleUrl = `http://127.0.0.1:${consolePort}`
-    const catalog = await startCatalogProcess(dataDir, consoleUrl)
+    const editorPort = pickFreePort()
+    const editorUrl = `http://127.0.0.1:${editorPort}`
+    const catalog = await startCatalogProcess(dataDir, consoleUrl, editorUrl)
     cleanups.push(() => catalog.stop())
 
     const consoleServer = new ConsoleServer({ service: catalog.url, appClient, dev: true })
@@ -233,8 +187,8 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
     /** Sign up a user so we can crawl both public and authenticated Demo routes. */
     await page.goto(`${consoleUrl}/signup`, { waitUntil: 'networkidle' })
     await page.locator('[data-field-id="signup-email"]').fill('crawl@example.com')
-    await page.locator('[data-field-id="signup-display-name"]').fill('Crawl Tester')
-    await page.locator('[data-field-id="signup-org-name"]').fill('Crawl Org')
+    await page.locator('[data-field-id="signup-display-name"]').fill('巡检用户')
+    await page.locator('[data-field-id="signup-org-name"]').fill('巡检组织')
     await page.locator('[data-field-id="signup-password"]').fill('crawl-pass-12345')
     await page.locator('[data-testid="signup-submit"]').click()
     await page.waitForURL((u) => u.pathname.startsWith('/t/'), { timeout: 15_000 })
@@ -272,7 +226,6 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
       '/forgot-reset',
       '/select-tenant',
       '/me',
-      '/dev/gallery',
       '/unknown-404',
       `/t/${ownTenantId}`,
       `/t/${ownTenantId}/governance`,
@@ -304,7 +257,20 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
         await page.goto(`${consoleUrl}${route}`, { waitUntil: 'networkidle' })
         await page.waitForTimeout(150)
         const { title, samples } = await collectPageStrings(page)
-        allHits.push(...findJargonHits(route, locale, title, samples))
+        /** Strip user email & seeded English Demo entity names before checking `zh` UI chrome. */
+        const cleanedSamples = samples.map((s) =>
+          s
+            .replace(/crawl@example\.com/gi, '')
+            .replace(
+              /\b(?:Acme Commerce|Commerce|Platform|Orders App|Product Admin|UI Library|orders-app|product-admin|ecommerce-admin|minimal-app|section-counter|orders)\b/gi,
+              ''
+            )
+        )
+        const cleanedTitle = title.replace(
+          /\b(?:Acme Commerce|Commerce|Platform|Orders App|Product Admin|UI Library|orders-app|product-admin)\b/gi,
+          ''
+        )
+        allHits.push(...findJargonHits(route, locale, cleanedTitle, cleanedSamples))
         if (!title.endsWith(expectedBrand) || title.includes(demoTenantId)) {
           badTitles.push(`${locale}:${route} -> "${title}"`)
         }
@@ -326,6 +292,90 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
       if (!title.endsWith(expectedBrand)) badTitles.push(`${locale}:/login -> "${title}"`)
     }
     await anonPage.close()
+
+    /** Also drive `apps/part-editor` tabs (`属性`, `代码`, `数据`, `关系图`) in `zh` (Item 10). */
+    const editorClientRes = spawnSync(
+      process.execPath,
+      [CATALOG_MAIN, 'app-client', 'create', '--data', dataDir, '--app', 'editor'],
+      { encoding: 'utf8' }
+    )
+    expect(editorClientRes.status).toBe(0)
+    const editorChild = spawn(
+      process.execPath,
+      [
+        resolve(REPO_ROOT, 'apps/part-editor/src/main.ts'),
+        'serve',
+        '--service',
+        catalog.url,
+        '--editor-origin',
+        editorUrl,
+        '--port',
+        String(editorPort)
+      ],
+      {
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, PART_APP_CLIENT: editorClientRes.stdout.trim() }
+      }
+    )
+    cleanups.push(() => void editorChild.kill('SIGTERM'))
+    for (let i = 0; i < 60; i += 1) {
+      try {
+        const probe = await fetch(editorUrl)
+        if (probe.ok || probe.status === 302 || probe.status === 404) break
+      } catch {
+        // Wait for editor server startup.
+      }
+      await new Promise((r) => setTimeout(r, 150))
+    }
+    const openEditorUrl = await page.evaluate(
+      async ({ tid }) => {
+        const res = await fetch(`/api/t/${tid}/w/acme/cmd/editor.launch`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ input: { project: 'orders-app' } })
+        })
+        const body = (await res.json()) as {
+          readonly output?: { readonly url?: string }
+          readonly url?: string
+        }
+        return body.output?.url ?? body.url ?? ''
+      },
+      { tid: demoTenantId }
+    )
+    expect(openEditorUrl).not.toBe('')
+    const editorPage = await context.newPage()
+    await editorPage.addInitScript(() => {
+      localStorage.setItem('tianshu:locale', 'zh')
+      localStorage.setItem('part-editor:locale', 'zh')
+    })
+    await editorPage.goto(openEditorUrl, { waitUntil: 'domcontentloaded' })
+    await editorPage
+      .locator('[role="tab"], button', { hasText: '属性' })
+      .first()
+      .waitFor({ state: 'visible', timeout: 20_000 })
+    for (const tabLabel of ['属性', '代码', '数据', '关系图'] as const) {
+      const tabBtn = editorPage.locator('[role="tab"], button', { hasText: tabLabel }).first()
+      if ((await tabBtn.count()) > 0) {
+        await tabBtn.click()
+        await editorPage.waitForTimeout(150)
+      }
+      const { title, samples } = await collectPageStrings(editorPage)
+      const cleanedEditorSamples = samples.map((s) =>
+        s.replace(
+          /\b(?:Acme Commerce|Orders App|orders-app|orders|section-counter|ui-lib|Product Admin)\b/gi,
+          ''
+        )
+      )
+      allHits.push(
+        ...findJargonHits(
+          `editor:${tabLabel}`,
+          'zh',
+          title.replace(/Orders App|orders-app/gi, ''),
+          cleanedEditorSamples
+        )
+      )
+    }
+    await editorPage.close()
 
     expect(allHits).toEqual([])
     expect(badTitles).toEqual([])

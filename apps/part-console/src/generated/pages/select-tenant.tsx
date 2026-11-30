@@ -35,12 +35,6 @@ const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
 
-const STYLE_select_tenant__layout_auth_stage__auth_stage_orbital = {
-  position: 'absolute',
-  inset: '0',
-  width: '100%',
-  height: '100%'
-} as const
 /**
  * Node "select-tenant__layout_auth_stage__auth-stage-orbital" · part graphics:orbital-field ·
  * pages/select-tenant.json
@@ -60,18 +54,12 @@ const Node_select_tenant__layout_auth_stage__auth_stage_orbital = memo(
         testId={'auth-orbital-field'}
         pointerX={pointerX}
         pointerY={pointerY}
-        style={STYLE_select_tenant__layout_auth_stage__auth_stage_orbital}
+        className={'absolute inset-0 w-full h-full'}
       />
     )
   }
 )
 
-const STYLE_select_tenant__layout_auth_stage__auth_stage_vignette = {
-  position: 'absolute',
-  inset: '0',
-  width: '100%',
-  height: '100%'
-} as const
 /**
  * Node "select-tenant__layout_auth_stage__auth-stage-vignette" · part graphics:vignette ·
  * pages/select-tenant.json
@@ -84,7 +72,7 @@ const Node_select_tenant__layout_auth_stage__auth_stage_vignette = memo(
         radius={0.84}
         height={1080}
         testId={'auth-vignette'}
-        style={STYLE_select_tenant__layout_auth_stage__auth_stage_vignette}
+        className={'absolute inset-0 w-full h-full'}
       />
     )
   }
@@ -93,17 +81,6 @@ const Node_select_tenant__layout_auth_stage__auth_stage_vignette = memo(
 const ATTRS_select_tenant__layout_auth_stage__auth_stage_backdrop = {
   'aria-hidden': 'true',
   'data-testid': 'signin-webgl-art'
-} as const
-const STYLE_select_tenant__layout_auth_stage__auth_stage_backdrop = {
-  position: 'absolute',
-  top: '0',
-  left: '0',
-  bottom: '0',
-  width: 'calc(100% - 480px)',
-  height: '100%',
-  overflow: 'hidden',
-  pointerEvents: 'none',
-  zIndex: 0
 } as const
 /**
  * Node "select-tenant__layout_auth_stage__auth-stage-backdrop" · part shadcn:stack ·
@@ -115,7 +92,9 @@ const Node_select_tenant__layout_auth_stage__auth_stage_backdrop = memo(
       <Part_shadcn_stack
         gap={'0'}
         attrs={ATTRS_select_tenant__layout_auth_stage__auth_stage_backdrop}
-        style={STYLE_select_tenant__layout_auth_stage__auth_stage_backdrop}
+        className={
+          'hidden md:block absolute top-0 left-0 bottom-0 w-[calc(100%-480px)] h-full overflow-hidden pointer-events-none z-0'
+        }
       >
         <Node_select_tenant__layout_auth_stage__auth_stage_orbital />
         <Node_select_tenant__layout_auth_stage__auth_stage_vignette />
@@ -459,11 +438,6 @@ const Node_select_tenant_create_dialog__create_tenant_modal = memo(
 )
 
 const ATTRS_select_tenant_create_dialog = { 'data-testid': 'create-tenant-dialog' } as const
-const STYLE_select_tenant_create_dialog = {
-  minHeight: '1px',
-  position: 'relative',
-  zIndex: 60
-} as const
 /** Node "select-tenant-create-dialog" · part shadcn:stack · pages/select-tenant.json */
 const Node_select_tenant_create_dialog = memo(function Node_select_tenant_create_dialog() {
   const cond_0 = useSelect(store_ui, sel_ui_createTenantOpen)
@@ -471,7 +445,7 @@ const Node_select_tenant_create_dialog = memo(function Node_select_tenant_create
   return (
     <Part_shadcn_stack
       attrs={ATTRS_select_tenant_create_dialog}
-      style={STYLE_select_tenant_create_dialog}
+      className={'relative z-[60] min-h-px'}
     >
       <Node_select_tenant_create_dialog__create_tenant_modal />
     </Part_shadcn_stack>
@@ -499,17 +473,6 @@ const Node_select_tenant_card = memo(function Node_select_tenant_card() {
   )
 })
 
-const STYLE_select_tenant__layout_auth_stage__auth_stage_root = {
-  position: 'relative',
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) minmax(440px, 520px)',
-  alignItems: 'center',
-  width: '100vw',
-  height: '100dvh',
-  overflow: 'hidden',
-  background: 'var(--bg)',
-  color: 'var(--text)'
-} as const
 /**
  * Node "select-tenant__layout_auth_stage__auth-stage-root" · part shadcn:stack ·
  * pages/select-tenant.json
@@ -536,8 +499,9 @@ const Node_select_tenant__layout_auth_stage__auth_stage_root = memo(
         justify={'center'}
         gap={'0'}
         attrs={attrs}
-        className={'auth-stage'}
-        style={STYLE_select_tenant__layout_auth_stage__auth_stage_root}
+        className={
+          'auth-stage relative !grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(440px,520px)] items-center w-screen h-[100dvh] overflow-hidden bg-[var(--bg)] text-[var(--text)]'
+        }
         onPointerMove={onPointerMove}
       >
         <Node_select_tenant__layout_auth_stage__auth_stage_backdrop />

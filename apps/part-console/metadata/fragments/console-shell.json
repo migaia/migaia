@@ -23,7 +23,7 @@
       {
         "id": "shell-rail-wrap",
         "part": "shadcn:stack",
-        "className": "ts-rail console-rail max-md:!hidden",
+        "className": "ts-rail console-rail max-md:!hidden px-2 pb-4 overflow-y-auto",
         "props": {
           "gap": "2",
           "direction": "column",
@@ -723,11 +723,7 @@
               }
             ]
           }
-        ],
-        "style": {
-          "padding": "0 8px 16px",
-          "overflowY": "auto"
-        }
+        ]
       },
       {
         "id": "shell-body",
@@ -868,19 +864,7 @@
                   {
                     "id": "shell-avatar-menu-wrap",
                     "part": "shadcn:stack",
-                    "className": "console-user-menu-pop",
-                    "style": {
-                      "position": "fixed",
-                      "top": "56px",
-                      "right": "16px",
-                      "zIndex": 60,
-                      "minWidth": "240px",
-                      "padding": "12px",
-                      "background": "var(--surface)",
-                      "border": "1px solid var(--line)",
-                      "borderRadius": "var(--r-panel)",
-                      "boxShadow": "0 12px 32px oklch(0 0 0 / 0.24)"
-                    },
+                    "className": "fixed top-[56px] right-4 z-[60] min-w-[240px] p-3 bg-[var(--surface)] border border-[var(--line)] rounded-[var(--r-panel)] shadow-2xl",
                     "when": {
                       "store": "ui",
                       "select": "menuOpen"
@@ -1232,24 +1216,14 @@
                       }
                     ]
                   }
-                ],
-                "style": {
-                  "position": "relative",
-                  "flexShrink": 0
-                }
+                ]
               }
-            ],
-            "style": {
-              "height": "var(--header-h)",
-              "padding": "0 24px",
-              "borderBottom": "1px solid var(--line-soft)",
-              "width": "100%"
-            }
+            ]
           },
           {
             "id": "shell-main",
             "part": "shadcn:stack",
-            "className": "ts-main console-main",
+            "className": "ts-main console-main w-full max-w-[1240px] mx-auto px-8 pt-6 pb-12 max-md:px-4",
             "props": {
               "gap": "0"
             },
@@ -1293,13 +1267,7 @@
                 "id": "shell-content-slot",
                 "slot": "content"
               }
-            ],
-            "style": {
-              "width": "100%",
-              "maxWidth": "1240px",
-              "margin": "0 auto",
-              "padding": "24px 32px 48px"
-            }
+            ]
           }
         ]
       },
@@ -1453,17 +1421,13 @@
       {
         "id": "shell-create-ws-dialog-wrap",
         "part": "shadcn:stack",
+        "className": "relative z-50 min-h-px",
         "when": {
           "store": "ui",
           "select": "createWsOpen"
         },
         "data": {
           "testid": "create-workspace-dialog"
-        },
-        "style": {
-          "minHeight": "1px",
-          "position": "relative",
-          "zIndex": 50
         },
         "children": [
           {

@@ -801,36 +801,6 @@
                             }
                           },
                           {
-                            "id": "create-proj-manifest-label",
-                            "part": "shadcn:text",
-                            "className": "console-section-title",
-                            "props": {
-                              "text": {
-                                "$t": "console:project.manifestPreviewLabel"
-                              }
-                            }
-                          },
-                          {
-                            "id": "create-proj-manifest-preview",
-                            "part": "shadcn:text",
-                            "className": "manifest-preview-code",
-                            "style": {
-                              "display": "block",
-                              "whiteSpace": "pre-wrap",
-                              "maxHeight": "200px",
-                              "overflowY": "auto"
-                            },
-                            "data": {
-                              "testid": "derived-manifest-preview"
-                            },
-                            "bind": {
-                              "text": {
-                                "derive": "workspace-view",
-                                "select": "derivedManifestPreview"
-                              }
-                            }
-                          },
-                          {
                             "id": "wizard-advanced-toggle",
                             "part": "console-action-btn",
                             "props": {
@@ -844,13 +814,9 @@
                               "press": {
                                 "steps": [
                                   {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "wizardAdvancedOpen"
-                                    },
-                                    "value": {
-                                      "derive": "workspace-view",
-                                      "select": "nextWizardAdvancedOpen"
+                                    "effect": "toggle-advanced",
+                                    "args": {
+                                      "field": "wizardAdvancedOpen"
                                     }
                                   }
                                 ]
@@ -869,6 +835,30 @@
                               "gap": "3"
                             },
                             "children": [
+                              {
+                                "id": "create-proj-manifest-label",
+                                "part": "shadcn:text",
+                                "className": "text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]",
+                                "props": {
+                                  "text": {
+                                    "$t": "console:project.manifestPreviewLabel"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "create-proj-manifest-preview",
+                                "part": "shadcn:text",
+                                "className": "block whitespace-pre-wrap max-h-[200px] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]",
+                                "data": {
+                                  "testid": "derived-manifest-preview"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "derive": "workspace-view",
+                                    "select": "derivedManifestPreview"
+                                  }
+                                }
+                              },
                               {
                                 "id": "create-proj-entry-css",
                                 "part": "shadcn:tianshu-segmented-control",

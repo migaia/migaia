@@ -5,6 +5,7 @@ import type { IStudioThemeMode } from '../stores/ui.ts'
 const THEME_KEY = 'tianshu:editor-theme'
 const LOCALE_KEY = 'tianshu:editor-locale'
 const SHARED_LOCALE_KEY = 'tianshu:locale'
+const HTML_LANG: Readonly<Record<'en' | 'zh', string>> = { en: 'en', zh: 'zh-CN' }
 
 /** Reads `?lang=zh|en`, then persisted locale, then browser language, and sets `<html lang>`. */
 export function detectInitialLocale(): 'en' | 'zh' {
@@ -30,9 +31,7 @@ export function detectInitialLocale(): 'en' | 'zh' {
     (typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('zh')
       ? 'zh'
       : 'en')
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en'
-  }
+  if (typeof document !== 'undefined') document.documentElement.lang = HTML_LANG[locale]
   return locale
 }
 

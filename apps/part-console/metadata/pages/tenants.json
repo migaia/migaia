@@ -43,7 +43,7 @@
                   {
                     "id": "tenant-eyebrow",
                     "part": "shadcn:text",
-                    "className": "console-eyebrow",
+                    "className": "text-xs font-medium uppercase tracking-wider text-[var(--text-3)]",
                     "bind": {
                       "text": {
                         "derive": "shell-view",
@@ -54,7 +54,7 @@
                   {
                     "id": "tenant-title",
                     "part": "shadcn:text",
-                    "className": "console-hero-title",
+                    "className": "text-3xl font-semibold tracking-tight text-[var(--text)] leading-tight",
                     "bind": {
                       "text": {
                         "derive": "shell-view",
@@ -65,7 +65,7 @@
                   {
                     "id": "tenant-subtitle",
                     "part": "shadcn:text",
-                    "className": "console-hero-subtitle",
+                    "className": "text-sm text-[var(--text-2)]",
                     "props": {
                       "text": {
                         "$t": "console:tenant.homeSubtitle"

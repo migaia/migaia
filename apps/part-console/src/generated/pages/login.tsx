@@ -38,12 +38,6 @@ const sel_session_loginPassword = (s: IState_session) => s.loginPassword
 const sel_session_loginPasswordError = (s: IState_session) => s.loginPasswordError
 const sel_session_authSubmitting = (s: IState_session) => s.authSubmitting
 
-const STYLE_login__layout_auth_stage__auth_stage_orbital = {
-  position: 'absolute',
-  inset: '0',
-  width: '100%',
-  height: '100%'
-} as const
 /**
  * Node "login__layout_auth_stage__auth-stage-orbital" · part graphics:orbital-field ·
  * pages/login.json
@@ -63,18 +57,12 @@ const Node_login__layout_auth_stage__auth_stage_orbital = memo(
         testId={'auth-orbital-field'}
         pointerX={pointerX}
         pointerY={pointerY}
-        style={STYLE_login__layout_auth_stage__auth_stage_orbital}
+        className={'absolute inset-0 w-full h-full'}
       />
     )
   }
 )
 
-const STYLE_login__layout_auth_stage__auth_stage_vignette = {
-  position: 'absolute',
-  inset: '0',
-  width: '100%',
-  height: '100%'
-} as const
 /** Node "login__layout_auth_stage__auth-stage-vignette" · part graphics:vignette · pages/login.json */
 const Node_login__layout_auth_stage__auth_stage_vignette = memo(
   function Node_login__layout_auth_stage__auth_stage_vignette() {
@@ -84,7 +72,7 @@ const Node_login__layout_auth_stage__auth_stage_vignette = memo(
         radius={0.84}
         height={1080}
         testId={'auth-vignette'}
-        style={STYLE_login__layout_auth_stage__auth_stage_vignette}
+        className={'absolute inset-0 w-full h-full'}
       />
     )
   }
@@ -94,17 +82,6 @@ const ATTRS_login__layout_auth_stage__auth_stage_backdrop = {
   'aria-hidden': 'true',
   'data-testid': 'signin-webgl-art'
 } as const
-const STYLE_login__layout_auth_stage__auth_stage_backdrop = {
-  position: 'absolute',
-  top: '0',
-  left: '0',
-  bottom: '0',
-  width: 'calc(100% - 480px)',
-  height: '100%',
-  overflow: 'hidden',
-  pointerEvents: 'none',
-  zIndex: 0
-} as const
 /** Node "login__layout_auth_stage__auth-stage-backdrop" · part shadcn:stack · pages/login.json */
 const Node_login__layout_auth_stage__auth_stage_backdrop = memo(
   function Node_login__layout_auth_stage__auth_stage_backdrop() {
@@ -112,7 +89,9 @@ const Node_login__layout_auth_stage__auth_stage_backdrop = memo(
       <Part_shadcn_stack
         gap={'0'}
         attrs={ATTRS_login__layout_auth_stage__auth_stage_backdrop}
-        style={STYLE_login__layout_auth_stage__auth_stage_backdrop}
+        className={
+          'hidden md:block absolute top-0 left-0 bottom-0 w-[calc(100%-480px)] h-full overflow-hidden pointer-events-none z-0'
+        }
       >
         <Node_login__layout_auth_stage__auth_stage_orbital />
         <Node_login__layout_auth_stage__auth_stage_vignette />
@@ -237,12 +216,6 @@ const Node_login_submit_btn = memo(function Node_login_submit_btn() {
   )
 })
 
-const STYLE_goto_signup = {
-  color: 'var(--accent)',
-  textDecoration: 'none',
-  fontSize: '13px',
-  fontWeight: 500
-} as const
 /** Node "goto-signup" · part router:link · pages/login.json */
 const Node_goto_signup = memo(function Node_goto_signup() {
   const t = useT(i18n)
@@ -253,17 +226,11 @@ const Node_goto_signup = memo(function Node_goto_signup() {
       to={'/signup'}
       label={t('console:auth.createAccountBtn')}
       attrs={attrs}
-      style={STYLE_goto_signup}
+      className={'text-[var(--accent)] no-underline text-[13px] font-medium'}
     />
   )
 })
 
-const STYLE_goto_forgot = {
-  color: 'var(--accent)',
-  textDecoration: 'none',
-  fontSize: '13px',
-  fontWeight: 500
-} as const
 /** Node "goto-forgot" · part router:link · pages/login.json */
 const Node_goto_forgot = memo(function Node_goto_forgot() {
   const t = useT(i18n)
@@ -274,12 +241,11 @@ const Node_goto_forgot = memo(function Node_goto_forgot() {
       to={'/forgot-reset'}
       label={t('console:auth.forgotLink')}
       attrs={attrs}
-      style={STYLE_goto_forgot}
+      className={'text-[var(--accent)] no-underline text-[13px] font-medium'}
     />
   )
 })
 
-const STYLE_login_links = { width: '100%', paddingTop: '8px' } as const
 /** Node "login-links" · part shadcn:stack · pages/login.json */
 const Node_login_links = memo(function Node_login_links() {
   return (
@@ -288,8 +254,7 @@ const Node_login_links = memo(function Node_login_links() {
       align={'center'}
       justify={'between'}
       gap={'4'}
-      className={'ts-auth-links'}
-      style={STYLE_login_links}
+      className={'w-full pt-2'}
     >
       <Node_goto_signup />
       <Node_goto_forgot />
@@ -344,18 +309,6 @@ const Node_login_form = memo(function Node_login_form() {
   )
 })
 
-const STYLE_login_card = {
-  position: 'relative',
-  zIndex: 1,
-  gridColumn: '2',
-  justifySelf: 'center',
-  width: 'min(400px, calc(100vw - 48px))',
-  padding: '32px 28px',
-  background: 'var(--surface)',
-  border: '1px solid var(--line-soft)',
-  borderRadius: 'var(--r-panel)',
-  boxShadow: '0 12px 32px oklch(0 0 0 / 0.14)'
-} as const
 /** Node "login-card" · part shadcn:stack · pages/login.json */
 const Node_login_card = memo(function Node_login_card() {
   const t = useT(i18n)
@@ -365,7 +318,14 @@ const Node_login_card = memo(function Node_login_card() {
     [attr_aria_label]
   )
   return (
-    <Part_shadcn_stack direction={'column'} gap={'4'} attrs={attrs} style={STYLE_login_card}>
+    <Part_shadcn_stack
+      direction={'column'}
+      gap={'4'}
+      attrs={attrs}
+      className={
+        'relative z-10 md:col-start-2 justify-self-center w-[min(400px,calc(100vw-48px))] px-7 py-8 bg-[var(--surface)] border border-[var(--line-soft)] rounded-[var(--r-panel)] shadow-xl'
+      }
+    >
       <Node_login_head />
       <Node_login_alert_wrap />
       <Node_login_form />
@@ -373,17 +333,6 @@ const Node_login_card = memo(function Node_login_card() {
   )
 })
 
-const STYLE_login__layout_auth_stage__auth_stage_root = {
-  position: 'relative',
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) minmax(440px, 520px)',
-  alignItems: 'center',
-  width: '100vw',
-  height: '100dvh',
-  overflow: 'hidden',
-  background: 'var(--bg)',
-  color: 'var(--text)'
-} as const
 /** Node "login__layout_auth_stage__auth-stage-root" · part shadcn:stack · pages/login.json */
 const Node_login__layout_auth_stage__auth_stage_root = memo(
   function Node_login__layout_auth_stage__auth_stage_root() {
@@ -407,8 +356,9 @@ const Node_login__layout_auth_stage__auth_stage_root = memo(
         justify={'center'}
         gap={'0'}
         attrs={attrs}
-        className={'auth-stage'}
-        style={STYLE_login__layout_auth_stage__auth_stage_root}
+        className={
+          'auth-stage relative !grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(440px,520px)] items-center w-screen h-[100dvh] overflow-hidden bg-[var(--bg)] text-[var(--text)]'
+        }
         onPointerMove={onPointerMove}
       >
         <Node_login__layout_auth_stage__auth_stage_backdrop />

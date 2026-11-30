@@ -303,5 +303,19 @@ export const hostErrorText = {
   appSrcHandwrittenLogic(filePath: string, detail?: string): string {
     const suffix = detail !== undefined ? ` (${detail})` : ''
     return `${filePath}: hand-written client app logic under src/ is forbidden${suffix}; move runtime behavior into metadata effects, hooks, and stores`
+  },
+  /**
+   * Reported when a metadata unit writes a `locale === 'zh' ? '...' : '...'` bilingual text
+   * ternary.
+   */
+  localeTernaryText(where: string, sample: string): string {
+    return `${where} uses a locale ternary for user-facing text ("${sample}"); move copy to messages/*.ts`
+  },
+  /**
+   * Reported when a page, fragment, or layout node sets layout/color/spacing properties via inline
+   * `style`.
+   */
+  inlineStyleLayout(where: string, props: readonly string[]): string {
+    return `${where} uses inline style for layout/theme properties (${props.join(', ')}); use layout parts and design tokens`
   }
 } as const

@@ -6,6 +6,7 @@ import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 
 /** Storage key persisting the chosen editor locale across reloads. */
 const LOCALE_KEY = 'tianshu:editor-locale'
+const HTML_LANG: Readonly<Record<'en' | 'zh', string>> = { en: 'en', zh: 'zh-CN' }
 
 export default defineEffect({
   run: 'setLocale',
@@ -27,7 +28,7 @@ export function setLocale(ctx: IProjectEffectContext<'set-locale'>): void {
     // Ignore storage quota / private mode failures.
   }
   if (typeof document !== 'undefined') {
-    document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en'
+    document.documentElement.lang = HTML_LANG[locale]
   }
   ctx.stores.ui.update((u) => ({ ...u, locale }))
 }

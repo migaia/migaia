@@ -77,7 +77,11 @@ export function formatAuditSentence(
     ''
   ).trim()
   const fallbackTarget =
-    rawTarget === 'studio' ? (locale === 'en' ? 'Editor' : '编辑器') : rawTarget === 'presets' ? (locale === 'en' ? 'Presets' : '预设库') : rawTarget
+    rawTarget === 'studio'
+      ? tConsole(locale, 'audit.targetEditor')
+      : rawTarget === 'presets'
+        ? tConsole(locale, 'audit.targetPresets')
+        : rawTarget
   const target = rawTarget !== '' && !/^[a-z0-9]{16,}$/i.test(rawTarget) ? (nameLookup?.get(rawTarget) ?? fallbackTarget) : ''
   return target !== ''
     ? formatMessage(tConsole(locale, 'audit.sentenceWithTarget'), { actor, verb, target })

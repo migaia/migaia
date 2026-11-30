@@ -451,14 +451,14 @@ export default defineTheme({
     mkdirSync(join(appRoot, 'src', 'client'), { recursive: true })
     mkdirSync(join(appRoot, 'src', 'generated'), { recursive: true })
 
-    // Allowed server/bootstrap files -> MUST pass.
+    // Allowed exact server/bootstrap files -> MUST pass.
     writeFileSync(join(appRoot, 'src', 'main.ts'), 'export const ok = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'server.ts'), 'export const srv = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'relay.ts'), 'export const rel = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'text.ts'), 'export const txt = true\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'error-code.ts'), 'export const ec = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'codegen-console.ts'), 'export const cg = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'catalog-workspace.ts'), 'export const cw = true\n', 'utf8')
-    writeFileSync(join(appRoot, 'src', 'compile-css.ts'), 'export const cc = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'app-client.ts'), 'export const ac = true\n', 'utf8')
     writeFileSync(
       join(appRoot, 'src', 'client', 'router-init.ts'),
@@ -479,9 +479,12 @@ if (el !== null) createRoot(el).render(<App />)
       'utf8'
     )
 
-    // Disallowed hand-written client runtime modules -> MUST fail APP_SRC_HANDWRITTEN_LOGIC.
+    // Disallowed hand-written modules (including former prefix exemptions) -> MUST fail.
     writeFileSync(join(appRoot, 'src', 'client-sync.ts'), 'export function sync() {}\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'dev-reload.ts'), 'export function reload() {}\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'server-extra.ts'), 'export function extra() {}\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'codegen-hack.ts'), 'export function hack() {}\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'compile-css.ts'), 'export function css() {}\n', 'utf8')
     writeFileSync(
       join(appRoot, 'src', 'client', 'shortcuts.ts'),
       'export function keys() {}\n',
@@ -494,7 +497,10 @@ if (el !== null) createRoot(el).render(<App />)
     expect(logic.map((f) => f.path).sort()).toEqual([
       'src/client-sync.ts',
       'src/client/shortcuts.ts',
-      'src/dev-reload.ts'
+      'src/codegen-hack.ts',
+      'src/compile-css.ts',
+      'src/dev-reload.ts',
+      'src/server-extra.ts'
     ])
 
     // Hand-wired src/client/main.tsx importing metadata helpers + fetch -> MUST fail!
@@ -517,5 +523,85 @@ createRoot(document.body).render(<App />)
       mainFindings.some((f) => f.message.includes('metadata/helpers/client-sync-boot.ts'))
     ).toBe(true)
     expect(mainFindings.some((f) => f.message.includes('bootstrap calls "fetch"'))).toBe(true)
+  })
+
+  it('flags LOCALE_TERNARY_TEXT on locale === zh/en text ternaries while allowing BCP-47 lang tags', async () => {
+    const root = createTempProject()
+    mkdirSync(join(root, 'derives'), { recursive: true })
+    mkdirSync(join(root, 'effects'), { recursive: true })
+    writeFileSync(
+      join(root, 'derives', 'bad-label.ts'),
+      `import { defineDerive } from '@migaia/part-host'
+export function computeBadLabel(locale: string): string {
+  return locale === 'zh' ? '保存设置' : 'Save settings'
+}
+export default defineDerive({ reads: [], compute: 'computeBadLabel' })
+`,
+      'utf8'
+    )
+    writeFileSync(
+      join(root, 'effects', 'ok-lang-tag.ts'),
+      `import { defineEffect } from '@migaia/part-host'
+export async function syncLangTag(locale: string): Promise<string> {
+  return locale === 'zh' ? 'zh-CN' : 'en'
+}
+export default defineEffect({ run: 'syncLangTag', reads: [], writes: [], resources: [] })
+`,
+      'utf8'
+    )
+
+    const project = await scanProject(root)
+    const findings = checkProject(project, { strict: true })
+    const ternaries = findings.filter((f) => f.code === HostErrorCode.LOCALE_TERNARY_TEXT)
+    expect(ternaries.map((f) => f.address)).toEqual(['derive:bad-label'])
+    expect(ternaries[0]?.message).toContain('保存设置')
+  })
+
+  it('flags INLINE_STYLE_LAYOUT on page and layout metadata setting layout/color/spacing style props', async () => {
+    const root = createTempProject()
+    mkdirSync(join(root, 'pages'), { recursive: true })
+    mkdirSync(join(root, 'layouts'), { recursive: true })
+    mkdirSync(join(root, 'parts', 'box'), { recursive: true })
+    writeFileSync(
+      join(root, 'parts', 'box', 'index.tsx'),
+      `import { definePart, type IRootProps } from '@migaia/part-host'
+export function Box(props: IRootProps) { return <div {...(props.attrs as object)} /> }
+export default definePart({ component: 'Box', props: {}, events: [] })
+`,
+      'utf8'
+    )
+    writeFileSync(
+      join(root, 'pages', 'home.json'),
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: {
+          id: 'main-box',
+          part: 'box',
+          style: { display: 'grid', gridTemplateColumns: '1fr 280px', padding: '16px' }
+        }
+      }),
+      'utf8'
+    )
+    writeFileSync(
+      join(root, 'layouts', 'shell.ts'),
+      `import { defineLayout } from '@migaia/part-host'
+export default defineLayout({
+  style: { background: '#111', gap: '12px' },
+  root: {
+    id: 'layout-root',
+    part: 'box',
+    style: { position: 'relative', border: '1px solid #333' }
+  }
+})
+`,
+      'utf8'
+    )
+
+    const project = await scanProject(root)
+    const findings = checkProject(project, { strict: true })
+    const inlineStyle = findings.filter((f) => f.code === HostErrorCode.INLINE_STYLE_LAYOUT)
+    const addrs = inlineStyle.map((f) => f.address).sort()
+    expect(addrs).toEqual(['layout:shell', 'layout:shell/layout-root', 'node:home/main-box'])
   })
 })

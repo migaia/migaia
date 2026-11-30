@@ -1,5 +1,5 @@
 /** Reactive derivation for Data (resources/models) and Materials & Integrations pages. */
-import { defineDerive } from '@migaia/part-host'
+import { defineDerive, resolvePartDisplayInfo } from '@migaia/part-host'
 import type { ITianshuSegmentOption, ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
 import { MESSAGE_MATRIX_ROWS, projectMapRows, TOKEN_SWATCH_ROWS } from '../helpers/data-rows.ts'
 import { govKindLabel } from '../helpers/gov-labels.ts'
@@ -72,16 +72,18 @@ export function computeDataMaterialsView(stores: {
               : 'materials.scopeProject'
       const kindLabel = govKindLabel(locale, rawKind)
       const scopeLabel = tConsole(locale, scopeKey)
-      const rawDesc = typeof m.description === 'string' ? m.description.trim() : ''
-      const rawName = typeof m.label === 'string' && m.label.trim() !== '' ? m.label.trim() : typeof m.name === 'string' && m.name.trim() !== '' ? m.name.trim() : String(m.id ?? '')
+      const rawDesc = typeof m.description === 'string' ? m.description.trim().replace(/\b[a-z][a-z0-9_-]+:[a-z][a-z0-9_-]+\b/gi, '') : ''
+      const rawId = typeof m.address === 'string' ? m.address : typeof m.id === 'string' ? m.id : `mat-${i}`
+      const rawName = typeof m.label === 'string' && m.label.trim() !== '' ? m.label.trim() : typeof m.name === 'string' && m.name.trim() !== '' ? m.name.trim() : rawId
       const colonIdx = rawName.indexOf(':')
-      const displayName = colonIdx > 0 && colonIdx < rawName.length - 1 ? rawName.slice(colonIdx + 1) : rawName
+      const cleanName = colonIdx > 0 && colonIdx < rawName.length - 1 ? rawName.slice(colonIdx + 1) : rawName
+      const resolved = resolvePartDisplayInfo({ id: cleanName, title: cleanName, description: rawDesc || undefined }, locale)
       return {
-        id: typeof m.address === 'string' ? m.address : typeof m.id === 'string' ? m.id : `mat-${i}`,
-        name: displayName,
+        id: rawId,
+        name: resolved.label,
         kind: rawKind,
         kindLabel,
-        description: rawDesc,
+        description: resolved.description || rawDesc,
         scope: rawScope,
         scopeLabel,
         version: typeof m.version === 'string' && m.version.trim() !== '' ? m.version.trim() : ''

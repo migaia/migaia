@@ -3,17 +3,13 @@
   "root": {
     "id": "create-tenant-dialog-wrap",
     "part": "shadcn:stack",
+    "className": "relative z-[60] min-h-px",
     "when": {
       "store": "ui",
       "select": "createTenantOpen"
     },
     "data": {
       "testid": "create-tenant-dialog"
-    },
-    "style": {
-      "minHeight": "1px",
-      "position": "relative",
-      "zIndex": 60
     },
     "children": [
       {

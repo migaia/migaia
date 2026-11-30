@@ -4,6 +4,7 @@ import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
+    readonly field?: string
     readonly value?: string
     readonly name?: string
     readonly role?: string
@@ -16,9 +17,10 @@ type ICtx = {
   readonly signal?: AbortSignal
 }
 
-/** Toggles advanced slug options in creation dialogs. */
+/** Toggles an advanced disclosure boolean in `ui` (defaults to `advancedSlugOpen`). */
 export async function runToggleAdvanced(ctx: ICtx): Promise<void> {
-  ctx.stores.ui.setField( 'advancedSlugOpen', !ctx.stores.ui.get().advancedSlugOpen)
+  const key = ctx.detail?.field || 'advancedSlugOpen'
+  ctx.stores.ui.setField(key, !ctx.stores.ui.get()[key])
 }
 
 export default defineEffect({ run: 'runToggleAdvanced', reads: ['ui'], writes: ['ui'] })

@@ -5,6 +5,7 @@
  */
 import { defineDerive } from '@migaia/part-host'
 import { formatResetOn } from '../helpers/draft-ops.ts'
+import { studioMessages } from '../messages/studio.ts'
 import {
   buildColumnRows,
   buildLayerRows,
@@ -56,8 +57,9 @@ export function computeSelection(stores: {
       label: `aria-${k}`
     })
   )
+  const catalog = studioMessages[locale] ?? studioMessages.en
   const contextOptions: ISelectOption[] = [
-    { value: UNSET, label: locale === 'zh' ? '无' : 'None' },
+    { value: UNSET, label: catalog.noneLabel },
     ...materials.allContexts.map((c) => ({ value: c.id, label: c.id }))
   ]
   const events: readonly string[] = partConfig?.events ?? []

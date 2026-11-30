@@ -119,10 +119,71 @@ export class AuditTrail {
   }
 
   /**
+   * Queries audit records directly from per-principal indexes (`audit-by/<principal>/`) for a
+   * bounded set of allowed principals (e.g. Demo owner + calling user) without scanning or
+   * filtering any other user's audit entries in memory.
+   */
+  async #listByAllowedPrincipals(
+    kv: ICatalogKv,
+    tenant: string,
+    filter: IAuditFilter,
+    allowedPrincipals: ReadonlySet<string>,
+    page: { readonly limit: number; readonly cursor?: string }
+  ): Promise<{ readonly items: readonly IAuditRecord[]; readonly next?: string }> {
+    /** Per-principal scan streams keyed by principal ID. */
+    const streams: {
+      readonly prefix: string
+      readonly entries: { readonly suffix: string; readonly mainKey: string }[]
+      cursorIdx: number
+    }[] = []
+    const fetchLimit = page.limit + 1
+    for (const principal of allowedPrincipals) {
+      const pPrefix = `${StoreKey.tenant.scope(tenant)}/audit-by/${encodeURIComponent(principal)}/`
+      const raw = await kv.scan<string>(pPrefix, {
+        ...(page.cursor === undefined ? {} : { after: pPrefix + page.cursor }),
+        limit: fetchLimit * SCAN_FACTOR
+      })
+      if (raw.length > 0) {
+        streams.push({
+          prefix: pPrefix,
+          entries: raw.map((e) => ({ suffix: e.key.slice(pPrefix.length), mainKey: e.value })),
+          cursorIdx: 0
+        })
+      }
+    }
+
+    const items: IAuditRecord[] = []
+    let lastSuffix: string | undefined
+    while (items.length < page.limit) {
+      let bestStream: (typeof streams)[number] | undefined
+      let bestSuffix = ''
+      for (const s of streams) {
+        const head = s.entries[s.cursorIdx]
+        if (head === undefined) continue
+        if (bestStream === undefined || head.suffix < bestSuffix) {
+          bestStream = s
+          bestSuffix = head.suffix
+        }
+      }
+      if (bestStream === undefined) break
+      const picked = bestStream.entries[bestStream.cursorIdx]!
+      bestStream.cursorIdx += 1
+      lastSuffix = picked.suffix
+      const record = await kv.json<IAuditRecord>(picked.mainKey)
+      if (record !== undefined && auditMatches(record, filter)) {
+        items.push(record)
+      }
+    }
+
+    const hasMore = streams.some((s) => s.cursorIdx < s.entries.length)
+    return hasMore && lastSuffix !== undefined ? { items, next: lastSuffix } : { items }
+  }
+
+  /**
    * One page of a tenant's audit, oldest first. The scanned index is the project, principal or
    * source index when the filter names one, else the main key list; other conditions are compared
-   * per record. A page scans at most `4 × limit` index keys, so a sparse filter returns fewer items
-   * and a cursor.
+   * per record. When `allowedPrincipals` is given without a more specific index, queries directly
+   * from each allowed principal's `audit-by/<principal>/` index.
    */
   async list(
     kv: ICatalogKv,
@@ -130,6 +191,14 @@ export class AuditTrail {
     filter: IAuditFilter,
     page: { readonly limit: number; readonly cursor?: string }
   ): Promise<{ readonly items: readonly IAuditRecord[]; readonly next?: string }> {
+    if (
+      filter.allowedPrincipals !== undefined &&
+      filter.principal === undefined &&
+      filter.project === undefined &&
+      filter.source === undefined
+    ) {
+      return this.#listByAllowedPrincipals(kv, tenant, filter, filter.allowedPrincipals, page)
+    }
     /** Scanned prefix. */
     const prefix =
       filter.project !== undefined && filter.workspace !== undefined
