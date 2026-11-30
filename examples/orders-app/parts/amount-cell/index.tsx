@@ -5,6 +5,15 @@ import { definePart, type ICellRenderProps } from '@migaia/part-host'
 export default definePart({
   component: 'AmountCell',
   role: 'cell',
+  editor: {
+    title: { zh: '金额进度单元格', en: 'Amount Cell' },
+    description: {
+      zh: '带占比进度条的订单金额单元格',
+      en: 'Order amount cell with proportional progress bar'
+    },
+    category: { zh: '表格单元格', en: 'Table Cells' },
+    examples: [{ value: 186, max: 240, currency: '¥' }]
+  },
   props: { max: 'number' }
 })
 

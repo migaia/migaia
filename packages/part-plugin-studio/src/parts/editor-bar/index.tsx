@@ -54,6 +54,8 @@ type IEditorBarProps = {
   readonly paintMs?: number
   readonly errorText?: string
   readonly problems?: readonly IStudioProblemItem[]
+  readonly userName?: string
+  readonly userEmail?: string
   readonly onSwitchTarget?: (projectId: string) => void
   readonly onSwitchPage?: (pageId: string) => void
   readonly onAddPage?: () => void
@@ -67,6 +69,7 @@ type IEditorBarProps = {
   readonly onThemeChange?: (mode: string) => void
   readonly onLocaleChange?: (locale: string) => void
   readonly onSelectProblem?: (detail: { readonly id: string; readonly scroll: boolean }) => void
+  readonly onSignOut?: () => void
 } & IRootProps
 
 export default definePart({
@@ -96,7 +99,9 @@ export default definePart({
     lastWriteMs: 'number',
     paintMs: 'number',
     errorText: 'string',
-    problems: 'array'
+    problems: 'array',
+    userName: 'string',
+    userEmail: 'string'
   },
   events: [
     'switchTarget',
@@ -111,7 +116,8 @@ export default definePart({
     'publish',
     'themeChange',
     'localeChange',
-    'selectProblem'
+    'selectProblem',
+    'signOut'
   ],
   eventPayloads: {
     switchTarget: 'studio-action',
@@ -126,7 +132,8 @@ export default definePart({
     publish: 'studio-action',
     themeChange: 'studio-action',
     localeChange: 'studio-action',
-    selectProblem: 'studio-action'
+    selectProblem: 'studio-action',
+    signOut: 'studio-action'
   }
 })
 
@@ -472,20 +479,47 @@ export function StudioEditorBar(props: IEditorBarProps) {
             size="icon"
             variant="outline"
             data-testid="editor-avatar-menu"
-            aria-label={isZh ? '偏好设置' : 'Preferences'}
+            aria-label={isZh ? '账户与偏好设置' : 'Account & Preferences'}
             aria-expanded={menuOpen}
             className="size-8 rounded-[6px] font-semibold"
             onClick={() => setMenuOpen((prev) => !prev)}
           >
-            {(props.projectTitle ?? catalog.brand).slice(0, 1).toUpperCase()}
+            {(
+              (props.userName || props.userEmail || props.projectTitle || catalog.brand)
+                .trim()
+                .slice(0, 1) || '?'
+            ).toUpperCase()}
           </Button>
         </StudioTip>
         {menuOpen ? (
           <div
             data-testid="editor-avatar-popover"
-            className="absolute right-0 top-10 z-50 flex w-56 flex-col gap-3 rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg"
+            className="absolute right-0 top-10 z-50 flex w-60 flex-col gap-2 rounded-lg border border-border bg-popover p-2 text-xs text-popover-foreground shadow-lg"
           >
-            <div className="flex flex-col gap-1">
+            {props.userName || props.userEmail ? (
+              <>
+                <div className="flex flex-col gap-0.5 px-2.5 py-2">
+                  {props.userName ? (
+                    <span
+                      data-testid="editor-avatar-name"
+                      className="truncate font-semibold text-foreground"
+                    >
+                      {props.userName}
+                    </span>
+                  ) : null}
+                  {props.userEmail ? (
+                    <span
+                      data-testid="editor-avatar-email"
+                      className="truncate text-[11px] text-muted-foreground"
+                    >
+                      {props.userEmail}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="mx-2 h-px bg-border" />
+              </>
+            ) : null}
+            <div className="flex flex-col gap-1 px-2 py-1">
               <span className="text-[11px] font-medium text-muted-foreground">
                 {isZh ? '主题' : 'Theme'}
               </span>
@@ -509,7 +543,7 @@ export function StudioEditorBar(props: IEditorBarProps) {
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1 px-2 py-1">
               <span className="text-[11px] font-medium text-muted-foreground">
                 {isZh ? '语言' : 'Language'}
               </span>
@@ -531,6 +565,24 @@ export function StudioEditorBar(props: IEditorBarProps) {
                 </SelectContent>
               </Select>
             </div>
+            {props.onSignOut ? (
+              <>
+                <div className="mx-2 h-px bg-border" />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  data-testid="editor-signout-btn"
+                  className="h-8 w-full justify-start px-2.5 text-xs text-destructive hover:text-destructive"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    props.onSignOut?.()
+                  }}
+                >
+                  {isZh ? '退出登录' : 'Sign out'}
+                </Button>
+              </>
+            ) : null}
           </div>
         ) : null}
       </div>

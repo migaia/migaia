@@ -64,28 +64,25 @@ export async function loadTicketSession() {
   if (typeof fetch !== 'function') return null
   const res = await fetch('/api/session', { credentials: 'same-origin' }).catch(() => undefined)
   if (!res?.ok) return null
-  const body = (await res.json().catch(() => undefined)) as {
-    readonly editor?: { readonly tenant?: string; readonly project?: string }
-    readonly previewUrl?: string | null
-    readonly mode?: 'local' | 'cloud'
-    readonly localDevOrigin?: string | null
-  } | undefined
+  const body = (await res.json().catch(() => undefined)) as
+    | {
+        readonly user?: { readonly name?: string; readonly displayName?: string; readonly email?: string }
+        readonly editor?: { readonly tenant?: string; readonly project?: string }
+        readonly previewUrl?: string | null
+        readonly mode?: 'local' | 'cloud'
+        readonly localDevOrigin?: string | null
+      }
+    | undefined
   if (!body?.editor?.project) return null
   const org = body.editor.tenant ?? 'org'
   const project = body.editor.project
   const mode = body.mode === 'local' ? 'local' : 'cloud'
-  const localReachable =
-    mode === 'local' && typeof body.localDevOrigin === 'string'
-      ? await probeLocalDevHealth(body.localDevOrigin)
-      : undefined
+  const localDevOrigin = typeof body.localDevOrigin === 'string' ? body.localDevOrigin : null
+  const localReachable = mode === 'local' && localDevOrigin ? await probeLocalDevHealth(localDevOrigin) : undefined
   return {
-    projectId: `${org}/${project}`,
-    previewUrl: typeof body.previewUrl === 'string' ? body.previewUrl : '',
-    org,
-    project,
-    mode,
-    localDevOrigin: typeof body.localDevOrigin === 'string' ? body.localDevOrigin : null,
-    localReachable
+    projectId: `${org}/${project}`, previewUrl: typeof body.previewUrl === 'string' ? body.previewUrl : '',
+    org, project, mode, localDevOrigin, localReachable,
+    userName: body.user?.name || body.user?.displayName || '', userEmail: body.user?.email || ''
   }
 }
 

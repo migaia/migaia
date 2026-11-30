@@ -75,7 +75,10 @@ export default definePart({
     category: 'overlay',
     title: { zh: '确认弹窗', en: 'Alert Dialog' },
     label: 'Alert Dialog',
-    description: 'Blocking confirmation modal requiring explicit confirm or cancel response.',
+    description: {
+      zh: '需要用户明确确认的阻断式确认弹窗',
+      en: 'Blocking confirmation modal requiring explicit confirm or cancel response.'
+    },
     examples: [
       {
         title: 'Delete item?',

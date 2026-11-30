@@ -58,10 +58,15 @@ export function projectHasI18n(project: IProject): boolean {
 }
 
 /**
- * Emits a value expression inside an event step (`$event`, `$item`, `$result`, `$error`, nested
+ * Emits a value expression inside an event step (`$event`, `$item`, `$result`, `$error`, metadata
+ * bindings such as `{ derive, select }`, `{ store, select }`, `{ $t }`, and nested
  * objects/arrays).
  */
-export function emitStepValueWithScope(value: unknown, scope: IStepScopeVars): string {
+export function emitStepValueWithScope(
+  value: unknown,
+  scope: IStepScopeVars,
+  ectx?: IEventsEmitCtx
+): string {
   if (isEventRef(value))
     return value.$event === true ? 'detail' : `(detail as any)?.[${JSON.stringify(value.$event)}]`
   if (isItemRef(value))
@@ -82,11 +87,23 @@ export function emitStepValueWithScope(value: unknown, scope: IStepScopeVars): s
       return `(${ev} instanceof Error ? ${ev}.message : String(${ev} ?? ''))`
     return `(${ev} as any)?.[${JSON.stringify(value.$error)}]`
   }
+  if (ectx !== undefined && isBinding(value)) {
+    if ('store' in value) return emitLiveStoreRead(ectx, value.store, value.select)
+    if ('hook' in value) {
+      const hVar = `hook_${ident(value.hook)}`
+      ectx.handlerDeps.add(hVar)
+      return value.field ? `${hVar}?.${value.field}` : hVar
+    }
+    const liftVar = `stepVal_${ectx.counter.n++}`
+    ectx.state.lines.push(`  const ${liftVar} = ${bindingExpr(ectx.ctx, ectx.state, value)}`)
+    ectx.handlerDeps.add(liftVar)
+    return liftVar
+  }
   if (Array.isArray(value))
-    return `[${value.map((item) => emitStepValueWithScope(item, scope)).join(', ')}]`
+    return `[${value.map((item) => emitStepValueWithScope(item, scope, ectx)).join(', ')}]`
   if (value !== null && typeof value === 'object') {
     const entries = Object.entries(value).map(
-      ([k, v]) => `${JSON.stringify(k)}: ${emitStepValueWithScope(v, scope)}`
+      ([k, v]) => `${JSON.stringify(k)}: ${emitStepValueWithScope(v, scope, ectx)}`
     )
     return `{ ${entries.join(', ')} }`
   }

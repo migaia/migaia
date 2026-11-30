@@ -3,6 +3,7 @@
  * subtree, supporting bidirectional hover/select highlights and drag-drop onto containers.
  */
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import { buildPartLookup } from '../../studio-helpers/tree.ts'
 import type { INode, IPage, IUnit } from '../../studio-helpers/types.ts'
 import { OutlineBranch } from './outline-branch.tsx'
@@ -40,11 +41,10 @@ export function StudioOutline(
   } & IRootProps
 ) {
   const rootNode = props.page?.root ?? props.root
+  const locale: 'en' | 'zh' = props.locale === 'zh' ? 'zh' : 'en'
   if (!rootNode) {
     return (
-      <div className="text-xs text-muted-foreground">
-        {props.locale === 'en' ? 'No nodes loaded' : '暂无节点'}
-      </div>
+      <div className="text-xs text-muted-foreground">{studioMessages[locale].noNodesLoaded}</div>
     )
   }
   const partLookup = buildPartLookup(props.units)

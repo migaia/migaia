@@ -2,7 +2,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { checkProject, HostErrorCode, MAX_UNIT_CODE_LINES, scanProject } from '../src/index.ts'
+import {
+  checkDirectoryLocaleTernaries,
+  checkProject,
+  HostErrorCode,
+  MAX_UNIT_CODE_LINES,
+  scanProject
+} from '../src/index.ts'
 
 /** Temporary project directories removed after each test. */
 const temps: string[] = []
@@ -555,6 +561,22 @@ export default defineEffect({ run: 'syncLangTag', reads: [], writes: [], resourc
     const ternaries = findings.filter((f) => f.code === HostErrorCode.LOCALE_TERNARY_TEXT)
     expect(ternaries.map((f) => f.address)).toEqual(['derive:bad-label'])
     expect(ternaries[0]?.message).toContain('保存设置')
+
+    // Standalone plugin parts directory scan via checkDirectoryLocaleTernaries.
+    const pluginPartsDir = mkdtempSync(join(tmpdir(), 'part-host-plugin-locale-'))
+    temps.push(pluginPartsDir)
+    writeFileSync(
+      join(pluginPartsDir, 'toolbar.tsx'),
+      `export function Toolbar(props: { readonly locale: string }) {
+  return <button>{props.locale === 'zh' ? '发布' : 'Publish'}</button>
+}
+`,
+      'utf8'
+    )
+    const pluginFindings = checkDirectoryLocaleTernaries(pluginPartsDir)
+    expect(pluginFindings.length).toBe(1)
+    expect(pluginFindings[0]?.code).toBe(HostErrorCode.LOCALE_TERNARY_TEXT)
+    expect(pluginFindings[0]?.path).toBe('toolbar.tsx')
   })
 
   it('flags INLINE_STYLE_LAYOUT on page and layout metadata setting layout/color/spacing style props', async () => {

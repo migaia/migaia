@@ -7,6 +7,7 @@
 import { Children, useState, type ReactNode } from 'react'
 import { ScrollArea } from '@migaia/part-plugin-shadcn/ui/scroll-area'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 
 export default definePart({
   examples: [{ side: 'left', split: true }],
@@ -47,18 +48,17 @@ export function StudioSidebar(
           style={{ height: `${topPct}%` }}
           className="min-h-[120px] max-w-full min-w-0 overflow-hidden"
         >
-          <ScrollArea className="h-full w-full max-w-full min-w-0 overflow-x-hidden [&_[data-slot=scroll-area-viewport]]:!overflow-x-hidden [&_[data-slot=scroll-area-viewport]>div]:!block [&_[data-slot=scroll-area-viewport]>div]:!max-w-full [&_[data-slot=scroll-area-viewport]>div]:!min-w-0">
-            <div className="box-border flex w-full max-w-full min-w-0 flex-col gap-3 overflow-x-hidden p-3">
-              {first}
-            </div>
-          </ScrollArea>
+          <div
+            data-testid="outline-scroll-pane"
+            className="box-border flex h-full w-full max-w-full min-w-0 flex-col gap-3 overflow-x-hidden overflow-y-auto p-3 pb-6"
+          >
+            {first}
+          </div>
         </div>
         <div
           role="separator"
           aria-orientation="horizontal"
-          aria-label={
-            props.locale === 'zh' ? '调整大纲与组件面板高度' : 'Resize outline and palette panes'
-          }
+          aria-label={studioMessages[props.locale === 'zh' ? 'zh' : 'en'].resizeOutlineAria}
           data-testid="left-pane-resizer"
           tabIndex={0}
           onMouseDown={(e) => {

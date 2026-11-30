@@ -31,8 +31,10 @@ export default definePart({
     category: 'display',
     title: { zh: '表格单元格', en: 'Table Cell' },
     label: 'Table cell',
-    description:
-      'Data cell (<td>) holding any parts, with optional text and alignment. Parent: shadcn:table-row.',
+    description: {
+      zh: '表格中的单个数据单元格',
+      en: 'Data cell (<td>) holding any parts, with optional text and alignment. Parent: shadcn:table-row.'
+    },
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

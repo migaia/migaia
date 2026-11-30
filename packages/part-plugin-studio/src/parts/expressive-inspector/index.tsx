@@ -17,6 +17,7 @@ import {
 } from '@migaia/part-plugin-shadcn/ui/select'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { buildVscodeFileUrl } from '../../studio-helpers/expressive-ops.ts'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
 
 /** Breakpoints supported in the Responsive Layout editor. */
@@ -91,7 +92,28 @@ export default definePart({
 
 /** Visual expressiveness editor for responsive layout, states, i18n, model forms, and VS Code link. */
 export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps) {
-  const isZh = props.locale === 'zh'
+  const locale: 'en' | 'zh' = props.locale === 'zh' ? 'zh' : 'en'
+  const isZh = locale === 'zh'
+  const t = studioMessages[locale]
+  const bpLabels: Readonly<Record<(typeof BREAKPOINTS)[number], string>> = {
+    desktop: t.bpDesktop,
+    tablet: t.bpTablet,
+    mobile: t.bpMobile
+  }
+  const stateLabels: Readonly<Record<(typeof NODE_STATES)[number], string>> = {
+    hover: t.stateHover,
+    focus: t.stateFocus,
+    disabled: t.stateDisabled,
+    loading: t.stateLoading,
+    empty: t.stateEmpty
+  }
+  const slotLabels: Readonly<Record<(typeof SLOT_NAMES)[number], string>> = {
+    default: t.slotDefault,
+    header: t.slotHeader,
+    footer: t.slotFooter,
+    trigger: t.slotTrigger,
+    content: t.slotContent
+  }
   const [bp, setBp] = useState<string>(props.deviceWidth ?? 'desktop')
   const [display, setDisplay] = useState('flex')
   const [direction, setDirection] = useState('column')
@@ -125,15 +147,20 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
           </span>
           <div className="flex gap-1">
             {BREAKPOINTS.map((b) => (
-              <StudioTip key={b} name={b} description={`Edit ${b} breakpoint overrides`}>
+              <StudioTip
+                key={b}
+                name={bpLabels[b]}
+                description={`${t.applyToBreakpoint} ${bpLabels[b]}`}
+              >
                 <Button
                   type="button"
                   size="sm"
+                  data-bp={b}
                   variant={bp === b ? 'secondary' : 'ghost'}
-                  className="h-6 px-1.5 font-mono text-[10px]"
+                  className="h-6 px-1.5 text-[10px]"
                   onClick={() => setBp(b)}
                 >
-                  {b}
+                  {bpLabels[b]}
                 </Button>
               </StudioTip>
             ))}
@@ -195,7 +222,7 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
               })
             }
           >
-            {isZh ? `应用到 ${bp}` : `Apply to ${bp}`}
+            {`${t.applyToBreakpoint} ${bpLabels[bp as (typeof BREAKPOINTS)[number]] ?? bp}`}
           </Button>
         </StudioTip>
       </div>
@@ -207,18 +234,19 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
         </span>
         <div className="flex flex-wrap gap-1">
           {NODE_STATES.map((st) => (
-            <StudioTip key={st} name={st} description={`Edit & preview :${st} state`}>
+            <StudioTip key={st} name={stateLabels[st]} description={stateLabels[st]}>
               <Button
                 type="button"
                 size="sm"
+                data-state-choice={st}
                 variant={activeState === st ? 'secondary' : 'ghost'}
-                className="h-6 px-1.5 font-mono text-[10px]"
+                className="h-6 px-1.5 text-[10px]"
                 onClick={() => {
                   setActiveState(st)
                   props.onPreviewStateChange?.(st)
                 }}
               >
-                {st}
+                {stateLabels[st]}
               </Button>
             </StudioTip>
           ))}
@@ -228,7 +256,7 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
             aria-label="State className"
             value={stateClass}
             onChange={(e) => setStateClass(e.target.value)}
-            placeholder={`${activeState} className`}
+            placeholder={t.stateClassPlaceholder}
             className="h-7 min-w-0 flex-1 font-mono text-xs"
           />
           <StudioTip name="Apply State" description="Write className into node.states">
@@ -275,7 +303,7 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
             <SelectContent>
               {SLOT_NAMES.map((s) => (
                 <SelectItem key={s} value={s}>
-                  {s}
+                  {slotLabels[s]}
                 </SelectItem>
               ))}
             </SelectContent>

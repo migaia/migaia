@@ -15,6 +15,14 @@ export default definePart({
   examples: [{ active: true, intensity: 0.4, angle: 35, width: 320, height: 120, animate: false }],
   library: 'graphics',
   component: 'GraphicsSheen',
+  editor: {
+    title: { zh: '光泽扫过', en: 'Sheen' },
+    description: {
+      zh: '卡片悬停时掠过表面的高光扫光',
+      en: 'Hover highlight sheen sweep for cards'
+    },
+    category: { zh: '动效', en: 'Motion' }
+  },
   props: {
     active: 'boolean',
     intensity: 'number',

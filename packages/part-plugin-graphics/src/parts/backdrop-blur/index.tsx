@@ -14,6 +14,14 @@ export default definePart({
   examples: [{ strength: 12, tint: 'rgba(15,23,42,0.4)', width: 320, height: 180 }],
   library: 'graphics',
   component: 'GraphicsBackdropBlur',
+  editor: {
+    title: { zh: '背景模糊', en: 'Backdrop Blur' },
+    description: {
+      zh: '弹窗与浮层的毛玻璃背景遮罩',
+      en: 'Frosted glass blur backdrop for overlays'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     strength: 'number',
     tint: 'number',

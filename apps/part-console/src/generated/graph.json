@@ -1476,7 +1476,7 @@
       "path": "helpers/data-rows.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/data-rows.ts",
-        "line": 53,
+        "line": 58,
         "column": 16
       },
       "origin": "project"
@@ -3217,7 +3217,7 @@
       "path": "packages/part-plugin-graphics/src/parts/transition/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/transition/index.tsx",
-        "line": 42,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",
@@ -3231,7 +3231,7 @@
       "path": "packages/part-plugin-graphics/src/parts/dot-grid/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/dot-grid/index.tsx",
-        "line": 27,
+        "line": 35,
         "column": 8
       },
       "origin": "plugin",
@@ -3245,7 +3245,7 @@
       "path": "packages/part-plugin-graphics/src/parts/trail/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/trail/index.tsx",
-        "line": 28,
+        "line": 36,
         "column": 8
       },
       "origin": "plugin",
@@ -3259,7 +3259,7 @@
       "path": "packages/part-plugin-graphics/src/parts/chart-glow/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/chart-glow/index.tsx",
-        "line": 29,
+        "line": 37,
         "column": 8
       },
       "origin": "plugin",
@@ -3273,7 +3273,7 @@
       "path": "packages/part-plugin-graphics/src/parts/backdrop-blur/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/backdrop-blur/index.tsx",
-        "line": 27,
+        "line": 35,
         "column": 8
       },
       "origin": "plugin",
@@ -3287,7 +3287,7 @@
       "path": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
-        "line": 62,
+        "line": 68,
         "column": 8
       },
       "origin": "plugin",
@@ -3301,7 +3301,7 @@
       "path": "packages/part-plugin-graphics/src/parts/focus-glow/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/focus-glow/index.tsx",
-        "line": 32,
+        "line": 37,
         "column": 8
       },
       "origin": "plugin",
@@ -3315,7 +3315,7 @@
       "path": "packages/part-plugin-graphics/src/parts/three-scene/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/three-scene/index.tsx",
-        "line": 56,
+        "line": 64,
         "column": 8
       },
       "origin": "plugin",
@@ -3329,7 +3329,7 @@
       "path": "packages/part-plugin-graphics/src/parts/pulse/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/pulse/index.tsx",
-        "line": 34,
+        "line": 42,
         "column": 8
       },
       "origin": "plugin",
@@ -3343,7 +3343,7 @@
       "path": "packages/part-plugin-graphics/src/parts/ripple/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/ripple/index.tsx",
-        "line": 45,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",
@@ -3357,7 +3357,7 @@
       "path": "packages/part-plugin-graphics/src/parts/graph-map/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/graph-map/index.tsx",
-        "line": 57,
+        "line": 65,
         "column": 8
       },
       "origin": "plugin",
@@ -3371,7 +3371,7 @@
       "path": "packages/part-plugin-graphics/src/parts/grain/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/grain/index.tsx",
-        "line": 27,
+        "line": 35,
         "column": 8
       },
       "origin": "plugin",
@@ -3385,7 +3385,7 @@
       "path": "packages/part-plugin-graphics/src/parts/noise-field/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/noise-field/index.tsx",
-        "line": 30,
+        "line": 38,
         "column": 8
       },
       "origin": "plugin",
@@ -3399,7 +3399,7 @@
       "path": "packages/part-plugin-graphics/src/parts/orbital-field/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/orbital-field/index.tsx",
-        "line": 39,
+        "line": 47,
         "column": 8
       },
       "origin": "plugin",
@@ -3413,7 +3413,7 @@
       "path": "packages/part-plugin-graphics/src/parts/gradient-field/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/gradient-field/index.tsx",
-        "line": 28,
+        "line": 36,
         "column": 8
       },
       "origin": "plugin",
@@ -3427,7 +3427,7 @@
       "path": "packages/part-plugin-graphics/src/parts/radial-map/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/radial-map/index.tsx",
-        "line": 41,
+        "line": 49,
         "column": 8
       },
       "origin": "plugin",
@@ -3441,7 +3441,7 @@
       "path": "packages/part-plugin-graphics/src/parts/shader/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/shader/index.tsx",
-        "line": 60,
+        "line": 68,
         "column": 8
       },
       "origin": "plugin",
@@ -3455,7 +3455,7 @@
       "path": "packages/part-plugin-graphics/src/parts/sheen/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/sheen/index.tsx",
-        "line": 30,
+        "line": 38,
         "column": 8
       },
       "origin": "plugin",
@@ -3469,7 +3469,7 @@
       "path": "packages/part-plugin-graphics/src/parts/pivot-glow/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/pivot-glow/index.tsx",
-        "line": 31,
+        "line": 39,
         "column": 8
       },
       "origin": "plugin",
@@ -3483,7 +3483,7 @@
       "path": "packages/part-plugin-graphics/src/parts/vignette/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/vignette/index.tsx",
-        "line": 27,
+        "line": 35,
         "column": 8
       },
       "origin": "plugin",
@@ -3497,7 +3497,7 @@
       "path": "packages/part-plugin-graphics/src/parts/star-field/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/star-field/index.tsx",
-        "line": 30,
+        "line": 38,
         "column": 8
       },
       "origin": "plugin",
@@ -3511,7 +3511,7 @@
       "path": "packages/part-plugin-graphics/src/parts/scene/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/scene/index.tsx",
-        "line": 55,
+        "line": 63,
         "column": 8
       },
       "origin": "plugin",
@@ -3525,7 +3525,7 @@
       "path": "packages/part-plugin-graphics/src/parts/shimmer/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/shimmer/index.tsx",
-        "line": 30,
+        "line": 38,
         "column": 8
       },
       "origin": "plugin",
@@ -3539,7 +3539,7 @@
       "path": "packages/part-layouts/src/parts/splitter/index.tsx",
       "loc": {
         "file": "packages/part-layouts/src/parts/splitter/index.tsx",
-        "line": 127,
+        "line": 132,
         "column": 8
       },
       "origin": "plugin",
@@ -3553,7 +3553,7 @@
       "path": "packages/part-layouts/src/parts/region/index.tsx",
       "loc": {
         "file": "packages/part-layouts/src/parts/region/index.tsx",
-        "line": 118,
+        "line": 123,
         "column": 8
       },
       "origin": "plugin",
@@ -3567,7 +3567,7 @@
       "path": "packages/part-layouts/src/parts/shell-grid/index.tsx",
       "loc": {
         "file": "packages/part-layouts/src/parts/shell-grid/index.tsx",
-        "line": 113,
+        "line": 118,
         "column": 8
       },
       "origin": "plugin",
@@ -3749,7 +3749,7 @@
       "path": "packages/part-plugin-studio/src/parts/editor-bar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/editor-bar/index.tsx",
-        "line": 148,
+        "line": 155,
         "column": 8
       },
       "origin": "plugin",
@@ -4271,9 +4271,9 @@
       }
     },
     {
-      "key": "node:fragment:console-shell/shell-rail-up-btn",
+      "key": "node:fragment:console-shell/shell-rail-tree",
       "kind": "node",
-      "id": "fragment:console-shell/shell-rail-up-btn",
+      "id": "fragment:console-shell/shell-rail-tree",
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
@@ -4282,9 +4282,9 @@
       }
     },
     {
-      "key": "node:fragment:console-shell/shell-scope-level-badge",
+      "key": "node:fragment:console-shell/shell-rail-up-btn",
       "kind": "node",
-      "id": "fragment:console-shell/shell-scope-level-badge",
+      "id": "fragment:console-shell/shell-rail-up-btn",
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
@@ -4293,9 +4293,9 @@
       }
     },
     {
-      "key": "node:fragment:console-shell/shell-rail-tree",
+      "key": "node:fragment:console-shell/shell-scope-level-badge",
       "kind": "node",
-      "id": "fragment:console-shell/shell-rail-tree",
+      "id": "fragment:console-shell/shell-scope-level-badge",
       "path": "fragments/console-shell.json",
       "loc": {
         "file": "fragments/console-shell.json",
@@ -12909,6 +12909,12 @@
       "label": "data-rail-collapsed"
     },
     {
+      "from": "node:fragment:console-shell/shell-root",
+      "to": "derive:shell-view",
+      "type": "reads",
+      "label": "data-rail-hidden"
+    },
+    {
       "from": "node:fragment:console-shell/shell-rail-wrap",
       "to": "part:shadcn:stack",
       "type": "instance-of"
@@ -12918,46 +12924,6 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "aria-label"
-    },
-    {
-      "from": "node:fragment:console-shell/shell-rail-up-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:console-shell/shell-rail-up-btn",
-      "to": "derive:shell-nav-view",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:fragment:console-shell/shell-rail-up-btn",
-      "to": "derive:shell-nav-view",
-      "type": "reads",
-      "label": "label"
-    },
-    {
-      "from": "node:fragment:console-shell/shell-rail-up-btn",
-      "to": "derive:shell-nav-view",
-      "type": "reads",
-      "label": "ariaLabel"
-    },
-    {
-      "from": "node:fragment:console-shell/shell-rail-up-btn",
-      "to": "effect:navigate",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:fragment:console-shell/shell-scope-level-badge",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:fragment:console-shell/shell-scope-level-badge",
-      "to": "derive:shell-nav-view",
-      "type": "reads",
-      "label": "text"
     },
     {
       "from": "node:fragment:console-shell/shell-rail-tree",
@@ -13005,6 +12971,46 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "ariaLabel"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-up-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-up-btn",
+      "to": "derive:shell-nav-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-up-btn",
+      "to": "derive:shell-nav-view",
+      "type": "reads",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-up-btn",
+      "to": "derive:shell-nav-view",
+      "type": "reads",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-rail-up-btn",
+      "to": "effect:navigate",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-scope-level-badge",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:console-shell/shell-scope-level-badge",
+      "to": "derive:shell-nav-view",
+      "type": "reads",
+      "label": "text"
     },
     {
       "from": "node:fragment:console-shell/shell-scoped-primary-nav",

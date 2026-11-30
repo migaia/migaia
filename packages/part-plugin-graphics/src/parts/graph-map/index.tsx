@@ -24,6 +24,14 @@ export default definePart({
   ],
   library: 'graphics',
   component: 'GraphicsGraphMap',
+  editor: {
+    title: { zh: '关系图谱', en: 'Graph Map' },
+    description: {
+      zh: '平面节点与连线关系图谱视图',
+      en: 'Interactive 2D node-and-edge graph view'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     graph: 'object',
     focus: 'array',

@@ -34,7 +34,10 @@ export default definePart({
     category: 'display',
     title: { zh: '提示横幅', en: 'Alert' },
     label: 'Alert',
-    description: 'Inline callout banner for notices, warnings, and destructive errors.',
+    description: {
+      zh: '用于展示重要提示与状态信息的横幅',
+      en: 'Inline callout banner for notices, warnings, and destructive errors.'
+    },
     examples: [
       { title: 'Heads up', description: 'Changes apply immediately.', variant: 'default' }
     ],

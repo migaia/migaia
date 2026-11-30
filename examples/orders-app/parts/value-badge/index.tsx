@@ -17,8 +17,7 @@ type IValueBadgeProps = {
  * JSON).
  */
 function formatValue(value: unknown): string {
-  if (value === null) return 'null'
-  if (value === undefined) return 'undefined'
+  if (value === null || value === undefined) return '—'
   if (typeof value === 'string') return value
   if (typeof value === 'number' || typeof value === 'boolean') return String(value)
   try {
@@ -30,8 +29,17 @@ function formatValue(value: unknown): string {
 
 export default definePart({
   component: 'ValueBadge',
+  editor: {
+    title: { zh: '数值状态徽章', en: 'Value Badge' },
+    description: {
+      zh: '以紧凑徽章形式展示订单金额、数量或状态值',
+      en: 'Compact badge rendering a formatted metric or status value'
+    },
+    category: { zh: '数据展示', en: 'Data Display' },
+    examples: [{ prefix: '已支付', value: '¥48,200', variant: 'secondary' }]
+  },
   props: {
-    value: 'any',
+    value: { type: 'any', reason: 'Displays arbitrary formatted metric or status values' },
     prefix: 'string',
     variant: { type: 'string', options: ['default', 'secondary', 'destructive', 'outline'] },
     testId: 'string'

@@ -71,7 +71,9 @@ export function MaterialSurface(props: IMaterialSurfaceProps): ReactElement {
       style={{
         position: 'relative',
         width: props.width ?? '100%',
+        minWidth: props.width ?? 200,
         height: props.height ?? 180,
+        minHeight: props.height ?? 120,
         overflow: 'hidden',
         ...props.style
       }}

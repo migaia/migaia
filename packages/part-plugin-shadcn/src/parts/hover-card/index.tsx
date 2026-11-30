@@ -35,7 +35,10 @@ export default definePart({
     category: 'overlay',
     title: { zh: '悬浮卡片', en: 'Hover Card' },
     label: 'Hover Card',
-    description: 'Rich preview card revealed on hover or focus.',
+    description: {
+      zh: '鼠标悬停时展示补充信息的悬浮卡片',
+      en: 'Rich preview card revealed on hover or focus.'
+    },
     examples: [
       { triggerLabel: '@partom', title: 'Partom', description: 'Declarative UI platform' }
     ],

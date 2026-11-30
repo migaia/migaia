@@ -40,7 +40,10 @@ export default definePart({
     category: 'display',
     title: { zh: '头像', en: 'Avatar' },
     label: 'Avatar',
-    description: 'Circular user avatar with automatic initials fallback.',
+    description: {
+      zh: '展示用户头像或首字母缩写',
+      en: 'Circular user avatar with automatic initials fallback.'
+    },
     examples: [{ fallback: 'JD', alt: 'Jane Doe', size: 'default' }],
     dropConstraints: { maxChildren: 0 }
   }

@@ -31,7 +31,10 @@ export default definePart({
     category: 'display',
     title: { zh: '卡片', en: 'Card' },
     label: 'Card',
-    description: 'Surface container with optional header title, description, and body slot.',
+    description: {
+      zh: '带标题与内容区域的结构化卡片容器',
+      en: 'Surface container with optional header title, description, and body slot.'
+    },
     examples: [{ title: 'Summary', description: 'Key metrics' }],
     dropConstraints: { accepts: ['*'] }
   }

@@ -15,6 +15,14 @@ export default definePart({
   examples: [{ speed: 0.6, intensity: 0.35, angle: 25, width: 320, height: 120, animate: false }],
   library: 'graphics',
   component: 'GraphicsShimmer',
+  editor: {
+    title: { zh: '微光骨架', en: 'Shimmer' },
+    description: {
+      zh: '加载占位态使用的流动微光效果',
+      en: 'Animated loading shimmer wave overlay'
+    },
+    category: { zh: '动效', en: 'Motion' }
+  },
   props: {
     speed: 'number',
     intensity: 'number',

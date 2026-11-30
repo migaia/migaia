@@ -32,7 +32,10 @@ export default definePart({
     category: 'layout',
     title: { zh: '分区容器', en: 'Section' },
     label: 'Section',
-    description: 'Titled panel section with optional badge and collapsible body.',
+    description: {
+      zh: '用于组织页面模块的语义化分区容器',
+      en: 'Titled panel section with optional badge and collapsible body.'
+    },
     examples: [{ title: 'Details', collapsible: true }],
     dropConstraints: { accepts: ['*'] }
   }

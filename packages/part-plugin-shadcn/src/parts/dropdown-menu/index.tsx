@@ -50,7 +50,10 @@ export default definePart({
     category: 'menu',
     title: { zh: '下拉菜单', en: 'Dropdown Menu' },
     label: 'Dropdown Menu',
-    description: 'Action menu triggered by a button and backed by Radix DropdownMenu.',
+    description: {
+      zh: '点击按钮展开的下拉操作菜单',
+      en: 'Action menu triggered by a button and backed by Radix DropdownMenu.'
+    },
     examples: [{ triggerLabel: 'Actions', items: ['Export CSV', 'Export JSON', 'Delete'] }],
     dropConstraints: { accepts: ['*'] }
   }

@@ -49,7 +49,10 @@ export default definePart({
     category: 'display',
     title: { zh: '表格', en: 'Table' },
     label: 'Table',
-    description: 'Structured data table supporting column/row bindings or custom table children.',
+    description: {
+      zh: '结构化展示行列数据的表格组件',
+      en: 'Structured data table supporting column/row bindings or custom table children.'
+    },
     examples: [{ caption: 'Recent items', emptyText: 'No rows.' }],
     dropConstraints: { accepts: ['*'] }
   }

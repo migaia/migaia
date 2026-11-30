@@ -1,5 +1,5 @@
 /** Pure row projection helpers and static showcase tables for Data & Materials derives. */
-import { defineHelper } from '@migaia/part-host'
+import { defineHelper, resolvePartDisplayInfo } from '@migaia/part-host'
 import { govKindLabel } from './gov-labels.ts'
 
 /** Projects graph nodes matching `kinds` into searchable table rows with localized kind labels. */
@@ -11,6 +11,7 @@ export function projectMapRows(
   query: string,
   locale = 'zh'
 ) {
+  const loc = locale === 'en' ? 'en' : 'zh'
   return nodes
     .filter((n) => typeof n.kind === 'string' && kinds.has(n.kind))
     .map((n, i) => {
@@ -18,10 +19,12 @@ export function projectMapRows(
       const rawId = typeof n.id === 'string' ? n.id : `${prefix}-${i}`
       const rawName = typeof n.label === 'string' && n.label.trim() !== '' ? n.label.trim() : rawId
       const colonIdx = rawName.indexOf(':')
-      const cleanName = colonIdx > 0 && colonIdx < rawName.length - 1 ? rawName.slice(colonIdx + 1) : rawName
+      const cleanId =
+        colonIdx > 0 && colonIdx < rawName.length - 1 ? rawName.slice(colonIdx + 1) : rawName
+      const resolved = resolvePartDisplayInfo({ id: cleanId }, loc)
       return {
         id: rawId,
-        name: cleanName,
+        name: resolved.label,
         kind: govKindLabel(locale, rawKind),
         address: typeof n.address === 'string' ? n.address : rawId
       }
@@ -35,12 +38,14 @@ export function projectMapRows(
     )
 }
 
-/** Static theme token swatches shown in the Materials view. */
+/** Static theme token swatches shown in the Materials view (`ITianshuTokenSwatchRow` shape). */
 export const TOKEN_SWATCH_ROWS = [
-  { token: '--bg', darkValue: 'oklch(0.145 0.012 260)', lightValue: 'oklch(0.985 0.004 260)' },
-  { token: '--surface', darkValue: 'oklch(0.185 0.014 260)', lightValue: 'oklch(1 0 0)' },
-  { token: '--accent', darkValue: 'oklch(0.79 0.145 78)', lightValue: 'oklch(0.54 0.14 68)' },
-  { token: '--indigo', darkValue: 'oklch(0.72 0.14 265)', lightValue: 'oklch(0.48 0.16 265)' }
+  { name: '--bg', dark: 'oklch(0.145 0.012 260)', light: 'oklch(0.985 0.004 260)' },
+  { name: '--surface', dark: 'oklch(0.185 0.014 260)', light: 'oklch(1 0 0)' },
+  { name: '--text', dark: 'oklch(0.95 0.008 85)', light: 'oklch(0.20 0.02 262)' },
+  { name: '--accent', dark: 'oklch(0.79 0.145 78)', light: 'oklch(0.54 0.14 68)' },
+  { name: '--indigo', dark: 'oklch(0.72 0.14 265)', light: 'oklch(0.48 0.16 265)' },
+  { name: '--line', dark: 'oklch(0.32 0.015 260)', light: 'oklch(0.88 0.008 260)' }
 ] as const
 
 /** Static i18n sample matrix shown in the Materials view. */

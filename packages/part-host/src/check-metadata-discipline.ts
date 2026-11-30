@@ -52,6 +52,8 @@ export type IMetadataDisciplineOptions = {
   readonly strict?: boolean
   /** Optional app root directory containing `src/` for `APP_HANDWRITTEN_UI` checks. */
   readonly appRoot?: string
+  /** Optional extra directories (e.g. plugin part dirs) scanned for `LOCALE_TERNARY_TEXT`. */
+  readonly extraLocaleCheckDirs?: readonly string[]
 }
 
 /** React state/effect hooks forbidden inside app parts (`APP_PART_STATE`). */
@@ -1361,6 +1363,36 @@ function checkAstLocaleTernaryText(
   })
 }
 
+/**
+ * Scans an arbitrary source directory (such as a plugin parts directory like
+ * `packages/part-plugin-studio/src/parts/`) for `LOCALE_TERNARY_TEXT` violations in O(files).
+ */
+export function checkDirectoryLocaleTernaries(dirPath: string, rootDir?: string): IFinding[] {
+  /** Collected `LOCALE_TERNARY_TEXT` findings across `dirPath`. */
+  const findings: IFinding[] = []
+  const baseRoot = rootDir !== undefined ? resolve(rootDir) : resolve(dirPath)
+  const stack: string[] = [resolve(dirPath)]
+  while (stack.length > 0) {
+    const cur = stack.pop()
+    if (cur === undefined || !existsSync(cur)) continue
+    for (const entry of readdirSync(cur, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (SKIP_APP_SRC_DIRS.has(entry.name)) continue
+        stack.push(join(cur, entry.name))
+        continue
+      }
+      if (!entry.isFile()) continue
+      if (!entry.name.endsWith('.ts') && !entry.name.endsWith('.tsx')) continue
+      const fullPath = join(cur, entry.name)
+      const rel = relative(baseRoot, fullPath).replaceAll('\\', '/')
+      const source = readFileSync(fullPath, 'utf8')
+      const parsed = parseSync(fullPath, source)
+      checkAstLocaleTernaryText(parsed.program, rel, `file "${rel}"`, undefined, findings)
+    }
+  }
+  return findings
+}
+
 /** Checks project-local effects, derives, helpers, and parts for `LOCALE_TERNARY_TEXT`. */
 function checkProjectLocaleTernaries(project: IProject, findings: IFinding[]): void {
   for (const unit of project.units.values()) {
@@ -1564,6 +1596,9 @@ export function checkMetadataDiscipline(
   if (strict) {
     checkEffectsAndDerivesStrict(project, findings)
     checkProjectLocaleTernaries(project, findings)
+    for (const extraDir of options?.extraLocaleCheckDirs ?? []) {
+      findings.push(...checkDirectoryLocaleTernaries(extraDir, options?.appRoot ?? extraDir))
+    }
     checkInlineStyleLayout(project, findings)
     checkLibraryPartExamples(project, findings)
     checkThemeRawCss(project, findings)

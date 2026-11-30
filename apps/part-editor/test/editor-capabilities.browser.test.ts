@@ -284,7 +284,7 @@ describe('Addendum 27 §2.5 & Addendum 28 §2 Items 7–8 Editor capabilities', 
     // 3. Layout editor: apply responsive layout on selected node and verify persistence.
     const expressive = page.getByTestId('studio-expressive-inspector')
     await expressive.waitFor({ state: 'visible', timeout: 10_000 })
-    await expressive.getByRole('button', { name: /应用到 desktop|Apply to desktop/ }).click()
+    await expressive.getByRole('button', { name: /应用到 桌面端|Apply to Desktop/ }).click()
     await waitForPersistedPage(catalog.writtenPages, (p) => {
       const root = p.root as {
         readonly children?: readonly {
@@ -299,7 +299,7 @@ describe('Addendum 27 §2.5 & Addendum 28 §2 Items 7–8 Editor capabilities', 
     })
 
     // 4. States: set `disabled` state className via Inspector and verify persistence.
-    await expressive.getByRole('button', { name: 'disabled', exact: true }).click()
+    await expressive.locator('[data-state-choice="disabled"]').click()
     await expressive.getByLabel('State className').fill('opacity-50')
     await expressive.getByRole('button', { name: /保存|Set/ }).click()
     await waitForPersistedPage(catalog.writtenPages, (p) => {

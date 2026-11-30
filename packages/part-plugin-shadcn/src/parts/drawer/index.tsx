@@ -50,7 +50,10 @@ export default definePart({
     category: 'overlay',
     title: { zh: '抽屉', en: 'Drawer' },
     label: 'Drawer',
-    description: 'Edge-docked mobile-friendly drawer panel with optional handle bar.',
+    description: {
+      zh: '从屏幕边缘滑出的交互抽屉面板',
+      en: 'Edge-docked mobile-friendly drawer panel with optional handle bar.'
+    },
     examples: [{ title: 'Filters', direction: 'bottom', triggerLabel: 'Open Drawer' }],
     dropConstraints: { accepts: ['*'] }
   }

@@ -17,6 +17,7 @@ type ICategoryMsgKey =
   | 'catOverlay'
   | 'catFeedback'
   | 'catChart'
+  | 'catMotion'
   | 'catOther'
 
 /** Maps raw category ids to `studioMessages` keys. */
@@ -28,9 +29,11 @@ const CATEGORY_KEYS: Readonly<Record<string, ICategoryMsgKey>> = {
   data: 'catDisplay',
   navigation: 'catNav',
   overlay: 'catOverlay',
+  disclosure: 'catOverlay',
   feedback: 'catFeedback',
   chart: 'catChart',
   graphics: 'catChart',
+  motion: 'catMotion',
   other: 'catOther'
 }
 
@@ -109,12 +112,18 @@ export function computePalette(stores: {
       continue
     }
     const ed = (u.config as { readonly editor?: Record<string, unknown> } | undefined)?.editor
-    const catKey = CATEGORY_KEYS[typeof ed?.category === 'string' ? ed.category.toLowerCase() : 'other'] ?? 'catOther'
-    const catTitle = catalog[catKey]
     const display = resolvePartDisplayInfo(
       { id: u.id, config: u.config as Parameters<typeof resolvePartDisplayInfo>[0]['config'] },
       locale
     )
+    const rawCat = typeof ed?.category === 'string' ? ed.category.toLowerCase() : ''
+    const mappedCatKey = CATEGORY_KEYS[rawCat]
+    const catTitle =
+      mappedCatKey !== undefined
+        ? catalog[mappedCatKey]
+        : display.category.length > 0
+          ? display.category
+          : catalog.catOther
     const rawExamples =
       ed?.examples ?? (u.config as { readonly examples?: unknown } | undefined)?.examples
     const examples = Array.isArray(rawExamples) ? rawExamples : []

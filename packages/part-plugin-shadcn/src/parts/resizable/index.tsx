@@ -41,8 +41,10 @@ export default definePart({
     category: 'layout',
     title: { zh: '可调分栏', en: 'Resizable' },
     label: 'Resizable',
-    description:
-      'Two-pane resizable split container with draggable and keyboard-accessible separator.',
+    description: {
+      zh: '支持拖拽调整比例的分栏容器',
+      en: 'Two-pane resizable split container with draggable and keyboard-accessible separator.'
+    },
     examples: [{ direction: 'horizontal', defaultSize: 50, withHandle: true }],
     dropConstraints: { accepts: ['*'], maxChildren: 2 }
   }

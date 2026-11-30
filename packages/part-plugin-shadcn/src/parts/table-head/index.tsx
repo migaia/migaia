@@ -31,8 +31,10 @@ export default definePart({
     category: 'display',
     title: { zh: '表头列', en: 'Column Heading' },
     label: 'Column heading',
-    description:
-      'Column heading cell (<th>) with optional text and alignment. Parent: shadcn:table-row.',
+    description: {
+      zh: '表格列标题单元格',
+      en: 'Column heading cell (<th>) with optional text and alignment. Parent: shadcn:table-row.'
+    },
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

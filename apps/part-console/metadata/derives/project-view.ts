@@ -96,7 +96,7 @@ export function computeProjectView(stores: {
     : []
   const devAppHref =
     tenant !== '' && workspace !== '' && project !== ''
-      ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/env/dev/artifact`
+      ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/envs/staging/`
       : ''
   const writableTenants = tenants
     .filter((t) => t.name !== 'Demo' && t.id !== 'demo' && t.role !== 'viewer')

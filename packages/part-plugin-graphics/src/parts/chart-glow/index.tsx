@@ -15,6 +15,14 @@ export default definePart({
   examples: [{ activeIndex: 2, count: 6, intensity: 0.45, width: 320, height: 160 }],
   library: 'graphics',
   component: 'GraphicsChartGlow',
+  editor: {
+    title: { zh: '图表辉光', en: 'Chart Glow' },
+    description: {
+      zh: '随高亮数据系列联动的柔和光晕',
+      en: 'Soft highlight glow aligned to active chart series'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     activeIndex: 'number',
     count: 'number',

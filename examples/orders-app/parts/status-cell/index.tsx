@@ -5,6 +5,15 @@ import { definePart, type ICellRenderProps } from '@migaia/part-host'
 export default definePart({
   component: 'StatusCell',
   role: 'cell',
+  editor: {
+    title: { zh: '状态徽章单元格', en: 'Status Cell' },
+    description: {
+      zh: '带状态图标的订单履约状态徽章单元格',
+      en: 'Order fulfillment status badge cell with inline icon'
+    },
+    category: { zh: '表格单元格', en: 'Table Cells' },
+    examples: [{ value: 'paid' }]
+  },
   props: {}
 })
 

@@ -4,6 +4,15 @@ import { definePart, type IRootProps } from '@migaia/part-host'
 /** Page frame: heading, optional description, stacked content. */
 export default definePart({
   component: 'PageLayout',
+  editor: {
+    title: { zh: '订单页框架', en: 'Page Layout' },
+    description: {
+      zh: '包含页面主标题、副标题与内容区的标准页面壳层',
+      en: 'Standard page frame with title, subtitle, and stacked content area'
+    },
+    category: { zh: '页面布局', en: 'Layout' },
+    examples: [{ title: '订单管理', description: '实时查看、筛选并处理商店订单' }]
+  },
   props: { title: 'string', description: 'string' },
   container: true
 })

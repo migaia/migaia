@@ -14,6 +14,14 @@ export default definePart({
   examples: [{ snapStep: 16, dotRadius: 1.2, width: 320, height: 180 }],
   library: 'graphics',
   component: 'GraphicsDotGrid',
+  editor: {
+    title: { zh: '点阵网格', en: 'Dot Grid' },
+    description: {
+      zh: '与画布吸附步长对齐的点阵背景',
+      en: 'Snap-aligned dot-grid background surface'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     snapStep: 'number',
     dotRadius: 'number',

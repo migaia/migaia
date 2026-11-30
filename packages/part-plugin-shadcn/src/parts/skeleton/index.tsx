@@ -37,7 +37,10 @@ export default definePart({
     category: 'feedback',
     title: { zh: '骨架屏', en: 'Skeleton' },
     label: 'Skeleton',
-    description: 'Animated loading placeholder supporting custom dimensions and multi-line stacks.',
+    description: {
+      zh: '内容加载时的骨架屏占位块',
+      en: 'Animated loading placeholder supporting custom dimensions and multi-line stacks.'
+    },
     examples: [{ height: '20px', lines: 3 }],
     dropConstraints: { maxChildren: 0 }
   }

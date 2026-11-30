@@ -103,10 +103,19 @@
           "deviceWidth": {
             "store": "ui",
             "select": "deviceWidth"
+          },
+          "userName": {
+            "store": "ui",
+            "select": "userName"
+          },
+          "userEmail": {
+            "store": "ui",
+            "select": "userEmail"
           }
         },
         "on": {
           "switchTarget": "switch-target",
+          "signOut": "sign-out",
           "selectModeChange": {
             "steps": [
               {
@@ -280,6 +289,10 @@
                     "part": "studio:palette-group",
                     "props": {
                       "testId": "palette-group-project",
+                      "scopeTitle": {
+                        "$t": "studio:paletteProject"
+                      },
+                      "defaultOpen": true,
                       "emptyLabel": {
                         "$t": "studio:paletteProjectEmpty"
                       }
@@ -326,6 +339,10 @@
                     "part": "studio:palette-group",
                     "props": {
                       "testId": "palette-group-workspace-library",
+                      "scopeTitle": {
+                        "$t": "studio:paletteWorkspaceLibraries"
+                      },
+                      "defaultOpen": true,
                       "emptyLabel": {
                         "$t": "studio:paletteWorkspaceLibraryEmpty"
                       }
@@ -372,6 +389,10 @@
                     "part": "studio:palette-group",
                     "props": {
                       "testId": "palette-group-tenant-library",
+                      "scopeTitle": {
+                        "$t": "studio:paletteTenantLibraries"
+                      },
+                      "defaultOpen": true,
                       "emptyLabel": {
                         "$t": "studio:paletteTenantLibraryEmpty"
                       }
@@ -418,6 +439,10 @@
                     "part": "studio:palette-group",
                     "props": {
                       "testId": "palette-group-platform",
+                      "scopeTitle": {
+                        "$t": "studio:palettePlatform"
+                      },
+                      "defaultOpen": true,
                       "emptyLabel": {
                         "$t": "studio:palettePluginEmpty"
                       },

@@ -23,8 +23,8 @@ import {
   CSS_PATH,
   CatalogHeader,
   EndingCode,
+  LAUNCH_HTML,
   LAUNCH_PATH,
-  NOT_FOUND_HTML,
   PREVIEW_PREFIX,
   PREVIEW_UNAVAILABLE_HTML,
   pageHtml
@@ -242,7 +242,7 @@ export class EditorServer {
     /** Request path. */
     const path = url.pathname
     if (path === LAUNCH_PATH && request.method === 'GET') {
-      return new Response(NOT_FOUND_HTML, {
+      return new Response(LAUNCH_HTML, {
         status: 200,
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }
       })
@@ -393,6 +393,12 @@ export class EditorServer {
     if (request.method !== 'GET' && !originAllowed(request, this.#options.editorOrigin))
       return notFound()
     if (path === '/session' && request.method === 'GET') return this.#sessionInfo(session, address)
+    if (path === '/logout' && request.method === 'POST') {
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { 'content-type': 'application/json', 'set-cookie': clearCookie() }
+      })
+    }
     if (path === '/publish' && request.method === 'POST')
       return this.#publish(request, session, address)
     if (path === '/asset-urls' && request.method === 'POST')
@@ -490,8 +496,20 @@ export class EditorServer {
         : this.#devServer !== undefined
           ? `${PREVIEW_PREFIX}/`
           : await this.#resolveCatalogPreviewUrl(session, address)
+    const userRecord = output.user as {
+      readonly id?: string
+      readonly displayName?: string
+      readonly name?: string
+      readonly email?: string
+    }
+    const resolvedName = userRecord.displayName || userRecord.name || ''
     return json({
-      user: { id: output.user.id, displayName: output.user.displayName },
+      user: {
+        id: userRecord.id,
+        name: resolvedName,
+        displayName: resolvedName,
+        email: userRecord.email ?? ''
+      },
       editor: session.binding,
       previewUrl,
       mode: localBinding !== undefined ? 'local' : 'cloud',

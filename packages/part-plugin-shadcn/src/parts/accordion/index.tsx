@@ -37,7 +37,10 @@ export default definePart({
     category: 'disclosure',
     title: { zh: '手风琴', en: 'Accordion' },
     label: 'Accordion',
-    description: 'Vertically stacked disclosure sections backed by Radix Accordion.',
+    description: {
+      zh: '可折叠的手风琴分组面板',
+      en: 'Vertically stacked disclosure sections backed by Radix Accordion.'
+    },
     examples: [
       {
         collapsible: true,

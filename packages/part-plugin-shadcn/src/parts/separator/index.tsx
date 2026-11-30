@@ -23,7 +23,10 @@ export default definePart({
     category: 'display',
     title: { zh: '分割线', en: 'Separator' },
     label: 'Separator',
-    description: 'Horizontal or vertical visual divider between adjacent sections.',
+    description: {
+      zh: '分隔内容区域的水平或垂直分割线',
+      en: 'Horizontal or vertical visual divider between adjacent sections.'
+    },
     examples: [{ orientation: 'horizontal' }],
     dropConstraints: { maxChildren: 0 }
   }

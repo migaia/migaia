@@ -26,7 +26,10 @@ export default definePart({
     category: 'display',
     title: { zh: '空状态', en: 'Empty State' },
     label: 'Empty State',
-    description: 'Centered placeholder block for empty lists, tables, or search results.',
+    description: {
+      zh: '无数据或空列表时的引导占位视图',
+      en: 'Centered placeholder block for empty lists, tables, or search results.'
+    },
     examples: [{ title: 'No results', description: 'Try adjusting your filters.' }],
     dropConstraints: { accepts: ['*'] }
   }

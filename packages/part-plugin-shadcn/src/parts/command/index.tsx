@@ -64,7 +64,10 @@ export default definePart({
     category: 'menu',
     title: { zh: '命令面板', en: 'Command' },
     label: 'Command',
-    description: 'Searchable command list emitting select and searchChange events.',
+    description: {
+      zh: '支持快速检索与执行的命令面板',
+      en: 'Searchable command list emitting select and searchChange events.'
+    },
     examples: [{ placeholder: 'Type a command...', items: ['Open', 'Save', 'Export'] }],
     dropConstraints: { accepts: ['*'] }
   }

@@ -20,7 +20,10 @@ export default definePart({
     category: 'display',
     title: { zh: '快捷键标签', en: 'Kbd' },
     label: 'Kbd',
-    description: 'Inline keyboard shortcut badge displaying key combinations.',
+    description: {
+      zh: '展示键盘快捷键组合的样式标签',
+      en: 'Inline keyboard shortcut badge displaying key combinations.'
+    },
     examples: [{ keys: '⌘K' }],
     dropConstraints: { maxChildren: 0 }
   }

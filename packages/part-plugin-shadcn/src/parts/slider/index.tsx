@@ -32,7 +32,10 @@ export default definePart({
     category: 'form',
     title: { zh: '滑块', en: 'Slider' },
     label: 'Slider',
-    description: 'Accessible numeric range slider backed by Radix Slider.',
+    description: {
+      zh: '通过拖动滑块选择数值的控件',
+      en: 'Accessible numeric range slider backed by Radix Slider.'
+    },
     examples: [{ value: 50, min: 0, max: 100, step: 5, label: 'Volume' }],
     dropConstraints: { maxChildren: 0 }
   }

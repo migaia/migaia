@@ -102,8 +102,10 @@ export default definePart({
     category: 'feedback',
     title: { zh: '消息提示', en: 'Toast' },
     label: 'Toast',
-    description:
-      'Non-blocking notification toast with variant, duration, action button, position, and dismissible toggle.',
+    description: {
+      zh: '轻量级非阻断操作反馈消息提示',
+      en: 'Non-blocking notification toast with variant, duration, action button, position, and dismissible toggle.'
+    },
     examples: [
       {
         open: true,

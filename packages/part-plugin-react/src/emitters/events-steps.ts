@@ -37,16 +37,16 @@ export function emitDownloadStep(
   /** Serialized `IDownloadOptions` fields for `downloadFeature.start`. */
   const dl = step.download
   const fields: string[] = [
-    `filename: ${typeof dl.filename === 'string' ? JSON.stringify(dl.filename) : `String(${emitStepValueWithScope(dl.filename, scope)} ?? 'download')`}`
+    `filename: ${typeof dl.filename === 'string' ? JSON.stringify(dl.filename) : `String(${emitStepValueWithScope(dl.filename, scope, ectx)} ?? 'download')`}`
   ]
   if (dl.url !== undefined) {
     fields.push(
-      `url: ${typeof dl.url === 'string' ? JSON.stringify(dl.url) : `String(${emitStepValueWithScope(dl.url, scope)} ?? '')`}`
+      `url: ${typeof dl.url === 'string' ? JSON.stringify(dl.url) : `String(${emitStepValueWithScope(dl.url, scope, ectx)} ?? '')`}`
     )
   }
   if (dl.blob !== undefined)
-    fields.push(`blob: (${emitStepValueWithScope(dl.blob, scope)} as Blob)`)
-  if (dl.data !== undefined) fields.push(`data: ${emitStepValueWithScope(dl.data, scope)}`)
+    fields.push(`blob: (${emitStepValueWithScope(dl.blob, scope, ectx)} as Blob)`)
+  if (dl.data !== undefined) fields.push(`data: ${emitStepValueWithScope(dl.data, scope, ectx)}`)
   if (dl.mimeType !== undefined) fields.push(`mimeType: ${JSON.stringify(dl.mimeType)}`)
   if (dl.resource !== undefined) {
     /** Separator offset splitting `<resId>.<opName>`. */
@@ -55,7 +55,7 @@ export function emitDownloadStep(
     const opName = dot > 0 ? dl.resource.slice(dot + 1) : ''
     const resVar = `resource_${ident(resId)}`
     ctx.imports.add(wiringSpec, resVar)
-    const callArg = dl.args !== undefined ? emitStepValueWithScope(dl.args, scope) : ''
+    const callArg = dl.args !== undefined ? emitStepValueWithScope(dl.args, scope, ectx) : ''
     fields.push(`resource: () => (${resVar} as any)[${JSON.stringify(opName)}](${callArg})`)
   }
   if (dl.onProgressStore !== undefined) {

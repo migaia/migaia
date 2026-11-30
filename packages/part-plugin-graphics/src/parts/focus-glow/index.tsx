@@ -15,9 +15,14 @@ export type IGraphicsFocusGlowProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ active: true, intensity: 0.6, spread: 24, width: 320, height: 80 }],
+  examples: [{ active: true, intensity: 0.6, spread: 24, width: 320, height: 120 }],
   library: 'graphics',
   component: 'GraphicsFocusGlow',
+  editor: {
+    title: { zh: '聚焦光晕', en: 'Focus Glow' },
+    description: { zh: '激活表面周围的柔和聚焦辉光', en: 'Soft focus glow around active surfaces' },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     active: 'boolean',
     intensity: 'number',

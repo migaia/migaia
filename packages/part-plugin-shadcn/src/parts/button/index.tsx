@@ -50,7 +50,10 @@ export default definePart({
     category: 'form',
     title: { zh: '按钮', en: 'Button' },
     label: 'Button',
-    description: 'Action trigger button supporting variants, sizes, links, and tooltips.',
+    description: {
+      zh: '触发提交、跳转或交互动作的按钮',
+      en: 'Action trigger button supporting variants, sizes, links, and tooltips.'
+    },
     examples: [{ label: 'Save', variant: 'default' }],
     dropConstraints: { maxChildren: 0 }
   }

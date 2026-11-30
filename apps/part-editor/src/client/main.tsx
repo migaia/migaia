@@ -38,10 +38,21 @@ const container = document.getElementById('app')
 if (container !== null) {
   /** Base path matching standalone `/`, `/studio`, or scoped `/t/:tenant/w/:workspace/p/:project/e`. */
   const path = window.location.pathname
-  const basepath = path.startsWith('/studio')
-    ? '/studio'
-    : path.startsWith('/t/') && path.endsWith('/e')
-      ? path
-      : '/'
-  createRoot(container).render(<App basepath={basepath} />)
+  if (path === '/launch') {
+    createRoot(container).render(
+      <div
+        data-testid="editor-launching"
+        className="flex h-screen w-screen items-center justify-center bg-background text-xs text-muted-foreground"
+      >
+        {initialLocale === 'zh' ? '正在打开编辑器…' : 'Opening editor…'}
+      </div>
+    )
+  } else {
+    const basepath = path.startsWith('/studio')
+      ? '/studio'
+      : path.startsWith('/t/') && path.endsWith('/e')
+        ? path
+        : '/'
+    createRoot(container).render(<App basepath={basepath} />)
+  }
 }

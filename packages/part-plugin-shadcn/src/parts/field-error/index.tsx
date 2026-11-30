@@ -26,8 +26,10 @@ export default definePart({
     category: 'form',
     title: { zh: '字段错误', en: 'Field Error' },
     label: 'Field error',
-    description:
-      'Validation message referenced by the control aria-describedby; hidden while valid.',
+    description: {
+      zh: '展示表单字段校验错误信息的提示',
+      en: 'Validation message referenced by the control aria-describedby; hidden while valid.'
+    },
     examples: [{ message: 'Product name must be at least 2 characters' }],
     dropConstraints: { maxChildren: 0 }
   }

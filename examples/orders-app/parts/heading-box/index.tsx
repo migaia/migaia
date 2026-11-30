@@ -12,6 +12,15 @@ type IHeadingBoxProps = {
 
 export default definePart({
   component: 'HeadingBox',
+  editor: {
+    title: { zh: '分区标题', en: 'Section Heading' },
+    description: {
+      zh: '支持无障碍标题关联的语义化分区标题',
+      en: 'Semantic section heading with accessible id binding'
+    },
+    category: { zh: '排版', en: 'Typography' },
+    examples: [{ text: '今日履约概览' }]
+  },
   props: {
     id: 'string',
     text: 'string',

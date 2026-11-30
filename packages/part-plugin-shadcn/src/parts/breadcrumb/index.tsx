@@ -40,7 +40,10 @@ export default definePart({
     category: 'navigation',
     title: { zh: '面包屑', en: 'Breadcrumb' },
     label: 'Breadcrumb',
-    description: 'Hierarchical path indicator emitting navigate events on parent links.',
+    description: {
+      zh: '展示当前页面层级路径的面包屑导航',
+      en: 'Hierarchical path indicator emitting navigate events on parent links.'
+    },
     examples: [
       {
         items: [

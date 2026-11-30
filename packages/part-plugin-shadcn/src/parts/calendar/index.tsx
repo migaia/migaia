@@ -35,7 +35,10 @@ export default definePart({
     category: 'form',
     title: { zh: '日历', en: 'Calendar' },
     label: 'Calendar',
-    description: 'Interactive monthly date picker emitting YYYY-MM-DD strings on change.',
+    description: {
+      zh: '支持单选或区间选择的日期日历',
+      en: 'Interactive monthly date picker emitting YYYY-MM-DD strings on change.'
+    },
     examples: [{ value: '2026-11-25' }],
     dropConstraints: { maxChildren: 0 }
   }

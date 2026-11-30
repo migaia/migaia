@@ -5,6 +5,7 @@
  */
 export * from './address.ts'
 export * from './check.ts'
+export { checkDirectoryLocaleTernaries } from './check-metadata-discipline.ts'
 export * from './compile-tailwind.ts'
 export * from './config-rewrite.ts'
 export * from './contract-schema.ts'

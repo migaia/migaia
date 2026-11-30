@@ -27,8 +27,10 @@ export default definePart({
     category: 'display',
     title: { zh: '表格主体', en: 'Table Body' },
     label: 'Table body',
-    description:
-      'Table body section (<tbody>); put a `template` here to render one row per record. Parent: shadcn:table.',
+    description: {
+      zh: '表格的数据行主体区域',
+      en: 'Table body section (<tbody>); put a `template` here to render one row per record. Parent: shadcn:table.'
+    },
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

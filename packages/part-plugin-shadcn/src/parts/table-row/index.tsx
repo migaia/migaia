@@ -27,8 +27,10 @@ export default definePart({
     category: 'display',
     title: { zh: '表格行', en: 'Table Row' },
     label: 'Table row',
-    description:
-      'One table row (<tr>) holding head or data cells. Parent: shadcn:table-header, shadcn:table-body.',
+    description: {
+      zh: '表格中的单行容器',
+      en: 'One table row (<tr>) holding head or data cells. Parent: shadcn:table-header, shadcn:table-body.'
+    },
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

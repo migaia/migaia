@@ -86,6 +86,12 @@ export const SigningText = {
 export const NOT_FOUND_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Not found</title></head><body><h1>Not found</h1><script>(function(){var h=location.hash;var s=location.search;var i=h.indexOf('ticket=');if(i<0)return;var t=decodeURIComponent(h.slice(i+7).split('&')[0]);history.replaceState(null,'',location.pathname);fetch('${LAUNCH_PATH}'+s,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ticket:t}),credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(b){if(b&&typeof b.url==='string')location.replace(b.url)}).catch(function(){})})()</script></body></html>`
 
 /**
+ * Clean loading shell served on `GET /launch`: redeems `#ticket=` immediately without ever flashing
+ * a "Not found" heading or a raw project slug.
+ */
+export const LAUNCH_HTML = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>天枢</title><style>html,body{margin:0;height:100%;display:grid;place-items:center;background:#0b0c0e;color:#9ca3af;font:13px/1.5 system-ui,sans-serif}</style></head><body><div data-testid="editor-launching">正在打开编辑器…</div><script>(function(){var h=location.hash;var s=location.search;var i=h.indexOf('ticket=');if(i<0)return;var t=decodeURIComponent(h.slice(i+7).split('&')[0]);history.replaceState(null,'',location.pathname);fetch('${LAUNCH_PATH}'+s,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ticket:t}),credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(b){if(b&&typeof b.url==='string')location.replace(b.url)}).catch(function(){})})()</script></body></html>`
+
+/**
  * Page base style: the body takes the shadcn theme's background and text colours (the tokens the
  * shadcn plugin declares for light and dark), with no margin, so both color schemes differ; the
  * page, the router outlet's wrappers and the shell fill the viewport, so the shell's regions (and

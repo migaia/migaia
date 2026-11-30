@@ -7,6 +7,7 @@ import {
   store_ui,
   type IState_ui,
   run_switch_target,
+  run_sign_out,
   run_undo,
   run_redo,
   run_reload_frame,
@@ -104,6 +105,8 @@ const sel_ui_showGrid = (s: IState_ui) => s.showGrid
 const sel_ui_themeMode = (s: IState_ui) => s.themeMode
 const sel_ui_locale = (s: IState_ui) => s.locale
 const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
+const sel_ui_userName = (s: IState_ui) => s.userName
+const sel_ui_userEmail = (s: IState_ui) => s.userEmail
 const sel_draft_page = (s: IState_draft) => s.page
 const sel_draft_selected = (s: IState_draft) => s.selected
 const sel_draft_hovered = (s: IState_draft) => s.hovered
@@ -163,6 +166,8 @@ const Node_toolbar = memo(function Node_toolbar() {
   const problems = (useDerive_toolbar_view() as any)?.['problems']
   const pageOptions = (useDerive_toolbar_view() as any)?.['pageOptions']
   const deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
+  const userName = useSelect(store_ui, sel_ui_userName)
+  const userEmail = useSelect(store_ui, sel_ui_userEmail)
   const genRef_switchTarget = useRef(0)
   const onSwitchTarget = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_switchTarget.current
@@ -171,6 +176,17 @@ const Node_toolbar = memo(function Node_toolbar() {
       if (!mountedRef.current || genRef_switchTarget.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_switchTarget.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_signOut = useRef(0)
+  const onSignOut = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_signOut.current
+    try {
+      await run_sign_out(detail)
+      if (!mountedRef.current || genRef_signOut.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_signOut.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
@@ -319,7 +335,10 @@ const Node_toolbar = memo(function Node_toolbar() {
       problems={problems}
       pageOptions={pageOptions}
       deviceWidth={deviceWidth}
+      userName={userName}
+      userEmail={userEmail}
       onSwitchTarget={onSwitchTarget}
+      onSignOut={onSignOut}
       onSelectModeChange={onSelectModeChange}
       onShowGridChange={onShowGridChange}
       onUndo={onUndo}
@@ -433,6 +452,8 @@ const Node_palette_project_group = memo(function Node_palette_project_group() {
   return (
     <Part_studio_palette_group
       testId={'palette-group-project'}
+      scopeTitle={t('studio:paletteProject')}
+      defaultOpen={true}
       emptyLabel={t('studio:paletteProjectEmpty')}
       groups={groups}
       locale={locale}
@@ -464,6 +485,8 @@ const Node_palette_workspace_library_group = memo(function Node_palette_workspac
   return (
     <Part_studio_palette_group
       testId={'palette-group-workspace-library'}
+      scopeTitle={t('studio:paletteWorkspaceLibraries')}
+      defaultOpen={true}
       emptyLabel={t('studio:paletteWorkspaceLibraryEmpty')}
       groups={groups}
       locale={locale}
@@ -495,6 +518,8 @@ const Node_palette_tenant_library_group = memo(function Node_palette_tenant_libr
   return (
     <Part_studio_palette_group
       testId={'palette-group-tenant-library'}
+      scopeTitle={t('studio:paletteTenantLibraries')}
+      defaultOpen={true}
       emptyLabel={t('studio:paletteTenantLibraryEmpty')}
       groups={groups}
       locale={locale}
@@ -526,6 +551,8 @@ const Node_palette_platform_group = memo(function Node_palette_platform_group() 
   return (
     <Part_studio_palette_group
       testId={'palette-group-platform'}
+      scopeTitle={t('studio:palettePlatform')}
+      defaultOpen={true}
       emptyLabel={t('studio:palettePluginEmpty')}
       searchable={true}
       searchPlaceholder={t('studio:paletteSearchPlaceholder')}

@@ -45,6 +45,12 @@ export default definePart({
     }
   ],
   editor: {
+    title: { zh: '三维关系图谱', en: '3D Graph Map' },
+    description: {
+      zh: '可交互的三维节点与连线关系图谱',
+      en: 'Interactive 3D node-and-edge relationship graph'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' },
     examples: [
       {
         graph: {

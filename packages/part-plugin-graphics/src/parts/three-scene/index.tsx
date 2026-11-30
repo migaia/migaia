@@ -26,10 +26,18 @@ type IGraphicsThreeSceneProps = {
 
 export default definePart({
   examples: [
-    { speed: 0.3, color: '#60a5fa', mesh: 'sphere', width: 320, height: 200, animate: false }
+    { speed: 0.3, color: '#60a5fa', mesh: 'icosahedron', width: 320, height: 200, animate: false }
   ],
   library: 'graphics',
   component: 'GraphicsThreeScene',
+  editor: {
+    title: { zh: '三维舞台', en: '3D Stage' },
+    description: { zh: '可旋转的三维几何体展示舞台', en: 'Interactive rotating 3D mesh stage' },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' },
+    examples: [
+      { speed: 0.3, color: '#60a5fa', mesh: 'icosahedron', width: 320, height: 200, animate: false }
+    ]
+  },
   props: {
     speed: 'number',
     color: 'string',

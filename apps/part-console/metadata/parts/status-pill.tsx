@@ -34,6 +34,8 @@ export function StatusPill(props: IStatusPillProps): ReactNode {
       onClick={() => props.onPress?.(text)}
       style={{
         display: 'inline-flex',
+        width: 'fit-content',
+        alignSelf: 'flex-start',
         alignItems: 'center',
         padding: '2px 10px',
         borderRadius: 'var(--r-pill)',

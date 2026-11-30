@@ -24,7 +24,10 @@ export default definePart({
     category: 'layout',
     title: { zh: '比例容器', en: 'Aspect Ratio' },
     label: 'Aspect Ratio',
-    description: 'Constrains child media or layouts to a fixed width-to-height ratio.',
+    description: {
+      zh: '按固定宽高比约束内容的容器',
+      en: 'Constrains child media or layouts to a fixed width-to-height ratio.'
+    },
     examples: [{ ratio: 1.777 }],
     dropConstraints: { accepts: ['*'] }
   }

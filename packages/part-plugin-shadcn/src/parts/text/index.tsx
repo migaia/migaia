@@ -76,7 +76,10 @@ export default definePart({
     category: 'typography',
     title: { zh: '文本', en: 'Text' },
     label: 'Text',
-    description: 'Styled typography span for headings, labels, body copy, and status errors.',
+    description: {
+      zh: '支持标题、正文与辅助样式的排版文本',
+      en: 'Styled typography span for headings, labels, body copy, and status errors.'
+    },
     examples: [{ text: 'Dashboard', variant: 'title' }],
     dropConstraints: { maxChildren: 0 }
   }

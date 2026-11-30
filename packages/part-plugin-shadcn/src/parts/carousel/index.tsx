@@ -64,7 +64,10 @@ export default definePart({
     category: 'display',
     title: { zh: '轮播图', en: 'Carousel' },
     label: 'Carousel',
-    description: 'Accessible slide carousel with previous/next controls and slide indicators.',
+    description: {
+      zh: '支持左右切换的多项内容轮播组件',
+      en: 'Accessible slide carousel with previous/next controls and slide indicators.'
+    },
     examples: [{ items: ['Slide 1', 'Slide 2'], loop: true }],
     dropConstraints: { accepts: ['*'] }
   }

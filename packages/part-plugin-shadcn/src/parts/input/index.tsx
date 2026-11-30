@@ -31,7 +31,10 @@ export default definePart({
     category: 'form',
     title: { zh: '输入框', en: 'Input' },
     label: 'Input',
-    description: 'Single-line text input emitting change and submit events.',
+    description: {
+      zh: '单行文本输入控件',
+      en: 'Single-line text input emitting change and submit events.'
+    },
     examples: [{ placeholder: 'Search...' }],
     dropConstraints: { maxChildren: 0 }
   }

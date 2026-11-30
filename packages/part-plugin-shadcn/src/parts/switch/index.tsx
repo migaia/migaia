@@ -28,7 +28,10 @@ export default definePart({
     category: 'form',
     title: { zh: '开关', en: 'Switch' },
     label: 'Switch',
-    description: 'On/off toggle switch with optional inline label.',
+    description: {
+      zh: '用于开启或关闭状态的切换开关',
+      en: 'On/off toggle switch with optional inline label.'
+    },
     examples: [{ label: 'Enable notifications', checked: true }],
     dropConstraints: { maxChildren: 0 }
   }

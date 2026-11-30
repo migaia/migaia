@@ -1,41 +1,24 @@
-import { Alert, AlertDescription, AlertTitle } from '@migaia/part-plugin-shadcn/ui/alert'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@migaia/part-plugin-shadcn/ui/table'
-import {
-  definePart,
-  type ICellComponent,
-  type IColumn,
-  type IResourceSnapshot,
-  type IRootProps
-} from '@migaia/part-host'
+import { definePart, type ICellComponent, type IColumn, type IResourceSnapshot, type IRootProps } from '@migaia/part-host'
 import type { IDataTableRow } from './cell.tsx'
 import { DataTableRow } from './row.tsx'
-import { DataTableSkeletonRow } from './skeleton-row.tsx'
 
-/** Keys of the three loading placeholder rows (fixed count). */
-const SKELETON_KEYS = ['s0', 's1', 's2'] as const
-
-/**
- * Shadcn DataTable: columns are a prop (edited in the editor's column editor). Rows come from
- * `rows` (an array binding) or `source` (a resource snapshot, which also drives the loading, error
- * and empty states). A `button` column emits `rowAction` with `{ action, id }`.
- */
+/** Orders DataTable supporting bound `rows` or resource `source` snapshots and `rowAction`. */
 export default definePart({
   component: 'DataTable',
-  props: {
-    columns: 'columns',
-    rows: 'array',
-    source: 'resource',
-    currency: 'string',
-    emptyText: 'string',
-    caption: 'string'
+  editor: {
+    title: { zh: '订单数据表格', en: 'Order Data Table' },
+    description: { zh: '展示订单列表、状态标签与行操作的业务表格', en: 'Orders data table with status badges and row actions' },
+    category: { zh: '数据展示', en: 'Data Display' },
+    examples: [
+      {
+        columns: [{ field: 'id', header: '订单号' }, { field: 'customer', header: '客户' }, { field: 'amount', header: '金额', format: 'money', align: 'right' }, { field: 'status', header: '状态', format: 'badge' }],
+        rows: [{ id: 'ORD-1001', customer: '林薇', amount: 1280, status: 'paid' }, { id: 'ORD-1002', customer: '陈明', amount: 640, status: 'shipped' }, { id: 'ORD-1003', customer: '周婷', amount: 920, status: 'new' }],
+        currency: '¥',
+        caption: '共 3 笔示例订单'
+      }
+    ]
   },
+  props: { columns: 'columns', rows: 'array', source: 'resource', currency: 'string', emptyText: 'string', caption: 'string' },
   events: ['rowAction']
 })
 
@@ -51,66 +34,33 @@ type IDataTableProps = {
   readonly onRowAction?: (detail: { action: string; id: unknown }) => void
 } & IRootProps
 
-/** The table with its loading, error, and empty states. */
+/** Compact orders table with error, empty, and row-action states. */
 export function DataTable(props: IDataTableProps) {
   /** Configured column definitions. */
   const columns = props.columns ?? []
   /** Effective rows resolved from `source` snapshot or direct `rows` prop. */
   const rows = props.source ? (props.source.data ?? []) : (props.rows ?? [])
-  /** Current data status (`loading`, `ready`, or `error`). */
-  const status = props.source?.status ?? 'ready'
-  if (status === 'error')
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Failed to load</AlertTitle>
-        <AlertDescription>{props.source?.error?.message ?? 'Unknown error'}</AlertDescription>
-      </Alert>
-    )
+  if (props.source?.status === 'error') {
+    return <div role="alert" className="rounded-lg border border-destructive/40 p-3 text-sm text-destructive">{props.source.error?.message ?? ''}</div>
+  }
   return (
-    <div {...props.attrs} style={props.style} className="rounded-lg border">
-      <Table>
-        <TableHeader>
-          <TableRow>
+    <div {...props.attrs} style={props.style} className="overflow-x-auto rounded-lg border">
+      <table className="w-full caption-bottom text-sm">
+        <thead className="border-b bg-muted/30">
+          <tr>
             {columns.map((c, colIndex) => (
-              <TableHead
-                key={`${colIndex}-${c.field}-${c.header}`}
-                className={
-                  c.align === 'right' ? 'text-right' : c.align === 'center' ? 'text-center' : ''
-                }
-              >
-                {c.header}
-              </TableHead>
+              <th key={`${colIndex}-${c.field}-${c.header}`} className={`h-10 px-3 font-medium text-muted-foreground ${c.align === 'right' ? 'text-right' : c.align === 'center' ? 'text-center' : 'text-left'}`}>{c.header}</th>
             ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {status === 'loading' && rows.length === 0
-            ? SKELETON_KEYS.map((key) => <DataTableSkeletonRow key={key} columns={columns} />)
-            : rows.map((row, i) => (
-                <DataTableRow
-                  key={String(row.id ?? i)}
-                  row={row}
-                  columns={columns}
-                  cells={props.cells}
-                  currency={props.currency}
-                  onRowAction={props.onRowAction}
-                />
-              ))}
-          {status === 'ready' && rows.length === 0 && (
-            <TableRow>
-              <TableCell
-                colSpan={Math.max(columns.length, 1)}
-                className="h-20 text-center text-muted-foreground"
-              >
-                {props.emptyText ?? 'No results.'}
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-      {props.caption && (
-        <p className="border-t px-3 py-2 text-xs text-muted-foreground">{props.caption}</p>
-      )}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <DataTableRow key={String(row.id ?? i)} row={row} columns={columns} cells={props.cells} currency={props.currency} onRowAction={props.onRowAction} />
+          ))}
+        </tbody>
+      </table>
+      {rows.length === 0 && props.emptyText ? <p className="border-t px-3 py-6 text-center text-sm text-muted-foreground">{props.emptyText}</p> : null}
+      {props.caption ? <p className="border-t px-3 py-2 text-xs text-muted-foreground">{props.caption}</p> : null}
     </div>
   )
 }

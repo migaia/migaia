@@ -21,7 +21,7 @@ export type IProjectState = {
 
 /** Initial state of the project store. */
 export const initial: IProjectState = {
-  projectId: 'acme/orders-app',
+  projectId: '',
   projects: [],
   state: undefined,
   codeData: { metadata: undefined, code: '' },

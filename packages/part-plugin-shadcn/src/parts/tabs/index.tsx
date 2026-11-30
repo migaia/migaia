@@ -61,7 +61,10 @@ export default definePart({
     category: 'disclosure',
     title: { zh: '标签页', en: 'Tabs' },
     label: 'Tabs',
-    description: 'Controlled tab bar with optional panel content.',
+    description: {
+      zh: '受控选项卡切换栏与内容面板',
+      en: 'Controlled tab bar with optional panel content.'
+    },
     examples: [{ value: 'overview', items: ['overview', 'details'] }],
     dropConstraints: { accepts: ['*'] }
   }

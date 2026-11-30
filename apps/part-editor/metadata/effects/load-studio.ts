@@ -37,6 +37,13 @@ export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Pro
   }))
 
   const session = await loadTicketSession()
+  if (session !== null && (session.userName || session.userEmail)) {
+    ctx.stores.ui.update((u) => ({
+      ...u,
+      userName: session.userName,
+      userEmail: session.userEmail
+    }))
+  }
   setPartApiOrigin(session?.mode === 'local' ? session.localDevOrigin : null)
 
   let listing: IProjectsResponse | undefined

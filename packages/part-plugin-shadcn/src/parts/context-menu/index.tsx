@@ -32,7 +32,10 @@ export default definePart({
     category: 'menu',
     title: { zh: '右键菜单', en: 'Context Menu' },
     label: 'Context Menu',
-    description: 'Right-click context menu backed by Radix ContextMenu.',
+    description: {
+      zh: '右键触发的上下文操作菜单',
+      en: 'Right-click context menu backed by Radix ContextMenu.'
+    },
     examples: [{ triggerLabel: 'Right click here', items: ['Rename', 'Duplicate', 'Delete'] }],
     dropConstraints: { accepts: ['*'] }
   }

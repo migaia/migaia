@@ -56,12 +56,36 @@ describe('Demo tenant seeding via partom push + dev read-only access', () => {
     expect(first.workspaces).toEqual(['acme', 'platform'])
     expect(first.projects).toHaveLength(5)
     expect(first.projects.map((p) => `${p.workspace}/${p.project}`)).toEqual([
+      'acme/ui-lib',
       'acme/product-admin',
       'acme/orders-app',
-      'acme/ui-lib',
       'platform/studio',
       'platform/presets'
     ])
+    const ordersTreeRes = await h.request(
+      'GET',
+      `/t/${first.demoTenantId}/w/acme/p/orders-app/tree`,
+      undefined,
+      { session: earlyUser.session }
+    )
+    expect(ordersTreeRes.status).toBe(200)
+    const ordersPaths = (
+      (ordersTreeRes.body as { readonly files: readonly { readonly path: string }[] }).files ?? []
+    ).map((f) => f.path)
+    for (const forbidden of [
+      'parts/crash-box/index.tsx',
+      'parts/dom-button/index.tsx',
+      'parts/ctx-currency-badge/index.tsx',
+      'parts/ctx-locale-badge/index.tsx',
+      'parts/free-canvas/index.tsx',
+      'stores/shell-demo.ts',
+      'stores/browser-demo.ts',
+      'stores/chain-demo.ts',
+      'stores/part-counter.ts',
+      'stores/upload-ui.ts'
+    ]) {
+      expect(ordersPaths).not.toContain(forbidden)
+    }
     expect(first.presets).toEqual(['ecommerce-admin', 'minimal-app'])
     for (const p of first.projects) {
       expect(p.rev).toBeGreaterThanOrEqual(1)
@@ -176,8 +200,8 @@ describe('Demo tenant seeding via partom push + dev read-only access', () => {
       }
     ).output.items
     expect(demoList.some((m) => m.role === 'owner')).toBe(true)
-    expect(demoList.some((m) => m.principal === earlyUser.id && m.role === 'member')).toBe(true)
-    expect(demoList.some((m) => m.principal === newcomer.id && m.role === 'member')).toBe(true)
+    expect(demoList.some((m) => m.principal === earlyUser.id)).toBe(false)
+    expect(demoList.every((m) => m.role === 'owner')).toBe(true)
 
     // Newcomer can read Demo project map (> 400 nodes!) and builds.
     const mapRes = await h.request(

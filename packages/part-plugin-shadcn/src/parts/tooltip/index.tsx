@@ -33,7 +33,10 @@ export default definePart({
     category: 'overlay',
     title: { zh: '文字提示', en: 'Tooltip' },
     label: 'Tooltip',
-    description: 'Accessible hover/focus tooltip wrapping child content or trigger text.',
+    description: {
+      zh: '鼠标悬停时显示的简短文字提示',
+      en: 'Accessible hover/focus tooltip wrapping child content or trigger text.'
+    },
     examples: [{ triggerLabel: 'Hover me', content: 'Helpful hint', side: 'top' }],
     dropConstraints: { accepts: ['*'] }
   }

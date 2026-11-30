@@ -43,7 +43,10 @@ export default definePart({
     category: 'form',
     title: { zh: '验证码输入', en: 'Input OTP' },
     label: 'Input OTP',
-    description: 'Segmented one-time passcode input emitting change and complete events.',
+    description: {
+      zh: '分段式一次性验证码输入框',
+      en: 'Segmented one-time passcode input emitting change and complete events.'
+    },
     examples: [{ maxLength: 6, separatorAt: 3 }],
     dropConstraints: { maxChildren: 0 }
   }

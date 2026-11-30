@@ -50,7 +50,10 @@ export default definePart({
     category: 'navigation',
     title: { zh: '分页', en: 'Pagination' },
     label: 'Pagination',
-    description: 'Accessible page navigation bar emitting 1-based page indices on change.',
+    description: {
+      zh: '列表与表格的分页切换控件',
+      en: 'Accessible page navigation bar emitting 1-based page indices on change.'
+    },
     examples: [{ page: 1, totalPages: 5 }],
     dropConstraints: { maxChildren: 0 }
   }

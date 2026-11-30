@@ -28,6 +28,11 @@ export default definePart({
   ],
   library: 'graphics',
   component: 'GraphicsRipple',
+  editor: {
+    title: { zh: '涟漪动效', en: 'Ripple' },
+    description: { zh: '主操作按压触发的扩散水波涟漪', en: 'Expanding press ripple wave effect' },
+    category: { zh: '动效', en: 'Motion' }
+  },
   props: {
     trigger: 'string',
     x: 'number',

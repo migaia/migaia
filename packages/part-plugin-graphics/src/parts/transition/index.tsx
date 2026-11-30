@@ -16,8 +16,8 @@ export default definePart({
   examples: [
     {
       trigger: 1,
-      mode: 'fade',
-      durationMs: 240,
+      mode: 'dissolve',
+      durationMs: 180,
       intensity: 0.5,
       width: 320,
       height: 180,
@@ -26,6 +26,14 @@ export default definePart({
   ],
   library: 'graphics',
   component: 'GraphicsTransition',
+  editor: {
+    title: { zh: '过渡动效', en: 'Transition' },
+    description: {
+      zh: '面板与视图切换的溶解或滑入光效',
+      en: 'Dissolve or slide panel transition effect'
+    },
+    category: { zh: '动效', en: 'Motion' }
+  },
   props: {
     trigger: 'string',
     mode: { type: 'string', options: ['dissolve', 'slide'] },

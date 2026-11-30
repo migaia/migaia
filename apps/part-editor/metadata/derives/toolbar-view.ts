@@ -31,9 +31,12 @@ export function computeToolbarView(stores: {
   const knownProjects = project.projects.length > 0 ? project.projects : (project.state?.projects ?? [])
   /** Summary descriptor for the active opened project. */
   const activeProject = knownProjects.find((p) => p.id === projectId)
-  /** Real catalog project display title (falls back to raw slug only when no title is provided). */
+  /** Real catalog project display title (empty while loading so raw slug never flashes). */
   const rawSlug = projectId.includes('/') ? (projectId.split('/').pop() ?? projectId) : projectId
-  const projectTitle = activeProject?.title || project.state?.title || rawSlug
+  const projectTitle =
+    project.state === undefined && knownProjects.length === 0
+      ? ''
+      : activeProject?.title || project.state?.title || rawSlug
   /** True when the opened project is read-only (e.g. Demo tenant viewer). */
   const readOnly = Boolean(project.state?.readOnly || activeProject?.readOnly)
   /** Select options for the open-project switcher (`data-testid="target-switch"`). */
@@ -43,7 +46,9 @@ export function computeToolbarView(stores: {
           value: p.id,
           label: p.isStudio ? `${p.title || p.project} (self)` : p.title || p.project
         }))
-      : [{ value: projectId, label: projectTitle }]
+      : projectId.length > 0
+        ? [{ value: projectId, label: projectTitle }]
+        : []
 
   /** Base URL for opening the project standalone; resolves relative `/` against `<localDevOrigin>` in Local mode. */
   const baseUrl = partApiUrl(

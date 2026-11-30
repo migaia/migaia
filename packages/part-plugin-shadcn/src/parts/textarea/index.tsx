@@ -30,7 +30,10 @@ export default definePart({
     category: 'form',
     title: { zh: '多行文本', en: 'Textarea' },
     label: 'Textarea',
-    description: 'Multi-line text input emitting string values on change.',
+    description: {
+      zh: '支持多行长文本输入的文本域',
+      en: 'Multi-line text input emitting string values on change.'
+    },
     examples: [{ placeholder: 'Enter notes...', rows: 3 }],
     dropConstraints: { maxChildren: 0 }
   }

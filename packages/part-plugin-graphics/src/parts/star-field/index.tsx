@@ -15,6 +15,14 @@ export default definePart({
   examples: [{ density: 60, depth: 0.8, twinkle: 0.3, width: 320, height: 180, animate: false }],
   library: 'graphics',
   component: 'GraphicsStarField',
+  editor: {
+    title: { zh: '星空背景', en: 'Star Field' },
+    description: {
+      zh: '多层视差与柔和闪烁的星空点阵背景',
+      en: 'Layered twinkling starfield backdrop'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     density: 'number',
     depth: 'number',

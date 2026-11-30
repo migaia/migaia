@@ -112,7 +112,10 @@ export default definePart({
     category: 'layout',
     title: { zh: '堆叠布局', en: 'Stack' },
     label: 'Stack',
-    description: 'Flexbox row or column container with gap, alignment, and wrap options.',
+    description: {
+      zh: '按水平或垂直方向排列子元素的弹性容器',
+      en: 'Flexbox row or column container with gap, alignment, and wrap options.'
+    },
     examples: [{ direction: 'row', gap: '2', align: 'center' }],
     dropConstraints: { accepts: ['*'] }
   }

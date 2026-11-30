@@ -25,8 +25,10 @@ export default definePart({
     category: 'feedback',
     title: { zh: '播报区域', en: 'Live Region' },
     label: 'Live region',
-    description:
-      'Screen-reader live region (role=alert for errors, role=status otherwise); empty while there is nothing to say.',
+    description: {
+      zh: '面向屏幕阅读器的无障碍动态播报区',
+      en: 'Screen-reader live region (role=alert for errors, role=status otherwise); empty while there is nothing to say.'
+    },
     examples: [{ message: '2 validation errors', tone: 'error' }],
     dropConstraints: { maxChildren: 0 }
   }

@@ -26,6 +26,14 @@ export default definePart({
   examples: [{ speed: 0.3, width: 320, height: 200, animate: false }],
   library: 'graphics',
   component: 'GraphicsScene',
+  editor: {
+    title: { zh: '几何场景', en: 'Geometric Scene' },
+    description: {
+      zh: '轻量级交互式几何动画画布场景',
+      en: 'Lightweight interactive geometric canvas scene'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     document: 'object',
     speed: 'number',

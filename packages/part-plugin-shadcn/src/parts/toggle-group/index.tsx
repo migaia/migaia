@@ -37,7 +37,10 @@ export default definePart({
     category: 'form',
     title: { zh: '切换按钮组', en: 'Toggle Group' },
     label: 'Toggle Group',
-    description: 'Segmented group of single- or multi-select toggle buttons.',
+    description: {
+      zh: '支持单选或多选的切换按钮组',
+      en: 'Segmented group of single- or multi-select toggle buttons.'
+    },
     examples: [
       { type: 'single', value: 'left', options: ['left', 'center', 'right'], variant: 'outline' }
     ],

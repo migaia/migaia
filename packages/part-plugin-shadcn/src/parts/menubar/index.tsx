@@ -36,7 +36,10 @@ export default definePart({
     category: 'menu',
     title: { zh: '菜单栏', en: 'Menubar' },
     label: 'Menubar',
-    description: 'Desktop-style horizontal application menubar backed by Radix Menubar.',
+    description: {
+      zh: '桌面风格顶部应用菜单栏',
+      en: 'Desktop-style horizontal application menubar backed by Radix Menubar.'
+    },
     examples: [
       {
         menus: [

@@ -116,7 +116,8 @@ export function computeShellView(stores: {
     localeOptions,
     activeToasts,
     hasError: String(s.errorMessage ?? '').trim() !== '',
-    errorMessage: String(s.errorMessage ?? '')
+    errorMessage: String(s.errorMessage ?? ''),
+    railHiddenAttr: u.railCollapsed === true ? '' : undefined
   }
 }
 

@@ -32,7 +32,10 @@ export default definePart({
     category: 'disclosure',
     title: { zh: '折叠面板', en: 'Collapsible' },
     label: 'Collapsible',
-    description: 'Expandable disclosure panel backed by Radix Collapsible.',
+    description: {
+      zh: '可展开与收起内容的折叠容器',
+      en: 'Expandable disclosure panel backed by Radix Collapsible.'
+    },
     examples: [{ triggerLabel: 'Toggle details', defaultOpen: false }],
     dropConstraints: { accepts: ['*'] }
   }

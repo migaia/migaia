@@ -16,6 +16,14 @@ export default definePart({
   examples: [{ x: 0.5, y: 0.5, radius: 140, intensity: 0.45, width: 320, height: 180 }],
   library: 'graphics',
   component: 'GraphicsPivotGlow',
+  editor: {
+    title: { zh: '焦点光晕', en: 'Pivot Glow' },
+    description: {
+      zh: '跟随锚点的径向焦点辉光背景',
+      en: 'Radial focus glow anchored to a focal point'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     x: 'number',
     y: 'number',

@@ -29,7 +29,10 @@ export default definePart({
     category: 'form',
     title: { zh: '复选框', en: 'Checkbox' },
     label: 'Checkbox',
-    description: 'Boolean checkbox control with optional inline label.',
+    description: {
+      zh: '支持勾选与取消勾选的复选框',
+      en: 'Boolean checkbox control with optional inline label.'
+    },
     examples: [{ label: 'Accept terms', checked: false }],
     dropConstraints: { maxChildren: 0 }
   }

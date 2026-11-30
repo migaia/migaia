@@ -12,6 +12,7 @@ import {
 } from '@migaia/part-plugin-shadcn/ui/select'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { humanPropLabel } from '../../studio-helpers/human-labels.ts'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import type { IBinding, INodePatch, IPropFieldRow } from '../../studio-helpers/types.ts'
 import { LiteralControl } from './literal-control.tsx'
 
@@ -78,7 +79,7 @@ export function StudioPropFieldRow(props: IPropFieldRowProps) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={LITERAL} className="text-xs">
-                {locale === 'zh' ? '固定值' : 'Fixed value'}
+                {studioMessages[locale].fixedValue}
               </SelectItem>
               {item.bindOptions.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value} className="font-mono text-xs">

@@ -14,7 +14,7 @@ export type IPartEditorHints = {
   readonly category: string
   readonly title?: string | Readonly<Record<string, string>>
   readonly label: string
-  readonly description: string
+  readonly description: string | Readonly<Record<string, string>>
   readonly examples?: readonly Readonly<Record<string, unknown>>[]
   readonly dropConstraints?: IEditorDropConstraints
 }

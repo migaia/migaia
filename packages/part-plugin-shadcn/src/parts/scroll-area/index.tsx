@@ -23,7 +23,10 @@ export default definePart({
     category: 'layout',
     title: { zh: '滚动区域', en: 'Scroll Area' },
     label: 'Scroll Area',
-    description: 'Styled scrollable viewport container.',
+    description: {
+      zh: '带自定义滚动条的内容滚动区域',
+      en: 'Styled scrollable viewport container.'
+    },
     examples: [{ className: 'h-48' }],
     dropConstraints: { accepts: ['*'] }
   }

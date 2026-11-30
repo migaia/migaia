@@ -239,5 +239,48 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
       expect(sepCheck.present).toBe(true)
       expect(sepCheck.separated).toBe(true)
     }
+
+    /** 4. Addendum 29 Item 11: rail toggle (`☰`) collapses and restores the desktop rail. */
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(`${consoleUrl}/t/${demoTenantId}`, { waitUntil: 'networkidle' })
+    const railExpandedBox = await page.locator('[data-testid="shell-rail"]').boundingBox()
+    expect(railExpandedBox).toBeTruthy()
+    expect(railExpandedBox!.width).toBeGreaterThan(180)
+    await page.locator('[data-testid="rail-toggle-btn"]').click()
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('[data-testid="console-shell"]')
+          ?.getAttribute('data-rail-collapsed') === 'true',
+      { timeout: 5_000 }
+    )
+    const railCollapsedBox = await page.locator('[data-testid="shell-rail"]').boundingBox()
+    expect(railCollapsedBox === null || railCollapsedBox.width === 0).toBe(true)
+    await page.locator('[data-testid="rail-toggle-btn"]').click()
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('[data-testid="console-shell"]')
+          ?.getAttribute('data-rail-collapsed') === 'false',
+      { timeout: 5_000 }
+    )
+    const railRestoredBox = await page.locator('[data-testid="shell-rail"]').boundingBox()
+    expect(railRestoredBox).toBeTruthy()
+    expect(railRestoredBox!.width).toBeGreaterThan(180)
+
+    /** 5. Addendum 29 Item 10: `← parent` rail link navigates Project -> Workspace -> Org. */
+    await page.goto(`${consoleUrl}/t/${demoTenantId}/w/acme/p/orders-app`, {
+      waitUntil: 'networkidle'
+    })
+    await page
+      .locator('[data-testid="rail-up-link"]')
+      .waitFor({ state: 'visible', timeout: 10_000 })
+    await page.locator('[data-testid="rail-up-link"]').click()
+    await page.waitForURL((u) => u.pathname === `/t/${demoTenantId}/w/acme`, { timeout: 10_000 })
+    await page
+      .locator('[data-testid="rail-up-link"]')
+      .waitFor({ state: 'visible', timeout: 10_000 })
+    await page.locator('[data-testid="rail-up-link"]').click()
+    await page.waitForURL((u) => u.pathname === `/t/${demoTenantId}`, { timeout: 10_000 })
   }, 120_000)
 })

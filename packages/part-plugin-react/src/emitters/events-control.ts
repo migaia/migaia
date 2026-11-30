@@ -85,7 +85,8 @@ function emitPrimaryAction(
   }
   if ('effect' in step) {
     ctx.imports.add(wiringSpec, `run_${ident(step.effect)}`)
-    const argExpr = step.args !== undefined ? emitStepValueWithScope(step.args, scope) : 'detail'
+    const argExpr =
+      step.args !== undefined ? emitStepValueWithScope(step.args, scope, ectx) : 'detail'
     const scopedStores = scopedStoresOfEffect(ctx.project, step.effect)
     if (scopedStores.length === 0) {
       const sigArg = scope.signalVar !== undefined ? `, ${scope.signalVar}` : ''
@@ -114,7 +115,7 @@ function emitPrimaryAction(
     const opName = dot > 0 ? step.resource.slice(dot + 1) : ''
     const resVar = `resource_${ident(resId)}`
     ctx.imports.add(wiringSpec, resVar)
-    const callArg = step.args !== undefined ? emitStepValueWithScope(step.args, scope) : ''
+    const callArg = step.args !== undefined ? emitStepValueWithScope(step.args, scope, ectx) : ''
     return {
       expr: `await (${resVar} as any)[${JSON.stringify(opName)}](${callArg})`,
       awaited: true,
@@ -124,14 +125,16 @@ function emitPrimaryAction(
   if ('dialog' in step) {
     ctx.imports.add(shellRuntime, 'openAppDialog')
     const fields: string[] = [`dialog: ${JSON.stringify(step.dialog)}`]
-    if (step.args !== undefined) fields.push(`args: ${emitStepValueWithScope(step.args, scope)}`)
-    if (step.title !== undefined) fields.push(`title: ${emitStepValueWithScope(step.title, scope)}`)
+    if (step.args !== undefined)
+      fields.push(`args: ${emitStepValueWithScope(step.args, scope, ectx)}`)
+    if (step.title !== undefined)
+      fields.push(`title: ${emitStepValueWithScope(step.title, scope, ectx)}`)
     if (step.message !== undefined)
-      fields.push(`message: ${emitStepValueWithScope(step.message, scope)}`)
+      fields.push(`message: ${emitStepValueWithScope(step.message, scope, ectx)}`)
     if (step.confirmLabel !== undefined)
-      fields.push(`confirmLabel: ${emitStepValueWithScope(step.confirmLabel, scope)}`)
+      fields.push(`confirmLabel: ${emitStepValueWithScope(step.confirmLabel, scope, ectx)}`)
     if (step.cancelLabel !== undefined)
-      fields.push(`cancelLabel: ${emitStepValueWithScope(step.cancelLabel, scope)}`)
+      fields.push(`cancelLabel: ${emitStepValueWithScope(step.cancelLabel, scope, ectx)}`)
     return {
       expr: `await openAppDialog({ ${fields.join(', ')} })`,
       awaited: true,
@@ -147,7 +150,7 @@ function emitPrimaryAction(
     }
   }
   if ('patch' in step) {
-    const opsExpr = emitStepValueWithScope(step.patch.ops, scope)
+    const opsExpr = emitStepValueWithScope(step.patch.ops, scope, ectx)
     return {
       expr: emitStorePatchWrite(ectx, step.patch.store, opsExpr),
       awaited: false,
@@ -164,7 +167,7 @@ function emitPrimaryAction(
     const valExpr =
       typeof step.theme === 'string'
         ? JSON.stringify(step.theme)
-        : `String(${emitStepValueWithScope(step.theme, scope)} ?? "")`
+        : `String(${emitStepValueWithScope(step.theme, scope, ectx)} ?? "")`
     return { expr: `themeFeature.setTheme(${valExpr})`, awaited: false, producesValue: false }
   }
   if ('title' in step) {
@@ -172,7 +175,7 @@ function emitPrimaryAction(
     const valExpr =
       typeof step.title === 'string'
         ? JSON.stringify(step.title)
-        : `String(${emitStepValueWithScope(step.title, scope)} ?? "")`
+        : `String(${emitStepValueWithScope(step.title, scope, ectx)} ?? "")`
     return { expr: `setPageTitle(${valExpr})`, awaited: false, producesValue: false }
   }
   if ('clipboard' in step) {
@@ -184,19 +187,19 @@ function emitPrimaryAction(
     const valExpr =
       typeof step.clipboard.write === 'string'
         ? JSON.stringify(step.clipboard.write)
-        : `String(${emitStepValueWithScope(step.clipboard.write, scope)} ?? "")`
+        : `String(${emitStepValueWithScope(step.clipboard.write, scope, ectx)} ?? "")`
     return { expr: `await copyClipboard(${valExpr})`, awaited: true, producesValue: true }
   }
   if ('scrollTo' in step) {
     ctx.imports.add(ectx.browserRuntime, 'scrollWindow')
-    const argExpr = emitStepValueWithScope(step.scrollTo, scope)
+    const argExpr = emitStepValueWithScope(step.scrollTo, scope, ectx)
     return { expr: `scrollWindow(${argExpr})`, awaited: false, producesValue: false }
   }
   if ('dispatch' in step) {
     const storeVar = ensureStoreVar(ctx, state, step.dispatch.store)
     if (storeScopeOf(ctx.project, step.dispatch.store) !== 'app') handlerDeps.add(storeVar)
     const payloadExpr =
-      step.payload !== undefined ? emitStepValueWithScope(step.payload, scope) : undefined
+      step.payload !== undefined ? emitStepValueWithScope(step.payload, scope, ectx) : undefined
     const pluginStore = storeEmitterOf(ctx.project, step.dispatch.store)
     if (pluginStore?.emitDispatch !== undefined) {
       return {
@@ -222,7 +225,7 @@ function emitPrimaryAction(
   if ('all' in step) return emitAllStep(ectx, step, scope, emitStepList)
   if ('transaction' in step) return emitTransactionStep(ectx, step, scope, emitStepList)
   if ('set' in step) {
-    const valueExpr = emitStepValueWithScope(step.value, scope)
+    const valueExpr = emitStepValueWithScope(step.value, scope, ectx)
     return {
       expr: emitStoreFieldWrite(ectx, step.set.store, step.set.select, valueExpr),
       awaited: false,

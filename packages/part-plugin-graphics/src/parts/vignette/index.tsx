@@ -14,6 +14,14 @@ export default definePart({
   examples: [{ strength: 0.4, radius: 0.75, width: 320, height: 180 }],
   library: 'graphics',
   component: 'GraphicsVignette',
+  editor: {
+    title: { zh: '暗角滤镜', en: 'Vignette' },
+    description: {
+      zh: '突出中心内容的柔和边缘暗角遮罩',
+      en: 'Soft edge vignette overlay framing center content'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     strength: 'number',
     radius: 'number',

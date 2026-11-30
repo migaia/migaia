@@ -55,7 +55,10 @@ export default definePart({
     category: 'overlay',
     title: { zh: '对话框', en: 'Dialog' },
     label: 'Dialog',
-    description: 'Modal dialog overlay backed by Radix Dialog with focus trap and Esc dismiss.',
+    description: {
+      zh: '模态对话框容器，用于表单与详情展示',
+      en: 'Modal dialog overlay backed by Radix Dialog with focus trap and Esc dismiss.'
+    },
     examples: [
       {
         title: 'Confirm action',

@@ -43,6 +43,8 @@ export type IUiState = {
   readonly agentActivity: readonly IAgentActivityItem[]
   readonly writeStatus: IWriteStatus
   readonly pendingWriteAt: number | undefined
+  readonly userName: string
+  readonly userEmail: string
 }
 
 /** Initial state of the UI store. */
@@ -67,7 +69,9 @@ export const initial: IUiState = {
   agentFocus: [],
   agentActivity: [],
   writeStatus: { phase: 'idle' },
-  pendingWriteAt: undefined
+  pendingWriteAt: undefined,
+  userName: '',
+  userEmail: ''
 }
 
 export default defineStore({

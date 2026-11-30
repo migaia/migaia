@@ -36,7 +36,10 @@ export default definePart({
     category: 'overlay',
     title: { zh: '气泡弹窗', en: 'Popover' },
     label: 'Popover',
-    description: 'Anchored floating popover panel backed by Radix Popover.',
+    description: {
+      zh: '锚定于触发元素的轻量气泡浮层',
+      en: 'Anchored floating popover panel backed by Radix Popover.'
+    },
     examples: [{ triggerLabel: 'Filter', align: 'start' }],
     dropConstraints: { accepts: ['*'] }
   }

@@ -25,6 +25,14 @@ export default definePart({
   ],
   library: 'graphics',
   component: 'GraphicsRadialMap',
+  editor: {
+    title: { zh: '放射图谱', en: 'Radial Map' },
+    description: {
+      zh: '以中心为枢轴的放射状节点装饰图',
+      en: 'Radial hub-and-spoke decorative node map'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     nodes: 'number',
     edges: 'number',

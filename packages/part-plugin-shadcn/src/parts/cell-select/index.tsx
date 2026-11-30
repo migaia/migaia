@@ -52,7 +52,10 @@ export default definePart({
     category: 'table-cell',
     title: { zh: '选择单元格', en: 'Cell Select' },
     label: 'Cell Select',
-    description: 'Inline editable select table cell emitting { rowKey, column, value } on change.',
+    description: {
+      zh: '数据表格中的下拉选择单元格',
+      en: 'Inline editable select table cell emitting { rowKey, column, value } on change.'
+    },
     examples: [
       {
         rowKey: 'sku-1',

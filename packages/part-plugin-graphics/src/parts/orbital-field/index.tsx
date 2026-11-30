@@ -29,9 +29,17 @@ export default definePart({
   },
   description:
     'Immersive 3D inclined celestial orbits, volumetric nebula glow, twinkling stars, and luminous comet trails.',
-  examples: [{ starCount: 160, orbitCount: 4, speed: 0.4, animate: true }],
+  examples: [{ starCount: 160, orbitCount: 4, speed: 0.4, width: 320, height: 180, animate: true }],
   editor: {
-    examples: [{ starCount: 160, orbitCount: 4, speed: 0.4, animate: true }]
+    title: { zh: '轨道星场', en: 'Orbital Field' },
+    description: {
+      zh: '三维倾斜轨道、星点与微光星云背景',
+      en: '3D inclined orbits, stars, and nebula glow backdrop'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' },
+    examples: [
+      { starCount: 160, orbitCount: 4, speed: 0.4, width: 320, height: 180, animate: true }
+    ]
   }
 })
 

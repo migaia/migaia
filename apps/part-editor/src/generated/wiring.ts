@@ -38,6 +38,7 @@ import { undoDraft as effect_undo } from '../../metadata/effects/undo.ts'
 import { redoDraft as effect_redo } from '../../metadata/effects/redo.ts'
 import { selectNode as effect_select_node } from '../../metadata/effects/select-node.ts'
 import { switchTarget as effect_switch_target } from '../../metadata/effects/switch-target.ts'
+import { signOut as effect_sign_out } from '../../metadata/effects/sign-out.ts'
 import { reloadFrame as effect_reload_frame } from '../../metadata/effects/reload-frame.ts'
 import { setTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
 import { setLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
@@ -526,6 +527,15 @@ export const run_switch_target = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_sign_out = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_sign_out({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })

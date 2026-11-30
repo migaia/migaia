@@ -43,6 +43,14 @@ export default definePart({
   examples: [{ speed: 0.3, mix: 0.5, width: 320, height: 180, animate: false }],
   library: 'graphics',
   component: 'GraphicsShader',
+  editor: {
+    title: { zh: '着色器画布', en: 'Shader Canvas' },
+    description: {
+      zh: '可调节参数的实时渐变着色器画布',
+      en: 'Parameter-driven real-time shader canvas'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     fragment: 'string',
     uniforms: 'object',

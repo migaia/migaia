@@ -14,6 +14,14 @@ export default definePart({
   examples: [{ speed: 0.4, showHuman: true, width: 320, height: 180, animate: false }],
   library: 'graphics',
   component: 'GraphicsTrail',
+  editor: {
+    title: { zh: '轨迹动效', en: 'Trail' },
+    description: {
+      zh: '展示协作与活动路径的流动光轨',
+      en: 'Flowing motion trail for activity paths'
+    },
+    category: { zh: '动效', en: 'Motion' }
+  },
   props: {
     speed: 'number',
     showHuman: 'boolean',

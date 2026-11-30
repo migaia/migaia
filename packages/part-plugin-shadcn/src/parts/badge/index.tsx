@@ -31,7 +31,7 @@ export default definePart({
     category: 'display',
     title: { zh: '徽章', en: 'Badge' },
     label: 'Badge',
-    description: 'Compact status pill or metadata tag.',
+    description: { zh: '用于状态标记与标签展示的徽章', en: 'Compact status pill or metadata tag.' },
     examples: [{ text: 'Active', variant: 'secondary' }],
     dropConstraints: { maxChildren: 0 }
   }

@@ -63,7 +63,10 @@ export default definePart({
     category: 'table-cell',
     title: { zh: '数字单元格', en: 'Cell Number' },
     label: 'Cell Number',
-    description: 'Inline editable numeric table cell emitting { rowKey, column, value } on change.',
+    description: {
+      zh: '数据表格中的数值与货币单元格',
+      en: 'Inline editable numeric table cell emitting { rowKey, column, value } on change.'
+    },
     examples: [{ rowKey: 'sku-1', column: 'price', value: 19.99, min: 0, step: 0.01 }],
     dropConstraints: { maxChildren: 0 }
   }

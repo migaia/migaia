@@ -18,6 +18,14 @@ export default definePart({
   ],
   library: 'graphics',
   component: 'GraphicsPulse',
+  editor: {
+    title: { zh: '脉冲动效', en: 'Pulse' },
+    description: {
+      zh: '状态变更触发的单次扩散脉冲环',
+      en: 'One-shot expanding pulse ring on change'
+    },
+    category: { zh: '动效', en: 'Motion' }
+  },
   props: {
     trigger: 'string',
     x: 'number',

@@ -7,6 +7,7 @@
 import { useEffect } from 'react'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { humanPartName } from '../../studio-helpers/human-labels.ts'
 import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
 import { GRID } from '../../studio-helpers/tree.ts'
 import type { ICanvasOverlayApi, ICanvasOverlayContext, INode } from '../../studio-helpers/types.ts'
@@ -383,7 +384,7 @@ export function StudioCanvas(props: IStudioCanvasProps) {
               <OverlayBox
                 highlightKind="hover"
                 box={highlights.hovered.box}
-                label={`${highlights.hovered.id} · ${highlights.hovered.part}`}
+                label={`${humanPartName(highlights.hovered.part, undefined, isZh ? 'zh' : 'en')} · ${highlights.hovered.id}`}
                 frameClass="z-20 border border-dashed border-primary/70 bg-primary/5"
                 tagClass="bg-card text-foreground border border-border"
               />
@@ -393,7 +394,7 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                 <OverlayBox
                   highlightKind="select"
                   box={highlights.selected.box}
-                  label={`${highlights.selected.id} · ${highlights.selected.part}`}
+                  label={`${humanPartName(highlights.selected.part, undefined, isZh ? 'zh' : 'en')} · ${highlights.selected.id}`}
                   frameClass="z-20 border-[1.5px] border-primary bg-primary/5"
                   tagClass="bg-primary text-primary-foreground"
                 />
@@ -435,10 +436,15 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                 onMouseLeave={overlay?.onOverlayLeave}
                 onMouseDown={overlay?.onOverlayDown}
                 onMouseUp={overlay?.onOverlayUp}
+                onWheel={(e) => {
+                  const win = overlay?.iframeRef?.current?.contentWindow
+                  if (win) win.scrollBy(e.deltaX, e.deltaY)
+                }}
                 onDragOver={overlay?.onDragOver}
                 onDragLeave={overlay?.onDragLeave}
                 onDrop={overlay?.onDrop}
-                className="absolute inset-0 z-10 cursor-crosshair"
+                style={{ top: 0, bottom: 0, left: 0, right: 16 }}
+                className="absolute z-10 cursor-crosshair"
               />
             ) : null}
           </div>

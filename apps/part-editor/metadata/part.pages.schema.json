@@ -47,6 +47,7 @@
         "patch-node",
         "graph-copy-address",
         "set-locale",
+        "sign-out",
         "load-studio",
         "insert-node",
         "record-paint",

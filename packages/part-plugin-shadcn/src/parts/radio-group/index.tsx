@@ -34,7 +34,10 @@ export default definePart({
     category: 'form',
     title: { zh: '单选组', en: 'Radio Group' },
     label: 'Radio Group',
-    description: 'Mutually exclusive radio options backed by Radix RadioGroup.',
+    description: {
+      zh: '从多个互斥选项中单选的控件组',
+      en: 'Mutually exclusive radio options backed by Radix RadioGroup.'
+    },
     examples: [{ value: 'standard', options: ['standard', 'express'] }],
     dropConstraints: { maxChildren: 0 }
   }

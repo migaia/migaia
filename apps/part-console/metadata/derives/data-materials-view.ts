@@ -72,21 +72,21 @@ export function computeDataMaterialsView(stores: {
               : 'materials.scopeProject'
       const kindLabel = govKindLabel(locale, rawKind)
       const scopeLabel = tConsole(locale, scopeKey)
-      const rawDesc = typeof m.description === 'string' ? m.description.trim().replace(/\b[a-z][a-z0-9_-]+:[a-z][a-z0-9_-]+\b/gi, '') : ''
+      const rawDesc = typeof m.description === 'string' ? m.description.trim().replace(/\b[a-z][a-z0-9_-]+:[a-z][a-z0-9_-]+\b/gi, '').trim() : ''
       const rawId = typeof m.address === 'string' ? m.address : typeof m.id === 'string' ? m.id : `mat-${i}`
       const rawName = typeof m.label === 'string' && m.label.trim() !== '' ? m.label.trim() : typeof m.name === 'string' && m.name.trim() !== '' ? m.name.trim() : rawId
       const colonIdx = rawName.indexOf(':')
       const cleanName = colonIdx > 0 && colonIdx < rawName.length - 1 ? rawName.slice(colonIdx + 1) : rawName
-      const resolved = resolvePartDisplayInfo({ id: cleanName, title: cleanName, description: rawDesc || undefined }, locale)
+      const resolved = resolvePartDisplayInfo({ id: cleanName, description: rawDesc || undefined }, locale)
       return {
         id: rawId,
         name: resolved.label,
         kind: rawKind,
         kindLabel,
-        description: resolved.description || rawDesc,
+        description: resolved.description || rawDesc || `${scopeLabel} · ${kindLabel}`,
         scope: rawScope,
         scopeLabel,
-        version: typeof m.version === 'string' && m.version.trim() !== '' ? m.version.trim() : ''
+        version: typeof m.version === 'string' && m.version.trim() !== '' ? m.version.trim() : '1.0.0'
       }
     })
     .filter(

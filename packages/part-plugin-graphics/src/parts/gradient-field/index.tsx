@@ -14,6 +14,14 @@ export default definePart({
   examples: [{ speed: 0.2, intensity: 0.5, width: 320, height: 180, animate: false }],
   library: 'graphics',
   component: 'GraphicsGradientField',
+  editor: {
+    title: { zh: '渐变背景', en: 'Gradient Field' },
+    description: {
+      zh: '绑定主题色的缓慢流动渐变背景',
+      en: 'Slow theme-bound gradient background field'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     speed: 'number',
     intensity: 'number',

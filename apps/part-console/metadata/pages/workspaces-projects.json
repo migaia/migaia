@@ -165,7 +165,7 @@
                   "label": {
                     "$t": "console:delivery.stageStaging"
                   },
-                  "variant": "ghost",
+                  "variant": "default",
                   "target": "_blank",
                   "testId": "open-dev-app-link"
                 },

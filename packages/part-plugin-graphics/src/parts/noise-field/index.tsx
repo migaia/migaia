@@ -15,6 +15,14 @@ export default definePart({
   examples: [{ speed: 0.25, scale: 2, intensity: 0.35, width: 320, height: 180, animate: false }],
   library: 'graphics',
   component: 'GraphicsNoiseField',
+  editor: {
+    title: { zh: '噪点纹理', en: 'Noise Field' },
+    description: {
+      zh: '大面积空域的低频柔和噪声背景',
+      en: 'Low-frequency noise field for empty surfaces'
+    },
+    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+  },
   props: {
     speed: 'number',
     scale: 'number',
