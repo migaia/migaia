@@ -48,6 +48,7 @@ export default definePart({
   events: ['press'],
   editor: {
     category: 'form',
+    title: { zh: '按钮', en: 'Button' },
     label: 'Button',
     description: 'Action trigger button supporting variants, sizes, links, and tooltips.',
     examples: [{ label: 'Save', variant: 'default' }],

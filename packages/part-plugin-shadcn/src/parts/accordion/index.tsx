@@ -35,6 +35,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'disclosure',
+    title: { zh: '手风琴', en: 'Accordion' },
     label: 'Accordion',
     description: 'Vertically stacked disclosure sections backed by Radix Accordion.',
     examples: [

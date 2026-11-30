@@ -29,6 +29,7 @@ export default definePart({
   editor: {
     examples: [{ text: 'Order ID' }],
     category: 'display',
+    title: { zh: '表头列', en: 'Column Heading' },
     label: 'Column heading',
     description:
       'Column heading cell (<th>) with optional text and alignment. Parent: shadcn:table-row.',

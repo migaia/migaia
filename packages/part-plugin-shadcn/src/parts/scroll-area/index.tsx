@@ -21,6 +21,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'layout',
+    title: { zh: '滚动区域', en: 'Scroll Area' },
     label: 'Scroll Area',
     description: 'Styled scrollable viewport container.',
     examples: [{ className: 'h-48' }],

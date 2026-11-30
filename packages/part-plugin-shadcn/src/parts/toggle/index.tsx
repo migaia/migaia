@@ -28,6 +28,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'form',
+    title: { zh: '切换按钮', en: 'Toggle' },
     label: 'Toggle',
     description: 'Two-state pressable toggle button backed by Radix Toggle.',
     examples: [{ label: 'Bold', variant: 'outline', pressed: false }],

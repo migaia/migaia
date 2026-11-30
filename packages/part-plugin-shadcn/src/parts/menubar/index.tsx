@@ -34,6 +34,7 @@ export default definePart({
   events: ['select'],
   editor: {
     category: 'menu',
+    title: { zh: '菜单栏', en: 'Menubar' },
     label: 'Menubar',
     description: 'Desktop-style horizontal application menubar backed by Radix Menubar.',
     examples: [

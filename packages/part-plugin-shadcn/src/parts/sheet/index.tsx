@@ -51,6 +51,7 @@ export default definePart({
   events: ['openChange'],
   editor: {
     category: 'overlay',
+    title: { zh: '侧边抽屉', en: 'Sheet' },
     label: 'Sheet',
     description: 'Slide-over side panel for mobile navigation, inspectors, and detail drawers.',
     examples: [{ title: 'Navigation', side: 'left', triggerLabel: 'Menu' }],

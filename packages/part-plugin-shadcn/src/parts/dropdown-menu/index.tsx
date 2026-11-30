@@ -48,6 +48,7 @@ export default definePart({
   events: ['select'],
   editor: {
     category: 'menu',
+    title: { zh: '下拉菜单', en: 'Dropdown Menu' },
     label: 'Dropdown Menu',
     description: 'Action menu triggered by a button and backed by Radix DropdownMenu.',
     examples: [{ triggerLabel: 'Actions', items: ['Export CSV', 'Export JSON', 'Delete'] }],

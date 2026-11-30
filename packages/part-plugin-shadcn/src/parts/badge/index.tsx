@@ -29,6 +29,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'display',
+    title: { zh: '徽章', en: 'Badge' },
     label: 'Badge',
     description: 'Compact status pill or metadata tag.',
     examples: [{ text: 'Active', variant: 'secondary' }],

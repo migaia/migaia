@@ -33,6 +33,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'form',
+    title: { zh: '日历', en: 'Calendar' },
     label: 'Calendar',
     description: 'Interactive monthly date picker emitting YYYY-MM-DD strings on change.',
     examples: [{ value: '2026-11-25' }],

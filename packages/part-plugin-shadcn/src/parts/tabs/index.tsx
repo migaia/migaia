@@ -59,6 +59,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'disclosure',
+    title: { zh: '标签页', en: 'Tabs' },
     label: 'Tabs',
     description: 'Controlled tab bar with optional panel content.',
     examples: [{ value: 'overview', items: ['overview', 'details'] }],

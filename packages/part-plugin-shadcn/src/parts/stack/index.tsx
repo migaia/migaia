@@ -110,6 +110,7 @@ export default definePart({
   events: ['pointerMove'],
   editor: {
     category: 'layout',
+    title: { zh: '堆叠布局', en: 'Stack' },
     label: 'Stack',
     description: 'Flexbox row or column container with gap, alignment, and wrap options.',
     examples: [{ direction: 'row', gap: '2', align: 'center' }],

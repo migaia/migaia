@@ -32,6 +32,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'display',
+    title: { zh: '提示横幅', en: 'Alert' },
     label: 'Alert',
     description: 'Inline callout banner for notices, warnings, and destructive errors.',
     examples: [

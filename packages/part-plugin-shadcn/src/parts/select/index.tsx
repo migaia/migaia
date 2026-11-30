@@ -96,6 +96,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'form',
+    title: { zh: '下拉选择', en: 'Select' },
     label: 'Select',
     description: 'Dropdown single-select control backed by Radix Select.',
     examples: [{ placeholder: 'Select option', options: ['Low', 'Medium', 'High'] }],

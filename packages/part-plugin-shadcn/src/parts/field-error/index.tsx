@@ -24,6 +24,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'form',
+    title: { zh: '字段错误', en: 'Field Error' },
     label: 'Field error',
     description:
       'Validation message referenced by the control aria-describedby; hidden while valid.',

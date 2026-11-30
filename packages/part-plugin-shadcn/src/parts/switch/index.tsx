@@ -26,6 +26,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'form',
+    title: { zh: '开关', en: 'Switch' },
     label: 'Switch',
     description: 'On/off toggle switch with optional inline label.',
     examples: [{ label: 'Enable notifications', checked: true }],

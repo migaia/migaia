@@ -79,7 +79,10 @@ export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Pro
     listing.projects[0]?.id ||
     (ctx.stores.project.get() as IProjectState).projectId
   const state = (await ctx.resources['dev-server'].getState({ project: projectId })) as IState
-  const firstPage = state.pages[0]
+  const firstPage =
+    state.pages.find((p) => (p as { readonly route?: string }).route === '/') ??
+    state.pages.find((p) => p.id === 'home' || p.id === 'index') ??
+    state.pages[0]
   const rootId = firstPage?.root.children?.[0]?.id ?? firstPage?.root.id
   const firstUnit =
     state.graph.nodes.find((n) => n.kind === 'store') ??

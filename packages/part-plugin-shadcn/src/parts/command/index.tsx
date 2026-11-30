@@ -62,6 +62,7 @@ export default definePart({
   events: ['select', 'searchChange'],
   editor: {
     category: 'menu',
+    title: { zh: '命令面板', en: 'Command' },
     label: 'Command',
     description: 'Searchable command list emitting select and searchChange events.',
     examples: [{ placeholder: 'Type a command...', items: ['Open', 'Save', 'Export'] }],

@@ -96,8 +96,21 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
     const writable = tenants.filter(
       (t) => t.name !== 'Demo' && t.id !== 'demo' && t.role !== 'viewer'
     )
-    const targetTenant = String(writable[0]?.id ?? activeTenant)
-    const targetWorkspaces = targetTenant !== '' ? await fetchTenantWorkspaces(targetTenant) : []
+    let targetTenant = String(writable[0]?.id ?? activeTenant)
+    let targetWorkspaces: readonly Record<string, unknown>[] = []
+    for (const org of writable) {
+      const orgId = String(org.id ?? '').trim()
+      if (orgId === '') continue
+      const list = await fetchTenantWorkspaces(orgId)
+      if (list.length > 0) {
+        targetTenant = orgId
+        targetWorkspaces = list
+        break
+      }
+    }
+    if (targetWorkspaces.length === 0 && targetTenant !== '') {
+      targetWorkspaces = await fetchTenantWorkspaces(targetTenant)
+    }
     ctx.stores.catalog.setField('copyTargetWorkspaces', targetWorkspaces)
     const firstWsId = typeof targetWorkspaces[0]?.id === 'string' ? targetWorkspaces[0].id : ''
     const targetWs =

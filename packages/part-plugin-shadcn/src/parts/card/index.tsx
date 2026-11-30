@@ -29,6 +29,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'display',
+    title: { zh: '卡片', en: 'Card' },
     label: 'Card',
     description: 'Surface container with optional header title, description, and body slot.',
     examples: [{ title: 'Summary', description: 'Key metrics' }],

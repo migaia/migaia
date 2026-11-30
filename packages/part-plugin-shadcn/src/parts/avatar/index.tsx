@@ -38,6 +38,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'display',
+    title: { zh: '头像', en: 'Avatar' },
     label: 'Avatar',
     description: 'Circular user avatar with automatic initials fallback.',
     examples: [{ fallback: 'JD', alt: 'Jane Doe', size: 'default' }],

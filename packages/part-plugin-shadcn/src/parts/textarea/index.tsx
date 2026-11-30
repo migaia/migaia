@@ -28,6 +28,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'form',
+    title: { zh: '多行文本', en: 'Textarea' },
     label: 'Textarea',
     description: 'Multi-line text input emitting string values on change.',
     examples: [{ placeholder: 'Enter notes...', rows: 3 }],

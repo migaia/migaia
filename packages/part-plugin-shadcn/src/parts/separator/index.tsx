@@ -21,6 +21,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'display',
+    title: { zh: '分割线', en: 'Separator' },
     label: 'Separator',
     description: 'Horizontal or vertical visual divider between adjacent sections.',
     examples: [{ orientation: 'horizontal' }],

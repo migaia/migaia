@@ -48,6 +48,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'navigation',
+    title: { zh: '分页', en: 'Pagination' },
     label: 'Pagination',
     description: 'Accessible page navigation bar emitting 1-based page indices on change.',
     examples: [{ page: 1, totalPages: 5 }],

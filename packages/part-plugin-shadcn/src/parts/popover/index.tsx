@@ -34,6 +34,7 @@ export default definePart({
   events: ['openChange'],
   editor: {
     category: 'overlay',
+    title: { zh: '气泡弹窗', en: 'Popover' },
     label: 'Popover',
     description: 'Anchored floating popover panel backed by Radix Popover.',
     examples: [{ triggerLabel: 'Filter', align: 'start' }],

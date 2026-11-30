@@ -1,7 +1,7 @@
 /** Recursive outline tree branch component used by `StudioOutline`. */
 import { useState, type DragEvent } from 'react'
 import { humanPartName } from '../../studio-helpers/human-labels.ts'
-import type { IPartLookup } from '../../studio-helpers/tree.ts'
+import { lookupPart, type IPartLookup } from '../../studio-helpers/tree.ts'
 import type { IColumn, INode } from '../../studio-helpers/types.ts'
 
 /** Props for one recursive tree branch. */
@@ -82,7 +82,13 @@ export function OutlineBranch(props: IOutlineBranchProps) {
         <span
           className={`ml-1 shrink-0 text-[10px] ${isSelected ? 'opacity-80' : 'text-muted-foreground'}`}
         >
-          {props.badge ?? humanPartName(node.part, undefined, props.locale ?? 'en')}
+          {props.badge ??
+            humanPartName(
+              node.part,
+              undefined,
+              props.locale ?? 'en',
+              lookupPart(props.partLookup, node.part)?.config as Parameters<typeof humanPartName>[3]
+            )}
         </span>
       </div>
       {columns.map((col, idx) =>

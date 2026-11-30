@@ -33,6 +33,7 @@ export default definePart({
   events: ['openChange'],
   editor: {
     category: 'overlay',
+    title: { zh: '悬浮卡片', en: 'Hover Card' },
     label: 'Hover Card',
     description: 'Rich preview card revealed on hover or focus.',
     examples: [

@@ -25,6 +25,7 @@ export default definePart({
   editor: {
     examples: [{ testId: 'orders-body' }],
     category: 'display',
+    title: { zh: '表格主体', en: 'Table Body' },
     label: 'Table body',
     description:
       'Table body section (<tbody>); put a `template` here to render one row per record. Parent: shadcn:table.',

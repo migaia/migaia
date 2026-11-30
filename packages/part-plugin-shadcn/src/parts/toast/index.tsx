@@ -100,6 +100,7 @@ export default definePart({
   events: ['action', 'dismiss', 'openChange'],
   editor: {
     category: 'feedback',
+    title: { zh: '消息提示', en: 'Toast' },
     label: 'Toast',
     description:
       'Non-blocking notification toast with variant, duration, action button, position, and dismissible toggle.',

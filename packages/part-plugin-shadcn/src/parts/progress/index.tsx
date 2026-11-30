@@ -34,6 +34,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'feedback',
+    title: { zh: '进度条', en: 'Progress' },
     label: 'Progress',
     description: 'Linear completion bar normalized against max with optional label.',
     examples: [{ value: 65, max: 100, label: 'Upload' }],

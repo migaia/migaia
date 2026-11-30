@@ -46,6 +46,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'table-cell',
+    title: { zh: '输入单元格', en: 'Cell Input' },
     label: 'Cell Input',
     description: 'Inline editable text table cell emitting { rowKey, column, value } on change.',
     examples: [{ rowKey: 'sku-1', column: 'name', value: 'Widget' }],

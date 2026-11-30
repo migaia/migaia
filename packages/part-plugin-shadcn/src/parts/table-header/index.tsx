@@ -25,6 +25,7 @@ export default definePart({
   editor: {
     examples: [{ testId: 'orders-header' }],
     category: 'display',
+    title: { zh: '表头', en: 'Table Header' },
     label: 'Table header',
     description:
       'Table header section (<thead>) holding the column heading row. Parent: shadcn:table.',

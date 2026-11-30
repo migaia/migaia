@@ -30,6 +30,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'layout',
+    title: { zh: '分区容器', en: 'Section' },
     label: 'Section',
     description: 'Titled panel section with optional badge and collapsible body.',
     examples: [{ title: 'Details', collapsible: true }],

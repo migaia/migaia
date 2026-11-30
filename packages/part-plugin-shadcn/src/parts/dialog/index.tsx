@@ -53,6 +53,7 @@ export default definePart({
   events: ['openChange'],
   editor: {
     category: 'overlay',
+    title: { zh: '对话框', en: 'Dialog' },
     label: 'Dialog',
     description: 'Modal dialog overlay backed by Radix Dialog with focus trap and Esc dismiss.',
     examples: [

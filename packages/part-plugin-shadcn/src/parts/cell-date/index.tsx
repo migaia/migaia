@@ -48,6 +48,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'table-cell',
+    title: { zh: '日期单元格', en: 'Cell Date' },
     label: 'Cell Date',
     description: 'Inline editable date table cell emitting { rowKey, column, value } on change.',
     examples: [{ rowKey: 'sku-1', column: 'launchDate', value: '2026-11-25' }],

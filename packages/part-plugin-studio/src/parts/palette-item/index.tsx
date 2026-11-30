@@ -157,7 +157,9 @@ export function StudioPaletteItem(props: IStudioPaletteItemProps) {
                 target="_blank"
                 rel="noreferrer"
                 data-palette-material-link={id}
-                aria-label={id}
+                aria-label={
+                  isZh ? `查看 ${displayLabel} 物料详情` : `View ${displayLabel} material details`
+                }
                 className="text-[10px] text-muted-foreground hover:text-foreground"
                 onClick={(e) => e.stopPropagation()}
               >

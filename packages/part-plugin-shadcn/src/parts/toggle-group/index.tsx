@@ -35,6 +35,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'form',
+    title: { zh: '切换按钮组', en: 'Toggle Group' },
     label: 'Toggle Group',
     description: 'Segmented group of single- or multi-select toggle buttons.',
     examples: [

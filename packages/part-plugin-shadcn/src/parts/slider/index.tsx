@@ -30,6 +30,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'form',
+    title: { zh: '滑块', en: 'Slider' },
     label: 'Slider',
     description: 'Accessible numeric range slider backed by Radix Slider.',
     examples: [{ value: 50, min: 0, max: 100, step: 5, label: 'Volume' }],

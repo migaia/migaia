@@ -22,6 +22,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'layout',
+    title: { zh: '比例容器', en: 'Aspect Ratio' },
     label: 'Aspect Ratio',
     description: 'Constrains child media or layouts to a fixed width-to-height ratio.',
     examples: [{ ratio: 1.777 }],

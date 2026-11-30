@@ -25,6 +25,7 @@ export default definePart({
   editor: {
     examples: [{ testId: 'order-row-1' }],
     category: 'display',
+    title: { zh: '表格行', en: 'Table Row' },
     label: 'Table row',
     description:
       'One table row (<tr>) holding head or data cells. Parent: shadcn:table-header, shadcn:table-body.',

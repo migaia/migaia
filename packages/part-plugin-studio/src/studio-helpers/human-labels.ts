@@ -63,10 +63,17 @@ const PROP_LABELS: Readonly<Record<string, readonly [string, string]>> = {
 export function humanPartName(
   partId: string,
   rawLabel: string | undefined,
-  locale: 'en' | 'zh' = 'en'
+  locale: 'en' | 'zh' = 'en',
+  config?: Parameters<typeof resolvePartDisplayInfo>[0]['config']
 ): string {
-  return resolvePartDisplayInfo({ id: partId, ...(rawLabel ? { label: rawLabel } : {}) }, locale)
-    .label
+  return resolvePartDisplayInfo(
+    {
+      id: partId,
+      ...(rawLabel ? { label: rawLabel } : {}),
+      ...(config ? { config } : {})
+    },
+    locale
+  ).label
 }
 
 /** Resolves a human-readable Inspector label for a prop identifier in `en` or `zh`. */

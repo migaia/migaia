@@ -73,6 +73,7 @@ export default definePart({
   events: ['confirm', 'cancel', 'openChange'],
   editor: {
     category: 'overlay',
+    title: { zh: '确认弹窗', en: 'Alert Dialog' },
     label: 'Alert Dialog',
     description: 'Blocking confirmation modal requiring explicit confirm or cancel response.',
     examples: [

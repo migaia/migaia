@@ -29,6 +29,7 @@ export default definePart({
   events: ['change', 'submit'],
   editor: {
     category: 'form',
+    title: { zh: '输入框', en: 'Input' },
     label: 'Input',
     description: 'Single-line text input emitting change and submit events.',
     examples: [{ placeholder: 'Search...' }],

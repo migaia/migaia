@@ -39,6 +39,7 @@ export default definePart({
   events: ['resize'],
   editor: {
     category: 'layout',
+    title: { zh: '可调分栏', en: 'Resizable' },
     label: 'Resizable',
     description:
       'Two-pane resizable split container with draggable and keyboard-accessible separator.',

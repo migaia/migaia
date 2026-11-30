@@ -41,6 +41,7 @@ export default definePart({
   events: ['change', 'complete'],
   editor: {
     category: 'form',
+    title: { zh: '验证码输入', en: 'Input OTP' },
     label: 'Input OTP',
     description: 'Segmented one-time passcode input emitting change and complete events.',
     examples: [{ maxLength: 6, separatorAt: 3 }],

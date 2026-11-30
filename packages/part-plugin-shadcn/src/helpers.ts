@@ -12,6 +12,7 @@ export type IEditorDropConstraints = {
 /** Static editor palette metadata attached to `definePart` configs. */
 export type IPartEditorHints = {
   readonly category: string
+  readonly title?: string | Readonly<Record<string, string>>
   readonly label: string
   readonly description: string
   readonly examples?: readonly Readonly<Record<string, unknown>>[]

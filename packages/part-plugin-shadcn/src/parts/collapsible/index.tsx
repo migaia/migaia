@@ -30,6 +30,7 @@ export default definePart({
   events: ['openChange'],
   editor: {
     category: 'disclosure',
+    title: { zh: '折叠面板', en: 'Collapsible' },
     label: 'Collapsible',
     description: 'Expandable disclosure panel backed by Radix Collapsible.',
     examples: [{ triggerLabel: 'Toggle details', defaultOpen: false }],

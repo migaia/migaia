@@ -27,6 +27,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'form',
+    title: { zh: '复选框', en: 'Checkbox' },
     label: 'Checkbox',
     description: 'Boolean checkbox control with optional inline label.',
     examples: [{ label: 'Accept terms', checked: false }],

@@ -29,6 +29,7 @@ export default definePart({
   editor: {
     examples: [{ text: 'Paid' }],
     category: 'display',
+    title: { zh: '表格单元格', en: 'Table Cell' },
     label: 'Table cell',
     description:
       'Data cell (<td>) holding any parts, with optional text and alignment. Parent: shadcn:table-row.',

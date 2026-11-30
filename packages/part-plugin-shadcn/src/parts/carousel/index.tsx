@@ -62,6 +62,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'display',
+    title: { zh: '轮播图', en: 'Carousel' },
     label: 'Carousel',
     description: 'Accessible slide carousel with previous/next controls and slide indicators.',
     examples: [{ items: ['Slide 1', 'Slide 2'], loop: true }],

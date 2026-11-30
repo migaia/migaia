@@ -31,6 +31,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'feedback',
+    title: { zh: '加载指示器', en: 'Spinner' },
     label: 'Spinner',
     description: 'Animated circular loading spinner with status semantics and optional label.',
     examples: [{ size: 'default', label: 'Loading...' }],

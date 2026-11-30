@@ -30,6 +30,7 @@ export default definePart({
   events: ['select'],
   editor: {
     category: 'menu',
+    title: { zh: '右键菜单', en: 'Context Menu' },
     label: 'Context Menu',
     description: 'Right-click context menu backed by Radix ContextMenu.',
     examples: [{ triggerLabel: 'Right click here', items: ['Rename', 'Duplicate', 'Delete'] }],

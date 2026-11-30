@@ -23,6 +23,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'feedback',
+    title: { zh: '播报区域', en: 'Live Region' },
     label: 'Live region',
     description:
       'Screen-reader live region (role=alert for errors, role=status otherwise); empty while there is nothing to say.',

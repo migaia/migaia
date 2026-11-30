@@ -31,6 +31,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'overlay',
+    title: { zh: '文字提示', en: 'Tooltip' },
     label: 'Tooltip',
     description: 'Accessible hover/focus tooltip wrapping child content or trigger text.',
     examples: [{ triggerLabel: 'Hover me', content: 'Helpful hint', side: 'top' }],

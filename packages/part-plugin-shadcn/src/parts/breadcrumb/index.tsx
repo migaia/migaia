@@ -38,6 +38,7 @@ export default definePart({
   events: ['navigate'],
   editor: {
     category: 'navigation',
+    title: { zh: '面包屑', en: 'Breadcrumb' },
     label: 'Breadcrumb',
     description: 'Hierarchical path indicator emitting navigate events on parent links.',
     examples: [

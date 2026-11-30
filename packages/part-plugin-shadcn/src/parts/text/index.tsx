@@ -43,6 +43,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'typography',
+    title: { zh: '文本', en: 'Text' },
     label: 'Text',
     description: 'Styled typography span for headings, labels, body copy, and status errors.',
     examples: [{ text: 'Dashboard', variant: 'title' }],

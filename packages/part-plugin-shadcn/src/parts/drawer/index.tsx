@@ -48,6 +48,7 @@ export default definePart({
   events: ['openChange'],
   editor: {
     category: 'overlay',
+    title: { zh: '抽屉', en: 'Drawer' },
     label: 'Drawer',
     description: 'Edge-docked mobile-friendly drawer panel with optional handle bar.',
     examples: [{ title: 'Filters', direction: 'bottom', triggerLabel: 'Open Drawer' }],

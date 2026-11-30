@@ -121,8 +121,8 @@ function matches(pattern: readonly string[], segments: readonly string[]): boole
  * whitelist has a fixed size, so the scan is constant time per request.
  */
 export function isWhitelisted(method: string, rawPath: string): boolean {
-  /** Raw segments below the prefix. */
-  const segments = rawPath.replace(/^\//, '').split('/')
+  /** Raw segments below the prefix (trailing slash normalized for static site index paths). */
+  const segments = rawPath.replace(/^\/|\/$/g, '').split('/')
   if (!segments.every(isSafeSegment)) return false
   return WHITELIST.some(
     (route) => route.methods.includes(method) && matches(route.pattern, segments)
@@ -245,6 +245,12 @@ export class CatalogRelay {
         PartConsoleErrorCode.apiRouteUnknown,
         ConsoleServerText.apiRouteUnknown
       )
+    if (request.method === 'GET' && /^\/t\/[^/]+\/w\/[^/]+\/p\/[^/]+\/envs\/[^/]+$/.test(rawPath)) {
+      return new Response(null, {
+        status: 302,
+        headers: { location: `${url.pathname}/${url.search}` }
+      })
+    }
     if (!READ_METHODS.has(request.method) && request.headers.get('origin') !== url.origin)
       return refusal(
         RefusalStatus.forbidden,
@@ -253,10 +259,13 @@ export class CatalogRelay {
       )
     /** Session of the request. */
     const session = sessionOf(request)
+    /** Upstream path without trailing slash so catalog routes match cleanly. */
+    const upstreamPath =
+      rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath
     /** Catalog answer. */
     let answer: Response
     try {
-      answer = await fetch(`${this.#service}${rawPath}${url.search}`, {
+      answer = await fetch(`${this.#service}${upstreamPath}${url.search}`, {
         method: request.method,
         headers: this.#headers(request, client, session),
         signal,

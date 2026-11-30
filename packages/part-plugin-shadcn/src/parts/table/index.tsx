@@ -47,6 +47,7 @@ export default definePart({
   events: ['action'],
   editor: {
     category: 'display',
+    title: { zh: '表格', en: 'Table' },
     label: 'Table',
     description: 'Structured data table supporting column/row bindings or custom table children.',
     examples: [{ caption: 'Recent items', emptyText: 'No rows.' }],

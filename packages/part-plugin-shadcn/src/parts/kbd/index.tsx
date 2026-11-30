@@ -18,6 +18,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'display',
+    title: { zh: '快捷键标签', en: 'Kbd' },
     label: 'Kbd',
     description: 'Inline keyboard shortcut badge displaying key combinations.',
     examples: [{ keys: '⌘K' }],

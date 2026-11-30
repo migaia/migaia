@@ -521,7 +521,9 @@ export class CatalogWorkspaceManager {
     }
 
     /** Resolve display title & read-only flag from catalog metadata. */
-    const { title, readOnly } = await this.#resolveProjectMeta(binding, sessionId, address)
+    const meta = await this.#resolveProjectMeta(binding, sessionId, address)
+    let title = meta.title
+    const readOnly = meta.readOnly
     /**
      * Canonical temp workspace root holding `<project>/`, sibling libraries, and `.preview-gen/`.
      * Uses `realpathSync` so macOS `/var` -> `/private/var` never shifts relative import depths.
@@ -545,6 +547,23 @@ export class CatalogWorkspaceManager {
     mkdirSync(projectDir, { recursive: true })
 
     await this.#materializeFiles(binding, parsed.files, projectDir, sessionId, address)
+
+    /** Fall back to `part.project.json` title when catalog listing did not supply a human title. */
+    if (title === binding.project) {
+      const manifestPath = join(projectDir, 'part.project.json')
+      if (existsSync(manifestPath)) {
+        try {
+          const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+            readonly title?: unknown
+          }
+          if (typeof manifest.title === 'string' && manifest.title.trim().length > 0) {
+            title = manifest.title.trim()
+          }
+        } catch {
+          // Keep slug fallback when manifest cannot be parsed.
+        }
+      }
+    }
 
     /** Fetch any sibling workspace libraries referenced via `'../<lib>'` in `part.config.ts`. */
     const siblingIds = extractSiblingLibIds(join(projectDir, 'part.config.ts'))
@@ -617,9 +636,14 @@ export class CatalogWorkspaceManager {
     const projRes = await this.#catalog
       .workspaceCommand(binding, 'org.listProjects', {}, sessionId, address)
       .catch(() => undefined)
-    const projList = (
+    const projOutput = (
       projRes?.body as {
         readonly output?: {
+          readonly items?: readonly {
+            readonly id?: string
+            readonly name?: string
+            readonly title?: string
+          }[]
           readonly projects?: readonly {
             readonly id?: string
             readonly name?: string
@@ -627,11 +651,12 @@ export class CatalogWorkspaceManager {
           }[]
         }
       }
-    )?.output?.projects
+    )?.output
+    const projList = projOutput?.items ?? projOutput?.projects
     if (Array.isArray(projList)) {
       const match = projList.find((p) => p.id === binding.project)
-      if (match?.name) title = match.name
-      else if (match?.title) title = match.title
+      if (match?.title) title = match.title
+      else if (match?.name) title = match.name
     }
     /** Check write permission via `GET /t/:t/w/:w/commands`. */
     if (!readOnly) {

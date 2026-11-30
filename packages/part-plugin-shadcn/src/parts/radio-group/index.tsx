@@ -32,6 +32,7 @@ export default definePart({
   events: ['change'],
   editor: {
     category: 'form',
+    title: { zh: '单选组', en: 'Radio Group' },
     label: 'Radio Group',
     description: 'Mutually exclusive radio options backed by Radix RadioGroup.',
     examples: [{ value: 'standard', options: ['standard', 'express'] }],

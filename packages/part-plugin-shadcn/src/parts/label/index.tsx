@@ -26,6 +26,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'form',
+    title: { zh: '标签', en: 'Label' },
     label: 'Label',
     description: 'Accessible form field label linked via htmlFor with optional required marker.',
     examples: [{ text: 'Email address', htmlFor: 'email', required: true }],

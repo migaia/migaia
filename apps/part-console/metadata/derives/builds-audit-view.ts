@@ -74,12 +74,19 @@ export function computeBuildsAuditView(stores: {
   const rawStagedUrl = rawBuilds.find(
     (b) => typeof b.stagedUrl === 'string' && b.stagedUrl.trim() !== ''
   )?.stagedUrl
-  const stagedAppHref =
+  const tenant = String(stores.session.activeTenant ?? '')
+  const workspace = String(stores.session.activeWorkspace ?? '')
+  const project = String(stores.session.activeProject ?? '')
+  const resolvedStaged =
     typeof rawStagedUrl === 'string' && rawStagedUrl.trim() !== ''
       ? rawStagedUrl.startsWith('/api/')
         ? rawStagedUrl
         : `/api${rawStagedUrl.startsWith('/') ? rawStagedUrl : `/${rawStagedUrl}`}`
-      : ''
+      : hasSucceededBuild && tenant !== '' && workspace !== '' && project !== ''
+        ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/envs/staging/`
+        : ''
+  const stagedAppHref =
+    resolvedStaged !== '' && !resolvedStaged.endsWith('/') ? `${resolvedStaged}/` : resolvedStaged
 
   const buildColumns: readonly IRowCol[] = [
     { id: 'shortId', header: tConsole(locale, 'builds.colId'), field: 'shortId', bold: true },

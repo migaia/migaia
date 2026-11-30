@@ -101,7 +101,11 @@ export function computePalette(stores: {
   for (const u of state?.units ?? []) {
     if (u.kind !== 'part' || u.id.startsWith('shadcn:tianshu-') || u.id.startsWith('studio:')) continue
     if (u.config?.role === 'cell') {
-      cells.push({ id: u.id, isCell: true, badge: 'cell' })
+      const cellDisplay = resolvePartDisplayInfo(
+        { id: u.id, config: u.config as Parameters<typeof resolvePartDisplayInfo>[0]['config'] },
+        locale
+      )
+      cells.push({ id: u.id, isCell: true, badge: 'cell', label: cellDisplay.label })
       continue
     }
     const ed = (u.config as { readonly editor?: Record<string, unknown> } | undefined)?.editor

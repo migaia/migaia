@@ -40,6 +40,7 @@ export default definePart({
   events: ['navigate'],
   editor: {
     category: 'navigation',
+    title: { zh: '导航菜单', en: 'Navigation Menu' },
     label: 'Navigation Menu',
     description: 'Accessible top or vertical navigation menu backed by Radix NavigationMenu.',
     examples: [

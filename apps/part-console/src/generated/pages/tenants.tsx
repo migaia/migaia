@@ -1593,7 +1593,7 @@ const Node_tenant_title = memo(function Node_tenant_title() {
   return (
     <Part_shadcn_text
       text={text}
-      className={'text-3xl font-semibold tracking-tight text-[var(--text)] leading-tight'}
+      className={'!text-3xl font-semibold tracking-tight text-[var(--text)] leading-tight'}
     />
   )
 })

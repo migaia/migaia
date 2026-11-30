@@ -35,6 +35,7 @@ export default definePart({
   events: [],
   editor: {
     category: 'feedback',
+    title: { zh: '骨架屏', en: 'Skeleton' },
     label: 'Skeleton',
     description: 'Animated loading placeholder supporting custom dimensions and multi-line stacks.',
     examples: [{ height: '20px', lines: 3 }],

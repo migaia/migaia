@@ -15,6 +15,7 @@ import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { reportAppError } from '@migaia/part-runtime/shell'
+import { devRecord } from '@migaia/part-runtime'
 import { StudioToolbar as Part_studio_toolbar } from '@migaia/part-plugin-studio/parts/toolbar'
 import { StudioPresetBlockForm as Part_studio_preset_block_form } from '@migaia/part-plugin-studio/parts/preset-block-form'
 import { StudioPresetPreview as Part_studio_preset_preview } from '@migaia/part-plugin-studio/parts/preset-preview'
@@ -26,30 +27,38 @@ const sel_ui_locale = (s: IState_ui) => s.locale
 const Node_presets_back_link = memo(function Node_presets_back_link() {
   const t = useT(i18n)
   return (
-    <Part_router_link
-      to={'/'}
-      label={t('studio:backToEditor')}
-      testId={'nav-studio-editor'}
-      className={
-        'inline-flex h-8 items-center rounded-md border border-border px-3 text-xs font-medium hover:bg-accent'
-      }
-    />
+    <div data-node="presets-back-link" data-part="router:link" style={{ display: 'contents' }}>
+      <Part_router_link
+        to={'/'}
+        label={t('studio:backToEditor')}
+        testId={'nav-studio-editor'}
+        className={
+          'inline-flex h-8 items-center rounded-md border border-border px-3 text-xs font-medium hover:bg-accent'
+        }
+      />
+    </div>
   )
 })
 
 /** Node "presets-heading" · part shadcn:text · pages/presets.json */
 const Node_presets_heading = memo(function Node_presets_heading() {
   const t = useT(i18n)
-  return <Part_shadcn_text text={t('studio:presetsTitle')} variant={'brand'} />
+  return (
+    <div data-node="presets-heading" data-part="shadcn:text" style={{ display: 'contents' }}>
+      <Part_shadcn_text text={t('studio:presetsTitle')} variant={'brand'} />
+    </div>
+  )
 })
 
 /** Node "presets-toolbar-left" · part shadcn:stack · pages/presets.json */
 const Node_presets_toolbar_left = memo(function Node_presets_toolbar_left() {
   return (
-    <Part_shadcn_stack direction={'row'} gap={'3'} className={'items-center'}>
-      <Node_presets_back_link />
-      <Node_presets_heading />
-    </Part_shadcn_stack>
+    <div data-node="presets-toolbar-left" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack direction={'row'} gap={'3'} className={'items-center'}>
+        <Node_presets_back_link />
+        <Node_presets_heading />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
@@ -76,38 +85,45 @@ const Node_preset_selector = memo(function Node_preset_selector() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  devRecord('preset-selector', { value: value, options: options })
   return (
-    <Part_shadcn_select
-      size={'default'}
-      value={value}
-      options={options}
-      attrs={ATTRS_preset_selector}
-      className={'h-8 w-56 text-xs'}
-      onChange={onChange}
-    />
+    <div data-node="preset-selector" data-part="shadcn:select" style={{ display: 'contents' }}>
+      <Part_shadcn_select
+        size={'default'}
+        value={value}
+        options={options}
+        attrs={ATTRS_preset_selector}
+        className={'h-8 w-56 text-xs'}
+        onChange={onChange}
+      />
+    </div>
   )
 })
 
 /** Node "presets-toolbar-right" · part shadcn:stack · pages/presets.json */
 const Node_presets_toolbar_right = memo(function Node_presets_toolbar_right() {
   return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} className={'items-center'}>
-      <Node_preset_selector />
-    </Part_shadcn_stack>
+    <div data-node="presets-toolbar-right" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack direction={'row'} gap={'2'} className={'items-center'}>
+        <Node_preset_selector />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
 /** Node "presets-toolbar" · part studio:toolbar · pages/presets.json */
 const Node_presets_toolbar = memo(function Node_presets_toolbar() {
   return (
-    <Part_studio_toolbar
-      className={
-        'flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border bg-sidebar px-4 text-xs'
-      }
-    >
-      <Node_presets_toolbar_left />
-      <Node_presets_toolbar_right />
-    </Part_studio_toolbar>
+    <div data-node="presets-toolbar" data-part="studio:toolbar" style={{ display: 'contents' }}>
+      <Part_studio_toolbar
+        className={
+          'flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border bg-sidebar px-4 text-xs'
+        }
+      >
+        <Node_presets_toolbar_left />
+        <Node_presets_toolbar_right />
+      </Part_studio_toolbar>
+    </div>
   )
 })
 
@@ -133,7 +149,16 @@ const Node_presets_form = memo(function Node_presets_form() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  return <Part_studio_preset_block_form preset={preset} locale={locale} onChange={onChange} />
+  devRecord('presets-form', { preset: preset, locale: locale })
+  return (
+    <div
+      data-node="presets-form"
+      data-part="studio:preset-block-form"
+      style={{ display: 'contents' }}
+    >
+      <Part_studio_preset_block_form preset={preset} locale={locale} onChange={onChange} />
+    </div>
+  )
 })
 
 /** Node "presets-preview" · part studio:preset-preview · pages/presets.json */
@@ -178,42 +203,58 @@ const Node_presets_preview = memo(function Node_presets_preview() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  devRecord('presets-preview', {
+    files: files,
+    activeFile: activeFile,
+    status: status,
+    locale: locale
+  })
   return (
-    <Part_studio_preset_preview
-      files={files}
-      activeFile={activeFile}
-      status={status}
-      locale={locale}
-      onSelectFile={onSelectFile}
-      onReload={onReload}
-      onSave={onSave}
-    />
+    <div
+      data-node="presets-preview"
+      data-part="studio:preset-preview"
+      style={{ display: 'contents' }}
+    >
+      <Part_studio_preset_preview
+        files={files}
+        activeFile={activeFile}
+        status={status}
+        locale={locale}
+        onSelectFile={onSelectFile}
+        onReload={onReload}
+        onSave={onSave}
+      />
+    </div>
   )
 })
 
 /** Node "presets-body" · part shadcn:stack · pages/presets.json */
 const Node_presets_body = memo(function Node_presets_body() {
   return (
-    <Part_shadcn_stack
-      className={
-        'grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-auto p-6 lg:grid-cols-[1.35fr_1fr]'
-      }
-    >
-      <Node_presets_form />
-      <Node_presets_preview />
-    </Part_shadcn_stack>
+    <div data-node="presets-body" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack
+        className={
+          'grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-auto p-6 lg:grid-cols-[1.35fr_1fr]'
+        }
+      >
+        <Node_presets_form />
+        <Node_presets_preview />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
 /** Node "presets-root" · part shadcn:stack · pages/presets.json */
 const Node_presets_root = memo(function Node_presets_root() {
   return (
-    <Part_shadcn_stack
-      className={'flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground'}
-    >
-      <Node_presets_toolbar />
-      <Node_presets_body />
-    </Part_shadcn_stack>
+    <div data-node="presets-root" data-part="shadcn:stack" style={{ display: 'contents' }}>
+      <Part_shadcn_stack
+        className={'flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground'}
+      >
+        <Node_presets_toolbar />
+        <Node_presets_body />
+      </Part_shadcn_stack>
+    </div>
   )
 })
 
