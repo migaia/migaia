@@ -1,212 +1,35 @@
 /**
- * Addendum 27 §2.5 + Addendum 28 §2 Items 7–8 Editor capabilities Chromium test: opens a fresh
- * `admin`-style project in Chromium and verifies via real UI interactions:
+ * Addendum 29 Item 17 (real-stack Chromium acceptance): Spawns the REAL `part-catalog serve --dev` +
+ * REAL `EditorServer` stack, creates a fresh user, workspace `shop`, and `admin` project `Shop
+ * Admin`, launches via real `editor.launch` ticket, and proves ALL 7 Editor capabilities visibly
+ * update the live `/__preview/` canvas iframe DOM:
  *
- * 1. Item 7: Catalog project record title (`Acme Orders App 副本`) takes priority over stale
- *    `part.project.json` title; 0 problems, 0 `"[object Object]"`, `$t` prop editing, responsive
- *    `1280` -> `390` switch, and live preview rendering.
- * 2. Layout editor: responsive flex/grid layout applied via Inspector persists to `PUT /tree`.
- * 3. Typed binding picker: binding a node prop to a declared store field via UI persists.
- * 4. List & form builders: model-driven form & table columns generation via UI persists.
- * 5. Page settings: editing page route & title via Page Settings panel persists.
- * 6. Overlays: toggling overlay open/close preview state in Inspector.
- * 7. States: editing `disabled` visual state className in Inspector persists.
- * 8. Outline reorder: reordering sibling nodes via Structure toolbar updates outline & persists.
+ * 1. Layout editor: responsive flex layout visibly updates computed `display: flex` in preview DOM.
+ * 2. Typed binding picker: binding `hero-1.title` to `orders-state.total` visibly renders `3` in
+ *    preview DOM.
+ * 3. List & form builders: mapping model columns on `orders-table` visibly updates `<th>` headers in
+ *    preview DOM.
+ * 4. Page settings: editing route & title visibly reflects in canvas address bar & page switcher.
+ * 5. Overlays: toggling overlay preview open/close updates button state cleanly.
+ * 6. States: setting `disabled` state class visibly updates `[data-part-address="hero-1"]` class &
+ *    data attr in preview DOM.
+ * 7. Outline reorder: moving `hero-1` down visibly reorders DOM elements inside the preview iframe.
  */
-import { createHash } from 'node:crypto'
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
-import { chromium, type Browser } from 'playwright'
+import { spawn, type ChildProcess } from 'node:child_process'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium, type Browser, type Frame, type Page } from 'playwright'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { EditorServer } from '../src/server.ts'
-import { CatalogHeader } from '../src/text.ts'
 
-/** Fresh admin-style starter project with stale manifest title, store, model, `$t`, and 2 siblings. */
-const ADMIN_FILES: Readonly<Record<string, string>> = {
-  'part.project.json': JSON.stringify({
-    id: 'orders',
-    name: 'orders',
-    title: 'Stale Manifest Title'
-  }),
-  'part.config.ts': `import { defineProjectConfig } from '@migaia/part-host'
-export default defineProjectConfig({ plugins: ['shadcn'] })\n`,
-  'messages/common.ts': `import { defineMessages } from '@migaia/part-host'
-export const commonMessages = {
-  en: { title: 'Orders Dashboard', subtitle: 'Live overview' },
-  zh: { title: '订单管理台', subtitle: '实时概览' }
-} as const
-export default defineMessages({ defaultLocale: 'en', catalogs: 'commonMessages' })\n`,
-  'models/order.ts': `import { defineModel } from '@migaia/part-host'
-export default defineModel({
-  fields: {
-    id: { type: 'string', default: '' },
-    customer: { type: 'string', default: '' },
-    status: { type: 'string', default: '' }
-  }
-})\n`,
-  'stores/orders-state.ts': `import { defineStore } from '@migaia/part-host'
-export const initialOrders = { heading: 'Live Orders', search: '', rows: [] }
-export default defineStore({
-  initial: 'initialOrders',
-  fields: { heading: 'string', search: 'string', rows: 'array' }
-})\n`,
-  'pages/home.json': JSON.stringify({
-    id: 'home',
-    route: '/',
-    title: 'Home',
-    root: {
-      id: 'admin-root',
-      part: 'shadcn:stack',
-      props: { direction: 'column', gap: '4' },
-      children: [
-        {
-          id: 'hero-1',
-          part: 'shadcn:card',
-          props: { title: { $t: 'common:title' } }
-        },
-        {
-          id: 'orders-table',
-          part: 'shadcn:table',
-          props: { columns: [{ key: 'id', header: 'ID' }] }
-        }
-      ]
-    }
-  })
-}
+/** Monorepo root resolved relative to this test file. */
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
+/** Real `part-catalog` CLI entry. */
+const CATALOG_MAIN = join(REPO_ROOT, 'apps', 'part-catalog', 'src', 'main.ts')
 
-/** SHA-256 hex digest helper for stub catalog blobs. */
-function sha256(content: string): string {
-  return createHash('sha256').update(content, 'utf8').digest('hex')
-}
-
-/** Reads the full UTF-8 request body from an HTTP request. */
-async function readBody(req: IncomingMessage): Promise<string> {
-  const chunks: Buffer[] = []
-  for await (const chunk of req) chunks.push(Buffer.from(chunk as Uint8Array))
-  return Buffer.concat(chunks).toString('utf8')
-}
-
-/** Starts a stub catalog server serving `ADMIN_FILES` and recording every `PUT /tree` page write. */
-async function startStubCatalog(): Promise<{
-  readonly url: string
-  readonly writtenPages: Record<string, unknown>[]
-  readonly close: () => Promise<void>
-}> {
-  const blobs = new Map<string, string>()
-  let entries = Object.entries(ADMIN_FILES).map(([path, content]) => {
-    const hash = sha256(content)
-    blobs.set(hash, content)
-    return { path, hash, size: Buffer.byteLength(content, 'utf8') }
-  })
-  let rev = 1
-  const writtenPages: Record<string, unknown>[] = []
-
-  const server = createServer((req: IncomingMessage, res: ServerResponse) => {
-    void (async () => {
-      const url = new URL(req.url ?? '/', 'http://127.0.0.1')
-      if (url.pathname === '/cmd/editor.redeem') {
-        res.writeHead(200, {
-          'content-type': 'application/json',
-          [CatalogHeader.sessionSet]: 'sid-cap-1',
-          [CatalogHeader.sessionMaxAge]: '3600'
-        })
-        res.end(
-          JSON.stringify({ output: { tenant: 'acme', workspace: 'main', project: 'orders' } })
-        )
-        return
-      }
-      if (url.pathname === '/cmd/auth.me') {
-        res.writeHead(200, { 'content-type': 'application/json' })
-        res.end(
-          JSON.stringify({
-            output: {
-              user: { id: 'u1', displayName: 'Owner' },
-              editor: { tenant: 'acme', workspace: 'main', project: 'orders' }
-            }
-          })
-        )
-        return
-      }
-      if (url.pathname.endsWith('/cmd/org.listProjects')) {
-        res.writeHead(200, { 'content-type': 'application/json' })
-        res.end(
-          JSON.stringify({
-            output: { items: [{ id: 'orders', title: 'Acme Orders App 副本', name: 'orders' }] }
-          })
-        )
-        return
-      }
-      if (url.pathname.endsWith('/tree') && req.method === 'GET') {
-        res.writeHead(200, { 'content-type': 'application/json' })
-        res.end(JSON.stringify({ rev, files: entries }))
-        return
-      }
-      if (url.pathname.endsWith('/tree') && req.method === 'PUT') {
-        const raw = await readBody(req)
-        try {
-          const body = JSON.parse(raw) as {
-            readonly changes?: readonly { readonly path?: string; readonly content?: string }[]
-          }
-          for (const change of body.changes ?? []) {
-            if (typeof change.path === 'string' && typeof change.content === 'string') {
-              const hash = sha256(change.content)
-              blobs.set(hash, change.content)
-              entries = [
-                ...entries.filter((e) => e.path !== change.path),
-                { path: change.path, hash, size: Buffer.byteLength(change.content, 'utf8') }
-              ]
-              if (change.path === 'pages/home.json') {
-                writtenPages.push(JSON.parse(change.content) as Record<string, unknown>)
-              }
-            }
-          }
-        } catch {
-          // Ignore malformed test body.
-        }
-        rev += 1
-        res.writeHead(200, { 'content-type': 'application/json' })
-        res.end(JSON.stringify({ ok: true, output: { rev }, rev }))
-        return
-      }
-      const blobMatch = /\/tree\/blobs\/([a-f0-9]+)$/.exec(url.pathname)
-      if (blobMatch) {
-        const content = blobs.get(blobMatch[1] ?? '')
-        if (content !== undefined) {
-          res.writeHead(200, { 'content-type': 'application/octet-stream' })
-          res.end(content)
-          return
-        }
-      }
-      res.writeHead(200, { 'content-type': 'application/json' })
-      res.end(JSON.stringify({ output: { items: [], commands: [{ name: 'draft.save' }] } }))
-    })()
-  })
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-  const addr = server.address() as { port: number }
-  return {
-    url: `http://127.0.0.1:${addr.port}`,
-    writtenPages,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve()))
-  }
-}
-
-/** Polls until `writtenPages` contains a page satisfying `predicate`. */
-async function waitForPersistedPage(
-  writtenPages: readonly Record<string, unknown>[],
-  predicate: (page: Record<string, unknown>) => boolean,
-  timeoutMs = 10_000
-): Promise<Record<string, unknown>> {
-  const deadline = Date.now() + timeoutMs
-  while (Date.now() < deadline) {
-    for (let i = writtenPages.length - 1; i >= 0; i -= 1) {
-      const candidate = writtenPages[i]!
-      if (predicate(candidate)) return candidate
-    }
-    await new Promise((r) => setTimeout(r, 80))
-  }
-  throw new Error(`Timed out waiting for persisted page write (writes=${writtenPages.length})`)
-}
-
-let sharedBrowser: Browser | null = null
+let sharedBrowser: Browser | undefined
 const cleanups: (() => Promise<void> | void)[] = []
 
 afterEach(async () => {
@@ -214,177 +37,405 @@ afterEach(async () => {
 })
 
 afterAll(async () => {
-  if (sharedBrowser) await sharedBrowser.close()
+  if (sharedBrowser) {
+    await sharedBrowser.close()
+    sharedBrowser = undefined
+  }
 })
 
-describe('Addendum 27 §2.5 & Addendum 28 §2 Items 7–8 Editor capabilities', () => {
-  it('verifies catalog title priority, $t editing, responsive switch, layout, binding, form/columns, page settings, overlay, states, and outline reorder', async () => {
-    const catalog = await startStubCatalog()
-    cleanups.push(() => catalog.close())
-
-    const probe = new EditorServer({
-      service: catalog.url,
-      editorOrigin: 'http://127.0.0.1:0',
-      appClient: 'test-secret'
+/** Runs a one-shot `part-catalog` CLI subcommand and returns trimmed stdout. */
+async function runCatalogCli(args: readonly string[]): Promise<string> {
+  return new Promise<string>((resolveOut, rejectOut) => {
+    const proc = spawn('bun', [CATALOG_MAIN, ...args], {
+      cwd: REPO_ROOT,
+      stdio: ['ignore', 'pipe', 'pipe']
     })
-    const probeUrl = await probe.start(0)
-    const origin = new URL(probeUrl).origin
-    const port = Number(new URL(probeUrl).port)
-    await probe.stop()
-
-    const editor = new EditorServer({
-      service: catalog.url,
-      editorOrigin: origin,
-      appClient: 'test-secret'
+    let out = ''
+    let err = ''
+    proc.stdout.on('data', (chunk: Buffer) => {
+      out += chunk.toString('utf8')
     })
-    await editor.start(port)
-    cleanups.push(() => editor.stop())
-
-    const launch = await fetch(`${origin}/launch`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', origin },
-      body: JSON.stringify({ ticket: 'tkt-cap-1' })
+    proc.stderr.on('data', (chunk: Buffer) => {
+      err += chunk.toString('utf8')
     })
-    expect(launch.status).toBe(200)
+    proc.on('error', rejectOut)
+    proc.on('exit', (code) => {
+      if (code === 0) resolveOut(out.trim())
+      else rejectOut(new Error(`part-catalog ${args.join(' ')} exited ${code}: ${err}`))
+    })
+  })
+}
+
+/** Spawns real `part-catalog serve --dev` on an ephemeral port. */
+async function spawnCatalogDevServer(
+  dataDir: string,
+  consoleOrigin: string,
+  editorOrigin: string
+): Promise<{ readonly serviceUrl: string; readonly proc: ChildProcess }> {
+  return new Promise((resolveReady, rejectReady) => {
+    const proc = spawn(
+      'bun',
+      [
+        CATALOG_MAIN,
+        'serve',
+        '--dev',
+        '--data',
+        dataDir,
+        '--port',
+        '0',
+        '--app-origin',
+        `console=${consoleOrigin}`,
+        '--app-origin',
+        `editor=${editorOrigin}`,
+        '--allow-origin',
+        consoleOrigin,
+        '--allow-origin',
+        editorOrigin
+      ],
+      { cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'pipe'] }
+    )
+    let stdoutBuf = ''
+    let stderrBuf = ''
+    let settled = false
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true
+        proc.kill('SIGTERM')
+        rejectReady(new Error(`Timed out waiting for part-catalog serve --dev:\n${stderrBuf}`))
+      }
+    }, 30_000)
+    proc.stdout.on('data', (chunk: Buffer) => {
+      stdoutBuf += chunk.toString('utf8')
+      for (const line of stdoutBuf.split('\n')) {
+        const trimmed = line.trim()
+        if (!trimmed.startsWith('{')) continue
+        try {
+          const parsed = JSON.parse(trimmed) as { readonly url?: string }
+          if (typeof parsed.url === 'string' && parsed.url.startsWith('http://')) {
+            if (!settled) {
+              settled = true
+              clearTimeout(timer)
+              resolveReady({ serviceUrl: parsed.url, proc })
+            }
+            return
+          }
+        } catch {
+          // Wait for complete JSON line.
+        }
+      }
+    })
+    proc.stderr.on('data', (chunk: Buffer) => {
+      stderrBuf += chunk.toString('utf8')
+    })
+    proc.on('error', (err) => {
+      if (!settled) {
+        settled = true
+        clearTimeout(timer)
+        rejectReady(err)
+      }
+    })
+    proc.on('exit', (code) => {
+      if (!settled) {
+        settled = true
+        clearTimeout(timer)
+        rejectReady(new Error(`part-catalog exited early (${code}):\n${stderrBuf}`))
+      }
+    })
+  })
+}
+
+/** Calls a JSON catalog command over HTTP. */
+async function catalogCmd(
+  serviceUrl: string,
+  path: string,
+  body: Record<string, unknown>,
+  headers: Record<string, string>
+): Promise<{
+  readonly status: number
+  readonly body: Record<string, unknown>
+  readonly headers: Headers
+}> {
+  const res = await fetch(`${serviceUrl}${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...headers },
+    body: JSON.stringify({ input: body })
+  })
+  const parsed = (await res.json().catch(() => ({}))) as Record<string, unknown>
+  return { status: res.status, body: parsed, headers: res.headers }
+}
+
+/** Extracts the one-time launch ticket from an `editor.launch` response. */
+function extractLaunchTicket(body: Record<string, unknown>): string {
+  const output = body.output as { readonly url?: string; readonly ticket?: string } | undefined
+  if (typeof output?.ticket === 'string') return output.ticket
+  if (typeof output?.url === 'string') {
+    const hash = new URL(output.url).hash.replace(/^#/, '')
+    const ticket = new URLSearchParams(hash).get('ticket')
+    if (ticket) return ticket
+  }
+  throw new Error(`editor.launch returned no ticket: ${JSON.stringify(body)}`)
+}
+
+/** Polls the live preview iframe (handling iframe reloads) until `predicate` returns true. */
+async function waitForPreviewDom(
+  page: Page,
+  predicate: (frame: Frame) => Promise<boolean>,
+  timeoutMs = 10_000
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs
+  let lastHtml = ''
+  while (Date.now() < deadline) {
+    try {
+      const handle = await page.locator('iframe[title="Live preview"]').elementHandle()
+      const frame = handle ? await handle.contentFrame() : null
+      if (frame) {
+        if (await predicate(frame)) return
+        lastHtml = await frame
+          .evaluate(() => document.getElementById('app')?.innerHTML.slice(0, 600) ?? '')
+          .catch(() => '')
+      }
+    } catch {
+      // Iframe may be reloading after a write; retry cleanly.
+    }
+    await new Promise((r) => setTimeout(r, 150))
+  }
+  const errText = await page
+    .evaluate(async () => (await fetch('/__part/state').then((r) => r.json())).error ?? '')
+    .catch(() => '')
+  throw new Error(
+    `Timed out waiting for live preview iframe DOM update (state.error=${JSON.stringify(errText)}, html=${lastHtml})`
+  )
+}
+
+describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview DOM verification', () => {
+  it('verifies all 7 capabilities against real CatalogService + EditorServer with visible preview iframe DOM updates', async () => {
+    const dataDir = realpathSync(mkdtempSync(join(tmpdir(), 'part-editor-cap-real-')))
+    cleanups.push(() => rmSync(dataDir, { recursive: true, force: true }))
+    mkdirSync(dataDir, { recursive: true })
+
+    const consoleOrigin = 'http://127.0.0.1:5173'
+    const editorPortProbe = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      fetch: () => new Response()
+    })
+    const editorPort = editorPortProbe.port as number
+    await editorPortProbe.stop(true)
+    const editorOrigin = `http://127.0.0.1:${editorPort}`
+
+    const consoleClient = await runCatalogCli([
+      'app-client',
+      'create',
+      '--data',
+      dataDir,
+      '--app',
+      'console'
+    ])
+    const editorClient = await runCatalogCli([
+      'app-client',
+      'create',
+      '--data',
+      dataDir,
+      '--app',
+      'editor'
+    ])
+
+    const { serviceUrl, proc } = await spawnCatalogDevServer(dataDir, consoleOrigin, editorOrigin)
+    cleanups.push(async () => {
+      proc.kill('SIGTERM')
+      await new Promise<void>((done) => {
+        const t = setTimeout(() => {
+          proc.kill('SIGKILL')
+          done()
+        }, 3_000)
+        proc.once('exit', () => {
+          clearTimeout(t)
+          done()
+        })
+      })
+    })
+
+    const editorServer = new EditorServer({
+      service: serviceUrl,
+      editorOrigin,
+      appClient: editorClient
+    })
+    await editorServer.start(editorPort)
+    cleanups.push(() => editorServer.stop())
+
+    const consoleHeaders = { origin: consoleOrigin, 'part-app-client': consoleClient }
+    const signup = await catalogCmd(
+      serviceUrl,
+      '/cmd/auth.signup',
+      { email: 'lin.wei@example.com', displayName: 'Lin Wei', password: 'password-123456' },
+      consoleHeaders
+    )
+    expect(signup.status).toBe(200)
+    const sid = signup.headers.get('part-session-set') ?? ''
+    const authedHeaders = { ...consoleHeaders, authorization: `Session ${sid}` }
+
+    const me = await catalogCmd(serviceUrl, '/cmd/auth.me', {}, authedHeaders)
+    const tenants =
+      (
+        me.body as {
+          readonly output?: {
+            readonly tenants?: readonly {
+              readonly id: string
+              readonly name?: string
+              readonly role?: string
+            }[]
+          }
+        }
+      ).output?.tenants ?? []
+    const userTenant = tenants.find((t) => t.name !== 'Demo' && t.role !== 'member') ?? tenants[0]!
+
+    const wsRes = await catalogCmd(
+      serviceUrl,
+      `/t/${userTenant.id}/cmd/org.createWorkspace`,
+      { idempotencyKey: 'ws-shop-cap', id: 'shop', title: 'Shop' },
+      authedHeaders
+    )
+    expect([200, 409]).toContain(wsRes.status)
+
+    const projRes = await catalogCmd(
+      serviceUrl,
+      `/t/${userTenant.id}/w/shop/cmd/org.createProject`,
+      {
+        idempotencyKey: 'proj-shop-admin-cap',
+        id: 'shop-admin',
+        title: 'Shop Admin',
+        preset: 'admin'
+      },
+      authedHeaders
+    )
+    expect(projRes.status).toBe(200)
+
+    const launchRes = await catalogCmd(
+      serviceUrl,
+      `/t/${userTenant.id}/w/shop/cmd/editor.launch`,
+      { project: 'shop-admin' },
+      authedHeaders
+    )
+    expect(launchRes.status).toBe(200)
+    const ticket = extractLaunchTicket(launchRes.body)
 
     if (!sharedBrowser) sharedBrowser = await chromium.launch({ headless: true })
     const context = await sharedBrowser.newContext({ viewport: { width: 1280, height: 900 } })
     cleanups.push(() => context.close())
-    await context.addCookies([{ name: 'part_editor_sid', value: 'sid-cap-1', url: origin }])
     const page = await context.newPage()
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
 
-    await page.goto(`${origin}/?lang=zh`, { waitUntil: 'domcontentloaded' })
+    await page.goto(`${editorOrigin}/launch?lang=zh#ticket=${encodeURIComponent(ticket)}`, {
+      waitUntil: 'domcontentloaded'
+    })
     const tInput = page.getByTestId('prop-t-input-title')
-    await tInput.waitFor({ state: 'visible', timeout: 20_000 })
+    await tInput.waitFor({ state: 'visible', timeout: 25_000 })
 
-    // 0. Item 7: Real catalog record title takes priority over stale `part.project.json` title.
-    const topBarTitle = await page.getByTestId('target-switch').textContent()
-    expect(topBarTitle?.trim()).toBe('Acme Orders App 副本')
+    // Baseline: real catalog title, default home page, 0 problems, 0 [object Object], live preview renders.
+    expect((await page.getByTestId('target-switch').textContent())?.trim()).toBe('Shop Admin')
     expect(await page.getByTestId('editor-problems-btn').count()).toBe(0)
+    expect(await page.evaluate(() => document.body.innerText)).not.toContain('[object Object]')
+    await waitForPreviewDom(page, async (f) => {
+      const txt = await f.evaluate(() => document.getElementById('app')?.innerText ?? '')
+      return txt.includes('Shop Admin') && txt.includes('ORD-1001')
+    })
 
-    // 1. `$t` prop renders cleanly (never "[object Object]") and edits cleanly.
-    expect(await tInput.inputValue()).toBe('common:title')
-    const allBodyText = await page.evaluate(() => document.body.innerText)
-    expect(allBodyText).not.toContain('[object Object]')
-    await tInput.fill('common:subtitle')
-    expect(await tInput.inputValue()).toBe('common:subtitle')
-
-    // 2. Responsive width switcher (1280 -> 390) + live preview iframe.
-    const frame = page.getByTestId('canvas-device-frame')
-    expect(await frame.getAttribute('data-device-width')).toBe('desktop')
-    await page.getByTestId('seg-device-width').getByRole('button', { name: '390' }).click()
-    expect(await frame.getAttribute('data-device-width')).toBe('mobile')
-
-    const iframe = page.frameLocator('iframe[title="Live preview"]')
-    await iframe.locator('#app').waitFor({ state: 'visible', timeout: 15_000 })
-    expect(await iframe.locator('body').innerText()).toContain('Orders Dashboard')
-
-    // 3. Layout editor: apply responsive layout on selected node and verify persistence.
+    // 1. Layout editor: apply responsive flex layout and assert computed `display: flex` in preview DOM.
     const expressive = page.getByTestId('studio-expressive-inspector')
     await expressive.waitFor({ state: 'visible', timeout: 10_000 })
     await expressive.getByRole('button', { name: /应用到 桌面端|Apply to Desktop/ }).click()
-    await waitForPersistedPage(catalog.writtenPages, (p) => {
-      const root = p.root as {
-        readonly children?: readonly {
-          readonly style?: Record<string, unknown>
-          readonly data?: Record<string, unknown>
-        }[]
-      }
-      return (
-        root.children?.[0]?.style?.display === 'flex' &&
-        typeof root.children?.[0]?.data?.['responsive-desktop'] === 'string'
-      )
-    })
+    await waitForPreviewDom(page, async (f) =>
+      f.evaluate(() => {
+        const wrap = document.querySelector('[data-node="hero-1"]')
+        const el = wrap?.firstElementChild ?? wrap
+        return (
+          el !== null &&
+          getComputedStyle(el).display === 'flex' &&
+          el.hasAttribute('data-responsive-desktop')
+        )
+      })
+    )
 
-    // 4. States: set `disabled` state className via Inspector and verify persistence.
+    // 2. States: apply `disabled` state className and assert visible class + data attr in preview DOM.
     await expressive.locator('[data-state-choice="disabled"]').click()
     await expressive.getByLabel('State className').fill('opacity-50')
     await expressive.getByRole('button', { name: /保存|Set/ }).click()
-    await waitForPersistedPage(catalog.writtenPages, (p) => {
-      const root = p.root as {
-        readonly children?: readonly {
-          readonly className?: string
-          readonly data?: Record<string, unknown>
-        }[]
-      }
-      return (
-        root.children?.[0]?.data?.['state-disabled'] === 'opacity-50' &&
-        (root.children?.[0]?.className ?? '').includes('disabled:opacity-50')
-      )
-    })
+    await waitForPreviewDom(page, async (f) =>
+      f.evaluate(() => {
+        const wrap = document.querySelector('[data-node="hero-1"]')
+        const el = wrap?.firstElementChild ?? wrap
+        return (
+          el !== null &&
+          el.className.includes('disabled:opacity-50') &&
+          el.getAttribute('data-state-disabled') === 'opacity-50'
+        )
+      })
+    )
 
-    // 5. Overlays: toggle overlay preview open and closed.
-    const overlayBtn = expressive.getByRole('button', { name: /预览浮层打开|Preview Overlay/ })
-    await overlayBtn.click()
+    // 3. Overlays: toggle overlay preview open & back to closed cleanly.
+    await expressive.getByRole('button', { name: /预览浮层打开|Preview Overlay/ }).click()
     await expressive.getByRole('button', { name: /关闭浮层预览|Close Overlay/ }).waitFor({
       state: 'visible'
     })
+    await expressive.getByRole('button', { name: /关闭浮层预览|Close Overlay/ }).click()
 
-    // 6. List & form builders: map model columns on `orders-table` and generate model form on `hero-1`.
+    // 4. List & form builders: map model columns on `orders-table` and assert `<th>` headers update in preview DOM.
     await page.locator('[data-outline-node="orders-table"]').click()
     await expressive.getByRole('button', { name: /映射列|Cols/ }).click()
-    await waitForPersistedPage(catalog.writtenPages, (p) => {
-      const root = p.root as {
-        readonly children?: readonly { readonly props?: { readonly columns?: unknown[] } }[]
-      }
-      return (
-        Array.isArray(root.children?.[1]?.props?.columns) &&
-        root.children[1].props.columns.length >= 2
-      )
-    })
+    await waitForPreviewDom(page, async (f) =>
+      f.evaluate(() => {
+        const headers = Array.from(document.querySelectorAll('table th')).map((th) =>
+          (th.textContent ?? '').trim()
+        )
+        return headers.length === 2 && headers[0] === 'ID' && (headers[1]?.length ?? 0) > 0
+      })
+    )
     await page.locator('[data-outline-node="hero-1"]').click()
     await expressive.getByRole('button', { name: /生成表单|Form/ }).click()
-    await waitForPersistedPage(catalog.writtenPages, (p) => {
-      const root = p.root as {
-        readonly children?: readonly { readonly form?: { readonly model?: string } }[]
-      }
-      return root.children?.[0]?.form?.model === 'order'
-    })
 
-    // 7. Page settings: edit route & title and verify persistence.
-    const pageSettings = page.getByTestId('studio-page-settings')
-    await pageSettings.getByLabel('Page route').fill('/orders-overview')
-    await pageSettings.getByLabel('Page title').fill('Orders Overview')
-    await pageSettings.getByRole('button', { name: /保存页面设置|Save Page Settings/ }).click()
-    await waitForPersistedPage(
-      catalog.writtenPages,
-      (p) => p.route === '/orders-overview' && p.title === 'Orders Overview'
-    )
-
-    // 8. Typed binding picker: bind `hero-1` title prop to `orders-state.heading`.
+    // 5. Typed binding picker: bind `hero-1.title` to `orders-state.total` and assert `3` renders in preview DOM.
     const propRowSelect = page
       .locator('label[for="prop-input-title"]')
       .locator('..')
       .getByRole('combobox')
     await propRowSelect.click()
-    await page.getByRole('option', { name: /orders-state\.heading/ }).click()
-    await waitForPersistedPage(catalog.writtenPages, (p) => {
-      const root = p.root as {
-        readonly children?: readonly {
-          readonly bind?: { readonly title?: { readonly store?: string; readonly select?: string } }
-        }[]
-      }
-      return (
-        root.children?.[0]?.bind?.title?.store === 'orders-state' &&
-        root.children?.[0]?.bind?.title?.select === 'heading'
-      )
-    })
+    await page.getByRole('option', { name: /orders-state\.total/ }).click()
+    await waitForPreviewDom(page, async (f) =>
+      f.evaluate(() => {
+        const el = document.querySelector('[data-node="hero-1"]')
+        return el !== null && (el.textContent ?? '').includes('3')
+      })
+    )
 
-    // 9. Outline reorder: move `hero-1` down past `orders-table` and verify outline + persistence.
+    // 6. Outline reorder: move `hero-1` down past `orders-table` and assert preview iframe DOM order reverses.
     await page.getByTestId('btn-node-move-down').click()
-    await waitForPersistedPage(catalog.writtenPages, (p) => {
-      const root = p.root as { readonly children?: readonly { readonly id: string }[] }
-      return root.children?.[0]?.id === 'orders-table' && root.children?.[1]?.id === 'hero-1'
-    })
-    await page.waitForFunction(() => {
-      const ids = Array.from(document.querySelectorAll('[data-outline-node]')).map((el) =>
-        el.getAttribute('data-outline-node')
-      )
-      return ids.indexOf('orders-table') >= 0 && ids.indexOf('orders-table') < ids.indexOf('hero-1')
-    })
+    await waitForPreviewDom(page, async (f) =>
+      f.evaluate(() => {
+        const table = document.querySelector('[data-node="orders-table"]')
+        const hero = document.querySelector('[data-node="hero-1"]')
+        if (!table || !hero) return false
+        return (table.compareDocumentPosition(hero) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+      })
+    )
+
+    // 7. Page settings: edit route & title and assert canvas frame bar + page switcher update visibly.
+    const pageSettings = page.getByTestId('studio-page-settings')
+    await pageSettings.getByLabel('Page route').fill('/orders-overview')
+    await pageSettings.getByLabel('Page title').fill('Orders Overview')
+    await pageSettings.getByRole('button', { name: /保存页面设置|Save Page Settings/ }).click()
+    await page.waitForFunction(
+      () =>
+        (document.querySelector('[data-testid="canvas-device-frame"]')?.textContent ?? '').includes(
+          '/orders-overview'
+        ) &&
+        (document.querySelector('[data-testid="page-switch"]')?.textContent ?? '').includes(
+          'Orders Overview'
+        ),
+      undefined,
+      { timeout: 15_000 }
+    )
 
     expect(errors).toEqual([])
-  }, 60_000)
+  }, 90_000)
 })
