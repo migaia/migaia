@@ -10,6 +10,7 @@ import {
   detectInitialThemeMode,
   loadTicketSession
 } from '../helpers/boot.ts'
+import { partApiUrl, setPartApiOrigin } from '../helpers/api-origin.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IProjectsResponse, IState } from '../types.ts'
 import { applyThemeToDocument, resolveThemeMode } from './set-theme.ts'
@@ -35,6 +36,9 @@ export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Pro
     locale: initialLocale
   }))
 
+  const session = await loadTicketSession()
+  setPartApiOrigin(session?.mode === 'local' ? session.localDevOrigin : null)
+
   let listing: IProjectsResponse | undefined
   try {
     listing = (await ctx.resources['dev-server'].listProjects()) as IProjectsResponse
@@ -43,7 +47,6 @@ export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Pro
   }
 
   if (listing === undefined) {
-    const session = await loadTicketSession()
     if (session !== null) {
       const summary = {
         id: session.projectId,
@@ -112,7 +115,7 @@ export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Pro
     ctx.stores.project.update((s) => ({ ...s, codeData }))
   }
   if (typeof fetch === 'function') {
-    const intRes = await fetch('/__part/integrations').catch(() => undefined)
+    const intRes = await fetch(partApiUrl('/__part/integrations')).catch(() => undefined)
     if (intRes?.ok) {
       const intBody = (await intRes.json().catch(() => ({}))) as {
         readonly items?: readonly import('../types-ext.ts').IProjectIntegrationItem[]

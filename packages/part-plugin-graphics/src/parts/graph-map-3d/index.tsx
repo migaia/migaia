@@ -26,7 +26,12 @@ export default definePart({
     humanFocus: 'array',
     width: 'number',
     height: 'number',
-    testId: 'string'
+    testId: 'string',
+    resetLabel: 'string',
+    zoomInLabel: 'string',
+    zoomOutLabel: 'string',
+    ariaLabel: 'string',
+    emptyLabel: 'string'
   },
   events: ['hover', 'select', 'open'],
   examples: [
@@ -67,10 +72,15 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
   const tooltipRef = useRef<HTMLDivElement | null>(null)
   /** Active imperative `GraphMap3dController` ref. */
   const controllerRef = useRef<GraphMap3dController | null>(null)
-  /** Effective CSS canvas width. */
+  /** Effective fallback CSS canvas width when container has not yet laid out. */
   const width = props.width ?? 760
-  /** Effective CSS canvas height. */
+  /** Effective fallback CSS canvas height when container has not yet laid out. */
   const height = props.height ?? 520
+  /** Localized or symbol-only control labels (zero hard-coded English in library part). */
+  const resetLabel = props.resetLabel ?? '↺'
+  const zoomInLabel = props.zoomInLabel ?? '+'
+  const zoomOutLabel = props.zoomOutLabel ?? '−'
+  const ariaLabel = props.ariaLabel ?? ''
   /** Controller parameters snapshot. */
   const params: IGraph3dControllerParams = {
     graph: props.graph,
@@ -130,8 +140,10 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
       className={props.className}
       style={{
         position: 'relative',
-        width,
-        height,
+        width: props.width !== undefined ? `${props.width}px` : '100%',
+        maxWidth: '100%',
+        height: props.height !== undefined ? `${props.height}px` : '100%',
+        minWidth: 0,
         background: 'var(--surface)',
         overflow: 'hidden',
         ...props.style
@@ -140,7 +152,7 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
       <canvas
         ref={canvasRef}
         tabIndex={0}
-        aria-label="3D metadata relationship graph"
+        aria-label={ariaLabel || undefined}
         style={{ width: '100%', height: '100%', display: 'block', outline: 'none' }}
       />
       <canvas
@@ -189,7 +201,8 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
         <button
           type="button"
           data-testid="graph3d-zoom-in"
-          aria-label="Zoom in"
+          aria-label={zoomInLabel}
+          title={zoomInLabel}
           onClick={() => controllerRef.current?.zoomBy(-32)}
           style={{
             padding: '2px 7px',
@@ -206,7 +219,8 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
         <button
           type="button"
           data-testid="graph3d-zoom-out"
-          aria-label="Zoom out"
+          aria-label={zoomOutLabel}
+          title={zoomOutLabel}
           onClick={() => controllerRef.current?.zoomBy(32)}
           style={{
             padding: '2px 7px',
@@ -223,7 +237,8 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
         <button
           type="button"
           data-testid="graph3d-reset"
-          aria-label="Reset view"
+          aria-label={resetLabel}
+          title={resetLabel}
           onClick={() => controllerRef.current?.resetView()}
           style={{
             padding: '2px 7px',
@@ -235,7 +250,7 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
             cursor: 'pointer'
           }}
         >
-          Reset
+          {resetLabel}
         </button>
       </div>
       <div

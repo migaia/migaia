@@ -50,7 +50,10 @@ export function computeGovernanceView(stores: {
   const visibleAssets = allResolved
     .filter(
       (entry) =>
-        entry.domain === activeDomain && (kindFilter === 'all' || entry.kind === kindFilter)
+        entry.domain === activeDomain &&
+        (kindFilter === 'all' || entry.kind === kindFilter) &&
+        !entry.id.toLowerCase().includes('tianshu-') &&
+        !entry.name.toLowerCase().includes('tianshu-')
     )
     .filter(
       (entry) =>
@@ -67,10 +70,14 @@ export function computeGovernanceView(stores: {
         : entry.overriddenFrom !== undefined
           ? `${scopeText} · ${tConsole(locale, 'gov.overridesLabel')} ${govScopeLabel(locale, entry.overriddenFrom)}`
           : scopeText
-      const lockInfo =
+      const rawVer =
         entry.upgradeAvailable !== undefined
           ? `${tConsole(locale, 'gov.lockedLabel')} ${entry.lockedVersion} → ${entry.upgradeAvailable}`
           : entry.version
+      const lockInfo =
+        locale === 'zh'
+          ? rawVer.replace(/\s*\(prod\)/gi, '（生产）').replace(/\s*\(staging\)/gi, '（预发）').replace(/\s*\(dev\)/gi, '（开发）')
+          : rawVer
       const kindLabel = govKindLabel(locale, entry.kind)
       return {
         key: entry.key,

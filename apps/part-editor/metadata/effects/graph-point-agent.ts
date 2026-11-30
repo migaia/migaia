@@ -1,6 +1,7 @@
 /** Reports a "point agent here" focus address to `POST /__part/agent/focus` and `ui.agentFocus`. */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { partApiUrl } from '../helpers/api-origin.ts'
 
 export default defineEffect({
   run: 'graphPointAgent',
@@ -18,7 +19,7 @@ export async function graphPointAgent(
   if (!address) return
   ctx.stores.ui.update((u) => ({ ...u, agentFocus: [address] }))
   if (typeof fetch === 'function') {
-    await fetch('/__part/agent/focus', {
+    await fetch(partApiUrl('/__part/agent/focus'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ address, addresses: [address] })

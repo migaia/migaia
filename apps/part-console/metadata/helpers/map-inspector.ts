@@ -3,7 +3,7 @@ import { defineHelper } from '@migaia/part-host'
 import type { IGraph3dData, IGraph3dNode } from '@migaia/part-plugin-graphics'
 import type { ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
 import { govKindLabel } from './gov-labels.ts'
-import { buildMapRelations } from './map-relations.ts'
+import { buildMapRelations, sanitizeLocationPath } from './map-relations.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Projects the Obsidian-style inspector model for any selected graph node, or project summary when idle. */
@@ -47,9 +47,9 @@ export function buildMapInspector(
   const dn = (detail?.node ?? detail) as Record<string, unknown> | null | undefined
   const matches = dn != null && (String(dn.id ?? '') === selectedId || String(dn.address ?? '') === selectedId)
   const loc = matches ? (dn.loc as { readonly file?: string; readonly line?: number } | undefined) : undefined
-  const file = typeof loc?.file === 'string' ? loc.file : matches && typeof dn.file === 'string' ? dn.file : undefined
+  const file = sanitizeLocationPath(typeof loc?.file === 'string' ? loc.file : matches && typeof dn.file === 'string' ? dn.file : undefined)
   const line = typeof loc?.line === 'number' ? loc.line : matches && typeof dn.line === 'number' ? dn.line : undefined
-  const rels = buildMapRelations(graph, nodeById, selectedId, matches ? (detail?.contract as Record<string, unknown> | undefined) : undefined)
+  const rels = buildMapRelations(graph, nodeById, selectedId, matches ? (detail?.contract as Record<string, unknown> | undefined) : undefined, locale)
   const rawKind = (matches && typeof dn.kind === 'string' ? dn.kind : node?.kind) ?? 'part'
   return {
     kindLabel: govKindLabel(locale, rawKind),

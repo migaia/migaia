@@ -320,3 +320,14 @@ export {
   StudioPageSettingsPanel,
   type IStudioPageSettingsPanelProps
 } from './parts/page-settings-panel/index.tsx'
+export { StudioPartPreview, type IStudioPartPreviewProps } from './parts/part-preview/index.tsx'
+export {
+  registerStudioPreviewParts,
+  resolveStudioPreviewPart,
+  type IPreviewPartComponent
+} from './parts/part-preview/registry.ts'
+export {
+  HIDDEN_INSPECTOR_PROPS,
+  humanPartName,
+  humanPropLabel
+} from './studio-helpers/human-labels.ts'

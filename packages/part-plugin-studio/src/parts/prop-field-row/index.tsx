@@ -11,6 +11,7 @@ import {
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { humanPropLabel } from '../../studio-helpers/human-labels.ts'
 import type { IBinding, INodePatch, IPropFieldRow } from '../../studio-helpers/types.ts'
 import { LiteralControl } from './literal-control.tsx'
 
@@ -20,6 +21,7 @@ const LITERAL = '__literal__'
 /** Props accepted by `StudioPropFieldRow`. */
 type IPropFieldRowProps = {
   readonly item?: IPropFieldRow
+  readonly locale?: 'en' | 'zh'
   readonly onPatch?: (patch: INodePatch) => void
 } & IRootProps
 
@@ -37,7 +39,7 @@ export default definePart({
   examples: [{ item: {} }],
   library: 'studio',
   component: 'StudioPropFieldRow',
-  props: { item: 'object' },
+  props: { item: 'object', locale: 'string' },
   events: ['patch'],
   eventPayloads: { patch: 'studio-action' }
 })
@@ -46,16 +48,10 @@ export default definePart({
  * Fine-grained inspector row for editing one part prop or binding it to
  * store/derive/context/resource.
  */
-/** Human-readable display label for technical prop identifiers. */
-function humanPropLabel(name: string): string {
-  if (name === 'className') return 'Style class'
-  if (name === 'contentClassName') return 'Content class'
-  return name
-}
-
 export function StudioPropFieldRow(props: IPropFieldRowProps) {
   const item = props.item
   if (!item) return null
+  const locale: 'en' | 'zh' = props.locale === 'zh' ? 'zh' : 'en'
   const inputId = `prop-input-${item.name}`
 
   return (
@@ -65,8 +61,8 @@ export function StudioPropFieldRow(props: IPropFieldRowProps) {
       className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3 text-xs"
     >
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={inputId} className="font-mono text-xs font-medium text-foreground">
-          {humanPropLabel(item.name)}
+        <label htmlFor={inputId} className="text-xs font-medium text-foreground">
+          {humanPropLabel(item.name, locale)}
         </label>
         {item.isItem ? (
           <Badge variant="secondary" className="font-mono text-[10px]">
@@ -77,12 +73,12 @@ export function StudioPropFieldRow(props: IPropFieldRowProps) {
             value={item.boundKey}
             onValueChange={(v) => handleBindChange(item.name, v, props.onPatch)}
           >
-            <SelectTrigger size="default" className="h-8 w-40 font-mono text-xs">
+            <SelectTrigger size="default" className="h-8 w-40 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={LITERAL} className="text-xs">
-                Fixed value
+                {locale === 'zh' ? '固定值' : 'Fixed value'}
               </SelectItem>
               {item.bindOptions.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value} className="font-mono text-xs">

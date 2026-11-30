@@ -70,7 +70,7 @@ const Node_not_found_empty = memo(function Node_not_found_empty() {
 /** Node "not-found-card" · part shadcn:stack · pages/not-found.json */
 const Node_not_found_card = memo(function Node_not_found_card() {
   return (
-    <Part_shadcn_stack className={'ts-auth-card'}>
+    <Part_shadcn_stack className={'ts-auth-card auth-veil'}>
       <Node_not_found_empty />
     </Part_shadcn_stack>
   )

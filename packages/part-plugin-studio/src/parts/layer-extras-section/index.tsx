@@ -14,6 +14,7 @@ import { MotionHookFields, type IStructuredDraft } from './motion-hooks.tsx'
 type ILayerExtrasProps = {
   readonly extras?: INodeExtrasView
   readonly locale?: 'en' | 'zh'
+  readonly readOnly?: boolean
   readonly onPatch?: (patch: INodePatch) => void
 } & IRootProps
 
@@ -59,7 +60,7 @@ export default definePart({
   examples: [{ extras: {} }],
   library: 'studio',
   component: 'StudioLayerExtrasSection',
-  props: { extras: 'object', locale: 'string' },
+  props: { extras: 'object', locale: 'string', readOnly: 'boolean' },
   events: ['patch'],
   eventPayloads: { patch: 'studio-action' }
 })
@@ -90,12 +91,15 @@ export function StudioLayerExtrasSection(props: ILayerExtrasProps) {
       <MotionHookFields
         draft={draft}
         catalog={catalog}
+        readOnly={Boolean(props.readOnly)}
         onDraft={setDraft}
         onPatch={props.onPatch}
       />
       <FormWhenTemplateFields
         draft={draft}
         catalog={catalog}
+        locale={props.locale}
+        readOnly={Boolean(props.readOnly)}
         onDraft={setDraft}
         onPatch={props.onPatch}
       />

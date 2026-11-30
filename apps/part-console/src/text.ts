@@ -107,7 +107,7 @@ export type IConsolePageConfig = { readonly dev: boolean }
  * plugin writes part styles into the `local` layer.
  */
 export const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+  "default-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
 /** Headers of every page response. */
 export const PAGE_HEADERS: Readonly<Record<string, string>> = Object.freeze({

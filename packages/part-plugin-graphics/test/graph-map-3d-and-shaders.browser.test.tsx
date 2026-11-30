@@ -310,10 +310,19 @@ describe('Addendum 16 graphics:graph-map-3d and 8 extended shader materials in C
         graph: GRAPH_3D_FIXTURE,
         width: 520,
         height: 360,
-        testId: 'map-3d-controls'
+        testId: 'map-3d-controls',
+        resetLabel: '重置视图',
+        zoomInLabel: '放大',
+        zoomOutLabel: '缩小',
+        ariaLabel: '项目关系图谱'
       })
     )
     const host = mount.container.querySelector<HTMLElement>('[data-testid="map-3d-controls"]')!
+    expect(host.style.overflow).toBe('hidden')
+    expect(host.style.maxWidth).toBe('100%')
+    expect(
+      host.querySelector<HTMLButtonElement>('[data-testid="graph3d-reset"]')!.textContent
+    ).toBe('重置视图')
     const canvas = host.querySelector('canvas')!
     const minimap = host.querySelector<HTMLCanvasElement>('[data-testid="graph3d-minimap"]')
     expect(minimap).not.toBeNull()

@@ -20,10 +20,14 @@ import type { IExtrasLabels, IStructuredDraft } from './motion-hooks.tsx'
 export function FormWhenTemplateFields(props: {
   readonly draft: IStructuredDraft
   readonly catalog: IExtrasLabels
+  readonly locale?: 'en' | 'zh'
+  readonly readOnly?: boolean
   readonly onDraft: (next: IStructuredDraft) => void
   readonly onPatch?: (patch: INodePatch) => void
 }) {
   const { draft, catalog, onDraft, onPatch } = props
+  const isZh = props.locale === 'zh'
+  const readOnly = Boolean(props.readOnly)
   return (
     <>
       <div data-testid="inspector-form" className="grid gap-4 border-t border-border pt-4">
@@ -47,11 +51,11 @@ export function FormWhenTemplateFields(props: {
               }
             >
               <SelectTrigger className="h-8 text-xs">
-                <SelectValue placeholder="rhf" />
+                <SelectValue placeholder={isZh ? '表单绑定' : 'Standard form'} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="rhf">rhf</SelectItem>
-                <SelectItem value="mini">mini</SelectItem>
+                <SelectItem value="rhf">{isZh ? '表单绑定' : 'Standard form'}</SelectItem>
+                <SelectItem value="mini">{isZh ? '轻量表单' : 'Lightweight form'}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -67,6 +71,8 @@ export function FormWhenTemplateFields(props: {
           <Button
             size="default"
             variant="outline"
+            disabled={readOnly}
+            title={readOnly ? catalog.readOnlyHint : undefined}
             onClick={() =>
               onPatch?.({
                 op: 'form',
@@ -111,6 +117,8 @@ export function FormWhenTemplateFields(props: {
           <Button
             size="default"
             variant="outline"
+            disabled={readOnly}
+            title={readOnly ? catalog.readOnlyHint : undefined}
             onClick={() => {
               const raw = draft.whenStore.trim()
               const sel = draft.whenField.trim()
@@ -170,6 +178,8 @@ export function FormWhenTemplateFields(props: {
           <Button
             size="default"
             variant="outline"
+            disabled={readOnly}
+            title={readOnly ? catalog.readOnlyHint : undefined}
             onClick={() => {
               const raw = draft.tplStore.trim()
               const sel = draft.tplField.trim()

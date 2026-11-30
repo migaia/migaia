@@ -45,6 +45,7 @@ type IPaletteGroupProps = {
   readonly testId?: string
   readonly searchable?: boolean
   readonly searchPlaceholder?: string
+  readonly locale?: 'en' | 'zh'
   readonly onDragStart?: (id: string) => void
   readonly onDragEnd?: () => void
 } & IRootProps
@@ -54,6 +55,7 @@ function renderSourceGroup(
   group: IPaletteGroup,
   items: readonly IPaletteItem[],
   favSet: ReadonlySet<string>,
+  locale: 'en' | 'zh',
   onToggleFavourite: (id: string) => void,
   onDragStart: (id: string) => void,
   onDragEnd?: () => void
@@ -79,6 +81,7 @@ function renderSourceGroup(
             propNames={item.propNames}
             isContainer={item.isContainer}
             example={item.example}
+            locale={locale}
             isFavourite={favSet.has(item.id)}
             onToggleFavourite={onToggleFavourite}
             onDragStart={onDragStart}
@@ -99,7 +102,8 @@ export default definePart({
     emptyLabel: 'string',
     testId: 'string',
     searchable: 'boolean',
-    searchPlaceholder: 'string'
+    searchPlaceholder: 'string',
+    locale: 'string'
   },
   events: ['dragStart', 'dragEnd'],
   eventPayloads: { dragStart: 'studio-action', dragEnd: 'studio-action' }
@@ -113,6 +117,8 @@ export function StudioPaletteGroup(props: IPaletteGroupProps) {
   const [recent, setRecent] = useState<string[]>(() => readStoredIds(RECENT_KEY))
 
   const groups = props.groups ?? []
+  const locale: 'en' | 'zh' = props.locale === 'zh' ? 'zh' : 'en'
+  const isZh = locale === 'zh'
   const testAttr = props.testId ? { 'data-testid': props.testId } : undefined
   const favSet = new Set(favs)
   const recentSet = new Set(recent)
@@ -166,7 +172,10 @@ export function StudioPaletteGroup(props: IPaletteGroupProps) {
             className="h-7 text-xs"
           />
           <div className="flex items-center gap-1">
-            <StudioTip name="All parts" description="Show every part in this tier">
+            <StudioTip
+              name={isZh ? '全部组件' : 'All parts'}
+              description={isZh ? '显示此分组中的全部组件' : 'Show every part in this tier'}
+            >
               <Button
                 type="button"
                 size="sm"
@@ -174,10 +183,13 @@ export function StudioPaletteGroup(props: IPaletteGroupProps) {
                 className="h-6 px-2 text-[10px]"
                 onClick={() => setFilterMode('all')}
               >
-                All
+                {isZh ? '全部' : 'All'}
               </Button>
             </StudioTip>
-            <StudioTip name="Recent" description="Show recently dragged parts">
+            <StudioTip
+              name={isZh ? '最近使用' : 'Recent'}
+              description={isZh ? '显示最近拖入画布的组件' : 'Show recently dragged parts'}
+            >
               <Button
                 type="button"
                 size="sm"
@@ -185,10 +197,13 @@ export function StudioPaletteGroup(props: IPaletteGroupProps) {
                 className="h-6 px-2 text-[10px]"
                 onClick={() => setFilterMode('recent')}
               >
-                Recent ({recent.length})
+                {isZh ? `最近 (${recent.length})` : `Recent (${recent.length})`}
               </Button>
             </StudioTip>
-            <StudioTip name="Favourites" description="Show starred favourite parts">
+            <StudioTip
+              name={isZh ? '收藏夹' : 'Favourites'}
+              description={isZh ? '显示已收藏的常用组件' : 'Show starred favourite parts'}
+            >
               <Button
                 type="button"
                 size="sm"
@@ -204,11 +219,19 @@ export function StudioPaletteGroup(props: IPaletteGroupProps) {
       ) : null}
       {!hasVisible ? (
         <div className="rounded border border-dashed border-border px-2 py-1 text-[10px] text-muted-foreground">
-          {props.emptyLabel ?? 'None'}
+          {props.emptyLabel ?? (isZh ? '无' : 'None')}
         </div>
       ) : (
         filteredGroups.map(({ group, items }) =>
-          renderSourceGroup(group, items, favSet, handleToggleFav, handleDragStart, props.onDragEnd)
+          renderSourceGroup(
+            group,
+            items,
+            favSet,
+            locale,
+            handleToggleFav,
+            handleDragStart,
+            props.onDragEnd
+          )
         )
       )}
     </div>

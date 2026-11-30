@@ -244,8 +244,84 @@ function computeLayered3DPositions(
   return positions
 }
 
+/**
+ * Sanitizes any path emitted by `@migaia/part-host` so host filesystem prefixes (`/Users/...`,
+ * `/tmp/...`, `C:\...`) are NEVER leaked to browser clients.
+ *
+ * - Project units become project-relative POSIX paths (e.g. `parts/status-filter/index.tsx`).
+ * - Plugin/library units become `library:<plugin>/<part-or-rel>` (e.g. `library:shadcn/button`).
+ */
+export function sanitizePublicPath(
+  rawPath: string | undefined,
+  options?: {
+    readonly projectDir?: string
+    readonly origin?: string
+    readonly source?: string
+  }
+): string | undefined {
+  if (rawPath === undefined || rawPath.length === 0) return rawPath
+  const normalized = rawPath.replace(/\\/g, '/')
+  if (options?.projectDir !== undefined && options.projectDir.length > 0) {
+    const base = options.projectDir.replace(/\\/g, '/').replace(/\/+$/, '')
+    if (normalized.startsWith(`${base}/`)) {
+      return normalized.slice(base.length + 1)
+    }
+    const strippedPrivate = base.startsWith('/private/') ? base.slice('/private'.length) : base
+    if (normalized.startsWith(`${strippedPrivate}/`)) {
+      return normalized.slice(strippedPrivate.length + 1)
+    }
+  }
+  const isAbsolute = normalized.startsWith('/') || /^[A-Za-z]:\//.test(normalized)
+  if (!isAbsolute) return normalized
+
+  const pkgPluginMatch = /\/packages\/part-(?:plugin-)?([^/]+)\/(.+)$/.exec(normalized)
+  const localPluginMatch = /\/plugins\/([^/]+)\/(.+)$/.exec(normalized)
+  if (
+    options?.origin === 'plugin' ||
+    options?.origin === 'library' ||
+    pkgPluginMatch !== null ||
+    localPluginMatch !== null
+  ) {
+    const matchedPlugin = pkgPluginMatch?.[1] ?? localPluginMatch?.[1]
+    const matchedRest = pkgPluginMatch?.[2] ?? localPluginMatch?.[2] ?? ''
+    const pluginName =
+      options?.source !== undefined && options.source.length > 0
+        ? options.source
+        : (matchedPlugin ?? 'library')
+    const partsIdx = matchedRest.indexOf('parts/')
+    const rel =
+      partsIdx >= 0
+        ? matchedRest.slice(partsIdx + 'parts/'.length).replace(/\/index\.tsx?$/, '')
+        : matchedRest.replace(/^(?:src|dist)\//, '') ||
+          normalized.split('/').filter(Boolean).slice(-2).join('/')
+    return `library:${pluginName}/${rel}`
+  }
+
+  const tempMatch = /\/part-catalog-(?:map|mc)-[^/]+\/[^/]+\/(.+)$/.exec(normalized)
+  if (tempMatch?.[1]) return tempMatch[1]
+  const segments = normalized.split('/').filter(Boolean)
+  return segments.slice(-2).join('/')
+}
+
+/** Sanitizes an `ILocation` so `loc.file` never exposes an absolute host filesystem path. */
+function sanitizeLocation(
+  loc: ILocation | undefined,
+  options?: {
+    readonly projectDir?: string
+    readonly origin?: string
+    readonly source?: string
+  }
+): ILocation | undefined {
+  if (loc === undefined) return undefined
+  const cleanFile = sanitizePublicPath(loc.file, options)
+  return cleanFile === undefined ? loc : { ...loc, file: cleanFile }
+}
+
 /** Extracts a concise description and contract snapshot for every scanned unit & page. */
-function indexContractsAndDescriptions(project: IProject): {
+function indexContractsAndDescriptions(
+  project: IProject,
+  projectDir: string
+): {
   readonly contracts: ReadonlyMap<string, Readonly<Record<string, unknown>>>
   readonly descriptions: ReadonlyMap<string, string>
 } {
@@ -256,10 +332,15 @@ function indexContractsAndDescriptions(project: IProject): {
 
   for (const unit of project.units.values()) {
     const key = unitKey(unit.kind, unit.id)
+    const cleanPath = sanitizePublicPath(unit.path, {
+      projectDir,
+      origin: unit.origin,
+      source: unit.source
+    })
     contracts.set(key, {
       kind: unit.kind,
       id: unit.id,
-      path: unit.path,
+      path: cleanPath,
       origin: unit.origin,
       ...(unit.source === undefined ? {} : { source: unit.source }),
       config: unit.config
@@ -277,7 +358,7 @@ function indexContractsAndDescriptions(project: IProject): {
       kind: 'page',
       id: page.id,
       route: page.route,
-      path: page.path,
+      path: sanitizePublicPath(page.path, { projectDir, origin: 'project' }),
       ...(page.onMount === undefined ? {} : { onMount: page.onMount })
     })
   }
@@ -285,7 +366,7 @@ function indexContractsAndDescriptions(project: IProject): {
     contracts.set(`fragment:${frag.id}`, {
       kind: 'fragment',
       id: frag.id,
-      path: frag.path,
+      path: sanitizePublicPath(frag.path, { projectDir, origin: frag.origin }),
       slots: Object.keys(frag.definition.slots ?? {})
     })
   }
@@ -333,19 +414,22 @@ async function compileHostGraph(
     /** Deterministic O(n) 3D shell coordinates. */
     const positions = computeLayered3DPositions(graph.nodes)
     /** Contract snapshots and descriptions indexed by node key. */
-    const { contracts, descriptions } = indexContractsAndDescriptions(project)
+    const { contracts, descriptions } = indexContractsAndDescriptions(project, dir)
     /** Mapped graph nodes matching `buildGraph` / `graph_overview` 1:1. */
     const nodes: IProjectMapNode[] = []
     const nodeById = new Map<string, IProjectMapNode>()
     for (const node of graph.nodes) {
       const pos = positions.get(node.key) ?? { x: 0, y: 0, z: 0 }
       const desc = descriptions.get(node.key)
+      const pathOpts = { projectDir: dir, origin: node.origin, source: node.source }
+      const cleanPath = sanitizePublicPath(node.path, pathOpts)
+      const cleanLoc = sanitizeLocation(node.loc, pathOpts)
       const mapped: IProjectMapNode = {
         id: node.key,
         kind: node.kind,
         label: node.id,
-        path: node.path,
-        ...(node.loc === undefined ? {} : { loc: node.loc }),
+        path: cleanPath,
+        ...(cleanLoc === undefined ? {} : { loc: cleanLoc }),
         ...(node.material === undefined ? {} : { material: node.material }),
         ...(node.origin === undefined ? {} : { origin: node.origin }),
         ...(node.source === undefined ? {} : { source: node.source }),

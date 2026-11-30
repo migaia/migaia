@@ -19,6 +19,23 @@ function shortBuildId(rawId: unknown, index: number): string {
   return trimmed.length > 10 ? `#${trimmed.slice(0, 8)}` : trimmed
 }
 
+/** Localizes build environment tokens (`dev`/`staging`/`prod`). */
+function localizeEnv(raw: unknown, locale: string): string {
+  const v = typeof raw === 'string' ? raw.toLowerCase() : 'staging'
+  if (v === 'prod' || v === 'production') return tConsole(locale, 'builds.envProd')
+  if (v === 'dev' || v === 'development') return tConsole(locale, 'builds.envDev')
+  return tConsole(locale, 'builds.envStaging')
+}
+
+/** Localizes build status tokens (`succeeded`/`failed`/`running`/`queued`). */
+function localizeBuildStatus(raw: unknown, locale: string): string {
+  const v = typeof raw === 'string' ? raw.toLowerCase() : 'succeeded'
+  if (v === 'failed' || v === 'error') return tConsole(locale, 'builds.statusFailed')
+  if (v === 'running' || v === 'building') return tConsole(locale, 'builds.statusRunning')
+  if (v === 'queued' || v === 'pending') return tConsole(locale, 'builds.statusQueued')
+  return tConsole(locale, 'builds.statusSucceeded')
+}
+
 /** Computes Builds, Presets, and Audit table rows and columns. */
 export function computeBuildsAuditView(stores: {
   readonly session: Record<string, unknown>
@@ -35,8 +52,8 @@ export function computeBuildsAuditView(stores: {
     .map((b, i) => ({
       id: typeof b.id === 'string' ? b.id : `build-${i}`,
       shortId: shortBuildId(b.id, i),
-      env: typeof b.env === 'string' ? b.env : 'staging',
-      status: typeof b.status === 'string' ? b.status : 'ready',
+      env: localizeEnv(b.env, locale),
+      status: localizeBuildStatus(b.status, locale),
       logs: tConsole(locale, 'builds.logsAction'),
       createdAt: formatRelativeTime((b.createdAt ?? b.at) as string | number | undefined, locale)
         .relative

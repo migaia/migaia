@@ -89,30 +89,40 @@
             }
           },
           {
-            "id": "materials-table",
-            "part": "shadcn:tianshu-data-table",
-            "bind": {
-              "columns": {
-                "derive": "data-materials-view",
-                "select": "materialColumns"
-              },
-              "rows": {
-                "derive": "data-materials-view",
-                "select": "materialRows"
-              }
+            "id": "materials-table-scroll",
+            "part": "shadcn:stack",
+            "className": "v2-materials-scroll",
+            "props": {
+              "gap": "0"
             },
             "children": [
               {
-                "id": "materials-empty",
-                "part": "shadcn:tianshu-empty-state",
-                "props": {
-                  "title": {
-                    "$t": "console:material.title"
+                "id": "materials-table",
+                "part": "shadcn:tianshu-data-table",
+                "bind": {
+                  "columns": {
+                    "derive": "data-materials-view",
+                    "select": "materialColumns"
                   },
-                  "description": {
-                    "$t": "console:materials.empty"
+                  "rows": {
+                    "derive": "data-materials-view",
+                    "select": "materialRows"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "materials-empty",
+                    "part": "shadcn:tianshu-empty-state",
+                    "props": {
+                      "title": {
+                        "$t": "console:material.title"
+                      },
+                      "description": {
+                        "$t": "console:materials.empty"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },

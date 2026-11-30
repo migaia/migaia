@@ -1,5 +1,6 @@
 /** Recursive outline tree branch component used by `StudioOutline`. */
 import { useState, type DragEvent } from 'react'
+import { humanPartName } from '../../studio-helpers/human-labels.ts'
 import type { IPartLookup } from '../../studio-helpers/tree.ts'
 import type { IColumn, INode } from '../../studio-helpers/types.ts'
 
@@ -11,6 +12,7 @@ export type IOutlineBranchProps = {
   readonly hovered?: string
   readonly dragPart?: string
   readonly partLookup: IPartLookup
+  readonly locale?: 'en' | 'zh'
   readonly badge?: string
   readonly onSelect?: (detail: { id: string; scroll: boolean }) => void
   readonly onHover?: (id: string) => void
@@ -78,9 +80,9 @@ export function OutlineBranch(props: IOutlineBranchProps) {
       >
         <span className="truncate font-mono text-[11px]">{node.id}</span>
         <span
-          className={`ml-1 shrink-0 font-mono text-[10px] ${isSelected ? 'opacity-80' : 'text-muted-foreground'}`}
+          className={`ml-1 shrink-0 text-[10px] ${isSelected ? 'opacity-80' : 'text-muted-foreground'}`}
         >
-          {props.badge ?? node.part}
+          {props.badge ?? humanPartName(node.part, undefined, props.locale ?? 'en')}
         </span>
       </div>
       {columns.map((col, idx) =>

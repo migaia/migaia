@@ -1,25 +1,37 @@
 /** Pure row projection helpers and static showcase tables for Data & Materials derives. */
 import { defineHelper } from '@migaia/part-host'
+import { govKindLabel } from './gov-labels.ts'
 
-/** Projects graph nodes matching `kinds` into searchable table rows. */
+/** Projects graph nodes matching `kinds` into searchable table rows with localized kind labels. */
 export function projectMapRows(
   nodes: readonly Record<string, unknown>[],
   kinds: ReadonlySet<string>,
   prefix: string,
   fallbackKind: string,
-  query: string
+  query: string,
+  locale = 'zh'
 ) {
   return nodes
     .filter((n) => typeof n.kind === 'string' && kinds.has(n.kind))
-    .map((n, i) => ({
-      id: typeof n.id === 'string' ? n.id : `${prefix}-${i}`,
-      name: typeof n.label === 'string' ? n.label : String(n.id ?? ''),
-      kind: typeof n.kind === 'string' ? n.kind : fallbackKind,
-      address: typeof n.address === 'string' ? n.address : String(n.id ?? '')
-    }))
+    .map((n, i) => {
+      const rawKind = typeof n.kind === 'string' ? n.kind : fallbackKind
+      const rawId = typeof n.id === 'string' ? n.id : `${prefix}-${i}`
+      const rawName = typeof n.label === 'string' && n.label.trim() !== '' ? n.label.trim() : rawId
+      const colonIdx = rawName.indexOf(':')
+      const cleanName = colonIdx > 0 && colonIdx < rawName.length - 1 ? rawName.slice(colonIdx + 1) : rawName
+      return {
+        id: rawId,
+        name: cleanName,
+        kind: govKindLabel(locale, rawKind),
+        address: typeof n.address === 'string' ? n.address : rawId
+      }
+    })
     .filter(
       (r) =>
-        query === '' || r.name.toLowerCase().includes(query) || r.kind.toLowerCase().includes(query)
+        query === '' ||
+        r.name.toLowerCase().includes(query) ||
+        r.kind.toLowerCase().includes(query) ||
+        r.address.toLowerCase().includes(query)
     )
 }
 

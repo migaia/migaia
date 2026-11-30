@@ -147,10 +147,9 @@ export default defineTheme({
   classes: {
     'auth-stage': {
       position: 'relative',
-      display: 'flex',
-      'flex-direction': 'column',
+      display: 'grid',
+      'grid-template-columns': 'minmax(0, 1fr) minmax(440px, 520px)',
       'align-items': 'center',
-      'justify-content': 'center',
       width: '100vw',
       height: '100dvh',
       overflow: 'hidden',
@@ -159,8 +158,10 @@ export default defineTheme({
     },
     'auth-backdrop': {
       position: 'absolute',
-      inset: '0',
-      width: '100%',
+      top: '0',
+      left: '0',
+      bottom: '0',
+      width: 'calc(100% - 480px)',
       height: '100%',
       overflow: 'hidden',
       'pointer-events': 'none',
@@ -175,14 +176,23 @@ export default defineTheme({
     'auth-veil': {
       position: 'relative',
       'z-index': '1',
+      'grid-column': '2',
+      'justify-self': 'center',
       display: 'flex',
       'flex-direction': 'column',
       gap: 'var(--s6)',
-      width: 'min(380px, calc(100vw - 32px))',
-      padding: '24px 0',
-      background: 'transparent',
-      border: 'none',
-      'box-shadow': 'none'
+      width: 'min(400px, calc(100% - 48px))',
+      padding: '32px 28px',
+      background: 'var(--surface)',
+      border: '1px solid var(--line-soft)',
+      'border-radius': 'var(--r-panel)',
+      'box-shadow': '0 12px 32px oklch(0 0 0 / 0.14)'
+    },
+    'auth-veil-link': {
+      color: 'var(--accent)',
+      'text-decoration': 'none',
+      'font-size': '13px',
+      'font-weight': '500'
     },
     'auth-veil-form': {
       display: 'flex',
@@ -442,16 +452,18 @@ export default defineTheme({
     },
     'console-tenant-stage': {
       display: 'grid',
-      'grid-template-columns': 'minmax(0, 1fr) 296px',
-      gap: '64px',
+      'grid-template-columns': 'minmax(0, 1fr) 280px',
+      gap: '32px',
       'align-items': 'start',
       width: '100%',
+      'max-width': '1240px',
       'padding-top': '16px'
     },
     'console-tenant-primary': {
       display: 'flex',
       'flex-direction': 'column',
       gap: '32px',
+      width: '100%',
       'min-width': '0',
       padding: '0',
       background: 'transparent'
@@ -460,7 +472,7 @@ export default defineTheme({
       display: 'flex',
       'flex-direction': 'column',
       gap: '12px',
-      'max-width': '620px'
+      width: '100%'
     },
     'console-eyebrow': {
       'font-size': '11px',
@@ -890,6 +902,11 @@ export default defineTheme({
     },
     'v2-map-inspector': {
       'max-height': 'calc(100vh - 230px)',
+      'overflow-y': 'auto',
+      'min-width': '0'
+    },
+    'v2-materials-scroll': {
+      'max-height': '460px',
       'overflow-y': 'auto',
       'min-width': '0'
     },

@@ -3,6 +3,7 @@
  * localized tab labels, undo/redo enablement, active page label, and write/paint status.
  */
 import { defineDerive } from '@migaia/part-host'
+import { partApiUrl } from '../helpers/api-origin.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IPage, IProjectSummary, ISelectOption, IState, IWriteStatus } from '../types.ts'
 
@@ -44,11 +45,10 @@ export function computeToolbarView(stores: {
         }))
       : [{ value: projectId, label: projectTitle }]
 
-  /** Base URL for opening the project standalone; never falls back to `'/'` (prevents studio self-embedding). */
-  const baseUrl =
-    activeProject?.previewUrl ??
-    project.state?.previewUrl ??
-    (projectId === 'platform/studio' ? '/editor.html' : '')
+  /** Base URL for opening the project standalone; resolves relative `/` against `<localDevOrigin>` in Local mode. */
+  const baseUrl = partApiUrl(
+    activeProject?.previewUrl ?? project.state?.previewUrl ?? (projectId === 'platform/studio' ? '/editor.html' : '')
+  )
   /** Preview iframe URL (adds `?preview=1` recursion guard when self-editing studio). */
   const isStudioTarget = activeProject?.isStudio === true || projectId === 'platform/studio'
   const previewUrl =

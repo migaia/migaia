@@ -1,8 +1,9 @@
 /**
- * Addendum 20 §2.1 Proof Test: verifies per-project Local vs Cloud mode launch on `EditorServer`.
- * Launching with `mode=local&devOrigin=http://127.0.0.1:...&folderPath=...` binds that session to
- * the local dev server, exposes `mode: 'local'` + `folderPath` in `/api/session`, proxies
- * `/__part/state` & `/__preview/`, and rejects non-loopback `devOrigin` URLs with HTTP 400.
+ * Per-project Local vs Cloud mode launch test on `EditorServer`: launching with
+ * `mode=local&devOrigin=http://127.0.0.1:...&folderPath=...` binds that session to the local dev
+ * server metadata, exposes `mode: 'local'`, `localDevOrigin`, `folderPath`, and direct `previewUrl:
+ * '<localDevOrigin>/'` in `/api/session`, never proxies `/__part/*` or `/__preview/*` server-side
+ * to `localDevOrigin`, and rejects non-loopback `devOrigin` URLs with HTTP 400.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { EditorServer } from '../src/server.ts'
@@ -18,24 +19,16 @@ afterEach(async () => {
   }
 })
 
-describe('Addendum 20 §2.1 Per-project Local vs Cloud mode launch', () => {
-  it('binds mode=local per session, proxies /__part and /__preview, and rejects non-loopback origins', async () => {
-    /** Stub local `partom dev` server serving `/__part/state` and preview HTML. */
+describe('Per-project Local vs Cloud mode launch (direct browser CORS, no server-side Local proxy)', () => {
+  it('exposes direct localDevOrigin in /api/session, never proxies server-side, and rejects non-loopback origins', async () => {
+    /** Counter verifying EditorServer never makes server-side proxy calls to `localDev`. */
+    let serverSideProxyHits = 0
+    /** Stub local `partom dev` server. */
     const localDev = Bun.serve({
       hostname: '127.0.0.1',
       port: 0,
-      fetch(req): Response {
-        const url = new URL(req.url)
-        if (url.pathname === '/__part/state') {
-          return Response.json({
-            project: 'acme/orders-admin',
-            previewUrl: `${url.origin}/`,
-            pages: [{ id: 'home', route: '/', root: { id: 'r', part: 'shadcn:stack' } }],
-            units: [],
-            graph: { nodes: [], edges: [] },
-            storeShapes: {}
-          })
-        }
+      fetch(): Response {
+        serverSideProxyHits += 1
         return new Response('<html><body>LOCAL_DEV_PREVIEW_OK</body></html>', {
           headers: { 'content-type': 'text/html; charset=utf-8' }
         })
@@ -95,7 +88,7 @@ describe('Addendum 20 §2.1 Per-project Local vs Cloud mode launch', () => {
     })
     expect(badRes.status).toBe(400)
 
-    // 2. Valid loopback local launch binds session to `localOrigin` + `folderPath`.
+    // 2. Valid loopback local launch binds session metadata (`localOrigin` + `folderPath`).
     const launchRes = await fetch(`${origin}/launch`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', origin: 'http://127.0.0.1' },
@@ -110,27 +103,18 @@ describe('Addendum 20 §2.1 Per-project Local vs Cloud mode launch', () => {
     const cookie = (launchRes.headers.get('set-cookie') ?? '').split(';')[0] ?? ''
     expect(cookie).toContain('part_editor_sid=sid-local-1')
 
-    // 3. `/api/session` exposes `mode: 'local'`, `localDevOrigin`, `folderPath`, and `/__preview/`.
+    // 3. `/api/session` returns direct `localDevOrigin` and `previewUrl: '<localDevOrigin>/'`.
     const sessionRes = await fetch(`${origin}/api/session`, { headers: { cookie } })
     expect(sessionRes.status).toBe(200)
     const sessionBody = (await sessionRes.json()) as Record<string, unknown>
     expect(sessionBody.mode).toBe('local')
     expect(sessionBody.localDevOrigin).toBe(localOrigin)
     expect(sessionBody.folderPath).toBe('/repo/orders-admin')
-    expect(sessionBody.previewUrl).toBe('/__preview/')
+    expect(sessionBody.previewUrl).toBe(`${localOrigin}/`)
 
-    // 4. `/__part/state` and `/__preview/` proxy to the per-session local dev server.
-    const stateRes = await fetch(`${origin}/__part/state`, { headers: { cookie } })
-    expect(stateRes.status).toBe(200)
-    const stateJson = (await stateRes.json()) as {
-      readonly project?: string
-      readonly previewUrl?: string
-    }
-    expect(stateJson.project).toBe('acme/orders-admin')
-    expect(stateJson.previewUrl).toBe('/__preview/')
-
-    const prevRes = await fetch(`${origin}/__preview/`, { headers: { cookie } })
-    expect(prevRes.status).toBe(200)
-    expect(await prevRes.text()).toContain('LOCAL_DEV_PREVIEW_OK')
+    // 4. `EditorServer` does NOT proxy `/__part/state` or `/__preview/` to `localOrigin`.
+    await fetch(`${origin}/__part/state`, { headers: { cookie } })
+    await fetch(`${origin}/__preview/`, { headers: { cookie } })
+    expect(serverSideProxyHits).toBe(0)
   })
 })

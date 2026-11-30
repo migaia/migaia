@@ -1,4 +1,5 @@
 /** Pure inspector row builders for studio selection projections. */
+import { HIDDEN_INSPECTOR_PROPS } from './human-labels.ts'
 import {
   bindingText,
   buildPartLookup,
@@ -143,7 +144,7 @@ export function buildPropRows(
 ): IPropFieldRow[] {
   const rows: IPropFieldRow[] = []
   for (const [name, spec] of Object.entries<any>(partConfig?.props ?? {})) {
-    if (name === 'columns') continue
+    if (HIDDEN_INSPECTOR_PROPS.has(name)) continue
     const type = typeof spec === 'string' ? spec : String(spec?.type ?? 'any')
     const options: readonly string[] | undefined =
       typeof spec === 'object' ? spec?.options : undefined

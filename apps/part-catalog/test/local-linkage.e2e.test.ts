@@ -7,6 +7,7 @@
  */
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer as createNetServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -24,6 +25,54 @@ afterEach(async () => {
     await fn()
   }
 })
+
+/** Reserves an ephemeral loopback TCP port and returns its port number. */
+async function reserveFreePort(): Promise<number> {
+  return await new Promise<number>((resolvePort, rejectPort) => {
+    const srv = createNetServer()
+    srv.once('error', rejectPort)
+    srv.listen(0, '127.0.0.1', () => {
+      const addr = srv.address()
+      const port = typeof addr === 'object' && addr !== null ? addr.port : 0
+      srv.close(() => resolvePort(port))
+    })
+  })
+}
+
+/** Polls `page.frames()` for a frame under `origin` whose body text contains `expected`. */
+async function waitForPreviewFrameText(
+  framesProvider: {
+    readonly frames: () => readonly {
+      url: () => string
+      evaluate: <R>(fn: () => R) => Promise<R>
+    }[]
+  },
+  origin: string,
+  expected: string,
+  timeoutMs = 15_000
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    for (const frame of framesProvider.frames()) {
+      if (frame.url().startsWith(origin)) {
+        try {
+          const txt = await frame.evaluate(
+            () =>
+              (globalThis as { document?: { body?: { textContent?: string | null } } }).document
+                ?.body?.textContent ?? ''
+          )
+          if (txt.includes(expected)) return
+        } catch {
+          /* Frame may be mid-navigation/HMR. */
+        }
+      }
+    }
+    await new Promise((r) => setTimeout(r, 150))
+  }
+  throw new Error(
+    `Editor Local preview iframe did not contain "${expected}" within ${timeoutMs}ms (frames=${JSON.stringify(framesProvider.frames().map((f) => f.url()))})`
+  )
+}
 
 /** Extracts `name=value` cookie pair from `Set-Cookie`. */
 function cookieOf(res: Response): string {
@@ -111,6 +160,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
     const catalogServer = Bun.serve({
       hostname: '127.0.0.1',
       port: 0,
+      idleTimeout: 60,
       fetch: (req, srv) => catalog.server.handle(req, srv.requestIP(req)?.address ?? '127.0.0.1')
     })
     cleanups.push(() => catalogServer.stop(true))
@@ -265,12 +315,12 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
     await controller.startHeartbeat()
     expect(errors).toEqual([])
 
-    // Constant-time `/__part/health` with explicit Console CORS allowlist
+    // Constant-time `/__part/health` with workspace-configured Console CORS allowlist
     const healthRes = await fetch(`${viteDev.origin}/__part/health`, {
-      headers: { origin: 'http://127.0.0.1:5176' }
+      headers: { origin: consoleOrigin }
     })
     expect(healthRes.status).toBe(200)
-    expect(healthRes.headers.get('access-control-allow-origin')).toBe('http://127.0.0.1:5176')
+    expect(healthRes.headers.get('access-control-allow-origin')).toBe(consoleOrigin)
     const healthJson = (await healthRes.json()) as { ok: boolean; projectId: string; rev: number }
     expect(healthJson.ok).toBe(true)
     expect(healthJson.rev).toBe(1)
@@ -349,21 +399,34 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
     expect(goodLaunch.status).toBe(200)
     const editorCookie = cookieOf(goodLaunch)
 
-    // Editor `/__part/state` & `/__preview/` serve the local folder's pages
-    const state1Res = await fetch(`${editorUrl}/__part/state`, {
+    // Editor `/api/session` returns direct Local-mode coordinates (zero server-side proxy)
+    const sessionRes = await fetch(`${editorUrl}/api/session`, {
       headers: { cookie: editorCookie }
     })
+    expect(sessionRes.status).toBe(200)
+    const sessionJson = (await sessionRes.json()) as {
+      mode: string
+      localDevOrigin?: string
+      previewUrl?: string
+    }
+    expect(sessionJson.mode).toBe('local')
+    expect(sessionJson.localDevOrigin).toBe(viteDev.origin)
+    expect(sessionJson.previewUrl).toBe(`${viteDev.origin}/`)
+
+    // Direct CORS fetch from editorOrigin to local Vite `/__part/state` serves the local folder's pages
+    const state1Res = await fetch(`${viteDev.origin}/__part/state`, {
+      headers: { origin: editorOrigin }
+    })
     expect(state1Res.status).toBe(200)
+    expect(state1Res.headers.get('access-control-allow-origin')).toBe(editorOrigin)
     const state1 = (await state1Res.json()) as { pages: { id: string }[] }
     expect(state1.pages.some((p) => p.id === 'home')).toBe(true)
 
-    const previewRes = await fetch(`${editorUrl}/__preview/`, {
-      headers: { cookie: editorCookie }
-    })
+    const previewRes = await fetch(`${viteDev.origin}/`)
     expect(previewRes.status).toBe(200)
     expect(await previewRes.text()).toContain('<div id="app">')
 
-    // 5. Disk write to pages/home.json updates editor `/__part/state` and syncs to catalog
+    // 5. Disk write to pages/home.json updates live local `/__part/page` and syncs to catalog
     const homePath = join(localFolder, 'pages', 'home.json')
     const homeJson = JSON.parse(readFileSync(homePath, 'utf8')) as {
       id: string
@@ -379,6 +442,21 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       homeJson.root.children[0].props.title = 'Edited From Local Disk'
     }
     writeFileSync(homePath, `${JSON.stringify(homeJson, null, 2)}\n`, 'utf8')
+
+    // Verify local dev server `/__part/state` actually reflects the disk edit via editorOrigin CORS read
+    const stateDeadline = Date.now() + 5_000
+    let updatedStateText = ''
+    while (Date.now() < stateDeadline) {
+      const updatedStateRes = await fetch(`${viteDev.origin}/__part/state`, {
+        headers: { origin: editorOrigin }
+      })
+      expect(updatedStateRes.status).toBe(200)
+      expect(updatedStateRes.headers.get('access-control-allow-origin')).toBe(editorOrigin)
+      updatedStateText = await updatedStateRes.text()
+      if (updatedStateText.includes('Edited From Local Disk')) break
+      await new Promise((r) => setTimeout(r, 100))
+    }
+    expect(updatedStateText).toContain('Edited From Local Disk')
 
     const pushOk = await controller.pushOnce()
     expect(pushOk.ok).toBe(true)
@@ -459,12 +537,16 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
               count: () => Promise<number>
               textContent: () => Promise<string | null>
             }
-            waitForFunction: (
-              fn: (expected: string) => boolean,
-              arg: string,
+            frames: () => readonly {
+              url: () => string
+              evaluate: <R>(fn: () => R) => Promise<R>
+            }[]
+            waitForFunction: <A = string>(
+              fn: (expected: A) => boolean,
+              arg: A,
               opts?: { readonly timeout?: number }
             ) => Promise<unknown>
-            evaluate: <R>(fn: () => R) => Promise<R>
+            evaluate: <R, A = undefined>(fn: (arg: A) => R, arg?: A) => Promise<R>
           }>
           close: () => Promise<void>
         }>
@@ -486,6 +568,27 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       readonly linkCommand: (args: unknown) => Promise<number>
     }>('packages/partom-cli/src/sync/workspace-config.ts')
 
+    const { ConsoleServer } = await loadWorkspaceModule<{
+      readonly ConsoleServer: new (opts: {
+        readonly service: string
+        readonly appClient: string
+        readonly dev: boolean
+      }) => {
+        readonly start: (port?: number) => Promise<string>
+        readonly stop: () => Promise<void>
+      }
+    }>('apps/part-console/src/server.ts')
+    const { EditorServer } = await loadWorkspaceModule<{
+      readonly EditorServer: new (opts: {
+        readonly service: string
+        readonly editorOrigin: string
+        readonly appClient: string
+      }) => {
+        readonly start: (port?: number) => Promise<string>
+        readonly stop: () => Promise<void>
+      }
+    }>('apps/part-editor/src/server.ts')
+
     const repoRoot = resolve(import.meta.dir, '..', '..', '..')
     const workDir = mkdtempSync(join(tmpdir(), 'part-cli-chromium-e2e-'))
     const wsRoot = join(workDir, 'workspace')
@@ -495,20 +598,23 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
     mkdirSync(betaDir, { recursive: true })
     cleanups.push(() => rmSync(workDir, { recursive: true, force: true }))
 
-    // 1. Start real CatalogService + create 2 projects (`alpha-app`, `beta-app`)
+    // 1. Start real CatalogService + ConsoleServer + EditorServer + create 2 projects (`alpha-app`, `beta-app`)
     const store = await CatalogStore.open(join(workDir, 'catalog.sqlite'))
     cleanups.push(() => store.close())
-    const consoleOrigin = 'http://127.0.0.1:5196'
+    const consolePort = await reserveFreePort()
+    const editorPort = await reserveFreePort()
+    const consoleOrigin = `http://127.0.0.1:${consolePort}`
+    const editorOrigin = `http://127.0.0.1:${editorPort}`
     const catalog = new CatalogService({
       store,
       identity: {
-        origins: { console: consoleOrigin },
+        origins: { console: consoleOrigin, editor: editorOrigin },
         inviteTtlMs: 7 * 86400000,
         resetTtlMs: 30 * 60000,
         dev: true,
         clock: () => Date.now()
       },
-      allowOrigins: [consoleOrigin],
+      allowOrigins: [consoleOrigin, editorOrigin],
       publicBase: 'http://127.0.0.1',
       projectDir: undefined,
       log: () => undefined
@@ -516,10 +622,28 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
     const catalogServer = Bun.serve({
       hostname: '127.0.0.1',
       port: 0,
+      idleTimeout: 60,
       fetch: (req, srv) => catalog.server.handle(req, srv.requestIP(req)?.address ?? '127.0.0.1')
     })
     cleanups.push(() => catalogServer.stop(true))
     const catalogUrl = `http://127.0.0.1:${catalogServer.port}`
+
+    const consoleClient = await createAppClient(store.kv, 'console', new Date().toISOString())
+    const editorClient = await createAppClient(store.kv, 'editor', new Date().toISOString())
+    const consoleSrv = new ConsoleServer({
+      service: catalogUrl,
+      appClient: consoleClient,
+      dev: false
+    })
+    await consoleSrv.start(consolePort)
+    cleanups.push(() => consoleSrv.stop())
+    const editorSrv = new EditorServer({
+      service: catalogUrl,
+      editorOrigin,
+      appClient: editorClient
+    })
+    await editorSrv.start(editorPort)
+    cleanups.push(() => editorSrv.stop())
 
     const signupRes = await fetch(`${catalogUrl}/cmd/auth.signup`, {
       method: 'POST',
@@ -802,7 +926,83 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])
 
-    // 4. Write disk edit to alpha-app/pages/home.json -> verify HMR updates DOM AND real file watcher auto-pushes to catalog!
+    // 3b. Open real Console in Chromium -> verify `"本地 · 运行中"` chip driven by browser `/__part/health` CORS probe
+    const consolePage = await browser.newPage()
+    await consolePage.goto(`${consoleOrigin}/login`, { waitUntil: 'networkidle' })
+    const loginStatus = await consolePage.evaluate(async () => {
+      ;(
+        globalThis as { localStorage?: { setItem?: (k: string, v: string) => void } }
+      ).localStorage?.setItem?.('tianshu:locale', 'zh')
+      const res = await fetch('/api/cmd/auth.login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          input: { email: 'two-proj@acme.test', password: 'strong-password-1234' }
+        })
+      })
+      return res.status
+    })
+    expect(loginStatus).toBe(200)
+    await consolePage.goto(`${consoleOrigin}/t/${tenant}/w/${workspace}/p/alpha-app`, {
+      waitUntil: 'networkidle'
+    })
+    try {
+      await consolePage.waitForFunction(
+        (expected: string) => {
+          const doc = (
+            globalThis as {
+              document?: { querySelector?: (sel: string) => { textContent?: string | null } | null }
+            }
+          ).document
+          const chip = doc?.querySelector?.('[data-testid="project-local-running-chip"]')
+          return (chip?.textContent ?? '').includes(expected)
+        },
+        '本地 · 运行中',
+        { timeout: 10_000 }
+      )
+    } catch (chipErr) {
+      const diag = await consolePage.evaluate(() => {
+        const g = globalThis as {
+          location?: { href?: string }
+          document?: {
+            body?: { textContent?: string | null }
+            querySelector?: (sel: string) => { textContent?: string | null } | null
+          }
+        }
+        return {
+          href: g.location?.href ?? '',
+          chip: g.document?.querySelector?.('[data-testid="project-local-running-chip"]')
+            ?.textContent,
+          body: (g.document?.body?.textContent ?? '').slice(0, 400)
+        }
+      })
+      throw new Error(`Console chip wait failed: ${String(chipErr)} diag=${JSON.stringify(diag)}`)
+    }
+    expect(
+      await consolePage.locator('[data-testid="project-local-running-chip"]').textContent()
+    ).toContain('本地 · 运行中')
+
+    // 3c. Open real Editor in Local mode (`mode=local&devOrigin=...`) -> verify preview iframe renders `Alpha App`
+    const launchRes = await fetch(`${catalogUrl}/t/${tenant}/w/${workspace}/cmd/editor.launch`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: consoleOrigin,
+        authorization: `Session ${session}`
+      },
+      body: JSON.stringify({ input: { project: 'alpha-app' } })
+    })
+    expect(launchRes.status).toBe(200)
+    const launchUrl = ((await launchRes.json()) as { output: { url: string } }).output.url
+    const launchTicket = new URL(launchUrl).hash.replace(/^#ticket=/, '')
+    const editorPage = await browser.newPage()
+    await editorPage.goto(
+      `${editorOrigin}/?mode=local&devOrigin=${encodeURIComponent(alphaServer.origin)}&folderPath=${encodeURIComponent(alphaDir)}&lang=zh#ticket=${launchTicket}`,
+      { waitUntil: 'networkidle' }
+    )
+    await waitForPreviewFrameText(editorPage, alphaServer.origin, 'Alpha App')
+
+    // 4. Write disk edit to alpha-app/pages/home.json -> verify HMR updates BOTH direct app AND Editor preview iframe AND real file watcher auto-pushes to catalog!
     const alphaHomePath = join(alphaDir, 'pages', 'home.json')
     const alphaHome = JSON.parse(readFileSync(alphaHomePath, 'utf8')) as {
       id: string
@@ -823,6 +1023,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       'Alpha Live HMR Edit',
       { timeout: 15_000 }
     )
+    await waitForPreviewFrameText(editorPage, alphaServer.origin, 'Alpha Live HMR Edit')
     expect(await page.locator('vite-error-overlay').count()).toBe(0)
     expect(consoleErrors).toEqual([])
 
@@ -841,5 +1042,5 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       await new Promise((r) => setTimeout(r, 150))
     }
     expect(syncedRev).toBeGreaterThanOrEqual(2)
-  }, 45_000)
+  }, 60_000)
 })

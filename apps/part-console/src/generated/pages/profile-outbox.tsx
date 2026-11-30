@@ -127,6 +127,11 @@ const Node_profile_shell__shell_scope_level_badge = memo(
   }
 )
 
+const STYLE_profile_shell__shell_rail_tree = {
+  height: 'auto',
+  minHeight: '0',
+  flex: 'none'
+} as const
 /** Node "profile-shell__shell-rail-tree" · part shadcn:tianshu-rail-tree · pages/profile-outbox.json */
 const Node_profile_shell__shell_rail_tree = memo(function Node_profile_shell__shell_rail_tree() {
   const t = useT(i18n)
@@ -156,11 +161,12 @@ const Node_profile_shell__shell_rail_tree = memo(function Node_profile_shell__sh
     <Part_shadcn_tianshu_rail_tree
       brandTitle={t('console:app.brand')}
       ariaLabel={t('console:nav.railAria')}
-      sectionLabel={t('console:nav.workspaces')}
+      sectionLabel={''}
       tenantName={tenantName}
       tenantMeta={tenantMeta}
       tenantMenuOpen={tenantMenuOpen}
       workspaces={workspaces}
+      style={STYLE_profile_shell__shell_rail_tree}
       onTenantClick={onTenantClick}
     />
   )

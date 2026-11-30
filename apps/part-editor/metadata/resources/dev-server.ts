@@ -6,6 +6,7 @@
  */
 import { defineResource, type IResourceOpContext } from '@migaia/part-host'
 import { DraftWriter, type IDraftWriteStatus } from '@migaia/part-plugin-studio'
+import { partApiUrl } from '../helpers/api-origin.ts'
 import type { IPage, IProjectsResponse, IState, IWritePageResult } from '../types.ts'
 import type { IPresetRenderedFile, IPresetSpec } from '../types-ext.ts'
 
@@ -25,7 +26,10 @@ class ProjectWriteSlot {
     this.#projectId = projectId
     this.#writer = new DraftWriter<IPage>({
       debounceMs: 120,
-      urlFor: (page) => `/__part/page/${encodeURIComponent(page.id)}?project=${encodeURIComponent(this.#projectId)}`,
+      urlFor: (page) =>
+        partApiUrl(
+          `/__part/page/${encodeURIComponent(page.id)}?project=${encodeURIComponent(this.#projectId)}`
+        ),
       onStatus: this.#handleStatus,
       onWritten: this.#handleWritten,
       /** Wrapper prevents `this.#fetchImpl(...)` from throwing `Illegal invocation` on browser `window.fetch`. */
@@ -94,13 +98,15 @@ const writerPool = new ProjectWriterPool()
 
 /** Lists all projects discovered by the dev server (`GET /__part/projects`). */
 export async function listProjects(_args: unknown, opCtx: IResourceOpContext): Promise<IProjectsResponse> {
-  const res = await opCtx.http.request<IProjectsResponse>('/__part/projects', { signal: opCtx.signal })
+  const res = await opCtx.http.request<IProjectsResponse>(partApiUrl('/__part/projects'), {
+    signal: opCtx.signal
+  })
   return res.data
 }
 
 /** Fetches scanned project state, graph, units, pages, and store shapes (`GET /__part/state`). */
 export async function getState(args: { readonly project: string }, opCtx: IResourceOpContext): Promise<IState> {
-  const url = `/__part/state?project=${encodeURIComponent(args.project)}`
+  const url = partApiUrl(`/__part/state?project=${encodeURIComponent(args.project)}`)
   const res = await opCtx.http.request<IState>(url, { signal: opCtx.signal })
   return res.data
 }
@@ -119,7 +125,9 @@ export async function writeStore(
   args: { readonly project: string; readonly id: string; readonly config: unknown; readonly create?: boolean },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly error?: string }> {
-  const url = `/__part/store/${encodeURIComponent(args.id)}?project=${encodeURIComponent(args.project)}`
+  const url = partApiUrl(
+    `/__part/store/${encodeURIComponent(args.id)}?project=${encodeURIComponent(args.project)}`
+  )
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -134,7 +142,9 @@ export async function getNodeCode(
   args: { readonly project: string; readonly pageId: string; readonly nodeId: string },
   opCtx: IResourceOpContext
 ): Promise<{ readonly metadata?: unknown; readonly code: string }> {
-  const url = `/__part/node-code?project=${encodeURIComponent(args.project)}&page=${encodeURIComponent(args.pageId)}&node=${encodeURIComponent(args.nodeId)}`
+  const url = partApiUrl(
+    `/__part/node-code?project=${encodeURIComponent(args.project)}&page=${encodeURIComponent(args.pageId)}&node=${encodeURIComponent(args.nodeId)}`
+  )
   const res = await opCtx.http.request<{ readonly metadata?: unknown; readonly code: string }>(url, {
     signal: opCtx.signal
   })
@@ -146,7 +156,9 @@ export async function openSource(
   args: { readonly project: string; readonly relPath: string },
   opCtx: IResourceOpContext
 ): Promise<{ readonly url?: string }> {
-  const url = `/__part/open?project=${encodeURIComponent(args.project)}&file=${encodeURIComponent(args.relPath)}`
+  const url = partApiUrl(
+    `/__part/open?project=${encodeURIComponent(args.project)}&file=${encodeURIComponent(args.relPath)}`
+  )
   const res = await opCtx.http.request<{ readonly url?: string }>(url, { signal: opCtx.signal })
   if (res.data.url && typeof window !== 'undefined') window.open(res.data.url)
   return res.data
@@ -157,7 +169,7 @@ export async function runEditCommand(
   args: { readonly project: string; readonly command: string; readonly payload: Readonly<Record<string, unknown>> },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly error?: string; readonly affectedIds?: readonly string[]; readonly status?: number }> {
-  const url = `/__part/edit?project=${encodeURIComponent(args.project)}`
+  const url = partApiUrl(`/__part/edit?project=${encodeURIComponent(args.project)}`)
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -189,7 +201,7 @@ export async function listPresets(
     readonly files: readonly IPresetRenderedFile[]
   }[]
 }> {
-  const res = await fetch('/__part/presets', { signal: opCtx.signal })
+  const res = await fetch(partApiUrl('/__part/presets'), { signal: opCtx.signal })
   if (!res.ok) return { presets: [] }
   return (await res.json()) as {
     readonly presets: readonly {
@@ -208,7 +220,9 @@ export async function getPreset(
   args: { readonly id: string },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly spec?: IPresetSpec; readonly files?: readonly IPresetRenderedFile[] }> {
-  const res = await fetch(`/__part/presets/${encodeURIComponent(args.id)}`, { signal: opCtx.signal })
+  const res = await fetch(partApiUrl(`/__part/presets/${encodeURIComponent(args.id)}`), {
+    signal: opCtx.signal
+  })
   if (!res.ok) return { ok: false }
   const data = (await res.json()) as { readonly spec?: IPresetSpec; readonly files?: readonly IPresetRenderedFile[] }
   return { ok: true, spec: data.spec, files: data.files }
@@ -219,7 +233,9 @@ export async function savePreset(
   args: { readonly id: string; readonly spec: IPresetSpec; readonly previewOnly?: boolean },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly spec?: IPresetSpec; readonly files?: readonly IPresetRenderedFile[]; readonly error?: string }> {
-  const url = args.previewOnly ? '/__part/presets/preview' : `/__part/presets/${encodeURIComponent(args.id)}`
+  const url = partApiUrl(
+    args.previewOnly ? '/__part/presets/preview' : `/__part/presets/${encodeURIComponent(args.id)}`
+  )
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -239,7 +255,7 @@ export async function createPage(
   args: { readonly project: string; readonly id: string; readonly route?: string; readonly title?: string },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly id?: string; readonly error?: string }> {
-  const url = `/__part/page?project=${encodeURIComponent(args.project)}`
+  const url = partApiUrl(`/__part/page?project=${encodeURIComponent(args.project)}`)
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -259,7 +275,9 @@ export async function deletePage(
   args: { readonly project: string; readonly id: string },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly id?: string; readonly error?: string }> {
-  const url = `/__part/page/${encodeURIComponent(args.id)}?project=${encodeURIComponent(args.project)}`
+  const url = partApiUrl(
+    `/__part/page/${encodeURIComponent(args.id)}?project=${encodeURIComponent(args.project)}`
+  )
   try {
     const res = await fetch(url, { method: 'DELETE', signal: opCtx.signal })
     const data = (await res.json().catch(() => ({}))) as { readonly ok?: boolean; readonly id?: string; readonly error?: string }
@@ -274,7 +292,7 @@ export async function createUnit(
   args: { readonly project: string; readonly kind: string; readonly id: string; readonly source?: string },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly path?: string; readonly error?: string }> {
-  const url = `/__part/unit?project=${encodeURIComponent(args.project)}`
+  const url = partApiUrl(`/__part/unit?project=${encodeURIComponent(args.project)}`)
   try {
     const res = await fetch(url, {
       method: 'POST',

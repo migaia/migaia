@@ -29,6 +29,7 @@ type IUnitConfigPanelProps = {
   readonly units?: readonly IUnit[]
   readonly status?: string
   readonly locale?: string
+  readonly readOnly?: boolean
   readonly onSave?: (detail: IUnitConfigSaveDetail) => void
   readonly onOpen?: (path: string) => void
 } & IRootProps
@@ -40,7 +41,8 @@ export default definePart({
   props: {
     units: 'array',
     status: 'string',
-    locale: 'string'
+    locale: 'string',
+    readOnly: 'boolean'
   },
   events: ['save', 'open'],
   eventPayloads: { save: 'studio-action', open: 'studio-action' }
@@ -142,6 +144,14 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
             <Button
               size="default"
               variant="outline"
+              disabled={Boolean(props.readOnly)}
+              title={
+                props.readOnly
+                  ? zh
+                    ? '只读示例项目 — 复制到自己的工作空间后可编辑'
+                    : 'Read-only demo project — copy to your workspace to edit'
+                  : undefined
+              }
               data-testid="unit-config-save"
               onClick={() => {
                 const parsed = parseUnitConfigText(configText)

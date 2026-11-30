@@ -27,7 +27,7 @@
       {
         "id": "not-found-card",
         "part": "shadcn:stack",
-        "className": "ts-auth-card",
+        "className": "ts-auth-card auth-veil",
         "children": [
           {
             "id": "not-found-empty",

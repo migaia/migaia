@@ -32,6 +32,7 @@ import { LinkCodeService } from './link-code.ts'
 import { MaterialCenterService } from './material-center.ts'
 import { PresetService } from './presets/index.ts'
 import { factOf, prefixOf, type IProjectRef } from './project-core.ts'
+import { checkDemoPrivacyScope } from './identity/demo-access.ts'
 import { ProjectMapService } from './project-map.ts'
 import { ProjectTreeStore } from './project-tree/index.ts'
 import type { IProjectRecord } from './records.ts'
@@ -48,6 +49,8 @@ export type IProjectBytesOptions = {
   readonly limiter: WriteLimiter
   readonly gate: IPermissionGate
   readonly clock: () => number
+  /** Configured console/editor origins returned during CLI link-code redemption. */
+  readonly origins?: { readonly console: string; readonly editor?: string }
   /** Service log for reporting best-effort failure-audit errors. */
   readonly log?: (message: string, fields: Readonly<Record<string, unknown>>) => void
 }
@@ -93,6 +96,7 @@ export class ProjectBytes {
       queue: options.queue,
       gate: options.gate,
       clock: options.clock,
+      ...(options.origins !== undefined ? { origins: options.origins } : {}),
       tree: this.#tree,
       governance: this.#governance,
       linkCodes: this.#linkCodes,
@@ -565,10 +569,24 @@ export class ProjectBytes {
     const cursor =
       typeof payload.cursor === 'string' && payload.cursor.length > 0 ? payload.cursor : undefined
     /** Paginated audit trail response. */
-    const page = await this.#options.audit.list(this.#options.store.kv, tenant, filter, {
+    const rawPage = await this.#options.audit.list(this.#options.store.kv, tenant, filter, {
       limit,
       ...(cursor === undefined ? {} : { cursor })
     })
+    const demoPrivacy = await checkDemoPrivacyScope(
+      this.#options.store.kv,
+      tenant,
+      context.principal.id
+    )
+    const page = demoPrivacy.isDemoRestricted
+      ? {
+          ...rawPage,
+          items: rawPage.items.filter(
+            (rec) =>
+              demoPrivacy.ownerIds.has(rec.principal) || rec.principal === context.principal.id
+          )
+        }
+      : rawPage
     return ok({ output: page, ...page })
   }
 

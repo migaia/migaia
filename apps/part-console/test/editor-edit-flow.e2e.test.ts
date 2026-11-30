@@ -692,7 +692,7 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     /** Step 5: Add and edit one aria attribute (`aria-label`) in the Inspect panel. */
     await page
       .getByRole('combobox')
-      .filter({ hasText: /\+ (aria|无障碍属性)/ })
+      .filter({ hasText: /\+ (aria|无障碍属性|无障碍标签|Accessibility label)/ })
       .click()
     await page.getByRole('option', { name: 'aria-label', exact: true }).click()
     /** Input control inside the newly added `aria-label` row. */

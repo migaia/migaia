@@ -30,8 +30,8 @@ export function computeDataMaterialsView(stores: {
     | null
     | undefined
   const mapNodes = Array.isArray(rawMap?.nodes) ? rawMap.nodes : []
-  const resourceRows = projectMapRows(mapNodes, RESOURCE_KINDS, 'res', 'resource', query)
-  const modelRows = projectMapRows(mapNodes, MODEL_KINDS, 'mod', 'type', query)
+  const resourceRows = projectMapRows(mapNodes, RESOURCE_KINDS, 'res', 'resource', query, locale)
+  const modelRows = projectMapRows(mapNodes, MODEL_KINDS, 'mod', 'type', query, locale)
 
   const dataColumns: readonly IRowCol[] = [
     { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
@@ -55,6 +55,11 @@ export function computeDataMaterialsView(stores: {
   const mcItems = Array.isArray(rawMc?.items) ? rawMc.items : []
   const baseMaterials = mcItems.length > 0 ? mcItems : asRecords(c.materials)
   const materialRows = baseMaterials
+    .filter((m) => {
+      const id = String(m.address ?? m.id ?? '').toLowerCase()
+      const name = String(m.label ?? m.name ?? '').toLowerCase()
+      return !id.includes('tianshu-') && !name.includes('tianshu-')
+    })
     .map((m, i) => {
       const rawKind = typeof m.kind === 'string' ? m.kind : 'part'
       const rawScope = typeof m.scope === 'string' ? m.scope : 'project'
@@ -66,15 +71,18 @@ export function computeDataMaterialsView(stores: {
             : rawScope === 'workspace'
               ? 'materials.scopeWorkspace'
               : 'materials.scopeProject'
+      const kindLabel = govKindLabel(locale, rawKind)
+      const scopeLabel = tConsole(locale, scopeKey)
+      const rawDesc = typeof m.description === 'string' ? m.description.trim() : ''
       return {
         id: typeof m.address === 'string' ? m.address : typeof m.id === 'string' ? m.id : `mat-${i}`,
         name: typeof m.label === 'string' ? m.label : typeof m.name === 'string' ? m.name : String(m.id ?? ''),
         kind: rawKind,
-        kindLabel: govKindLabel(locale, rawKind),
-        description: typeof m.description === 'string' && m.description.trim() !== '' ? m.description.trim() : '—',
+        kindLabel,
+        description: rawDesc !== '' ? rawDesc : `${scopeLabel} · ${kindLabel}`,
         scope: rawScope,
-        scopeLabel: tConsole(locale, scopeKey),
-        version: typeof m.version === 'string' ? m.version : '0.1.0'
+        scopeLabel,
+        version: typeof m.version === 'string' && m.version.trim() !== '' ? m.version.trim() : '—'
       }
     })
     .filter(

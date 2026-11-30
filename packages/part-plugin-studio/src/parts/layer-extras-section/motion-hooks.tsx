@@ -35,10 +35,12 @@ export type IExtrasLabels = Readonly<Record<string, string>>
 export function MotionHookFields(props: {
   readonly draft: IStructuredDraft
   readonly catalog: IExtrasLabels
+  readonly readOnly?: boolean
   readonly onDraft: (next: IStructuredDraft) => void
   readonly onPatch?: (patch: INodePatch) => void
 }) {
   const { draft, catalog, onDraft, onPatch } = props
+  const readOnly = Boolean(props.readOnly)
   return (
     <>
       <div data-testid="inspector-motion" className="grid gap-4">
@@ -48,7 +50,9 @@ export function MotionHookFields(props: {
             <Label className="text-xs text-muted-foreground">{catalog.motionPreset}</Label>
             <Select
               value={draft.motionPreset}
+              disabled={readOnly}
               onValueChange={(v) => {
+                if (readOnly) return
                 const preset = v as IStructuredDraft['motionPreset']
                 onDraft({ ...draft, motionPreset: preset })
                 onPatch?.({
@@ -110,6 +114,8 @@ export function MotionHookFields(props: {
           <Button
             size="default"
             variant="outline"
+            disabled={readOnly}
+            title={readOnly ? catalog.readOnlyHint : undefined}
             onClick={() =>
               onPatch?.({
                 op: 'hooks',

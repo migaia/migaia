@@ -33,6 +33,7 @@ export type IStudioCanvasProps = {
   readonly showGrid?: boolean
   readonly deviceWidth?: 'desktop' | 'tablet' | 'mobile'
   readonly locale?: 'en' | 'zh'
+  readonly readOnly?: boolean
   readonly waitingLabel?: string
   readonly overlay?: ICanvasOverlayApi
   readonly onStructureAction?: (action: IStructureAction) => void
@@ -86,6 +87,7 @@ export default definePart({
     showGrid: 'boolean',
     deviceWidth: 'string',
     locale: 'string',
+    readOnly: 'boolean',
     waitingLabel: 'string',
     dragPart: 'string',
     selected: 'string',
@@ -176,7 +178,17 @@ export function StudioCanvas(props: IStudioCanvasProps) {
   const deviceKey = props.deviceWidth ?? 'desktop'
   const framePx = DEVICE_WIDTH_PX[deviceKey] ?? 1280
   const breadcrumbs = computeSelectionPath(page?.root, selected)
-  const canMutateSelected = Boolean(selected && page?.root.id !== selected)
+  const readOnly = Boolean(props.readOnly)
+  const readOnlyReason = isZh
+    ? '只读示例项目 — 复制到自己的工作空间后可编辑'
+    : 'Read-only demo project — copy to your workspace to edit'
+  const canMutateSelected = Boolean(!readOnly && selected && page?.root.id !== selected)
+  const selectedBox = highlights.selected?.box
+  const toolbarTop = selectedBox
+    ? selectedBox.top >= 44
+      ? selectedBox.top - 36
+      : selectedBox.top + selectedBox.height + 8
+    : 8
 
   return (
     <main
@@ -196,6 +208,16 @@ export function StudioCanvas(props: IStudioCanvasProps) {
           </span>
         ))}
       </div>
+
+      {readOnly ? (
+        <div
+          role="status"
+          data-testid="editor-readonly-banner"
+          className="flex shrink-0 items-center justify-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300"
+        >
+          <span>{readOnlyReason}</span>
+        </div>
+      ) : null}
 
       {/* Centered device frame stage */}
       <div className="relative flex min-h-0 flex-1 items-stretch justify-center overflow-auto p-3">
@@ -278,7 +300,7 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                   data-testid="canvas-selection-toolbar"
                   style={{
                     left: Math.max(8, highlights.selected.box.left),
-                    top: Math.max(8, highlights.selected.box.top - 34)
+                    top: toolbarTop
                   }}
                   className="absolute z-30 flex items-center gap-0.5 rounded-md border border-border bg-popover p-0.5 shadow-md"
                 >
@@ -286,11 +308,13 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                     name={isZh ? '上移节点' : 'Move Up'}
                     description={isZh ? '在同级中向前移动' : 'Move node earlier among siblings'}
                     shortcut="⌥↑"
+                    disabledReason={readOnly ? readOnlyReason : undefined}
                   >
                     <Button
                       type="button"
                       size="sm"
                       variant="ghost"
+                      disabled={readOnly}
                       aria-label={isZh ? '上移节点' : 'Move Up'}
                       className="h-6 px-1.5 text-[11px]"
                       onClick={() => props.onStructureAction?.({ op: 'move', delta: -1 })}
@@ -302,11 +326,13 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                     name={isZh ? '下移节点' : 'Move Down'}
                     description={isZh ? '在同级中向后移动' : 'Move node later among siblings'}
                     shortcut="⌥↓"
+                    disabledReason={readOnly ? readOnlyReason : undefined}
                   >
                     <Button
                       type="button"
                       size="sm"
                       variant="ghost"
+                      disabled={readOnly}
                       aria-label={isZh ? '下移节点' : 'Move Down'}
                       className="h-6 px-1.5 text-[11px]"
                       onClick={() => props.onStructureAction?.({ op: 'move', delta: 1 })}
@@ -318,11 +344,13 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                     name={isZh ? '复制节点' : 'Duplicate'}
                     description={isZh ? '克隆当前节点为相邻兄弟' : 'Duplicate selected node'}
                     shortcut="⌘D"
+                    disabledReason={readOnly ? readOnlyReason : undefined}
                   >
                     <Button
                       type="button"
                       size="sm"
                       variant="ghost"
+                      disabled={readOnly}
                       aria-label={isZh ? '复制节点' : 'Duplicate'}
                       className="h-6 px-1.5 text-[11px]"
                       onClick={() => props.onStructureAction?.({ op: 'copy' })}
@@ -336,11 +364,13 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                       isZh ? '用容器片段包裹当前节点' : 'Wrap node in a reusable fragment'
                     }
                     shortcut="⌘G"
+                    disabledReason={readOnly ? readOnlyReason : undefined}
                   >
                     <Button
                       type="button"
                       size="sm"
                       variant="ghost"
+                      disabled={readOnly}
                       aria-label={isZh ? '包裹片段' : 'Wrap'}
                       className="h-6 px-1.5 text-[11px]"
                       onClick={() =>
@@ -358,11 +388,13 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                     description={isZh ? '从当前页面移除该节点' : 'Remove selected node from page'}
                     shortcut="⌫"
                     disabledReason={
-                      !canMutateSelected
-                        ? isZh
-                          ? '根节点不可删除'
-                          : 'Root node cannot be deleted'
-                        : undefined
+                      readOnly
+                        ? readOnlyReason
+                        : !canMutateSelected
+                          ? isZh
+                            ? '根节点不可删除'
+                            : 'Root node cannot be deleted'
+                          : undefined
                     }
                   >
                     <Button

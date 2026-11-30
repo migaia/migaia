@@ -479,6 +479,11 @@
                 "id": "project-graph-3d-panel",
                 "part": "shadcn:stack",
                 "className": "ts-panel",
+                "style": {
+                  "minWidth": "0",
+                  "overflow": "hidden",
+                  "position": "relative"
+                },
                 "data": {
                   "testid": "project-map-stage"
                 },
@@ -488,7 +493,19 @@
                     "part": "graphics:graph-map-3d",
                     "props": {
                       "height": 460,
-                      "testId": "project-graph-map-3d"
+                      "testId": "project-graph-map-3d",
+                      "resetLabel": {
+                        "$t": "console:map.resetView"
+                      },
+                      "zoomInLabel": {
+                        "$t": "console:map.zoomIn"
+                      },
+                      "zoomOutLabel": {
+                        "$t": "console:map.zoomOut"
+                      },
+                      "ariaLabel": {
+                        "$t": "console:map.graphAria"
+                      }
                     },
                     "bind": {
                       "graph": {

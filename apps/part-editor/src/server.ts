@@ -256,9 +256,10 @@ export class EditorServer {
       })
     if (path.startsWith(`${API_PREFIX}/`))
       return this.#api(request, path.slice(API_PREFIX.length), session, address)
-    /** Active per-session local dev server or global `--dev-server` upstream. */
-    const upstreamDev = this.#localBindings.get(session.id)?.devOrigin ?? this.#devServer
-    if (upstreamDev !== undefined) return this.#proxyDevServer(request, url, upstreamDev)
+    /** Static operator `--dev-server` upstream (never per-session Local mode). */
+    if (this.#devServer !== undefined) {
+      return this.#proxyOperatorDevServer(request, url, this.#devServer)
+    }
     if (path.startsWith('/__part/')) {
       if (
         request.method !== 'GET' &&
@@ -284,8 +285,8 @@ export class EditorServer {
     return notFound()
   }
 
-  /** Proxies authenticated editor dev-server API and same-origin preview iframe requests to Vite. */
-  async #proxyDevServer(request: Request, url: URL, devOrigin: string): Promise<Response> {
+  /** Proxies authenticated operator `--dev-server` requests to the configured Vite server. */
+  async #proxyOperatorDevServer(request: Request, url: URL, devOrigin: string): Promise<Response> {
     if (
       request.method !== 'GET' &&
       request.method !== 'HEAD' &&
@@ -458,16 +459,17 @@ export class EditorServer {
       .output
     /** Per-session local mode binding, when launched with `mode=local`. */
     const localBinding = this.#localBindings.get(session.id)
-    /** Effective dev-server upstream (per-session local or global `--dev-server`). */
-    const upstreamDev = localBinding?.devOrigin ?? this.#devServer
     /**
-     * Resolved project preview URL (`/__preview/` when local or `--dev-server` is set, else catalog
-     * `preview.url`).
+     * Resolved project preview URL: direct `<localDevOrigin>/` in Local mode (browser talks
+     * directly to the user's local dev server with zero server-side proxy), `/__preview/` when
+     * operator `--dev-server` is set, else catalog `preview.url`.
      */
     const previewUrl =
-      upstreamDev !== undefined
-        ? `${PREVIEW_PREFIX}/`
-        : await this.#resolveCatalogPreviewUrl(session, address)
+      localBinding !== undefined
+        ? `${localBinding.devOrigin}/`
+        : this.#devServer !== undefined
+          ? `${PREVIEW_PREFIX}/`
+          : await this.#resolveCatalogPreviewUrl(session, address)
     return json({
       user: { id: output.user.id, displayName: output.user.displayName },
       editor: session.binding,

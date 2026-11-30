@@ -56,40 +56,19 @@ export function computeProjectView(stores: {
   const rawBuilds = Array.isArray(c.builds) ? (c.builds as readonly Record<string, unknown>[]) : []
   const latest = rawBuilds[0]
   const buildStatus = typeof latest?.status === 'string' ? latest.status : 'idle'
-  const isLive = (b: Record<string, unknown>, env: string) =>
-    b.env === env && !['failed', 'queued', 'running', 'cancelled'].includes(String(b.status ?? ''))
-  const hasStaging = rawBuilds.some((b) => isLive(b, 'staging'))
-  const hasProd = rawBuilds.some((b) => isLive(b, 'prod'))
-  const shortLatest =
-    typeof latest?.id === 'string' && latest.id.length > 10
-      ? `#${latest.id.slice(0, 8)}`
-      : String(latest?.id ?? buildStatus)
+  const isOk = (b: Record<string, unknown>) =>
+    !['failed', 'queued', 'running', 'cancelled'].includes(String(b.status ?? ''))
+  const stagingBuild = rawBuilds.find((b) => isOk(b) && (b.env === 'staging' || b.env === 'dev' || b.env === undefined))
+  const prodBuild = rawBuilds.find((b) => isOk(b) && b.env === 'prod')
+  const fmtBuild = (b: Record<string, unknown> | undefined) =>
+    typeof b?.id === 'string' && b.id.length > 10 ? `#${b.id.slice(0, 8)}` : String(b?.id ?? '')
+  const shortLatest = latest ? fmtBuild(latest) : buildStatus
   const none = tConsole(locale, 'builds.none')
   const deliverySteps: readonly ITianshuPipelineStep[] = [
-    {
-      id: 'draft',
-      title: tConsole(locale, 'delivery.stageDraft'),
-      subtitle: graphCountLabel,
-      live: true
-    },
-    {
-      id: 'build',
-      title: tConsole(locale, 'delivery.stageBuild'),
-      subtitle: rawBuilds.length > 0 ? shortLatest : none,
-      live: rawBuilds.length > 0 && buildStatus !== 'failed'
-    },
-    {
-      id: 'staging',
-      title: tConsole(locale, 'delivery.stageStaging'),
-      subtitle: hasStaging ? 'staging' : none,
-      live: hasStaging
-    },
-    {
-      id: 'prod',
-      title: tConsole(locale, 'delivery.stageProd'),
-      subtitle: hasProd ? 'prod' : none,
-      live: hasProd
-    }
+    { id: 'draft', title: tConsole(locale, 'delivery.stageDraft'), subtitle: graphCountLabel, live: true },
+    { id: 'build', title: tConsole(locale, 'delivery.stageBuild'), subtitle: rawBuilds.length > 0 ? shortLatest : none, live: rawBuilds.length > 0 && buildStatus !== 'failed' },
+    { id: 'staging', title: tConsole(locale, 'delivery.stageStaging'), subtitle: stagingBuild ? fmtBuild(stagingBuild) : none, live: stagingBuild !== undefined },
+    { id: 'prod', title: tConsole(locale, 'delivery.stageProd'), subtitle: prodBuild ? fmtBuild(prodBuild) : none, live: prodBuild !== undefined }
   ]
 
   const devSessions = c.devSessions as

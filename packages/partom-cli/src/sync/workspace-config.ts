@@ -37,7 +37,13 @@ export type ILinkedProjectEntry = {
 /** Canonical workspace-scoped `.partom/config.{ts,json}` structure. */
 export type IWorkspacePartomConfig = {
   readonly version: 1
-  readonly org: { readonly id: string; readonly name?: string; readonly catalogUrl: string }
+  readonly org: {
+    readonly id: string
+    readonly name?: string
+    readonly catalogUrl: string
+    readonly consoleOrigin?: string
+    readonly editorOrigin?: string
+  }
   readonly workspace: { readonly id: string; readonly name?: string }
   readonly user: { readonly id: string; readonly email?: string; readonly credentialRef?: string }
   readonly link: {
@@ -59,7 +65,13 @@ export type ILoadedWorkspaceConfig = {
 
 /** Input options for `linkWorkspaceProject`. */
 export type ILinkWorkspaceProjectInput = {
-  readonly org: { readonly id: string; readonly name?: string; readonly catalogUrl: string }
+  readonly org: {
+    readonly id: string
+    readonly name?: string
+    readonly catalogUrl: string
+    readonly consoleOrigin?: string
+    readonly editorOrigin?: string
+  }
   readonly workspace: { readonly id: string; readonly name?: string }
   readonly user: { readonly id: string; readonly email?: string; readonly credentialRef?: string }
   readonly projectId: string
@@ -97,6 +109,8 @@ export type IRedeemedLinkCode = {
   readonly org: string
   readonly workspace: string
   readonly project: string
+  readonly consoleOrigin?: string
+  readonly editorOrigin?: string
   readonly expiresAt?: string
 }
 
@@ -196,23 +210,58 @@ export async function loadWorkspaceConfig(workspaceRoot: string): Promise<ILoade
   return { format: 'ts', path: found.path, config: mod.default }
 }
 
+/**
+ * Resolves allowed browser CORS origins (`consoleOrigin`, `editorOrigin`) from the nearest
+ * `<workspace>/.partom/config.{ts,json}` walking upward from `startDir`, plus optional
+ * `PARTOM_CONSOLE_ORIGIN` / `PARTOM_EDITOR_ORIGIN` environment overrides.
+ */
+export async function resolveWorkspaceCorsOrigins(startDir: string): Promise<readonly string[]> {
+  const origins = new Set<string>()
+  let cur = resolve(startDir)
+  for (let depth = 0; depth < 6; depth += 1) {
+    try {
+      const loaded = await loadWorkspaceConfig(cur)
+      if (loaded.config.org.consoleOrigin) origins.add(loaded.config.org.consoleOrigin)
+      if (loaded.config.org.editorOrigin) origins.add(loaded.config.org.editorOrigin)
+      break
+    } catch {
+      const parent = dirname(cur)
+      if (parent === cur) break
+      cur = parent
+    }
+  }
+  if (process.env.PARTOM_CONSOLE_ORIGIN) origins.add(process.env.PARTOM_CONSOLE_ORIGIN)
+  if (process.env.PARTOM_EDITOR_ORIGIN) origins.add(process.env.PARTOM_EDITOR_ORIGIN)
+  return [...origins]
+}
+
 /** Links a project directory into `<workspace>/.partom/config.{ts,json}`, preserving existing links. */
 export async function linkWorkspaceProject(
   workspaceRoot: string,
   input: ILinkWorkspaceProjectInput
 ): Promise<{ readonly configPath: string; readonly config: IWorkspacePartomConfig }> {
   let existingProjects: Readonly<Record<string, ILinkedProjectEntry>> = {}
+  let prevConsoleOrigin: string | undefined
+  let prevEditorOrigin: string | undefined
   let format: WorkspaceConfigFormat = input.format ?? 'ts'
   try {
     const prev = await loadWorkspaceConfig(workspaceRoot)
     existingProjects = prev.config.link?.projects ?? {}
+    prevConsoleOrigin = prev.config.org.consoleOrigin
+    prevEditorOrigin = prev.config.org.editorOrigin
     if (input.format === undefined) format = prev.format
   } catch {
     /* First-time link initializes a fresh workspace config. */
   }
+  const consoleOrigin = input.org.consoleOrigin ?? prevConsoleOrigin
+  const editorOrigin = input.org.editorOrigin ?? prevEditorOrigin
   const nextConfig: IWorkspacePartomConfig = {
     version: 1,
-    org: input.org,
+    org: {
+      ...input.org,
+      ...(consoleOrigin !== undefined ? { consoleOrigin } : {}),
+      ...(editorOrigin !== undefined ? { editorOrigin } : {})
+    },
     workspace: input.workspace,
     user: input.user,
     link: {
@@ -448,6 +497,12 @@ export async function redeemLinkCode(
     org,
     workspace,
     project,
+    ...(typeof body.consoleOrigin === 'string' && body.consoleOrigin.length > 0
+      ? { consoleOrigin: body.consoleOrigin }
+      : {}),
+    ...(typeof body.editorOrigin === 'string' && body.editorOrigin.length > 0
+      ? { editorOrigin: body.editorOrigin }
+      : {}),
     ...(typeof body.expiresAt === 'string' ? { expiresAt: body.expiresAt } : {})
   }
 }
@@ -473,6 +528,8 @@ export async function linkCommand(args: IArgs, fetchImpl: typeof fetch = fetch):
   let orgId = stringFlag(args, '--org') ?? ''
   let wsId = stringFlag(args, '--workspace') ?? ''
   let projectId = stringFlag(args, '--project') ?? ''
+  let consoleOrigin = stringFlag(args, '--console-origin')
+  let editorOrigin = stringFlag(args, '--editor-origin')
 
   if (code !== undefined && code.trim() !== '') {
     const redeemed = await redeemLinkCode(catalogUrl, code.trim(), fetchImpl)
@@ -497,6 +554,12 @@ export async function linkCommand(args: IArgs, fetchImpl: typeof fetch = fetch):
     orgId = redeemed.org
     wsId = redeemed.workspace
     projectId = redeemed.project
+    if (consoleOrigin === undefined && redeemed.consoleOrigin !== undefined) {
+      consoleOrigin = redeemed.consoleOrigin
+    }
+    if (editorOrigin === undefined && redeemed.editorOrigin !== undefined) {
+      editorOrigin = redeemed.editorOrigin
+    }
   }
 
   if (orgId === '' || wsId === '' || projectId === '') {
@@ -513,7 +576,12 @@ export async function linkCommand(args: IArgs, fetchImpl: typeof fetch = fetch):
   const email = stringFlag(args, '--email')
 
   const linked = await linkWorkspaceProject(workspaceRoot, {
-    org: { id: orgId, catalogUrl },
+    org: {
+      id: orgId,
+      catalogUrl,
+      ...(consoleOrigin !== undefined ? { consoleOrigin } : {}),
+      ...(editorOrigin !== undefined ? { editorOrigin } : {})
+    },
     workspace: { id: wsId },
     user: {
       id: userId,

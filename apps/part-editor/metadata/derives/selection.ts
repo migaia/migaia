@@ -28,9 +28,11 @@ import type {
 export function computeSelection(stores: {
   readonly draft: { readonly page: IPage | undefined; readonly selected: string | undefined }
   readonly project: { readonly state: IState | undefined }
+  readonly ui?: { readonly locale?: 'en' | 'zh' }
 }) {
   const { page, selected } = stores.draft
   const state = stores.project.state
+  const locale = stores.ui?.locale ?? 'en'
   if (!page || !state || !selected) return emptySelection()
 
   const located = locate(page.root, selected)
@@ -55,7 +57,7 @@ export function computeSelection(stores: {
     })
   )
   const contextOptions: ISelectOption[] = [
-    { value: UNSET, label: '(none)' },
+    { value: UNSET, label: locale === 'zh' ? '无' : 'None' },
     ...materials.allContexts.map((c) => ({ value: c.id, label: c.id }))
   ]
   const events: readonly string[] = partConfig?.events ?? []
@@ -112,6 +114,6 @@ export function computeSelection(stores: {
 }
 
 export default defineDerive({
-  reads: ['draft.page', 'draft.selected', 'project.state'],
+  reads: ['draft.page', 'draft.selected', 'project.state', 'ui.locale'],
   compute: 'computeSelection'
 })

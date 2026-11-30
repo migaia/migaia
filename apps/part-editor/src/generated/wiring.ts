@@ -200,21 +200,24 @@ export function useDerive_selection(params?: Readonly<Record<string, unknown>>) 
   const read_draft_page = useSelect(store_draft, sel_draft_page)
   const read_draft_selected = useSelect(store_draft, sel_draft_selected)
   const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
   return useMemo(
     () =>
       params === undefined
         ? (compute_selection as any)({
             draft: { page: read_draft_page, selected: read_draft_selected },
-            project: { state: read_project_state }
+            project: { state: read_project_state },
+            ui: { locale: read_ui_locale }
           })
         : (compute_selection as any)(
             {
               draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state }
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale }
             },
             params
           ),
-    [read_draft_page, read_draft_selected, read_project_state, params]
+    [read_draft_page, read_draft_selected, read_project_state, read_ui_locale, params]
   )
 }
 export function useDerive_selection_extras(params?: Readonly<Record<string, unknown>>) {

@@ -139,6 +139,11 @@ const Node_workspace_home_shell__shell_scope_level_badge = memo(
   }
 )
 
+const STYLE_workspace_home_shell__shell_rail_tree = {
+  height: 'auto',
+  minHeight: '0',
+  flex: 'none'
+} as const
 /**
  * Node "workspace-home-shell__shell-rail-tree" · part shadcn:tianshu-rail-tree ·
  * pages/workspace.json
@@ -172,11 +177,12 @@ const Node_workspace_home_shell__shell_rail_tree = memo(
       <Part_shadcn_tianshu_rail_tree
         brandTitle={t('console:app.brand')}
         ariaLabel={t('console:nav.railAria')}
-        sectionLabel={t('console:nav.workspaces')}
+        sectionLabel={''}
         tenantName={tenantName}
         tenantMeta={tenantMeta}
         tenantMenuOpen={tenantMenuOpen}
         workspaces={workspaces}
+        style={STYLE_workspace_home_shell__shell_rail_tree}
         onTenantClick={onTenantClick}
       />
     )

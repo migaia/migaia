@@ -91,6 +91,11 @@
           {
             "id": "shell-rail-tree",
             "part": "shadcn:tianshu-rail-tree",
+            "style": {
+              "height": "auto",
+              "minHeight": "0",
+              "flex": "none"
+            },
             "props": {
               "brandTitle": {
                 "$t": "console:app.brand"
@@ -98,9 +103,7 @@
               "ariaLabel": {
                 "$t": "console:nav.railAria"
               },
-              "sectionLabel": {
-                "$t": "console:nav.workspaces"
-              }
+              "sectionLabel": ""
             },
             "bind": {
               "tenantName": {

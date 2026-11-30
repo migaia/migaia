@@ -16,7 +16,7 @@ import {
   type IMetadataTaxonomyEntry
 } from '@migaia/part-host'
 import { prefixOf, type IProjectRef } from './project-core.ts'
-import type { ProjectMapService } from './project-map.ts'
+import { sanitizePublicPath, type ProjectMapService } from './project-map.ts'
 import { ProjectTreeStore } from './project-tree/index.ts'
 import type { ICatalogKv } from './store.ts'
 
@@ -85,7 +85,12 @@ export class MaterialCenterService {
           id: unit.id,
           kind: unit.kind,
           scope,
-          path: unit.path,
+          path:
+            sanitizePublicPath(unit.path, {
+              projectDir: dir,
+              origin: unit.origin,
+              source: unit.source
+            }) ?? unit.path,
           ...(unit.source === undefined ? {} : { source: unit.source }),
           usedByCount: usedByCounts.get(addr) ?? 0
         })
@@ -97,7 +102,7 @@ export class MaterialCenterService {
           id: page.id,
           kind: 'page',
           scope: 'project',
-          path: page.path,
+          path: sanitizePublicPath(page.path, { projectDir: dir, origin: 'project' }) ?? page.path,
           usedByCount: usedByCounts.get(addr) ?? 0,
           summary: page.route
         })
@@ -109,7 +114,8 @@ export class MaterialCenterService {
           id: frag.id,
           kind: 'fragment',
           scope: frag.origin === 'plugin' ? 'platform' : 'project',
-          path: frag.path,
+          path:
+            sanitizePublicPath(frag.path, { projectDir: dir, origin: frag.origin }) ?? frag.path,
           usedByCount: usedByCounts.get(addr) ?? 0
         })
       }

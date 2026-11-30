@@ -4,6 +4,7 @@
  * categories with Material Center detail links.
  */
 import { defineDerive } from '@migaia/part-host'
+import { humanPartName } from '@migaia/part-plugin-studio'
 import { studioMessages } from '../messages/studio.ts'
 import type { IPaletteItem, IState, IUnit } from '../types.ts'
 import type { IPaletteGroup, IPaletteOrigin } from '../types-ext.ts'
@@ -102,7 +103,7 @@ export function computePalette(stores: {
       isCell: false,
       badge: u.config?.layout === 'free' ? 'free' : u.config?.container ? 'box' : '',
       materialUrl: buildMaterialUrl(state, u.id, origin),
-      label: typeof ed?.label === 'string' ? ed.label : u.id,
+      label: humanPartName(u.id, typeof ed?.label === 'string' ? ed.label : undefined, locale),
       category: catTitle,
       description: typeof ed?.description === 'string' ? ed.description : undefined,
       propNames: Object.keys(u.config?.props ?? {}),

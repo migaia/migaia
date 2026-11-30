@@ -57,6 +57,7 @@ export function StudioOutline(
         hovered={props.hovered}
         dragPart={props.dragPart}
         partLookup={partLookup}
+        locale={props.locale === 'zh' ? 'zh' : 'en'}
         onSelect={props.onSelect}
         onHover={props.onHover}
         onDropPart={props.onDropPart}

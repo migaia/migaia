@@ -394,6 +394,7 @@ const Node_outline_section = memo(function Node_outline_section() {
 const Node_palette_project_group = memo(function Node_palette_project_group() {
   const t = useT(i18n)
   const groups = (useDerive_palette() as any)?.['projectGroups']
+  const locale = useSelect(store_ui, sel_ui_locale)
   const onDragStart = useCallback(async (detail?: unknown) => {
     try {
       store_draft.setField('dragPart', detail)
@@ -413,6 +414,7 @@ const Node_palette_project_group = memo(function Node_palette_project_group() {
       testId={'palette-group-project'}
       emptyLabel={t('studio:paletteProjectEmpty')}
       groups={groups}
+      locale={locale}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
     />
@@ -423,6 +425,7 @@ const Node_palette_project_group = memo(function Node_palette_project_group() {
 const Node_palette_workspace_library_group = memo(function Node_palette_workspace_library_group() {
   const t = useT(i18n)
   const groups = (useDerive_palette() as any)?.['workspaceLibraryGroups']
+  const locale = useSelect(store_ui, sel_ui_locale)
   const onDragStart = useCallback(async (detail?: unknown) => {
     try {
       store_draft.setField('dragPart', detail)
@@ -442,6 +445,7 @@ const Node_palette_workspace_library_group = memo(function Node_palette_workspac
       testId={'palette-group-workspace-library'}
       emptyLabel={t('studio:paletteWorkspaceLibraryEmpty')}
       groups={groups}
+      locale={locale}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
     />
@@ -452,6 +456,7 @@ const Node_palette_workspace_library_group = memo(function Node_palette_workspac
 const Node_palette_tenant_library_group = memo(function Node_palette_tenant_library_group() {
   const t = useT(i18n)
   const groups = (useDerive_palette() as any)?.['tenantLibraryGroups']
+  const locale = useSelect(store_ui, sel_ui_locale)
   const onDragStart = useCallback(async (detail?: unknown) => {
     try {
       store_draft.setField('dragPart', detail)
@@ -471,6 +476,7 @@ const Node_palette_tenant_library_group = memo(function Node_palette_tenant_libr
       testId={'palette-group-tenant-library'}
       emptyLabel={t('studio:paletteTenantLibraryEmpty')}
       groups={groups}
+      locale={locale}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
     />
@@ -481,6 +487,7 @@ const Node_palette_tenant_library_group = memo(function Node_palette_tenant_libr
 const Node_palette_platform_group = memo(function Node_palette_platform_group() {
   const t = useT(i18n)
   const groups = (useDerive_palette() as any)?.['platformGroups']
+  const locale = useSelect(store_ui, sel_ui_locale)
   const onDragStart = useCallback(async (detail?: unknown) => {
     try {
       store_draft.setField('dragPart', detail)
@@ -502,6 +509,7 @@ const Node_palette_platform_group = memo(function Node_palette_platform_group() 
       searchable={true}
       searchPlaceholder={t('studio:paletteSearchPlaceholder')}
       groups={groups}
+      locale={locale}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
     />
@@ -609,6 +617,7 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
   const units = (useDerive_toolbar_view() as any)?.['units']
   const deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
   const locale = useSelect(store_ui, sel_ui_locale)
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_select = useRef(0)
   const onSelect = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_select.current
@@ -702,6 +711,7 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
         units={units}
         deviceWidth={deviceWidth}
         locale={locale}
+        readOnly={readOnly}
         onSelect={onSelect}
         onHover={onHover}
         onDropPart={onDropPart}
@@ -815,6 +825,7 @@ const Node_remove_node_btn = memo(function Node_remove_node_btn() {
     }
   }, [])
   const cond_0 = (useDerive_selection() as any)?.['canRemove']
+  const disabled = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -832,6 +843,7 @@ const Node_remove_node_btn = memo(function Node_remove_node_btn() {
       label={t('studio:removeNode')}
       variant={'destructive'}
       size={'xs'}
+      disabled={disabled}
       onPress={onPress}
     />
   )
@@ -1043,6 +1055,7 @@ const Node_prop_field_row = memo(function Node_prop_field_row(nodeProps: {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  const locale = useSelect(store_ui, sel_ui_locale)
   const genRef_patch = useRef(0)
   const onPatch = useCallback(
     async (detail?: unknown) => {
@@ -1057,7 +1070,7 @@ const Node_prop_field_row = memo(function Node_prop_field_row(nodeProps: {
     },
     [item, itemIndex]
   )
-  return <Part_studio_prop_field_row item={item as any} onPatch={onPatch} />
+  return <Part_studio_prop_field_row item={item as any} locale={locale} onPatch={onPatch} />
 })
 
 /** Node "props-list" · part shadcn:stack · pages/editor.json */
@@ -1445,6 +1458,7 @@ const Node_layer_extras_editor = memo(function Node_layer_extras_editor() {
   }, [])
   const extras = (useDerive_selection_extras() as any)?.['extras']
   const locale = useSelect(store_ui, sel_ui_locale)
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_patch = useRef(0)
   const onPatch = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_patch.current
@@ -1456,7 +1470,14 @@ const Node_layer_extras_editor = memo(function Node_layer_extras_editor() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  return <Part_studio_layer_extras_section extras={extras} locale={locale} onPatch={onPatch} />
+  return (
+    <Part_studio_layer_extras_section
+      extras={extras}
+      locale={locale}
+      readOnly={readOnly}
+      onPatch={onPatch}
+    />
+  )
 })
 
 /** Node "layer-extras-panel" · part shadcn:section · pages/editor.json */
@@ -1613,6 +1634,7 @@ const Node_create_unit_form = memo(function Node_create_unit_form() {
       mountedRef.current = false
     }
   }, [])
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_createUnit = useRef(0)
   const onCreateUnit = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_createUnit.current
@@ -1628,6 +1650,7 @@ const Node_create_unit_form = memo(function Node_create_unit_form() {
     <Part_studio_unit_creator
       idPlaceholder={t('studio:unitIdPlaceholder')}
       createLabel={t('studio:createUnitBtn')}
+      readOnly={readOnly}
       onCreateUnit={onCreateUnit}
     />
   )
@@ -1696,6 +1719,7 @@ const Node_unit_config_editor = memo(function Node_unit_config_editor() {
   const units = (useDerive_toolbar_view() as any)?.['units']
   const status = useSelect(store_project, sel_project_storeMsg)
   const locale = useSelect(store_ui, sel_ui_locale)
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_save = useRef(0)
   const onSave = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_save.current
@@ -1723,6 +1747,7 @@ const Node_unit_config_editor = memo(function Node_unit_config_editor() {
       units={units}
       status={status}
       locale={locale}
+      readOnly={readOnly}
       onSave={onSave}
       onOpen={onOpen}
     />

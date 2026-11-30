@@ -264,7 +264,14 @@ const Node_goto_login = memo(function Node_goto_login() {
   const t = useT(i18n)
   const attr_aria_label = t('console:auth.backToLoginBtn')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  return <Part_router_link to={'/login'} label={t('console:auth.backToLoginBtn')} attrs={attrs} />
+  return (
+    <Part_router_link
+      to={'/login'}
+      label={t('console:auth.backToLoginBtn')}
+      attrs={attrs}
+      className={'auth-veil-link'}
+    />
+  )
 })
 
 /** Node "signup-links" · part shadcn:stack · pages/signup.json */

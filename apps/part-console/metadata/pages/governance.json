@@ -152,7 +152,7 @@
           {
             "id": "governance-asset-list",
             "part": "shadcn:stack",
-            "className": "gov-ledger",
+            "className": "gov-ledger v2-materials-scroll",
             "when": {
               "derive": "governance-view",
               "select": "hasResolvedAssets"
@@ -306,6 +306,10 @@
                           {
                             "id": "governance-edit-btn",
                             "part": "console-action-btn",
+                            "when": {
+                              "derive": "governance-view",
+                              "select": "canWrite"
+                            },
                             "props": {
                               "label": {
                                 "$t": "console:gov.editBtn"
@@ -338,6 +342,10 @@
                           {
                             "id": "governance-ship-btn",
                             "part": "console-action-btn",
+                            "when": {
+                              "derive": "governance-view",
+                              "select": "canWrite"
+                            },
                             "props": {
                               "label": {
                                 "$t": "console:gov.shipBtn"
@@ -370,6 +378,10 @@
                           {
                             "id": "governance-delete-btn",
                             "part": "console-action-btn",
+                            "when": {
+                              "derive": "governance-view",
+                              "select": "canWrite"
+                            },
                             "props": {
                               "label": {
                                 "$t": "console:gov.deleteBtn"

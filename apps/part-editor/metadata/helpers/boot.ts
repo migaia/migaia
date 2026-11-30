@@ -47,7 +47,7 @@ export function detectInitialThemeMode(): IStudioThemeMode {
   return 'system'
 }
 
-/** Browser-side health probe against a local dev server's `/__part/health` endpoint (§3.3). */
+/** Browser-side health probe against a local dev server's `/__part/health` endpoint. */
 export async function probeLocalDevHealth(devOrigin: string): Promise<boolean> {
   if (typeof fetch !== 'function' || !devOrigin) return false
   try {
@@ -85,6 +85,7 @@ export async function loadTicketSession() {
     org,
     project,
     mode,
+    localDevOrigin: typeof body.localDevOrigin === 'string' ? body.localDevOrigin : null,
     localReachable
   }
 }

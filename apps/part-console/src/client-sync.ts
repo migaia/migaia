@@ -88,6 +88,11 @@ function resolveDocumentSubject(
   if (pathname.endsWith('/settings')) return isEn ? 'Organization Settings' : '组织设置'
   if (pathname === '/login') return isEn ? 'Sign in' : '登录'
   if (pathname === '/signup') return isEn ? 'Create account' : '注册'
+  if (pathname === '/forgot-reset') return isEn ? 'Reset password' : '找回密码'
+  if (pathname === '/select-tenant') return isEn ? 'Select organization' : '选择组织'
+  if (pathname === '/me') return isEn ? 'Profile' : '个人中心'
+  if (pathname === '/dev/gallery') return isEn ? 'Component Gallery' : '组件画廊'
+  if (pathname.startsWith('/invite')) return isEn ? 'Accept invitation' : '接受邀请'
   if (coords.project !== '') {
     const projs = Array.isArray(c.projects)
       ? (c.projects as readonly Record<string, unknown>[])
@@ -115,6 +120,7 @@ function resolveDocumentSubject(
     if (typeof found?.name === 'string' && found.name.trim() !== '') return found.name.trim()
     return isEn ? 'Organization' : '组织概览'
   }
+  if (pathname !== '/' && pathname !== '') return isEn ? 'Page not found' : '页面未找到'
   return ''
 }
 

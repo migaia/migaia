@@ -125,6 +125,11 @@ const Node_tenant_home_shell__shell_scope_level_badge = memo(
   }
 )
 
+const STYLE_tenant_home_shell__shell_rail_tree = {
+  height: 'auto',
+  minHeight: '0',
+  flex: 'none'
+} as const
 /** Node "tenant-home-shell__shell-rail-tree" · part shadcn:tianshu-rail-tree · pages/tenants.json */
 const Node_tenant_home_shell__shell_rail_tree = memo(
   function Node_tenant_home_shell__shell_rail_tree() {
@@ -155,11 +160,12 @@ const Node_tenant_home_shell__shell_rail_tree = memo(
       <Part_shadcn_tianshu_rail_tree
         brandTitle={t('console:app.brand')}
         ariaLabel={t('console:nav.railAria')}
-        sectionLabel={t('console:nav.workspaces')}
+        sectionLabel={''}
         tenantName={tenantName}
         tenantMeta={tenantMeta}
         tenantMenuOpen={tenantMenuOpen}
         workspaces={workspaces}
+        style={STYLE_tenant_home_shell__shell_rail_tree}
         onTenantClick={onTenantClick}
       />
     )
@@ -1890,7 +1896,7 @@ const Node_tenant_telemetry_rail = memo(function Node_tenant_telemetry_rail() {
 })
 
 const ATTRS_tenants_content = { 'data-testid': 'console-tenant-home' } as const
-const STYLE_tenants_content = { display: 'flex', flexDirection: 'column', gap: '20px' } as const
+const STYLE_tenants_content = { display: 'grid' } as const
 /** Node "tenants-content" · part shadcn:stack · pages/tenants.json */
 const Node_tenants_content = memo(function Node_tenants_content() {
   return (

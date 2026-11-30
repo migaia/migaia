@@ -140,6 +140,11 @@ const Node_materials_shell__shell_scope_level_badge = memo(
   }
 )
 
+const STYLE_materials_shell__shell_rail_tree = {
+  height: 'auto',
+  minHeight: '0',
+  flex: 'none'
+} as const
 /**
  * Node "materials-shell__shell-rail-tree" · part shadcn:tianshu-rail-tree ·
  * pages/materials-delivery.json
@@ -173,11 +178,12 @@ const Node_materials_shell__shell_rail_tree = memo(
       <Part_shadcn_tianshu_rail_tree
         brandTitle={t('console:app.brand')}
         ariaLabel={t('console:nav.railAria')}
-        sectionLabel={t('console:nav.workspaces')}
+        sectionLabel={''}
         tenantName={tenantName}
         tenantMeta={tenantMeta}
         tenantMenuOpen={tenantMenuOpen}
         workspaces={workspaces}
+        style={STYLE_materials_shell__shell_rail_tree}
         onTenantClick={onTenantClick}
       />
     )
@@ -1759,6 +1765,15 @@ const Node_materials_table = memo(function Node_materials_table() {
   )
 })
 
+/** Node "materials-table-scroll" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_table_scroll = memo(function Node_materials_table_scroll() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'v2-materials-scroll'}>
+      <Node_materials_table />
+    </Part_shadcn_stack>
+  )
+})
+
 /**
  * Node "materials-token-swatches" · part shadcn:tianshu-token-swatches ·
  * pages/materials-delivery.json
@@ -1963,7 +1978,7 @@ const Node_materials_delivery_content = memo(function Node_materials_delivery_co
     >
       <Node_materials_head />
       <Node_materials_scope_filter />
-      <Node_materials_table />
+      <Node_materials_table_scroll />
       <Node_materials_tokens_sec />
       <Node_materials_messages_sec />
       <Node_materials_integrations_sec />

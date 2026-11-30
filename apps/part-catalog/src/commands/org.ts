@@ -8,7 +8,7 @@ import {
 import { CatalogFailure, Code } from '../failure.ts'
 import { tenantSummary } from '../identity/accounts.ts'
 import { issueAgentToken, removeAgentTokens } from '../identity/agents.ts'
-import { backfillDemoReadAccess } from '../identity/demo-access.ts'
+import { backfillDemoReadAccess, checkDemoPrivacyScope } from '../identity/demo-access.ts'
 import { emailKeyOf, normalizeEmail } from '../identity/email.ts'
 import {
   addGrant,
@@ -575,7 +575,10 @@ export class OrgCommands {
         {}
       )
     ).ok
-    if (input.scope !== undefined) return this.#scopeMembers(context, input.scope, showEmail)
+    const demoPrivacy = await checkDemoPrivacyScope(context.tx, tenant, context.principal.id)
+    if (input.scope !== undefined) {
+      return this.#scopeMembers(context, input.scope, showEmail, demoPrivacy)
+    }
     /** Rows. */
     const items: Record<string, unknown>[] = []
     /** Tenant info. */
@@ -591,6 +594,7 @@ export class OrgCommands {
     /** Prefix. */
     const prefix = StoreKey.tenant.memberPrefix(tenant)
     for (const entry of await context.tx.scan<IMembership>(prefix)) {
+      if (demoPrivacy.isDemoRestricted && entry.value.role !== TenantRole.owner) continue
       /** User. */
       const user = await readUser(context.tx, decodeURIComponent(entry.key.slice(prefix.length)))
       if (user !== undefined)
@@ -609,7 +613,8 @@ export class OrgCommands {
   async #scopeMembers(
     context: ICommandContext,
     scope: IScopeShape,
-    showEmail: boolean
+    showEmail: boolean,
+    demoPrivacy: { readonly isDemoRestricted: boolean; readonly ownerIds: ReadonlySet<string> }
   ): Promise<ICommandOutcome> {
     /** Tenant. */
     const tenant = tenantOf(context)
@@ -627,6 +632,7 @@ export class OrgCommands {
     /** Rows. */
     const items: Record<string, unknown>[] = []
     for (const holder of await holdersOf(context.tx, tenant, scope)) {
+      if (demoPrivacy.isDemoRestricted && !demoPrivacy.ownerIds.has(holder.principal)) continue
       /** Direct O(1) lookup of the holder's grant on `scope`. */
       const grant = await readGrant(context.tx, tenant, holder.kind, holder.principal, scope)
       /** Display name. */

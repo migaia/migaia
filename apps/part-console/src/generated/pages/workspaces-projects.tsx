@@ -156,6 +156,11 @@ const Node_project_home_shell__shell_scope_level_badge = memo(
   }
 )
 
+const STYLE_project_home_shell__shell_rail_tree = {
+  height: 'auto',
+  minHeight: '0',
+  flex: 'none'
+} as const
 /**
  * Node "project-home-shell__shell-rail-tree" · part shadcn:tianshu-rail-tree ·
  * pages/workspaces-projects.json
@@ -189,11 +194,12 @@ const Node_project_home_shell__shell_rail_tree = memo(
       <Part_shadcn_tianshu_rail_tree
         brandTitle={t('console:app.brand')}
         ariaLabel={t('console:nav.railAria')}
-        sectionLabel={t('console:nav.workspaces')}
+        sectionLabel={''}
         tenantName={tenantName}
         tenantMeta={tenantMeta}
         tenantMenuOpen={tenantMenuOpen}
         workspaces={workspaces}
+        style={STYLE_project_home_shell__shell_rail_tree}
         onTenantClick={onTenantClick}
       />
     )
@@ -2151,6 +2157,7 @@ const Node_project_map_left_col = memo(function Node_project_map_left_col() {
 
 /** Node "project-graph-map-3d" · part graphics:graph-map-3d · pages/workspaces-projects.json */
 const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
+  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -2185,6 +2192,10 @@ const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
     <Part_graphics_graph_map_3d
       height={460}
       testId={'project-graph-map-3d'}
+      resetLabel={t('console:map.resetView')}
+      zoomInLabel={t('console:map.zoomIn')}
+      zoomOutLabel={t('console:map.zoomOut')}
+      ariaLabel={t('console:map.graphAria')}
       graph={graph}
       selection={selection}
       localGraphDepth={localGraphDepth}
@@ -2206,10 +2217,19 @@ const Node_project_map_stats_footer = memo(function Node_project_map_stats_foote
 })
 
 const ATTRS_project_graph_3d_panel = { 'data-testid': 'project-map-stage' } as const
+const STYLE_project_graph_3d_panel = {
+  minWidth: '0',
+  overflow: 'hidden',
+  position: 'relative'
+} as const
 /** Node "project-graph-3d-panel" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_graph_3d_panel = memo(function Node_project_graph_3d_panel() {
   return (
-    <Part_shadcn_stack attrs={ATTRS_project_graph_3d_panel} className={'ts-panel'}>
+    <Part_shadcn_stack
+      attrs={ATTRS_project_graph_3d_panel}
+      className={'ts-panel'}
+      style={STYLE_project_graph_3d_panel}
+    >
       <Node_project_graph_map_3d />
       <Node_project_map_stats_footer />
     </Part_shadcn_stack>

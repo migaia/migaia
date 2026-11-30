@@ -23,29 +23,19 @@ import { createRequire } from 'node:module'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { buildGraph, scanProject } from '@migaia/part-host'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { buildGraph, scanProject, setPluginModuleLoader } from '@migaia/part-host'
 import { partCodegen, sendJson } from '@migaia/part-host/vite'
 import { reactTarget } from '@migaia/part-plugin-react'
 import { createServer, type PluginOption, type ViteDevServer } from 'vite'
 import { PartCliErrorCode } from '../error-code.ts'
 import { createPartCliError, PartCliText } from '../errors.ts'
+import { resolveWorkspaceCorsOrigins } from '../sync/workspace-config.ts'
 
 /** Package directory of `@migaia/partom-cli` used to resolve React & platform plugins. */
 const CLI_PACKAGE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 /** Monorepo root directory (for `server.fs.allow` when running inside the workspace). */
 const REPO_ROOT_DIR = resolve(CLI_PACKAGE_DIR, '..', '..')
-/** Default console and editor origins permitted to call `/__part/health` from the browser. */
-const DEFAULT_CORS_ORIGINS: readonly string[] = [
-  'http://127.0.0.1:5176',
-  'http://localhost:5176',
-  'http://127.0.0.1:5174',
-  'http://localhost:5174',
-  'http://127.0.0.1:5186',
-  'http://localhost:5186',
-  'http://127.0.0.1:5184',
-  'http://localhost:5184'
-]
 
 /** Options for `startLocalProjectDevServer`. */
 export type ILocalDevServerOptions = {
@@ -204,34 +194,40 @@ class LocalDevMiddleware {
     this.#allowedOrigins = new Set(allowedOrigins)
   }
 
-  /** Applies CORS headers when the request's `Origin` is on the console/editor allowlist. */
+  /** Applies CORS headers when the request's `Origin` is on the configured console/editor allowlist. */
   #applyCors(req: IncomingMessage, res: ServerResponse): void {
     const origin = req.headers.origin
     if (typeof origin === 'string' && this.#allowedOrigins.has(origin)) {
       res.setHeader('access-control-allow-origin', origin)
       res.setHeader('vary', 'Origin')
-      res.setHeader('access-control-allow-methods', 'GET, OPTIONS')
+      res.setHeader('access-control-allow-methods', 'GET, POST, PUT, DELETE, OPTIONS')
+      res.setHeader('access-control-allow-headers', 'content-type, authorization')
     }
   }
 
-  /** Handles `/__part/health` (O(1), no scan) and `/__part/graph` before delegating to `next`. */
+  /**
+   * Applies configured CORS headers to ALL `/__part/*` routes (so the Editor browser can call
+   * `/__part/*` directly without a server-side proxy), handles `OPTIONS` preflight, serves
+   * constant-time `/__part/health` and live `/__part/graph`, and delegates remaining `/__part/*`
+   * routes to `partCodegen`.
+   */
   async handle(req: IncomingMessage, res: ServerResponse, next: () => void): Promise<void> {
     const pathname = (req.url ?? '/').split('?')[0] ?? '/'
-    if (pathname === '/__part/health') {
+    if (pathname.startsWith('/__part/')) {
       this.#applyCors(req, res)
       if (req.method === 'OPTIONS') {
         res.statusCode = 204
         res.end()
         return
       }
-      if (req.method === 'GET') {
-        sendJson(res, 200, {
-          ok: true,
-          projectId: this.#fullProjectId,
-          rev: readCachedSyncRev(this.#projectDir)
-        })
-        return
-      }
+    }
+    if (pathname === '/__part/health' && req.method === 'GET') {
+      sendJson(res, 200, {
+        ok: true,
+        projectId: this.#fullProjectId,
+        rev: readCachedSyncRev(this.#projectDir)
+      })
+      return
     }
     if (req.method === 'GET' && pathname === '/__part/graph') {
       try {
@@ -281,6 +277,16 @@ async function waitForHealthReady(origin: string, timeoutMs = 15_000): Promise<v
       origin,
       `/__part/health did not become ready within ${timeoutMs}ms (status=${lastStatus}, error=${lastError})`
     )
+  )
+}
+
+/**
+ * Restores default native ESM plugin loading after closing Vite so subsequent `scanProject` calls
+ * never hit a closed SSR runner.
+ */
+function restoreDefaultPluginModuleLoader(): void {
+  setPluginModuleLoader(
+    (entryPath) => import(pathToFileURL(entryPath).href) as Promise<Record<string, unknown>>
   )
 }
 
@@ -345,7 +351,10 @@ export async function startLocalProjectDevServer(
     )
   }
 
-  const allowedOrigins = options.allowedOrigins ?? DEFAULT_CORS_ORIGINS
+  const allowedOrigins =
+    options.allowedOrigins !== undefined
+      ? options.allowedOrigins
+      : await resolveWorkspaceCorsOrigins(absProjectDir)
   const devMiddleware = new LocalDevMiddleware(absProjectDir, fullProjectId, allowedOrigins)
   const codegenPlugins = partCodegen({
     projectsRoot,
@@ -375,6 +384,7 @@ export async function startLocalProjectDevServer(
       host,
       port: requestedPort,
       strictPort: requestedPort !== 0,
+      cors: false,
       fs: { allow: [absProjectDir, bridgeRoot, CLI_PACKAGE_DIR, REPO_ROOT_DIR, process.cwd()] }
     },
     plugins: [
@@ -391,6 +401,7 @@ export async function startLocalProjectDevServer(
   try {
     await waitForHealthReady(origin)
   } catch (error) {
+    restoreDefaultPluginModuleLoader()
     await server.close().catch(() => undefined)
     rmSync(bridgeRoot, { recursive: true, force: true })
     throw error
@@ -402,6 +413,7 @@ export async function startLocalProjectDevServer(
     projectId: fullProjectId,
     server,
     close: async () => {
+      restoreDefaultPluginModuleLoader()
       await server.close()
       rmSync(bridgeRoot, { recursive: true, force: true })
     }

@@ -320,6 +320,7 @@
               {
                 "id": "goto-login",
                 "part": "router:link",
+                "className": "auth-veil-link",
                 "aria": {
                   "label": {
                     "$t": "console:auth.backToLoginBtn"

@@ -10,12 +10,46 @@ import type { ICatalogKv } from '../store.ts'
 import { StoreKey } from '../text.ts'
 import { addGrant, readGrant } from './grants.ts'
 import { tenantRoleOf, writeMembership } from './tenants.ts'
-import type { IUserRecord } from './types.ts'
+import type { IMembership, IUserRecord } from './types.ts'
 
 /** Stored metadata for the dev-mode `Demo` tenant (`StoreKey.identity.demoTenant`). */
 export type IDemoTenantRecord = {
   readonly tenantId: string
   readonly workspaces: readonly string[]
+}
+
+/**
+ * Checks whether `principalId` is a non-admin/non-owner caller inspecting the shared read-only
+ * `Demo` tenant. When restricted, returns the set of seeded Demo owner principal IDs so callers
+ * NEVER see other registered users' names, emails, or audit actions on `Demo`.
+ */
+export async function checkDemoPrivacyScope(
+  kv: ICatalogKv,
+  tenantId: string,
+  principalId: string
+): Promise<{
+  readonly isDemoRestricted: boolean
+  readonly ownerIds: ReadonlySet<string>
+}> {
+  /** Registered dev-mode Demo tenant metadata. */
+  const demo = await kv.json<IDemoTenantRecord>(StoreKey.identity.demoTenant)
+  if (demo === undefined || demo.tenantId !== tenantId) {
+    return { isDemoRestricted: false, ownerIds: new Set() }
+  }
+  /** Caller's tenant role on Demo. */
+  const callerRole = await tenantRoleOf(kv, tenantId, principalId)
+  if (callerRole === TenantRole.owner || callerRole === TenantRole.admin) {
+    return { isDemoRestricted: false, ownerIds: new Set() }
+  }
+  /** Seeded Demo owner principal IDs (never other regular members). */
+  const ownerIds = new Set<string>()
+  const prefix = StoreKey.tenant.memberPrefix(tenantId)
+  for (const entry of await kv.scan<IMembership>(prefix)) {
+    if (entry.value.role === TenantRole.owner) {
+      ownerIds.add(decodeURIComponent(entry.key.slice(prefix.length)))
+    }
+  }
+  return { isDemoRestricted: true, ownerIds }
 }
 
 /**

@@ -57,6 +57,7 @@ export type IGovernanceRoutesDeps = {
   readonly queue: ScopeQueue
   readonly gate: IPermissionGate
   readonly clock: () => number
+  readonly origins?: { readonly console: string; readonly editor?: string }
   readonly tree: ProjectTreeStore
   readonly governance: GovernanceService
   readonly linkCodes: LinkCodeService
@@ -691,7 +692,12 @@ export class GovernanceRoutes {
     const redeemed = await this.#deps.store.transaction((tx) =>
       this.#deps.linkCodes.redeem(tx, payload.code as string, this.#deps.clock())
     )
-    return ok({ output: redeemed, ...redeemed })
+    const enriched = {
+      ...redeemed,
+      ...(this.#deps.origins?.console ? { consoleOrigin: this.#deps.origins.console } : {}),
+      ...(this.#deps.origins?.editor ? { editorOrigin: this.#deps.origins.editor } : {})
+    }
+    return ok({ output: enriched, ...enriched })
   }
 
   /** `POST /t/:t/w/:w/p/:p/dev-sessions`: registers or heartbeats the caller's local dev server. */

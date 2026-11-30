@@ -148,6 +148,11 @@ const Node_governance_shell__shell_scope_level_badge = memo(
   }
 )
 
+const STYLE_governance_shell__shell_rail_tree = {
+  height: 'auto',
+  minHeight: '0',
+  flex: 'none'
+} as const
 /** Node "governance-shell__shell-rail-tree" · part shadcn:tianshu-rail-tree · pages/governance.json */
 const Node_governance_shell__shell_rail_tree = memo(
   function Node_governance_shell__shell_rail_tree() {
@@ -178,11 +183,12 @@ const Node_governance_shell__shell_rail_tree = memo(
       <Part_shadcn_tianshu_rail_tree
         brandTitle={t('console:app.brand')}
         ariaLabel={t('console:nav.railAria')}
-        sectionLabel={t('console:nav.workspaces')}
+        sectionLabel={''}
         tenantName={tenantName}
         tenantMeta={tenantMeta}
         tenantMenuOpen={tenantMenuOpen}
         workspaces={workspaces}
+        style={STYLE_governance_shell__shell_rail_tree}
         onTenantClick={onTenantClick}
       />
     )
@@ -1836,6 +1842,7 @@ const Node_governance_edit_btn = memo(function Node_governance_edit_btn(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  const cond_0 = (useDerive_governance_view() as any)?.['canWrite']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -1854,6 +1861,7 @@ const Node_governance_edit_btn = memo(function Node_governance_edit_btn(nodeProp
     },
     [item, itemIndex]
   )
+  if (!cond_0) return null
   return (
     <Part_console_action_btn
       label={t('console:gov.editBtn')}
@@ -1881,6 +1889,7 @@ const Node_governance_ship_btn = memo(function Node_governance_ship_btn(nodeProp
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  const cond_0 = (useDerive_governance_view() as any)?.['canWrite']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -1899,6 +1908,7 @@ const Node_governance_ship_btn = memo(function Node_governance_ship_btn(nodeProp
     },
     [item, itemIndex]
   )
+  if (!cond_0) return null
   return (
     <Part_console_action_btn
       label={t('console:gov.shipBtn')}
@@ -1926,6 +1936,7 @@ const Node_governance_delete_btn = memo(function Node_governance_delete_btn(node
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
+  const cond_0 = (useDerive_governance_view() as any)?.['canWrite']
   const genRef_press = useRef(0)
   const onPress = useCallback(
     async (_detail?: unknown) => {
@@ -1940,6 +1951,7 @@ const Node_governance_delete_btn = memo(function Node_governance_delete_btn(node
     },
     [item, itemIndex]
   )
+  if (!cond_0) return null
   return (
     <Part_console_action_btn
       label={t('console:gov.deleteBtn')}
@@ -2023,7 +2035,7 @@ const Node_governance_asset_list = memo(function Node_governance_asset_list() {
   const tplRows = (useDerive_governance_view() as any)?.['resolvedAssets']
   if (!cond_0) return null
   return (
-    <Part_shadcn_stack gap={'0'} attrs={attrs} className={'gov-ledger'}>
+    <Part_shadcn_stack gap={'0'} attrs={attrs} className={'gov-ledger v2-materials-scroll'}>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
         <Node_governance_asset_row
           key={String((item as any)?.['key'] ?? itemIndex)}

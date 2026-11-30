@@ -72,22 +72,57 @@ function projectPoint(
   return { sx: width * 0.5 + rx * scale, sy: height * 0.5 - ry * scale, depth: camZ, scale }
 }
 
-/** Returns token RGB tuple for a node kind based on its semantic shell. */
-function colorTupleForNode(
+/** Vibrant per-kind RGB colors for dark theme so every metadata kind is visually distinct. */
+const KIND_COLORS_DARK: Readonly<Record<string, IRgbaTuple>> = {
+  page: [0.38, 0.72, 0.98, 1],
+  part: [0.68, 0.52, 0.98, 1],
+  fragment: [0.78, 0.56, 0.94, 1],
+  layout: [0.32, 0.8, 0.92, 1],
+  store: [0.28, 0.84, 0.64, 1],
+  derive: [0.34, 0.88, 0.8, 1],
+  model: [0.96, 0.74, 0.32, 1],
+  context: [0.52, 0.58, 0.98, 1],
+  resource: [0.98, 0.56, 0.36, 1],
+  effect: [0.96, 0.44, 0.64, 1],
+  hook: [0.88, 0.46, 0.88, 1],
+  helper: [0.64, 0.86, 0.36, 1],
+  theme: [0.96, 0.84, 0.38, 1],
+  errors: [0.96, 0.42, 0.42, 1],
+  messages: [0.44, 0.78, 0.96, 1],
+  node: [0.54, 0.7, 0.9, 1]
+}
+
+/** High-contrast per-kind RGB colors for light theme. */
+const KIND_COLORS_LIGHT: Readonly<Record<string, IRgbaTuple>> = {
+  page: [0.12, 0.45, 0.85, 1],
+  part: [0.46, 0.28, 0.82, 1],
+  fragment: [0.55, 0.32, 0.76, 1],
+  layout: [0.08, 0.52, 0.68, 1],
+  store: [0.08, 0.56, 0.38, 1],
+  derive: [0.06, 0.58, 0.52, 1],
+  model: [0.76, 0.48, 0.06, 1],
+  context: [0.3, 0.36, 0.82, 1],
+  resource: [0.8, 0.32, 0.12, 1],
+  effect: [0.78, 0.2, 0.42, 1],
+  hook: [0.66, 0.22, 0.66, 1],
+  helper: [0.34, 0.58, 0.12, 1],
+  theme: [0.72, 0.56, 0.08, 1],
+  errors: [0.78, 0.18, 0.18, 1],
+  messages: [0.16, 0.48, 0.76, 1],
+  node: [0.28, 0.44, 0.68, 1]
+}
+
+/** Returns token RGB tuple for a node kind with distinct dark/light per-kind colors. */
+export function colorTupleForNode(
   node: IGraph3dLayoutNode,
   palette: IMaterialTokenPalette,
   highlighted: boolean,
   dimmed: boolean
 ): IRgbaTuple {
   if (highlighted) return palette.accent
-  const base =
-    node.shell === 0
-      ? palette.accent
-      : node.shell === 1
-        ? palette.text
-        : node.shell === 2
-          ? palette.indigo
-          : palette.line
+  const isLight = 0.2126 * palette.bg[0] + 0.7152 * palette.bg[1] + 0.0722 * palette.bg[2] > 0.55
+  const table = isLight ? KIND_COLORS_LIGHT : KIND_COLORS_DARK
+  const base = node.kind === 'project' ? palette.accent : (table[node.kind] ?? palette.indigo)
   if (!dimmed) return base
   return [
     base[0] * 0.35 + palette.bg[0] * 0.65,
@@ -320,10 +355,19 @@ export class GraphMap3dController {
     this.#renderOnce()
   }
 
-  /** Initializes Three.js (or Canvas2D fallback), listeners, and initial frame. */
+  /** Initializes Three.js (or Canvas2D fallback), ResizeObserver, listeners, and initial frame. */
   start(): () => void {
     this.#initRenderer()
     this.#attachEvents()
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        if (this.#disposed) return
+        this.#syncSize()
+        this.#renderOnce()
+      })
+      ro.observe(this.#host)
+      this.#cleanups.push(() => ro.disconnect())
+    }
     this.#cleanups.push(
       subscribeThemeChange(() => {
         this.#palette = resolveTokenPalette(this.#host)
@@ -447,10 +491,18 @@ export class GraphMap3dController {
     this.#host.dataset.graph3dMode = 'canvas2d'
   }
 
-  /** Synchronizes renderer/canvas backing resolution with CSS dimensions. */
+  /** Measures the host container cell bounds so the canvas fills its cell and never overflows. */
+  #measuredSize(): { readonly width: number; readonly height: number } {
+    const cw = this.#host.clientWidth
+    const ch = this.#host.clientHeight
+    const w = cw > 0 ? cw : this.#params.width
+    const h = ch > 0 ? ch : this.#params.height
+    return { width: Math.max(1, w), height: Math.max(1, h) }
+  }
+
+  /** Synchronizes renderer/canvas backing resolution strictly with the measured container cell. */
   #syncSize(): void {
-    const w = Math.max(1, this.#params.width)
-    const h = Math.max(1, this.#params.height)
+    const { width: w, height: h } = this.#measuredSize()
     const dpr = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1))
     if (this.#renderer !== null && this.#camera !== null) {
       this.#renderer.setPixelRatio(dpr)
@@ -583,6 +635,7 @@ export class GraphMap3dController {
   /** Picks the nearest visible projected node within 16px in O(V). */
   #pickAt(clientX: number, clientY: number): IGraph3dLayoutNode | undefined {
     const rect = this.#canvas.getBoundingClientRect()
+    const { width, height } = this.#measuredSize()
     const lx = clientX - rect.left
     const ly = clientY - rect.top
     let best: IGraph3dLayoutNode | undefined
@@ -599,8 +652,8 @@ export class GraphMap3dController {
         this.#yaw,
         this.#pitch,
         this.#dist,
-        this.#params.width,
-        this.#params.height
+        width,
+        height
       )
       if (p.scale <= 0) continue
       const dx = p.sx - lx
@@ -620,6 +673,7 @@ export class GraphMap3dController {
       this.#tooltip.style.display = 'none'
       return
     }
+    const { width, height } = this.#measuredSize()
     const p = projectPoint(
       node.x,
       node.y,
@@ -630,13 +684,13 @@ export class GraphMap3dController {
       this.#yaw,
       this.#pitch,
       this.#dist,
-      this.#params.width,
-      this.#params.height
+      width,
+      height
     )
     this.#tooltip.textContent = `${node.label} (${node.kind})`
     this.#tooltip.style.display = 'block'
-    this.#tooltip.style.left = `${Math.max(8, Math.min(this.#params.width - 140, p.sx + 10))}px`
-    this.#tooltip.style.top = `${Math.max(8, Math.min(this.#params.height - 28, p.sy - 12))}px`
+    this.#tooltip.style.left = `${Math.max(8, Math.min(width - 140, p.sx + 10))}px`
+    this.#tooltip.style.top = `${Math.max(8, Math.min(height - 28, p.sy - 12))}px`
   }
 
   /** Initiates smooth fly-to camera transition (or instant jump under reduced motion). */
@@ -879,8 +933,7 @@ export class GraphMap3dController {
     if (this.#labelCanvas === null) return
     const ctx = this.#labelCanvas.getContext('2d')
     if (ctx === null) return
-    const w = this.#params.width
-    const h = this.#params.height
+    const { width: w, height: h } = this.#measuredSize()
     const dpr = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1))
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, w, h)
@@ -985,8 +1038,7 @@ export class GraphMap3dController {
 
   /** Perspective Canvas2D fallback rendering identical nodes, edges, and highlights. */
   #render2dFallback(ctx: CanvasRenderingContext2D): void {
-    const w = this.#params.width
-    const h = this.#params.height
+    const { width: w, height: h } = this.#measuredSize()
     ctx.clearRect(0, 0, w, h)
     const hi = this.#activeHighlightSet()
     const hasHi = hi.size > 0

@@ -31,6 +31,7 @@ const UNIT_KINDS = [
 type IUnitCreatorProps = {
   readonly idPlaceholder?: string
   readonly createLabel?: string
+  readonly readOnly?: boolean
   readonly onCreateUnit?: (detail: {
     readonly kind: string
     readonly id: string
@@ -42,7 +43,7 @@ export default definePart({
   examples: [{ idPlaceholder: 'my-unit', createLabel: 'Create' }],
   library: 'studio',
   component: 'StudioUnitCreator',
-  props: { idPlaceholder: 'string', createLabel: 'string' },
+  props: { idPlaceholder: 'string', createLabel: 'string', readOnly: 'boolean' },
   events: ['createUnit'],
   eventPayloads: { createUnit: 'studio-action' }
 })
@@ -116,7 +117,10 @@ export function StudioUnitCreator(props: IUnitCreatorProps) {
         size="sm"
         variant="outline"
         data-testid="create-unit-submit"
-        disabled={unitId.trim() === ''}
+        disabled={Boolean(props.readOnly) || unitId.trim() === ''}
+        title={
+          props.readOnly ? 'Read-only demo project — copy to your workspace to edit' : undefined
+        }
         onClick={() => {
           const clean = unitId.trim()
           if (!clean) return

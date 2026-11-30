@@ -304,6 +304,7 @@ export async function devCommand(args: IArgs): Promise<number> {
   const targets: {
     readonly dir: string
     readonly serviceUrl?: string
+    readonly allowedOrigins?: readonly string[]
     readonly ref?: { readonly tenant: string; readonly workspace: string; readonly project: string }
   }[] = []
 
@@ -311,6 +312,12 @@ export async function devCommand(args: IArgs): Promise<number> {
     const loaded = await loadWorkspaceConfig(cwd)
     const serviceUrl =
       flag(args, '--service') ?? process.env.PARTOM_SERVICE ?? loaded.config.org.catalogUrl
+    const configuredOrigins = [
+      loaded.config.org.consoleOrigin,
+      loaded.config.org.editorOrigin,
+      process.env.PARTOM_CONSOLE_ORIGIN,
+      process.env.PARTOM_EDITOR_ORIGIN
+    ].filter((origin): origin is string => typeof origin === 'string' && origin.length > 0)
     for (const entry of Object.values(loaded.config.link.projects)) {
       if (
         explicitProject !== undefined &&
@@ -322,6 +329,7 @@ export async function devCommand(args: IArgs): Promise<number> {
       targets.push({
         dir: resolve(cwd, entry.dir),
         serviceUrl,
+        ...(configuredOrigins.length > 0 ? { allowedOrigins: configuredOrigins } : {}),
         ref: {
           tenant: loaded.config.org.id,
           workspace: loaded.config.workspace.id,
@@ -365,6 +373,7 @@ export async function devCommand(args: IArgs): Promise<number> {
     const running = await startLocalProjectDevServer({
       projectDir: target.dir,
       port,
+      ...(target.allowedOrigins !== undefined ? { allowedOrigins: target.allowedOrigins } : {}),
       ...(target.ref !== undefined
         ? { org: target.ref.workspace, projectId: target.ref.project }
         : {})

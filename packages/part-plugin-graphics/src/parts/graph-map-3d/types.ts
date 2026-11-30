@@ -77,6 +77,11 @@ export type IGraphicsGraphMap3dProps = {
   readonly width?: number
   readonly height?: number
   readonly testId?: string
+  readonly resetLabel?: string
+  readonly zoomInLabel?: string
+  readonly zoomOutLabel?: string
+  readonly ariaLabel?: string
+  readonly emptyLabel?: string
   readonly onHover?: (detail: IGraph3dEventDetail) => void
   readonly onSelect?: (detail: IGraph3dEventDetail) => void
   readonly onOpen?: (detail: IGraph3dEventDetail) => void

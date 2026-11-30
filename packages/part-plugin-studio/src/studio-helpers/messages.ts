@@ -16,8 +16,7 @@ export const studioMessages = {
     reload: 'Reload',
     openApp: 'Preview',
     readOnlyBadge: 'Read-only · Demo',
-    readOnlyHint:
-      'This project is in the read-only Demo space. Copy it to your own space in Console to edit.',
+    readOnlyHint: 'Read-only demo project — copy to your workspace to edit',
     emptySelectionHint: 'Select a node on the canvas or outline to inspect its properties.',
     presetsNav: 'Presets',
     backToEditor: 'Back to Editor',
@@ -151,7 +150,7 @@ export const studioMessages = {
     reload: '刷新预览',
     openApp: '预览',
     readOnlyBadge: '只读 · Demo',
-    readOnlyHint: '此项目位于只读 Demo 空间，无法直接修改。请先在控制台复制到个人空间后再编辑。',
+    readOnlyHint: '只读示例项目 — 复制到自己的工作空间后可编辑',
     emptySelectionHint: '点击画布或左侧大纲中的节点以检查与编辑属性。',
     presetsNav: '本地预设',
     backToEditor: '返回编辑器',

@@ -174,6 +174,7 @@ export class CatalogService {
             limiter: this.engine.limiter,
             gate: this.identity.checker,
             clock: options.identity.clock,
+            origins: options.identity.origins,
             log: options.log
           }).handlers(),
           ...plugins.bytes(options.store, this.engine, options.identity.clock)

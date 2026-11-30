@@ -220,7 +220,12 @@ const Node_goto_signup = memo(function Node_goto_signup() {
   const attr_aria_label = t('console:auth.createAccountBtn')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   return (
-    <Part_router_link to={'/signup'} label={t('console:auth.createAccountBtn')} attrs={attrs} />
+    <Part_router_link
+      to={'/signup'}
+      label={t('console:auth.createAccountBtn')}
+      attrs={attrs}
+      className={'auth-veil-link'}
+    />
   )
 })
 
@@ -230,7 +235,12 @@ const Node_goto_forgot = memo(function Node_goto_forgot() {
   const attr_aria_label = t('console:auth.forgotLink')
   const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   return (
-    <Part_router_link to={'/forgot-reset'} label={t('console:auth.forgotLink')} attrs={attrs} />
+    <Part_router_link
+      to={'/forgot-reset'}
+      label={t('console:auth.forgotLink')}
+      attrs={attrs}
+      className={'auth-veil-link'}
+    />
   )
 })
 

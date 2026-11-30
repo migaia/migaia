@@ -381,9 +381,7 @@
           "testid": "console-tenant-home"
         },
         "style": {
-          "display": "flex",
-          "flexDirection": "column",
-          "gap": "20px"
+          "display": "grid"
         }
       }
     }

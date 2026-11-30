@@ -294,7 +294,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     expect(railTextZh).not.toContain(rawTenantId)
     expect(headerTextZh).toContain('Tianshu Operator 的空间')
     expect(headerTextZh).not.toContain(rawTenantId)
-    expect(railTextZh).toContain('工作空间')
+    expect(railTextZh).toContain('概览')
     expect(railTextZh).not.toContain('Members & Tokens')
     expect(railTextZh).not.toContain('Audit Log')
     expect(await page.locator('.ts-stats .ts-d').count()).toBe(0)
@@ -371,11 +371,11 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.keyboard.press('Escape')
     await expect
       .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
-      .toContain('Workspaces')
+      .toContain('Overview')
     const railTextEn = await page.locator('[data-console-region="rail"]').innerText()
     expect(railTextEn).toContain("Tianshu Operator's space")
     expect(railTextEn).not.toContain('的空间')
-    expect(railTextEn).toContain('Workspaces')
+    expect(railTextEn).toContain('Overview')
     await maybeCapture(page, 'report-26-console-home-light-en.png')
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
@@ -391,7 +391,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     )
     await expect
       .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
-      .toContain('Workspaces')
+      .toContain('Overview')
 
     /** Switch back to zh for remaining navigation checks. */
     await page.locator('[data-testid="user-menu-trigger"]').click()

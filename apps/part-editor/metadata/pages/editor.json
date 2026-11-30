@@ -273,6 +273,10 @@
                       "groups": {
                         "derive": "palette",
                         "select": "projectGroups"
+                      },
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
                       }
                     },
                     "on": {
@@ -315,6 +319,10 @@
                       "groups": {
                         "derive": "palette",
                         "select": "workspaceLibraryGroups"
+                      },
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
                       }
                     },
                     "on": {
@@ -357,6 +365,10 @@
                       "groups": {
                         "derive": "palette",
                         "select": "tenantLibraryGroups"
+                      },
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
                       }
                     },
                     "on": {
@@ -403,6 +415,10 @@
                       "groups": {
                         "derive": "palette",
                         "select": "platformGroups"
+                      },
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
                       }
                     },
                     "on": {
@@ -548,6 +564,10 @@
           "locale": {
             "store": "ui",
             "select": "locale"
+          },
+          "readOnly": {
+            "derive": "toolbar-view",
+            "select": "readOnly"
           }
         },
         "on": {
@@ -727,6 +747,12 @@
                       "derive": "selection",
                       "select": "canRemove"
                     },
+                    "bind": {
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
                     "props": {
                       "label": {
                         "$t": "studio:removeNode"
@@ -896,6 +922,12 @@
                         "props": {
                           "item": {
                             "$item": true
+                          }
+                        },
+                        "bind": {
+                          "locale": {
+                            "store": "ui",
+                            "select": "locale"
                           }
                         },
                         "on": {
@@ -1235,6 +1267,10 @@
                       "locale": {
                         "store": "ui",
                         "select": "locale"
+                      },
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
                       }
                     },
                     "on": {
@@ -1408,6 +1444,12 @@
                         "$t": "studio:createUnitBtn"
                       }
                     },
+                    "bind": {
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
                     "on": {
                       "createUnit": {
                         "steps": [
@@ -1473,6 +1515,10 @@
                       "locale": {
                         "store": "ui",
                         "select": "locale"
+                      },
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
                       }
                     },
                     "on": {

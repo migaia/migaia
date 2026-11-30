@@ -246,6 +246,7 @@
               {
                 "id": "goto-signup",
                 "part": "router:link",
+                "className": "auth-veil-link",
                 "aria": {
                   "label": {
                     "$t": "console:auth.createAccountBtn"
@@ -261,6 +262,7 @@
               {
                 "id": "goto-forgot",
                 "part": "router:link",
+                "className": "auth-veil-link",
                 "aria": {
                   "label": {
                     "$t": "console:auth.forgotLink"

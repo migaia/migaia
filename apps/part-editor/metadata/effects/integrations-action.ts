@@ -5,6 +5,7 @@
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { partApiUrl } from '../helpers/api-origin.ts'
 import type { IProjectIntegrationItem } from '../types-ext.ts'
 
 /** Event payload passed from `shadcn:tianshu-integration-card` toggle action. */
@@ -30,7 +31,7 @@ export async function toggleProjectIntegration(
   if (typeof fetch !== 'function') return
 
   const action = detail?.enabled === true ? 'disable' : 'enable'
-  const res = await fetch('/__part/integrations', {
+  const res = await fetch(partApiUrl('/__part/integrations'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ action, integration: integrationId })
@@ -66,7 +67,7 @@ export async function toggleProjectIntegration(
   }
 
   /** Reload updated integration list + derived `package.json`. */
-  const listRes = await fetch('/__part/integrations').catch(() => undefined)
+  const listRes = await fetch(partApiUrl('/__part/integrations')).catch(() => undefined)
   if (listRes?.ok) {
     const next = (await listRes.json().catch(() => ({}))) as {
       readonly items?: readonly IProjectIntegrationItem[]
