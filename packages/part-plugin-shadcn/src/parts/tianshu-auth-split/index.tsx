@@ -19,6 +19,7 @@ export default definePart({
   props: { brandTitle: 'string', title: 'string', subtitle: 'string' },
   events: [],
   editor: {
+    examples: [{ title: 'Sign in to Tianshu' }],
     category: 'layout',
     label: 'TianshuAuthSplit',
     description: 'Split sign-in layout with ambient left art column and centered 380px form column.'

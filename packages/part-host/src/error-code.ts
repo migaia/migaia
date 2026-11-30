@@ -201,7 +201,9 @@ export const HostErrorCode = {
   /** A project effect dispatches multiple behaviours on a string action field. */
   EFFECT_ACTION_SWITCH: 'EFFECT_ACTION_SWITCH',
   /** A project effect or derive exceeds the 150 code-line granularity ceiling. */
-  UNIT_TOO_LARGE: 'UNIT_TOO_LARGE'
+  UNIT_TOO_LARGE: 'UNIT_TOO_LARGE',
+  /** A library or plugin part does not declare a non-empty `examples` / `editor.examples` array. */
+  PART_EXAMPLE_MISSING: 'PART_EXAMPLE_MISSING'
 } as const
 
 /** Union of all host toolchain error code strings. */

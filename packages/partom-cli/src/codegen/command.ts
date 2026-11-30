@@ -3,6 +3,9 @@
  * `extract`, `mcp`, `skill`, `init`, `preset`, and `types`.
  */
 import { spawnSync } from 'node:child_process'
+import { transportFromArgs } from '../sync/command.ts'
+import { LocalLinkSyncController } from '../sync/dev-link.ts'
+import { loadWorkspaceConfig } from '../sync/workspace-config.ts'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import {
@@ -271,12 +274,79 @@ export async function skillGenCommand(args: IArgs): Promise<number> {
   return ExitCode.ok
 }
 
-/** Runs `partom dev [--project <dir>] [--out .generated]` (dev codegen with node markers). */
+/**
+ * Runs `partom dev [--project <dir>] [--out .generated] [--watch] [--sync|--no-sync]`: runs dev
+ * codegen and, when `--watch` is enabled in a linked folder, registers the local dev server with
+ * `part-catalog`, sends heartbeats, and pushes debounced local edits with non-destructive conflict
+ * detection.
+ */
 export async function devCommand(args: IArgs): Promise<number> {
   /** Dev flags ensuring `--prod` is not enabled. */
   const devFlags = new Map(args.flags)
   devFlags.delete('--prod')
-  return codegenCommand({ ...args, flags: devFlags })
+  const code = await codegenCommand({ ...args, flags: devFlags })
+  if (code !== ExitCode.ok || !args.flags.has('--watch')) return code
+
+  /** Target project directory. */
+  const cwd = resolveTargetRoot(args)
+  /** Whether auto-sync push watching is enabled (default `true` when linked unless `--no-sync`). */
+  const syncEnabled = !args.flags.has('--no-sync')
+  /** Optional catalog project coordinates resolved from `.partom/config` or `part.project.json`. */
+  let serviceUrl = flag(args, '--service') ?? process.env.PARTOM_SERVICE
+  let ref:
+    | { readonly tenant: string; readonly workspace: string; readonly project: string }
+    | undefined
+  try {
+    const loaded = await loadWorkspaceConfig(cwd)
+    serviceUrl = serviceUrl ?? loaded.config.org.catalogUrl
+    const firstProj = Object.values(loaded.config.link.projects)[0]
+    if (firstProj !== undefined) {
+      ref = {
+        tenant: loaded.config.org.id,
+        workspace: loaded.config.workspace.id,
+        project: firstProj.projectId
+      }
+    }
+  } catch {
+    const manifestPath = join(cwd, 'part.project.json')
+    if (existsSync(manifestPath)) {
+      try {
+        const m = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+          readonly org?: string
+          readonly workspace?: string
+          readonly project?: string
+        }
+        if (m.org && m.workspace && m.project) {
+          ref = { tenant: m.org, workspace: m.workspace, project: m.project }
+        }
+      } catch {
+        /* Ignore unreadable manifest. */
+      }
+    }
+  }
+  const port = flag(args, '--port') ?? '5179'
+  const controller = new LocalLinkSyncController({
+    cwd,
+    transport: transportFromArgs(args),
+    ...(serviceUrl !== undefined ? { serviceUrl } : {}),
+    ...(ref !== undefined ? { ref } : {}),
+    token: process.env.PARTOM_TOKEN,
+    origin: `http://127.0.0.1:${port}`,
+    onConflictStop: (report) => {
+      console.error(JSON.stringify(report))
+    }
+  })
+  await controller.startHeartbeat()
+  if (syncEnabled && ref !== undefined) controller.startPushWatch()
+  await new Promise<void>((resolveStop) => {
+    process.once('SIGINT', () => {
+      void controller.stop().finally(resolveStop)
+    })
+    process.once('SIGTERM', () => {
+      void controller.stop().finally(resolveStop)
+    })
+  })
+  return ExitCode.ok
 }
 
 /** Runs `partom build [--project <dir>] [--out .generated]` (prod codegen without dev markers). */

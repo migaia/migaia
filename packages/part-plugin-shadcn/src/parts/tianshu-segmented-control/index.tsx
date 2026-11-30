@@ -18,6 +18,7 @@ export default definePart({
   props: { items: 'array', value: 'string', ariaLabel: 'string' },
   events: ['change'],
   editor: {
+    examples: [{ value: 'select', items: [{ id: 'select', label: 'Select' }] }],
     category: 'layout',
     label: 'TianshuSegmentedControl',
     description: 'Unified 6px-radius segmented toggle control.'

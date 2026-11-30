@@ -18,6 +18,7 @@ export default definePart({
   props: { items: 'array', value: 'string', ariaLabel: 'string' },
   events: ['change'],
   editor: {
+    examples: [{ items: [] }],
     category: 'layout',
     label: 'TianshuPresetCards',
     description: 'Three-column selectable preset card radiogroup.'

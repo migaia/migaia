@@ -32,6 +32,7 @@ export default definePart({
   },
   events: ['close', 'themeChange', 'localeChange', 'profileClick', 'signOut'],
   editor: {
+    examples: [{ name: 'Alex', email: 'alex@example.com' }],
     category: 'layout',
     label: 'TianshuAvatarMenu',
     description:

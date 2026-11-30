@@ -4,6 +4,11 @@
  * initialization, and `partom-cli` scaffolding.
  */
 import { createHostError, HostErrorCode } from './error-code.ts'
+import {
+  DEFAULT_PLATFORM_INTEGRATIONS,
+  deriveRegistryPackageJson,
+  type IIntegrationEntry
+} from './integrations-registry.ts'
 
 /** Allowed project packaging shapes for Preset derivation. */
 export const ProjectPackageKind = {
@@ -62,6 +67,7 @@ export type IDeriveProjectPackageInput = {
   readonly projectKind: ProjectPackageKind
   readonly presetId: string
   readonly plugins?: readonly string[]
+  readonly registry?: readonly IIntegrationEntry[]
   readonly themeStrategy?: IThemeStrategy
   readonly private?: boolean
   readonly sideEffects?: boolean | readonly string[]
@@ -168,56 +174,53 @@ function mergeOverrideTier(
 }
 
 /**
- * Dynamically derives a complete `package.json` manifest from Preset plugins, theme strategy,
- * Org/Workspace locked risk `overrides`, generated standard scripts, and project customizations.
+ * Dynamically derives a complete `package.json` manifest from Preset plugins via the platform
+ * integration registry (`derivePresetPackageJson`), Org/Workspace locked risk `overrides`,
+ * generated standard scripts, and project customizations. Zero third-party versions are hardcoded
+ * here.
  */
 export function deriveProjectPackageManifest(
   input: IDeriveProjectPackageInput
 ): IDerivedPackageManifest {
-  /** Base runtime dependencies derived from Preset plugins and theme strategy. */
-  const dependencies: Record<string, string> = {
-    '@migaia/part-host': 'workspace:^',
-    '@migaia/part-runtime': 'workspace:^',
-    '@migaia/part-plugin-react': 'workspace:^',
-    '@migaia/part-plugin-dom': 'workspace:^',
-    '@migaia/part-plugin-router': 'workspace:^'
+  /** Normalized plugin ids (`@migaia/part-plugin-shadcn` -> `shadcn`, or bare plugin name). */
+  const normalizedPlugins: string[] = []
+  for (const rawPlugin of input.plugins ?? []) {
+    const trimmed = rawPlugin.trim()
+    if (trimmed.length === 0) continue
+    const prefix = '@migaia/part-plugin-'
+    normalizedPlugins.push(trimmed.startsWith(prefix) ? trimmed.slice(prefix.length) : trimmed)
   }
-  for (const pluginPkg of input.plugins ?? []) {
-    if (pluginPkg.trim().length > 0) dependencies[pluginPkg] = 'workspace:^'
-  }
-  if (
-    input.themeStrategy !== undefined &&
-    (input.themeStrategy.mode === 'style-hooks' || input.themeStrategy.mode === 'hybrid') &&
-    input.themeStrategy.styleHooksPackage !== undefined &&
-    input.themeStrategy.styleHooksPackage.trim().length > 0
-  ) {
-    dependencies[input.themeStrategy.styleHooksPackage] = '^1.0.0'
-  }
-  if (input.projectKind === 'app') {
-    dependencies.react = '^19.0.0'
-    dependencies['react-dom'] = '^19.0.0'
+  /** Registry-derived base `package.json` with exact pinned third-party versions. */
+  const registryDerived = deriveRegistryPackageJson(
+    input.packageName,
+    normalizedPlugins,
+    input.registry ?? DEFAULT_PLATFORM_INTEGRATIONS
+  )
+  /** Base runtime dependencies from the platform integration registry. */
+  const dependencies: Record<string, string> = { ...registryDerived.dependencies }
+  /** Peer dependencies emitted for reusable library packages (moved from registry react deps). */
+  let peerDependencies: Record<string, string> | undefined
+  if (input.projectKind === 'library') {
+    const peers: Record<string, string> = {}
+    if (dependencies.react !== undefined) {
+      peers.react = dependencies.react
+      delete dependencies.react
+    }
+    if (dependencies['react-dom'] !== undefined) {
+      peers['react-dom'] = dependencies['react-dom']
+      delete dependencies['react-dom']
+    }
+    if (Object.keys(peers).length > 0) peerDependencies = peers
   }
   for (const [k, v] of Object.entries(input.extraDependencies ?? {})) {
     dependencies[k] = v
   }
 
-  /** Standard devDependencies required by Tianshu toolchain gates. */
-  const devDependencies: Record<string, string> = {
-    typescript: '^5.8.0',
-    vitest: '^4.1.0',
-    oxlint: '^1.0.0',
-    oxfmt: '^0.10.0'
-  }
-  if (input.themeStrategy?.tailwind === true) {
-    devDependencies.tailwindcss = '^4.0.0'
-  }
+  /** Registry-derived devDependencies plus optional caller overrides. */
+  const devDependencies: Record<string, string> = { ...registryDerived.devDependencies }
   for (const [k, v] of Object.entries(input.extraDevDependencies ?? {})) {
     devDependencies[k] = v
   }
-
-  /** Peer dependencies emitted for reusable library packages. */
-  const peerDependencies: Record<string, string> | undefined =
-    input.projectKind === 'library' ? { react: '^19.0.0', 'react-dom': '^19.0.0' } : undefined
 
   /** Standard Preset-generated scripts plus tracked custom script overrides. */
   const scripts: Record<string, string> = {

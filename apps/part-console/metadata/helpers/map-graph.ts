@@ -1,4 +1,4 @@
-/** Pure 3D metadata graph normalizer for `project-map-view`. */
+/** Pure 3D/2D metadata graph normalizer and unused-library-part filter for `project-map-view`. */
 import { defineHelper } from '@migaia/part-host'
 import type { IGraph3dData, IGraph3dEdge, IGraph3dNode } from '@migaia/part-plugin-graphics'
 
@@ -43,6 +43,25 @@ export function parseProjectGraph(raw: unknown): IGraph3dData {
     edges.push({ from, to, kind: typeof rec.kind === 'string' ? rec.kind : 'uses' })
   }
   return { nodes, edges }
+}
+
+/** Filters unused library parts (0-degree `part` nodes) when `showUnused` is false. */
+export function filterUnusedParts(graph: IGraph3dData, showUnused: boolean) {
+  const connected = new Set<string>()
+  for (const e of graph.edges) {
+    connected.add(e.from)
+    connected.add(e.to)
+  }
+  let unusedCount = 0
+  const nodes: IGraph3dNode[] = []
+  for (const n of graph.nodes) {
+    const isUnusedLibPart = n.kind === 'part' && !connected.has(n.id)
+    if (isUnusedLibPart) unusedCount += 1
+    if (showUnused || !isUnusedLibPart) nodes.push(n)
+  }
+  const kept = new Set(nodes.map((n) => n.id))
+  const edges = graph.edges.filter((e) => kept.has(e.from) && kept.has(e.to))
+  return { graph: { nodes, edges }, unusedCount }
 }
 
 export default defineHelper({})

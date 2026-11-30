@@ -25,6 +25,7 @@ export default definePart({
   },
   events: ['apply', 'undo'],
   editor: {
+    examples: [{ fromVersion: '1.0.0', toVersion: '1.1.0' }],
     category: 'data',
     label: 'TianshuUpgradeDiff',
     description: 'Audited upgrade-offer diff panel with Apply and Undo actions.'

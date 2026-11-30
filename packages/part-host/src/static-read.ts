@@ -5,6 +5,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { parseSync } from 'oxc-parser'
+import { DEFINE_CALL_TO_KIND, type IExtractedDefineMetadata } from './define-extract.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { buildLineStarts, offsetToLineCol, type ILineCol } from './loc.ts'
 import { hostErrorText } from './text.ts'
@@ -111,16 +112,14 @@ export function isRuntimeImportDeclaration(statement: any): boolean {
 
 /**
  * Reads one module's define call, plain default literal, named exports, literal consts, and runtime
- * imports.
+ * imports directly from UTF-8 source text using `oxc-parser` (zero `eval`).
  */
-export function readModule(file: string): IModuleFacts {
-  /** UTF-8 source text of the module. */
-  const source = readFileSync(file, 'utf8')
-  const { program, errors } = parseSync(file, source)
+export function readModuleSource(filename: string, source: string): IModuleFacts {
+  const { program, errors } = parseSync(filename, source)
   if (errors.length > 0) {
     throw createHostError(
       HostErrorCode.PARSE_FAILED,
-      hostErrorText.parseFailed(file, errors[0].message)
+      hostErrorText.parseFailed(filename, errors[0].message)
     )
   }
   /** Precomputed 0-based line start offsets for O(log lines) AST location lookups. */
@@ -162,7 +161,7 @@ export function readModule(file: string): IModuleFacts {
         ) {
           throw createHostError(
             HostErrorCode.CONFIG_NOT_LITERAL,
-            hostErrorText.configNotLiteral(file)
+            hostErrorText.configNotLiteral(filename)
           )
         }
         define = { callee: decl.callee.name, config: config as Record<string, unknown> }
@@ -230,5 +229,53 @@ export function readModule(file: string): IModuleFacts {
     exportLocs,
     literals,
     runtimeImports
+  }
+}
+
+/** Reads one module file from disk using `readModuleSource` (`oxc-parser`, zero `eval`). */
+export function readModule(file: string): IModuleFacts {
+  return readModuleSource(file, readFileSync(file, 'utf8'))
+}
+
+/**
+ * Extracts structured metadata and exported symbols from a `defineXXX(...)` TypeScript/TSX source
+ * string using `oxc-parser` (`readModuleSource`), replacing hand-written object-literal scanning.
+ */
+export function extractDefineMetadataWithOxc(
+  code: string,
+  filename = 'unit.tsx'
+): IExtractedDefineMetadata {
+  let facts: IModuleFacts
+  try {
+    facts = readModuleSource(filename, code)
+  } catch (err) {
+    return {
+      valid: false,
+      error: err instanceof Error ? err.message : String(err)
+    }
+  }
+  if (facts.define === undefined) {
+    return {
+      valid: false,
+      error:
+        'Code must include `export default defineXXX({ ... })` (e.g. defineEffect, defineStore, defineTheme)'
+    }
+  }
+  /** Canonical define helper name (e.g. `defineEffect`). */
+  const defineCall = facts.define.callee
+  /** Mapped governed asset kind. */
+  const kind = DEFINE_CALL_TO_KIND[defineCall]
+  if (kind === undefined) {
+    return {
+      valid: false,
+      error: `Unsupported define helper "${defineCall}". Expected one of: ${Object.keys(DEFINE_CALL_TO_KIND).join(', ')}`
+    }
+  }
+  return {
+    valid: true,
+    defineCall,
+    kind,
+    exports: [...facts.exports],
+    metadata: { kind, ...facts.define.config }
   }
 }

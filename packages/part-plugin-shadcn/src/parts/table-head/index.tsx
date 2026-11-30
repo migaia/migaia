@@ -27,6 +27,7 @@ export default definePart({
   },
   events: [],
   editor: {
+    examples: [{ text: 'Order ID' }],
     category: 'display',
     label: 'Column heading',
     description:

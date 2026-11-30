@@ -23,6 +23,7 @@ export default definePart({
   },
   events: ['press'],
   editor: {
+    examples: [{ placeholder: 'Jump to project or material…' }],
     category: 'navigation',
     label: 'TianshuSearchTrigger',
     description: 'Search input trigger with inline keyboard shortcut badge.'

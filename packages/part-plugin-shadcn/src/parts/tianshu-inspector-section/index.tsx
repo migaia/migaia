@@ -19,6 +19,7 @@ export default definePart({
   props: { title: 'string', rows: 'array', emptyLabel: 'string' },
   events: [],
   editor: {
+    examples: [{ title: 'Content' }],
     category: 'layout',
     label: 'TianshuInspectorSection',
     description: 'Inspector section with 12px muted heading and key-value property grid.'

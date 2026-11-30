@@ -1,7 +1,4 @@
-/**
- * Reactive derivation for the three-tier (`org -> workspace -> project`) 19-kind metadata asset
- * governance view, reusing `@migaia/part-host`'s canonical `resolveScopedAssets` engine.
- */
+/** Reactive derivation for the scoped Material Center, structured per-kind editors, and Ship diff. */
 import {
   ASSET_DOMAINS,
   defineDerive,
@@ -14,26 +11,10 @@ import {
 import type { ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
 import { govKindLabel, govScopeLabel } from '../helpers/gov-labels.ts'
 import { collectGovernanceRecords } from '../helpers/gov-records.ts'
+import { buildGovStructuredModel } from '../helpers/gov-structured.ts'
 import { tConsole } from '../messages/console.ts'
 
-/** Validates an untrusted string into a canonical `AssetScope`. */
-function toAssetScope(raw: unknown): AssetScope {
-  return raw === 'org' || raw === 'workspace' || raw === 'project' ? raw : 'workspace'
-}
-
-/** Validates an untrusted string into a canonical `AssetDomain`. */
-function toAssetDomain(raw: unknown): AssetDomain {
-  if (
-    raw === 'theme-preset' ||
-    raw === 'state-logic' ||
-    raw === 'ui-layout' ||
-    raw === 'contract-i18n'
-  )
-    return raw
-  return 'theme-preset'
-}
-
-/** Computes scope options, 4-domain tabs, active kind filters, and resolved asset rows. */
+/** Computes scoped Material Center rows, structured per-kind editor tables, and Ship diff/upgrade. */
 export function computeGovernanceView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
@@ -43,14 +24,23 @@ export function computeGovernanceView(stores: {
   const u = stores.ui
   const c = stores.catalog
   const locale = s.locale === 'en' ? 'en' : 'zh'
-  const targetScope = toAssetScope(u.assetScope)
-  const activeDomain = toAssetDomain(u.assetDomain)
+  const targetScope: AssetScope =
+    String(s.activeProject ?? '') !== ''
+      ? 'project'
+      : String(s.activeWorkspace ?? '') !== ''
+        ? 'workspace'
+        : 'org'
+  const rawDom = u.assetDomain
+  const activeDomain: AssetDomain =
+    rawDom === 'state-logic' || rawDom === 'ui-layout' || rawDom === 'contract-i18n'
+      ? rawDom
+      : 'theme-preset'
   const kindFilter = String(u.assetKindFilter ?? 'all')
   const query = String(u.assetSearch ?? '')
     .trim()
     .toLowerCase()
 
-  const { orgRecords, workspaceRecords, projectRecords } = collectGovernanceRecords(c, locale)
+  const { orgRecords, workspaceRecords, projectRecords } = collectGovernanceRecords(c)
   const allResolved = resolveScopedAssets({
     targetScope,
     org: orgRecords,
@@ -59,8 +49,10 @@ export function computeGovernanceView(stores: {
   })
   const domainKinds = listAssetKindsByDomain(activeDomain)
   const visibleAssets = allResolved
-    .filter((entry) => entry.domain === activeDomain)
-    .filter((entry) => kindFilter === 'all' || entry.kind === kindFilter)
+    .filter(
+      (entry) =>
+        entry.domain === activeDomain && (kindFilter === 'all' || entry.kind === kindFilter)
+    )
     .filter(
       (entry) =>
         query === '' ||
@@ -69,9 +61,11 @@ export function computeGovernanceView(stores: {
         entry.kind.toLowerCase().includes(query)
     )
     .map((entry) => {
+      const inherited = entry.definedAt !== targetScope
       const scopeText = govScopeLabel(locale, entry.definedAt)
-      const provenance =
-        entry.overriddenFrom !== undefined
+      const provenance = inherited
+        ? `${tConsole(locale, 'gov.inheritedFrom')} · ${scopeText}`
+        : entry.overriddenFrom !== undefined
           ? `${scopeText} · ${tConsole(locale, 'gov.overridesLabel')} ${govScopeLabel(locale, entry.overriddenFrom)}`
           : scopeText
       const lockInfo =
@@ -88,67 +82,64 @@ export function computeGovernanceView(stores: {
         provenance,
         versionText: lockInfo,
         definedAt: entry.definedAt,
+        inherited,
+        canEditOwn: !inherited,
+        actionLabel: inherited
+          ? tConsole(locale, 'gov.overrideBtn')
+          : tConsole(locale, 'gov.editBtn'),
         summary: `${entry.name} · ${kindLabel} · ${provenance} · ${lockInfo}`
       }
     })
 
-  const scopeOptions: readonly ITianshuSegmentOption[] = [
-    { id: 'org', label: tConsole(locale, 'gov.scopeOrg') },
-    { id: 'workspace', label: tConsole(locale, 'gov.scopeWorkspace') },
-    { id: 'project', label: tConsole(locale, 'gov.scopeProject') }
-  ]
   const domainLabels: Readonly<Record<AssetDomain, string>> = {
     'theme-preset': tConsole(locale, 'gov.domainThemePreset'),
     'state-logic': tConsole(locale, 'gov.domainStateLogic'),
     'ui-layout': tConsole(locale, 'gov.domainUiLayout'),
     'contract-i18n': tConsole(locale, 'gov.domainContractI18n')
   }
-  const domainOptions: readonly ITianshuSegmentOption[] = ASSET_DOMAINS.map((d) => ({
-    id: d,
-    label: domainLabels[d]
-  }))
-  const kindOptions: readonly ITianshuSegmentOption[] = [
-    { id: 'all', label: tConsole(locale, 'common.all') },
-    ...domainKinds.map((k) => ({ id: k, label: govKindLabel(locale, k) }))
+  const detailTab = u.govDetailTab === 'source' ? 'source' : 'structured'
+  const detailTabOptions: readonly ITianshuSegmentOption[] = [
+    { id: 'structured', label: tConsole(locale, 'gov.tabStructured') },
+    { id: 'source', label: tConsole(locale, 'gov.tabSource') }
   ]
-  const bumpOptions: readonly ITianshuSegmentOption[] = [
-    { id: 'patch', label: tConsole(locale, 'gov.bumpPatch') },
-    { id: 'minor', label: tConsole(locale, 'gov.bumpMinor') },
-    { id: 'major', label: tConsole(locale, 'gov.bumpMajor') }
-  ]
-  const channelOptions: readonly ITianshuSegmentOption[] = [
-    { id: 'dev', label: 'dev' },
-    { id: 'staging', label: 'staging' },
-    { id: 'prod', label: 'prod' }
-  ]
-
+  const structured = buildGovStructuredModel(
+    String(u.govDraftKind ?? 'theme'),
+    String(u.govActiveAssetName ?? u.govDraftName ?? ''),
+    String(u.govActiveAssetMeta ?? u.govDraftVersion ?? '0.1.0'),
+    String(u.govShipBump ?? 'patch'),
+    String(u.govShipChannel ?? 'staging'),
+    String(u.govShipChangelog ?? ''),
+    locale
+  )
   const draftCode = String(u.govDraftSpec ?? '')
-  const draftExtracted = draftCode.trim() !== '' ? extractDefineMetadata(draftCode) : undefined
-  const draftExtractedPreview =
-    draftExtracted === undefined
-      ? ''
-      : draftExtracted.valid
-        ? JSON.stringify(
-            {
-              defineCall: draftExtracted.defineCall,
-              kind: draftExtracted.kind,
-              exports: draftExtracted.exports,
-              metadata: draftExtracted.metadata
-            },
-            null,
-            2
-          )
-        : draftExtracted.error
+  const draft = draftCode.trim() !== '' ? extractDefineMetadata(draftCode) : undefined
 
   return {
+    ...structured,
     targetScope,
+    scopeBadgeLabel: govScopeLabel(locale, targetScope),
     activeDomain,
-    scopeOptions,
-    domainOptions,
-    kindOptions,
-    bumpOptions,
-    channelOptions,
-    draftExtractedPreview,
+    detailTab,
+    detailTabOptions,
+    isStructuredTab: detailTab === 'structured',
+    isSourceTab: detailTab === 'source',
+    domainOptions: ASSET_DOMAINS.map((d) => ({ id: d, label: domainLabels[d] })),
+    kindOptions: [
+      { id: 'all', label: tConsole(locale, 'common.all') },
+      ...domainKinds.map((k) => ({ id: k, label: govKindLabel(locale, k) }))
+    ],
+    bumpOptions: [
+      { id: 'patch', label: tConsole(locale, 'gov.bumpPatch') },
+      { id: 'minor', label: tConsole(locale, 'gov.bumpMinor') },
+      { id: 'major', label: tConsole(locale, 'gov.bumpMajor') }
+    ],
+    channelOptions: [
+      { id: 'dev', label: 'dev' },
+      { id: 'staging', label: 'staging' },
+      { id: 'prod', label: 'prod' }
+    ],
+    draftExtractedPreview:
+      draft === undefined ? '' : draft.valid ? JSON.stringify(draft, null, 2) : draft.error,
     resolvedAssets: visibleAssets,
     hasResolvedAssets: visibleAssets.length > 0,
     isEmptyResolvedAssets: visibleAssets.length === 0

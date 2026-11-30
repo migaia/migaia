@@ -1,41 +1,86 @@
 /**
- * Grouped palette container (`studio:palette-group`): renders one origin tier (`Project`,
- * `Libraries (<source>)`, or `Plugins (<source>)`) with draggable `StudioPaletteItem` chips.
+ * Grouped palette container (`studio:palette-group`): renders categorized palette tiers with
+ * optional search (`⌘P`), Recent & Favourites filters, and hover preview cards.
  */
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { Button } from '@migaia/part-plugin-shadcn/ui/button'
+import { Input } from '@migaia/part-plugin-shadcn/ui/input'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
+import type { IPaletteItem } from '../../studio-helpers/types.ts'
 import type { IPaletteGroup } from '../../studio-helpers/types-ext.ts'
 import { StudioPaletteItem } from '../palette-item/index.tsx'
+
+/** LocalStorage key for user-pinned favourite part ids. */
+const FAVS_KEY = 'tianshu:palette-favourites'
+/** LocalStorage key for recently dragged part ids. */
+const RECENT_KEY = 'tianshu:palette-recent'
+
+/** Reads a persisted string array from `localStorage`, returning `[]` on SSR/error. */
+function readStoredIds(key: string): string[] {
+  try {
+    if (typeof localStorage === 'undefined') return []
+    const raw = localStorage.getItem(key)
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as unknown
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+/** Persists a string array to `localStorage` best-effort. */
+function writeStoredIds(key: string, ids: readonly string[]): void {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(key, JSON.stringify(ids))
+  } catch {
+    // Ignore storage quota errors.
+  }
+}
 
 /** Props accepted by `StudioPaletteGroup`. */
 type IPaletteGroupProps = {
   readonly groups?: readonly IPaletteGroup[]
   readonly emptyLabel?: string
   readonly testId?: string
+  readonly searchable?: boolean
+  readonly searchPlaceholder?: string
   readonly onDragStart?: (id: string) => void
   readonly onDragEnd?: () => void
 } & IRootProps
 
-/** Renders one source-grouped palette subsection without nested callbacks. */
+/** Renders one categorized palette subsection without nested callbacks. */
 function renderSourceGroup(
   group: IPaletteGroup,
-  onDragStart?: (id: string) => void,
+  items: readonly IPaletteItem[],
+  favSet: ReadonlySet<string>,
+  onToggleFavourite: (id: string) => void,
+  onDragStart: (id: string) => void,
   onDragEnd?: () => void
 ): ReactNode {
+  if (items.length === 0) return null
   return (
     <div key={group.key} data-palette-source={group.source} className="flex flex-col gap-1">
       <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
         <span className="truncate">{group.title}</span>
-        <span className="font-mono text-[9px]">{group.items.length}</span>
+        <span className="font-mono text-[9px]">{items.length}</span>
       </div>
       <div className="flex flex-col gap-1">
-        {group.items.map((item) => (
+        {items.map((item) => (
           <StudioPaletteItem
             key={item.id}
             id={item.id}
             isCell={item.isCell}
             badge={item.badge}
             materialUrl={item.materialUrl}
+            label={item.label}
+            category={item.category}
+            description={item.description}
+            propNames={item.propNames}
+            isContainer={item.isContainer}
+            example={item.example}
+            isFavourite={favSet.has(item.id)}
+            onToggleFavourite={onToggleFavourite}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
           />
@@ -46,23 +91,62 @@ function renderSourceGroup(
 }
 
 export default definePart({
+  examples: [{ title: 'palette-group' }],
   library: 'studio',
   component: 'StudioPaletteGroup',
   props: {
     groups: 'array',
     emptyLabel: 'string',
-    testId: 'string'
+    testId: 'string',
+    searchable: 'boolean',
+    searchPlaceholder: 'string'
   },
   events: ['dragStart', 'dragEnd'],
   eventPayloads: { dragStart: 'studio-action', dragEnd: 'studio-action' }
 })
 
-/** Renders one categorized tier of palette source groups (`Project`, `Libraries`, or `Plugins`). */
+/** Renders one categorized tier of palette groups with optional search, recent & favourites. */
 export function StudioPaletteGroup(props: IPaletteGroupProps) {
-  /** Source groups belonging to this palette origin tier. */
+  const [query, setQuery] = useState('')
+  const [filterMode, setFilterMode] = useState<'all' | 'recent' | 'favs'>('all')
+  const [favs, setFavs] = useState<string[]>(() => readStoredIds(FAVS_KEY))
+  const [recent, setRecent] = useState<string[]>(() => readStoredIds(RECENT_KEY))
+
   const groups = props.groups ?? []
-  /** Optional `data-testid` attribute identifying the tier container. */
   const testAttr = props.testId ? { 'data-testid': props.testId } : undefined
+  const favSet = new Set(favs)
+  const recentSet = new Set(recent)
+  const needle = query.trim().toLowerCase()
+
+  const handleToggleFav = (id: string) => {
+    const next = favSet.has(id) ? favs.filter((f) => f !== id) : [id, ...favs].slice(0, 24)
+    setFavs(next)
+    writeStoredIds(FAVS_KEY, next)
+  }
+
+  const handleDragStart = (id: string) => {
+    const next = [id, ...recent.filter((r) => r !== id)].slice(0, 12)
+    setRecent(next)
+    writeStoredIds(RECENT_KEY, next)
+    props.onDragStart?.(id)
+  }
+
+  const filteredGroups = groups.map((group) => ({
+    group,
+    items: group.items.filter((item) => {
+      if (filterMode === 'favs' && !favSet.has(item.id)) return false
+      if (filterMode === 'recent' && !recentSet.has(item.id)) return false
+      if (needle === '') return true
+      return (
+        item.id.toLowerCase().includes(needle) ||
+        (item.label ?? '').toLowerCase().includes(needle) ||
+        (item.category ?? '').toLowerCase().includes(needle) ||
+        (item.description ?? '').toLowerCase().includes(needle)
+      )
+    })
+  }))
+
+  const hasVisible = filteredGroups.some((entry) => entry.items.length > 0)
 
   return (
     <div
@@ -71,12 +155,61 @@ export function StudioPaletteGroup(props: IPaletteGroupProps) {
       style={props.style}
       className="flex flex-col gap-2"
     >
-      {groups.length === 0 ? (
+      {props.searchable ? (
+        <div className="flex flex-col gap-1.5">
+          <Input
+            data-testid="palette-search-input"
+            aria-label={props.searchPlaceholder ?? 'Search parts'}
+            placeholder={props.searchPlaceholder ?? 'Search parts… (⌘P)'}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="h-7 text-xs"
+          />
+          <div className="flex items-center gap-1">
+            <StudioTip name="All parts" description="Show every part in this tier">
+              <Button
+                type="button"
+                size="sm"
+                variant={filterMode === 'all' ? 'secondary' : 'ghost'}
+                className="h-6 px-2 text-[10px]"
+                onClick={() => setFilterMode('all')}
+              >
+                All
+              </Button>
+            </StudioTip>
+            <StudioTip name="Recent" description="Show recently dragged parts">
+              <Button
+                type="button"
+                size="sm"
+                variant={filterMode === 'recent' ? 'secondary' : 'ghost'}
+                className="h-6 px-2 text-[10px]"
+                onClick={() => setFilterMode('recent')}
+              >
+                Recent ({recent.length})
+              </Button>
+            </StudioTip>
+            <StudioTip name="Favourites" description="Show starred favourite parts">
+              <Button
+                type="button"
+                size="sm"
+                variant={filterMode === 'favs' ? 'secondary' : 'ghost'}
+                className="h-6 px-2 text-[10px]"
+                onClick={() => setFilterMode('favs')}
+              >
+                ★ ({favs.length})
+              </Button>
+            </StudioTip>
+          </div>
+        </div>
+      ) : null}
+      {!hasVisible ? (
         <div className="rounded border border-dashed border-border px-2 py-1 text-[10px] text-muted-foreground">
           {props.emptyLabel ?? 'None'}
         </div>
       ) : (
-        groups.map((group) => renderSourceGroup(group, props.onDragStart, props.onDragEnd))
+        filteredGroups.map(({ group, items }) =>
+          renderSourceGroup(group, items, favSet, handleToggleFav, handleDragStart, props.onDragEnd)
+        )
       )}
     </div>
   )

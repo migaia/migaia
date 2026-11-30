@@ -55,6 +55,7 @@ function commitCellProps(
 }
 
 export default definePart({
+  examples: [{ title: 'column-cell-config' }],
   library: 'studio',
   component: 'StudioColumnCellConfig',
   props: {

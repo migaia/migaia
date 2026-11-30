@@ -54,6 +54,7 @@ function applyResetOnText(
 }
 
 export default definePart({
+  examples: [{ title: 'boundary-section' }],
   library: 'studio',
   component: 'StudioBoundarySection',
   props: {

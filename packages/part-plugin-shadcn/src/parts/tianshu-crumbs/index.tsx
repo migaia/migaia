@@ -22,6 +22,7 @@ export default definePart({
   },
   events: [],
   editor: {
+    examples: [{ items: [{ label: 'Acme' }, { label: 'Orders' }] }],
     category: 'navigation',
     label: 'TianshuCrumbs',
     description: 'Compact breadcrumb trail with active amber dot indicator.'

@@ -8,6 +8,7 @@ import { definePart, type IRootProps } from '@migaia/part-host'
 import type { ISourceItem } from '../../studio-helpers/types.ts'
 
 export default definePart({
+  examples: [{ title: 'source-row' }],
   library: 'studio',
   component: 'StudioSourceRow',
   props: {

@@ -51,43 +51,6 @@
             ]
           },
           {
-            "id": "assets-project-tabs-wrap",
-            "part": "shadcn:stack",
-            "data": {
-              "testid": "project-tabs"
-            },
-            "children": [
-              {
-                "id": "assets-project-tabs",
-                "part": "shadcn:tianshu-project-tabs",
-                "bind": {
-                  "items": {
-                    "derive": "project-view",
-                    "select": "tabs"
-                  },
-                  "activeId": {
-                    "derive": "project-view",
-                    "select": "activeTabId"
-                  }
-                },
-                "on": {
-                  "select": {
-                    "steps": [
-                      {
-                        "effect": "navigate-project-tab",
-                        "args": {
-                          "value": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
-          },
-          {
             "id": "assets-empty",
             "part": "shadcn:tianshu-empty-state",
             "props": {

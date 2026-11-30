@@ -67,6 +67,7 @@ export function WorkbenchReleasePipeline({
 }
 
 export default definePart({
+  examples: [{ title: 'release-pipeline' }],
   component: 'WorkbenchReleasePipeline',
   props: {
     channels: 'array'

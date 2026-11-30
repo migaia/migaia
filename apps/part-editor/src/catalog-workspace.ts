@@ -157,7 +157,7 @@ function previewShellHtml(title: string, rev: number): string {
   /** Theme sync script mirroring parent editor `data-theme` into the preview iframe. */
   const themeSync =
     '(function(){try{var p=window.parent&&window.parent.document&&window.parent.document.documentElement;var t=p&&p.dataset.theme;if(t){document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark")}}catch(e){}})()'
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css?rev=${rev}"><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/app.js?rev=${rev}"></script></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css?rev=${rev}"><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}[data-testid="partom-devtools-toggle"],[data-testid="partom-devtools-panel"]{display:none!important}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/app.js?rev=${rev}"></script></body></html>`
 }
 
 /**

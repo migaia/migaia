@@ -24,6 +24,7 @@ export default definePart({
   },
   events: ['searchClick'],
   editor: {
+    examples: [{ title: 'Overview' }],
     category: 'layout',
     label: 'TianshuHeaderBar',
     description:

@@ -18,6 +18,7 @@ export default definePart({
   props: { columns: 'number', rows: 'number', ariaLabel: 'string' },
   events: [],
   editor: {
+    examples: [{ rows: 4 }],
     category: 'layout',
     label: 'TianshuTableSkeleton',
     description: '52px-row table loading skeleton matching TianshuDataTable geometry.'

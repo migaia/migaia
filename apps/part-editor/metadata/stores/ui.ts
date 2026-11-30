@@ -25,6 +25,7 @@ export type IUiState = {
   readonly tab: IStudioTab
   readonly selectMode: boolean
   readonly showGrid: boolean
+  readonly deviceWidth: 'desktop' | 'tablet' | 'mobile'
   readonly queryKind: string
   readonly queryId: string
   readonly frameKey: number
@@ -49,6 +50,7 @@ export const initial: IUiState = {
   tab: 'inspect',
   selectMode: true,
   showGrid: true,
+  deviceWidth: 'desktop',
   queryKind: 'store',
   queryId: 'filters',
   frameKey: 0,

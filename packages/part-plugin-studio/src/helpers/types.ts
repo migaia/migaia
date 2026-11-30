@@ -383,7 +383,18 @@ export type IColumnRowItem = {
 }
 
 /** One palette item. */
-export type IPaletteItem = { readonly id: string; readonly isCell: boolean; readonly badge: string }
+export type IPaletteItem = {
+  readonly id: string
+  readonly isCell: boolean
+  readonly badge: string
+  readonly materialUrl?: string
+  readonly label?: string
+  readonly category?: string
+  readonly description?: string
+  readonly propNames?: readonly string[]
+  readonly isContainer?: boolean
+  readonly example?: Readonly<Record<string, unknown>>
+}
 
 /** Store card view model. */
 export type IStoreCardItem = {

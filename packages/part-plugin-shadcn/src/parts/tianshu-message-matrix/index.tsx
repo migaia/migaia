@@ -21,6 +21,7 @@ export default definePart({
   },
   events: ['change'],
   editor: {
+    examples: [{ locales: ['zh', 'en'], rows: [] }],
     category: 'data',
     label: 'TianshuMessageMatrix',
     description: 'Side-by-side editable zh/en message catalog matrix.'

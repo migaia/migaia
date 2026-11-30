@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buildDefineTemplate, extractDefineMetadata } from '../src/index.ts'
+import {
+  buildDefineTemplate,
+  extractDefineMetadata,
+  extractDefineMetadataWithOxc
+} from '../src/index.ts'
 
 describe('defineXXX code template and automatic metadata extraction', () => {
   it('generates canonical defineXXX TypeScript templates and round-trips metadata extraction', () => {
@@ -111,5 +115,30 @@ line 2, }\`,
     expect(extracted.valid).toBe(false)
     if (extracted.valid) throw new Error('Expected invalid extraction result')
     expect(extracted.error).toContain('define')
+  })
+
+  it('extracts metadata via oxc-parser including TS as-const expressions and JSX parts', () => {
+    const code = `import { definePart } from '@migaia/part-host'
+
+export function MetricTile(props: { readonly label: string }) {
+  return <div>{props.label}</div>
+}
+
+export default definePart({
+  component: 'MetricTile',
+  props: { label: 'string' },
+  events: ['press'] as const
+})
+`
+    const extracted = extractDefineMetadataWithOxc(code)
+    expect(extracted.valid).toBe(true)
+    if (!extracted.valid) throw new Error(extracted.error)
+    expect(extracted.kind).toBe('part')
+    expect(extracted.exports).toContain('MetricTile')
+    expect(extracted.metadata).toMatchObject({
+      kind: 'part',
+      component: 'MetricTile',
+      events: ['press']
+    })
   })
 })

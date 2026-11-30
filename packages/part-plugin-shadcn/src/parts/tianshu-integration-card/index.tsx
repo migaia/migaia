@@ -28,6 +28,7 @@ export default definePart({
   },
   events: ['toggle', 'configure'],
   editor: {
+    examples: [{ name: 'shadcn', version: '4.23', status: 'enabled' }],
     category: 'data',
     label: 'TianshuIntegrationCard',
     description: 'Platform/project integration registry card with enable/disable and status tag.'

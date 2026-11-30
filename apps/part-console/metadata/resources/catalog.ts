@@ -227,6 +227,25 @@ export async function fetchPresets(params?: {
   )
 }
 
+/**
+ * Fetches org-level governance inheritance summary (`governance.orgSummary`), returning `null` if
+ * unavailable.
+ */
+export async function fetchOrgSummary(params?: { readonly tenant?: string }): Promise<unknown> {
+  const tenant = params?.tenant || routeCoords().tenant || ''
+  if (tenant === '') return null
+  try {
+    const res = (await postCommand(
+      `/api/t/${encodeURIComponent(tenant)}/cmd/governance.orgSummary`,
+      {}
+    )) as { readonly ok?: boolean; readonly output?: unknown } | undefined
+    if (res?.ok === false) return null
+    return res?.output ?? res ?? null
+  } catch {
+    return null
+  }
+}
+
 /** Lists persisted three-tier governance assets (`governance.list`). */
 export async function fetchGovernanceAssets(params?: {
   readonly tenant?: string

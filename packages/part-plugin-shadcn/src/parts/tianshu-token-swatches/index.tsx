@@ -20,6 +20,7 @@ export default definePart({
   },
   events: [],
   editor: {
+    examples: [{ tokens: [] }],
     category: 'data',
     label: 'TianshuTokenSwatches',
     description: 'Live dark and light OKLCH design token table with colour swatches.'

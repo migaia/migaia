@@ -277,5 +277,9 @@ export const hostErrorText = {
   /** Reported when a project effect or derive exceeds the 150 code-line granularity ceiling. */
   unitTooLarge(kind: string, unitId: string, lines: number, limit: number): string {
     return `${kind} "${unitId}" has ${lines} code lines (max ${limit}); split into focused single-concern ${kind}s`
+  },
+  /** Reported when a library or plugin part omits a non-empty `examples` / `editor.examples` list. */
+  partExampleMissing(partId: string): string {
+    return `library part "${partId}" is missing non-empty examples (declare examples or editor.examples in definePart)`
   }
 } as const

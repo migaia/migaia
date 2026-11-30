@@ -57,6 +57,7 @@ class StudioShortcutBinding {
 }
 
 export default definePart({
+  examples: [{ title: 'shell' }],
   library: 'studio',
   component: 'StudioShell',
   container: true,
@@ -78,7 +79,7 @@ export function StudioShell(props: IStudioShellProps) {
   useEffect(() => new StudioShortcutBinding(handlersRef).detach, [])
 
   return (
-    <TooltipProvider delayDuration={250}>
+    <TooltipProvider delayDuration={300}>
       <div
         {...(props.attrs as object)}
         style={props.style}

@@ -39,6 +39,7 @@ type IUnitCreatorProps = {
 } & IRootProps
 
 export default definePart({
+  examples: [{ title: 'unit-creator' }],
   library: 'studio',
   component: 'StudioUnitCreator',
   props: { idPlaceholder: 'string', createLabel: 'string' },

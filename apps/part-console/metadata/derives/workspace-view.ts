@@ -1,11 +1,16 @@
-/** Reactive derivation for Workspace Home and the Create Project scaffold wizard. */
+/**
+ * Reactive derivation for Workspace Home (3-col project cards + activity) and 3-step Create Project
+ * wizard.
+ */
 import { defineDerive } from '@migaia/part-host'
-import type { ITianshuPresetCard } from '@migaia/part-plugin-shadcn'
+import type { ITianshuActivityItem, ITianshuPresetCard } from '@migaia/part-plugin-shadcn'
+import { formatAuditSentence } from '../helpers/audit-format.ts'
+import { formatRelativeTime } from '../helpers/format.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { buildProjectManifestPreview } from '../helpers/project-manifest.ts'
 import { tConsole } from '../messages/console.ts'
 
-/** Computes Workspace Home projects list and live Create Project scaffold preview. */
+/** Computes Workspace Home 3-column project cards, recent activity, and 3-step wizard state. */
 export function computeWorkspaceView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
@@ -65,11 +70,10 @@ export function computeWorkspaceView(stores: {
       description: tConsole(locale, 'preset.cardBlankDesc')
     }
   ]
-  const rawPresets = Array.isArray(c.presets)
-    ? (c.presets as readonly Record<string, unknown>[])
-    : []
   const seenPreset = new Set(presetCards.map((p) => p.id))
-  for (const item of rawPresets) {
+  for (const item of Array.isArray(c.presets)
+    ? (c.presets as readonly Record<string, unknown>[])
+    : []) {
     const id = typeof item.id === 'string' ? item.id.trim() : ''
     if (id === '' || seenPreset.has(id)) continue
     seenPreset.add(id)
@@ -93,6 +97,21 @@ export function computeWorkspaceView(stores: {
     f
   )
   const isEmptyProjects = wsProjects.length === 0
+  const createProjStep = u.createProjStep === 2 || u.createProjStep === 3 ? u.createProjStep : 1
+
+  const recentActivity: readonly ITianshuActivityItem[] = (
+    Array.isArray(c.audit) ? (c.audit as readonly Record<string, unknown>[]) : []
+  )
+    .slice(0, 5)
+    .map((rec, i) => ({
+      id: typeof rec.id === 'string' ? rec.id : `ws-act-${i}`,
+      title: formatAuditSentence(rec as never, locale),
+      when: formatRelativeTime(
+        (rec.createdAt ?? rec.at ?? rec.timestamp) as string | number | undefined,
+        locale
+      ).relative,
+      tone: i === 0 ? 'accent' : undefined
+    }))
 
   return {
     canWrite,
@@ -104,6 +123,11 @@ export function computeWorkspaceView(stores: {
     selectedPreset,
     derivedManifestPreview,
     previewProjSlug,
+    recentActivity,
+    createProjStep,
+    isStep1: createProjStep === 1,
+    isStep2: createProjStep === 2,
+    isStep3: createProjStep === 3,
     projectKindOptions: [
       { id: 'app', label: tConsole(locale, 'project.kindApp') },
       { id: 'library', label: tConsole(locale, 'project.kindLibrary') }

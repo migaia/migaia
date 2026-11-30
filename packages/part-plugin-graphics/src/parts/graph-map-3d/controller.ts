@@ -13,7 +13,9 @@ import {
 } from '../../material-runtime.ts'
 import {
   compute3dShellLayout,
+  compute3dShellLayoutAsync,
   computeGraph3dVisibility,
+  SHELL_RADII,
   type IGraph3dVisibility
 } from './layout.ts'
 import type {
@@ -107,12 +109,93 @@ function detailOf(node: IGraph3dLayoutNode | undefined): IGraph3dEventDetail {
   return { id: node.id, kind: node.kind, label: node.label, address: node.address }
 }
 
+/** Maximum top-degree background labels considered per frame (O(V) bounded selection). */
+const MAX_TOP_DEGREE_LABELS = 10
+
+/** Axis-aligned screen-space bounding box for label collision avoidance. */
+type ILabelBox = {
+  readonly x1: number
+  readonly y1: number
+  readonly x2: number
+  readonly y2: number
+}
+
+/** Returns true when `candidate` overlaps any already-placed screen-space label box. */
+function overlapsAnyBox(candidate: ILabelBox, placed: readonly ILabelBox[]): boolean {
+  for (const b of placed) {
+    if (candidate.x1 < b.x2 && candidate.x2 > b.x1 && candidate.y1 < b.y2 && candidate.y2 > b.y1) {
+      return true
+    }
+  }
+  return false
+}
+
+/** Collects up to `limit` highest-degree visible nodes in O(V * limit) without sorting. */
+function selectTopDegreeNodes(
+  nodes: readonly IGraph3dLayoutNode[],
+  visibleIds: ReadonlySet<string>,
+  excludeIds: ReadonlySet<string>,
+  limit: number
+): IGraph3dLayoutNode[] {
+  const top: IGraph3dLayoutNode[] = []
+  for (const node of nodes) {
+    if (!visibleIds.has(node.id) || excludeIds.has(node.id)) continue
+    if (top.length < limit) {
+      top.push(node)
+      continue
+    }
+    let minIdx = 0
+    for (let i = 1; i < top.length; i += 1) {
+      if (top[i].degree < top[minIdx].degree) minIdx = i
+    }
+    if (node.degree > top[minIdx].degree) {
+      top[minIdx] = node
+    }
+  }
+  return top
+}
+
+/** Builds subtle ground orbit rings and polar reference lines for 3D spatial grounding. */
+function buildGroundReferenceGroup(palette: IMaterialTokenPalette): THREE.Group {
+  const group = new THREE.Group()
+  const ringMat = new THREE.LineBasicMaterial({
+    color: new THREE.Color(palette.lineSoft[0], palette.lineSoft[1], palette.lineSoft[2]),
+    transparent: true,
+    opacity: 0.28
+  })
+  const yPlane = -28
+  const segments = 64
+  for (let s = 1; s < SHELL_RADII.length; s += 1) {
+    const r = SHELL_RADII[s]
+    const pts = new Float32Array(segments * 6)
+    for (let i = 0; i < segments; i += 1) {
+      const a0 = (i / segments) * Math.PI * 2
+      const a1 = ((i + 1) / segments) * Math.PI * 2
+      const off = i * 6
+      pts[off] = Math.cos(a0) * r
+      pts[off + 1] = yPlane
+      pts[off + 2] = Math.sin(a0) * r
+      pts[off + 3] = Math.cos(a1) * r
+      pts[off + 4] = yPlane
+      pts[off + 5] = Math.sin(a1) * r
+    }
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.BufferAttribute(pts, 3))
+    group.add(new THREE.LineSegments(geo, ringMat))
+  }
+  return group
+}
+
 /** Three.js WebGL2 + Canvas2D fallback controller for `graphics:graph-map-3d`. */
 export class GraphMap3dController {
   /** Wrapper element hosting focus, hover tooltip, and `data-graph3d-*` attributes. */
   readonly #host: HTMLElement
   /** Backing `<canvas>` rendered by Three.js WebGLRenderer or Canvas2D fallback. */
   readonly #canvas: HTMLCanvasElement
+  /** Optional transparent 2D overlay canvas for collision-avoided labels. */
+  readonly #labelCanvas: HTMLCanvasElement | null
+  /** Optional compact top-down minimap canvas. */
+  readonly #minimapCanvas: HTMLCanvasElement | null
   /** Floating hover label element positioned over the hovered node. */
   readonly #tooltip: HTMLElement
   /** Active component parameters. */
@@ -133,6 +216,10 @@ export class GraphMap3dController {
   #instancedMesh: THREE.InstancedMesh | null = null
   /** Edge line segments geometry. */
   #lineSegments: THREE.LineSegments | null = null
+  /** Instanced directional arrowheads on edges incident to selected/hovered node. */
+  #arrowMesh: THREE.InstancedMesh | null = null
+  /** Ground orbit rings for spatial depth reference. */
+  #referenceGroup: THREE.Group | null = null
   /** Canvas2D fallback context when WebGL2 is unavailable. */
   #ctx2d: CanvasRenderingContext2D | null = null
   /** Camera orbit yaw angle in radians. */
@@ -151,6 +238,8 @@ export class GraphMap3dController {
   #hoveredId: string | null = null
   /** Currently selected node id. */
   #selectedId: string | undefined
+  /** Internal neighborhood depth activated by double-clicking a node. */
+  #localFocusDepth: number | undefined
   /** Pointer drag state for orbit/pan gestures. */
   #drag: { x: number; y: number; moved: boolean; pan: boolean } | null = null
   /** Unsubscribe handle for shared `FrameScheduler` during fly-to animation. */
@@ -159,16 +248,22 @@ export class GraphMap3dController {
   readonly #cleanups: (() => void)[] = []
   /** Whether the controller has been disposed. */
   #disposed = false
+  /** Monotonic generation token cancelling stale async worker layout updates. */
+  #layoutGen = 0
 
   constructor(
     host: HTMLElement,
     canvas: HTMLCanvasElement,
     tooltip: HTMLElement,
-    params: IGraph3dControllerParams
+    params: IGraph3dControllerParams,
+    labelCanvas: HTMLCanvasElement | null = null,
+    minimapCanvas: HTMLCanvasElement | null = null
   ) {
     this.#host = host
     this.#canvas = canvas
     this.#tooltip = tooltip
+    this.#labelCanvas = labelCanvas
+    this.#minimapCanvas = minimapCanvas
     this.#params = params
     this.#selectedId = params.selection
     this.#palette = resolveTokenPalette(host)
@@ -176,10 +271,53 @@ export class GraphMap3dController {
     this.#visibility = computeGraph3dVisibility(
       this.#layout,
       this.#selectedId,
-      params.localGraphDepth,
+      this.#effectiveDepth(),
       params.kindFilters,
       params.searchQuery
     )
+  }
+
+  /** Effective local-graph BFS depth combining prop and double-click neighborhood focus. */
+  #effectiveDepth(): number | undefined {
+    return this.#params.localGraphDepth ?? this.#localFocusDepth
+  }
+
+  /** Adjusts camera orbit distance by `delta` and repaints. */
+  zoomBy(delta: number): void {
+    if (this.#disposed) return
+    this.#dist = Math.max(45, Math.min(520, this.#dist + delta))
+    this.#goalDist = this.#dist
+    this.#syncCamera()
+    this.#renderOnce()
+  }
+
+  /** Resets orbit camera, target, and double-click neighborhood filter to default view. */
+  resetView(): void {
+    if (this.#disposed) return
+    this.#localFocusDepth = undefined
+    this.#yaw = 0.45
+    this.#pitch = 0.28
+    this.#goalTarget = [0, 0, 0]
+    this.#goalDist = 220
+    this.#visibility = computeGraph3dVisibility(
+      this.#layout,
+      this.#selectedId,
+      this.#effectiveDepth(),
+      this.#params.kindFilters,
+      this.#params.searchQuery
+    )
+    if (prefersReducedMotion()) {
+      this.#target = [0, 0, 0]
+      this.#dist = 220
+      this.#stopAnimation()
+    } else {
+      this.#target = [0, 0, 0]
+      this.#dist = 220
+      this.#stopAnimation()
+    }
+    this.#syncCamera()
+    this.#rebuildGeometry()
+    this.#renderOnce()
   }
 
   /** Initializes Three.js (or Canvas2D fallback), listeners, and initial frame. */
@@ -207,11 +345,29 @@ export class GraphMap3dController {
     const prevSel = this.#selectedId
     this.#params = next
     if (next.selection !== undefined) this.#selectedId = next.selection
-    if (graphChanged) this.#layout = compute3dShellLayout(next.graph)
+    if (graphChanged) {
+      this.#layout = compute3dShellLayout(next.graph)
+      if ((next.graph?.nodes.length ?? 0) >= 400) {
+        const gen = (this.#layoutGen += 1)
+        void compute3dShellLayoutAsync(next.graph).then((asyncLayout) => {
+          if (this.#disposed || gen !== this.#layoutGen) return
+          this.#layout = asyncLayout
+          this.#visibility = computeGraph3dVisibility(
+            this.#layout,
+            this.#selectedId,
+            this.#effectiveDepth(),
+            this.#params.kindFilters,
+            this.#params.searchQuery
+          )
+          this.#rebuildGeometry()
+          this.#renderOnce()
+        })
+      }
+    }
     this.#visibility = computeGraph3dVisibility(
       this.#layout,
       this.#selectedId,
-      next.localGraphDepth,
+      this.#effectiveDepth(),
       next.kindFilters,
       next.searchQuery
     )
@@ -263,13 +419,23 @@ export class GraphMap3dController {
           1,
           2000
         )
-        const ambient = new THREE.AmbientLight(0xffffff, 0.9)
-        const dir = new THREE.DirectionalLight(0xffffff, 0.45)
-        dir.position.set(100, 140, 120)
-        scene.add(ambient, dir)
+        const ambient = new THREE.AmbientLight(0xffffff, 0.72)
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.75)
+        keyLight.position.set(110, 150, 130)
+        const rimLight = new THREE.DirectionalLight(0xaaccff, 0.35)
+        rimLight.position.set(-120, -60, -100)
+        scene.add(ambient, keyLight, rimLight)
+        scene.fog = new THREE.FogExp2(
+          new THREE.Color(this.#palette.bg[0], this.#palette.bg[1], this.#palette.bg[2]),
+          0.0018
+        )
+        const refGroup = buildGroundReferenceGroup(this.#palette)
+        scene.add(refGroup)
+        this.#referenceGroup = refGroup
         this.#renderer = renderer
         this.#scene = scene
         this.#camera = camera
+        this.#syncSize()
         this.#host.dataset.graph3dMode = 'webgl2'
         return
       } catch {
@@ -295,6 +461,10 @@ export class GraphMap3dController {
       this.#canvas.width = Math.round(w * dpr)
       this.#canvas.height = Math.round(h * dpr)
       this.#ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+    if (this.#labelCanvas !== null) {
+      this.#labelCanvas.width = Math.round(w * dpr)
+      this.#labelCanvas.height = Math.round(h * dpr)
     }
   }
 
@@ -325,8 +495,9 @@ export class GraphMap3dController {
     )
   }
 
-  /** Begins orbit or pan drag interaction on pointer down. */
+  /** Begins orbit or pan drag interaction on pointer down and focuses the canvas for wheel zoom. */
   #handlePointerDown(ev: PointerEvent): void {
+    this.#canvas.focus({ preventScroll: true })
     this.#drag = { x: ev.clientX, y: ev.clientY, moved: false, pan: ev.shiftKey || ev.button === 2 }
   }
 
@@ -374,14 +545,34 @@ export class GraphMap3dController {
     this.#renderOnce()
   }
 
-  /** Opens a double-clicked node via `onOpen`. */
+  /** Focuses neighborhood on double-clicked node and emits `onOpen` + `onSelect`. */
   #handleDblClick(ev: MouseEvent): void {
     const hit = this.#pickAt(ev.clientX, ev.clientY)
-    if (hit !== undefined) this.#params.onOpen?.(detailOf(hit))
+    if (hit === undefined) return
+    this.#selectedId = hit.id
+    this.#localFocusDepth = 1
+    this.#visibility = computeGraph3dVisibility(
+      this.#layout,
+      this.#selectedId,
+      this.#effectiveDepth(),
+      this.#params.kindFilters,
+      this.#params.searchQuery
+    )
+    this.#flyToNode(hit.id)
+    this.#params.onSelect?.(detailOf(hit))
+    this.#params.onOpen?.(detailOf(hit))
+    this.#rebuildGeometry()
+    this.#renderOnce()
   }
 
-  /** Zooms camera distance smoothly on mouse wheel. */
+  /**
+   * Zooms camera distance on mouse wheel ONLY when the canvas is focused or Ctrl/Meta is held so
+   * page scrolling is never hijacked.
+   */
   #handleWheel(ev: WheelEvent): void {
+    const active = typeof document !== 'undefined' ? document.activeElement : null
+    const focused = active === this.#canvas || active === this.#host
+    if (!focused && !ev.ctrlKey && !ev.metaKey) return
     ev.preventDefault()
     this.#dist = Math.max(45, Math.min(520, this.#dist + ev.deltaY * 0.25))
     this.#goalDist = this.#dist
@@ -535,12 +726,26 @@ export class GraphMap3dController {
       ;(this.#lineSegments.material as THREE.Material).dispose()
       this.#lineSegments = null
     }
+    if (this.#arrowMesh !== null) {
+      this.#scene.remove(this.#arrowMesh)
+      this.#arrowMesh.geometry.dispose()
+      ;(this.#arrowMesh.material as THREE.Material).dispose()
+      this.#arrowMesh = null
+    }
   }
 
   /** Rebuilds Three.js `InstancedMesh` and `LineSegments` for the visible graph in O(V + E). */
   #rebuildGeometry(): void {
     if (this.#scene === null) return
     this.#disposeSceneObjects()
+    if (this.#scene.fog instanceof THREE.FogExp2) {
+      this.#scene.fog.color.setRGB(this.#palette.bg[0], this.#palette.bg[1], this.#palette.bg[2])
+    }
+    if (this.#referenceGroup !== null) {
+      this.#scene.remove(this.#referenceGroup)
+      this.#referenceGroup = buildGroundReferenceGroup(this.#palette)
+      this.#scene.add(this.#referenceGroup)
+    }
     const visibleNodes: IGraph3dLayoutNode[] = []
     for (const node of this.#layout.nodes) {
       if (this.#visibility.visibleNodeIds.has(node.id)) visibleNodes.push(node)
@@ -548,8 +753,12 @@ export class GraphMap3dController {
     const hi = this.#activeHighlightSet()
     const hasHi = hi.size > 0
     if (visibleNodes.length > 0) {
-      const geo = new THREE.SphereGeometry(1, 14, 12)
-      const mat = new THREE.MeshBasicMaterial({ color: 0xffffff })
+      const geo = new THREE.SphereGeometry(1, 16, 12)
+      const mat = new THREE.MeshPhongMaterial({
+        color: 0xffffff,
+        shininess: 48,
+        specular: new THREE.Color(0x99aacc)
+      })
       const mesh = new THREE.InstancedMesh(geo, mat, visibleNodes.length)
       const dummy = new THREE.Object3D()
       const color = new THREE.Color()
@@ -571,6 +780,9 @@ export class GraphMap3dController {
       this.#instancedMesh = mesh
     }
     const edges = this.#visibility.visibleEdges
+    const focalId = this.#hoveredId ?? this.#selectedId
+    const directedEdges: Array<{ readonly a: IGraph3dLayoutNode; readonly b: IGraph3dLayoutNode }> =
+      []
     if (edges.length > 0) {
       const positions = new Float32Array(edges.length * 6)
       const colors = new Float32Array(edges.length * 6)
@@ -585,7 +797,9 @@ export class GraphMap3dController {
         positions[off + 3] = b.x
         positions[off + 4] = b.y
         positions[off + 5] = b.z
-        const isHi = hi.has(e.fromId) && hi.has(e.toId)
+        const isIncident = focalId !== undefined && (e.fromId === focalId || e.toId === focalId)
+        const isHi = isIncident || (hi.has(e.fromId) && hi.has(e.toId))
+        if (isIncident) directedEdges.push({ a, b })
         const c = isHi ? this.#palette.accent : this.#palette.lineSoft
         colors[off] = c[0]
         colors[off + 1] = c[1]
@@ -600,11 +814,44 @@ export class GraphMap3dController {
       const lineMat = new THREE.LineBasicMaterial({
         vertexColors: true,
         transparent: true,
-        opacity: 0.75
+        opacity: hasHi ? 0.65 : 0.45
       })
       const lines = new THREE.LineSegments(lineGeo, lineMat)
       this.#scene.add(lines)
       this.#lineSegments = lines
+    }
+    if (directedEdges.length > 0) {
+      const coneGeo = new THREE.ConeGeometry(0.95, 2.8, 8)
+      const coneMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(
+          this.#palette.accent[0],
+          this.#palette.accent[1],
+          this.#palette.accent[2]
+        )
+      })
+      const arrows = new THREE.InstancedMesh(coneGeo, coneMat, directedEdges.length)
+      const dummy = new THREE.Object3D()
+      const dir = new THREE.Vector3()
+      const up = new THREE.Vector3(0, 1, 0)
+      const quat = new THREE.Quaternion()
+      for (let i = 0; i < directedEdges.length; i += 1) {
+        const { a, b } = directedEdges[i]
+        dir.set(b.x - a.x, b.y - a.y, b.z - a.z)
+        const len = dir.length()
+        if (len > 0.001) {
+          dir.divideScalar(len)
+          const t = Math.max(0.5, 1 - (b.radius + 2.2) / len)
+          dummy.position.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t)
+          quat.setFromUnitVectors(up, dir)
+          dummy.quaternion.copy(quat)
+          dummy.scale.set(1, 1, 1)
+          dummy.updateMatrix()
+          arrows.setMatrixAt(i, dummy.matrix)
+        }
+      }
+      arrows.instanceMatrix.needsUpdate = true
+      this.#scene.add(arrows)
+      this.#arrowMesh = arrows
     }
   }
 
@@ -615,13 +862,125 @@ export class GraphMap3dController {
     } else if (this.#ctx2d !== null) {
       this.#render2dFallback(this.#ctx2d)
     }
+    this.#renderLabels()
+    this.#renderMinimap()
     this.#host.dataset.graph3dTotalNodes = String(this.#layout.nodes.length)
     this.#host.dataset.graph3dVisibleNodes = String(this.#visibility.visibleNodeIds.size)
     this.#host.dataset.graph3dVisibleEdges = String(this.#visibility.visibleEdges.length)
     this.#host.dataset.graph3dSelected = this.#selectedId ?? ''
     this.#host.dataset.graph3dHovered = this.#hoveredId ?? ''
+    this.#host.dataset.graph3dDist = String(Math.round(this.#dist))
     this.#host.dataset.graphicsTokenAccent = this.#palette.accentCss
     this.#host.dataset.graphicsTokenBg = this.#palette.bgCss
+  }
+
+  /** Renders collision-avoided labels for hovered, selected, and top-degree visible nodes. */
+  #renderLabels(): void {
+    if (this.#labelCanvas === null) return
+    const ctx = this.#labelCanvas.getContext('2d')
+    if (ctx === null) return
+    const w = this.#params.width
+    const h = this.#params.height
+    const dpr = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1))
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, w, h)
+
+    const priority: IGraph3dLayoutNode[] = []
+    const excluded = new Set<string>()
+    if (this.#hoveredId !== null) {
+      const idx = this.#layout.indexById.get(this.#hoveredId)
+      if (idx !== undefined && this.#visibility.visibleNodeIds.has(this.#hoveredId)) {
+        priority.push(this.#layout.nodes[idx])
+        excluded.add(this.#hoveredId)
+      }
+    }
+    if (this.#selectedId !== undefined && !excluded.has(this.#selectedId)) {
+      const idx = this.#layout.indexById.get(this.#selectedId)
+      if (idx !== undefined && this.#visibility.visibleNodeIds.has(this.#selectedId)) {
+        priority.push(this.#layout.nodes[idx])
+        excluded.add(this.#selectedId)
+      }
+    }
+    const topNodes = selectTopDegreeNodes(
+      this.#layout.nodes,
+      this.#visibility.visibleNodeIds,
+      excluded,
+      MAX_TOP_DEGREE_LABELS
+    )
+    for (const n of topNodes) priority.push(n)
+
+    const placed: ILabelBox[] = []
+    ctx.font = '11px system-ui, -apple-system, sans-serif'
+    ctx.textBaseline = 'middle'
+    for (const node of priority) {
+      const p = projectPoint(
+        node.x,
+        node.y,
+        node.z,
+        this.#target[0],
+        this.#target[1],
+        this.#target[2],
+        this.#yaw,
+        this.#pitch,
+        this.#dist,
+        w,
+        h
+      )
+      if (p.scale <= 0 || p.sx < 8 || p.sx > w - 20 || p.sy < 12 || p.sy > h - 36) continue
+      const text = node.label.length > 24 ? `${node.label.slice(0, 22)}…` : node.label
+      const textW = Math.min(160, text.length * 6.5 + 10)
+      const lx = p.sx + 7
+      const ly = p.sy - 8
+      const box: ILabelBox = { x1: lx, y1: ly - 8, x2: lx + textW, y2: ly + 8 }
+      if (overlapsAnyBox(box, placed)) continue
+      placed.push(box)
+      const isFocal = node.id === this.#hoveredId || node.id === this.#selectedId
+      ctx.fillStyle = rgbaCss(this.#palette.bg, isFocal ? 0.88 : 0.68)
+      ctx.fillRect(box.x1 - 2, box.y1, textW + 4, 16)
+      ctx.fillStyle = rgbaCss(
+        isFocal ? this.#palette.accent : this.#palette.text,
+        isFocal ? 1 : 0.85
+      )
+      ctx.fillText(text, lx + 2, ly)
+    }
+    this.#host.dataset.graph3dLabels = String(placed.length)
+  }
+
+  /** Renders a compact top-down `(x, z)` minimap of visible nodes and selection. */
+  #renderMinimap(): void {
+    if (this.#minimapCanvas === null) return
+    const ctx = this.#minimapCanvas.getContext('2d')
+    if (ctx === null) return
+    const mw = this.#minimapCanvas.width
+    const mh = this.#minimapCanvas.height
+    ctx.clearRect(0, 0, mw, mh)
+    let maxExtent = 60
+    for (const node of this.#layout.nodes) {
+      if (!this.#visibility.visibleNodeIds.has(node.id)) continue
+      const m = Math.max(Math.abs(node.x), Math.abs(node.z))
+      if (m > maxExtent) maxExtent = m
+    }
+    const scale = (Math.min(mw, mh) * 0.42) / maxExtent
+    const cx = mw * 0.5
+    const cy = mh * 0.5
+    for (const node of this.#layout.nodes) {
+      if (!this.#visibility.visibleNodeIds.has(node.id)) continue
+      const mx = cx + node.x * scale
+      const my = cy + node.z * scale
+      const isSel = node.id === this.#selectedId || node.id === this.#hoveredId
+      ctx.fillStyle = rgbaCss(
+        isSel ? this.#palette.accent : colorTupleForNode(node, this.#palette, false, false),
+        isSel ? 1 : 0.72
+      )
+      ctx.beginPath()
+      ctx.arc(mx, my, isSel ? 2.6 : 1.4, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    const tx = cx + this.#target[0] * scale
+    const tz = cy + this.#target[2] * scale
+    ctx.strokeStyle = rgbaCss(this.#palette.accent, 0.85)
+    ctx.lineWidth = 1
+    ctx.strokeRect(tx - 6, tz - 4, 12, 8)
   }
 
   /** Perspective Canvas2D fallback rendering identical nodes, edges, and highlights. */
@@ -704,10 +1063,19 @@ export function mountGraphMap3dController(
   canvas: HTMLCanvasElement | null,
   tooltip: HTMLElement | null,
   params: IGraph3dControllerParams,
-  controllerRef: { current: GraphMap3dController | null }
+  controllerRef: { current: GraphMap3dController | null },
+  labelCanvas: HTMLCanvasElement | null = null,
+  minimapCanvas: HTMLCanvasElement | null = null
 ): (() => void) | undefined {
   if (host === null || canvas === null || tooltip === null) return undefined
-  const controller = new GraphMap3dController(host, canvas, tooltip, params)
+  const controller = new GraphMap3dController(
+    host,
+    canvas,
+    tooltip,
+    params,
+    labelCanvas,
+    minimapCanvas
+  )
   controllerRef.current = controller
   return controller.start()
 }

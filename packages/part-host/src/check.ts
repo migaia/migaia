@@ -15,6 +15,7 @@ import { checkMetadataDiscipline } from './check-metadata-discipline.ts'
 import { checkPageRouterExtras, checkPageTransactionStores, checkUnit } from './check-units.ts'
 import { HostErrorCode } from './error-code.ts'
 import type { ILocation } from './loc.ts'
+import { validateNodeResponsiveAndStates } from './node-styles.ts'
 import {
   columnsOf,
   isItemRef,
@@ -149,6 +150,8 @@ function checkPageNode(
       })
     }
   }
+
+  validateNodeResponsiveAndStates(page, node, findings)
 
   for (const h of node.hooks ?? []) {
     if (resolveHookUnit(project.units, h.use) === undefined) {

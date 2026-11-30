@@ -27,6 +27,7 @@ export default definePart({
   },
   events: ['click'],
   editor: {
+    examples: [{ title: 'Shop Admin', slug: 'shop-admin' }],
     category: 'layout',
     label: 'TianshuProjectCard',
     description: 'Project summary card with avatar, slug, status tag, environment rows, and footer.'

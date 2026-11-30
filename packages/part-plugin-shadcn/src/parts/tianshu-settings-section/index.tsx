@@ -19,6 +19,7 @@ export default definePart({
   props: { title: 'string', description: 'string', danger: 'boolean' },
   events: [],
   editor: {
+    examples: [{ title: 'General', description: 'Basic workspace settings.' }],
     category: 'layout',
     label: 'TianshuSettingsSection',
     description: 'Two-column settings section (280px description column + form controls column).'

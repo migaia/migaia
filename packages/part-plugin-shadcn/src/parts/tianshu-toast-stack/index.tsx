@@ -18,6 +18,7 @@ export default definePart({
   props: { items: 'array', dismissLabel: 'string', ariaLabel: 'string' },
   events: ['dismiss'],
   editor: {
+    examples: [{ items: [] }],
     category: 'layout',
     label: 'TianshuToastStack',
     description:

@@ -14,6 +14,7 @@ type IFreeBoxRowProps = {
 } & IRootProps
 
 export default definePart({
+  examples: [{ title: 'free-box-row' }],
   library: 'studio',
   component: 'StudioFreeBoxRow',
   props: { box: 'object' },

@@ -20,6 +20,7 @@ type IPresetBlockFormProps = {
 } & IRootProps
 
 export default definePart({
+  examples: [{ title: 'preset-block-form' }],
   library: 'studio',
   component: 'StudioPresetBlockForm',
   props: {

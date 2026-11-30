@@ -19,6 +19,7 @@ export default definePart({
   props: { title: 'string', description: 'string' },
   events: [],
   editor: {
+    examples: [{ title: 'Delete project', actionLabel: 'Delete' }],
     category: 'layout',
     label: 'TianshuDangerZone',
     description: 'Destructive settings zone with hairline danger border and confirmation slot.'

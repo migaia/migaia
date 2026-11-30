@@ -3,7 +3,9 @@
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
+import type { IUiState } from '../stores/ui.ts'
 import type { IState } from '../types.ts'
 
 export default defineEffect({
@@ -18,11 +20,13 @@ export default defineEffect({
 export async function saveStore(ctx: IProjectEffectContext<'save-store'>): Promise<void> {
   const detail = ctx.detail as { readonly id?: string; readonly config?: unknown; readonly create?: boolean } | undefined
   const project = ctx.stores.project.get() as IProjectState
+  const locale = (ctx.stores.ui.get() as IUiState).locale ?? 'en'
+  const catalog = studioMessages[locale] ?? studioMessages.en
   const create = detail?.create === true
   const id = (detail?.id ?? project.newStoreId).trim()
   if (!id) return
   if (create && !/^[a-z][a-z0-9-]*$/.test(id)) {
-    ctx.stores.project.update((s) => ({ ...s, storeMsg: 'id must be lowercase-kebab' }))
+    ctx.stores.project.update((s) => ({ ...s, storeMsg: catalog.errIdKebab }))
     return
   }
   const config = create ? { scope: 'app' } : detail?.config
@@ -33,14 +37,14 @@ export async function saveStore(ctx: IProjectEffectContext<'save-store'>): Promi
     create
   })) as { readonly ok: boolean; readonly error?: string }
   if (!res.ok) {
-    ctx.stores.project.update((s) => ({ ...s, storeMsg: res.error ?? 'store write failed' }))
+    ctx.stores.project.update((s) => ({ ...s, storeMsg: res.error ?? catalog.errSaveStore }))
     return
   }
   const nextState = (await ctx.resources['dev-server'].getState({ project: project.projectId })) as IState
   ctx.stores.project.update((s) => ({
     ...s,
     state: nextState,
-    storeMsg: create ? `created stores/${id}.ts` : `saved stores/${id}.ts`,
+    storeMsg: `${create ? catalog.msgCreatedStore : catalog.msgSavedStore} stores/${id}.ts`,
     ...(create ? { newStoreId: '' } : {})
   }))
   ctx.stores.ui.update((u) => ({ ...u, frameKey: Number(u.frameKey ?? 0) + 1 }))

@@ -4,6 +4,7 @@
  */
 import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
 import { ExitCode, flag, type IArgs } from '../args.ts'
+import { LocalLinkSyncController } from './dev-link.ts'
 import {
   findProjectDir,
   syncPromote,
@@ -180,7 +181,7 @@ class HttpSyncTransport implements ISyncTransport {
 }
 
 /** Resolves the catalog HTTP transport from `--service` / `PARTOM_SERVICE` and `PARTOM_TOKEN`. */
-function transportFromArgs(args: IArgs): HttpSyncTransport {
+export function transportFromArgs(args: IArgs): HttpSyncTransport {
   /** Base URL. */
   const service = flag(args, '--service') ?? process.env.PARTOM_SERVICE ?? 'http://127.0.0.1:5173'
   return new HttpSyncTransport(service, process.env.PARTOM_TOKEN)
@@ -204,17 +205,39 @@ export async function doctorCommand(args: IArgs): Promise<number> {
   return errorCount === 0 ? ExitCode.ok : ExitCode.problems
 }
 
-/** Runs `partom pull [--upstream] [--update-libs]`. */
+/** Runs `partom pull [--upstream] [--update-libs] [--watch]`. */
 export async function pullCommand(args: IArgs): Promise<number> {
-  /** Pull result. */
+  const cwd = flag(args, '--project') ?? process.cwd()
+  const transport = transportFromArgs(args)
+  /** Initial pull result. */
   const result = await syncPull({
-    cwd: flag(args, '--project') ?? process.cwd(),
-    transport: transportFromArgs(args),
+    cwd,
+    transport,
     upstream: args.flags.has('--upstream'),
     updateLibs: args.flags.has('--update-libs')
   })
   console.log(JSON.stringify(result, null, 2))
-  return result.conflicts.length === 0 ? ExitCode.ok : ExitCode.problems
+  if (result.conflicts.length > 0) return ExitCode.problems
+  if (args.flags.has('--watch')) {
+    /** Non-destructive pull-watch controller that stops immediately on any cloud/local conflict. */
+    const controller = new LocalLinkSyncController({
+      cwd,
+      transport,
+      onConflictStop: (report) => {
+        console.error(JSON.stringify(report))
+      }
+    })
+    controller.startPullWatch()
+    await new Promise<void>((resolveStop) => {
+      process.once('SIGINT', () => {
+        void controller.stop().finally(resolveStop)
+      })
+      process.once('SIGTERM', () => {
+        void controller.stop().finally(resolveStop)
+      })
+    })
+  }
+  return ExitCode.ok
 }
 
 /** Runs `partom push [--dry-run] [paths...]`. */

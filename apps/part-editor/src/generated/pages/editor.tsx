@@ -14,18 +14,18 @@ import {
   run_set_locale,
   run_switch_page,
   run_create_page,
-  useDerive_palette,
   store_draft,
   type IState_draft,
   run_select_node,
   run_hover_node,
   run_insert_node,
+  useDerive_palette,
   run_move_free_node,
   run_record_paint,
-  useDerive_selection,
-  run_remove_node,
-  useDerive_selection_extras,
   run_structure_op,
+  run_remove_node,
+  useDerive_selection,
+  useDerive_selection_extras,
   run_patch_node,
   useDerive_code_view,
   run_create_unit,
@@ -51,11 +51,11 @@ import {
 import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
 import { StudioEditorBar as Part_studio_editor_bar } from '@migaia/part-plugin-studio/parts/editor-bar'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { StudioPaletteGroup as Part_studio_palette_group } from '@migaia/part-plugin-studio/parts/palette-group'
+import { StudioOutline as Part_studio_outline } from '@migaia/part-plugin-studio/parts/outline'
 import { ShadcnSection as Part_shadcn_section } from '@migaia/part-plugin-shadcn/parts/section'
+import { StudioPaletteGroup as Part_studio_palette_group } from '@migaia/part-plugin-studio/parts/palette-group'
 import { StudioPaletteItem as Part_studio_palette_item } from '@migaia/part-plugin-studio/parts/palette-item'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
-import { StudioOutline as Part_studio_outline } from '@migaia/part-plugin-studio/parts/outline'
 import { StudioSidebar as Part_studio_sidebar } from '@migaia/part-plugin-studio/parts/sidebar'
 import { StudioCanvas as Part_studio_canvas } from '@migaia/part-plugin-studio/parts/canvas'
 import { useCanvasOverlay as hookFn_canvas_overlay } from '../../../metadata/hooks/canvas-overlay.ts'
@@ -98,6 +98,7 @@ const sel_ui_selectMode = (s: IState_ui) => s.selectMode
 const sel_ui_showGrid = (s: IState_ui) => s.showGrid
 const sel_ui_themeMode = (s: IState_ui) => s.themeMode
 const sel_ui_locale = (s: IState_ui) => s.locale
+const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_draft_page = (s: IState_draft) => s.page
 const sel_draft_selected = (s: IState_draft) => s.selected
 const sel_draft_hovered = (s: IState_draft) => s.hovered
@@ -154,6 +155,7 @@ const Node_toolbar = memo(function Node_toolbar() {
   const paintMs = (useDerive_toolbar_view() as any)?.['paintMs']
   const errorText = (useDerive_toolbar_view() as any)?.['errorText']
   const pageOptions = (useDerive_toolbar_view() as any)?.['pageOptions']
+  const deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
   const genRef_switchTarget = useRef(0)
   const onSwitchTarget = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_switchTarget.current
@@ -257,6 +259,24 @@ const Node_toolbar = memo(function Node_toolbar() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const onDeviceWidthChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('deviceWidth', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_publish = useRef(0)
+  const onPublish = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_publish.current
+    try {
+      await run_reload_frame(detail)
+      if (!mountedRef.current || genRef_publish.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_publish.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_studio_editor_bar
       projectId={projectId}
@@ -278,6 +298,7 @@ const Node_toolbar = memo(function Node_toolbar() {
       paintMs={paintMs}
       errorText={errorText}
       pageOptions={pageOptions}
+      deviceWidth={deviceWidth}
       onSwitchTarget={onSwitchTarget}
       onSelectModeChange={onSelectModeChange}
       onShowGridChange={onShowGridChange}
@@ -288,9 +309,84 @@ const Node_toolbar = memo(function Node_toolbar() {
       onLocaleChange={onLocaleChange}
       onSwitchPage={onSwitchPage}
       onAddPage={onAddPage}
+      onDeviceWidthChange={onDeviceWidthChange}
+      onPublish={onPublish}
     >
       <Node_nav_presets_link />
     </Part_studio_editor_bar>
+  )
+})
+
+/** Node "outline-tree" · part studio:outline · pages/editor.json */
+const Node_outline_tree = memo(function Node_outline_tree() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const page = useSelect(store_draft, sel_draft_page)
+  const units = (useDerive_toolbar_view() as any)?.['units']
+  const selected = useSelect(store_draft, sel_draft_selected)
+  const hovered = useSelect(store_draft, sel_draft_hovered)
+  const dragPart = useSelect(store_draft, sel_draft_dragPart)
+  const locale = useSelect(store_ui, sel_ui_locale)
+  const genRef_select = useRef(0)
+  const onSelect = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_select.current
+    try {
+      await run_select_node(detail)
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_hover = useRef(0)
+  const onHover = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_hover.current
+    try {
+      await run_hover_node(detail)
+      if (!mountedRef.current || genRef_hover.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_hover.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_dropPart = useRef(0)
+  const onDropPart = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_dropPart.current
+    try {
+      await run_insert_node(detail)
+      if (!mountedRef.current || genRef_dropPart.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_dropPart.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_studio_outline
+      page={page}
+      units={units}
+      selected={selected}
+      hovered={hovered}
+      dragPart={dragPart}
+      locale={locale}
+      onSelect={onSelect}
+      onHover={onHover}
+      onDropPart={onDropPart}
+    />
+  )
+})
+
+/** Node "outline-section" · part shadcn:section · pages/editor.json */
+const Node_outline_section = memo(function Node_outline_section() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_section title={t('studio:outlineTitle')}>
+      <Node_outline_tree />
+    </Part_shadcn_section>
   )
 })
 
@@ -403,6 +499,8 @@ const Node_palette_platform_group = memo(function Node_palette_platform_group() 
     <Part_studio_palette_group
       testId={'palette-group-platform'}
       emptyLabel={t('studio:palettePluginEmpty')}
+      searchable={true}
+      searchPlaceholder={t('studio:paletteSearchPlaceholder')}
       groups={groups}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
@@ -468,86 +566,22 @@ const Node_cells_section = memo(function Node_cells_section() {
   )
 })
 
-/** Node "outline-tree" · part studio:outline · pages/editor.json */
-const Node_outline_tree = memo(function Node_outline_tree() {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const page = useSelect(store_draft, sel_draft_page)
-  const units = (useDerive_toolbar_view() as any)?.['units']
-  const selected = useSelect(store_draft, sel_draft_selected)
-  const hovered = useSelect(store_draft, sel_draft_hovered)
-  const dragPart = useSelect(store_draft, sel_draft_dragPart)
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const genRef_select = useRef(0)
-  const onSelect = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_select.current
-    try {
-      await run_select_node(detail)
-      if (!mountedRef.current || genRef_select.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_select.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_hover = useRef(0)
-  const onHover = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_hover.current
-    try {
-      await run_hover_node(detail)
-      if (!mountedRef.current || genRef_hover.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_hover.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_dropPart = useRef(0)
-  const onDropPart = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_dropPart.current
-    try {
-      await run_insert_node(detail)
-      if (!mountedRef.current || genRef_dropPart.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_dropPart.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+/** Node "left-palette-pane" · part shadcn:stack · pages/editor.json */
+const Node_left_palette_pane = memo(function Node_left_palette_pane() {
   return (
-    <Part_studio_outline
-      page={page}
-      units={units}
-      selected={selected}
-      hovered={hovered}
-      dragPart={dragPart}
-      locale={locale}
-      onSelect={onSelect}
-      onHover={onHover}
-      onDropPart={onDropPart}
-    />
-  )
-})
-
-/** Node "outline-section" · part shadcn:section · pages/editor.json */
-const Node_outline_section = memo(function Node_outline_section() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_section title={t('studio:outlineTitle')}>
-      <Node_outline_tree />
-    </Part_shadcn_section>
+    <Part_shadcn_stack gap={'4'}>
+      <Node_palette_section />
+      <Node_cells_section />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "left-rail" · part studio:sidebar · pages/editor.json */
 const Node_left_rail = memo(function Node_left_rail() {
   return (
-    <Part_studio_sidebar side={'left'}>
-      <Node_palette_section />
-      <Node_cells_section />
+    <Part_studio_sidebar side={'left'} split={true}>
       <Node_outline_section />
+      <Node_left_palette_pane />
     </Part_studio_sidebar>
   )
 })
@@ -573,6 +607,8 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
   const hovered = useSelect(store_draft, sel_draft_hovered)
   const page = useSelect(store_draft, sel_draft_page)
   const units = (useDerive_toolbar_view() as any)?.['units']
+  const deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
+  const locale = useSelect(store_ui, sel_ui_locale)
   const genRef_select = useRef(0)
   const onSelect = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_select.current
@@ -628,6 +664,28 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const genRef_structureAction = useRef(0)
+  const onStructureAction = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_structureAction.current
+    try {
+      await run_structure_op(detail)
+      if (!mountedRef.current || genRef_structureAction.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_structureAction.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_removeNode = useRef(0)
+  const onRemoveNode = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_removeNode.current
+    try {
+      await run_remove_node(detail)
+      if (!mountedRef.current || genRef_removeNode.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_removeNode.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <NodeErrorBoundary fallbackText={'Preview canvas failed to render'}>
       <Part_studio_canvas
@@ -642,11 +700,15 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
         hovered={hovered}
         page={page}
         units={units}
+        deviceWidth={deviceWidth}
+        locale={locale}
         onSelect={onSelect}
         onHover={onHover}
         onDropPart={onDropPart}
         onMoveFree={onMoveFree}
         onPaint={onPaint}
+        onStructureAction={onStructureAction}
+        onRemoveNode={onRemoveNode}
       />
     </NodeErrorBoundary>
   )

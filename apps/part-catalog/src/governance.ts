@@ -1,25 +1,40 @@
 /**
- * Persisted three-tier governance asset service (`@migaia/part-catalog`).
+ * Persisted four-tier governance asset service (`@migaia/part-catalog`).
  *
- * Stores Org, Workspace, and Project `defineXXX(...)` TypeScript assets in SQLite `ICatalogKv`,
- * validates and extracts structured metadata on the server via `@migaia/part-host`, computes
- * SHA-256 content digests, supports semver Ship releases (`staging` / `prod`), and resolves
- * inherited Org -> Workspace -> Project assets into real project file paths.
+ * Stores Platform, Org, Workspace, and Project metadata assets across all 19 governed kinds in
+ * SQLite `ICatalogKv`, validates `defineXXX(...)` TypeScript or structured JSON payloads on the
+ * server, computes SHA-256 content digests, supports semver Ship releases (`staging` / `prod`),
+ * resolves inherited `platform -> org -> workspace -> project` assets into project file paths, and
+ * computes O(n) org-level governance summaries.
  */
 import { createHash } from 'node:crypto'
-import { buildDefineTemplate, extractDefineMetadata } from '@migaia/part-host'
+import {
+  AssetKind,
+  buildDefineTemplate,
+  DEFAULT_PLATFORM_INTEGRATIONS,
+  extractDefineMetadata
+} from '@migaia/part-host'
 import { CatalogFailure, Code } from './failure.ts'
 import type { ICatalogKv } from './store.ts'
 
-/** Allowed governance scopes in inheritance order (`org` -> `workspace` -> `project`). */
+/** Allowed governance scopes in inheritance order (`platform` -> `org` -> `workspace` -> `project`). */
 export const GovernanceScope = {
+  platform: 'platform',
   org: 'org',
   workspace: 'workspace',
   project: 'project'
 } as const
 export type GovernanceScope = keyof typeof GovernanceScope
 
-/** One persisted three-tier governance asset record in `ICatalogKv`. */
+/** Schema of a governed `policy` asset payload. */
+export type IPolicyGovernanceConfig = {
+  readonly allowedIntegrations?: readonly string[]
+  readonly requiredChecks?: readonly string[]
+  readonly requireShipApproval?: boolean
+  readonly readOnlyScopes?: readonly GovernanceScope[]
+}
+
+/** One persisted four-tier governance asset record in `ICatalogKv`. */
 export type IGovernanceAssetRecord = {
   readonly id: string
   readonly kind: string
@@ -34,6 +49,7 @@ export type IGovernanceAssetRecord = {
   readonly exports: readonly string[]
   readonly extracted: Readonly<Record<string, unknown>>
   readonly channel?: string
+  readonly readOnly?: boolean
   readonly updatedAt: string
   readonly updatedBy: string
 }
@@ -41,6 +57,7 @@ export type IGovernanceAssetRecord = {
 /** Input payload for `governance.upsert`. */
 export type IGovernanceUpsertInput = {
   readonly id: string
+  readonly kind?: string
   readonly scope: GovernanceScope
   readonly workspace?: string
   readonly project?: string
@@ -78,6 +95,27 @@ export type IResolvedProjectAssetFile = {
   readonly asset: IGovernanceAssetRecord
 }
 
+/** One row of the Org Overview material inheritance matrix. */
+export type IGovernanceOrgMatrixRow = {
+  readonly kind: string
+  readonly platformCount: number
+  readonly orgCount: number
+  readonly wsOverrideCount: number
+  readonly projOverrideCount: number
+  readonly usingProjects: number
+  readonly syncedProjects: number
+}
+
+/** Org-level governance summary returned by `governance.orgSummary`. */
+export type IGovernanceOrgSummary = {
+  readonly workspacesCount: number
+  readonly projectsCount: number
+  readonly pendingUpgrades: number
+  readonly projectsBehindUpstream: number
+  readonly buildsCount: number
+  readonly matrix: readonly IGovernanceOrgMatrixRow[]
+}
+
 /** Encodes one key segment safely for prefix scans. */
 function seg(value: string): string {
   return encodeURIComponent(value)
@@ -88,6 +126,9 @@ function tenantGovPrefix(tenant: string): string {
   return `t/${seg(tenant)}/gov/`
 }
 
+/** Prefix for shared platform-tier governance assets. */
+const PLATFORM_GOV_PREFIX = 'platform/gov/'
+
 /** Builds the canonical storage key for one scoped governance asset. */
 function govAssetKey(
   tenant: string,
@@ -97,6 +138,7 @@ function govAssetKey(
   kind: string,
   id: string
 ): string {
+  if (scope === 'platform') return `${PLATFORM_GOV_PREFIX}${seg(kind)}/${seg(id)}`
   /** Workspace qualifier (`-` when org-scoped). */
   const ws = scope === 'org' ? '-' : workspace && workspace.length > 0 ? workspace : '-'
   /** Project qualifier (`-` when org- or workspace-scoped). */
@@ -123,7 +165,7 @@ function bumpSemver(raw: string, bump: 'patch' | 'minor' | 'major'): string {
   return `${major}.${minor}.${patch + 1}`
 }
 
-/** Canonical relative directory + extension for each metadata kind in a project tree. */
+/** Canonical relative directory + extension for all 19 governed metadata kinds in a project tree. */
 const KIND_PATH_MAP: Readonly<Record<string, { readonly dir: string; readonly ext: string }>> = {
   model: { dir: 'models', ext: '.ts' },
   store: { dir: 'stores', ext: '.ts' },
@@ -137,22 +179,45 @@ const KIND_PATH_MAP: Readonly<Record<string, { readonly dir: string; readonly ex
   layout: { dir: 'layouts', ext: '.ts' },
   errors: { dir: 'errors', ext: '.ts' },
   messages: { dir: 'messages', ext: '.ts' },
-  part: { dir: 'parts', ext: '/index.tsx' }
+  part: { dir: 'parts', ext: '/index.tsx' },
+  page: { dir: 'pages', ext: '.json' },
+  fragment: { dir: 'fragments', ext: '.json' },
+  preset: { dir: 'presets', ext: '.json' },
+  asset: { dir: 'assets', ext: '.json' },
+  plugin: { dir: 'plugins', ext: '.json' },
+  policy: { dir: 'policies', ext: '.json' }
 }
 
+/** Asset kinds whose canonical payload is structured JSON rather than `defineXXX(...)` TypeScript. */
+const JSON_ASSET_KINDS: ReadonlySet<string> = new Set([
+  'page',
+  'fragment',
+  'preset',
+  'asset',
+  'plugin',
+  'policy'
+])
+
 /**
- * Maps a governance asset's `(kind, id)` to its canonical project tree path, or `null` for non-unit
- * kinds.
+ * Maps a governance asset's `(kind, id)` to its canonical project tree path, or `null` for unknown
+ * kinds. Supports `*.api.json` HTTP API descriptors governed under `resource`.
  */
-export function projectPathForAsset(kind: string, id: string): string | null {
+export function projectPathForAsset(kind: string, id: string, source?: string): string | null {
+  if (
+    kind === 'resource' &&
+    (id.endsWith('.api') || source?.trimStart().startsWith('{') === true)
+  ) {
+    return `resources/${id.endsWith('.api') ? id : `${id}.api`}.json`
+  }
   /** Mapping entry for this metadata kind. */
   const spec = KIND_PATH_MAP[kind]
   if (spec === undefined) return null
   return `${spec.dir}/${id}${spec.ext}`
 }
 
-/** Scope specificity rank (`org < workspace < project`). */
+/** Scope specificity rank (`platform < org < workspace < project`). */
 const SCOPE_RANK: Readonly<Record<GovernanceScope, number>> = {
+  platform: 0,
   org: 1,
   workspace: 2,
   project: 3
@@ -164,7 +229,7 @@ function validateScopeTarget(
   workspace: string | undefined,
   project: string | undefined
 ): { readonly workspace?: string; readonly project?: string } {
-  if (scope === 'org') return {}
+  if (scope === 'platform' || scope === 'org') return {}
   /** Trimmed workspace qualifier. */
   const ws = workspace?.trim() ?? ''
   if (ws.length === 0) {
@@ -187,18 +252,185 @@ function validateScopeTarget(
   return { workspace: ws, project: proj }
 }
 
-/** Persistent SQLite-backed service for three-tier governance assets. */
+/** Validates a JSON governance asset payload (including `policy` schema checks). */
+function parseJsonGovernanceSource(
+  kind: string,
+  source: string
+): Readonly<Record<string, unknown>> {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(source)
+  } catch {
+    throw new CatalogFailure(Code.commandInputInvalid, {
+      extra: { issues: [{ path: 'source', message: `${kind} asset source must be valid JSON` }] }
+    })
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new CatalogFailure(Code.commandInputInvalid, {
+      extra: { issues: [{ path: 'source', message: `${kind} asset JSON must be an object` }] }
+    })
+  }
+  /** Record view of the parsed JSON object. */
+  const record = parsed as Record<string, unknown>
+  if (kind === 'policy') {
+    if (
+      record.allowedIntegrations !== undefined &&
+      (!Array.isArray(record.allowedIntegrations) ||
+        record.allowedIntegrations.some((v) => typeof v !== 'string'))
+    ) {
+      throw new CatalogFailure(Code.commandInputInvalid, {
+        extra: {
+          issues: [{ path: 'source.allowedIntegrations', message: 'must be a string array' }]
+        }
+      })
+    }
+    if (
+      record.requiredChecks !== undefined &&
+      (!Array.isArray(record.requiredChecks) ||
+        record.requiredChecks.some((v) => typeof v !== 'string'))
+    ) {
+      throw new CatalogFailure(Code.commandInputInvalid, {
+        extra: { issues: [{ path: 'source.requiredChecks', message: 'must be a string array' }] }
+      })
+    }
+    if (
+      record.requireShipApproval !== undefined &&
+      typeof record.requireShipApproval !== 'boolean'
+    ) {
+      throw new CatalogFailure(Code.commandInputInvalid, {
+        extra: { issues: [{ path: 'source.requireShipApproval', message: 'must be a boolean' }] }
+      })
+    }
+  }
+  return record
+}
+
+/** Builds default read-only platform-tier governance records (integration plugins, preset, theme). */
+function buildBuiltinPlatformRecords(): readonly IGovernanceAssetRecord[] {
+  /** Built-in platform records derived from the canonical integration registry and defaults. */
+  const records: IGovernanceAssetRecord[] = []
+  for (const entry of DEFAULT_PLATFORM_INTEGRATIONS) {
+    const source = `${JSON.stringify(entry, null, 2)}\n`
+    const primaryVersion = Object.values(entry.packages)[0] ?? '1.0.0'
+    records.push({
+      id: entry.id,
+      kind: 'plugin',
+      scope: 'platform',
+      name: entry.name,
+      version: primaryVersion,
+      digest: sha256Text(source),
+      source,
+      defineCall: 'pluginJson',
+      exports: [],
+      extracted: entry as unknown as Readonly<Record<string, unknown>>,
+      channel: 'prod',
+      readOnly: true,
+      updatedAt: '2026-11-30T00:00:00.000Z',
+      updatedBy: 'platform'
+    })
+  }
+  /** Default platform preset specification. */
+  const presetPayload = {
+    id: 'tianshu-web',
+    name: 'Tianshu Web',
+    plugins: [
+      'shadcn',
+      'layout',
+      'motion',
+      'graphics',
+      'router',
+      'shell',
+      'devtools',
+      'context-react'
+    ],
+    router: 'react-router',
+    http: 'xhr'
+  }
+  const presetSource = `${JSON.stringify(presetPayload, null, 2)}\n`
+  records.push({
+    id: 'tianshu-web',
+    kind: 'preset',
+    scope: 'platform',
+    name: 'Tianshu Web Preset',
+    version: '1.0.0',
+    digest: sha256Text(presetSource),
+    source: presetSource,
+    defineCall: 'presetJson',
+    exports: [],
+    extracted: presetPayload,
+    channel: 'prod',
+    readOnly: true,
+    updatedAt: '2026-11-30T00:00:00.000Z',
+    updatedBy: 'platform'
+  })
+  /** Default platform theme definition. */
+  const themeSource = [
+    "import { defineTheme } from '@migaia/part-host'",
+    'export default defineTheme({',
+    "  default: 'dark',",
+    '  system: true,',
+    '  tokens: {',
+    "    dark: { '--bg': 'oklch(0.165 0.018 262)', '--text': 'oklch(0.95 0.008 85)' },",
+    "    light: { '--bg': 'oklch(0.985 0.004 250)', '--text': 'oklch(0.20 0.02 262)' }",
+    '  }',
+    '})',
+    ''
+  ].join('\n')
+  const themeExtracted = extractDefineMetadata(themeSource)
+  records.push({
+    id: 'tianshu-default',
+    kind: 'theme',
+    scope: 'platform',
+    name: 'Tianshu Platform Theme',
+    version: '1.0.0',
+    digest: sha256Text(themeSource),
+    source: themeSource,
+    defineCall: themeExtracted.valid ? themeExtracted.defineCall : 'defineTheme',
+    exports: themeExtracted.valid ? themeExtracted.exports : [],
+    extracted: themeExtracted.valid ? themeExtracted.metadata : {},
+    channel: 'prod',
+    readOnly: true,
+    updatedAt: '2026-11-30T00:00:00.000Z',
+    updatedBy: 'platform'
+  })
+  return records
+}
+
+/** Cached built-in platform governance records. */
+const BUILTIN_PLATFORM_RECORDS: readonly IGovernanceAssetRecord[] = buildBuiltinPlatformRecords()
+
+/** Ordered list of all 19 governed asset kinds for summary matrix reporting. */
+const ALL_GOVERNED_KINDS: readonly string[] = Object.values(AssetKind)
+
+/** Persistent SQLite-backed service for four-tier governance assets. */
 export class GovernanceService {
-  /** Lists all persisted governance assets for `tenant` in O(n) key scan order. */
-  async list(kv: ICatalogKv, tenant: string): Promise<readonly IGovernanceAssetRecord[]> {
+  /** Lists all persisted tenant governance assets (optionally including platform-tier records). */
+  async list(
+    kv: ICatalogKv,
+    tenant: string,
+    options?: { readonly includePlatform?: boolean }
+  ): Promise<readonly IGovernanceAssetRecord[]> {
     /** Raw scan entries under tenant governance prefix. */
-    const entries = await kv.scan<IGovernanceAssetRecord>(tenantGovPrefix(tenant))
-    return entries.map((entry) => entry.value)
+    const tenantEntries = await kv.scan<IGovernanceAssetRecord>(tenantGovPrefix(tenant))
+    if (options?.includePlatform !== true) {
+      return tenantEntries.map((entry) => entry.value)
+    }
+    /** Platform-tier records keyed by `kind:id` so persisted platform entries override built-ins. */
+    const platformMap = new Map<string, IGovernanceAssetRecord>()
+    for (const builtin of BUILTIN_PLATFORM_RECORDS) {
+      platformMap.set(`${builtin.kind}:${builtin.id}`, builtin)
+    }
+    const platformEntries = await kv.scan<IGovernanceAssetRecord>(PLATFORM_GOV_PREFIX)
+    for (const entry of platformEntries) {
+      platformMap.set(`${entry.value.kind}:${entry.value.id}`, { ...entry.value, readOnly: true })
+    }
+    return [...platformMap.values(), ...tenantEntries.map((entry) => entry.value)]
   }
 
   /**
-   * Validates `input.source` via `@migaia/part-host`'s `extractDefineMetadata`, derives `kind`,
-   * computes its SHA-256 digest, and persists the governance asset record.
+   * Validates `input.source` via `@migaia/part-host`'s `extractDefineMetadata` (or JSON schema
+   * validation for JSON kinds and `*.api.json` resources), computes its SHA-256 digest, and
+   * persists the governance asset record.
    */
   async upsert(
     kv: ICatalogKv,
@@ -207,9 +439,9 @@ export class GovernanceService {
     actor: string,
     now: string
   ): Promise<IGovernanceAssetRecord> {
-    /** Validated slug id. */
+    /** Validated slug id (allows `.api` suffix for HTTP API resource descriptors). */
     const id = input.id.trim()
-    if (id.length === 0 || !/^[a-z0-9][a-z0-9-_]*$/.test(id)) {
+    if (id.length === 0 || !/^[a-z0-9][a-z0-9._-]*$/.test(id)) {
       throw new CatalogFailure(Code.commandInputInvalid, {
         extra: {
           issues: [{ path: 'id', message: 'asset slug must be lowercase alphanumeric/hyphen' }]
@@ -218,26 +450,43 @@ export class GovernanceService {
     }
     /** Validated scope qualifiers (`workspace` / `project`). */
     const target = validateScopeTarget(input.scope, input.workspace, input.project)
-    /** Extracted metadata from `defineXXX(...)` TypeScript source. */
-    const extracted = extractDefineMetadata(input.source)
-    if (!extracted.valid) {
-      throw new CatalogFailure(Code.commandInputInvalid, {
-        extra: { issues: [{ path: 'source', message: extracted.error }] }
-      })
+    /** Explicit kind when supplied by caller. */
+    const declaredKind = input.kind?.trim()
+    /** Whether this payload should be validated as structured JSON rather than `defineXXX(...)`. */
+    const isJsonKind =
+      (declaredKind !== undefined && JSON_ASSET_KINDS.has(declaredKind)) ||
+      (declaredKind === 'resource' && input.source.trimStart().startsWith('{'))
+
+    let resolvedKind: string
+    let defineCall: string
+    let exportsList: readonly string[]
+    let extractedMeta: Readonly<Record<string, unknown>>
+
+    if (isJsonKind && declaredKind !== undefined) {
+      resolvedKind = declaredKind
+      defineCall = `${declaredKind}Json`
+      exportsList = []
+      extractedMeta = parseJsonGovernanceSource(declaredKind, input.source)
+    } else {
+      /** Extracted metadata from `defineXXX(...)` TypeScript source. */
+      const extracted = extractDefineMetadata(input.source)
+      if (!extracted.valid) {
+        throw new CatalogFailure(Code.commandInputInvalid, {
+          extra: { issues: [{ path: 'source', message: extracted.error }] }
+        })
+      }
+      resolvedKind = extracted.kind
+      defineCall = extracted.defineCall
+      exportsList = extracted.exports
+      extractedMeta = extracted.metadata
     }
+
     /** Storage key for the asset. */
-    const key = govAssetKey(
-      tenant,
-      input.scope,
-      target.workspace,
-      target.project,
-      extracted.kind,
-      id
-    )
+    const key = govAssetKey(tenant, input.scope, target.workspace, target.project, resolvedKind, id)
     /** Persisted record payload. */
     const record: IGovernanceAssetRecord = {
       id,
-      kind: extracted.kind,
+      kind: resolvedKind,
       scope: input.scope,
       ...(target.workspace !== undefined ? { workspace: target.workspace } : {}),
       ...(target.project !== undefined ? { project: target.project } : {}),
@@ -245,10 +494,11 @@ export class GovernanceService {
       version: input.version?.trim() || '0.1.0',
       digest: sha256Text(input.source),
       source: input.source,
-      defineCall: extracted.defineCall,
-      exports: extracted.exports,
-      extracted: extracted.metadata,
+      defineCall,
+      exports: exportsList,
+      extracted: extractedMeta,
       ...(input.channel ? { channel: input.channel } : {}),
+      ...(input.scope === 'platform' ? { readOnly: true } : {}),
       updatedAt: now,
       updatedBy: actor
     }
@@ -278,9 +528,13 @@ export class GovernanceService {
     /** Existing record if previously persisted. */
     const existing = await kv.json<IGovernanceAssetRecord>(key)
     /** Source code (existing or canonical template fallback). */
-    const source = existing?.source ?? buildDefineTemplate(input.kind, input.id)
-    /** Extracted metadata for the source. */
-    const extracted = extractDefineMetadata(source)
+    const source =
+      existing?.source ??
+      (JSON_ASSET_KINDS.has(input.kind)
+        ? `${JSON.stringify({ id: input.id, kind: input.kind }, null, 2)}\n`
+        : buildDefineTemplate(input.kind, input.id))
+    /** Extracted metadata for TypeScript sources. */
+    const extracted = JSON_ASSET_KINDS.has(input.kind) ? null : extractDefineMetadata(source)
     /** Bumped semantic version. */
     const nextVersion = bumpSemver(
       existing?.version ?? input.fallbackVersion ?? '1.0.0',
@@ -289,7 +543,7 @@ export class GovernanceService {
     /** Updated shipped record. */
     const shipped: IGovernanceAssetRecord = {
       id: input.id,
-      kind: existing?.kind ?? (extracted.valid ? extracted.kind : input.kind),
+      kind: existing?.kind ?? (extracted?.valid ? extracted.kind : input.kind),
       scope: input.scope,
       ...(target.workspace !== undefined ? { workspace: target.workspace } : {}),
       ...(target.project !== undefined ? { project: target.project } : {}),
@@ -298,11 +552,17 @@ export class GovernanceService {
       digest: sha256Text(`${source}@${nextVersion}:${input.channel}`),
       source,
       defineCall:
-        existing?.defineCall ?? (extracted.valid ? extracted.defineCall : `define${input.kind}`),
-      exports: existing?.exports ?? (extracted.valid ? extracted.exports : []),
+        existing?.defineCall ??
+        (extracted?.valid
+          ? extracted.defineCall
+          : JSON_ASSET_KINDS.has(input.kind)
+            ? `${input.kind}Json`
+            : `define${input.kind}`),
+      exports: existing?.exports ?? (extracted?.valid ? extracted.exports : []),
       extracted:
-        existing?.extracted ?? (extracted.valid ? extracted.metadata : { kind: input.kind }),
+        existing?.extracted ?? (extracted?.valid ? extracted.metadata : { kind: input.kind }),
       channel: input.channel,
+      ...(input.scope === 'platform' ? { readOnly: true } : {}),
       updatedAt: now,
       updatedBy: actor
     }
@@ -349,6 +609,7 @@ export class GovernanceService {
     /** Effective winning asset per `kind:id` key. */
     const winners = new Map<string, IGovernanceAssetRecord>()
     for (const asset of all) {
+      if (asset.scope === 'platform') continue
       if (asset.scope === 'workspace' && asset.workspace !== workspace) continue
       if (
         asset.scope === 'project' &&
@@ -362,12 +623,121 @@ export class GovernanceService {
         winners.set(key, asset)
       }
     }
-    /** Materialized project files. */
+    /** Materialized project files for every winning asset with a canonical project path. */
     const files: IResolvedProjectAssetFile[] = []
     for (const asset of winners.values()) {
-      const path = projectPathForAsset(asset.kind, asset.id)
+      const path = projectPathForAsset(asset.kind, asset.id, asset.source)
       if (path !== null) files.push({ path, asset })
     }
     return files
+  }
+
+  /**
+   * Computes real org-level governance metrics and the 19-kind material inheritance matrix in O(n)
+   * from persisted governance records and project tree heads.
+   */
+  async orgSummary(
+    kv: ICatalogKv,
+    tenant: string,
+    workspacesCount: number,
+    projects: readonly {
+      readonly workspace: string
+      readonly project: string
+      readonly fileHashes: ReadonlyMap<string, string>
+    }[],
+    buildsCount: number
+  ): Promise<IGovernanceOrgSummary> {
+    /** All governance records including platform tier. */
+    const all = await this.list(kv, tenant, { includePlatform: true })
+    /** Per-kind counters indexed by kind name. */
+    const counts = new Map<
+      string,
+      {
+        platformCount: number
+        orgCount: number
+        wsOverrideCount: number
+        projOverrideCount: number
+        orgAssets: IGovernanceAssetRecord[]
+      }
+    >()
+    for (const kind of ALL_GOVERNED_KINDS) {
+      counts.set(kind, {
+        platformCount: 0,
+        orgCount: 0,
+        wsOverrideCount: 0,
+        projOverrideCount: 0,
+        orgAssets: []
+      })
+    }
+    for (const asset of all) {
+      const bucket = counts.get(asset.kind)
+      if (bucket === undefined) continue
+      if (asset.scope === 'platform') bucket.platformCount += 1
+      else if (asset.scope === 'org') {
+        bucket.orgCount += 1
+        bucket.orgAssets.push(asset)
+      } else if (asset.scope === 'workspace') bucket.wsOverrideCount += 1
+      else if (asset.scope === 'project') bucket.projOverrideCount += 1
+    }
+
+    /** Total pending file upgrades across all projects. */
+    let pendingUpgrades = 0
+    /** Count of projects with at least one out-of-date upstream org asset. */
+    const behindProjects = new Set<string>()
+    /** Per-kind usage and sync counters across projects. */
+    const matrix: IGovernanceOrgMatrixRow[] = []
+
+    for (const kind of ALL_GOVERNED_KINDS) {
+      const bucket = counts.get(kind)!
+      let usingProjects = 0
+      let syncedProjects = 0
+      if (bucket.orgAssets.length > 0 && projects.length > 0) {
+        /** Precomputed expected SHA-256 hex digest per org asset path. */
+        const expected = bucket.orgAssets
+          .map((asset) => {
+            const path = projectPathForAsset(asset.kind, asset.id, asset.source)
+            if (path === null) return null
+            const hash = createHash('sha256')
+              .update(`${asset.source.trimEnd()}\n`, 'utf8')
+              .digest('hex')
+            return { path, hash }
+          })
+          .filter((item): item is { readonly path: string; readonly hash: string } => item !== null)
+
+        for (const proj of projects) {
+          let usesKind = false
+          let allSynced = true
+          for (const exp of expected) {
+            const actual = proj.fileHashes.get(exp.path)
+            if (actual !== undefined) usesKind = true
+            if (actual !== exp.hash) {
+              allSynced = false
+              pendingUpgrades += 1
+              behindProjects.add(`${proj.workspace}/${proj.project}`)
+            }
+          }
+          if (usesKind) usingProjects += 1
+          if (allSynced) syncedProjects += 1
+        }
+      }
+      matrix.push({
+        kind,
+        platformCount: bucket.platformCount,
+        orgCount: bucket.orgCount,
+        wsOverrideCount: bucket.wsOverrideCount,
+        projOverrideCount: bucket.projOverrideCount,
+        usingProjects,
+        syncedProjects
+      })
+    }
+
+    return {
+      workspacesCount,
+      projectsCount: projects.length,
+      pendingUpgrades,
+      projectsBehindUpstream: behindProjects.size,
+      buildsCount,
+      matrix
+    }
   }
 }

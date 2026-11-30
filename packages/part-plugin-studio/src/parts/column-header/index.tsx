@@ -9,6 +9,7 @@ type IColumnHeaderProps = {
 } & IRootProps
 
 export default definePart({
+  examples: [{ title: 'column-header' }],
   library: 'studio',
   component: 'StudioColumnHeader',
   props: {},

@@ -19,6 +19,7 @@ export default definePart({
   props: { steps: 'array', emptyLabel: 'string', addLabel: 'string' },
   events: ['add'],
   editor: {
+    examples: [{ event: 'click', steps: [] }],
     category: 'layout',
     label: 'TianshuEventChain',
     description: 'Connected-steps event chain list for editor inspectors.'

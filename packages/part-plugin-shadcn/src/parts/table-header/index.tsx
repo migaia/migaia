@@ -23,6 +23,7 @@ export default definePart({
   },
   events: [],
   editor: {
+    examples: [{ testId: 'orders-header' }],
     category: 'display',
     label: 'Table header',
     description:

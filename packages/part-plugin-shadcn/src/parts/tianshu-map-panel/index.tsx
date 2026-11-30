@@ -19,6 +19,7 @@ export default definePart({
   props: { ariaLabel: 'string', legend: 'array' },
   events: [],
   editor: {
+    examples: [{ title: 'Project map' }],
     category: 'layout',
     label: 'TianshuMapPanel',
     description: '520px radial map container with floating tools, legend, and optional agent card.'

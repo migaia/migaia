@@ -27,6 +27,7 @@ export default definePart({
   },
   events: [],
   editor: {
+    examples: [{ text: 'Paid' }],
     category: 'display',
     label: 'Table cell',
     description:

@@ -284,4 +284,125 @@ describe('governance.sync, project.applyScaffold, and one-time linkCode', () => 
     expect(redeemExp.status).toBe(410)
     expect(redeemExp.body.error?.code).toBe(PartCatalogErrorCode.linkCodeExpired)
   })
+
+  test('governance.sync detects 3-way conflicts, honours decisions & lockedVersions, and dev-sessions tracks TTL expiry', async () => {
+    const { h, session, tenant, workspace, project } = await setupProject()
+    const v1 = [
+      "import { defineModel } from '@migaia/part-host'",
+      'export default defineModel({ fields: { id: { type: "string" } } })'
+    ].join('\n')
+    expect(
+      (
+        await postJson(h, session, `/t/${tenant}/cmd/governance.upsert`, {
+          input: { id: 'shared-m', scope: 'org', name: 'Shared', version: '1.0.0', source: v1 }
+        })
+      ).status
+    ).toBe(200)
+
+    // Initial apply records baseHash in sync-lock
+    const first = await postJson(
+      h,
+      session,
+      `/t/${tenant}/w/${workspace}/p/${project}/cmd/governance.sync`,
+      { input: { apply: true } }
+    )
+    expect(first.status).toBe(200)
+    expect((first.body as { applied: boolean }).applied).toBe(true)
+
+    // Local project edits models/shared-m.ts directly in tree -> rev 3
+    const trees = new ProjectTreeStore()
+    const prefix = StoreKey.projectScope(tenant, workspace, project)
+    const head = await trees.readHead(h.store.kv, prefix)
+    const localEdit = [
+      "import { defineModel } from '@migaia/part-host'",
+      'export default defineModel({ fields: { id: { type: "string" }, localOnly: { type: "boolean" } } })'
+    ].join('\n')
+    await h.store.transaction((tx) =>
+      trees.putTree(tx, prefix, {
+        base: head.rev,
+        changes: [{ path: 'models/shared-m.ts', bytes: new TextEncoder().encode(localEdit) }],
+        actor: 'user:local',
+        now: '2026-11-30T00:00:00Z',
+        reason: 'local-edit'
+      })
+    )
+
+    // Upstream Org ships v2 -> dry-run default reports 3-way conflict without mutating
+    const v2 = [
+      "import { defineModel } from '@migaia/part-host'",
+      'export default defineModel({ fields: { id: { type: "string" }, upstream: { type: "number" } } })'
+    ].join('\n')
+    await postJson(h, session, `/t/${tenant}/cmd/governance.upsert`, {
+      input: { id: 'shared-m', scope: 'org', name: 'Shared', version: '2.0.0', source: v2 }
+    })
+    const conflictRes = await postJson(
+      h,
+      session,
+      `/t/${tenant}/w/${workspace}/p/${project}/cmd/governance.sync`,
+      { input: {} }
+    )
+    expect(conflictRes.status).toBe(200)
+    const conflictBody = conflictRes.body as {
+      applied: boolean
+      dryRun: boolean
+      conflicts: readonly { path: string; baseHash: string; theirsHash: string; oursHash: string }[]
+    }
+    expect(conflictBody.applied).toBe(false)
+    expect(conflictBody.dryRun).toBe(true)
+    expect(conflictBody.conflicts).toHaveLength(1)
+    expect(conflictBody.conflicts[0]?.path).toBe('models/shared-m.ts')
+
+    // Version lock prevents overwrite even when apply=true
+    const lockedRes = await postJson(
+      h,
+      session,
+      `/t/${tenant}/w/${workspace}/p/${project}/cmd/governance.sync`,
+      { input: { apply: true, lockedVersions: { 'model:shared-m': '1.0.0' } } }
+    )
+    expect((lockedRes.body as { applied: boolean; locked: string[] }).applied).toBe(false)
+    expect((lockedRes.body as { locked: string[] }).locked).toEqual(['models/shared-m.ts'])
+
+    // Explicit accept decision resolves the conflict cleanly
+    const acceptRes = await postJson(
+      h,
+      session,
+      `/t/${tenant}/w/${workspace}/p/${project}/cmd/governance.sync`,
+      { input: { apply: true, decisions: { 'models/shared-m.ts': 'accept' } } }
+    )
+    expect((acceptRes.body as { applied: boolean; updated: string[] }).applied).toBe(true)
+    expect((acceptRes.body as { updated: string[] }).updated).toEqual(['models/shared-m.ts'])
+
+    // Per-project, per-user dev-sessions registration, listing, and TTL expiry
+    const reg = await postJson(
+      h,
+      session,
+      `/t/${tenant}/w/${workspace}/p/${project}/dev-sessions`,
+      { origin: 'http://127.0.0.1:5179', folderPath: '/workspace/orders', pid: 4242, ttlMs: 10_000 }
+    )
+    expect(reg.status).toBe(200)
+    const list1 = await h.request(
+      'GET',
+      `/t/${tenant}/w/${workspace}/p/${project}/dev-sessions`,
+      undefined,
+      { session }
+    )
+    expect(list1.status).toBe(200)
+    expect(
+      (list1.body as { sessions: unknown[]; mine: { origin: string } | null }).sessions
+    ).toHaveLength(1)
+    expect((list1.body as { mine: { origin: string } | null }).mine?.origin).toBe(
+      'http://127.0.0.1:5179'
+    )
+
+    // Advance past TTL -> session expires cleanly
+    h.advance(15_000)
+    const list2 = await h.request(
+      'GET',
+      `/t/${tenant}/w/${workspace}/p/${project}/dev-sessions`,
+      undefined,
+      { session }
+    )
+    expect((list2.body as { sessions: unknown[]; mine: unknown }).sessions).toHaveLength(0)
+    expect((list2.body as { mine: unknown }).mine).toBeNull()
+  })
 })

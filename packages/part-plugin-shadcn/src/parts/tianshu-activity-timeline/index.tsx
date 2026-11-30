@@ -18,6 +18,7 @@ export default definePart({
   props: { title: 'string', items: 'array', emptyText: 'string' },
   events: [],
   editor: {
+    examples: [{ title: 'Recent activity', items: [] }],
     category: 'layout',
     label: 'TianshuActivityTimeline',
     description: 'Connected-points vertical activity timeline panel.'

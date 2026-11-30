@@ -19,6 +19,7 @@ export default definePart({
   props: { label: 'string', htmlFor: 'string', help: 'string', error: 'string', errorId: 'string' },
   events: [],
   editor: {
+    examples: [{ label: 'Project name', hint: 'Lowercase kebab-case' }],
     category: 'layout',
     label: 'TianshuFormField',
     description:

@@ -1,5 +1,5 @@
 /**
- * Workspace-scoped `.partom/config.{ts,json,yaml}` configuration manager and local metadata binding
+ * Workspace-scoped `.partom/config.{ts,json}` configuration manager and local metadata binding
  * scanner for `@migaia/partom-cli`. Strictly enforces `<workspace>/.partom/config.*`.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -13,8 +13,7 @@ import { hashBytesHex } from './index.ts'
 /** Supported serialization formats for `<workspace>/.partom/config.<ext>`. */
 export const WorkspaceConfigFormat = {
   ts: 'ts',
-  json: 'json',
-  yaml: 'yaml'
+  json: 'json'
 } as const
 export type WorkspaceConfigFormat = keyof typeof WorkspaceConfigFormat
 
@@ -24,8 +23,7 @@ const CONFIG_CANDIDATES: readonly {
   readonly file: string
 }[] = [
   { format: 'ts', file: 'config.ts' },
-  { format: 'json', file: 'config.json' },
-  { format: 'yaml', file: 'config.yaml' }
+  { format: 'json', file: 'config.json' }
 ]
 
 /** One linked project entry inside `<workspace>/.partom/config.*`. */
@@ -125,7 +123,7 @@ const METADATA_DIR_KINDS: readonly { readonly dir: string; readonly kind: string
   { dir: 'policies', kind: 'policy' }
 ]
 
-/** Validates that `candidatePath` is strictly `<workspaceRoot>/.partom/config.{ts,json,yaml}`. */
+/** Validates that `candidatePath` is strictly `<workspaceRoot>/.partom/config.{ts,json}`. */
 export function resolveWorkspaceConfigPath(workspaceRoot: string, candidatePath: string): string {
   const partomDir = resolve(workspaceRoot, '.partom')
   const resolvedCandidate = resolve(candidatePath)
@@ -136,83 +134,11 @@ export function resolveWorkspaceConfigPath(workspaceRoot: string, candidatePath:
   }
   throw createPartCliError(
     PartCliErrorCode.invalidWorkspaceConfigPath,
-    `Workspace config must reside at <workspace>/.partom/config.{ts,json,yaml}, got: ${candidatePath}`
+    `Workspace config must reside at <workspace>/.partom/config.{ts,json}, got: ${candidatePath}`
   )
 }
 
-/** Serializes a plain JSON-compatible value into clean indented YAML. */
-function serializeYamlValue(value: unknown, indent: number): string {
-  const pad = ' '.repeat(indent)
-  if (value === null || value === undefined) return 'null'
-  if (typeof value === 'boolean' || typeof value === 'number') return String(value)
-  if (typeof value === 'string') return JSON.stringify(value)
-  if (Array.isArray(value)) {
-    if (value.length === 0) return '[]'
-    return value.map((item) => `\n${pad}- ${serializeYamlValue(item, indent + 2)}`).join('')
-  }
-  const entries = Object.entries(value as Record<string, unknown>).filter(
-    ([, v]) => v !== undefined
-  )
-  if (entries.length === 0) return '{}'
-  return entries
-    .map(([k, v]) => {
-      const rendered = serializeYamlValue(v, indent + 2)
-      const isNested =
-        typeof v === 'object' && v !== null && !Array.isArray(v) && Object.keys(v).length > 0
-      return isNested ? `${pad}${k}:\n${rendered}` : `${pad}${k}: ${rendered}`
-    })
-    .join('\n')
-}
-
-/** Parses scalar tokens produced by `serializeYamlValue`. */
-function parseYamlScalar(raw: string): unknown {
-  const trimmed = raw.trim()
-  if (trimmed === 'true') return true
-  if (trimmed === 'false') return false
-  if (trimmed === 'null') return null
-  if (trimmed === '{}') return {}
-  if (trimmed === '[]') return []
-  if (/^-?\d+(?:\.\d+)?$/.test(trimmed)) return Number(trimmed)
-  if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
-    try {
-      return JSON.parse(trimmed)
-    } catch {
-      return trimmed.slice(1, -1)
-    }
-  }
-  return trimmed
-}
-
-/** Parses indented key-value YAML generated for `<workspace>/.partom/config.yaml`. */
-function parseSimpleYaml(text: string): Record<string, unknown> {
-  const root: Record<string, unknown> = {}
-  const stack: Array<{ readonly indent: number; readonly obj: Record<string, unknown> }> = [
-    { indent: -1, obj: root }
-  ]
-  for (const rawLine of text.split(/\r?\n/)) {
-    if (rawLine.trim() === '' || rawLine.trim().startsWith('#')) continue
-    const indent = rawLine.length - rawLine.trimStart().length
-    const trimmed = rawLine.trim()
-    const colonIdx = trimmed.indexOf(':')
-    if (colonIdx <= 0) continue
-    const key = trimmed.slice(0, colonIdx).trim()
-    const rest = trimmed.slice(colonIdx + 1).trim()
-    while (stack.length > 1 && stack[stack.length - 1]!.indent >= indent) {
-      stack.pop()
-    }
-    const parent = stack[stack.length - 1]!.obj
-    if (rest === '') {
-      const child: Record<string, unknown> = {}
-      parent[key] = child
-      stack.push({ indent, obj: child })
-    } else {
-      parent[key] = parseYamlScalar(rest)
-    }
-  }
-  return root
-}
-
-/** Writes `<workspace>/.partom/config.{ts,json,yaml}` (defaulting to `.ts`) and returns its path. */
+/** Writes `<workspace>/.partom/config.{ts,json}` (defaulting to `.ts`) and returns its path. */
 export function writeWorkspaceConfig(
   workspaceRoot: string,
   config: IWorkspacePartomConfig,
@@ -227,15 +153,13 @@ export function writeWorkspaceConfig(
       `export default ${JSON.stringify(config, null, 2)} as const\n`,
       'utf8'
     )
-  } else if (format === 'json') {
-    writeFileSync(targetPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8')
   } else {
-    writeFileSync(targetPath, `${serializeYamlValue(config, 0)}\n`, 'utf8')
+    writeFileSync(targetPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8')
   }
   return targetPath
 }
 
-/** Loads `<workspace>/.partom/config.{ts,json,yaml}`, rejecting ambiguous multiple formats. */
+/** Loads `<workspace>/.partom/config.{ts,json}`, rejecting ambiguous multiple formats. */
 export async function loadWorkspaceConfig(workspaceRoot: string): Promise<ILoadedWorkspaceConfig> {
   const partomDir = resolve(workspaceRoot, '.partom')
   const matches: Array<{ readonly format: WorkspaceConfigFormat; readonly path: string }> = []
@@ -246,7 +170,7 @@ export async function loadWorkspaceConfig(workspaceRoot: string): Promise<ILoade
   if (matches.length === 0) {
     throw createPartCliError(
       PartCliErrorCode.configNotFound,
-      `No workspace config found in ${partomDir} (expected config.ts, config.json, or config.yaml)`
+      `No workspace config found in ${partomDir} (expected config.ts or config.json)`
     )
   }
   if (matches.length > 1) {
@@ -259,12 +183,6 @@ export async function loadWorkspaceConfig(workspaceRoot: string): Promise<ILoade
   if (found.format === 'json') {
     const parsed = JSON.parse(readFileSync(found.path, 'utf8')) as IWorkspacePartomConfig
     return { format: 'json', path: found.path, config: parsed }
-  }
-  if (found.format === 'yaml') {
-    const parsed = parseSimpleYaml(
-      readFileSync(found.path, 'utf8')
-    ) as unknown as IWorkspacePartomConfig
-    return { format: 'yaml', path: found.path, config: parsed }
   }
   const mod = (await import(`${pathToFileURL(found.path).href}?t=${Date.now()}`)) as {
     readonly default?: IWorkspacePartomConfig
@@ -587,11 +505,11 @@ export async function linkCommand(args: IArgs, fetchImpl: typeof fetch = fetch):
   if (orgId === '' || wsId === '' || projectId === '') {
     throw createPartCliError(
       PartCliErrorCode.usageInvalid,
-      'Usage: partom link (--code <code> | --org <orgId> --workspace <workspaceId> --project <projectId>) [--dir <dir>] [--metadata <dir>] [--service <url>] [--format ts|json|yaml]'
+      'Usage: partom link (--code <code> | --org <orgId> --workspace <workspaceId> --project <projectId>) [--dir <dir>] [--metadata <dir>] [--service <url>] [--format ts|json]'
     )
   }
   const rawFmt = stringFlag(args, '--format')
-  const format: WorkspaceConfigFormat = rawFmt === 'json' || rawFmt === 'yaml' ? rawFmt : 'ts'
+  const format: WorkspaceConfigFormat = rawFmt === 'json' ? 'json' : 'ts'
   const projectDir = stringFlag(args, '--dir') ?? '.'
   const metadataDir = stringFlag(args, '--metadata') ?? join(projectDir, 'metadata')
   const userId = stringFlag(args, '--user') ?? 'local'
@@ -629,9 +547,78 @@ export async function linkCommand(args: IArgs, fetchImpl: typeof fetch = fetch):
   return ExitCode.ok
 }
 
+/** One detected drift between `<workspace>/.partom/config.*` and `<project>/part.project.json`. */
+export type IManifestDrift = {
+  readonly projectId: string
+  readonly path: string
+  readonly kind: 'missing' | 'invalid' | 'mismatch'
+  readonly expected: { readonly org: string; readonly workspace: string; readonly project: string }
+  readonly actual?: {
+    readonly org?: string
+    readonly workspace?: string
+    readonly project?: string
+  }
+}
+
 /**
- * CLI handler for `partom status [--root <dir>]`: loads `<workspace>/.partom/config.*`, computes
- * per-file metadata sync statuses for each linked project, and prints JSON.
+ * Checks every linked project in `config` against its `part.project.json` identity file and returns
+ * any missing, invalid, or mismatched coordinates in O(n).
+ */
+export function checkProjectManifestDrift(
+  workspaceRoot: string,
+  config: IWorkspacePartomConfig
+): readonly IManifestDrift[] {
+  /** Accumulated drift entries across all linked projects. */
+  const drifts: IManifestDrift[] = []
+  for (const project of Object.values(config.link?.projects ?? {})) {
+    const manifestPath = join(resolve(workspaceRoot, project.dir), 'part.project.json')
+    const expected = {
+      org: config.org.id,
+      workspace: config.workspace.id,
+      project: project.projectId
+    }
+    if (!existsSync(manifestPath)) {
+      drifts.push({ projectId: project.projectId, path: manifestPath, kind: 'missing', expected })
+      continue
+    }
+    let parsed: Record<string, unknown>
+    try {
+      const raw = JSON.parse(readFileSync(manifestPath, 'utf8')) as unknown
+      if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+        drifts.push({ projectId: project.projectId, path: manifestPath, kind: 'invalid', expected })
+        continue
+      }
+      parsed = raw as Record<string, unknown>
+    } catch {
+      drifts.push({ projectId: project.projectId, path: manifestPath, kind: 'invalid', expected })
+      continue
+    }
+    const actual = {
+      ...(typeof parsed.org === 'string' ? { org: parsed.org } : {}),
+      ...(typeof parsed.workspace === 'string' ? { workspace: parsed.workspace } : {}),
+      ...(typeof parsed.project === 'string' ? { project: parsed.project } : {})
+    }
+    if (
+      actual.org !== expected.org ||
+      actual.workspace !== expected.workspace ||
+      actual.project !== expected.project
+    ) {
+      drifts.push({
+        projectId: project.projectId,
+        path: manifestPath,
+        kind: 'mismatch',
+        expected,
+        actual
+      })
+    }
+  }
+  return drifts
+}
+
+/**
+ * CLI handler for `partom status [--root <dir>]`: loads `<workspace>/.partom/config.*`, checks
+ * `part.project.json` drift, computes per-file metadata sync statuses for each linked project, and
+ * prints JSON.
  */
 export async function statusCommand(args: IArgs): Promise<number> {
   /** Resolved workspace root directory. */
@@ -640,6 +627,8 @@ export async function statusCommand(args: IArgs): Promise<number> {
   const loaded = await loadWorkspaceConfig(workspaceRoot)
   /** Linked project entries. */
   const projects = Object.values(loaded.config.link?.projects ?? {})
+  /** Detected coordinate drifts between `.partom/config` and `part.project.json`. */
+  const manifestDrifts = checkProjectManifestDrift(workspaceRoot, loaded.config)
   /** Aggregated per-file sync statuses across all linked projects. */
   const syncStatuses: Array<IMetadataFileSyncStatus & { readonly projectId: string }> = []
   for (const project of projects) {
@@ -655,12 +644,13 @@ export async function statusCommand(args: IArgs): Promise<number> {
   }
   console.log(
     JSON.stringify({
-      ok: true,
+      ok: manifestDrifts.length === 0,
       workspace: loaded.config.workspace.id,
       configPath: loaded.path,
       projects: projects.map((p) => p.projectId),
+      manifestDrifts,
       syncStatuses
     })
   )
-  return ExitCode.ok
+  return manifestDrifts.length === 0 ? ExitCode.ok : ExitCode.problems
 }

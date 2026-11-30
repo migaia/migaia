@@ -115,12 +115,20 @@ export const ByteRouteId = {
   governanceDeleteCmd: 'governanceDeleteCmd',
   /** Syncs upstream Org/Workspace governance assets into an existing project tree. */
   governanceSyncCmd: 'governanceSyncCmd',
+  /** Computes org-level governance KPIs and 19-kind material inheritance matrix. */
+  governanceOrgSummaryCmd: 'governanceOrgSummaryCmd',
   /** Applies real preset scaffold options (`package.json`, `themes/*`) to a project tree. */
   projectApplyScaffoldCmd: 'projectApplyScaffoldCmd',
   /** Mints a short-lived one-time CLI link authorization code for a project. */
   linkMintCodeCmd: 'linkMintCodeCmd',
   /** Publicly redeems a one-time CLI link authorization code (`POST /link/redeem`). */
-  linkRedeem: 'linkRedeem'
+  linkRedeem: 'linkRedeem',
+  /** Registers or heartbeats a per-project, per-user local dev-server session. */
+  devSessionRegister: 'devSessionRegister',
+  /** Lists active per-project local dev-server sessions. */
+  devSessionList: 'devSessionList',
+  /** Unregisters the calling user's local dev-server session for a project. */
+  devSessionRemove: 'devSessionRemove'
 } as const
 export type ByteRouteId = keyof typeof ByteRouteId
 
@@ -134,7 +142,7 @@ type IByteAccessSpec =
 /** Static description of one byte or delivery route. */
 type IByteRouteSpec = {
   readonly id: ByteRouteId
-  readonly method: 'GET' | 'PUT' | 'POST'
+  readonly method: 'GET' | 'PUT' | 'POST' | 'DELETE'
   /** Segment pattern; `:name` captures one segment. */
   readonly pattern: readonly string[]
   /** Accepted credentials; `public` reads no credential at all. */
@@ -451,6 +459,15 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     commandAlias: true
   },
   {
+    id: 'governanceOrgSummaryCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'cmd', 'governance.orgSummary'],
+    accepts: TENANT_READERS,
+    access: { kind: 'tenant', role: 'member' },
+    readOnly: true,
+    commandAlias: true
+  },
+  {
     id: 'projectApplyScaffoldCmd',
     method: 'POST',
     pattern: [...PROJECT, 'cmd', 'project.applyScaffold'],
@@ -471,6 +488,28 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     method: 'POST',
     pattern: ['link', 'redeem'],
     accepts: 'public'
+  },
+  {
+    id: 'devSessionRegister',
+    method: 'POST',
+    pattern: [...PROJECT, 'dev-sessions'],
+    accepts: DELIVERY_WRITERS,
+    access: 'write'
+  },
+  {
+    id: 'devSessionList',
+    method: 'GET',
+    pattern: [...PROJECT, 'dev-sessions'],
+    accepts: READERS,
+    access: 'read',
+    readOnly: true
+  },
+  {
+    id: 'devSessionRemove',
+    method: 'DELETE',
+    pattern: [...PROJECT, 'dev-sessions'],
+    accepts: DELIVERY_WRITERS,
+    access: 'write'
   }
 ]
 

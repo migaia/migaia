@@ -19,68 +19,7 @@
         "select": "railCollapsed"
       }
     },
-    "on": {
-      "pointerMove": {
-        "steps": [
-          {
-            "set": {
-              "store": "ui",
-              "select": "pointerX"
-            },
-            "value": {
-              "$event": "pointerX"
-            }
-          },
-          {
-            "set": {
-              "store": "ui",
-              "select": "pointerY"
-            },
-            "value": {
-              "$event": "pointerY"
-            }
-          }
-        ]
-      }
-    },
     "children": [
-      {
-        "id": "shell-ambient-backdrop",
-        "part": "shadcn:stack",
-        "className": "console-ambient-backdrop",
-        "props": {
-          "gap": "0"
-        },
-        "aria": {
-          "hidden": "true"
-        },
-        "children": [
-          {
-            "id": "shell-ambient-orbital",
-            "part": "graphics:orbital-field",
-            "className": "auth-layer-fill",
-            "props": {
-              "starCount": 1200,
-              "orbitCount": 11,
-              "speed": 0.55,
-              "parallax": 0.75,
-              "focusOffsetX": 0.1,
-              "focusOffsetY": -0.05,
-              "testId": "console-ambient-orbital"
-            },
-            "bind": {
-              "pointerX": {
-                "store": "ui",
-                "select": "pointerX"
-              },
-              "pointerY": {
-                "store": "ui",
-                "select": "pointerY"
-              }
-            }
-          }
-        ]
-      },
       {
         "id": "shell-rail-wrap",
         "part": "shadcn:stack",
@@ -99,6 +38,56 @@
           "console-region": "rail"
         },
         "children": [
+          {
+            "id": "shell-rail-up-btn",
+            "part": "console-action-btn",
+            "className": "v2-rail-up",
+            "when": {
+              "derive": "shell-nav-view",
+              "select": "hasUpLink"
+            },
+            "props": {
+              "variant": "ghost",
+              "size": "sm",
+              "testId": "rail-up-link"
+            },
+            "bind": {
+              "label": {
+                "derive": "shell-nav-view",
+                "select": "upLinkLabel"
+              },
+              "ariaLabel": {
+                "derive": "shell-nav-view",
+                "select": "upLinkLabel"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "navigate",
+                    "args": {
+                      "path": {
+                        "derive": "shell-nav-view",
+                        "select": "upLinkHref"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "shell-scope-level-badge",
+            "part": "shadcn:text",
+            "className": "v2-scope-lvl",
+            "bind": {
+              "text": {
+                "derive": "shell-nav-view",
+                "select": "scopeLevelLabel"
+              }
+            }
+          },
           {
             "id": "shell-rail-tree",
             "part": "shadcn:tianshu-rail-tree",
@@ -142,6 +131,127 @@
             }
           },
           {
+            "id": "shell-scoped-primary-nav",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "0"
+            },
+            "data": {
+              "testid": "rail-scoped-primary"
+            },
+            "template": {
+              "rows": {
+                "derive": "shell-nav-view",
+                "select": "primaryNavItems"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "shell-scoped-primary-item",
+                "part": "console-action-btn",
+                "className": "v2-rail-nav-btn",
+                "props": {
+                  "variant": "ghost",
+                  "size": "sm"
+                },
+                "bind": {
+                  "label": {
+                    "$item": "label"
+                  },
+                  "ariaLabel": {
+                    "$item": "label"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "navigate",
+                        "args": {
+                          "path": {
+                            "$item": "href"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "shell-scoped-secondary-wrap",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "0"
+            },
+            "when": {
+              "derive": "shell-nav-view",
+              "select": "hasSecondaryNav"
+            },
+            "children": [
+              {
+                "id": "shell-scoped-secondary-title",
+                "part": "shadcn:text",
+                "className": "v2-rail-sec",
+                "bind": {
+                  "text": {
+                    "derive": "shell-nav-view",
+                    "select": "secondarySectionTitle"
+                  }
+                }
+              },
+              {
+                "id": "shell-scoped-secondary-list",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0"
+                },
+                "template": {
+                  "rows": {
+                    "derive": "shell-nav-view",
+                    "select": "secondaryNavItems"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "shell-scoped-secondary-item",
+                    "part": "console-action-btn",
+                    "className": "v2-rail-nav-btn",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "sm"
+                    },
+                    "bind": {
+                      "label": {
+                        "$item": "label"
+                      },
+                      "ariaLabel": {
+                        "$item": "label"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "navigate",
+                            "args": {
+                              "path": {
+                                "$item": "href"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "id": "shell-domain-nav-wrap",
             "part": "shadcn:stack",
             "className": "rail-domain-wrap",
@@ -162,9 +272,10 @@
                 "id": "shell-domain-nav-title",
                 "part": "shadcn:text",
                 "className": "rail-domain-sec",
-                "props": {
+                "bind": {
                   "text": {
-                    "$t": "console:nav.governance"
+                    "derive": "shell-nav-view",
+                    "select": "secondarySectionTitle"
                   }
                 }
               },
@@ -255,7 +366,11 @@
                   }
                 ]
               }
-            ]
+            ],
+            "when": {
+              "derive": "shell-nav-view",
+              "select": "showDomainNav"
+            }
           },
           {
             "id": "shell-tenant-menu-wrap",
@@ -894,6 +1009,41 @@
                                     "effect": "navigate",
                                     "args": {
                                       "path": "/me"
+                                    }
+                                  },
+                                  {
+                                    "effect": "close-menus"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "shell-platform-admin-btn",
+                            "part": "console-action-btn",
+                            "className": "v2-rail-nav-btn",
+                            "when": {
+                              "derive": "shell-view",
+                              "select": "isOrgAdmin"
+                            },
+                            "props": {
+                              "label": {
+                                "$t": "console:nav.platformAdmin"
+                              },
+                              "ariaLabel": {
+                                "$t": "console:nav.platformAdmin"
+                              },
+                              "variant": "ghost",
+                              "size": "sm",
+                              "testId": "user-menu-platform-admin-btn"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "open-governance-domain",
+                                    "args": {
+                                      "domain": "theme-preset"
                                     }
                                   },
                                   {

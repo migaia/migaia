@@ -64,6 +64,7 @@ export function WorkbenchMemberList({
 }
 
 export default definePart({
+  examples: [{ title: 'member-list' }],
   component: 'WorkbenchMemberList',
   props: {
     members: 'array'

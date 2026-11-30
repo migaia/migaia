@@ -1,4 +1,4 @@
-/** Reactive derivation for Builds, Presets, and Audit list pages. */
+/** Reactive derivation for Builds (short build ids + logs action), Presets, and Audit list pages. */
 import { defineDerive } from '@migaia/part-host'
 import type { ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
 import { formatAuditSentence } from '../helpers/audit-format.ts'
@@ -9,6 +9,14 @@ type IRowCol = ITianshuTableColumn<Record<string, unknown>>
 
 function asRecords(raw: unknown): readonly Record<string, unknown>[] {
   return Array.isArray(raw) ? (raw as readonly Record<string, unknown>[]) : []
+}
+
+/** Formats a build identifier into a short human-readable token (`#12` or 8-char prefix). */
+function shortBuildId(rawId: unknown, index: number): string {
+  if (typeof rawId !== 'string' || rawId.trim() === '') return `#${index + 1}`
+  const trimmed = rawId.trim()
+  if (/^#?\d+$/.test(trimmed)) return trimmed.startsWith('#') ? trimmed : `#${trimmed}`
+  return trimmed.length > 10 ? `#${trimmed.slice(0, 8)}` : trimmed
 }
 
 /** Computes Builds, Presets, and Audit table rows and columns. */
@@ -26,21 +34,26 @@ export function computeBuildsAuditView(stores: {
   const buildRows = asRecords(c.builds)
     .map((b, i) => ({
       id: typeof b.id === 'string' ? b.id : `build-${i}`,
+      shortId: shortBuildId(b.id, i),
       env: typeof b.env === 'string' ? b.env : 'staging',
       status: typeof b.status === 'string' ? b.status : 'ready',
-      version: typeof b.version === 'string' ? b.version : String(b.hash ?? b.id ?? ''),
+      logs: tConsole(locale, 'builds.logsAction'),
       createdAt: formatRelativeTime((b.createdAt ?? b.at) as string | number | undefined, locale)
         .relative
     }))
     .filter(
       (r) =>
-        query === '' || r.id.toLowerCase().includes(query) || r.env.toLowerCase().includes(query)
+        query === '' ||
+        r.id.toLowerCase().includes(query) ||
+        r.shortId.toLowerCase().includes(query) ||
+        r.env.toLowerCase().includes(query)
     )
 
   const buildColumns: readonly IRowCol[] = [
-    { id: 'id', header: tConsole(locale, 'builds.colId'), field: 'id', bold: true },
+    { id: 'shortId', header: tConsole(locale, 'builds.colId'), field: 'shortId', bold: true },
     { id: 'env', header: tConsole(locale, 'builds.colEnv'), field: 'env', tag: true },
     { id: 'status', header: tConsole(locale, 'builds.colStatus'), field: 'status', tag: true },
+    { id: 'logs', header: tConsole(locale, 'builds.logsAction'), field: 'logs' },
     {
       id: 'createdAt',
       header: tConsole(locale, 'builds.colTime'),

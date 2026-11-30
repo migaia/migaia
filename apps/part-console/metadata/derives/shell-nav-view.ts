@@ -1,14 +1,15 @@
-/** Reactive derivation for shell navigation rail, workspace switcher, breadcrumbs, and palette. */
+/** Reactive derivation for scoped rail navigation, breadcrumbs, and cross-level command palette. */
 import { defineDerive } from '@migaia/part-host'
 import type { ITianshuRailWorkspace, ITianshuTenantMenuItem } from '@migaia/part-plugin-shadcn'
 import { navigateTo } from '../helpers/nav.ts'
+import { buildScopedRail } from '../helpers/rail-scope.ts'
 import { buildShellCrumbs } from '../helpers/shell-crumbs.ts'
-import { buildTenantPages } from '../helpers/shell-tenant-nav.ts'
 import { buildDomainNavItems } from '../helpers/shell-nav-helpers.ts'
 import { parseMe, resolveTenantLabel } from '../helpers/shell-parse.ts'
+import { buildTenantPages } from '../helpers/shell-tenant-nav.ts'
 import { tConsole } from '../messages/console.ts'
 
-/** Computes left rail workspaces, governance domain tree, tenant nav, breadcrumbs, and palette rows. */
+/** Computes per-level scoped rail, breadcrumbs, tenant/workspace switchers, and `⌘K` palette rows. */
 export function computeShellNavView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
@@ -28,8 +29,14 @@ export function computeShellNavView(stores: {
   )
   const matched = me.tenants.find((t) => t.id === tenant)
   const tenantName = resolveTenantLabel(matched, tenant, userName, locale)
-  const isReadOnlyDemo =
-    matched?.name === 'Demo' || tenant === 'demo' || (matched?.role ?? 'member') === 'member'
+  const currentRole = matched?.role ?? 'member'
+  const isReadOnlyDemo = matched?.name === 'Demo' || tenant === 'demo' || currentRole === 'member'
+  const roleLabel =
+    currentRole === 'owner'
+      ? tConsole(locale, 'role.owner')
+      : currentRole === 'admin'
+        ? tConsole(locale, 'role.admin')
+        : tConsole(locale, 'role.memberReadOnly')
 
   const rawWs = Array.isArray(c.workspaces)
     ? (c.workspaces as readonly Record<string, unknown>[])
@@ -52,7 +59,8 @@ export function computeShellNavView(stores: {
     }))
 
   const tPrefix = tenant !== '' ? `/t/${encodeURIComponent(tenant)}` : ''
-  const expandedWs = workspace || wsList[0]?.id || ''
+  const wsTitle = wsList.find((w) => w.id === workspace)?.title ?? workspace
+  const projTitle = projList.find((p) => p.id === project)?.title ?? project
   const activeWsItem = wsList.find((w) => w.id === workspace) ?? wsList[0]
   const workspaceMenuItems = wsList.map((ws) => ({
     id: ws.id,
@@ -60,36 +68,7 @@ export function computeShellNavView(stores: {
     href: `${tPrefix}/w/${encodeURIComponent(ws.id)}`,
     active: ws.id === workspace
   }))
-  const railWorkspaces: readonly ITianshuRailWorkspace[] = (
-    activeWsItem !== undefined ? [activeWsItem] : wsList
-  ).map((ws) => {
-    const isActiveWs = ws.id === workspace
-    const children =
-      ws.id === expandedWs
-        ? projList.filter((p) => p.workspace === undefined || p.workspace === ws.id)
-        : []
-    const wsHref = `${tPrefix}/w/${encodeURIComponent(ws.id)}`
-    return {
-      id: ws.id,
-      name: ws.title,
-      count: children.length > 0 ? children.length : undefined,
-      active: isActiveWs && project === '',
-      onPath: isActiveWs && project !== '',
-      href: wsHref,
-      onClick: () => navigateTo(wsHref),
-      projects: children.map((p) => {
-        const pHref = `${wsHref}/p/${encodeURIComponent(p.id)}`
-        return {
-          id: p.id,
-          name: p.title,
-          active: isActiveWs && p.id === project,
-          statusTone: isActiveWs && p.id === project ? 'ok' : undefined,
-          href: pHref,
-          onClick: () => navigateTo(pHref)
-        }
-      })
-    }
-  })
+  const railWorkspaces: readonly ITianshuRailWorkspace[] = []
 
   const tenantMenuItems: readonly ITianshuTenantMenuItem[] = me.tenants.map((t) => {
     const isDemo = t.name === 'Demo' || t.id === 'demo' || t.role === 'viewer'
@@ -105,10 +84,27 @@ export function computeShellNavView(stores: {
     }
   })
 
-  const domainNavItems = buildDomainNavItems(tPrefix, String(u.expandedRailDomain ?? ''), locale)
+  const scoped = buildScopedRail({
+    tenant,
+    tenantName,
+    workspace,
+    wsTitle,
+    project,
+    projTitle,
+    currentPath,
+    isReadOnlyDemo,
+    locale,
+    wsCount: wsList.length,
+    projCount: projList.filter((p) => p.workspace === workspace || workspace === '').length,
+    memberCount: Array.isArray(c.members) ? c.members.length : 0,
+    buildCount: Array.isArray(c.builds) ? c.builds.length : 0,
+    roleLabel
+  })
+  const domainNavItems =
+    scoped.scopeLevel === 'project'
+      ? []
+      : buildDomainNavItems(tPrefix, String(u.expandedRailDomain ?? ''), locale)
   const tenantPages = buildTenantPages(tPrefix, currentPath, isReadOnlyDemo, locale)
-  const wsTitle = wsList.find((w) => w.id === workspace)?.title ?? workspace
-  const projTitle = projList.find((p) => p.id === project)?.title ?? project
   const crumbs = buildShellCrumbs(
     tenant,
     tenantName,
@@ -126,15 +122,30 @@ export function computeShellNavView(stores: {
     .toLowerCase()
   const paletteRows = [
     ...(tenant !== '' ? [{ id: tPrefix, label: tenantName, path: tPrefix }] : []),
+    ...wsList.map((w) => ({
+      id: `${tPrefix}/w/${w.id}`,
+      label: `${w.title}`,
+      path: `${tPrefix}/w/${encodeURIComponent(w.id)}`
+    })),
+    ...projList.map((p) => ({
+      id: `${tPrefix}/w/${p.workspace ?? workspace}/p/${p.id}`,
+      label: p.title,
+      path: `${tPrefix}/w/${encodeURIComponent(p.workspace ?? workspace)}/p/${encodeURIComponent(p.id)}`
+    })),
     ...tenantPages.map((p) => ({ id: p.href ?? p.id, label: p.label, path: p.href ?? '' })),
     { id: '/me', label: tConsole(locale, 'nav.profile'), path: '/me' }
   ].filter((r) => q === '' || r.label.toLowerCase().includes(q) || r.path.toLowerCase().includes(q))
 
   return {
+    ...scoped,
+    showDomainNav: scoped.scopeLevel !== 'project' && domainNavItems.length > 0,
+    hasSecondaryNav: scoped.secondaryNavItems.length > 0,
+    hasFooterNav: scoped.footerNavItems.length > 0,
     crumbs,
     railWorkspaces,
-    workspaceSwitcherTitle: activeWsItem?.title ?? tConsole(locale, 'workspace.noneSelected'),
-    workspaceSwitcherMeta: tenantName,
+    workspaceSwitcherTitle:
+      scoped.scopeCardTitle || activeWsItem?.title || tConsole(locale, 'workspace.noneSelected'),
+    workspaceSwitcherMeta: scoped.scopeCardMeta || tenantName,
     workspaceMenuItems,
     hasNoWorkspaces: workspaceMenuItems.length === 0,
     tenantMenuItems,

@@ -28,7 +28,29 @@ export default definePart({
     height: 'number',
     testId: 'string'
   },
-  events: ['hover', 'select', 'open']
+  events: ['hover', 'select', 'open'],
+  examples: [
+    {
+      graph: {
+        nodes: [{ id: 'project:demo', kind: 'project', label: 'Demo Project' }],
+        edges: []
+      },
+      width: 640,
+      height: 420
+    }
+  ],
+  editor: {
+    examples: [
+      {
+        graph: {
+          nodes: [{ id: 'project:demo', kind: 'project', label: 'Demo Project' }],
+          edges: []
+        },
+        width: 640,
+        height: 420
+      }
+    ]
+  }
 })
 
 /** Interactive 3D metadata graph with Three.js instancing and Canvas2D fallback. */
@@ -37,6 +59,10 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
   const hostRef = useRef<HTMLDivElement | null>(null)
   /** Target canvas ref rendered by Three.js or Canvas2D fallback. */
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  /** Transparent 2D overlay canvas ref for collision-avoided labels. */
+  const labelCanvasRef = useRef<HTMLCanvasElement | null>(null)
+  /** Compact top-down minimap canvas ref. */
+  const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null)
   /** Floating hover tooltip ref. */
   const tooltipRef = useRef<HTMLDivElement | null>(null)
   /** Active imperative `GraphMap3dController` ref. */
@@ -70,7 +96,9 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
         canvasRef.current,
         tooltipRef.current,
         params,
-        controllerRef
+        controllerRef,
+        labelCanvasRef.current,
+        minimapCanvasRef.current
       ),
     []
   )
@@ -109,7 +137,107 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
         ...props.style
       }}
     >
-      <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
+      <canvas
+        ref={canvasRef}
+        tabIndex={0}
+        aria-label="3D metadata relationship graph"
+        style={{ width: '100%', height: '100%', display: 'block', outline: 'none' }}
+      />
+      <canvas
+        ref={labelCanvasRef}
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          pointerEvents: 'none'
+        }}
+      />
+      <canvas
+        ref={minimapCanvasRef}
+        data-testid="graph3d-minimap"
+        width={112}
+        height={76}
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          left: '10px',
+          bottom: '10px',
+          width: '112px',
+          height: '76px',
+          borderRadius: '6px',
+          background: 'color-mix(in oklch, var(--bg) 82%, transparent)',
+          border: '1px solid var(--line)',
+          pointerEvents: 'none'
+        }}
+      />
+      <div
+        data-testid="graph3d-controls"
+        style={{
+          position: 'absolute',
+          right: '10px',
+          bottom: '10px',
+          display: 'flex',
+          gap: '4px',
+          padding: '3px',
+          borderRadius: '6px',
+          background: 'color-mix(in oklch, var(--bg) 86%, transparent)',
+          border: '1px solid var(--line)'
+        }}
+      >
+        <button
+          type="button"
+          data-testid="graph3d-zoom-in"
+          aria-label="Zoom in"
+          onClick={() => controllerRef.current?.zoomBy(-32)}
+          style={{
+            padding: '2px 7px',
+            fontSize: '12px',
+            borderRadius: '4px',
+            background: 'transparent',
+            color: 'var(--text)',
+            border: 'none',
+            cursor: 'pointer'
+          }}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          data-testid="graph3d-zoom-out"
+          aria-label="Zoom out"
+          onClick={() => controllerRef.current?.zoomBy(32)}
+          style={{
+            padding: '2px 7px',
+            fontSize: '12px',
+            borderRadius: '4px',
+            background: 'transparent',
+            color: 'var(--text)',
+            border: 'none',
+            cursor: 'pointer'
+          }}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          data-testid="graph3d-reset"
+          aria-label="Reset view"
+          onClick={() => controllerRef.current?.resetView()}
+          style={{
+            padding: '2px 7px',
+            fontSize: '11px',
+            borderRadius: '4px',
+            background: 'transparent',
+            color: 'var(--text)',
+            border: 'none',
+            cursor: 'pointer'
+          }}
+        >
+          Reset
+        </button>
+      </div>
       <div
         ref={tooltipRef}
         style={{

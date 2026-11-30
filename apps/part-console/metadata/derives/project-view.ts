@@ -53,8 +53,18 @@ export function computeProjectView(stores: {
   const rawBuilds = Array.isArray(c.builds) ? (c.builds as readonly Record<string, unknown>[]) : []
   const latestBuild = rawBuilds[0]
   const buildStatus = typeof latestBuild?.status === 'string' ? latestBuild.status : 'idle'
-  const hasStaging = rawBuilds.some((b) => b.env === 'staging')
-  const hasProd = rawBuilds.some((b) => b.env === 'prod')
+  const isLiveBuild = (b: Record<string, unknown>, env: string) =>
+    b.env === env &&
+    b.status !== 'failed' &&
+    b.status !== 'queued' &&
+    b.status !== 'running' &&
+    b.status !== 'cancelled'
+  const hasStaging = rawBuilds.some((b) => isLiveBuild(b, 'staging'))
+  const hasProd = rawBuilds.some((b) => isLiveBuild(b, 'prod'))
+  const shortLatest =
+    typeof latestBuild?.id === 'string' && latestBuild.id.length > 10
+      ? `#${latestBuild.id.slice(0, 8)}`
+      : String(latestBuild?.id ?? buildStatus)
   const deliverySteps: readonly ITianshuPipelineStep[] = [
     {
       id: 'draft',
@@ -65,11 +75,8 @@ export function computeProjectView(stores: {
     {
       id: 'build',
       title: tConsole(locale, 'delivery.stageBuild'),
-      subtitle:
-        rawBuilds.length > 0
-          ? String(latestBuild?.id ?? buildStatus)
-          : tConsole(locale, 'builds.none'),
-      live: rawBuilds.length > 0
+      subtitle: rawBuilds.length > 0 ? shortLatest : tConsole(locale, 'builds.none'),
+      live: rawBuilds.length > 0 && buildStatus !== 'failed'
     },
     {
       id: 'staging',

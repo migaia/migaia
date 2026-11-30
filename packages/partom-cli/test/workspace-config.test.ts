@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PartCliErrorCode } from '../src/error-code.ts'
 import {
+  checkProjectManifestDrift,
   linkWorkspaceProject,
   loadWorkspaceConfig,
   resolveWorkspaceConfigPath,
@@ -31,8 +32,8 @@ function createTempWorkspace(): string {
   return dir
 }
 
-describe('<workspace>/.partom/config.{ts,json,yaml} contract (TC-3T-04)', () => {
-  it('writes and loads config.ts, config.json, and config.yaml strictly under <workspace>/.partom/', async () => {
+describe('<workspace>/.partom/config.{ts,json} contract', () => {
+  it('writes and loads config.ts and config.json strictly under <workspace>/.partom/', async () => {
     /** Sample workspace configuration payload. */
     const sample: IWorkspacePartomConfig = {
       version: 1,
@@ -53,7 +54,7 @@ describe('<workspace>/.partom/config.{ts,json,yaml} contract (TC-3T-04)', () => 
       sync: { autoCodegen: true }
     }
 
-    for (const fmt of ['ts', 'json', 'yaml'] as const) {
+    for (const fmt of ['ts', 'json'] as const) {
       const wsRoot = createTempWorkspace()
       const writtenPath = writeWorkspaceConfig(wsRoot, sample, fmt)
       expect(writtenPath).toBe(join(wsRoot, '.partom', `config.${fmt}`))
@@ -66,6 +67,29 @@ describe('<workspace>/.partom/config.{ts,json,yaml} contract (TC-3T-04)', () => 
       expect(loaded.config.user.email).toBe('dev@acme.dev')
       expect(loaded.config.link.projects['orders-app']?.dir).toBe('./apps/orders')
     }
+  })
+
+  it('detects drift between .partom/config and part.project.json', async () => {
+    const wsRoot = createTempWorkspace()
+    const linked = await linkWorkspaceProject(wsRoot, {
+      org: { id: 'org-acme', catalogUrl: 'http://127.0.0.1:5173' },
+      workspace: { id: 'ws-commerce' },
+      user: { id: 'u-1' },
+      projectId: 'orders-app',
+      projectDir: './apps/orders',
+      metadataDir: './apps/orders/metadata',
+      format: 'json'
+    })
+    expect(checkProjectManifestDrift(wsRoot, linked.config)).toEqual([])
+
+    writeFileSync(
+      join(wsRoot, 'apps', 'orders', 'part.project.json'),
+      JSON.stringify({ org: 'org-other', workspace: 'ws-commerce', project: 'orders-app' })
+    )
+    const drifts = checkProjectManifestDrift(wsRoot, linked.config)
+    expect(drifts).toHaveLength(1)
+    expect(drifts[0]?.kind).toBe('mismatch')
+    expect(drifts[0]?.actual?.org).toBe('org-other')
   })
 
   it('rejects ambiguous multiple config files in <workspace>/.partom/ with AMBIGUOUS_WORKSPACE_CONFIG', async () => {

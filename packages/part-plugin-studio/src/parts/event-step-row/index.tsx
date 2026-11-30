@@ -37,6 +37,7 @@ function commitStep(
 }
 
 export default definePart({
+  examples: [{ title: 'event-step-row' }],
   library: 'studio',
   component: 'StudioEventStepRow',
   props: {

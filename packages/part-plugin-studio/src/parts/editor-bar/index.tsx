@@ -1,8 +1,9 @@
 /**
- * Normative 48px 天枢 editor top bar (`studio:editor-bar`) using `TianshuSegmentedControl`,
- * `EditorBarCrumbs`, and 100% `studioMessages` catalog labels (zero hardcoded literals).
+ * Normative 48px 天枢 editor top bar (`studio:editor-bar`): crumbs, pages menu, mode, snap,
+ * undo/redo, device width switcher, sync dot, preview, one primary Publish, and avatar menu holding
+ * theme & language preferences. Every button carries a 300ms shadcn Tooltip.
  */
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import {
   Select,
@@ -14,8 +15,12 @@ import {
 import { TianshuSegmentedControl } from '@migaia/part-plugin-shadcn/tianshu'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { studioMessages } from '../../studio-helpers/messages.ts'
+import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
 import type { ISelectOption } from '../../studio-helpers/types.ts'
 import { EditorBarCrumbs } from './bar-crumbs.tsx'
+
+/** Supported canvas device frame widths (`desktop` = 1280, `tablet` = 768, `mobile` = 390). */
+export type IStudioDeviceWidth = 'desktop' | 'tablet' | 'mobile'
 
 /** Props accepted by `StudioEditorBar`. */
 type IEditorBarProps = {
@@ -28,6 +33,7 @@ type IEditorBarProps = {
   readonly projectOptions?: readonly ISelectOption[]
   readonly selectMode?: boolean
   readonly showGrid?: boolean
+  readonly deviceWidth?: IStudioDeviceWidth
   readonly undoDisabled?: boolean
   readonly redoDisabled?: boolean
   readonly openUrl?: string
@@ -44,14 +50,17 @@ type IEditorBarProps = {
   readonly onAddPage?: () => void
   readonly onSelectModeChange?: (on: boolean) => void
   readonly onShowGridChange?: (on: boolean) => void
+  readonly onDeviceWidthChange?: (width: IStudioDeviceWidth) => void
   readonly onUndo?: () => void
   readonly onRedo?: () => void
   readonly onReload?: () => void
+  readonly onPublish?: () => void
   readonly onThemeChange?: (mode: string) => void
   readonly onLocaleChange?: (locale: string) => void
 } & IRootProps
 
 export default definePart({
+  examples: [{ title: 'editor-bar' }],
   library: 'studio',
   component: 'StudioEditorBar',
   container: true,
@@ -64,6 +73,7 @@ export default definePart({
     projectOptions: 'array',
     selectMode: 'boolean',
     showGrid: 'boolean',
+    deviceWidth: 'string',
     undoDisabled: 'boolean',
     redoDisabled: 'boolean',
     openUrl: 'string',
@@ -82,9 +92,11 @@ export default definePart({
     'addPage',
     'selectModeChange',
     'showGridChange',
+    'deviceWidthChange',
     'undo',
     'redo',
     'reload',
+    'publish',
     'themeChange',
     'localeChange'
   ],
@@ -94,16 +106,20 @@ export default definePart({
     addPage: 'studio-action',
     selectModeChange: 'studio-action',
     showGridChange: 'studio-action',
+    deviceWidthChange: 'studio-action',
     undo: 'studio-action',
     redo: 'studio-action',
     reload: 'studio-action',
+    publish: 'studio-action',
     themeChange: 'studio-action',
     localeChange: 'studio-action'
   }
 })
 
-/** Reference-matched 48px 天枢 editor top bar. */
+/** Reference-matched 48px 天枢 editor top bar with tooltips, device width, Publish, and avatar menu. */
 export function StudioEditorBar(props: IEditorBarProps) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const isZh = props.locale === 'zh'
   const catalog = studioMessages[props.locale ?? 'en'] ?? studioMessages.en
   const phase = props.statusPhase ?? 'idle'
   const dotClass =
@@ -114,12 +130,13 @@ export function StudioEditorBar(props: IEditorBarProps) {
       : phase === 'writing'
         ? catalog.statusSaving
         : catalog.statusSaved
+  const activeWidth: IStudioDeviceWidth = props.deviceWidth ?? 'desktop'
 
   return (
     <header
       {...(props.attrs as object)}
       style={props.style}
-      className="col-span-3 flex h-12 items-center gap-2.5 overflow-hidden border-b border-border bg-sidebar px-3.5 text-xs"
+      className="relative col-span-3 flex h-12 items-center gap-2 overflow-visible border-b border-border bg-sidebar px-3 text-xs"
     >
       <EditorBarCrumbs
         brandLabel={catalog.brand}
@@ -136,157 +153,306 @@ export function StudioEditorBar(props: IEditorBarProps) {
         onAddPage={props.onAddPage}
       />
       <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
-      <div data-testid="seg-mode" className="shrink-0">
-        <TianshuSegmentedControl
-          ariaLabel={catalog.selectMode}
-          value={props.selectMode !== false ? 'select' : 'drag'}
-          items={[
-            { id: 'select', label: catalog.selectMode },
-            { id: 'drag', label: catalog.dragMode }
-          ]}
-          onChange={(id) => props.onSelectModeChange?.(id === 'select')}
-        />
-      </div>
-      <div data-testid="seg-snap" className="shrink-0">
-        <TianshuSegmentedControl
-          ariaLabel={catalog.gridLabel}
-          value={props.showGrid !== false ? 'grid' : 'free'}
-          items={[
-            { id: 'grid', label: catalog.gridLabel },
-            { id: 'free', label: catalog.freeSnap }
-          ]}
-          onChange={(id) => props.onShowGridChange?.(id === 'grid')}
-        />
-      </div>
+      <StudioTip
+        name={isZh ? '交互模式' : 'Interaction Mode'}
+        description={
+          isZh
+            ? '切换画布点击选中与拖拽移动模式'
+            : 'Switch between selecting nodes and dragging on canvas'
+        }
+        shortcut="V"
+      >
+        <div data-testid="seg-mode" className="shrink-0">
+          <TianshuSegmentedControl
+            ariaLabel={catalog.selectMode}
+            value={props.selectMode !== false ? 'select' : 'drag'}
+            items={[
+              { id: 'select', label: catalog.selectMode },
+              { id: 'drag', label: catalog.dragMode }
+            ]}
+            onChange={(id) => props.onSelectModeChange?.(id === 'select')}
+          />
+        </div>
+      </StudioTip>
+      <StudioTip
+        name={isZh ? '网格吸附' : 'Grid Snapping'}
+        description={
+          isZh
+            ? '开启 8px 对齐网格或切换自由定位（按住 Alt 临时关闭）'
+            : 'Snap layout to 8px grid or free placement (hold Alt to bypass)'
+        }
+        shortcut="G"
+      >
+        <div data-testid="seg-snap" className="shrink-0">
+          <TianshuSegmentedControl
+            ariaLabel={catalog.gridLabel}
+            value={props.showGrid !== false ? 'grid' : 'free'}
+            items={[
+              { id: 'grid', label: catalog.gridLabel },
+              { id: 'free', label: catalog.freeSnap }
+            ]}
+            onChange={(id) => props.onShowGridChange?.(id === 'grid')}
+          />
+        </div>
+      </StudioTip>
       <div className="inline-flex shrink-0 items-center gap-1">
-        <Button
-          type="button"
-          size="icon"
-          variant="outline"
-          disabled={props.undoDisabled}
-          aria-label={catalog.undo}
-          title={catalog.undo}
-          className="size-8 rounded-[6px]"
-          onClick={() => props.onUndo?.()}
+        <StudioTip
+          name={catalog.undo}
+          description={isZh ? '撤销上一步页面修改' : 'Undo the last page edit'}
+          shortcut="⌘Z"
+          disabledReason={
+            props.undoDisabled ? (isZh ? '暂无可撤销的历史记录' : 'Nothing to undo yet') : undefined
+          }
         >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            disabled={props.undoDisabled}
+            aria-label={catalog.undo}
+            className="size-8 rounded-[6px]"
+            onClick={() => props.onUndo?.()}
           >
-            <path d="M9 14 4 9l5-5" />
-            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-          </svg>
-        </Button>
-        <Button
-          type="button"
-          size="icon"
-          variant="outline"
-          disabled={props.redoDisabled}
-          aria-label={catalog.redo}
-          title={catalog.redo}
-          className="size-8 rounded-[6px]"
-          onClick={() => props.onRedo?.()}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M9 14 4 9l5-5" />
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+            </svg>
+          </Button>
+        </StudioTip>
+        <StudioTip
+          name={catalog.redo}
+          description={isZh ? '重做已撤销的页面修改' : 'Redo the previously undone edit'}
+          shortcut="⇧⌘Z"
+          disabledReason={
+            props.redoDisabled ? (isZh ? '暂无可重做的历史记录' : 'Nothing to redo') : undefined
+          }
         >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            disabled={props.redoDisabled}
+            aria-label={catalog.redo}
+            className="size-8 rounded-[6px]"
+            onClick={() => props.onRedo?.()}
           >
-            <path d="m15 14 5-5-5-5" />
-            <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
-          </svg>
-        </Button>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="m15 14 5-5-5-5" />
+              <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+            </svg>
+          </Button>
+        </StudioTip>
       </div>
+      <StudioTip
+        name={isZh ? '画布宽度' : 'Device Width'}
+        description={
+          isZh
+            ? '切换桌面 (1280px)、平板 (768px) 或手机 (390px) 画布视口'
+            : 'Preview canvas at Desktop (1280px), Tablet (768px), or Mobile (390px)'
+        }
+      >
+        <div data-testid="seg-device-width" className="shrink-0">
+          <TianshuSegmentedControl
+            ariaLabel={isZh ? '画布宽度' : 'Device Width'}
+            value={activeWidth}
+            items={[
+              { id: 'desktop', label: '1280' },
+              { id: 'tablet', label: '768' },
+              { id: 'mobile', label: '390' }
+            ]}
+            onChange={(id) => props.onDeviceWidthChange?.(id as IStudioDeviceWidth)}
+          />
+        </div>
+      </StudioTip>
       {props.errorText ? (
         <span
           role="alert"
-          className="max-w-[220px] truncate text-xs font-medium text-destructive"
+          className="max-w-[180px] truncate text-xs font-medium text-destructive"
           title={props.errorText}
         >
           {props.errorText}
         </span>
       ) : null}
-      <span
-        data-write-phase={phase}
-        data-write-ms={props.lastWriteMs ?? ''}
-        data-paint-ms={props.paintMs ?? ''}
-        className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground"
+      <StudioTip
+        name={syncText}
+        description={
+          isZh ? '页面草稿与目录服务的实时同步状态' : 'Live persistence & preview paint status'
+        }
       >
-        <span className={`size-1.5 rounded-full ${dotClass}`} />
-        <span>{props.statusDetail ? `${syncText} · ${props.statusDetail}` : syncText}</span>
-      </span>
-      <Button
-        type="button"
-        size="default"
-        variant="outline"
-        className="h-8 rounded-[6px] px-2.5 text-xs"
-        onClick={() => props.onReload?.()}
-      >
-        {catalog.reload}
-      </Button>
-      {props.openUrl ? (
-        <Button
-          asChild
-          size="default"
-          variant="outline"
-          className="h-8 rounded-[6px] px-2.5 text-xs"
+        <span
+          data-write-phase={phase}
+          data-write-ms={props.lastWriteMs ?? ''}
+          data-paint-ms={props.paintMs ?? ''}
+          className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground"
         >
-          <a href={props.openUrl} target="_blank" rel="noreferrer">
-            {catalog.openApp}
-          </a>
-        </Button>
-      ) : (
+          <span className={`size-1.5 rounded-full ${dotClass}`} />
+          <span>{props.statusDetail ? `${syncText} · ${props.statusDetail}` : syncText}</span>
+        </span>
+      </StudioTip>
+      <StudioTip
+        name={catalog.reload}
+        description={isZh ? '强制重新加载实时预览画布' : 'Force reload the live preview iframe'}
+        shortcut="⌘R"
+      >
         <Button
           type="button"
           size="default"
           variant="outline"
-          disabled
           className="h-8 rounded-[6px] px-2.5 text-xs"
+          onClick={() => props.onReload?.()}
         >
-          {catalog.openApp}
+          {catalog.reload}
         </Button>
+      </StudioTip>
+      {props.openUrl ? (
+        <StudioTip
+          name={catalog.openApp}
+          description={isZh ? '在新标签页中打开应用预览' : 'Open the live app preview in a new tab'}
+        >
+          <Button
+            asChild
+            size="default"
+            variant="outline"
+            className="h-8 rounded-[6px] px-2.5 text-xs"
+          >
+            <a href={props.openUrl} target="_blank" rel="noreferrer">
+              {catalog.openApp}
+            </a>
+          </Button>
+        </StudioTip>
+      ) : (
+        <StudioTip
+          name={catalog.openApp}
+          description={isZh ? '在新标签页中打开应用预览' : 'Open the live app preview in a new tab'}
+          disabledReason={
+            isZh ? '当前项目尚未生成可访问的预览地址' : 'Preview URL not available yet'
+          }
+        >
+          <Button
+            type="button"
+            size="default"
+            variant="outline"
+            disabled
+            className="h-8 rounded-[6px] px-2.5 text-xs"
+          >
+            {catalog.openApp}
+          </Button>
+        </StudioTip>
       )}
+      <StudioTip
+        name={isZh ? '发布' : 'Publish'}
+        description={
+          isZh
+            ? '保存当前修改并刷新最新预览构建'
+            : 'Publish current changes and refresh the live build'
+        }
+        disabledReason={
+          props.readOnly
+            ? isZh
+              ? '只读 Demo 项目无法发布，请先复制到个人空间'
+              : 'Read-only Demo project cannot be published'
+            : undefined
+        }
+      >
+        <Button
+          type="button"
+          size="default"
+          variant="default"
+          disabled={props.readOnly}
+          data-testid="editor-publish-btn"
+          className="h-8 rounded-[6px] px-3 text-xs font-medium"
+          onClick={() => (props.onPublish ?? props.onReload)?.()}
+        >
+          {isZh ? '发布' : 'Publish'}
+        </Button>
+      </StudioTip>
       {props.children}
-      <Select value={props.themeMode ?? 'system'} onValueChange={(v) => props.onThemeChange?.(v)}>
-        <SelectTrigger
-          size="sm"
-          data-testid="theme-select"
-          className="h-8 w-[84px] rounded-[6px] text-xs"
+      <div className="relative shrink-0">
+        <StudioTip
+          name={isZh ? '偏好设置（主题与语言）' : 'Preferences (Theme & Language)'}
+          description={isZh ? '切换深浅主题与界面语言' : 'Switch color theme and display language'}
         >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {(props.themeOptions ?? []).map((opt) => (
-            <SelectItem key={opt.value} value={opt.value} className="text-xs">
-              {opt.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Select value={props.locale ?? 'en'} onValueChange={(v) => props.onLocaleChange?.(v)}>
-        <SelectTrigger
-          size="sm"
-          data-testid="locale-select"
-          className="h-8 w-[64px] rounded-[6px] text-xs"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="en" className="text-xs">
-            EN
-          </SelectItem>
-          <SelectItem value="zh" className="text-xs">
-            中文
-          </SelectItem>
-        </SelectContent>
-      </Select>
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            data-testid="editor-avatar-menu"
+            aria-label={isZh ? '偏好设置' : 'Preferences'}
+            aria-expanded={menuOpen}
+            className="size-8 rounded-[6px] font-semibold"
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {(props.projectTitle ?? catalog.brand).slice(0, 1).toUpperCase()}
+          </Button>
+        </StudioTip>
+        {menuOpen ? (
+          <div
+            data-testid="editor-avatar-popover"
+            className="absolute right-0 top-10 z-50 flex w-56 flex-col gap-3 rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg"
+          >
+            <div className="flex flex-col gap-1">
+              <span className="text-[11px] font-medium text-muted-foreground">
+                {isZh ? '主题' : 'Theme'}
+              </span>
+              <Select
+                value={props.themeMode ?? 'system'}
+                onValueChange={(v) => props.onThemeChange?.(v)}
+              >
+                <SelectTrigger
+                  size="sm"
+                  data-testid="theme-select"
+                  className="h-8 w-full rounded-[6px] text-xs"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(props.themeOptions ?? []).map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value} className="text-xs">
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-[11px] font-medium text-muted-foreground">
+                {isZh ? '语言' : 'Language'}
+              </span>
+              <Select value={props.locale ?? 'en'} onValueChange={(v) => props.onLocaleChange?.(v)}>
+                <SelectTrigger
+                  size="sm"
+                  data-testid="locale-select"
+                  className="h-8 w-full rounded-[6px] text-xs"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="en" className="text-xs">
+                    English (EN)
+                  </SelectItem>
+                  <SelectItem value="zh" className="text-xs">
+                    简体中文
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        ) : null}
+      </div>
     </header>
   )
 }

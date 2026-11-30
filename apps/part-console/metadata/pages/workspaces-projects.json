@@ -122,43 +122,6 @@
             ]
           },
           {
-            "id": "project-tabs-wrap",
-            "part": "shadcn:stack",
-            "data": {
-              "testid": "project-tabs"
-            },
-            "children": [
-              {
-                "id": "project-tabs",
-                "part": "shadcn:tianshu-project-tabs",
-                "bind": {
-                  "items": {
-                    "derive": "project-view",
-                    "select": "tabs"
-                  },
-                  "activeId": {
-                    "derive": "project-view",
-                    "select": "activeTabId"
-                  }
-                },
-                "on": {
-                  "select": {
-                    "steps": [
-                      {
-                        "effect": "navigate-project-tab",
-                        "args": {
-                          "value": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
-          },
-          {
             "id": "project-graph-toolbar",
             "part": "shadcn:tianshu-graph-toolbar",
             "props": {
@@ -215,11 +178,137 @@
           {
             "id": "project-map-split",
             "part": "shadcn:stack",
-            "className": "ts-split-2",
+            "className": "v2-map-3col",
             "data": {
               "testid": "project-map-split"
             },
             "children": [
+              {
+                "id": "project-map-left-col",
+                "part": "shadcn:stack",
+                "className": "v2-map-kinds",
+                "props": {
+                  "gap": "2"
+                },
+                "data": {
+                  "testid": "project-map-kinds-col"
+                },
+                "children": [
+                  {
+                    "id": "project-map-unused-toggle",
+                    "part": "console-action-btn",
+                    "className": "v2-rail-nav-btn",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "sm",
+                      "testId": "map-unused-toggle"
+                    },
+                    "bind": {
+                      "label": {
+                        "derive": "project-map-view",
+                        "select": "unusedToggleLabel"
+                      },
+                      "ariaLabel": {
+                        "derive": "project-map-view",
+                        "select": "unusedToggleLabel"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "mapShowUnused"
+                            },
+                            "value": {
+                              "derive": "project-map-view",
+                              "select": "nextShowUnused"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-map-view-mode",
+                    "part": "shadcn:tianshu-segmented-control",
+                    "props": {
+                      "ariaLabel": {
+                        "$t": "console:nav.projectMap"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "mapViewMode"
+                      },
+                      "items": {
+                        "derive": "project-map-view",
+                        "select": "viewModeOptions"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "mapViewMode"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-map-depth-label",
+                    "part": "shadcn:text",
+                    "className": "v2-rail-sec",
+                    "props": {
+                      "text": {
+                        "$t": "console:map.localGraphLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-map-depth-control",
+                    "part": "shadcn:tianshu-segmented-control",
+                    "props": {
+                      "ariaLabel": {
+                        "$t": "console:map.localGraphLabel"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "derive": "project-map-view",
+                        "select": "inspector.depth"
+                      },
+                      "items": {
+                        "derive": "project-map-view",
+                        "select": "depthOptions"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "set-local-depth",
+                            "args": {
+                              "value": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
               {
                 "id": "project-graph-3d-panel",
                 "part": "shadcn:stack",
@@ -282,6 +371,20 @@
                             }
                           }
                         ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-map-stats-footer",
+                    "part": "shadcn:text",
+                    "className": "ts-mono",
+                    "data": {
+                      "testid": "project-map-stats"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "project-map-view",
+                        "select": "mapStatsLabel"
                       }
                     }
                   }

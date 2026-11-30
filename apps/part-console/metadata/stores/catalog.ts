@@ -19,6 +19,7 @@ export const initialCatalog = {
   materialCenter: null as unknown,
   projectIntegrations: null as unknown,
   platformIntegrations: null as unknown,
+  orgSummary: null as unknown,
   buildsStatus: 'idle',
   membersStatus: 'idle',
   presetsStatus: 'idle',

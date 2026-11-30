@@ -18,6 +18,7 @@ export * from './graph.ts'
 export * from './integrations.ts'
 export * from './loc.ts'
 export * from './metadata-taxonomy.ts'
+export * from './node-styles.ts'
 export * from './plugin-registry.ts'
 export { setPluginModuleLoader } from './scan-plugins.ts'
 export * from './scan.ts'
@@ -49,8 +50,8 @@ export {
   type IRiskOverrideRule,
   type IThemeStrategy
 } from './preset-manifest.ts'
+export { buildDefineTemplate, type IExtractedDefineMetadata } from './define-extract.ts'
 export {
-  buildDefineTemplate,
-  extractDefineMetadata,
-  type IExtractedDefineMetadata
-} from './define-extract.ts'
+  extractDefineMetadataWithOxc as extractDefineMetadata,
+  extractDefineMetadataWithOxc
+} from './static-read.ts'

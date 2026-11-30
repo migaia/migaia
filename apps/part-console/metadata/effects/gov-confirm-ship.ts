@@ -44,6 +44,7 @@ export async function runGovConfirmShip(ctx: ICtx): Promise<void> {
       ...(s.activeProject ? { project: String(s.activeProject) } : {}),
       bump,
       channel,
+      changelog: String(u.govShipChangelog ?? '').trim(),
       name: String(u.govActiveAssetName ?? rawId),
       fallbackVersion: String(u.govActiveAssetMeta ?? '1.0.0')
     }
@@ -66,6 +67,7 @@ export async function runGovConfirmShip(ctx: ICtx): Promise<void> {
     await ctx.resources.catalog.governance({ tenant: activeTenant })
   )
   writeField(ctx.stores.ui, 'dialogSlugError', '')
+  writeField(ctx.stores.ui, 'govShipChangelog', '')
   writeField(ctx.stores.ui, 'govShipOpen', false)
   const nextVer = res?.asset?.version ?? bumpSemver(String(u.govActiveAssetMeta ?? '1.0.0'), bump)
   writeField(

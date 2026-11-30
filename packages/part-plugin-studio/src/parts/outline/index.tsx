@@ -8,6 +8,7 @@ import type { INode, IPage, IUnit } from '../../studio-helpers/types.ts'
 import { OutlineBranch } from './outline-branch.tsx'
 
 export default definePart({
+  examples: [{ title: 'outline' }],
   library: 'studio',
   component: 'StudioOutline',
   props: {

@@ -7,6 +7,7 @@ import { applyThemeMode, type ConsoleThemeMode } from '../metadata/helpers/prefe
 import {
   fetchMapNode,
   fetchMaterialCenter,
+  fetchOrgSummary,
   fetchPlatformIntegrations,
   fetchProjectIntegrations
 } from '../metadata/resources/catalog.ts'
@@ -65,6 +66,19 @@ function syncSessionPresentation(): void {
   }
 }
 
+/** Syncs browser tab title to `<Object> · 天枢` (or `Tianshu` in EN) from active route coordinates. */
+function syncDocumentTitle(coords: {
+  readonly tenant: string
+  readonly workspace: string
+  readonly project: string
+}): void {
+  if (typeof globalThis.document !== 'object') return
+  const locale = store_session.get().locale === 'en' ? 'en' : 'zh'
+  const brand = locale === 'en' ? 'Tianshu' : '天枢'
+  const subject = coords.project || coords.workspace || coords.tenant
+  globalThis.document.title = subject !== '' ? `${subject} · ${brand}` : brand
+}
+
 /** Syncs current SPA pathname and route coordinates into `store_catalog` and `store_session`. */
 function syncRouteAndRefetch(): void {
   store_session.setField('statusMessage', '')
@@ -80,6 +94,9 @@ function syncRouteAndRefetch(): void {
   }
   store_session.setField('activeWorkspace', coords.workspace)
   store_session.setField('activeProject', coords.project)
+  const nodeParam = new URLSearchParams(globalThis.location.search).get('node') ?? ''
+  if (nodeParam !== '') store_ui.setField('selectedNodeId', nodeParam)
+  syncDocumentTitle(coords)
   if (!pathname.startsWith('/t/') && pathname !== '/me' && pathname !== '/select-tenant') return
   void read_catalog_me.refetch()
   if (coords.tenant !== '') {
@@ -89,6 +106,9 @@ function syncRouteAndRefetch(): void {
     void read_catalog_members.refetch()
     void read_catalog_presets.refetch()
     void read_catalog_governance.refetch()
+    void fetchOrgSummary({ tenant: coords.tenant }).then((summary) => {
+      if (summary !== null) store_catalog.setField('orgSummary', summary)
+    })
   }
   if (coords.workspace !== '') void read_catalog_materials.refetch()
   if (coords.project !== '') {

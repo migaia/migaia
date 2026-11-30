@@ -54,43 +54,6 @@
             ]
           },
           {
-            "id": "materials-tabs-wrap",
-            "part": "shadcn:stack",
-            "data": {
-              "testid": "project-tabs"
-            },
-            "children": [
-              {
-                "id": "materials-project-tabs",
-                "part": "shadcn:tianshu-project-tabs",
-                "bind": {
-                  "items": {
-                    "derive": "project-view",
-                    "select": "tabs"
-                  },
-                  "activeId": {
-                    "derive": "project-view",
-                    "select": "activeTabId"
-                  }
-                },
-                "on": {
-                  "select": {
-                    "steps": [
-                      {
-                        "effect": "navigate-project-tab",
-                        "args": {
-                          "value": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
-          },
-          {
             "id": "materials-scope-filter",
             "part": "shadcn:tianshu-segmented-control",
             "className": "gov-seg-compact",

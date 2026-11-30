@@ -21,7 +21,7 @@ export function buildShellCrumbs(
   if (tenant !== '') {
     crumbs.push({
       id: 'tenant',
-      label: tenantName,
+      label: `${tenantName} ▾`,
       href: tPrefix,
       current: workspace === '' && project === '' && leaf === undefined,
       onClick: () => navigateTo(tPrefix)
@@ -35,7 +35,7 @@ export function buildShellCrumbs(
     const wsHref = `${tPrefix}/w/${encodeURIComponent(workspace)}`
     crumbs.push({
       id: 'workspace',
-      label: wsTitle,
+      label: `${wsTitle} ▾`,
       href: wsHref,
       current: project === '',
       onClick: () => navigateTo(wsHref)
@@ -45,7 +45,7 @@ export function buildShellCrumbs(
     const pHref = `${tPrefix}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}`
     crumbs.push({
       id: 'project',
-      label: projTitle,
+      label: `${projTitle} ▾`,
       href: pHref,
       current: true,
       onClick: () => navigateTo(pHref)

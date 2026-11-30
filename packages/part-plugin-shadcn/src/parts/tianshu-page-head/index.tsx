@@ -19,6 +19,7 @@ export default definePart({
   props: { title: 'string', subtitle: 'string' },
   events: [],
   editor: {
+    examples: [{ title: 'Orders', description: 'Manage customer orders.' }],
     category: 'layout',
     label: 'TianshuPageHead',
     description: 'Page header with 24px title, subtitle, and right-aligned action slots.'

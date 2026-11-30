@@ -1,4 +1,3 @@
-import { isPlatformId, isScopedMaterialId } from '@migaia/part-contract'
 import {
   Commands,
   GrantAccess,
@@ -12,148 +11,30 @@ import type { IPartCatalogErrorCode } from '../error-code.ts'
 import { Code } from '../failure.ts'
 import type { ICatalogKv } from '../store.ts'
 import { StoreKey } from '../text.ts'
-import { projectImplied, readGrant, workspaceImplied, type IGrantHolder } from './grants.ts'
+import { projectImplied, readGrant, workspaceImplied } from './grants.ts'
+import {
+  ALL_ACCESS,
+  EDITOR_BYTE_ROUTES,
+  EDITOR_SERVICE,
+  EDITOR_SIBLING_READS,
+  holderOf,
+  insideTokenScope,
+  isId,
+  isWrite,
+  materialTarget,
+  no,
+  OK,
+  tokenScopeOf,
+  tokenTenantOf
+} from './permissions-helpers.ts'
+import {
+  listGrantedProjectFacts,
+  listGrantedWorkspaces,
+  paginateGrantedProjects
+} from './permissions-listing.ts'
 import { ROLE_RANK, tenantRoleOf } from './tenants.ts'
-import type {
-  IPermissionResult,
-  IProjectFact,
-  IProjectFacts,
-  IResolvedPrincipal,
-  IScopeShape
-} from './types.ts'
+import type { IPermissionResult, IProjectFact, IProjectFacts, IResolvedPrincipal } from './types.ts'
 import type { WorkspaceRecords } from './workspaces.ts'
-
-/** Passing result. */
-const OK: IPermissionResult = { ok: true }
-
-/** Refusal of one code. */
-function no(code: IPartCatalogErrorCode): IPermissionResult {
-  return { ok: false, code }
-}
-
-/** Every access value; the full set tenant owners and admins hold. */
-const ALL_ACCESS: readonly GrantAccess[] = Object.values(GrantAccess)
-
-/** Byte route ids an editor session may call (bound project reads/pushes + sibling library reads). */
-const EDITOR_BYTE_ROUTES: ReadonlySet<string> = new Set([
-  'assetRead',
-  'treeRead',
-  'treeBlobRead',
-  'treePush',
-  'projectMap',
-  'projectMapNode',
-  'platformIntegrationsList',
-  'projectIntegrationsList',
-  'materialCenterList',
-  'materialCenterDetail',
-  'buildsList',
-  'libraryRead'
-])
-
-/** Byte routes where an editor session may also read sibling library projects in `bound.workspace`. */
-const EDITOR_SIBLING_READS: ReadonlySet<string> = new Set(['treeRead', 'treeBlobRead'])
-
-/** Service commands an editor session may call. */
-const EDITOR_SERVICE: ReadonlySet<string> = new Set(['auth.me', 'auth.logout'])
-
-/** Byte route ids that read (all others write). */
-const BYTE_READS: ReadonlySet<string> = new Set([
-  'assetRead',
-  'envArtifactRead',
-  'avatarRead',
-  'treeRead',
-  'treeBlobRead',
-  'projectMap',
-  'projectMapNode',
-  'platformIntegrationsList',
-  'projectIntegrationsList',
-  'materialCenterList',
-  'materialCenterDetail',
-  'buildsList',
-  'libraryRead',
-  'presetList',
-  'presetListCmd',
-  'deliveryListBuildsCmd'
-])
-
-/** True for a string that matches the id syntax (anything else is "not visible"). */
-function isId(value: unknown): value is string {
-  return typeof value === 'string' && isPlatformId(value)
-}
-
-/** True when a command (or byte route) writes. */
-function isWrite(command: string | undefined): boolean {
-  if (command === undefined) return false
-  /** Definition, for commands. */
-  const definition = (Commands as Readonly<Record<string, { kind: string } | undefined>>)[command]
-  if (definition !== undefined) return definition.kind === 'write'
-  return !BYTE_READS.has(command)
-}
-
-/** Grant holder of a principal (users and agents hold grants). */
-function holderOf(principal: IResolvedPrincipal): {
-  readonly kind: IGrantHolder
-  readonly id: string
-} {
-  return { kind: principal.sort === 'agent' ? 'agent' : 'user', id: principal.id }
-}
-
-/** Token narrowing scope of the caller, when its credential is a narrowed token. */
-function tokenScopeOf(principal: IResolvedPrincipal): IScopeShape | undefined {
-  return principal.agentToken?.scope ?? principal.personalToken?.scope
-}
-
-/** Tenant of the caller's token, when its credential is a token. */
-function tokenTenantOf(principal: IResolvedPrincipal): string | undefined {
-  return principal.agentToken?.tenant ?? principal.personalToken?.tenant
-}
-
-/** True when a target lies inside a token's narrowing scope. */
-function insideTokenScope(
-  scope: IScopeShape | undefined,
-  workspace: string,
-  project?: string
-): boolean {
-  if (scope === undefined) return true
-  if (scope.workspace !== workspace) return false
-  return scope.project === undefined || project === undefined || scope.project === project
-}
-
-/**
- * Material scope an input names: an explicit scope reference, the material id/root, the project, or
- * the route workspace.
- */
-function materialTarget(input: Readonly<Record<string, unknown>>): {
-  readonly level: 'tenant' | 'workspace' | 'project'
-  readonly id?: string
-} {
-  /** Explicit scope reference (`material.create`). */
-  const ref = input.scope as { level?: unknown; id?: unknown } | undefined
-  if (typeof ref === 'object' && ref !== null && typeof ref.level === 'string')
-    return {
-      level: ref.level as 'tenant' | 'workspace' | 'project',
-      ...(typeof ref.id === 'string' ? { id: ref.id } : {})
-    }
-  // A material id or graph root names its own scope (`t-<T>.`, `w-<W>.`, `p-<P>.`); string parsing only.
-  /** Scoped material id from `input.id` or `input.root`. */
-  const scoped =
-    typeof input.id === 'string' && isScopedMaterialId(input.id)
-      ? input.id
-      : typeof input.root === 'string' && isScopedMaterialId(input.root)
-        ? input.root
-        : undefined
-  if (scoped !== undefined)
-    return {
-      level: MATERIAL_LEVEL[scoped[0] as keyof typeof MATERIAL_LEVEL],
-      id: scoped.slice(2, scoped.indexOf('.'))
-    }
-  if (input.project !== undefined)
-    return { level: 'project', ...(typeof input.project === 'string' ? { id: input.project } : {}) }
-  return { level: 'workspace' }
-}
-
-/** Scope level of a material id's prefix letter; a fixed table of three. */
-const MATERIAL_LEVEL = { t: 'tenant', w: 'workspace', p: 'project' } as const
 
 /** Collaborators of the checker. */
 export type IPermissionCheckerOptions = {
@@ -877,12 +758,8 @@ export class PermissionChecker {
     return next === undefined ? { items } : { items, cursor: next }
   }
 
-  /**
-   * Paginated visible projects for callers holding only project grants in `workspace`. Scans
-   * project grant keys in canonical store order with `limit + 1` lookahead so `limit`, `cursor`,
-   * and exact-page termination match workspace-wide listing.
-   */
-  async #listGrantedProjects(
+  /** Paginated visible projects for callers holding only project grants in `workspace`. */
+  #listGrantedProjects(
     tx: ICatalogKv,
     principal: IResolvedPrincipal,
     tenant: string,
@@ -895,76 +772,19 @@ export class PermissionChecker {
     }[]
     readonly cursor?: string
   }> {
-    /** Holder. */
-    const holder = holderOf(principal)
-    /** Prefix of project grants in the workspace. */
-    const prefix = `${StoreKey.tenant.grantPrefix(tenant, holder.kind, holder.id)}p/${encodeURIComponent(workspace)}/`
-    /** Token scope for narrowing returned projects. */
-    const tokenScope = tokenScopeOf(principal)
-    /** Matched rows collected up to `limit + 1` to detect whether another page follows. */
-    const matched: {
-      readonly fact: IProjectFact
-      readonly can: Awaited<ReturnType<PermissionChecker['projectCan']>>
-    }[] = []
-    /** Exclusive cursor key advancing across grant batches. */
-    let after =
-      options.cursor === undefined ? undefined : prefix + encodeURIComponent(options.cursor)
-    while (matched.length <= options.limit) {
-      /** Batch of grant keys starting after `after`. */
-      const batch = await tx.scan(prefix, {
-        ...(after === undefined ? {} : { after }),
-        limit: options.limit + 1
-      })
-      if (batch.length === 0) break
-      for (const entry of batch) {
-        after = entry.key
-        /** Decoded project id from the grant key. */
-        const project = decodeURIComponent(entry.key.slice(prefix.length))
-        if (!insideTokenScope(tokenScope, workspace, project)) continue
-        /** Fact of the granted project. */
-        const fact = await this.#facts.get(tx, tenant, workspace, project)
-        if (fact === undefined || (fact.state === 'deleted') !== options.deleted) continue
-        /** Flags on the project. */
-        const can = await this.projectCan(tx, principal, tenant, workspace, fact)
-        if (fact.state === 'deleted' && !can.delete) continue
-        matched.push({ fact, can })
-        if (matched.length > options.limit) break
-      }
-      if (batch.length < options.limit + 1) break
-    }
-    /** True when another visible project follows this page. */
-    const hasMore = matched.length > options.limit
-    /** Items belonging to this page. */
-    const items = hasMore ? matched.slice(0, options.limit) : matched
-    /** Last project id on this page, emitted as cursor only when more items follow. */
-    const next = hasMore ? items.at(-1)?.fact.id : undefined
-    return next === undefined ? { items } : { items, cursor: next }
+    return paginateGrantedProjects(tx, this.#facts, principal, tenant, workspace, options, (fact) =>
+      this.projectCan(tx, principal, tenant, workspace, fact)
+    )
   }
 
   /** Facts of the projects the caller holds grants on inside one workspace. */
-  async #grantedFacts(
+  #grantedFacts(
     tx: ICatalogKv,
     principal: IResolvedPrincipal,
     tenant: string,
     workspace: string
   ): Promise<IProjectFact[]> {
-    /** Holder. */
-    const holder = holderOf(principal)
-    /** Prefix of project grants in the workspace. */
-    const prefix = `${StoreKey.tenant.grantPrefix(tenant, holder.kind, holder.id)}p/${encodeURIComponent(workspace)}/`
-    /** Facts. */
-    const facts: IProjectFact[] = []
-    for (const entry of await tx.scan(prefix)) {
-      /** Fact of the granted project. */
-      const fact = await this.#facts.get(
-        tx,
-        tenant,
-        workspace,
-        decodeURIComponent(entry.key.slice(prefix.length))
-      )
-      if (fact !== undefined) facts.push(fact)
-    }
-    return facts
+    return listGrantedProjectFacts(tx, this.#facts, principal, tenant, workspace)
   }
 
   /**
@@ -1027,21 +847,12 @@ export class PermissionChecker {
   }
 
   /** Workspaces the caller holds any workspace or project grant in. Linear in its grants. */
-  async #grantedWorkspaces(
+  #grantedWorkspaces(
     tx: ICatalogKv,
     principal: IResolvedPrincipal,
     tenant: string
   ): Promise<Set<string>> {
-    /** Holder. */
-    const holder = holderOf(principal)
-    /** Grant prefix. */
-    const prefix = StoreKey.tenant.grantPrefix(tenant, holder.kind, holder.id)
-    /** Granted workspace ids. */
-    const granted = new Set<string>()
-    for (const entry of await tx.scan(prefix))
-      // Grant keys are `ws/<W>` or `p/<W>/<P>`; the second segment is the workspace.
-      granted.add(decodeURIComponent(entry.key.slice(prefix.length).split('/')[1] as string))
-    return granted
+    return listGrantedWorkspaces(tx, principal, tenant)
   }
 
   /**

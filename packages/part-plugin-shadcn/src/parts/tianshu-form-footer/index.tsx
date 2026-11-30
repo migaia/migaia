@@ -19,6 +19,7 @@ export default definePart({
   props: {},
   events: [],
   editor: {
+    examples: [{ submitLabel: 'Save changes' }],
     category: 'layout',
     label: 'TianshuFormFooter',
     description: 'Hairline-separated form footer aligning secondary and primary actions.'

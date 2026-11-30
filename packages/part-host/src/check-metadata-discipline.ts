@@ -829,6 +829,31 @@ function checkEffectsAndDerivesStrict(project: IProject, findings: IFinding[]): 
 }
 
 /**
+ * Checks library and plugin parts for non-empty `examples` or `editor.examples`
+ * (`PART_EXAMPLE_MISSING`).
+ */
+function checkLibraryPartExamples(project: IProject, findings: IFinding[]): void {
+  for (const unit of project.units.values()) {
+    if (unit.kind !== 'part' || unit.config.kind !== 'part') continue
+    if (unit.origin !== 'library' && unit.origin !== 'plugin') continue
+    const topExamples = unit.config.examples
+    const editorExamples = unit.config.editor?.examples
+    const hasExamples =
+      (Array.isArray(topExamples) && topExamples.length > 0) ||
+      (Array.isArray(editorExamples) && editorExamples.length > 0)
+    if (!hasExamples) {
+      findings.push({
+        level: 'warning',
+        path: unit.path,
+        code: HostErrorCode.PART_EXAMPLE_MISSING,
+        address: `part:${unit.id}`,
+        message: `[${HostErrorCode.PART_EXAMPLE_MISSING}] ${hostErrorText.partExampleMissing(unit.id)}`
+      })
+    }
+  }
+}
+
+/**
  * Runs the mechanical metadata-discipline checks on `project` and appends findings.
  *
  * `PART_FETCHES` and `MESSAGE_KEY_MISSING` always run. When `options.strict` is `true` (or
@@ -912,6 +937,7 @@ export function checkMetadataDiscipline(
 
   if (strict) {
     checkEffectsAndDerivesStrict(project, findings)
+    checkLibraryPartExamples(project, findings)
     scanHelpersAndHooksDir(project.root, join(project.root, 'helpers'), true, findings)
     scanHelpersAndHooksDir(project.root, join(project.root, 'hooks'), false, findings)
 

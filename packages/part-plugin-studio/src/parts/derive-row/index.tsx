@@ -8,6 +8,7 @@ import { definePart, type IRootProps } from '@migaia/part-host'
 import type { IDeriveItem } from '../../studio-helpers/types.ts'
 
 export default definePart({
+  examples: [{ title: 'derive-row' }],
   library: 'studio',
   component: 'StudioDeriveRow',
   props: {

@@ -28,7 +28,11 @@ export default definePart({
     testId: 'string'
   },
   description:
-    'Immersive 3D inclined celestial orbits, volumetric nebula glow, twinkling stars, and luminous comet trails.'
+    'Immersive 3D inclined celestial orbits, volumetric nebula glow, twinkling stars, and luminous comet trails.',
+  examples: [{ starCount: 160, orbitCount: 4, speed: 0.4, animate: true }],
+  editor: {
+    examples: [{ starCount: 160, orbitCount: 4, speed: 0.4, animate: true }]
+  }
 })
 
 /** Immersive 3D orbital astrolabe backdrop bound to theme tokens. */

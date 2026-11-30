@@ -19,6 +19,7 @@ export default definePart({
   props: { title: 'string', description: 'string' },
   events: [],
   editor: {
+    examples: [{ title: 'Nothing here yet', description: 'Create your first item.' }],
     category: 'layout',
     label: 'TianshuEmptyState',
     description: 'Centered empty state panel with title, description, and primary action slot.'

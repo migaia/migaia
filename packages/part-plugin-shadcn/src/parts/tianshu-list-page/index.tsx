@@ -27,6 +27,7 @@ export default definePart({
   },
   events: ['searchChange', 'filterChange'],
   editor: {
+    examples: [{ title: 'Projects' }],
     category: 'layout',
     label: 'TianshuListPage',
     description:

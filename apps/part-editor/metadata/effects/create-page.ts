@@ -1,7 +1,9 @@
 /** Creates a new page (`POST /__part/page`) and switches the active editor draft to it. */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
+import type { IUiState } from '../stores/ui.ts'
 import type { IState } from '../types.ts'
 
 export default defineEffect({
@@ -18,14 +20,13 @@ export async function createPage(ctx: IProjectEffectContext<'create-page'>): Pro
     | { readonly pageId?: string; readonly route?: string; readonly title?: string }
     | undefined
   const project = ctx.stores.project.get() as IProjectState
+  const locale = (ctx.stores.ui.get() as IUiState).locale ?? 'en'
+  const catalog = studioMessages[locale] ?? studioMessages.en
   const rawId =
     detail?.pageId?.trim() ||
     (typeof window !== 'undefined'
       ? window
-          .prompt(
-            'New page id (lowercase-kebab):',
-            `page-${(project.state?.pages.length ?? 0) + 1}`
-          )
+          .prompt(catalog.promptNewPageId, `page-${(project.state?.pages.length ?? 0) + 1}`)
           ?.trim()
       : '') ||
     ''

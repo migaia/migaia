@@ -46,6 +46,7 @@ export default definePart({
     'close'
   ],
   editor: {
+    examples: [{ title: 'orders-table', kind: 'node' }],
     category: 'data',
     label: 'TianshuGraphInspector',
     description: 'Obsidian-like 3D metadata graph right-side inspector panel.'

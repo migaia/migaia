@@ -14,12 +14,19 @@ import {
   GraphicsFocusGlow,
   GraphicsGraphMap3d,
   GraphicsNoiseField,
+  GraphicsOrbitalField,
   GraphicsRipple,
   GraphicsShimmer,
   GraphicsTransition,
   GraphicsVignette,
   type IGraph3dData
 } from '../src/index.ts'
+import {
+  compute3dShellLayout,
+  compute3dShellLayoutAsync,
+  hashGraph3d
+} from '../src/parts/graph-map-3d/layout.ts'
+import orbitalFieldSpec from '../src/parts/orbital-field/index.tsx'
 
 /** Active Chromium mount handle cleaned up in `afterEach`. */
 type IMountHandle = {
@@ -292,5 +299,101 @@ describe('Addendum 16 graphics:graph-map-3d and 8 extended shader materials in C
       const el = mount.container.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
       expect(el.dataset.graphicsTokenAccent, `${id} light token`).toContain('0.66')
     }
+  })
+
+  it('guards wheel zoom behind focus/Ctrl, exposes minimap & zoom/reset controls, and separates 2,000-node shell layouts with hash caching', async () => {
+    injectedStyle = installThemeTokens()
+    document.documentElement.dataset.theme = 'dark'
+
+    const mount = mountNode(
+      createElement(GraphicsGraphMap3d, {
+        graph: GRAPH_3D_FIXTURE,
+        width: 520,
+        height: 360,
+        testId: 'map-3d-controls'
+      })
+    )
+    const host = mount.container.querySelector<HTMLElement>('[data-testid="map-3d-controls"]')!
+    const canvas = host.querySelector('canvas')!
+    const minimap = host.querySelector<HTMLCanvasElement>('[data-testid="graph3d-minimap"]')
+    expect(minimap).not.toBeNull()
+    expect(Number(host.dataset.graph3dLabels)).toBeGreaterThan(0)
+
+    // Unfocused wheel without Ctrl/Meta must NOT zoom or preventDefault.
+    const distBefore = host.dataset.graph3dDist
+    const unfocusedWheel = new WheelEvent('wheel', {
+      deltaY: 120,
+      bubbles: true,
+      cancelable: true
+    })
+    canvas.dispatchEvent(unfocusedWheel)
+    expect(unfocusedWheel.defaultPrevented).toBe(false)
+    expect(host.dataset.graph3dDist).toBe(distBefore)
+
+    // Ctrl+wheel zooms and calls preventDefault.
+    const ctrlWheel = new WheelEvent('wheel', {
+      deltaY: -120,
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true
+    })
+    canvas.dispatchEvent(ctrlWheel)
+    expect(ctrlWheel.defaultPrevented).toBe(true)
+    expect(Number(host.dataset.graph3dDist)).toBeLessThan(Number(distBefore))
+
+    // Reset button restores default camera distance (220).
+    host.querySelector<HTMLButtonElement>('[data-testid="graph3d-reset"]')!.click()
+    expect(host.dataset.graph3dDist).toBe('220')
+
+    // 2,000-node layout separation & content-hash caching.
+    const kinds = ['page', 'part', 'store', 'derive', 'effect', 'resource'] as const
+    const largeGraph: IGraph3dData = {
+      nodes: Array.from({ length: 2000 }, (_, i) => ({
+        id: `${kinds[i % kinds.length]}:n-${i}`,
+        kind: kinds[i % kinds.length],
+        label: `Node ${i}`
+      })),
+      edges: Array.from({ length: 1999 }, (_, i) => ({
+        from: `${kinds[i % kinds.length]}:n-${i}`,
+        to: `${kinds[(i + 1) % kinds.length]}:n-${i + 1}`,
+        kind: 'reads'
+      }))
+    }
+    const hash1 = hashGraph3d(largeGraph)
+    const layout1 = compute3dShellLayout(largeGraph)
+    const layout2 = await compute3dShellLayoutAsync(largeGraph)
+    expect(hashGraph3d(largeGraph)).toBe(hash1)
+    expect(layout2).toBe(layout1)
+    expect(layout1.nodes.length).toBe(2000)
+    // Verify nodes spread out across distinct 3D shells instead of overlapping at origin.
+    const first = layout1.nodes[0]
+    const last = layout1.nodes[1999]
+    const spread = Math.hypot(last.x - first.x, last.y - first.y, last.z - first.z)
+    expect(spread).toBeGreaterThan(20)
+  })
+
+  it('exposes orbital-field as a regular shader material with examples and reduced-motion support', () => {
+    injectedStyle = installThemeTokens()
+    document.documentElement.dataset.theme = 'dark'
+    expect(Array.isArray(orbitalFieldSpec.examples) && orbitalFieldSpec.examples.length > 0).toBe(
+      true
+    )
+    expect(
+      Array.isArray(orbitalFieldSpec.editor?.examples) &&
+        orbitalFieldSpec.editor.examples.length > 0
+    ).toBe(true)
+
+    const mount = mountNode(
+      createElement(GraphicsOrbitalField, {
+        width: 320,
+        height: 180,
+        animate: false,
+        testId: 'orbital-regular'
+      })
+    )
+    const canvas = mount.container.querySelector<HTMLCanvasElement>(
+      '[data-testid="orbital-regular"]'
+    )
+    expect(canvas).not.toBeNull()
   })
 })

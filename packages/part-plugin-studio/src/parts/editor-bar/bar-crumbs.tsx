@@ -9,6 +9,7 @@ import {
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
 import { TianshuMark } from '@migaia/part-plugin-shadcn/tianshu'
+import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
 import type { ISelectOption } from '../../studio-helpers/types.ts'
 
 /** Renders brand mark, connected project/page crumbs, page switcher, and optional read-only badge. */
@@ -84,16 +85,21 @@ export function EditorBarCrumbs(props: {
               </span>
             )}
             {!props.readOnly && props.onAddPage ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                data-testid="editor-add-page-btn"
-                className="h-8 shrink-0 rounded-[6px] px-2 text-[11px]"
-                onClick={() => props.onAddPage?.()}
+              <StudioTip
+                name={props.addPageLabel ?? '+ Page'}
+                description="Create a new page in this project"
               >
-                {props.addPageLabel ?? '+ Page'}
-              </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  data-testid="editor-add-page-btn"
+                  className="h-8 shrink-0 rounded-[6px] px-2 text-[11px]"
+                  onClick={() => props.onAddPage?.()}
+                >
+                  {props.addPageLabel ?? '+ Page'}
+                </Button>
+              </StudioTip>
             ) : null}
           </>
         ) : null}

@@ -19,6 +19,7 @@ export default definePart({
   props: { open: 'boolean', title: 'string', description: 'string', closeOnScrim: 'boolean' },
   events: ['close'],
   editor: {
+    examples: [{ title: 'Confirm action', open: false }],
     category: 'layout',
     label: 'TianshuDialog',
     description: '560px modal dialog with 20px body field gap, Escape dismiss, and hairline footer.'

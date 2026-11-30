@@ -6,6 +6,7 @@ import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { definePart, type IRootProps } from '@migaia/part-host'
 
 export default definePart({
+  examples: [{ title: 'status-badge' }],
   library: 'studio',
   component: 'StudioStatusBadge',
   props: {

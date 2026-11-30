@@ -21,6 +21,7 @@ export default definePart({
   },
   events: ['searchChange', 'toggleKind'],
   editor: {
+    examples: [{ countLabel: '12 · 18' }],
     category: 'data',
     label: 'TianshuGraphToolbar',
     description: 'Graph search input, metadata kind filter chips, and node/edge count toolbar.'

@@ -169,6 +169,49 @@ export type INodeHook = {
   readonly enabled?: IBinding | boolean
 }
 
+/** Layout overrides inside a responsive breakpoint entry. */
+export type INodeResponsiveLayoutSpec = {
+  readonly display?: 'flex' | 'grid' | 'block'
+  readonly direction?: 'row' | 'column'
+  readonly wrap?: 'nowrap' | 'wrap'
+  readonly gap?: string
+  readonly align?: string
+  readonly justify?: string
+  readonly columns?: string
+  readonly colSpan?: number
+  readonly rowSpan?: number
+  readonly padding?: string
+  readonly margin?: string
+}
+
+/**
+ * Responsive overrides applied at a named breakpoint (`mobile`/`tablet`/`desktop` or
+ * `sm`/`md`/`lg`/`xl`).
+ */
+export type INodeResponsiveSpec = {
+  readonly style?: Readonly<Record<string, string>>
+  readonly className?: string
+  readonly hidden?: boolean
+  readonly layout?: INodeResponsiveLayoutSpec
+}
+
+/** Supported interactive and visual state names on a page node. */
+export const NodeStateName = {
+  hover: 'hover',
+  focus: 'focus',
+  disabled: 'disabled',
+  loading: 'loading',
+  empty: 'empty'
+} as const
+export type NodeStateName = keyof typeof NodeStateName
+
+/** State-specific styling and prop overrides on a page node. */
+export type INodeStateSpec = {
+  readonly className?: string
+  readonly style?: Readonly<Record<string, string>>
+  readonly props?: Readonly<Record<string, unknown>>
+}
+
 /** One node of a page tree in metadata. */
 export type IPageNode = {
   readonly id: string
@@ -220,6 +263,10 @@ export type IPageNode = {
   readonly attrs?: Readonly<Record<string, unknown>>
   /** Style: CSS properties, styleHooks, or free-layout `x`/`y`/`w`/`h`. */
   readonly style?: Readonly<Record<string, string | number>>
+  /** Responsive per-breakpoint overrides (`mobile`/`tablet`/`desktop` or `sm`/`md`/`lg`/`xl`). */
+  readonly responsive?: Readonly<Record<string, INodeResponsiveSpec>>
+  /** Interactive and visual state overrides (`hover`, `focus`, `disabled`, `loading`, `empty`). */
+  readonly states?: Partial<Readonly<Record<NodeStateName, INodeStateSpec>>>
   /** Optional declarative motion layer configuration owned by a motion plugin. */
   readonly motion?: Readonly<Record<string, unknown>>
   readonly context?: string

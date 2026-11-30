@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
 import { describe, expect, test } from 'bun:test'
-import { GovernanceService } from '../src/governance.ts'
+import { GovernanceService, projectPathForAsset } from '../src/governance.ts'
 import { buildStarterTreeChanges } from '../src/project-starter.ts'
 import { CatalogStore } from '../src/store.ts'
 import { IdentityHeader } from '../src/text.ts'
@@ -324,6 +324,76 @@ describe('GovernanceService persistence and project starter inheritance', () => 
       /** Listed items. */
       const listed = (listRes.body as { readonly items: readonly unknown[] }).items
       expect(listed).toHaveLength(70)
+
+      // Platform scope listing includes read-only integration plugins, preset, and theme
+      const platRes = await h.request(
+        'POST',
+        `/t/${tenant}/cmd/governance.list`,
+        { input: { includePlatform: true } },
+        { session }
+      )
+      expect(platRes.status).toBe(200)
+      const platItems = (
+        platRes.body as {
+          readonly items: readonly {
+            readonly scope: string
+            readonly kind: string
+            readonly readOnly?: boolean
+          }[]
+        }
+      ).items
+      expect(
+        platItems.some(
+          (item) => item.scope === 'platform' && item.kind === 'plugin' && item.readOnly === true
+        )
+      ).toBe(true)
+      expect(platItems.some((item) => item.scope === 'platform' && item.kind === 'preset')).toBe(
+        true
+      )
+      expect(platItems.some((item) => item.scope === 'platform' && item.kind === 'theme')).toBe(
+        true
+      )
+
+      // All 6 remaining kinds + *.api.json materialize to canonical project paths
+      expect(projectPathForAsset('page', 'home')).toBe('pages/home.json')
+      expect(projectPathForAsset('fragment', 'nav')).toBe('fragments/nav.json')
+      expect(projectPathForAsset('preset', 'web')).toBe('presets/web.json')
+      expect(projectPathForAsset('asset', 'logo')).toBe('assets/logo.json')
+      expect(projectPathForAsset('plugin', 'shadcn')).toBe('plugins/shadcn.json')
+      expect(projectPathForAsset('policy', 'sec')).toBe('policies/sec.json')
+      expect(projectPathForAsset('resource', 'orders', '{"endpoints":[]}')).toBe(
+        'resources/orders.api.json'
+      )
+
+      // Org summary returns real workspace/project counts, pending upgrades, and 19-kind matrix
+      const sumRes = await h.request(
+        'POST',
+        `/t/${tenant}/cmd/governance.orgSummary`,
+        {},
+        { session }
+      )
+      expect(sumRes.status).toBe(200)
+      const summary = sumRes.body as {
+        readonly workspacesCount: number
+        readonly projectsCount: number
+        readonly pendingUpgrades: number
+        readonly projectsBehindUpstream: number
+        readonly matrix: readonly {
+          readonly kind: string
+          readonly orgCount: number
+          readonly wsOverrideCount: number
+          readonly projOverrideCount: number
+        }[]
+      }
+      expect(summary.workspacesCount).toBe(1)
+      expect(summary.projectsCount).toBe(1)
+      expect(summary.pendingUpgrades).toBe(10)
+      expect(summary.projectsBehindUpstream).toBe(1)
+      expect(summary.matrix).toHaveLength(19)
+      const modelRow = summary.matrix.find((r) => r.kind === 'model')
+      expect(modelRow?.orgCount).toBe(10)
+      expect(modelRow?.wsOverrideCount).toBe(20)
+      expect(modelRow?.projOverrideCount).toBe(40)
     } finally {
       await h.close()
     }

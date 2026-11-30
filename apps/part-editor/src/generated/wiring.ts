@@ -47,8 +47,8 @@ import { hoverNode as effect_hover_node } from '../../metadata/effects/hover-nod
 import { insertNode as effect_insert_node } from '../../metadata/effects/insert-node.ts'
 import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
 import { recordPaint as effect_record_paint } from '../../metadata/effects/record-paint.ts'
-import { removeNode as effect_remove_node } from '../../metadata/effects/remove-node.ts'
 import { structureOp as effect_structure_op } from '../../metadata/effects/structure-op.ts'
+import { removeNode as effect_remove_node } from '../../metadata/effects/remove-node.ts'
 import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
 import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
@@ -605,8 +605,8 @@ export const run_record_paint = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_remove_node = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_remove_node({
+export const run_structure_op = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_structure_op({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
@@ -614,8 +614,8 @@ export const run_remove_node = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_structure_op = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_structure_op({
+export const run_remove_node = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_remove_node({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,

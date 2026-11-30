@@ -411,6 +411,10 @@ export type IPartConfig = {
   readonly description?: string
   /** Optional example prop records shown in catalog. */
   readonly examples?: readonly Readonly<Record<string, unknown>>[]
+  /** Optional editor metadata including example prop records (`editor.examples`). */
+  readonly editor?: {
+    readonly examples?: readonly Readonly<Record<string, unknown>>[]
+  }
   readonly props: Readonly<Record<string, IPropSpec>>
   readonly events: readonly string[]
   /** Optional declared event payload shapes keyed by event name (model id or `IPropSpec`). */

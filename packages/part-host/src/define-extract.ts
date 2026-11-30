@@ -5,7 +5,7 @@
  */
 
 /** Mapping from canonical `defineXXX` helper names to governed Tianshu asset kinds. */
-const DEFINE_CALL_TO_KIND: Readonly<Record<string, string>> = {
+export const DEFINE_CALL_TO_KIND: Readonly<Record<string, string>> = {
   defineTheme: 'theme',
   defineModel: 'model',
   defineStore: 'store',

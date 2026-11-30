@@ -1,12 +1,14 @@
-/** Reactive derivation for Tenant Home and Tenant Settings (stats, workspaces, activity). */
+/** Reactive derivation for Org Overview (`组织 · 汇总`) and Tenant Settings. */
 import { defineDerive } from '@migaia/part-host'
 import type { ITianshuActivityItem, ITianshuStatItem } from '@migaia/part-plugin-shadcn'
 import { formatAuditSentence } from '../helpers/audit-format.ts'
 import { formatRelativeTime } from '../helpers/format.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
+import { buildOrgMatrix } from '../helpers/org-summary.ts'
+import { buildWsHealth } from '../helpers/ws-health.ts'
 import { tConsole } from '../messages/console.ts'
 
-/** Computes Tenant Home and Tenant Settings view models. */
+/** Computes Org Overview KPIs, Material Inheritance Matrix, Workspace health, and activity. */
 export function computeHomeView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
@@ -57,33 +59,37 @@ export function computeHomeView(stores: {
   for (const p of projects) nameLookup.set(p.id, p.title)
 
   const rawAudit = Array.isArray(c.audit) ? (c.audit as readonly Record<string, unknown>[]) : []
-  const activity: readonly ITianshuActivityItem[] = rawAudit.slice(0, 6).map((rec, i) => {
-    const rel = formatRelativeTime(
+  const activity: readonly ITianshuActivityItem[] = rawAudit.slice(0, 6).map((rec, i) => ({
+    id: typeof rec.id === 'string' ? rec.id : `act-${i}`,
+    title: formatAuditSentence(
+      {
+        command: typeof rec.command === 'string' ? rec.command : undefined,
+        action: typeof rec.action === 'string' ? rec.action : undefined,
+        actor: typeof rec.actor === 'string' ? rec.actor : undefined,
+        actorName: typeof rec.actorName === 'string' ? rec.actorName : undefined,
+        target: typeof rec.target === 'string' ? rec.target : undefined,
+        targetName: typeof rec.targetName === 'string' ? rec.targetName : undefined,
+        project: typeof rec.project === 'string' ? rec.project : undefined,
+        projectTitle: typeof rec.projectTitle === 'string' ? rec.projectTitle : undefined,
+        workspace: typeof rec.workspace === 'string' ? rec.workspace : undefined,
+        workspaceTitle: typeof rec.workspaceTitle === 'string' ? rec.workspaceTitle : undefined
+      },
+      locale,
+      nameLookup
+    ),
+    when: formatRelativeTime(
       (rec.createdAt ?? rec.at ?? rec.timestamp) as string | number | undefined,
       locale
-    )
-    return {
-      id: typeof rec.id === 'string' ? rec.id : `act-${i}`,
-      title: formatAuditSentence(
-        {
-          command: typeof rec.command === 'string' ? rec.command : undefined,
-          action: typeof rec.action === 'string' ? rec.action : undefined,
-          actor: typeof rec.actor === 'string' ? rec.actor : undefined,
-          actorName: typeof rec.actorName === 'string' ? rec.actorName : undefined,
-          target: typeof rec.target === 'string' ? rec.target : undefined,
-          targetName: typeof rec.targetName === 'string' ? rec.targetName : undefined,
-          project: typeof rec.project === 'string' ? rec.project : undefined,
-          projectTitle: typeof rec.projectTitle === 'string' ? rec.projectTitle : undefined,
-          workspace: typeof rec.workspace === 'string' ? rec.workspace : undefined,
-          workspaceTitle: typeof rec.workspaceTitle === 'string' ? rec.workspaceTitle : undefined
-        },
-        locale,
-        nameLookup
-      ),
-      when: rel.relative,
-      tone: i === 0 ? 'accent' : undefined
-    }
-  })
+    ).relative,
+    tone: i === 0 ? 'accent' : undefined
+  }))
+
+  const govList = Array.isArray(c.governance)
+    ? (c.governance as readonly Record<string, unknown>[])
+    : []
+  const presetsCount = Array.isArray(c.presets) ? c.presets.length : 0
+  const materialsCount = Array.isArray(c.materials) ? c.materials.length : 0
+  const buildsCount = Array.isArray(c.builds) ? c.builds.length : 0
 
   const stats: readonly ITianshuStatItem[] = [
     {
@@ -92,10 +98,19 @@ export function computeHomeView(stores: {
       value: workspaces.length
     },
     { id: 'projects', label: tConsole(locale, 'tenant.statProjects'), value: projects.length },
-    { id: 'builds', label: tConsole(locale, 'tenant.statBuilds'), value: projects.length },
+    { id: 'builds', label: tConsole(locale, 'tenant.statBuilds'), value: buildsCount },
     { id: 'activity', label: tConsole(locale, 'tenant.statActivity'), value: activity.length }
   ]
 
+  const matrix = buildOrgMatrix(
+    c.orgSummary,
+    presetsCount,
+    materialsCount,
+    govList,
+    projects.length,
+    locale
+  )
+  const wsHealth = buildWsHealth(workspaces, projects, tenant, locale)
   const isEmptyWorkspaces = workspaces.length === 0
   const previewWsSlug =
     String(f.newWorkspaceId ?? '').trim() ||
@@ -117,6 +132,10 @@ export function computeHomeView(stores: {
     showExploreDemo:
       isEmptyWorkspaces && demoTenant !== undefined && String(demoTenant.id ?? '') !== tenant,
     activity,
+    matrixColumns: matrix.columns,
+    matrixRows: matrix.rows,
+    wsHealthColumns: wsHealth.columns,
+    wsHealthRows: wsHealth.rows,
     workspaceHeadVariant: u.createWsOpen || isEmptyWorkspaces ? 'default' : 'primary',
     workspaceEmptyVariant: u.createWsOpen ? 'default' : 'primary',
     previewWsSlug,
@@ -124,8 +143,6 @@ export function computeHomeView(stores: {
     workspaceRows: workspaces.map((ws) => ({
       id: ws.id,
       title: ws.title,
-      slug: ws.id,
-      count: `${projects.filter((p) => p.workspace === ws.id).length} ${tConsole(locale, 'nav.projects')}`,
       href: `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(ws.id)}`
     }))
   }

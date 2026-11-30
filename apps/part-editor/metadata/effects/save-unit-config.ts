@@ -5,7 +5,9 @@
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
+import type { IUiState } from '../stores/ui.ts'
 import type { IState } from '../types.ts'
 import type { IUnitConfigSaveDetail } from '../types-ext.ts'
 
@@ -19,13 +21,12 @@ export default defineEffect({
 
 /** Persists a unit config edit through `/__part/edit` and refreshes scanned project state. */
 export async function saveUnitConfig(ctx: IProjectEffectContext<'save-unit-config'>): Promise<void> {
-  /** Selected unit kind, id, and edited config literal. */
   const detail = ctx.detail as IUnitConfigSaveDetail | undefined
   if (!detail || !detail.kind || !detail.id) return
-  /** Active target project store snapshot. */
   const project = ctx.stores.project.get() as IProjectState
+  const locale = (ctx.stores.ui.get() as IUiState).locale ?? 'en'
+  const catalog = studioMessages[locale] ?? studioMessages.en
 
-  /** Primary write through shared `POST /__part/edit` (`set-unit-config`). */
   let res = (await ctx.resources['dev-server'].runEditCommand({
     project: project.projectId,
     command: 'set-unit-config',
@@ -44,7 +45,7 @@ export async function saveUnitConfig(ctx: IProjectEffectContext<'save-unit-confi
   if (!res.ok) {
     ctx.stores.project.update((s) => ({
       ...s,
-      storeMsg: res.error ?? `failed saving ${detail.kind}:${detail.id}`
+      storeMsg: res.error ?? `${catalog.errSaveUnit}: ${detail.kind}:${detail.id}`
     }))
     return
   }
@@ -53,7 +54,7 @@ export async function saveUnitConfig(ctx: IProjectEffectContext<'save-unit-confi
   ctx.stores.project.update((s) => ({
     ...s,
     state: nextState,
-    storeMsg: `saved ${detail.kind}:${detail.id}`
+    storeMsg: `${catalog.msgSavedUnit} ${detail.kind}:${detail.id}`
   }))
   ctx.stores.ui.update((u) => ({ ...u, frameKey: Number(u.frameKey ?? 0) + 1 }))
 }

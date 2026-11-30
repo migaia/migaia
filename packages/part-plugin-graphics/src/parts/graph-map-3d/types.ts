@@ -37,6 +37,7 @@ export type IGraph3dLayoutNode = {
   readonly z: number
   readonly radius: number
   readonly shell: number
+  readonly degree: number
 }
 
 /** Resolved 3D edge referencing indices inside `IGraph3dLayout.nodes`. */

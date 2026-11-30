@@ -4,10 +4,11 @@
  * only files whose contents changed.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { IGenerateOptions, IGenerateTarget } from './emit/kit.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import type { IGraph } from './graph.ts'
+import { emitProjectNodeStylesCss } from './node-styles.ts'
 import type { IProject } from './scan.ts'
 import { hostErrorText } from './text.ts'
 
@@ -28,6 +29,17 @@ export function generate(
   }
   /** Emitted virtual file map from the selected target. */
   const files = target.emit(project, graph, options)
+  /** Deterministic responsive & state CSS emitted only when at least one node uses those layers. */
+  const nodeStylesCss = emitProjectNodeStylesCss(project)
+  if (nodeStylesCss.length > 0) {
+    const cssFile = join(options.outDir, 'node-styles.css')
+    files.set(cssFile, nodeStylesCss)
+    const appFile = join(options.outDir, 'app.tsx')
+    const appSource = files.get(appFile)
+    if (appSource !== undefined && !appSource.includes('./node-styles.css')) {
+      files.set(appFile, `import './node-styles.css'\n${appSource}`)
+    }
+  }
   /** File paths actually written to disk (unchanged files are skipped). */
   const written: string[] = []
   for (const [file, text] of files) {

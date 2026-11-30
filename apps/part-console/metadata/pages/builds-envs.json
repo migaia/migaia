@@ -68,6 +68,12 @@
                       }
                     ]
                   }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "builds-audit-view",
+                    "select": "isEmptyBuilds"
+                  }
                 }
               },
               {
@@ -95,24 +101,11 @@
                       }
                     ]
                   }
-                }
-              }
-            ]
-          },
-          {
-            "id": "builds-project-tabs-wrap",
-            "part": "shadcn:stack",
-            "data": {
-              "testid": "project-tabs"
-            },
-            "children": [
-              {
-                "id": "builds-project-tabs",
-                "part": "shadcn:tianshu-project-tabs",
+                },
                 "bind": {
-                  "items": {
-                    "derive": "project-view",
-                    "select": "tabs"
+                  "disabled": {
+                    "derive": "builds-audit-view",
+                    "select": "isEmptyBuilds"
                   }
                 }
               }

@@ -28,6 +28,7 @@ function emitStorePatch(
 }
 
 export default definePart({
+  examples: [{ title: 'store-card' }],
   library: 'studio',
   component: 'StudioStoreCard',
   props: {

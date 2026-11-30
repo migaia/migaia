@@ -18,6 +18,7 @@ export default definePart({
   props: { items: 'array' },
   events: [],
   editor: {
+    examples: [{ items: [{ label: 'Projects', value: '5' }] }],
     category: 'layout',
     label: 'TianshuStatStrip',
     description: 'Four-column hairline-divided stat strip with tabular numerals.'

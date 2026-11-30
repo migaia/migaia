@@ -4,6 +4,7 @@ import { TianshuMark } from '@migaia/part-plugin-shadcn/tianshu'
 import { definePart, type IRootProps } from '@migaia/part-host'
 
 export default definePart({
+  examples: [{ title: 'toolbar' }],
   library: 'studio',
   component: 'StudioToolbar',
   container: true,

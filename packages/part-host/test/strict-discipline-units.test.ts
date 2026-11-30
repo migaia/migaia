@@ -232,4 +232,63 @@ export default defineEffect({
     expect(addresses).not.toContain('effect:exact-limit')
     expect(addresses).not.toContain('derive:small-view')
   })
+
+  it('flags PART_EXAMPLE_MISSING on library parts without examples and passes when examples or editor.examples is non-empty', async () => {
+    const root = createTempProject()
+    const libRoot = join(root, 'libs', 'acme-ui')
+    mkdirSync(join(libRoot, 'parts', 'no-examples'), { recursive: true })
+    mkdirSync(join(libRoot, 'parts', 'with-top-examples'), { recursive: true })
+    mkdirSync(join(libRoot, 'parts', 'with-editor-examples'), { recursive: true })
+
+    writeFileSync(
+      join(libRoot, 'part.project.json'),
+      JSON.stringify({ org: 'acme', project: 'acme-ui', library: 'workspace' }),
+      'utf8'
+    )
+    writeFileSync(
+      join(root, 'part.config.ts'),
+      `export default { libraries: { 'acme-ui': './libs/acme-ui' } }\n`,
+      'utf8'
+    )
+    writeFileSync(
+      join(libRoot, 'parts', 'no-examples', 'index.tsx'),
+      `import { definePart } from '@migaia/part-host'
+export function NoExamples() { return <div /> }
+export default definePart({ component: 'NoExamples', props: {}, events: [] })
+`,
+      'utf8'
+    )
+    writeFileSync(
+      join(libRoot, 'parts', 'with-top-examples', 'index.tsx'),
+      `import { definePart } from '@migaia/part-host'
+export function WithTopExamples() { return <div /> }
+export default definePart({
+  component: 'WithTopExamples',
+  props: {},
+  events: [],
+  examples: [{ label: 'Demo' }]
+})
+`,
+      'utf8'
+    )
+    writeFileSync(
+      join(libRoot, 'parts', 'with-editor-examples', 'index.tsx'),
+      `import { definePart } from '@migaia/part-host'
+export function WithEditorExamples() { return <div /> }
+export default definePart({
+  component: 'WithEditorExamples',
+  props: {},
+  events: [],
+  editor: { examples: [{ label: 'Editor Demo' }] }
+})
+`,
+      'utf8'
+    )
+
+    const project = await scanProject(root)
+    const findings = checkProject(project, { strict: true })
+    const missing = findings.filter((f) => f.code === HostErrorCode.PART_EXAMPLE_MISSING)
+    expect(missing.map((f) => f.address)).toEqual(['part:acme-ui:no-examples'])
+    expect(missing[0]?.level).toBe('warning')
+  })
 })

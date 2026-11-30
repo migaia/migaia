@@ -5,6 +5,7 @@
 
 /** Governance scope layer for a metadata asset. */
 export const AssetScope = {
+  platform: 'platform',
   org: 'org',
   workspace: 'workspace',
   project: 'project'
@@ -126,6 +127,7 @@ export type IResolvedAssetEntry = {
 /** Input payload for `resolveScopedAssets`. */
 export type IResolveScopedAssetsInput = {
   readonly targetScope: AssetScope
+  readonly platform?: readonly IScopedAssetRecord[]
   readonly org?: readonly IScopedAssetRecord[]
   readonly workspace?: readonly IScopedAssetRecord[]
   readonly project?: readonly IScopedAssetRecord[]
@@ -163,15 +165,19 @@ function applyScopeLayer(
 }
 
 /**
- * Resolves effective metadata assets for `targetScope` using single-pass O(n) inheritance (`org ->
- * workspace -> project`) and attaches downstream version-lock / upgrade status.
+ * Resolves effective metadata assets for `targetScope` using single-pass O(n) inheritance
+ * (`platform -> org -> workspace -> project`) and attaches downstream version-lock / upgrade
+ * status.
  */
 export function resolveScopedAssets(
   input: IResolveScopedAssetsInput
 ): readonly IResolvedAssetEntry[] {
   /** Insertion-ordered map preserving deterministic output in O(n) total work. */
   const merged = new Map<string, IResolvedAssetEntry>()
-  applyScopeLayer(merged, input.org, 'org', input.targetScope)
+  applyScopeLayer(merged, input.platform, 'platform', input.targetScope)
+  if (input.targetScope !== 'platform') {
+    applyScopeLayer(merged, input.org, 'org', input.targetScope)
+  }
   if (input.targetScope === 'workspace' || input.targetScope === 'project') {
     applyScopeLayer(merged, input.workspace, 'workspace', input.targetScope)
   }

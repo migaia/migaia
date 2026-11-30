@@ -66,6 +66,7 @@ export function WorkbenchAuditTable({
 }
 
 export default definePart({
+  examples: [{ title: 'audit-table' }],
   component: 'WorkbenchAuditTable',
   props: {
     entries: 'array'

@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@migaia/part-plugin-sh
 import { definePart, type IRootProps } from '@migaia/part-host'
 
 export default definePart({
+  examples: [{ title: 'code-block' }],
   library: 'studio',
   component: 'StudioCodeBlock',
   props: {

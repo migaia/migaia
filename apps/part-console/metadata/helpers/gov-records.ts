@@ -1,6 +1,8 @@
-/** Pure record-collection helper for the three-tier governance view. */
+/**
+ * Pure record-collection helper for the scoped governance view (real catalog & project records
+ * only).
+ */
 import { AssetKind, defineHelper, type IScopedAssetRecord } from '@migaia/part-host'
-import { builtinOrgRecords, builtinWorkspaceRecords } from './gov-builtins.ts'
 
 function asRecords(raw: unknown): readonly Record<string, unknown>[] {
   return Array.isArray(raw) ? (raw as readonly Record<string, unknown>[]) : []
@@ -10,23 +12,26 @@ function toKind(raw: unknown): AssetKind | undefined {
   return typeof raw === 'string' && raw in AssetKind ? (raw as AssetKind) : undefined
 }
 
-/** Collects org, workspace, and project scoped asset records from catalog stores. */
-export function collectGovernanceRecords(catalog: Record<string, unknown>, locale: string) {
-  const orgRecords = builtinOrgRecords(locale)
+/**
+ * Collects real org, workspace, and project scoped asset records from catalog stores (zero fake
+ * literals).
+ */
+export function collectGovernanceRecords(catalog: Record<string, unknown>) {
+  const orgRecords: IScopedAssetRecord[] = []
   for (const p of asRecords(catalog.presets)) {
     const id = typeof p.id === 'string' ? p.id : ''
     if (id === '') continue
     const name = typeof p.name === 'string' && p.name !== '' ? p.name : id
     const version = typeof p.version === 'string' ? p.version : '1.0.0'
-    orgRecords.push({ id, kind: 'preset', name, version, digest: `sha256:preset-${id}` })
+    orgRecords.push({ id, kind: 'preset', name, version, digest: `preset:${id}` })
   }
-  const workspaceRecords = builtinWorkspaceRecords(locale)
+  const workspaceRecords: IScopedAssetRecord[] = []
   for (const m of asRecords(catalog.materials)) {
     const id = typeof m.id === 'string' ? m.id : ''
     if (id === '') continue
     const name = typeof m.name === 'string' && m.name !== '' ? m.name : id
     const version = typeof m.version === 'string' ? m.version : '0.1.0'
-    workspaceRecords.push({ id, kind: 'part', name, version, digest: `sha256:mat-${id}` })
+    workspaceRecords.push({ id, kind: 'part', name, version, digest: `mat:${id}` })
   }
   const projectRecords: IScopedAssetRecord[] = []
   const rawMap = catalog.projectMap as

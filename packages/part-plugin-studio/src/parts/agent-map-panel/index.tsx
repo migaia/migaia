@@ -31,6 +31,7 @@ type IAgentMapPanelProps = {
 } & IRootProps
 
 export default definePart({
+  examples: [{ title: 'agent-map-panel' }],
   library: 'studio',
   component: 'AgentMapPanel',
   props: {

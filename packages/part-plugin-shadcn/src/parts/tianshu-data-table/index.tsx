@@ -25,6 +25,7 @@ export default definePart({
   },
   events: ['rowClick'],
   editor: {
+    examples: [{ emptyLabel: 'No records' }],
     category: 'layout',
     label: 'TianshuDataTable',
     description: 'Normative 52px-row data table with loading skeleton and empty state support.'
