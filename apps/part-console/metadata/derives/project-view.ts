@@ -1,11 +1,17 @@
-/** Reactive derivation for Project Home chrome: tabs, delivery pipeline, and local folder link. */
+/**
+ * Reactive derivation for Project Home chrome: delivery pipeline, local dev session, and 3-way sync
+ * conflicts.
+ */
 import { defineDerive } from '@migaia/part-host'
 import type { ITianshuPipelineStep } from '@migaia/part-plugin-shadcn'
 import { formatMessage } from '@migaia/part-runtime'
 import { buildLinkPreview, buildProjectTabs } from '../helpers/project-chrome.ts'
 import { tConsole } from '../messages/console.ts'
 
-/** Computes Project Home chrome, tabs, delivery pipeline, and local link command preview. */
+/**
+ * Computes Project Home chrome, delivery pipeline, Local · running status, and 3-way sync conflict
+ * rows.
+ */
 export function computeProjectView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
@@ -53,14 +59,14 @@ export function computeProjectView(stores: {
   const rawBuilds = Array.isArray(c.builds) ? (c.builds as readonly Record<string, unknown>[]) : []
   const latestBuild = rawBuilds[0]
   const buildStatus = typeof latestBuild?.status === 'string' ? latestBuild.status : 'idle'
-  const isLiveBuild = (b: Record<string, unknown>, env: string) =>
+  const isLive = (b: Record<string, unknown>, env: string) =>
     b.env === env &&
     b.status !== 'failed' &&
     b.status !== 'queued' &&
     b.status !== 'running' &&
     b.status !== 'cancelled'
-  const hasStaging = rawBuilds.some((b) => isLiveBuild(b, 'staging'))
-  const hasProd = rawBuilds.some((b) => isLiveBuild(b, 'prod'))
+  const hasStaging = rawBuilds.some((b) => isLive(b, 'staging'))
+  const hasProd = rawBuilds.some((b) => isLive(b, 'prod'))
   const shortLatest =
     typeof latestBuild?.id === 'string' && latestBuild.id.length > 10
       ? `#${latestBuild.id.slice(0, 8)}`
@@ -92,7 +98,30 @@ export function computeProjectView(stores: {
     }
   ]
 
-  const activeTabId = tabs.find((t) => t.active)?.id ?? 'map'
+  const devSessions = c.devSessions as
+    | { readonly mine?: { readonly origin?: string; readonly folderPath?: string } }
+    | null
+    | undefined
+  const hasLocalDevSession = Boolean(devSessions?.mine?.origin)
+  const rawConflicts = Array.isArray(u.syncConflicts)
+    ? (u.syncConflicts as readonly Record<string, unknown>[])
+    : []
+  const decisions = (u.syncDecisions as Record<string, string> | undefined) ?? {}
+  const syncConflictRows = rawConflicts.map((item, i) => {
+    const path = typeof item.path === 'string' ? item.path : `conflict-${i}`
+    const decision = decisions[path] === 'accept' ? 'accept' : 'skip'
+    return {
+      id: path,
+      path,
+      kind: typeof item.kind === 'string' ? item.kind : 'modified',
+      decision,
+      acceptVariant: decision === 'accept' ? 'primary' : 'ghost',
+      skipVariant: decision === 'skip' ? 'primary' : 'ghost'
+    }
+  })
+  const lockedList = Array.isArray(u.syncLockedVersions)
+    ? (u.syncLockedVersions as readonly string[])
+    : []
   const devAppHref =
     tenant !== '' && workspace !== '' && project !== ''
       ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/env/dev/artifact`
@@ -105,9 +134,17 @@ export function computeProjectView(stores: {
     canWrite,
     copyActionVariant: isReadOnlyDemo ? 'primary' : 'default',
     tabs,
-    activeTabId,
+    activeTabId: tabs.find((t) => t.active)?.id ?? 'map',
     devAppHref,
     hasDevApp: devAppHref !== '',
+    hasLocalDevSession,
+    localRunningLabel: tConsole(locale, 'project.localRunning'),
+    syncConflictRows,
+    hasLockedSyncVersions: lockedList.length > 0,
+    syncLockedSummary:
+      lockedList.length > 0
+        ? `${tConsole(locale, 'sync.lockedLabel')}: ${lockedList.join(', ')}`
+        : '',
     linkCommandText,
     linkConfigPreview,
     graphCountLabel,

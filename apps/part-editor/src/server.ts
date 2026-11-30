@@ -73,11 +73,13 @@ const STRIPPED_PROXY_RESPONSE_HEADERS = new Set([
 const HIDDEN_HEADER_PREFIX = 'part-'
 
 /** Rewrites root `'/'` preview URLs in `/__part/projects` and `/__part/state` to `PREVIEW_PREFIX`. */
-function rewritePreviewUrls(payload: unknown): unknown {
+function rewritePreviewUrls(payload: unknown, devOrigin?: string): unknown {
   if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return payload
+  const isDevRoot = (val: unknown): boolean =>
+    val === '/' || (devOrigin !== undefined && (val === devOrigin || val === `${devOrigin}/`))
   /** Mutable shallow clone of the JSON object. */
   const copy = { ...(payload as Record<string, unknown>) }
-  if (copy.previewUrl === '/') copy.previewUrl = `${PREVIEW_PREFIX}/`
+  if (isDevRoot(copy.previewUrl)) copy.previewUrl = `${PREVIEW_PREFIX}/`
   if (Array.isArray(copy.projects)) {
     /** Rewritten project summaries list. */
     const nextProjects: unknown[] = []
@@ -85,7 +87,7 @@ function rewritePreviewUrls(payload: unknown): unknown {
       if (item !== null && typeof item === 'object' && !Array.isArray(item)) {
         const entry = item as Record<string, unknown>
         nextProjects.push(
-          entry.previewUrl === '/' ? { ...entry, previewUrl: `${PREVIEW_PREFIX}/` } : entry
+          isDevRoot(entry.previewUrl) ? { ...entry, previewUrl: `${PREVIEW_PREFIX}/` } : entry
         )
       } else {
         nextProjects.push(item)
@@ -140,6 +142,11 @@ export class EditorServer {
   #rebuildTimer: ReturnType<typeof setTimeout> | undefined
   /** Running server. */
   #server: ReturnType<typeof Bun.serve> | undefined
+  /** Per-session local dev-server overrides (`mode=local`) keyed by session id. */
+  readonly #localBindings = new Map<
+    string,
+    { readonly devOrigin: string; readonly folderPath?: string }
+  >()
 
   /** Holds the options; nothing starts until `start`. */
   constructor(options: IEditorServerOptions) {
@@ -249,7 +256,9 @@ export class EditorServer {
       })
     if (path.startsWith(`${API_PREFIX}/`))
       return this.#api(request, path.slice(API_PREFIX.length), session, address)
-    if (this.#devServer !== undefined) return this.#proxyDevServer(request, url)
+    /** Active per-session local dev server or global `--dev-server` upstream. */
+    const upstreamDev = this.#localBindings.get(session.id)?.devOrigin ?? this.#devServer
+    if (upstreamDev !== undefined) return this.#proxyDevServer(request, url, upstreamDev)
     if (path.startsWith('/__part/')) {
       if (
         request.method !== 'GET' &&
@@ -276,7 +285,7 @@ export class EditorServer {
   }
 
   /** Proxies authenticated editor dev-server API and same-origin preview iframe requests to Vite. */
-  async #proxyDevServer(request: Request, url: URL): Promise<Response> {
+  async #proxyDevServer(request: Request, url: URL, devOrigin: string): Promise<Response> {
     if (
       request.method !== 'GET' &&
       request.method !== 'HEAD' &&
@@ -297,7 +306,7 @@ export class EditorServer {
       if (value !== null) forwardHeaders.set(name, value)
     }
     /** Upstream Vite HTTP response. */
-    const upstream = await fetch(`${this.#devServer}${upstreamPath}${url.search}`, {
+    const upstream = await fetch(`${devOrigin}${upstreamPath}${url.search}`, {
       method: request.method,
       headers: forwardHeaders,
       ...(request.method === 'GET' || request.method === 'HEAD'
@@ -311,7 +320,7 @@ export class EditorServer {
       (url.pathname === '/__part/projects' || url.pathname === '/__part/state')
     ) {
       const body = await upstream.json().catch(() => undefined)
-      if (body !== undefined) return json(rewritePreviewUrls(body))
+      if (body !== undefined) return json(rewritePreviewUrls(body, devOrigin))
     }
     /** Filtered response headers returned to the browser. */
     const responseHeaders = new Headers()
@@ -439,23 +448,33 @@ export class EditorServer {
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders })
   }
 
-  /** `{api}/session`: `{ user, editor, previewUrl }`, never a credential. */
+  /**
+   * `{api}/session`: `{ user, editor, previewUrl, mode, localDevOrigin, folderPath }`, never a
+   * credential.
+   */
   async #sessionInfo(session: ISession, address: string): Promise<Response> {
     /** `auth.me` output. */
     const output = (session.me.body as { output: { user: { id: string; displayName?: string } } })
       .output
+    /** Per-session local mode binding, when launched with `mode=local`. */
+    const localBinding = this.#localBindings.get(session.id)
+    /** Effective dev-server upstream (per-session local or global `--dev-server`). */
+    const upstreamDev = localBinding?.devOrigin ?? this.#devServer
     /**
-     * Resolved project preview URL (`/__preview/` when `--dev-server` is set, else catalog
+     * Resolved project preview URL (`/__preview/` when local or `--dev-server` is set, else catalog
      * `preview.url`).
      */
     const previewUrl =
-      this.#devServer !== undefined
+      upstreamDev !== undefined
         ? `${PREVIEW_PREFIX}/`
         : await this.#resolveCatalogPreviewUrl(session, address)
     return json({
       user: { id: output.user.id, displayName: output.user.displayName },
       editor: session.binding,
-      previewUrl
+      previewUrl,
+      mode: localBinding !== undefined ? 'local' : 'cloud',
+      localDevOrigin: localBinding?.devOrigin ?? null,
+      folderPath: localBinding?.folderPath ?? null
     })
   }
 
@@ -513,12 +532,47 @@ export class EditorServer {
     })
   }
 
-  /** `POST /launch`: redeems `{ ticket }`, sets the cookie and returns the editor address. */
+  /** `POST /launch`: redeems `{ ticket }`, binds optional per-project local mode, sets cookie. */
   async #launch(request: Request, address: string): Promise<Response> {
     if (!originAllowed(request, this.#options.editorOrigin)) return notFound()
+    const url = new URL(request.url)
+    const body = (await request.json().catch(() => ({}))) as {
+      readonly ticket?: unknown
+      readonly mode?: unknown
+      readonly devOrigin?: unknown
+      readonly folderPath?: unknown
+    }
     /** Ticket. */
-    const ticket = ((await request.json().catch(() => ({}))) as { ticket?: unknown }).ticket
+    const ticket = body.ticket
     if (typeof ticket !== 'string' || ticket === '') return notFound()
+    const mode =
+      typeof body.mode === 'string' ? body.mode : (url.searchParams.get('mode') ?? 'cloud')
+    const rawDevOrigin =
+      typeof body.devOrigin === 'string'
+        ? body.devOrigin
+        : (url.searchParams.get('devOrigin') ?? '')
+    const folderPath =
+      typeof body.folderPath === 'string'
+        ? body.folderPath
+        : (url.searchParams.get('folderPath') ?? undefined)
+    /** Validated loopback dev origin when launching in `mode=local`. */
+    let validatedLocalOrigin: string | undefined
+    if (mode === 'local') {
+      try {
+        const parsed = new URL(rawDevOrigin)
+        const isLoopback =
+          (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+          (parsed.hostname === '127.0.0.1' ||
+            parsed.hostname === 'localhost' ||
+            parsed.hostname === '[::1]')
+        if (!isLoopback) {
+          return Response.json({ error: 'Local devOrigin must be loopback' }, { status: 400 })
+        }
+        validatedLocalOrigin = parsed.origin
+      } catch {
+        return Response.json({ error: 'Invalid local devOrigin URL' }, { status: 400 })
+      }
+    }
     /** Redemption. */
     const answer = await this.#catalog.redeem(ticket, address).catch(() => undefined)
     /** Session id and lifetime. */
@@ -533,9 +587,18 @@ export class EditorServer {
       scope === undefined
     )
       return notFound()
+    if (validatedLocalOrigin !== undefined) {
+      this.#localBindings.set(id, {
+        devOrigin: validatedLocalOrigin,
+        ...(folderPath ? { folderPath } : {})
+      })
+    } else {
+      this.#localBindings.delete(id)
+    }
     return json(
       {
-        url: `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/e`
+        url: `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/e`,
+        mode: validatedLocalOrigin !== undefined ? 'local' : 'cloud'
       },
       { 'set-cookie': setCookie(id, maxAge) }
     )

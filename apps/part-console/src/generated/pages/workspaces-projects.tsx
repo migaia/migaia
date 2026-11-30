@@ -39,6 +39,8 @@ import {
   run_close_dialog_if_ok,
   run_close_dialog,
   run_copy_text,
+  run_set_sync_decision,
+  run_confirm_sync_governance,
   run_dismiss_toast,
   run_close_palette,
   run_ws_title_change,
@@ -64,6 +66,7 @@ import { TianshuCrumbsPart as Part_shadcn_tianshu_crumbs } from '@migaia/part-pl
 import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '@migaia/part-plugin-shadcn/parts/tianshu-search-trigger'
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
+import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
 import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/part-plugin-shadcn/parts/tianshu-page-head'
 import { TianshuGraphToolbarPart as Part_shadcn_tianshu_graph_toolbar } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-toolbar'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
@@ -91,6 +94,7 @@ const sel_ui_linkLocalDir = (s: IState_ui) => s.linkLocalDir
 const sel_ui_linkLocalMetaDir = (s: IState_ui) => s.linkLocalMetaDir
 const sel_ui_linkLocalFormat = (s: IState_ui) => s.linkLocalFormat
 const sel_ui_linkLocalOpen = (s: IState_ui) => s.linkLocalOpen
+const sel_ui_syncConflictOpen = (s: IState_ui) => s.syncConflictOpen
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteOpen = (s: IState_ui) => s.paletteOpen
 const sel_forms_newWorkspaceTitle = (s: IState_forms) => s.newWorkspaceTitle
@@ -1538,6 +1542,17 @@ const Node_project_home_shell__shell_error_wrap = memo(
   }
 )
 
+const ATTRS_project_local_running_chip = { 'data-testid': 'project-local-running-chip' } as const
+/** Node "project-local-running-chip" · part status-pill · pages/workspaces-projects.json */
+const Node_project_local_running_chip = memo(function Node_project_local_running_chip() {
+  const cond_0 = (useDerive_project_view() as any)?.['hasLocalDevSession']
+  const label = (useDerive_project_view() as any)?.['localRunningLabel']
+  if (!cond_0) return null
+  return (
+    <Part_status_pill tone={'success'} label={label} attrs={ATTRS_project_local_running_chip} />
+  )
+})
+
 /** Node "project-copy-btn" · part console-action-btn · pages/workspaces-projects.json */
 const Node_project_copy_btn = memo(function Node_project_copy_btn() {
   const t = useT(i18n)
@@ -1634,6 +1649,39 @@ const Node_project_link_local_btn = memo(function Node_project_link_local_btn() 
   )
 })
 
+/** Node "project-open-editor-local-btn" · part console-action-btn · pages/workspaces-projects.json */
+const Node_project_open_editor_local_btn = memo(function Node_project_open_editor_local_btn() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = (useDerive_project_view() as any)?.['hasLocalDevSession']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_open_editor({ mode: 'local' })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!cond_0) return null
+  return (
+    <Part_console_action_btn
+      label={t('console:project.openEditorLocalBtn')}
+      variant={'primary'}
+      testId={'project-open-editor-local-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
 /** Node "project-open-editor-btn" · part console-action-btn · pages/workspaces-projects.json */
 const Node_project_open_editor_btn = memo(function Node_project_open_editor_btn() {
   const t = useT(i18n)
@@ -1671,9 +1719,11 @@ const Node_project_head = memo(function Node_project_head() {
   const subtitle = (useDerive_project_view() as any)?.['graphCountLabel']
   return (
     <Part_shadcn_tianshu_page_head title={title} subtitle={subtitle}>
+      <Node_project_local_running_chip />
       <Node_project_copy_btn />
       <Node_project_sync_governance_btn />
       <Node_project_link_local_btn />
+      <Node_project_open_editor_local_btn />
       <Node_project_open_editor_btn />
     </Part_shadcn_tianshu_page_head>
   )
@@ -2568,6 +2618,277 @@ const Node_project_link_local_dialog_wrap = memo(function Node_project_link_loca
   )
 })
 
+/** Node "sync-conflict-locked-note" · part shadcn:text · pages/workspaces-projects.json */
+const Node_sync_conflict_locked_note = memo(function Node_sync_conflict_locked_note() {
+  const cond_0 = (useDerive_project_view() as any)?.['hasLockedSyncVersions']
+  const text = (useDerive_project_view() as any)?.['syncLockedSummary']
+  if (!cond_0) return null
+  return <Part_shadcn_text text={text} className={'ts-mono'} />
+})
+
+/** Node "sync-conflict-path" · part shadcn:text · pages/workspaces-projects.json */
+const Node_sync_conflict_path = memo(function Node_sync_conflict_path(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['path']
+  return <Part_shadcn_text text={text} className={'ts-mono'} />
+})
+
+/** Node "sync-conflict-accept-btn" · part console-action-btn · pages/workspaces-projects.json */
+const Node_sync_conflict_accept_btn = memo(function Node_sync_conflict_accept_btn(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const variant = (item as any)?.['acceptVariant']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_set_sync_decision({ path: (item as any)?.['path'], decision: 'accept' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_console_action_btn
+      label={t('console:sync.acceptBtn')}
+      size={'sm'}
+      variant={variant}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "sync-conflict-skip-btn" · part console-action-btn · pages/workspaces-projects.json */
+const Node_sync_conflict_skip_btn = memo(function Node_sync_conflict_skip_btn(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const variant = (item as any)?.['skipVariant']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_set_sync_decision({ path: (item as any)?.['path'], decision: 'skip' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_console_action_btn
+      label={t('console:sync.skipBtn')}
+      size={'sm'}
+      variant={variant}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "sync-conflict-btns" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_sync_conflict_btns = memo(function Node_sync_conflict_btns(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1'}>
+      <Node_sync_conflict_accept_btn item={item} itemIndex={itemIndex} />
+      <Node_sync_conflict_skip_btn item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "sync-conflict-row" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_sync_conflict_row = memo(function Node_sync_conflict_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} justify={'between'} gap={'2'}>
+      <Node_sync_conflict_path item={item} itemIndex={itemIndex} />
+      <Node_sync_conflict_btns item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "sync-conflict-list" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_sync_conflict_list = memo(function Node_sync_conflict_list() {
+  const tplRows = (useDerive_project_view() as any)?.['syncConflictRows']
+  return (
+    <Part_shadcn_stack gap={'2'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_sync_conflict_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "sync-conflict-cancel-btn" · part console-action-btn · pages/workspaces-projects.json */
+const Node_sync_conflict_cancel_btn = memo(function Node_sync_conflict_cancel_btn() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_close_dialog({ dialog: 'syncConflictOpen' })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_action_btn
+      label={t('console:delivery.cancel')}
+      variant={'ghost'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "sync-conflict-confirm-btn" · part console-action-btn · pages/workspaces-projects.json */
+const Node_sync_conflict_confirm_btn = memo(function Node_sync_conflict_confirm_btn() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_confirm_sync_governance(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_action_btn
+      label={t('console:sync.confirmBtn')}
+      variant={'primary'}
+      testId={'sync-conflict-confirm-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "sync-conflict-actions" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_sync_conflict_actions = memo(function Node_sync_conflict_actions() {
+  return (
+    <Part_shadcn_stack direction={'row'} justify={'end'} gap={'2'}>
+      <Node_sync_conflict_cancel_btn />
+      <Node_sync_conflict_confirm_btn />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "project-sync-conflict-dialog" · part shadcn:tianshu-dialog · pages/workspaces-projects.json */
+const Node_project_sync_conflict_dialog = memo(function Node_project_sync_conflict_dialog() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const open = useSelect(store_ui, sel_ui_syncConflictOpen)
+  const genRef_close = useRef(0)
+  const onClose = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_close.current
+    try {
+      await run_close_dialog({ dialog: 'syncConflictOpen' })
+      if (!mountedRef.current || genRef_close.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_close.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_tianshu_dialog
+      title={t('console:sync.conflictTitle')}
+      description={t('console:sync.conflictDesc')}
+      open={open}
+      onClose={onClose}
+    >
+      <Node_sync_conflict_locked_note />
+      <Node_sync_conflict_list />
+      <Node_sync_conflict_actions />
+    </Part_shadcn_tianshu_dialog>
+  )
+})
+
+const ATTRS_project_sync_conflict_dialog_wrap = { 'data-testid': 'sync-conflict-dialog' } as const
+/** Node "project-sync-conflict-dialog-wrap" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_sync_conflict_dialog_wrap = memo(
+  function Node_project_sync_conflict_dialog_wrap() {
+    const cond_0 = useSelect(store_ui, sel_ui_syncConflictOpen)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack attrs={ATTRS_project_sync_conflict_dialog_wrap}>
+        <Node_project_sync_conflict_dialog />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
 const ATTRS_workspaces_projects_content = { 'data-testid': 'console-project-map' } as const
 const STYLE_workspaces_projects_content = {
   display: 'flex',
@@ -2587,6 +2908,7 @@ const Node_workspaces_projects_content = memo(function Node_workspaces_projects_
       <Node_project_map_split />
       <Node_project_copy_dialog_wrap />
       <Node_project_link_local_dialog_wrap />
+      <Node_project_sync_conflict_dialog_wrap />
     </Part_shadcn_stack>
   )
 })

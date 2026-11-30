@@ -28,6 +28,26 @@
             },
             "children": [
               {
+                "id": "project-local-running-chip",
+                "part": "status-pill",
+                "when": {
+                  "derive": "project-view",
+                  "select": "hasLocalDevSession"
+                },
+                "props": {
+                  "tone": "success"
+                },
+                "data": {
+                  "testid": "project-local-running-chip"
+                },
+                "bind": {
+                  "label": {
+                    "derive": "project-view",
+                    "select": "localRunningLabel"
+                  }
+                }
+              },
+              {
                 "id": "project-copy-btn",
                 "part": "console-action-btn",
                 "props": {
@@ -94,6 +114,33 @@
                     "steps": [
                       {
                         "effect": "open-link-folder"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "project-open-editor-local-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "hasLocalDevSession"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:project.openEditorLocalBtn"
+                  },
+                  "variant": "primary",
+                  "testId": "project-open-editor-local-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-editor",
+                        "args": {
+                          "mode": "local"
+                        }
                       }
                     ]
                   }
@@ -1070,6 +1117,227 @@
                                 "args": {
                                   "value": "ui-layout"
                                 }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "project-sync-conflict-dialog-wrap",
+            "part": "shadcn:stack",
+            "when": {
+              "store": "ui",
+              "select": "syncConflictOpen"
+            },
+            "data": {
+              "testid": "sync-conflict-dialog"
+            },
+            "children": [
+              {
+                "id": "project-sync-conflict-dialog",
+                "part": "shadcn:tianshu-dialog",
+                "props": {
+                  "title": {
+                    "$t": "console:sync.conflictTitle"
+                  },
+                  "description": {
+                    "$t": "console:sync.conflictDesc"
+                  }
+                },
+                "bind": {
+                  "open": {
+                    "store": "ui",
+                    "select": "syncConflictOpen"
+                  }
+                },
+                "on": {
+                  "close": {
+                    "steps": [
+                      {
+                        "effect": "close-dialog",
+                        "args": {
+                          "dialog": "syncConflictOpen"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "sync-conflict-locked-note",
+                    "part": "shadcn:text",
+                    "className": "ts-mono",
+                    "when": {
+                      "derive": "project-view",
+                      "select": "hasLockedSyncVersions"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "project-view",
+                        "select": "syncLockedSummary"
+                      }
+                    }
+                  },
+                  {
+                    "id": "sync-conflict-list",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "2"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "project-view",
+                        "select": "syncConflictRows"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "sync-conflict-row",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "justify": "between",
+                          "gap": "2"
+                        },
+                        "children": [
+                          {
+                            "id": "sync-conflict-path",
+                            "part": "shadcn:text",
+                            "className": "ts-mono",
+                            "bind": {
+                              "text": {
+                                "$item": "path"
+                              }
+                            }
+                          },
+                          {
+                            "id": "sync-conflict-btns",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "row",
+                              "gap": "1"
+                            },
+                            "children": [
+                              {
+                                "id": "sync-conflict-accept-btn",
+                                "part": "console-action-btn",
+                                "props": {
+                                  "label": {
+                                    "$t": "console:sync.acceptBtn"
+                                  },
+                                  "size": "sm"
+                                },
+                                "bind": {
+                                  "variant": {
+                                    "$item": "acceptVariant"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "set-sync-decision",
+                                        "args": {
+                                          "path": {
+                                            "$item": "path"
+                                          },
+                                          "decision": "accept"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "sync-conflict-skip-btn",
+                                "part": "console-action-btn",
+                                "props": {
+                                  "label": {
+                                    "$t": "console:sync.skipBtn"
+                                  },
+                                  "size": "sm"
+                                },
+                                "bind": {
+                                  "variant": {
+                                    "$item": "skipVariant"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "set-sync-decision",
+                                        "args": {
+                                          "path": {
+                                            "$item": "path"
+                                          },
+                                          "decision": "skip"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "sync-conflict-actions",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "justify": "end",
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "sync-conflict-cancel-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:delivery.cancel"
+                          },
+                          "variant": "ghost"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "close-dialog",
+                                "args": {
+                                  "dialog": "syncConflictOpen"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "sync-conflict-confirm-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:sync.confirmBtn"
+                          },
+                          "variant": "primary",
+                          "testId": "sync-conflict-confirm-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "confirm-sync-governance"
                               }
                             ]
                           }

@@ -95,6 +95,7 @@ import { runProjTitleChange as effect_proj_title_change } from '../../metadata/e
 import { runGovDeleteAsset as effect_gov_delete_asset } from '../../metadata/effects/gov-delete-asset.ts'
 import { runSelectMapNode as effect_select_map_node } from '../../metadata/effects/select-map-node.ts'
 import { runPromoteEnv as effect_promote_env } from '../../metadata/effects/promote-env.ts'
+import { runSetSyncDecision as effect_set_sync_decision } from '../../metadata/effects/set-sync-decision.ts'
 import { runToggleTenantMenu as effect_toggle_tenant_menu } from '../../metadata/effects/toggle-tenant-menu.ts'
 import { runRevokeWorkspace as effect_revoke_workspace } from '../../metadata/effects/revoke-workspace.ts'
 import { runOpenGovernanceKind as effect_open_governance_kind } from '../../metadata/effects/open-governance-kind.ts'
@@ -103,6 +104,7 @@ import { runToggleRail as effect_toggle_rail } from '../../metadata/effects/togg
 import { runGovOpenShip as effect_gov_open_ship } from '../../metadata/effects/gov-open-ship.ts'
 import { runClosePalette as effect_close_palette } from '../../metadata/effects/close-palette.ts'
 import { runNavigateProjectTab as effect_navigate_project_tab } from '../../metadata/effects/navigate-project-tab.ts'
+import { runConfirmSyncGovernance as effect_confirm_sync_governance } from '../../metadata/effects/confirm-sync-governance.ts'
 import { runWsTitleChange as effect_ws_title_change } from '../../metadata/effects/ws-title-change.ts'
 import { runAuthCreatePat as effect_auth_create_pat } from '../../metadata/effects/auth-create-pat.ts'
 import { runValidateCopy as effect_validate_copy } from '../../metadata/effects/validate-copy.ts'
@@ -982,7 +984,7 @@ export const run_close_menus = (detail?: unknown, signal?: AbortSignal) => {
 export const run_sync_project_governance = (detail?: unknown, signal?: AbortSignal) => {
   return effect_sync_project_governance({
     detail: detail as never,
-    stores: { session: store_session, catalog: store_catalog },
+    stores: { session: store_session, ui: store_ui, catalog: store_catalog },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
@@ -1080,7 +1082,7 @@ export const run_dismiss_toast = (detail?: unknown, signal?: AbortSignal) => {
 export const run_open_editor = (detail?: unknown, signal?: AbortSignal) => {
   return effect_open_editor({
     detail: detail as never,
-    stores: { session: store_session },
+    stores: { session: store_session, catalog: store_catalog },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
@@ -1144,6 +1146,15 @@ export const run_promote_env = (
     detail: detail as never,
     stores: { session: store_session, forms: scoped['forms'] },
     resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_set_sync_decision = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_sync_decision({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })
@@ -1220,6 +1231,15 @@ export const run_navigate_project_tab = (detail?: unknown, signal?: AbortSignal)
     detail: detail as never,
     stores: { session: store_session },
     resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_confirm_sync_governance = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_confirm_sync_governance({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui, catalog: store_catalog },
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

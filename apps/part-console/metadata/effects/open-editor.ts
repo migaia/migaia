@@ -1,12 +1,15 @@
-/** Mints a one-time editor launch ticket via `editor.launch` and opens `part-editor`. */
+/**
+ * Mints a one-time editor launch ticket via `editor.launch` and opens `part-editor` (Cloud or
+ * Local).
+ */
 import { defineEffect } from '@migaia/part-host'
 import { failAction, routeCoordsFromLocation, type IMutableStore } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
-  readonly detail?: { readonly project?: string }
-  readonly stores: { readonly session: IMutableStore }
+  readonly detail?: { readonly project?: string; readonly mode?: 'local' | 'cloud' }
+  readonly stores: { readonly session: IMutableStore; readonly catalog?: IMutableStore }
   readonly resources: {
     readonly catalog: {
       mutate(a: {
@@ -19,7 +22,10 @@ type ICtx = {
   readonly signal?: AbortSignal
 }
 
-/** Calls `editor.launch` for the explicit or active project and redirects to the editor URL. */
+/**
+ * Calls `editor.launch` and appends `mode=local&devOrigin=...&folderPath=...` when launching in
+ * Local mode.
+ */
 export async function runOpenEditor(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const locale = String(s.locale ?? 'zh')
@@ -34,7 +40,7 @@ export async function runOpenEditor(ctx: ICtx): Promise<void> {
     path: `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/cmd/editor.launch`,
     payload: { project: targetProject }
   })) as (ICatalogErrorEnvelope & { readonly output?: { readonly url?: string } }) | undefined
-  const url = res?.output?.url
+  let url = res?.output?.url
   if (res?.ok !== true || typeof url !== 'string' || url === '') {
     failAction(
       ctx.stores.session,
@@ -42,12 +48,24 @@ export async function runOpenEditor(ctx: ICtx): Promise<void> {
     )
     return
   }
+  if (ctx.detail?.mode === 'local') {
+    const devSessions = ctx.stores.catalog?.get().devSessions as
+      | { readonly mine?: { readonly origin?: string; readonly folderPath?: string } }
+      | null
+      | undefined
+    const mine = devSessions?.mine
+    if (mine?.origin) {
+      const sep = url.includes('?') ? '&' : '?'
+      const folder = mine.folderPath ? `&folderPath=${encodeURIComponent(mine.folderPath)}` : ''
+      url = `${url}${sep}mode=local&devOrigin=${encodeURIComponent(mine.origin)}${folder}`
+    }
+  }
   if (typeof globalThis.location === 'object') globalThis.location.assign(url)
 }
 
 export default defineEffect({
   run: 'runOpenEditor',
-  reads: ['session'],
+  reads: ['session', 'catalog'],
   writes: ['session'],
   resources: ['catalog'],
   input: 'console-action-input',

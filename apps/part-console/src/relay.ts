@@ -41,6 +41,10 @@ const WHITELIST: readonly IRoute[] = [
   { methods: ['PUT'], pattern: ['platform', 'integrations', ':id'] },
   { methods: ['POST'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'copy'] },
   { methods: ['GET', 'POST'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'builds'] },
+  {
+    methods: ['GET', 'POST', 'DELETE'],
+    pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'dev-sessions']
+  },
   { methods: ['PUT'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'env', ':e'] },
   { methods: ['GET'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'env', ':e', 'artifact'] },
   { methods: ['POST'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'env', ':e', 'publish'] },

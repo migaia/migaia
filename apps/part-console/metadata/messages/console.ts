@@ -471,7 +471,15 @@ export const consoleMessages = {
     'gov.shipChangelogPlaceholder': '描述本版本的主要变更…',
     'gov.shipDiffTitle': '与上一版本差异',
     'gov.shipUpgradeTitle': '下游消费方升级通知',
-    'gov.livePreviewTitle': '实时预览'
+    'gov.livePreviewTitle': '实时预览',
+    'project.localRunning': 'Local · running',
+    'project.openEditorLocalBtn': '在编辑器中打开（本地）',
+    'sync.conflictTitle': '解决三方同步冲突',
+    'sync.conflictDesc': '以下文件存在本地修改与上游更新冲突，请逐项选择接受上游或保留本地。',
+    'sync.acceptBtn': '接受上游',
+    'sync.skipBtn': '保留本地',
+    'sync.confirmBtn': '应用同步决策',
+    'sync.lockedLabel': '已锁定版本'
   },
   en: {
     'app.brand': '天枢',
@@ -963,7 +971,16 @@ export const consoleMessages = {
     'gov.shipChangelogPlaceholder': 'Summarize what changed in this release…',
     'gov.shipDiffTitle': 'Diff vs previous version',
     'gov.shipUpgradeTitle': 'Consumer upgrade offer',
-    'gov.livePreviewTitle': 'Live preview'
+    'gov.livePreviewTitle': 'Live preview',
+    'project.localRunning': 'Local · running',
+    'project.openEditorLocalBtn': 'Open in editor (Local)',
+    'sync.conflictTitle': 'Resolve 3-way sync conflicts',
+    'sync.conflictDesc':
+      'These files changed both locally and upstream. Choose Accept or Skip per file before applying.',
+    'sync.acceptBtn': 'Accept',
+    'sync.skipBtn': 'Skip',
+    'sync.confirmBtn': 'Apply sync decisions',
+    'sync.lockedLabel': 'Locked versions'
   }
 } as const
 

@@ -5,6 +5,7 @@
 import { saveLastTenant } from '../metadata/helpers/nav.ts'
 import { applyThemeMode, type ConsoleThemeMode } from '../metadata/helpers/preferences.ts'
 import {
+  fetchDevSessions,
   fetchMapNode,
   fetchMaterialCenter,
   fetchOrgSummary,
@@ -120,6 +121,11 @@ function syncRouteAndRefetch(): void {
     void fetchProjectIntegrations(coords).then((pi) => {
       if (pi !== undefined) store_catalog.setField('projectIntegrations', pi)
     })
+    void fetchDevSessions(coords).then((ds) => {
+      store_catalog.setField('devSessions', ds)
+    })
+  } else {
+    store_catalog.setField('devSessions', null)
   }
   void fetchPlatformIntegrations().then((plat) => {
     if (plat !== undefined) store_catalog.setField('platformIntegrations', plat)

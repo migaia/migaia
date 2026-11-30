@@ -231,6 +231,29 @@ export async function fetchPresets(params?: {
  * Fetches org-level governance inheritance summary (`governance.orgSummary`), returning `null` if
  * unavailable.
  */
+/** Fetches active local dev-server sessions for a project (`GET .../dev-sessions`). */
+export async function fetchDevSessions(params?: {
+  readonly tenant?: string
+  readonly workspace?: string
+  readonly project?: string
+}): Promise<unknown> {
+  const coords = routeCoords()
+  const tenant = params?.tenant || coords.tenant || ''
+  const workspace = params?.workspace || coords.workspace || ''
+  const project = params?.project || coords.project || ''
+  if (tenant === '' || workspace === '' || project === '') return null
+  try {
+    const res = await fetch(
+      `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/dev-sessions`,
+      { credentials: 'same-origin' }
+    )
+    if (!res.ok) return null
+    return await res.json()
+  } catch {
+    return null
+  }
+}
+
 export async function fetchOrgSummary(params?: { readonly tenant?: string }): Promise<unknown> {
   const tenant = params?.tenant || routeCoords().tenant || ''
   if (tenant === '') return null

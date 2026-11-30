@@ -20,6 +20,7 @@ export const initialCatalog = {
   projectIntegrations: null as unknown,
   platformIntegrations: null as unknown,
   orgSummary: null as unknown,
+  devSessions: null as unknown,
   buildsStatus: 'idle',
   membersStatus: 'idle',
   presetsStatus: 'idle',

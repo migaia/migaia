@@ -78,7 +78,11 @@ export const initialUi = {
   govActiveAssetKey: '',
   govActiveAssetName: '',
   govActiveAssetMeta: '',
-  govActiveAssetSpec: ''
+  govActiveAssetSpec: '',
+  syncConflictOpen: false,
+  syncConflicts: [] as readonly Record<string, unknown>[],
+  syncLockedVersions: [] as readonly string[],
+  syncDecisions: {} as Readonly<Record<string, 'accept' | 'skip'>>
 }
 
 export default defineStore({ initial: 'initialUi', scope: 'app' })

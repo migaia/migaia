@@ -1,6 +1,6 @@
 /** Pure leaf status pill (`status-pill`) for DataTable cells and status tags, zero hooks. */
 import type { ReactNode } from 'react'
-import { definePart } from '@migaia/part-host'
+import { definePart, type IRootProps } from '@migaia/part-host'
 
 /** Semantic tone token styles. */
 const TONE_MAP: Readonly<Record<string, readonly [string, string]>> = {
@@ -18,7 +18,7 @@ export type IStatusPillProps = {
   readonly label?: string
   readonly tone?: string
   readonly onPress?: (status: string) => void
-}
+} & IRootProps
 
 /** Pure React custom status pill component (`status-pill`). */
 export function StatusPill(props: IStatusPillProps): ReactNode {
@@ -27,6 +27,7 @@ export function StatusPill(props: IStatusPillProps): ReactNode {
   const [backgroundColor, color] = TONE_MAP[toneKey] ?? TONE_MAP.neutral
   return (
     <span
+      {...(props.attrs as object)}
       data-part-custom="status-pill"
       data-tone={toneKey}
       role="status"

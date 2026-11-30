@@ -299,3 +299,24 @@ export {
   applyStructureLocalFallback,
   buildStructureEditRequest
 } from './studio-helpers/structure-request.ts'
+export {
+  applyNodeStatePatch,
+  applyPageSettingsPatch,
+  applyResponsivePatch,
+  buildVscodeFileUrl,
+  EVENT_CHAIN_STEP_PALETTE,
+  generateModelFormNode,
+  generateTableColumnsFromModel,
+  insertNodeIntoParent,
+  type IExpressivePage,
+  type IModelFieldSpec,
+  type IPageSettingsPatch
+} from './studio-helpers/expressive-ops.ts'
+export {
+  StudioExpressiveInspector,
+  type IStudioExpressiveInspectorProps
+} from './parts/expressive-inspector/index.tsx'
+export {
+  StudioPageSettingsPanel,
+  type IStudioPageSettingsPanelProps
+} from './parts/page-settings-panel/index.tsx'

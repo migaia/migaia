@@ -2643,6 +2643,20 @@
       "material": "StudioPaletteItem"
     },
     {
+      "key": "part:studio:expressive-inspector",
+      "kind": "part",
+      "id": "studio:expressive-inspector",
+      "path": "packages/part-plugin-studio/src/parts/expressive-inspector/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/expressive-inspector/index.tsx",
+        "line": 93,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioExpressiveInspector"
+    },
+    {
       "key": "part:studio:preset-preview",
       "kind": "part",
       "id": "studio:preset-preview",
@@ -2767,6 +2781,20 @@
       "origin": "plugin",
       "source": "studio",
       "material": "StudioColumnRow"
+    },
+    {
+      "key": "part:studio:page-settings-panel",
+      "kind": "part",
+      "id": "studio:page-settings-panel",
+      "path": "packages/part-plugin-studio/src/parts/page-settings-panel/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/page-settings-panel/index.tsx",
+        "line": 42,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioPageSettingsPanel"
     },
     {
       "key": "part:studio:command-bar",
