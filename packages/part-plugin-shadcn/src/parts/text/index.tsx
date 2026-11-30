@@ -8,24 +8,51 @@ import type { IShadcnPartInput } from '../../helpers.ts'
 /** Allowed typography variants for `ShadcnText`. */
 type ITextVariant = 'brand' | 'title' | 'subtitle' | 'muted' | 'mono' | 'label' | 'body' | 'error'
 
+/** Allowed explicit typography size overrides for `ShadcnText`. */
+type ITextSize = 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl'
+
 /** Props accepted by `ShadcnText`. */
 type IShadcnTextProps = {
   readonly text?: string
   readonly prefix?: string
   readonly variant?: ITextVariant
+  readonly size?: ITextSize
   readonly testId?: string
 } & IRootProps
 
-/** Tailwind classes for each text typography variant. */
-const VARIANT_CLASSES: Readonly<Record<ITextVariant, string>> = {
-  brand: 'font-semibold tracking-tight text-sm whitespace-nowrap',
-  title: 'text-lg font-semibold tracking-tight text-foreground',
-  subtitle: 'text-sm font-medium text-muted-foreground',
-  muted: 'text-xs text-muted-foreground',
-  mono: 'font-mono text-xs text-muted-foreground',
-  label: 'text-xs font-medium leading-none text-foreground',
-  body: 'text-sm text-foreground',
-  error: 'text-destructive font-mono text-xs'
+/** Tailwind classes for each text typography variant (base size applied when `size` is omitted). */
+const VARIANT_BASE_CLASSES: Readonly<Record<ITextVariant, string>> = {
+  brand: 'font-semibold tracking-tight whitespace-nowrap',
+  title: 'font-semibold tracking-tight text-foreground',
+  subtitle: 'font-medium text-muted-foreground',
+  muted: 'text-muted-foreground',
+  mono: 'font-mono text-muted-foreground',
+  label: 'font-medium leading-none text-foreground',
+  body: 'text-foreground',
+  error: 'text-destructive font-mono'
+}
+
+/** Default size token for each typography variant when `size` prop is omitted. */
+const VARIANT_DEFAULT_SIZE: Readonly<Record<ITextVariant, ITextSize>> = {
+  brand: 'sm',
+  title: 'lg',
+  subtitle: 'sm',
+  muted: 'xs',
+  mono: 'xs',
+  label: 'xs',
+  body: 'sm',
+  error: 'xs'
+}
+
+/** Tailwind font-size utility class per explicit `size` token. */
+const SIZE_CLASSES: Readonly<Record<ITextSize, string>> = {
+  xs: 'text-xs',
+  sm: 'text-sm',
+  base: 'text-base',
+  lg: 'text-lg',
+  xl: 'text-xl',
+  '2xl': 'text-2xl',
+  '3xl': 'text-3xl'
 }
 
 export default definePart({
@@ -37,6 +64,10 @@ export default definePart({
     variant: {
       type: 'string',
       options: ['brand', 'title', 'subtitle', 'muted', 'mono', 'label', 'body', 'error']
+    },
+    size: {
+      type: 'string',
+      options: ['xs', 'sm', 'base', 'lg', 'xl', '2xl', '3xl']
     },
     testId: 'string'
   },
@@ -56,8 +87,16 @@ export function ShadcnText(props: IShadcnTextProps) {
   /** Combined display text with optional leading prefix. */
   const content = props.prefix ? `${props.prefix} ${props.text ?? ''}` : (props.text ?? '')
   if (!content) return null
-  /** Resolved Tailwind class string for the selected typography variant. */
-  const variantClass = VARIANT_CLASSES[props.variant ?? 'body'] ?? VARIANT_CLASSES.body
+  /** Resolved typography variant key. */
+  const variant: ITextVariant =
+    props.variant !== undefined && props.variant in VARIANT_BASE_CLASSES ? props.variant : 'body'
+  /** Resolved size token (explicit `size` prop takes precedence over variant default). */
+  const sizeKey: ITextSize =
+    props.size !== undefined && props.size in SIZE_CLASSES
+      ? props.size
+      : VARIANT_DEFAULT_SIZE[variant]
+  /** Resolved Tailwind class string for the selected typography variant and size. */
+  const variantClass = `${SIZE_CLASSES[sizeKey]} ${VARIANT_BASE_CLASSES[variant]}`
   /** Optional explicit `data-testid` override when `testId` prop is supplied. */
   const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
 

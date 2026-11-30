@@ -28,6 +28,8 @@ import {
   useDerive_selection,
   useDerive_selection_extras,
   run_patch_node,
+  run_apply_expressive,
+  run_save_page_settings,
   useDerive_code_view,
   run_create_unit,
   store_project,
@@ -52,7 +54,6 @@ import {
 import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
 import { StudioEditorBar as Part_studio_editor_bar } from '@migaia/part-plugin-studio/parts/editor-bar'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { devRecord } from '@migaia/part-runtime'
 import { StudioOutline as Part_studio_outline } from '@migaia/part-plugin-studio/parts/outline'
 import { ShadcnSection as Part_shadcn_section } from '@migaia/part-plugin-shadcn/parts/section'
 import { StudioPaletteGroup as Part_studio_palette_group } from '@migaia/part-plugin-studio/parts/palette-group'
@@ -76,6 +77,8 @@ import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugi
 import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
 import { StudioBoundarySection as Part_studio_boundary_section } from '@migaia/part-plugin-studio/parts/boundary-section'
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
+import { StudioExpressiveInspector as Part_studio_expressive_inspector } from '@migaia/part-plugin-studio/parts/expressive-inspector'
+import { StudioPageSettingsPanel as Part_studio_page_settings_panel } from '@migaia/part-plugin-studio/parts/page-settings-panel'
 import { StudioEventChainRow as Part_studio_event_chain_row } from '@migaia/part-plugin-studio/parts/event-chain-row'
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
@@ -118,16 +121,14 @@ const sel_ui_graphKinds = (s: IState_ui) => s.graphKinds
 const Node_nav_presets_link = memo(function Node_nav_presets_link() {
   const t = useT(i18n)
   return (
-    <div data-node="nav-presets-link" data-part="router:link" style={{ display: 'contents' }}>
-      <Part_router_link
-        to={'/presets'}
-        label={t('studio:presetsNav')}
-        testId={'nav-studio-presets'}
-        className={
-          'inline-flex h-8 shrink-0 items-center rounded-[6px] border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-secondary'
-        }
-      />
-    </div>
+    <Part_router_link
+      to={'/presets'}
+      label={t('studio:presetsNav')}
+      testId={'nav-studio-presets'}
+      className={
+        'inline-flex h-8 shrink-0 items-center rounded-[6px] border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-secondary'
+      }
+    />
   )
 })
 
@@ -294,72 +295,46 @@ const Node_toolbar = memo(function Node_toolbar() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('toolbar', {
-    projectId: projectId,
-    projectTitle: projectTitle,
-    pageId: pageId,
-    pageTitle: pageTitle,
-    readOnly: readOnly,
-    projectOptions: projectOptions,
-    selectMode: selectMode,
-    showGrid: showGrid,
-    undoDisabled: undoDisabled,
-    redoDisabled: redoDisabled,
-    openUrl: openUrl,
-    themeMode: themeMode,
-    themeOptions: themeOptions,
-    locale: locale,
-    statusPhase: statusPhase,
-    statusDetail: statusDetail,
-    lastWriteMs: lastWriteMs,
-    paintMs: paintMs,
-    errorText: errorText,
-    problems: problems,
-    pageOptions: pageOptions,
-    deviceWidth: deviceWidth
-  })
   return (
-    <div data-node="toolbar" data-part="studio:editor-bar" style={{ display: 'contents' }}>
-      <Part_studio_editor_bar
-        projectId={projectId}
-        projectTitle={projectTitle}
-        pageId={pageId}
-        pageTitle={pageTitle}
-        readOnly={readOnly}
-        projectOptions={projectOptions}
-        selectMode={selectMode}
-        showGrid={showGrid}
-        undoDisabled={undoDisabled}
-        redoDisabled={redoDisabled}
-        openUrl={openUrl}
-        themeMode={themeMode}
-        themeOptions={themeOptions}
-        locale={locale}
-        statusPhase={statusPhase}
-        statusDetail={statusDetail}
-        lastWriteMs={lastWriteMs}
-        paintMs={paintMs}
-        errorText={errorText}
-        problems={problems}
-        pageOptions={pageOptions}
-        deviceWidth={deviceWidth}
-        onSwitchTarget={onSwitchTarget}
-        onSelectModeChange={onSelectModeChange}
-        onShowGridChange={onShowGridChange}
-        onUndo={onUndo}
-        onRedo={onRedo}
-        onReload={onReload}
-        onThemeChange={onThemeChange}
-        onLocaleChange={onLocaleChange}
-        onSwitchPage={onSwitchPage}
-        onAddPage={onAddPage}
-        onDeviceWidthChange={onDeviceWidthChange}
-        onPublish={onPublish}
-        onSelectProblem={onSelectProblem}
-      >
-        <Node_nav_presets_link />
-      </Part_studio_editor_bar>
-    </div>
+    <Part_studio_editor_bar
+      projectId={projectId}
+      projectTitle={projectTitle}
+      pageId={pageId}
+      pageTitle={pageTitle}
+      readOnly={readOnly}
+      projectOptions={projectOptions}
+      selectMode={selectMode}
+      showGrid={showGrid}
+      undoDisabled={undoDisabled}
+      redoDisabled={redoDisabled}
+      openUrl={openUrl}
+      themeMode={themeMode}
+      themeOptions={themeOptions}
+      locale={locale}
+      statusPhase={statusPhase}
+      statusDetail={statusDetail}
+      lastWriteMs={lastWriteMs}
+      paintMs={paintMs}
+      errorText={errorText}
+      problems={problems}
+      pageOptions={pageOptions}
+      deviceWidth={deviceWidth}
+      onSwitchTarget={onSwitchTarget}
+      onSelectModeChange={onSelectModeChange}
+      onShowGridChange={onShowGridChange}
+      onUndo={onUndo}
+      onRedo={onRedo}
+      onReload={onReload}
+      onThemeChange={onThemeChange}
+      onLocaleChange={onLocaleChange}
+      onSwitchPage={onSwitchPage}
+      onAddPage={onAddPage}
+      onDeviceWidthChange={onDeviceWidthChange}
+      onPublish={onPublish}
+      onSelectProblem={onSelectProblem}
+    >
+      <Node_nav_presets_link />
+    </Part_studio_editor_bar>
   )
 })
 
@@ -411,28 +386,18 @@ const Node_outline_tree = memo(function Node_outline_tree() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('outline-tree', {
-    page: page,
-    units: units,
-    selected: selected,
-    hovered: hovered,
-    dragPart: dragPart,
-    locale: locale
-  })
   return (
-    <div data-node="outline-tree" data-part="studio:outline" style={{ display: 'contents' }}>
-      <Part_studio_outline
-        page={page}
-        units={units}
-        selected={selected}
-        hovered={hovered}
-        dragPart={dragPart}
-        locale={locale}
-        onSelect={onSelect}
-        onHover={onHover}
-        onDropPart={onDropPart}
-      />
-    </div>
+    <Part_studio_outline
+      page={page}
+      units={units}
+      selected={selected}
+      hovered={hovered}
+      dragPart={dragPart}
+      locale={locale}
+      onSelect={onSelect}
+      onHover={onHover}
+      onDropPart={onDropPart}
+    />
   )
 })
 
@@ -440,11 +405,9 @@ const Node_outline_tree = memo(function Node_outline_tree() {
 const Node_outline_section = memo(function Node_outline_section() {
   const t = useT(i18n)
   return (
-    <div data-node="outline-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:outlineTitle')}>
-        <Node_outline_tree />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:outlineTitle')}>
+      <Node_outline_tree />
+    </Part_shadcn_section>
   )
 })
 
@@ -467,22 +430,15 @@ const Node_palette_project_group = memo(function Node_palette_project_group() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('palette-project-group', { groups: groups, locale: locale })
   return (
-    <div
-      data-node="palette-project-group"
-      data-part="studio:palette-group"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_palette_group
-        testId={'palette-group-project'}
-        emptyLabel={t('studio:paletteProjectEmpty')}
-        groups={groups}
-        locale={locale}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-      />
-    </div>
+    <Part_studio_palette_group
+      testId={'palette-group-project'}
+      emptyLabel={t('studio:paletteProjectEmpty')}
+      groups={groups}
+      locale={locale}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+    />
   )
 })
 
@@ -505,22 +461,15 @@ const Node_palette_workspace_library_group = memo(function Node_palette_workspac
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('palette-workspace-library-group', { groups: groups, locale: locale })
   return (
-    <div
-      data-node="palette-workspace-library-group"
-      data-part="studio:palette-group"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_palette_group
-        testId={'palette-group-workspace-library'}
-        emptyLabel={t('studio:paletteWorkspaceLibraryEmpty')}
-        groups={groups}
-        locale={locale}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-      />
-    </div>
+    <Part_studio_palette_group
+      testId={'palette-group-workspace-library'}
+      emptyLabel={t('studio:paletteWorkspaceLibraryEmpty')}
+      groups={groups}
+      locale={locale}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+    />
   )
 })
 
@@ -543,22 +492,15 @@ const Node_palette_tenant_library_group = memo(function Node_palette_tenant_libr
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('palette-tenant-library-group', { groups: groups, locale: locale })
   return (
-    <div
-      data-node="palette-tenant-library-group"
-      data-part="studio:palette-group"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_palette_group
-        testId={'palette-group-tenant-library'}
-        emptyLabel={t('studio:paletteTenantLibraryEmpty')}
-        groups={groups}
-        locale={locale}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-      />
-    </div>
+    <Part_studio_palette_group
+      testId={'palette-group-tenant-library'}
+      emptyLabel={t('studio:paletteTenantLibraryEmpty')}
+      groups={groups}
+      locale={locale}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+    />
   )
 })
 
@@ -581,24 +523,17 @@ const Node_palette_platform_group = memo(function Node_palette_platform_group() 
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('palette-platform-group', { groups: groups, locale: locale })
   return (
-    <div
-      data-node="palette-platform-group"
-      data-part="studio:palette-group"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_palette_group
-        testId={'palette-group-platform'}
-        emptyLabel={t('studio:palettePluginEmpty')}
-        searchable={true}
-        searchPlaceholder={t('studio:paletteSearchPlaceholder')}
-        groups={groups}
-        locale={locale}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-      />
-    </div>
+    <Part_studio_palette_group
+      testId={'palette-group-platform'}
+      emptyLabel={t('studio:palettePluginEmpty')}
+      searchable={true}
+      searchPlaceholder={t('studio:paletteSearchPlaceholder')}
+      groups={groups}
+      locale={locale}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+    />
   )
 })
 
@@ -606,14 +541,12 @@ const Node_palette_platform_group = memo(function Node_palette_platform_group() 
 const Node_palette_section = memo(function Node_palette_section() {
   const t = useT(i18n)
   return (
-    <div data-node="palette-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:paletteTitle')}>
-        <Node_palette_project_group />
-        <Node_palette_workspace_library_group />
-        <Node_palette_tenant_library_group />
-        <Node_palette_platform_group />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:paletteTitle')}>
+      <Node_palette_project_group />
+      <Node_palette_workspace_library_group />
+      <Node_palette_tenant_library_group />
+      <Node_palette_platform_group />
+    </Part_shadcn_section>
   )
 })
 
@@ -638,17 +571,15 @@ const Node_cell_item = memo(function Node_cell_item(nodeProps: {
 const Node_cells_list = memo(function Node_cells_list() {
   const tplRows = (useDerive_palette() as any)?.['cells']
   return (
-    <div data-node="cells-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'1.5'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_cell_item
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'1.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_cell_item
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -658,37 +589,30 @@ const Node_cells_section = memo(function Node_cells_section() {
   const cond_0 = (useDerive_palette() as any)?.['hasCells']
   if (!cond_0) return null
   return (
-    <div data-node="cells-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:cellPartsTitle')}>
-        <Node_cells_list />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:cellPartsTitle')}>
+      <Node_cells_list />
+    </Part_shadcn_section>
   )
 })
 
 /** Node "left-palette-pane" · part shadcn:stack · pages/editor.json */
 const Node_left_palette_pane = memo(function Node_left_palette_pane() {
   return (
-    <div data-node="left-palette-pane" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'4'}>
-        <Node_palette_section />
-        <Node_cells_section />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'4'}>
+      <Node_palette_section />
+      <Node_cells_section />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "left-rail" · part studio:sidebar · pages/editor.json */
 const Node_left_rail = memo(function Node_left_rail() {
   const locale = useSelect(store_ui, sel_ui_locale)
-  devRecord('left-rail', { locale: locale })
   return (
-    <div data-node="left-rail" data-part="studio:sidebar" style={{ display: 'contents' }}>
-      <Part_studio_sidebar side={'left'} split={true} locale={locale}>
-        <Node_outline_section />
-        <Node_left_palette_pane />
-      </Part_studio_sidebar>
-    </div>
+    <Part_studio_sidebar side={'left'} split={true} locale={locale}>
+      <Node_outline_section />
+      <Node_left_palette_pane />
+    </Part_studio_sidebar>
   )
 })
 
@@ -793,49 +717,32 @@ const Node_canvas_stage = memo(function Node_canvas_stage() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('canvas-stage', {
-    overlay: overlay,
-    src: src,
-    frameKey: frameKey,
-    selectMode: selectMode,
-    showGrid: showGrid,
-    dragPart: dragPart,
-    selected: selected,
-    hovered: hovered,
-    page: page,
-    units: units,
-    deviceWidth: deviceWidth,
-    locale: locale,
-    readOnly: readOnly
-  })
   return (
-    <div data-node="canvas-stage" data-part="studio:canvas" style={{ display: 'contents' }}>
-      <NodeErrorBoundary fallbackText={'Preview canvas failed to render'}>
-        <Part_studio_canvas
-          waitingLabel={t('studio:previewWaiting')}
-          overlay={overlay}
-          src={src}
-          frameKey={frameKey}
-          selectMode={selectMode}
-          showGrid={showGrid}
-          dragPart={dragPart}
-          selected={selected}
-          hovered={hovered}
-          page={page}
-          units={units}
-          deviceWidth={deviceWidth}
-          locale={locale}
-          readOnly={readOnly}
-          onSelect={onSelect}
-          onHover={onHover}
-          onDropPart={onDropPart}
-          onMoveFree={onMoveFree}
-          onPaint={onPaint}
-          onStructureAction={onStructureAction}
-          onRemoveNode={onRemoveNode}
-        />
-      </NodeErrorBoundary>
-    </div>
+    <NodeErrorBoundary fallbackText={'Preview canvas failed to render'}>
+      <Part_studio_canvas
+        waitingLabel={t('studio:previewWaiting')}
+        overlay={overlay}
+        src={src}
+        frameKey={frameKey}
+        selectMode={selectMode}
+        showGrid={showGrid}
+        dragPart={dragPart}
+        selected={selected}
+        hovered={hovered}
+        page={page}
+        units={units}
+        deviceWidth={deviceWidth}
+        locale={locale}
+        readOnly={readOnly}
+        onSelect={onSelect}
+        onHover={onHover}
+        onDropPart={onDropPart}
+        onMoveFree={onMoveFree}
+        onPaint={onPaint}
+        onStructureAction={onStructureAction}
+        onRemoveNode={onRemoveNode}
+      />
+    </NodeErrorBoundary>
   )
 })
 
@@ -851,33 +758,23 @@ const Node_right_tabs = memo(function Node_right_tabs() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('right-tabs', { value: value, items: items })
   return (
-    <div data-node="right-tabs" data-part="shadcn:tabs" style={{ display: 'contents' }}>
-      <Part_shadcn_tabs value={value} items={items} style={STYLE_right_tabs} onChange={onChange} />
-    </div>
+    <Part_shadcn_tabs value={value} items={items} style={STYLE_right_tabs} onChange={onChange} />
   )
 })
 
 /** Node "panel-transition-fx" · part graphics:transition · pages/editor.json */
 const Node_panel_transition_fx = memo(function Node_panel_transition_fx() {
   const trigger = useSelect(store_ui, sel_ui_tab)
-  devRecord('panel-transition-fx', { trigger: trigger })
   return (
-    <div
-      data-node="panel-transition-fx"
-      data-part="graphics:transition"
-      style={{ display: 'contents' }}
-    >
-      <Part_graphics_transition
-        mode={'dissolve'}
-        durationMs={160}
-        height={4}
-        testId={'editor-panel-transition'}
-        trigger={trigger}
-        className={'pointer-events-none h-1 w-full shrink-0'}
-      />
-    </div>
+    <Part_graphics_transition
+      mode={'dissolve'}
+      durationMs={160}
+      height={4}
+      testId={'editor-panel-transition'}
+      trigger={trigger}
+      className={'pointer-events-none h-1 w-full shrink-0'}
+    />
   )
 })
 
@@ -888,50 +785,36 @@ const Node_empty_selection_hint = memo(function Node_empty_selection_hint() {
   const cond_0 = (useDerive_selection() as any)?.['hasSelection']
   if (cond_0) return null
   return (
-    <div data-node="empty-selection-hint" data-part="shadcn:text" style={{ display: 'contents' }}>
-      <Part_shadcn_text
-        text={t('studio:emptySelectionHint')}
-        variant={'muted'}
-        attrs={ATTRS_empty_selection_hint}
-        className={
-          'rounded-[6px] border border-dashed border-border p-4 text-xs text-muted-foreground'
-        }
-      />
-    </div>
+    <Part_shadcn_text
+      text={t('studio:emptySelectionHint')}
+      variant={'muted'}
+      attrs={ATTRS_empty_selection_hint}
+      className={
+        'rounded-[6px] border border-dashed border-border p-4 text-xs text-muted-foreground'
+      }
+    />
   )
 })
 
 /** Node "selected-id-badge" · part shadcn:badge · pages/editor.json */
 const Node_selected_id_badge = memo(function Node_selected_id_badge() {
   const text = (useDerive_selection() as any)?.['nodeId']
-  devRecord('selected-id-badge', { text: text })
-  return (
-    <div data-node="selected-id-badge" data-part="shadcn:badge" style={{ display: 'contents' }}>
-      <Part_shadcn_badge variant={'secondary'} text={text} className={'font-mono text-[11px]'} />
-    </div>
-  )
+  return <Part_shadcn_badge variant={'secondary'} text={text} className={'font-mono text-[11px]'} />
 })
 
 /** Node "selected-part-name" · part shadcn:text · pages/editor.json */
 const Node_selected_part_name = memo(function Node_selected_part_name() {
   const text = (useDerive_selection() as any)?.['partId']
-  devRecord('selected-part-name', { text: text })
-  return (
-    <div data-node="selected-part-name" data-part="shadcn:text" style={{ display: 'contents' }}>
-      <Part_shadcn_text variant={'mono'} text={text} />
-    </div>
-  )
+  return <Part_shadcn_text variant={'mono'} text={text} />
 })
 
 /** Node "selected-meta" · part shadcn:stack · pages/editor.json */
 const Node_selected_meta = memo(function Node_selected_meta() {
   return (
-    <div data-node="selected-meta" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack direction={'row'} gap={'1.5'}>
-        <Node_selected_id_badge />
-        <Node_selected_part_name />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack direction={'row'} gap={'1.5'}>
+      <Node_selected_id_badge />
+      <Node_selected_part_name />
+    </Part_shadcn_stack>
   )
 })
 
@@ -959,17 +842,14 @@ const Node_remove_node_btn = memo(function Node_remove_node_btn() {
     }
   }, [])
   if (!cond_0) return null
-  devRecord('remove-node-btn', { disabled: disabled })
   return (
-    <div data-node="remove-node-btn" data-part="shadcn:button" style={{ display: 'contents' }}>
-      <Part_shadcn_button
-        label={t('studio:removeNode')}
-        variant={'destructive'}
-        size={'xs'}
-        disabled={disabled}
-        onPress={onPress}
-      />
-    </div>
+    <Part_shadcn_button
+      label={t('studio:removeNode')}
+      variant={'destructive'}
+      size={'xs'}
+      disabled={disabled}
+      onPress={onPress}
+    />
   )
 })
 
@@ -978,12 +858,10 @@ const Node_inspect_header = memo(function Node_inspect_header() {
   const cond_0 = (useDerive_selection() as any)?.['hasSelection']
   if (!cond_0) return null
   return (
-    <div data-node="inspect-header" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack direction={'row'} justify={'between'}>
-        <Node_selected_meta />
-        <Node_remove_node_btn />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack direction={'row'} justify={'between'}>
+      <Node_selected_meta />
+      <Node_remove_node_btn />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1010,20 +888,13 @@ const Node_structure_toolbar = memo(function Node_structure_toolbar() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('structure-toolbar', { view: view, locale: locale, readOnly: readOnly })
   return (
-    <div
-      data-node="structure-toolbar"
-      data-part="studio:structure-toolbar"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_structure_toolbar
-        view={view}
-        locale={locale}
-        readOnly={readOnly}
-        onAction={onAction}
-      />
-    </div>
+    <Part_studio_structure_toolbar
+      view={view}
+      locale={locale}
+      readOnly={readOnly}
+      onAction={onAction}
+    />
   )
 })
 
@@ -1033,11 +904,9 @@ const Node_structure_section = memo(function Node_structure_section() {
   const cond_0 = (useDerive_selection() as any)?.['hasSelection']
   if (!cond_0) return null
   return (
-    <div data-node="structure-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionStructure')}>
-        <Node_structure_toolbar />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionStructure')}>
+      <Node_structure_toolbar />
+    </Part_shadcn_section>
   )
 })
 
@@ -1065,20 +934,13 @@ const Node_template_banner = memo(function Node_template_banner() {
     }
   }, [])
   if (!cond_0) return null
-  devRecord('template-banner', { ownerTableId: ownerTableId })
   return (
-    <div
-      data-node="template-banner"
-      data-part="studio:template-banner"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_template_banner
-        hintLabel={t('studio:templateHint')}
-        backLabel={t('studio:backToTable')}
-        ownerTableId={ownerTableId}
-        onSelectNode={onSelectNode}
-      />
-    </div>
+    <Part_studio_template_banner
+      hintLabel={t('studio:templateHint')}
+      backLabel={t('studio:backToTable')}
+      ownerTableId={ownerTableId}
+      onSelectNode={onSelectNode}
+    />
   )
 })
 
@@ -1102,11 +964,7 @@ const Node_column_header = memo(function Node_column_header() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  return (
-    <div data-node="column-header" data-part="studio:column-header" style={{ display: 'contents' }}>
-      <Part_studio_column_header onPatch={onPatch} />
-    </div>
-  )
+  return <Part_studio_column_header onPatch={onPatch} />
 })
 
 /** Node "column-row" · part studio:column-row · pages/editor.json */
@@ -1159,17 +1017,15 @@ const Node_column_row = memo(function Node_column_row(nodeProps: {
 const Node_column_list = memo(function Node_column_list() {
   const tplRows = (useDerive_selection() as any)?.['columnRows']
   return (
-    <div data-node="column-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'1.5'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_column_row
-            key={String((item as any)?.['key'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'1.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_column_row
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -1181,12 +1037,10 @@ const Node_columns_section = memo(function Node_columns_section() {
   const cond_1 = (useDerive_selection() as any)?.['isDataTable']
   if (!(cond_0 && cond_1)) return null
   return (
-    <div data-node="columns-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionColumns')} attrs={ATTRS_columns_section}>
-        <Node_column_header />
-        <Node_column_list />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionColumns')} attrs={ATTRS_columns_section}>
+      <Node_column_header />
+      <Node_column_list />
+    </Part_shadcn_section>
   )
 })
 
@@ -1227,17 +1081,15 @@ const Node_prop_field_row = memo(function Node_prop_field_row(nodeProps: {
 const Node_props_list = memo(function Node_props_list() {
   const tplRows = (useDerive_selection() as any)?.['propRows']
   return (
-    <div data-node="props-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'1.5'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_prop_field_row
-            key={String((item as any)?.['name'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'1.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_prop_field_row
+          key={String((item as any)?.['name'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -1247,11 +1099,9 @@ const Node_props_section = memo(function Node_props_section() {
   const cond_0 = (useDerive_selection() as any)?.['hasProps']
   if (!cond_0) return null
   return (
-    <div data-node="props-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionProps')}>
-        <Node_props_list />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionProps')}>
+      <Node_props_list />
+    </Part_shadcn_section>
   )
 })
 
@@ -1277,17 +1127,14 @@ const Node_context_select = memo(function Node_context_select() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('context-select', { value: value, options: options })
   return (
-    <div data-node="context-select" data-part="shadcn:select" style={{ display: 'contents' }}>
-      <Part_shadcn_select
-        size={'sm'}
-        value={value}
-        options={options}
-        className={'h-7 w-full font-mono text-xs'}
-        onChange={onChange}
-      />
-    </div>
+    <Part_shadcn_select
+      size={'sm'}
+      value={value}
+      options={options}
+      className={'h-7 w-full font-mono text-xs'}
+      onChange={onChange}
+    />
   )
 })
 
@@ -1297,11 +1144,9 @@ const Node_context_section = memo(function Node_context_section() {
   const cond_0 = (useDerive_selection() as any)?.['showContext']
   if (!cond_0) return null
   return (
-    <div data-node="context-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionContext')}>
-        <Node_context_select />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionContext')}>
+      <Node_context_select />
+    </Part_shadcn_section>
   )
 })
 
@@ -1329,17 +1174,14 @@ const Node_aria_add_select = memo(function Node_aria_add_select() {
     }
   }, [])
   if (!cond_0) return null
-  devRecord('aria-add-select', { options: options })
   return (
-    <div data-node="aria-add-select" data-part="shadcn:select" style={{ display: 'contents' }}>
-      <Part_shadcn_select
-        size={'sm'}
-        placeholder={t('studio:addAriaPlaceholder')}
-        options={options}
-        className={'h-6 w-32 text-[10px]'}
-        onChange={onChange}
-      />
-    </div>
+    <Part_shadcn_select
+      size={'sm'}
+      placeholder={t('studio:addAriaPlaceholder')}
+      options={options}
+      className={'h-6 w-32 text-[10px]'}
+      onChange={onChange}
+    />
   )
 })
 
@@ -1379,17 +1221,15 @@ const Node_aria_row = memo(function Node_aria_row(nodeProps: {
 const Node_aria_list = memo(function Node_aria_list() {
   const tplRows = (useDerive_selection() as any)?.['ariaRows']
   return (
-    <div data-node="aria-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'1'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_aria_row
-            key={String((item as any)?.['key'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_aria_row
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -1399,12 +1239,10 @@ const Node_aria_section = memo(function Node_aria_section() {
   const cond_0 = (useDerive_selection() as any)?.['hasSelection']
   if (!cond_0) return null
   return (
-    <div data-node="aria-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionAria')}>
-        <Node_aria_add_select />
-        <Node_aria_list />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionAria')}>
+      <Node_aria_add_select />
+      <Node_aria_list />
+    </Part_shadcn_section>
   )
 })
 
@@ -1430,17 +1268,14 @@ const Node_style_add_select = memo(function Node_style_add_select() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('style-add-select', { options: options })
   return (
-    <div data-node="style-add-select" data-part="shadcn:select" style={{ display: 'contents' }}>
-      <Part_shadcn_select
-        size={'sm'}
-        placeholder={t('studio:addStylePlaceholder')}
-        options={options}
-        className={'h-6 w-32 text-[10px]'}
-        onChange={onChange}
-      />
-    </div>
+    <Part_shadcn_select
+      size={'sm'}
+      placeholder={t('studio:addStylePlaceholder')}
+      options={options}
+      className={'h-6 w-32 text-[10px]'}
+      onChange={onChange}
+    />
   )
 })
 
@@ -1467,12 +1302,7 @@ const Node_free_box_row = memo(function Node_free_box_row() {
     }
   }, [])
   if (!cond_0) return null
-  devRecord('free-box-row', { box: box })
-  return (
-    <div data-node="free-box-row" data-part="studio:free-box-row" style={{ display: 'contents' }}>
-      <Part_studio_free_box_row box={box} onPatch={onPatch} />
-    </div>
-  )
+  return <Part_studio_free_box_row box={box} onPatch={onPatch} />
 })
 
 /** Node "style-row" · part studio:layer-kv-row · pages/editor.json */
@@ -1511,17 +1341,15 @@ const Node_style_row = memo(function Node_style_row(nodeProps: {
 const Node_style_list = memo(function Node_style_list() {
   const tplRows = (useDerive_selection() as any)?.['styleRows']
   return (
-    <div data-node="style-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'1'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_style_row
-            key={String((item as any)?.['key'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_style_row
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -1531,13 +1359,11 @@ const Node_style_section = memo(function Node_style_section() {
   const cond_0 = (useDerive_selection() as any)?.['hasSelection']
   if (!cond_0) return null
   return (
-    <div data-node="style-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionStyle')}>
-        <Node_style_add_select />
-        <Node_free_box_row />
-        <Node_style_list />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionStyle')}>
+      <Node_style_add_select />
+      <Node_free_box_row />
+      <Node_style_list />
+    </Part_shadcn_section>
   )
 })
 
@@ -1563,22 +1389,15 @@ const Node_boundary_editor = memo(function Node_boundary_editor() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('boundary-editor', { boundary: boundary })
   return (
-    <div
-      data-node="boundary-editor"
-      data-part="studio:boundary-section"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_boundary_section
-        enabledLabel={t('studio:boundaryEnabled')}
-        fallbackLabel={t('studio:boundaryFallback')}
-        fallbackTextLabel={t('studio:boundaryFallbackText')}
-        resetOnLabel={t('studio:boundaryResetOn')}
-        boundary={boundary}
-        onPatch={onPatch}
-      />
-    </div>
+    <Part_studio_boundary_section
+      enabledLabel={t('studio:boundaryEnabled')}
+      fallbackLabel={t('studio:boundaryFallback')}
+      fallbackTextLabel={t('studio:boundaryFallbackText')}
+      resetOnLabel={t('studio:boundaryResetOn')}
+      boundary={boundary}
+      onPatch={onPatch}
+    />
   )
 })
 
@@ -1588,15 +1407,9 @@ const Node_boundary_section_panel = memo(function Node_boundary_section_panel() 
   const cond_0 = (useDerive_selection() as any)?.['hasSelection']
   if (!cond_0) return null
   return (
-    <div
-      data-node="boundary-section-panel"
-      data-part="shadcn:section"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_section title={t('studio:sectionBoundary')}>
-        <Node_boundary_editor />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionBoundary')}>
+      <Node_boundary_editor />
+    </Part_shadcn_section>
   )
 })
 
@@ -1623,20 +1436,13 @@ const Node_layer_extras_editor = memo(function Node_layer_extras_editor() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('layer-extras-editor', { extras: extras, locale: locale, readOnly: readOnly })
   return (
-    <div
-      data-node="layer-extras-editor"
-      data-part="studio:layer-extras-section"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_layer_extras_section
-        extras={extras}
-        locale={locale}
-        readOnly={readOnly}
-        onPatch={onPatch}
-      />
-    </div>
+    <Part_studio_layer_extras_section
+      extras={extras}
+      locale={locale}
+      readOnly={readOnly}
+      onPatch={onPatch}
+    />
   )
 })
 
@@ -1646,11 +1452,110 @@ const Node_layer_extras_panel = memo(function Node_layer_extras_panel() {
   const cond_0 = (useDerive_selection() as any)?.['hasSelection']
   if (!cond_0) return null
   return (
-    <div data-node="layer-extras-panel" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionExtras')}>
-        <Node_layer_extras_editor />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionExtras')}>
+      <Node_layer_extras_editor />
+    </Part_shadcn_section>
+  )
+})
+
+/** Node "expressive-inspector-panel" · part studio:expressive-inspector · pages/editor.json */
+const Node_expressive_inspector_panel = memo(function Node_expressive_inspector_panel() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = (useDerive_selection() as any)?.['hasSelection']
+  const nodeId = useSelect(store_draft, sel_draft_selected)
+  const deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
+  const locale = useSelect(store_ui, sel_ui_locale)
+  const modelIds = (useDerive_toolbar_view() as any)?.['modelIds']
+  const genRef_responsiveChange = useRef(0)
+  const onResponsiveChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_responsiveChange.current
+    try {
+      await run_apply_expressive({ op: 'responsive', payload: detail })
+      if (!mountedRef.current || genRef_responsiveChange.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_responsiveChange.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_stateChange = useRef(0)
+  const onStateChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_stateChange.current
+    try {
+      await run_apply_expressive({ op: 'state', payload: detail })
+      if (!mountedRef.current || genRef_stateChange.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_stateChange.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_generateForm = useRef(0)
+  const onGenerateForm = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_generateForm.current
+    try {
+      await run_apply_expressive({ op: 'generateForm', payload: detail })
+      if (!mountedRef.current || genRef_generateForm.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_generateForm.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_mapColumns = useRef(0)
+  const onMapColumns = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_mapColumns.current
+    try {
+      await run_apply_expressive({ op: 'mapColumns', payload: detail })
+      if (!mountedRef.current || genRef_mapColumns.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_mapColumns.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!cond_0) return null
+  return (
+    <Part_studio_expressive_inspector
+      nodeId={nodeId}
+      deviceWidth={deviceWidth}
+      locale={locale}
+      modelIds={modelIds}
+      onResponsiveChange={onResponsiveChange}
+      onStateChange={onStateChange}
+      onGenerateForm={onGenerateForm}
+      onMapColumns={onMapColumns}
+    />
+  )
+})
+
+/** Node "page-settings-panel" · part studio:page-settings-panel · pages/editor.json */
+const Node_page_settings_panel = memo(function Node_page_settings_panel() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const route = (useDerive_toolbar_view() as any)?.['pageRoute']
+  const title = (useDerive_toolbar_view() as any)?.['pageTitle']
+  const locale = useSelect(store_ui, sel_ui_locale)
+  const genRef_save = useRef(0)
+  const onSave = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_save.current
+    try {
+      await run_save_page_settings(detail)
+      if (!mountedRef.current || genRef_save.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_save.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_studio_page_settings_panel route={route} title={title} locale={locale} onSave={onSave} />
   )
 })
 
@@ -1691,17 +1596,15 @@ const Node_event_chain_row = memo(function Node_event_chain_row(nodeProps: {
 const Node_events_list = memo(function Node_events_list() {
   const tplRows = (useDerive_selection() as any)?.['eventRows']
   return (
-    <div data-node="events-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'1.5'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_event_chain_row
-            key={String((item as any)?.['event'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'1.5'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_event_chain_row
+          key={String((item as any)?.['event'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -1711,27 +1614,16 @@ const Node_events_section = memo(function Node_events_section() {
   const cond_0 = (useDerive_selection() as any)?.['hasEvents']
   if (!cond_0) return null
   return (
-    <div data-node="events-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionEvents')}>
-        <Node_events_list />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionEvents')}>
+      <Node_events_list />
+    </Part_shadcn_section>
   )
 })
 
 /** Node "theme-token-editor" · part studio:theme-token-editor · pages/editor.json */
 const Node_theme_token_editor = memo(function Node_theme_token_editor() {
   const theme = useSelect(store_ui, sel_ui_resolvedTheme)
-  devRecord('theme-token-editor', { theme: theme })
-  return (
-    <div
-      data-node="theme-token-editor"
-      data-part="studio:theme-token-editor"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_theme_token_editor theme={theme} />
-    </div>
-  )
+  return <Part_studio_theme_token_editor theme={theme} />
 })
 
 /** Node "theme-tokens-section" · part shadcn:section · pages/editor.json */
@@ -1740,15 +1632,9 @@ const Node_theme_tokens_section = memo(function Node_theme_tokens_section() {
   const cond_0 = (useDerive_selection() as any)?.['hasSelection']
   if (!cond_0) return null
   return (
-    <div
-      data-node="theme-tokens-section"
-      data-part="shadcn:section"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_section title={t('studio:sectionThemeTokens')}>
-        <Node_theme_token_editor />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionThemeTokens')}>
+      <Node_theme_token_editor />
+    </Part_shadcn_section>
   )
 })
 
@@ -1758,23 +1644,23 @@ const Node_inspect_panel = memo(function Node_inspect_panel() {
   const cond_0 = useSelect(store_ui, sel_ui_tab)
   if (!(cond_0 === 'inspect')) return null
   return (
-    <div data-node="inspect-panel" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'3'} style={STYLE_inspect_panel}>
-        <Node_empty_selection_hint />
-        <Node_inspect_header />
-        <Node_structure_section />
-        <Node_template_banner />
-        <Node_columns_section />
-        <Node_props_section />
-        <Node_context_section />
-        <Node_aria_section />
-        <Node_style_section />
-        <Node_boundary_section_panel />
-        <Node_layer_extras_panel />
-        <Node_events_section />
-        <Node_theme_tokens_section />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'3'} style={STYLE_inspect_panel}>
+      <Node_empty_selection_hint />
+      <Node_inspect_header />
+      <Node_structure_section />
+      <Node_template_banner />
+      <Node_columns_section />
+      <Node_props_section />
+      <Node_context_section />
+      <Node_aria_section />
+      <Node_style_section />
+      <Node_boundary_section_panel />
+      <Node_layer_extras_panel />
+      <Node_expressive_inspector_panel />
+      <Node_page_settings_panel />
+      <Node_events_section />
+      <Node_theme_tokens_section />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1782,32 +1668,14 @@ const Node_inspect_panel = memo(function Node_inspect_panel() {
 const Node_code_metadata_block = memo(function Node_code_metadata_block() {
   const t = useT(i18n)
   const code = (useDerive_code_view() as any)?.['metadataJson']
-  devRecord('code-metadata-block', { code: code })
-  return (
-    <div
-      data-node="code-metadata-block"
-      data-part="studio:code-block"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_code_block title={t('studio:sectionMetadata')} code={code} />
-    </div>
-  )
+  return <Part_studio_code_block title={t('studio:sectionMetadata')} code={code} />
 })
 
 /** Node "code-generated-block" · part studio:code-block · pages/editor.json */
 const Node_code_generated_block = memo(function Node_code_generated_block() {
   const t = useT(i18n)
   const code = (useDerive_code_view() as any)?.['generatedCode']
-  devRecord('code-generated-block', { code: code })
-  return (
-    <div
-      data-node="code-generated-block"
-      data-part="studio:code-block"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_code_block title={t('studio:sectionGenerated')} code={code} />
-    </div>
-  )
+  return <Part_studio_code_block title={t('studio:sectionGenerated')} code={code} />
 })
 
 const ATTRS_code_panel = { 'data-testid': 'code-panel' } as const
@@ -1817,12 +1685,10 @@ const Node_code_panel = memo(function Node_code_panel() {
   const cond_0 = useSelect(store_ui, sel_ui_tab)
   if (!(cond_0 === 'code')) return null
   return (
-    <div data-node="code-panel" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack attrs={ATTRS_code_panel} style={STYLE_code_panel}>
-        <Node_code_metadata_block />
-        <Node_code_generated_block />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack attrs={ATTRS_code_panel} style={STYLE_code_panel}>
+      <Node_code_metadata_block />
+      <Node_code_generated_block />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1848,20 +1714,13 @@ const Node_create_unit_form = memo(function Node_create_unit_form() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('create-unit-form', { readOnly: readOnly })
   return (
-    <div
-      data-node="create-unit-form"
-      data-part="studio:unit-creator"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_unit_creator
-        idPlaceholder={t('studio:unitIdPlaceholder')}
-        createLabel={t('studio:createUnitBtn')}
-        readOnly={readOnly}
-        onCreateUnit={onCreateUnit}
-      />
-    </div>
+    <Part_studio_unit_creator
+      idPlaceholder={t('studio:unitIdPlaceholder')}
+      createLabel={t('studio:createUnitBtn')}
+      readOnly={readOnly}
+      onCreateUnit={onCreateUnit}
+    />
   )
 })
 
@@ -1869,11 +1728,9 @@ const Node_create_unit_form = memo(function Node_create_unit_form() {
 const Node_create_unit_section = memo(function Node_create_unit_section() {
   const t = useT(i18n)
   return (
-    <div data-node="create-unit-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionCreateUnit')}>
-        <Node_create_unit_form />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionCreateUnit')}>
+      <Node_create_unit_form />
+    </Part_shadcn_section>
   )
 })
 
@@ -1899,14 +1756,12 @@ const Node_asset_picker = memo(function Node_asset_picker() {
     }
   }, [])
   return (
-    <div data-node="asset-picker" data-part="studio:asset-picker" style={{ display: 'contents' }}>
-      <Part_studio_asset_picker
-        emptyLabel={t('studio:assetEmpty')}
-        applyLabel={t('studio:assetApplyProp')}
-        propPlaceholder={t('studio:assetPropPlaceholder')}
-        onBindAsset={onBindAsset}
-      />
-    </div>
+    <Part_studio_asset_picker
+      emptyLabel={t('studio:assetEmpty')}
+      applyLabel={t('studio:assetApplyProp')}
+      propPlaceholder={t('studio:assetPropPlaceholder')}
+      onBindAsset={onBindAsset}
+    />
   )
 })
 
@@ -1914,11 +1769,9 @@ const Node_asset_picker = memo(function Node_asset_picker() {
 const Node_assets_section = memo(function Node_assets_section() {
   const t = useT(i18n)
   return (
-    <div data-node="assets-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionAssets')}>
-        <Node_asset_picker />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionAssets')}>
+      <Node_asset_picker />
+    </Part_shadcn_section>
   )
 })
 
@@ -1957,27 +1810,15 @@ const Node_unit_config_editor = memo(function Node_unit_config_editor() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('unit-config-editor', {
-    units: units,
-    status: status,
-    locale: locale,
-    readOnly: readOnly
-  })
   return (
-    <div
-      data-node="unit-config-editor"
-      data-part="studio:unit-config-panel"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_unit_config_panel
-        units={units}
-        status={status}
-        locale={locale}
-        readOnly={readOnly}
-        onSave={onSave}
-        onOpen={onOpen}
-      />
-    </div>
+    <Part_studio_unit_config_panel
+      units={units}
+      status={status}
+      locale={locale}
+      readOnly={readOnly}
+      onSave={onSave}
+      onOpen={onOpen}
+    />
   )
 })
 
@@ -1985,11 +1826,9 @@ const Node_unit_config_editor = memo(function Node_unit_config_editor() {
 const Node_unit_config_section = memo(function Node_unit_config_section() {
   const t = useT(i18n)
   return (
-    <div data-node="unit-config-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionUnitConfig')}>
-        <Node_unit_config_editor />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionUnitConfig')}>
+      <Node_unit_config_editor />
+    </Part_shadcn_section>
   )
 })
 
@@ -2046,28 +1885,22 @@ const Node_store_card = memo(function Node_store_card(nodeProps: {
 const Node_store_list = memo(function Node_store_list() {
   const tplRows = (useDerive_data_view() as any)?.['stores']
   return (
-    <div data-node="store-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_store_card
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_store_card
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "new-store-label" · part shadcn:text · pages/editor.json */
 const Node_new_store_label = memo(function Node_new_store_label() {
   const t = useT(i18n)
-  return (
-    <div data-node="new-store-label" data-part="shadcn:text" style={{ display: 'contents' }}>
-      <Part_shadcn_text text={t('studio:newStorePlaceholder')} variant={'muted'} />
-    </div>
-  )
+  return <Part_shadcn_text text={t('studio:newStorePlaceholder')} variant={'muted'} />
 })
 
 /** Node "new-store-input" · part shadcn:input · pages/editor.json */
@@ -2101,18 +1934,15 @@ const Node_new_store_input = memo(function Node_new_store_input() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('new-store-input', { value: value })
   return (
-    <div data-node="new-store-input" data-part="shadcn:input" style={{ display: 'contents' }}>
-      <Part_shadcn_input
-        placeholder={t('studio:newStoreExample')}
-        value={value}
-        attrs={attrs}
-        className={'h-8 text-xs'}
-        onChange={onChange}
-        onSubmit={onSubmit}
-      />
-    </div>
+    <Part_shadcn_input
+      placeholder={t('studio:newStoreExample')}
+      value={value}
+      attrs={attrs}
+      className={'h-8 text-xs'}
+      onChange={onChange}
+      onSubmit={onSubmit}
+    />
   )
 })
 
@@ -2138,63 +1968,50 @@ const Node_new_store_btn = memo(function Node_new_store_btn() {
     }
   }, [])
   return (
-    <div data-node="new-store-btn" data-part="shadcn:button" style={{ display: 'contents' }}>
-      <Part_shadcn_button
-        label={t('studio:addStore')}
-        variant={'outline'}
-        size={'default'}
-        onPress={onPress}
-      />
-    </div>
+    <Part_shadcn_button
+      label={t('studio:addStore')}
+      variant={'outline'}
+      size={'default'}
+      onPress={onPress}
+    />
   )
 })
 
 /** Node "new-store-row" · part shadcn:stack · pages/editor.json */
 const Node_new_store_row = memo(function Node_new_store_row() {
   return (
-    <div data-node="new-store-row" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack direction={'row'} gap={'2'}>
-        <Node_new_store_input />
-        <Node_new_store_btn />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack direction={'row'} gap={'2'}>
+      <Node_new_store_input />
+      <Node_new_store_btn />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "new-store-group" · part shadcn:stack · pages/editor.json */
 const Node_new_store_group = memo(function Node_new_store_group() {
   return (
-    <div data-node="new-store-group" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'2'}>
-        <Node_new_store_label />
-        <Node_new_store_row />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'2'}>
+      <Node_new_store_label />
+      <Node_new_store_row />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "store-msg" · part shadcn:text · pages/editor.json */
 const Node_store_msg = memo(function Node_store_msg() {
   const text = useSelect(store_project, sel_project_storeMsg)
-  devRecord('store-msg', { text: text })
-  return (
-    <div data-node="store-msg" data-part="shadcn:text" style={{ display: 'contents' }}>
-      <Part_shadcn_text variant={'mono'} text={text} />
-    </div>
-  )
+  return <Part_shadcn_text variant={'mono'} text={text} />
 })
 
 /** Node "stores-section" · part shadcn:section · pages/editor.json */
 const Node_stores_section = memo(function Node_stores_section() {
   const t = useT(i18n)
   return (
-    <div data-node="stores-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionStores')}>
-        <Node_store_list />
-        <Node_new_store_group />
-        <Node_store_msg />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionStores')}>
+      <Node_store_list />
+      <Node_new_store_group />
+      <Node_store_msg />
+    </Part_shadcn_section>
   )
 })
 
@@ -2236,17 +2053,15 @@ const Node_source_row = memo(function Node_source_row(nodeProps: {
 const Node_source_list = memo(function Node_source_list() {
   const tplRows = (useDerive_data_view() as any)?.['sources']
   return (
-    <div data-node="source-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_source_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_source_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -2254,11 +2069,9 @@ const Node_source_list = memo(function Node_source_list() {
 const Node_sources_section = memo(function Node_sources_section() {
   const t = useT(i18n)
   return (
-    <div data-node="sources-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionSources')}>
-        <Node_source_list />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionSources')}>
+      <Node_source_list />
+    </Part_shadcn_section>
   )
 })
 
@@ -2298,17 +2111,15 @@ const Node_derive_row = memo(function Node_derive_row(nodeProps: {
 const Node_derive_list = memo(function Node_derive_list() {
   const tplRows = (useDerive_data_view() as any)?.['derives']
   return (
-    <div data-node="derive-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_derive_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_derive_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -2316,11 +2127,9 @@ const Node_derive_list = memo(function Node_derive_list() {
 const Node_derives_section = memo(function Node_derives_section() {
   const t = useT(i18n)
   return (
-    <div data-node="derives-section" data-part="shadcn:section" style={{ display: 'contents' }}>
-      <Part_shadcn_section title={t('studio:sectionDerives')}>
-        <Node_derive_list />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionDerives')}>
+      <Node_derive_list />
+    </Part_shadcn_section>
   )
 })
 
@@ -2328,19 +2137,12 @@ const ATTRS_integrations_error_text = { 'data-testid': 'editor-integrations-erro
 /** Node "integrations-error-text" · part shadcn:text · pages/editor.json */
 const Node_integrations_error_text = memo(function Node_integrations_error_text() {
   const text = (useDerive_data_view() as any)?.['integrationsError']
-  devRecord('integrations-error-text', { text: text })
   return (
-    <div
-      data-node="integrations-error-text"
-      data-part="shadcn:text"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_text
-        text={text}
-        attrs={ATTRS_integrations_error_text}
-        className={'text-xs text-destructive'}
-      />
-    </div>
+    <Part_shadcn_text
+      text={text}
+      attrs={ATTRS_integrations_error_text}
+      className={'text-xs text-destructive'}
+    />
   )
 })
 
@@ -2398,17 +2200,15 @@ const Node_integration_card = memo(function Node_integration_card(nodeProps: {
 const Node_integrations_list = memo(function Node_integrations_list() {
   const tplRows = (useDerive_data_view() as any)?.['integrations']
   return (
-    <div data-node="integrations-list" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack gap={'2'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_integration_card
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack gap={'2'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_integration_card
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -2417,19 +2217,12 @@ const ATTRS_derived_pkg_block = { 'data-testid': 'editor-derived-package-json' }
 const Node_derived_pkg_block = memo(function Node_derived_pkg_block() {
   const t = useT(i18n)
   const code = (useDerive_data_view() as any)?.['derivedPackageJsonText']
-  devRecord('derived-pkg-block', { code: code })
   return (
-    <div
-      data-node="derived-pkg-block"
-      data-part="studio:code-block"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_code_block
-        title={t('studio:derivedPackageJson')}
-        code={code}
-        attrs={ATTRS_derived_pkg_block}
-      />
-    </div>
+    <Part_studio_code_block
+      title={t('studio:derivedPackageJson')}
+      code={code}
+      attrs={ATTRS_derived_pkg_block}
+    />
   )
 })
 
@@ -2438,20 +2231,11 @@ const ATTRS_integrations_section = { 'data-testid': 'editor-integrations-section
 const Node_integrations_section = memo(function Node_integrations_section() {
   const t = useT(i18n)
   return (
-    <div
-      data-node="integrations-section"
-      data-part="shadcn:section"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_section
-        title={t('studio:sectionIntegrations')}
-        attrs={ATTRS_integrations_section}
-      >
-        <Node_integrations_error_text />
-        <Node_integrations_list />
-        <Node_derived_pkg_block />
-      </Part_shadcn_section>
-    </div>
+    <Part_shadcn_section title={t('studio:sectionIntegrations')} attrs={ATTRS_integrations_section}>
+      <Node_integrations_error_text />
+      <Node_integrations_list />
+      <Node_derived_pkg_block />
+    </Part_shadcn_section>
   )
 })
 
@@ -2461,17 +2245,15 @@ const Node_data_panel = memo(function Node_data_panel() {
   const cond_0 = useSelect(store_ui, sel_ui_tab)
   if (!(cond_0 === 'data')) return null
   return (
-    <div data-node="data-panel" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack style={STYLE_data_panel}>
-        <Node_create_unit_section />
-        <Node_assets_section />
-        <Node_unit_config_section />
-        <Node_stores_section />
-        <Node_sources_section />
-        <Node_derives_section />
-        <Node_integrations_section />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack style={STYLE_data_panel}>
+      <Node_create_unit_section />
+      <Node_assets_section />
+      <Node_unit_config_section />
+      <Node_stores_section />
+      <Node_sources_section />
+      <Node_derives_section />
+      <Node_integrations_section />
+    </Part_shadcn_stack>
   )
 })
 
@@ -2506,41 +2288,28 @@ const Node_graph_toolbar = memo(function Node_graph_toolbar() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('graph-toolbar', { searchValue: searchValue, kinds: kinds, countLabel: countLabel })
   return (
-    <div
-      data-node="graph-toolbar"
-      data-part="shadcn:tianshu-graph-toolbar"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_tianshu_graph_toolbar
-        searchPlaceholder={t('studio:graphSearchPlaceholder')}
-        searchAriaLabel={t('studio:graphSearchAria')}
-        searchValue={searchValue}
-        kinds={kinds}
-        countLabel={countLabel}
-        onSearchChange={onSearchChange}
-        onToggleKind={onToggleKind}
-      />
-    </div>
+    <Part_shadcn_tianshu_graph_toolbar
+      searchPlaceholder={t('studio:graphSearchPlaceholder')}
+      searchAriaLabel={t('studio:graphSearchAria')}
+      searchValue={searchValue}
+      kinds={kinds}
+      countLabel={countLabel}
+      onSearchChange={onSearchChange}
+      onToggleKind={onToggleKind}
+    />
   )
 })
 
 /** Node "graph-focus-glow" · part graphics:focus-glow · pages/editor.json */
 const Node_graph_focus_glow = memo(function Node_graph_focus_glow() {
   return (
-    <div
-      data-node="graph-focus-glow"
-      data-part="graphics:focus-glow"
-      style={{ display: 'contents' }}
-    >
-      <Part_graphics_focus_glow
-        active={true}
-        height={6}
-        testId={'editor-graph-focus-glow'}
-        className={'pointer-events-none h-1.5 w-full shrink-0'}
-      />
-    </div>
+    <Part_graphics_focus_glow
+      active={true}
+      height={6}
+      testId={'editor-graph-focus-glow'}
+      className={'pointer-events-none h-1.5 w-full shrink-0'}
+    />
   )
 })
 
@@ -2589,37 +2358,22 @@ const Node_project_graph_map = memo(function Node_project_graph_map() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('project-graph-map', {
-    graph: graph,
-    selection: selection,
-    localGraphDepth: localGraphDepth,
-    searchQuery: searchQuery,
-    kindFilters: kindFilters,
-    agentTrail: agentTrail,
-    humanFocus: humanFocus
-  })
   return (
-    <div
-      data-node="project-graph-map"
-      data-part="graphics:graph-map-3d"
-      style={{ display: 'contents' }}
-    >
-      <Part_graphics_graph_map_3d
-        width={280}
-        height={220}
-        testId={'editor-graph-map'}
-        graph={graph}
-        selection={selection}
-        localGraphDepth={localGraphDepth}
-        searchQuery={searchQuery}
-        kindFilters={kindFilters}
-        agentTrail={agentTrail}
-        humanFocus={humanFocus}
-        onSelect={onSelect}
-        onOpen={onOpen}
-        onHover={onHover}
-      />
-    </div>
+    <Part_graphics_graph_map_3d
+      width={280}
+      height={220}
+      testId={'editor-graph-map'}
+      graph={graph}
+      selection={selection}
+      localGraphDepth={localGraphDepth}
+      searchQuery={searchQuery}
+      kindFilters={kindFilters}
+      agentTrail={agentTrail}
+      humanFocus={humanFocus}
+      onSelect={onSelect}
+      onOpen={onOpen}
+      onHover={onHover}
+    />
   )
 })
 
@@ -2701,51 +2455,33 @@ const Node_graph_inspector = memo(function Node_graph_inspector() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('graph-inspector', {
-    kindLabel: kindLabel,
-    title: title,
-    address: address,
-    location: location,
-    contractRows: contractRows,
-    incoming: incoming,
-    outgoing: outgoing,
-    usedBy: usedBy,
-    depth: depth,
-    depthOptions: depthOptions
-  })
   return (
-    <div
-      data-node="graph-inspector"
-      data-part="shadcn:tianshu-graph-inspector"
-      style={{ display: 'contents' }}
-    >
-      <Part_shadcn_tianshu_graph_inspector
-        copyLabel={t('studio:graphCopyAddress')}
-        contractLabel={t('studio:graphContract')}
-        incomingLabel={t('studio:graphIncoming')}
-        outgoingLabel={t('studio:graphOutgoing')}
-        usedByLabel={t('studio:graphUsedBy')}
-        depthLabel={t('studio:graphDepth')}
-        openEditorLabel={t('studio:graphOpenEditor')}
-        pointAgentLabel={t('studio:graphPointAgent')}
-        kindLabel={kindLabel}
-        title={title}
-        address={address}
-        location={location}
-        contractRows={contractRows}
-        incoming={incoming}
-        outgoing={outgoing}
-        usedBy={usedBy}
-        depth={depth}
-        depthOptions={depthOptions}
-        attrs={ATTRS_graph_inspector}
-        onSelectNode={onSelectNode}
-        onDepthChange={onDepthChange}
-        onOpenEditor={onOpenEditor}
-        onPointAgent={onPointAgent}
-        onCopyAddress={onCopyAddress}
-      />
-    </div>
+    <Part_shadcn_tianshu_graph_inspector
+      copyLabel={t('studio:graphCopyAddress')}
+      contractLabel={t('studio:graphContract')}
+      incomingLabel={t('studio:graphIncoming')}
+      outgoingLabel={t('studio:graphOutgoing')}
+      usedByLabel={t('studio:graphUsedBy')}
+      depthLabel={t('studio:graphDepth')}
+      openEditorLabel={t('studio:graphOpenEditor')}
+      pointAgentLabel={t('studio:graphPointAgent')}
+      kindLabel={kindLabel}
+      title={title}
+      address={address}
+      location={location}
+      contractRows={contractRows}
+      incoming={incoming}
+      outgoing={outgoing}
+      usedBy={usedBy}
+      depth={depth}
+      depthOptions={depthOptions}
+      attrs={ATTRS_graph_inspector}
+      onSelectNode={onSelectNode}
+      onDepthChange={onDepthChange}
+      onOpenEditor={onOpenEditor}
+      onPointAgent={onPointAgent}
+      onCopyAddress={onCopyAddress}
+    />
   )
 })
 
@@ -2795,30 +2531,19 @@ const Node_agent_map_panel = memo(function Node_agent_map_panel() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('agent-map-panel', {
-    selectedAddress: selectedAddress,
-    focusIds: focusIds,
-    activity: activity
-  })
   return (
-    <div
-      data-node="agent-map-panel"
-      data-part="studio:agent-map-panel"
-      style={{ display: 'contents' }}
-    >
-      <Part_studio_agent_map_panel
-        pointLabel={t('studio:graphPointAgent')}
-        clearLabel={t('studio:graphClearFocus')}
-        activityTitle={t('studio:graphAgentActivity')}
-        emptyLabel={t('studio:graphNoActivity')}
-        selectedAddress={selectedAddress}
-        focusIds={focusIds}
-        activity={activity}
-        onPointAgent={onPointAgent}
-        onClearFocus={onClearFocus}
-        onAgentEvent={onAgentEvent}
-      />
-    </div>
+    <Part_studio_agent_map_panel
+      pointLabel={t('studio:graphPointAgent')}
+      clearLabel={t('studio:graphClearFocus')}
+      activityTitle={t('studio:graphAgentActivity')}
+      emptyLabel={t('studio:graphNoActivity')}
+      selectedAddress={selectedAddress}
+      focusIds={focusIds}
+      activity={activity}
+      onPointAgent={onPointAgent}
+      onClearFocus={onClearFocus}
+      onAgentEvent={onAgentEvent}
+    />
   )
 })
 
@@ -2844,17 +2569,14 @@ const Node_graph_target_select = memo(function Node_graph_target_select() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  devRecord('graph-target-select', { value: value, options: options })
   return (
-    <div data-node="graph-target-select" data-part="shadcn:select" style={{ display: 'contents' }}>
-      <Part_shadcn_select
-        size={'sm'}
-        value={value}
-        options={options}
-        className={'h-7 w-full font-mono text-xs'}
-        onChange={onChange}
-      />
-    </div>
+    <Part_shadcn_select
+      size={'sm'}
+      value={value}
+      options={options}
+      className={'h-7 w-full font-mono text-xs'}
+      onChange={onChange}
+    />
   )
 })
 
@@ -2862,12 +2584,7 @@ const Node_graph_target_select = memo(function Node_graph_target_select() {
 const Node_graph_output = memo(function Node_graph_output() {
   const t = useT(i18n)
   const code = (useDerive_graph_view() as any)?.['outputText']
-  devRecord('graph-output', { code: code })
-  return (
-    <div data-node="graph-output" data-part="studio:code-block" style={{ display: 'contents' }}>
-      <Part_studio_code_block title={t('studio:graphInspect')} code={code} />
-    </div>
-  )
+  return <Part_studio_code_block title={t('studio:graphInspect')} code={code} />
 })
 
 const ATTRS_graph_panel = { 'data-testid': 'graph-panel' } as const
@@ -2877,33 +2594,29 @@ const Node_graph_panel = memo(function Node_graph_panel() {
   const cond_0 = useSelect(store_ui, sel_ui_tab)
   if (!(cond_0 === 'graph')) return null
   return (
-    <div data-node="graph-panel" data-part="shadcn:stack" style={{ display: 'contents' }}>
-      <Part_shadcn_stack attrs={ATTRS_graph_panel} style={STYLE_graph_panel}>
-        <Node_graph_toolbar />
-        <Node_graph_focus_glow />
-        <Node_project_graph_map />
-        <Node_graph_inspector />
-        <Node_agent_map_panel />
-        <Node_graph_target_select />
-        <Node_graph_output />
-      </Part_shadcn_stack>
-    </div>
+    <Part_shadcn_stack attrs={ATTRS_graph_panel} style={STYLE_graph_panel}>
+      <Node_graph_toolbar />
+      <Node_graph_focus_glow />
+      <Node_project_graph_map />
+      <Node_graph_inspector />
+      <Node_agent_map_panel />
+      <Node_graph_target_select />
+      <Node_graph_output />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "right-rail" · part studio:sidebar · pages/editor.json */
 const Node_right_rail = memo(function Node_right_rail() {
   return (
-    <div data-node="right-rail" data-part="studio:sidebar" style={{ display: 'contents' }}>
-      <Part_studio_sidebar side={'right'}>
-        <Node_right_tabs />
-        <Node_panel_transition_fx />
-        <Node_inspect_panel />
-        <Node_code_panel />
-        <Node_data_panel />
-        <Node_graph_panel />
-      </Part_studio_sidebar>
-    </div>
+    <Part_studio_sidebar side={'right'}>
+      <Node_right_tabs />
+      <Node_panel_transition_fx />
+      <Node_inspect_panel />
+      <Node_code_panel />
+      <Node_data_panel />
+      <Node_graph_panel />
+    </Part_studio_sidebar>
   )
 })
 
@@ -2950,14 +2663,12 @@ const Node_studio_root = memo(function Node_studio_root() {
     }
   }, [])
   return (
-    <div data-node="studio-root" data-part="studio:shell" style={{ display: 'contents' }}>
-      <Part_studio_shell onUndo={onUndo} onRedo={onRedo} onEscape={onEscape}>
-        <Node_toolbar />
-        <Node_left_rail />
-        <Node_canvas_stage />
-        <Node_right_rail />
-      </Part_studio_shell>
-    </div>
+    <Part_studio_shell onUndo={onUndo} onRedo={onRedo} onEscape={onEscape}>
+      <Node_toolbar />
+      <Node_left_rail />
+      <Node_canvas_stage />
+      <Node_right_rail />
+    </Part_studio_shell>
   )
 })
 

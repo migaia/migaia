@@ -51,6 +51,8 @@ import { recordPaint as effect_record_paint } from '../../metadata/effects/recor
 import { structureOp as effect_structure_op } from '../../metadata/effects/structure-op.ts'
 import { removeNode as effect_remove_node } from '../../metadata/effects/remove-node.ts'
 import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
+import { applyExpressive as effect_apply_expressive } from '../../metadata/effects/apply-expressive.ts'
+import { savePageSettings as effect_save_page_settings } from '../../metadata/effects/save-page-settings.ts'
 import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
@@ -638,6 +640,24 @@ export const run_remove_node = (detail?: unknown, signal?: AbortSignal) => {
 }
 export const run_patch_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_patch_node({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_apply_expressive = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_apply_expressive({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_save_page_settings = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_save_page_settings({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,

@@ -18,7 +18,7 @@ import {
 } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { basename, dirname, extname, join, relative, resolve } from 'node:path'
+import { dirname, extname, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { checkProject, type IFinding } from './check.ts'
 import { compileProjectTailwindCss } from './compile-tailwind.ts'
@@ -26,7 +26,7 @@ import type { IGenerateTarget } from './emit/kit.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { generate } from './generate.ts'
 import { buildGraph } from './graph.ts'
-import { scanProject } from './scan.ts'
+import { scanProject, type IProject } from './scan.ts'
 import { hostErrorText } from './text.ts'
 
 /** Single emitted static asset produced by `buildProdStaticApp`. */
@@ -403,6 +403,87 @@ function collectOutputFiles(outDir: string): IProdBuildFile[] {
   return files
 }
 
+/** Extracts a plain literal string from an `IDocumentTitleSpec` or `IDocumentText` value. */
+function literalDocText(spec: unknown): string | undefined {
+  if (typeof spec === 'string' && spec.trim().length > 0) return spec.trim()
+  if (spec !== null && typeof spec === 'object' && 'text' in spec) {
+    const inner = (spec as { readonly text?: unknown }).text
+    if (typeof inner === 'string' && inner.trim().length > 0) return inner.trim()
+  }
+  return undefined
+}
+
+/** Reads `part.project.json` metadata (`title`, `project`, `name`) if present in `projectDir`. */
+function readProjectManifestMeta(projectDir: string): {
+  readonly title?: string
+  readonly project?: string
+  readonly name?: string
+} {
+  const manifestPath = join(projectDir, 'part.project.json')
+  if (!existsSync(manifestPath)) return {}
+  try {
+    const parsed = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, unknown>
+    return {
+      title:
+        typeof parsed.title === 'string' && parsed.title.trim().length > 0
+          ? parsed.title.trim()
+          : undefined,
+      project:
+        typeof parsed.project === 'string' && parsed.project.trim().length > 0
+          ? parsed.project.trim()
+          : undefined,
+      name:
+        typeof parsed.name === 'string' && parsed.name.trim().length > 0
+          ? parsed.name.trim()
+          : undefined
+    }
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * Resolves the HTML `<title>` from explicit option, `part.project.json`, `project.config.document`,
+ * or first page metadata — never from a temporary directory basename.
+ */
+function resolveDocumentTitle(
+  projectDir: string,
+  project: IProject,
+  explicitTitle: string | undefined
+): string {
+  if (explicitTitle !== undefined && explicitTitle.trim().length > 0) return explicitTitle.trim()
+  const manifest = readProjectManifestMeta(projectDir)
+  if (manifest.title !== undefined) return manifest.title
+  const configTitle = literalDocText(project.config?.document?.title)
+  if (configTitle !== undefined) return configTitle
+  const homePage = project.pages.find((p) => p.route === '/') ?? project.pages[0]
+  const pageTitle = literalDocText(homePage?.document?.title)
+  if (pageTitle !== undefined) return pageTitle
+  if (manifest.project !== undefined) return manifest.project
+  if (manifest.name !== undefined) return manifest.name
+  return 'App'
+}
+
+/**
+ * Resolves `<html lang="...">` from `project.config.document.html.lang` or the project's primary
+ * `messages/*.ts` `defaultLocale` (`zh` -> `zh-CN`, `en` -> `en`, or exact BCP-47 tag).
+ */
+function resolveDocumentLang(project: IProject): string {
+  const explicitLang = literalDocText(project.config?.document?.html?.lang)
+  if (explicitLang !== undefined) return explicitLang
+  for (const unit of project.units.values()) {
+    if (unit.origin !== 'project' || unit.kind !== 'messages' || unit.config.kind !== 'messages') {
+      continue
+    }
+    const raw = unit.config.defaultLocale.trim()
+    if (raw.length === 0) continue
+    if (raw.toLowerCase() === 'zh') return 'zh-CN'
+    if (raw.toLowerCase() === 'en') return 'en'
+    return raw
+  }
+  return 'en'
+}
+
 /**
  * Builds a Tianshu project into a standalone, runnable production static React app (`index.html` +
  * hashed `assets/*.js` and `assets/*.css`) with zero `defineXXX` metadata or dev markers.
@@ -453,11 +534,12 @@ export async function buildProdStaticApp(options: IProdBuildOptions): Promise<IP
     })
     writeFileSync(join(buildRoot, 'app.css'), compiledCss, 'utf8')
 
-    /** Resolved HTML document `<title>`. */
-    const docTitle = escapeHtmlTitle(options.title ?? basename(projectDir))
+    /** Resolved HTML document `<title>` and `<html lang>` from project metadata. */
+    const docTitle = escapeHtmlTitle(resolveDocumentTitle(projectDir, project, options.title))
+    const docLang = escapeHtmlTitle(resolveDocumentLang(project))
     writeFileSync(
       join(buildRoot, 'index.html'),
-      `<!doctype html>\n<html lang="zh-CN">\n<head>\n  <meta charset="utf-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>${docTitle}</title>\n</head>\n<body>\n  <div id="root"></div>\n  <script type="module" src="/main.tsx"></script>\n</body>\n</html>\n`,
+      `<!doctype html>\n<html lang="${docLang}">\n<head>\n  <meta charset="utf-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>${docTitle}</title>\n</head>\n<body>\n  <div id="root"></div>\n  <script type="module" src="/main.tsx"></script>\n</body>\n</html>\n`,
       'utf8'
     )
     writeFileSync(

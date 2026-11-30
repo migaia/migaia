@@ -10,7 +10,12 @@
 import { CatalogFailure, Code } from './failure.ts'
 import { emptyDraft } from './drafts.ts'
 import { prefixOf, readProject, writeProject, type IProjectRef } from './project-core.ts'
-import { ProjectTreeStore, TreeKey, type IProjectTreeHead } from './project-tree/index.ts'
+import {
+  ProjectTreeStore,
+  sha256Bytes,
+  TreeKey,
+  type IProjectTreeHead
+} from './project-tree/index.ts'
 import type { IAssetRecord, IProjectCatalogState, IProjectRecord } from './records.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
 import { StoreKey } from './text.ts'
@@ -37,6 +42,35 @@ export type ICopyProjectResult = {
   readonly rev: number
   readonly copiedFiles: number
   readonly copiedAssets: number
+}
+
+/**
+ * Rewrites `part.project.json` in a copied project tree so its scope fields and `title` reflect the
+ * copied destination project instead of the upstream source.
+ */
+function rewriteCopiedProjectJson(
+  blob: Uint8Array,
+  dstRef: IProjectRef,
+  title: string
+): Uint8Array {
+  try {
+    /** Decoded source `part.project.json` object. */
+    const parsed = JSON.parse(new TextDecoder().decode(blob)) as Record<string, unknown>
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return blob
+    /** Rewritten metadata object for the destination project. */
+    const updated: Record<string, unknown> = {
+      ...parsed,
+      org: dstRef.tenant,
+      workspace: dstRef.workspace,
+      project: dstRef.project,
+      title
+    }
+    if (typeof parsed.name === 'string') updated.name = dstRef.project
+    if (typeof parsed.id === 'string') updated.id = dstRef.project
+    return new TextEncoder().encode(`${JSON.stringify(updated, null, 2)}\n`)
+  } catch {
+    return blob
+  }
 }
 
 /** Copies all active asset records & bytes from `srcPrefix` into `dstPrefix` (excludes deleted). */
@@ -122,9 +156,18 @@ export async function copyProject(
         /** Source blob bytes. */
         const blob = await treeStore.readBlob(tx, srcPrefix, file.hash)
         if (blob !== null) {
-          await tx.putBytes(TreeKey.blob(dstPrefix, file.hash), blob)
+          /** Destination blob bytes (with `part.project.json` title/scope updated for the copy). */
+          const nextBlob =
+            path === 'part.project.json'
+              ? rewriteCopiedProjectJson(blob, dstRef, input.target.title)
+              : blob
+          /** Destination content hash. */
+          const nextHash = nextBlob === blob ? file.hash : sha256Bytes(nextBlob)
+          await tx.putBytes(TreeKey.blob(dstPrefix, nextHash), nextBlob)
+          dstFiles[path] = { path: file.path, hash: nextHash, size: nextBlob.byteLength }
+        } else {
+          dstFiles[path] = { ...file }
         }
-        dstFiles[path] = { ...file }
         copiedFiles += 1
       }
 

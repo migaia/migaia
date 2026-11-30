@@ -930,6 +930,15 @@ export class ProjectBytes {
     if (bytes === null) throw new CatalogFailure(Code.artifactNotFound)
 
     const rawRel = (context.params['*'] ?? '').replace(/^\/+/, '')
+    if (rawRel === '') {
+      const reqUrl = new URL(context.request.url)
+      if (!reqUrl.pathname.endsWith('/')) {
+        return new Response(null, {
+          status: 302,
+          headers: { location: `${reqUrl.pathname}/${reqUrl.search}` }
+        })
+      }
+    }
     const requestedPath = rawRel === '' ? 'index.html' : rawRel
     try {
       const parsed = JSON.parse(new TextDecoder().decode(bytes)) as {
@@ -954,11 +963,7 @@ export class ProjectBytes {
         }
         const fileBytes = new Uint8Array(Buffer.from(hit.bytesBase64, 'base64'))
         if (hit.path === 'index.html') {
-          const baseHref = `${this.#envSiteUrl(ref, env)}/`
-          const html = new TextDecoder()
-            .decode(fileBytes)
-            .replace(/<head>/i, `<head><base href="${baseHref}">`)
-          return new Response(html, {
+          return new Response(fileBytes, {
             headers: {
               'content-type': 'text/html; charset=utf-8',
               etag: `"${pointer.artifactHash}-index"`

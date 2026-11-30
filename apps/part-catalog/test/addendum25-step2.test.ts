@@ -168,6 +168,31 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
       })
     })
     expect(copyRes.status).toBe(200)
+    const copiedTreeStore = new ProjectTreeStore()
+    const copiedPrefix = prefixOf({
+      tenant: userB.homeTenant,
+      workspace: 'my-space',
+      project: 'orders-copy'
+    })
+    const copiedHead = await copiedTreeStore.readHead(store.kv, copiedPrefix)
+    const copiedMetaEntry = copiedHead.files['part.project.json']
+    expect(copiedMetaEntry).toBeDefined()
+    const copiedMetaBytes = await copiedTreeStore.readBlob(
+      store.kv,
+      copiedPrefix,
+      copiedMetaEntry!.hash
+    )
+    expect(copiedMetaBytes).not.toBeNull()
+    const copiedMeta = JSON.parse(new TextDecoder().decode(copiedMetaBytes!)) as {
+      title: string
+      project: string
+      workspace: string
+      org: string
+    }
+    expect(copiedMeta.title).toBe('Orders Copy')
+    expect(copiedMeta.project).toBe('orders-copy')
+    expect(copiedMeta.workspace).toBe('my-space')
+    expect(copiedMeta.org).toBe(userB.homeTenant)
 
     // 3. Create one project per preset (`admin`, `landing`, `blank`) and verify 0 strict errors + clean package.json
     for (const preset of ['admin', 'landing', 'blank'] as const) {
@@ -490,14 +515,21 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
       `/t/${userB.homeTenant}/w/my-space/p/preset-admin/envs/staging`
     )
 
-    const stagedHtmlRes = await fetch(`${catalogUrl}${enqueueJson.output.stagedUrl}`, {
+    const redirectRes = await fetch(`${catalogUrl}${enqueueJson.output.stagedUrl}`, {
+      headers: { origin: consoleOrigin, authorization: `Session ${userB.session}` },
+      redirect: 'manual'
+    })
+    expect(redirectRes.status).toBe(302)
+    expect(redirectRes.headers.get('location')).toBe(`${enqueueJson.output.stagedUrl}/`)
+
+    const stagedHtmlRes = await fetch(`${catalogUrl}${enqueueJson.output.stagedUrl}/`, {
       headers: { origin: consoleOrigin, authorization: `Session ${userB.session}` }
     })
     expect(stagedHtmlRes.status).toBe(200)
     expect(stagedHtmlRes.headers.get('content-type')).toContain('text/html')
     const stagedHtml = await stagedHtmlRes.text()
-    expect(stagedHtml).toContain('<base href=')
-    const scriptMatch = /src="(?:\.\/)?(assets\/[^"]+\.js)"/.exec(stagedHtml)
+    expect(stagedHtml).not.toContain('<base href=')
+    const scriptMatch = /src="\.\/(assets\/[^"]+\.js)"/.exec(stagedHtml)
     expect(scriptMatch?.[1]).toBeDefined()
     const assetRes = await fetch(
       `${catalogUrl}${enqueueJson.output.stagedUrl}/${scriptMatch![1]}`,

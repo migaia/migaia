@@ -35,7 +35,7 @@ export async function runPromoteEnv(ctx: ICtx): Promise<void> {
   const toEnv = String(f.promoteToEnv || 'prod')
   const res = (await ctx.resources.catalog.mutate({
     path: `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/env/${encodeURIComponent(toEnv)}/promote`,
-    payload: { from: String(f.promoteFromEnv || 'dev') }
+    payload: { from: String(f.promoteFromEnv || 'staging') }
   })) as ICatalogErrorEnvelope | undefined
   const err = localizeCatalogError(res, locale)
   if (err !== undefined) {

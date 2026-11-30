@@ -33,7 +33,7 @@ export const initialConsoleForms = {
   newLibraryId: '',
   newLibraryScope: 'tenant',
   materialView: 'browser',
-  promoteFromEnv: 'dev',
+  promoteFromEnv: 'staging',
   promoteToEnv: 'prod',
   rollbackEnv: 'prod',
   tokenName: ''

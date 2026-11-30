@@ -1590,12 +1590,7 @@ const Node_tenant_eyebrow = memo(function Node_tenant_eyebrow() {
 /** Node "tenant-title" · part shadcn:text · pages/tenants.json */
 const Node_tenant_title = memo(function Node_tenant_title() {
   const text = (useDerive_shell_view() as any)?.['tenantName']
-  return (
-    <Part_shadcn_text
-      text={text}
-      className={'!text-3xl font-semibold tracking-tight text-[var(--text)] leading-tight'}
-    />
-  )
+  return <Part_shadcn_text variant={'title'} size={'3xl'} text={text} className={'leading-tight'} />
 })
 
 /** Node "tenant-subtitle" · part shadcn:text · pages/tenants.json */

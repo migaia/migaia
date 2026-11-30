@@ -259,13 +259,10 @@ export class CatalogRelay {
       )
     /** Session of the request. */
     const session = sessionOf(request)
-    /** Upstream path without trailing slash so catalog routes match cleanly. */
-    const upstreamPath =
-      rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath
-    /** Catalog answer. */
+    /** Catalog answer (preserves trailing slash for `/envs/:env/` static site routes). */
     let answer: Response
     try {
-      answer = await fetch(`${this.#service}${upstreamPath}${url.search}`, {
+      answer = await fetch(`${this.#service}${rawPath}${url.search}`, {
         method: request.method,
         headers: this.#headers(request, client, session),
         signal,

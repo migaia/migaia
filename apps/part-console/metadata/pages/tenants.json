@@ -54,7 +54,11 @@
                   {
                     "id": "tenant-title",
                     "part": "shadcn:text",
-                    "className": "!text-3xl font-semibold tracking-tight text-[var(--text)] leading-tight",
+                    "props": {
+                      "variant": "title",
+                      "size": "3xl"
+                    },
+                    "className": "leading-tight",
                     "bind": {
                       "text": {
                         "derive": "shell-view",

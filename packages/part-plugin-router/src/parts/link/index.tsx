@@ -19,6 +19,11 @@ export default definePart({
   library: 'router',
   component: 'RouterLink',
   container: true,
+  editor: {
+    title: { zh: '链接', en: 'Link' },
+    description: { zh: '路由导航链接', en: 'Route navigation link' },
+    category: { zh: '导航', en: 'Navigation' }
+  },
   props: {
     to: 'string',
     params: 'object',

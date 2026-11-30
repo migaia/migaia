@@ -156,4 +156,51 @@ describe('canonical production build & Tailwind CSS pipeline', () => {
     )
     expect(jsFiles.length).toBeGreaterThan(0)
   }, 30000)
+
+  it('derives <title> and <html lang> dynamically from project metadata instead of temp dir basename or hardcoded zh-CN', async () => {
+    const projectDir = createTempAppProject()
+    mkdirSync(join(projectDir, 'messages'), { recursive: true })
+    writeFileSync(
+      join(projectDir, 'part.project.json'),
+      JSON.stringify({
+        org: 'acme',
+        workspace: 'demo',
+        project: 'orders-admin',
+        title: 'Orders Console'
+      }),
+      'utf8'
+    )
+    writeFileSync(
+      join(projectDir, 'messages', 'common.ts'),
+      `import { defineMessages } from '@migaia/part-host'
+export const catalogs = { en: { hello: 'Hello' }, zh: { hello: '你好' } } as const
+export default defineMessages({ catalogs: 'catalogs', defaultLocale: 'en' })
+`,
+      'utf8'
+    )
+    const outDirEn = mkdtempSync(join(tmpdir(), 'tianshu-prod-meta-en-'))
+    temps.push(outDirEn)
+
+    const resEn = await buildProdStaticApp({ projectDir, outDir: outDirEn })
+    const htmlEn = readFileSync(resEn.indexHtmlPath, 'utf8')
+    expect(htmlEn).toContain('<html lang="en">')
+    expect(htmlEn).toContain('<title>Orders Console</title>')
+    expect(htmlEn).not.toContain('tianshu-prod-build-app-')
+
+    // Switch defaultLocale to 'zh' -> <html lang="zh-CN">
+    writeFileSync(
+      join(projectDir, 'messages', 'common.ts'),
+      `import { defineMessages } from '@migaia/part-host'
+export const catalogs = { en: { hello: 'Hello' }, zh: { hello: '你好' } } as const
+export default defineMessages({ catalogs: 'catalogs', defaultLocale: 'zh' })
+`,
+      'utf8'
+    )
+    const outDirZh = mkdtempSync(join(tmpdir(), 'tianshu-prod-meta-zh-'))
+    temps.push(outDirZh)
+    const resZh = await buildProdStaticApp({ projectDir, outDir: outDirZh })
+    const htmlZh = readFileSync(resZh.indexHtmlPath, 'utf8')
+    expect(htmlZh).toContain('<html lang="zh-CN">')
+    expect(htmlZh).toContain('<title>Orders Console</title>')
+  }, 30000)
 })

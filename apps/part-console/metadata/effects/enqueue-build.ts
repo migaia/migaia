@@ -43,7 +43,7 @@ export async function runEnqueueBuild(ctx: ICtx): Promise<void> {
   }
   if (buildRes?.build?.id) {
     const pubRes = (await ctx.resources.catalog.mutate({
-      path: `${pBase}/env/dev/publish`,
+      path: `${pBase}/env/staging/publish`,
       payload: { buildId: buildRes.build.id }
     })) as ICatalogErrorEnvelope | undefined
     const pubErr = localizeCatalogError(pubRes, locale)

@@ -105,6 +105,7 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
   const [msgZh, setMsgZh] = useState('')
   const [slot, setSlot] = useState('default')
   const [selectedModel, setSelectedModel] = useState(props.modelIds?.[0] ?? '')
+  const effectiveModel = selectedModel || props.modelIds?.[0] || ''
 
   if (!props.nodeId) return null
   const vscodeUrl = buildVscodeFileUrl(props.folderPath, props.unitPath ?? '')
@@ -346,7 +347,7 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
             {isZh ? '模型驱动生成' : 'Model Generators'}
           </span>
           <div className="flex gap-1.5">
-            <Select value={selectedModel} onValueChange={setSelectedModel}>
+            <Select value={effectiveModel} onValueChange={setSelectedModel}>
               <SelectTrigger
                 size="sm"
                 aria-label="Target model"
@@ -368,7 +369,9 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
                 size="sm"
                 variant="outline"
                 className="h-7 px-2 text-xs"
-                onClick={() => selectedModel && props.onGenerateForm?.({ modelId: selectedModel })}
+                onClick={() =>
+                  effectiveModel && props.onGenerateForm?.({ modelId: effectiveModel })
+                }
               >
                 {isZh ? '生成表单' : 'Form'}
               </Button>
@@ -379,7 +382,7 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
                 size="sm"
                 variant="outline"
                 className="h-7 px-2 text-xs"
-                onClick={() => selectedModel && props.onMapColumns?.({ modelId: selectedModel })}
+                onClick={() => effectiveModel && props.onMapColumns?.({ modelId: effectiveModel })}
               >
                 {isZh ? '映射列' : 'Cols'}
               </Button>

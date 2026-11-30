@@ -70,14 +70,14 @@ export function computeGovernanceView(stores: {
         : entry.overriddenFrom !== undefined
           ? `${scopeText} · ${tConsole(locale, 'gov.overridesLabel')} ${govScopeLabel(locale, entry.overriddenFrom)}`
           : scopeText
-      const rawVer =
-        entry.upgradeAvailable !== undefined
-          ? `${tConsole(locale, 'gov.lockedLabel')} ${entry.lockedVersion} → ${entry.upgradeAvailable}`
-          : entry.version
-      const lockInfo =
-        locale === 'zh'
-          ? rawVer.replace(/\s*\(prod\)/gi, '（生产）').replace(/\s*\(staging\)/gi, '（预发）').replace(/\s*\(dev\)/gi, '（开发）')
-          : rawVer
+      const rawVer = entry.upgradeAvailable !== undefined ? `${tConsole(locale, 'gov.lockedLabel')} ${entry.lockedVersion} → ${entry.upgradeAvailable}` : entry.version
+      let lockInfo = rawVer
+      if (locale === 'zh') {
+        for (const [tok, key] of [['(prod)', 'builds.envProd'], ['(staging)', 'builds.envStaging'], ['(dev)', 'builds.envDev']] as const) {
+          const idx = lockInfo.toLowerCase().indexOf(tok)
+          if (idx !== -1) lockInfo = `${lockInfo.slice(0, idx).trimEnd()}（${tConsole(locale, key)}）${lockInfo.slice(idx + tok.length)}`
+        }
+      }
       const kindLabel = govKindLabel(locale, entry.kind)
       return {
         key: entry.key,

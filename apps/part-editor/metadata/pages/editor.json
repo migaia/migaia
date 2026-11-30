@@ -1238,6 +1238,107 @@
                 ]
               },
               {
+                "id": "expressive-inspector-panel",
+                "part": "studio:expressive-inspector",
+                "when": {
+                  "derive": "selection",
+                  "select": "hasSelection"
+                },
+                "bind": {
+                  "nodeId": {
+                    "store": "draft",
+                    "select": "selected"
+                  },
+                  "deviceWidth": {
+                    "store": "ui",
+                    "select": "deviceWidth"
+                  },
+                  "locale": {
+                    "store": "ui",
+                    "select": "locale"
+                  },
+                  "modelIds": {
+                    "derive": "toolbar-view",
+                    "select": "modelIds"
+                  }
+                },
+                "on": {
+                  "responsiveChange": {
+                    "steps": [
+                      {
+                        "effect": "apply-expressive",
+                        "args": {
+                          "op": "responsive",
+                          "payload": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "stateChange": {
+                    "steps": [
+                      {
+                        "effect": "apply-expressive",
+                        "args": {
+                          "op": "state",
+                          "payload": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "generateForm": {
+                    "steps": [
+                      {
+                        "effect": "apply-expressive",
+                        "args": {
+                          "op": "generateForm",
+                          "payload": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "mapColumns": {
+                    "steps": [
+                      {
+                        "effect": "apply-expressive",
+                        "args": {
+                          "op": "mapColumns",
+                          "payload": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "page-settings-panel",
+                "part": "studio:page-settings-panel",
+                "bind": {
+                  "route": {
+                    "derive": "toolbar-view",
+                    "select": "pageRoute"
+                  },
+                  "title": {
+                    "derive": "toolbar-view",
+                    "select": "pageTitle"
+                  },
+                  "locale": {
+                    "store": "ui",
+                    "select": "locale"
+                  }
+                },
+                "on": {
+                  "save": "save-page-settings"
+                }
+              },
+              {
                 "id": "events-section",
                 "part": "shadcn:section",
                 "props": {

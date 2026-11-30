@@ -107,6 +107,11 @@ export function computeToolbarView(stores: {
     .filter((line) => line.length > 0)
     .map((message) => ({ message }))
 
+  const pageRoute = (draft.page as { readonly route?: string } | undefined)?.route ?? '/'
+  const modelIds = (project.state?.units ?? [])
+    .filter((u) => u.kind === 'model')
+    .map((u) => u.id)
+
   return {
     projectId,
     projectTitle,
@@ -114,6 +119,8 @@ export function computeToolbarView(stores: {
     projectOptions,
     pageId: draft.page?.id ?? '',
     pageTitle,
+    pageRoute,
+    modelIds,
     pageOptions,
     undoDisabled: readOnly || draft.past.length === 0,
     redoDisabled: readOnly || draft.future.length === 0,
