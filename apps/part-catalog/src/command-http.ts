@@ -117,6 +117,8 @@ export const ByteRouteId = {
   governanceSyncCmd: 'governanceSyncCmd',
   /** Computes org-level governance KPIs and 19-kind material inheritance matrix. */
   governanceOrgSummaryCmd: 'governanceOrgSummaryCmd',
+  /** Inspects a metadata unit TypeScript source on the server via `oxc`. */
+  governanceInspectSourceCmd: 'governanceInspectSourceCmd',
   /** Applies real preset scaffold options (`package.json`, `themes/*`) to a project tree. */
   projectApplyScaffoldCmd: 'projectApplyScaffoldCmd',
   /** Mints a short-lived one-time CLI link authorization code for a project. */
@@ -462,6 +464,15 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     id: 'governanceOrgSummaryCmd',
     method: 'POST',
     pattern: ['t', ':tenant', 'cmd', 'governance.orgSummary'],
+    accepts: TENANT_READERS,
+    access: { kind: 'tenant', role: 'member' },
+    readOnly: true,
+    commandAlias: true
+  },
+  {
+    id: 'governanceInspectSourceCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'cmd', 'governance.inspectSource'],
     accepts: TENANT_READERS,
     access: { kind: 'tenant', role: 'member' },
     readOnly: true,

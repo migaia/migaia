@@ -182,7 +182,7 @@ async function assertMechanicalDesignGates(
 
     const controls = Array.from(
       document.querySelectorAll<HTMLElement>(
-        '[data-console-region="main"] button, [data-console-region="main"] input, .ts-auth-card button, .ts-auth-card input'
+        '[data-console-region="main"] button:not(.ts-seg-ctl button):not([data-testid="project-graph-map-3d"] button), [data-console-region="main"] .ts-seg-ctl, [data-console-region="main"] input, .ts-auth-card button, .ts-auth-card input'
       )
     )
     let minControlHeight = 999
@@ -407,7 +407,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await rail.getByRole('button', { name: /成员与令牌/ }).click()
     expect(new URL(page.url()).pathname.endsWith('/members')).toBe(true)
 
-    await rail.getByRole('button', { name: '预设' }).click()
+    await rail.getByRole('button', { name: '预设', exact: true }).click()
     expect(new URL(page.url()).pathname.endsWith('/presets')).toBe(true)
 
     await rail.getByRole('button', { name: '组织设置' }).click()

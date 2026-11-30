@@ -208,7 +208,9 @@ export const HostErrorCode = {
    * A user-facing message catalog value or page prop contains implementation jargon, raw paths, or
    * untranslated English in zh copy.
    */
-  UI_JARGON: 'UI_JARGON'
+  UI_JARGON: 'UI_JARGON',
+  /** A project theme rule uses a descendant selector (whitespace) or `!important` override. */
+  THEME_RAW_CSS: 'THEME_RAW_CSS'
 } as const
 
 /** Union of all host toolchain error code strings. */

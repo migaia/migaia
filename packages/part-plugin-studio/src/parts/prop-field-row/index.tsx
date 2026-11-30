@@ -46,6 +46,13 @@ export default definePart({
  * Fine-grained inspector row for editing one part prop or binding it to
  * store/derive/context/resource.
  */
+/** Human-readable display label for technical prop identifiers. */
+function humanPropLabel(name: string): string {
+  if (name === 'className') return 'Style class'
+  if (name === 'contentClassName') return 'Content class'
+  return name
+}
+
 export function StudioPropFieldRow(props: IPropFieldRowProps) {
   const item = props.item
   if (!item) return null
@@ -59,7 +66,7 @@ export function StudioPropFieldRow(props: IPropFieldRowProps) {
     >
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={inputId} className="font-mono text-xs font-medium text-foreground">
-          {item.name}
+          {humanPropLabel(item.name)}
         </label>
         {item.isItem ? (
           <Badge variant="secondary" className="font-mono text-[10px]">
@@ -75,7 +82,7 @@ export function StudioPropFieldRow(props: IPropFieldRowProps) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={LITERAL} className="text-xs">
-                literal
+                Fixed value
               </SelectItem>
               {item.bindOptions.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value} className="font-mono text-xs">

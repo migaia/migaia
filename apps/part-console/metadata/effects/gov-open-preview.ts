@@ -1,5 +1,5 @@
-/** Opens the Governance asset preview drawer showing source code and extracted metadata JSON. */
-import { buildDefineTemplate, defineEffect, extractDefineMetadata } from '@migaia/part-host'
+/** Opens the Governance asset preview drawer showing source code and structured metadata. */
+import { buildDefineTemplate, defineEffect } from '@migaia/part-host'
 import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
 
 type IGovItem = {
@@ -27,18 +27,11 @@ export async function runGovOpenPreview(ctx: ICtx): Promise<void> {
   const [rawKind, rawId] = key.split(':')
   const sourceCode =
     found?.source ?? found?.spec ?? buildDefineTemplate(rawKind ?? 'theme', rawId ?? 'custom')
-  const extracted = extractDefineMetadata(sourceCode)
-  const metaJson = extracted.valid
-    ? JSON.stringify(
-        {
-          defineCall: extracted.defineCall,
-          exports: extracted.exports,
-          metadata: extracted.metadata
-        },
-        null,
-        2
-      )
-    : extracted.error
+  const metaJson = JSON.stringify(
+    { id: rawId ?? key, kind: rawKind ?? 'unit', scope: ctx.stores.ui.get().assetScope ?? 'org' },
+    null,
+    2
+  )
   writeField(ctx.stores.ui, 'govActiveAssetKey', key)
   writeField(ctx.stores.ui, 'govActiveAssetName', ctx.detail?.name ?? rawId ?? key)
   writeField(

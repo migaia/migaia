@@ -15,6 +15,7 @@ import { fillRouteParams, scrollManager, serializeNavigationTarget } from '../..
 import type { IRouterLinkProps } from '../../types.ts'
 
 export default definePart({
+  examples: [{ testId: 'link-example' }],
   library: 'router',
   component: 'RouterLink',
   container: true,

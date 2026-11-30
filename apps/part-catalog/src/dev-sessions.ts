@@ -18,36 +18,6 @@ export type IDevSessionRecord = {
   readonly pid: number
   readonly lastHeartbeatMs: number
   readonly expiresAtMs: number
-  readonly reachable?: boolean
-}
-
-/** Actively probes `<origin>/__part/graph` on loopback with a short timeout to verify liveness. */
-export async function probeDevOrigin(
-  origin: string,
-  timeoutMs = 800,
-  fetchImpl: typeof fetch = fetch
-): Promise<boolean> {
-  let parsed: URL
-  try {
-    parsed = new URL(origin)
-  } catch {
-    return false
-  }
-  const isLoopback =
-    (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
-    (parsed.hostname === '127.0.0.1' ||
-      parsed.hostname === 'localhost' ||
-      parsed.hostname === '[::1]')
-  if (!isLoopback) return false
-  try {
-    const res = await fetchImpl(`${parsed.origin}/__part/graph`, {
-      method: 'GET',
-      signal: AbortSignal.timeout(timeoutMs)
-    })
-    return res.ok
-  } catch {
-    return false
-  }
 }
 
 /** Input payload for registering or refreshing a dev session. */
@@ -129,16 +99,11 @@ export class DevSessionService {
     return true
   }
 
-  /** Lists all non-expired dev sessions for a project in O(n), probing loopback liveness. */
+  /** Lists all non-expired dev sessions for a project in O(n) based on heartbeat freshness. */
   async list(
     kv: ICatalogKv,
     projectPrefix: string,
-    nowMs: number,
-    options?: {
-      readonly probe?: boolean
-      readonly timeoutMs?: number
-      readonly fetchImpl?: typeof fetch
-    }
+    nowMs: number
   ): Promise<readonly IDevSessionRecord[]> {
     /** Raw session entries under this project. */
     const entries = await kv.scan<IDevSessionRecord>(devSessionPrefix(projectPrefix))
@@ -147,16 +112,6 @@ export class DevSessionService {
     for (const entry of entries) {
       if (entry.value.expiresAtMs > nowMs) active.push(entry.value)
     }
-    if (options?.probe === false || active.length === 0) return active
-    return Promise.all(
-      active.map(async (session) => ({
-        ...session,
-        reachable: await probeDevOrigin(
-          session.origin,
-          options?.timeoutMs ?? 800,
-          options?.fetchImpl ?? fetch
-        )
-      }))
-    )
+    return active
   }
 }

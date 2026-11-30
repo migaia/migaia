@@ -13,6 +13,7 @@ export type IGraphicsTransitionProps = {
   IRootProps
 
 export default definePart({
+  examples: [{ testId: 'transition-example' }],
   library: 'graphics',
   component: 'GraphicsTransition',
   props: {

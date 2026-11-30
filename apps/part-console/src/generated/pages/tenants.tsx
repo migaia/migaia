@@ -1803,34 +1803,6 @@ const Node_org_matrix_section = memo(function Node_org_matrix_section() {
   )
 })
 
-/** Node "org-ws-health-heading" · part shadcn:text · pages/tenants.json */
-const Node_org_ws_health_heading = memo(function Node_org_ws_health_heading() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_text text={t('console:org.wsHealthTitle')} className={'console-section-title'} />
-  )
-})
-
-/** Node "org-ws-health-table" · part shadcn:tianshu-data-table · pages/tenants.json */
-const Node_org_ws_health_table = memo(function Node_org_ws_health_table() {
-  const columns = (useDerive_home_view() as any)?.['wsHealthColumns']
-  const rows = (useDerive_home_view() as any)?.['wsHealthRows']
-  return <Part_shadcn_tianshu_data_table columns={columns} rows={rows} />
-})
-
-const ATTRS_org_ws_health_section = { 'data-testid': 'org-workspace-health' } as const
-/** Node "org-ws-health-section" · part shadcn:stack · pages/tenants.json */
-const Node_org_ws_health_section = memo(function Node_org_ws_health_section() {
-  const cond_0 = (useDerive_home_view() as any)?.['hasWorkspaces']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack gap={'2'} attrs={ATTRS_org_ws_health_section} className={'console-section'}>
-      <Node_org_ws_health_heading />
-      <Node_org_ws_health_table />
-    </Part_shadcn_stack>
-  )
-})
-
 /** Node "tenant-primary-col" · part shadcn:stack · pages/tenants.json */
 const Node_tenant_primary_col = memo(function Node_tenant_primary_col() {
   return (
@@ -1839,7 +1811,6 @@ const Node_tenant_primary_col = memo(function Node_tenant_primary_col() {
       <Node_tenant_hero_divider />
       <Node_tenant_workspaces_panel />
       <Node_org_matrix_section />
-      <Node_org_ws_health_section />
     </Part_shadcn_stack>
   )
 })

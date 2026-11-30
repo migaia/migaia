@@ -13,6 +13,7 @@ export type IGraphicsPulseProps = {
   IRootProps
 
 export default definePart({
+  examples: [{ testId: 'pulse-example' }],
   library: 'graphics',
   component: 'GraphicsPulse',
   props: {

@@ -61,6 +61,9 @@ export const PartCliText = {
   /** `extract --usage` found no component report in its `--parts` directory. */
   partsReportMissing: (path: string): string =>
     `${path} not found; run partom extract on the components first and pass its --out as --parts`,
+  /** Local Vite dev server failed to start or answer `/__part/health`. */
+  devServerStartFailed: (origin: string, detail: string): string =>
+    `local dev server at ${origin} failed to start: ${detail}`,
   /** Unknown command. */
   usageInvalid: 'invalid arguments'
 } as const

@@ -2,6 +2,7 @@
 import { defineDerive } from '@migaia/part-host'
 import type { ITianshuSegmentOption, ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
 import { MESSAGE_MATRIX_ROWS, projectMapRows, TOKEN_SWATCH_ROWS } from '../helpers/data-rows.ts'
+import { govKindLabel } from '../helpers/gov-labels.ts'
 import { tConsole } from '../messages/console.ts'
 
 type IRowCol = ITianshuTableColumn<Record<string, unknown>>
@@ -54,41 +55,46 @@ export function computeDataMaterialsView(stores: {
   const mcItems = Array.isArray(rawMc?.items) ? rawMc.items : []
   const baseMaterials = mcItems.length > 0 ? mcItems : asRecords(c.materials)
   const materialRows = baseMaterials
-    .map((m, i) => ({
-      id: typeof m.address === 'string' ? m.address : typeof m.id === 'string' ? m.id : `mat-${i}`,
-      name:
-        typeof m.label === 'string'
-          ? m.label
-          : typeof m.name === 'string'
-            ? m.name
-            : String(m.id ?? ''),
-      kind: typeof m.kind === 'string' ? m.kind : 'part',
-      scope: typeof m.scope === 'string' ? m.scope : 'project',
-      version: typeof m.version === 'string' ? m.version : '0.1.0'
-    }))
+    .map((m, i) => {
+      const rawKind = typeof m.kind === 'string' ? m.kind : 'part'
+      const rawScope = typeof m.scope === 'string' ? m.scope : 'project'
+      const scopeKey =
+        rawScope === 'platform'
+          ? 'materials.scopePlatform'
+          : rawScope === 'tenant' || rawScope === 'org'
+            ? 'materials.scopeTenant'
+            : rawScope === 'workspace'
+              ? 'materials.scopeWorkspace'
+              : 'materials.scopeProject'
+      return {
+        id: typeof m.address === 'string' ? m.address : typeof m.id === 'string' ? m.id : `mat-${i}`,
+        name: typeof m.label === 'string' ? m.label : typeof m.name === 'string' ? m.name : String(m.id ?? ''),
+        kind: rawKind,
+        kindLabel: govKindLabel(locale, rawKind),
+        description: typeof m.description === 'string' && m.description.trim() !== '' ? m.description.trim() : '—',
+        scope: rawScope,
+        scopeLabel: tConsole(locale, scopeKey),
+        version: typeof m.version === 'string' ? m.version : '0.1.0'
+      }
+    })
     .filter(
       (r) =>
-        (scopeFilter === 'all' || r.scope === scopeFilter) &&
-        (query === '' ||
-          r.name.toLowerCase().includes(query) ||
-          r.kind.toLowerCase().includes(query))
+        (scopeFilter === 'all' || r.scope === scopeFilter || (scopeFilter === 'tenant' && r.scope === 'org')) &&
+        (query === '' || r.name.toLowerCase().includes(query) || r.kind.toLowerCase().includes(query) || r.kindLabel.toLowerCase().includes(query))
     )
-
   const materialColumns: readonly IRowCol[] = [
     { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
-    { id: 'scope', header: tConsole(locale, 'materials.colScope'), field: 'scope', tag: true },
-    {
-      id: 'version',
-      header: tConsole(locale, 'materials.colVersion'),
-      field: 'version',
-      align: 'right'
-    }
+    { id: 'kind', header: tConsole(locale, 'materials.colKind'), field: 'kindLabel', tag: true },
+    { id: 'scope', header: tConsole(locale, 'materials.colScope'), field: 'scopeLabel', tag: true },
+    { id: 'description', header: tConsole(locale, 'materials.colDescription'), field: 'description' },
+    { id: 'version', header: tConsole(locale, 'materials.colVersion'), field: 'version', align: 'right' }
   ]
   const scopeOptions: readonly ITianshuSegmentOption[] = [
     { id: 'all', label: tConsole(locale, 'common.all') },
-    { id: 'project', label: tConsole(locale, 'materials.scopeProject') },
+    { id: 'platform', label: tConsole(locale, 'materials.scopePlatform') },
+    { id: 'tenant', label: tConsole(locale, 'materials.scopeTenant') },
     { id: 'workspace', label: tConsole(locale, 'materials.scopeWorkspace') },
-    { id: 'tenant', label: tConsole(locale, 'materials.scopeTenant') }
+    { id: 'project', label: tConsole(locale, 'materials.scopeProject') }
   ]
 
   const projInt = (

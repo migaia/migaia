@@ -1,10 +1,12 @@
 /**
  * Programmatic Vite dev server for `partom dev` (`@migaia/partom-cli`).
  *
- * Launches a real Vite server with `@migaia/part-host/vite` `partCodegen` (including Tailwind v4,
- * `/__part/state`, `/__part/edit`, `/__part/page`, `/__part/projects`), serves live `GET
+ * Launches a real Vite server with `@migaia/part-host/vite` `partCodegen` (Tailwind v4 +
+ * `/__part/state`, `/__part/edit`, `/__part/page`, `/__part/projects`), resolves React and
+ * workspace packages from the project or CLI installation (never from an empty temp directory),
+ * serves constant-time `GET /__part/health` with explicit CORS allowlist and live `GET
  * /__part/graph`, synthesizes a virtual `index.html` when the project directory has none, waits
- * until `GET /__part/graph` answers HTTP 200, and returns the bound origin and stop handle.
+ * until `GET /__part/health` answers HTTP 200, and returns the bound origin and stop handle.
  */
 import {
   existsSync,
@@ -17,13 +19,33 @@ import {
   writeFileSync
 } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { createRequire } from 'node:module'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
-import { basename, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { buildGraph, scanProject } from '@migaia/part-host'
-import { partCodegen, sendJson, type IDevMiddlewareHook } from '@migaia/part-host/vite'
+import { partCodegen, sendJson } from '@migaia/part-host/vite'
 import { reactTarget } from '@migaia/part-plugin-react'
 import { createServer, type PluginOption, type ViteDevServer } from 'vite'
+import { PartCliErrorCode } from '../error-code.ts'
+import { createPartCliError, PartCliText } from '../errors.ts'
+
+/** Package directory of `@migaia/partom-cli` used to resolve React & platform plugins. */
+const CLI_PACKAGE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+/** Monorepo root directory (for `server.fs.allow` when running inside the workspace). */
+const REPO_ROOT_DIR = resolve(CLI_PACKAGE_DIR, '..', '..')
+/** Default console and editor origins permitted to call `/__part/health` from the browser. */
+const DEFAULT_CORS_ORIGINS: readonly string[] = [
+  'http://127.0.0.1:5176',
+  'http://localhost:5176',
+  'http://127.0.0.1:5174',
+  'http://localhost:5174',
+  'http://127.0.0.1:5186',
+  'http://localhost:5186',
+  'http://127.0.0.1:5184',
+  'http://localhost:5184'
+]
 
 /** Options for `startLocalProjectDevServer`. */
 export type ILocalDevServerOptions = {
@@ -33,6 +55,7 @@ export type ILocalDevServerOptions = {
   readonly outDir?: string
   readonly org?: string
   readonly projectId?: string
+  readonly allowedOrigins?: readonly string[]
 }
 
 /** Running programmatic Vite dev server handle. */
@@ -44,7 +67,7 @@ export type IRunningLocalDevServer = {
   readonly close: () => Promise<void>
 }
 
-/** Reads `{ org, project }` from `part.project.json` when present, falling back to folder name. */
+/** Reads `{ org, project }` from `part.project.json` when present, reporting any parse errors. */
 function resolveProjectSlug(
   projectDir: string,
   explicitOrg?: string,
@@ -72,21 +95,176 @@ function resolveProjectSlug(
       if (explicitProject === undefined && typeof parsed.project === 'string' && parsed.project) {
         project = parsed.project
       }
-    } catch {
-      /* Ignore unreadable manifest and use fallback slug. */
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          ok: false,
+          stage: 'manifest-parse',
+          path: manifestPath,
+          error: error instanceof Error ? error.message : String(error)
+        })
+      )
     }
   }
   return { org, project: project || 'app' }
 }
 
-/** Polls `<origin>/__part/graph` until it answers HTTP 200 or throws after `timeoutMs`. */
-async function waitForGraphReady(origin: string, timeoutMs = 15_000): Promise<void> {
+/** Reads the last synced revision from `.partom-sync/state.json` in O(1), returning 0 if absent. */
+function readCachedSyncRev(projectDir: string): number {
+  const statePath = join(projectDir, '.partom-sync', 'state.json')
+  if (!existsSync(statePath)) return 0
+  try {
+    const parsed = JSON.parse(readFileSync(statePath, 'utf8')) as { readonly rev?: unknown }
+    return typeof parsed.rev === 'number' ? parsed.rev : 0
+  } catch {
+    return 0
+  }
+}
+
+/**
+ * Vite plugin resolving `@migaia/*` workspace packages, generated `dist/*.ts` paths, and shadcn
+ * `theme.css`.
+ */
+function createCliDependencyResolverPlugin(projectDir: string): PluginOption {
+  const anchorFiles = [
+    join(projectDir, 'package.json'),
+    join(CLI_PACKAGE_DIR, 'package.json'),
+    join(REPO_ROOT_DIR, 'apps', 'part-editor', 'package.json'),
+    join(REPO_ROOT_DIR, 'package.json')
+  ]
+  const anchors = anchorFiles.filter((p) => existsSync(p)).map((p) => createRequire(p))
+  const shadcnThemeCss = join(REPO_ROOT_DIR, 'packages', 'part-plugin-shadcn', 'src', 'theme.css')
+  const hostBrowserJs = join(REPO_ROOT_DIR, 'packages', 'part-host', 'dist', 'define.js')
+  const domPluginJs = join(REPO_ROOT_DIR, 'packages', 'part-plugin-dom', 'dist', 'index.js')
+  const runtimeJs = join(REPO_ROOT_DIR, 'packages', 'part-runtime', 'dist', 'index.js')
+
+  return {
+    name: 'partom-cli-dep-resolver',
+    enforce: 'pre',
+    resolveId(
+      this: { readonly environment?: { readonly name?: string } },
+      source: string,
+      importer?: string,
+      options?: { readonly ssr?: boolean }
+    ) {
+      if (source === '@migaia/part-plugin-shadcn/theme.css' && existsSync(shadcnThemeCss)) {
+        return shadcnThemeCss
+      }
+      if (this.environment?.name === 'ssr' || options?.ssr === true) return null
+      if (source === '@migaia/part-host' && existsSync(hostBrowserJs)) {
+        return hostBrowserJs
+      }
+      if (
+        source.includes('part-host/') &&
+        source.endsWith('/browser/index.ts') &&
+        existsSync(domPluginJs)
+      ) {
+        return domPluginJs
+      }
+      if (
+        source.includes('part-host/') &&
+        source.endsWith('/core/index.ts') &&
+        existsSync(runtimeJs)
+      ) {
+        return runtimeJs
+      }
+      if (importer && source.includes('/dist/') && source.endsWith('.ts')) {
+        const candidate = resolve(dirname(importer), source).replace(/\.ts$/, '.js')
+        if (existsSync(candidate)) return candidate
+      }
+      if (!source.startsWith('@migaia/')) return null
+      for (const req of anchors) {
+        try {
+          const hit = req.resolve(source)
+          if (typeof hit === 'string' && hit.startsWith('/')) return hit
+        } catch {
+          /* Try next anchor. */
+        }
+      }
+      return null
+    }
+  }
+}
+
+/** Named middleware handling constant-time `/__part/health` (with CORS) and live `/__part/graph`. */
+class LocalDevMiddleware {
+  /** Absolute path to the local project directory. */
+  readonly #projectDir: string
+  /** Canonical `<org>/<project>` identifier. */
+  readonly #fullProjectId: string
+  /** Origins allowed to read `/__part/health` via browser CORS. */
+  readonly #allowedOrigins: ReadonlySet<string>
+  /** Monotonic scan sequence counter for live `/__part/graph` cache busting. */
+  #scanSeq = 0
+
+  /** Creates middleware bound to one local project directory. */
+  constructor(projectDir: string, fullProjectId: string, allowedOrigins: readonly string[]) {
+    this.#projectDir = projectDir
+    this.#fullProjectId = fullProjectId
+    this.#allowedOrigins = new Set(allowedOrigins)
+  }
+
+  /** Applies CORS headers when the request's `Origin` is on the console/editor allowlist. */
+  #applyCors(req: IncomingMessage, res: ServerResponse): void {
+    const origin = req.headers.origin
+    if (typeof origin === 'string' && this.#allowedOrigins.has(origin)) {
+      res.setHeader('access-control-allow-origin', origin)
+      res.setHeader('vary', 'Origin')
+      res.setHeader('access-control-allow-methods', 'GET, OPTIONS')
+    }
+  }
+
+  /** Handles `/__part/health` (O(1), no scan) and `/__part/graph` before delegating to `next`. */
+  async handle(req: IncomingMessage, res: ServerResponse, next: () => void): Promise<void> {
+    const pathname = (req.url ?? '/').split('?')[0] ?? '/'
+    if (pathname === '/__part/health') {
+      this.#applyCors(req, res)
+      if (req.method === 'OPTIONS') {
+        res.statusCode = 204
+        res.end()
+        return
+      }
+      if (req.method === 'GET') {
+        sendJson(res, 200, {
+          ok: true,
+          projectId: this.#fullProjectId,
+          rev: readCachedSyncRev(this.#projectDir)
+        })
+        return
+      }
+    }
+    if (req.method === 'GET' && pathname === '/__part/graph') {
+      try {
+        this.#scanSeq += 1
+        const scanned = await scanProject(this.#projectDir)
+        const graph = buildGraph(scanned)
+        sendJson(res, 200, {
+          ok: true,
+          project: this.#fullProjectId,
+          seq: this.#scanSeq,
+          graph,
+          pages: scanned.pages.map((p) => ({ id: p.id, route: p.route }))
+        })
+      } catch (error) {
+        sendJson(res, 500, {
+          ok: false,
+          error: error instanceof Error ? error.message : String(error)
+        })
+      }
+      return
+    }
+    next()
+  }
+}
+
+/** Polls `<origin>/__part/health` until it answers HTTP 200 or throws a coded CLI error. */
+async function waitForHealthReady(origin: string, timeoutMs = 15_000): Promise<void> {
   const deadline = Date.now() + timeoutMs
   let lastStatus = 0
   let lastError = ''
   while (Date.now() < deadline) {
     try {
-      const res = await fetch(`${origin}/__part/graph`, {
+      const res = await fetch(`${origin}/__part/health`, {
         method: 'GET',
         signal: AbortSignal.timeout(1_000)
       })
@@ -97,14 +275,18 @@ async function waitForGraphReady(origin: string, timeoutMs = 15_000): Promise<vo
     }
     await new Promise((r) => setTimeout(r, 80))
   }
-  throw new Error(
-    `Local Vite dev server at ${origin}/__part/graph did not become ready within ${timeoutMs}ms (status=${lastStatus}, error=${lastError})`
+  throw createPartCliError(
+    PartCliErrorCode.devServerStartFailed,
+    PartCliText.devServerStartFailed(
+      origin,
+      `/__part/health did not become ready within ${timeoutMs}ms (status=${lastStatus}, error=${lastError})`
+    )
   )
 }
 
 /**
  * Starts a real Vite dev server for `options.projectDir` with `partCodegen()`, waits until `GET
- * /__part/graph` returns HTTP 200, and returns its bound origin and `close()` handle.
+ * /__part/health` returns HTTP 200, and returns its bound origin and `close()` handle.
  */
 export async function startLocalProjectDevServer(
   options: ILocalDevServerOptions
@@ -123,6 +305,22 @@ export async function startLocalProjectDevServer(
   const outDir = options.outDir ? resolve(options.outDir) : join(bridgeRoot, '.generated')
   mkdirSync(orgDir, { recursive: true })
   symlinkSync(absProjectDir, linkedProjectDir, 'dir')
+
+  /**
+   * Symlink project/editor/CLI `node_modules` into `bridgeRoot` so Vite pre-bundles React & plugins
+   * cleanly.
+   */
+  const editorNodeModules = join(REPO_ROOT_DIR, 'apps', 'part-editor', 'node_modules')
+  const cliNodeModules = join(CLI_PACKAGE_DIR, 'node_modules')
+  const sourceNodeModules = existsSync(join(absProjectDir, 'node_modules'))
+    ? join(absProjectDir, 'node_modules')
+    : existsSync(editorNodeModules)
+      ? editorNodeModules
+      : cliNodeModules
+  const bridgeNodeModules = join(bridgeRoot, 'node_modules')
+  if (existsSync(sourceNodeModules) && !existsSync(bridgeNodeModules)) {
+    symlinkSync(sourceNodeModules, bridgeNodeModules, 'dir')
+  }
 
   /** Synthesize a virtual `index.html` + entry module in `bridgeRoot` when project has none. */
   const hasOwnHtml = existsSync(join(absProjectDir, 'index.html'))
@@ -147,56 +345,42 @@ export async function startLocalProjectDevServer(
     )
   }
 
-  /** Version counter incremented on each live `/__part/graph` read so disk edits are immediate. */
-  let scanSeq = 0
-  /** Middleware serving live `GET /__part/graph` directly from `scanProject` + `buildGraph`. */
-  const graphMiddleware: IDevMiddlewareHook = async (
-    req: IncomingMessage,
-    res: ServerResponse,
-    next: () => void
-  ) => {
-    const pathname = (req.url ?? '/').split('?')[0] ?? '/'
-    if (req.method === 'GET' && pathname === '/__part/graph') {
-      try {
-        scanSeq += 1
-        const scanned = await scanProject(absProjectDir, `local-${scanSeq}`)
-        const graph = buildGraph(scanned)
-        sendJson(res, 200, {
-          ok: true,
-          project: fullProjectId,
-          graph,
-          pages: scanned.pages.map((p) => ({ id: p.id, route: p.route }))
-        })
-      } catch (error) {
-        sendJson(res, 500, {
-          ok: false,
-          error: error instanceof Error ? error.message : String(error)
-        })
-      }
-      return
-    }
-    next()
-  }
-
+  const allowedOrigins = options.allowedOrigins ?? DEFAULT_CORS_ORIGINS
+  const devMiddleware = new LocalDevMiddleware(absProjectDir, fullProjectId, allowedOrigins)
   const codegenPlugins = partCodegen({
     projectsRoot,
     outDir,
     target: reactTarget,
     defaultProject: fullProjectId,
-    middleware: graphMiddleware
+    middleware: (req, res, next) => devMiddleware.handle(req, res, next)
   })
 
   const server = await createServer({
     root: viteRoot,
     configFile: false,
     logLevel: 'silent',
+    resolve: {
+      dedupe: ['react', 'react-dom']
+    },
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime'
+      ]
+    },
     server: {
       host,
       port: requestedPort,
       strictPort: requestedPort !== 0,
-      fs: { allow: [absProjectDir, bridgeRoot, process.cwd()] }
+      fs: { allow: [absProjectDir, bridgeRoot, CLI_PACKAGE_DIR, REPO_ROOT_DIR, process.cwd()] }
     },
-    plugins: [...(codegenPlugins as unknown as PluginOption[])]
+    plugins: [
+      createCliDependencyResolverPlugin(absProjectDir),
+      ...(codegenPlugins as unknown as PluginOption[])
+    ]
   })
 
   await server.listen()
@@ -205,7 +389,7 @@ export async function startLocalProjectDevServer(
   const origin = `http://${host}:${boundPort}`
 
   try {
-    await waitForGraphReady(origin)
+    await waitForHealthReady(origin)
   } catch (error) {
     await server.close().catch(() => undefined)
     rmSync(bridgeRoot, { recursive: true, force: true })

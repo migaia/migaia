@@ -572,26 +572,6 @@ export class EditorServer {
       } catch {
         return Response.json({ error: 'Invalid local devOrigin URL' }, { status: 400 })
       }
-      /** Verify the local dev server is actively listening before binding the editor session. */
-      let reachable = false
-      try {
-        const probe = await fetch(`${validatedLocalOrigin}/__part/graph`, {
-          method: 'GET',
-          signal: AbortSignal.timeout(1_200)
-        })
-        reachable = probe.ok
-      } catch {
-        reachable = false
-      }
-      if (!reachable) {
-        return Response.json(
-          {
-            error: 'Local dev server is unreachable at /__part/graph',
-            devOrigin: validatedLocalOrigin
-          },
-          { status: 502 }
-        )
-      }
     }
     /** Redemption. */
     const answer = await this.#catalog.redeem(ticket, address).catch(() => undefined)

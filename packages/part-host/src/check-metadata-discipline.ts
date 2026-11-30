@@ -130,8 +130,15 @@ const MEMBER_PROP_PATTERN = /\.([A-Za-z_$][A-Za-z0-9_$]*)\b/g
 const UI_JARGON_TERM_PATTERN =
   /\b(?:define(?:XXX|Part|Store|Effect|Derive|Resource|Model|Theme|Messages|Errors|Layout|Helper|Hook|Context)|slug|semver|digest|sha256|kebab|ast|hmr|oxc|catalog|19\s+metadata)\b/i
 
+/** Forbidden English UI copy phrases & internal identifiers (`UI_JARGON`). */
+const UI_JARGON_EN_PATTERN =
+  /\b(?:tenant|zero\s+hand\s+css|zero\s+inline\s+glsl|token-bound\s+gpu\s+shader|three-tier\s+asset\s+governance|new\s+store\s+id|rows\s+store|prop\s+name|inspect\s+unit|contentClassName|className|literal)\b|\+\s*aria\b/i
+
 /** Forbidden Chinese implementation jargon phrases in user-facing UI copy (`UI_JARGON`). */
 const UI_JARGON_ZH_TERM_PATTERN = /目录服务|工作树|零手写|19\s*类/
+
+/** Forbidden English parentheticals inside `zh` copy (e.g. `(Model)`, `(Store)`, `(Ship)`). */
+const UI_JARGON_ZH_PAREN_PATTERN = /\(\s*[A-Za-z][A-Za-z0-9_ -]*\s*\)/
 
 /** Forbidden `partom` brand/CLI identifier outside explicit CLI command help keys. */
 const UI_JARGON_PARTOM_PATTERN = /\bpartom\b/i
@@ -146,36 +153,13 @@ const UI_JARGON_GLOB_PATTERN = /\{[a-z0-9_.-]+,[a-z0-9_,.\s-]+\}/i
 /** Message key suffix/segment identifying explicit CLI command help snippets. */
 const CLI_HELP_KEY_PATTERN = /(?:cli|cmd|command|linkCmd|linkCommand)/i
 
-/** Tight allow-list of ASCII words > 3 letters permitted inside `zh` user-facing copy. */
-const ZH_ALLOWED_ASCII_WORDS: ReadonlySet<string> = new Set([
+/** Bare product/brand names explicitly allowed in `zh` user-facing copy. */
+const ZH_ALLOWED_BRAND_NAMES: ReadonlySet<string> = new Set([
   'react',
   'agent',
   'demo',
   'acme',
-  'preset',
-  'store',
-  'derive',
-  'effect',
-  'model',
-  'hook',
-  'helper',
-  'context',
-  'http',
-  'shadcn',
-  'tanstack',
-  'valibot',
-  'github',
-  'node',
-  'vite',
-  'html',
-  'json',
-  'i18n',
-  'oauth',
-  'rbac',
-  'wcag',
-  'aria',
-  'oklch',
-  'webgl'
+  'tianshu'
 ])
 
 /**
@@ -190,6 +174,8 @@ function findUiJargonIssue(
 ): string | undefined {
   const termMatch = UI_JARGON_TERM_PATTERN.exec(rawText)
   if (termMatch !== null) return `forbidden term "${termMatch[0]}"`
+  const enMatch = UI_JARGON_EN_PATTERN.exec(rawText)
+  if (enMatch !== null) return `forbidden phrase "${enMatch[0]}"`
   const zhTermMatch = UI_JARGON_ZH_TERM_PATTERN.exec(rawText)
   if (zhTermMatch !== null) return `forbidden term "${zhTermMatch[0]}"`
   if (!isCliHelpKey && UI_JARGON_PARTOM_PATTERN.test(rawText)) {
@@ -206,12 +192,14 @@ function findUiJargonIssue(
     if (pathMatch !== null) return `file/config path "${pathMatch[0].trim()}"`
   }
   if (isZh && !isCliHelpKey) {
-    const stripped = rawText.replace(/\{[A-Za-z0-9_.]+\}/g, ' ').replace(/\bVS\s+Code\b/g, ' ')
+    const parenMatch = UI_JARGON_ZH_PAREN_PATTERN.exec(rawText)
+    if (parenMatch !== null) return `English parenthetical "${parenMatch[0]}" in zh copy`
+    const stripped = rawText.replace(/\{[A-Za-z0-9_.]+\}/g, ' ')
     const wordRe = /\b[A-Za-z][A-Za-z0-9]*\b/g
     let m = wordRe.exec(stripped)
     while (m !== null) {
       const word = m[0]
-      if (word.length > 3 && !ZH_ALLOWED_ASCII_WORDS.has(word.toLowerCase())) {
+      if (word.length > 3 && !ZH_ALLOWED_BRAND_NAMES.has(word.toLowerCase())) {
         return `untranslated English word "${word}" in zh copy`
       }
       m = wordRe.exec(stripped)
@@ -699,18 +687,45 @@ function staticAstKeyName(keyNode: unknown): string | undefined {
   return undefined
 }
 
-/** Extracts static `{ [locale]: Map<key, value> }` tables from a `messages/*.ts` unit file. */
+/** Extracts all string fragments from a literal, template literal, or function body AST node. */
+function collectMessageEntryStrings(node: unknown): readonly string[] {
+  const unwrapped = unwrapAstExpr(node)
+  if (unwrapped === undefined) return []
+  if (unwrapped.type === 'Literal' && typeof unwrapped.value === 'string') {
+    return [unwrapped.value]
+  }
+  const out: string[] = []
+  walkAst(unwrapped, (n) => {
+    if (n.type === 'Literal' && typeof n.value === 'string') {
+      out.push(n.value)
+    } else if (n.type === 'TemplateLiteral' && Array.isArray(n.quasis)) {
+      const chunks: string[] = []
+      for (const q of n.quasis) {
+        const val = (
+          q as { readonly value?: { readonly cooked?: unknown; readonly raw?: unknown } }
+        ).value
+        const text =
+          typeof val?.cooked === 'string' ? val.cooked : typeof val?.raw === 'string' ? val.raw : ''
+        if (text.length > 0) chunks.push(text)
+      }
+      if (chunks.length > 0) out.push(chunks.join(' '))
+    }
+  })
+  return out
+}
+
+/** Extracts static `{ [locale]: Map<key, string[]> }` tables from a `messages/*.ts` unit file. */
 function extractMessageLocales(
   filePath: string,
   catalogsExportName: string
-): Readonly<Record<string, ReadonlyMap<string, string>>> {
+): Readonly<Record<string, ReadonlyMap<string, readonly string[]>>> {
   if (!existsSync(filePath)) return {}
   /** Source text of the message unit file. */
   const source = readFileSync(filePath, 'utf8')
   /** Parsed AST. */
   const parsed = parseSync(filePath, source)
-  /** Result map from locale name to declared key -> string value map. */
-  const locales: Record<string, Map<string, string>> = {}
+  /** Result map from locale name to declared key -> string fragments map. */
+  const locales: Record<string, Map<string, readonly string[]>> = {}
   walkAst(parsed.program, (n) => {
     if (n.type !== 'VariableDeclarator') return
     const id = n.id as Record<string, unknown> | undefined
@@ -728,16 +743,13 @@ function extractMessageLocales(
         !Array.isArray(valObj.properties)
       )
         continue
-      const entries = new Map<string, string>()
+      const entries = new Map<string, readonly string[]>()
       for (const entry of valObj.properties) {
         const e = entry as Record<string, unknown>
         if (e.type !== 'Property') continue
         const msgKey = staticAstKeyName(e.key)
         if (msgKey === undefined) continue
-        const valNode = unwrapAstExpr(e.value)
-        const strVal =
-          valNode?.type === 'Literal' && typeof valNode.value === 'string' ? valNode.value : ''
-        entries.set(msgKey, strVal)
+        entries.set(msgKey, collectMessageEntryStrings(e.value))
       }
       locales[locale] = entries
     }
@@ -750,7 +762,7 @@ function checkMessageCatalogs(project: IProject, strict: boolean, findings: IFin
   /** Parsed message units with their extracted locale key tables. */
   const parsedUnits: {
     readonly unit: IUnit
-    readonly locales: Readonly<Record<string, ReadonlyMap<string, string>>>
+    readonly locales: Readonly<Record<string, ReadonlyMap<string, readonly string[]>>>
     readonly allKeys: ReadonlySet<string>
   }[] = []
   /** Union of all declared keys across project message catalogs. */
@@ -762,11 +774,14 @@ function checkMessageCatalogs(project: IProject, strict: boolean, findings: IFin
     /** Union of keys across all locales in this message unit. */
     const unitKeys = new Set<string>()
     for (const [locale, entries] of Object.entries(locales)) {
-      for (const [k, v] of entries) {
+      for (const [k, values] of entries) {
         unitKeys.add(k)
         allDeclared.add(k)
-        if (strict && v.length > 0) {
-          const jargon = findUiJargonIssue(v, locale, CLI_HELP_KEY_PATTERN.test(k))
+        if (!strict) continue
+        const isCli = CLI_HELP_KEY_PATTERN.test(k)
+        for (const v of values) {
+          if (v.length === 0) continue
+          const jargon = findUiJargonIssue(v, locale, isCli)
           if (jargon !== undefined) {
             findings.push({
               level: 'error',
@@ -775,6 +790,7 @@ function checkMessageCatalogs(project: IProject, strict: boolean, findings: IFin
               address: `messages:${unit.id}`,
               message: `[${HostErrorCode.UI_JARGON}] ${hostErrorText.uiJargon(`messages "${unit.id}" (${locale}.${k})`, jargon)}`
             })
+            break
           }
         }
       }
@@ -948,6 +964,51 @@ function checkEffectsAndDerivesStrict(project: IProject, findings: IFinding[]): 
   }
 }
 
+/** Checks project theme units for descendant selectors or `!important` (`THEME_RAW_CSS`). */
+function checkThemeRawCss(project: IProject, findings: IFinding[]): void {
+  for (const unit of project.units.values()) {
+    if (unit.origin !== 'project' || unit.kind !== 'theme' || unit.config.kind !== 'theme') {
+      continue
+    }
+    const classes = unit.config.classes ?? {}
+    for (const [selector, decls] of Object.entries(classes)) {
+      if (/\s/.test(selector.trim())) {
+        findings.push({
+          level: 'error',
+          path: unit.path,
+          code: HostErrorCode.THEME_RAW_CSS,
+          address: `theme:${unit.id}`,
+          message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `descendant selector "${selector}"`)}`
+        })
+      }
+      for (const [prop, val] of Object.entries(decls)) {
+        if (typeof val === 'string' && /!important/i.test(val)) {
+          findings.push({
+            level: 'error',
+            path: unit.path,
+            code: HostErrorCode.THEME_RAW_CSS,
+            address: `theme:${unit.id}`,
+            message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `"${selector}" property "${prop}" uses !important`)}`
+          })
+        }
+      }
+    }
+    for (const [mode, tokens] of Object.entries(unit.config.tokens ?? {})) {
+      for (const [tokenName, val] of Object.entries(tokens)) {
+        if (typeof val === 'string' && /!important/i.test(val)) {
+          findings.push({
+            level: 'error',
+            path: unit.path,
+            code: HostErrorCode.THEME_RAW_CSS,
+            address: `theme:${unit.id}`,
+            message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `token "${mode}.${tokenName}" uses !important`)}`
+          })
+        }
+      }
+    }
+  }
+}
+
 /**
  * Checks library and plugin parts for non-empty `examples` or `editor.examples`
  * (`PART_EXAMPLE_MISSING`).
@@ -1058,6 +1119,7 @@ export function checkMetadataDiscipline(
   if (strict) {
     checkEffectsAndDerivesStrict(project, findings)
     checkLibraryPartExamples(project, findings)
+    checkThemeRawCss(project, findings)
     scanHelpersAndHooksDir(project.root, join(project.root, 'helpers'), true, findings)
     scanHelpersAndHooksDir(project.root, join(project.root, 'hooks'), false, findings)
 

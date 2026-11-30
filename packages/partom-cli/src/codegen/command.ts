@@ -283,14 +283,17 @@ export async function skillGenCommand(args: IArgs): Promise<number> {
  * debounced non-destructive `--sync` push watching.
  */
 export async function devCommand(args: IArgs): Promise<number> {
-  /** Dev flags ensuring `--prod` is not enabled. */
-  const devFlags = new Map(args.flags)
-  devFlags.delete('--prod')
-  const code = await codegenCommand({ ...args, flags: devFlags })
-  if (code !== ExitCode.ok || !args.flags.has('--watch')) return code
-
-  /** Target workspace/project directory. */
-  const cwd = resolveTargetRoot(args)
+  /**
+   * Target workspace/project directory (`--root` takes precedence over `--project` for
+   * multi-project workspaces).
+   */
+  const cwd = resolve(flag(args, '--root') ?? resolveTargetRoot(args))
+  if (!args.flags.has('--watch')) {
+    /** Dev flags ensuring `--prod` is not enabled. */
+    const devFlags = new Map(args.flags)
+    devFlags.delete('--prod')
+    return codegenCommand({ ...args, flags: devFlags })
+  }
   /** Optional explicit `--project` filter. */
   const explicitProject = flag(args, '--project')
   /** Whether auto-sync push watching is enabled (default `true` when linked unless `--no-sync`). */

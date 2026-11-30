@@ -11,6 +11,7 @@ export type IGraphicsBackdropBlurProps = {
   IRootProps
 
 export default definePart({
+  examples: [{ testId: 'backdrop-blur-example' }],
   library: 'graphics',
   component: 'GraphicsBackdropBlur',
   props: {

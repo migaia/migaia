@@ -34,7 +34,7 @@ export type ILinkedProjectEntry = {
   readonly linkedAt: string
 }
 
-/** Canonical workspace-scoped `.partom/config.{ts,json,yaml}` structure. */
+/** Canonical workspace-scoped `.partom/config.{ts,json}` structure. */
 export type IWorkspacePartomConfig = {
   readonly version: 1
   readonly org: { readonly id: string; readonly name?: string; readonly catalogUrl: string }
@@ -196,10 +196,7 @@ export async function loadWorkspaceConfig(workspaceRoot: string): Promise<ILoade
   return { format: 'ts', path: found.path, config: mod.default }
 }
 
-/**
- * Links a project directory into `<workspace>/.partom/config.{ts,json,yaml}`, preserving existing
- * links.
- */
+/** Links a project directory into `<workspace>/.partom/config.{ts,json}`, preserving existing links. */
 export async function linkWorkspaceProject(
   workspaceRoot: string,
   input: ILinkWorkspaceProjectInput
@@ -463,7 +460,7 @@ function stringFlag(args: IArgs, flag: string): string | undefined {
 
 /**
  * CLI handler for `partom link (--code <code> | --org <id> --workspace <id> --project <id>) [--dir
- * .] [--metadata ./metadata] [--service <url>] [--format ts|json|yaml]`.
+ * .] [--metadata ./metadata] [--service <url>] [--format ts|json]`.
  */
 export async function linkCommand(args: IArgs, fetchImpl: typeof fetch = fetch): Promise<number> {
   /** Resolved workspace root directory. */

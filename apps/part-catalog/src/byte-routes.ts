@@ -140,6 +140,7 @@ export class ProjectBytes {
       governanceDeleteCmd: (c) => this.#govRoutes.remove(c),
       governanceSyncCmd: (c) => this.#govRoutes.sync(c),
       governanceOrgSummaryCmd: (c) => this.#govRoutes.orgSummary(c),
+      governanceInspectSourceCmd: (c) => this.#govRoutes.inspectSource(c),
       projectApplyScaffoldCmd: (c) => this.#govRoutes.applyScaffold(c),
       linkMintCodeCmd: (c) => this.#govRoutes.mintLinkCode(c),
       linkRedeem: (c) => this.#govRoutes.redeemLinkCode(c),

@@ -71,6 +71,9 @@
                 "id": "workspace-project-list",
                 "part": "shadcn:stack",
                 "className": "v2-pgrid",
+                "style": {
+                  "display": "grid"
+                },
                 "when": {
                   "derive": "workspace-view",
                   "select": "hasProjects"
@@ -93,19 +96,14 @@
                     "children": [
                       {
                         "id": "workspace-project-mini-map",
-                        "part": "shadcn:stack",
+                        "part": "console-mini-map",
                         "className": "v2-pcard-mini",
-                        "props": {
-                          "gap": "0"
-                        }
-                      },
-                      {
-                        "id": "workspace-project-slug",
-                        "part": "shadcn:text",
-                        "className": "ts-mono",
                         "bind": {
-                          "text": {
-                            "$item": "slug"
+                          "seed": {
+                            "$item": "id"
+                          },
+                          "ariaLabel": {
+                            "$item": "title"
                           }
                         }
                       },
@@ -132,6 +130,28 @@
                                 }
                               }
                             ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "workspace-project-slug",
+                        "part": "shadcn:text",
+                        "className": "ts-mono",
+                        "bind": {
+                          "text": {
+                            "$item": "slug"
+                          }
+                        }
+                      },
+                      {
+                        "id": "workspace-project-status",
+                        "part": "status-pill",
+                        "bind": {
+                          "label": {
+                            "$item": "statusLabel"
+                          },
+                          "tone": {
+                            "$item": "statusTone"
                           }
                         }
                       },

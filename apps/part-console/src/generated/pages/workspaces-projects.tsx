@@ -24,12 +24,12 @@ import {
   useDerive_project_view,
   run_sync_project_governance,
   run_open_link_folder,
+  run_enqueue_build,
   run_open_editor,
   useDerive_project_map_view,
   run_set_local_depth,
   run_select_map_node,
   run_copy_address,
-  run_enqueue_build,
   useStore_forms,
   type IState_forms,
   run_copy_title_change,
@@ -71,7 +71,6 @@ import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/pa
 import { TianshuGraphToolbarPart as Part_shadcn_tianshu_graph_toolbar } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-toolbar'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { TianshuGraphInspectorPart as Part_shadcn_tianshu_graph_inspector } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-inspector'
-import { TianshuDeliveryPipelinePart as Part_shadcn_tianshu_delivery_pipeline } from '@migaia/part-plugin-shadcn/parts/tianshu-delivery-pipeline'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
@@ -1800,6 +1799,8 @@ const Node_project_link_local_btn = memo(function Node_project_link_local_btn() 
       mountedRef.current = false
     }
   }, [])
+  const disabled = (useDerive_project_view() as any)?.['isReadOnlyDemo']
+  const title = (useDerive_project_view() as any)?.['linkLocalDisabledTitle']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -1816,7 +1817,59 @@ const Node_project_link_local_btn = memo(function Node_project_link_local_btn() 
       label={t('console:project.linkLocalBtn')}
       variant={'ghost'}
       testId={'project-link-local-btn'}
+      disabled={disabled}
+      title={title}
       onPress={onPress}
+    />
+  )
+})
+
+/** Node "project-build-btn" · part console-action-btn · pages/workspaces-projects.json */
+const Node_project_build_btn = memo(function Node_project_build_btn() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = (useDerive_project_view() as any)?.['canWrite']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_enqueue_build(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!cond_0) return null
+  return (
+    <Part_console_action_btn
+      label={t('console:delivery.buildBtn')}
+      variant={'ghost'}
+      testId={'trigger-build-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "project-open-dev-app" · part console-action-btn · pages/workspaces-projects.json */
+const Node_project_open_dev_app = memo(function Node_project_open_dev_app() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_project_view() as any)?.['hasDevApp']
+  const href = (useDerive_project_view() as any)?.['devAppHref']
+  if (!cond_0) return null
+  return (
+    <Part_console_action_btn
+      label={t('console:delivery.stageStaging')}
+      variant={'ghost'}
+      target={'_blank'}
+      testId={'open-dev-app-link'}
+      href={href}
     />
   )
 })
@@ -1895,6 +1948,8 @@ const Node_project_head = memo(function Node_project_head() {
       <Node_project_copy_btn />
       <Node_project_sync_governance_btn />
       <Node_project_link_local_btn />
+      <Node_project_build_btn />
+      <Node_project_open_dev_app />
       <Node_project_open_editor_local_btn />
       <Node_project_open_editor_btn />
     </Part_shadcn_tianshu_page_head>
@@ -1906,7 +1961,6 @@ const Node_project_graph_toolbar = memo(function Node_project_graph_toolbar() {
   const t = useT(i18n)
   const searchValue = useSelect(store_ui, sel_ui_mapSearch)
   const kinds = (useDerive_project_map_view() as any)?.['kindChips']
-  const countLabel = (useDerive_project_view() as any)?.['graphCountLabel']
   const onSearchChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('mapSearch', detail)
@@ -1927,10 +1981,65 @@ const Node_project_graph_toolbar = memo(function Node_project_graph_toolbar() {
       searchAriaLabel={t('console:map.searchPlaceholder')}
       searchValue={searchValue}
       kinds={kinds}
-      countLabel={countLabel}
       onSearchChange={onSearchChange}
       onToggleKind={onToggleKind}
     />
+  )
+})
+
+/** Node "project-map-legend-title" · part shadcn:text · pages/workspaces-projects.json */
+const Node_project_map_legend_title = memo(function Node_project_map_legend_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:map.legendTitle')} className={'v2-rail-sec'} />
+})
+
+/** Node "project-map-kind-checkbox" · part console-action-btn · pages/workspaces-projects.json */
+const Node_project_map_kind_checkbox = memo(function Node_project_map_kind_checkbox(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const label = (item as any)?.['label']
+  const ariaLabel = (item as any)?.['label']
+  const variant = (item as any)?.['variant']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      try {
+        store_ui.setField('mapKindFilter', (item as any)?.['id'])
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_console_action_btn
+      size={'sm'}
+      label={label}
+      ariaLabel={ariaLabel}
+      variant={variant}
+      className={'v2-rail-nav-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
+const ATTRS_project_map_kind_list = { 'data-testid': 'project-map-kind-filters' } as const
+/** Node "project-map-kind-list" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_map_kind_list = memo(function Node_project_map_kind_list() {
+  const tplRows = (useDerive_project_map_view() as any)?.['kindFilterRows']
+  return (
+    <Part_shadcn_stack gap={'1'} attrs={ATTRS_project_map_kind_list}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_project_map_kind_checkbox
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -2030,6 +2139,8 @@ const ATTRS_project_map_left_col = { 'data-testid': 'project-map-kinds-col' } as
 const Node_project_map_left_col = memo(function Node_project_map_left_col() {
   return (
     <Part_shadcn_stack gap={'2'} attrs={ATTRS_project_map_left_col} className={'v2-map-kinds'}>
+      <Node_project_map_legend_title />
+      <Node_project_map_kind_list />
       <Node_project_map_unused_toggle />
       <Node_project_map_view_mode />
       <Node_project_map_depth_label />
@@ -2072,7 +2183,7 @@ const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
   }, [])
   return (
     <Part_graphics_graph_map_3d
-      height={520}
+      height={460}
       testId={'project-graph-map-3d'}
       graph={graph}
       selection={selection}
@@ -2118,7 +2229,6 @@ const Node_project_graph_inspector = memo(function Node_project_graph_inspector(
       mountedRef.current = false
     }
   }, [])
-  const cond_0 = (useDerive_project_map_view() as any)?.['hasSelection']
   const kindLabel = (useDerive_project_map_view() as any)?.['inspector.kindLabel']
   const title = (useDerive_project_map_view() as any)?.['inspector.title']
   const address = (useDerive_project_map_view() as any)?.['inspector.address']
@@ -2196,7 +2306,6 @@ const Node_project_graph_inspector = memo(function Node_project_graph_inspector(
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  if (!cond_0) return null
   return (
     <Part_shadcn_tianshu_graph_inspector
       copyLabel={t('console:assets.useBtn')}
@@ -2219,6 +2328,7 @@ const Node_project_graph_inspector = memo(function Node_project_graph_inspector(
       usedBy={usedBy}
       depth={depth}
       depthOptions={depthOptions}
+      className={'v2-map-inspector'}
       onCopyAddress={onCopyAddress}
       onDepthChange={onDepthChange}
       onSelectNode={onSelectNode}
@@ -2229,101 +2339,26 @@ const Node_project_graph_inspector = memo(function Node_project_graph_inspector(
   )
 })
 
-/**
- * Node "project-delivery-pipeline" · part shadcn:tianshu-delivery-pipeline ·
- * pages/workspaces-projects.json
- */
-const Node_project_delivery_pipeline = memo(function Node_project_delivery_pipeline() {
-  const t = useT(i18n)
-  const steps = (useDerive_project_view() as any)?.['deliverySteps']
-  return (
-    <Part_shadcn_tianshu_delivery_pipeline
-      title={t('console:project.deliveryTitle')}
-      steps={steps}
-    />
-  )
-})
-
-/** Node "project-build-btn" · part console-action-btn · pages/workspaces-projects.json */
-const Node_project_build_btn = memo(function Node_project_build_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_project_view() as any)?.['canWrite']
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_enqueue_build(detail)
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:delivery.buildBtn')}
-      variant={'default'}
-      size={'sm'}
-      testId={'trigger-build-btn'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "project-open-dev-app" · part console-action-btn · pages/workspaces-projects.json */
-const Node_project_open_dev_app = memo(function Node_project_open_dev_app() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_project_view() as any)?.['hasDevApp']
-  const href = (useDerive_project_view() as any)?.['devAppHref']
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:delivery.stageStaging')}
-      variant={'ghost'}
-      size={'sm'}
-      target={'_blank'}
-      testId={'open-dev-app-link'}
-      href={href}
-    />
-  )
-})
-
-const ATTRS_project_delivery_panel = { 'data-testid': 'project-delivery-panel' } as const
-/** Node "project-delivery-panel" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_project_delivery_panel = memo(function Node_project_delivery_panel() {
-  return (
-    <Part_shadcn_stack attrs={ATTRS_project_delivery_panel} className={'ts-panel'}>
-      <Node_project_delivery_pipeline />
-      <Node_project_build_btn />
-      <Node_project_open_dev_app />
-    </Part_shadcn_stack>
-  )
-})
-
 const ATTRS_project_side_column = { 'data-testid': 'project-side-column' } as const
 /** Node "project-side-column" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_side_column = memo(function Node_project_side_column() {
   return (
     <Part_shadcn_stack attrs={ATTRS_project_side_column} className={'ts-stack'}>
       <Node_project_graph_inspector />
-      <Node_project_delivery_panel />
     </Part_shadcn_stack>
   )
 })
 
 const ATTRS_project_map_split = { 'data-testid': 'project-map-split' } as const
+const STYLE_project_map_split = { display: 'grid' } as const
 /** Node "project-map-split" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_map_split = memo(function Node_project_map_split() {
   return (
-    <Part_shadcn_stack attrs={ATTRS_project_map_split} className={'v2-map-3col'}>
+    <Part_shadcn_stack
+      attrs={ATTRS_project_map_split}
+      className={'v2-map-3col'}
+      style={STYLE_project_map_split}
+    >
       <Node_project_map_left_col />
       <Node_project_graph_3d_panel />
       <Node_project_side_column />

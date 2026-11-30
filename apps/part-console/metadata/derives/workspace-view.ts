@@ -148,6 +148,8 @@ export function computeWorkspaceView(stores: {
       title: proj.title,
       slug: `${workspace}/${proj.id}`,
       preset: proj.preset,
+      statusLabel: `${tConsole(locale, 'org.wsHealthy')} · ${proj.preset}`,
+      statusTone: 'success',
       href: `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(proj.id)}`
     }))
   }

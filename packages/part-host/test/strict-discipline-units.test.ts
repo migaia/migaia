@@ -310,21 +310,27 @@ export default definePart({ component: 'Box', props: { title: 'string' }, events
       `import { defineMessages } from '@migaia/part-host'
 export const catalogs = {
   zh: {
-    cleanOk: '在 VS Code 中使用 React 与 Agent 编辑 {count} 个项目',
+    cleanOk: '在 Tianshu 中使用 React 与 Agent 编辑 {count} 个 Demo 项目',
     badDefine: '通过 definePart 定义组件',
     badTenant: '切换当前租户',
     badGlob: '编辑 config.{ts,json,yaml} 文件',
     badPath: '读取 src/main.ts 路径',
-    badEnglish: '查看 Local 状态与 Cloud 环境',
+    badEnglish: '查看 Local 状态与 Preset 配置',
+    badParen: '数据模型 (Model)',
+    badTemplate: \`检查 \${'Store'} 状态\`,
+    badFn: (n: number) => \`切换租户 \${n}\`,
     cliHelpCommand: '运行 partom link 绑定 .partom/config.ts'
   },
   en: {
-    cleanOk: 'Edit {count} projects with React and Agent in VS Code',
+    cleanOk: 'Edit {count} Demo projects with React and Agent in Tianshu',
     badDefine: 'Author components cleanly',
-    badTenant: 'Switch organization',
-    badGlob: 'Update your config file',
-    badPath: 'Read your entry file',
-    badEnglish: 'Check local and cloud status',
+    badTenant: 'Switch current tenant',
+    badGlob: 'Zero hand CSS layout',
+    badPath: 'Set contentClassName on card',
+    badEnglish: 'Edit literal prop name',
+    badParen: 'Data model',
+    badTemplate: \`Inspect unit details\`,
+    badFn: (n: number) => \`Add + aria attribute \${n}\`,
     cliHelpCommand: 'Run partom link to connect your folder'
   }
 } as const
@@ -355,8 +361,48 @@ export default defineMessages({ catalogs: 'catalogs', defaultLocale: 'zh' })
     expect(msgs.some((m) => m.includes('zh.badGlob') && m.includes('{ts,json,yaml}'))).toBe(true)
     expect(msgs.some((m) => m.includes('zh.badPath') && m.includes('src/main.ts'))).toBe(true)
     expect(msgs.some((m) => m.includes('zh.badEnglish') && m.includes('Local'))).toBe(true)
+    expect(msgs.some((m) => m.includes('zh.badParen') && m.includes('(Model)'))).toBe(true)
+    expect(msgs.some((m) => m.includes('zh.badTemplate') && m.includes('Store'))).toBe(true)
+    expect(msgs.some((m) => m.includes('zh.badFn') && m.includes('租户'))).toBe(true)
+    expect(msgs.some((m) => m.includes('en.badTenant') && m.includes('tenant'))).toBe(true)
+    expect(msgs.some((m) => m.includes('en.badGlob') && m.includes('Zero hand CSS'))).toBe(true)
+    expect(msgs.some((m) => m.includes('en.badPath') && m.includes('contentClassName'))).toBe(true)
+    expect(msgs.some((m) => m.includes('en.badEnglish') && m.includes('literal'))).toBe(true)
+    expect(msgs.some((m) => m.includes('en.badTemplate') && m.includes('Inspect unit'))).toBe(true)
+    expect(msgs.some((m) => m.includes('en.badFn') && m.includes('+ aria'))).toBe(true)
     expect(msgs.some((m) => m.includes('page "home"') && m.includes('semver'))).toBe(true)
     expect(msgs.some((m) => m.includes('cleanOk'))).toBe(false)
     expect(msgs.some((m) => m.includes('cliHelpCommand'))).toBe(false)
+  })
+
+  it('flags THEME_RAW_CSS on descendant selectors and !important while passing clean theme classes', async () => {
+    const root = createTempProject()
+    mkdirSync(join(root, 'themes'), { recursive: true })
+    writeFileSync(
+      join(root, 'themes', 'bad-theme.ts'),
+      `import { defineTheme } from '@migaia/part-host'
+export default defineTheme({
+  default: 'dark',
+  tokens: {
+    dark: { '--bg': '#111' },
+    light: { '--bg': '#fff' }
+  },
+  classes: {
+    'clean-card': { padding: '12px' },
+    'map-grid canvas': { width: '100%' },
+    'forced-grid': { display: 'grid !important' }
+  }
+})
+`,
+      'utf8'
+    )
+
+    const project = await scanProject(root)
+    const findings = checkProject(project, { strict: true })
+    const rawCss = findings.filter((f) => f.code === HostErrorCode.THEME_RAW_CSS)
+    const msgs = rawCss.map((f) => f.message)
+    expect(msgs.some((m) => m.includes('descendant selector "map-grid canvas"'))).toBe(true)
+    expect(msgs.some((m) => m.includes('uses !important'))).toBe(true)
+    expect(msgs.some((m) => m.includes('clean-card'))).toBe(false)
   })
 })

@@ -2,6 +2,20 @@
 import { defineHelper } from '@migaia/part-host'
 import type { IGraph3dData, IGraph3dEdge, IGraph3dNode } from '@migaia/part-plugin-graphics'
 
+const STRIP_PREFIXES = new Set([
+  'page', 'store', 'derive', 'effect', 'resource', 'model', 'part',
+  'layout', 'fragment', 'hook', 'helper', 'theme', 'messages', 'errors'
+])
+
+/** Strips technical `kind:` prefix from a raw graph node identifier for human display. */
+function humanNodeLabel(rawLabel: string, id: string): string {
+  const base = rawLabel.trim() !== '' ? rawLabel.trim() : id
+  const idx = base.indexOf(':')
+  return idx > 0 && idx < base.length - 1 && STRIP_PREFIXES.has(base.slice(0, idx))
+    ? base.slice(idx + 1)
+    : base
+}
+
 /** Normalizes raw graph payload from `catalog.projectMap` into typed `IGraph3dData`. */
 export function parseProjectGraph(raw: unknown): IGraph3dData {
   const obj = raw as
@@ -21,9 +35,10 @@ export function parseProjectGraph(raw: unknown): IGraph3dData {
   const nodes: IGraph3dNode[] = []
   for (const item of rawNodes) {
     const rec = item as Record<string, unknown>
-    const id = typeof rec.id === 'string' ? rec.id : ''
+    const id = typeof rec.id === 'string' ? rec.id : typeof rec.key === 'string' ? rec.key : ''
     if (id === '') continue
-    const label = typeof rec.label === 'string' && rec.label !== '' ? rec.label : id
+    const rawLabel = typeof rec.label === 'string' ? rec.label : ''
+    const label = humanNodeLabel(rawLabel, id)
     nodes.push({
       id,
       kind: typeof rec.kind === 'string' ? rec.kind : 'part',
@@ -37,8 +52,10 @@ export function parseProjectGraph(raw: unknown): IGraph3dData {
   const edges: IGraph3dEdge[] = []
   for (const item of rawEdges) {
     const rec = item as Record<string, unknown>
-    const from = typeof rec.from === 'string' ? rec.from : ''
-    const to = typeof rec.to === 'string' ? rec.to : ''
+    const from =
+      typeof rec.from === 'string' ? rec.from : typeof rec.source === 'string' ? rec.source : ''
+    const to =
+      typeof rec.to === 'string' ? rec.to : typeof rec.target === 'string' ? rec.target : ''
     if (from === '' || to === '') continue
     edges.push({ from, to, kind: typeof rec.kind === 'string' ? rec.kind : 'uses' })
   }

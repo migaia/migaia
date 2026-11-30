@@ -1,5 +1,6 @@
 /** Governance, scaffold, and one-time CLI link-code HTTP route handlers split from `byte-routes.ts`. */
 import type { AuditAction, IAuditTarget } from '@migaia/part-contract'
+import { extractDefineMetadataWithOxc } from '@migaia/part-host'
 import type { IByteContext } from './command-http.ts'
 import type { IPermissionGate } from './commands/engine.ts'
 import { DevSessionService } from './dev-sessions.ts'
@@ -154,6 +155,15 @@ export class GovernanceRoutes {
       { project: proj }
     )
     if (!allowed.ok) throw new CatalogFailure(allowed.code)
+  }
+
+  /** `POST /t/:t/cmd/governance.inspectSource`: parses unit source on the server via `oxc`. */
+  async inspectSource(context: IByteContext): Promise<Response> {
+    const payload = unwrapCommandPayload(await readJsonObject(context.request))
+    const source = typeof payload.source === 'string' ? payload.source : ''
+    const filename = typeof payload.filename === 'string' ? payload.filename : undefined
+    const extracted = extractDefineMetadataWithOxc(source, filename)
+    return ok({ output: extracted, ...extracted })
   }
 
   /** `POST /t/:t/cmd/governance.list`: lists persisted four-tier governance assets. */

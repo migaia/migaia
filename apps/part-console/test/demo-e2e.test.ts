@@ -222,7 +222,7 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
       .poll(
         async () => {
           const text = await page.locator('[data-testid="console-project-map"]').innerText()
-          const match = /(\d+)\s*(?:节点|nodes)/.exec(text)
+          const match = /(\d+)\s*(?:项|items|节点|nodes)/.exec(text)
           return match ? Number(match[1]) : 0
         },
         { timeout: 10_000 }

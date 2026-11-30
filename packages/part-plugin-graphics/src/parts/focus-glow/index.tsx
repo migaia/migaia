@@ -15,6 +15,7 @@ export type IGraphicsFocusGlowProps = {
   IRootProps
 
 export default definePart({
+  examples: [{ testId: 'focus-glow-example' }],
   library: 'graphics',
   component: 'GraphicsFocusGlow',
   props: {

@@ -110,6 +110,16 @@
                   "variant": "ghost",
                   "testId": "project-link-local-btn"
                 },
+                "bind": {
+                  "disabled": {
+                    "derive": "project-view",
+                    "select": "isReadOnlyDemo"
+                  },
+                  "title": {
+                    "derive": "project-view",
+                    "select": "linkLocalDisabledTitle"
+                  }
+                },
                 "on": {
                   "press": {
                     "steps": [
@@ -117,6 +127,52 @@
                         "effect": "open-link-folder"
                       }
                     ]
+                  }
+                }
+              },
+              {
+                "id": "project-build-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:delivery.buildBtn"
+                  },
+                  "variant": "ghost",
+                  "testId": "trigger-build-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "enqueue-build"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "project-open-dev-app",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "project-view",
+                  "select": "hasDevApp"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:delivery.stageStaging"
+                  },
+                  "variant": "ghost",
+                  "target": "_blank",
+                  "testId": "open-dev-app-link"
+                },
+                "bind": {
+                  "href": {
+                    "derive": "project-view",
+                    "select": "devAppHref"
                   }
                 }
               },
@@ -188,10 +244,6 @@
               "kinds": {
                 "derive": "project-map-view",
                 "select": "kindChips"
-              },
-              "countLabel": {
-                "derive": "project-view",
-                "select": "graphCountLabel"
               }
             },
             "on": {
@@ -227,6 +279,9 @@
             "id": "project-map-split",
             "part": "shadcn:stack",
             "className": "v2-map-3col",
+            "style": {
+              "display": "grid"
+            },
             "data": {
               "testid": "project-map-split"
             },
@@ -242,6 +297,69 @@
                   "testid": "project-map-kinds-col"
                 },
                 "children": [
+                  {
+                    "id": "project-map-legend-title",
+                    "part": "shadcn:text",
+                    "className": "v2-rail-sec",
+                    "props": {
+                      "text": {
+                        "$t": "console:map.legendTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-map-kind-list",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "1"
+                    },
+                    "data": {
+                      "testid": "project-map-kind-filters"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "project-map-view",
+                        "select": "kindFilterRows"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "project-map-kind-checkbox",
+                        "part": "console-action-btn",
+                        "className": "v2-rail-nav-btn",
+                        "props": {
+                          "size": "sm"
+                        },
+                        "bind": {
+                          "label": {
+                            "$item": "label"
+                          },
+                          "ariaLabel": {
+                            "$item": "label"
+                          },
+                          "variant": {
+                            "$item": "variant"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "mapKindFilter"
+                                },
+                                "value": {
+                                  "$item": "id"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
                   {
                     "id": "project-map-unused-toggle",
                     "part": "console-action-btn",
@@ -369,7 +487,7 @@
                     "id": "project-graph-map-3d",
                     "part": "graphics:graph-map-3d",
                     "props": {
-                      "height": 520,
+                      "height": 460,
                       "testId": "project-graph-map-3d"
                     },
                     "bind": {
@@ -449,10 +567,7 @@
                   {
                     "id": "project-graph-inspector",
                     "part": "shadcn:tianshu-graph-inspector",
-                    "when": {
-                      "derive": "project-map-view",
-                      "select": "hasSelection"
-                    },
+                    "className": "v2-map-inspector",
                     "props": {
                       "copyLabel": {
                         "$t": "console:assets.useBtn"
@@ -597,79 +712,6 @@
                         ]
                       }
                     }
-                  },
-                  {
-                    "id": "project-delivery-panel",
-                    "part": "shadcn:stack",
-                    "className": "ts-panel",
-                    "data": {
-                      "testid": "project-delivery-panel"
-                    },
-                    "children": [
-                      {
-                        "id": "project-delivery-pipeline",
-                        "part": "shadcn:tianshu-delivery-pipeline",
-                        "props": {
-                          "title": {
-                            "$t": "console:project.deliveryTitle"
-                          }
-                        },
-                        "bind": {
-                          "steps": {
-                            "derive": "project-view",
-                            "select": "deliverySteps"
-                          }
-                        }
-                      },
-                      {
-                        "id": "project-build-btn",
-                        "part": "console-action-btn",
-                        "when": {
-                          "derive": "project-view",
-                          "select": "canWrite"
-                        },
-                        "props": {
-                          "label": {
-                            "$t": "console:delivery.buildBtn"
-                          },
-                          "variant": "default",
-                          "size": "sm",
-                          "testId": "trigger-build-btn"
-                        },
-                        "on": {
-                          "press": {
-                            "steps": [
-                              {
-                                "effect": "enqueue-build"
-                              }
-                            ]
-                          }
-                        }
-                      },
-                      {
-                        "id": "project-open-dev-app",
-                        "part": "console-action-btn",
-                        "when": {
-                          "derive": "project-view",
-                          "select": "hasDevApp"
-                        },
-                        "props": {
-                          "label": {
-                            "$t": "console:delivery.stageStaging"
-                          },
-                          "variant": "ghost",
-                          "size": "sm",
-                          "target": "_blank",
-                          "testId": "open-dev-app-link"
-                        },
-                        "bind": {
-                          "href": {
-                            "derive": "project-view",
-                            "select": "devAppHref"
-                          }
-                        }
-                      }
-                    ]
                   }
                 ]
               }

@@ -19,7 +19,10 @@ export function setLocale(ctx: IProjectEffectContext<'set-locale'>): void {
   /** Selected locale code. */
   const locale: 'en' | 'zh' = (ctx.detail as unknown) === 'zh' ? 'zh' : 'en'
   try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(LOCALE_KEY, locale)
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(LOCALE_KEY, locale)
+      localStorage.setItem('tianshu:locale', locale)
+    }
   } catch {
     // Ignore storage quota / private mode failures.
   }

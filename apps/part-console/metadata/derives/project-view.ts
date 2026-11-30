@@ -126,6 +126,9 @@ export function computeProjectView(stores: {
     projectTitle,
     isReadOnlyDemo,
     canWrite: !isReadOnlyDemo,
+    linkLocalDisabledTitle: isReadOnlyDemo
+      ? tConsole(locale, 'project.linkLocalDemoDisabled')
+      : '',
     copyActionVariant: isReadOnlyDemo ? 'primary' : 'default',
     tabs,
     activeTabId: tabs.find((t) => t.active)?.id ?? 'map',

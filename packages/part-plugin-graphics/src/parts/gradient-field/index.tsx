@@ -11,6 +11,7 @@ export type IGraphicsGradientFieldProps = {
   IRootProps
 
 export default definePart({
+  examples: [{ testId: 'gradient-field-example' }],
   library: 'graphics',
   component: 'GraphicsGradientField',
   props: {

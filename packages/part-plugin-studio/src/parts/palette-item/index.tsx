@@ -3,6 +3,7 @@
  * preview card showing `editor.examples`, description, key props & slots, plus favourite star), or
  * non-droppable `role: 'cell'` part.
  */
+import { useState } from 'react'
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@migaia/part-plugin-shadcn/ui/tooltip'
 import { definePart, type IRootProps } from '@migaia/part-host'
@@ -86,6 +87,7 @@ export default definePart({
 
 /** Draggable canvas part chip with hover preview card, or non-droppable cell part chip. */
 export function StudioPaletteItem(props: IStudioPaletteItemProps) {
+  const [hovered, setHovered] = useState(false)
   const id = props.id ?? ''
   const displayLabel = props.label || id
   if (props.isCell) {
@@ -113,14 +115,17 @@ export function StudioPaletteItem(props: IStudioPaletteItemProps) {
   }
 
   return (
-    <Tooltip>
+    <Tooltip open={hovered} onOpenChange={setHovered}>
       <TooltipTrigger asChild>
         <div
           {...(props.attrs as object)}
           style={props.style}
           draggable
           data-palette-part={id}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
           onDragStart={(e) => {
+            setHovered(false)
             e.dataTransfer.setData('text/part', id)
             e.dataTransfer.setData('application/x-part-id', id)
             e.dataTransfer.setData('text/plain', id)

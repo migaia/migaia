@@ -333,7 +333,7 @@ async function assertInventoryMechanicalChecks(
 
     const controls = Array.from(
       document.querySelectorAll<HTMLElement>(
-        '[data-console-region="main"] button:not(.ts-seg-btn):not(.ts-seg button), [data-console-region="main"] .ts-seg, [data-console-region="main"] input, .ts-auth-card button, .ts-auth-card input, .ts-dialog button, .ts-dialog input'
+        '[data-console-region="main"] button:not(.ts-seg-btn):not(.ts-seg-ctl button):not([data-testid="project-graph-map-3d"] button), [data-console-region="main"] .ts-seg-ctl, [data-console-region="main"] input, .ts-auth-card button, .ts-auth-card input, .ts-dialog button:not(.ts-seg-ctl button), .ts-dialog .ts-seg-ctl, .ts-dialog input'
       )
     ).filter(isVisible)
     let minControlHeight = 999

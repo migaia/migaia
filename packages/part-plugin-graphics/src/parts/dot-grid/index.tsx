@@ -11,6 +11,7 @@ export type IGraphicsDotGridProps = {
   IRootProps
 
 export default definePart({
+  examples: [{ testId: 'dot-grid-example' }],
   library: 'graphics',
   component: 'GraphicsDotGrid',
   props: {

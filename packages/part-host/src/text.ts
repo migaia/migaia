@@ -288,5 +288,9 @@ export const hostErrorText = {
    */
   uiJargon(where: string, detail: string): string {
     return `${where} contains UI jargon (${detail}); rewrite in plain user language`
+  },
+  /** Reported when a project theme rule uses a descendant selector or `!important`. */
+  themeRawCss(themeId: string, detail: string): string {
+    return `theme "${themeId}" contains raw CSS escape hatch (${detail}); compose layout via parts and props`
   }
 } as const

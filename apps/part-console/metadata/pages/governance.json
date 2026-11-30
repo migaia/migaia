@@ -31,6 +31,10 @@
               {
                 "id": "governance-create-btn",
                 "part": "console-action-btn",
+                "when": {
+                  "derive": "governance-view",
+                  "select": "canWrite"
+                },
                 "props": {
                   "label": {
                     "$t": "console:gov.createBtn"

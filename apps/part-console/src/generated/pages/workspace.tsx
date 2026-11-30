@@ -57,6 +57,8 @@ import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/part-plugin-shadcn/parts/tianshu-page-head'
+import { ConsoleMiniMap as Part_console_mini_map } from '../../../metadata/parts/console-mini-map.tsx'
+import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
 import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
 import { TianshuActivityTimelinePart as Part_shadcn_tianshu_activity_timeline } from '@migaia/part-plugin-shadcn/parts/tianshu-activity-timeline'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
@@ -1644,7 +1646,7 @@ const Node_workspace_head = memo(function Node_workspace_head() {
   )
 })
 
-/** Node "workspace-project-mini-map" · part shadcn:stack · pages/workspace.json */
+/** Node "workspace-project-mini-map" · part console-mini-map · pages/workspace.json */
 const Node_workspace_project_mini_map = memo(function Node_workspace_project_mini_map(nodeProps: {
   readonly item: any
   readonly itemIndex: number
@@ -1652,19 +1654,9 @@ const Node_workspace_project_mini_map = memo(function Node_workspace_project_min
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  return <Part_shadcn_stack gap={'0'} className={'v2-pcard-mini'} />
-})
-
-/** Node "workspace-project-slug" · part shadcn:text · pages/workspace.json */
-const Node_workspace_project_slug = memo(function Node_workspace_project_slug(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const text = (item as any)?.['slug']
-  return <Part_shadcn_text text={text} className={'ts-mono'} />
+  const seed = (item as any)?.['id']
+  const ariaLabel = (item as any)?.['title']
+  return <Part_console_mini_map seed={seed} ariaLabel={ariaLabel} className={'v2-pcard-mini'} />
 })
 
 /** Node "workspace-project-row" · part console-action-btn · pages/workspace.json */
@@ -1698,6 +1690,31 @@ const Node_workspace_project_row = memo(function Node_workspace_project_row(node
     [item, itemIndex]
   )
   return <Part_console_action_btn variant={'ghost'} label={label} onPress={onPress} />
+})
+
+/** Node "workspace-project-slug" · part shadcn:text · pages/workspace.json */
+const Node_workspace_project_slug = memo(function Node_workspace_project_slug(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const text = (item as any)?.['slug']
+  return <Part_shadcn_text text={text} className={'ts-mono'} />
+})
+
+/** Node "workspace-project-status" · part status-pill · pages/workspace.json */
+const Node_workspace_project_status = memo(function Node_workspace_project_status(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const label = (item as any)?.['statusLabel']
+  const tone = (item as any)?.['statusTone']
+  return <Part_status_pill label={label} tone={tone} />
 })
 
 /** Node "workspace-open-editor-btn" · part console-action-btn · pages/workspace.json */
@@ -1751,20 +1768,22 @@ const Node_workspace_project_item_row = memo(function Node_workspace_project_ite
   return (
     <Part_shadcn_stack gap={'2'} className={'v2-pcard'}>
       <Node_workspace_project_mini_map item={item} itemIndex={itemIndex} />
-      <Node_workspace_project_slug item={item} itemIndex={itemIndex} />
       <Node_workspace_project_row item={item} itemIndex={itemIndex} />
+      <Node_workspace_project_slug item={item} itemIndex={itemIndex} />
+      <Node_workspace_project_status item={item} itemIndex={itemIndex} />
       <Node_workspace_open_editor_btn item={item} itemIndex={itemIndex} />
     </Part_shadcn_stack>
   )
 })
 
+const STYLE_workspace_project_list = { display: 'grid' } as const
 /** Node "workspace-project-list" · part shadcn:stack · pages/workspace.json */
 const Node_workspace_project_list = memo(function Node_workspace_project_list() {
   const cond_0 = (useDerive_workspace_view() as any)?.['hasProjects']
   const tplRows = (useDerive_workspace_view() as any)?.['projectRows']
   if (!cond_0) return null
   return (
-    <Part_shadcn_stack className={'v2-pgrid'}>
+    <Part_shadcn_stack className={'v2-pgrid'} style={STYLE_workspace_project_list}>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
         <Node_workspace_project_item_row
           key={String((item as any)?.['id'] ?? itemIndex)}

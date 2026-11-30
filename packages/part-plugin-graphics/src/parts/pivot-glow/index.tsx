@@ -13,6 +13,7 @@ export type IGraphicsPivotGlowProps = {
   IRootProps
 
 export default definePart({
+  examples: [{ testId: 'pivot-glow-example' }],
   library: 'graphics',
   component: 'GraphicsPivotGlow',
   props: {

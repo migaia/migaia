@@ -79,7 +79,7 @@ export function StudioShell(props: IStudioShellProps) {
   useEffect(() => new StudioShortcutBinding(handlersRef).detach, [])
 
   return (
-    <TooltipProvider delayDuration={300}>
+    <TooltipProvider delayDuration={300} disableHoverableContent>
       <div
         {...(props.attrs as object)}
         style={props.style}

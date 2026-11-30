@@ -8,6 +8,7 @@ import { RouterBridgeContext } from '../../context.tsx'
 import type { IRouterOutletProps } from '../../types.ts'
 
 export default definePart({
+  examples: [{ testId: 'outlet-example' }],
   library: 'router',
   component: 'RouterOutlet',
   container: true,

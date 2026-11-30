@@ -68,13 +68,12 @@ export const PartCliErrorCode = {
   presetStepFailed: 'PRESET_STEP_FAILED',
   /** Command-line usage is invalid. Exit code 2. */
   usageInvalid: 'USAGE_INVALID',
-  /** `<workspace>/.partom/` contains more than one of `config.ts`, `config.json`, or `config.yaml`. */
+  /** `<workspace>/.partom/` contains more than one of `config.ts` or `config.json`. */
   ambiguousWorkspaceConfig: 'AMBIGUOUS_WORKSPACE_CONFIG',
-  /**
-   * Attempted to read or write a workspace config outside
-   * `<workspace>/.partom/config.{ts,json,yaml}`.
-   */
-  invalidWorkspaceConfigPath: 'INVALID_WORKSPACE_CONFIG_PATH'
+  /** Attempted to read or write a workspace config outside `<workspace>/.partom/config.{ts,json}`. */
+  invalidWorkspaceConfigPath: 'INVALID_WORKSPACE_CONFIG_PATH',
+  /** Local Vite dev server failed to listen or answer `/__part/health` within timeout. Exit 2. */
+  devServerStartFailed: 'DEV_SERVER_START_FAILED'
 } as const
 
 /** Value union of every `part.cli` error code. */

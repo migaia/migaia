@@ -21,8 +21,8 @@ import {
   run_set_locale,
   run_open_governance_domain,
   run_auth_logout,
-  run_gov_open_create,
   useDerive_governance_view,
+  run_gov_open_create,
   run_gov_open_preview,
   run_gov_open_edit,
   run_gov_open_ship,
@@ -1594,6 +1594,7 @@ const Node_governance_create_btn = memo(function Node_governance_create_btn() {
       mountedRef.current = false
     }
   }, [])
+  const cond_0 = (useDerive_governance_view() as any)?.['canWrite']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -1605,6 +1606,7 @@ const Node_governance_create_btn = memo(function Node_governance_create_btn() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  if (!cond_0) return null
   return (
     <Part_console_action_btn
       label={t('console:gov.createBtn')}

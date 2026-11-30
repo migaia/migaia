@@ -12,6 +12,7 @@ export type IGraphicsSheenProps = {
   IRootProps
 
 export default definePart({
+  examples: [{ testId: 'sheen-example' }],
   library: 'graphics',
   component: 'GraphicsSheen',
   props: {

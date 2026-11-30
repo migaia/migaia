@@ -12,6 +12,7 @@ export type IGraphicsChartGlowProps = {
   IRootProps
 
 export default definePart({
+  examples: [{ testId: 'chart-glow-example' }],
   library: 'graphics',
   component: 'GraphicsChartGlow',
   props: {

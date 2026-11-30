@@ -1,5 +1,5 @@
-/** Validates `defineXXX` source and saves a governance asset via `governance.upsert`. */
-import { defineEffect, extractDefineMetadata } from '@migaia/part-host'
+/** Validates `defineXXX` source via server `governance.inspectSource` and saves via `governance.upsert`. */
+import { defineEffect } from '@migaia/part-host'
 import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle, readLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
@@ -38,13 +38,28 @@ export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
     writeField(ctx.stores.ui, 'dialogNameError', tConsole(locale, 'workspace.nameRequired'))
     return
   }
-  const extracted = extractDefineMetadata(source)
-  if (!extracted.valid) {
-    writeField(ctx.stores.ui, 'dialogSlugError', extracted.error)
-    return
-  }
   const activeTenant = String(s.activeTenant ?? '') || readLastTenant()
   if (activeTenant === '') return
+  if (source !== '') {
+    const inspected = (await ctx.resources.catalog.mutate({
+      path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.inspectSource`,
+      payload: { source }
+    })) as
+      | {
+          readonly ok?: boolean
+          readonly output?: { readonly valid?: boolean; readonly error?: string }
+          readonly error?: { readonly message?: string }
+        }
+      | undefined
+    if (inspected?.ok === true && inspected.output?.valid === false) {
+      writeField(
+        ctx.stores.ui,
+        'dialogSlugError',
+        inspected.output.error ?? 'Invalid source definition'
+      )
+      return
+    }
+  }
   const res = (await ctx.resources.catalog.mutate({
     path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.upsert`,
     payload: {

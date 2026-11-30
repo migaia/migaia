@@ -40,6 +40,7 @@ function resolveNumericProp(
 }
 
 export default definePart({
+  examples: [{ testId: 'shader-example' }],
   library: 'graphics',
   component: 'GraphicsShader',
   props: {

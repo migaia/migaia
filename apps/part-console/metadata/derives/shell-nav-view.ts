@@ -96,7 +96,7 @@ export function computeShellNavView(stores: {
     isReadOnlyDemo,
     locale,
     wsCount: wsList.length,
-    projCount: projList.filter((p) => p.workspace === workspace || workspace === '').length,
+    projCount: projList.filter((p) => !p.workspace || p.workspace === workspace || workspace === '').length,
     memberCount: Array.isArray(c.members) ? c.members.length : 0,
     buildCount: Array.isArray(c.builds) ? c.builds.length : 0,
     roleLabel

@@ -25,6 +25,7 @@ type IGraphicsThreeSceneProps = {
 } & IRootProps
 
 export default definePart({
+  examples: [{ testId: 'three-scene-example' }],
   library: 'graphics',
   component: 'GraphicsThreeScene',
   props: {

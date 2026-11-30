@@ -2,7 +2,6 @@
 import {
   ASSET_DOMAINS,
   defineDerive,
-  extractDefineMetadata,
   listAssetKindsByDomain,
   resolveScopedAssets,
   type AssetDomain,
@@ -111,11 +110,16 @@ export function computeGovernanceView(stores: {
     String(u.govShipChangelog ?? ''),
     locale
   )
+  const rootMe = c.me as ({ readonly output?: Record<string, unknown> } & Record<string, unknown>) | undefined
+  const tenants = (rootMe?.output?.tenants ?? rootMe?.tenants ?? []) as readonly Record<string, unknown>[]
+  const tid = String(s.activeTenant ?? '')
+  const mt = tenants.find((t) => t.id === tid)
+  const canWrite = !(mt?.name === 'Demo' || tid === 'demo' || mt?.role === 'viewer' || mt?.role === 'member')
   const draftCode = String(u.govDraftSpec ?? '')
-  const draft = draftCode.trim() !== '' ? extractDefineMetadata(draftCode) : undefined
 
   return {
     ...structured,
+    canWrite,
     targetScope,
     scopeBadgeLabel: govScopeLabel(locale, targetScope),
     activeDomain,
@@ -124,22 +128,14 @@ export function computeGovernanceView(stores: {
     isStructuredTab: detailTab === 'structured',
     isSourceTab: detailTab === 'source',
     domainOptions: ASSET_DOMAINS.map((d) => ({ id: d, label: domainLabels[d] })),
-    kindOptions: [
-      { id: 'all', label: tConsole(locale, 'common.all') },
-      ...domainKinds.map((k) => ({ id: k, label: govKindLabel(locale, k) }))
-    ],
+    kindOptions: [{ id: 'all', label: tConsole(locale, 'common.all') }, ...domainKinds.map((k) => ({ id: k, label: govKindLabel(locale, k) }))],
     bumpOptions: [
       { id: 'patch', label: tConsole(locale, 'gov.bumpPatch') },
       { id: 'minor', label: tConsole(locale, 'gov.bumpMinor') },
       { id: 'major', label: tConsole(locale, 'gov.bumpMajor') }
     ],
-    channelOptions: [
-      { id: 'dev', label: 'dev' },
-      { id: 'staging', label: 'staging' },
-      { id: 'prod', label: 'prod' }
-    ],
-    draftExtractedPreview:
-      draft === undefined ? '' : draft.valid ? JSON.stringify(draft, null, 2) : draft.error,
+    channelOptions: [{ id: 'dev', label: 'dev' }, { id: 'staging', label: 'staging' }, { id: 'prod', label: 'prod' }],
+    draftExtractedPreview: draftCode.trim() === '' ? '' : JSON.stringify({ kind: String(u.govDraftKind ?? 'theme'), name: String(u.govDraftName ?? ''), version: String(u.govDraftVersion ?? '0.1.0') }, null, 2),
     resolvedAssets: visibleAssets,
     hasResolvedAssets: visibleAssets.length > 0,
     isEmptyResolvedAssets: visibleAssets.length === 0

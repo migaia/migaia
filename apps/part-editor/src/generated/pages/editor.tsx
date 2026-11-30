@@ -860,6 +860,7 @@ const Node_structure_toolbar = memo(function Node_structure_toolbar() {
   }, [])
   const view = (useDerive_selection_extras() as any)?.['structure']
   const locale = useSelect(store_ui, sel_ui_locale)
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const genRef_action = useRef(0)
   const onAction = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_action.current
@@ -871,7 +872,14 @@ const Node_structure_toolbar = memo(function Node_structure_toolbar() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  return <Part_studio_structure_toolbar view={view} locale={locale} onAction={onAction} />
+  return (
+    <Part_studio_structure_toolbar
+      view={view}
+      locale={locale}
+      readOnly={readOnly}
+      onAction={onAction}
+    />
+  )
 })
 
 /** Node "structure-section" · part shadcn:section · pages/editor.json */

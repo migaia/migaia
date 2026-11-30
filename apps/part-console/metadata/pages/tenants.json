@@ -284,47 +284,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "id": "org-ws-health-section",
-                "part": "shadcn:stack",
-                "className": "console-section",
-                "when": {
-                  "derive": "home-view",
-                  "select": "hasWorkspaces"
-                },
-                "props": {
-                  "gap": "2"
-                },
-                "data": {
-                  "testid": "org-workspace-health"
-                },
-                "children": [
-                  {
-                    "id": "org-ws-health-heading",
-                    "part": "shadcn:text",
-                    "className": "console-section-title",
-                    "props": {
-                      "text": {
-                        "$t": "console:org.wsHealthTitle"
-                      }
-                    }
-                  },
-                  {
-                    "id": "org-ws-health-table",
-                    "part": "shadcn:tianshu-data-table",
-                    "bind": {
-                      "columns": {
-                        "derive": "home-view",
-                        "select": "wsHealthColumns"
-                      },
-                      "rows": {
-                        "derive": "home-view",
-                        "select": "wsHealthRows"
-                      }
-                    }
-                  }
-                ]
               }
             ]
           },

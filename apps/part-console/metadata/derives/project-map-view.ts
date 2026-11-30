@@ -2,9 +2,28 @@
 import { defineDerive } from '@migaia/part-host'
 import type { ITianshuGraphKindChip, ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
 import { formatMessage } from '@migaia/part-runtime'
+import { govKindLabel } from '../helpers/gov-labels.ts'
 import { filterUnusedParts, parseProjectGraph } from '../helpers/map-graph.ts'
 import { buildMapInspector } from '../helpers/map-inspector.ts'
 import { tConsole } from '../messages/console.ts'
+
+/** Internal graph node kinds hidden from user-facing kind filter UI. */
+const INTERNAL_MAP_KINDS = new Set(['slot', 'node', 'resource-op', 'error-code'])
+
+/** Per-kind semantic color indicator swatch for the vertical kind legend. */
+const KIND_SWATCH: Readonly<Record<string, string>> = {
+  page: '◆',
+  part: '●',
+  store: '■',
+  derive: '▲',
+  effect: '◈',
+  resource: '◉',
+  model: '▣',
+  layout: '▤',
+  fragment: '▥',
+  theme: '◐',
+  messages: '◒'
+}
 
 /** Computes 3-column Project Map topology, unused-parts filter, 3D/2D mode, and node inspector. */
 export function computeProjectMapView(stores: {
@@ -17,18 +36,44 @@ export function computeProjectMapView(stores: {
   const showUnused = stores.ui.mapShowUnused === true
   const { graph, unusedCount } = filterUnusedParts(fullGraph, showUnused)
   const kindCounts = new Map<string, number>()
-  for (const n of graph.nodes) kindCounts.set(n.kind, (kindCounts.get(n.kind) ?? 0) + 1)
+  for (const n of graph.nodes) {
+    if (INTERNAL_MAP_KINDS.has(n.kind)) continue
+    kindCounts.set(n.kind, (kindCounts.get(n.kind) ?? 0) + 1)
+  }
   const activeKind = String(stores.ui.mapKindFilter ?? 'all')
-  const kindChips: ITianshuGraphKindChip[] = [
+  const kindFilterRows: {
+    readonly id: string
+    readonly label: string
+    readonly variant: string
+    readonly active: boolean
+  }[] = [
     {
       id: 'all',
-      label: tConsole(locale, 'common.all'),
-      count: graph.nodes.length,
+      label: `${activeKind === 'all' ? '☑' : '☐'} ${tConsole(locale, 'common.all')} (${graph.nodes.length})`,
+      variant: activeKind === 'all' ? 'default' : 'ghost',
       active: activeKind === 'all'
     }
   ]
-  for (const [k, count] of kindCounts.entries())
-    kindChips.push({ id: k, label: k, count, active: activeKind === k })
+  for (const [k, count] of kindCounts.entries()) {
+    const isActive = activeKind === k
+    const swatch = KIND_SWATCH[k] ?? '●'
+    kindFilterRows.push({
+      id: k,
+      label: `${isActive ? '☑' : '☐'} ${swatch} ${govKindLabel(locale, k)} (${count})`,
+      variant: isActive ? 'default' : 'ghost',
+      active: isActive
+    })
+  }
+  const kindChips: readonly ITianshuGraphKindChip[] = []
+  const rawProj = Array.isArray(stores.catalog.projects)
+    ? (stores.catalog.projects as readonly Record<string, unknown>[])
+    : []
+  const activeProjectId = String(stores.session.activeProject ?? '')
+  const projRec = rawProj.find((p) => p.id === activeProjectId)
+  const projectTitle =
+    typeof projRec?.title === 'string' && projRec.title.trim() !== ''
+      ? projRec.title.trim()
+      : activeProjectId
   const selectedNodeId = String(stores.ui.selectedNodeId ?? '')
   const hasSelection = selectedNodeId !== '' && fullGraph.nodes.some((n) => n.id === selectedNodeId)
   const localGraphDepth = Number(stores.ui.localGraphDepth ?? 0)
@@ -38,9 +83,10 @@ export function computeProjectMapView(stores: {
         selectedNodeId,
         stores.catalog.nodeDetail,
         localGraphDepth,
-        locale
+        locale,
+        projectTitle
       )
-    : buildMapInspector(fullGraph, '', null, 0, locale)
+    : buildMapInspector(fullGraph, '', null, 0, locale, projectTitle)
   const mapStatsLabel = formatMessage(tConsole(locale, 'map.showingCounts'), {
     visible: graph.nodes.length,
     total: fullGraph.nodes.length,
@@ -57,6 +103,7 @@ export function computeProjectMapView(stores: {
     hasGraph: graph.nodes.length > 0,
     isEmptyGraph: graph.nodes.length === 0,
     kindChips,
+    kindFilterRows,
     kindFilters: activeKind === 'all' ? undefined : [activeKind],
     selectedNodeId: hasSelection ? selectedNodeId : undefined,
     hasSelection,

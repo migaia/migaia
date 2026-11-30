@@ -48,6 +48,8 @@ export async function runOpenEditor(ctx: ICtx): Promise<void> {
     )
     return
   }
+  const parsed = new URL(url, globalThis.location?.origin ?? 'http://127.0.0.1')
+  parsed.searchParams.set('lang', locale === 'en' ? 'en' : 'zh')
   if (ctx.detail?.mode === 'local') {
     const devSessions = ctx.stores.catalog?.get().devSessions as
       | { readonly mine?: { readonly origin?: string; readonly folderPath?: string } }
@@ -55,11 +57,12 @@ export async function runOpenEditor(ctx: ICtx): Promise<void> {
       | undefined
     const mine = devSessions?.mine
     if (mine?.origin) {
-      const sep = url.includes('?') ? '&' : '?'
-      const folder = mine.folderPath ? `&folderPath=${encodeURIComponent(mine.folderPath)}` : ''
-      url = `${url}${sep}mode=local&devOrigin=${encodeURIComponent(mine.origin)}${folder}`
+      parsed.searchParams.set('mode', 'local')
+      parsed.searchParams.set('devOrigin', mine.origin)
+      if (mine.folderPath) parsed.searchParams.set('folderPath', mine.folderPath)
     }
   }
+  url = parsed.toString()
   if (typeof globalThis.location === 'object') globalThis.location.assign(url)
 }
 

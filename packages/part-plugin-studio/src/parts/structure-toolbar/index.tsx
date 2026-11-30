@@ -1,6 +1,7 @@
 /**
  * Node structure operations toolbar (`studio:structure-toolbar`): Move Up/Down, Copy/Duplicate,
- * Wrap in Fragment, and Multi-Select batch actions — every button wrapped with `StudioTip`.
+ * Wrap in Fragment, and Multi-Select batch actions — every button wrapped with `StudioTip` and
+ * disabled with explanation on read-only Demo projects.
  */
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
@@ -13,6 +14,7 @@ import type { IStructureAction, IStructureToolbarView } from '../../studio-helpe
 type IStructureToolbarProps = {
   readonly view?: IStructureToolbarView
   readonly locale?: 'en' | 'zh'
+  readonly readOnly?: boolean
   readonly onAction?: (action: IStructureAction) => void
 } & IRootProps
 
@@ -22,7 +24,8 @@ export default definePart({
   component: 'StudioStructureToolbar',
   props: {
     view: 'object',
-    locale: 'string'
+    locale: 'string',
+    readOnly: 'boolean'
   },
   events: ['action'],
   eventPayloads: { action: 'studio-action' }
@@ -37,6 +40,10 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
   if (!view || !view.nodeId) return null
   const isZh = props.locale === 'zh'
   const catalog = studioMessages[props.locale ?? 'en'] ?? studioMessages.en
+  const ro = props.readOnly === true
+  const roReason = isZh
+    ? '只读 Demo 项目，复制到个人空间后可编辑'
+    : 'Read-only Demo project — copy to your workspace to edit'
 
   return (
     <div
@@ -51,14 +58,20 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
           description={isZh ? '将当前节点向上移动一位' : 'Move node earlier among siblings'}
           shortcut="⌥↑"
           disabledReason={
-            !view.canMoveUp ? (isZh ? '已在同级最前位置' : 'Already first sibling') : undefined
+            ro
+              ? roReason
+              : !view.canMoveUp
+                ? isZh
+                  ? '已在同级最前位置'
+                  : 'Already first sibling'
+                : undefined
           }
         >
           <Button
             size="default"
             variant="outline"
             data-testid="btn-node-move"
-            disabled={!view.canMoveUp}
+            disabled={ro || !view.canMoveUp}
             onClick={() => props.onAction?.({ op: 'move', delta: -1 })}
           >
             {catalog.moveUp}
@@ -69,14 +82,20 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
           description={isZh ? '将当前节点向下移动一位' : 'Move node later among siblings'}
           shortcut="⌥↓"
           disabledReason={
-            !view.canMoveDown ? (isZh ? '已在同级最后位置' : 'Already last sibling') : undefined
+            ro
+              ? roReason
+              : !view.canMoveDown
+                ? isZh
+                  ? '已在同级最后位置'
+                  : 'Already last sibling'
+                : undefined
           }
         >
           <Button
             size="default"
             variant="outline"
             data-testid="btn-node-move-down"
-            disabled={!view.canMoveDown}
+            disabled={ro || !view.canMoveDown}
             onClick={() => props.onAction?.({ op: 'move', delta: 1 })}
           >
             {catalog.moveDown}
@@ -87,14 +106,20 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
           description={isZh ? '复制当前节点为相邻兄弟' : 'Duplicate this node next to itself'}
           shortcut="⌘D"
           disabledReason={
-            !view.canCopy ? (isZh ? '根节点不可复制' : 'Root node cannot be duplicated') : undefined
+            ro
+              ? roReason
+              : !view.canCopy
+                ? isZh
+                  ? '根节点不可复制'
+                  : 'Root node cannot be duplicated'
+                : undefined
           }
         >
           <Button
             size="default"
             variant="outline"
             data-testid="btn-node-copy"
-            disabled={!view.canCopy}
+            disabled={ro || !view.canCopy}
             onClick={() => props.onAction?.({ op: 'copy' })}
           >
             {catalog.duplicate}
@@ -105,14 +130,20 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
           description={isZh ? '用容器片段包裹当前节点' : 'Extract & wrap into a reusable fragment'}
           shortcut="⌘G"
           disabledReason={
-            !view.canWrap ? (isZh ? '根节点不可包裹' : 'Root node cannot be wrapped') : undefined
+            ro
+              ? roReason
+              : !view.canWrap
+                ? isZh
+                  ? '根节点不可包裹'
+                  : 'Root node cannot be wrapped'
+                : undefined
           }
         >
           <Button
             size="default"
             variant="outline"
             data-testid="btn-node-wrap-fragment"
-            disabled={!view.canWrap}
+            disabled={ro || !view.canWrap}
             onClick={() => props.onAction?.({ op: 'wrap-fragment', wrapperPart: 'shadcn:stack' })}
           >
             {catalog.wrapFragment}
@@ -124,11 +155,13 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
             isZh ? '开启批量多选多个节点同时操作' : 'Select multiple nodes for batch ops'
           }
           shortcut="⇧"
+          disabledReason={ro ? roReason : undefined}
         >
           <Button
             size="default"
             variant={view.multiSelectMode ? 'secondary' : 'outline'}
             data-testid="btn-multi-select-toggle"
+            disabled={ro}
             onClick={() => props.onAction?.({ op: 'toggle-multi-select' })}
           >
             {view.multiSelectMode
@@ -138,7 +171,7 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
         </StudioTip>
       </div>
 
-      {view.multiSelectMode ? (
+      {view.multiSelectMode && !ro ? (
         <div className="flex flex-col gap-2 border-t border-border pt-2">
           <div className="flex flex-wrap items-center gap-1">
             {view.selectedIds.map((id) => (

@@ -67,17 +67,86 @@ function syncSessionPresentation(): void {
   }
 }
 
-/** Syncs browser tab title to `<Object> · 天枢` (or `Tianshu` in EN) from active route coordinates. */
-function syncDocumentTitle(coords: {
+/** Resolves a human-readable tab subject from `store_catalog` and active route pathname. */
+function resolveDocumentSubject(
+  coords: { readonly tenant: string; readonly workspace: string; readonly project: string },
+  pathname: string,
+  locale: 'zh' | 'en'
+): string {
+  const c = store_catalog.get()
+  const isEn = locale === 'en'
+  if (pathname.endsWith('/materials') || pathname.endsWith('/governance')) {
+    return isEn ? 'Material Center' : '物料中心'
+  }
+  if (pathname.endsWith('/builds')) return isEn ? 'Builds' : '构建'
+  if (pathname.endsWith('/history')) return isEn ? 'History' : '历史版本'
+  if (pathname.endsWith('/data')) return isEn ? 'Data' : '数据'
+  if (pathname.endsWith('/assets')) return isEn ? 'Assets' : '资源'
+  if (pathname.endsWith('/audit')) return isEn ? 'Audit Log' : '审计日志'
+  if (pathname.endsWith('/members')) return isEn ? 'Members & Tokens' : '成员与令牌'
+  if (pathname.endsWith('/presets')) return isEn ? 'Presets' : '预设'
+  if (pathname.endsWith('/settings')) return isEn ? 'Organization Settings' : '组织设置'
+  if (pathname === '/login') return isEn ? 'Sign in' : '登录'
+  if (pathname === '/signup') return isEn ? 'Create account' : '注册'
+  if (coords.project !== '') {
+    const projs = Array.isArray(c.projects)
+      ? (c.projects as readonly Record<string, unknown>[])
+      : []
+    const found = projs.find((p) => p.id === coords.project)
+    return typeof found?.title === 'string' && found.title.trim() !== ''
+      ? found.title.trim()
+      : coords.project
+  }
+  if (coords.workspace !== '') {
+    const ws = Array.isArray(c.workspaces)
+      ? (c.workspaces as readonly Record<string, unknown>[])
+      : []
+    const found = ws.find((w) => w.id === coords.workspace)
+    return typeof found?.title === 'string' && found.title.trim() !== ''
+      ? found.title.trim()
+      : coords.workspace
+  }
+  if (coords.tenant !== '') {
+    const me = c.me as
+      | ({ readonly output?: Record<string, unknown> } & Record<string, unknown>)
+      | undefined
+    const tenants = (me?.output?.tenants ?? me?.tenants ?? []) as readonly Record<string, unknown>[]
+    const found = tenants.find((t) => t.id === coords.tenant)
+    if (typeof found?.name === 'string' && found.name.trim() !== '') return found.name.trim()
+    return isEn ? 'Organization' : '组织概览'
+  }
+  return ''
+}
+
+/** Syncs browser tab title to `<Human Name> · 天枢` (or `Tianshu` in EN). */
+function syncDocumentTitle(coords?: {
   readonly tenant: string
   readonly workspace: string
   readonly project: string
 }): void {
-  if (typeof globalThis.document !== 'object') return
-  const locale = store_session.get().locale === 'en' ? 'en' : 'zh'
+  if (typeof globalThis.document !== 'object' || typeof globalThis.location !== 'object') return
+  const pathname = globalThis.location.pathname
+  const resolvedCoords = coords ?? parseRoute(pathname)
+  const locale: 'zh' | 'en' = store_session.get().locale === 'en' ? 'en' : 'zh'
   const brand = locale === 'en' ? 'Tianshu' : '天枢'
-  const subject = coords.project || coords.workspace || coords.tenant
+  const subject = resolveDocumentSubject(resolvedCoords, pathname, locale)
   globalThis.document.title = subject !== '' ? `${subject} · ${brand}` : brand
+}
+
+/** Probes `<devOrigin>/__part/health` directly from the browser for local dev session liveness. */
+async function probeLocalDevHealth(origin: string): Promise<boolean> {
+  if (typeof globalThis.fetch !== 'function') return false
+  try {
+    const base = origin.replace(/\/+$/, '')
+    const res = await globalThis.fetch(`${base}/__part/health`, {
+      method: 'GET',
+      mode: 'cors',
+      signal: AbortSignal.timeout(1500)
+    })
+    return res.ok
+  } catch {
+    return false
+  }
 }
 
 /** Syncs current SPA pathname and route coordinates into `store_catalog` and `store_session`. */
@@ -121,8 +190,18 @@ function syncRouteAndRefetch(): void {
     void fetchProjectIntegrations(coords).then((pi) => {
       if (pi !== undefined) store_catalog.setField('projectIntegrations', pi)
     })
-    void fetchDevSessions(coords).then((ds) => {
+    void fetchDevSessions(coords).then(async (ds) => {
       store_catalog.setField('devSessions', ds)
+      const mine = (
+        ds as { readonly mine?: { readonly origin?: string; readonly [k: string]: unknown } } | null
+      )?.mine
+      if (typeof mine?.origin === 'string' && mine.origin !== '') {
+        const reachable = await probeLocalDevHealth(mine.origin)
+        store_catalog.setField('devSessions', {
+          ...(ds as Record<string, unknown>),
+          mine: { ...mine, reachable }
+        })
+      }
     })
   } else {
     store_catalog.setField('devSessions', null)
@@ -221,7 +300,13 @@ export function startConsoleClientSync(): void {
   mirrorCatalogRead(read_catalog_projectMap, 'projectMap')
 
   syncSessionPresentation()
-  store_session.subscribe(syncSessionPresentation)
+  store_session.subscribe(() => {
+    syncSessionPresentation()
+    syncDocumentTitle()
+  })
+  store_catalog.subscribe(() => {
+    syncDocumentTitle()
+  })
   store_ui.subscribe(syncSelectedNodeDetail)
   syncRouteAndRefetch()
 

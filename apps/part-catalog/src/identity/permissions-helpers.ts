@@ -61,6 +61,7 @@ export const BYTE_READS: ReadonlySet<string> = new Set([
   'deliveryListBuildsCmd',
   'governanceListCmd',
   'governanceOrgSummaryCmd',
+  'governanceInspectSourceCmd',
   'devSessionList'
 ])
 
