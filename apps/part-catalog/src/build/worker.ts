@@ -7,10 +7,20 @@
  * default static production bundles, and writes the produced artifact bytes to
  * `PART_BUILD_OUTFILE`.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  unlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { createRequire } from 'node:module'
-import { join, relative } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { buildProdStaticApp } from '@migaia/part-host'
 import { CatalogFailure, Code } from '../failure.ts'
 
 /** Environment keys consumed by the isolated child-process worker. */
@@ -19,26 +29,6 @@ const ENV_REV = 'PART_BUILD_REV'
 const ENV_ALLOWED_HOSTS = 'PART_BUILD_ALLOWED_HOSTS'
 const ENV_OUTFILE = 'PART_BUILD_OUTFILE'
 
-/** Root configuration and metadata file names excluded from static production artifacts. */
-const EXCLUDED_CONFIG_FILES: ReadonlySet<string> = new Set([
-  'part.project.json',
-  'part.config.ts',
-  'part.config.mts',
-  'part.libs.lock.json',
-  'components.json'
-])
-
-/** Top-level metadata directories excluded from static production artifacts. */
-const EXCLUDED_DIRS: ReadonlySet<string> = new Set([
-  'pages',
-  'fragments',
-  '.git',
-  '.generated',
-  '.partom-sync',
-  'node_modules',
-  'dist'
-])
-
 /** Supported custom project build script entry points inside `workDir`. */
 const CUSTOM_BUILD_SCRIPTS: readonly string[] = [
   'part.build.ts',
@@ -46,9 +36,6 @@ const CUSTOM_BUILD_SCRIPTS: readonly string[] = [
   'scripts/build.ts',
   'scripts/build.mjs'
 ]
-
-/** Runtime source file extensions included in default static production bundles. */
-const RUNTIME_EXTENSIONS: readonly string[] = ['.ts', '.tsx', '.js', '.jsx', '.css']
 
 /** Module-level CommonJS require helper for patching Node networking modules. */
 const nodeRequire = createRequire(import.meta.url)
@@ -174,51 +161,74 @@ function installNetworkGuard(allowedHosts: ReadonlySet<string>): void {
   }
 }
 
-/** Recursively collects runtime source files from `dir` while skipping metadata/config paths. */
-function collectRuntimeFiles(root: string, dir: string, out: string[]): void {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) {
-      if (EXCLUDED_DIRS.has(entry.name)) continue
-      collectRuntimeFiles(root, join(dir, entry.name), out)
-      continue
+/** Returns true when `workDir` is the internal platform Studio self-hosting project. */
+function isPlatformStudioProject(workDir: string): boolean {
+  const manifestPath = join(workDir, 'part.project.json')
+  if (!existsSync(manifestPath)) return false
+  try {
+    const parsed = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+      readonly studio?: boolean
+      readonly org?: string
+      readonly project?: string
     }
-    if (!entry.isFile()) continue
-    /** POSIX relative path. */
-    const rel = relative(root, join(dir, entry.name)).replaceAll('\\', '/')
-    if (EXCLUDED_CONFIG_FILES.has(rel) || rel.endsWith('.json')) continue
-    if (!RUNTIME_EXTENSIONS.some((ext) => rel.endsWith(ext))) continue
-    out.push(rel)
+    return parsed.studio === true || (parsed.org === 'platform' && parsed.project === 'studio')
+  } catch {
+    return false
   }
 }
 
-/** Strips build-time metadata definitions (`definePart`/`definePage`/etc.) from runtime source. */
-function stripMetadataDefinitions(source: string): string {
-  return source
-    .replaceAll(/import\s+[^;]*from\s+['"]@migaia\/part-host['"];?\s*/g, '')
-    .replaceAll(
-      /export\s+default\s+define(?:Part|Page|Store|Resource|Effect|Fragment|ProjectConfig)\s*\([\s\S]*?\)\s*;?/g,
-      ''
-    )
-    .trim()
-}
-
-/** Runs the default static production bundler over materialized runtime files in `workDir`. */
-function runDefaultProdBuild(workDir: string, rev: number): Uint8Array {
-  /** Collected relative runtime file paths. */
-  const runtimePaths: string[] = []
-  collectRuntimeFiles(workDir, workDir, runtimePaths)
-  /** Emitted static chunks joined once at the end for O(n) assembly. */
-  const chunks: string[] = [`/* static production bundle rev=${rev} */\n`]
-  for (const rel of runtimePaths) {
-    /** Raw source content. */
-    const raw = readFileSync(join(workDir, rel), 'utf8')
-    /** Metadata-stripped runtime output. */
-    const cleaned = stripMetadataDefinitions(raw)
-    if (cleaned.length === 0) continue
-    chunks.push(`/* module:${rel} */\n${cleaned}\n`)
+/**
+ * Runs the canonical `@migaia/part-host` `buildProdStaticApp` pipeline for app projects and packs
+ * the emitted `index.html` + hashed `assets/*` into a `part-static-site-v1` artifact manifest.
+ */
+async function runDefaultProdBuild(workDir: string, rev: number): Promise<Uint8Array> {
+  if (!existsSync(join(workDir, 'pages')) || isPlatformStudioProject(workDir)) {
+    const emptyHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Library Build rev=${rev}</title></head><body><div id="app"></div></body></html>\n`
+    const manifest = {
+      kind: 'part-static-site-v1',
+      rev,
+      files: [
+        {
+          path: 'index.html',
+          contentType: 'text/html; charset=utf-8',
+          bytesBase64: Buffer.from(emptyHtml, 'utf8').toString('base64')
+        }
+      ]
+    }
+    console.log(`[build] static library bundle rev=${rev} files=1`)
+    return new TextEncoder().encode(JSON.stringify(manifest))
   }
-  console.log(`[build] static prod bundle rev=${rev} modules=${runtimePaths.length}`)
-  return new TextEncoder().encode(chunks.join(''))
+  const outDir = mkdtempSync(join(tmpdir(), 'part-prod-out-'))
+  const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..')
+  const candidateNodeModules = [
+    join(repoRoot, 'examples', 'product-admin', 'node_modules'),
+    join(repoRoot, 'apps', 'part-editor', 'node_modules')
+  ].find((p) => existsSync(p))
+  const linkedNodeModules = join(workDir, 'node_modules')
+  let createdNodeModulesLink = false
+  if (!existsSync(linkedNodeModules) && candidateNodeModules !== undefined) {
+    symlinkSync(candidateNodeModules, linkedNodeModules, 'dir')
+    createdNodeModulesLink = true
+  }
+  try {
+    const built = await buildProdStaticApp({ projectDir: workDir, outDir })
+    const files = built.files.map((f) => ({
+      path: f.path,
+      contentType: f.contentType,
+      bytesBase64: Buffer.from(f.content).toString('base64')
+    }))
+    console.log(`[build] static prod app rev=${rev} files=${files.length}`)
+    return new TextEncoder().encode(JSON.stringify({ kind: 'part-static-site-v1', rev, files }))
+  } finally {
+    if (createdNodeModulesLink) {
+      try {
+        unlinkSync(linkedNodeModules)
+      } catch {
+        /* Ignore cleanup errors on temp workDir. */
+      }
+    }
+    rmSync(outDir, { recursive: true, force: true })
+  }
 }
 
 /** Locates an optional custom project build script inside `workDir`. */
@@ -280,7 +290,7 @@ async function main(): Promise<void> {
       artifactBytes = res.artifactBytes
     }
   } else {
-    artifactBytes = runDefaultProdBuild(workDir, rev)
+    artifactBytes = await runDefaultProdBuild(workDir, rev)
   }
 
   writeFileSync(outFile, artifactBytes)

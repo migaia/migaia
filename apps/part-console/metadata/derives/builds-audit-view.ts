@@ -71,12 +71,14 @@ export function computeBuildsAuditView(stores: {
     const st = typeof b.status === 'string' ? b.status.toLowerCase() : ''
     return st === 'succeeded' || st === 'success'
   })
-  const tenant = String(stores.session.activeTenant ?? '')
-  const workspace = String(stores.session.activeWorkspace ?? '')
-  const project = String(stores.session.activeProject ?? '')
+  const rawStagedUrl = rawBuilds.find(
+    (b) => typeof b.stagedUrl === 'string' && b.stagedUrl.trim() !== ''
+  )?.stagedUrl
   const stagedAppHref =
-    hasSucceededBuild && tenant !== '' && workspace !== '' && project !== ''
-      ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/env/dev/artifact`
+    typeof rawStagedUrl === 'string' && rawStagedUrl.trim() !== ''
+      ? rawStagedUrl.startsWith('/api/')
+        ? rawStagedUrl
+        : `/api${rawStagedUrl.startsWith('/') ? rawStagedUrl : `/${rawStagedUrl}`}`
       : ''
 
   const buildColumns: readonly IRowCol[] = [

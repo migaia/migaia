@@ -47,6 +47,8 @@ const WHITELIST: readonly IRoute[] = [
   },
   { methods: ['PUT'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'env', ':e'] },
   { methods: ['GET'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'env', ':e', 'artifact'] },
+  { methods: ['GET'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'envs', ':env'] },
+  { methods: ['GET'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'envs', ':env', '...rest'] },
   { methods: ['POST'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'env', ':e', 'publish'] },
   { methods: ['POST'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'env', ':e', 'promote'] },
   { methods: ['POST'], pattern: ['t', ':t', 'w', ':w', 'p', ':p', 'env', ':e', 'rollback'] },
@@ -94,10 +96,19 @@ function isSafeSegment(raw: string): boolean {
   return decoded !== '.' && decoded !== '..'
 }
 
-/** True when `segments` match a pattern of the same length. Linear in the pattern length. */
+/**
+ * True when `segments` match `pattern` (supporting trailing `...rest` prefix wildcard matching one
+ * or more safe segments). Linear in the pattern length.
+ */
 function matches(pattern: readonly string[], segments: readonly string[]): boolean {
-  if (pattern.length !== segments.length) return false
-  for (let index = 0; index < pattern.length; index += 1) {
+  const hasRest = pattern.length > 0 && pattern[pattern.length - 1]!.startsWith('...')
+  if (hasRest) {
+    if (segments.length < pattern.length) return false
+  } else if (pattern.length !== segments.length) {
+    return false
+  }
+  const fixedLen = hasRest ? pattern.length - 1 : pattern.length
+  for (let index = 0; index < fixedLen; index += 1) {
     /** Pattern segment. */
     const part = pattern[index] as string
     if (!part.startsWith(':') && part !== segments[index]) return false

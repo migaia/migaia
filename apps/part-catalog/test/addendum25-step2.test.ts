@@ -380,5 +380,49 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
     }
     expect(auditPage.items.length).toBe(2)
     expect(auditPage.items.every((r) => r.principal !== userA.userId)).toBe(true)
-  }, 30_000)
+
+    // 7. build.enqueue command alias + real static prod build + /envs/staging serving
+    const enqueueRes = await fetch(
+      `${catalogUrl}/t/${userB.homeTenant}/w/my-space/cmd/build.enqueue`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          origin: consoleOrigin,
+          authorization: `Session ${userB.session}`
+        },
+        body: JSON.stringify({ input: { project: 'preset-admin', env: 'staging' } })
+      }
+    )
+    const enqueueRaw = await enqueueRes.text()
+    expect(enqueueRes.status, `build.enqueue failed: ${enqueueRaw}`).toBe(200)
+    const enqueueJson = JSON.parse(enqueueRaw) as {
+      output: { build: { status: string }; stagedUrl?: string }
+    }
+    expect(enqueueJson.output.build.status).toBe('succeeded')
+    expect(enqueueJson.output.stagedUrl).toBe(
+      `/t/${userB.homeTenant}/w/my-space/p/preset-admin/envs/staging`
+    )
+
+    const stagedHtmlRes = await fetch(`${catalogUrl}${enqueueJson.output.stagedUrl}`, {
+      headers: { origin: consoleOrigin, authorization: `Session ${userB.session}` }
+    })
+    expect(stagedHtmlRes.status).toBe(200)
+    expect(stagedHtmlRes.headers.get('content-type')).toContain('text/html')
+    const stagedHtml = await stagedHtmlRes.text()
+    expect(stagedHtml).toContain('<base href=')
+    const scriptMatch = /src="(?:\.\/)?(assets\/[^"]+\.js)"/.exec(stagedHtml)
+    expect(scriptMatch?.[1]).toBeDefined()
+    const assetRes = await fetch(
+      `${catalogUrl}${enqueueJson.output.stagedUrl}/${scriptMatch![1]}`,
+      {
+        headers: { origin: consoleOrigin, authorization: `Session ${userB.session}` }
+      }
+    )
+    expect(assetRes.status).toBe(200)
+    expect(assetRes.headers.get('content-type')).toContain('javascript')
+    const assetJs = await assetRes.text()
+    expect(assetJs).not.toContain('definePart(')
+    expect(assetJs).not.toContain('defineStore(')
+  }, 60_000)
 })

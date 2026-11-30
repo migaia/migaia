@@ -24,6 +24,7 @@ import {
   buildDefineTemplate,
   buildGraph,
   checkProject,
+  compileProjectTailwindCss,
   createStore,
   executeEditCommand,
   extractDefineMetadata,
@@ -33,8 +34,8 @@ import {
   type IGraph,
   type IProject
 } from '@migaia/part-host'
+import { writePreviewRuntimeEntries } from './catalog-workspace-preview.ts'
 import { reactTarget } from '@migaia/part-plugin-react'
-import { compileEditorStylesheet } from './compile-css.ts'
 import type { CatalogLink } from './forward.ts'
 import { PREVIEW_PREFIX, PREVIEW_UNAVAILABLE_HTML } from './text.ts'
 
@@ -166,7 +167,7 @@ function escapeHtml(text: string): string {
 function previewShellHtml(title: string, rev: number): string {
   /** Theme sync script mirroring parent editor `data-theme` into the preview iframe. */
   const themeSync =
-    '(function(){try{var p=window.parent&&window.parent.document&&window.parent.document.documentElement;var t=p&&p.dataset.theme;if(t){document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark")}}catch(e){}})()'
+    '(function(){window.process=window.process||{env:{NODE_ENV:"development"},emitWarning:function(){}};try{var p=window.parent&&window.parent.document&&window.parent.document.documentElement;var t=p&&p.dataset.theme;if(t){document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark")}}catch(e){}})()'
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(title)}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css?rev=${rev}"><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}[data-testid="partom-devtools-toggle"],[data-testid="partom-devtools-panel"]{display:none!important}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/app.js?rev=${rev}"></script></body></html>`
 }
 
@@ -394,6 +395,9 @@ function createPreviewResolverPlugin(editorDir: string): BunPlugin {
   /** Candidate `package.json` anchor paths for `createRequire`. */
   const anchorPaths = [
     join(editorDir, 'package.json'),
+    join(repoRoot, 'packages', 'part-plugin-shadcn', 'package.json'),
+    join(repoRoot, 'packages', 'part-plugin-graphics', 'package.json'),
+    join(repoRoot, 'packages', 'part-plugin-layout', 'package.json'),
     join(repoRoot, 'examples', 'product-admin', 'package.json'),
     join(repoRoot, 'packages', 'part-plugin-query-tanstack', 'package.json'),
     join(repoRoot, 'package.json')
@@ -663,16 +667,12 @@ export class CatalogWorkspaceManager {
         const normalizedProject = normalizeLegacyProject(project)
         rmSync(slot.outDir, { recursive: true, force: true })
         generate(normalizedProject, graph, { outDir: slot.outDir, dev: true }, reactTarget)
-        const entryFile = join(slot.outDir, '_preview_entry.tsx')
-        writeFileSync(
-          entryFile,
-          `import type { ComponentType } from 'react'\nimport { createRoot } from 'react-dom/client'\nimport { App } from './app.tsx'\nconst RootApp = App as ComponentType<{ readonly basepath?: string }>\nconst el = document.getElementById('app')\nif (el) createRoot(el).render(<RootApp basepath="${PREVIEW_PREFIX}" />)\n`
-        )
+        const entryFile = writePreviewRuntimeEntries(normalizedProject, slot.outDir)
         const built = await Bun.build({
           entrypoints: [entryFile],
           target: 'browser',
           format: 'esm',
-          define: { 'process.env.NODE_ENV': '"development"' },
+          define: { 'process.env.NODE_ENV': '"development"', 'process.env': '{}' },
           plugins: [createPreviewResolverPlugin(this.#editorDir)]
         })
         if (built.success) {
@@ -682,14 +682,29 @@ export class CatalogWorkspaceManager {
           slot.lastError =
             built.logs.map((entry) => entry.message).join('\n') || 'Preview bundle build failed'
         }
-        const compiledCss = await compileEditorStylesheet(this.#editorDir, [
-          slot.projectDir,
-          slot.outDir,
-          ...slot.siblingDirs
-        ])
+        const localReq = createRequire(join(this.#editorDir, 'package.json'))
+        const shadcnPkg = localReq.resolve('@migaia/part-plugin-shadcn/package.json')
+        const shadcnRoot = dirname(shadcnPkg)
+        const studioRoot = dirname(localReq.resolve('@migaia/part-plugin-studio/package.json'))
+        const themeCssPath = join(shadcnRoot, 'src', 'theme.css')
         const themesCssPath = join(slot.outDir, 'themes.css')
         const themesCss = existsSync(themesCssPath) ? readFileSync(themesCssPath, 'utf8') : ''
-        slot.previewCss = themesCss.length > 0 ? `${compiledCss}\n${themesCss}` : compiledCss
+        slot.previewCss = await compileProjectTailwindCss({
+          roots: [
+            join(this.#editorDir, 'metadata'),
+            join(studioRoot, 'src', 'parts'),
+            join(shadcnRoot, 'src', 'ui'),
+            join(shadcnRoot, 'src', 'parts'),
+            join(shadcnRoot, 'src', 'tianshu'),
+            slot.projectDir,
+            slot.outDir,
+            ...slot.siblingDirs
+          ],
+          baseCss: readFileSync(themeCssPath, 'utf8'),
+          baseDir: dirname(themeCssPath),
+          resolveFrom: shadcnPkg,
+          ...(themesCss.length > 0 ? { appendCss: themesCss } : {})
+        })
       }
     } catch (error) {
       if (error instanceof AggregateError && error.errors.length > 0) {

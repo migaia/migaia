@@ -32,6 +32,8 @@ export const EDITOR_BYTE_ROUTES: ReadonlySet<string> = new Set([
   'materialCenterList',
   'materialCenterDetail',
   'buildsList',
+  'buildEnqueueCmd',
+  'deliveryListBuildsCmd',
   'libraryRead'
 ])
 
@@ -45,6 +47,8 @@ export const EDITOR_SERVICE: ReadonlySet<string> = new Set(['auth.me', 'auth.log
 export const BYTE_READS: ReadonlySet<string> = new Set([
   'assetRead',
   'envArtifactRead',
+  'envSiteRead',
+  'envSiteAssetRead',
   'avatarRead',
   'treeRead',
   'treeBlobRead',

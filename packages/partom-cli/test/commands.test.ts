@@ -283,17 +283,22 @@ describe('partom CLI command suite (pull, push, doctor, graph, types, import, ex
     expect(dtsText).toContain('"counter"')
     expect(dtsText).toContain('IProjectEffectContextMap')
 
-    // dev vs build (prod strips dev markers)
+    // dev vs build (prod emits a real static app bundle with zero dev markers or metadata)
     expect(await main(['dev', '--project', root, '--out', devOut])).toBe(0)
     expect(await main(['build', '--project', root, '--out', prodOut])).toBe(0)
     /** Generated dev page TSX. */
     const devPage = readFileSync(join(devOut, 'pages', 'home.tsx'), 'utf8')
-    /** Generated prod page TSX. */
-    const prodPage = readFileSync(join(prodOut, 'pages', 'home.tsx'), 'utf8')
     expect(devPage).toContain('data-node="root-box"')
     expect(devPage).toContain('devRecord')
-    expect(prodPage).not.toContain('data-node=')
-    expect(prodPage).not.toContain('devRecord')
+    /** Built static prod `index.html` and hashed JS asset. */
+    const prodHtml = readFileSync(join(prodOut, 'index.html'), 'utf8')
+    expect(prodHtml).toContain('<div id="root">')
+    const jsMatch = /src="(?:\.\/)?(assets\/[^"]+\.js)"/.exec(prodHtml)
+    expect(jsMatch?.[1]).toBeDefined()
+    const prodJs = readFileSync(join(prodOut, jsMatch![1]!), 'utf8')
+    expect(prodJs).not.toContain('data-node=')
+    expect(prodJs).not.toContain('devRecord')
+    expect(prodJs).not.toContain('definePart(')
 
     // edit
     expect(

@@ -21,21 +21,27 @@ export async function runValidateCopy(ctx: ICtx): Promise<void> {
   const locale = ctx.stores.session.get().locale === 'en' ? 'en' : 'zh'
   const f = ctx.stores.forms.get()
   const title = String(f.copyTargetTitle ?? '').trim()
+  const targetWs = String(f.copyTargetWorkspace ?? '').trim()
   const slug =
     String(f.copyTargetProject ?? '').trim() ||
     (title !== '' ? deriveSlugFromTitle(title, 'copy') : '')
+  if (targetWs === '') {
+    ctx.stores.ui.setField('dialogSlugError', tConsole(locale, 'workspace.nameRequired'))
+    return
+  }
   if (title === '') {
-    ctx.stores.ui.setField( 'dialogNameError', tConsole(locale, 'project.nameRequired'))
+    ctx.stores.ui.setField('dialogNameError', tConsole(locale, 'project.nameRequired'))
     focusFieldById('copy-proj-title')
     return
   }
   if (!SLUG_PATTERN.test(slug)) {
-    ctx.stores.ui.setField( 'dialogSlugError', tConsole(locale, 'project.errInvalidSlug'))
-    ctx.stores.ui.setField( 'advancedSlugOpen', true)
+    ctx.stores.ui.setField('dialogSlugError', tConsole(locale, 'project.errInvalidSlug'))
     focusFieldById('copy-proj-slug')
     return
   }
-  ctx.stores.forms.setField( 'copyTargetProject', slug)
+  ctx.stores.ui.setField('dialogNameError', '')
+  ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.forms.setField('copyTargetProject', slug)
 }
 
 export default defineEffect({

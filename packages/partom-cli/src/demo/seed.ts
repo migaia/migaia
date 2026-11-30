@@ -40,6 +40,15 @@ export const DEMO_PROJECTS: readonly IDemoProjectSpec[] = [
   {
     workspace: 'acme',
     workspaceTitle: 'Acme Commerce',
+    project: 'ui-lib',
+    title: 'Acme UI Library',
+    description: 'Shared reusable Tianshu part library for Acme applications.',
+    sourceRelDir: 'examples/ui-lib',
+    isLibrary: true
+  },
+  {
+    workspace: 'acme',
+    workspaceTitle: 'Acme Commerce',
     project: 'product-admin',
     title: 'Acme Product Admin',
     description: 'Back-office product catalog, SKU matrix, orders, categories, and charts.',
@@ -52,15 +61,6 @@ export const DEMO_PROJECTS: readonly IDemoProjectSpec[] = [
     title: 'Acme Orders App',
     description: 'Fulfillment orders list, status filtering, and derived metrics.',
     sourceRelDir: 'examples/orders-app'
-  },
-  {
-    workspace: 'acme',
-    workspaceTitle: 'Acme Commerce',
-    project: 'ui-lib',
-    title: 'Acme UI Library',
-    description: 'Shared reusable Tianshu part library for Acme applications.',
-    sourceRelDir: 'examples/ui-lib',
-    isLibrary: true
   },
   {
     workspace: 'platform',
@@ -606,9 +606,10 @@ export async function seedDemoCatalog(options: ISeedDemoOptions): Promise<ISeedD
     if (buildId === undefined || pushed.changed.length > 0) {
       const built = await callJson(fetchImpl, `${projBase}/builds`, 'POST', authHeaders, {})
       if (built.status !== 200) {
+        const detail = JSON.stringify(built.body).slice(0, 600)
         throw createPartCliError(
           PartCliErrorCode.syncRequestFailed,
-          PartCliText.syncRequestFailed(`POST ${spec.project}/builds`, built.status)
+          `${PartCliText.syncRequestFailed(`POST ${spec.project}/builds`, built.status)}: ${detail}`
         )
       }
       buildId = (built.body.build as { readonly id: string }).id

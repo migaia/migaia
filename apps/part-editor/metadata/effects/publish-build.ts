@@ -46,13 +46,21 @@ export async function publishBuild(ctx: IProjectEffectContext<'publish-build'>):
   }
 
   if (!res.ok) {
+    const isZh = ctx.stores.ui.get().locale === 'zh'
     const msg =
-      typeof body.error === 'string'
-        ? body.error
-        : body.error?.message ??
-          (ctx.stores.ui.get().locale === 'zh'
+      res.status === 403
+        ? isZh
+          ? '只读项目无法发布'
+          : 'Read-only project cannot be published'
+        : res.status === 404
+          ? isZh
+            ? '当前环境暂不支持在线发布'
+            : 'Publishing is not available in this environment'
+          : isZh
             ? `发布失败 (${res.status})`
-            : `Publish failed (${res.status})`)
+            : typeof body.error === 'string'
+              ? body.error
+              : body.error?.message ?? `Publish failed (${res.status})`
     ctx.stores.ui.update((u) => ({
       ...u,
       writeStatus: { phase: 'error', error: msg }

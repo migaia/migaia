@@ -100,29 +100,14 @@ export function computeProjectView(stores: {
       : ''
   const writableTenants = tenants
     .filter((t) => t.name !== 'Demo' && t.id !== 'demo' && t.role !== 'viewer')
-    .map((t) => ({
-      id: String(t.id ?? ''),
-      label: typeof t.name === 'string' && t.name.trim() !== '' ? t.name.trim() : String(t.id ?? '')
-    }))
+    .map((t) => ({ id: String(t.id ?? ''), label: typeof t.name === 'string' && t.name.trim() !== '' ? t.name.trim() : String(t.id ?? '') }))
     .filter((t) => t.id !== '')
-  const copyTenantOptions =
-    writableTenants.length > 0
-      ? writableTenants
-      : tenant !== ''
-        ? [{ id: tenant, label: String(matched?.name ?? tenant) }]
-        : []
-  const rawWs = Array.isArray(c.workspaces)
-    ? (c.workspaces as readonly Record<string, unknown>[])
-    : []
-  const copyWorkspaceOptions =
-    rawWs.length > 0
-      ? rawWs
-          .filter((w) => typeof w.id === 'string' && w.id !== '')
-          .map((w) => ({
-            id: String(w.id),
-            label: typeof w.title === 'string' && w.title.trim() !== '' ? w.title.trim() : String(w.id)
-          }))
-      : [{ id: 'main', label: 'main' }]
+  const copyTenantOptions = writableTenants.length > 0 ? writableTenants : tenant !== '' ? [{ id: tenant, label: String(matched?.name ?? tenant) }] : []
+  const targetWsRaw = Array.isArray(c.copyTargetWorkspaces) ? (c.copyTargetWorkspaces as readonly Record<string, unknown>[]) : []
+  const fallbackWsRaw = !isReadOnlyDemo && Array.isArray(c.workspaces) ? (c.workspaces as readonly Record<string, unknown>[]) : []
+  const copyWorkspaceOptions = (targetWsRaw.length > 0 ? targetWsRaw : fallbackWsRaw)
+    .filter((w) => typeof w.id === 'string' && w.id !== '')
+    .map((w) => ({ id: String(w.id), label: typeof w.title === 'string' && w.title.trim() !== '' ? w.title.trim() : String(w.id) }))
   const { linkCommandText, linkConfigPreview } = buildLinkPreview(tenant, workspace, project, s, u)
 
   return {

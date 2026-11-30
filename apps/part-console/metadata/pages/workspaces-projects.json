@@ -291,6 +291,7 @@
             "data": {
               "testid": "project-map-split"
             },
+            "className": "max-md:!flex-col max-w-full min-w-0 overflow-x-clip",
             "children": [
               {
                 "id": "project-map-left-col",
@@ -858,25 +859,45 @@
                                 "value": {
                                   "$event": true
                                 }
+                              },
+                              {
+                                "effect": "load-copy-workspaces",
+                                "args": {
+                                  "tenant": {
+                                    "$event": true
+                                  }
+                                }
                               }
                             ]
                           }
                         }
                       },
                       {
-                        "id": "copy-proj-ws-field",
-                        "part": "console-auth-field",
+                        "id": "copy-proj-ws-label",
+                        "part": "shadcn:text",
+                        "className": "console-section-title",
                         "props": {
-                          "fieldId": "copy-proj-ws",
-                          "label": {
+                          "text": {
                             "$t": "console:project.copyTargetWsLabel"
-                          },
-                          "placeholder": "main"
+                          }
+                        }
+                      },
+                      {
+                        "id": "copy-proj-ws-picker",
+                        "part": "shadcn:tianshu-segmented-control",
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "console:project.copyTargetWsLabel"
+                          }
                         },
                         "bind": {
                           "value": {
                             "store": "forms",
                             "select": "copyTargetWorkspace"
+                          },
+                          "items": {
+                            "derive": "project-view",
+                            "select": "copyWorkspaceOptions"
                           }
                         },
                         "on": {
@@ -933,25 +954,6 @@
                         }
                       },
                       {
-                        "id": "project-copy-dialog-adv-btn",
-                        "part": "console-action-btn",
-                        "props": {
-                          "label": {
-                            "$t": "console:common.id"
-                          },
-                          "variant": "disclosure"
-                        },
-                        "on": {
-                          "press": {
-                            "steps": [
-                              {
-                                "effect": "toggle-advanced"
-                              }
-                            ]
-                          }
-                        }
-                      },
-                      {
                         "id": "copy-proj-slug",
                         "part": "console-auth-field",
                         "props": {
@@ -994,10 +996,6 @@
                               }
                             ]
                           }
-                        },
-                        "when": {
-                          "store": "ui",
-                          "select": "advancedSlugOpen"
                         }
                       },
                       {

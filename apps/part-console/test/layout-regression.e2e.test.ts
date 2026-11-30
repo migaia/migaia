@@ -1,6 +1,8 @@
 /**
  * UI-driven Chromium layout regression E2E for `apps/part-console` across **1440×900** and
- * **390×844**, in **dark** and **light** themes (Addendum 25 Item 15).
+ * **390×844**, in **dark** and **light** themes (Addendum 25 Item 15, Addendum 26 Item 13, Addendum
+ * 27 §1.1): uses the REAL UI theme toggle, fails immediately on missing elements, and enforces
+ * `scrollWidth <= 390` on mobile Org Overview & Project Map.
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -80,7 +82,7 @@ function startCatalogProcess(
 }
 
 describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
-  it('enforces vertical rail stacking, single-row header, centered login with spaced links, unwrapped org KPIs, and separated governance name/id', async () => {
+  it('enforces vertical rail stacking, single-row header, centered login with spaced links, single-line org KPIs (<44px), separated governance name/id, and zero 390px mobile overflow', async () => {
     const dataDir = mkdtempSync(join(tmpdir(), 'part-console-layout-'))
     cleanups.push(() => rmSync(dataDir, { recursive: true, force: true }))
 
@@ -105,36 +107,31 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
     cleanups.push(() => browser.close())
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 
-    /** 1. Login page checks in dark & light at 1440x900 and 390x844. */
-    for (const theme of ['dark', 'light'] as const) {
-      await page.setViewportSize({ width: 1440, height: 900 })
-      await page.goto(`${consoleUrl}/login`, { waitUntil: 'networkidle' })
-      await page.evaluate((t) => {
-        localStorage.setItem('tianshu:theme', t)
-        document.documentElement.dataset.theme = t
-      }, theme)
-      const loginBox = await page.locator('[data-testid="login-glass-card"]').boundingBox()
-      expect(loginBox).toBeTruthy()
-      if (loginBox) {
-        expect(loginBox.y).toBeGreaterThan(80)
-        expect(loginBox.y + loginBox.height).toBeLessThan(860)
-      }
-      const signupLink = await page.locator('a[href="/signup"]').first().boundingBox()
-      const forgotLink = await page.locator('a[href="/forgot-reset"]').first().boundingBox()
-      expect(signupLink).toBeTruthy()
-      expect(forgotLink).toBeTruthy()
-      if (signupLink && forgotLink) {
-        expect(forgotLink.x - (signupLink.x + signupLink.width)).toBeGreaterThan(12)
-      }
-      await page.setViewportSize({ width: 390, height: 844 })
-      const mobileCard = await page.locator('[data-testid="login-glass-card"]').boundingBox()
-      expect(mobileCard).toBeTruthy()
-      if (mobileCard) expect(mobileCard.width).toBeGreaterThan(260)
+    /** 1. Login page checks at 1440x900 and 390x844. */
+    await page.goto(`${consoleUrl}/login`, { waitUntil: 'networkidle' })
+    const loginBox = await page.locator('[data-testid="login-glass-card"]').boundingBox()
+    expect(loginBox).toBeTruthy()
+    if (loginBox) {
+      expect(loginBox.y).toBeGreaterThan(80)
+      expect(loginBox.y + loginBox.height).toBeLessThan(860)
     }
+    const signupLink = await page.locator('a[href="/signup"]').first().boundingBox()
+    const forgotLink = await page.locator('a[href="/forgot-reset"]').first().boundingBox()
+    expect(signupLink).toBeTruthy()
+    expect(forgotLink).toBeTruthy()
+    if (signupLink && forgotLink) {
+      expect(forgotLink.x - (signupLink.x + signupLink.width)).toBeGreaterThan(12)
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    const mobileCard = await page.locator('[data-testid="login-glass-card"]').boundingBox()
+    expect(mobileCard).toBeTruthy()
+    if (mobileCard) expect(mobileCard.width).toBeGreaterThan(260)
 
-    /** Sign up so we can inspect authenticated Org Overview & Material Center. */
+    /** 2. Sign up so we can inspect authenticated Org Overview, Project Map, & Material Center. */
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(`${consoleUrl}/signup`, { waitUntil: 'networkidle' })
+    await page.evaluate(() => localStorage.setItem('tianshu:locale', 'zh'))
+    await page.reload({ waitUntil: 'networkidle' })
     await page.locator('[data-field-id="signup-email"]').fill('layout@example.com')
     await page.locator('[data-field-id="signup-display-name"]').fill('Layout Tester')
     await page.locator('[data-field-id="signup-org-name"]').fill('Layout Org')
@@ -157,14 +154,20 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
     })
     expect(demoTenantId).not.toBe('')
 
-    /** 2. Org Overview layout checks in dark & light at 1440x900 (and 390x844 mobile check). */
+    /**
+     * 3. Authenticated Org Overview, Material Center, & Project Map in dark & light via REAL UI
+     *    toggle.
+     */
     for (const theme of ['dark', 'light'] as const) {
       await page.setViewportSize({ width: 1440, height: 900 })
       await page.goto(`${consoleUrl}/t/${demoTenantId}`, { waitUntil: 'networkidle' })
-      await page.evaluate((t) => {
-        localStorage.setItem('tianshu:theme', t)
-        document.documentElement.dataset.theme = t
-      }, theme)
+      /** Switch theme through the real user-menu theme segmented control. */
+      await page.locator('[data-testid="user-menu-trigger"]').click()
+      const themeBtnText = theme === 'dark' ? '深色' : '浅色'
+      await page.locator('[aria-label="外观主题"] button', { hasText: themeBtnText }).click()
+      await page.keyboard.press('Escape')
+      expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(theme)
+
       await page
         .locator('[data-testid="rail-scoped-primary"] button')
         .first()
@@ -183,44 +186,58 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
       /** Header search + avatar sit in one horizontal row without clipping. */
       const headerMetrics = await page.evaluate(() => {
         const search = document
-          .querySelector('[data-testid="header-search-btn"]')
+          .querySelector('[data-testid="cmd-palette-trigger"]')
           ?.getBoundingClientRect()
         const avatar = document
           .querySelector('[data-testid="user-menu-trigger"]')
           ?.getBoundingClientRect()
         return {
+          searchPresent: Boolean(search),
+          avatarPresent: Boolean(avatar),
           searchTop: search ? Math.round(search.top) : -1,
           avatarTop: avatar ? Math.round(avatar.top) : -1,
           avatarRight: avatar ? Math.round(avatar.right) : -1,
           viewportW: window.innerWidth
         }
       })
+      expect(headerMetrics.searchPresent).toBe(true)
+      expect(headerMetrics.avatarPresent).toBe(true)
       expect(Math.abs(headerMetrics.searchTop - headerMetrics.avatarTop)).toBeLessThan(20)
       expect(headerMetrics.avatarRight).toBeLessThanOrEqual(headerMetrics.viewportW)
 
-      /** Org KPI labels MUST NOT wrap 1 char per line (`height < 48px`). */
+      /** Org KPI labels MUST stay single-line (`height < 44px`). */
       const kpiHeights = await page
         .locator('.ts-stat .ts-k')
         .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)))
-      expect(kpiHeights.length).toBeGreaterThanOrEqual(1)
-      for (const h of kpiHeights) expect(h).toBeLessThan(48)
+      expect(kpiHeights.length).toBeGreaterThanOrEqual(4)
+      for (const h of kpiHeights) expect(h).toBeLessThan(44)
 
-      /** Material center name & id separation check. */
+      /** Mobile 390x844 Org Overview MUST NOT overflow horizontally (`scrollWidth <= 390`). */
+      await page.setViewportSize({ width: 390, height: 844 })
+      const mobileOrgScrollW = await page.evaluate(() => document.documentElement.scrollWidth)
+      expect(mobileOrgScrollW).toBeLessThanOrEqual(390)
+
+      /** Mobile 390x844 Project Map MUST NOT overflow horizontally (`scrollWidth <= 390`). */
+      await page.goto(`${consoleUrl}/t/${demoTenantId}/w/acme/p/orders-app`, {
+        waitUntil: 'networkidle'
+      })
+      const mobileProjScrollW = await page.evaluate(() => document.documentElement.scrollWidth)
+      expect(mobileProjScrollW).toBeLessThanOrEqual(390)
+
+      /** Material center name & id separation check (FAILS if elements missing). */
+      await page.setViewportSize({ width: 1440, height: 900 })
       await page.goto(`${consoleUrl}/t/${demoTenantId}/governance`, { waitUntil: 'networkidle' })
+      await page.locator('.gov-ledger-name').first().waitFor({ state: 'visible', timeout: 10_000 })
       const sepCheck = await page.evaluate(() => {
         const nameEl = document.querySelector('.gov-ledger-name')
         const idEl = document.querySelector('.gov-ledger-id')
-        if (!nameEl || !idEl) return { present: false, separated: true }
+        if (!nameEl || !idEl) return { present: false, separated: false }
         const n = nameEl.getBoundingClientRect()
         const d = idEl.getBoundingClientRect()
         return { present: true, separated: d.top >= n.bottom - 1 || d.left >= n.right + 4 }
       })
+      expect(sepCheck.present).toBe(true)
       expect(sepCheck.separated).toBe(true)
-
-      /** Mobile viewport check (390x844): header avatar remains visible inside viewport. */
-      await page.setViewportSize({ width: 390, height: 844 })
-      const mobileAvatar = await page.locator('[data-testid="user-menu-trigger"]').boundingBox()
-      expect(mobileAvatar).toBeTruthy()
     }
   }, 120_000)
 })

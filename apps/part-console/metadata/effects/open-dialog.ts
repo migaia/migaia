@@ -22,6 +22,27 @@ type ICtx = {
   readonly signal?: AbortSignal
 }
 
+/** Fetches workspaces for `tenant` via `POST /api/t/:tenant/cmd/org.listWorkspaces`. */
+async function fetchTenantWorkspaces(tenant: string): Promise<readonly Record<string, unknown>[]> {
+  try {
+    const res = await fetch(`/api/t/${encodeURIComponent(tenant)}/cmd/org.listWorkspaces`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'content-type': 'application/json' },
+      body: '{}'
+    })
+    if (!res.ok) return []
+    const body = (await res.json()) as {
+      readonly output?: { readonly items?: readonly Record<string, unknown>[] }
+      readonly items?: readonly Record<string, unknown>[]
+    }
+    const items = body.output?.items ?? body.items
+    return Array.isArray(items) ? items : []
+  } catch {
+    return []
+  }
+}
+
 /** Opens a named modal dialog and resets/prefills relevant dialog state. */
 export async function runOpenDialog(ctx: ICtx): Promise<void> {
   const d = ctx.detail?.dialog
@@ -69,19 +90,20 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
       (t) => t.name !== 'Demo' && t.id !== 'demo' && t.role !== 'viewer'
     )
     const targetTenant = String(writable[0]?.id ?? activeTenant)
-    const rawWs = Array.isArray(c.workspaces)
-      ? (c.workspaces as readonly Record<string, unknown>[])
-      : []
+    const targetWorkspaces = targetTenant !== '' ? await fetchTenantWorkspaces(targetTenant) : []
+    ctx.stores.catalog.setField('copyTargetWorkspaces', targetWorkspaces)
+    const firstWsId = typeof targetWorkspaces[0]?.id === 'string' ? targetWorkspaces[0].id : ''
     const targetWs =
-      targetTenant === activeTenant && activeWorkspace !== ''
-        ? activeWorkspace
-        : String(rawWs[0]?.id ?? 'main')
+      firstWsId !== ''
+        ? firstWsId
+        : targetTenant === activeTenant && activeWorkspace !== ''
+          ? activeWorkspace
+          : ''
     ctx.stores.forms.setField('copySourceProject', activeProject)
     ctx.stores.forms.setField('copyTargetTitle', defaultTitle)
     ctx.stores.forms.setField('copyTargetProject', defaultSlug)
     ctx.stores.forms.setField('copyTargetTenant', targetTenant)
     ctx.stores.forms.setField('copyTargetWorkspace', targetWs)
-    ctx.stores.ui.setField('advancedSlugOpen', true)
   }
   ctx.stores.ui.setField(d, true)
 }
@@ -89,5 +111,5 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
 export default defineEffect({
   run: 'runOpenDialog',
   reads: ['session', 'catalog'],
-  writes: ['ui', 'forms']
+  writes: ['ui', 'forms', 'catalog']
 })

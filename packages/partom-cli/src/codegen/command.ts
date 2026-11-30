@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, resolve } from 'node:path'
 import {
   buildGraph,
+  buildProdStaticApp,
   checkProject,
   executeEditCommand,
   generate,
@@ -421,12 +422,29 @@ export async function devCommand(args: IArgs): Promise<number> {
   return ExitCode.ok
 }
 
-/** Runs `partom build [--project <dir>] [--out .generated]` (prod codegen without dev markers). */
+/** Runs `partom build [--project <dir>] [--out dist] [--strict]` via canonical `buildProdStaticApp`. */
 export async function buildCommand(args: IArgs): Promise<number> {
-  /** Prod flags forcing `--prod`. */
-  const prodFlags = new Map(args.flags)
-  prodFlags.set('--prod', true)
-  return codegenCommand({ ...args, flags: prodFlags })
+  /** Target project directory. */
+  const root = resolveTargetRoot(args)
+  /** Output directory for the static production bundle. */
+  const outDir = resolve(flag(args, '--out') ?? join(root, 'dist'))
+  /** Build static production app using `@migaia/part-host`'s canonical pipeline. */
+  const result = await buildProdStaticApp({
+    projectDir: root,
+    outDir,
+    target: reactTarget,
+    strict: args.flags.has('--strict')
+  })
+  console.log(
+    JSON.stringify({
+      ok: true,
+      outDir: result.outDir,
+      indexHtmlPath: result.indexHtmlPath,
+      files: result.files.map((f) => f.path),
+      diagnostics: result.diagnostics
+    })
+  )
+  return ExitCode.ok
 }
 
 /**

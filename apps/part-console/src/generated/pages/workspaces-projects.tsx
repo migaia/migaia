@@ -32,8 +32,8 @@ import {
   run_select_map_node,
   run_copy_address,
   type IState_forms,
+  run_load_copy_workspaces,
   run_copy_title_change,
-  run_toggle_advanced,
   run_validate_copy,
   run_copy_project,
   run_close_dialog_if_ok,
@@ -44,6 +44,7 @@ import {
   run_dismiss_toast,
   run_close_palette,
   run_ws_title_change,
+  run_toggle_advanced,
   run_validate_ws,
   run_create_workspace,
   run_create_tenant,
@@ -87,7 +88,6 @@ const sel_forms_copyTargetTenant = (s: IState_forms) => s.copyTargetTenant
 const sel_forms_copyTargetWorkspace = (s: IState_forms) => s.copyTargetWorkspace
 const sel_forms_copyTargetTitle = (s: IState_forms) => s.copyTargetTitle
 const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
-const sel_ui_advancedSlugOpen = (s: IState_ui) => s.advancedSlugOpen
 const sel_forms_copyTargetProject = (s: IState_forms) => s.copyTargetProject
 const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
 const sel_ui_copyProjOpen = (s: IState_ui) => s.copyProjOpen
@@ -99,6 +99,7 @@ const sel_ui_syncConflictOpen = (s: IState_ui) => s.syncConflictOpen
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteOpen = (s: IState_ui) => s.paletteOpen
 const sel_forms_newWorkspaceTitle = (s: IState_forms) => s.newWorkspaceTitle
+const sel_ui_advancedSlugOpen = (s: IState_ui) => s.advancedSlugOpen
 const sel_forms_newWorkspaceId = (s: IState_forms) => s.newWorkspaceId
 const sel_ui_createWsOpen = (s: IState_ui) => s.createWsOpen
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
@@ -1032,7 +1033,7 @@ const Node_project_home_shell__shell_rail_wrap = memo(
         direction={'column'}
         align={'stretch'}
         attrs={attrs}
-        className={'ts-rail console-rail'}
+        className={'ts-rail console-rail max-md:!hidden'}
         style={STYLE_project_home_shell__shell_rail_wrap}
       >
         <Node_project_home_shell__shell_rail_up_btn />
@@ -1622,6 +1623,18 @@ const Node_project_home_shell__shell_avatar_menu_card = memo(
   }
 )
 
+const STYLE_project_home_shell__shell_avatar_menu_wrap = {
+  position: 'fixed',
+  top: '56px',
+  right: '16px',
+  zIndex: 60,
+  minWidth: '240px',
+  padding: '12px',
+  background: 'var(--surface)',
+  border: '1px solid var(--line)',
+  borderRadius: 'var(--r-panel)',
+  boxShadow: '0 12px 32px oklch(0 0 0 / 0.24)'
+} as const
 /**
  * Node "project-home-shell__shell-avatar-menu-wrap" · part shadcn:stack ·
  * pages/workspaces-projects.json
@@ -1662,6 +1675,7 @@ const Node_project_home_shell__shell_avatar_menu_wrap = memo(
           testId={'user-menu'}
           attrs={attrs}
           className={'console-user-menu-pop'}
+          style={STYLE_project_home_shell__shell_avatar_menu_wrap}
         >
           <Node_project_home_shell__shell_avatar_menu_card />
         </Part_shadcn_stack>
@@ -2439,7 +2453,7 @@ const Node_project_map_split = memo(function Node_project_map_split() {
   return (
     <Part_shadcn_stack
       attrs={ATTRS_project_map_split}
-      className={'v2-map-3col'}
+      className={'max-md:!flex-col max-w-full min-w-0 overflow-x-clip'}
       style={STYLE_project_map_split}
     >
       <Node_project_map_left_col />
@@ -2467,14 +2481,26 @@ const ATTRS_copy_proj_org_picker = { 'data-testid': 'copy-target-org-picker' } a
  */
 const Node_copy_proj_org_picker = memo(function Node_copy_proj_org_picker() {
   const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_copyTargetTenant)
   const items = (useDerive_project_view() as any)?.['copyTenantOptions']
+  const genRef_change = useRef(0)
   const onChange = useCallback(
     async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
       try {
         store_forms.setField('copyTargetTenant', detail)
+        await run_load_copy_workspaces({ tenant: detail }, { forms: store_forms })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
       } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
@@ -2491,11 +2517,26 @@ const Node_copy_proj_org_picker = memo(function Node_copy_proj_org_picker() {
   )
 })
 
-/** Node "copy-proj-ws-field" · part console-auth-field · pages/workspaces-projects.json */
-const Node_copy_proj_ws_field = memo(function Node_copy_proj_ws_field() {
+/** Node "copy-proj-ws-label" · part shadcn:text · pages/workspaces-projects.json */
+const Node_copy_proj_ws_label = memo(function Node_copy_proj_ws_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('console:project.copyTargetWsLabel')}
+      className={'console-section-title'}
+    />
+  )
+})
+
+/**
+ * Node "copy-proj-ws-picker" · part shadcn:tianshu-segmented-control ·
+ * pages/workspaces-projects.json
+ */
+const Node_copy_proj_ws_picker = memo(function Node_copy_proj_ws_picker() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_copyTargetWorkspace)
+  const items = (useDerive_project_view() as any)?.['copyWorkspaceOptions']
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -2507,11 +2548,10 @@ const Node_copy_proj_ws_field = memo(function Node_copy_proj_ws_field() {
     [store_forms]
   )
   return (
-    <Part_console_auth_field
-      fieldId={'copy-proj-ws'}
-      label={t('console:project.copyTargetWsLabel')}
-      placeholder={'main'}
+    <Part_shadcn_tianshu_segmented_control
+      ariaLabel={t('console:project.copyTargetWsLabel')}
       value={value}
+      items={items}
       onChange={onChange}
     />
   )
@@ -2556,40 +2596,9 @@ const Node_copy_proj_title = memo(function Node_copy_proj_title() {
   )
 })
 
-/** Node "project-copy-dialog-adv-btn" · part console-action-btn · pages/workspaces-projects.json */
-const Node_project_copy_dialog_adv_btn = memo(function Node_project_copy_dialog_adv_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_toggle_advanced(detail)
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_action_btn
-      label={t('console:common.id')}
-      variant={'disclosure'}
-      onPress={onPress}
-    />
-  )
-})
-
 /** Node "copy-proj-slug" · part console-auth-field · pages/workspaces-projects.json */
 const Node_copy_proj_slug = memo(function Node_copy_proj_slug() {
   const t = useT(i18n)
-  const cond_0 = useSelect(store_ui, sel_ui_advancedSlugOpen)
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_copyTargetProject)
   const error = useSelect(store_ui, sel_ui_dialogSlugError)
@@ -2604,7 +2613,6 @@ const Node_copy_proj_slug = memo(function Node_copy_proj_slug() {
     },
     [store_forms]
   )
-  if (!cond_0) return null
   return (
     <Part_console_auth_field
       fieldId={'copy-proj-slug'}
@@ -2662,9 +2670,9 @@ const Node_copy_proj_form = memo(function Node_copy_proj_form() {
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
       <Node_copy_proj_org_label />
       <Node_copy_proj_org_picker />
-      <Node_copy_proj_ws_field />
+      <Node_copy_proj_ws_label />
+      <Node_copy_proj_ws_picker />
       <Node_copy_proj_title />
-      <Node_project_copy_dialog_adv_btn />
       <Node_copy_proj_slug />
       <Node_copy_proj_submit />
     </Part_console_form_box>
@@ -3895,7 +3903,11 @@ const Node_project_home_shell = memo(function Node_project_home_shell() {
     [attr_data_rail_collapsed]
   )
   return (
-    <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-app console-shell-root'}>
+    <Part_shadcn_stack
+      gap={'0'}
+      attrs={attrs}
+      className={'ts-app console-shell-root max-md:!grid-cols-1 max-w-full overflow-x-clip'}
+    >
       <Node_project_home_shell__shell_rail_wrap />
       <Node_project_home_shell__shell_body />
       <Node_project_home_shell__shell_toast_wrap />

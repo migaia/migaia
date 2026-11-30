@@ -53,8 +53,8 @@ import { TianshuCrumbsPart as Part_shadcn_tianshu_crumbs } from '@migaia/part-pl
 import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '@migaia/part-plugin-shadcn/parts/tianshu-search-trigger'
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
-import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { TianshuStatStripPart as Part_shadcn_tianshu_stat_strip } from '@migaia/part-plugin-shadcn/parts/tianshu-stat-strip'
+import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { TianshuActivityTimelinePart as Part_shadcn_tianshu_activity_timeline } from '@migaia/part-plugin-shadcn/parts/tianshu-activity-timeline'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
@@ -924,7 +924,7 @@ const Node_tenant_home_shell__shell_rail_wrap = memo(
         direction={'column'}
         align={'stretch'}
         attrs={attrs}
-        className={'ts-rail console-rail'}
+        className={'ts-rail console-rail max-md:!hidden'}
         style={STYLE_tenant_home_shell__shell_rail_wrap}
       >
         <Node_tenant_home_shell__shell_rail_up_btn />
@@ -1464,6 +1464,18 @@ const Node_tenant_home_shell__shell_avatar_menu_card = memo(
   }
 )
 
+const STYLE_tenant_home_shell__shell_avatar_menu_wrap = {
+  position: 'fixed',
+  top: '56px',
+  right: '16px',
+  zIndex: 60,
+  minWidth: '240px',
+  padding: '12px',
+  background: 'var(--surface)',
+  border: '1px solid var(--line)',
+  borderRadius: 'var(--r-panel)',
+  boxShadow: '0 12px 32px oklch(0 0 0 / 0.24)'
+} as const
 /** Node "tenant-home-shell__shell-avatar-menu-wrap" · part shadcn:stack · pages/tenants.json */
 const Node_tenant_home_shell__shell_avatar_menu_wrap = memo(
   function Node_tenant_home_shell__shell_avatar_menu_wrap() {
@@ -1501,6 +1513,7 @@ const Node_tenant_home_shell__shell_avatar_menu_wrap = memo(
           testId={'user-menu'}
           attrs={attrs}
           className={'console-user-menu-pop'}
+          style={STYLE_tenant_home_shell__shell_avatar_menu_wrap}
         >
           <Node_tenant_home_shell__shell_avatar_menu_card />
         </Part_shadcn_stack>
@@ -1729,6 +1742,26 @@ const Node_tenant_hero_divider = memo(function Node_tenant_hero_divider() {
   return <Part_shadcn_separator orientation={'horizontal'} className={'console-hairline'} />
 })
 
+/** Node "tenant-stat-strip" · part shadcn:tianshu-stat-strip · pages/tenants.json */
+const Node_tenant_stat_strip = memo(function Node_tenant_stat_strip() {
+  const items = (useDerive_home_view() as any)?.['stats']
+  return (
+    <Part_shadcn_tianshu_stat_strip
+      items={items}
+      className={'console-telemetry-ledger max-md:!grid-cols-2'}
+    />
+  )
+})
+
+/** Node "tenant-metrics-section" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_metrics_section = memo(function Node_tenant_metrics_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'console-section w-full min-w-0'}>
+      <Node_tenant_stat_strip />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "tenant-workspaces-heading" · part shadcn:text · pages/tenants.json */
 const Node_tenant_workspaces_heading = memo(function Node_tenant_workspaces_heading() {
   const t = useT(i18n)
@@ -1840,7 +1873,13 @@ const Node_org_matrix_heading = memo(function Node_org_matrix_heading() {
 const Node_org_matrix_table = memo(function Node_org_matrix_table() {
   const columns = (useDerive_home_view() as any)?.['matrixColumns']
   const rows = (useDerive_home_view() as any)?.['matrixRows']
-  return <Part_shadcn_tianshu_data_table columns={columns} rows={rows} />
+  return (
+    <Part_shadcn_tianshu_data_table
+      columns={columns}
+      rows={rows}
+      className={'w-full overflow-x-auto'}
+    />
+  )
 })
 
 const ATTRS_org_matrix_section = { 'data-testid': 'org-inheritance-matrix' } as const
@@ -1871,30 +1910,11 @@ const Node_tenant_primary_col = memo(function Node_tenant_primary_col() {
     >
       <Node_tenant_hero />
       <Node_tenant_hero_divider />
+      <Node_tenant_metrics_section />
       <Node_tenant_workspaces_panel />
       <Node_org_matrix_section />
     </Part_shadcn_stack>
   )
-})
-
-/** Node "tenant-stat-strip" · part shadcn:tianshu-stat-strip · pages/tenants.json */
-const Node_tenant_stat_strip = memo(function Node_tenant_stat_strip() {
-  const items = (useDerive_home_view() as any)?.['stats']
-  return <Part_shadcn_tianshu_stat_strip items={items} className={'console-telemetry-ledger'} />
-})
-
-/** Node "tenant-metrics-section" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_metrics_section = memo(function Node_tenant_metrics_section() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'console-section'}>
-      <Node_tenant_stat_strip />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "tenant-rail-divider" · part shadcn:separator · pages/tenants.json */
-const Node_tenant_rail_divider = memo(function Node_tenant_rail_divider() {
-  return <Part_shadcn_separator orientation={'horizontal'} className={'console-hairline'} />
 })
 
 /** Node "tenant-activity-heading" · part shadcn:text · pages/tenants.json */
@@ -1951,30 +1971,21 @@ const Node_tenant_telemetry_rail = memo(function Node_tenant_telemetry_rail() {
       className={'console-telemetry-rail'}
       style={STYLE_tenant_telemetry_rail}
     >
-      <Node_tenant_metrics_section />
-      <Node_tenant_rail_divider />
       <Node_tenant_activity_panel />
     </Part_shadcn_stack>
   )
 })
 
 const ATTRS_tenants_content = { 'data-testid': 'console-tenant-home' } as const
-const STYLE_tenants_content = {
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) 280px',
-  gap: '32px',
-  alignItems: 'start',
-  width: '100%',
-  maxWidth: '1240px'
-} as const
 /** Node "tenants-content" · part shadcn:stack · pages/tenants.json */
 const Node_tenants_content = memo(function Node_tenants_content() {
   return (
     <Part_shadcn_stack
       gap={'0'}
       attrs={ATTRS_tenants_content}
-      className={'console-tenant-stage'}
-      style={STYLE_tenants_content}
+      className={
+        'console-tenant-stage !grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-8 items-start w-full max-w-[1240px] min-w-0'
+      }
     >
       <Node_tenant_primary_col />
       <Node_tenant_telemetry_rail />
@@ -2574,7 +2585,11 @@ const Node_tenant_home_shell = memo(function Node_tenant_home_shell() {
     [attr_data_rail_collapsed]
   )
   return (
-    <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-app console-shell-root'}>
+    <Part_shadcn_stack
+      gap={'0'}
+      attrs={attrs}
+      className={'ts-app console-shell-root max-md:!grid-cols-1 max-w-full overflow-x-clip'}
+    >
       <Node_tenant_home_shell__shell_rail_wrap />
       <Node_tenant_home_shell__shell_body />
       <Node_tenant_home_shell__shell_toast_wrap />

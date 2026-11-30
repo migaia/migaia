@@ -922,7 +922,7 @@ const Node_members_shell__shell_rail_wrap = memo(function Node_members_shell__sh
       direction={'column'}
       align={'stretch'}
       attrs={attrs}
-      className={'ts-rail console-rail'}
+      className={'ts-rail console-rail max-md:!hidden'}
       style={STYLE_members_shell__shell_rail_wrap}
     >
       <Node_members_shell__shell_rail_up_btn />
@@ -1459,6 +1459,18 @@ const Node_members_shell__shell_avatar_menu_card = memo(
   }
 )
 
+const STYLE_members_shell__shell_avatar_menu_wrap = {
+  position: 'fixed',
+  top: '56px',
+  right: '16px',
+  zIndex: 60,
+  minWidth: '240px',
+  padding: '12px',
+  background: 'var(--surface)',
+  border: '1px solid var(--line)',
+  borderRadius: 'var(--r-panel)',
+  boxShadow: '0 12px 32px oklch(0 0 0 / 0.24)'
+} as const
 /** Node "members-shell__shell-avatar-menu-wrap" · part shadcn:stack · pages/members.json */
 const Node_members_shell__shell_avatar_menu_wrap = memo(
   function Node_members_shell__shell_avatar_menu_wrap() {
@@ -1496,6 +1508,7 @@ const Node_members_shell__shell_avatar_menu_wrap = memo(
           testId={'user-menu'}
           attrs={attrs}
           className={'console-user-menu-pop'}
+          style={STYLE_members_shell__shell_avatar_menu_wrap}
         >
           <Node_members_shell__shell_avatar_menu_card />
         </Part_shadcn_stack>
@@ -2923,7 +2936,11 @@ const Node_members_shell = memo(function Node_members_shell() {
     [attr_data_rail_collapsed]
   )
   return (
-    <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-app console-shell-root'}>
+    <Part_shadcn_stack
+      gap={'0'}
+      attrs={attrs}
+      className={'ts-app console-shell-root max-md:!grid-cols-1 max-w-full overflow-x-clip'}
+    >
       <Node_members_shell__shell_rail_wrap />
       <Node_members_shell__shell_body />
       <Node_members_shell__shell_toast_wrap />

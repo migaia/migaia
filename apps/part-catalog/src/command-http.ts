@@ -77,6 +77,12 @@ export const ByteRouteId = {
   envRollback: 'envRollback',
   /** Read an environment's published delivery artifact (`GET .../env/:env/artifact`). */
   envArtifactRead: 'envArtifactRead',
+  /** Serve an environment's built static app root (`GET .../envs/:env`). */
+  envSiteRead: 'envSiteRead',
+  /** Serve an environment's built static app asset (`GET .../envs/:env/*`). */
+  envSiteAssetRead: 'envSiteAssetRead',
+  /** Enqueue and optionally publish a project build (`POST /t/:t/w/:w/cmd/build.enqueue`). */
+  buildEnqueueCmd: 'buildEnqueueCmd',
   /**
    * Create a tenant- or workspace-scoped material library (`POST
    * /t/:tenant/w/:workspace/libraries`).
@@ -357,6 +363,20 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     anonymous: true
   },
   {
+    id: 'envSiteRead',
+    method: 'GET',
+    pattern: [...PROJECT, 'envs', ':env'],
+    accepts: READERS,
+    anonymous: true
+  },
+  {
+    id: 'envSiteAssetRead',
+    method: 'GET',
+    pattern: [...PROJECT, 'envs', ':env', '*'],
+    accepts: READERS,
+    anonymous: true
+  },
+  {
     id: 'libraryCreate',
     method: 'POST',
     pattern: ['t', ':tenant', 'w', ':workspace', 'libraries'],
@@ -417,6 +437,13 @@ const BYTE_ROUTES: readonly IByteRouteSpec[] = [
     pattern: ['t', ':tenant', 'w', ':workspace', 'cmd', 'delivery.listBuilds'],
     accepts: READERS,
     readOnly: true,
+    commandAlias: true
+  },
+  {
+    id: 'buildEnqueueCmd',
+    method: 'POST',
+    pattern: ['t', ':tenant', 'w', ':workspace', 'cmd', 'build.enqueue'],
+    accepts: [...DELIVERY_WRITERS, ByteCredential.editorSession],
     commandAlias: true
   },
   {
@@ -567,17 +594,26 @@ function gateTargetOf(
   }
 }
 
-/** Parameters of a matching pattern, or undefined. */
+/** Parameters of a matching pattern (supports trailing `'*'` wildcard), or undefined. */
 function matchPattern(
   pattern: readonly string[],
   segments: readonly string[]
 ): Record<string, string> | undefined {
-  if (pattern.length !== segments.length) return undefined
+  const hasWildcard = pattern.length > 0 && pattern[pattern.length - 1] === '*'
+  if (hasWildcard) {
+    if (segments.length < pattern.length) return undefined
+  } else if (pattern.length !== segments.length) {
+    return undefined
+  }
   /** Captured parameters. */
   const params: Record<string, string> = {}
   for (let index = 0; index < pattern.length; index += 1) {
     /** Pattern segment. */
     const part = pattern[index] as string
+    if (part === '*') {
+      params['*'] = segments.slice(index).join('/')
+      return params
+    }
     /** Request segment. */
     const value = segments[index] as string
     if (part.startsWith(':')) params[part.slice(1)] = value

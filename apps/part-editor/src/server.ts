@@ -3,14 +3,15 @@
  * command forwarding and signed asset addresses. Without a valid session every answer (except `POST
  * /launch` and `/a/<token>`) is the same 404 page. Identity decides validity on every request.
  */
-import { watch, type FSWatcher } from 'node:fs'
+import { readFileSync, watch, type FSWatcher } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { IEditorBinding } from '@migaia/part-contract/commands'
+import { compileProjectTailwindCss } from '@migaia/part-host'
 import { AssetSigner, expiryOf } from './asset-url.ts'
 import { CatalogWorkspaceManager } from './catalog-workspace.ts'
 import { generateStudioMetadata } from './codegen-studio.ts'
-import { compileEditorStylesheet } from './compile-css.ts'
 import { CatalogLink, isForwardable, originAllowed, type ICatalogAnswer } from './forward.ts'
 import { notFound } from './not-found.ts'
 import { clearCookie, sessionOf, setCookie, slideHeaders } from './session.ts'
@@ -168,7 +169,24 @@ export class EditorServer {
     })
     if (!result.success) throw new AggregateError(result.logs, BUNDLE_FAILED)
     this.#bundle = result.outputs[0]
-    this.#stylesheet = await compileEditorStylesheet(dirname(SERVER_DIR))
+    const editorDir = dirname(SERVER_DIR)
+    const localReq = createRequire(join(editorDir, 'package.json'))
+    const shadcnPkg = localReq.resolve('@migaia/part-plugin-shadcn/package.json')
+    const shadcnRoot = dirname(shadcnPkg)
+    const studioRoot = dirname(localReq.resolve('@migaia/part-plugin-studio/package.json'))
+    const themeCssPath = join(shadcnRoot, 'src', 'theme.css')
+    this.#stylesheet = await compileProjectTailwindCss({
+      roots: [
+        join(editorDir, 'metadata'),
+        join(studioRoot, 'src', 'parts'),
+        join(shadcnRoot, 'src', 'ui'),
+        join(shadcnRoot, 'src', 'parts'),
+        join(shadcnRoot, 'src', 'tianshu')
+      ],
+      baseCss: readFileSync(themeCssPath, 'utf8'),
+      baseDir: dirname(themeCssPath),
+      resolveFrom: shadcnPkg
+    })
   }
 
   /** Starts debounced `--dev` file watchers over editor metadata and client sources. */

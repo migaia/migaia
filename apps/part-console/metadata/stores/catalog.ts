@@ -6,6 +6,7 @@ export const initialCatalog = {
   currentPath: typeof globalThis.location === 'object' ? globalThis.location.pathname : '/',
   me: null as unknown,
   workspaces: [] as readonly unknown[],
+  copyTargetWorkspaces: [] as readonly unknown[],
   projects: [] as readonly unknown[],
   members: [] as readonly unknown[],
   presets: [] as readonly unknown[],

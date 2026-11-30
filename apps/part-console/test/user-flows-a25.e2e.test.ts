@@ -226,16 +226,19 @@ describe('Addendum 25 §1 Console user flows (UI-driven Chromium E2E)', () => {
     await page.locator('[data-testid="project-copy-toggle-btn"]').click()
     await page.locator('[data-field-id="copy-proj-title"]').waitFor({ state: 'visible' })
     expect(await page.locator('[aria-label="目标组织"]').isVisible()).toBe(true)
+    expect(await page.locator('[aria-label="目标工作区"]').isVisible()).toBe(true)
     const prefilledTitle = await page.locator('[data-field-id="copy-proj-title"]').inputValue()
     const prefilledSlug = await page.locator('[data-field-id="copy-proj-slug"]').inputValue()
     expect(prefilledTitle).toContain('副本')
     expect(prefilledSlug.length).toBeGreaterThan(0)
-    await page.locator('[data-field-id="copy-proj-ws"]').fill(ownWsId)
     const copyResPromise = page.waitForResponse(
       (r) => r.url().includes('/copy') && r.request().method() === 'POST'
     )
     await page.locator('[data-testid="copy-project-submit-btn"]').click()
     const copyRes = await copyResPromise
+    if (copyRes.status() !== 200) {
+      throw new Error(`copy failed (${copyRes.status()}) ${copyRes.url()}: ${await copyRes.text()}`)
+    }
     expect(copyRes.status()).toBe(200)
     await page.waitForURL((u) => u.pathname.startsWith(`/t/${ownTenantId}/w/${ownWsId}/p/`), {
       timeout: 15_000

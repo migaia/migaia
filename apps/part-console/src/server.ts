@@ -7,8 +7,8 @@
 import { existsSync, readFileSync, watch, type FSWatcher } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { compileProjectTailwindCss } from '@migaia/part-host'
 import { emitConsoleMetadata } from './codegen-console.ts'
-import { compileConsoleStylesheet } from './compile-css.ts'
 import { ERROR_SOURCE, PartConsoleErrorCode } from './error-code.ts'
 import { CatalogRelay } from './relay.ts'
 import {
@@ -133,8 +133,20 @@ export class ConsoleServer {
      * `@migaia/part-plugin-shadcn/theme.css`.
      */
     const consoleDir = join(dirname(fileURLToPath(import.meta.url)), '..')
+    const shadcnRoot = dirname(dirname(SHADCN_THEME_CSS_PATH))
     const shadcnCss = existsSync(SHADCN_THEME_CSS_PATH)
-      ? await compileConsoleStylesheet(consoleDir, this.#options.dev)
+      ? await compileProjectTailwindCss({
+          roots: [
+            join(consoleDir, 'metadata'),
+            join(consoleDir, 'src', 'generated'),
+            join(shadcnRoot, 'src', 'ui'),
+            join(shadcnRoot, 'src', 'parts'),
+            join(shadcnRoot, 'src', 'tianshu')
+          ],
+          baseCss: readFileSync(SHADCN_THEME_CSS_PATH, 'utf8'),
+          baseDir: dirname(SHADCN_THEME_CSS_PATH),
+          resolveFrom: join(shadcnRoot, 'package.json')
+        })
       : ''
     /** Generated `defineTheme` tokens CSS from `metadata/themes/tianshu.ts`. */
     const themeCss = existsSync(GENERATED_THEME_CSS_PATH)

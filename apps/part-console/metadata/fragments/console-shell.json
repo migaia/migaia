@@ -8,7 +8,7 @@
   "root": {
     "id": "shell-root",
     "part": "shadcn:stack",
-    "className": "ts-app console-shell-root",
+    "className": "ts-app console-shell-root max-md:!grid-cols-1 max-w-full overflow-x-clip",
     "props": {
       "gap": "0"
     },
@@ -23,7 +23,7 @@
       {
         "id": "shell-rail-wrap",
         "part": "shadcn:stack",
-        "className": "ts-rail console-rail",
+        "className": "ts-rail console-rail max-md:!hidden",
         "props": {
           "gap": "2",
           "direction": "column",
@@ -869,6 +869,18 @@
                     "id": "shell-avatar-menu-wrap",
                     "part": "shadcn:stack",
                     "className": "console-user-menu-pop",
+                    "style": {
+                      "position": "fixed",
+                      "top": "56px",
+                      "right": "16px",
+                      "zIndex": 60,
+                      "minWidth": "240px",
+                      "padding": "12px",
+                      "background": "var(--surface)",
+                      "border": "1px solid var(--line)",
+                      "borderRadius": "var(--r-panel)",
+                      "boxShadow": "0 12px 32px oklch(0 0 0 / 0.24)"
+                    },
                     "when": {
                       "store": "ui",
                       "select": "menuOpen"

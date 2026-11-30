@@ -125,11 +125,14 @@ export class ProjectBytes {
       projectCopy: (c) => this.#projectCopy(c),
       buildsList: (c) => this.#buildsList(c),
       buildCreate: (c) => this.#buildCreate(c),
+      buildEnqueueCmd: (c) => this.#buildEnqueueCmd(c),
       envPublish: (c) => this.#envPublish(c),
       envPutPublish: (c) => this.#envPutPublish(c),
       envPromote: (c) => this.#envPromote(c),
       envRollback: (c) => this.#envRollback(c),
       envArtifactRead: (c) => this.#envArtifactRead(c),
+      envSiteRead: (c) => this.#envSiteRead(c),
+      envSiteAssetRead: (c) => this.#envSiteRead(c),
       libraryCreate: (c) => this.#libraryCreate(c),
       libraryRead: (c) => this.#libraryRead(c),
       presetList: (c) => this.#presetList(c, false),
@@ -455,6 +458,11 @@ export class ProjectBytes {
     return ok(copied)
   }
 
+  /** Canonical relative URL for a project's served environment app when published. */
+  #envSiteUrl(ref: IProjectRef, env: string): string {
+    return `/t/${encodeURIComponent(ref.tenant)}/w/${encodeURIComponent(ref.workspace)}/p/${encodeURIComponent(ref.project)}/envs/${encodeURIComponent(env)}`
+  }
+
   /** `GET …/builds`: lists recorded builds and environment pointers for one project. */
   async #buildsList(context: IByteContext): Promise<Response> {
     /** Project reference. */
@@ -465,9 +473,7 @@ export class ProjectBytes {
       this.#delivery.getEnvState(ref)
     ])
     const stagedUrl =
-      envState.pointers.staging !== undefined
-        ? `/t/${encodeURIComponent(ref.tenant)}/w/${encodeURIComponent(ref.workspace)}/p/${encodeURIComponent(ref.project)}/envs/staging`
-        : undefined
+      envState.pointers.staging !== undefined ? this.#envSiteUrl(ref, 'staging') : undefined
     return ok({
       builds,
       envs: envState.pointers,
@@ -511,15 +517,70 @@ export class ProjectBytes {
       this.#delivery.getEnvState(ref)
     ])
     const stagedUrl =
-      envState.pointers.staging !== undefined
-        ? `/t/${encodeURIComponent(ref.tenant)}/w/${encodeURIComponent(ref.workspace)}/p/${encodeURIComponent(ref.project)}/envs/staging`
-        : undefined
+      envState.pointers.staging !== undefined ? this.#envSiteUrl(ref, 'staging') : undefined
     /** Shared response payload returned both at top level and under `output`. */
     const data = {
       builds,
       envs: envState.pointers,
       publicRead: envState.publicRead,
       ...(stagedUrl !== undefined ? { stagedUrl } : {})
+    }
+    return ok({ output: data, ...data })
+  }
+
+  /**
+   * `POST /t/:t/w/:w/cmd/build.enqueue`: enqueues a project build (usable from Editor `POST
+   * /api/publish` and Console) and optionally publishes the succeeded build to `env`.
+   */
+  async #buildEnqueueCmd(context: IByteContext): Promise<Response> {
+    this.#admitWrite(context)
+    const tenant = context.params.tenant as string
+    const workspace = context.params.workspace as string
+    const payload = unwrapCommandPayload(await readJsonObject(context.request, true))
+    if (typeof payload.project !== 'string' || !isPlatformId(payload.project)) {
+      throw inputIssue('project', 'project id is required')
+    }
+    const projAllowed = await this.#options.gate.check(
+      this.#options.store.kv,
+      context.principal,
+      { kind: 'project', access: 'write' },
+      { level: 'workspace', tenant, workspace, command: 'buildEnqueueCmd' },
+      { project: payload.project }
+    )
+    if (!projAllowed.ok) throw new CatalogFailure(projAllowed.code)
+    const ref: IProjectRef = { tenant, workspace, project: payload.project }
+    const prefix = prefixOf(ref)
+    const parsed = parseBuildBody(payload)
+    const targetEnv =
+      typeof payload.env === 'string' && payload.env.length > 0
+        ? parseEnvName(payload.env, 'env')
+        : undefined
+    const build = await this.#options.queue.run([prefix], () =>
+      this.#enqueueBuildQueued(ref, prefix, parsed, context.principal.actor, context.now())
+    )
+    await this.#recordDeliveryAudit(ref, context, 'delivery.build', 'command', [
+      { module: build.id }
+    ])
+    let stagedUrl: string | undefined
+    if (targetEnv !== undefined && build.status === 'succeeded') {
+      await this.#options.queue.run([prefix], () =>
+        this.#publishEnvQueued(
+          ref,
+          prefix,
+          targetEnv,
+          build.id,
+          context.principal.actor,
+          context.now()
+        )
+      )
+      await this.#recordDeliveryAudit(ref, context, 'delivery.publish', 'publish', [
+        { env: targetEnv }
+      ])
+      stagedUrl = this.#envSiteUrl(ref, targetEnv)
+    }
+    const data = {
+      build,
+      ...(stagedUrl !== undefined ? { stagedUrl, url: stagedUrl } : {})
     }
     return ok({ output: data, ...data })
   }
@@ -834,6 +895,100 @@ export class ProjectBytes {
       headers: {
         'content-type': 'application/octet-stream',
         etag: `"${pointer.artifactHash}"`
+      }
+    })
+  }
+
+  /**
+   * `GET …/envs/:env` & `GET …/envs/:env/*`: serves the built static React app (`index.html` and
+   * hashed `assets/*.js`, `assets/*.css`) with proper `content-type` for authorized callers.
+   */
+  async #envSiteRead(context: IByteContext): Promise<Response> {
+    const env = parseEnvName(context.params.env, 'env')
+    const ref = refOf(context)
+    const prefix = prefixOf(ref)
+    const state = await this.#delivery.getEnvState(ref)
+    if (state.publicRead[env] !== true) {
+      if (context.principal.sort === 'none') throw new CatalogFailure(Code.authRequired)
+      const allowed = await this.#options.gate.check(
+        this.#options.store.kv,
+        context.principal,
+        { kind: 'project', access: 'read' },
+        { level: 'workspace', tenant: ref.tenant, workspace: ref.workspace },
+        { project: ref.project }
+      )
+      if (!allowed.ok) throw new CatalogFailure(allowed.code)
+    } else {
+      const project = await this.#options.store.kv.json<IProjectRecord>(StoreKey.p.record(prefix))
+      if (project === undefined || factOf(project).state === 'deleted') {
+        throw new CatalogFailure(Code.scopeNotFound)
+      }
+    }
+    const pointer = state.pointers[env]
+    if (pointer === undefined) throw new CatalogFailure(Code.envUnpublished)
+    const bytes = await this.#delivery.readArtifact(ref, pointer.artifactHash)
+    if (bytes === null) throw new CatalogFailure(Code.artifactNotFound)
+
+    const rawRel = (context.params['*'] ?? '').replace(/^\/+/, '')
+    const requestedPath = rawRel === '' ? 'index.html' : rawRel
+    try {
+      const parsed = JSON.parse(new TextDecoder().decode(bytes)) as {
+        readonly kind?: string
+        readonly files?: readonly {
+          readonly path: string
+          readonly contentType: string
+          readonly bytesBase64: string
+        }[]
+      }
+      if (parsed.kind === 'part-static-site-v1' && Array.isArray(parsed.files)) {
+        const hit =
+          parsed.files.find((f) => f.path === requestedPath) ??
+          (!requestedPath.includes('.')
+            ? parsed.files.find((f) => f.path === 'index.html')
+            : undefined)
+        if (hit === undefined) {
+          return new Response('Not found', {
+            status: 404,
+            headers: { 'content-type': 'text/plain; charset=utf-8' }
+          })
+        }
+        const fileBytes = new Uint8Array(Buffer.from(hit.bytesBase64, 'base64'))
+        if (hit.path === 'index.html') {
+          const baseHref = `${this.#envSiteUrl(ref, env)}/`
+          const html = new TextDecoder()
+            .decode(fileBytes)
+            .replace(/<head>/i, `<head><base href="${baseHref}">`)
+          return new Response(html, {
+            headers: {
+              'content-type': 'text/html; charset=utf-8',
+              etag: `"${pointer.artifactHash}-index"`
+            }
+          })
+        }
+        return new Response(fileBytes, {
+          headers: {
+            'content-type': hit.contentType,
+            'cache-control': 'public, max-age=31536000, immutable'
+          }
+        })
+      }
+    } catch {
+      /* Non-manifest legacy artifact falls back to rendered HTML shell. */
+    }
+    const project = await this.#options.store.kv.json<IProjectRecord>(StoreKey.p.record(prefix))
+    const html = await renderPublishedAppHtml(
+      this.#options.store.kv,
+      this.#tree,
+      ref,
+      prefix,
+      env,
+      pointer.buildId,
+      project?.title ?? ref.project
+    )
+    return new Response(html, {
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        etag: `"${pointer.artifactHash}-site"`
       }
     })
   }

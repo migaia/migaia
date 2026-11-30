@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import type { EnvironmentName } from '@migaia/part-contract/commands'
-import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
+import { buildGraph, checkProject, readProjectConfig, scanProject } from '@migaia/part-host'
 import { CatalogFailure, Code } from '../failure.ts'
 import { prefixOf, type IProjectRef } from '../project-core.ts'
 import { ProjectTreeStore, sha256Bytes } from '../project-tree/index.ts'
@@ -155,9 +155,18 @@ function spawnWorkerProcess(
     readonly artifactBytes: Uint8Array
     readonly logs: readonly string[]
   }>()
+  /**
+   * Working directory: `workDir` for custom build scripts, else package dir so Bun resolves
+   * workspace `node_modules` cleanly instead of auto-installing from global cache.
+   */
+  const hasCustomScript =
+    existsSync(join(workDir, 'part.build.ts')) ||
+    existsSync(join(workDir, 'part.build.mjs')) ||
+    existsSync(join(workDir, 'scripts', 'build.ts')) ||
+    existsSync(join(workDir, 'scripts', 'build.mjs'))
   /** Spawned isolated build child process. */
   const child = spawn(process.execPath, [WORKER_SCRIPT_PATH], {
-    cwd: workDir,
+    cwd: hasCustomScript ? workDir : resolve(import.meta.dirname, '..', '..'),
     env,
     stdio: ['ignore', 'pipe', 'pipe']
   })
@@ -338,76 +347,83 @@ export class DeliveryBuildService {
       await this.#store.kv.put(DeliveryKey.build(prefix, buildId), running)
 
       /**
-       * Tianshu project check before bundling: any graph problem or error diagnostic MUST fail the
-       * build with all findings persisted into `build.logs`. When a project references a sibling
-       * workspace library (`../<libId>`) not yet materialized in the isolated temp dir, stage it
-       * from the same workspace if available (or skip only `LIBRARY_NOT_FOUND` during initial
-       * seed).
+       * Tianshu project check before bundling: reads declared sibling libraries via
+       * `readProjectConfig` (never regex), stages them from the same workspace, and fails the build
+       * loudly with all findings in `build.logs` on any missing library, graph problem, or error.
        */
+      let buildWorkDir = workDir
       if (
         options.runner === undefined &&
         (existsSync(join(workDir, 'part.project.json')) || existsSync(join(workDir, 'pages')))
       ) {
-        const stageRoot = mkdtempSync(join(tmpdir(), 'part-catalog-check-'))
-        try {
-          const projDir = join(stageRoot, ref.project)
-          mkdirSync(projDir, { recursive: true })
-          await materializeWorkDir(this.#store.kv, prefix, projDir)
-          const cfgPath = join(projDir, 'part.config.ts')
-          if (existsSync(cfgPath)) {
-            const cfgText = readFileSync(cfgPath, 'utf8')
-            const sibRe = /['"]\.\.\/([a-z0-9][a-z0-9-]*)['"]/g
-            let m: RegExpExecArray | null
-            while ((m = sibRe.exec(cfgText)) !== null) {
-              const sibId = m[1]
-              if (sibId === undefined) continue
-              const sibPrefix = prefixOf({
-                tenant: ref.tenant,
-                workspace: ref.workspace,
-                project: sibId
-              })
-              const sibDir = join(stageRoot, sibId)
-              const sibRev = await materializeWorkDir(this.#store.kv, sibPrefix, sibDir)
-              if (sibRev === 0 && !existsSync(join(sibDir, 'part.project.json'))) {
-                rmSync(sibDir, { recursive: true, force: true })
+        const stageRoot = mkdtempSync(join(tmpdir(), 'part-catalog-stage-'))
+        const projDir = join(stageRoot, ref.project)
+        mkdirSync(projDir, { recursive: true })
+        await materializeWorkDir(this.#store.kv, prefix, projDir)
+        const cfg = readProjectConfig(projDir)
+        const libEntries: readonly [string, unknown][] = Array.isArray(cfg.libraries)
+          ? cfg.libraries.map((spec) => [spec, spec] as const)
+          : Object.entries(cfg.libraries ?? {})
+        for (const [libName, libSpec] of libEntries) {
+          if (typeof libSpec !== 'string' || !libSpec.startsWith('../')) continue
+          const sibId = libSpec.slice('../'.length).replace(/\/+$/, '')
+          if (sibId.length === 0 || sibId.includes('/')) continue
+          const sibPrefix = prefixOf({
+            tenant: ref.tenant,
+            workspace: ref.workspace,
+            project: sibId
+          })
+          const sibDir = join(stageRoot, sibId)
+          const sibRev = await materializeWorkDir(this.#store.kv, sibPrefix, sibDir)
+          if (sibRev === 0 && !existsSync(join(sibDir, 'part.project.json'))) {
+            rmSync(stageRoot, { recursive: true, force: true })
+            throw new CatalogFailure(Code.buildFailed, {
+              extra: {
+                reason: 'missing-library',
+                logs: [
+                  `ERROR [LIBRARY_NOT_FOUND]: declared library "${libName}" (${libSpec}) was not found in workspace "${ref.workspace}"`
+                ]
               }
-            }
+            })
           }
-          let scanned: Awaited<ReturnType<typeof scanProject>> | undefined
-          try {
-            scanned = await scanProject(projDir)
-          } catch (scanErr) {
-            const errCode =
-              typeof scanErr === 'object' && scanErr !== null && 'code' in scanErr
-                ? String((scanErr as { readonly code?: unknown }).code)
-                : ''
-            if (errCode !== 'LIBRARY_NOT_FOUND') throw scanErr
-          }
-          if (scanned !== undefined) {
-            const graph = buildGraph(scanned)
-            const findings = checkProject(scanned)
-            const errorLogs: string[] = [
-              ...graph.problems.map((p) => `ERROR [graph]: ${p}`),
-              ...findings
-                .filter((f) => f.level === 'error')
-                .map((f) => `ERROR [${f.code ?? 'CHECK'}] ${f.path}: ${f.message}`)
-            ]
-            if (errorLogs.length > 0) {
-              throw new CatalogFailure(Code.buildFailed, {
-                extra: { reason: 'strict-check-failed', logs: errorLogs }
-              })
-            }
-          }
-        } finally {
-          rmSync(stageRoot, { recursive: true, force: true })
         }
+        try {
+          const scanned = await scanProject(projDir)
+          const graph = buildGraph(scanned)
+          const findings = checkProject(scanned)
+          const errorLogs: string[] = [
+            ...graph.problems.map((p) => `ERROR [graph]: ${p}`),
+            ...findings
+              .filter((f) => f.level === 'error')
+              .map((f) => `ERROR [${f.code ?? 'CHECK'}] ${f.path}: ${f.message}`)
+          ]
+          if (errorLogs.length > 0) {
+            throw new CatalogFailure(Code.buildFailed, {
+              extra: { reason: 'check-failed', logs: errorLogs }
+            })
+          }
+        } catch (checkErr) {
+          rmSync(stageRoot, { recursive: true, force: true })
+          throw checkErr
+        }
+        buildWorkDir = projDir
       }
 
       /** Output bytes & logs from the isolated runner. */
-      const output =
-        options.runner === undefined
-          ? await defaultIsolatedRunner({ workDir, rev, timeoutMs, allowedHosts })
-          : await withTimeout(options.runner({ workDir, rev, timeoutMs, allowedHosts }), timeoutMs)
+      let output: Awaited<ReturnType<typeof defaultIsolatedRunner>>
+      try {
+        output =
+          options.runner === undefined
+            ? await defaultIsolatedRunner({ workDir: buildWorkDir, rev, timeoutMs, allowedHosts })
+            : await withTimeout(
+                options.runner({ workDir, rev, timeoutMs, allowedHosts }),
+                timeoutMs
+              )
+      } finally {
+        if (buildWorkDir !== workDir) {
+          rmSync(dirname(buildWorkDir), { recursive: true, force: true })
+        }
+      }
       /** Content hash of the produced static artifact bundle. */
       const artifactHash = sha256Bytes(output.artifactBytes)
       await this.#store.kv.putBytes(

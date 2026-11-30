@@ -58,6 +58,7 @@ import { runCloseDialog as effect_close_dialog } from '../../metadata/effects/cl
 import { runCopyAddress as effect_copy_address } from '../../metadata/effects/copy-address.ts'
 import { runRestoreVersion as effect_restore_version } from '../../metadata/effects/restore-version.ts'
 import { runCreateProject as effect_create_project } from '../../metadata/effects/create-project.ts'
+import { runLoadCopyWorkspaces as effect_load_copy_workspaces } from '../../metadata/effects/load-copy-workspaces.ts'
 import { runCopyTitleChange as effect_copy_title_change } from '../../metadata/effects/copy-title-change.ts'
 import { runSetLocalDepth as effect_set_local_depth } from '../../metadata/effects/set-local-depth.ts'
 import { runValidateProj as effect_validate_proj } from '../../metadata/effects/validate-proj.ts'
@@ -787,6 +788,19 @@ export const run_create_project = (
     detail: detail as never,
     stores: { session: store_session, forms: scoped['forms'] },
     resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_load_copy_workspaces = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_load_copy_workspaces({
+    detail: detail as never,
+    stores: { forms: scoped['forms'], catalog: store_catalog, ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })

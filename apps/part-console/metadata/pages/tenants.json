@@ -11,7 +11,7 @@
       "content": {
         "id": "tenants-content",
         "part": "shadcn:stack",
-        "className": "console-tenant-stage",
+        "className": "console-tenant-stage !grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-8 items-start w-full max-w-[1240px] min-w-0",
         "props": {
           "gap": "0"
         },
@@ -159,6 +159,27 @@
                 }
               },
               {
+                "id": "tenant-metrics-section",
+                "part": "shadcn:stack",
+                "className": "console-section w-full min-w-0",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "tenant-stat-strip",
+                    "part": "shadcn:tianshu-stat-strip",
+                    "className": "console-telemetry-ledger max-md:!grid-cols-2",
+                    "bind": {
+                      "items": {
+                        "derive": "home-view",
+                        "select": "stats"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
                 "id": "tenant-workspaces-panel",
                 "part": "shadcn:stack",
                 "className": "console-section",
@@ -276,6 +297,7 @@
                   {
                     "id": "org-matrix-table",
                     "part": "shadcn:tianshu-data-table",
+                    "className": "w-full overflow-x-auto",
                     "bind": {
                       "columns": {
                         "derive": "home-view",
@@ -310,35 +332,6 @@
               }
             },
             "children": [
-              {
-                "id": "tenant-metrics-section",
-                "part": "shadcn:stack",
-                "className": "console-section",
-                "props": {
-                  "gap": "0"
-                },
-                "children": [
-                  {
-                    "id": "tenant-stat-strip",
-                    "part": "shadcn:tianshu-stat-strip",
-                    "className": "console-telemetry-ledger",
-                    "bind": {
-                      "items": {
-                        "derive": "home-view",
-                        "select": "stats"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "tenant-rail-divider",
-                "part": "shadcn:separator",
-                "className": "console-hairline",
-                "props": {
-                  "orientation": "horizontal"
-                }
-              },
               {
                 "id": "tenant-activity-panel",
                 "part": "shadcn:stack",
@@ -393,14 +386,6 @@
         ],
         "data": {
           "testid": "console-tenant-home"
-        },
-        "style": {
-          "display": "grid",
-          "gridTemplateColumns": "minmax(0, 1fr) 280px",
-          "gap": "32px",
-          "alignItems": "start",
-          "width": "100%",
-          "maxWidth": "1240px"
         }
       }
     }
