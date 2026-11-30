@@ -197,7 +197,7 @@ export const studioMessages = {
     sectionStores: '状态仓库',
     sectionSources: '数据源',
     sectionDerives: '派生计算',
-    newStorePlaceholder: '新建状态仓库标识',
+    newStorePlaceholder: '新数据仓库名称',
     addStore: '+ 新建仓库',
     graphInspect: '查看单元关系',
     openSource: '打开源码',

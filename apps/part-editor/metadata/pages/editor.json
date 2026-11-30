@@ -1587,7 +1587,9 @@
                             "part": "shadcn:input",
                             "className": "h-8 text-xs",
                             "aria": {
-                              "label": "New store id"
+                              "label": {
+                                "$t": "studio:newStorePlaceholder"
+                              }
                             },
                             "props": {
                               "placeholder": {

@@ -96,7 +96,9 @@ export function computePalette(stores: {
     const ed = (u.config as { readonly editor?: Record<string, unknown> } | undefined)?.editor
     const pair = CATEGORY_LABELS[typeof ed?.category === 'string' ? ed.category.toLowerCase() : 'other'] ?? CATEGORY_LABELS.other
     const catTitle = locale === 'zh' ? pair[1] : pair[0]
-    const examples = Array.isArray(ed?.examples) ? ed.examples : []
+    const rawExamples =
+      ed?.examples ?? (u.config as { readonly examples?: unknown } | undefined)?.examples
+    const examples = Array.isArray(rawExamples) ? rawExamples : []
     const { origin, source } = classifyPartOrigin(u)
     const item: IPaletteItem = {
       id: u.id,

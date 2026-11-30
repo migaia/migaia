@@ -1817,7 +1817,6 @@ const Node_new_store_label = memo(function Node_new_store_label() {
   return <Part_shadcn_text text={t('studio:newStorePlaceholder')} variant={'muted'} />
 })
 
-const ATTRS_new_store_input = { 'aria-label': 'New store id' } as const
 /** Node "new-store-input" · part shadcn:input · pages/editor.json */
 const Node_new_store_input = memo(function Node_new_store_input() {
   const t = useT(i18n)
@@ -1829,6 +1828,8 @@ const Node_new_store_input = memo(function Node_new_store_input() {
     }
   }, [])
   const value = useSelect(store_project, sel_project_newStoreId)
+  const attr_aria_label = t('studio:newStorePlaceholder')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_project.setField('newStoreId', detail)
@@ -1851,7 +1852,7 @@ const Node_new_store_input = memo(function Node_new_store_input() {
     <Part_shadcn_input
       placeholder={t('studio:newStoreExample')}
       value={value}
-      attrs={ATTRS_new_store_input}
+      attrs={attrs}
       className={'h-8 text-xs'}
       onChange={onChange}
       onSubmit={onSubmit}

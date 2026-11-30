@@ -184,9 +184,7 @@ export function StudioPaletteItem(props: IStudioPaletteItemProps) {
           example={props.example}
           isContainer={props.isContainer}
           locale={locale}
-          previewUrl={
-            props.example ? `/__preview/part-preview?part=${encodeURIComponent(id)}` : undefined
-          }
+          previewUrl={id ? `/__preview/part-preview?part=${encodeURIComponent(id)}` : undefined}
         />
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
           {props.category ? (
