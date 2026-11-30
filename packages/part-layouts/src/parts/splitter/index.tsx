@@ -110,6 +110,11 @@ export default definePart({
   examples: [{ regionId: 'sidebar', step: 20, label: 'Resize sidebar' }],
   library: 'layout',
   component: 'LayoutSplitter',
+  editor: {
+    title: { zh: '分栏容器', en: 'Splitter' },
+    description: { zh: '可拖拽调整宽度的分栏隔条', en: 'Resizable pane splitter' },
+    category: { zh: '布局', en: 'Layout' }
+  },
   props: {
     regionId: 'string',
     step: 'number',

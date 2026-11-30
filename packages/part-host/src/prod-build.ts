@@ -544,7 +544,7 @@ export async function buildProdStaticApp(options: IProdBuildOptions): Promise<IP
     )
     writeFileSync(
       join(buildRoot, 'main.tsx'),
-      `import './app.css'\nimport { createRoot } from 'react-dom/client'\nimport { App } from './.generated/app.tsx'\nconst el = document.getElementById('root')\nif (el !== null) createRoot(el).render(<App />)\n`,
+      `import './app.css'\nimport { createRoot } from 'react-dom/client'\nimport { App } from './.generated/app.tsx'\nconst mountBase = new URL('..', import.meta.url).pathname.replace(/\\/+$/, '')\n;(globalThis as Record<string, unknown>).__PART_ROUTER_BASENAME__ = mountBase\nconst el = document.getElementById('root')\nif (el !== null) createRoot(el).render(<App />)\n`,
       'utf8'
     )
 

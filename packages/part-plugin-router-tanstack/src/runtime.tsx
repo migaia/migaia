@@ -43,6 +43,13 @@ import { buildTanstackRouteTree, createTanstackHistory } from './helpers.ts'
 import { TanstackNotFoundContext, TanstackNotFoundShell } from './not-found-shell.tsx'
 import { TanstackRoutesContext } from './root-shell.tsx'
 
+/** Reads runtime router basename from explicit prop or `__PART_ROUTER_BASENAME__` global. */
+function readRuntimeBasepath(explicit: string | undefined): string | undefined {
+  if (explicit !== undefined && explicit.length > 0) return explicit
+  const raw = (globalThis as Record<string, unknown>).__PART_ROUTER_BASENAME__
+  return typeof raw === 'string' && raw.length > 0 && raw !== '/' ? raw : undefined
+}
+
 /**
  * TanStack Router v1 application router exposing identical props, DOM, nested outlet, param, query,
  * loader, action, guard, leave-guard, scroll, prefetch, redirect, 404, and document title semantics
@@ -53,6 +60,8 @@ export function TanstackRouterApp(props: IRouterAppProps): ReactNode {
   const resolvedMode: IRouterMode =
     props.mode ??
     (props.initialPath !== undefined || typeof window === 'undefined' ? 'memory' : 'browser')
+  /** Effective mount basename (explicit prop or subpath-hosted prod bundle global). */
+  const resolvedBasepath = readRuntimeBasepath(props.basepath)
 
   /** TanStack Router history backing instance. */
   const history = useMemo(
@@ -67,11 +76,11 @@ export function TanstackRouterApp(props: IRouterAppProps): ReactNode {
     return createRouter({
       routeTree,
       history,
-      ...(props.basepath && props.basepath !== '/' ? { basepath: props.basepath } : {}),
+      ...(resolvedBasepath && resolvedBasepath !== '/' ? { basepath: resolvedBasepath } : {}),
       notFoundMode: 'root',
       defaultNotFoundComponent: TanstackNotFoundShell
     })
-  }, [props.routes, history, props.basepath])
+  }, [props.routes, history, resolvedBasepath])
 
   return (
     <TanstackNotFoundContext.Provider value={props.notFound}>

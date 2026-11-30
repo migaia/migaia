@@ -94,6 +94,11 @@ export default definePart({
   library: 'layout',
   component: 'LayoutShellGrid',
   container: true,
+  editor: {
+    title: { zh: '壳层网格', en: 'Shell Grid' },
+    description: { zh: '多区域工作区布局壳层', en: 'Multi-region workspace layout shell' },
+    category: { zh: '布局', en: 'Layout' }
+  },
   props: {
     layoutId: 'string',
     defaultSidebarWidth: 'number',

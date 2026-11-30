@@ -43,6 +43,13 @@ import { buildReactRouterRoutes, createReactDataRouter } from './helpers.ts'
 import { ReactRouterNotFoundContext } from './not-found-shell.tsx'
 import { ReactRouterRoutesContext } from './root-shell.tsx'
 
+/** Reads runtime router basename from explicit prop or `__PART_ROUTER_BASENAME__` global. */
+function readRuntimeBasepath(explicit: string | undefined): string | undefined {
+  if (explicit !== undefined && explicit.length > 0) return explicit
+  const raw = (globalThis as Record<string, unknown>).__PART_ROUTER_BASENAME__
+  return typeof raw === 'string' && raw.length > 0 && raw !== '/' ? raw : undefined
+}
+
 /**
  * React Router v8 application router exposing identical props, DOM, nested outlet, param, query,
  * loader, action, guard, leave-guard, scroll, prefetch, redirect, 404, and document title semantics
@@ -53,13 +60,15 @@ export function ReactRouterApp(props: IRouterAppProps): ReactNode {
   const resolvedMode: IRouterMode =
     props.mode ??
     (props.initialPath !== undefined || typeof window === 'undefined' ? 'memory' : 'browser')
+  /** Effective mount basename (explicit prop or subpath-hosted prod bundle global). */
+  const resolvedBasepath = readRuntimeBasepath(props.basepath)
 
   /** Live React Router v8 data router instance built from declarative `props.routes`. */
   const router = useMemo(() => {
     /** React Router v8 route object table with root shell and `*` 404 fallback. */
     const routeObjects = buildReactRouterRoutes(props.routes)
-    return createReactDataRouter(resolvedMode, routeObjects, props.initialPath, props.basepath)
-  }, [props.routes, resolvedMode, props.initialPath, props.basepath])
+    return createReactDataRouter(resolvedMode, routeObjects, props.initialPath, resolvedBasepath)
+  }, [props.routes, resolvedMode, props.initialPath, resolvedBasepath])
 
   return (
     <ReactRouterNotFoundContext.Provider value={props.notFound}>

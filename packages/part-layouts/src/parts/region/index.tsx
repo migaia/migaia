@@ -99,6 +99,11 @@ export default definePart({
   library: 'layout',
   component: 'LayoutRegion',
   container: true,
+  editor: {
+    title: { zh: '区域容器', en: 'Region' },
+    description: { zh: '可折叠的工作区命名区域', en: 'Collapsible named workspace region' },
+    category: { zh: '布局', en: 'Layout' }
+  },
   props: {
     regionId: { type: 'string', options: ['header', 'sidebar', 'main', 'aside', 'footer'] },
     title: 'string',
