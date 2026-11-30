@@ -125,7 +125,6 @@ const ALLOWED_APP_SRC_TS_EXACT: ReadonlySet<string> = new Set([
   'main.ts',
   'text.ts',
   'error-code.ts',
-  'dev-reload.ts',
   'asset-url.ts',
   'forward.ts',
   'not-found.ts',
@@ -137,15 +136,18 @@ const ALLOWED_APP_SRC_TS_EXACT: ReadonlySet<string> = new Set([
 const ALLOWED_APP_SRC_TS_PREFIX =
   /^(?:server|relay|catalog-workspace|compile-css|app-client|codegen-)[^/]*\.ts$/
 
-/** Page-layout class naming pattern disallowed in `themes/*.ts` unless scoped to a part variant. */
-const THEME_PAGE_LAYOUT_NAME_PATTERN =
-  /(?:^|[-_])(?:grid|rail|stage|col|column|layout|shell|page|sidebar)(?:$|[-_])/i
+/** Allowed relative import targets inside a thin client bootstrap entry (`src/client/main.tsx`). */
+const ALLOWED_CLIENT_BOOTSTRAP_IMPORT =
+  /^(?:\.\/router-init\.ts|\.\.?\/text\.ts|\.\.?\/generated\/.+)$/
 
-/** CSS display values considered page-layout rules when used in ad-hoc theme classes. */
-const THEME_LAYOUT_DISPLAY_PATTERN = /^(?:inline-)?(?:grid|flex)\b/i
-
-/** CSS position value considered a page-layout rule when used in ad-hoc theme classes. */
-const THEME_LAYOUT_POSITION_PATTERN = /^fixed\b/i
+/** Runtime client APIs disallowed inside a thin client bootstrap entry (`src/client/main.tsx`). */
+const FORBIDDEN_BOOTSTRAP_RUNTIME_APIS: ReadonlySet<string> = new Set([
+  'fetch',
+  'setInterval',
+  'addEventListener',
+  'WebSocket',
+  'EventSource'
+])
 
 /** Pure punctuation / whitespace / icon-separator strings exempted from `APP_PART_TEXT`. */
 const NON_TEXT_ONLY = /^[\s\d.,:;!?/\\|·•›‹—–\-+*=()[\]{}<>#@%&~^`'"]+$/
@@ -611,9 +613,62 @@ function isAllowedAppSrcTs(relFromSrc: string): boolean {
 }
 
 /**
+ * Checks a thin client bootstrap `.tsx` entry (`src/client/main.tsx` or `src/main.tsx`) to ensure
+ * it only mounts `App` and does not import metadata helpers/resources or wire hand-written client
+ * sync/fetch logic (`APP_SRC_HANDWRITTEN_LOGIC`).
+ */
+function checkClientBootstrapEntry(
+  fullPath: string,
+  relFromApp: string,
+  findings: IFinding[]
+): void {
+  /** Raw source of the client bootstrap file. */
+  const source = readFileSync(fullPath, 'utf8')
+  /** Parsed AST. */
+  const parsed = parseSync(fullPath, source)
+  walkAst(parsed.program, (n) => {
+    if (n.type === 'ImportDeclaration') {
+      if (n.importKind === 'type') return
+      const srcNode = n.source as Record<string, unknown> | undefined
+      const spec =
+        srcNode?.type === 'Literal' && typeof srcNode.value === 'string' ? srcNode.value : ''
+      if (spec.length === 0) return
+      if (/(?:^|\/)metadata\//.test(spec)) {
+        findings.push({
+          level: 'error',
+          path: relFromApp,
+          code: HostErrorCode.APP_SRC_HANDWRITTEN_LOGIC,
+          message: `[${HostErrorCode.APP_SRC_HANDWRITTEN_LOGIC}] ${hostErrorText.appSrcHandwrittenLogic(relFromApp, `bootstrap imports metadata module "${spec}"`)}`
+        })
+        return
+      }
+      if (spec.startsWith('.') && !ALLOWED_CLIENT_BOOTSTRAP_IMPORT.test(spec)) {
+        findings.push({
+          level: 'error',
+          path: relFromApp,
+          code: HostErrorCode.APP_SRC_HANDWRITTEN_LOGIC,
+          message: `[${HostErrorCode.APP_SRC_HANDWRITTEN_LOGIC}] ${hostErrorText.appSrcHandwrittenLogic(relFromApp, `bootstrap imports client module "${spec}"`)}`
+        })
+      }
+      return
+    }
+    if (n.type === 'CallExpression' || n.type === 'NewExpression') {
+      const name = callIdentifierName(n.callee as Record<string, unknown> | undefined)
+      if (name !== undefined && FORBIDDEN_BOOTSTRAP_RUNTIME_APIS.has(name)) {
+        findings.push({
+          level: 'error',
+          path: relFromApp,
+          code: HostErrorCode.APP_SRC_HANDWRITTEN_LOGIC,
+          message: `[${HostErrorCode.APP_SRC_HANDWRITTEN_LOGIC}] ${hostErrorText.appSrcHandwrittenLogic(relFromApp, `bootstrap calls "${name}"`)}`
+        })
+      }
+    }
+  })
+}
+
+/**
  * Recursively scans `<appRoot>/src` for hand-written `.tsx`/`.css` (`APP_HANDWRITTEN_UI`) and
- * hand-written client logic `.ts` modules (`APP_SRC_HANDWRITTEN_LOGIC`) outside allowed bootstrap
- * and server infrastructure files.
+ * hand-written client logic `.ts` modules or bootstrap wiring (`APP_SRC_HANDWRITTEN_LOGIC`).
  */
 function scanAppSrcDir(
   srcRoot: string,
@@ -628,12 +683,19 @@ function scanAppSrcDir(
       continue
     }
     if (!entry.isFile()) continue
+    /** Full filesystem path to the scanned source file. */
+    const fullPath = join(currentDir, entry.name)
     /** Path relative to `<appRoot>/src` using POSIX slashes. */
-    const relFromSrc = relative(srcRoot, join(currentDir, entry.name)).replaceAll('\\', '/')
+    const relFromSrc = relative(srcRoot, fullPath).replaceAll('\\', '/')
     /** Path relative to `<appRoot>`. */
-    const relFromApp = relative(appRoot, join(currentDir, entry.name)).replaceAll('\\', '/')
+    const relFromApp = relative(appRoot, fullPath).replaceAll('\\', '/')
     if (entry.name.endsWith('.tsx') || entry.name.endsWith('.css')) {
-      if (ALLOWED_BOOTSTRAP_SRC.has(relFromSrc)) continue
+      if (ALLOWED_BOOTSTRAP_SRC.has(relFromSrc)) {
+        if (entry.name.endsWith('.tsx')) {
+          checkClientBootstrapEntry(fullPath, relFromApp, findings)
+        }
+        continue
+      }
       findings.push({
         level: 'error',
         path: relFromApp,
@@ -1046,24 +1108,9 @@ function isRegisteredPartVariantSelector(selector: string, partIds: ReadonlySet<
   return false
 }
 
-/** Normalizes a CSS property name (camelCase or kebab-case) to lowercase kebab-case. */
-function normalizeCssPropName(prop: string): string {
-  return prop.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`).toLowerCase()
-}
-
-/** Returns true when a CSS declaration sets a disallowed page-layout property or value. */
-function isDisallowedThemeLayoutDecl(prop: string, rawVal: string): boolean {
-  const normProp = normalizeCssPropName(prop)
-  if (normProp === 'grid-template-columns' || normProp === 'grid-template-rows') return true
-  const normVal = rawVal.trim()
-  if (normProp === 'display' && THEME_LAYOUT_DISPLAY_PATTERN.test(normVal)) return true
-  if (normProp === 'position' && THEME_LAYOUT_POSITION_PATTERN.test(normVal)) return true
-  return false
-}
-
 /**
- * Checks project theme units for descendant selectors, `!important`, and ad-hoc page-layout class
- * rules outside registered part variants (`THEME_RAW_CSS`).
+ * Checks project theme units for descendant selectors, `!important`, and ANY class rule not scoped
+ * to a registered part variant (`THEME_RAW_CSS`).
  */
 function checkThemeRawCss(project: IProject, findings: IFinding[]): void {
   /** Registered part ids eligible for scoped part-variant theme selectors. */
@@ -1082,16 +1129,13 @@ function checkThemeRawCss(project: IProject, findings: IFinding[]): void {
           address: `theme:${unit.id}`,
           message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `descendant selector "${selector}"`)}`
         })
-      }
-      /** Whether this selector is scoped to a registered part variant. */
-      const isPartVariant = isRegisteredPartVariantSelector(selector, partIds)
-      if (!isPartVariant && THEME_PAGE_LAYOUT_NAME_PATTERN.test(selector)) {
+      } else if (!isRegisteredPartVariantSelector(selector, partIds)) {
         findings.push({
           level: 'error',
           path: unit.path,
           code: HostErrorCode.THEME_RAW_CSS,
           address: `theme:${unit.id}`,
-          message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `ad-hoc page-layout class "${selector}"`)}`
+          message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `non-variant class "${selector}" is not scoped to a registered part`)}`
         })
       }
       for (const [prop, val] of Object.entries(decls)) {
@@ -1103,15 +1147,6 @@ function checkThemeRawCss(project: IProject, findings: IFinding[]): void {
             code: HostErrorCode.THEME_RAW_CSS,
             address: `theme:${unit.id}`,
             message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `"${selector}" property "${prop}" uses !important`)}`
-          })
-        }
-        if (!isPartVariant && isDisallowedThemeLayoutDecl(prop, val)) {
-          findings.push({
-            level: 'error',
-            path: unit.path,
-            code: HostErrorCode.THEME_RAW_CSS,
-            address: `theme:${unit.id}`,
-            message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `ad-hoc layout rule "${selector}" sets "${prop}: ${val}"`)}`
           })
         }
       }

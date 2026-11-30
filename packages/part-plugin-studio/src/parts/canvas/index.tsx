@@ -183,12 +183,9 @@ export function StudioCanvas(props: IStudioCanvasProps) {
     ? '只读示例项目 — 复制到自己的工作空间后可编辑'
     : 'Read-only demo project — copy to your workspace to edit'
   const canMutateSelected = Boolean(!readOnly && selected && page?.root.id !== selected)
-  const selectedBox = highlights.selected?.box
   const hasSelectedToolbar = Boolean(
     highlights.selected && highlights.selected.id !== page?.root.id
   )
-  const dockToolbarInHeader = Boolean(hasSelectedToolbar && selectedBox && selectedBox.top < 80)
-  const toolbarTop = selectedBox ? selectedBox.top - 36 : 8
   const selectionToolbarButtons = (
     <>
       <StudioTip
@@ -343,7 +340,7 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                 (page?.id ? `/${page.id}` : '/')}{' '}
               · {framePx}px
             </span>
-            {dockToolbarInHeader ? (
+            {hasSelectedToolbar ? (
               <div
                 data-testid="canvas-selection-toolbar"
                 className="ml-auto flex items-center gap-0.5 rounded border border-border bg-popover px-0.5"
@@ -411,18 +408,6 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                   frameClass="z-20 border-[1.5px] border-primary bg-primary/5"
                   tagClass="bg-primary text-primary-foreground"
                 />
-                {!dockToolbarInHeader ? (
-                  <div
-                    data-testid="canvas-selection-toolbar"
-                    style={{
-                      left: Math.max(8, highlights.selected.box.left),
-                      top: toolbarTop
-                    }}
-                    className="absolute z-30 flex items-center gap-0.5 rounded-md border border-border bg-popover p-0.5 shadow-md"
-                  >
-                    {selectionToolbarButtons}
-                  </div>
-                ) : null}
                 <div
                   data-testid="canvas-insert-handle"
                   style={{

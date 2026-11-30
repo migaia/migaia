@@ -29,9 +29,21 @@
   "root": {
     "id": "signup-card",
     "part": "shadcn:stack",
-    "className": "auth-veil",
     "props": {
+      "direction": "column",
       "gap": "4"
+    },
+    "style": {
+      "position": "relative",
+      "zIndex": 1,
+      "gridColumn": "2",
+      "justifySelf": "center",
+      "width": "min(400px, calc(100vw - 48px))",
+      "padding": "32px 28px",
+      "background": "var(--surface)",
+      "border": "1px solid var(--line-soft)",
+      "borderRadius": "var(--r-panel)",
+      "boxShadow": "0 12px 32px oklch(0 0 0 / 0.14)"
     },
     "aria": {
       "role": "region",
@@ -315,12 +327,27 @@
           {
             "id": "signup-links",
             "part": "shadcn:stack",
-            "className": "auth-veil-links ts-auth-links",
+            "className": "ts-auth-links",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "justify": "center",
+              "gap": "4"
+            },
+            "style": {
+              "width": "100%",
+              "paddingTop": "8px"
+            },
             "children": [
               {
                 "id": "goto-login",
                 "part": "router:link",
-                "className": "auth-veil-link",
+                "style": {
+                  "color": "var(--accent)",
+                  "textDecoration": "none",
+                  "fontSize": "13px",
+                  "fontWeight": 500
+                },
                 "aria": {
                   "label": {
                     "$t": "console:auth.backToLoginBtn"

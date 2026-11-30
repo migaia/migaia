@@ -25,7 +25,9 @@
         "part": "shadcn:stack",
         "className": "ts-rail console-rail",
         "props": {
-          "gap": "0"
+          "gap": "2",
+          "direction": "column",
+          "align": "stretch"
         },
         "aria": {
           "role": "navigation",
@@ -137,7 +139,9 @@
             "id": "shell-scoped-primary-nav",
             "part": "shadcn:stack",
             "props": {
-              "gap": "1"
+              "gap": "1",
+              "direction": "column",
+              "align": "stretch"
             },
             "data": {
               "testid": "rail-scoped-primary"
@@ -209,7 +213,9 @@
                 "id": "shell-scoped-secondary-list",
                 "part": "shadcn:stack",
                 "props": {
-                  "gap": "1"
+                  "gap": "1",
+                  "direction": "column",
+                  "align": "stretch"
                 },
                 "template": {
                   "rows": {
@@ -404,7 +410,9 @@
                 "id": "shell-scoped-footer-list",
                 "part": "shadcn:stack",
                 "props": {
-                  "gap": "1"
+                  "gap": "1",
+                  "direction": "column",
+                  "align": "stretch"
                 },
                 "template": {
                   "rows": {
@@ -715,7 +723,11 @@
               }
             ]
           }
-        ]
+        ],
+        "style": {
+          "padding": "0 8px 16px",
+          "overflowY": "auto"
+        }
       },
       {
         "id": "shell-body",
@@ -733,7 +745,7 @@
               "direction": "row",
               "align": "center",
               "justify": "between",
-              "gap": "0"
+              "gap": "4"
             },
             "aria": {
               "role": "banner"
@@ -749,7 +761,7 @@
                 "props": {
                   "direction": "row",
                   "align": "center",
-                  "gap": "0"
+                  "gap": "3"
                 },
                 "children": [
                   {
@@ -800,7 +812,7 @@
                 "props": {
                   "direction": "row",
                   "align": "center",
-                  "gap": "0"
+                  "gap": "3"
                 },
                 "children": [
                   {
@@ -945,7 +957,7 @@
                               "direction": "row",
                               "align": "center",
                               "justify": "between",
-                              "gap": "0"
+                              "gap": "2"
                             },
                             "children": [
                               {
@@ -1000,7 +1012,7 @@
                               "direction": "row",
                               "align": "center",
                               "justify": "between",
-                              "gap": "0"
+                              "gap": "2"
                             },
                             "children": [
                               {
@@ -1208,9 +1220,19 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "style": {
+                  "position": "relative",
+                  "flexShrink": 0
+                }
               }
-            ]
+            ],
+            "style": {
+              "height": "var(--header-h)",
+              "padding": "0 24px",
+              "borderBottom": "1px solid var(--line-soft)",
+              "width": "100%"
+            }
           },
           {
             "id": "shell-main",
@@ -1259,7 +1281,13 @@
                 "id": "shell-content-slot",
                 "slot": "content"
               }
-            ]
+            ],
+            "style": {
+              "width": "100%",
+              "maxWidth": "1240px",
+              "margin": "0 auto",
+              "padding": "24px 32px 48px"
+            }
           }
         ]
       },

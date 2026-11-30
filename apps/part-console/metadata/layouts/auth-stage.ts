@@ -23,6 +23,17 @@ export default defineLayout({
     id: 'auth-stage-root',
     part: 'shadcn:stack',
     props: { align: 'center', justify: 'center', gap: '0' },
+    style: {
+      position: 'relative',
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0, 1fr) minmax(440px, 520px)',
+      alignItems: 'center',
+      width: '100vw',
+      height: '100dvh',
+      overflow: 'hidden',
+      background: 'var(--bg)',
+      color: 'var(--text)'
+    },
     on: {
       pointerMove: {
         steps: [
@@ -35,15 +46,25 @@ export default defineLayout({
       {
         id: 'auth-stage-backdrop',
         part: 'shadcn:stack',
-        className: 'auth-backdrop',
         props: { gap: '0' },
+        style: {
+          position: 'absolute',
+          top: '0',
+          left: '0',
+          bottom: '0',
+          width: 'calc(100% - 480px)',
+          height: '100%',
+          overflow: 'hidden',
+          pointerEvents: 'none',
+          zIndex: 0
+        },
         aria: { hidden: 'true' },
         data: { testid: 'signin-webgl-art' },
         children: [
           {
             id: 'auth-stage-orbital',
             part: 'graphics:orbital-field',
-            className: 'auth-layer-fill',
+            style: { position: 'absolute', inset: '0', width: '100%', height: '100%' },
             props: {
               starCount: 1600,
               orbitCount: 11,
@@ -61,7 +82,7 @@ export default defineLayout({
           {
             id: 'auth-stage-vignette',
             part: 'graphics:vignette',
-            className: 'auth-layer-fill',
+            style: { position: 'absolute', inset: '0', width: '100%', height: '100%' },
             props: {
               strength: 0.42,
               radius: 0.84,

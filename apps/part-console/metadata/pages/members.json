@@ -166,7 +166,7 @@
                   "direction": "row",
                   "align": "center",
                   "justify": "between",
-                  "gap": "3"
+                  "gap": "4"
                 },
                 "aria": {
                   "role": "listitem"
@@ -288,7 +288,11 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "style": {
+                  "padding": "10px 14px",
+                  "borderBottom": "1px solid var(--line-soft)"
+                }
               }
             ]
           },

@@ -124,7 +124,12 @@
                   }
                 ]
               }
-            ]
+            ],
+            "style": {
+              "maxHeight": "460px",
+              "overflowY": "auto",
+              "minWidth": "0"
+            }
           },
           {
             "id": "materials-tokens-sec",

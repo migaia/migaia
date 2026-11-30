@@ -296,8 +296,12 @@ export const hostErrorText = {
   themeRawCss(themeId: string, detail: string): string {
     return `theme "${themeId}" contains raw CSS escape hatch (${detail}); compose layout via parts and props`
   },
-  /** Reported when `<appRoot>/src/` contains a hand-written client app logic `.ts` module. */
-  appSrcHandwrittenLogic(filePath: string): string {
-    return `${filePath}: hand-written client app logic under src/ is forbidden; move runtime behavior into metadata effects, hooks, and stores`
+  /**
+   * Reported when `<appRoot>/src/` contains a hand-written client app logic `.ts` module or
+   * hand-wired client bootstrap logic.
+   */
+  appSrcHandwrittenLogic(filePath: string, detail?: string): string {
+    const suffix = detail !== undefined ? ` (${detail})` : ''
+    return `${filePath}: hand-written client app logic under src/ is forbidden${suffix}; move runtime behavior into metadata effects, hooks, and stores`
   }
 } as const

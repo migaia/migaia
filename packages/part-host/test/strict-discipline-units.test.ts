@@ -392,7 +392,7 @@ export default defineMessages({ catalogs: 'catalogs', defaultLocale: 'zh' })
     expect(msgs.some((m) => m.includes('cliHelpCommand'))).toBe(false)
   })
 
-  it('flags THEME_RAW_CSS on descendant selectors, !important, and ad-hoc layout classes while allowing part variants', async () => {
+  it('flags THEME_RAW_CSS on EVERY non-variant theme class regardless of name while allowing registered part variants', async () => {
     const root = createTempProject()
     mkdirSync(join(root, 'parts', 'surface-card'), { recursive: true })
     mkdirSync(join(root, 'themes'), { recursive: true })
@@ -414,14 +414,12 @@ export default defineTheme({
     light: { '--bg': '#fff' }
   },
   classes: {
-    'clean-card': { padding: '12px' },
     'surface-card--compact': { display: 'flex', padding: '8px' },
+    'surface-card[data-variant="elevated"]': { padding: '16px' },
+    'console-header': { padding: '12px' },
+    'member-row': { gap: '8px' },
     'map-grid canvas': { width: '100%' },
-    'forced-grid': { display: 'grid !important' },
-    'console-rail': { width: '256px' },
-    'auth-stage': { 'grid-template-columns': '1fr 480px', display: 'grid' },
-    'sticky-bar': { position: 'fixed', top: '0' },
-    'row-box': { display: 'flex', 'grid-template-rows': 'auto 1fr' }
+    'surface-card--forced': { display: 'grid !important' }
   }
 })
 `,
@@ -434,31 +432,13 @@ export default defineTheme({
     const msgs = rawCss.map((f) => f.message)
     expect(msgs.some((m) => m.includes('descendant selector "map-grid canvas"'))).toBe(true)
     expect(msgs.some((m) => m.includes('uses !important'))).toBe(true)
-    expect(msgs.some((m) => m.includes('ad-hoc page-layout class "console-rail"'))).toBe(true)
-    expect(msgs.some((m) => m.includes('ad-hoc page-layout class "auth-stage"'))).toBe(true)
-    expect(
-      msgs.some(
-        (m) => m.includes('ad-hoc layout rule "auth-stage"') && m.includes('grid-template-columns')
-      )
-    ).toBe(true)
-    expect(
-      msgs.some(
-        (m) => m.includes('ad-hoc layout rule "sticky-bar"') && m.includes('position: fixed')
-      )
-    ).toBe(true)
-    expect(
-      msgs.some((m) => m.includes('ad-hoc layout rule "row-box"') && m.includes('display: flex'))
-    ).toBe(true)
-    expect(
-      msgs.some(
-        (m) => m.includes('ad-hoc layout rule "row-box"') && m.includes('grid-template-rows')
-      )
-    ).toBe(true)
-    expect(msgs.some((m) => m.includes('clean-card'))).toBe(false)
+    expect(msgs.some((m) => m.includes('non-variant class "console-header"'))).toBe(true)
+    expect(msgs.some((m) => m.includes('non-variant class "member-row"'))).toBe(true)
     expect(msgs.some((m) => m.includes('surface-card--compact'))).toBe(false)
+    expect(msgs.some((m) => m.includes('surface-card[data-variant="elevated"]'))).toBe(false)
   })
 
-  it('flags APP_SRC_HANDWRITTEN_LOGIC on hand-written client .ts modules under <appRoot>/src while allowing server/bootstrap files', async () => {
+  it('flags APP_SRC_HANDWRITTEN_LOGIC on dev-reload.ts, client-sync.ts, and hand-wired src/client/main.tsx while passing thin main.tsx', async () => {
     const appRoot = mkdtempSync(join(tmpdir(), 'part-host-app-src-'))
     temps.push(appRoot)
     const metaRoot = join(appRoot, 'metadata')
@@ -481,19 +461,27 @@ export default defineTheme({
     writeFileSync(join(appRoot, 'src', 'compile-css.ts'), 'export const cc = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'app-client.ts'), 'export const ac = true\n', 'utf8')
     writeFileSync(
-      join(appRoot, 'src', 'client', 'main.tsx'),
-      'export const App = () => null\n',
-      'utf8'
-    )
-    writeFileSync(
       join(appRoot, 'src', 'client', 'router-init.ts'),
       'export const r = true\n',
       'utf8'
     )
     writeFileSync(join(appRoot, 'src', 'generated', 'wiring.ts'), 'export const g = true\n', 'utf8')
+    writeFileSync(
+      join(appRoot, 'src', 'client', 'main.tsx'),
+      `import { createRoot } from 'react-dom/client'
+import { ROUTER_RUNTIME_READY } from './router-init.ts'
+import { App } from '../generated/app.tsx'
+import { ROOT_ID } from '../text.ts'
+void ROUTER_RUNTIME_READY
+const el = document.getElementById(ROOT_ID)
+if (el !== null) createRoot(el).render(<App />)
+`,
+      'utf8'
+    )
 
     // Disallowed hand-written client runtime modules -> MUST fail APP_SRC_HANDWRITTEN_LOGIC.
     writeFileSync(join(appRoot, 'src', 'client-sync.ts'), 'export function sync() {}\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'dev-reload.ts'), 'export function reload() {}\n', 'utf8')
     writeFileSync(
       join(appRoot, 'src', 'client', 'shortcuts.ts'),
       'export function keys() {}\n',
@@ -503,7 +491,31 @@ export default defineTheme({
     const project = await scanProject(metaRoot)
     const findings = checkProject(project, { strict: true, appRoot })
     const logic = findings.filter((f) => f.code === HostErrorCode.APP_SRC_HANDWRITTEN_LOGIC)
-    const paths = logic.map((f) => f.path).sort()
-    expect(paths).toEqual(['src/client-sync.ts', 'src/client/shortcuts.ts'])
+    expect(logic.map((f) => f.path).sort()).toEqual([
+      'src/client-sync.ts',
+      'src/client/shortcuts.ts',
+      'src/dev-reload.ts'
+    ])
+
+    // Hand-wired src/client/main.tsx importing metadata helpers + fetch -> MUST fail!
+    writeFileSync(
+      join(appRoot, 'src', 'client', 'main.tsx'),
+      `import { createRoot } from 'react-dom/client'
+import { startConsoleClientSync } from '../../metadata/helpers/client-sync-boot.ts'
+import { App } from '../generated/app.tsx'
+startConsoleClientSync()
+void fetch('/api/health')
+createRoot(document.body).render(<App />)
+`,
+      'utf8'
+    )
+    const findings2 = checkProject(project, { strict: true, appRoot })
+    const mainFindings = findings2.filter(
+      (f) => f.code === HostErrorCode.APP_SRC_HANDWRITTEN_LOGIC && f.path === 'src/client/main.tsx'
+    )
+    expect(
+      mainFindings.some((f) => f.message.includes('metadata/helpers/client-sync-boot.ts'))
+    ).toBe(true)
+    expect(mainFindings.some((f) => f.message.includes('bootstrap calls "fetch"'))).toBe(true)
   })
 })

@@ -153,12 +153,22 @@ function parseTreeResponse(body: unknown): {
   return { rev: source.rev, files }
 }
 
+/** Escapes HTML special characters before interpolating any string into an HTML document. */
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 /** Renders the live preview HTML shell referencing `/__preview/app.css` and `/__preview/app.js`. */
 function previewShellHtml(title: string, rev: number): string {
   /** Theme sync script mirroring parent editor `data-theme` into the preview iframe. */
   const themeSync =
     '(function(){try{var p=window.parent&&window.parent.document&&window.parent.document.documentElement;var t=p&&p.dataset.theme;if(t){document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark")}}catch(e){}})()'
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css?rev=${rev}"><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}[data-testid="partom-devtools-toggle"],[data-testid="partom-devtools-panel"]{display:none!important}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/app.js?rev=${rev}"></script></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(title)}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css?rev=${rev}"><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}[data-testid="partom-devtools-toggle"],[data-testid="partom-devtools-panel"]{display:none!important}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/app.js?rev=${rev}"></script></body></html>`
 }
 
 /** Renders the isolated single-part preview HTML shell for `/__preview/part-preview?part=<id>`. */
@@ -167,7 +177,7 @@ function partPreviewShellHtml(partId: string, rev: number): string {
   const themeSync =
     '(function(){try{var p=window.parent&&window.parent.document&&window.parent.document.documentElement;var t=p&&p.dataset.theme;if(t){document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark")}}catch(e){}})()'
   const encoded = encodeURIComponent(partId)
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${partId}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css?rev=${rev}"><style>html,body{margin:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif;padding:8px;box-sizing:border-box}#app{display:flex;align-items:center;justify-content:center;width:100%;max-height:100%}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/part-preview.js?part=${encoded}&rev=${rev}"></script></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(partId)}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css?rev=${rev}"><style>html,body{margin:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif;padding:8px;box-sizing:border-box}#app{display:flex;align-items:center;justify-content:center;width:100%;max-height:100%}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/part-preview.js?part=${encoded}&rev=${rev}"></script></body></html>`
 }
 
 /**
@@ -783,20 +793,27 @@ export class CatalogWorkspaceManager {
     }
     if (url.pathname === `${PREVIEW_PREFIX}/part-preview`) {
       const partId = url.searchParams.get('part') ?? ''
+      if (!partId || !/^[a-z0-9][a-z0-9_:-]*$/i.test(partId)) {
+        return json({ error: 'Invalid part identifier' }, 400)
+      }
+      if (slot.project === undefined || !slot.project.units.has(`part:${partId}`)) {
+        return json({ error: 'Part not found in project' }, 404)
+      }
       return new Response(partPreviewShellHtml(partId, slot.rev), {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }
       })
     }
     if (url.pathname === `${PREVIEW_PREFIX}/part-preview.js`) {
       const partId = url.searchParams.get('part') ?? ''
+      if (!partId || !/^[a-z0-9][a-z0-9_:-]*$/i.test(partId)) {
+        return json({ error: 'Invalid part identifier' }, 400)
+      }
+      if (slot.project === undefined || !slot.project.units.has(`part:${partId}`)) {
+        return json({ error: 'Part not found in project' }, 404)
+      }
       const blob = await this.#buildPartPreviewBundle(slot, partId)
       if (blob === null) {
-        return new Response(`document.getElementById('app').textContent = 'No preview';`, {
-          headers: {
-            'content-type': 'text/javascript; charset=utf-8',
-            'cache-control': 'no-store'
-          }
-        })
+        return json({ error: 'Part preview unavailable' }, 404)
       }
       return new Response(blob, {
         headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' }

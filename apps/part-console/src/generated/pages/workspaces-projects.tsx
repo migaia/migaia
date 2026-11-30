@@ -265,7 +265,12 @@ const Node_project_home_shell__shell_scoped_primary_nav = memo(
   function Node_project_home_shell__shell_scoped_primary_nav() {
     const tplRows = (useDerive_shell_nav_view() as any)?.['primaryNavItems']
     return (
-      <Part_shadcn_stack gap={'1'} attrs={ATTRS_project_home_shell__shell_scoped_primary_nav}>
+      <Part_shadcn_stack
+        gap={'1'}
+        direction={'column'}
+        align={'stretch'}
+        attrs={ATTRS_project_home_shell__shell_scoped_primary_nav}
+      >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_project_home_shell__shell_scoped_primary_item
             key={String((item as any)?.['id'] ?? itemIndex)}
@@ -345,7 +350,7 @@ const Node_project_home_shell__shell_scoped_secondary_list = memo(
   function Node_project_home_shell__shell_scoped_secondary_list() {
     const tplRows = (useDerive_shell_nav_view() as any)?.['secondaryNavItems']
     return (
-      <Part_shadcn_stack gap={'1'}>
+      <Part_shadcn_stack gap={'1'} direction={'column'} align={'stretch'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_project_home_shell__shell_scoped_secondary_item
             key={String((item as any)?.['id'] ?? itemIndex)}
@@ -597,7 +602,7 @@ const Node_project_home_shell__shell_scoped_footer_list = memo(
   function Node_project_home_shell__shell_scoped_footer_list() {
     const tplRows = (useDerive_shell_nav_view() as any)?.['footerNavItems']
     return (
-      <Part_shadcn_stack gap={'1'}>
+      <Part_shadcn_stack gap={'1'} direction={'column'} align={'stretch'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_project_home_shell__shell_scoped_footer_item
             key={String((item as any)?.['id'] ?? itemIndex)}
@@ -997,6 +1002,10 @@ const Node_project_home_shell__shell_tenant_menu_wrap = memo(
   }
 )
 
+const STYLE_project_home_shell__shell_rail_wrap = {
+  padding: '0 8px 16px',
+  overflowY: 'auto'
+} as const
 /** Node "project-home-shell__shell-rail-wrap" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_home_shell__shell_rail_wrap = memo(
   function Node_project_home_shell__shell_rail_wrap() {
@@ -1012,7 +1021,14 @@ const Node_project_home_shell__shell_rail_wrap = memo(
       [attr_aria_label]
     )
     return (
-      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-rail console-rail'}>
+      <Part_shadcn_stack
+        gap={'2'}
+        direction={'column'}
+        align={'stretch'}
+        attrs={attrs}
+        className={'ts-rail console-rail'}
+        style={STYLE_project_home_shell__shell_rail_wrap}
+      >
         <Node_project_home_shell__shell_rail_up_btn />
         <Node_project_home_shell__shell_scope_level_badge />
         <Node_project_home_shell__shell_rail_tree />
@@ -1085,7 +1101,7 @@ const Node_project_home_shell__shell_header_left = memo(
       <Part_shadcn_stack
         direction={'row'}
         align={'center'}
-        gap={'0'}
+        gap={'3'}
         className={'console-header-left'}
       >
         <Node_project_home_shell__shell_rail_toggle />
@@ -1280,7 +1296,7 @@ const Node_project_home_shell__shell_avatar_theme_row = memo(
         direction={'row'}
         align={'center'}
         justify={'between'}
-        gap={'0'}
+        gap={'2'}
         className={'console-menu-row'}
       >
         <Node_project_home_shell__shell_avatar_theme_label />
@@ -1350,7 +1366,7 @@ const Node_project_home_shell__shell_avatar_locale_row = memo(
         direction={'row'}
         align={'center'}
         justify={'between'}
-        gap={'0'}
+        gap={'2'}
         className={'console-menu-row'}
       >
         <Node_project_home_shell__shell_avatar_locale_label />
@@ -1644,6 +1660,10 @@ const Node_project_home_shell__shell_avatar_menu_wrap = memo(
   }
 )
 
+const STYLE_project_home_shell__shell_header_actions = {
+  position: 'relative',
+  flexShrink: 0
+} as const
 /**
  * Node "project-home-shell__shell-header-actions" · part shadcn:stack ·
  * pages/workspaces-projects.json
@@ -1654,8 +1674,9 @@ const Node_project_home_shell__shell_header_actions = memo(
       <Part_shadcn_stack
         direction={'row'}
         align={'center'}
-        gap={'0'}
+        gap={'3'}
         className={'console-header-actions'}
+        style={STYLE_project_home_shell__shell_header_actions}
       >
         <Node_project_home_shell__shell_search_trigger />
         <Node_project_home_shell__shell_avatar_btn />
@@ -1669,6 +1690,12 @@ const ATTRS_project_home_shell__shell_topbar_wrap = {
   role: 'banner',
   'data-console-region': 'topbar'
 } as const
+const STYLE_project_home_shell__shell_topbar_wrap = {
+  height: 'var(--header-h)',
+  padding: '0 24px',
+  borderBottom: '1px solid var(--line-soft)',
+  width: '100%'
+} as const
 /** Node "project-home-shell__shell-topbar-wrap" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_home_shell__shell_topbar_wrap = memo(
   function Node_project_home_shell__shell_topbar_wrap() {
@@ -1677,9 +1704,10 @@ const Node_project_home_shell__shell_topbar_wrap = memo(
         direction={'row'}
         align={'center'}
         justify={'between'}
-        gap={'0'}
+        gap={'4'}
         attrs={ATTRS_project_home_shell__shell_topbar_wrap}
         className={'ts-header console-header'}
+        style={STYLE_project_home_shell__shell_topbar_wrap}
       >
         <Node_project_home_shell__shell_header_left />
         <Node_project_home_shell__shell_header_actions />
@@ -3155,6 +3183,12 @@ const ATTRS_project_home_shell__shell_main = {
   role: 'main',
   'data-console-region': 'main'
 } as const
+const STYLE_project_home_shell__shell_main = {
+  width: '100%',
+  maxWidth: '1240px',
+  margin: '0 auto',
+  padding: '24px 32px 48px'
+} as const
 /** Node "project-home-shell__shell-main" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_home_shell__shell_main = memo(function Node_project_home_shell__shell_main() {
   return (
@@ -3162,6 +3196,7 @@ const Node_project_home_shell__shell_main = memo(function Node_project_home_shel
       gap={'0'}
       attrs={ATTRS_project_home_shell__shell_main}
       className={'ts-main console-main'}
+      style={STYLE_project_home_shell__shell_main}
     >
       <Node_project_home_shell__shell_error_wrap />
       <Node_workspaces_projects_content />

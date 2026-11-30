@@ -8,6 +8,7 @@ import { existsSync, readFileSync, watch, type FSWatcher } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { emitConsoleMetadata } from './codegen-console.ts'
+import { compileConsoleStylesheet } from './compile-css.ts'
 import { ERROR_SOURCE, PartConsoleErrorCode } from './error-code.ts'
 import { CatalogRelay } from './relay.ts'
 import {
@@ -54,16 +55,6 @@ const CONSOLE_METADATA_DIR = join(dirname(fileURLToPath(import.meta.url)), '..',
 
 /** Console client directory watched in `--dev` mode for CSS/bootstrap rebuilds. */
 const CONSOLE_CLIENT_DIR = join(dirname(fileURLToPath(import.meta.url)), 'client')
-
-/**
- * Strips Tailwind v4 compiler directives (`@import`, `@source`, `@custom-variant`, `@theme`) from
- * `theme.css` so the browser receives pure CSS tokens and normative `.ts-*` rules directly.
- */
-function stripTailwindDirectives(css: string): string {
-  /** Start of the first pure CSS rule (`:root`) after Tailwind directives. */
-  const rootIdx = css.indexOf(':root')
-  return rootIdx >= 0 ? css.slice(rootIdx) : css
-}
 
 /**
  * Attaches the console code and domain to a native error without replacing it, so the native type
@@ -137,9 +128,13 @@ export class ConsoleServer {
         PartConsoleErrorCode.bundleFailed
       )
     this.#bundle = result.outputs[0]
-    /** Normative `.ts-*` stylesheet from `@migaia/part-plugin-shadcn/theme.css`. */
+    /**
+     * Compiled Tailwind v4 + normative `.ts-*` stylesheet from
+     * `@migaia/part-plugin-shadcn/theme.css`.
+     */
+    const consoleDir = join(dirname(fileURLToPath(import.meta.url)), '..')
     const shadcnCss = existsSync(SHADCN_THEME_CSS_PATH)
-      ? stripTailwindDirectives(readFileSync(SHADCN_THEME_CSS_PATH, 'utf8'))
+      ? await compileConsoleStylesheet(consoleDir, this.#options.dev)
       : ''
     /** Generated `defineTheme` tokens CSS from `metadata/themes/tianshu.ts`. */
     const themeCss = existsSync(GENERATED_THEME_CSS_PATH)

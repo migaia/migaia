@@ -21,7 +21,8 @@
             "part": "shadcn:stack",
             "className": "console-tenant-primary",
             "props": {
-              "gap": "0"
+              "gap": "6",
+              "direction": "column"
             },
             "children": [
               {
@@ -29,7 +30,8 @@
                 "part": "shadcn:stack",
                 "className": "console-tenant-hero",
                 "props": {
-                  "gap": "0"
+                  "gap": "3",
+                  "direction": "column"
                 },
                 "aria": {
                   "role": "region",
@@ -161,7 +163,8 @@
                 "part": "shadcn:stack",
                 "className": "console-section",
                 "props": {
-                  "gap": "0"
+                  "gap": "3",
+                  "direction": "column"
                 },
                 "aria": {
                   "role": "region",
@@ -253,7 +256,8 @@
                 "part": "shadcn:stack",
                 "className": "console-section",
                 "props": {
-                  "gap": "2"
+                  "gap": "3",
+                  "direction": "column"
                 },
                 "data": {
                   "testid": "org-inheritance-matrix"
@@ -285,14 +289,19 @@
                   }
                 ]
               }
-            ]
+            ],
+            "style": {
+              "width": "100%",
+              "minWidth": "0"
+            }
           },
           {
             "id": "tenant-telemetry-rail",
             "part": "shadcn:stack",
             "className": "console-telemetry-rail",
             "props": {
-              "gap": "0"
+              "gap": "4",
+              "direction": "column"
             },
             "aria": {
               "role": "complementary",
@@ -335,7 +344,8 @@
                 "part": "shadcn:stack",
                 "className": "console-section",
                 "props": {
-                  "gap": "0"
+                  "gap": "3",
+                  "direction": "column"
                 },
                 "aria": {
                   "role": "region",
@@ -374,7 +384,11 @@
                   }
                 ]
               }
-            ]
+            ],
+            "style": {
+              "width": "100%",
+              "minWidth": "0"
+            }
           }
         ],
         "data": {

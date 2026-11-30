@@ -35,6 +35,12 @@ const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
 
+const STYLE_select_tenant__layout_auth_stage__auth_stage_orbital = {
+  position: 'absolute',
+  inset: '0',
+  width: '100%',
+  height: '100%'
+} as const
 /**
  * Node "select-tenant__layout_auth_stage__auth-stage-orbital" · part graphics:orbital-field ·
  * pages/select-tenant.json
@@ -54,12 +60,18 @@ const Node_select_tenant__layout_auth_stage__auth_stage_orbital = memo(
         testId={'auth-orbital-field'}
         pointerX={pointerX}
         pointerY={pointerY}
-        className={'auth-layer-fill'}
+        style={STYLE_select_tenant__layout_auth_stage__auth_stage_orbital}
       />
     )
   }
 )
 
+const STYLE_select_tenant__layout_auth_stage__auth_stage_vignette = {
+  position: 'absolute',
+  inset: '0',
+  width: '100%',
+  height: '100%'
+} as const
 /**
  * Node "select-tenant__layout_auth_stage__auth-stage-vignette" · part graphics:vignette ·
  * pages/select-tenant.json
@@ -72,7 +84,7 @@ const Node_select_tenant__layout_auth_stage__auth_stage_vignette = memo(
         radius={0.84}
         height={1080}
         testId={'auth-vignette'}
-        className={'auth-layer-fill'}
+        style={STYLE_select_tenant__layout_auth_stage__auth_stage_vignette}
       />
     )
   }
@@ -81,6 +93,17 @@ const Node_select_tenant__layout_auth_stage__auth_stage_vignette = memo(
 const ATTRS_select_tenant__layout_auth_stage__auth_stage_backdrop = {
   'aria-hidden': 'true',
   'data-testid': 'signin-webgl-art'
+} as const
+const STYLE_select_tenant__layout_auth_stage__auth_stage_backdrop = {
+  position: 'absolute',
+  top: '0',
+  left: '0',
+  bottom: '0',
+  width: 'calc(100% - 480px)',
+  height: '100%',
+  overflow: 'hidden',
+  pointerEvents: 'none',
+  zIndex: 0
 } as const
 /**
  * Node "select-tenant__layout_auth_stage__auth-stage-backdrop" · part shadcn:stack ·
@@ -92,7 +115,7 @@ const Node_select_tenant__layout_auth_stage__auth_stage_backdrop = memo(
       <Part_shadcn_stack
         gap={'0'}
         attrs={ATTRS_select_tenant__layout_auth_stage__auth_stage_backdrop}
-        className={'auth-backdrop'}
+        style={STYLE_select_tenant__layout_auth_stage__auth_stage_backdrop}
       >
         <Node_select_tenant__layout_auth_stage__auth_stage_orbital />
         <Node_select_tenant__layout_auth_stage__auth_stage_vignette />
@@ -472,6 +495,17 @@ const Node_select_tenant_card = memo(function Node_select_tenant_card() {
   )
 })
 
+const STYLE_select_tenant__layout_auth_stage__auth_stage_root = {
+  position: 'relative',
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) minmax(440px, 520px)',
+  alignItems: 'center',
+  width: '100vw',
+  height: '100dvh',
+  overflow: 'hidden',
+  background: 'var(--bg)',
+  color: 'var(--text)'
+} as const
 /**
  * Node "select-tenant__layout_auth_stage__auth-stage-root" · part shadcn:stack ·
  * pages/select-tenant.json
@@ -499,6 +533,7 @@ const Node_select_tenant__layout_auth_stage__auth_stage_root = memo(
         gap={'0'}
         attrs={attrs}
         className={'auth-stage'}
+        style={STYLE_select_tenant__layout_auth_stage__auth_stage_root}
         onPointerMove={onPointerMove}
       >
         <Node_select_tenant__layout_auth_stage__auth_stage_backdrop />
