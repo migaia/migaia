@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import type { EnvironmentName } from '@migaia/part-contract/commands'
+import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
 import { CatalogFailure, Code } from '../failure.ts'
 import { prefixOf, type IProjectRef } from '../project-core.ts'
 import { ProjectTreeStore, sha256Bytes } from '../project-tree/index.ts'
@@ -335,6 +336,72 @@ export class DeliveryBuildService {
         createdAt: options.now
       }
       await this.#store.kv.put(DeliveryKey.build(prefix, buildId), running)
+
+      /**
+       * Tianshu project check before bundling: any graph problem or error diagnostic MUST fail the
+       * build with all findings persisted into `build.logs`. When a project references a sibling
+       * workspace library (`../<libId>`) not yet materialized in the isolated temp dir, stage it
+       * from the same workspace if available (or skip only `LIBRARY_NOT_FOUND` during initial
+       * seed).
+       */
+      if (
+        options.runner === undefined &&
+        (existsSync(join(workDir, 'part.project.json')) || existsSync(join(workDir, 'pages')))
+      ) {
+        const stageRoot = mkdtempSync(join(tmpdir(), 'part-catalog-check-'))
+        try {
+          const projDir = join(stageRoot, ref.project)
+          mkdirSync(projDir, { recursive: true })
+          await materializeWorkDir(this.#store.kv, prefix, projDir)
+          const cfgPath = join(projDir, 'part.config.ts')
+          if (existsSync(cfgPath)) {
+            const cfgText = readFileSync(cfgPath, 'utf8')
+            const sibRe = /['"]\.\.\/([a-z0-9][a-z0-9-]*)['"]/g
+            let m: RegExpExecArray | null
+            while ((m = sibRe.exec(cfgText)) !== null) {
+              const sibId = m[1]
+              if (sibId === undefined) continue
+              const sibPrefix = prefixOf({
+                tenant: ref.tenant,
+                workspace: ref.workspace,
+                project: sibId
+              })
+              const sibDir = join(stageRoot, sibId)
+              const sibRev = await materializeWorkDir(this.#store.kv, sibPrefix, sibDir)
+              if (sibRev === 0 && !existsSync(join(sibDir, 'part.project.json'))) {
+                rmSync(sibDir, { recursive: true, force: true })
+              }
+            }
+          }
+          let scanned: Awaited<ReturnType<typeof scanProject>> | undefined
+          try {
+            scanned = await scanProject(projDir)
+          } catch (scanErr) {
+            const errCode =
+              typeof scanErr === 'object' && scanErr !== null && 'code' in scanErr
+                ? String((scanErr as { readonly code?: unknown }).code)
+                : ''
+            if (errCode !== 'LIBRARY_NOT_FOUND') throw scanErr
+          }
+          if (scanned !== undefined) {
+            const graph = buildGraph(scanned)
+            const findings = checkProject(scanned)
+            const errorLogs: string[] = [
+              ...graph.problems.map((p) => `ERROR [graph]: ${p}`),
+              ...findings
+                .filter((f) => f.level === 'error')
+                .map((f) => `ERROR [${f.code ?? 'CHECK'}] ${f.path}: ${f.message}`)
+            ]
+            if (errorLogs.length > 0) {
+              throw new CatalogFailure(Code.buildFailed, {
+                extra: { reason: 'strict-check-failed', logs: errorLogs }
+              })
+            }
+          }
+        } finally {
+          rmSync(stageRoot, { recursive: true, force: true })
+        }
+      }
 
       /** Output bytes & logs from the isolated runner. */
       const output =

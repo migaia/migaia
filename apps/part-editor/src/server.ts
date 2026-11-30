@@ -375,6 +375,8 @@ export class EditorServer {
     if (request.method !== 'GET' && !originAllowed(request, this.#options.editorOrigin))
       return notFound()
     if (path === '/session' && request.method === 'GET') return this.#sessionInfo(session, address)
+    if (path === '/publish' && request.method === 'POST')
+      return this.#publish(request, session, address)
     if (path === '/asset-urls' && request.method === 'POST')
       return this.#assetUrls(request, session, address)
     if (!isForwardable(request.method, path)) return notFound()
@@ -478,6 +480,21 @@ export class EditorServer {
       localDevOrigin: localBinding?.devOrigin ?? null,
       folderPath: localBinding?.folderPath ?? null
     })
+  }
+
+  /** `POST {api}/publish`: triggers an authenticated `build.enqueue` for the active project. */
+  async #publish(request: Request, session: ISession, address: string): Promise<Response> {
+    const raw = ((await request.json().catch(() => ({}))) as { readonly env?: unknown }) ?? {}
+    const env = raw.env === 'prod' || raw.env === 'dev' ? raw.env : 'staging'
+    const answer = await this.#catalog.workspaceCommand(
+      session.binding,
+      'build.enqueue',
+      { project: session.binding.project, env },
+      session.id,
+      address
+    )
+    if (answer.ended) return notFound({ 'set-cookie': clearCookie() })
+    return toBrowser(answer, slideHeaders(session.id, answer.response))
   }
 
   /** `POST {api}/asset-urls`: signed absolute addresses for `{ hashes }`, and the earliest expiry. */

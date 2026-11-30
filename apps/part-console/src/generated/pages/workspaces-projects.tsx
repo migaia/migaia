@@ -12,6 +12,7 @@ import {
   run_close_menus,
   useDerive_shell_view,
   run_open_dialog,
+  useStore_forms,
   run_toggle_rail,
   run_open_palette,
   run_toggle_menu,
@@ -30,7 +31,6 @@ import {
   run_set_local_depth,
   run_select_map_node,
   run_copy_address,
-  useStore_forms,
   type IState_forms,
   run_copy_title_change,
   run_toggle_advanced,
@@ -83,6 +83,8 @@ const sel_session_locale = (s: IState_session) => s.locale
 const sel_ui_menuOpen = (s: IState_ui) => s.menuOpen
 const sel_ui_mapSearch = (s: IState_ui) => s.mapSearch
 const sel_ui_mapViewMode = (s: IState_ui) => s.mapViewMode
+const sel_forms_copyTargetTenant = (s: IState_forms) => s.copyTargetTenant
+const sel_forms_copyTargetWorkspace = (s: IState_forms) => s.copyTargetWorkspace
 const sel_forms_copyTargetTitle = (s: IState_forms) => s.copyTargetTitle
 const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
 const sel_ui_advancedSlugOpen = (s: IState_ui) => s.advancedSlugOpen
@@ -745,16 +747,20 @@ const Node_project_home_shell__shell_workspace_create_btn = memo(
     }, [])
     const cond_0 = (useDerive_shell_view() as any)?.['canWrite']
     const genRef_press = useRef(0)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_dialog({ dialog: 'createWsOpen' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_dialog({ dialog: 'createWsOpen' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
     if (!cond_0) return null
     return (
       <Part_console_action_btn
@@ -1444,16 +1450,20 @@ const Node_project_home_shell__shell_avatar_create_tenant_btn = memo(
       }
     }, [])
     const genRef_press = useRef(0)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_dialog({ dialog: 'createTenantOpen' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_dialog({ dialog: 'createTenantOpen' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
     return (
       <Part_console_action_btn
         label={t('console:tenant.createAction')}
@@ -1770,16 +1780,20 @@ const Node_project_copy_btn = memo(function Node_project_copy_btn() {
   }, [])
   const variant = (useDerive_project_view() as any)?.['copyActionVariant']
   const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_open_dialog({ dialog: 'copyProjOpen' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_dialog({ dialog: 'copyProjOpen' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   return (
     <Part_console_action_btn
       label={t('console:project.copyBtn')}
@@ -2435,6 +2449,74 @@ const Node_project_map_split = memo(function Node_project_map_split() {
   )
 })
 
+/** Node "copy-proj-org-label" · part shadcn:text · pages/workspaces-projects.json */
+const Node_copy_proj_org_label = memo(function Node_copy_proj_org_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('console:project.copyTargetOrgLabel')}
+      className={'console-section-title'}
+    />
+  )
+})
+
+const ATTRS_copy_proj_org_picker = { 'data-testid': 'copy-target-org-picker' } as const
+/**
+ * Node "copy-proj-org-picker" · part shadcn:tianshu-segmented-control ·
+ * pages/workspaces-projects.json
+ */
+const Node_copy_proj_org_picker = memo(function Node_copy_proj_org_picker() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const value = useSelect(store_forms, sel_forms_copyTargetTenant)
+  const items = (useDerive_project_view() as any)?.['copyTenantOptions']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('copyTargetTenant', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_shadcn_tianshu_segmented_control
+      ariaLabel={t('console:project.copyTargetOrgLabel')}
+      value={value}
+      items={items}
+      attrs={ATTRS_copy_proj_org_picker}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "copy-proj-ws-field" · part console-auth-field · pages/workspaces-projects.json */
+const Node_copy_proj_ws_field = memo(function Node_copy_proj_ws_field() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const value = useSelect(store_forms, sel_forms_copyTargetWorkspace)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('copyTargetWorkspace', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_console_auth_field
+      fieldId={'copy-proj-ws'}
+      label={t('console:project.copyTargetWsLabel')}
+      placeholder={'main'}
+      value={value}
+      onChange={onChange}
+    />
+  )
+})
+
 /** Node "copy-proj-title" · part console-auth-field · pages/workspaces-projects.json */
 const Node_copy_proj_title = memo(function Node_copy_proj_title() {
   const t = useT(i18n)
@@ -2578,6 +2660,9 @@ const Node_copy_proj_form = memo(function Node_copy_proj_form() {
   )
   return (
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+      <Node_copy_proj_org_label />
+      <Node_copy_proj_org_picker />
+      <Node_copy_proj_ws_field />
       <Node_copy_proj_title />
       <Node_project_copy_dialog_adv_btn />
       <Node_copy_proj_slug />

@@ -48,12 +48,14 @@ export function computeBuildsAuditView(stores: {
     .toLowerCase()
   const c = stores.catalog
 
-  const buildRows = asRecords(c.builds)
+  const rawBuilds = asRecords(c.builds)
+  const buildRows = rawBuilds
     .map((b, i) => ({
       id: typeof b.id === 'string' ? b.id : `build-${i}`,
       shortId: shortBuildId(b.id, i),
       env: localizeEnv(b.env, locale),
       status: localizeBuildStatus(b.status, locale),
+      rawStatus: typeof b.status === 'string' ? b.status.toLowerCase() : 'succeeded',
       logs: tConsole(locale, 'builds.logsAction'),
       createdAt: formatRelativeTime((b.createdAt ?? b.at) as string | number | undefined, locale)
         .relative
@@ -65,6 +67,17 @@ export function computeBuildsAuditView(stores: {
         r.shortId.toLowerCase().includes(query) ||
         r.env.toLowerCase().includes(query)
     )
+  const hasSucceededBuild = rawBuilds.some((b) => {
+    const st = typeof b.status === 'string' ? b.status.toLowerCase() : ''
+    return st === 'succeeded' || st === 'success'
+  })
+  const tenant = String(stores.session.activeTenant ?? '')
+  const workspace = String(stores.session.activeWorkspace ?? '')
+  const project = String(stores.session.activeProject ?? '')
+  const stagedAppHref =
+    hasSucceededBuild && tenant !== '' && workspace !== '' && project !== ''
+      ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/env/dev/artifact`
+      : ''
 
   const buildColumns: readonly IRowCol[] = [
     { id: 'shortId', header: tConsole(locale, 'builds.colId'), field: 'shortId', bold: true },
@@ -110,26 +123,8 @@ export function computeBuildsAuditView(stores: {
   const auditRows = asRecords(c.audit)
     .map((rec, i) => ({
       id: typeof rec.id === 'string' ? rec.id : `audit-${i}`,
-      summary: formatAuditSentence(
-        {
-          command: typeof rec.command === 'string' ? rec.command : undefined,
-          action: typeof rec.action === 'string' ? rec.action : undefined,
-          actor: typeof rec.actor === 'string' ? rec.actor : undefined,
-          actorName: typeof rec.actorName === 'string' ? rec.actorName : undefined,
-          target: typeof rec.target === 'string' ? rec.target : undefined,
-          targetName: typeof rec.targetName === 'string' ? rec.targetName : undefined,
-          project: typeof rec.project === 'string' ? rec.project : undefined,
-          projectTitle: typeof rec.projectTitle === 'string' ? rec.projectTitle : undefined,
-          workspace: typeof rec.workspace === 'string' ? rec.workspace : undefined,
-          workspaceTitle: typeof rec.workspaceTitle === 'string' ? rec.workspaceTitle : undefined
-        },
-        locale,
-        nameLookup
-      ),
-      when: formatRelativeTime(
-        (rec.createdAt ?? rec.at ?? rec.timestamp) as string | number | undefined,
-        locale
-      ).relative
+      summary: formatAuditSentence(rec as never, locale, nameLookup),
+      when: formatRelativeTime((rec.createdAt ?? rec.at ?? rec.timestamp) as string | number | undefined, locale).relative
     }))
     .filter((r) => query === '' || r.summary.toLowerCase().includes(query))
 
@@ -143,6 +138,10 @@ export function computeBuildsAuditView(stores: {
     buildColumns,
     hasBuilds: buildRows.length > 0,
     isEmptyBuilds: buildRows.length === 0,
+    hasSucceededBuild,
+    noSucceededBuild: !hasSucceededBuild,
+    stagedAppHref,
+    hasStagedApp: stagedAppHref !== '',
     buildsLoading: c.buildsStatus === 'loading',
     presetRows,
     presetColumns,

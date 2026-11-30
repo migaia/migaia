@@ -12,7 +12,7 @@ import {
   AssetKind,
   buildDefineTemplate,
   DEFAULT_PLATFORM_INTEGRATIONS,
-  extractDefineMetadata
+  extractDefineMetadataWithOxc
 } from '@migaia/part-host'
 import { CatalogFailure, Code } from './failure.ts'
 import type { ICatalogKv } from './store.ts'
@@ -376,7 +376,7 @@ function buildBuiltinPlatformRecords(): readonly IGovernanceAssetRecord[] {
     '})',
     ''
   ].join('\n')
-  const themeExtracted = extractDefineMetadata(themeSource)
+  const themeExtracted = extractDefineMetadataWithOxc(themeSource)
   records.push({
     id: 'tianshu-default',
     kind: 'theme',
@@ -468,8 +468,8 @@ export class GovernanceService {
       exportsList = []
       extractedMeta = parseJsonGovernanceSource(declaredKind, input.source)
     } else {
-      /** Extracted metadata from `defineXXX(...)` TypeScript source. */
-      const extracted = extractDefineMetadata(input.source)
+      /** Extracted metadata from `defineXXX(...)` TypeScript source via `oxc-parser`. */
+      const extracted = extractDefineMetadataWithOxc(input.source)
       if (!extracted.valid) {
         throw new CatalogFailure(Code.commandInputInvalid, {
           extra: { issues: [{ path: 'source', message: extracted.error }] }
@@ -534,7 +534,7 @@ export class GovernanceService {
         ? `${JSON.stringify({ id: input.id, kind: input.kind }, null, 2)}\n`
         : buildDefineTemplate(input.kind, input.id))
     /** Extracted metadata for TypeScript sources. */
-    const extracted = JSON_ASSET_KINDS.has(input.kind) ? null : extractDefineMetadata(source)
+    const extracted = JSON_ASSET_KINDS.has(input.kind) ? null : extractDefineMetadataWithOxc(source)
     /** Bumped semantic version. */
     const nextVersion = bumpSemver(
       existing?.version ?? input.fallbackVersion ?? '1.0.0',

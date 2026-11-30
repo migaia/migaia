@@ -12,6 +12,7 @@ import {
   run_close_menus,
   useDerive_shell_view,
   run_open_dialog,
+  useStore_forms,
   run_toggle_rail,
   run_open_palette,
   run_toggle_menu,
@@ -32,7 +33,6 @@ import {
   run_gov_confirm_ship,
   run_dismiss_toast,
   run_close_palette,
-  useStore_forms,
   type IState_forms,
   run_ws_title_change,
   run_toggle_advanced,
@@ -689,16 +689,20 @@ const Node_governance_shell__shell_workspace_create_btn = memo(
     }, [])
     const cond_0 = (useDerive_shell_view() as any)?.['canWrite']
     const genRef_press = useRef(0)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_dialog({ dialog: 'createWsOpen' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_dialog({ dialog: 'createWsOpen' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
     if (!cond_0) return null
     return (
       <Part_console_action_btn
@@ -1326,16 +1330,20 @@ const Node_governance_shell__shell_avatar_create_tenant_btn = memo(
       }
     }, [])
     const genRef_press = useRef(0)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_dialog({ dialog: 'createTenantOpen' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_dialog({ dialog: 'createTenantOpen' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
     return (
       <Part_console_action_btn
         label={t('console:tenant.createAction')}
@@ -2281,6 +2289,7 @@ const Node_gov_draft_version = memo(function Node_gov_draft_version() {
 /** Node "gov-draft-spec" · part console-code-editor · pages/governance.json */
 const Node_gov_draft_spec = memo(function Node_gov_draft_spec() {
   const t = useT(i18n)
+  const cond_0 = (useDerive_governance_view() as any)?.['isSourceTab']
   const value = useSelect(store_ui, sel_ui_govDraftSpec)
   const error = useSelect(store_ui, sel_ui_dialogSlugError)
   const onChange = useCallback(async (detail?: unknown) => {
@@ -2291,6 +2300,7 @@ const Node_gov_draft_spec = memo(function Node_gov_draft_spec() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  if (!cond_0) return null
   return (
     <Part_console_code_editor
       fieldId={'gov-draft-spec'}
@@ -2299,32 +2309,6 @@ const Node_gov_draft_spec = memo(function Node_gov_draft_spec() {
       value={value}
       error={error}
       onChange={onChange}
-    />
-  )
-})
-
-/** Node "gov-draft-extracted-label" · part shadcn:text · pages/governance.json */
-const Node_gov_draft_extracted_label = memo(function Node_gov_draft_extracted_label() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_text
-      text={t('console:gov.extractedPreviewLabel')}
-      className={'console-section-title'}
-    />
-  )
-})
-
-const ATTRS_gov_draft_extracted_preview = {
-  'data-testid': 'gov-extracted-metadata-preview'
-} as const
-/** Node "gov-draft-extracted-preview" · part shadcn:text · pages/governance.json */
-const Node_gov_draft_extracted_preview = memo(function Node_gov_draft_extracted_preview() {
-  const text = (useDerive_governance_view() as any)?.['draftExtractedPreview']
-  return (
-    <Part_shadcn_text
-      text={text}
-      attrs={ATTRS_gov_draft_extracted_preview}
-      className={'manifest-preview-code'}
     />
   )
 })
@@ -2342,6 +2326,7 @@ const Node_gov_draft_submit = memo(function Node_gov_draft_submit() {
   )
 })
 
+const STYLE_governance_editor_form = { maxHeight: '70vh', overflowY: 'auto' } as const
 /** Node "governance-editor-form" · part console-form-box · pages/governance.json */
 const Node_governance_editor_form = memo(function Node_governance_editor_form() {
   const mountedRef = useRef(true)
@@ -2363,13 +2348,15 @@ const Node_governance_editor_form = memo(function Node_governance_editor_form() 
     }
   }, [])
   return (
-    <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+    <Part_console_form_box
+      className={'ts-form'}
+      style={STYLE_governance_editor_form}
+      onSubmit={onSubmit}
+    >
       <Node_gov_draft_name />
       <Node_gov_draft_id />
       <Node_gov_draft_version />
       <Node_gov_draft_spec />
-      <Node_gov_draft_extracted_label />
-      <Node_gov_draft_extracted_preview />
       <Node_gov_draft_submit />
     </Part_console_form_box>
   )

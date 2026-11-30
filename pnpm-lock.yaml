@@ -1486,6 +1486,9 @@ importers:
       '@migaia/part-host':
         specifier: workspace:^
         version: link:../part-host
+      '@migaia/part-plugin-shadcn':
+        specifier: workspace:^
+        version: link:../part-plugin-shadcn
     devDependencies:
       '@types/react':
         specifier: ^19.0.0

@@ -7,7 +7,7 @@
       "path": "stores/forms.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/forms.ts",
-        "line": 39,
+        "line": 42,
         "column": 16
       },
       "origin": "project"
@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 88,
+        "line": 92,
         "column": 16
       },
       "origin": "project"
@@ -146,7 +146,7 @@
       "path": "derives/project-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/project-view.ts",
-        "line": 15,
+        "line": 16,
         "column": 8
       },
       "origin": "project",
@@ -730,7 +730,7 @@
       "path": "effects/open-dialog.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/open-dialog.ts",
-        "line": 20,
+        "line": 26,
         "column": 8
       },
       "origin": "project",
@@ -930,6 +930,19 @@
       },
       "origin": "project",
       "material": "runSetSyncDecision"
+    },
+    {
+      "key": "effect:open-build-log",
+      "kind": "effect",
+      "id": "open-build-log",
+      "path": "effects/open-build-log.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/open-build-log.ts",
+        "line": 22,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runOpenBuildLog"
     },
     {
       "key": "effect:toggle-tenant-menu",
@@ -1146,7 +1159,7 @@
       "path": "effects/copy-project.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/copy-project.ts",
-        "line": 27,
+        "line": 32,
         "column": 8
       },
       "origin": "project",
@@ -1426,7 +1439,7 @@
       "path": "helpers/project-manifest.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/project-manifest.ts",
-        "line": 72,
+        "line": 65,
         "column": 16
       },
       "origin": "project"
@@ -3723,7 +3736,7 @@
       "path": "packages/part-plugin-studio/src/parts/editor-bar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/editor-bar/index.tsx",
-        "line": 120,
+        "line": 139,
         "column": 8
       },
       "origin": "plugin",
@@ -3863,7 +3876,7 @@
       "path": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
-        "line": 112,
+        "line": 111,
         "column": 8
       },
       "origin": "plugin",
@@ -3919,7 +3932,7 @@
       "path": "packages/part-plugin-studio/src/parts/part-preview/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/part-preview/index.tsx",
-        "line": 82,
+        "line": 84,
         "column": 8
       },
       "origin": "plugin",
@@ -6421,9 +6434,9 @@
       }
     },
     {
-      "key": "node:workspace/wizard-prev-btn",
+      "key": "node:workspace/wizard-prev-to-1-btn",
       "kind": "node",
-      "id": "workspace/wizard-prev-btn",
+      "id": "workspace/wizard-prev-to-1-btn",
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
@@ -6433,15 +6446,51 @@
       }
     },
     {
-      "key": "node:workspace/wizard-next-btn",
+      "key": "node:workspace/wizard-prev-to-2-btn",
       "kind": "node",
-      "id": "workspace/wizard-next-btn",
+      "id": "workspace/wizard-prev-to-2-btn",
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 451,
+        "line": 452,
         "column": 27,
         "pointer": "/root/slots/content/children/3/children/0/children/0/children/0/children/4"
+      }
+    },
+    {
+      "key": "node:workspace/wizard-next-to-2-btn",
+      "kind": "node",
+      "id": "workspace/wizard-next-to-2-btn",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 481,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/0/children/5"
+      }
+    },
+    {
+      "key": "node:workspace/wizard-next-to-3-btn",
+      "kind": "node",
+      "id": "workspace/wizard-next-to-3-btn",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 510,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/0/children/6"
+      }
+    },
+    {
+      "key": "node:workspace/wizard-step-1-pane",
+      "kind": "node",
+      "id": "workspace/wizard-step-1-pane",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 541,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/1"
       }
     },
     {
@@ -6451,21 +6500,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 481,
-        "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:workspace/workspace-create-proj-dialog-adv-btn",
-      "kind": "node",
-      "id": "workspace/workspace-create-proj-dialog-adv-btn",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 518,
-        "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/2"
+        "line": 556,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/1/children/0"
       }
     },
     {
@@ -6475,9 +6512,33 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 537,
+        "line": 593,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:workspace/create-proj-scope",
+      "kind": "node",
+      "id": "workspace/create-proj-scope",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 638,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:workspace/wizard-step-2-pane",
+      "kind": "node",
+      "id": "workspace/wizard-step-2-pane",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 674,
         "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3"
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/2"
       }
     },
     {
@@ -6487,9 +6548,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 586,
-        "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/4"
+        "line": 689,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/2/children/0"
       }
     },
     {
@@ -6499,9 +6560,21 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 615,
+        "line": 718,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/2/children/1"
+      }
+    },
+    {
+      "key": "node:workspace/wizard-step-3-pane",
+      "kind": "node",
+      "id": "workspace/wizard-step-3-pane",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 754,
         "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/5"
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3"
       }
     },
     {
@@ -6511,45 +6584,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 649,
-        "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/6"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-entry-css",
-      "kind": "node",
-      "id": "workspace/create-proj-entry-css",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 683,
-        "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/7"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-repo",
-      "kind": "node",
-      "id": "workspace/create-proj-repo",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 717,
-        "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/8"
-      }
-    },
-    {
-      "key": "node:workspace/create-proj-custom-script",
-      "kind": "node",
-      "id": "workspace/create-proj-custom-script",
-      "path": "pages/workspace.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 749,
-        "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/9"
+        "line": 769,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/0"
       }
     },
     {
@@ -6559,9 +6596,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 781,
-        "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/10"
+        "line": 803,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/1"
       }
     },
     {
@@ -6571,9 +6608,69 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 791,
-        "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/11"
+        "line": 813,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/2"
+      }
+    },
+    {
+      "key": "node:workspace/wizard-advanced-toggle",
+      "kind": "node",
+      "id": "workspace/wizard-advanced-toggle",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 833,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/3"
+      }
+    },
+    {
+      "key": "node:workspace/wizard-advanced-pane",
+      "kind": "node",
+      "id": "workspace/wizard-advanced-pane",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 860,
+        "column": 27,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/4"
+      }
+    },
+    {
+      "key": "node:workspace/create-proj-entry-css",
+      "kind": "node",
+      "id": "workspace/create-proj-entry-css",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 872,
+        "column": 31,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/create-proj-repo",
+      "kind": "node",
+      "id": "workspace/create-proj-repo",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 906,
+        "column": 31,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/4/children/1"
+      }
+    },
+    {
+      "key": "node:workspace/create-proj-custom-script",
+      "kind": "node",
+      "id": "workspace/create-proj-custom-script",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 938,
+        "column": 31,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3/children/4/children/2"
       }
     },
     {
@@ -6583,9 +6680,9 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 805,
+        "line": 974,
         "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/12"
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/4"
       }
     },
     {
@@ -7258,9 +7355,9 @@
       }
     },
     {
-      "key": "node:workspaces-projects/copy-proj-title",
+      "key": "node:workspaces-projects/copy-proj-org-label",
       "kind": "node",
-      "id": "workspaces-projects/copy-proj-title",
+      "id": "workspaces-projects/copy-proj-org-label",
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
@@ -7270,15 +7367,51 @@
       }
     },
     {
+      "key": "node:workspaces-projects/copy-proj-org-picker",
+      "kind": "node",
+      "id": "workspaces-projects/copy-proj-org-picker",
+      "path": "pages/workspaces-projects.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
+        "line": 829,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:workspaces-projects/copy-proj-ws-field",
+      "kind": "node",
+      "id": "workspaces-projects/copy-proj-ws-field",
+      "path": "pages/workspaces-projects.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
+        "line": 866,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:workspaces-projects/copy-proj-title",
+      "kind": "node",
+      "id": "workspaces-projects/copy-proj-title",
+      "path": "pages/workspaces-projects.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
+        "line": 898,
+        "column": 23,
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3"
+      }
+    },
+    {
       "key": "node:workspaces-projects/project-copy-dialog-adv-btn",
       "kind": "node",
       "id": "workspaces-projects/project-copy-dialog-adv-btn",
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 856,
+        "line": 935,
         "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/1"
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/4"
       }
     },
     {
@@ -7288,9 +7421,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 875,
+        "line": 954,
         "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/2"
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/5"
       }
     },
     {
@@ -7300,9 +7433,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 924,
+        "line": 1003,
         "column": 23,
-        "pointer": "/root/slots/content/children/3/children/0/children/0/children/3"
+        "pointer": "/root/slots/content/children/3/children/0/children/0/children/6"
       }
     },
     {
@@ -7312,7 +7445,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 947,
+        "line": 1026,
         "column": 11,
         "pointer": "/root/slots/content/children/4"
       }
@@ -7324,7 +7457,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 958,
+        "line": 1037,
         "column": 15,
         "pointer": "/root/slots/content/children/4/children/0"
       }
@@ -7336,7 +7469,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 988,
+        "line": 1067,
         "column": 19,
         "pointer": "/root/slots/content/children/4/children/0/children/0"
       }
@@ -7348,7 +7481,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1020,
+        "line": 1099,
         "column": 19,
         "pointer": "/root/slots/content/children/4/children/0/children/1"
       }
@@ -7360,7 +7493,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1052,
+        "line": 1131,
         "column": 19,
         "pointer": "/root/slots/content/children/4/children/0/children/2"
       }
@@ -7372,7 +7505,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1086,
+        "line": 1165,
         "column": 19,
         "pointer": "/root/slots/content/children/4/children/0/children/3"
       }
@@ -7384,7 +7517,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1096,
+        "line": 1175,
         "column": 19,
         "pointer": "/root/slots/content/children/4/children/0/children/4"
       }
@@ -7396,7 +7529,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1110,
+        "line": 1189,
         "column": 19,
         "pointer": "/root/slots/content/children/4/children/0/children/5"
       }
@@ -7408,7 +7541,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1120,
+        "line": 1199,
         "column": 19,
         "pointer": "/root/slots/content/children/4/children/0/children/6"
       }
@@ -7420,7 +7553,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1134,
+        "line": 1213,
         "column": 19,
         "pointer": "/root/slots/content/children/4/children/0/children/7"
       }
@@ -7432,7 +7565,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1142,
+        "line": 1221,
         "column": 23,
         "pointer": "/root/slots/content/children/4/children/0/children/7/children/0"
       }
@@ -7444,7 +7577,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1168,
+        "line": 1247,
         "column": 23,
         "pointer": "/root/slots/content/children/4/children/0/children/7/children/1"
       }
@@ -7456,7 +7589,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1203,
+        "line": 1282,
         "column": 11,
         "pointer": "/root/slots/content/children/5"
       }
@@ -7468,7 +7601,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1214,
+        "line": 1293,
         "column": 15,
         "pointer": "/root/slots/content/children/5/children/0"
       }
@@ -7480,7 +7613,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1244,
+        "line": 1323,
         "column": 19,
         "pointer": "/root/slots/content/children/5/children/0/children/0"
       }
@@ -7492,7 +7625,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1259,
+        "line": 1338,
         "column": 19,
         "pointer": "/root/slots/content/children/5/children/0/children/1"
       }
@@ -7504,7 +7637,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1273,
+        "line": 1352,
         "column": 23,
         "pointer": "/root/slots/content/children/5/children/0/children/1/children/0"
       }
@@ -7516,7 +7649,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1283,
+        "line": 1362,
         "column": 27,
         "pointer": "/root/slots/content/children/5/children/0/children/1/children/0/children/0"
       }
@@ -7528,7 +7661,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1293,
+        "line": 1372,
         "column": 27,
         "pointer": "/root/slots/content/children/5/children/0/children/1/children/0/children/1"
       }
@@ -7540,7 +7673,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1301,
+        "line": 1380,
         "column": 31,
         "pointer": "/root/slots/content/children/5/children/0/children/1/children/0/children/1/children/0"
       }
@@ -7552,7 +7685,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1331,
+        "line": 1410,
         "column": 31,
         "pointer": "/root/slots/content/children/5/children/0/children/1/children/0/children/1/children/1"
       }
@@ -7564,7 +7697,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1367,
+        "line": 1446,
         "column": 19,
         "pointer": "/root/slots/content/children/5/children/0/children/2"
       }
@@ -7576,7 +7709,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1376,
+        "line": 1455,
         "column": 23,
         "pointer": "/root/slots/content/children/5/children/0/children/2/children/0"
       }
@@ -7588,7 +7721,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1398,
+        "line": 1477,
         "column": 23,
         "pointer": "/root/slots/content/children/5/children/0/children/2/children/1"
       }
@@ -8094,9 +8227,9 @@
       }
     },
     {
-      "key": "node:builds-envs/builds-rollback-btn",
+      "key": "node:builds-envs/builds-open-staged-link",
       "kind": "node",
-      "id": "builds-envs/builds-rollback-btn",
+      "id": "builds-envs/builds-open-staged-link",
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
@@ -8106,13 +8239,25 @@
       }
     },
     {
+      "key": "node:builds-envs/builds-rollback-btn",
+      "kind": "node",
+      "id": "builds-envs/builds-rollback-btn",
+      "path": "pages/builds-envs.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/builds-envs.json",
+        "line": 101,
+        "column": 15,
+        "pointer": "/root/slots/content/children/0/children/3"
+      }
+    },
+    {
       "key": "node:builds-envs/builds-pipeline",
       "kind": "node",
       "id": "builds-envs/builds-pipeline",
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 114,
+        "line": 136,
         "column": 11,
         "pointer": "/root/slots/content/children/1"
       }
@@ -8124,7 +8269,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 129,
+        "line": 151,
         "column": 11,
         "pointer": "/root/slots/content/children/2"
       }
@@ -8136,7 +8281,7 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 143,
+        "line": 165,
         "column": 11,
         "pointer": "/root/slots/content/children/3"
       }
@@ -8148,9 +8293,45 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 157,
+        "line": 193,
         "column": 15,
         "pointer": "/root/slots/content/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:builds-envs/builds-log-dialog-wrap",
+      "kind": "node",
+      "id": "builds-envs/builds-log-dialog-wrap",
+      "path": "pages/builds-envs.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/builds-envs.json",
+        "line": 207,
+        "column": 11,
+        "pointer": "/root/slots/content/children/4"
+      }
+    },
+    {
+      "key": "node:builds-envs/builds-log-dialog",
+      "kind": "node",
+      "id": "builds-envs/builds-log-dialog",
+      "path": "pages/builds-envs.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/builds-envs.json",
+        "line": 223,
+        "column": 15,
+        "pointer": "/root/slots/content/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:builds-envs/builds-log-body",
+      "kind": "node",
+      "id": "builds-envs/builds-log-body",
+      "path": "pages/builds-envs.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/builds-envs.json",
+        "line": 249,
+        "column": 19,
+        "pointer": "/root/slots/content/children/4/children/0/children/0"
       }
     },
     {
@@ -8160,9 +8341,9 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 171,
+        "line": 278,
         "column": 11,
-        "pointer": "/root/slots/content/children/4"
+        "pointer": "/root/slots/content/children/5"
       }
     },
     {
@@ -8172,9 +8353,9 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 187,
+        "line": 294,
         "column": 15,
-        "pointer": "/root/slots/content/children/4/children/0"
+        "pointer": "/root/slots/content/children/5/children/0"
       }
     },
     {
@@ -8184,9 +8365,9 @@
       "path": "pages/builds-envs.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/builds-envs.json",
-        "line": 217,
+        "line": 324,
         "column": 19,
-        "pointer": "/root/slots/content/children/4/children/0/children/0"
+        "pointer": "/root/slots/content/children/5/children/0/children/0"
       }
     },
     {
@@ -9593,7 +9774,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 620,
+        "line": 624,
         "column": 19,
         "pointer": "/root/slots/content/children/5/children/2/children/0"
       }
@@ -9605,7 +9786,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 657,
+        "line": 661,
         "column": 19,
         "pointer": "/root/slots/content/children/5/children/2/children/1"
       }
@@ -9617,7 +9798,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 689,
+        "line": 693,
         "column": 19,
         "pointer": "/root/slots/content/children/5/children/2/children/2"
       }
@@ -9629,33 +9810,9 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 721,
+        "line": 725,
         "column": 19,
         "pointer": "/root/slots/content/children/5/children/2/children/3"
-      }
-    },
-    {
-      "key": "node:governance/gov-draft-extracted-label",
-      "kind": "node",
-      "id": "governance/gov-draft-extracted-label",
-      "path": "pages/governance.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 764,
-        "column": 19,
-        "pointer": "/root/slots/content/children/5/children/2/children/4"
-      }
-    },
-    {
-      "key": "node:governance/gov-draft-extracted-preview",
-      "kind": "node",
-      "id": "governance/gov-draft-extracted-preview",
-      "path": "pages/governance.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 774,
-        "column": 19,
-        "pointer": "/root/slots/content/children/5/children/2/children/5"
       }
     },
     {
@@ -9665,9 +9822,9 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 788,
+        "line": 772,
         "column": 19,
-        "pointer": "/root/slots/content/children/5/children/2/children/6"
+        "pointer": "/root/slots/content/children/5/children/2/children/4"
       }
     },
     {
@@ -9677,7 +9834,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 804,
+        "line": 788,
         "column": 11,
         "pointer": "/root/slots/content/children/6"
       }
@@ -9689,7 +9846,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 838,
+        "line": 822,
         "column": 15,
         "pointer": "/root/slots/content/children/6/children/0"
       }
@@ -9701,7 +9858,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 849,
+        "line": 833,
         "column": 15,
         "pointer": "/root/slots/content/children/6/children/1"
       }
@@ -9713,7 +9870,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 860,
+        "line": 844,
         "column": 15,
         "pointer": "/root/slots/content/children/6/children/2"
       }
@@ -9725,7 +9882,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 876,
+        "line": 860,
         "column": 11,
         "pointer": "/root/slots/content/children/7"
       }
@@ -9737,7 +9894,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 910,
+        "line": 894,
         "column": 15,
         "pointer": "/root/slots/content/children/7/children/0"
       }
@@ -9749,7 +9906,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 924,
+        "line": 908,
         "column": 19,
         "pointer": "/root/slots/content/children/7/children/0/children/0"
       }
@@ -9761,7 +9918,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 935,
+        "line": 919,
         "column": 19,
         "pointer": "/root/slots/content/children/7/children/0/children/1"
       }
@@ -9773,7 +9930,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 969,
+        "line": 953,
         "column": 19,
         "pointer": "/root/slots/content/children/7/children/0/children/2"
       }
@@ -9785,7 +9942,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1003,
+        "line": 987,
         "column": 19,
         "pointer": "/root/slots/content/children/7/children/0/children/3"
       }
@@ -9797,7 +9954,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1017,
+        "line": 1001,
         "column": 15,
         "pointer": "/root/slots/content/children/7/children/1"
       }
@@ -9809,7 +9966,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1051,
+        "line": 1035,
         "column": 15,
         "pointer": "/root/slots/content/children/7/children/2"
       }
@@ -9821,7 +9978,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1061,
+        "line": 1045,
         "column": 15,
         "pointer": "/root/slots/content/children/7/children/3"
       }
@@ -9833,7 +9990,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1075,
+        "line": 1059,
         "column": 15,
         "pointer": "/root/slots/content/children/7/children/4"
       }
@@ -9845,7 +10002,7 @@
       "path": "pages/governance.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/governance.json",
-        "line": 1085,
+        "line": 1069,
         "column": 15,
         "pointer": "/root/slots/content/children/7/children/5"
       }
@@ -10913,6 +11070,11 @@
     },
     {
       "from": "derive:project-view",
+      "to": "helper:map-graph",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:project-view",
       "to": "helper:project-chrome",
       "type": "uses-helper"
     },
@@ -11731,8 +11893,33 @@
     },
     {
       "from": "effect:open-dialog",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:open-dialog",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "effect:open-dialog",
       "to": "store:ui",
       "type": "writes"
+    },
+    {
+      "from": "effect:open-dialog",
+      "to": "store:forms",
+      "type": "writes"
+    },
+    {
+      "from": "effect:open-dialog",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:open-dialog",
+      "to": "helper:nav",
+      "type": "uses-helper"
     },
     {
       "from": "effect:create-preset",
@@ -11998,6 +12185,26 @@
       "from": "effect:set-sync-decision",
       "to": "store:ui",
       "type": "writes"
+    },
+    {
+      "from": "effect:open-build-log",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:open-build-log",
+      "to": "store:catalog",
+      "type": "reads"
+    },
+    {
+      "from": "effect:open-build-log",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:open-build-log",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
     },
     {
       "from": "effect:toggle-tenant-menu",
@@ -12316,12 +12523,22 @@
     },
     {
       "from": "effect:copy-project",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "effect:copy-project",
       "to": "store:forms",
       "type": "reads"
     },
     {
       "from": "effect:copy-project",
       "to": "store:session",
+      "type": "writes"
+    },
+    {
+      "from": "effect:copy-project",
+      "to": "store:ui",
       "type": "writes"
     },
     {
@@ -12337,6 +12554,11 @@
     {
       "from": "effect:copy-project",
       "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:copy-project",
+      "to": "helper:nav",
       "type": "uses-helper"
     },
     {
@@ -15095,50 +15317,107 @@
       "label": "label"
     },
     {
-      "from": "node:workspace/wizard-prev-btn",
+      "from": "node:workspace/wizard-prev-to-1-btn",
       "to": "part:console-action-btn",
       "type": "instance-of"
     },
     {
-      "from": "node:workspace/wizard-prev-btn",
+      "from": "node:workspace/wizard-prev-to-1-btn",
       "to": "derive:workspace-view",
       "type": "reads",
       "label": "when"
     },
     {
-      "from": "node:workspace/wizard-prev-btn",
+      "from": "node:workspace/wizard-prev-to-1-btn",
       "to": "store:ui",
       "type": "writes",
       "label": "press → createProjStep"
     },
     {
-      "from": "node:workspace/wizard-prev-btn",
+      "from": "node:workspace/wizard-prev-to-1-btn",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
     },
     {
-      "from": "node:workspace/wizard-next-btn",
+      "from": "node:workspace/wizard-prev-to-2-btn",
       "to": "part:console-action-btn",
       "type": "instance-of"
     },
     {
-      "from": "node:workspace/wizard-next-btn",
+      "from": "node:workspace/wizard-prev-to-2-btn",
       "to": "derive:workspace-view",
       "type": "reads",
       "label": "when"
     },
     {
-      "from": "node:workspace/wizard-next-btn",
+      "from": "node:workspace/wizard-prev-to-2-btn",
       "to": "store:ui",
       "type": "writes",
       "label": "press → createProjStep"
     },
     {
-      "from": "node:workspace/wizard-next-btn",
+      "from": "node:workspace/wizard-prev-to-2-btn",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
+    },
+    {
+      "from": "node:workspace/wizard-next-to-2-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/wizard-next-to-2-btn",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:workspace/wizard-next-to-2-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:workspace/wizard-next-to-2-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:workspace/wizard-next-to-3-btn",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/wizard-next-to-3-btn",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:workspace/wizard-next-to-3-btn",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → createProjStep"
+    },
+    {
+      "from": "node:workspace/wizard-next-to-3-btn",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:workspace/wizard-step-1-pane",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/wizard-step-1-pane",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "when"
     },
     {
       "from": "node:workspace/create-proj-name",
@@ -15176,32 +15455,9 @@
       "label": "placeholder"
     },
     {
-      "from": "node:workspace/workspace-create-proj-dialog-adv-btn",
-      "to": "part:console-action-btn",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog-adv-btn",
-      "to": "effect:toggle-advanced",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:workspace/workspace-create-proj-dialog-adv-btn",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
       "from": "node:workspace/create-proj-slug",
       "to": "part:console-auth-field",
       "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-slug",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "when"
     },
     {
       "from": "node:workspace/create-proj-slug",
@@ -15238,6 +15494,46 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "placeholder"
+    },
+    {
+      "from": "node:workspace/create-proj-scope",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/create-proj-scope",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:workspace/create-proj-scope",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → newProjectScope"
+    },
+    {
+      "from": "node:workspace/create-proj-scope",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:workspace/create-proj-scope",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:workspace/wizard-step-2-pane",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/wizard-step-2-pane",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "when"
     },
     {
       "from": "node:workspace/create-proj-preset-grid",
@@ -15292,6 +15588,17 @@
       "label": "ariaLabel"
     },
     {
+      "from": "node:workspace/wizard-step-3-pane",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/wizard-step-3-pane",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
       "from": "node:workspace/create-proj-theme-mode",
       "to": "part:shadcn:tianshu-segmented-control",
       "type": "instance-of"
@@ -15319,6 +15626,56 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "ariaLabel"
+    },
+    {
+      "from": "node:workspace/create-proj-manifest-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/create-proj-manifest-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:workspace/create-proj-manifest-preview",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/create-proj-manifest-preview",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:workspace/wizard-advanced-toggle",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/wizard-advanced-toggle",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → wizardAdvancedOpen"
+    },
+    {
+      "from": "node:workspace/wizard-advanced-toggle",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:workspace/wizard-advanced-pane",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/wizard-advanced-pane",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "when"
     },
     {
       "from": "node:workspace/create-proj-entry-css",
@@ -15396,31 +15753,15 @@
       "label": "label"
     },
     {
-      "from": "node:workspace/create-proj-manifest-label",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-manifest-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:workspace/create-proj-manifest-preview",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspace/create-proj-manifest-preview",
-      "to": "derive:workspace-view",
-      "type": "reads",
-      "label": "text"
-    },
-    {
       "from": "node:workspace/create-proj-submit",
       "to": "part:console-action-btn",
       "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/create-proj-submit",
+      "to": "derive:workspace-view",
+      "type": "reads",
+      "label": "when"
     },
     {
       "from": "node:workspace/create-proj-submit",
@@ -16510,6 +16851,69 @@
       "to": "effect:close-dialog-if-ok",
       "type": "handled-by",
       "label": "submit"
+    },
+    {
+      "from": "node:workspaces-projects/copy-proj-org-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspaces-projects/copy-proj-org-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:workspaces-projects/copy-proj-org-picker",
+      "to": "part:shadcn:tianshu-segmented-control",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspaces-projects/copy-proj-org-picker",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:workspaces-projects/copy-proj-org-picker",
+      "to": "derive:project-view",
+      "type": "reads",
+      "label": "items"
+    },
+    {
+      "from": "node:workspaces-projects/copy-proj-org-picker",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → copyTargetTenant"
+    },
+    {
+      "from": "node:workspaces-projects/copy-proj-org-picker",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:workspaces-projects/copy-proj-ws-field",
+      "to": "part:console-auth-field",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspaces-projects/copy-proj-ws-field",
+      "to": "store:forms",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:workspaces-projects/copy-proj-ws-field",
+      "to": "store:forms",
+      "type": "writes",
+      "label": "change → copyTargetWorkspace"
+    },
+    {
+      "from": "node:workspaces-projects/copy-proj-ws-field",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "node:workspaces-projects/copy-proj-title",
@@ -17654,6 +18058,29 @@
       "label": "label"
     },
     {
+      "from": "node:builds-envs/builds-open-staged-link",
+      "to": "part:console-action-btn",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:builds-envs/builds-open-staged-link",
+      "to": "derive:builds-audit-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:builds-envs/builds-open-staged-link",
+      "to": "derive:builds-audit-view",
+      "type": "reads",
+      "label": "href"
+    },
+    {
+      "from": "node:builds-envs/builds-open-staged-link",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
       "from": "node:builds-envs/builds-rollback-btn",
       "to": "part:console-action-btn",
       "type": "instance-of"
@@ -17728,6 +18155,12 @@
       "label": "rows"
     },
     {
+      "from": "node:builds-envs/builds-table",
+      "to": "effect:open-build-log",
+      "type": "handled-by",
+      "label": "rowClick"
+    },
+    {
       "from": "node:builds-envs/builds-empty",
       "to": "part:shadcn:tianshu-empty-state",
       "type": "instance-of"
@@ -17743,6 +18176,51 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "description"
+    },
+    {
+      "from": "node:builds-envs/builds-log-dialog-wrap",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:builds-envs/builds-log-dialog-wrap",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:builds-envs/builds-log-dialog",
+      "to": "part:shadcn:tianshu-dialog",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:builds-envs/builds-log-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "open"
+    },
+    {
+      "from": "node:builds-envs/builds-log-dialog",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "title"
+    },
+    {
+      "from": "node:builds-envs/builds-log-dialog",
+      "to": "effect:close-dialog",
+      "type": "handled-by",
+      "label": "close"
+    },
+    {
+      "from": "node:builds-envs/builds-log-body",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:builds-envs/builds-log-body",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
     },
     {
       "from": "node:builds-envs/builds-rollback-dialog-wrap",
@@ -19751,6 +20229,12 @@
     },
     {
       "from": "node:governance/gov-draft-spec",
+      "to": "derive:governance-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:governance/gov-draft-spec",
       "to": "store:ui",
       "type": "reads",
       "label": "value"
@@ -19778,28 +20262,6 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
-    },
-    {
-      "from": "node:governance/gov-draft-extracted-label",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:governance/gov-draft-extracted-label",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "text"
-    },
-    {
-      "from": "node:governance/gov-draft-extracted-preview",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:governance/gov-draft-extracted-preview",
-      "to": "derive:governance-view",
-      "type": "reads",
-      "label": "text"
     },
     {
       "from": "node:governance/gov-draft-submit",

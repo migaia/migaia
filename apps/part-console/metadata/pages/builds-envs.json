@@ -72,7 +72,29 @@
                 "bind": {
                   "disabled": {
                     "derive": "builds-audit-view",
-                    "select": "isEmptyBuilds"
+                    "select": "noSucceededBuild"
+                  }
+                }
+              },
+              {
+                "id": "builds-open-staged-link",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "builds-audit-view",
+                  "select": "hasStagedApp"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:builds.openStagedApp"
+                  },
+                  "variant": "ghost",
+                  "target": "_blank",
+                  "testId": "builds-open-staged-link"
+                },
+                "bind": {
+                  "href": {
+                    "derive": "builds-audit-view",
+                    "select": "stagedAppHref"
                   }
                 }
               },
@@ -105,7 +127,7 @@
                 "bind": {
                   "disabled": {
                     "derive": "builds-audit-view",
-                    "select": "isEmptyBuilds"
+                    "select": "noSucceededBuild"
                   }
                 }
               }
@@ -153,6 +175,20 @@
                 "select": "buildRows"
               }
             },
+            "on": {
+              "rowClick": {
+                "steps": [
+                  {
+                    "effect": "open-build-log",
+                    "args": {
+                      "row": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
             "children": [
               {
                 "id": "builds-empty",
@@ -165,6 +201,77 @@
                     "$t": "console:common.empty"
                   }
                 }
+              }
+            ]
+          },
+          {
+            "id": "builds-log-dialog-wrap",
+            "part": "shadcn:stack",
+            "when": {
+              "store": "ui",
+              "select": "buildLogOpen"
+            },
+            "data": {
+              "testid": "build-log-dialog"
+            },
+            "style": {
+              "minHeight": "1px",
+              "position": "relative",
+              "zIndex": 50
+            },
+            "children": [
+              {
+                "id": "builds-log-dialog",
+                "part": "shadcn:tianshu-dialog",
+                "bind": {
+                  "open": {
+                    "store": "ui",
+                    "select": "buildLogOpen"
+                  },
+                  "title": {
+                    "store": "ui",
+                    "select": "buildLogTitle"
+                  }
+                },
+                "on": {
+                  "close": {
+                    "steps": [
+                      {
+                        "effect": "close-dialog",
+                        "args": {
+                          "dialog": "buildLogOpen"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "builds-log-body",
+                    "part": "shadcn:text",
+                    "data": {
+                      "testid": "build-log-text"
+                    },
+                    "style": {
+                      "display": "block",
+                      "whiteSpace": "pre-wrap",
+                      "fontFamily": "var(--f-mono, monospace)",
+                      "fontSize": "12px",
+                      "lineHeight": "1.6",
+                      "maxHeight": "60vh",
+                      "overflowY": "auto",
+                      "padding": "12px",
+                      "borderRadius": "6px",
+                      "background": "var(--bg-subtle, rgba(0,0,0,0.2))"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "ui",
+                        "select": "buildLogText"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },

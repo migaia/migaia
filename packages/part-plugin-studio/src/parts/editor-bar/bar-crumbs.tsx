@@ -18,6 +18,7 @@ export function EditorBarCrumbs(props: {
   readonly projectId?: string
   readonly projectTitle?: string
   readonly pageId?: string
+  readonly pageTitle?: string
   readonly pageOptions?: readonly ISelectOption[]
   readonly addPageLabel?: string
   readonly readOnly?: boolean
@@ -28,6 +29,8 @@ export function EditorBarCrumbs(props: {
   readonly onAddPage?: () => void
 }) {
   const pages = props.pageOptions ?? []
+  const activePageLabel =
+    props.pageTitle || pages.find((p) => p.value === props.pageId)?.label || props.pageId
   return (
     <>
       <TianshuMark size={18} />
@@ -66,22 +69,22 @@ export function EditorBarCrumbs(props: {
                 <SelectTrigger
                   size="sm"
                   data-testid="page-switch"
-                  className="h-8 max-w-[150px] rounded-[6px] border-border bg-card px-2 font-mono text-xs font-medium text-foreground"
+                  className="h-8 max-w-[150px] rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground"
                 >
-                  <SelectValue>{props.pageId}</SelectValue>
+                  <SelectValue>{activePageLabel}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {pages.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value} className="font-mono text-xs">
+                    <SelectItem key={opt.value} value={opt.value} className="text-xs">
                       {opt.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             ) : (
-              <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-medium text-foreground">
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-foreground">
                 <span className="size-1.5 rounded-full bg-primary" />
-                {props.pageId}
+                {activePageLabel}
               </span>
             )}
             {!props.readOnly && props.onAddPage ? (

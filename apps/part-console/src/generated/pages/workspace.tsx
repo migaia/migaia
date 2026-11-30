@@ -12,6 +12,7 @@ import {
   run_close_menus,
   useDerive_shell_view,
   run_open_dialog,
+  useStore_forms,
   run_toggle_rail,
   run_open_palette,
   run_toggle_menu,
@@ -23,10 +24,8 @@ import {
   run_auth_logout,
   useDerive_workspace_view,
   run_open_editor,
-  useStore_forms,
   type IState_forms,
   run_proj_title_change,
-  run_toggle_advanced,
   run_validate_proj,
   run_create_project,
   run_close_dialog_if_ok,
@@ -34,6 +33,7 @@ import {
   run_dismiss_toast,
   run_close_palette,
   run_ws_title_change,
+  run_toggle_advanced,
   run_validate_ws,
   run_create_workspace,
   run_create_tenant,
@@ -74,9 +74,9 @@ const sel_session_locale = (s: IState_session) => s.locale
 const sel_ui_menuOpen = (s: IState_ui) => s.menuOpen
 const sel_forms_newProjectTitle = (s: IState_forms) => s.newProjectTitle
 const sel_ui_dialogNameError = (s: IState_ui) => s.dialogNameError
-const sel_ui_advancedSlugOpen = (s: IState_ui) => s.advancedSlugOpen
 const sel_forms_newProjectId = (s: IState_forms) => s.newProjectId
 const sel_ui_dialogSlugError = (s: IState_ui) => s.dialogSlugError
+const sel_forms_newProjectScope = (s: IState_forms) => s.newProjectScope
 const sel_forms_newProjectKind = (s: IState_forms) => s.newProjectKind
 const sel_forms_newProjectThemeMode = (s: IState_forms) => s.newProjectThemeMode
 const sel_forms_newProjectEntryCss = (s: IState_forms) => s.newProjectEntryCss
@@ -86,6 +86,7 @@ const sel_ui_createProjOpen = (s: IState_ui) => s.createProjOpen
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteOpen = (s: IState_ui) => s.paletteOpen
 const sel_forms_newWorkspaceTitle = (s: IState_forms) => s.newWorkspaceTitle
+const sel_ui_advancedSlugOpen = (s: IState_ui) => s.advancedSlugOpen
 const sel_forms_newWorkspaceId = (s: IState_forms) => s.newWorkspaceId
 const sel_ui_createWsOpen = (s: IState_ui) => s.createWsOpen
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
@@ -698,16 +699,20 @@ const Node_workspace_home_shell__shell_workspace_create_btn = memo(
     }, [])
     const cond_0 = (useDerive_shell_view() as any)?.['canWrite']
     const genRef_press = useRef(0)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_dialog({ dialog: 'createWsOpen' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_dialog({ dialog: 'createWsOpen' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
     if (!cond_0) return null
     return (
       <Part_console_action_btn
@@ -1343,16 +1348,20 @@ const Node_workspace_home_shell__shell_avatar_create_tenant_btn = memo(
       }
     }, [])
     const genRef_press = useRef(0)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_dialog({ dialog: 'createTenantOpen' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_dialog({ dialog: 'createTenantOpen' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
     return (
       <Part_console_action_btn
         label={t('console:tenant.createAction')}
@@ -1648,16 +1657,20 @@ const Node_workspace_create_proj_btn = memo(function Node_workspace_create_proj_
   const cond_0 = (useDerive_workspace_view() as any)?.['canWrite']
   const variant = (useDerive_workspace_view() as any)?.['projectHeadVariant']
   const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_open_dialog({ dialog: 'createProjOpen' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_dialog({ dialog: 'createProjOpen' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   if (!cond_0) return null
   return (
     <Part_console_action_btn
@@ -1846,16 +1859,20 @@ const Node_workspace_empty_create_btn = memo(function Node_workspace_empty_creat
   const cond_0 = (useDerive_workspace_view() as any)?.['canWrite']
   const variant = (useDerive_workspace_view() as any)?.['projectEmptyVariant']
   const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_open_dialog({ dialog: 'createProjOpen' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_dialog({ dialog: 'createProjOpen' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   if (!cond_0) return null
   return (
     <Part_console_action_btn
@@ -1979,8 +1996,8 @@ const Node_wizard_step_3_btn = memo(function Node_wizard_step_3_btn() {
   )
 })
 
-/** Node "wizard-prev-btn" · part console-action-btn · pages/workspace.json */
-const Node_wizard_prev_btn = memo(function Node_wizard_prev_btn() {
+/** Node "wizard-prev-to-1-btn" · part console-action-btn · pages/workspace.json */
+const Node_wizard_prev_to_1_btn = memo(function Node_wizard_prev_to_1_btn() {
   const t = useT(i18n)
   const cond_0 = (useDerive_workspace_view() as any)?.['isStep2']
   const onPress = useCallback(async (_detail?: unknown) => {
@@ -1996,13 +2013,37 @@ const Node_wizard_prev_btn = memo(function Node_wizard_prev_btn() {
       label={t('console:wizard.prevBtn')}
       variant={'ghost'}
       size={'sm'}
+      testId={'wizard-prev-btn'}
       onPress={onPress}
     />
   )
 })
 
-/** Node "wizard-next-btn" · part console-action-btn · pages/workspace.json */
-const Node_wizard_next_btn = memo(function Node_wizard_next_btn() {
+/** Node "wizard-prev-to-2-btn" · part console-action-btn · pages/workspace.json */
+const Node_wizard_prev_to_2_btn = memo(function Node_wizard_prev_to_2_btn() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_workspace_view() as any)?.['isStep3']
+  const onPress = useCallback(async (_detail?: unknown) => {
+    try {
+      store_ui.setField('createProjStep', 2)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!cond_0) return null
+  return (
+    <Part_console_action_btn
+      label={t('console:wizard.prevBtn')}
+      variant={'ghost'}
+      size={'sm'}
+      testId={'wizard-prev-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "wizard-next-to-2-btn" · part console-action-btn · pages/workspace.json */
+const Node_wizard_next_to_2_btn = memo(function Node_wizard_next_to_2_btn() {
   const t = useT(i18n)
   const cond_0 = (useDerive_workspace_view() as any)?.['isStep1']
   const onPress = useCallback(async (_detail?: unknown) => {
@@ -2018,6 +2059,30 @@ const Node_wizard_next_btn = memo(function Node_wizard_next_btn() {
       label={t('console:wizard.nextBtn')}
       variant={'default'}
       size={'sm'}
+      testId={'wizard-next-btn'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "wizard-next-to-3-btn" · part console-action-btn · pages/workspace.json */
+const Node_wizard_next_to_3_btn = memo(function Node_wizard_next_to_3_btn() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_workspace_view() as any)?.['isStep2']
+  const onPress = useCallback(async (_detail?: unknown) => {
+    try {
+      store_ui.setField('createProjStep', 3)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!cond_0) return null
+  return (
+    <Part_console_action_btn
+      label={t('console:wizard.nextBtn')}
+      variant={'default'}
+      size={'sm'}
+      testId={'wizard-next-btn'}
       onPress={onPress}
     />
   )
@@ -2030,8 +2095,10 @@ const Node_wizard_stepper_bar = memo(function Node_wizard_stepper_bar() {
       <Node_wizard_step_1_btn />
       <Node_wizard_step_2_btn />
       <Node_wizard_step_3_btn />
-      <Node_wizard_prev_btn />
-      <Node_wizard_next_btn />
+      <Node_wizard_prev_to_1_btn />
+      <Node_wizard_prev_to_2_btn />
+      <Node_wizard_next_to_2_btn />
+      <Node_wizard_next_to_3_btn />
     </Part_shadcn_stack>
   )
 })
@@ -2075,42 +2142,9 @@ const Node_create_proj_name = memo(function Node_create_proj_name() {
   )
 })
 
-/** Node "workspace-create-proj-dialog-adv-btn" · part console-action-btn · pages/workspace.json */
-const Node_workspace_create_proj_dialog_adv_btn = memo(
-  function Node_workspace_create_proj_dialog_adv_btn() {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const genRef_press = useRef(0)
-    const onPress = useCallback(async (detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_toggle_advanced(detail)
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    return (
-      <Part_console_action_btn
-        label={t('console:common.id')}
-        variant={'disclosure'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
 /** Node "create-proj-slug" · part console-auth-field · pages/workspace.json */
 const Node_create_proj_slug = memo(function Node_create_proj_slug() {
   const t = useT(i18n)
-  const cond_0 = useSelect(store_ui, sel_ui_advancedSlugOpen)
   const store_forms = useStore_forms()
   const value = useSelect(store_forms, sel_forms_newProjectId)
   const error = useSelect(store_ui, sel_ui_dialogSlugError)
@@ -2125,7 +2159,6 @@ const Node_create_proj_slug = memo(function Node_create_proj_slug() {
     },
     [store_forms]
   )
-  if (!cond_0) return null
   return (
     <Part_console_auth_field
       fieldId={'create-proj-slug'}
@@ -2135,6 +2168,46 @@ const Node_create_proj_slug = memo(function Node_create_proj_slug() {
       error={error}
       onChange={onChange}
     />
+  )
+})
+
+/** Node "create-proj-scope" · part console-auth-field · pages/workspace.json */
+const Node_create_proj_scope = memo(function Node_create_proj_scope() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const value = useSelect(store_forms, sel_forms_newProjectScope)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('newProjectScope', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_console_auth_field
+      fieldId={'create-proj-scope'}
+      label={t('console:project.scopeLabel')}
+      placeholder={t('console:project.scopePlaceholder')}
+      value={value}
+      onChange={onChange}
+    />
+  )
+})
+
+const ATTRS_wizard_step_1_pane = { 'data-testid': 'wizard-step-1-pane' } as const
+/** Node "wizard-step-1-pane" · part shadcn:stack · pages/workspace.json */
+const Node_wizard_step_1_pane = memo(function Node_wizard_step_1_pane() {
+  const cond_0 = (useDerive_workspace_view() as any)?.['isStep1']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack direction={'column'} gap={'3'} attrs={ATTRS_wizard_step_1_pane}>
+      <Node_create_proj_name />
+      <Node_create_proj_slug />
+      <Node_create_proj_scope />
+    </Part_shadcn_stack>
   )
 })
 
@@ -2182,6 +2255,19 @@ const Node_create_proj_pkg_kind = memo(function Node_create_proj_pkg_kind() {
   )
 })
 
+const ATTRS_wizard_step_2_pane = { 'data-testid': 'wizard-step-2-pane' } as const
+/** Node "wizard-step-2-pane" · part shadcn:stack · pages/workspace.json */
+const Node_wizard_step_2_pane = memo(function Node_wizard_step_2_pane() {
+  const cond_0 = (useDerive_workspace_view() as any)?.['isStep2']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack direction={'column'} gap={'3'} attrs={ATTRS_wizard_step_2_pane}>
+      <Node_create_proj_preset_grid />
+      <Node_create_proj_pkg_kind />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "create-proj-theme-mode" · part shadcn:tianshu-segmented-control · pages/workspace.json */
 const Node_create_proj_theme_mode = memo(function Node_create_proj_theme_mode() {
   const t = useT(i18n)
@@ -2204,6 +2290,60 @@ const Node_create_proj_theme_mode = memo(function Node_create_proj_theme_mode() 
       value={value}
       items={items}
       onChange={onChange}
+    />
+  )
+})
+
+/** Node "create-proj-manifest-label" · part shadcn:text · pages/workspace.json */
+const Node_create_proj_manifest_label = memo(function Node_create_proj_manifest_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('console:project.manifestPreviewLabel')}
+      className={'console-section-title'}
+    />
+  )
+})
+
+const ATTRS_create_proj_manifest_preview = { 'data-testid': 'derived-manifest-preview' } as const
+const STYLE_create_proj_manifest_preview = {
+  display: 'block',
+  whiteSpace: 'pre-wrap',
+  maxHeight: '200px',
+  overflowY: 'auto'
+} as const
+/** Node "create-proj-manifest-preview" · part shadcn:text · pages/workspace.json */
+const Node_create_proj_manifest_preview = memo(function Node_create_proj_manifest_preview() {
+  const text = (useDerive_workspace_view() as any)?.['derivedManifestPreview']
+  return (
+    <Part_shadcn_text
+      text={text}
+      attrs={ATTRS_create_proj_manifest_preview}
+      className={'manifest-preview-code'}
+      style={STYLE_create_proj_manifest_preview}
+    />
+  )
+})
+
+/** Node "wizard-advanced-toggle" · part console-action-btn · pages/workspace.json */
+const Node_wizard_advanced_toggle = memo(function Node_wizard_advanced_toggle() {
+  const t = useT(i18n)
+  const onPress = useCallback(async (_detail?: unknown) => {
+    try {
+      store_ui.setField('wizardAdvancedOpen', {
+        derive: 'workspace-view',
+        select: 'nextWizardAdvancedOpen'
+      })
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_console_action_btn
+      label={t('console:wizard.advancedToggle')}
+      variant={'disclosure'}
+      testId={'wizard-advanced-toggle'}
+      onPress={onPress}
     />
   )
 })
@@ -2286,33 +2426,40 @@ const Node_create_proj_custom_script = memo(function Node_create_proj_custom_scr
   )
 })
 
-/** Node "create-proj-manifest-label" · part shadcn:text · pages/workspace.json */
-const Node_create_proj_manifest_label = memo(function Node_create_proj_manifest_label() {
-  const t = useT(i18n)
+/** Node "wizard-advanced-pane" · part shadcn:stack · pages/workspace.json */
+const Node_wizard_advanced_pane = memo(function Node_wizard_advanced_pane() {
+  const cond_0 = (useDerive_workspace_view() as any)?.['wizardAdvancedOpen']
+  if (!cond_0) return null
   return (
-    <Part_shadcn_text
-      text={t('console:project.manifestPreviewLabel')}
-      className={'console-section-title'}
-    />
+    <Part_shadcn_stack direction={'column'} gap={'3'}>
+      <Node_create_proj_entry_css />
+      <Node_create_proj_repo />
+      <Node_create_proj_custom_script />
+    </Part_shadcn_stack>
   )
 })
 
-const ATTRS_create_proj_manifest_preview = { 'data-testid': 'derived-manifest-preview' } as const
-/** Node "create-proj-manifest-preview" · part shadcn:text · pages/workspace.json */
-const Node_create_proj_manifest_preview = memo(function Node_create_proj_manifest_preview() {
-  const text = (useDerive_workspace_view() as any)?.['derivedManifestPreview']
+const ATTRS_wizard_step_3_pane = { 'data-testid': 'wizard-step-3-pane' } as const
+/** Node "wizard-step-3-pane" · part shadcn:stack · pages/workspace.json */
+const Node_wizard_step_3_pane = memo(function Node_wizard_step_3_pane() {
+  const cond_0 = (useDerive_workspace_view() as any)?.['isStep3']
+  if (!cond_0) return null
   return (
-    <Part_shadcn_text
-      text={text}
-      attrs={ATTRS_create_proj_manifest_preview}
-      className={'manifest-preview-code'}
-    />
+    <Part_shadcn_stack direction={'column'} gap={'3'} attrs={ATTRS_wizard_step_3_pane}>
+      <Node_create_proj_theme_mode />
+      <Node_create_proj_manifest_label />
+      <Node_create_proj_manifest_preview />
+      <Node_wizard_advanced_toggle />
+      <Node_wizard_advanced_pane />
+    </Part_shadcn_stack>
   )
 })
 
 /** Node "create-proj-submit" · part console-action-btn · pages/workspace.json */
 const Node_create_proj_submit = memo(function Node_create_proj_submit() {
   const t = useT(i18n)
+  const cond_0 = (useDerive_workspace_view() as any)?.['isStep3']
+  if (!cond_0) return null
   return (
     <Part_console_action_btn
       label={t('console:project.createBtn')}
@@ -2354,17 +2501,9 @@ const Node_create_proj_form = memo(function Node_create_proj_form() {
   return (
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
       <Node_wizard_stepper_bar />
-      <Node_create_proj_name />
-      <Node_workspace_create_proj_dialog_adv_btn />
-      <Node_create_proj_slug />
-      <Node_create_proj_preset_grid />
-      <Node_create_proj_pkg_kind />
-      <Node_create_proj_theme_mode />
-      <Node_create_proj_entry_css />
-      <Node_create_proj_repo />
-      <Node_create_proj_custom_script />
-      <Node_create_proj_manifest_label />
-      <Node_create_proj_manifest_preview />
+      <Node_wizard_step_1_pane />
+      <Node_wizard_step_2_pane />
+      <Node_wizard_step_3_pane />
       <Node_create_proj_submit />
     </Part_console_form_box>
   )

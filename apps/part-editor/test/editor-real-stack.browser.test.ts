@@ -548,19 +548,43 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
     expect(initialPreviewText).toContain('Orders Admin')
 
     /**
-     * Edit the starter hero node's `title` prop via `/__part/edit` and verify persistence + live
-     * preview update.
+     * Find the first starter node carrying a string `title` or `text` prop, edit it via
+     * `/__part/edit`, and verify persistence + live preview update.
      */
-    const pageId = userState.pages![0]!.id
-    const heroNodeId = userState.pages![0]!.root.children?.[0]?.id ?? userState.pages![0]!.root.id
+    const homePage =
+      userState.pages!.find((p) => p.id === 'home' || (p as { route?: string }).route === '/') ??
+      userState.pages![0]!
+    const pageId = homePage.id
+    type IStarterNode = {
+      readonly id: string
+      readonly props?: Readonly<Record<string, unknown>>
+      readonly children?: readonly IStarterNode[]
+    }
+    const queue: IStarterNode[] = [homePage.root as unknown as IStarterNode]
+    let targetNodeId = queue[0]!.id
+    let targetPropName: 'title' | 'text' = 'title'
+    while (queue.length > 0) {
+      const cur = queue.shift()!
+      if (cur.props?.title !== undefined) {
+        targetNodeId = cur.id
+        targetPropName = 'title'
+        break
+      }
+      if (cur.props?.text !== undefined) {
+        targetNodeId = cur.id
+        targetPropName = 'text'
+        break
+      }
+      if (Array.isArray(cur.children)) queue.push(...cur.children)
+    }
     const editResult = await userPage.evaluate(
-      async ({ pId, nId }) => {
+      async ({ pId, nId, propName }) => {
         const res = await fetch('/__part/edit', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             command: 'set-prop',
-            payload: { page: pId, nodeId: nId, name: 'title', value: 'Orders Admin Updated' }
+            payload: { page: pId, nodeId: nId, name: propName, value: 'Orders Admin Updated' }
           })
         })
         return {
@@ -568,7 +592,7 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
           body: (await res.json()) as { readonly ok?: boolean; readonly rev?: number }
         }
       },
-      { pId: pageId, nId: heroNodeId }
+      { pId: pageId, nId: targetNodeId, propName: targetPropName }
     )
     expect(editResult.status).toBe(200)
     expect(editResult.body.ok).toBe(true)

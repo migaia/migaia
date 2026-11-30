@@ -1,6 +1,7 @@
 /**
- * Verifies `StudioPartPreview` real component rendering, ErrorBoundary isolation, plain-language
- * fallback, `HIDDEN_INSPECTOR_PROPS` filtering (`testId`), and `zh` human part/prop labels.
+ * Verifies `StudioPartPreview` real component / preview-runtime iframe rendering, plain-language
+ * fallback, `HIDDEN_INSPECTOR_PROPS` filtering (`testId`, `className`, `contentClassName`), and
+ * `zh` human part/prop labels.
  */
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -13,37 +14,29 @@ import {
 } from '../src/runtime-entry.ts'
 
 describe('StudioPartPreview and human Inspector labels', () => {
-  it('renders real shadcn:button component with example props and plain fallback when unregistered', () => {
-    const btnHtml = renderToStaticMarkup(
+  it('renders an explicit component or project preview-runtime iframe, and plain fallback when absent', () => {
+    const compHtml = renderToStaticMarkup(
       createElement(StudioPartPreview, {
         partId: 'shadcn:button',
-        example: { label: 'Save Order', variant: 'default' },
+        component: (p: Record<string, unknown>) =>
+          createElement('button', null, String(p.label ?? '')),
+        example: { label: 'Save Order' },
         locale: 'zh'
       })
     )
-    expect(btnHtml).toContain('data-testid="part-preview-frame"')
-    expect(btnHtml).toContain('<button')
-    expect(btnHtml).toContain('Save Order')
-    expect(btnHtml).not.toContain('slot: children')
+    expect(compHtml).toContain('data-testid="part-preview-frame"')
+    expect(compHtml).toContain('<button>Save Order</button>')
 
-    const drawerHtml = renderToStaticMarkup(
+    const iframeHtml = renderToStaticMarkup(
       createElement(StudioPartPreview, {
         partId: 'shadcn:drawer',
-        example: { title: 'Order Filters', description: 'Filter by status' },
+        previewUrl: '/__preview/?part-preview=shadcn%3Adrawer',
         locale: 'zh'
       })
     )
-    expect(drawerHtml).toContain('data-testid="part-preview-frame"')
-    expect(drawerHtml).toContain('Order Filters')
-    expect(drawerHtml).not.toContain('暂无预览')
-
-    const splitHtml = renderToStaticMarkup(
-      createElement(StudioPartPreview, {
-        partId: 'layout:splitter',
-        locale: 'zh'
-      })
-    )
-    expect(splitHtml).toContain('data-testid="part-preview-frame"')
+    expect(iframeHtml).toContain('data-testid="part-preview-frame"')
+    expect(iframeHtml).toContain('data-testid="part-preview-iframe"')
+    expect(iframeHtml).toContain('/__preview/?part-preview=shadcn%3Adrawer')
 
     const emptyHtml = renderToStaticMarkup(
       createElement(StudioPartPreview, {
@@ -55,13 +48,14 @@ describe('StudioPartPreview and human Inspector labels', () => {
     expect(emptyHtml).toContain('暂无预览')
   })
 
-  it('hides testId and contentClassName from Inspector prop rows and humanizes part and prop labels in zh', () => {
+  it('hides testId, className, and contentClassName from Inspector prop rows and humanizes labels in zh', () => {
     const rows = buildPropRows(
       { id: 'n1', part: 'shadcn:button', props: { label: 'OK', testId: 'btn-ok' } },
       {
         props: {
           label: 'string',
           testId: 'string',
+          className: 'string',
           contentClassName: 'string',
           size: 'string',
           columns: 'array'

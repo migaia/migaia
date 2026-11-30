@@ -607,6 +607,10 @@
                 "id": "governance-editor-form",
                 "part": "console-form-box",
                 "className": "ts-form",
+                "style": {
+                  "maxHeight": "70vh",
+                  "overflowY": "auto"
+                },
                 "on": {
                   "submit": {
                     "steps": [
@@ -721,6 +725,10 @@
                   {
                     "id": "gov-draft-spec",
                     "part": "console-code-editor",
+                    "when": {
+                      "derive": "governance-view",
+                      "select": "isSourceTab"
+                    },
                     "props": {
                       "fieldId": "gov-draft-spec",
                       "rows": 10,
@@ -758,30 +766,6 @@
                             "value": ""
                           }
                         ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-draft-extracted-label",
-                    "part": "shadcn:text",
-                    "className": "console-section-title",
-                    "props": {
-                      "text": {
-                        "$t": "console:gov.extractedPreviewLabel"
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-draft-extracted-preview",
-                    "part": "shadcn:text",
-                    "className": "manifest-preview-code",
-                    "data": {
-                      "testid": "gov-extracted-metadata-preview"
-                    },
-                    "bind": {
-                      "text": {
-                        "derive": "governance-view",
-                        "select": "draftExtractedPreview"
                       }
                     }
                   },

@@ -7,7 +7,6 @@
 import { useEffect } from 'react'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { GraphicsDotGrid, GraphicsPulse } from '@migaia/part-plugin-graphics'
 import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
 import { GRID } from '../../studio-helpers/tree.ts'
 import type { ICanvasOverlayApi, ICanvasOverlayContext, INode } from '../../studio-helpers/types.ts'
@@ -371,24 +370,14 @@ export function StudioCanvas(props: IStudioCanvasProps) {
               />
             )}
             {props.showGrid ? (
-              <div className="pointer-events-none absolute inset-0 opacity-35">
-                <GraphicsDotGrid
-                  snapStep={GRID}
-                  width={1200}
-                  height={860}
-                  testId="editor-dot-grid"
-                />
-              </div>
-            ) : null}
-            {(props.frameKey ?? 0) > 0 ? (
-              <div className="pointer-events-none absolute inset-0 z-15">
-                <GraphicsPulse
-                  trigger={props.frameKey}
-                  width={1200}
-                  height={860}
-                  testId="editor-preview-pulse"
-                />
-              </div>
+              <div
+                data-testid="editor-dot-grid"
+                style={{
+                  backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)',
+                  backgroundSize: `${GRID}px ${GRID}px`
+                }}
+                className="pointer-events-none absolute inset-0 text-border/60 opacity-45"
+              />
             ) : null}
             {highlights.hovered ? (
               <OverlayBox

@@ -6,7 +6,7 @@ import {
   type IMutableStore
 } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
-import { SLUG_PATTERN } from '../helpers/nav.ts'
+import { navigateTo, SLUG_PATTERN } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -45,8 +45,11 @@ export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
     ctx.stores.session.setField('errorMessage', err)
     return
   }
-  ctx.stores.session.setField( 'activeWorkspace', wsId)
+  ctx.stores.session.setField('activeWorkspace', wsId)
   succeedAction(ctx.stores.session, tConsole(locale, 'workspace.created'))
+  if (tenant !== '') {
+    navigateTo(`/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(wsId)}`)
+  }
 }
 
 export default defineEffect({

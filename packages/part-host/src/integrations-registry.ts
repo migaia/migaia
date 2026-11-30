@@ -56,10 +56,10 @@ export type IDerivedPackageJson = {
   readonly enabledIntegrations: readonly string[]
 }
 
-/** Platform runtime packages always included in derived app `dependencies`. */
+/** Platform runtime packages always included in derived app `dependencies` (exact published semver). */
 export const PLATFORM_RUNTIME_DEPS: Readonly<Record<string, string>> = {
-  '@migaia/part-runtime': 'workspace:*',
-  '@migaia/part-host': 'workspace:*'
+  '@migaia/part-runtime': '0.1.0',
+  '@migaia/part-host': '0.1.0'
 }
 
 /** Canonical platform integration registry seeded with exact repository `pnpm-lock.yaml` versions. */

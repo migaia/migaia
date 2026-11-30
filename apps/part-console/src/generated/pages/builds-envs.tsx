@@ -12,6 +12,7 @@ import {
   run_close_menus,
   useDerive_shell_view,
   run_open_dialog,
+  useStore_forms,
   run_toggle_rail,
   run_open_palette,
   run_toggle_menu,
@@ -25,9 +26,9 @@ import {
   run_enqueue_build,
   useDerive_builds_audit_view,
   run_promote_env,
-  useStore_forms,
-  run_rollback_env,
+  run_open_build_log,
   run_close_dialog,
+  run_rollback_env,
   run_dismiss_toast,
   run_close_palette,
   type IState_forms,
@@ -71,6 +72,9 @@ const sel_ui_tenantMenuOpen = (s: IState_ui) => s.tenantMenuOpen
 const sel_session_theme = (s: IState_session) => s.theme
 const sel_session_locale = (s: IState_session) => s.locale
 const sel_ui_menuOpen = (s: IState_ui) => s.menuOpen
+const sel_ui_buildLogText = (s: IState_ui) => s.buildLogText
+const sel_ui_buildLogOpen = (s: IState_ui) => s.buildLogOpen
+const sel_ui_buildLogTitle = (s: IState_ui) => s.buildLogTitle
 const sel_ui_rollbackConfirmOpen = (s: IState_ui) => s.rollbackConfirmOpen
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteOpen = (s: IState_ui) => s.paletteOpen
@@ -660,16 +664,20 @@ const Node_builds_shell__shell_workspace_create_btn = memo(
     }, [])
     const cond_0 = (useDerive_shell_view() as any)?.['canWrite']
     const genRef_press = useRef(0)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_dialog({ dialog: 'createWsOpen' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_dialog({ dialog: 'createWsOpen' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
     if (!cond_0) return null
     return (
       <Part_console_action_btn
@@ -1284,16 +1292,20 @@ const Node_builds_shell__shell_avatar_create_tenant_btn = memo(
       }
     }, [])
     const genRef_press = useRef(0)
-    const onPress = useCallback(async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_dialog({ dialog: 'createTenantOpen' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
+    const store_forms = useStore_forms()
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_dialog({ dialog: 'createTenantOpen' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
     return (
       <Part_console_action_btn
         label={t('console:tenant.createAction')}
@@ -1598,7 +1610,7 @@ const Node_builds_promote_btn = memo(function Node_builds_promote_btn() {
     }
   }, [])
   const cond_0 = (useDerive_project_view() as any)?.['canWrite']
-  const disabled = (useDerive_builds_audit_view() as any)?.['isEmptyBuilds']
+  const disabled = (useDerive_builds_audit_view() as any)?.['noSucceededBuild']
   const genRef_press = useRef(0)
   const store_forms = useStore_forms()
   const onPress = useCallback(
@@ -1626,6 +1638,23 @@ const Node_builds_promote_btn = memo(function Node_builds_promote_btn() {
   )
 })
 
+/** Node "builds-open-staged-link" · part console-action-btn · pages/builds-envs.json */
+const Node_builds_open_staged_link = memo(function Node_builds_open_staged_link() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_builds_audit_view() as any)?.['hasStagedApp']
+  const href = (useDerive_builds_audit_view() as any)?.['stagedAppHref']
+  if (!cond_0) return null
+  return (
+    <Part_console_action_btn
+      label={t('console:builds.openStagedApp')}
+      variant={'ghost'}
+      target={'_blank'}
+      testId={'builds-open-staged-link'}
+      href={href}
+    />
+  )
+})
+
 /** Node "builds-rollback-btn" · part console-action-btn · pages/builds-envs.json */
 const Node_builds_rollback_btn = memo(function Node_builds_rollback_btn() {
   const t = useT(i18n)
@@ -1637,18 +1666,22 @@ const Node_builds_rollback_btn = memo(function Node_builds_rollback_btn() {
     }
   }, [])
   const cond_0 = (useDerive_project_view() as any)?.['canWrite']
-  const disabled = (useDerive_builds_audit_view() as any)?.['isEmptyBuilds']
+  const disabled = (useDerive_builds_audit_view() as any)?.['noSucceededBuild']
   const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_open_dialog({ dialog: 'rollbackConfirmOpen' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_dialog({ dialog: 'rollbackConfirmOpen' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   if (!cond_0) return null
   return (
     <Part_console_action_btn
@@ -1668,6 +1701,7 @@ const Node_builds_head = memo(function Node_builds_head() {
     <Part_shadcn_tianshu_page_head title={t('console:nav.builds')}>
       <Node_builds_trigger_btn />
       <Node_builds_promote_btn />
+      <Node_builds_open_staged_link />
       <Node_builds_rollback_btn />
     </Part_shadcn_tianshu_page_head>
   )
@@ -1705,12 +1739,93 @@ const Node_builds_empty = memo(function Node_builds_empty() {
 
 /** Node "builds-table" · part shadcn:tianshu-data-table · pages/builds-envs.json */
 const Node_builds_table = memo(function Node_builds_table() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const columns = (useDerive_builds_audit_view() as any)?.['buildColumns']
   const rows = (useDerive_builds_audit_view() as any)?.['buildRows']
+  const genRef_rowClick = useRef(0)
+  const onRowClick = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_rowClick.current
+    try {
+      await run_open_build_log({ row: detail })
+      if (!mountedRef.current || genRef_rowClick.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_rowClick.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
-    <Part_shadcn_tianshu_data_table columns={columns} rows={rows}>
+    <Part_shadcn_tianshu_data_table columns={columns} rows={rows} onRowClick={onRowClick}>
       <Node_builds_empty />
     </Part_shadcn_tianshu_data_table>
+  )
+})
+
+const ATTRS_builds_log_body = { 'data-testid': 'build-log-text' } as const
+const STYLE_builds_log_body = {
+  display: 'block',
+  whiteSpace: 'pre-wrap',
+  fontFamily: 'var(--f-mono, monospace)',
+  fontSize: '12px',
+  lineHeight: '1.6',
+  maxHeight: '60vh',
+  overflowY: 'auto',
+  padding: '12px',
+  borderRadius: '6px',
+  background: 'var(--bg-subtle, rgba(0,0,0,0.2))'
+} as const
+/** Node "builds-log-body" · part shadcn:text · pages/builds-envs.json */
+const Node_builds_log_body = memo(function Node_builds_log_body() {
+  const text = useSelect(store_ui, sel_ui_buildLogText)
+  return (
+    <Part_shadcn_text text={text} attrs={ATTRS_builds_log_body} style={STYLE_builds_log_body} />
+  )
+})
+
+/** Node "builds-log-dialog" · part shadcn:tianshu-dialog · pages/builds-envs.json */
+const Node_builds_log_dialog = memo(function Node_builds_log_dialog() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const open = useSelect(store_ui, sel_ui_buildLogOpen)
+  const title = useSelect(store_ui, sel_ui_buildLogTitle)
+  const genRef_close = useRef(0)
+  const onClose = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_close.current
+    try {
+      await run_close_dialog({ dialog: 'buildLogOpen' })
+      if (!mountedRef.current || genRef_close.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_close.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_tianshu_dialog open={open} title={title} onClose={onClose}>
+      <Node_builds_log_body />
+    </Part_shadcn_tianshu_dialog>
+  )
+})
+
+const ATTRS_builds_log_dialog_wrap = { 'data-testid': 'build-log-dialog' } as const
+const STYLE_builds_log_dialog_wrap = { minHeight: '1px', position: 'relative', zIndex: 50 } as const
+/** Node "builds-log-dialog-wrap" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_log_dialog_wrap = memo(function Node_builds_log_dialog_wrap() {
+  const cond_0 = useSelect(store_ui, sel_ui_buildLogOpen)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack attrs={ATTRS_builds_log_dialog_wrap} style={STYLE_builds_log_dialog_wrap}>
+      <Node_builds_log_dialog />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1819,6 +1934,7 @@ const Node_builds_envs_content = memo(function Node_builds_envs_content() {
       <Node_builds_pipeline />
       <Node_builds_loading_shimmer />
       <Node_builds_table />
+      <Node_builds_log_dialog_wrap />
       <Node_builds_rollback_dialog_wrap />
     </Part_shadcn_stack>
   )

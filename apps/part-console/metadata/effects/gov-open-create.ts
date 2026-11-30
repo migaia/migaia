@@ -24,15 +24,16 @@ export async function runGovOpenCreate(ctx: ICtx): Promise<void> {
           : domain === 'ui-layout'
             ? 'part'
             : 'errors'
-  ctx.stores.ui.setField( 'govEditMode', 'create')
-  ctx.stores.ui.setField( 'govDraftId', '')
-  ctx.stores.ui.setField( 'govDraftName', '')
-  ctx.stores.ui.setField( 'govDraftKind', activeKind)
-  ctx.stores.ui.setField( 'govDraftVersion', '0.1.0')
-  ctx.stores.ui.setField( 'govDraftSpec', buildDefineTemplate(activeKind, `my-${activeKind}`))
-  ctx.stores.ui.setField( 'dialogNameError', '')
-  ctx.stores.ui.setField( 'dialogSlugError', '')
-  ctx.stores.ui.setField( 'govEditorOpen', true)
+  ctx.stores.ui.setField('govEditMode', 'create')
+  ctx.stores.ui.setField('govDetailTab', 'structured')
+  ctx.stores.ui.setField('govDraftId', '')
+  ctx.stores.ui.setField('govDraftName', '')
+  ctx.stores.ui.setField('govDraftKind', activeKind)
+  ctx.stores.ui.setField('govDraftVersion', '0.1.0')
+  ctx.stores.ui.setField('govDraftSpec', buildDefineTemplate(activeKind, `my-${activeKind}`))
+  ctx.stores.ui.setField('dialogNameError', '')
+  ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('govEditorOpen', true)
 }
 
 export default defineEffect({ run: 'runGovOpenCreate', reads: ['ui'], writes: ['ui'] })

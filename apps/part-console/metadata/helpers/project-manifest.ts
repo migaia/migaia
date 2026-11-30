@@ -32,23 +32,16 @@ export function buildProjectManifestPreview(
     importTokensInEntry: true,
     tailwind: true
   } as const
+  const rawScope = String(forms.newProjectScope ?? '').trim().replace(/^@+/, '')
+  const pkgScope = rawScope !== '' ? rawScope : tenant !== '' && tenant.length <= 24 ? tenant : 'app'
   const m = deriveProjectPackageManifest({
-    packageName: `@${tenant || 'org'}/${slug || 'app'}`,
+    packageName: `@${pkgScope}/${slug || 'app'}`,
     projectKind: pkgKind,
     presetId,
-    plugins: ['@migaia/part-plugin-shadcn', '@migaia/part-plugin-graphics'],
+    plugins: ['@migaia/part-plugin-shadcn'],
     themeStrategy: strategy,
     ...(repoUrl !== '' ? { repository: { type: 'git' as const, url: repoUrl } } : {}),
-    ...(customScripts !== undefined ? { customScripts } : {}),
-    orgOverrides: [
-      {
-        pkg: 'esbuild',
-        range: '>=0.25.0',
-        reason: 'Org security floor',
-        source: 'org',
-        locked: true
-      }
-    ]
+    ...(customScripts !== undefined ? { customScripts } : {})
   })
   const css = deriveThemeCssEntries({
     strategy,

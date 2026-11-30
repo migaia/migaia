@@ -33,7 +33,15 @@ export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
   const rawId = String(u.govDraftId ?? '').trim() || deriveSlugFromTitle(name, 'asset')
   const version = String(u.govDraftVersion ?? '0.1.0').trim() || '0.1.0'
   const source = String(u.govDraftSpec ?? '').trim()
-  const scope = String(u.assetScope ?? 'org')
+  const activeWorkspace = String(s.activeWorkspace ?? '').trim()
+  const activeProject = String(s.activeProject ?? '').trim()
+  const scope =
+    activeProject !== '' && activeWorkspace !== ''
+      ? 'project'
+      : activeWorkspace !== ''
+        ? 'workspace'
+        : 'org'
+  const kind = String(u.govDraftKind ?? 'theme').trim() || 'theme'
   if (name === '') {
     ctx.stores.ui.setField( 'dialogNameError', tConsole(locale, 'workspace.nameRequired'))
     return
@@ -63,9 +71,10 @@ export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
     path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.upsert`,
     payload: {
       id: rawId,
+      kind,
       scope,
-      ...(s.activeWorkspace ? { workspace: String(s.activeWorkspace) } : {}),
-      ...(s.activeProject ? { project: String(s.activeProject) } : {}),
+      ...(scope !== 'org' && activeWorkspace !== '' ? { workspace: activeWorkspace } : {}),
+      ...(scope === 'project' && activeProject !== '' ? { project: activeProject } : {}),
       name,
       version,
       source

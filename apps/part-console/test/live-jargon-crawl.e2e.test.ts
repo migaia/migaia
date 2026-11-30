@@ -1,6 +1,6 @@
 /**
- * Live Chromium jargon & localized-title crawl E2E for `apps/part-console` across BOTH `zh` and
- * `en` locales over all public and scoped Console routes (Addendum 23 §2).
+ * Live Chromium jargon & localized-title crawl E2E for `apps/part-console` and `apps/part-editor`
+ * across BOTH `zh` and `en` locales using general rules (Addendum 25 §2 Item 10 & Item 20).
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -17,16 +17,72 @@ const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 /** Entry script of `apps/part-catalog`. */
 const CATALOG_MAIN = resolve(REPO_ROOT, 'apps/part-catalog/src/main.ts')
 
+/** Approved Latin brand/domain tokens exempted from the general `zh` Latin-word rule. */
+const ZH_APPROVED_BRANDS: ReadonlySet<string> = new Set([
+  'tianshu',
+  'demo',
+  'acme',
+  'react',
+  'agent',
+  'html',
+  'css',
+  'json',
+  'yaml',
+  'url',
+  'api',
+  'npm',
+  'git',
+  'ssh',
+  'pat',
+  'kpi',
+  'id',
+  'ids',
+  'app',
+  'dev',
+  'org',
+  'prod',
+  'staging',
+  'http',
+  'https',
+  'utf',
+  'svg',
+  'png',
+  'jpg',
+  'webp',
+  'rgb',
+  'hsl',
+  'oklch',
+  'rem',
+  'px',
+  'vh',
+  'vw',
+  'ctrl',
+  'cmd',
+  'esc',
+  'alt',
+  'tab',
+  'shift',
+  'enter',
+  'space',
+  'crawl',
+  'tester',
+  'example',
+  'com',
+  'main'
+])
+
 /** Forbidden jargon regexes checked across body, title, aria-label, title attr, and placeholder. */
 const SHARED_JARGON: readonly RegExp[] = [
   /\((?:Model|Store|Derive|Context|Effect|Hook|Helper|Theme|Ship|Preset)\)/,
   /\b(?:defineXXX|definePart|semver|zero hand CSS|zero inline GLSL|Three-Tier Asset Governance)\b/i,
   /目录服务|工作树|19 类/,
-  /\/Users\/|\/private\/var\/folders\//
+  /\/Users\/|\/private\/var\/folders\//,
+  /\b(?:shadcn|graphics|layout|router|studio|workbench|dom):[a-z][a-z0-9-]+\b/i,
+  /\b[a-z0-9_/-]+\.(?:tsx?|jsx?|mjs|cjs|json|ya?ml)\b/i
 ]
 
 /** Extra forbidden jargon patterns specific to Chinese copy. */
-const ZH_JARGON: readonly RegExp[] = [/租户/]
+const ZH_JARGON: readonly RegExp[] = [/租户/, /\b[a-z]{2,}-[a-z0-9]{2,}(?:-[a-z0-9]+)*\b/]
 
 /** Extra forbidden jargon patterns specific to English copy. */
 const EN_JARGON: readonly RegExp[] = [/\btenant\b/i, /\(天枢\)/]
@@ -115,7 +171,7 @@ async function collectPageStrings(page: Page): Promise<{
   })
 }
 
-/** Scans collected strings against jargon patterns and returns offending hits. */
+/** Scans collected strings against general jargon & untranslated-Latin rules. */
 function findJargonHits(
   route: string,
   locale: 'zh' | 'en',
@@ -128,6 +184,18 @@ function findJargonHits(
     for (const rule of rules) {
       const m = rule.exec(text)
       if (m) hits.push(`${locale}:${route} matched ${rule.source} -> "${m[0]}"`)
+    }
+    if (locale === 'zh') {
+      const latinRe = /\b[A-Za-z]{3,}\b/g
+      let lm: RegExpExecArray | null = latinRe.exec(text)
+      while (lm !== null) {
+        const word = lm[0].toLowerCase()
+        if (!ZH_APPROVED_BRANDS.has(word)) {
+          hits.push(`${locale}:${route} untranslated Latin word -> "${lm[0]}"`)
+          break
+        }
+        lm = latinRe.exec(text)
+      }
     }
   }
   return hits

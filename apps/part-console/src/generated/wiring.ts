@@ -96,6 +96,7 @@ import { runGovDeleteAsset as effect_gov_delete_asset } from '../../metadata/eff
 import { runSelectMapNode as effect_select_map_node } from '../../metadata/effects/select-map-node.ts'
 import { runPromoteEnv as effect_promote_env } from '../../metadata/effects/promote-env.ts'
 import { runSetSyncDecision as effect_set_sync_decision } from '../../metadata/effects/set-sync-decision.ts'
+import { runOpenBuildLog as effect_open_build_log } from '../../metadata/effects/open-build-log.ts'
 import { runToggleTenantMenu as effect_toggle_tenant_menu } from '../../metadata/effects/toggle-tenant-menu.ts'
 import { runRevokeWorkspace as effect_revoke_workspace } from '../../metadata/effects/revoke-workspace.ts'
 import { runOpenGovernanceKind as effect_open_governance_kind } from '../../metadata/effects/open-governance-kind.ts'
@@ -678,10 +679,19 @@ export const run_select_tenant = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_open_dialog = (detail?: unknown, signal?: AbortSignal) => {
+export const run_open_dialog = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
   return effect_open_dialog({
     detail: detail as never,
-    stores: { ui: store_ui },
+    stores: {
+      session: store_session,
+      catalog: store_catalog,
+      ui: store_ui,
+      forms: scoped['forms']
+    },
     resources: {} as never,
     raise: raiseAppError,
     signal
@@ -1159,6 +1169,15 @@ export const run_set_sync_decision = (detail?: unknown, signal?: AbortSignal) =>
     signal
   })
 }
+export const run_open_build_log = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_open_build_log({
+    detail: detail as never,
+    stores: { session: store_session, catalog: store_catalog, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_toggle_tenant_menu = (detail?: unknown, signal?: AbortSignal) => {
   return effect_toggle_tenant_menu({
     detail: detail as never,
@@ -1299,7 +1318,7 @@ export const run_copy_project = (
 ) => {
   return effect_copy_project({
     detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'] },
+    stores: { session: store_session, ui: store_ui, forms: scoped['forms'] },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal

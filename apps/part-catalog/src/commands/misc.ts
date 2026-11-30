@@ -254,19 +254,18 @@ export class AuditCommands {
     const tenant = context.scope.tenant as string
     /** Filter fields given. */
     const { limit, cursor, ...filter } = input
-    const page = await this.#audit.list(
-      context.tx,
-      tenant,
-      { ...filter, workspace: context.scope.workspace as string },
-      { limit: limit ?? 50, ...(cursor === undefined ? {} : { cursor }) }
-    )
     const demoPrivacy = await checkDemoPrivacyScope(context.tx, tenant, context.principal.id)
-    if (demoPrivacy.isDemoRestricted) {
-      const items = page.items.filter(
-        (rec) => demoPrivacy.ownerIds.has(rec.principal) || rec.principal === context.principal.id
-      )
-      return { output: { ...page, items } }
+    const effectiveFilter = {
+      ...filter,
+      workspace: context.scope.workspace as string,
+      ...(demoPrivacy.isDemoRestricted
+        ? { allowedPrincipals: new Set([...demoPrivacy.ownerIds, context.principal.id]) }
+        : {})
     }
+    const page = await this.#audit.list(context.tx, tenant, effectiveFilter, {
+      limit: limit ?? 50,
+      ...(cursor === undefined ? {} : { cursor })
+    })
     return { output: page }
   }
 }

@@ -1,12 +1,14 @@
 /**
- * Shared real component preview (`StudioPartPreview`): renders the actual runtime part component
- * with `editor.examples[0]` props in the active dark/light theme, scaled cleanly inside a `280×160`
- * frame and wrapped in a React ErrorBoundary so throwing parts display an error state without
- * crashing the host editor or console.
+ * Shared real component preview (`StudioPartPreview`): renders hovered or inspected parts through
+ * the project's own preview runtime (`/__preview/?part-preview=<id>`, inheriting the project's real
+ * theme, stores, and providers) or an explicitly provided component inside a React ErrorBoundary.
+ * Zero stand-in pictures, zero hard-coded HTML error templates.
  */
-import { Component, type ReactNode } from 'react'
+import { Component, type ComponentType, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { resolveStudioPreviewPart, type IPreviewPartComponent } from './registry.ts'
+
+/** Generic previewable React component type. */
+export type IPreviewPartComponent = ComponentType<Record<string, unknown>>
 
 /** Props accepted by `StudioPartPreview`. */
 export type IStudioPartPreviewProps = {
@@ -40,7 +42,7 @@ type IBoundaryState = {
   readonly errorMessage: string | null
 }
 
-/** Isolates throwing example renders (such as `crash-box`) inside the preview frame. */
+/** Isolates throwing example renders inside the preview frame. */
 class PartPreviewErrorBoundary extends Component<
   { readonly resetKey: string; readonly isZh: boolean; readonly children: ReactNode },
   IBoundaryState
@@ -78,14 +80,39 @@ class PartPreviewErrorBoundary extends Component<
   }
 }
 
-/** Renders a live scaled preview of `partId` using its actual component and `example` props. */
+/** Renders a live scaled preview of `partId` via the project's real preview runtime or `component`. */
 export function StudioPartPreview(props: IStudioPartPreviewProps) {
   const isZh = props.locale === 'zh'
   const width = props.width ?? 280
   const height = props.height ?? 160
-  const Comp = props.component ?? resolveStudioPreviewPart(props.partId)
+  const Comp = props.component
 
-  if (!Comp && props.previewUrl) {
+  if (Comp) {
+    const rawProps: Record<string, unknown> = { ...props.example }
+    if (props.isContainer && rawProps.children === undefined) {
+      rawProps.children = (
+        <div className="rounded border border-dashed border-border/80 px-3 py-2 text-xs text-muted-foreground">
+          {isZh ? '示例内容' : 'Sample content'}
+        </div>
+      )
+    }
+    return (
+      <div
+        data-testid="part-preview-frame"
+        data-preview-part={props.partId}
+        style={{ width, height }}
+        className="relative flex max-w-full items-center justify-center overflow-hidden rounded-md border border-border bg-background p-3 text-foreground"
+      >
+        <PartPreviewErrorBoundary resetKey={props.partId} isZh={isZh}>
+          <div className="pointer-events-none flex max-h-full w-full items-center justify-center overflow-hidden">
+            <Comp {...rawProps} />
+          </div>
+        </PartPreviewErrorBoundary>
+      </div>
+    )
+  }
+
+  if (props.previewUrl) {
     return (
       <div
         data-testid="part-preview-frame"
@@ -103,39 +130,13 @@ export function StudioPartPreview(props: IStudioPartPreviewProps) {
     )
   }
 
-  if (!Comp) {
-    return (
-      <div
-        data-testid="part-preview-empty"
-        style={{ width, height }}
-        className="flex max-w-full items-center justify-center overflow-hidden rounded-md border border-dashed border-border bg-muted/30 text-xs text-muted-foreground"
-      >
-        {isZh ? '暂无预览' : 'No preview'}
-      </div>
-    )
-  }
-
-  const rawProps: Record<string, unknown> = { ...props.example }
-  if (props.isContainer && rawProps.children === undefined) {
-    rawProps.children = (
-      <div className="rounded border border-dashed border-border/80 px-3 py-2 text-xs text-muted-foreground">
-        {isZh ? '示例内容' : 'Sample content'}
-      </div>
-    )
-  }
-
   return (
     <div
-      data-testid="part-preview-frame"
-      data-preview-part={props.partId}
+      data-testid="part-preview-empty"
       style={{ width, height }}
-      className="relative flex max-w-full items-center justify-center overflow-hidden rounded-md border border-border bg-background p-3 text-foreground"
+      className="flex max-w-full items-center justify-center overflow-hidden rounded-md border border-dashed border-border bg-muted/30 text-xs text-muted-foreground"
     >
-      <PartPreviewErrorBoundary resetKey={props.partId} isZh={isZh}>
-        <div className="pointer-events-none flex max-h-full w-full items-center justify-center overflow-hidden">
-          <Comp {...rawProps} />
-        </div>
-      </PartPreviewErrorBoundary>
+      {isZh ? '暂无预览' : 'No preview'}
     </div>
   )
 }

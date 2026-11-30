@@ -123,9 +123,17 @@ describe('EditorServer /__preview/part-preview XSS & allowlist hardening', () =>
     expect(launch.status).toBe(200)
     const cookie = (launch.headers.get('set-cookie') ?? '').split(';')[0] ?? ''
 
-    // 1. Crafted XSS payload rejected with 400 and no unescaped script in body.
+    // 1. Legacy `/__preview/part-preview?part=<xss>` and `/__preview/?part-preview=<xss>` rejected.
     const xssQuery = '%3C/title%3E%3Cscript%3Ealert(%22r26-xss%22)%3C/script%3E'
-    const xssRes = await fetch(`${origin}/__preview/part-preview?part=${xssQuery}`, {
+    const xssLegacy = await fetch(`${origin}/__preview/part-preview?part=${xssQuery}`, {
+      headers: { cookie }
+    })
+    expect([400, 404]).toContain(xssLegacy.status)
+    const xssLegacyBody = await xssLegacy.text()
+    expect(xssLegacyBody).not.toContain('<script>')
+    expect(xssLegacyBody).not.toContain('r26-xss')
+
+    const xssRes = await fetch(`${origin}/__preview/?part-preview=${xssQuery}`, {
       headers: { cookie }
     })
     expect([400, 404]).toContain(xssRes.status)
@@ -134,17 +142,17 @@ describe('EditorServer /__preview/part-preview XSS & allowlist hardening', () =>
     expect(xssBody).not.toContain('r26-xss')
 
     // 2. Unknown but syntactically valid part ID rejected with 404.
-    const unknownRes = await fetch(`${origin}/__preview/part-preview?part=nonexistent-part`, {
+    const unknownRes = await fetch(`${origin}/__preview/?part-preview=nonexistent-part`, {
       headers: { cookie }
     })
     expect(unknownRes.status).toBe(404)
 
-    // 3. Declared project part ID succeeds with HTTP 200.
-    const okRes = await fetch(`${origin}/__preview/part-preview?part=hero-btn`, {
+    // 3. Declared project part ID succeeds with HTTP 200 on the single preview runtime.
+    const okRes = await fetch(`${origin}/__preview/?part-preview=hero-btn`, {
       headers: { cookie }
     })
     expect(okRes.status).toBe(200)
-    expect(await okRes.text()).toContain('<title>hero-btn</title>')
+    expect(await okRes.text()).toContain('app.js')
 
     // 4. Chromium navigation to crafted XSS URL fires zero alert dialogs.
     if (!sharedBrowser) sharedBrowser = await chromium.launch({ headless: true })
@@ -163,7 +171,7 @@ describe('EditorServer /__preview/part-preview XSS & allowlist hardening', () =>
       dialogs.push(d.message())
       await d.dismiss()
     })
-    const navRes = await page.goto(`${origin}/__preview/part-preview?part=${xssQuery}`, {
+    const navRes = await page.goto(`${origin}/__preview/?part-preview=${xssQuery}`, {
       waitUntil: 'domcontentloaded'
     })
     expect([400, 404]).toContain(navRes?.status())

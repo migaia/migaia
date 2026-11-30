@@ -28,6 +28,7 @@ type IEditorBarProps = {
   readonly projectId?: string
   readonly projectTitle?: string
   readonly pageId?: string
+  readonly pageTitle?: string
   readonly pageOptions?: readonly ISelectOption[]
   readonly readOnly?: boolean
   readonly projectOptions?: readonly ISelectOption[]
@@ -68,6 +69,7 @@ export default definePart({
     projectId: 'string',
     projectTitle: 'string',
     pageId: 'string',
+    pageTitle: 'string',
     pageOptions: 'array',
     readOnly: 'boolean',
     projectOptions: 'array',
@@ -116,20 +118,45 @@ export default definePart({
   }
 })
 
+/** Parses raw multi-line diagnostic text into plain human-readable problem lines. */
+function parseProblemLines(raw: string | undefined, isZh: boolean): readonly string[] {
+  if (!raw || raw.trim() === '') return []
+  return raw
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line) => {
+      const cleaned = line.replace(/^[a-z0-9_./-]+\.(ts|tsx|json):\s*/i, '')
+      if (!isZh) return cleaned
+      return cleaned
+        .replace(/unknown store/i, '未找到引用的数据仓库')
+        .replace(/unknown derive/i, '未找到引用的派生计算')
+        .replace(/unknown part/i, '未找到引用的组件')
+    })
+}
+
 /** Reference-matched 48px 天枢 editor top bar with tooltips, device width, Publish, and avatar menu. */
 export function StudioEditorBar(props: IEditorBarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [problemsOpen, setProblemsOpen] = useState(false)
   const isZh = props.locale === 'zh'
   const catalog = studioMessages[props.locale ?? 'en'] ?? studioMessages.en
   const phase = props.statusPhase ?? 'idle'
+  const problems = parseProblemLines(props.errorText, isZh)
   const dotClass =
-    phase === 'error' ? 'bg-destructive' : phase === 'writing' ? 'bg-amber-400' : 'bg-emerald-500'
+    phase === 'error' || problems.length > 0
+      ? 'bg-destructive'
+      : phase === 'writing'
+        ? 'bg-amber-400'
+        : 'bg-emerald-500'
   const syncText =
     phase === 'error'
       ? catalog.statusError
       : phase === 'writing'
         ? catalog.statusSaving
-        : catalog.statusSaved
+        : isZh
+          ? '正常'
+          : catalog.statusSaved
   const activeWidth: IStudioDeviceWidth = props.deviceWidth ?? 'desktop'
 
   return (
@@ -143,6 +170,7 @@ export function StudioEditorBar(props: IEditorBarProps) {
         projectId={props.projectId}
         projectTitle={props.projectTitle}
         pageId={props.pageId}
+        pageTitle={props.pageTitle}
         pageOptions={props.pageOptions}
         addPageLabel={catalog.addPage}
         readOnly={props.readOnly}
@@ -278,14 +306,43 @@ export function StudioEditorBar(props: IEditorBarProps) {
           />
         </div>
       </StudioTip>
-      {props.errorText ? (
-        <span
-          role="alert"
-          className="max-w-[180px] truncate text-xs font-medium text-destructive"
-          title={props.errorText}
-        >
-          {props.errorText}
-        </span>
+      {problems.length > 0 ? (
+        <div className="relative ml-auto shrink-0">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            data-testid="editor-problems-btn"
+            aria-expanded={problemsOpen}
+            className="h-7 rounded-[6px] border-destructive/40 px-2 text-xs text-destructive"
+            onClick={() => setProblemsOpen((prev) => !prev)}
+          >
+            <span className="size-1.5 rounded-full bg-destructive" />
+            <span>
+              {isZh
+                ? `${problems.length} 个问题`
+                : `${problems.length} ${problems.length === 1 ? 'problem' : 'problems'}`}
+            </span>
+          </Button>
+          {problemsOpen ? (
+            <div
+              role="alert"
+              data-testid="editor-problems-popover"
+              className="absolute right-0 top-9 z-50 flex w-80 flex-col gap-1.5 rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg"
+            >
+              <div className="font-semibold text-foreground">
+                {isZh ? '项目问题' : 'Project Problems'}
+              </div>
+              <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto text-[11px] text-muted-foreground">
+                {problems.map((msg, idx) => (
+                  <li key={`${idx}-${msg}`} className="rounded bg-muted/50 px-2 py-1">
+                    {msg}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
       ) : null}
       <StudioTip
         name={syncText}
@@ -297,10 +354,10 @@ export function StudioEditorBar(props: IEditorBarProps) {
           data-write-phase={phase}
           data-write-ms={props.lastWriteMs ?? ''}
           data-paint-ms={props.paintMs ?? ''}
-          className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground"
+          className={`${problems.length > 0 ? '' : 'ml-auto'} inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground`}
         >
           <span className={`size-1.5 rounded-full ${dotClass}`} />
-          <span>{props.statusDetail ? `${syncText} · ${props.statusDetail}` : syncText}</span>
+          <span>{phase === 'error' && props.statusDetail ? props.statusDetail : syncText}</span>
         </span>
       </StudioTip>
       <StudioTip

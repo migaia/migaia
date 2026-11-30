@@ -817,6 +817,85 @@
                     },
                     "children": [
                       {
+                        "id": "copy-proj-org-label",
+                        "part": "shadcn:text",
+                        "className": "console-section-title",
+                        "props": {
+                          "text": {
+                            "$t": "console:project.copyTargetOrgLabel"
+                          }
+                        }
+                      },
+                      {
+                        "id": "copy-proj-org-picker",
+                        "part": "shadcn:tianshu-segmented-control",
+                        "data": {
+                          "testid": "copy-target-org-picker"
+                        },
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "console:project.copyTargetOrgLabel"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "copyTargetTenant"
+                          },
+                          "items": {
+                            "derive": "project-view",
+                            "select": "copyTenantOptions"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "copyTargetTenant"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "copy-proj-ws-field",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "copy-proj-ws",
+                          "label": {
+                            "$t": "console:project.copyTargetWsLabel"
+                          },
+                          "placeholder": "main"
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "copyTargetWorkspace"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "copyTargetWorkspace"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
                         "id": "copy-proj-title",
                         "part": "console-auth-field",
                         "props": {

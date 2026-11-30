@@ -10,7 +10,7 @@ import {
   type IMutableStore
 } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
-import { SLUG_PATTERN } from '../helpers/nav.ts'
+import { navigateTo, SLUG_PATTERN } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -59,23 +59,30 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
     return
   }
   const projectKind = String(f.newProjectKind || 'app')
+  const rawScope = String(f.newProjectScope ?? '').trim().replace(/^@+/, '')
   const repository = String(f.newProjectRepoUrl ?? '').trim()
   const customScripts = parseCustomScripts(String(f.newProjectCustomScript ?? ''))
   await ctx.resources.catalog.mutate({
     path: `${wBase}/p/${encodeURIComponent(pid)}/cmd/project.applyScaffold`,
     payload: {
-      presetId: preset || 'tianshu-web',
+      presetId: preset || 'nova-zinc',
       projectKind,
+      ...(rawScope !== '' ? { scope: rawScope } : {}),
       themeStrategy: String(f.newProjectThemeMode || 'hybrid'),
       entryCss: String(f.newProjectEntryCss || 'root.css'),
-      private: projectKind !== 'lib',
+      private: projectKind !== 'library' && projectKind !== 'lib',
       sideEffects: false,
       ...(repository !== '' ? { repository } : {}),
       ...(Object.keys(customScripts).length > 0 ? { customScripts } : {})
     }
   })
-  ctx.stores.session.setField( 'activeProject', pid)
+  ctx.stores.session.setField('activeProject', pid)
   succeedAction(ctx.stores.session, tConsole(locale, 'project.created'))
+  if (tenant !== '' && workspace !== '') {
+    navigateTo(
+      `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(pid)}`
+    )
+  }
 }
 
 export default defineEffect({

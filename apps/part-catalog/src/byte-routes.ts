@@ -410,8 +410,11 @@ export class ProjectBytes {
     this.#admitWrite(context)
     /** Source project reference. */
     const source = refOf(context)
-    /** Validated destination project descriptor. */
-    const target = parseCopyBody(await readJsonObject(context.request), source)
+    /** Validated destination project descriptor (accepts both flat and `{ input }` envelopes). */
+    const target = parseCopyBody(
+      unwrapCommandPayload(await readJsonObject(context.request)),
+      source
+    )
     /** Permission check on the destination workspace. */
     const targetAllowed = await this.#options.gate.check(
       this.#options.store.kv,
@@ -461,7 +464,16 @@ export class ProjectBytes {
       this.#delivery.listBuilds(ref),
       this.#delivery.getEnvState(ref)
     ])
-    return ok({ builds, envs: envState.pointers, publicRead: envState.publicRead })
+    const stagedUrl =
+      envState.pointers.staging !== undefined
+        ? `/t/${encodeURIComponent(ref.tenant)}/w/${encodeURIComponent(ref.workspace)}/p/${encodeURIComponent(ref.project)}/envs/staging`
+        : undefined
+    return ok({
+      builds,
+      envs: envState.pointers,
+      publicRead: envState.publicRead,
+      ...(stagedUrl !== undefined ? { stagedUrl } : {})
+    })
   }
 
   /** `POST /t/:t/w/:w/cmd/delivery.listBuilds`: console command alias listing project builds. */
@@ -498,8 +510,17 @@ export class ProjectBytes {
       this.#delivery.listBuilds(ref),
       this.#delivery.getEnvState(ref)
     ])
+    const stagedUrl =
+      envState.pointers.staging !== undefined
+        ? `/t/${encodeURIComponent(ref.tenant)}/w/${encodeURIComponent(ref.workspace)}/p/${encodeURIComponent(ref.project)}/envs/staging`
+        : undefined
     /** Shared response payload returned both at top level and under `output`. */
-    const data = { builds, envs: envState.pointers, publicRead: envState.publicRead }
+    const data = {
+      builds,
+      envs: envState.pointers,
+      publicRead: envState.publicRead,
+      ...(stagedUrl !== undefined ? { stagedUrl } : {})
+    }
     return ok({ output: data, ...data })
   }
 
@@ -568,25 +589,22 @@ export class ProjectBytes {
     /** Optional pagination cursor. */
     const cursor =
       typeof payload.cursor === 'string' && payload.cursor.length > 0 ? payload.cursor : undefined
-    /** Paginated audit trail response. */
-    const rawPage = await this.#options.audit.list(this.#options.store.kv, tenant, filter, {
-      limit,
-      ...(cursor === undefined ? {} : { cursor })
-    })
     const demoPrivacy = await checkDemoPrivacyScope(
       this.#options.store.kv,
       tenant,
       context.principal.id
     )
-    const page = demoPrivacy.isDemoRestricted
+    const effectiveFilter: IAuditFilter = demoPrivacy.isDemoRestricted
       ? {
-          ...rawPage,
-          items: rawPage.items.filter(
-            (rec) =>
-              demoPrivacy.ownerIds.has(rec.principal) || rec.principal === context.principal.id
-          )
+          ...filter,
+          allowedPrincipals: new Set([...demoPrivacy.ownerIds, context.principal.id])
         }
-      : rawPage
+      : filter
+    /** Paginated audit trail response filtered inside the query before LIMIT/cursor. */
+    const page = await this.#options.audit.list(this.#options.store.kv, tenant, effectiveFilter, {
+      limit,
+      ...(cursor === undefined ? {} : { cursor })
+    })
     return ok({ output: page, ...page })
   }
 

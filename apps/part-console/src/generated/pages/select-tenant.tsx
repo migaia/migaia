@@ -7,8 +7,8 @@ import {
   run_select_tenant,
   useDerive_shell_view,
   run_open_dialog,
-  run_auth_logout,
   useStore_forms,
+  run_auth_logout,
   type IState_forms,
   run_create_tenant,
   run_close_dialog_if_ok,
@@ -251,16 +251,20 @@ const Node_select_tenant_create_btn = memo(function Node_select_tenant_create_bt
     }
   }, [])
   const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_open_dialog({ dialog: 'createTenantOpen' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+  const store_forms = useStore_forms()
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_dialog({ dialog: 'createTenantOpen' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
   return (
     <Part_console_action_btn
       label={t('console:tenant.createAction')}

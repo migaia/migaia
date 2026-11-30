@@ -1,0 +1,384 @@
+/**
+ * Regression suite for catalog Step 2 features:
+ *
+ * 1. Copying a project from read-only Demo into a user's writable workspace succeeds (HTTP 200).
+ * 2. Every starter preset (`admin`, `landing`, `blank`) passes `checkProject(..., { strict: true })`
+ *    with 0 errors, uses published semver versions (no `workspace:*`), clean scope (no raw org id),
+ *    no `three` in `admin`, and no `esbuild` override.
+ * 3. Builds run `checkProject(..., { strict: true })` and fail with findings in `build.logs` on broken
+ *    projects.
+ * 4. `governance.upsert` persists a new `defineTheme(...)` payload with HTTP 200.
+ * 5. Demo audit privacy filters inside the query before `LIMIT`/cursor paging so pages are never short
+ *    or empty while `next` claims more.
+ */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
+import { afterEach, describe, expect, test } from 'bun:test'
+import { prefixOf } from '../src/project-core.ts'
+import { ProjectTreeStore } from '../src/project-tree/index.ts'
+import { CatalogService } from '../src/service.ts'
+import { CatalogStore } from '../src/store.ts'
+import { IdentityHeader } from '../src/text.ts'
+
+/** Cleanups executed after each test. */
+const cleanups: (() => Promise<void> | void)[] = []
+
+afterEach(async () => {
+  for (const fn of cleanups.splice(0).reverse()) {
+    await fn()
+  }
+})
+
+/** Signs up a user and returns `{ session, userId, homeTenant }`. */
+async function signupUser(
+  catalogUrl: string,
+  consoleOrigin: string,
+  email: string,
+  displayName: string
+): Promise<{ readonly session: string; readonly userId: string; readonly homeTenant: string }> {
+  const res = await fetch(`${catalogUrl}/cmd/auth.signup`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: consoleOrigin },
+    body: JSON.stringify({ input: { email, displayName, password: 'StrongPassword123!' } })
+  })
+  expect(res.status).toBe(200)
+  const session = res.headers.get(IdentityHeader.sessionSet) ?? ''
+  expect(session.length).toBeGreaterThan(0)
+  const body = (await res.json()) as { output: { user: { id: string } } }
+  const meRes = await fetch(`${catalogUrl}/cmd/auth.me`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin: consoleOrigin,
+      authorization: `Session ${session}`
+    },
+    body: JSON.stringify({ input: {} })
+  })
+  const me = (await meRes.json()) as { output: { tenants: { id: string }[] } }
+  return { session, userId: body.output.user.id, homeTenant: me.output.tenants[0]!.id }
+}
+
+describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, and Demo audit paging', () => {
+  test('verifies Demo copy, 0-error presets, published package.json, strict build failure, theme upsert, and query-level Demo audit paging', async () => {
+    const consoleOrigin = 'http://127.0.0.1:5926'
+    const store = await CatalogStore.open(':memory:')
+    const catalog = new CatalogService({
+      store,
+      identity: {
+        origins: { console: consoleOrigin },
+        inviteTtlMs: 3_600_000,
+        resetTtlMs: 3_600_000,
+        dev: true,
+        clock: () => Date.now()
+      },
+      projectDir: undefined,
+      allowOrigins: [consoleOrigin],
+      log: () => {}
+    })
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      idleTimeout: 60,
+      fetch: (req) => catalog.server.handle(req, '127.0.0.1')
+    })
+    cleanups.push(async () => {
+      server.stop(true)
+      await store.close()
+    })
+    const catalogUrl = `http://127.0.0.1:${server.port}`
+
+    // 1. Seed Demo org + workspace + starter project
+    const owner = await signupUser(catalogUrl, consoleOrigin, 'seed@example.com', 'Seed Owner')
+    const demoOrgRes = await fetch(`${catalogUrl}/cmd/org.createTenant`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: consoleOrigin,
+        authorization: `Session ${owner.session}`
+      },
+      body: JSON.stringify({ input: { idempotencyKey: 'a25-demo-org', name: 'Demo' } })
+    })
+    expect(demoOrgRes.status).toBe(200)
+    const demoTenant = ((await demoOrgRes.json()) as { output: { tenant: { id: string } } }).output
+      .tenant.id
+
+    const demoWsRes = await fetch(`${catalogUrl}/t/${demoTenant}/cmd/org.createWorkspace`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: consoleOrigin,
+        authorization: `Session ${owner.session}`
+      },
+      body: JSON.stringify({ input: { idempotencyKey: 'a25-demo-ws', id: 'acme', title: 'Acme' } })
+    })
+    expect(demoWsRes.status).toBe(200)
+
+    const demoProjRes = await fetch(`${catalogUrl}/t/${demoTenant}/w/acme/cmd/org.createProject`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: consoleOrigin,
+        authorization: `Session ${owner.session}`
+      },
+      body: JSON.stringify({
+        input: { idempotencyKey: 'a25-demo-p', id: 'orders-app', title: 'Orders', preset: 'admin' }
+      })
+    })
+    expect(demoProjRes.status).toBe(200)
+
+    // 2. User B signs up, creates own workspace, and copies from read-only Demo -> HTTP 200
+    const userA = await signupUser(catalogUrl, consoleOrigin, 'usera@example.com', 'User A')
+    const userB = await signupUser(catalogUrl, consoleOrigin, 'userb@example.com', 'User B')
+
+    const userBWsRes = await fetch(`${catalogUrl}/t/${userB.homeTenant}/cmd/org.createWorkspace`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: consoleOrigin,
+        authorization: `Session ${userB.session}`
+      },
+      body: JSON.stringify({
+        input: { idempotencyKey: 'a25-ub-ws', id: 'my-space', title: 'My Space' }
+      })
+    })
+    expect(userBWsRes.status).toBe(200)
+
+    const copyRes = await fetch(`${catalogUrl}/t/${demoTenant}/w/acme/p/orders-app/copy`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: consoleOrigin,
+        authorization: `Session ${userB.session}`
+      },
+      body: JSON.stringify({
+        targetTenantId: userB.homeTenant,
+        targetWorkspaceId: 'my-space',
+        project: 'orders-copy',
+        title: 'Orders Copy'
+      })
+    })
+    expect(copyRes.status).toBe(200)
+
+    // 3. Create one project per preset (`admin`, `landing`, `blank`) and verify 0 strict errors + clean package.json
+    for (const preset of ['admin', 'landing', 'blank'] as const) {
+      const projId = `preset-${preset}`
+      const createRes = await fetch(
+        `${catalogUrl}/t/${userB.homeTenant}/w/my-space/cmd/org.createProject`,
+        {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            origin: consoleOrigin,
+            authorization: `Session ${userB.session}`
+          },
+          body: JSON.stringify({
+            input: {
+              idempotencyKey: `a25-preset-${preset}`,
+              id: projId,
+              title: `My ${preset}`,
+              preset
+            }
+          })
+        }
+      )
+      expect(createRes.status).toBe(200)
+
+      const treeRes = await fetch(
+        `${catalogUrl}/t/${userB.homeTenant}/w/my-space/p/${projId}/tree`,
+        {
+          headers: { origin: consoleOrigin, authorization: `Session ${userB.session}` }
+        }
+      )
+      expect(treeRes.status).toBe(200)
+      const tree = (await treeRes.json()) as {
+        files: readonly { path: string; hash: string }[]
+      }
+      const treeStore = new ProjectTreeStore()
+      const prefix = prefixOf({ tenant: userB.homeTenant, workspace: 'my-space', project: projId })
+      const workDir = mkdtempSync(join(tmpdir(), `a25-${preset}-`))
+      cleanups.push(() => rmSync(workDir, { recursive: true, force: true }))
+      let pkgText = ''
+      for (const f of tree.files) {
+        const dest = join(workDir, f.path)
+        mkdirSync(dirname(dest), { recursive: true })
+        const bytes = await treeStore.readBlob(store.kv, prefix, f.hash)
+        expect(bytes).not.toBeNull()
+        writeFileSync(dest, bytes!)
+        if (f.path === 'package.json') pkgText = Buffer.from(bytes!).toString('utf8')
+      }
+      const scanned = await scanProject(workDir)
+      const graph = buildGraph(scanned)
+      const strictFindings = checkProject(scanned, { strict: true })
+      const errors = strictFindings.filter((item) => item.level === 'error')
+      expect(graph.problems, `preset ${preset} graph problems`).toEqual([])
+      expect(errors, `preset ${preset} strict errors`).toEqual([])
+
+      expect(pkgText.length).toBeGreaterThan(0)
+      expect(pkgText).not.toContain('workspace:*')
+      expect(pkgText).not.toContain(userB.homeTenant)
+      const pkg = JSON.parse(pkgText) as {
+        name: string
+        dependencies: Record<string, string>
+        overrides?: Record<string, string>
+      }
+      expect(pkg.name).toBe(`@my-space/${projId}`)
+      expect(pkg.overrides?.esbuild).toBeUndefined()
+      if (preset === 'admin') {
+        expect(pkg.dependencies.three).toBeUndefined()
+        expect(scanned.pages.length).toBeGreaterThanOrEqual(2)
+      }
+    }
+
+    // 4. Strict build check: broken project MUST fail build with findings in `build.logs`
+    const brokenPush = await fetch(
+      `${catalogUrl}/t/${userB.homeTenant}/w/my-space/p/preset-blank/tree`,
+      {
+        method: 'PUT',
+        headers: {
+          'content-type': 'application/json',
+          origin: consoleOrigin,
+          authorization: `Session ${userB.session}`
+        },
+        body: JSON.stringify({
+          base: 1,
+          changes: [
+            {
+              path: 'effects/broken-effect.ts',
+              content: [
+                "import { defineEffect } from '@migaia/part-host'",
+                'export async function runBroken() { return null }',
+                "export default defineEffect({ run: 'runBroken', reads: ['nonexistent-store'], writes: [], resources: [] })",
+                ''
+              ].join('\n')
+            }
+          ],
+          deletes: []
+        })
+      }
+    )
+    expect(brokenPush.status).toBe(200)
+
+    const buildRes = await fetch(
+      `${catalogUrl}/t/${userB.homeTenant}/w/my-space/p/preset-blank/builds`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          origin: consoleOrigin,
+          authorization: `Session ${userB.session}`
+        },
+        body: JSON.stringify({})
+      }
+    )
+    const buildBody = (await buildRes.json()) as {
+      ok?: boolean
+      build?: { status: string; logs: readonly string[] }
+    }
+    if (buildRes.status === 200) {
+      expect(buildBody.build?.status).toBe('failed')
+    }
+    const buildsListRes = await fetch(
+      `${catalogUrl}/t/${userB.homeTenant}/w/my-space/p/preset-blank/builds`,
+      {
+        headers: { origin: consoleOrigin, authorization: `Session ${userB.session}` }
+      }
+    )
+    expect(buildsListRes.status).toBe(200)
+    const buildsList = (await buildsListRes.json()) as {
+      builds: readonly { status: string; logs: readonly string[] }[]
+    }
+    expect(buildsList.builds.length).toBeGreaterThan(0)
+    const latestBuild = buildsList.builds.at(-1)!
+    expect(latestBuild.status).toBe('failed')
+    expect(latestBuild.logs.join('\n')).toContain('nonexistent-store')
+
+    // 5. Governance theme upsert succeeds with HTTP 200
+    const themeUpsertRes = await fetch(
+      `${catalogUrl}/t/${userB.homeTenant}/cmd/governance.upsert`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          origin: consoleOrigin,
+          authorization: `Session ${userB.session}`
+        },
+        body: JSON.stringify({
+          input: {
+            id: 'brand-theme',
+            kind: 'theme',
+            scope: 'org',
+            name: 'Brand Theme',
+            version: '0.1.0',
+            source: [
+              "import { defineTheme } from '@migaia/part-host'",
+              'export default defineTheme({',
+              "  default: 'dark',",
+              '  system: true,',
+              '  tokens: {',
+              "    dark: { '--bg': '#0b0e14', '--text': '#f4f6fb' },",
+              "    light: { '--bg': '#ffffff', '--text': '#111827' }",
+              '  }',
+              '})',
+              ''
+            ].join('\n')
+          }
+        })
+      }
+    )
+    expect(themeUpsertRes.status).toBe(200)
+
+    // 6. Demo audit privacy filters inside query BEFORE LIMIT/cursor paging
+    await store.transaction(async (tx) => {
+      for (let i = 0; i < 15; i += 1) {
+        await catalog.audit.append(
+          tx,
+          { tenant: demoTenant, workspace: 'acme', project: 'orders-app' },
+          {
+            at: `2026-11-30T00:00:${String(i).padStart(2, '0')}.000Z`,
+            principal: userA.userId,
+            actor: 'User A',
+            authorKind: 'human',
+            credential: 'session',
+            command: 'demo.noise',
+            action: 'command',
+            outcome: 'ok',
+            targets: []
+          }
+        )
+      }
+      await catalog.audit.append(
+        tx,
+        { tenant: demoTenant, workspace: 'acme', project: 'orders-app' },
+        {
+          at: '2026-11-30T00:01:00.000Z',
+          principal: userB.userId,
+          actor: 'User B',
+          authorKind: 'human',
+          credential: 'session',
+          command: 'demo.self',
+          action: 'command',
+          outcome: 'ok',
+          targets: []
+        }
+      )
+    })
+
+    const auditPageRes = await fetch(`${catalogUrl}/t/${demoTenant}/cmd/audit.list`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: consoleOrigin,
+        authorization: `Session ${userB.session}`
+      },
+      body: JSON.stringify({ input: { limit: 2 } })
+    })
+    expect(auditPageRes.status).toBe(200)
+    const auditPage = (await auditPageRes.json()) as {
+      items: readonly { principal: string; command: string }[]
+    }
+    expect(auditPage.items.length).toBe(2)
+    expect(auditPage.items.every((r) => r.principal !== userA.userId)).toBe(true)
+  }, 30_000)
+})

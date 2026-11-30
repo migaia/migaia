@@ -41,20 +41,13 @@ const DEFAULT_DARK_TOKENS: Readonly<Record<string, string>> = {
   '--accent-ink': 'oklch(0.22 0.03 85)'
 }
 
-/** Default Org security dependency overrides applied to all derived project manifests. */
-const DEFAULT_ORG_OVERRIDES = [
-  {
-    pkg: 'esbuild',
-    range: '^0.25.0',
-    reason: 'org-security-baseline',
-    source: 'org' as const,
-    locked: true
-  }
-] as const
+/** Default Org overrides (empty; no hardcoded `esbuild` override). */
+const DEFAULT_ORG_OVERRIDES = [] as const
 
 /** Optional scaffold customization accepted by `project.applyScaffold`. */
 export type IProjectScaffoldInput = {
   readonly presetId?: string
+  readonly packageScope?: string
   readonly projectKind?: 'app' | 'library'
   readonly themeStrategy?: {
     readonly mode?: 'global-style' | 'hybrid' | 'style-hooks'
@@ -95,12 +88,14 @@ export function buildScaffoldTreeChanges(
           locked: false
         }))
       : undefined
-  /** Derived `package.json` manifest preserving locked Org overrides. */
+  /** Clean npm scope (user-chosen scope or workspace slug, never raw random org id). */
+  const pkgScope = input.packageScope?.trim().replace(/^@+/, '') || ref.workspace.trim() || 'app'
+  /** Derived `package.json` manifest using published semver versions and user-chosen scope. */
   const pkgResult = deriveProjectPackageManifest({
-    packageName: `@${ref.tenant}/${ref.project}`,
+    packageName: `@${pkgScope}/${ref.project}`,
     version: '0.1.0',
     projectKind: input.projectKind === 'library' ? 'library' : 'app',
-    presetId: input.presetId ?? 'tianshu-web',
+    presetId: input.presetId ?? 'admin',
     themeStrategy,
     private: input.private ?? input.projectKind !== 'library',
     sideEffects: input.sideEffects ?? ['*.css'],
@@ -154,8 +149,8 @@ export function buildScaffoldTreeChanges(
 }
 
 /**
- * Builds a valid starter Tianshu project tree for `ref` using `title`, `preset`, and inherited
- * governance assets.
+ * Builds a valid, zero-strict-diagnostic starter Tianshu project tree for `ref` using `title`,
+ * `preset` (`admin`, `landing`, `blank`, or `tianshu-web`), and inherited governance assets.
  */
 export function buildStarterTreeChanges(
   ref: IProjectRef,
@@ -163,6 +158,13 @@ export function buildStarterTreeChanges(
   preset: string,
   inheritedAssets: readonly IResolvedProjectAssetFile[] = []
 ): readonly ITreeChangeInput[] {
+  /** Normalized preset kind (`admin` | `landing` | `blank`). */
+  const normalizedPreset = preset === 'blank' ? 'blank' : preset === 'landing' ? 'landing' : 'admin'
+  /** Enabled plugins for this preset (no `graphics`/`three` in `admin`, `landing`, or `blank`). */
+  const presetPlugins =
+    normalizedPreset === 'admin'
+      ? (['shadcn', 'layout', 'router', 'shell', 'devtools', 'context-react'] as const)
+      : (['shadcn', 'layout', 'router', 'shell', 'context-react'] as const)
   /** Theme styling strategy governed by the preset (`token.css` imported by `root.css`). */
   const themeStrategy = {
     mode: 'global-style' as const,
@@ -170,27 +172,24 @@ export function buildStarterTreeChanges(
     tokenCss: 'token.css' as const,
     importTokensInEntry: true
   }
-  /** Derived `package.json` manifest from the chosen preset and org security overrides. */
+  /** Clean npm scope derived from the workspace slug (never a raw random org id). */
+  const pkgScope = ref.workspace.trim() || 'app'
+  /**
+   * Derived `package.json` manifest from the chosen preset (no `workspace:*`, no `esbuild`
+   * override).
+   */
   const pkgResult = deriveProjectPackageManifest({
-    packageName: `@${ref.tenant}/${ref.project}`,
+    packageName: `@${pkgScope}/${ref.project}`,
     version: '0.1.0',
     projectKind: 'app',
-    presetId: preset,
+    presetId: normalizedPreset,
+    plugins: presetPlugins,
     themeStrategy,
     private: true,
     sideEffects: ['*.css'],
     customScripts: {
       sync: 'partom pull'
-    },
-    orgOverrides: [
-      {
-        pkg: 'esbuild',
-        range: '^0.25.0',
-        reason: 'org-security-baseline',
-        source: 'org',
-        locked: true
-      }
-    ]
+    }
   })
   /** Derived `token.css` and `root.css` theme stylesheets. */
   const themeCssEntries = deriveThemeCssEntries({
@@ -218,14 +217,7 @@ export function buildStarterTreeChanges(
       '',
       'export default defineProjectConfig({',
       '  plugins: [',
-      "    'shadcn',",
-      "    'layout',",
-      "    'motion',",
-      "    'graphics',",
-      "    'router',",
-      "    'shell',",
-      "    'devtools',",
-      "    'context-react'",
+      ...presetPlugins.map((p, idx) => `    '${p}'${idx < presetPlugins.length - 1 ? ',' : ''}`),
       '  ],',
       "  router: 'react-router',",
       "  http: 'xhr'",
@@ -248,7 +240,7 @@ export function buildStarterTreeChanges(
         dependencies: pkgResult.dependencies,
         devDependencies: pkgResult.devDependencies,
         ...(pkgResult.peerDependencies ? { peerDependencies: pkgResult.peerDependencies } : {}),
-        overrides: pkgResult.overrides
+        ...(Object.keys(pkgResult.overrides).length > 0 ? { overrides: pkgResult.overrides } : {})
       },
       null,
       2
@@ -257,48 +249,6 @@ export function buildStarterTreeChanges(
   for (const [cssFile, cssContent] of Object.entries(themeCssEntries)) {
     files.set(`themes/${cssFile}`, `${cssContent}\n`)
   }
-  files.set(
-    'models/item-query.ts',
-    `import { defineModel } from '@migaia/part-host'\nexport default defineModel({ fields: { search: { type: 'string' }, limit: { type: 'number' } } })\n`
-  )
-  files.set(
-    'models/item-list.ts',
-    `import { defineModel } from '@migaia/part-host'\nexport default defineModel({ fields: { items: { type: 'array' }, total: { type: 'number' } } })\n`
-  )
-  files.set(
-    'stores/workspace-items.ts',
-    `import { defineStore } from '@migaia/part-host'\nexport default defineStore({ initial: 'initialWorkspaceItems', fields: { search: 'string', count: 'number' } })\nexport const initialWorkspaceItems = { search: '', count: 0 }\n`
-  )
-  files.set(
-    'resources/items-api.ts',
-    `import { defineResource } from '@migaia/part-host'\nexport async function listItems() { return { items: [], total: 0 } }\nexport default defineResource({\n  operations: { list: 'listItems' },\n  reads: ['list'],\n  io: { list: { input: 'item-query', output: 'item-list' } }\n})\n`
-  )
-  files.set(
-    'effects/refresh-items.ts',
-    `import { defineEffect } from '@migaia/part-host'\nexport async function runRefresh(ctx: any) {\n  const res = await ctx.resources['items-api'].list({ search: ctx.stores['workspace-items'].get().search })\n  ctx.stores['workspace-items'].set({ ...ctx.stores['workspace-items'].get(), count: res.total })\n  return res\n}\nexport default defineEffect({\n  run: 'runRefresh',\n  input: 'item-query',\n  result: 'item-list',\n  reads: ['workspace-items'],\n  writes: ['workspace-items'],\n  resources: ['items-api']\n})\n`
-  )
-  files.set(
-    'parts/hero-card/index.tsx',
-    [
-      "import { definePart } from '@migaia/part-host'",
-      'export default definePart({',
-      "  component: 'HeroCard',",
-      "  props: { title: 'string', count: 'number' },",
-      "  events: ['refresh'],",
-      "  eventPayloads: { refresh: 'item-query' }",
-      '})',
-      'export function HeroCard(props: { title?: string; count?: number; onRefresh?: (detail: { search: string; limit: number }) => void }) {',
-      '  return (',
-      '    <section style={{ padding: 24, borderRadius: 10, background: "var(--surface)", border: "1px solid var(--line-soft)", color: "var(--text)" }}>',
-      '      <h1 style={{ margin: "0 0 8px", fontSize: 22, fontWeight: 600 }}>{props.title}</h1>',
-      '      <p style={{ margin: "0 0 16px", fontSize: 14, color: "var(--text-2)" }}>{String(props.count ?? 0)}</p>',
-      '      <button type="button" onClick={() => props.onRefresh?.({ search: "", limit: 20 })} style={{ height: 36, padding: "0 14px", borderRadius: 6, background: "var(--accent)", color: "var(--accent-ink)", border: "none", fontWeight: 500, cursor: "pointer" }}>Refresh</button>',
-      '    </section>',
-      '  )',
-      '}',
-      ''
-    ].join('\n')
-  )
   files.set(
     'themes/tianshu.ts',
     [
@@ -314,31 +264,284 @@ export function buildStarterTreeChanges(
       ''
     ].join('\n')
   )
-  files.set(
-    'pages/home.json',
-    `${JSON.stringify(
-      {
-        id: 'home',
-        route: '/',
-        root: {
-          id: 'home-root',
-          part: 'shadcn:stack',
-          props: { direction: 'column', gap: '4' },
-          children: [
-            {
-              id: 'hero-1',
-              part: 'hero-card',
-              props: { title },
-              bind: { count: { store: 'workspace-items', select: 'count' } },
-              on: { refresh: { steps: [{ effect: 'refresh-items' }] } }
-            }
-          ]
+
+  /** Plain Chinese title safe for strict `zh` UI-jargon checks when user passed an English title. */
+  const zhTitle = /[A-Za-z]{3,}/.test(title)
+    ? normalizedPreset === 'admin'
+      ? '后台管理'
+      : normalizedPreset === 'landing'
+        ? '产品落地页'
+        : '新建应用'
+    : title
+  const enMessages: Record<string, string> =
+    normalizedPreset === 'admin'
+      ? {
+          'app.title': title,
+          'app.settingsTitle': `${title} — Settings`,
+          'app.filterPlaceholder': 'Filter records…',
+          'app.refresh': 'Refresh'
         }
-      },
-      null,
-      2
-    )}\n`
+      : normalizedPreset === 'landing'
+        ? {
+            'app.title': title,
+            'app.getStarted': 'Get Started',
+            'app.featureFast': 'Fast Setup',
+            'app.featureTheme': 'Consistent Theme'
+          }
+        : {
+            'app.title': title
+          }
+  const zhMessages: Record<string, string> =
+    normalizedPreset === 'admin'
+      ? {
+          'app.title': zhTitle,
+          'app.settingsTitle': `${zhTitle} — 设置`,
+          'app.filterPlaceholder': '筛选记录…',
+          'app.refresh': '刷新'
+        }
+      : normalizedPreset === 'landing'
+        ? {
+            'app.title': zhTitle,
+            'app.getStarted': '立即开始',
+            'app.featureFast': '快速搭建',
+            'app.featureTheme': '统一主题'
+          }
+        : {
+            'app.title': zhTitle
+          }
+  files.set(
+    'messages/common.ts',
+    [
+      "import { defineMessages } from '@migaia/part-host'",
+      `export const commonMessages = ${JSON.stringify({ en: enMessages, zh: zhMessages }, null, 2)} as const`,
+      "export default defineMessages({ defaultLocale: 'en', catalogs: 'commonMessages' })",
+      ''
+    ].join('\n')
   )
+
+  if (normalizedPreset === 'admin') {
+    files.set(
+      'models/item-query.ts',
+      `import { defineModel } from '@migaia/part-host'\nexport default defineModel({ fields: { search: { type: 'string' }, limit: { type: 'number' } } })\n`
+    )
+    files.set(
+      'models/item-list.ts',
+      `import { defineModel } from '@migaia/part-host'\nexport default defineModel({ fields: { items: { type: 'array' }, total: { type: 'number' } } })\n`
+    )
+    files.set(
+      'stores/orders-state.ts',
+      [
+        "import { defineStore } from '@migaia/part-host'",
+        "export default defineStore({ initial: 'initialOrdersState', fields: { search: 'string', total: 'number', rows: 'array' } })",
+        'export const initialOrdersState = {',
+        "  search: '',",
+        '  total: 2,',
+        '  rows: [',
+        "    { id: 'ORD-1001', customer: 'Acme Corp', status: 'paid' },",
+        "    { id: 'ORD-1002', customer: 'Northwind', status: 'pending' }",
+        '  ]',
+        '}',
+        ''
+      ].join('\n')
+    )
+    files.set(
+      'resources/orders-api.ts',
+      [
+        "import { defineResource } from '@migaia/part-host'",
+        'export async function listOrders() {',
+        '  return {',
+        '    items: [',
+        "      { id: 'ORD-1001', customer: 'Acme Corp', status: 'paid' },",
+        "      { id: 'ORD-1002', customer: 'Northwind', status: 'pending' }",
+        '    ],',
+        '    total: 2',
+        '  }',
+        '}',
+        'export default defineResource({',
+        "  operations: { list: 'listOrders' },",
+        "  reads: ['list'],",
+        "  io: { list: { input: 'item-query', output: 'item-list' } }",
+        '})',
+        ''
+      ].join('\n')
+    )
+    files.set(
+      'effects/refresh-orders.ts',
+      [
+        "import { defineEffect } from '@migaia/part-host'",
+        'type IOrdersCtx = {',
+        "  readonly stores: { readonly 'orders-state': { get(): { search: string; total: number; rows: unknown[] }; set(next: { search: string; total: number; rows: unknown[] }): void } }",
+        "  readonly resources: { readonly 'orders-api': { list(input: { search: string; limit: number }): Promise<{ items: unknown[]; total: number }> } }",
+        '}',
+        'export async function runRefreshOrders(ctx: IOrdersCtx) {',
+        "  const cur = ctx.stores['orders-state'].get()",
+        "  const res = await ctx.resources['orders-api'].list({ search: cur.search, limit: 20 })",
+        "  ctx.stores['orders-state'].set({ ...cur, rows: res.items, total: res.total })",
+        '  return res',
+        '}',
+        'export default defineEffect({',
+        "  run: 'runRefreshOrders',",
+        "  input: 'item-query',",
+        "  result: 'item-list',",
+        "  reads: ['orders-state'],",
+        "  writes: ['orders-state'],",
+        "  resources: ['orders-api']",
+        '})',
+        ''
+      ].join('\n')
+    )
+    files.set(
+      'pages/home.json',
+      `${JSON.stringify(
+        {
+          id: 'home',
+          route: '/',
+          root: {
+            id: 'admin-root',
+            part: 'shadcn:stack',
+            props: { direction: 'column', gap: '4' },
+            children: [
+              {
+                id: 'hero-1',
+                part: 'shadcn:card',
+                props: { title: { $t: 'app.title' } },
+                children: [
+                  {
+                    id: 'filter-row',
+                    part: 'shadcn:stack',
+                    props: { direction: 'row', gap: '3', align: 'center' },
+                    children: [
+                      {
+                        id: 'search-input',
+                        part: 'shadcn:input',
+                        props: { placeholder: { $t: 'app.filterPlaceholder' } },
+                        bind: { value: { store: 'orders-state', select: 'search' } }
+                      },
+                      {
+                        id: 'refresh-btn',
+                        part: 'shadcn:button',
+                        props: { label: { $t: 'app.refresh' } },
+                        on: { click: { steps: [{ effect: 'refresh-orders' }] } }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                id: 'orders-table',
+                part: 'shadcn:table',
+                props: {
+                  columns: [
+                    { key: 'id', label: 'ID' },
+                    { key: 'customer', label: 'Customer' },
+                    { key: 'status', label: 'Status' }
+                  ]
+                },
+                bind: { rows: { store: 'orders-state', select: 'rows' } }
+              }
+            ]
+          }
+        },
+        null,
+        2
+      )}\n`
+    )
+    files.set(
+      'pages/settings.json',
+      `${JSON.stringify(
+        {
+          id: 'settings',
+          route: '/settings',
+          root: {
+            id: 'settings-root',
+            part: 'shadcn:stack',
+            props: { direction: 'column', gap: '4' },
+            children: [
+              {
+                id: 'settings-card',
+                part: 'shadcn:card',
+                props: { title: { $t: 'app.settingsTitle' } }
+              }
+            ]
+          }
+        },
+        null,
+        2
+      )}\n`
+    )
+  } else if (normalizedPreset === 'landing') {
+    files.set(
+      'pages/home.json',
+      `${JSON.stringify(
+        {
+          id: 'home',
+          route: '/',
+          root: {
+            id: 'landing-root',
+            part: 'shadcn:stack',
+            props: { direction: 'column', gap: '6' },
+            children: [
+              {
+                id: 'hero-1',
+                part: 'shadcn:card',
+                props: { title: { $t: 'app.title' } },
+                children: [
+                  {
+                    id: 'hero-cta',
+                    part: 'shadcn:button',
+                    props: { label: { $t: 'app.getStarted' } }
+                  }
+                ]
+              },
+              {
+                id: 'features-row',
+                part: 'shadcn:stack',
+                props: { direction: 'row', gap: '4' },
+                children: [
+                  {
+                    id: 'feat-1',
+                    part: 'shadcn:card',
+                    props: { title: { $t: 'app.featureFast' } }
+                  },
+                  {
+                    id: 'feat-2',
+                    part: 'shadcn:card',
+                    props: { title: { $t: 'app.featureTheme' } }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        null,
+        2
+      )}\n`
+    )
+  } else {
+    files.set(
+      'pages/home.json',
+      `${JSON.stringify(
+        {
+          id: 'home',
+          route: '/',
+          root: {
+            id: 'blank-root',
+            part: 'shadcn:stack',
+            props: { direction: 'column', gap: '4' },
+            children: [
+              {
+                id: 'hero-1',
+                part: 'shadcn:card',
+                props: { title: { $t: 'app.title' } }
+              }
+            ]
+          }
+        },
+        null,
+        2
+      )}\n`
+    )
+  }
 
   for (const inherited of inheritedAssets) {
     files.set(inherited.path, `${inherited.asset.source.trimEnd()}\n`)

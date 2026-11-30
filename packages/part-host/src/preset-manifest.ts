@@ -63,6 +63,7 @@ export type IPackageRepositorySpec = {
 /** Input payload for `deriveProjectPackageManifest`. */
 export type IDeriveProjectPackageInput = {
   readonly packageName: string
+  readonly packageScope?: string
   readonly version?: string
   readonly projectKind: ProjectPackageKind
   readonly presetId: string
@@ -188,11 +189,19 @@ export function deriveProjectPackageManifest(
     const trimmed = rawPlugin.trim()
     if (trimmed.length === 0) continue
     const prefix = '@migaia/part-plugin-'
-    normalizedPlugins.push(trimmed.startsWith(prefix) ? trimmed.slice(prefix.length) : trimmed)
+    const shortName = trimmed.startsWith(prefix) ? trimmed.slice(prefix.length) : trimmed
+    if (input.presetId === 'admin' && (shortName === 'graphics' || shortName === 'three')) continue
+    normalizedPlugins.push(shortName)
   }
+  /** Resolved npm package name honoring optional user-chosen `packageScope`. */
+  const cleanScope = input.packageScope?.trim().replace(/^@+/, '') ?? ''
+  const resolvedPackageName =
+    cleanScope.length > 0 && !input.packageName.startsWith('@')
+      ? `@${cleanScope}/${input.packageName}`
+      : input.packageName
   /** Registry-derived base `package.json` with exact pinned third-party versions. */
   const registryDerived = deriveRegistryPackageJson(
-    input.packageName,
+    resolvedPackageName,
     normalizedPlugins,
     input.registry ?? DEFAULT_PLATFORM_INTEGRATIONS
   )
@@ -256,7 +265,7 @@ export function deriveProjectPackageManifest(
     input.sideEffects ?? (input.projectKind === 'library' ? ['**/*.css'] : false)
 
   return {
-    name: input.packageName,
+    name: resolvedPackageName,
     version: input.version ?? '0.1.0',
     private: isPrivate,
     type: 'module',

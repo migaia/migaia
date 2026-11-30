@@ -14,6 +14,7 @@ import {
   run_set_locale,
   run_switch_page,
   run_create_page,
+  run_publish_build,
   store_draft,
   type IState_draft,
   run_select_node,
@@ -71,7 +72,6 @@ import { StudioColumnRow as Part_studio_column_row } from '@migaia/part-plugin-s
 import { StudioPropFieldRow as Part_studio_prop_field_row } from '@migaia/part-plugin-studio/parts/prop-field-row'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugin-studio/parts/layer-kv-row'
-import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
 import { StudioBoundarySection as Part_studio_boundary_section } from '@migaia/part-plugin-studio/parts/boundary-section'
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
@@ -82,6 +82,7 @@ import { StudioUnitCreator as Part_studio_unit_creator } from '@migaia/part-plug
 import { AssetPicker as Part_studio_asset_picker } from '@migaia/part-plugin-studio/parts/asset-picker'
 import { StudioUnitConfigPanel as Part_studio_unit_config_panel } from '@migaia/part-plugin-studio/parts/unit-config-panel'
 import { StudioStoreCard as Part_studio_store_card } from '@migaia/part-plugin-studio/parts/store-card'
+import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
 import { StudioSourceRow as Part_studio_source_row } from '@migaia/part-plugin-studio/parts/source-row'
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
 import { StudioDeriveRow as Part_studio_derive_row } from '@migaia/part-plugin-studio/parts/derive-row'
@@ -139,6 +140,7 @@ const Node_toolbar = memo(function Node_toolbar() {
   const projectId = (useDerive_toolbar_view() as any)?.['projectId']
   const projectTitle = (useDerive_toolbar_view() as any)?.['projectTitle']
   const pageId = (useDerive_toolbar_view() as any)?.['pageId']
+  const pageTitle = (useDerive_toolbar_view() as any)?.['pageTitle']
   const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
   const projectOptions = (useDerive_toolbar_view() as any)?.['projectOptions']
   const selectMode = useSelect(store_ui, sel_ui_selectMode)
@@ -270,7 +272,7 @@ const Node_toolbar = memo(function Node_toolbar() {
   const onPublish = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_publish.current
     try {
-      await run_reload_frame(detail)
+      await run_publish_build(detail)
       if (!mountedRef.current || genRef_publish.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_publish.current !== __gen) return
@@ -282,6 +284,7 @@ const Node_toolbar = memo(function Node_toolbar() {
       projectId={projectId}
       projectTitle={projectTitle}
       pageId={pageId}
+      pageTitle={pageTitle}
       readOnly={readOnly}
       projectOptions={projectOptions}
       selectMode={selectMode}
@@ -1225,43 +1228,6 @@ const Node_aria_section = memo(function Node_aria_section() {
   )
 })
 
-/** Node "style-classname-input" · part shadcn:input · pages/editor.json */
-const Node_style_classname_input = memo(function Node_style_classname_input() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const value = (useDerive_selection() as any)?.['className']
-  const attr_aria_label = t('studio:classNameLabel')
-  const attrs = useMemo(
-    () => ({ 'aria-label': attr_aria_label, 'data-testid': 'style-classname-input' }),
-    [attr_aria_label]
-  )
-  const genRef_change = useRef(0)
-  const onChange = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_change.current
-    try {
-      await run_patch_node({ op: 'className', value: detail, immediate: true })
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_shadcn_input
-      placeholder={t('studio:classNameLabel')}
-      value={value}
-      attrs={attrs}
-      onChange={onChange}
-    />
-  )
-})
-
 /** Node "style-add-select" · part shadcn:select · pages/editor.json */
 const Node_style_add_select = memo(function Node_style_add_select() {
   const t = useT(i18n)
@@ -1376,7 +1342,6 @@ const Node_style_section = memo(function Node_style_section() {
   if (!cond_0) return null
   return (
     <Part_shadcn_section title={t('studio:sectionStyle')}>
-      <Node_style_classname_input />
       <Node_style_add_select />
       <Node_free_box_row />
       <Node_style_list />

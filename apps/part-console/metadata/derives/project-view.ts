@@ -5,6 +5,7 @@
 import { defineDerive } from '@migaia/part-host'
 import type { ITianshuPipelineStep } from '@migaia/part-plugin-shadcn'
 import { formatMessage } from '@migaia/part-runtime'
+import { filterUnusedParts, parseProjectGraph } from '../helpers/map-graph.ts'
 import { buildLinkPreview, buildProjectTabs } from '../helpers/project-chrome.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -44,13 +45,11 @@ export function computeProjectView(stores: {
       : project
   const tabs = buildProjectTabs(tenant, workspace, project, currentPath, locale)
 
-  const rawMap = c.projectMap as
-    | { readonly nodes?: readonly unknown[]; readonly edges?: readonly unknown[] }
-    | null
-    | undefined
+  const parsedMap = parseProjectGraph(c.projectMap)
+  const { graph: projectOnlyGraph } = filterUnusedParts(parsedMap, false)
   const graphCountLabel = formatMessage(tConsole(locale, 'map.graphCounts'), {
-    nodes: Array.isArray(rawMap?.nodes) ? rawMap.nodes.length : 0,
-    edges: Array.isArray(rawMap?.edges) ? rawMap.edges.length : 0
+    nodes: projectOnlyGraph.nodes.length,
+    edges: projectOnlyGraph.edges.length
   })
 
   const rawBuilds = Array.isArray(c.builds) ? (c.builds as readonly Record<string, unknown>[]) : []
@@ -99,12 +98,39 @@ export function computeProjectView(stores: {
     tenant !== '' && workspace !== '' && project !== ''
       ? `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}/env/dev/artifact`
       : ''
+  const writableTenants = tenants
+    .filter((t) => t.name !== 'Demo' && t.id !== 'demo' && t.role !== 'viewer')
+    .map((t) => ({
+      id: String(t.id ?? ''),
+      label: typeof t.name === 'string' && t.name.trim() !== '' ? t.name.trim() : String(t.id ?? '')
+    }))
+    .filter((t) => t.id !== '')
+  const copyTenantOptions =
+    writableTenants.length > 0
+      ? writableTenants
+      : tenant !== ''
+        ? [{ id: tenant, label: String(matched?.name ?? tenant) }]
+        : []
+  const rawWs = Array.isArray(c.workspaces)
+    ? (c.workspaces as readonly Record<string, unknown>[])
+    : []
+  const copyWorkspaceOptions =
+    rawWs.length > 0
+      ? rawWs
+          .filter((w) => typeof w.id === 'string' && w.id !== '')
+          .map((w) => ({
+            id: String(w.id),
+            label: typeof w.title === 'string' && w.title.trim() !== '' ? w.title.trim() : String(w.id)
+          }))
+      : [{ id: 'main', label: 'main' }]
   const { linkCommandText, linkConfigPreview } = buildLinkPreview(tenant, workspace, project, s, u)
 
   return {
     projectTitle,
     isReadOnlyDemo,
     canWrite: !isReadOnlyDemo,
+    copyTenantOptions,
+    copyWorkspaceOptions,
     linkLocalDisabledTitle: isReadOnlyDemo
       ? tConsole(locale, 'project.linkLocalDemoDisabled')
       : '',

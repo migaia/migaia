@@ -115,6 +115,8 @@ export function computeWorkspaceView(stores: {
     isStep1: createProjStep === 1,
     isStep2: createProjStep === 2,
     isStep3: createProjStep === 3,
+    wizardAdvancedOpen: u.wizardAdvancedOpen === true,
+    nextWizardAdvancedOpen: u.wizardAdvancedOpen !== true,
     projectKindOptions: [
       { id: 'app', label: tConsole(locale, 'project.kindApp') },
       { id: 'library', label: tConsole(locale, 'project.kindLibrary') }

@@ -38,6 +38,17 @@ export type {
   IStoreHandle
 }
 
+import type { ILocalizedText } from './part-display.ts'
+
+export {
+  resolvePartDisplayInfo,
+  type ILocalizedText,
+  type IPartDisplayInput,
+  type IPartEditorDisplayMeta,
+  type IPartMessageCatalogs,
+  type IResolvedPartDisplayInfo
+} from './part-display.ts'
+
 /** Value types a part prop can declare (used by the editor to offer matching bindings). */
 export type IPropType =
   | 'string'
@@ -407,12 +418,19 @@ export type IPartConfig = {
   readonly component: string
   /** Optional explicit library namespace (e.g. `shadcn`, `studio`, `layout`). */
   readonly library?: string
+  /** Optional human title shown in editor palette, map inspector, and material center. */
+  readonly title?: ILocalizedText
   /** Optional human/agent description shown in catalog and editor palette. */
   readonly description?: string
+  /** Optional category label for grouping in editor palette and material center. */
+  readonly category?: ILocalizedText
   /** Optional example prop records shown in catalog. */
   readonly examples?: readonly Readonly<Record<string, unknown>>[]
-  /** Optional editor metadata including example prop records (`editor.examples`). */
+  /** Optional editor metadata including localized title/description/category and examples. */
   readonly editor?: {
+    readonly title?: ILocalizedText
+    readonly description?: ILocalizedText
+    readonly category?: ILocalizedText
     readonly examples?: readonly Readonly<Record<string, unknown>>[]
   }
   readonly props: Readonly<Record<string, IPropSpec>>

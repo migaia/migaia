@@ -43,6 +43,7 @@ import { setTheme as effect_set_theme } from '../../metadata/effects/set-theme.t
 import { setLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
 import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
 import { createPage as effect_create_page } from '../../metadata/effects/create-page.ts'
+import { publishBuild as effect_publish_build } from '../../metadata/effects/publish-build.ts'
 import { hoverNode as effect_hover_node } from '../../metadata/effects/hover-node.ts'
 import { insertNode as effect_insert_node } from '../../metadata/effects/insert-node.ts'
 import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
@@ -568,6 +569,15 @@ export const run_create_page = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_publish_build = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_publish_build({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })

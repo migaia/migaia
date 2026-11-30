@@ -320,12 +320,11 @@ export {
   StudioPageSettingsPanel,
   type IStudioPageSettingsPanelProps
 } from './parts/page-settings-panel/index.tsx'
-export { StudioPartPreview, type IStudioPartPreviewProps } from './parts/part-preview/index.tsx'
 export {
-  registerStudioPreviewParts,
-  resolveStudioPreviewPart,
-  type IPreviewPartComponent
-} from './parts/part-preview/registry.ts'
+  StudioPartPreview,
+  type IPreviewPartComponent,
+  type IStudioPartPreviewProps
+} from './parts/part-preview/index.tsx'
 export {
   HIDDEN_INSPECTOR_PROPS,
   humanPartName,

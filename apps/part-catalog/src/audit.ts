@@ -38,6 +38,8 @@ export type IAuditFilter = {
   readonly project?: string
   readonly workspace?: string
   readonly principal?: string
+  /** Optional allowlist of principal IDs enforced inside the query before LIMIT/cursor paging. */
+  readonly allowedPrincipals?: ReadonlySet<string>
   readonly source?: string
   readonly credential?: string
   readonly command?: string
@@ -54,6 +56,7 @@ function auditMatches(record: IAuditRecord, filter: IAuditFilter): boolean {
     (filter.project === undefined || record.project === filter.project) &&
     (filter.workspace === undefined || record.workspace === filter.workspace) &&
     (filter.principal === undefined || record.principal === filter.principal) &&
+    (filter.allowedPrincipals === undefined || filter.allowedPrincipals.has(record.principal)) &&
     (filter.source === undefined || record.authorKind === filter.source) &&
     (filter.credential === undefined || record.credential === filter.credential) &&
     (filter.command === undefined || record.command === filter.command) &&
@@ -138,26 +141,51 @@ export class AuditTrail {
             : StoreKey.tenant.auditPrefix(tenant)
     /** Whether index values point at main keys. */
     const indexed = prefix !== StoreKey.tenant.auditPrefix(tenant)
-    /** Scanned entries. */
-    const entries = await kv.scan<unknown>(prefix, {
-      ...(page.cursor === undefined ? {} : { after: prefix + page.cursor }),
-      limit: page.limit * SCAN_FACTOR
-    })
-    /** Matching records. */
+    /** Matching records collected up to `page.limit`. */
     const items: IAuditRecord[] = []
     /** Last key consumed. */
     let last: string | undefined
-    for (const entry of entries) {
-      /** Record behind the entry. */
-      const record = indexed
-        ? await kv.json<IAuditRecord>(entry.value as string)
-        : (entry.value as IAuditRecord)
-      last = entry.key
-      if (record !== undefined && auditMatches(record, filter)) items.push(record)
-      if (items.length >= page.limit) break
+    /** Cursor for multi-batch scanning when `allowedPrincipals` filters inside the query. */
+    let scanAfter: string | undefined = page.cursor === undefined ? undefined : prefix + page.cursor
+    /** Maximum batch size per KV scan. */
+    const batchSize = page.limit * SCAN_FACTOR
+    /** Maximum scan rounds to keep privacy-filtered pages full without returning empty pages. */
+    const maxRounds = filter.allowedPrincipals !== undefined ? 16 : 1
+    /** Whether more matching or unscanned rows may exist beyond the consumed cursor. */
+    let hasMore = false
+
+    for (let round = 0; round < maxRounds; round += 1) {
+      const entries = await kv.scan<unknown>(prefix, {
+        ...(scanAfter === undefined ? {} : { after: scanAfter }),
+        limit: batchSize
+      })
+      if (entries.length === 0) {
+        hasMore = false
+        break
+      }
+      let filled = false
+      for (const entry of entries) {
+        const record = indexed
+          ? await kv.json<IAuditRecord>(entry.value as string)
+          : (entry.value as IAuditRecord)
+        last = entry.key
+        scanAfter = entry.key
+        if (record !== undefined && auditMatches(record, filter)) items.push(record)
+        if (items.length >= page.limit) {
+          filled = true
+          break
+        }
+      }
+      if (filled) {
+        hasMore = true
+        break
+      }
+      if (entries.length < batchSize) {
+        hasMore = false
+        break
+      }
+      hasMore = true
     }
-    /** Whether the scan may have more. */
-    const more = items.length >= page.limit || entries.length >= page.limit * SCAN_FACTOR
-    return more && last !== undefined ? { items, next: last.slice(prefix.length) } : { items }
+    return hasMore && last !== undefined ? { items, next: last.slice(prefix.length) } : { items }
   }
 }

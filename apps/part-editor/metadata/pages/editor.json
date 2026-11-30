@@ -28,6 +28,10 @@
             "derive": "toolbar-view",
             "select": "pageId"
           },
+          "pageTitle": {
+            "derive": "toolbar-view",
+            "select": "pageTitle"
+          },
           "readOnly": {
             "derive": "toolbar-view",
             "select": "readOnly"
@@ -173,7 +177,7 @@
               }
             ]
           },
-          "publish": "reload-frame"
+          "publish": "publish-build"
         },
         "children": [
           {
@@ -1069,45 +1073,6 @@
                   "select": "hasSelection"
                 },
                 "children": [
-                  {
-                    "id": "style-classname-input",
-                    "part": "shadcn:input",
-                    "data": {
-                      "testid": "style-classname-input"
-                    },
-                    "aria": {
-                      "label": {
-                        "$t": "studio:classNameLabel"
-                      }
-                    },
-                    "props": {
-                      "placeholder": {
-                        "$t": "studio:classNameLabel"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "derive": "selection",
-                        "select": "className"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "effect": "patch-node",
-                            "args": {
-                              "op": "className",
-                              "value": {
-                                "$event": true
-                              },
-                              "immediate": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
                   {
                     "id": "style-add-select",
                     "part": "shadcn:select",

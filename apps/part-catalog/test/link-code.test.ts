@@ -205,8 +205,8 @@ describe('governance.sync, project.applyScaffold, and one-time linkCode', () => 
     expect(pkg.exports).toBeDefined()
     expect(Array.isArray(pkg.files)).toBe(true)
     expect((pkg.scripts as Record<string, string>).storybook).toBe('storybook dev')
-    // Locked Org override preserved alongside project override
-    expect((pkg.overrides as Record<string, string>).esbuild).toBe('^0.25.0')
+    // Project override preserved with no hardcoded esbuild override
+    expect((pkg.overrides as Record<string, string>).esbuild).toBeUndefined()
     expect((pkg.overrides as Record<string, string>).lodash).toBe('^4.17.21')
 
     /** Serialized themes/main.css bytes. */
@@ -216,21 +216,6 @@ describe('governance.sync, project.applyScaffold, and one-time linkCode', () => 
       head.files['themes/main.css']!.hash
     )
     expect(new TextDecoder().decode(mainCssBytes!)).toContain("@import './token.css'")
-
-    // Attempting to override a locked Org security override is rejected with 422 RULE_LOCKED
-    /** Rule-locked response when overriding locked esbuild. */
-    const lockedRes = await postJson(
-      h,
-      session,
-      `/t/${tenant}/w/${workspace}/p/${project}/cmd/project.applyScaffold`,
-      {
-        input: {
-          projectOverrides: { esbuild: '^0.19.0' }
-        }
-      }
-    )
-    expect(lockedRes.status).toBe(422)
-    expect(lockedRes.body.error?.code).toBe(PartCatalogErrorCode.ruleLocked)
   })
 
   test('link.mintCode -> POST /link/redeem succeeds once, rejects replay with LINK_CODE_CONSUMED, and rejects expired with LINK_CODE_EXPIRED', async () => {

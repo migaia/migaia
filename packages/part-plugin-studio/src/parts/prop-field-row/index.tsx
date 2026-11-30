@@ -90,7 +90,7 @@ export function StudioPropFieldRow(props: IPropFieldRowProps) {
         )}
       </div>
       {!item.bound && !item.isItem ? (
-        <LiteralControl id={inputId} item={item} onPatch={props.onPatch} />
+        <LiteralControl id={inputId} item={item} locale={locale} onPatch={props.onPatch} />
       ) : null}
     </div>
   )

@@ -165,23 +165,27 @@ export function parseCopyBody(
   body: Record<string, unknown>,
   source: IProjectRef
 ): IParsedCopyTarget {
-  /** Target project id from `project`, `name`, or `id`. */
+  /** Target project id from `targetProjectId`, `project`, `name`, or `id`. */
   const project =
-    typeof body.project === 'string'
-      ? body.project
-      : typeof body.name === 'string'
-        ? body.name
-        : typeof body.id === 'string'
-          ? body.id
-          : undefined
+    typeof body.targetProjectId === 'string'
+      ? body.targetProjectId
+      : typeof body.project === 'string'
+        ? body.project
+        : typeof body.name === 'string'
+          ? body.name
+          : typeof body.id === 'string'
+            ? body.id
+            : undefined
   if (project === undefined || !isPlatformId(project))
     throw inputIssue('project', 'target project id is required and must be a valid platform id')
-  /** Target tenant (defaults to source tenant). */
-  const tenant = body.tenant === undefined ? source.tenant : body.tenant
+  /** Target tenant (`targetTenantId` or `tenant`, defaulting to source tenant). */
+  const rawTenant = body.targetTenantId ?? body.tenant
+  const tenant = rawTenant === undefined ? source.tenant : rawTenant
   if (typeof tenant !== 'string' || !isPlatformId(tenant))
     throw inputIssue('tenant', 'target tenant must be a valid platform id')
-  /** Target workspace (defaults to source workspace). */
-  const workspace = body.workspace === undefined ? source.workspace : body.workspace
+  /** Target workspace (`targetWorkspaceId` or `workspace`, defaulting to source workspace). */
+  const rawWorkspace = body.targetWorkspaceId ?? body.workspace
+  const workspace = rawWorkspace === undefined ? source.workspace : rawWorkspace
   if (typeof workspace !== 'string' || !isPlatformId(workspace))
     throw inputIssue('workspace', 'target workspace must be a valid platform id')
   /** Display title (defaults to target project id). */

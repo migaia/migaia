@@ -31,9 +31,15 @@ export function computeToolbarView(stores: {
   const knownProjects = project.projects.length > 0 ? project.projects : (project.state?.projects ?? [])
   /** Summary descriptor for the active opened project. */
   const activeProject = knownProjects.find((p) => p.id === projectId)
-  /** Human-readable project display title (never exposes a raw tenant id). */
-  const fallbackName = projectId.includes('/') ? (projectId.split('/').pop() ?? projectId) : projectId
-  const projectTitle = activeProject?.title || project.state?.title || fallbackName
+  /** Human-readable project display title (never exposes a raw tenant id or ugly slug). */
+  const rawSlug = projectId.includes('/') ? (projectId.split('/').pop() ?? projectId) : projectId
+  const fallbackName = rawSlug
+    .split('-')
+    .filter(Boolean)
+    .map((w) => w.slice(0, 1).toUpperCase() + w.slice(1))
+    .join(' ')
+  const rawTitle = activeProject?.title || project.state?.title || ''
+  const projectTitle = rawTitle && rawTitle !== rawSlug ? rawTitle : fallbackName
   /** True when the opened project is read-only (e.g. Demo tenant viewer). */
   const readOnly = Boolean(project.state?.readOnly || activeProject?.readOnly)
   /** Select options for the open-project switcher (`data-testid="target-switch"`). */
@@ -70,73 +76,36 @@ export function computeToolbarView(stores: {
     { value: 'dark', label: catalog.themeDark },
     { value: 'light', label: catalog.themeLight }
   ]
-  /** Locale-aware number formatter for write/paint latencies. */
-  const numFmt = new Intl.NumberFormat(ui.locale === 'zh' ? 'zh-CN' : 'en-US')
-
   const ws = ui.writeStatus
-  /** Formatted timing or error detail displayed inside the status badge. */
-  const statusDetail =
-    ws.phase === 'error'
-      ? (ws.error ?? catalog.statusError)
-      : ws.phase === 'saved' && ws.lastWriteMs !== undefined
-        ? `${numFmt.format(ws.lastWriteMs)}ms${ws.paintMs !== undefined ? ` · ${numFmt.format(ws.paintMs)}ms` : ''}`
-        : ''
+  /** Error detail displayed only when a write/publish error occurs (never raw ms timings). */
+  const statusDetail = ws.phase === 'error' ? (ws.error ?? catalog.statusError) : ''
 
   /** Localized label map derived from `studioMessages` for bar, structure, extras, and event controls. */
   const labels = {
-    brand: catalog.brand,
-    selectMode: catalog.selectMode,
-    dragMode: catalog.dragMode,
-    gridLabel: catalog.gridLabel,
-    freeSnap: catalog.freeSnap,
-    reload: catalog.reload,
-    openApp: catalog.openApp,
-    readOnlyBadge: catalog.readOnlyBadge,
-    statusSaving: catalog.statusSaving,
-    statusSaved: catalog.statusSaved,
-    moveUp: catalog.moveUp,
-    moveDown: catalog.moveDown,
-    wrapFragment: catalog.wrapFragment,
-    multiSelect: catalog.multiSelect,
-    batchUp: catalog.batchUp,
-    batchDown: catalog.batchDown,
-    batchCopy: catalog.batchCopy,
-    batchDelete: catalog.batchDelete,
-    motionTitle: catalog.motionTitle,
-    motionPreset: catalog.motionPreset,
-    motionDuration: catalog.motionDuration,
-    motionNone: catalog.motionNone,
-    motionFade: catalog.motionFade,
-    motionSlide: catalog.motionSlide,
-    motionScale: catalog.motionScale,
-    hooksTitle: catalog.hooksTitle,
-    hookName: catalog.hookName,
-    hookInterval: catalog.hookInterval,
-    formTitle: catalog.formTitle,
-    formModel: catalog.formModel,
-    formEngine: catalog.formEngine,
-    formLeavePrompt: catalog.formLeavePrompt,
-    whenTitle: catalog.whenTitle,
-    whenStore: catalog.whenStore,
-    whenField: catalog.whenField,
-    templateTitle: catalog.templateTitle,
-    tplRowsStore: catalog.tplRowsStore,
-    tplRowsField: catalog.tplRowsField,
-    tplItemKey: catalog.tplItemKey,
-    tplRowSubscribe: catalog.tplRowSubscribe,
-    apply: catalog.apply,
-    addEffect: catalog.addEffect,
-    addSet: catalog.addSet,
-    addNavigate: catalog.addNavigate,
-    addPage: catalog.addPage,
-    addModifier: catalog.addModifier
+    brand: catalog.brand, selectMode: catalog.selectMode, dragMode: catalog.dragMode, gridLabel: catalog.gridLabel,
+    freeSnap: catalog.freeSnap, reload: catalog.reload, openApp: catalog.openApp, readOnlyBadge: catalog.readOnlyBadge,
+    statusSaving: catalog.statusSaving, statusSaved: catalog.statusSaved, moveUp: catalog.moveUp, moveDown: catalog.moveDown,
+    wrapFragment: catalog.wrapFragment, multiSelect: catalog.multiSelect, batchUp: catalog.batchUp, batchDown: catalog.batchDown,
+    batchCopy: catalog.batchCopy, batchDelete: catalog.batchDelete, motionTitle: catalog.motionTitle, motionPreset: catalog.motionPreset,
+    motionDuration: catalog.motionDuration, motionNone: catalog.motionNone, motionFade: catalog.motionFade, motionSlide: catalog.motionSlide,
+    motionScale: catalog.motionScale, hooksTitle: catalog.hooksTitle, hookName: catalog.hookName, hookInterval: catalog.hookInterval,
+    formTitle: catalog.formTitle, formModel: catalog.formModel, formEngine: catalog.formEngine, formLeavePrompt: catalog.formLeavePrompt,
+    whenTitle: catalog.whenTitle, whenStore: catalog.whenStore, whenField: catalog.whenField, templateTitle: catalog.templateTitle,
+    tplRowsStore: catalog.tplRowsStore, tplRowsField: catalog.tplRowsField, tplItemKey: catalog.tplItemKey, tplRowSubscribe: catalog.tplRowSubscribe,
+    apply: catalog.apply, addEffect: catalog.addEffect, addSet: catalog.addSet, addNavigate: catalog.addNavigate,
+    addPage: catalog.addPage, addModifier: catalog.addModifier
   }
 
   /** Select options for all pages in the active project (`data-testid="page-switch"`). */
   const pageOptions: ISelectOption[] = (project.state?.pages ?? []).map((p) => ({
     value: p.id,
-    label: p.id
+    label: (p as { readonly title?: string }).title || p.id
   }))
+  const pageTitle =
+    (draft.page as { readonly title?: string } | undefined)?.title ||
+    pageOptions.find((o) => o.value === draft.page?.id)?.label ||
+    draft.page?.id ||
+    ''
 
   return {
     projectId,
@@ -144,6 +113,7 @@ export function computeToolbarView(stores: {
     readOnly,
     projectOptions,
     pageId: draft.page?.id ?? '',
+    pageTitle,
     pageOptions,
     undoDisabled: readOnly || draft.past.length === 0,
     redoDisabled: readOnly || draft.future.length === 0,

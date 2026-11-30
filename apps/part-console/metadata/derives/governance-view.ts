@@ -122,7 +122,6 @@ export function computeGovernanceView(stores: {
   const tid = String(s.activeTenant ?? '')
   const mt = tenants.find((t) => t.id === tid)
   const canWrite = !(mt?.name === 'Demo' || tid === 'demo' || mt?.role === 'viewer' || mt?.role === 'member')
-  const draftCode = String(u.govDraftSpec ?? '')
 
   return {
     ...structured,
@@ -142,7 +141,6 @@ export function computeGovernanceView(stores: {
       { id: 'major', label: tConsole(locale, 'gov.bumpMajor') }
     ],
     channelOptions: [{ id: 'dev', label: 'dev' }, { id: 'staging', label: 'staging' }, { id: 'prod', label: 'prod' }],
-    draftExtractedPreview: draftCode.trim() === '' ? '' : JSON.stringify({ kind: String(u.govDraftKind ?? 'theme'), name: String(u.govDraftName ?? ''), version: String(u.govDraftVersion ?? '0.1.0') }, null, 2),
     resolvedAssets: visibleAssets,
     hasResolvedAssets: visibleAssets.length > 0,
     isEmptyResolvedAssets: visibleAssets.length === 0

@@ -1,4 +1,4 @@
-/** Copies a project into a target workspace via `POST .../copy`. */
+/** Copies a project into a target organization/workspace via `POST .../copy`. */
 import { defineEffect } from '@migaia/part-host'
 import {
   routeCoordsFromLocation,
@@ -6,10 +6,15 @@ import {
   type IMutableStore
 } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
+import { navigateTo } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
-  readonly stores: { readonly session: IMutableStore; readonly forms: IMutableStore }
+  readonly stores: {
+    readonly session: IMutableStore
+    readonly ui: IMutableStore
+    readonly forms: IMutableStore
+  }
   readonly resources: {
     readonly catalog: {
       mutate(a: {
@@ -23,36 +28,51 @@ type ICtx = {
   readonly signal?: AbortSignal
 }
 
-/** Submits a project copy request from the copy dialog form. */
+/** Submits a project copy request from the copy dialog form with field-level error reporting. */
 export async function runCopyProject(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
+  const u = ctx.stores.ui.get()
+  if (String(u.dialogNameError ?? '') !== '' || String(u.dialogSlugError ?? '') !== '') return
   const locale = String(s.locale ?? 'zh')
   const coords = routeCoordsFromLocation()
-  const tenant = String(coords.tenant || s.activeTenant || '')
-  const workspace = String(coords.workspace || s.activeWorkspace || '')
-  const project = String(coords.project || s.activeProject || '')
-  const source = String(f.copySourceProject || project)
+  const sourceTenant = String(coords.tenant || s.activeTenant || '')
+  const sourceWorkspace = String(coords.workspace || s.activeWorkspace || '')
+  const sourceProject = String(f.copySourceProject || coords.project || s.activeProject || '')
+  const targetTenant = String(f.copyTargetTenant || sourceTenant).trim()
+  const targetWorkspace = String(f.copyTargetWorkspace || sourceWorkspace || 'main').trim()
+  const targetProject = String(f.copyTargetProject ?? '').trim()
+  const targetTitle = String(f.copyTargetTitle || targetProject).trim()
   const res = (await ctx.resources.catalog.mutate({
-    path: `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(source)}/copy`,
+    path: `/api/t/${encodeURIComponent(sourceTenant)}/w/${encodeURIComponent(sourceWorkspace)}/p/${encodeURIComponent(sourceProject)}/copy`,
     payload: {
-      name: String(f.copyTargetProject ?? ''),
-      title: String(f.copyTargetTitle || f.copyTargetProject || ''),
-      workspace
+      name: targetProject,
+      title: targetTitle,
+      workspace: targetWorkspace,
+      targetTenantId: targetTenant,
+      targetWorkspaceId: targetWorkspace
     }
   })) as ICatalogErrorEnvelope | undefined
   const err = localizeCatalogError(res, locale)
   if (err !== undefined) {
+    ctx.stores.ui.setField('dialogSlugError', err)
     ctx.stores.session.setField('errorMessage', err)
     return
   }
+  ctx.stores.ui.setField('dialogNameError', '')
+  ctx.stores.ui.setField('dialogSlugError', '')
   succeedAction(ctx.stores.session, tConsole(locale, 'project.copied'))
+  if (targetTenant !== '' && targetWorkspace !== '' && targetProject !== '') {
+    navigateTo(
+      `/t/${encodeURIComponent(targetTenant)}/w/${encodeURIComponent(targetWorkspace)}/p/${encodeURIComponent(targetProject)}`
+    )
+  }
 }
 
 export default defineEffect({
   run: 'runCopyProject',
-  reads: ['session', 'forms'],
-  writes: ['session'],
+  reads: ['session', 'ui', 'forms'],
+  writes: ['session', 'ui'],
   resources: ['catalog'],
   input: 'console-action-input',
   result: 'action-result'

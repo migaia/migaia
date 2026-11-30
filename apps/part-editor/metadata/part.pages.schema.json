@@ -1,0 +1,606 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "partom://platform/studio/part.pages.schema.json",
+  "title": "Tianshu Page Schema (platform/studio)",
+  "type": "object",
+  "required": [
+    "id",
+    "root"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "route": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "layout": {
+      "type": "string"
+    },
+    "onMount": {
+      "type": "string",
+      "enum": [
+        "remove-node",
+        "graph-point-agent",
+        "integrations-action",
+        "graph-agent-event",
+        "select-node",
+        "hover-node",
+        "set-theme",
+        "create-unit",
+        "graph-clear-focus",
+        "set-graph-query",
+        "graph-toggle-kind",
+        "save-preset",
+        "switch-target",
+        "redo",
+        "graph-open-editor",
+        "undo",
+        "patch-node",
+        "graph-copy-address",
+        "set-locale",
+        "load-studio",
+        "insert-node",
+        "record-paint",
+        "publish-build",
+        "graph-depth-change",
+        "structure-op",
+        "save-store",
+        "switch-page",
+        "open-source",
+        "save-unit-config",
+        "graph-select",
+        "load-presets",
+        "reload-frame",
+        "create-page",
+        "move-free-node"
+      ]
+    },
+    "root": {
+      "$ref": "#/$defs/PageNode"
+    }
+  },
+  "$defs": {
+    "Binding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "store",
+            "select"
+          ],
+          "properties": {
+            "store": {
+              "type": "string",
+              "enum": [
+                "project",
+                "draft",
+                "presets",
+                "ui"
+              ]
+            },
+            "select": {
+              "type": "string"
+            },
+            "key": {}
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "derive"
+          ],
+          "properties": {
+            "derive": {
+              "type": "string",
+              "enum": [
+                "data-view",
+                "selection",
+                "selection-extras",
+                "palette",
+                "code-view",
+                "presets-view",
+                "graph-view",
+                "toolbar-view"
+              ]
+            },
+            "select": {
+              "type": "string"
+            },
+            "params": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "resource"
+          ],
+          "properties": {
+            "resource": {
+              "type": "string"
+            },
+            "select": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "context",
+            "field"
+          ],
+          "properties": {
+            "context": {
+              "type": "string"
+            },
+            "field": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$asset"
+          ],
+          "properties": {
+            "$asset": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$t"
+          ],
+          "properties": {
+            "$t": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$item"
+          ],
+          "properties": {
+            "$item": {}
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$route"
+          ],
+          "properties": {
+            "$route": {}
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$field"
+          ],
+          "properties": {
+            "$field": {
+              "type": "string"
+            },
+            "select": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$form"
+          ],
+          "properties": {
+            "$form": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "PageNode": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "part": {
+          "type": "string",
+          "enum": [
+            "",
+            "shadcn:tianshu-event-chain",
+            "tianshu-event-chain",
+            "shadcn:tabs",
+            "tabs",
+            "shadcn:tianshu-form-field",
+            "tianshu-form-field",
+            "shadcn:kbd",
+            "kbd",
+            "shadcn:live-region",
+            "live-region",
+            "shadcn:drawer",
+            "drawer",
+            "shadcn:pagination",
+            "pagination",
+            "shadcn:tianshu-tenant-menu",
+            "tianshu-tenant-menu",
+            "shadcn:tianshu-list-page",
+            "tianshu-list-page",
+            "shadcn:tianshu-activity-timeline",
+            "tianshu-activity-timeline",
+            "shadcn:tooltip",
+            "tooltip",
+            "shadcn:tianshu-upgrade-diff",
+            "tianshu-upgrade-diff",
+            "shadcn:input-otp",
+            "input-otp",
+            "shadcn:tianshu-project-card",
+            "tianshu-project-card",
+            "shadcn:section",
+            "section",
+            "shadcn:calendar",
+            "calendar",
+            "shadcn:card",
+            "card",
+            "shadcn:navigation-menu",
+            "navigation-menu",
+            "shadcn:tianshu-stat-strip",
+            "tianshu-stat-strip",
+            "shadcn:cell-input",
+            "cell-input",
+            "shadcn:empty",
+            "empty",
+            "shadcn:menubar",
+            "menubar",
+            "shadcn:progress",
+            "progress",
+            "shadcn:tianshu-settings-section",
+            "tianshu-settings-section",
+            "shadcn:alert-dialog",
+            "alert-dialog",
+            "shadcn:tianshu-integration-card",
+            "tianshu-integration-card",
+            "shadcn:tianshu-form-footer",
+            "tianshu-form-footer",
+            "shadcn:tianshu-project-tabs",
+            "tianshu-project-tabs",
+            "shadcn:tianshu-search-trigger",
+            "tianshu-search-trigger",
+            "shadcn:input",
+            "input",
+            "shadcn:alert",
+            "alert",
+            "shadcn:accordion",
+            "accordion",
+            "shadcn:skeleton",
+            "skeleton",
+            "shadcn:separator",
+            "separator",
+            "shadcn:tianshu-danger-zone",
+            "tianshu-danger-zone",
+            "shadcn:toast",
+            "toast",
+            "shadcn:tianshu-editor-layout",
+            "tianshu-editor-layout",
+            "shadcn:tianshu-header-bar",
+            "tianshu-header-bar",
+            "shadcn:hover-card",
+            "hover-card",
+            "shadcn:tianshu-toast-stack",
+            "tianshu-toast-stack",
+            "shadcn:tianshu-rail-tree",
+            "tianshu-rail-tree",
+            "shadcn:tianshu-message-matrix",
+            "tianshu-message-matrix",
+            "shadcn:checkbox",
+            "checkbox",
+            "shadcn:table-header",
+            "table-header",
+            "shadcn:label",
+            "label",
+            "shadcn:tianshu-empty-state",
+            "tianshu-empty-state",
+            "shadcn:dropdown-menu",
+            "dropdown-menu",
+            "shadcn:slider",
+            "slider",
+            "shadcn:tianshu-material-detail",
+            "tianshu-material-detail",
+            "shadcn:spinner",
+            "spinner",
+            "shadcn:carousel",
+            "carousel",
+            "shadcn:tianshu-inspector-section",
+            "tianshu-inspector-section",
+            "shadcn:tianshu-dialog",
+            "tianshu-dialog",
+            "shadcn:table-body",
+            "table-body",
+            "shadcn:tianshu-data-table",
+            "tianshu-data-table",
+            "shadcn:toggle-group",
+            "toggle-group",
+            "shadcn:context-menu",
+            "context-menu",
+            "shadcn:toggle",
+            "toggle",
+            "shadcn:dialog",
+            "dialog",
+            "shadcn:tianshu-map-panel",
+            "tianshu-map-panel",
+            "shadcn:popover",
+            "popover",
+            "shadcn:textarea",
+            "textarea",
+            "shadcn:tianshu-auth-split",
+            "tianshu-auth-split",
+            "shadcn:button",
+            "button",
+            "shadcn:scroll-area",
+            "scroll-area",
+            "shadcn:table",
+            "table",
+            "shadcn:tianshu-avatar-menu",
+            "tianshu-avatar-menu",
+            "shadcn:collapsible",
+            "collapsible",
+            "shadcn:table-head",
+            "table-head",
+            "shadcn:table-cell",
+            "table-cell",
+            "shadcn:avatar",
+            "avatar",
+            "shadcn:aspect-ratio",
+            "aspect-ratio",
+            "shadcn:switch",
+            "switch",
+            "shadcn:tianshu-segmented-control",
+            "tianshu-segmented-control",
+            "shadcn:cell-number",
+            "cell-number",
+            "shadcn:tianshu-editor-bar",
+            "tianshu-editor-bar",
+            "shadcn:resizable",
+            "resizable",
+            "shadcn:tianshu-token-swatches",
+            "tianshu-token-swatches",
+            "shadcn:cell-date",
+            "cell-date",
+            "shadcn:field-error",
+            "field-error",
+            "shadcn:command",
+            "command",
+            "shadcn:radio-group",
+            "radio-group",
+            "shadcn:text",
+            "text",
+            "shadcn:select",
+            "select",
+            "shadcn:stack",
+            "stack",
+            "shadcn:breadcrumb",
+            "breadcrumb",
+            "shadcn:tianshu-preset-cards",
+            "tianshu-preset-cards",
+            "shadcn:tianshu-page-head",
+            "tianshu-page-head",
+            "shadcn:sheet",
+            "sheet",
+            "shadcn:tianshu-crumbs",
+            "tianshu-crumbs",
+            "shadcn:tianshu-graph-toolbar",
+            "tianshu-graph-toolbar",
+            "shadcn:tianshu-table-skeleton",
+            "tianshu-table-skeleton",
+            "shadcn:tianshu-delivery-pipeline",
+            "tianshu-delivery-pipeline",
+            "shadcn:table-row",
+            "table-row",
+            "shadcn:tianshu-alert",
+            "tianshu-alert",
+            "shadcn:tianshu-graph-inspector",
+            "tianshu-graph-inspector",
+            "shadcn:cell-select",
+            "cell-select",
+            "shadcn:badge",
+            "badge",
+            "shadcn:tianshu-app-shell",
+            "tianshu-app-shell",
+            "studio:library-browser",
+            "library-browser",
+            "studio:sidebar",
+            "sidebar",
+            "studio:asset-picker",
+            "asset-picker",
+            "studio:preset-block-form",
+            "preset-block-form",
+            "studio:audit-table",
+            "audit-table",
+            "studio:structure-toolbar",
+            "structure-toolbar",
+            "studio:code-block",
+            "code-block",
+            "studio:theme-token-editor",
+            "theme-token-editor",
+            "studio:unit-creator",
+            "unit-creator",
+            "studio:palette-group",
+            "palette-group",
+            "studio:editor-bar",
+            "editor-bar",
+            "studio:shell",
+            "shell",
+            "studio:prop-field-row",
+            "prop-field-row",
+            "studio:event-step-row",
+            "event-step-row",
+            "studio:layer-extras-section",
+            "layer-extras-section",
+            "studio:toolbar",
+            "toolbar",
+            "studio:status-badge",
+            "status-badge",
+            "studio:boundary-section",
+            "boundary-section",
+            "studio:member-list",
+            "member-list",
+            "studio:layer-kv-row",
+            "layer-kv-row",
+            "studio:canvas",
+            "canvas",
+            "studio:event-chain-row",
+            "event-chain-row",
+            "studio:store-card",
+            "store-card",
+            "studio:outline",
+            "outline",
+            "studio:part-preview",
+            "part-preview",
+            "studio:column-header",
+            "column-header",
+            "studio:palette-item",
+            "palette-item",
+            "studio:expressive-inspector",
+            "expressive-inspector",
+            "studio:preset-preview",
+            "preset-preview",
+            "studio:template-banner",
+            "template-banner",
+            "studio:column-cell-config",
+            "column-cell-config",
+            "studio:source-row",
+            "source-row",
+            "studio:unit-config-panel",
+            "unit-config-panel",
+            "studio:agent-map-panel",
+            "agent-map-panel",
+            "studio:derive-row",
+            "derive-row",
+            "studio:free-box-row",
+            "free-box-row",
+            "studio:column-row",
+            "column-row",
+            "studio:page-settings-panel",
+            "page-settings-panel",
+            "studio:command-bar",
+            "command-bar",
+            "studio:release-pipeline",
+            "release-pipeline",
+            "router:outlet",
+            "outlet",
+            "router:link",
+            "link",
+            "graphics:transition",
+            "transition",
+            "graphics:dot-grid",
+            "dot-grid",
+            "graphics:trail",
+            "trail",
+            "graphics:chart-glow",
+            "chart-glow",
+            "graphics:backdrop-blur",
+            "backdrop-blur",
+            "graphics:graph-map-3d",
+            "graph-map-3d",
+            "graphics:focus-glow",
+            "focus-glow",
+            "graphics:three-scene",
+            "three-scene",
+            "graphics:pulse",
+            "pulse",
+            "graphics:ripple",
+            "ripple",
+            "graphics:graph-map",
+            "graph-map",
+            "graphics:grain",
+            "grain",
+            "graphics:noise-field",
+            "noise-field",
+            "graphics:orbital-field",
+            "orbital-field",
+            "graphics:gradient-field",
+            "gradient-field",
+            "graphics:radial-map",
+            "radial-map",
+            "graphics:shader",
+            "shader",
+            "graphics:sheen",
+            "sheen",
+            "graphics:pivot-glow",
+            "pivot-glow",
+            "graphics:vignette",
+            "vignette",
+            "graphics:star-field",
+            "star-field",
+            "graphics:scene",
+            "scene",
+            "graphics:shimmer",
+            "shimmer"
+          ]
+        },
+        "fragment": {
+          "type": "string"
+        },
+        "props": {
+          "type": "object"
+        },
+        "bind": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Binding"
+          }
+        },
+        "on": {
+          "type": "object"
+        },
+        "form": {
+          "type": "object",
+          "required": [
+            "model"
+          ],
+          "properties": {
+            "model": {
+              "type": "string",
+              "enum": [
+                "studio-action",
+                "studio-project",
+                "studio-result",
+                "studio-void"
+              ]
+            },
+            "engine": {
+              "type": "string"
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PageNode"
+          }
+        }
+      }
+    }
+  }
+}

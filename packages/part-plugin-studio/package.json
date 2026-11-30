@@ -41,7 +41,6 @@
   },
   "dependencies": {
     "@migaia/part-host": "workspace:^",
-    "@migaia/part-plugin-graphics": "workspace:^",
     "@migaia/part-plugin-shadcn": "workspace:^"
   },
   "peerDependencies": {

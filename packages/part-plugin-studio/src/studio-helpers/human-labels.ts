@@ -8,6 +8,7 @@ export const HIDDEN_INSPECTOR_PROPS: ReadonlySet<string> = new Set([
   'columns',
   'testId',
   'data-testid',
+  'className',
   'contentClassName'
 ])
 
