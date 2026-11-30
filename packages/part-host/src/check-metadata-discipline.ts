@@ -37,6 +37,12 @@ export const MAX_PART_JSX_ELEMENTS = 12
 /** Maximum non-blank, non-comment code lines allowed for a pure data helper file. */
 export const MAX_HELPER_CODE_LINES = 80
 
+/** Maximum non-blank, non-comment code lines allowed for a project effect or derive file. */
+export const MAX_UNIT_CODE_LINES = 150
+
+/** Identifier / property names indicating a string action dispatcher in an effect. */
+const ACTION_DISPATCH_NAME = /^(?:action|actionName|actionType|cmd|command)$/i
+
 /** Options controlling `checkMetadataDiscipline`. */
 export type IMetadataDisciplineOptions = {
   /**
@@ -568,16 +574,17 @@ function collectReferencedMessageKeys(
 
 /** Unwraps `as const`, `satisfies`, and parenthesized TypeScript AST expressions. */
 function unwrapAstExpr(node: unknown): Record<string, unknown> | undefined {
-  let cur = node as Record<string, unknown> | undefined
+  let cur = (node ?? undefined) as Record<string, unknown> | undefined
   while (
     cur !== undefined &&
+    cur !== null &&
     (cur.type === 'TSAsExpression' ||
       cur.type === 'TSSatisfiesExpression' ||
       cur.type === 'ParenthesizedExpression')
   ) {
-    cur = cur.expression as Record<string, unknown> | undefined
+    cur = (cur.expression ?? undefined) as Record<string, unknown> | undefined
   }
-  return cur
+  return cur ?? undefined
 }
 
 /** Static property key string of an AST ObjectProperty key node. */
@@ -692,12 +699,143 @@ function checkMessageCatalogs(project: IProject, strict: boolean, findings: IFin
 }
 
 /**
+ * Returns a normalized expression key when `node` references an action-dispatch field (e.g.
+ * `action`, `input.action`, `payload.cmd`, `input['action']`), or `undefined` otherwise.
+ */
+function extractActionDispatchKey(node: unknown): string | undefined {
+  const cur = unwrapAstExpr(node)
+  if (cur === undefined) return undefined
+  if (
+    cur.type === 'Identifier' &&
+    typeof cur.name === 'string' &&
+    ACTION_DISPATCH_NAME.test(cur.name)
+  ) {
+    return cur.name
+  }
+  if (cur.type === 'MemberExpression') {
+    const prop = cur.property as Record<string, unknown> | undefined
+    const computed = cur.computed === true
+    let propName: string | undefined
+    if (!computed && prop?.type === 'Identifier' && typeof prop.name === 'string') {
+      propName = prop.name
+    } else if (computed && prop?.type === 'Literal' && typeof prop.value === 'string') {
+      propName = prop.value
+    }
+    if (propName === undefined || !ACTION_DISPATCH_NAME.test(propName)) return undefined
+    const obj = unwrapAstExpr(cur.object)
+    const objName = obj?.type === 'Identifier' && typeof obj.name === 'string' ? obj.name : 'expr'
+    return `${objName}.${propName}`
+  }
+  return undefined
+}
+
+/**
+ * Detects whether an effect AST dispatches multiple string branches (`>= 2`) on an action field via
+ * `switch` or `===`/`==` comparisons in a single O(N) walk.
+ */
+function detectEffectActionSwitch(
+  program: unknown
+): { readonly target: string; readonly branchCount: number } | undefined {
+  /** Detected switch-statement dispatch, if any. */
+  let switchHit: { readonly target: string; readonly branchCount: number } | undefined
+  /** Distinct compared string literals grouped by action-dispatch expression key. */
+  const comparedByTarget = new Map<string, Set<string>>()
+
+  walkAst(program, (n) => {
+    if (switchHit !== undefined) return
+    if (n.type === 'SwitchStatement') {
+      const target = extractActionDispatchKey(n.discriminant)
+      if (target === undefined || !Array.isArray(n.cases)) return
+      const literals = new Set<string>()
+      for (const item of n.cases) {
+        const c = item as Record<string, unknown>
+        const test = unwrapAstExpr(c.test)
+        if (test?.type === 'Literal' && typeof test.value === 'string') {
+          literals.add(test.value)
+        }
+      }
+      if (literals.size >= 2) {
+        switchHit = { target, branchCount: literals.size }
+      }
+      return
+    }
+    if (n.type === 'BinaryExpression' && (n.operator === '===' || n.operator === '==')) {
+      const left = unwrapAstExpr(n.left)
+      const right = unwrapAstExpr(n.right)
+      let target: string | undefined
+      let literal: string | undefined
+      if (right?.type === 'Literal' && typeof right.value === 'string') {
+        target = extractActionDispatchKey(left)
+        literal = right.value
+      } else if (left?.type === 'Literal' && typeof left.value === 'string') {
+        target = extractActionDispatchKey(right)
+        literal = left.value
+      }
+      if (target === undefined || literal === undefined) return
+      let set = comparedByTarget.get(target)
+      if (set === undefined) {
+        set = new Set<string>()
+        comparedByTarget.set(target, set)
+      }
+      set.add(literal)
+    }
+  })
+
+  if (switchHit !== undefined) return switchHit
+  for (const [target, literals] of comparedByTarget) {
+    if (literals.size >= 2) {
+      return { target, branchCount: literals.size }
+    }
+  }
+  return undefined
+}
+
+/**
+ * Runs strict checks on project-local effects and derives: `UNIT_TOO_LARGE` (>150 code lines) and
+ * `EFFECT_ACTION_SWITCH` (effects dispatching multiple behaviours on a string action field).
+ */
+function checkEffectsAndDerivesStrict(project: IProject, findings: IFinding[]): void {
+  for (const unit of project.units.values()) {
+    if (unit.origin !== 'project') continue
+    if (unit.kind !== 'effect' && unit.kind !== 'derive') continue
+    if (!existsSync(unit.file)) continue
+    /** Raw source text of the effect or derive module. */
+    const source = readFileSync(unit.file, 'utf8')
+    /** Non-blank, non-comment code line count. */
+    const lines = countCodeLines(source)
+    if (lines > MAX_UNIT_CODE_LINES) {
+      findings.push({
+        level: 'error',
+        path: unit.path,
+        code: HostErrorCode.UNIT_TOO_LARGE,
+        address: `${unit.kind}:${unit.id}`,
+        message: `[${HostErrorCode.UNIT_TOO_LARGE}] ${hostErrorText.unitTooLarge(unit.kind, unit.id, lines, MAX_UNIT_CODE_LINES)}`
+      })
+    }
+    if (unit.kind === 'effect') {
+      const parsed = parseSync(unit.file, source)
+      const hit = detectEffectActionSwitch(parsed.program)
+      if (hit !== undefined) {
+        findings.push({
+          level: 'error',
+          path: unit.path,
+          code: HostErrorCode.EFFECT_ACTION_SWITCH,
+          address: `effect:${unit.id}`,
+          message: `[${HostErrorCode.EFFECT_ACTION_SWITCH}] ${hostErrorText.effectActionSwitch(unit.id, hit.target, hit.branchCount)}`
+        })
+      }
+    }
+  }
+}
+
+/**
  * Runs the mechanical metadata-discipline checks on `project` and appends findings.
  *
  * `PART_FETCHES` and `MESSAGE_KEY_MISSING` always run. When `options.strict` is `true` (or
  * `project.config.strictMetadata === true`), all strict checks (`APP_PART_COMPOSES`,
  * `APP_PART_STATE`, `APP_PART_TOO_LARGE`, `APP_HELPER_UI`, `APP_PART_TEXT`, `PAGE_TOO_COARSE`,
- * `APP_HANDWRITTEN_UI`, `MESSAGE_KEY_UNUSED`) run as errors with exact non-negotiable thresholds.
+ * `APP_HANDWRITTEN_UI`, `MESSAGE_KEY_UNUSED`, `EFFECT_ACTION_SWITCH`, `UNIT_TOO_LARGE`) run as
+ * errors with exact non-negotiable thresholds.
  */
 export function checkMetadataDiscipline(
   project: IProject,
@@ -773,6 +911,7 @@ export function checkMetadataDiscipline(
   }
 
   if (strict) {
+    checkEffectsAndDerivesStrict(project, findings)
     scanHelpersAndHooksDir(project.root, join(project.root, 'helpers'), true, findings)
     scanHelpersAndHooksDir(project.root, join(project.root, 'hooks'), false, findings)
 

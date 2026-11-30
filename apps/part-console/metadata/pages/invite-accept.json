@@ -65,10 +65,7 @@
               "submit": {
                 "steps": [
                   {
-                    "effect": "auth-action",
-                    "args": {
-                      "action": "accept-invite"
-                    }
+                    "effect": "auth-accept-invite"
                   }
                 ]
               }

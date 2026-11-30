@@ -153,11 +153,11 @@ function parseTreeResponse(body: unknown): {
 }
 
 /** Renders the live preview HTML shell referencing `/__preview/app.css` and `/__preview/app.js`. */
-function previewShellHtml(title: string): string {
+function previewShellHtml(title: string, rev: number): string {
   /** Theme sync script mirroring parent editor `data-theme` into the preview iframe. */
   const themeSync =
     '(function(){try{var p=window.parent&&window.parent.document&&window.parent.document.documentElement;var t=p&&p.dataset.theme;if(t){document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark")}}catch(e){}})()'
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css"><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/app.js"></script></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css?rev=${rev}"><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/app.js?rev=${rev}"></script></body></html>`
 }
 
 /**
@@ -749,16 +749,16 @@ export class CatalogWorkspaceManager {
     if (slot === null || slot.previewJs === undefined) return null
     if (url.pathname === `${PREVIEW_PREFIX}/app.js`) {
       return new Response(slot.previewJs, {
-        headers: { 'content-type': 'text/javascript; charset=utf-8' }
+        headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' }
       })
     }
     if (url.pathname === `${PREVIEW_PREFIX}/app.css`) {
       return new Response(slot.previewCss, {
-        headers: { 'content-type': 'text/css; charset=utf-8' }
+        headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' }
       })
     }
-    return new Response(previewShellHtml(slot.title), {
-      headers: { 'content-type': 'text/html; charset=utf-8' }
+    return new Response(previewShellHtml(slot.title, slot.rev), {
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }
     })
   }
 

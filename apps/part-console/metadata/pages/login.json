@@ -2,17 +2,27 @@
   "id": "login",
   "route": "/login",
   "layout": "auth-stage",
-  "layoutAria": { "label": { "$t": "console:auth.loginTitle" } },
+  "layoutAria": {
+    "label": {
+      "$t": "console:auth.loginTitle"
+    }
+  },
   "document": {
     "title": {
-      "text": { "$t": "console:auth.loginTitle" },
-      "data": { "page": "login" }
+      "text": {
+        "$t": "console:auth.loginTitle"
+      },
+      "data": {
+        "page": "login"
+      }
     },
     "meta": [
       {
         "key": "description",
         "name": "description",
-        "content": { "$t": "console:auth.loginSubtitle" }
+        "content": {
+          "$t": "console:auth.loginSubtitle"
+        }
       }
     ]
   },
@@ -20,34 +30,59 @@
     "id": "login-card",
     "part": "shadcn:stack",
     "className": "auth-veil",
-    "props": { "gap": "4" },
-    "aria": { "role": "region", "label": { "$t": "console:auth.loginTitle" } },
-    "data": { "testid": "login-glass-card" },
+    "props": {
+      "gap": "4"
+    },
+    "aria": {
+      "role": "region",
+      "label": {
+        "$t": "console:auth.loginTitle"
+      }
+    },
+    "data": {
+      "testid": "login-glass-card"
+    },
     "children": [
       {
         "id": "login-head",
         "part": "shadcn:tianshu-page-head",
         "props": {
-          "title": { "$t": "console:auth.loginTitle" },
-          "subtitle": { "$t": "console:auth.loginSubtitle" }
+          "title": {
+            "$t": "console:auth.loginTitle"
+          },
+          "subtitle": {
+            "$t": "console:auth.loginSubtitle"
+          }
         }
       },
       {
         "id": "login-alert-wrap",
         "part": "shadcn:stack",
-        "when": { "derive": "shell-view", "select": "hasError" },
-        "aria": { "live": "assertive" },
-        "data": { "testid": "auth-error-alert" },
+        "when": {
+          "derive": "shell-view",
+          "select": "hasError"
+        },
+        "aria": {
+          "live": "assertive"
+        },
+        "data": {
+          "testid": "auth-error-alert"
+        },
         "children": [
           {
             "id": "login-alert",
             "part": "shadcn:tianshu-alert",
             "props": {
-              "lead": { "$t": "console:auth.alertLead" },
+              "lead": {
+                "$t": "console:auth.alertLead"
+              },
               "tone": "err"
             },
             "bind": {
-              "message": { "derive": "shell-view", "select": "errorMessage" }
+              "message": {
+                "derive": "shell-view",
+                "select": "errorMessage"
+              }
             }
           }
         ]
@@ -56,11 +91,22 @@
         "id": "login-form",
         "part": "console-form-box",
         "className": "auth-veil-form",
-        "aria": { "role": "form", "label": { "$t": "console:auth.loginTitle" } },
-        "form": { "model": "login-model" },
+        "aria": {
+          "role": "form",
+          "label": {
+            "$t": "console:auth.loginTitle"
+          }
+        },
+        "form": {
+          "model": "login-model"
+        },
         "on": {
           "submit": {
-            "steps": [{ "effect": "auth-action", "args": { "action": "login" } }]
+            "steps": [
+              {
+                "effect": "auth-login"
+              }
+            ]
           }
         },
         "children": [
@@ -75,18 +121,42 @@
               "autoComplete": "email",
               "required": true,
               "autoFocus": true,
-              "label": { "$t": "console:auth.emailLabel" },
-              "placeholder": { "$t": "console:auth.emailPlaceholder" }
+              "label": {
+                "$t": "console:auth.emailLabel"
+              },
+              "placeholder": {
+                "$t": "console:auth.emailPlaceholder"
+              }
             },
             "bind": {
-              "value": { "store": "session", "select": "loginEmail" },
-              "error": { "store": "session", "select": "loginEmailError" }
+              "value": {
+                "store": "session",
+                "select": "loginEmail"
+              },
+              "error": {
+                "store": "session",
+                "select": "loginEmailError"
+              }
             },
             "on": {
               "change": {
                 "steps": [
-                  { "set": { "store": "session", "select": "loginEmail" }, "value": { "$event": true } },
-                  { "set": { "store": "session", "select": "loginEmailError" }, "value": "" }
+                  {
+                    "set": {
+                      "store": "session",
+                      "select": "loginEmail"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  },
+                  {
+                    "set": {
+                      "store": "session",
+                      "select": "loginEmailError"
+                    },
+                    "value": ""
+                  }
                 ]
               }
             }
@@ -101,18 +171,42 @@
               "tabIndex": 0,
               "autoComplete": "current-password",
               "required": true,
-              "label": { "$t": "console:auth.passwordLabel" },
-              "placeholder": { "$t": "console:auth.passwordPlaceholder" }
+              "label": {
+                "$t": "console:auth.passwordLabel"
+              },
+              "placeholder": {
+                "$t": "console:auth.passwordPlaceholder"
+              }
             },
             "bind": {
-              "value": { "store": "session", "select": "loginPassword" },
-              "error": { "store": "session", "select": "loginPasswordError" }
+              "value": {
+                "store": "session",
+                "select": "loginPassword"
+              },
+              "error": {
+                "store": "session",
+                "select": "loginPasswordError"
+              }
             },
             "on": {
               "change": {
                 "steps": [
-                  { "set": { "store": "session", "select": "loginPassword" }, "value": { "$event": true } },
-                  { "set": { "store": "session", "select": "loginPasswordError" }, "value": "" }
+                  {
+                    "set": {
+                      "store": "session",
+                      "select": "loginPassword"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  },
+                  {
+                    "set": {
+                      "store": "session",
+                      "select": "loginPasswordError"
+                    },
+                    "value": ""
+                  }
                 ]
               }
             }
@@ -122,16 +216,26 @@
             "part": "console-action-btn",
             "className": "auth-veil-submit",
             "props": {
-              "label": { "$t": "console:auth.loginBtn" },
-              "ariaLabel": { "$t": "console:auth.loginBtn" },
+              "label": {
+                "$t": "console:auth.loginBtn"
+              },
+              "ariaLabel": {
+                "$t": "console:auth.loginBtn"
+              },
               "variant": "primary",
               "type": "submit",
               "tabIndex": 0,
               "testId": "login-submit"
             },
             "bind": {
-              "disabled": { "store": "session", "select": "authSubmitting" },
-              "ariaBusy": { "store": "session", "select": "authSubmitting" }
+              "disabled": {
+                "store": "session",
+                "select": "authSubmitting"
+              },
+              "ariaBusy": {
+                "store": "session",
+                "select": "authSubmitting"
+              }
             }
           },
           {
@@ -142,14 +246,32 @@
               {
                 "id": "goto-signup",
                 "part": "router:link",
-                "aria": { "label": { "$t": "console:auth.createAccountBtn" } },
-                "props": { "to": "/signup", "label": { "$t": "console:auth.createAccountBtn" } }
+                "aria": {
+                  "label": {
+                    "$t": "console:auth.createAccountBtn"
+                  }
+                },
+                "props": {
+                  "to": "/signup",
+                  "label": {
+                    "$t": "console:auth.createAccountBtn"
+                  }
+                }
               },
               {
                 "id": "goto-forgot",
                 "part": "router:link",
-                "aria": { "label": { "$t": "console:auth.forgotLink" } },
-                "props": { "to": "/forgot-reset", "label": { "$t": "console:auth.forgotLink" } }
+                "aria": {
+                  "label": {
+                    "$t": "console:auth.forgotLink"
+                  }
+                },
+                "props": {
+                  "to": "/forgot-reset",
+                  "label": {
+                    "$t": "console:auth.forgotLink"
+                  }
+                }
               }
             ]
           }

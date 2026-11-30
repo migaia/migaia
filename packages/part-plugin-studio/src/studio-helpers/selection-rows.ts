@@ -1,0 +1,209 @@
+/** Pure inspector row builders for studio selection projections. */
+import {
+  bindingText,
+  buildPartLookup,
+  collectContextsInScope,
+  countNodes,
+  isBinding,
+  isItemBinding,
+  STYLE_PROPS
+} from './tree.ts'
+import type {
+  IBinding,
+  IBindOption,
+  IBoundaryView,
+  IColumn,
+  IColumnRowItem,
+  IEventChainRow,
+  IFreeBox,
+  ILayerKvRow,
+  INode,
+  IPage,
+  IPropFieldRow,
+  ISelectOption,
+  IState,
+  IUnit
+} from '../helpers/types.ts'
+
+/** Sentinel value representing an unset Select option. */
+export const STUDIO_UNSET = '__unset__'
+/** Sentinel value representing literal prop mode. */
+export const STUDIO_LITERAL = '__literal__'
+/** Precomputed style property add-dropdown options (compile-time constant list). */
+export const STUDIO_STYLE_ADD_OPTIONS: readonly ISelectOption[] = STYLE_PROPS.map((k) => ({
+  value: k,
+  label: k
+}))
+/** Placement keys managed by `StudioFreeBoxRow` rather than generic style rows. */
+const PLACEMENT_KEYS = new Set(['x', 'y', 'w', 'h'])
+
+/** Empty selection view model returned when no node is selected. */
+export function emptySelection() {
+  return {
+    hasSelection: false,
+    nodeId: '',
+    partId: '',
+    canRemove: false,
+    isDataTable: false,
+    isTemplateNode: false,
+    ownerTableId: '',
+    parentFree: false,
+    freeBox: { x: '', y: '', w: '', h: '' } as IFreeBox,
+    hasProps: false,
+    propRows: [] as IPropFieldRow[],
+    columnRows: [] as IColumnRowItem[],
+    showContext: false,
+    contextValue: STUDIO_UNSET,
+    contextOptions: [] as ISelectOption[],
+    hasAvailableAria: false,
+    availableAriaOptions: [] as ISelectOption[],
+    ariaRows: [] as ILayerKvRow[],
+    styleAddOptions: STUDIO_STYLE_ADD_OPTIONS,
+    styleRows: [] as ILayerKvRow[],
+    className: '',
+    boundary: {
+      nodeId: '',
+      enabled: false,
+      fallback: '',
+      fallbackText: '',
+      resetOnText: '',
+      storeIds: [],
+      spec: undefined
+    } as IBoundaryView,
+    hasEvents: false,
+    eventRows: [] as IEventChainRow[]
+  }
+}
+
+/** Collects categorized units and in-scope bindable options in one O(U) pass. */
+export function collectProjectMaterials(state: IState, page: IPage, selectedId: string) {
+  const partLookup = buildPartLookup(state.units)
+  const cellParts: IUnit[] = []
+  const allContexts: IUnit[] = []
+  const effects: IUnit[] = []
+  const storeUnits: IUnit[] = []
+  const bindOptions: IBindOption[] = []
+  const inScopeContexts = new Set(collectContextsInScope(page.root, selectedId) ?? [])
+
+  for (const u of state.units) {
+    if (u.kind === 'part') {
+      if (u.config?.role === 'cell') cellParts.push(u)
+    } else if (u.kind === 'context') {
+      allContexts.push(u)
+      if (inScopeContexts.has(u.id)) {
+        for (const field of Object.keys(u.config?.fields ?? {})) {
+          const binding: IBinding = { context: u.id, field }
+          bindOptions.push({ value: JSON.stringify(binding), label: bindingText(binding), binding })
+        }
+      }
+    } else if (u.kind === 'effect') {
+      effects.push(u)
+    } else if (u.kind === 'store') {
+      storeUnits.push(u)
+      for (const field of state.storeShapes[u.id] ?? []) {
+        const binding: IBinding = { store: u.id, select: field }
+        bindOptions.push({ value: JSON.stringify(binding), label: bindingText(binding), binding })
+      }
+    } else if (u.kind === 'derive') {
+      const binding: IBinding = { derive: u.id }
+      bindOptions.push({ value: JSON.stringify(binding), label: bindingText(binding), binding })
+      const selBinding = { derive: u.id, select: 'value' } as unknown as IBinding
+      bindOptions.push({
+        value: JSON.stringify(selBinding),
+        label: `derive:${u.id}.value`,
+        binding: selBinding
+      })
+    } else if (u.kind === 'messages') {
+      const catalogs =
+        (u.config?.catalogs as Record<string, Record<string, string>> | undefined) ?? {}
+      const firstLocale = Object.values(catalogs)[0] ?? {}
+      for (const msgKey of Object.keys(firstLocale).slice(0, 40)) {
+        const tBind = { $t: `${u.id}:${msgKey}` } as unknown as IBinding
+        bindOptions.push({
+          value: JSON.stringify(tBind),
+          label: `$t:${u.id}:${msgKey}`,
+          binding: tBind
+        })
+      }
+    } else if (u.kind === 'resource') {
+      for (const op of Object.keys(u.config?.operations ?? {})) {
+        const binding: IBinding = { resource: `${u.id}.${op}` }
+        bindOptions.push({ value: JSON.stringify(binding), label: bindingText(binding), binding })
+      }
+    }
+  }
+  return { partLookup, cellParts, allContexts, effects, storeUnits, bindOptions }
+}
+
+/** Builds per-prop inspector rows excluding `columns` (handled by `columnRows`). */
+export function buildPropRows(
+  node: INode,
+  partConfig: any,
+  bindOptions: readonly IBindOption[]
+): IPropFieldRow[] {
+  const rows: IPropFieldRow[] = []
+  for (const [name, spec] of Object.entries<any>(partConfig?.props ?? {})) {
+    if (name === 'columns') continue
+    const type = typeof spec === 'string' ? spec : String(spec?.type ?? 'any')
+    const options: readonly string[] | undefined =
+      typeof spec === 'object' ? spec?.options : undefined
+    const bound = node.bind?.[name]
+    const rawValue = node.props?.[name]
+    const isItem = isItemBinding(rawValue)
+    rows.push({
+      name,
+      type,
+      options,
+      bound,
+      boundKey: bound ? JSON.stringify(bound) : STUDIO_LITERAL,
+      rawValue,
+      isItem,
+      itemField: isItem ? String(rawValue.$item) : '',
+      bindOptions
+    })
+  }
+  return rows
+}
+
+/** Builds per-column inspector rows for a DataTable node. */
+export function buildColumnRows(node: INode, cellParts: readonly IUnit[]): IColumnRowItem[] {
+  const columns = Array.isArray(node.props?.columns) ? (node.props.columns as IColumn[]) : []
+  const rows: IColumnRowItem[] = []
+  for (let i = 0; i < columns.length; i += 1) {
+    const col = columns[i]
+    rows.push({
+      key: `${node.id}-col-${i}`,
+      index: i,
+      column: col,
+      isFirst: i === 0,
+      isLast: i === columns.length - 1,
+      templateNodeCount: col.template ? countNodes(col.template) : 0,
+      cellParts
+    })
+  }
+  return rows
+}
+
+/** Builds `aria` and non-placement `style` key-value rows for `StudioLayerKvRow`. */
+export function buildLayerRows(node: INode): {
+  readonly ariaRows: ILayerKvRow[]
+  readonly styleRows: ILayerKvRow[]
+} {
+  const ariaRows: ILayerKvRow[] = []
+  for (const [key, val] of Object.entries(node.aria ?? {})) {
+    const bound = isBinding(val)
+    ariaRows.push({
+      kind: 'aria',
+      key,
+      label: `aria-${key}`,
+      isBinding: bound,
+      displayValue: bound ? JSON.stringify(val) : String(val ?? '')
+    })
+  }
+  const styleRows: ILayerKvRow[] = []
+  for (const [key, val] of Object.entries(node.style ?? {})) {
+    if (PLACEMENT_KEYS.has(key)) continue
+    styleRows.push({ kind: 'style', key, label: key, isBinding: false, displayValue: String(val) })
+  }
+  return { ariaRows, styleRows }
+}

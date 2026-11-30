@@ -159,8 +159,8 @@ export async function scanProject(root: string, _bust = ''): Promise<IProject> {
       const unitId = library && !found.id.includes(':') ? `${library}:${found.id}` : found.id
       /** Unqualified local id. */
       const localId = found.id.includes(':') ? found.id.slice(found.id.indexOf(':') + 1) : found.id
-      /** Origin tier of this unit. */
-      const origin: IUnitOrigin = library ? 'library' : 'project'
+      /** Origin tier of this unit: every file inside the project's own folders is a project unit. */
+      const origin: IUnitOrigin = 'project'
       /** Constructed project unit record. */
       const unit: IUnit = {
         kind,
@@ -181,8 +181,8 @@ export async function scanProject(root: string, _bust = ''): Promise<IProject> {
       units.set(unitKey(kind, unitId), unit)
       unitFiles.add(resolve(found.file))
       if (kind === 'part') {
-        if (origin === 'project') projectParts.set(localId, unit)
-        else pushPartBucket(libraryParts, localId, unit)
+        if (library) pushPartBucket(libraryParts, localId, unit)
+        else projectParts.set(localId, unit)
       }
       if (unitConfig.kind === 'store' && unitConfig.initial !== undefined) {
         /** Statically evaluated initial object literal for this store. */

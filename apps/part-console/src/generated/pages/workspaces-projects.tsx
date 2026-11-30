@@ -3,16 +3,49 @@ import { GraphicsOrbitalField as Part_graphics_orbital_field } from '@migaia/par
 import {
   store_ui,
   type IState_ui,
-  useDerive_shell_view,
-  run_ui_action,
-  useStore_forms,
+  useDerive_shell_nav_view,
+  run_toggle_tenant_menu,
   i18n,
+  run_toggle_rail_domain,
+  run_open_governance_kind,
+  run_navigate,
+  run_close_menus,
+  useDerive_shell_view,
+  run_open_dialog,
+  run_toggle_rail,
+  run_open_palette,
+  run_toggle_menu,
   store_session,
   type IState_session,
-  run_auth_action,
+  run_set_theme,
+  run_set_locale,
+  run_auth_logout,
   useDerive_project_view,
-  run_console_action,
+  run_sync_project_governance,
+  run_open_link_folder,
+  run_open_editor,
+  run_navigate_project_tab,
+  useDerive_project_map_view,
+  run_select_map_node,
+  run_copy_address,
+  run_set_local_depth,
+  run_enqueue_build,
+  useStore_forms,
   type IState_forms,
+  run_copy_title_change,
+  run_toggle_advanced,
+  run_validate_copy,
+  run_copy_project,
+  run_close_dialog_if_ok,
+  run_close_dialog,
+  run_copy_text,
+  run_open_governance_domain,
+  run_dismiss_toast,
+  run_close_palette,
+  run_ws_title_change,
+  run_validate_ws,
+  run_create_workspace,
+  run_create_tenant,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
@@ -129,25 +162,21 @@ const Node_project_home_shell__shell_rail_tree = memo(
         mountedRef.current = false
       }
     }, [])
-    const tenantName = (useDerive_shell_view() as any)?.['workspaceSwitcherTitle']
-    const tenantMeta = (useDerive_shell_view() as any)?.['workspaceSwitcherMeta']
+    const tenantName = (useDerive_shell_nav_view() as any)?.['workspaceSwitcherTitle']
+    const tenantMeta = (useDerive_shell_nav_view() as any)?.['workspaceSwitcherMeta']
     const tenantMenuOpen = useSelect(store_ui, sel_ui_tenantMenuOpen)
-    const workspaces = (useDerive_shell_view() as any)?.['railWorkspaces']
+    const workspaces = (useDerive_shell_nav_view() as any)?.['railWorkspaces']
     const genRef_tenantClick = useRef(0)
-    const store_forms = useStore_forms()
-    const onTenantClick = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_tenantClick.current
-        try {
-          await run_ui_action({ action: 'toggle-tenant-menu' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_tenantClick.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_tenantClick.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onTenantClick = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_tenantClick.current
+      try {
+        await run_toggle_tenant_menu(detail)
+        if (!mountedRef.current || genRef_tenantClick.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_tenantClick.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_shadcn_tianshu_rail_tree
         brandTitle={t('console:app.brand')}
@@ -196,22 +225,18 @@ const Node_project_home_shell__shell_domain_nav_item = memo(
     const label = (item as any)?.['label']
     const ariaLabel = (item as any)?.['label']
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
     const onPress = useCallback(
       async (_detail?: unknown) => {
         const __gen = ++genRef_press.current
         try {
-          await run_ui_action(
-            { action: 'toggle-rail-domain', value: (item as any)?.['domain'] },
-            { forms: store_forms }
-          )
+          await run_toggle_rail_domain({ value: (item as any)?.['domain'] })
           if (!mountedRef.current || genRef_press.current !== __gen) return
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_press.current !== __gen) return
           reportAppError(__unhandled, i18n)
         }
       },
-      [item, itemIndex, store_forms]
+      [item, itemIndex]
     )
     if (!(item as any)?.['isParent']) return null
     return (
@@ -249,26 +274,21 @@ const Node_project_home_shell__shell_domain_subitem = memo(
     const label = (item as any)?.['label']
     const ariaLabel = (item as any)?.['label']
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
     const onPress = useCallback(
       async (_detail?: unknown) => {
         const __gen = ++genRef_press.current
         try {
-          await run_ui_action(
-            {
-              action: 'open-governance-kind',
-              role: (item as any)?.['domain'],
-              value: (item as any)?.['kind']
-            },
-            { forms: store_forms }
-          )
+          await run_open_governance_kind({
+            role: (item as any)?.['domain'],
+            value: (item as any)?.['kind']
+          })
           if (!mountedRef.current || genRef_press.current !== __gen) return
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_press.current !== __gen) return
           reportAppError(__unhandled, i18n)
         }
       },
-      [item, itemIndex, store_forms]
+      [item, itemIndex]
     )
     if (!(item as any)?.['isChild']) return null
     return (
@@ -290,7 +310,7 @@ const Node_project_home_shell__shell_domain_subitem = memo(
  */
 const Node_project_home_shell__shell_domain_nav_list = memo(
   function Node_project_home_shell__shell_domain_nav_list() {
-    const tplRows = (useDerive_shell_view() as any)?.['domainNavItems']
+    const tplRows = (useDerive_shell_nav_view() as any)?.['domainNavItems']
     return (
       <Part_shadcn_stack gap={'0'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -345,7 +365,7 @@ const Node_project_home_shell__shell_tenant_switch_sec = memo(
 const Node_project_home_shell__shell_workspace_empty = memo(
   function Node_project_home_shell__shell_workspace_empty() {
     const t = useT(i18n)
-    const cond_0 = (useDerive_shell_view() as any)?.['hasNoWorkspaces']
+    const cond_0 = (useDerive_shell_nav_view() as any)?.['hasNoWorkspaces']
     if (!cond_0) return null
     return (
       <Part_shadcn_text text={t('console:workspace.emptyMenu')} className={'console-menu-empty'} />
@@ -374,24 +394,20 @@ const Node_project_home_shell__shell_tenant_item = memo(
     void itemIndex
     const label = (item as any)?.['name']
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
     const onPress = useCallback(
-      async (_detail?: unknown) => {
+      async (detail?: unknown) => {
         const __gen = ++genRef_press.current
         try {
-          await run_ui_action(
-            { action: 'navigate', path: (item as any)?.['href'] },
-            { forms: store_forms }
-          )
+          await run_navigate({ path: (item as any)?.['href'] })
           if (!mountedRef.current || genRef_press.current !== __gen) return
-          await run_ui_action({ action: 'close-menus' }, { forms: store_forms })
+          await run_close_menus(detail)
           if (!mountedRef.current || genRef_press.current !== __gen) return
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_press.current !== __gen) return
           reportAppError(__unhandled, i18n)
         }
       },
-      [item, itemIndex, store_forms]
+      [item, itemIndex]
     )
     return (
       <Part_console_action_btn
@@ -408,7 +424,7 @@ const Node_project_home_shell__shell_tenant_item = memo(
 /** Node "project-home-shell__shell-tenant-list" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_home_shell__shell_tenant_list = memo(
   function Node_project_home_shell__shell_tenant_list() {
-    const tplRows = (useDerive_shell_view() as any)?.['workspaceMenuItems']
+    const tplRows = (useDerive_shell_nav_view() as any)?.['workspaceMenuItems']
     return (
       <Part_shadcn_stack gap={'0'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -439,23 +455,16 @@ const Node_project_home_shell__shell_workspace_create_btn = memo(
     }, [])
     const cond_0 = (useDerive_shell_view() as any)?.['canWrite']
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_ui_action(
-            { action: 'open-dialog', dialog: 'createWsOpen' },
-            { forms: store_forms }
-          )
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_dialog({ dialog: 'createWsOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     if (!cond_0) return null
     return (
       <Part_console_action_btn
@@ -515,24 +524,20 @@ const Node_project_home_shell__shell_tenant_page_item = memo(
     void itemIndex
     const label = (item as any)?.['label']
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
     const onPress = useCallback(
-      async (_detail?: unknown) => {
+      async (detail?: unknown) => {
         const __gen = ++genRef_press.current
         try {
-          await run_ui_action(
-            { action: 'navigate', path: (item as any)?.['href'] },
-            { forms: store_forms }
-          )
+          await run_navigate({ path: (item as any)?.['href'] })
           if (!mountedRef.current || genRef_press.current !== __gen) return
-          await run_ui_action({ action: 'close-menus' }, { forms: store_forms })
+          await run_close_menus(detail)
           if (!mountedRef.current || genRef_press.current !== __gen) return
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_press.current !== __gen) return
           reportAppError(__unhandled, i18n)
         }
       },
-      [item, itemIndex, store_forms]
+      [item, itemIndex]
     )
     return (
       <Part_console_action_btn
@@ -552,7 +557,7 @@ const Node_project_home_shell__shell_tenant_page_item = memo(
  */
 const Node_project_home_shell__shell_tenant_pages_list = memo(
   function Node_project_home_shell__shell_tenant_pages_list() {
-    const tplRows = (useDerive_shell_view() as any)?.['tenantPages']
+    const tplRows = (useDerive_shell_nav_view() as any)?.['tenantPages']
     return (
       <Part_shadcn_stack gap={'0'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -597,17 +602,13 @@ const Node_project_home_shell__shell_tenant_menu_wrap = memo(
     const obsRef = useRef<HTMLDivElement | null>(null)
     const cond_0 = useSelect(store_ui, sel_ui_tenantMenuOpen)
     const behaviorOpen = Boolean(useSelect(store_ui, sel_ui_tenantMenuOpen))
-    const store_forms = useStore_forms()
-    const onBehaviorDismiss = useCallback(
-      async (_detail?: unknown) => {
-        try {
-          await run_ui_action({ action: 'close-menus' }, { forms: store_forms })
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onBehaviorDismiss = useCallback(async (detail?: unknown) => {
+      try {
+        await run_close_menus(detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     useNodeBehavior(obsRef, {
       id: 'project-home-shell__shell-tenant-menu-wrap',
       open: cond_0 && behaviorOpen,
@@ -678,20 +679,16 @@ const Node_project_home_shell__shell_rail_toggle = memo(
       }
     }, [])
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_ui_action({ action: 'toggle-rail' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_toggle_rail(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_console_action_btn
         label={'☰'}
@@ -714,7 +711,7 @@ const Node_project_home_shell__shell_rail_toggle = memo(
 const Node_project_home_shell__shell_crumbs = memo(
   function Node_project_home_shell__shell_crumbs() {
     const t = useT(i18n)
-    const items = (useDerive_shell_view() as any)?.['crumbs']
+    const items = (useDerive_shell_nav_view() as any)?.['crumbs']
     return <Part_shadcn_tianshu_crumbs ariaLabel={t('console:nav.breadcrumbAria')} items={items} />
   }
 )
@@ -751,20 +748,16 @@ const Node_project_home_shell__shell_search_trigger = memo(
       }
     }, [])
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_ui_action({ action: 'open-palette' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_palette(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_shadcn_tianshu_search_trigger
         placeholder={t('console:nav.commandPlaceholder')}
@@ -793,20 +786,16 @@ const Node_project_home_shell__shell_avatar_btn = memo(
     }, [])
     const label = (useDerive_shell_view() as any)?.['userInitial']
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_ui_action({ action: 'toggle-menu' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_toggle_menu(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_console_action_btn
         variant={'ghost'}
@@ -897,20 +886,16 @@ const Node_project_home_shell__shell_avatar_theme_seg = memo(
     const items = (useDerive_shell_view() as any)?.['themeOptions']
     const value = useSelect(store_session, sel_session_theme)
     const genRef_change = useRef(0)
-    const store_forms = useStore_forms()
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_change.current
-        try {
-          await run_ui_action({ action: 'set-theme', value: detail }, { forms: store_forms })
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onChange = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_set_theme({ value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_shadcn_tianshu_segmented_control
         ariaLabel={t('console:user.theme')}
@@ -971,20 +956,16 @@ const Node_project_home_shell__shell_avatar_locale_seg = memo(
     const items = (useDerive_shell_view() as any)?.['localeOptions']
     const value = useSelect(store_session, sel_session_locale)
     const genRef_change = useRef(0)
-    const store_forms = useStore_forms()
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_change.current
-        try {
-          await run_ui_action({ action: 'set-locale', value: detail }, { forms: store_forms })
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onChange = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_set_locale({ value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_shadcn_tianshu_segmented_control
         ariaLabel={t('console:user.locale')}
@@ -1043,25 +1024,18 @@ const Node_project_home_shell__shell_avatar_switch_tenant_btn = memo(
     }, [])
     const cond_0 = (useDerive_shell_view() as any)?.['hasMultipleTenants']
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_ui_action(
-            { action: 'navigate', path: '/select-tenant' },
-            { forms: store_forms }
-          )
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          await run_ui_action({ action: 'close-menus' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_navigate({ path: '/select-tenant' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        await run_close_menus(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     if (!cond_0) return null
     return (
       <Part_console_action_btn
@@ -1092,23 +1066,16 @@ const Node_project_home_shell__shell_avatar_create_tenant_btn = memo(
       }
     }, [])
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_ui_action(
-            { action: 'open-dialog', dialog: 'createTenantOpen' },
-            { forms: store_forms }
-          )
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_open_dialog({ dialog: 'createTenantOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_console_action_btn
         label={t('console:tenant.createAction')}
@@ -1138,22 +1105,18 @@ const Node_project_home_shell__shell_avatar_profile_btn = memo(
       }
     }, [])
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_ui_action({ action: 'navigate', path: '/me' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          await run_ui_action({ action: 'close-menus' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_navigate({ path: '/me' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        await run_close_menus(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_console_action_btn
         label={t('console:nav.profile')}
@@ -1181,22 +1144,18 @@ const Node_project_home_shell__shell_avatar_signout_btn = memo(
       }
     }, [])
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_auth_action({ action: 'logout' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          await run_ui_action({ action: 'close-menus' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_auth_logout(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        await run_close_menus(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_console_action_btn
         label={t('console:auth.logoutBtn')}
@@ -1241,17 +1200,13 @@ const Node_project_home_shell__shell_avatar_menu_wrap = memo(
     const obsRef = useRef<HTMLDivElement | null>(null)
     const cond_0 = useSelect(store_ui, sel_ui_menuOpen)
     const behaviorOpen = Boolean(useSelect(store_ui, sel_ui_menuOpen))
-    const store_forms = useStore_forms()
-    const onBehaviorDismiss = useCallback(
-      async (_detail?: unknown) => {
-        try {
-          await run_ui_action({ action: 'close-menus' }, { forms: store_forms })
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onBehaviorDismiss = useCallback(async (detail?: unknown) => {
+      try {
+        await run_close_menus(detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     useNodeBehavior(obsRef, {
       id: 'project-home-shell__shell-avatar-menu-wrap',
       open: cond_0 && behaviorOpen,
@@ -1371,23 +1326,16 @@ const Node_project_copy_btn = memo(function Node_project_copy_btn() {
   }, [])
   const variant = (useDerive_project_view() as any)?.['copyActionVariant']
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_ui_action(
-          { action: 'open-dialog', dialog: 'copyProjOpen' },
-          { forms: store_forms }
-        )
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_open_dialog({ dialog: 'copyProjOpen' })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_console_action_btn
       label={t('console:project.copyBtn')}
@@ -1410,20 +1358,16 @@ const Node_project_sync_governance_btn = memo(function Node_project_sync_governa
   }, [])
   const cond_0 = (useDerive_project_view() as any)?.['canWrite']
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_ui_action({ action: 'sync-project-governance' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_sync_project_governance(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   if (!cond_0) return null
   return (
     <Part_console_action_btn
@@ -1446,20 +1390,16 @@ const Node_project_link_local_btn = memo(function Node_project_link_local_btn() 
     }
   }, [])
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_ui_action({ action: 'open-link-folder' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_open_link_folder(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_console_action_btn
       label={t('console:project.linkLocalBtn')}
@@ -1481,20 +1421,16 @@ const Node_project_open_editor_btn = memo(function Node_project_open_editor_btn(
     }
   }, [])
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_console_action({ action: 'launch-editor' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_open_editor(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_console_action_btn
       label={t('console:project.openEditorBtn')}
@@ -1531,23 +1467,16 @@ const Node_project_tabs = memo(function Node_project_tabs() {
   const items = (useDerive_project_view() as any)?.['tabs']
   const activeId = (useDerive_project_view() as any)?.['activeTabId']
   const genRef_select = useRef(0)
-  const store_forms = useStore_forms()
-  const onSelect = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_select.current
-      try {
-        await run_ui_action(
-          { action: 'navigate-project-tab', value: detail },
-          { forms: store_forms }
-        )
-        if (!mountedRef.current || genRef_select.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_select.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onSelect = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_select.current
+    try {
+      await run_navigate_project_tab({ value: detail })
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return <Part_shadcn_tianshu_project_tabs items={items} activeId={activeId} onSelect={onSelect} />
 })
 
@@ -1565,7 +1494,7 @@ const Node_project_tabs_wrap = memo(function Node_project_tabs_wrap() {
 const Node_project_graph_toolbar = memo(function Node_project_graph_toolbar() {
   const t = useT(i18n)
   const searchValue = useSelect(store_ui, sel_ui_mapSearch)
-  const kinds = (useDerive_project_view() as any)?.['kindChips']
+  const kinds = (useDerive_project_map_view() as any)?.['kindChips']
   const countLabel = (useDerive_project_view() as any)?.['graphCountLabel']
   const onSearchChange = useCallback(async (detail?: unknown) => {
     try {
@@ -1603,29 +1532,22 @@ const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
       mountedRef.current = false
     }
   }, [])
-  const graph = (useDerive_project_view() as any)?.['graph']
-  const selection = (useDerive_project_view() as any)?.['selectedNodeId']
-  const localGraphDepth = (useDerive_project_view() as any)?.['localGraphDepth']
+  const graph = (useDerive_project_map_view() as any)?.['graph']
+  const selection = (useDerive_project_map_view() as any)?.['selectedNodeId']
+  const localGraphDepth = (useDerive_project_map_view() as any)?.['localGraphDepth']
   const searchQuery = useSelect(store_ui, sel_ui_mapSearch)
-  const kindFilters = (useDerive_project_view() as any)?.['kindFilters']
+  const kindFilters = (useDerive_project_map_view() as any)?.['kindFilters']
   const genRef_select = useRef(0)
-  const store_forms = useStore_forms()
-  const onSelect = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_select.current
-      try {
-        await run_ui_action(
-          { action: 'select-map-node', value: (detail as any)?.['id'] },
-          { forms: store_forms }
-        )
-        if (!mountedRef.current || genRef_select.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_select.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onSelect = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_select.current
+    try {
+      await run_select_map_node({ value: (detail as any)?.['id'] })
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   const onHover = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('hoveredNodeId', (detail as any)?.['id'])
@@ -1671,115 +1593,84 @@ const Node_project_graph_inspector = memo(function Node_project_graph_inspector(
       mountedRef.current = false
     }
   }, [])
-  const cond_0 = (useDerive_project_view() as any)?.['hasSelection']
-  const kindLabel = (useDerive_project_view() as any)?.['inspector.kindLabel']
-  const title = (useDerive_project_view() as any)?.['inspector.title']
-  const address = (useDerive_project_view() as any)?.['inspector.address']
-  const location = (useDerive_project_view() as any)?.['inspector.location']
-  const description = (useDerive_project_view() as any)?.['inspector.description']
-  const contractRows = (useDerive_project_view() as any)?.['inspector.contractRows']
-  const incoming = (useDerive_project_view() as any)?.['inspector.incoming']
-  const outgoing = (useDerive_project_view() as any)?.['inspector.outgoing']
-  const usedBy = (useDerive_project_view() as any)?.['inspector.usedBy']
-  const depth = (useDerive_project_view() as any)?.['inspector.depth']
-  const depthOptions = (useDerive_project_view() as any)?.['inspector.depthOptions']
+  const cond_0 = (useDerive_project_map_view() as any)?.['hasSelection']
+  const kindLabel = (useDerive_project_map_view() as any)?.['inspector.kindLabel']
+  const title = (useDerive_project_map_view() as any)?.['inspector.title']
+  const address = (useDerive_project_map_view() as any)?.['inspector.address']
+  const location = (useDerive_project_map_view() as any)?.['inspector.location']
+  const description = (useDerive_project_map_view() as any)?.['inspector.description']
+  const contractRows = (useDerive_project_map_view() as any)?.['inspector.contractRows']
+  const incoming = (useDerive_project_map_view() as any)?.['inspector.incoming']
+  const outgoing = (useDerive_project_map_view() as any)?.['inspector.outgoing']
+  const usedBy = (useDerive_project_map_view() as any)?.['inspector.usedBy']
+  const depth = (useDerive_project_map_view() as any)?.['inspector.depth']
+  const depthOptions = (useDerive_project_map_view() as any)?.['inspector.depthOptions']
   const genRef_copyAddress = useRef(0)
-  const store_forms = useStore_forms()
-  const onCopyAddress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_copyAddress.current
-      try {
-        await run_ui_action(
-          {
-            action: 'copy-address',
-            value: { derive: 'project-view', select: 'inspector.address' }
-          },
-          { forms: store_forms }
-        )
-        if (!mountedRef.current || genRef_copyAddress.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_copyAddress.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onCopyAddress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_copyAddress.current
+    try {
+      await run_copy_address({ value: { derive: 'project-map-view', select: 'inspector.address' } })
+      if (!mountedRef.current || genRef_copyAddress.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_copyAddress.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   const genRef_depthChange = useRef(0)
-  const onDepthChange = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_depthChange.current
-      try {
-        await run_ui_action({ action: 'set-local-depth', depth: detail }, { forms: store_forms })
-        if (!mountedRef.current || genRef_depthChange.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_depthChange.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onDepthChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_depthChange.current
+    try {
+      await run_set_local_depth({ depth: detail })
+      if (!mountedRef.current || genRef_depthChange.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_depthChange.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   const genRef_selectNode = useRef(0)
-  const onSelectNode = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_selectNode.current
-      try {
-        await run_ui_action({ action: 'select-map-node', value: detail }, { forms: store_forms })
-        if (!mountedRef.current || genRef_selectNode.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_selectNode.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onSelectNode = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_selectNode.current
+    try {
+      await run_select_map_node({ value: detail })
+      if (!mountedRef.current || genRef_selectNode.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_selectNode.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   const genRef_openEditor = useRef(0)
-  const onOpenEditor = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_openEditor.current
-      try {
-        await run_console_action({ action: 'launch-editor' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_openEditor.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_openEditor.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onOpenEditor = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_openEditor.current
+    try {
+      await run_open_editor(detail)
+      if (!mountedRef.current || genRef_openEditor.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_openEditor.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   const genRef_pointAgent = useRef(0)
-  const onPointAgent = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_pointAgent.current
-      try {
-        await run_ui_action(
-          {
-            action: 'copy-address',
-            value: { derive: 'project-view', select: 'inspector.address' }
-          },
-          { forms: store_forms }
-        )
-        if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPointAgent = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_pointAgent.current
+    try {
+      await run_copy_address({ value: { derive: 'project-map-view', select: 'inspector.address' } })
+      if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   const genRef_close = useRef(0)
-  const onClose = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_close.current
-      try {
-        await run_ui_action({ action: 'select-map-node', value: '' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_close.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_close.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onClose = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_close.current
+    try {
+      await run_select_map_node({ value: '' })
+      if (!mountedRef.current || genRef_close.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_close.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   if (!cond_0) return null
   return (
     <Part_shadcn_tianshu_graph_inspector
@@ -1840,20 +1731,16 @@ const Node_project_build_btn = memo(function Node_project_build_btn() {
   }, [])
   const cond_0 = (useDerive_project_view() as any)?.['canWrite']
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_console_action({ action: 'enqueue-build' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_enqueue_build(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   if (!cond_0) return null
   return (
     <Part_console_action_btn
@@ -1946,7 +1833,7 @@ const Node_copy_proj_title = memo(function Node_copy_proj_title() {
     async (detail?: unknown) => {
       const __gen = ++genRef_change.current
       try {
-        await run_ui_action({ action: 'copy-title-change', value: detail }, { forms: store_forms })
+        await run_copy_title_change({ value: detail }, { forms: store_forms })
         if (!mountedRef.current || genRef_change.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_change.current !== __gen) return
@@ -1978,20 +1865,16 @@ const Node_project_copy_dialog_adv_btn = memo(function Node_project_copy_dialog_
     }
   }, [])
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_ui_action({ action: 'toggle-advanced' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_toggle_advanced(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_console_action_btn
       label={t('console:common.id')}
@@ -2057,17 +1940,14 @@ const Node_copy_proj_form = memo(function Node_copy_proj_form() {
   const genRef_submit = useRef(0)
   const store_forms = useStore_forms()
   const onSubmit = useCallback(
-    async (_detail?: unknown) => {
+    async (detail?: unknown) => {
       const __gen = ++genRef_submit.current
       try {
-        await run_ui_action({ action: 'validate-copy' }, { forms: store_forms })
+        await run_validate_copy(detail, { forms: store_forms })
         if (!mountedRef.current || genRef_submit.current !== __gen) return
-        await run_console_action({ action: 'copy-project' }, { forms: store_forms })
+        await run_copy_project(detail, { forms: store_forms })
         if (!mountedRef.current || genRef_submit.current !== __gen) return
-        await run_ui_action(
-          { action: 'close-dialog-if-ok', dialog: 'copyProjOpen' },
-          { forms: store_forms }
-        )
+        await run_close_dialog_if_ok({ dialog: 'copyProjOpen' })
         if (!mountedRef.current || genRef_submit.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_submit.current !== __gen) return
@@ -2098,23 +1978,16 @@ const Node_project_copy_dialog = memo(function Node_project_copy_dialog() {
   }, [])
   const open = useSelect(store_ui, sel_ui_copyProjOpen)
   const genRef_close = useRef(0)
-  const store_forms = useStore_forms()
-  const onClose = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_close.current
-      try {
-        await run_ui_action(
-          { action: 'close-dialog', dialog: 'copyProjOpen' },
-          { forms: store_forms }
-        )
-        if (!mountedRef.current || genRef_close.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_close.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onClose = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_close.current
+    try {
+      await run_close_dialog({ dialog: 'copyProjOpen' })
+      if (!mountedRef.current || genRef_close.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_close.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_shadcn_tianshu_dialog
       title={t('console:project.copyTitle')}
@@ -2275,23 +2148,16 @@ const Node_project_link_copy_btn = memo(function Node_project_link_copy_btn() {
     }
   }, [])
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_ui_action(
-          { action: 'copy-text', value: { derive: 'project-view', select: 'linkCommandText' } },
-          { forms: store_forms }
-        )
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_copy_text({ value: { derive: 'project-view', select: 'linkCommandText' } })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_console_action_btn
       label={t('console:project.linkCopyBtn')}
@@ -2313,28 +2179,18 @@ const Node_project_link_gov_btn = memo(function Node_project_link_gov_btn() {
     }
   }, [])
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_ui_action(
-          { action: 'close-dialog', dialog: 'linkLocalOpen' },
-          { forms: store_forms }
-        )
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        await run_ui_action(
-          { action: 'open-governance-domain', value: 'ui-layout' },
-          { forms: store_forms }
-        )
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_close_dialog({ dialog: 'linkLocalOpen' })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      await run_open_governance_domain({ value: 'ui-layout' })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_console_action_btn
       label={t('console:project.linkOpenGovBtn')}
@@ -2367,23 +2223,16 @@ const Node_project_link_local_dialog = memo(function Node_project_link_local_dia
   }, [])
   const open = useSelect(store_ui, sel_ui_linkLocalOpen)
   const genRef_close = useRef(0)
-  const store_forms = useStore_forms()
-  const onClose = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_close.current
-      try {
-        await run_ui_action(
-          { action: 'close-dialog', dialog: 'linkLocalOpen' },
-          { forms: store_forms }
-        )
-        if (!mountedRef.current || genRef_close.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_close.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onClose = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_close.current
+    try {
+      await run_close_dialog({ dialog: 'linkLocalOpen' })
+      if (!mountedRef.current || genRef_close.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_close.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_shadcn_tianshu_dialog
       title={t('console:project.linkLocalTitle')}
@@ -2482,20 +2331,16 @@ const Node_project_home_shell__shell_toast_stack = memo(
     }, [])
     const items = (useDerive_shell_view() as any)?.['activeToasts']
     const genRef_dismiss = useRef(0)
-    const store_forms = useStore_forms()
-    const onDismiss = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_dismiss.current
-        try {
-          await run_ui_action({ action: 'dismiss-toast', value: detail }, { forms: store_forms })
-          if (!mountedRef.current || genRef_dismiss.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_dismiss.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onDismiss = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_dismiss.current
+      try {
+        await run_dismiss_toast({ value: detail })
+        if (!mountedRef.current || genRef_dismiss.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_dismiss.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return <Part_shadcn_tianshu_toast_stack items={items} onDismiss={onDismiss} />
   }
 )
@@ -2560,22 +2405,18 @@ const Node_project_home_shell__shell_palette_row = memo(
     void itemIndex
     const label = (item as any)?.['label']
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
     const onPress = useCallback(
       async (_detail?: unknown) => {
         const __gen = ++genRef_press.current
         try {
-          await run_ui_action(
-            { action: 'navigate', path: (item as any)?.['path'] },
-            { forms: store_forms }
-          )
+          await run_navigate({ path: (item as any)?.['path'] })
           if (!mountedRef.current || genRef_press.current !== __gen) return
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_press.current !== __gen) return
           reportAppError(__unhandled, i18n)
         }
       },
-      [item, itemIndex, store_forms]
+      [item, itemIndex]
     )
     return <Part_console_action_btn variant={'ghost'} label={label} onPress={onPress} />
   }
@@ -2587,7 +2428,7 @@ const Node_project_home_shell__shell_palette_row = memo(
  */
 const Node_project_home_shell__shell_palette_list = memo(
   function Node_project_home_shell__shell_palette_list() {
-    const tplRows = (useDerive_shell_view() as any)?.['paletteRows']
+    const tplRows = (useDerive_shell_nav_view() as any)?.['paletteRows']
     return (
       <Part_shadcn_stack className={'ts-list'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -2618,20 +2459,16 @@ const Node_project_home_shell__shell_palette_dialog = memo(
     }, [])
     const open = useSelect(store_ui, sel_ui_paletteOpen)
     const genRef_close = useRef(0)
-    const store_forms = useStore_forms()
-    const onClose = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_close.current
-        try {
-          await run_ui_action({ action: 'close-palette' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_close.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_close.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onClose = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_close.current
+      try {
+        await run_close_palette(detail)
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_shadcn_tianshu_dialog
         title={t('console:nav.commandPlaceholder')}
@@ -2687,7 +2524,7 @@ const Node_project_home_shell__shell_create_ws_name = memo(
       async (detail?: unknown) => {
         const __gen = ++genRef_change.current
         try {
-          await run_ui_action({ action: 'ws-title-change', value: detail }, { forms: store_forms })
+          await run_ws_title_change({ value: detail }, { forms: store_forms })
           if (!mountedRef.current || genRef_change.current !== __gen) return
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_change.current !== __gen) return
@@ -2725,20 +2562,16 @@ const Node_project_home_shell__shell_create_ws_adv_btn = memo(
       }
     }, [])
     const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_ui_action({ action: 'toggle-advanced' }, { forms: store_forms })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_toggle_advanced(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_console_action_btn
         label={t('console:common.id')}
@@ -2819,17 +2652,14 @@ const Node_project_home_shell__shell_create_ws_form = memo(
     const genRef_submit = useRef(0)
     const store_forms = useStore_forms()
     const onSubmit = useCallback(
-      async (_detail?: unknown) => {
+      async (detail?: unknown) => {
         const __gen = ++genRef_submit.current
         try {
-          await run_ui_action({ action: 'validate-ws' }, { forms: store_forms })
+          await run_validate_ws(detail, { forms: store_forms })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
-          await run_console_action({ action: 'create-workspace' }, { forms: store_forms })
+          await run_create_workspace(detail, { forms: store_forms })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
-          await run_ui_action(
-            { action: 'close-dialog-if-ok', dialog: 'createWsOpen' },
-            { forms: store_forms }
-          )
+          await run_close_dialog_if_ok({ dialog: 'createWsOpen' })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_submit.current !== __gen) return
@@ -2865,23 +2695,16 @@ const Node_project_home_shell__shell_create_ws_dialog = memo(
     }, [])
     const open = useSelect(store_ui, sel_ui_createWsOpen)
     const genRef_close = useRef(0)
-    const store_forms = useStore_forms()
-    const onClose = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_close.current
-        try {
-          await run_ui_action(
-            { action: 'close-dialog', dialog: 'createWsOpen' },
-            { forms: store_forms }
-          )
-          if (!mountedRef.current || genRef_close.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_close.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onClose = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_close.current
+      try {
+        await run_close_dialog({ dialog: 'createWsOpen' })
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_shadcn_tianshu_dialog
         title={t('console:workspace.createBtn')}
@@ -2992,15 +2815,12 @@ const Node_project_home_shell__shell_create_tenant_dialog__create_tenant_form = 
     const genRef_submit = useRef(0)
     const store_forms = useStore_forms()
     const onSubmit = useCallback(
-      async (_detail?: unknown) => {
+      async (detail?: unknown) => {
         const __gen = ++genRef_submit.current
         try {
-          await run_console_action({ action: 'create-tenant' }, { forms: store_forms })
+          await run_create_tenant(detail, { forms: store_forms })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
-          await run_ui_action(
-            { action: 'close-dialog-if-ok', dialog: 'createTenantOpen' },
-            { forms: store_forms }
-          )
+          await run_close_dialog_if_ok({ dialog: 'createTenantOpen' })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_submit.current !== __gen) return
@@ -3034,23 +2854,16 @@ const Node_project_home_shell__shell_create_tenant_dialog__create_tenant_modal =
     }, [])
     const open = useSelect(store_ui, sel_ui_createTenantOpen)
     const genRef_close = useRef(0)
-    const store_forms = useStore_forms()
-    const onClose = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_close.current
-        try {
-          await run_ui_action(
-            { action: 'close-dialog', dialog: 'createTenantOpen' },
-            { forms: store_forms }
-          )
-          if (!mountedRef.current || genRef_close.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_close.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onClose = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_close.current
+      try {
+        await run_close_dialog({ dialog: 'createTenantOpen' })
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_shadcn_tianshu_dialog
         title={t('console:tenant.createAction')}

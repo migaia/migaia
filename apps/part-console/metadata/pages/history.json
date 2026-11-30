@@ -75,9 +75,8 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "open-dialog",
                         "args": {
-                          "action": "open-dialog",
                           "dialog": "saveVersionOpen"
                         }
                       }
@@ -111,9 +110,8 @@
                   "select": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "navigate-project-tab",
                         "args": {
-                          "action": "navigate-project-tab",
                           "value": {
                             "$event": true
                           }
@@ -174,9 +172,8 @@
                   "close": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "close-dialog",
                         "args": {
-                          "action": "close-dialog",
                           "dialog": "saveVersionOpen"
                         }
                       }
@@ -282,10 +279,7 @@
                       "press": {
                         "steps": [
                           {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "restore-version"
-                            }
+                            "effect": "restore-version"
                           },
                           {
                             "set": {

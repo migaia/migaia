@@ -4,12 +4,15 @@ import {
   store_ui,
   type IState_ui,
   i18n,
-  run_ui_action,
-  useStore_forms,
+  run_select_tenant,
   useDerive_shell_view,
-  run_auth_action,
+  run_open_dialog,
+  run_auth_logout,
+  useStore_forms,
   type IState_forms,
-  run_console_action,
+  run_create_tenant,
+  run_close_dialog_if_ok,
+  run_close_dialog,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
@@ -160,22 +163,18 @@ const Node_select_tenant_row = memo(function Node_select_tenant_row(nodeProps: {
   const label = (item as any)?.['displayLabel']
   const ariaLabel = (item as any)?.['displayLabel']
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
   const onPress = useCallback(
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        await run_ui_action(
-          { action: 'select-tenant', value: (item as any)?.['id'] },
-          { forms: store_forms }
-        )
+        await run_select_tenant({ value: (item as any)?.['id'] })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
-    [item, itemIndex, store_forms]
+    [item, itemIndex]
   )
   return (
     <Part_console_action_btn
@@ -229,23 +228,16 @@ const Node_select_tenant_create_btn = memo(function Node_select_tenant_create_bt
     }
   }, [])
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_ui_action(
-          { action: 'open-dialog', dialog: 'createTenantOpen' },
-          { forms: store_forms }
-        )
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPress = useCallback(async (_detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_open_dialog({ dialog: 'createTenantOpen' })
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_console_action_btn
       label={t('console:tenant.createAction')}
@@ -270,20 +262,16 @@ const Node_select_tenant_logout = memo(function Node_select_tenant_logout() {
     }
   }, [])
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_auth_action({ action: 'logout' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_auth_logout(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_console_action_btn
       label={t('console:auth.logoutBtn')}
@@ -381,15 +369,12 @@ const Node_select_tenant_create_dialog__create_tenant_form = memo(
     const genRef_submit = useRef(0)
     const store_forms = useStore_forms()
     const onSubmit = useCallback(
-      async (_detail?: unknown) => {
+      async (detail?: unknown) => {
         const __gen = ++genRef_submit.current
         try {
-          await run_console_action({ action: 'create-tenant' }, { forms: store_forms })
+          await run_create_tenant(detail, { forms: store_forms })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
-          await run_ui_action(
-            { action: 'close-dialog-if-ok', dialog: 'createTenantOpen' },
-            { forms: store_forms }
-          )
+          await run_close_dialog_if_ok({ dialog: 'createTenantOpen' })
           if (!mountedRef.current || genRef_submit.current !== __gen) return
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_submit.current !== __gen) return
@@ -423,23 +408,16 @@ const Node_select_tenant_create_dialog__create_tenant_modal = memo(
     }, [])
     const open = useSelect(store_ui, sel_ui_createTenantOpen)
     const genRef_close = useRef(0)
-    const store_forms = useStore_forms()
-    const onClose = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_close.current
-        try {
-          await run_ui_action(
-            { action: 'close-dialog', dialog: 'createTenantOpen' },
-            { forms: store_forms }
-          )
-          if (!mountedRef.current || genRef_close.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_close.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [store_forms]
-    )
+    const onClose = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_close.current
+      try {
+        await run_close_dialog({ dialog: 'createTenantOpen' })
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_close.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
     return (
       <Part_shadcn_tianshu_dialog
         title={t('console:tenant.createAction')}

@@ -269,5 +269,13 @@ export const hostErrorText = {
     registryVersion: string
   ): string {
     return `integration "${integrationId}" version drift: project has "${lockedVersion}", registry has "${registryVersion}"`
+  },
+  /** Reported when a project effect dispatches multiple behaviours on a string action field. */
+  effectActionSwitch(effectId: string, target: string, branchCount: number): string {
+    return `effect "${effectId}" dispatches ${branchCount} string branches on "${target}"; split into one focused effect per user action`
+  },
+  /** Reported when a project effect or derive exceeds the 150 code-line granularity ceiling. */
+  unitTooLarge(kind: string, unitId: string, lines: number, limit: number): string {
+    return `${kind} "${unitId}" has ${lines} code lines (max ${limit}); split into focused single-concern ${kind}s`
   }
 } as const

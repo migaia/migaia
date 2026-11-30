@@ -39,9 +39,8 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "open-dialog",
                         "args": {
-                          "action": "open-dialog",
                           "dialog": "createPresetOpen"
                         }
                       }
@@ -56,11 +55,11 @@
             "part": "shadcn:tianshu-data-table",
             "bind": {
               "columns": {
-                "derive": "list-view",
+                "derive": "builds-audit-view",
                 "select": "presetColumns"
               },
               "rows": {
-                "derive": "list-view",
+                "derive": "builds-audit-view",
                 "select": "presetRows"
               }
             },
@@ -104,9 +103,8 @@
               "close": {
                 "steps": [
                   {
-                    "effect": "ui-action",
+                    "effect": "close-dialog",
                     "args": {
-                      "action": "close-dialog",
                       "dialog": "createPresetOpen"
                     }
                   }
@@ -122,15 +120,11 @@
                   "submit": {
                     "steps": [
                       {
-                        "effect": "console-action",
-                        "args": {
-                          "action": "create-preset"
-                        }
+                        "effect": "create-preset"
                       },
                       {
-                        "effect": "ui-action",
+                        "effect": "close-dialog",
                         "args": {
-                          "action": "close-dialog",
                           "dialog": "createPresetOpen"
                         }
                       }

@@ -5,10 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { StudioLayerInspector } from '../src/runtime-entry.ts'
 
-/** Canonical root of `apps/part-editor/metadata/parts`. */
-const EDITOR_PARTS_DIR = resolve(
-  fileURLToPath(new URL('../../../apps/part-editor/metadata/parts', import.meta.url))
-)
+/** Canonical root of `packages/part-plugin-studio/src/parts`. */
+const EDITOR_PARTS_DIR = resolve(fileURLToPath(new URL('../src/parts', import.meta.url)))
 
 /** Theme presets verified against Studio CSS custom properties. */
 const STUDIO_THEME_PRESETS: Readonly<Record<'light' | 'dark', Readonly<Record<string, string>>>> = {

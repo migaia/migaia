@@ -140,9 +140,8 @@
           "switchPage": {
             "steps": [
               {
-                "effect": "page-action",
+                "effect": "switch-page",
                 "args": {
-                  "action": "switch",
                   "pageId": {
                     "$event": true
                   }
@@ -153,10 +152,7 @@
           "addPage": {
             "steps": [
               {
-                "effect": "page-action",
-                "args": {
-                  "action": "create"
-                }
+                "effect": "create-page"
               }
             ]
           }
@@ -1013,6 +1009,11 @@
                     "data": {
                       "testid": "style-classname-input"
                     },
+                    "aria": {
+                      "label": {
+                        "$t": "studio:classNameLabel"
+                      }
+                    },
                     "props": {
                       "placeholder": {
                         "$t": "studio:classNameLabel"
@@ -1843,12 +1844,12 @@
                   "searchChange": {
                     "steps": [
                       {
-                        "effect": "graph-map-action",
-                        "args": {
-                          "action": "searchChange",
-                          "value": {
-                            "$event": true
-                          }
+                        "set": {
+                          "store": "ui",
+                          "select": "graphSearch"
+                        },
+                        "value": {
+                          "$event": true
                         }
                       }
                     ]
@@ -1856,9 +1857,8 @@
                   "toggleKind": {
                     "steps": [
                       {
-                        "effect": "graph-map-action",
+                        "effect": "graph-toggle-kind",
                         "args": {
-                          "action": "toggleKind",
                           "kind": {
                             "$event": true
                           }
@@ -1917,13 +1917,12 @@
                   }
                 },
                 "on": {
-                  "select": "graph-map-action",
+                  "select": "graph-select",
                   "open": {
                     "steps": [
                       {
-                        "effect": "graph-map-action",
+                        "effect": "graph-open-editor",
                         "args": {
-                          "action": "openEditor",
                           "id": {
                             "$event": "id"
                           }
@@ -2024,9 +2023,8 @@
                   "selectNode": {
                     "steps": [
                       {
-                        "effect": "graph-map-action",
+                        "effect": "graph-select",
                         "args": {
-                          "action": "select",
                           "id": {
                             "$event": true
                           }
@@ -2037,9 +2035,8 @@
                   "depthChange": {
                     "steps": [
                       {
-                        "effect": "graph-map-action",
+                        "effect": "graph-depth-change",
                         "args": {
-                          "action": "depthChange",
                           "depth": {
                             "$event": true
                           }
@@ -2050,9 +2047,8 @@
                   "openEditor": {
                     "steps": [
                       {
-                        "effect": "graph-map-action",
+                        "effect": "graph-open-editor",
                         "args": {
-                          "action": "openEditor",
                           "id": {
                             "derive": "graph-view",
                             "select": "inspectorAddress"
@@ -2064,9 +2060,8 @@
                   "pointAgent": {
                     "steps": [
                       {
-                        "effect": "graph-map-action",
+                        "effect": "graph-point-agent",
                         "args": {
-                          "action": "pointAgent",
                           "address": {
                             "derive": "graph-view",
                             "select": "inspectorAddress"
@@ -2078,9 +2073,8 @@
                   "copyAddress": {
                     "steps": [
                       {
-                        "effect": "graph-map-action",
+                        "effect": "graph-copy-address",
                         "args": {
-                          "action": "copyAddress",
                           "address": {
                             "derive": "graph-view",
                             "select": "inspectorAddress"
@@ -2123,9 +2117,9 @@
                   }
                 },
                 "on": {
-                  "pointAgent": "graph-map-action",
-                  "clearFocus": "graph-map-action",
-                  "agentEvent": "graph-map-action"
+                  "pointAgent": "graph-point-agent",
+                  "clearFocus": "graph-clear-focus",
+                  "agentEvent": "graph-agent-event"
                 }
               },
               {

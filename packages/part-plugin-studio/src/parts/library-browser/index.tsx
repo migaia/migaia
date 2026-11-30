@@ -1,5 +1,6 @@
 /** Reusable material library browser (`studio:library-browser`) for Tianshu consoles. */
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import type { ReactElement } from 'react'
 
 /** Summary entry of one material item shown in `WorkbenchLibraryBrowser`. */
@@ -27,15 +28,16 @@ function MaterialBrowserRow(props: {
 }): ReactElement {
   return (
     <li>
-      <button
+      <Button
         type="button"
+        variant="ghost"
         onClick={() => props.onSelectMaterial?.({ id: props.item.id })}
-        style={{ width: '100%', textAlign: 'left', padding: 8 }}
+        style={{ width: '100%', justifyContent: 'flex-start', textAlign: 'left', padding: 8 }}
       >
         <strong>{props.item.title ?? props.item.id}</strong>
         {props.item.library ? <span style={{ marginLeft: 8 }}>{props.item.library}</span> : null}
         {props.item.status ? <span style={{ marginLeft: 8 }}>{props.item.status}</span> : null}
-      </button>
+      </Button>
     </li>
   )
 }

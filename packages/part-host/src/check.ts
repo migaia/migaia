@@ -30,6 +30,7 @@ import { hostErrorText } from './text.ts'
 export {
   checkMetadataDiscipline,
   MAX_PART_CODE_LINES,
+  MAX_UNIT_CODE_LINES,
   type IMetadataDisciplineOptions
 } from './check-metadata-discipline.ts'
 export {

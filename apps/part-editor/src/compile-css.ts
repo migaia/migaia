@@ -94,6 +94,11 @@ export async function compileEditorStylesheet(
   const shadcnPkgPath = localRequire.resolve('@migaia/part-plugin-shadcn/package.json')
   /** Root directory of `@migaia/part-plugin-shadcn`. */
   const shadcnRoot = dirname(shadcnPkgPath)
+  /**
+   * Root directory of `@migaia/part-plugin-studio` so migrated studio parts' Tailwind classes
+   * compile.
+   */
+  const studioRoot = dirname(localRequire.resolve('@migaia/part-plugin-studio/package.json'))
   /** Require anchored at `@migaia/part-plugin-shadcn` where `tailwindcss` is a direct dependency. */
   const shadcnRequire = createRequire(shadcnPkgPath)
   /** Path to the canonical 天枢 + shadcn theme stylesheet. */
@@ -109,9 +114,13 @@ export async function compileEditorStylesheet(
     base: dirname(themeCssPath),
     loadStylesheet: async (id, base) => resolveStylesheet(id, base, shadcnRequire)
   })
-  /** All utility class candidates scanned from studio metadata, shadcn, and any extra project roots. */
+  /**
+   * All utility class candidates scanned from studio metadata, studio plugin, shadcn, and any extra
+   * project roots.
+   */
   const candidates = collectCandidates([
     join(editorDir, 'metadata'),
+    join(studioRoot, 'src', 'parts'),
     join(shadcnRoot, 'src', 'ui'),
     join(shadcnRoot, 'src', 'parts'),
     join(shadcnRoot, 'src', 'tianshu'),

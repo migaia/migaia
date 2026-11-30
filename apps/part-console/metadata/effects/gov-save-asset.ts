@@ -1,0 +1,83 @@
+/** Validates `defineXXX` source and saves a governance asset via `governance.upsert`. */
+import { defineEffect, extractDefineMetadata } from '@migaia/part-host'
+import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { deriveSlugFromTitle, readLastTenant } from '../helpers/nav.ts'
+import { tConsole } from '../messages/console.ts'
+
+type ICtx = {
+  readonly stores: {
+    readonly session: IMutableStore
+    readonly ui: IMutableStore
+    readonly catalog: IMutableStore
+  }
+  readonly resources: {
+    readonly catalog: {
+      mutate(a: {
+        readonly path: string
+        readonly payload: Readonly<Record<string, unknown>>
+      }): Promise<unknown>
+      governance(a: { readonly tenant: string }): Promise<unknown>
+    }
+  }
+  readonly detail?: Readonly<Record<string, unknown>>
+  readonly raise?: (code: string, params?: Readonly<Record<string, unknown>>) => never
+  readonly signal?: AbortSignal
+}
+
+/** Validates and persists the active governance draft, then refreshes `catalog.governance`. */
+export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
+  const s = ctx.stores.session.get()
+  const u = ctx.stores.ui.get()
+  const locale = s.locale === 'en' ? 'en' : 'zh'
+  const name = String(u.govDraftName ?? '').trim()
+  const rawId = String(u.govDraftId ?? '').trim() || deriveSlugFromTitle(name, 'asset')
+  const version = String(u.govDraftVersion ?? '0.1.0').trim() || '0.1.0'
+  const source = String(u.govDraftSpec ?? '').trim()
+  const scope = String(u.assetScope ?? 'org')
+  if (name === '') {
+    writeField(ctx.stores.ui, 'dialogNameError', tConsole(locale, 'workspace.nameRequired'))
+    return
+  }
+  const extracted = extractDefineMetadata(source)
+  if (!extracted.valid) {
+    writeField(ctx.stores.ui, 'dialogSlugError', extracted.error)
+    return
+  }
+  const activeTenant = String(s.activeTenant ?? '') || readLastTenant()
+  if (activeTenant === '') return
+  const res = (await ctx.resources.catalog.mutate({
+    path: `/api/t/${encodeURIComponent(activeTenant)}/cmd/governance.upsert`,
+    payload: {
+      id: rawId,
+      scope,
+      ...(s.activeWorkspace ? { workspace: String(s.activeWorkspace) } : {}),
+      ...(s.activeProject ? { project: String(s.activeProject) } : {}),
+      name,
+      version,
+      source
+    }
+  })) as { readonly ok?: boolean; readonly error?: { readonly message?: string } } | undefined
+  if (res?.ok === false) {
+    writeField(
+      ctx.stores.ui,
+      'dialogSlugError',
+      res.error?.message ?? 'Failed to save governance asset'
+    )
+    return
+  }
+  writeField(
+    ctx.stores.catalog,
+    'governance',
+    await ctx.resources.catalog.governance({ tenant: activeTenant })
+  )
+  writeField(ctx.stores.ui, 'dialogSlugError', '')
+  writeField(ctx.stores.ui, 'govEditorOpen', false)
+  writeField(ctx.stores.session, 'statusMessage', tConsole(locale, 'gov.savedToast'))
+}
+
+export default defineEffect({
+  run: 'runGovSaveAsset',
+  reads: ['session', 'ui'],
+  writes: ['session', 'ui', 'catalog'],
+  resources: ['catalog']
+})

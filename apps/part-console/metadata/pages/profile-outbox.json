@@ -45,10 +45,7 @@
                   "submit": {
                     "steps": [
                       {
-                        "effect": "auth-action",
-                        "args": {
-                          "action": "create-pat"
-                        }
+                        "effect": "auth-create-pat"
                       }
                     ]
                   }
@@ -117,11 +114,11 @@
                 "part": "shadcn:tianshu-data-table",
                 "bind": {
                   "columns": {
-                    "derive": "list-view",
+                    "derive": "members-outbox-view",
                     "select": "outboxColumns"
                   },
                   "rows": {
-                    "derive": "list-view",
+                    "derive": "members-outbox-view",
                     "select": "outboxRows"
                   }
                 },
@@ -168,10 +165,7 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "auth-action",
-                        "args": {
-                          "action": "logout"
-                        }
+                        "effect": "auth-logout"
                       }
                     ]
                   }

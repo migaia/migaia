@@ -55,10 +55,7 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "ui-action",
-                        "args": {
-                          "action": "navigate-home"
-                        }
+                        "effect": "navigate-home"
                       }
                     ]
                   }

@@ -1,0 +1,48 @@
+/** Pure 3D metadata graph normalizer for `project-map-view`. */
+import { defineHelper } from '@migaia/part-host'
+import type { IGraph3dData, IGraph3dEdge, IGraph3dNode } from '@migaia/part-plugin-graphics'
+
+/** Normalizes raw graph payload from `catalog.projectMap` into typed `IGraph3dData`. */
+export function parseProjectGraph(raw: unknown): IGraph3dData {
+  const obj = raw as
+    | { readonly nodes?: readonly unknown[]; readonly edges?: readonly unknown[] }
+    | null
+    | undefined
+  const rawNodes = Array.isArray(obj?.nodes) ? obj.nodes : []
+  const rawEdges = Array.isArray(obj?.edges) ? obj.edges : []
+  let maxAbs = 0
+  for (const item of rawNodes) {
+    const rec = item as Record<string, unknown>
+    if (typeof rec.x === 'number') maxAbs = Math.max(maxAbs, Math.abs(rec.x))
+    if (typeof rec.y === 'number') maxAbs = Math.max(maxAbs, Math.abs(rec.y))
+    if (typeof rec.z === 'number') maxAbs = Math.max(maxAbs, Math.abs(rec.z))
+  }
+  const useCoords = maxAbs > 15
+  const nodes: IGraph3dNode[] = []
+  for (const item of rawNodes) {
+    const rec = item as Record<string, unknown>
+    const id = typeof rec.id === 'string' ? rec.id : ''
+    if (id === '') continue
+    const label = typeof rec.label === 'string' && rec.label !== '' ? rec.label : id
+    nodes.push({
+      id,
+      kind: typeof rec.kind === 'string' ? rec.kind : 'part',
+      label,
+      ...(typeof rec.address === 'string' ? { address: rec.address } : {}),
+      ...(useCoords && typeof rec.x === 'number' ? { x: rec.x } : {}),
+      ...(useCoords && typeof rec.y === 'number' ? { y: rec.y } : {}),
+      ...(useCoords && typeof rec.z === 'number' ? { z: rec.z } : {})
+    })
+  }
+  const edges: IGraph3dEdge[] = []
+  for (const item of rawEdges) {
+    const rec = item as Record<string, unknown>
+    const from = typeof rec.from === 'string' ? rec.from : ''
+    const to = typeof rec.to === 'string' ? rec.to : ''
+    if (from === '' || to === '') continue
+    edges.push({ from, to, kind: typeof rec.kind === 'string' ? rec.kind : 'uses' })
+  }
+  return { nodes, edges }
+}
+
+export default defineHelper({})

@@ -36,7 +36,10 @@ const AUDIT_VERB_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
   'editor.launch': 'audit.verb.launchEditor'
 }
 
-/** Formats one audit event into a localized sentence with display names and accurate nouns (F-activity). */
+/**
+ * Formats one audit event into a localized sentence with display names and accurate nouns
+ * (F-activity).
+ */
 export function formatAuditSentence(
   entry: {
     readonly command?: string
@@ -55,15 +58,28 @@ export function formatAuditSentence(
 ): string {
   const rawCmd = (entry.command || entry.action || '').trim()
   const hasProject = Boolean(entry.project || entry.projectTitle)
-  const fallbackKey: IConsoleMessageKey = hasProject ? 'audit.verb.updateProject' : 'audit.verb.fallback'
+  const fallbackKey: IConsoleMessageKey = hasProject
+    ? 'audit.verb.updateProject'
+    : 'audit.verb.fallback'
   const verb = tConsole(locale, AUDIT_VERB_KEYS[rawCmd] ?? fallbackKey)
   const rawActor = (entry.actorName || entry.actor || '').trim()
   const actor =
     rawActor !== '' && !/^[a-z0-9]{16,}$/i.test(rawActor)
       ? (nameLookup?.get(rawActor) ?? rawActor)
       : tConsole(locale, 'audit.defaultActor')
-  const rawTarget = (entry.projectTitle || entry.project || entry.workspaceTitle || entry.workspace || entry.targetName || entry.target || '').trim()
-  const target = rawTarget !== '' && !/^[a-z0-9]{16,}$/i.test(rawTarget) ? (nameLookup?.get(rawTarget) ?? rawTarget) : ''
+  const rawTarget = (
+    entry.projectTitle ||
+    entry.project ||
+    entry.workspaceTitle ||
+    entry.workspace ||
+    entry.targetName ||
+    entry.target ||
+    ''
+  ).trim()
+  const target =
+    rawTarget !== '' && !/^[a-z0-9]{16,}$/i.test(rawTarget)
+      ? (nameLookup?.get(rawTarget) ?? rawTarget)
+      : ''
   if (target !== '') {
     return formatMessage(tConsole(locale, 'audit.sentenceWithTarget'), { actor, verb, target })
   }

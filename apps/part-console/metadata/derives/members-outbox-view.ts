@@ -1,0 +1,126 @@
+/** Reactive derivation for Members (roles/grants) and Profile Outbox pages. */
+import { defineDerive } from '@migaia/part-host'
+import type { ITianshuSegmentOption, ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
+import { formatRelativeTime } from '../helpers/format.ts'
+import { tConsole } from '../messages/console.ts'
+
+type IRowCol = ITianshuTableColumn<Record<string, unknown>>
+
+function asRecords(raw: unknown): readonly Record<string, unknown>[] {
+  return Array.isArray(raw) ? (raw as readonly Record<string, unknown>[]) : []
+}
+
+/** Computes Members table/filters/options and Profile Outbox rows/columns. */
+export function computeMembersOutboxView(stores: {
+  readonly session: Record<string, unknown>
+  readonly ui: Record<string, unknown>
+  readonly catalog: Record<string, unknown>
+}) {
+  const locale = stores.session.locale === 'en' ? 'en' : 'zh'
+  const query = String(stores.ui.searchQuery ?? '')
+    .trim()
+    .toLowerCase()
+  const roleFilter = String(stores.ui.roleFilter ?? 'all')
+  const c = stores.catalog
+
+  const memberRows = asRecords(c.members)
+    .map((m, i) => {
+      const principal =
+        typeof m.principal === 'string'
+          ? m.principal
+          : typeof m.id === 'string'
+            ? m.id
+            : typeof m.email === 'string'
+              ? m.email
+              : `mem-${i}`
+      const name =
+        typeof m.displayName === 'string' && m.displayName !== ''
+          ? m.displayName
+          : String(m.email ?? principal)
+      const email = typeof m.email === 'string' ? m.email : ''
+      const role = typeof m.role === 'string' ? m.role : 'member'
+      const roleLabel =
+        role === 'owner'
+          ? tConsole(locale, 'role.owner')
+          : role === 'admin'
+            ? tConsole(locale, 'role.admin')
+            : tConsole(locale, 'role.member')
+      const summary =
+        email !== '' && email !== name
+          ? `${name} · ${email} · ${roleLabel}`
+          : `${name} · ${roleLabel}`
+      return {
+        id: principal,
+        principal,
+        name,
+        email,
+        role,
+        roleLabel,
+        summary,
+        status: typeof m.status === 'string' ? m.status : 'active'
+      }
+    })
+    .filter(
+      (r) =>
+        (roleFilter === 'all' || r.role === roleFilter) &&
+        (query === '' ||
+          r.name.toLowerCase().includes(query) ||
+          r.email.toLowerCase().includes(query) ||
+          r.principal.toLowerCase().includes(query))
+    )
+
+  const roleFilterOptions: readonly ITianshuSegmentOption[] = [
+    { id: 'all', label: tConsole(locale, 'common.all') },
+    { id: 'owner', label: tConsole(locale, 'role.owner') },
+    { id: 'admin', label: tConsole(locale, 'role.admin') },
+    { id: 'member', label: tConsole(locale, 'role.member') }
+  ]
+  const roleEditOptions: readonly ITianshuSegmentOption[] = [
+    { id: 'owner', label: tConsole(locale, 'role.owner') },
+    { id: 'admin', label: tConsole(locale, 'role.admin') },
+    { id: 'member', label: tConsole(locale, 'role.member') }
+  ]
+  const grantAccessOptions: readonly ITianshuSegmentOption[] = [
+    { id: 'read', label: tConsole(locale, 'grant.read') },
+    { id: 'write', label: tConsole(locale, 'grant.write') },
+    { id: 'admin', label: tConsole(locale, 'grant.admin') },
+    { id: 'publish', label: tConsole(locale, 'grant.publish') }
+  ]
+  const memberColumns: readonly IRowCol[] = [
+    { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
+    { id: 'email', header: tConsole(locale, 'auth.email'), field: 'email' },
+    { id: 'role', header: tConsole(locale, 'members.colRole'), field: 'role', tag: true },
+    { id: 'status', header: tConsole(locale, 'common.status'), field: 'status', tag: true }
+  ]
+
+  const outboxRows = asRecords(c.outbox).map((o, i) => ({
+    id: typeof o.id === 'string' ? o.id : `mail-${i}`,
+    to: typeof o.to === 'string' ? o.to : '',
+    subject: typeof o.subject === 'string' ? o.subject : String(o.kind ?? ''),
+    when: formatRelativeTime((o.createdAt ?? o.at) as string | number | undefined, locale).relative
+  }))
+  const outboxColumns: readonly IRowCol[] = [
+    { id: 'to', header: tConsole(locale, 'profile.colTo'), field: 'to', bold: true },
+    { id: 'subject', header: tConsole(locale, 'profile.colSubject'), field: 'subject' },
+    { id: 'when', header: tConsole(locale, 'builds.colTime'), field: 'when', align: 'right' }
+  ]
+
+  return {
+    memberRows,
+    memberColumns,
+    roleFilterOptions,
+    roleEditOptions,
+    grantAccessOptions,
+    hasMembers: memberRows.length > 0,
+    isEmptyMembers: memberRows.length === 0,
+    outboxRows,
+    outboxColumns,
+    hasOutbox: outboxRows.length > 0,
+    isEmptyOutbox: outboxRows.length === 0
+  }
+}
+
+export default defineDerive({
+  reads: ['session', 'ui', 'catalog'],
+  compute: 'computeMembersOutboxView'
+})

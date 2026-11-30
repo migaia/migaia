@@ -1,0 +1,142 @@
+/** Reactive derivation for Data (resources/models) and Materials & Integrations pages. */
+import { defineDerive } from '@migaia/part-host'
+import type { ITianshuSegmentOption, ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
+import { MESSAGE_MATRIX_ROWS, projectMapRows, TOKEN_SWATCH_ROWS } from '../helpers/data-rows.ts'
+import { tConsole } from '../messages/console.ts'
+
+type IRowCol = ITianshuTableColumn<Record<string, unknown>>
+const RESOURCE_KINDS = new Set(['resource', 'store', 'effect'])
+const MODEL_KINDS = new Set(['type', 'derive', 'contract'])
+
+function asRecords(raw: unknown): readonly Record<string, unknown>[] {
+  return Array.isArray(raw) ? (raw as readonly Record<string, unknown>[]) : []
+}
+
+/** Computes Data tabs/tables and Materials/Integrations tables and swatches. */
+export function computeDataMaterialsView(stores: {
+  readonly session: Record<string, unknown>
+  readonly ui: Record<string, unknown>
+  readonly catalog: Record<string, unknown>
+}) {
+  const locale = stores.session.locale === 'en' ? 'en' : 'zh'
+  const query = String(stores.ui.searchQuery ?? '')
+    .trim()
+    .toLowerCase()
+  const scopeFilter = String(stores.ui.scopeFilter ?? 'all')
+  const c = stores.catalog
+  const rawMap = c.projectMap as
+    | { readonly nodes?: readonly Record<string, unknown>[] }
+    | null
+    | undefined
+  const mapNodes = Array.isArray(rawMap?.nodes) ? rawMap.nodes : []
+  const resourceRows = projectMapRows(mapNodes, RESOURCE_KINDS, 'res', 'resource', query)
+  const modelRows = projectMapRows(mapNodes, MODEL_KINDS, 'mod', 'type', query)
+
+  const dataColumns: readonly IRowCol[] = [
+    { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
+    { id: 'kind', header: tConsole(locale, 'common.kind'), field: 'kind', tag: true },
+    { id: 'address', header: tConsole(locale, 'common.address'), field: 'address' }
+  ]
+  const dataTab = String(stores.ui.dataTab ?? 'resources') === 'models' ? 'models' : 'resources'
+  const dataTabs = [
+    {
+      id: 'resources',
+      label: tConsole(locale, 'data.tabResources'),
+      active: dataTab === 'resources'
+    },
+    { id: 'models', label: tConsole(locale, 'data.tabModels'), active: dataTab === 'models' }
+  ]
+
+  const rawMc = c.materialCenter as
+    | { readonly items?: readonly Record<string, unknown>[] }
+    | null
+    | undefined
+  const mcItems = Array.isArray(rawMc?.items) ? rawMc.items : []
+  const baseMaterials = mcItems.length > 0 ? mcItems : asRecords(c.materials)
+  const materialRows = baseMaterials
+    .map((m, i) => ({
+      id: typeof m.address === 'string' ? m.address : typeof m.id === 'string' ? m.id : `mat-${i}`,
+      name:
+        typeof m.label === 'string'
+          ? m.label
+          : typeof m.name === 'string'
+            ? m.name
+            : String(m.id ?? ''),
+      kind: typeof m.kind === 'string' ? m.kind : 'part',
+      scope: typeof m.scope === 'string' ? m.scope : 'project',
+      version: typeof m.version === 'string' ? m.version : '0.1.0'
+    }))
+    .filter(
+      (r) =>
+        (scopeFilter === 'all' || r.scope === scopeFilter) &&
+        (query === '' ||
+          r.name.toLowerCase().includes(query) ||
+          r.kind.toLowerCase().includes(query))
+    )
+
+  const materialColumns: readonly IRowCol[] = [
+    { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
+    { id: 'scope', header: tConsole(locale, 'materials.colScope'), field: 'scope', tag: true },
+    {
+      id: 'version',
+      header: tConsole(locale, 'materials.colVersion'),
+      field: 'version',
+      align: 'right'
+    }
+  ]
+  const scopeOptions: readonly ITianshuSegmentOption[] = [
+    { id: 'all', label: tConsole(locale, 'common.all') },
+    { id: 'project', label: tConsole(locale, 'materials.scopeProject') },
+    { id: 'workspace', label: tConsole(locale, 'materials.scopeWorkspace') },
+    { id: 'tenant', label: tConsole(locale, 'materials.scopeTenant') }
+  ]
+
+  const projInt = (
+    c.projectIntegrations as
+      | { readonly items?: readonly Record<string, unknown>[] }
+      | null
+      | undefined
+  )?.items
+  const platInt = (
+    c.platformIntegrations as
+      | { readonly items?: readonly Record<string, unknown>[] }
+      | null
+      | undefined
+  )?.items
+  const intSource = Array.isArray(projInt) ? projInt : Array.isArray(platInt) ? platInt : []
+  const integrationCards = intSource.slice(0, 12).map((item, i) => ({
+    id: typeof item.id === 'string' ? item.id : `int-${i}`,
+    name: typeof item.name === 'string' ? item.name : String(item.id ?? ''),
+    category: typeof item.category === 'string' ? item.category : 'platform',
+    version: typeof item.version === 'string' ? item.version : '',
+    statusLabel: String(item.status ?? 'approved'),
+    statusTone: item.enabled === true ? 'ok' : 'neutral',
+    enabled: item.enabled === true
+  }))
+
+  return {
+    dataTab,
+    dataTabs,
+    isResourcesTab: dataTab === 'resources',
+    isModelsTab: dataTab === 'models',
+    resourceRows,
+    modelRows,
+    dataColumns,
+    hasResources: resourceRows.length > 0,
+    hasModels: modelRows.length > 0,
+    materialRows,
+    materialColumns,
+    scopeOptions,
+    integrationCards,
+    hasIntegrations: integrationCards.length > 0,
+    hasMaterials: materialRows.length > 0,
+    isEmptyMaterials: materialRows.length === 0,
+    tokenSwatchRows: TOKEN_SWATCH_ROWS,
+    messageMatrixRows: MESSAGE_MATRIX_ROWS
+  }
+}
+
+export default defineDerive({
+  reads: ['session', 'ui', 'catalog'],
+  compute: 'computeDataMaterialsView'
+})

@@ -4,7 +4,7 @@
 import { defineProjectConfig } from '@migaia/part-host'
 
 export default defineProjectConfig({
-  plugins: ['shadcn', 'router', 'graphics'],
+  plugins: ['shadcn', 'studio', 'router', 'graphics'],
   router: 'react-router',
   strictMetadata: true
 })

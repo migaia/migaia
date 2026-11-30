@@ -42,9 +42,8 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "open-dialog",
                         "args": {
-                          "action": "open-dialog",
                           "dialog": "createLibOpen"
                         }
                       }
@@ -78,9 +77,8 @@
                   "select": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "navigate-project-tab",
                         "args": {
-                          "action": "navigate-project-tab",
                           "value": {
                             "$event": true
                           }
@@ -97,11 +95,13 @@
             "part": "shadcn:tianshu-segmented-control",
             "className": "gov-seg-compact",
             "props": {
-              "ariaLabel": { "$t": "console:materials.colScope" }
+              "ariaLabel": {
+                "$t": "console:materials.colScope"
+              }
             },
             "bind": {
               "items": {
-                "derive": "list-view",
+                "derive": "data-materials-view",
                 "select": "scopeOptions"
               },
               "value": {
@@ -130,11 +130,11 @@
             "part": "shadcn:tianshu-data-table",
             "bind": {
               "columns": {
-                "derive": "list-view",
+                "derive": "data-materials-view",
                 "select": "materialColumns"
               },
               "rows": {
-                "derive": "list-view",
+                "derive": "data-materials-view",
                 "select": "materialRows"
               }
             },
@@ -178,7 +178,7 @@
                 },
                 "bind": {
                   "rows": {
-                    "derive": "list-view",
+                    "derive": "data-materials-view",
                     "select": "tokenSwatchRows"
                   }
                 }
@@ -211,7 +211,7 @@
                 },
                 "bind": {
                   "rows": {
-                    "derive": "list-view",
+                    "derive": "data-materials-view",
                     "select": "messageMatrixRows"
                   }
                 }
@@ -222,7 +222,7 @@
             "id": "materials-integrations-sec",
             "part": "shadcn:tianshu-settings-section",
             "when": {
-              "derive": "list-view",
+              "derive": "data-materials-view",
               "select": "hasIntegrations"
             },
             "props": {
@@ -241,7 +241,7 @@
                 },
                 "template": {
                   "rows": {
-                    "derive": "list-view",
+                    "derive": "data-materials-view",
                     "select": "integrationCards"
                   },
                   "itemKey": "id"

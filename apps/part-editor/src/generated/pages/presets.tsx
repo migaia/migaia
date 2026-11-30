@@ -15,9 +15,9 @@ import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { StudioToolbar as Part_studio_toolbar } from '../../../metadata/parts/toolbar/index.tsx'
-import { StudioPresetBlockForm as Part_studio_preset_block_form } from '../../../metadata/parts/preset-block-form/index.tsx'
-import { StudioPresetPreview as Part_studio_preset_preview } from '../../../metadata/parts/preset-preview/index.tsx'
+import { StudioToolbar as Part_studio_toolbar } from '@migaia/part-plugin-studio/parts/toolbar'
+import { StudioPresetBlockForm as Part_studio_preset_block_form } from '@migaia/part-plugin-studio/parts/preset-block-form'
+import { StudioPresetPreview as Part_studio_preset_preview } from '@migaia/part-plugin-studio/parts/preset-preview'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_locale = (s: IState_ui) => s.locale

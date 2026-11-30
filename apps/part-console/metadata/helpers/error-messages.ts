@@ -44,9 +44,7 @@ const ERROR_CODE_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
   HTTP_502: 'err.upstreamUnavailable'
 }
 
-/**
- * Returns a localized server error message when `res` failed, or `undefined` when `res` succeeded.
- */
+/** Returns a localized server error message when `res` failed, or `undefined` when `res` succeeded. */
 export function localizeCatalogError(
   res: ICatalogErrorEnvelope | undefined,
   locale: string
@@ -56,7 +54,8 @@ export function localizeCatalogError(
   const rawCode = String(res.error?.code ?? res.code ?? (res.status ? `HTTP_${res.status}` : ''))
     .trim()
     .toUpperCase()
-  const key = ERROR_CODE_KEYS[rawCode] ?? (res.status ? ERROR_CODE_KEYS[`HTTP_${res.status}`] : undefined)
+  const key =
+    ERROR_CODE_KEYS[rawCode] ?? (res.status ? ERROR_CODE_KEYS[`HTTP_${res.status}`] : undefined)
   if (key !== undefined) return tConsole(locale, key)
   const displayCode = rawCode !== '' ? rawCode : 'UNKNOWN_ERROR'
   return formatMessage(tConsole(locale, 'err.genericWithCode'), { code: displayCode })

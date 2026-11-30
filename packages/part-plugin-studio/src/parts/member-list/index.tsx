@@ -1,5 +1,6 @@
 /** Reusable tenant member roster part (`studio:member-list`) for Tianshu consoles. */
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import type { ReactElement } from 'react'
 
 /** One member record displayed in `WorkbenchMemberList`. */
@@ -29,9 +30,14 @@ function MemberListRow(props: {
         {props.member.displayName ?? props.member.email ?? props.member.id} (
         {props.member.role ?? 'member'})
       </span>
-      <button type="button" onClick={() => props.onRemoveMember?.({ id: props.member.id })}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => props.onRemoveMember?.({ id: props.member.id })}
+      >
         Remove
-      </button>
+      </Button>
     </li>
   )
 }

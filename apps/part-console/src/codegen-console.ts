@@ -230,7 +230,7 @@ export class ConsoleMaterialInspector {
     /** Count of page-node instances grouped by `<library>` namespace. */
     const usage: Record<string, number> = {}
     for (const edge of graph.edges) {
-      if (edge.type !== 'instance-of') continue
+      if (edge.type !== 'instance-of' || edge.from.startsWith('node:fragment:')) continue
       /** Part id after `part:` prefix. */
       const partId = edge.to.startsWith('part:') ? edge.to.slice('part:'.length) : edge.to
       /** Namespace of the instantiated part. */

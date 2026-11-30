@@ -4,8 +4,8 @@ import type { IErrorRaiser, IStoreHandle } from '@migaia/part-host'
 export type IProjectStoreId = "project" | "draft" | "presets" | "ui"
 export type IProjectDeriveId = "data-view" | "selection" | "selection-extras" | "palette" | "code-view" | "presets-view" | "graph-view" | "toolbar-view"
 export type IProjectResourceId = "dev-server"
-export type IProjectEffectId = "remove-node" | "integrations-action" | "select-node" | "hover-node" | "set-theme" | "create-unit" | "set-graph-query" | "save-preset" | "switch-target" | "redo" | "undo" | "patch-node" | "set-locale" | "graph-map-action" | "load-studio" | "insert-node" | "record-paint" | "structure-op" | "save-store" | "page-action" | "open-source" | "save-unit-config" | "load-presets" | "reload-frame" | "move-free-node"
-export type IProjectPartId = "studio:sidebar" | "studio:asset-picker" | "studio:preset-block-form" | "studio:structure-toolbar" | "studio:code-block" | "studio:theme-token-editor" | "studio:unit-creator" | "studio:palette-group" | "studio:editor-bar" | "studio:shell" | "studio:prop-field-row" | "studio:event-step-row" | "studio:layer-extras-section" | "studio:toolbar" | "studio:status-badge" | "studio:boundary-section" | "studio:layer-kv-row" | "studio:canvas" | "studio:event-chain-row" | "studio:store-card" | "studio:outline" | "studio:column-header" | "studio:palette-item" | "studio:preset-preview" | "studio:template-banner" | "studio:column-cell-config" | "studio:source-row" | "studio:unit-config-panel" | "studio:agent-map-panel" | "studio:derive-row" | "studio:free-box-row" | "studio:column-row" | "shadcn:tianshu-event-chain" | "shadcn:tabs" | "shadcn:tianshu-form-field" | "shadcn:kbd" | "shadcn:live-region" | "shadcn:drawer" | "shadcn:pagination" | "shadcn:tianshu-tenant-menu" | "shadcn:tianshu-list-page" | "shadcn:tianshu-activity-timeline" | "shadcn:tooltip" | "shadcn:tianshu-upgrade-diff" | "shadcn:input-otp" | "shadcn:tianshu-project-card" | "shadcn:section" | "shadcn:calendar" | "shadcn:card" | "shadcn:navigation-menu" | "shadcn:tianshu-stat-strip" | "shadcn:cell-input" | "shadcn:empty" | "shadcn:menubar" | "shadcn:progress" | "shadcn:tianshu-settings-section" | "shadcn:alert-dialog" | "shadcn:tianshu-integration-card" | "shadcn:tianshu-form-footer" | "shadcn:tianshu-project-tabs" | "shadcn:tianshu-search-trigger" | "shadcn:input" | "shadcn:alert" | "shadcn:accordion" | "shadcn:skeleton" | "shadcn:separator" | "shadcn:tianshu-danger-zone" | "shadcn:toast" | "shadcn:tianshu-editor-layout" | "shadcn:tianshu-header-bar" | "shadcn:hover-card" | "shadcn:tianshu-toast-stack" | "shadcn:tianshu-rail-tree" | "shadcn:tianshu-message-matrix" | "shadcn:checkbox" | "shadcn:table-header" | "shadcn:label" | "shadcn:tianshu-empty-state" | "shadcn:dropdown-menu" | "shadcn:slider" | "shadcn:tianshu-material-detail" | "shadcn:spinner" | "shadcn:carousel" | "shadcn:tianshu-inspector-section" | "shadcn:tianshu-dialog" | "shadcn:table-body" | "shadcn:tianshu-data-table" | "shadcn:toggle-group" | "shadcn:context-menu" | "shadcn:toggle" | "shadcn:dialog" | "shadcn:tianshu-map-panel" | "shadcn:popover" | "shadcn:textarea" | "shadcn:tianshu-auth-split" | "shadcn:button" | "shadcn:scroll-area" | "shadcn:table" | "shadcn:tianshu-avatar-menu" | "shadcn:collapsible" | "shadcn:table-head" | "shadcn:table-cell" | "shadcn:avatar" | "shadcn:aspect-ratio" | "shadcn:switch" | "shadcn:tianshu-segmented-control" | "shadcn:cell-number" | "shadcn:tianshu-editor-bar" | "shadcn:resizable" | "shadcn:tianshu-token-swatches" | "shadcn:cell-date" | "shadcn:field-error" | "shadcn:command" | "shadcn:radio-group" | "shadcn:text" | "shadcn:select" | "shadcn:stack" | "shadcn:breadcrumb" | "shadcn:tianshu-preset-cards" | "shadcn:tianshu-page-head" | "shadcn:sheet" | "shadcn:tianshu-crumbs" | "shadcn:tianshu-graph-toolbar" | "shadcn:tianshu-table-skeleton" | "shadcn:tianshu-delivery-pipeline" | "shadcn:table-row" | "shadcn:tianshu-alert" | "shadcn:tianshu-graph-inspector" | "shadcn:cell-select" | "shadcn:badge" | "shadcn:tianshu-app-shell" | "router:outlet" | "router:link" | "graphics:transition" | "graphics:dot-grid" | "graphics:trail" | "graphics:chart-glow" | "graphics:backdrop-blur" | "graphics:graph-map-3d" | "graphics:focus-glow" | "graphics:three-scene" | "graphics:pulse" | "graphics:ripple" | "graphics:graph-map" | "graphics:grain" | "graphics:noise-field" | "graphics:orbital-field" | "graphics:gradient-field" | "graphics:radial-map" | "graphics:shader" | "graphics:sheen" | "graphics:pivot-glow" | "graphics:vignette" | "graphics:star-field" | "graphics:scene" | "graphics:shimmer"
+export type IProjectEffectId = "remove-node" | "graph-point-agent" | "integrations-action" | "graph-agent-event" | "select-node" | "hover-node" | "set-theme" | "create-unit" | "graph-clear-focus" | "set-graph-query" | "graph-toggle-kind" | "save-preset" | "switch-target" | "redo" | "graph-open-editor" | "undo" | "patch-node" | "graph-copy-address" | "set-locale" | "load-studio" | "insert-node" | "record-paint" | "graph-depth-change" | "structure-op" | "save-store" | "switch-page" | "open-source" | "save-unit-config" | "graph-select" | "load-presets" | "reload-frame" | "create-page" | "move-free-node"
+export type IProjectPartId = "shadcn:tianshu-event-chain" | "shadcn:tabs" | "shadcn:tianshu-form-field" | "shadcn:kbd" | "shadcn:live-region" | "shadcn:drawer" | "shadcn:pagination" | "shadcn:tianshu-tenant-menu" | "shadcn:tianshu-list-page" | "shadcn:tianshu-activity-timeline" | "shadcn:tooltip" | "shadcn:tianshu-upgrade-diff" | "shadcn:input-otp" | "shadcn:tianshu-project-card" | "shadcn:section" | "shadcn:calendar" | "shadcn:card" | "shadcn:navigation-menu" | "shadcn:tianshu-stat-strip" | "shadcn:cell-input" | "shadcn:empty" | "shadcn:menubar" | "shadcn:progress" | "shadcn:tianshu-settings-section" | "shadcn:alert-dialog" | "shadcn:tianshu-integration-card" | "shadcn:tianshu-form-footer" | "shadcn:tianshu-project-tabs" | "shadcn:tianshu-search-trigger" | "shadcn:input" | "shadcn:alert" | "shadcn:accordion" | "shadcn:skeleton" | "shadcn:separator" | "shadcn:tianshu-danger-zone" | "shadcn:toast" | "shadcn:tianshu-editor-layout" | "shadcn:tianshu-header-bar" | "shadcn:hover-card" | "shadcn:tianshu-toast-stack" | "shadcn:tianshu-rail-tree" | "shadcn:tianshu-message-matrix" | "shadcn:checkbox" | "shadcn:table-header" | "shadcn:label" | "shadcn:tianshu-empty-state" | "shadcn:dropdown-menu" | "shadcn:slider" | "shadcn:tianshu-material-detail" | "shadcn:spinner" | "shadcn:carousel" | "shadcn:tianshu-inspector-section" | "shadcn:tianshu-dialog" | "shadcn:table-body" | "shadcn:tianshu-data-table" | "shadcn:toggle-group" | "shadcn:context-menu" | "shadcn:toggle" | "shadcn:dialog" | "shadcn:tianshu-map-panel" | "shadcn:popover" | "shadcn:textarea" | "shadcn:tianshu-auth-split" | "shadcn:button" | "shadcn:scroll-area" | "shadcn:table" | "shadcn:tianshu-avatar-menu" | "shadcn:collapsible" | "shadcn:table-head" | "shadcn:table-cell" | "shadcn:avatar" | "shadcn:aspect-ratio" | "shadcn:switch" | "shadcn:tianshu-segmented-control" | "shadcn:cell-number" | "shadcn:tianshu-editor-bar" | "shadcn:resizable" | "shadcn:tianshu-token-swatches" | "shadcn:cell-date" | "shadcn:field-error" | "shadcn:command" | "shadcn:radio-group" | "shadcn:text" | "shadcn:select" | "shadcn:stack" | "shadcn:breadcrumb" | "shadcn:tianshu-preset-cards" | "shadcn:tianshu-page-head" | "shadcn:sheet" | "shadcn:tianshu-crumbs" | "shadcn:tianshu-graph-toolbar" | "shadcn:tianshu-table-skeleton" | "shadcn:tianshu-delivery-pipeline" | "shadcn:table-row" | "shadcn:tianshu-alert" | "shadcn:tianshu-graph-inspector" | "shadcn:cell-select" | "shadcn:badge" | "shadcn:tianshu-app-shell" | "studio:library-browser" | "studio:sidebar" | "studio:asset-picker" | "studio:preset-block-form" | "studio:audit-table" | "studio:structure-toolbar" | "studio:code-block" | "studio:theme-token-editor" | "studio:unit-creator" | "studio:palette-group" | "studio:editor-bar" | "studio:shell" | "studio:prop-field-row" | "studio:event-step-row" | "studio:layer-extras-section" | "studio:toolbar" | "studio:status-badge" | "studio:boundary-section" | "studio:member-list" | "studio:layer-kv-row" | "studio:canvas" | "studio:event-chain-row" | "studio:store-card" | "studio:outline" | "studio:column-header" | "studio:palette-item" | "studio:preset-preview" | "studio:template-banner" | "studio:column-cell-config" | "studio:source-row" | "studio:unit-config-panel" | "studio:agent-map-panel" | "studio:derive-row" | "studio:free-box-row" | "studio:column-row" | "studio:command-bar" | "studio:release-pipeline" | "router:outlet" | "router:link" | "graphics:transition" | "graphics:dot-grid" | "graphics:trail" | "graphics:chart-glow" | "graphics:backdrop-blur" | "graphics:graph-map-3d" | "graphics:focus-glow" | "graphics:three-scene" | "graphics:pulse" | "graphics:ripple" | "graphics:graph-map" | "graphics:grain" | "graphics:noise-field" | "graphics:orbital-field" | "graphics:gradient-field" | "graphics:radial-map" | "graphics:shader" | "graphics:sheen" | "graphics:pivot-glow" | "graphics:vignette" | "graphics:star-field" | "graphics:scene" | "graphics:shimmer"
 export type IProjectContextId = never
 
 export type IProjectModel_studio_action = {
@@ -69,29 +69,37 @@ export type IProjectUnitExports = {
   readonly "derive:toolbar-view": "computeToolbarView"
   readonly "resource:dev-server": "listProjects" | "getState" | "writePage" | "writeStore" | "getNodeCode" | "openSource" | "runEditCommand" | "listPresets" | "getPreset" | "savePreset" | "createPage" | "deletePage" | "createUnit"
   readonly "effect:remove-node": "removeNode"
+  readonly "effect:graph-point-agent": "graphPointAgent"
   readonly "effect:integrations-action": "toggleProjectIntegration"
+  readonly "effect:graph-agent-event": "graphAgentEvent"
   readonly "effect:select-node": "selectNode"
   readonly "effect:hover-node": "hoverNode"
   readonly "effect:set-theme": "resolveThemeMode" | "applyThemeToDocument" | "setTheme"
   readonly "effect:create-unit": "createUnit"
+  readonly "effect:graph-clear-focus": "graphClearFocus"
   readonly "effect:set-graph-query": "setGraphQuery"
+  readonly "effect:graph-toggle-kind": "graphToggleKind"
   readonly "effect:save-preset": "savePreset"
   readonly "effect:switch-target": "switchTarget"
   readonly "effect:redo": "redoDraft"
+  readonly "effect:graph-open-editor": "graphOpenEditor"
   readonly "effect:undo": "undoDraft"
   readonly "effect:patch-node": "patchNode"
+  readonly "effect:graph-copy-address": "graphCopyAddress"
   readonly "effect:set-locale": "setLocale"
-  readonly "effect:graph-map-action": "handleGraphMapAction"
   readonly "effect:load-studio": "loadStudio"
   readonly "effect:insert-node": "insertNode"
   readonly "effect:record-paint": "recordPaint"
+  readonly "effect:graph-depth-change": "graphDepthChange"
   readonly "effect:structure-op": "structureOp"
   readonly "effect:save-store": "saveStore"
-  readonly "effect:page-action": "pageAction"
+  readonly "effect:switch-page": "switchPage"
   readonly "effect:open-source": "openSource"
   readonly "effect:save-unit-config": "saveUnitConfig"
+  readonly "effect:graph-select": "graphSelect"
   readonly "effect:load-presets": "loadPresets"
   readonly "effect:reload-frame": "reloadFrame"
+  readonly "effect:create-page": "createPage"
   readonly "effect:move-free-node": "moveFreeNode"
   readonly "model:studio-action": never
   readonly "model:studio-project": never
@@ -103,40 +111,12 @@ export type IProjectUnitExports = {
   readonly "helper:preset-ops": "DEFAULT_ECOMMERCE_PRESET" | "PRESET_BLOCK_KEYS" | "PRESET_BLOCK_META" | "renderPresetFilesClient"
   readonly "helper:canvas-geometry": "findNodeElement" | "HighlightTracker" | "hitTestNode" | "measureHostRect" | "measureNodeRect" | "nearestContainer" | "snapWithGuides"
   readonly "helper:structure-ops": "applyBatchNodes" | "applyCopyNode" | "applyMoveNode" | "applyNodeExtrasPatch" | "applyWrapFragment" | "getSiblingBounds" | "safeParseJson"
+  readonly "helper:graph-projection": "buildContractRows" | "collectTraceAndImpact" | "emptyGraphView" | "DEPTH_OPTIONS" | "IContractRow" | "IInspectorRelation" | "IKindChip" | "IMapEdge" | "IMapNode"
+  readonly "helper:selection-rows": "buildColumnRows" | "buildLayerRows" | "buildPropRows" | "collectProjectMaterials" | "emptySelection" | "LITERAL" | "STYLE_ADD_OPTIONS" | "UNSET"
+  readonly "helper:structure-request": "applyLocalFallback" | "buildEditRequest"
+  readonly "helper:boot": "detectInitialLocale" | "detectInitialThemeMode" | "loadTicketSession"
   readonly "helper:tree": "ARIA_KEYS" | "BASELINE" | "bindingText" | "buildPartLookup" | "chainOf" | "clone" | "collectContextsInScope" | "collectIds" | "COLUMN_FORMATS" | "countNodes" | "FREE_AXES" | "freshId" | "GRID" | "GUIDE_SNAP" | "inferColumns" | "isBinding" | "isEventRef" | "isItemBinding" | "liveRow" | "locate" | "lookupPart" | "snap" | "STYLE_PROPS" | "IPartLookup"
   readonly "messages:studio": "studioMessages"
-  readonly "part:studio:sidebar": "StudioSidebar"
-  readonly "part:studio:asset-picker": "AssetPicker"
-  readonly "part:studio:preset-block-form": "StudioPresetBlockForm"
-  readonly "part:studio:structure-toolbar": "StudioStructureToolbar"
-  readonly "part:studio:code-block": "StudioCodeBlock"
-  readonly "part:studio:theme-token-editor": "ThemeTokenEditor"
-  readonly "part:studio:unit-creator": "StudioUnitCreator"
-  readonly "part:studio:palette-group": "StudioPaletteGroup"
-  readonly "part:studio:editor-bar": "StudioEditorBar"
-  readonly "part:studio:shell": "StudioShell"
-  readonly "part:studio:prop-field-row": "StudioPropFieldRow"
-  readonly "part:studio:event-step-row": "StudioEventStepRow"
-  readonly "part:studio:layer-extras-section": "StudioLayerExtrasSection"
-  readonly "part:studio:toolbar": "StudioToolbar"
-  readonly "part:studio:status-badge": "StudioStatusBadge"
-  readonly "part:studio:boundary-section": "StudioBoundarySection"
-  readonly "part:studio:layer-kv-row": "StudioLayerKvRow"
-  readonly "part:studio:canvas": "StudioCanvas"
-  readonly "part:studio:event-chain-row": "StudioEventChainRow"
-  readonly "part:studio:store-card": "StudioStoreCard"
-  readonly "part:studio:outline": "StudioOutline"
-  readonly "part:studio:column-header": "StudioColumnHeader"
-  readonly "part:studio:palette-item": "StudioPaletteItem"
-  readonly "part:studio:preset-preview": "StudioPresetPreview"
-  readonly "part:studio:template-banner": "StudioTemplateBanner"
-  readonly "part:studio:column-cell-config": "StudioColumnCellConfig"
-  readonly "part:studio:source-row": "StudioSourceRow"
-  readonly "part:studio:unit-config-panel": "StudioUnitConfigPanel"
-  readonly "part:studio:agent-map-panel": "AgentMapPanel"
-  readonly "part:studio:derive-row": "StudioDeriveRow"
-  readonly "part:studio:free-box-row": "StudioFreeBoxRow"
-  readonly "part:studio:column-row": "StudioColumnRow"
   readonly "part:shadcn:tianshu-event-chain": "TianshuEventChainPart"
   readonly "part:shadcn:tabs": "ShadcnTabs"
   readonly "part:shadcn:tianshu-form-field": "TianshuFormFieldPart"
@@ -236,6 +216,43 @@ export type IProjectUnitExports = {
   readonly "part:shadcn:cell-select": "ShadcnCellSelect"
   readonly "part:shadcn:badge": "ShadcnBadge"
   readonly "part:shadcn:tianshu-app-shell": "TianshuAppShellPart"
+  readonly "part:studio:library-browser": "WorkbenchLibraryBrowser"
+  readonly "part:studio:sidebar": "StudioSidebar"
+  readonly "part:studio:asset-picker": "AssetPicker"
+  readonly "part:studio:preset-block-form": "StudioPresetBlockForm"
+  readonly "part:studio:audit-table": "WorkbenchAuditTable"
+  readonly "part:studio:structure-toolbar": "StudioStructureToolbar"
+  readonly "part:studio:code-block": "StudioCodeBlock"
+  readonly "part:studio:theme-token-editor": "ThemeTokenEditor"
+  readonly "part:studio:unit-creator": "StudioUnitCreator"
+  readonly "part:studio:palette-group": "StudioPaletteGroup"
+  readonly "part:studio:editor-bar": "StudioEditorBar"
+  readonly "part:studio:shell": "StudioShell"
+  readonly "part:studio:prop-field-row": "StudioPropFieldRow"
+  readonly "part:studio:event-step-row": "StudioEventStepRow"
+  readonly "part:studio:layer-extras-section": "StudioLayerExtrasSection"
+  readonly "part:studio:toolbar": "StudioToolbar"
+  readonly "part:studio:status-badge": "StudioStatusBadge"
+  readonly "part:studio:boundary-section": "StudioBoundarySection"
+  readonly "part:studio:member-list": "WorkbenchMemberList"
+  readonly "part:studio:layer-kv-row": "StudioLayerKvRow"
+  readonly "part:studio:canvas": "StudioCanvas"
+  readonly "part:studio:event-chain-row": "StudioEventChainRow"
+  readonly "part:studio:store-card": "StudioStoreCard"
+  readonly "part:studio:outline": "StudioOutline"
+  readonly "part:studio:column-header": "StudioColumnHeader"
+  readonly "part:studio:palette-item": "StudioPaletteItem"
+  readonly "part:studio:preset-preview": "StudioPresetPreview"
+  readonly "part:studio:template-banner": "StudioTemplateBanner"
+  readonly "part:studio:column-cell-config": "StudioColumnCellConfig"
+  readonly "part:studio:source-row": "StudioSourceRow"
+  readonly "part:studio:unit-config-panel": "StudioUnitConfigPanel"
+  readonly "part:studio:agent-map-panel": "AgentMapPanel"
+  readonly "part:studio:derive-row": "StudioDeriveRow"
+  readonly "part:studio:free-box-row": "StudioFreeBoxRow"
+  readonly "part:studio:column-row": "StudioColumnRow"
+  readonly "part:studio:command-bar": "WorkbenchCommandBar"
+  readonly "part:studio:release-pipeline": "WorkbenchReleasePipeline"
   readonly "part:router:outlet": "RouterOutlet"
   readonly "part:router:link": "RouterLink"
   readonly "part:graphics:transition": "GraphicsTransition"
@@ -267,29 +284,37 @@ export type IMaterialExport<K extends keyof IProjectUnitExports> = IProjectUnitE
 
 export type IProjectEffectContextMap = {
   readonly "remove-node": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "graph-point-agent": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "integrations-action": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "project": IStoreHandle<IProjectStoreState_project> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "graph-agent-event": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "select-node": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "hover-node": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "set-theme": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "create-unit": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "graph-clear-focus": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "set-graph-query": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "graph-toggle-kind": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "save-preset": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "presets": IStoreHandle<IProjectStoreState_presets> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "switch-target": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "redo": { readonly detail: IProjectModel_studio_void; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "graph-open-editor": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "undo": { readonly detail: IProjectModel_studio_void; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "patch-node": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "graph-copy-address": { readonly detail: IProjectModel_studio_action; readonly stores: {  }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "set-locale": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
-  readonly "graph-map-action": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "load-studio": { readonly detail: IProjectModel_studio_void; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "insert-node": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "record-paint": { readonly detail: IProjectModel_studio_void; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "graph-depth-change": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "structure-op": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "save-store": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
-  readonly "page-action": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "switch-page": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "open-source": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "project": IStoreHandle<IProjectStoreState_project> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "save-unit-config": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "graph-select": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "load-presets": { readonly detail: IProjectModel_studio_void; readonly stores: { readonly "presets": IStoreHandle<IProjectStoreState_presets> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "reload-frame": { readonly detail: IProjectModel_studio_void; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "create-page": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
   readonly "move-free-node": { readonly detail: IProjectModel_studio_action; readonly stores: { readonly "draft": IStoreHandle<IProjectStoreState_draft>; readonly "project": IStoreHandle<IProjectStoreState_project>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "dev-server": IProjectResourceMap["dev-server"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
 }
 

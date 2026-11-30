@@ -39,7 +39,11 @@ export function readLastTenant(): string {
 
 /** Derives a lowercase slug from any display title (ASCII or CJK). */
 export function deriveSlugFromTitle(title: string, prefix: string): string {
-  const ascii = title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  const ascii = title
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
   if (ascii.length >= 2) return ascii.slice(0, 32)
   let hash = 0
   for (let i = 0; i < title.length; i += 1) hash = (hash * 31 + title.charCodeAt(i)) >>> 0

@@ -2,17 +2,27 @@
   "id": "select-tenant",
   "route": "/select-tenant",
   "layout": "auth-stage",
-  "layoutAria": { "label": { "$t": "console:tenant.selectTitle" } },
+  "layoutAria": {
+    "label": {
+      "$t": "console:tenant.selectTitle"
+    }
+  },
   "document": {
     "title": {
-      "text": { "$t": "console:tenant.selectTitle" },
-      "data": { "page": "select-tenant" }
+      "text": {
+        "$t": "console:tenant.selectTitle"
+      },
+      "data": {
+        "page": "select-tenant"
+      }
     },
     "meta": [
       {
         "key": "description",
         "name": "description",
-        "content": { "$t": "console:tenant.selectSubtitle" }
+        "content": {
+          "$t": "console:tenant.selectSubtitle"
+        }
       }
     ]
   },
@@ -20,21 +30,38 @@
     "id": "select-tenant-card",
     "part": "shadcn:stack",
     "className": "auth-veil select-tenant-veil",
-    "props": { "gap": "4" },
-    "aria": { "role": "region", "label": { "$t": "console:tenant.selectTitle" } },
-    "data": { "testid": "select-tenant-stage" },
+    "props": {
+      "gap": "4"
+    },
+    "aria": {
+      "role": "region",
+      "label": {
+        "$t": "console:tenant.selectTitle"
+      }
+    },
+    "data": {
+      "testid": "select-tenant-stage"
+    },
     "children": [
       {
         "id": "select-tenant-title",
         "part": "shadcn:text",
         "className": "console-hero-title",
-        "props": { "text": { "$t": "console:tenant.selectTitle" } }
+        "props": {
+          "text": {
+            "$t": "console:tenant.selectTitle"
+          }
+        }
       },
       {
         "id": "select-tenant-subtitle",
         "part": "shadcn:text",
         "className": "console-hero-subtitle",
-        "props": { "text": { "$t": "console:tenant.selectSubtitle" } }
+        "props": {
+          "text": {
+            "$t": "console:tenant.selectSubtitle"
+          }
+        }
       },
       {
         "id": "select-tenant-search",
@@ -45,15 +72,28 @@
           "type": "search",
           "tabIndex": 0,
           "autoFocus": true,
-          "placeholder": { "$t": "console:tenant.searchPlaceholder" }
+          "placeholder": {
+            "$t": "console:tenant.searchPlaceholder"
+          }
         },
         "bind": {
-          "value": { "store": "ui", "select": "tenantQuery" }
+          "value": {
+            "store": "ui",
+            "select": "tenantQuery"
+          }
         },
         "on": {
           "change": {
             "steps": [
-              { "set": { "store": "ui", "select": "tenantQuery" }, "value": { "$event": true } }
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "tenantQuery"
+                },
+                "value": {
+                  "$event": true
+                }
+              }
             ]
           }
         }
@@ -62,10 +102,20 @@
         "id": "select-tenant-list",
         "part": "shadcn:stack",
         "className": "select-tenant-list",
-        "props": { "gap": "0" },
-        "aria": { "role": "list", "label": { "$t": "console:tenant.selectTitle" } },
+        "props": {
+          "gap": "0"
+        },
+        "aria": {
+          "role": "list",
+          "label": {
+            "$t": "console:tenant.selectTitle"
+          }
+        },
         "template": {
-          "rows": { "derive": "shell-view", "select": "selectTenantRows" },
+          "rows": {
+            "derive": "shell-view",
+            "select": "selectTenantRows"
+          },
           "itemKey": "id"
         },
         "children": [
@@ -78,13 +128,24 @@
               "tabIndex": 0
             },
             "bind": {
-              "label": { "$item": "displayLabel" },
-              "ariaLabel": { "$item": "displayLabel" }
+              "label": {
+                "$item": "displayLabel"
+              },
+              "ariaLabel": {
+                "$item": "displayLabel"
+              }
             },
             "on": {
               "press": {
                 "steps": [
-                  { "effect": "ui-action", "args": { "action": "select-tenant", "value": { "$item": "id" } } }
+                  {
+                    "effect": "select-tenant",
+                    "args": {
+                      "value": {
+                        "$item": "id"
+                      }
+                    }
+                  }
                 ]
               }
             }
@@ -95,21 +156,36 @@
         "id": "select-tenant-empty",
         "part": "shadcn:text",
         "className": "select-tenant-empty",
-        "when": { "derive": "shell-view", "select": "selectTenantEmpty" },
-        "props": { "text": { "$t": "console:tenant.searchEmpty" } }
+        "when": {
+          "derive": "shell-view",
+          "select": "selectTenantEmpty"
+        },
+        "props": {
+          "text": {
+            "$t": "console:tenant.searchEmpty"
+          }
+        }
       },
       {
         "id": "select-tenant-footer",
         "part": "shadcn:stack",
         "className": "auth-veil-links auth-veil-links-spread",
-        "props": { "direction": "row", "justify": "between", "gap": "0" },
+        "props": {
+          "direction": "row",
+          "justify": "between",
+          "gap": "0"
+        },
         "children": [
           {
             "id": "select-tenant-create-btn",
             "part": "console-action-btn",
             "props": {
-              "label": { "$t": "console:tenant.createAction" },
-              "ariaLabel": { "$t": "console:tenant.createAction" },
+              "label": {
+                "$t": "console:tenant.createAction"
+              },
+              "ariaLabel": {
+                "$t": "console:tenant.createAction"
+              },
               "variant": "primary",
               "size": "sm",
               "tabIndex": 0,
@@ -117,7 +193,14 @@
             },
             "on": {
               "press": {
-                "steps": [{ "effect": "ui-action", "args": { "action": "open-dialog", "dialog": "createTenantOpen" } }]
+                "steps": [
+                  {
+                    "effect": "open-dialog",
+                    "args": {
+                      "dialog": "createTenantOpen"
+                    }
+                  }
+                ]
               }
             }
           },
@@ -125,15 +208,23 @@
             "id": "select-tenant-logout",
             "part": "console-action-btn",
             "props": {
-              "label": { "$t": "console:auth.logoutBtn" },
-              "ariaLabel": { "$t": "console:auth.logoutBtn" },
+              "label": {
+                "$t": "console:auth.logoutBtn"
+              },
+              "ariaLabel": {
+                "$t": "console:auth.logoutBtn"
+              },
               "variant": "ghost",
               "size": "sm",
               "tabIndex": 0
             },
             "on": {
               "press": {
-                "steps": [{ "effect": "auth-action", "args": { "action": "logout" } }]
+                "steps": [
+                  {
+                    "effect": "auth-logout"
+                  }
+                ]
               }
             }
           }

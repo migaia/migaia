@@ -4,114 +4,18 @@
  * & depth options, bidirectional selection, hover trace/impact lighting, and live agent activity.
  */
 import { defineDerive } from '@migaia/part-host'
+import {
+  buildContractRows,
+  collectTraceAndImpact,
+  DEPTH_OPTIONS,
+  emptyGraphView,
+  type IInspectorRelation,
+  type IKindChip,
+  type IMapEdge,
+  type IMapNode
+} from '../helpers/graph-projection.ts'
 import type { IAgentActivityItem } from '../stores/ui.ts'
-import type { IEdge, IGraphTargetOption, IPage, IState } from '../types.ts'
-
-/** Node entry matching `graphics:graph-map-3d`'s `IGraph3dNode` contract. */
-type IMapNode = {
-  readonly id: string
-  readonly kind: string
-  readonly label: string
-}
-
-/** Edge entry matching `graphics:graph-map-3d`'s `IGraph3dEdge` contract. */
-type IMapEdge = {
-  readonly from: string
-  readonly to: string
-  readonly kind: string
-}
-
-/** Relation item matching `TianshuGraphInspector`'s `ITianshuGraphRelationItem`. */
-type IInspectorRelation = {
-  readonly id: string
-  readonly label: string
-  readonly edgeKind: string
-}
-
-/** Contract row matching `TianshuGraphInspector`'s `ITianshuContractRow`. */
-type IContractRow = {
-  readonly key: string
-  readonly value: string
-}
-
-/** Kind chip matching `TianshuGraphToolbar`'s `ITianshuGraphKindChip`. */
-type IKindChip = {
-  readonly id: string
-  readonly label: string
-  readonly count: number
-  readonly active: boolean
-}
-
-/** Fixed depth options for Obsidian-like local graph depth (`1 | 2 | 3`). */
-const DEPTH_OPTIONS = [
-  { value: '1', label: '1' },
-  { value: '2', label: '2' },
-  { value: '3', label: '3' }
-] as const
-
-/** Computes connected trace (outgoing) and impact (incoming) node ids in O(V + E) from `seed`. */
-function collectTraceAndImpact(seed: string, edges: readonly IEdge[]): string[] {
-  if (seed === '') return []
-  const outgoing = new Map<string, string[]>()
-  const incoming = new Map<string, string[]>()
-  for (const edge of edges) {
-    let outList = outgoing.get(edge.from)
-    if (outList === undefined) {
-      outList = []
-      outgoing.set(edge.from, outList)
-    }
-    outList.push(edge.to)
-    let inList = incoming.get(edge.to)
-    if (inList === undefined) {
-      inList = []
-      incoming.set(edge.to, inList)
-    }
-    inList.push(edge.from)
-  }
-  const visited = new Set<string>([seed])
-  walkDirection(seed, outgoing, visited)
-  walkDirection(seed, incoming, visited)
-  return [...visited]
-}
-
-/** Iterative BFS along `adj` from `seed`, inserting reachable keys into `visited` in O(V + E). */
-function walkDirection(
-  seed: string,
-  adj: ReadonlyMap<string, readonly string[]>,
-  visited: Set<string>
-): void {
-  const queue: string[] = [seed]
-  const seen = new Set<string>([seed])
-  let cursor = 0
-  while (cursor < queue.length) {
-    const current = queue[cursor] as string
-    cursor += 1
-    const neighbors = adj.get(current)
-    if (neighbors === undefined) continue
-    for (const next of neighbors) {
-      if (seen.has(next)) continue
-      seen.add(next)
-      visited.add(next)
-      queue.push(next)
-    }
-  }
-}
-
-/** Builds contract summary rows from the scanned unit matching `selected`. */
-function buildContractRows(
-  selected: { readonly kind: string; readonly id: string; readonly path: string; readonly material?: string },
-  state: IState
-): IContractRow[] {
-  const rows: IContractRow[] = [
-    { key: 'kind', value: selected.kind },
-    { key: 'path', value: selected.path }
-  ]
-  if (selected.material) rows.push({ key: 'material', value: selected.material })
-  const unit = state.units.find((u) => u.kind === selected.kind && u.id === selected.id)
-  if (unit?.origin) rows.push({ key: 'origin', value: unit.origin })
-  if (unit?.source) rows.push({ key: 'source', value: unit.source })
-  return rows
-}
+import type { IGraphTargetOption, IPage, IState } from '../types.ts'
 
 /** Projects 3D graph data, toolbar chips, Obsidian inspector fields, and agent activity. */
 export function computeGraphView(stores: {
@@ -133,47 +37,9 @@ export function computeGraphView(stores: {
 }) {
   const state = stores.project.state
   const graph = state?.graph
-  const {
-    queryKind,
-    queryId,
-    graphHovered,
-    graphSearch,
-    graphKinds,
-    graphDepth,
-    agentTrail,
-    agentPulse,
-    agentFocus,
-    agentActivity,
-    resolvedTheme
-  } = stores.ui
+  const { queryKind, queryId, graphHovered, graphKinds, graphDepth, agentTrail, agentPulse, agentFocus, agentActivity, resolvedTheme } = stores.ui
 
-  if (!graph || !state) {
-    return {
-      targets: [] as IGraphTargetOption[],
-      selectedValue: '',
-      outputText: '(loading graph…)',
-      mapGraph: { nodes: [] as IMapNode[], edges: [] as IMapEdge[] },
-      mapSelection: '',
-      mapHighlight: [] as string[],
-      mapFocus: agentFocus,
-      mapTrail: agentTrail,
-      mapPulse: agentPulse,
-      mapTheme: resolvedTheme,
-      agentActivity,
-      toolbarKinds: [] as IKindChip[],
-      toolbarCountLabel: '0 · 0',
-      depthStr: String(graphDepth),
-      depthOptions: DEPTH_OPTIONS,
-      inspectorKind: '',
-      inspectorTitle: '',
-      inspectorAddress: '',
-      inspectorLocation: '',
-      inspectorContractRows: [] as IContractRow[],
-      inspectorIncoming: [] as IInspectorRelation[],
-      inspectorOutgoing: [] as IInspectorRelation[],
-      inspectorUsedBy: [] as IInspectorRelation[]
-    }
-  }
+  if (!graph || !state) return emptyGraphView(stores.ui)
 
   const targets: IGraphTargetOption[] = []
   const nodeByKey = new Map<string, (typeof graph.nodes)[number]>()
@@ -193,12 +59,7 @@ export function computeGraphView(stores: {
     toolbarKinds.push({ id: kind, label: kind, count, active: activeKindSet.has(kind) })
   }
 
-  const mapEdges: IMapEdge[] = graph.edges.map((e) => ({
-    from: e.from,
-    to: e.to,
-    kind: e.type
-  }))
-
+  const mapEdges: IMapEdge[] = graph.edges.map((e) => ({ from: e.from, to: e.to, kind: e.type }))
   const key = `${queryKind}:${queryId}`
   const pageId = stores.draft.page?.id
   const draftNodeKey =
@@ -230,11 +91,7 @@ export function computeGraphView(stores: {
   }))
   const inspectorUsedBy: IInspectorRelation[] = inEdges
     .filter((e) => e.from.startsWith('page:') || e.from.startsWith('node:'))
-    .map((e) => ({
-      id: e.from,
-      label: nodeByKey.get(e.from)?.id ?? e.from,
-      edgeKind: e.type
-    }))
+    .map((e) => ({ id: e.from, label: nodeByKey.get(e.from)?.id ?? e.from, edgeKind: e.type }))
 
   const lines = inspectedNode
     ? [
@@ -281,20 +138,9 @@ export function computeGraphView(stores: {
 
 export default defineDerive({
   reads: [
-    'project.state',
-    'draft.selected',
-    'draft.page',
-    'ui.queryKind',
-    'ui.queryId',
-    'ui.graphHovered',
-    'ui.graphSearch',
-    'ui.graphKinds',
-    'ui.graphDepth',
-    'ui.agentTrail',
-    'ui.agentPulse',
-    'ui.agentFocus',
-    'ui.agentActivity',
-    'ui.resolvedTheme'
+    'project.state', 'draft.selected', 'draft.page',
+    'ui.queryKind', 'ui.queryId', 'ui.graphHovered', 'ui.graphSearch', 'ui.graphKinds', 'ui.graphDepth',
+    'ui.agentTrail', 'ui.agentPulse', 'ui.agentFocus', 'ui.agentActivity', 'ui.resolvedTheme'
   ],
   compute: 'computeGraphView'
 })

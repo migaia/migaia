@@ -11,7 +11,7 @@ import {
   generateConsoleMetadata,
   type IConsoleEngineOverride
 } from '../src/codegen-console.ts'
-import { runConsoleAction } from '../metadata/effects/console-action.ts'
+import { runCreateProject } from '../metadata/effects/create-project.ts'
 
 /** Canonical root of `apps/part-console/src`. */
 const CONSOLE_SRC_ROOT = resolve(fileURLToPath(new URL('../src', import.meta.url)))
@@ -184,15 +184,15 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     /** Point localization for the Login form on `/login`. */
     const loginForm = queryNode(result.graph, 'login', 'login-form')
     expect(loginForm?.part?.key).toBe('part:console-form-box')
-    expect(loginForm?.events.map((e) => e.target.key)).toContain('effect:auth-action')
+    expect(loginForm?.events.map((e) => e.target.key)).toContain('effect:auth-login')
 
     /**
-     * End-to-end causal trace: submitting `login-form` -> `effect:auth-action` ->
-     * `resource:catalog` & `store:session`.
+     * End-to-end causal trace: submitting `login-form` -> `effect:auth-login` -> `resource:catalog`
+     * & `store:session`.
      */
     const trace = queryTrace(result.graph, 'login', 'login-form', 'submit')
     expect(trace).toBeDefined()
-    expect(trace?.effects.map((e) => e.effect.key)).toContain('effect:auth-action')
+    expect(trace?.effects.map((e) => e.effect.key)).toContain('effect:auth-login')
     expect(trace?.calledResources.map((r) => r.key)).toEqual(['resource:catalog'])
     expect(trace?.mutatedStores.map((s) => s.key)).toContain('store:session')
 
@@ -281,12 +281,11 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       newProjectPreset: 'nova-zinc',
       projectIdError: ''
     }
-    const uiState: Record<string, unknown> = {}
     const mutations: {
       readonly path: string
       readonly payload: Readonly<Record<string, unknown>>
     }[] = []
-    await runConsoleAction({
+    await runCreateProject({
       detail: { newProjectId: 'billing-app' },
       raise: (code: string): never => {
         throw new Error(code)
@@ -298,14 +297,6 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
           update: (fn) => Object.assign(sessionState, fn(sessionState)),
           setField: (k, v) => {
             sessionState[k] = v
-          }
-        },
-        ui: {
-          get: () => uiState as never,
-          set: (next) => Object.assign(uiState, next),
-          update: (fn) => Object.assign(uiState, fn(uiState as never)),
-          setField: (k, v) => {
-            uiState[k as string] = v
           }
         },
         forms: {

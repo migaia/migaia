@@ -23,7 +23,7 @@
             },
             "bind": {
               "title": {
-                "derive": "home-view",
+                "derive": "workspace-view",
                 "select": "workspaceTitle"
               }
             },
@@ -32,7 +32,7 @@
                 "id": "workspace-create-proj-btn",
                 "part": "console-action-btn",
                 "when": {
-                  "derive": "home-view",
+                  "derive": "workspace-view",
                   "select": "canWrite"
                 },
                 "props": {
@@ -43,7 +43,7 @@
                 },
                 "bind": {
                   "variant": {
-                    "derive": "home-view",
+                    "derive": "workspace-view",
                     "select": "projectHeadVariant"
                   }
                 },
@@ -51,9 +51,8 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "open-dialog",
                         "args": {
-                          "action": "open-dialog",
                           "dialog": "createProjOpen"
                         }
                       }
@@ -73,12 +72,12 @@
                 "part": "shadcn:stack",
                 "className": "ts-list",
                 "when": {
-                  "derive": "home-view",
+                  "derive": "workspace-view",
                   "select": "hasProjects"
                 },
                 "template": {
                   "rows": {
-                    "derive": "home-view",
+                    "derive": "workspace-view",
                     "select": "projectRows"
                   },
                   "itemKey": "id"
@@ -108,9 +107,8 @@
                           "press": {
                             "steps": [
                               {
-                                "effect": "ui-action",
+                                "effect": "navigate",
                                 "args": {
-                                  "action": "navigate",
                                   "path": {
                                     "$item": "href"
                                   }
@@ -134,9 +132,8 @@
                           "press": {
                             "steps": [
                               {
-                                "effect": "console-action",
+                                "effect": "open-editor",
                                 "args": {
-                                  "action": "open-editor",
                                   "project": {
                                     "$item": "id"
                                   }
@@ -154,7 +151,7 @@
                 "id": "workspace-projects-empty",
                 "part": "shadcn:tianshu-empty-state",
                 "when": {
-                  "derive": "home-view",
+                  "derive": "workspace-view",
                   "select": "isEmptyProjects"
                 },
                 "props": {
@@ -170,7 +167,7 @@
                     "id": "workspace-empty-create-btn",
                     "part": "console-action-btn",
                     "when": {
-                      "derive": "home-view",
+                      "derive": "workspace-view",
                       "select": "canWrite"
                     },
                     "props": {
@@ -180,7 +177,7 @@
                     },
                     "bind": {
                       "variant": {
-                        "derive": "home-view",
+                        "derive": "workspace-view",
                         "select": "projectEmptyVariant"
                       }
                     },
@@ -188,9 +185,8 @@
                       "press": {
                         "steps": [
                           {
-                            "effect": "ui-action",
+                            "effect": "open-dialog",
                             "args": {
-                              "action": "open-dialog",
                               "dialog": "createProjOpen"
                             }
                           }
@@ -234,9 +230,8 @@
                   "close": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "close-dialog",
                         "args": {
-                          "action": "close-dialog",
                           "dialog": "createProjOpen"
                         }
                       }
@@ -252,21 +247,14 @@
                       "submit": {
                         "steps": [
                           {
-                            "effect": "ui-action",
-                            "args": {
-                              "action": "validate-proj"
-                            }
+                            "effect": "validate-proj"
                           },
                           {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "create-project"
-                            }
+                            "effect": "create-project"
                           },
                           {
-                            "effect": "ui-action",
+                            "effect": "close-dialog-if-ok",
                             "args": {
-                              "action": "close-dialog-if-ok",
                               "dialog": "createProjOpen"
                             }
                           }
@@ -300,9 +288,8 @@
                           "change": {
                             "steps": [
                               {
-                                "effect": "ui-action",
+                                "effect": "proj-title-change",
                                 "args": {
-                                  "action": "proj-title-change",
                                   "value": {
                                     "$event": true
                                   }
@@ -325,10 +312,7 @@
                           "press": {
                             "steps": [
                               {
-                                "effect": "ui-action",
-                                "args": {
-                                  "action": "toggle-advanced"
-                                }
+                                "effect": "toggle-advanced"
                               }
                             ]
                           }
@@ -388,11 +372,11 @@
                         "part": "shadcn:tianshu-preset-cards",
                         "bind": {
                           "items": {
-                            "derive": "home-view",
+                            "derive": "workspace-view",
                             "select": "presetCards"
                           },
                           "value": {
-                            "derive": "home-view",
+                            "derive": "workspace-view",
                             "select": "selectedPreset"
                           }
                         },
@@ -415,42 +399,102 @@
                       {
                         "id": "create-proj-pkg-kind",
                         "part": "shadcn:tianshu-segmented-control",
-                        "props": { "ariaLabel": { "$t": "console:project.kindLabel" } },
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "console:project.kindLabel"
+                          }
+                        },
                         "bind": {
-                          "value": { "store": "forms", "select": "newProjectKind" },
-                          "items": { "derive": "home-view", "select": "projectKindOptions" }
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectKind"
+                          },
+                          "items": {
+                            "derive": "workspace-view",
+                            "select": "projectKindOptions"
+                          }
                         },
                         "on": {
                           "change": {
-                            "steps": [{ "set": { "store": "forms", "select": "newProjectKind" }, "value": { "$event": true } }]
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectKind"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
                           }
                         }
                       },
                       {
                         "id": "create-proj-theme-mode",
                         "part": "shadcn:tianshu-segmented-control",
-                        "props": { "ariaLabel": { "$t": "console:project.themeModeLabel" } },
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "console:project.themeModeLabel"
+                          }
+                        },
                         "bind": {
-                          "value": { "store": "forms", "select": "newProjectThemeMode" },
-                          "items": { "derive": "home-view", "select": "themeModeOptions" }
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectThemeMode"
+                          },
+                          "items": {
+                            "derive": "workspace-view",
+                            "select": "themeModeOptions"
+                          }
                         },
                         "on": {
                           "change": {
-                            "steps": [{ "set": { "store": "forms", "select": "newProjectThemeMode" }, "value": { "$event": true } }]
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectThemeMode"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
                           }
                         }
                       },
                       {
                         "id": "create-proj-entry-css",
                         "part": "shadcn:tianshu-segmented-control",
-                        "props": { "ariaLabel": { "$t": "console:project.entryCssLabel" } },
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "console:project.entryCssLabel"
+                          }
+                        },
                         "bind": {
-                          "value": { "store": "forms", "select": "newProjectEntryCss" },
-                          "items": { "derive": "home-view", "select": "entryCssOptions" }
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectEntryCss"
+                          },
+                          "items": {
+                            "derive": "workspace-view",
+                            "select": "entryCssOptions"
+                          }
                         },
                         "on": {
                           "change": {
-                            "steps": [{ "set": { "store": "forms", "select": "newProjectEntryCss" }, "value": { "$event": true } }]
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectEntryCss"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
                           }
                         }
                       },
@@ -459,13 +503,30 @@
                         "part": "console-auth-field",
                         "props": {
                           "fieldId": "create-proj-repo",
-                          "label": { "$t": "console:project.repoLabel" },
+                          "label": {
+                            "$t": "console:project.repoLabel"
+                          },
                           "placeholder": "https://github.com/org/repo.git"
                         },
-                        "bind": { "value": { "store": "forms", "select": "newProjectRepoUrl" } },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectRepoUrl"
+                          }
+                        },
                         "on": {
                           "change": {
-                            "steps": [{ "set": { "store": "forms", "select": "newProjectRepoUrl" }, "value": { "$event": true } }]
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectRepoUrl"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
                           }
                         }
                       },
@@ -474,13 +535,30 @@
                         "part": "console-auth-field",
                         "props": {
                           "fieldId": "create-proj-custom-script",
-                          "label": { "$t": "console:project.customScriptLabel" },
+                          "label": {
+                            "$t": "console:project.customScriptLabel"
+                          },
                           "placeholder": "preview=vite preview"
                         },
-                        "bind": { "value": { "store": "forms", "select": "newProjectCustomScript" } },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectCustomScript"
+                          }
+                        },
                         "on": {
                           "change": {
-                            "steps": [{ "set": { "store": "forms", "select": "newProjectCustomScript" }, "value": { "$event": true } }]
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectCustomScript"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
                           }
                         }
                       },
@@ -488,14 +566,25 @@
                         "id": "create-proj-manifest-label",
                         "part": "shadcn:text",
                         "className": "console-section-title",
-                        "props": { "text": { "$t": "console:project.manifestPreviewLabel" } }
+                        "props": {
+                          "text": {
+                            "$t": "console:project.manifestPreviewLabel"
+                          }
+                        }
                       },
                       {
                         "id": "create-proj-manifest-preview",
                         "part": "shadcn:text",
                         "className": "manifest-preview-code",
-                        "data": { "testid": "derived-manifest-preview" },
-                        "bind": { "text": { "derive": "home-view", "select": "derivedManifestPreview" } }
+                        "data": {
+                          "testid": "derived-manifest-preview"
+                        },
+                        "bind": {
+                          "text": {
+                            "derive": "workspace-view",
+                            "select": "derivedManifestPreview"
+                          }
+                        }
                       },
                       {
                         "id": "create-proj-submit",

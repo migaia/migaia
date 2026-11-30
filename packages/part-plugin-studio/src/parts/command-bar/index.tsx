@@ -1,5 +1,6 @@
 /** Reusable scope & command bar part (`studio:command-bar`) for Tianshu consoles. */
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import type { ReactElement } from 'react'
 
 /** Command descriptor rendered in the command bar. */
@@ -28,9 +29,14 @@ function CommandBarButton(props: {
   readonly onRunCommand?: (detail: { readonly id: string }) => void
 }): ReactElement {
   return (
-    <button type="button" onClick={() => props.onRunCommand?.({ id: props.item.id })}>
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={() => props.onRunCommand?.({ id: props.item.id })}
+    >
       {props.item.label}
-    </button>
+    </Button>
   )
 }
 

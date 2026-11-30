@@ -45,10 +45,7 @@
                   "submit": {
                     "steps": [
                       {
-                        "effect": "console-action",
-                        "args": {
-                          "action": "rename-tenant"
-                        }
+                        "effect": "rename-tenant"
                       }
                     ]
                   }
@@ -127,10 +124,7 @@
                   "submit": {
                     "steps": [
                       {
-                        "effect": "console-action",
-                        "args": {
-                          "action": "create-tenant"
-                        }
+                        "effect": "create-tenant"
                       }
                     ]
                   }
@@ -215,9 +209,8 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "open-dialog",
                         "args": {
-                          "action": "open-dialog",
                           "dialog": "dangerConfirmOpen"
                         }
                       }
@@ -252,9 +245,8 @@
               "close": {
                 "steps": [
                   {
-                    "effect": "ui-action",
+                    "effect": "close-dialog",
                     "args": {
-                      "action": "close-dialog",
                       "dialog": "dangerConfirmOpen"
                     }
                   }
@@ -275,9 +267,8 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "close-dialog",
                         "args": {
-                          "action": "close-dialog",
                           "dialog": "dangerConfirmOpen"
                         }
                       }

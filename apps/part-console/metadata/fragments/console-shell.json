@@ -1,22 +1,45 @@
 {
   "id": "console-shell",
   "slots": {
-    "content": { "required": true }
+    "content": {
+      "required": true
+    }
   },
   "root": {
     "id": "shell-root",
     "part": "shadcn:stack",
     "className": "ts-app console-shell-root",
-    "props": { "gap": "0" },
+    "props": {
+      "gap": "0"
+    },
     "data": {
       "testid": "console-shell",
-      "rail-collapsed": { "store": "ui", "select": "railCollapsed" }
+      "rail-collapsed": {
+        "store": "ui",
+        "select": "railCollapsed"
+      }
     },
     "on": {
       "pointerMove": {
         "steps": [
-          { "set": { "store": "ui", "select": "pointerX" }, "value": { "$event": "pointerX" } },
-          { "set": { "store": "ui", "select": "pointerY" }, "value": { "$event": "pointerY" } }
+          {
+            "set": {
+              "store": "ui",
+              "select": "pointerX"
+            },
+            "value": {
+              "$event": "pointerX"
+            }
+          },
+          {
+            "set": {
+              "store": "ui",
+              "select": "pointerY"
+            },
+            "value": {
+              "$event": "pointerY"
+            }
+          }
         ]
       }
     },
@@ -25,8 +48,12 @@
         "id": "shell-ambient-backdrop",
         "part": "shadcn:stack",
         "className": "console-ambient-backdrop",
-        "props": { "gap": "0" },
-        "aria": { "hidden": "true" },
+        "props": {
+          "gap": "0"
+        },
+        "aria": {
+          "hidden": "true"
+        },
         "children": [
           {
             "id": "shell-ambient-orbital",
@@ -42,8 +69,14 @@
               "testId": "console-ambient-orbital"
             },
             "bind": {
-              "pointerX": { "store": "ui", "select": "pointerX" },
-              "pointerY": { "store": "ui", "select": "pointerY" }
+              "pointerX": {
+                "store": "ui",
+                "select": "pointerX"
+              },
+              "pointerY": {
+                "store": "ui",
+                "select": "pointerY"
+              }
             }
           }
         ]
@@ -52,27 +85,59 @@
         "id": "shell-rail-wrap",
         "part": "shadcn:stack",
         "className": "ts-rail console-rail",
-        "props": { "gap": "0" },
-        "aria": { "role": "navigation", "label": { "$t": "console:nav.railAria" } },
-        "data": { "testid": "shell-rail", "console-region": "rail" },
+        "props": {
+          "gap": "0"
+        },
+        "aria": {
+          "role": "navigation",
+          "label": {
+            "$t": "console:nav.railAria"
+          }
+        },
+        "data": {
+          "testid": "shell-rail",
+          "console-region": "rail"
+        },
         "children": [
           {
             "id": "shell-rail-tree",
             "part": "shadcn:tianshu-rail-tree",
             "props": {
-              "brandTitle": { "$t": "console:app.brand" },
-              "ariaLabel": { "$t": "console:nav.railAria" },
-              "sectionLabel": { "$t": "console:nav.workspaces" }
+              "brandTitle": {
+                "$t": "console:app.brand"
+              },
+              "ariaLabel": {
+                "$t": "console:nav.railAria"
+              },
+              "sectionLabel": {
+                "$t": "console:nav.workspaces"
+              }
             },
             "bind": {
-              "tenantName": { "derive": "shell-view", "select": "workspaceSwitcherTitle" },
-              "tenantMeta": { "derive": "shell-view", "select": "workspaceSwitcherMeta" },
-              "tenantMenuOpen": { "store": "ui", "select": "tenantMenuOpen" },
-              "workspaces": { "derive": "shell-view", "select": "railWorkspaces" }
+              "tenantName": {
+                "derive": "shell-nav-view",
+                "select": "workspaceSwitcherTitle"
+              },
+              "tenantMeta": {
+                "derive": "shell-nav-view",
+                "select": "workspaceSwitcherMeta"
+              },
+              "tenantMenuOpen": {
+                "store": "ui",
+                "select": "tenantMenuOpen"
+              },
+              "workspaces": {
+                "derive": "shell-nav-view",
+                "select": "railWorkspaces"
+              }
             },
             "on": {
               "tenantClick": {
-                "steps": [{ "effect": "ui-action", "args": { "action": "toggle-tenant-menu" } }]
+                "steps": [
+                  {
+                    "effect": "toggle-tenant-menu"
+                  }
+                ]
               }
             }
           },
@@ -80,22 +145,40 @@
             "id": "shell-domain-nav-wrap",
             "part": "shadcn:stack",
             "className": "rail-domain-wrap",
-            "props": { "gap": "0" },
-            "aria": { "role": "region", "label": { "$t": "console:nav.governance" } },
-            "data": { "testid": "rail-domain-nav" },
+            "props": {
+              "gap": "0"
+            },
+            "aria": {
+              "role": "region",
+              "label": {
+                "$t": "console:nav.governance"
+              }
+            },
+            "data": {
+              "testid": "rail-domain-nav"
+            },
             "children": [
               {
                 "id": "shell-domain-nav-title",
                 "part": "shadcn:text",
                 "className": "rail-domain-sec",
-                "props": { "text": { "$t": "console:nav.governance" } }
+                "props": {
+                  "text": {
+                    "$t": "console:nav.governance"
+                  }
+                }
               },
               {
                 "id": "shell-domain-nav-list",
                 "part": "shadcn:stack",
-                "props": { "gap": "0" },
+                "props": {
+                  "gap": "0"
+                },
                 "template": {
-                  "rows": { "derive": "shell-view", "select": "domainNavItems" },
+                  "rows": {
+                    "derive": "shell-nav-view",
+                    "select": "domainNavItems"
+                  },
                   "itemKey": "id"
                 },
                 "children": [
@@ -103,16 +186,32 @@
                     "id": "shell-domain-nav-item",
                     "part": "console-action-btn",
                     "className": "rail-domain-item",
-                    "when": { "$item": "isParent" },
-                    "props": { "variant": "ghost", "tabIndex": 0 },
+                    "when": {
+                      "$item": "isParent"
+                    },
+                    "props": {
+                      "variant": "ghost",
+                      "tabIndex": 0
+                    },
                     "bind": {
-                      "label": { "$item": "label" },
-                      "ariaLabel": { "$item": "label" }
+                      "label": {
+                        "$item": "label"
+                      },
+                      "ariaLabel": {
+                        "$item": "label"
+                      }
                     },
                     "on": {
                       "press": {
                         "steps": [
-                          { "effect": "ui-action", "args": { "action": "toggle-rail-domain", "value": { "$item": "domain" } } }
+                          {
+                            "effect": "toggle-rail-domain",
+                            "args": {
+                              "value": {
+                                "$item": "domain"
+                              }
+                            }
+                          }
                         ]
                       }
                     }
@@ -121,21 +220,33 @@
                     "id": "shell-domain-subitem",
                     "part": "console-action-btn",
                     "className": "rail-domain-subitem",
-                    "when": { "$item": "isChild" },
-                    "props": { "variant": "ghost", "tabIndex": 0 },
+                    "when": {
+                      "$item": "isChild"
+                    },
+                    "props": {
+                      "variant": "ghost",
+                      "tabIndex": 0
+                    },
                     "bind": {
-                      "label": { "$item": "label" },
-                      "ariaLabel": { "$item": "label" }
+                      "label": {
+                        "$item": "label"
+                      },
+                      "ariaLabel": {
+                        "$item": "label"
+                      }
                     },
                     "on": {
                       "press": {
                         "steps": [
                           {
-                            "effect": "ui-action",
+                            "effect": "open-governance-kind",
                             "args": {
-                              "action": "open-governance-kind",
-                              "role": { "$item": "domain" },
-                              "value": { "$item": "kind" }
+                              "role": {
+                                "$item": "domain"
+                              },
+                              "value": {
+                                "$item": "kind"
+                              }
                             }
                           }
                         ]
@@ -150,14 +261,35 @@
             "id": "shell-tenant-menu-wrap",
             "part": "shadcn:stack",
             "className": "console-tenant-menu-pop",
-            "when": { "store": "ui", "select": "tenantMenuOpen" },
-            "props": { "gap": "0", "testId": "workspace-switcher-menu" },
-            "aria": { "role": "menu", "label": { "$t": "console:workspace.switchLabel" } },
+            "when": {
+              "store": "ui",
+              "select": "tenantMenuOpen"
+            },
+            "props": {
+              "gap": "0",
+              "testId": "workspace-switcher-menu"
+            },
+            "aria": {
+              "role": "menu",
+              "label": {
+                "$t": "console:workspace.switchLabel"
+              }
+            },
             "behavior": {
-              "dismiss": { "esc": true, "outside": true },
-              "open": { "store": "ui", "select": "tenantMenuOpen" },
+              "dismiss": {
+                "esc": true,
+                "outside": true
+              },
+              "open": {
+                "store": "ui",
+                "select": "tenantMenuOpen"
+              },
               "onDismiss": {
-                "steps": [{ "effect": "ui-action", "args": { "action": "close-menus" } }]
+                "steps": [
+                  {
+                    "effect": "close-menus"
+                  }
+                ]
               }
             },
             "children": [
@@ -165,27 +297,45 @@
                 "id": "shell-tenant-menu-card",
                 "part": "shadcn:stack",
                 "className": "console-menu-card console-tenant-menu-card",
-                "props": { "gap": "0" },
+                "props": {
+                  "gap": "0"
+                },
                 "children": [
                   {
                     "id": "shell-tenant-switch-sec",
                     "part": "shadcn:text",
                     "className": "console-menu-sec",
-                    "props": { "text": { "$t": "console:workspace.switchLabel" } }
+                    "props": {
+                      "text": {
+                        "$t": "console:workspace.switchLabel"
+                      }
+                    }
                   },
                   {
                     "id": "shell-workspace-empty",
                     "part": "shadcn:text",
                     "className": "console-menu-empty",
-                    "when": { "derive": "shell-view", "select": "hasNoWorkspaces" },
-                    "props": { "text": { "$t": "console:workspace.emptyMenu" } }
+                    "when": {
+                      "derive": "shell-nav-view",
+                      "select": "hasNoWorkspaces"
+                    },
+                    "props": {
+                      "text": {
+                        "$t": "console:workspace.emptyMenu"
+                      }
+                    }
                   },
                   {
                     "id": "shell-tenant-list",
                     "part": "shadcn:stack",
-                    "props": { "gap": "0" },
+                    "props": {
+                      "gap": "0"
+                    },
                     "template": {
-                      "rows": { "derive": "shell-view", "select": "workspaceMenuItems" },
+                      "rows": {
+                        "derive": "shell-nav-view",
+                        "select": "workspaceMenuItems"
+                      },
                       "itemKey": "id"
                     },
                     "children": [
@@ -193,13 +343,29 @@
                         "id": "shell-tenant-item",
                         "part": "console-action-btn",
                         "className": "console-menu-item",
-                        "props": { "variant": "ghost", "tabIndex": 0 },
-                        "bind": { "label": { "$item": "name" } },
+                        "props": {
+                          "variant": "ghost",
+                          "tabIndex": 0
+                        },
+                        "bind": {
+                          "label": {
+                            "$item": "name"
+                          }
+                        },
                         "on": {
                           "press": {
                             "steps": [
-                              { "effect": "ui-action", "args": { "action": "navigate", "path": { "$item": "href" } } },
-                              { "effect": "ui-action", "args": { "action": "close-menus" } }
+                              {
+                                "effect": "navigate",
+                                "args": {
+                                  "path": {
+                                    "$item": "href"
+                                  }
+                                }
+                              },
+                              {
+                                "effect": "close-menus"
+                              }
                             ]
                           }
                         }
@@ -210,10 +376,17 @@
                     "id": "shell-workspace-create-btn",
                     "part": "console-action-btn",
                     "className": "console-menu-item",
-                    "when": { "derive": "shell-view", "select": "canWrite" },
+                    "when": {
+                      "derive": "shell-view",
+                      "select": "canWrite"
+                    },
                     "props": {
-                      "label": { "$t": "console:workspace.createBtn" },
-                      "ariaLabel": { "$t": "console:workspace.createBtn" },
+                      "label": {
+                        "$t": "console:workspace.createBtn"
+                      },
+                      "ariaLabel": {
+                        "$t": "console:workspace.createBtn"
+                      },
                       "variant": "ghost",
                       "tabIndex": 0,
                       "testId": "rail-create-workspace-btn"
@@ -221,7 +394,12 @@
                     "on": {
                       "press": {
                         "steps": [
-                          { "effect": "ui-action", "args": { "action": "open-dialog", "dialog": "createWsOpen" } }
+                          {
+                            "effect": "open-dialog",
+                            "args": {
+                              "dialog": "createWsOpen"
+                            }
+                          }
                         ]
                       }
                     }
@@ -230,20 +408,31 @@
                     "id": "shell-tenant-sep",
                     "part": "shadcn:separator",
                     "className": "console-menu-sep",
-                    "props": { "orientation": "horizontal" }
+                    "props": {
+                      "orientation": "horizontal"
+                    }
                   },
                   {
                     "id": "shell-tenant-nav-sec",
                     "part": "shadcn:text",
                     "className": "console-menu-sec",
-                    "props": { "text": { "$t": "console:nav.tenantSettings" } }
+                    "props": {
+                      "text": {
+                        "$t": "console:nav.tenantSettings"
+                      }
+                    }
                   },
                   {
                     "id": "shell-tenant-pages-list",
                     "part": "shadcn:stack",
-                    "props": { "gap": "0" },
+                    "props": {
+                      "gap": "0"
+                    },
                     "template": {
-                      "rows": { "derive": "shell-view", "select": "tenantPages" },
+                      "rows": {
+                        "derive": "shell-nav-view",
+                        "select": "tenantPages"
+                      },
                       "itemKey": "id"
                     },
                     "children": [
@@ -251,13 +440,29 @@
                         "id": "shell-tenant-page-item",
                         "part": "console-action-btn",
                         "className": "console-menu-item",
-                        "props": { "variant": "ghost", "tabIndex": 0 },
-                        "bind": { "label": { "$item": "label" } },
+                        "props": {
+                          "variant": "ghost",
+                          "tabIndex": 0
+                        },
+                        "bind": {
+                          "label": {
+                            "$item": "label"
+                          }
+                        },
                         "on": {
                           "press": {
                             "steps": [
-                              { "effect": "ui-action", "args": { "action": "navigate", "path": { "$item": "href" } } },
-                              { "effect": "ui-action", "args": { "action": "close-menus" } }
+                              {
+                                "effect": "navigate",
+                                "args": {
+                                  "path": {
+                                    "$item": "href"
+                                  }
+                                }
+                              },
+                              {
+                                "effect": "close-menus"
+                              }
                             ]
                           }
                         }
@@ -274,21 +479,36 @@
         "id": "shell-body",
         "part": "shadcn:stack",
         "className": "ts-body console-body",
-        "props": { "gap": "0" },
+        "props": {
+          "gap": "0"
+        },
         "children": [
           {
             "id": "shell-topbar-wrap",
             "part": "shadcn:stack",
             "className": "ts-header console-header",
-            "props": { "direction": "row", "align": "center", "justify": "between", "gap": "0" },
-            "aria": { "role": "banner" },
-            "data": { "console-region": "topbar" },
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "justify": "between",
+              "gap": "0"
+            },
+            "aria": {
+              "role": "banner"
+            },
+            "data": {
+              "console-region": "topbar"
+            },
             "children": [
               {
                 "id": "shell-header-left",
                 "part": "shadcn:stack",
                 "className": "console-header-left",
-                "props": { "direction": "row", "align": "center", "gap": "0" },
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "0"
+                },
                 "children": [
                   {
                     "id": "shell-rail-toggle",
@@ -299,12 +519,18 @@
                       "variant": "ghost",
                       "size": "sm",
                       "tabIndex": 0,
-                      "ariaLabel": { "$t": "console:nav.toggleRail" },
+                      "ariaLabel": {
+                        "$t": "console:nav.toggleRail"
+                      },
                       "testId": "rail-toggle-btn"
                     },
                     "on": {
                       "press": {
-                        "steps": [{ "effect": "ui-action", "args": { "action": "toggle-rail" } }]
+                        "steps": [
+                          {
+                            "effect": "toggle-rail"
+                          }
+                        ]
                       }
                     }
                   },
@@ -312,10 +538,15 @@
                     "id": "shell-crumbs",
                     "part": "shadcn:tianshu-crumbs",
                     "props": {
-                      "ariaLabel": { "$t": "console:nav.breadcrumbAria" }
+                      "ariaLabel": {
+                        "$t": "console:nav.breadcrumbAria"
+                      }
                     },
                     "bind": {
-                      "items": { "derive": "shell-view", "select": "crumbs" }
+                      "items": {
+                        "derive": "shell-nav-view",
+                        "select": "crumbs"
+                      }
                     }
                   }
                 ]
@@ -324,20 +555,30 @@
                 "id": "shell-header-actions",
                 "part": "shadcn:stack",
                 "className": "console-header-actions",
-                "props": { "direction": "row", "align": "center", "gap": "0" },
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "0"
+                },
                 "children": [
                   {
                     "id": "shell-search-trigger",
                     "part": "shadcn:tianshu-search-trigger",
                     "className": "console-search-bar",
                     "props": {
-                      "placeholder": { "$t": "console:nav.commandPlaceholder" },
+                      "placeholder": {
+                        "$t": "console:nav.commandPlaceholder"
+                      },
                       "shortcut": "⌘K",
                       "testId": "cmd-palette-trigger"
                     },
                     "on": {
                       "press": {
-                        "steps": [{ "effect": "ui-action", "args": { "action": "open-palette" } }]
+                        "steps": [
+                          {
+                            "effect": "open-palette"
+                          }
+                        ]
                       }
                     }
                   },
@@ -349,15 +590,24 @@
                       "variant": "ghost",
                       "size": "sm",
                       "tabIndex": 0,
-                      "ariaLabel": { "$t": "console:user.menu" },
+                      "ariaLabel": {
+                        "$t": "console:user.menu"
+                      },
                       "testId": "user-menu-trigger"
                     },
                     "bind": {
-                      "label": { "derive": "shell-view", "select": "userInitial" }
+                      "label": {
+                        "derive": "shell-view",
+                        "select": "userInitial"
+                      }
                     },
                     "on": {
                       "press": {
-                        "steps": [{ "effect": "ui-action", "args": { "action": "toggle-menu" } }]
+                        "steps": [
+                          {
+                            "effect": "toggle-menu"
+                          }
+                        ]
                       }
                     }
                   },
@@ -365,14 +615,35 @@
                     "id": "shell-avatar-menu-wrap",
                     "part": "shadcn:stack",
                     "className": "console-user-menu-pop",
-                    "when": { "store": "ui", "select": "menuOpen" },
-                    "props": { "gap": "0", "testId": "user-menu" },
-                    "aria": { "role": "menu", "label": { "$t": "console:user.menu" } },
+                    "when": {
+                      "store": "ui",
+                      "select": "menuOpen"
+                    },
+                    "props": {
+                      "gap": "0",
+                      "testId": "user-menu"
+                    },
+                    "aria": {
+                      "role": "menu",
+                      "label": {
+                        "$t": "console:user.menu"
+                      }
+                    },
                     "behavior": {
-                      "dismiss": { "esc": true, "outside": true },
-                      "open": { "store": "ui", "select": "menuOpen" },
+                      "dismiss": {
+                        "esc": true,
+                        "outside": true
+                      },
+                      "open": {
+                        "store": "ui",
+                        "select": "menuOpen"
+                      },
                       "onDismiss": {
-                        "steps": [{ "effect": "ui-action", "args": { "action": "close-menus" } }]
+                        "steps": [
+                          {
+                            "effect": "close-menus"
+                          }
+                        ]
                       }
                     },
                     "children": [
@@ -380,25 +651,39 @@
                         "id": "shell-avatar-menu-card",
                         "part": "shadcn:stack",
                         "className": "console-menu-card",
-                        "props": { "gap": "0" },
+                        "props": {
+                          "gap": "0"
+                        },
                         "children": [
                           {
                             "id": "shell-avatar-user-info",
                             "part": "shadcn:stack",
                             "className": "console-menu-user-info",
-                            "props": { "gap": "0" },
+                            "props": {
+                              "gap": "0"
+                            },
                             "children": [
                               {
                                 "id": "shell-avatar-user-name",
                                 "part": "shadcn:text",
                                 "className": "console-menu-user-name",
-                                "bind": { "text": { "derive": "shell-view", "select": "userName" } }
+                                "bind": {
+                                  "text": {
+                                    "derive": "shell-view",
+                                    "select": "userName"
+                                  }
+                                }
                               },
                               {
                                 "id": "shell-avatar-user-email",
                                 "part": "shadcn:text",
                                 "className": "console-menu-user-email",
-                                "bind": { "text": { "derive": "shell-view", "select": "userEmail" } }
+                                "bind": {
+                                  "text": {
+                                    "derive": "shell-view",
+                                    "select": "userEmail"
+                                  }
+                                }
                               }
                             ]
                           },
@@ -406,30 +691,60 @@
                             "id": "shell-avatar-sep-1",
                             "part": "shadcn:separator",
                             "className": "console-menu-sep",
-                            "props": { "orientation": "horizontal" }
+                            "props": {
+                              "orientation": "horizontal"
+                            }
                           },
                           {
                             "id": "shell-avatar-theme-row",
                             "part": "shadcn:stack",
                             "className": "console-menu-row",
-                            "props": { "direction": "row", "align": "center", "justify": "between", "gap": "0" },
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "justify": "between",
+                              "gap": "0"
+                            },
                             "children": [
                               {
                                 "id": "shell-avatar-theme-label",
                                 "part": "shadcn:text",
-                                "props": { "text": { "$t": "console:user.theme" } }
+                                "props": {
+                                  "text": {
+                                    "$t": "console:user.theme"
+                                  }
+                                }
                               },
                               {
                                 "id": "shell-avatar-theme-seg",
                                 "part": "shadcn:tianshu-segmented-control",
-                                "props": { "ariaLabel": { "$t": "console:user.theme" } },
+                                "props": {
+                                  "ariaLabel": {
+                                    "$t": "console:user.theme"
+                                  }
+                                },
                                 "bind": {
-                                  "items": { "derive": "shell-view", "select": "themeOptions" },
-                                  "value": { "store": "session", "select": "theme" }
+                                  "items": {
+                                    "derive": "shell-view",
+                                    "select": "themeOptions"
+                                  },
+                                  "value": {
+                                    "store": "session",
+                                    "select": "theme"
+                                  }
                                 },
                                 "on": {
                                   "change": {
-                                    "steps": [{ "effect": "ui-action", "args": { "action": "set-theme", "value": { "$event": true } } }]
+                                    "steps": [
+                                      {
+                                        "effect": "set-theme",
+                                        "args": {
+                                          "value": {
+                                            "$event": true
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 }
                               }
@@ -439,24 +754,52 @@
                             "id": "shell-avatar-locale-row",
                             "part": "shadcn:stack",
                             "className": "console-menu-row",
-                            "props": { "direction": "row", "align": "center", "justify": "between", "gap": "0" },
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "justify": "between",
+                              "gap": "0"
+                            },
                             "children": [
                               {
                                 "id": "shell-avatar-locale-label",
                                 "part": "shadcn:text",
-                                "props": { "text": { "$t": "console:user.locale" } }
+                                "props": {
+                                  "text": {
+                                    "$t": "console:user.locale"
+                                  }
+                                }
                               },
                               {
                                 "id": "shell-avatar-locale-seg",
                                 "part": "shadcn:tianshu-segmented-control",
-                                "props": { "ariaLabel": { "$t": "console:user.locale" } },
+                                "props": {
+                                  "ariaLabel": {
+                                    "$t": "console:user.locale"
+                                  }
+                                },
                                 "bind": {
-                                  "items": { "derive": "shell-view", "select": "localeOptions" },
-                                  "value": { "store": "session", "select": "locale" }
+                                  "items": {
+                                    "derive": "shell-view",
+                                    "select": "localeOptions"
+                                  },
+                                  "value": {
+                                    "store": "session",
+                                    "select": "locale"
+                                  }
                                 },
                                 "on": {
                                   "change": {
-                                    "steps": [{ "effect": "ui-action", "args": { "action": "set-locale", "value": { "$event": true } } }]
+                                    "steps": [
+                                      {
+                                        "effect": "set-locale",
+                                        "args": {
+                                          "value": {
+                                            "$event": true
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 }
                               }
@@ -466,16 +809,25 @@
                             "id": "shell-avatar-sep-2",
                             "part": "shadcn:separator",
                             "className": "console-menu-sep",
-                            "props": { "orientation": "horizontal" }
+                            "props": {
+                              "orientation": "horizontal"
+                            }
                           },
                           {
                             "id": "shell-avatar-switch-tenant-btn",
                             "part": "console-action-btn",
                             "className": "console-menu-item",
-                            "when": { "derive": "shell-view", "select": "hasMultipleTenants" },
+                            "when": {
+                              "derive": "shell-view",
+                              "select": "hasMultipleTenants"
+                            },
                             "props": {
-                              "label": { "$t": "console:tenant.switchAction" },
-                              "ariaLabel": { "$t": "console:tenant.switchAction" },
+                              "label": {
+                                "$t": "console:tenant.switchAction"
+                              },
+                              "ariaLabel": {
+                                "$t": "console:tenant.switchAction"
+                              },
                               "variant": "ghost",
                               "tabIndex": 0,
                               "testId": "avatar-switch-tenant"
@@ -483,8 +835,15 @@
                             "on": {
                               "press": {
                                 "steps": [
-                                  { "effect": "ui-action", "args": { "action": "navigate", "path": "/select-tenant" } },
-                                  { "effect": "ui-action", "args": { "action": "close-menus" } }
+                                  {
+                                    "effect": "navigate",
+                                    "args": {
+                                      "path": "/select-tenant"
+                                    }
+                                  },
+                                  {
+                                    "effect": "close-menus"
+                                  }
                                 ]
                               }
                             }
@@ -494,8 +853,12 @@
                             "part": "console-action-btn",
                             "className": "console-menu-item",
                             "props": {
-                              "label": { "$t": "console:tenant.createAction" },
-                              "ariaLabel": { "$t": "console:tenant.createAction" },
+                              "label": {
+                                "$t": "console:tenant.createAction"
+                              },
+                              "ariaLabel": {
+                                "$t": "console:tenant.createAction"
+                              },
                               "variant": "ghost",
                               "tabIndex": 0,
                               "testId": "avatar-create-tenant"
@@ -503,7 +866,12 @@
                             "on": {
                               "press": {
                                 "steps": [
-                                  { "effect": "ui-action", "args": { "action": "open-dialog", "dialog": "createTenantOpen" } }
+                                  {
+                                    "effect": "open-dialog",
+                                    "args": {
+                                      "dialog": "createTenantOpen"
+                                    }
+                                  }
                                 ]
                               }
                             }
@@ -513,15 +881,24 @@
                             "part": "console-action-btn",
                             "className": "console-menu-item",
                             "props": {
-                              "label": { "$t": "console:nav.profile" },
+                              "label": {
+                                "$t": "console:nav.profile"
+                              },
                               "variant": "ghost",
                               "tabIndex": 0
                             },
                             "on": {
                               "press": {
                                 "steps": [
-                                  { "effect": "ui-action", "args": { "action": "navigate", "path": "/me" } },
-                                  { "effect": "ui-action", "args": { "action": "close-menus" } }
+                                  {
+                                    "effect": "navigate",
+                                    "args": {
+                                      "path": "/me"
+                                    }
+                                  },
+                                  {
+                                    "effect": "close-menus"
+                                  }
                                 ]
                               }
                             }
@@ -531,15 +908,21 @@
                             "part": "console-action-btn",
                             "className": "console-menu-item",
                             "props": {
-                              "label": { "$t": "console:auth.logoutBtn" },
+                              "label": {
+                                "$t": "console:auth.logoutBtn"
+                              },
                               "variant": "ghost",
                               "tabIndex": 0
                             },
                             "on": {
                               "press": {
                                 "steps": [
-                                  { "effect": "auth-action", "args": { "action": "logout" } },
-                                  { "effect": "ui-action", "args": { "action": "close-menus" } }
+                                  {
+                                    "effect": "auth-logout"
+                                  },
+                                  {
+                                    "effect": "close-menus"
+                                  }
                                 ]
                               }
                             }
@@ -556,25 +939,41 @@
             "id": "shell-main",
             "part": "shadcn:stack",
             "className": "ts-main console-main",
-            "props": { "gap": "0" },
-            "aria": { "role": "main" },
-            "data": { "console-region": "main" },
+            "props": {
+              "gap": "0"
+            },
+            "aria": {
+              "role": "main"
+            },
+            "data": {
+              "console-region": "main"
+            },
             "children": [
               {
                 "id": "shell-error-wrap",
                 "part": "shadcn:stack",
-                "when": { "derive": "shell-view", "select": "hasError" },
-                "data": { "testid": "console-error" },
+                "when": {
+                  "derive": "shell-view",
+                  "select": "hasError"
+                },
+                "data": {
+                  "testid": "console-error"
+                },
                 "children": [
                   {
                     "id": "shell-error-alert",
                     "part": "shadcn:tianshu-alert",
                     "props": {
-                      "lead": { "$t": "console:auth.alertLead" },
+                      "lead": {
+                        "$t": "console:auth.alertLead"
+                      },
                       "tone": "err"
                     },
                     "bind": {
-                      "message": { "derive": "shell-view", "select": "errorMessage" }
+                      "message": {
+                        "derive": "shell-view",
+                        "select": "errorMessage"
+                      }
                     }
                   }
                 ]
@@ -590,17 +989,31 @@
       {
         "id": "shell-toast-wrap",
         "part": "shadcn:stack",
-        "data": { "testid": "console-toast-root" },
+        "data": {
+          "testid": "console-toast-root"
+        },
         "children": [
           {
             "id": "shell-toast-stack",
             "part": "shadcn:tianshu-toast-stack",
             "bind": {
-              "items": { "derive": "shell-view", "select": "activeToasts" }
+              "items": {
+                "derive": "shell-view",
+                "select": "activeToasts"
+              }
             },
             "on": {
               "dismiss": {
-                "steps": [{ "effect": "ui-action", "args": { "action": "dismiss-toast", "value": { "$event": true } } }]
+                "steps": [
+                  {
+                    "effect": "dismiss-toast",
+                    "args": {
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
@@ -610,21 +1023,35 @@
         "id": "shell-palette-wrap",
         "part": "shadcn:stack",
         "className": "console-palette-wrap",
-        "when": { "store": "ui", "select": "paletteOpen" },
-        "data": { "testid": "command-palette" },
+        "when": {
+          "store": "ui",
+          "select": "paletteOpen"
+        },
+        "data": {
+          "testid": "command-palette"
+        },
         "children": [
           {
             "id": "shell-palette-dialog",
             "part": "shadcn:tianshu-dialog",
             "props": {
-              "title": { "$t": "console:nav.commandPlaceholder" }
+              "title": {
+                "$t": "console:nav.commandPlaceholder"
+              }
             },
             "bind": {
-              "open": { "store": "ui", "select": "paletteOpen" }
+              "open": {
+                "store": "ui",
+                "select": "paletteOpen"
+              }
             },
             "on": {
               "close": {
-                "steps": [{ "effect": "ui-action", "args": { "action": "close-palette" } }]
+                "steps": [
+                  {
+                    "effect": "close-palette"
+                  }
+                ]
               }
             },
             "children": [
@@ -633,15 +1060,32 @@
                 "part": "console-auth-field",
                 "props": {
                   "fieldId": "palette-search",
-                  "label": { "$t": "console:nav.commandShort" },
-                  "placeholder": { "$t": "console:nav.commandPlaceholder" }
+                  "label": {
+                    "$t": "console:nav.commandShort"
+                  },
+                  "placeholder": {
+                    "$t": "console:nav.commandPlaceholder"
+                  }
                 },
                 "bind": {
-                  "value": { "store": "ui", "select": "paletteQuery" }
+                  "value": {
+                    "store": "ui",
+                    "select": "paletteQuery"
+                  }
                 },
                 "on": {
                   "change": {
-                    "steps": [{ "set": { "store": "ui", "select": "paletteQuery" }, "value": { "$event": true } }]
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "paletteQuery"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
                   }
                 }
               },
@@ -650,18 +1094,36 @@
                 "part": "shadcn:stack",
                 "className": "ts-list",
                 "template": {
-                  "rows": { "derive": "shell-view", "select": "paletteRows" },
+                  "rows": {
+                    "derive": "shell-nav-view",
+                    "select": "paletteRows"
+                  },
                   "itemKey": "id"
                 },
                 "children": [
                   {
                     "id": "shell-palette-row",
                     "part": "console-action-btn",
-                    "props": { "variant": "ghost" },
-                    "bind": { "label": { "$item": "label" } },
+                    "props": {
+                      "variant": "ghost"
+                    },
+                    "bind": {
+                      "label": {
+                        "$item": "label"
+                      }
+                    },
                     "on": {
                       "press": {
-                        "steps": [{ "effect": "ui-action", "args": { "action": "navigate", "path": { "$item": "path" } } }]
+                        "steps": [
+                          {
+                            "effect": "navigate",
+                            "args": {
+                              "path": {
+                                "$item": "path"
+                              }
+                            }
+                          }
+                        ]
                       }
                     }
                   }
@@ -674,23 +1136,46 @@
       {
         "id": "shell-create-ws-dialog-wrap",
         "part": "shadcn:stack",
-        "when": { "store": "ui", "select": "createWsOpen" },
-        "data": { "testid": "create-workspace-dialog" },
-        "style": { "minHeight": "1px", "position": "relative", "zIndex": 50 },
+        "when": {
+          "store": "ui",
+          "select": "createWsOpen"
+        },
+        "data": {
+          "testid": "create-workspace-dialog"
+        },
+        "style": {
+          "minHeight": "1px",
+          "position": "relative",
+          "zIndex": 50
+        },
         "children": [
           {
             "id": "shell-create-ws-dialog",
             "part": "shadcn:tianshu-dialog",
             "props": {
-              "title": { "$t": "console:workspace.createBtn" },
-              "description": { "$t": "console:dialog.createWorkspaceDesc" }
+              "title": {
+                "$t": "console:workspace.createBtn"
+              },
+              "description": {
+                "$t": "console:dialog.createWorkspaceDesc"
+              }
             },
             "bind": {
-              "open": { "store": "ui", "select": "createWsOpen" }
+              "open": {
+                "store": "ui",
+                "select": "createWsOpen"
+              }
             },
             "on": {
               "close": {
-                "steps": [{ "effect": "ui-action", "args": { "action": "close-dialog", "dialog": "createWsOpen" } }]
+                "steps": [
+                  {
+                    "effect": "close-dialog",
+                    "args": {
+                      "dialog": "createWsOpen"
+                    }
+                  }
+                ]
               }
             },
             "children": [
@@ -701,9 +1186,18 @@
                 "on": {
                   "submit": {
                     "steps": [
-                      { "effect": "ui-action", "args": { "action": "validate-ws" } },
-                      { "effect": "console-action", "args": { "action": "create-workspace" } },
-                      { "effect": "ui-action", "args": { "action": "close-dialog-if-ok", "dialog": "createWsOpen" } }
+                      {
+                        "effect": "validate-ws"
+                      },
+                      {
+                        "effect": "create-workspace"
+                      },
+                      {
+                        "effect": "close-dialog-if-ok",
+                        "args": {
+                          "dialog": "createWsOpen"
+                        }
+                      }
                     ]
                   }
                 },
@@ -714,17 +1208,34 @@
                     "props": {
                       "fieldId": "create-ws-name",
                       "autoFocus": true,
-                      "label": { "$t": "console:dialog.workspaceNameLabel" },
-                      "placeholder": { "$t": "console:dialog.workspaceNameExample" }
+                      "label": {
+                        "$t": "console:dialog.workspaceNameLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:dialog.workspaceNameExample"
+                      }
                     },
                     "bind": {
-                      "value": { "store": "forms", "select": "newWorkspaceTitle" },
-                      "error": { "store": "ui", "select": "dialogNameError" }
+                      "value": {
+                        "store": "forms",
+                        "select": "newWorkspaceTitle"
+                      },
+                      "error": {
+                        "store": "ui",
+                        "select": "dialogNameError"
+                      }
                     },
                     "on": {
                       "change": {
                         "steps": [
-                          { "effect": "ui-action", "args": { "action": "ws-title-change", "value": { "$event": true } } }
+                          {
+                            "effect": "ws-title-change",
+                            "args": {
+                              "value": {
+                                "$event": true
+                              }
+                            }
+                          }
                         ]
                       }
                     }
@@ -733,33 +1244,66 @@
                     "id": "shell-create-ws-adv-btn",
                     "part": "console-action-btn",
                     "props": {
-                      "label": { "$t": "console:common.id" },
+                      "label": {
+                        "$t": "console:common.id"
+                      },
                       "variant": "disclosure"
                     },
                     "on": {
                       "press": {
-                        "steps": [{ "effect": "ui-action", "args": { "action": "toggle-advanced" } }]
+                        "steps": [
+                          {
+                            "effect": "toggle-advanced"
+                          }
+                        ]
                       }
                     }
                   },
                   {
                     "id": "shell-create-ws-slug",
                     "part": "console-auth-field",
-                    "when": { "store": "ui", "select": "advancedSlugOpen" },
+                    "when": {
+                      "store": "ui",
+                      "select": "advancedSlugOpen"
+                    },
                     "props": {
                       "fieldId": "create-ws-slug",
-                      "label": { "$t": "console:dialog.workspaceSlugLabel" },
-                      "placeholder": { "$t": "console:dialog.workspaceSlugExample" }
+                      "label": {
+                        "$t": "console:dialog.workspaceSlugLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:dialog.workspaceSlugExample"
+                      }
                     },
                     "bind": {
-                      "value": { "store": "forms", "select": "newWorkspaceId" },
-                      "error": { "store": "ui", "select": "dialogSlugError" }
+                      "value": {
+                        "store": "forms",
+                        "select": "newWorkspaceId"
+                      },
+                      "error": {
+                        "store": "ui",
+                        "select": "dialogSlugError"
+                      }
                     },
                     "on": {
                       "change": {
                         "steps": [
-                          { "set": { "store": "ui", "select": "slugTouched" }, "value": true },
-                          { "set": { "store": "forms", "select": "newWorkspaceId" }, "value": { "$event": true } }
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "slugTouched"
+                            },
+                            "value": true
+                          },
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "newWorkspaceId"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
                         ]
                       }
                     }
@@ -768,7 +1312,9 @@
                     "id": "shell-create-ws-submit",
                     "part": "console-action-btn",
                     "props": {
-                      "label": { "$t": "console:workspace.createBtn" },
+                      "label": {
+                        "$t": "console:workspace.createBtn"
+                      },
                       "variant": "primary",
                       "type": "submit",
                       "testId": "create-workspace-submit-btn"

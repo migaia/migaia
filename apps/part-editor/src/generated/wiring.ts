@@ -41,7 +41,8 @@ import { switchTarget as effect_switch_target } from '../../metadata/effects/swi
 import { reloadFrame as effect_reload_frame } from '../../metadata/effects/reload-frame.ts'
 import { setTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
 import { setLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
-import { pageAction as effect_page_action } from '../../metadata/effects/page-action.ts'
+import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
+import { createPage as effect_create_page } from '../../metadata/effects/create-page.ts'
 import { hoverNode as effect_hover_node } from '../../metadata/effects/hover-node.ts'
 import { insertNode as effect_insert_node } from '../../metadata/effects/insert-node.ts'
 import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
@@ -54,7 +55,14 @@ import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effect
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
 import { saveStore as effect_save_store } from '../../metadata/effects/save-store.ts'
 import { toggleProjectIntegration as effect_integrations_action } from '../../metadata/effects/integrations-action.ts'
-import { handleGraphMapAction as effect_graph_map_action } from '../../metadata/effects/graph-map-action.ts'
+import { graphToggleKind as effect_graph_toggle_kind } from '../../metadata/effects/graph-toggle-kind.ts'
+import { graphSelect as effect_graph_select } from '../../metadata/effects/graph-select.ts'
+import { graphOpenEditor as effect_graph_open_editor } from '../../metadata/effects/graph-open-editor.ts'
+import { graphDepthChange as effect_graph_depth_change } from '../../metadata/effects/graph-depth-change.ts'
+import { graphPointAgent as effect_graph_point_agent } from '../../metadata/effects/graph-point-agent.ts'
+import { graphCopyAddress as effect_graph_copy_address } from '../../metadata/effects/graph-copy-address.ts'
+import { graphClearFocus as effect_graph_clear_focus } from '../../metadata/effects/graph-clear-focus.ts'
+import { graphAgentEvent as effect_graph_agent_event } from '../../metadata/effects/graph-agent-event.ts'
 import { setGraphQuery as effect_set_graph_query } from '../../metadata/effects/set-graph-query.ts'
 
 // stores
@@ -543,8 +551,17 @@ export const run_set_locale = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_page_action = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_page_action({
+export const run_switch_page = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_switch_page({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_create_page = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_create_page({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
@@ -660,10 +677,73 @@ export const run_integrations_action = (detail?: unknown, signal?: AbortSignal) 
     signal
   })
 }
-export const run_graph_map_action = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_graph_map_action({
+export const run_graph_toggle_kind = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_toggle_kind({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_select = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_select({
     detail: detail as never,
     stores: { draft: store_draft, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_open_editor = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_open_editor({
+    detail: detail as never,
+    stores: { draft: store_draft, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_depth_change = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_depth_change({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_point_agent = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_point_agent({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_copy_address = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_copy_address({
+    detail: detail as never,
+    stores: {},
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_clear_focus = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_clear_focus({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_agent_event = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_agent_event({
+    detail: detail as never,
+    stores: { ui: store_ui },
     resources: {} as never,
     raise: raiseAppError,
     signal

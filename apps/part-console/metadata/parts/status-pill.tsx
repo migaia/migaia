@@ -3,12 +3,12 @@ import type { ReactNode } from 'react'
 import { definePart } from '@migaia/part-host'
 
 /** Semantic tone token styles. */
-const TONE_MAP: Readonly<Record<string, Readonly<{ background: string; color: string }>>> = {
-  success: { background: 'color-mix(in oklch, var(--ok) 16%, transparent)', color: 'var(--ok)' },
-  warning: { background: 'color-mix(in oklch, var(--warn) 16%, transparent)', color: 'var(--warn)' },
-  danger: { background: 'color-mix(in oklch, var(--danger) 16%, transparent)', color: 'var(--danger)' },
-  info: { background: 'color-mix(in oklch, var(--indigo) 16%, transparent)', color: 'var(--indigo)' },
-  neutral: { background: 'var(--surface-2)', color: 'var(--text-2)' }
+const TONE_MAP: Readonly<Record<string, readonly [string, string]>> = {
+  success: ['color-mix(in oklch, var(--ok) 16%, transparent)', 'var(--ok)'],
+  warning: ['color-mix(in oklch, var(--warn) 16%, transparent)', 'var(--warn)'],
+  danger: ['color-mix(in oklch, var(--danger) 16%, transparent)', 'var(--danger)'],
+  info: ['color-mix(in oklch, var(--indigo) 16%, transparent)', 'var(--indigo)'],
+  neutral: ['var(--surface-2)', 'var(--text-2)']
 }
 
 /** Props accepted by `StatusPill`. */
@@ -24,7 +24,7 @@ export type IStatusPillProps = {
 export function StatusPill(props: IStatusPillProps): ReactNode {
   const text = props.label ?? props.status ?? props.value ?? ''
   const toneKey = props.tone && props.tone in TONE_MAP ? props.tone : 'neutral'
-  const palette = TONE_MAP[toneKey] ?? TONE_MAP.neutral
+  const [backgroundColor, color] = TONE_MAP[toneKey] ?? TONE_MAP.neutral
   return (
     <span
       data-part-custom="status-pill"
@@ -32,9 +32,14 @@ export function StatusPill(props: IStatusPillProps): ReactNode {
       role="status"
       onClick={() => props.onPress?.(text)}
       style={{
-        display: 'inline-flex', alignItems: 'center', padding: '2px 10px',
-        borderRadius: 'var(--r-pill)', fontSize: '12px', fontWeight: 600,
-        backgroundColor: palette.background, color: palette.color
+        display: 'inline-flex',
+        alignItems: 'center',
+        padding: '2px 10px',
+        borderRadius: 'var(--r-pill)',
+        fontSize: '12px',
+        fontWeight: 600,
+        backgroundColor,
+        color
       }}
     >
       {text}
@@ -46,7 +51,9 @@ export default definePart({
   component: 'StatusPill',
   role: 'cell',
   props: {
-    status: 'string', value: 'string', label: 'string',
+    status: 'string',
+    value: 'string',
+    label: 'string',
     tone: { type: 'string', options: ['success', 'warning', 'danger', 'info', 'neutral'] }
   },
   events: ['press'],

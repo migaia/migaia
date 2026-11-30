@@ -330,7 +330,10 @@ export async function fetchProjectMap(params?: {
   return { nodes: body.nodes, edges: body.edges }
 }
 
-/** Fetches contract, file location, and relation details for one 3D graph node (`GET .../map/node?address=...`). */
+/**
+ * Fetches contract, file location, and relation details for one 3D graph node (`GET
+ * .../map/node?address=...`).
+ */
 export async function fetchMapNode(params?: {
   readonly tenant?: string
   readonly workspace?: string

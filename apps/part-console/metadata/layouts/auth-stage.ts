@@ -1,6 +1,6 @@
 /**
- * Shared immersive 3D orbital auth layout (`layouts/auth-stage.ts`) expressed purely as a
- * metadata node tree via `defineLayout`.
+ * Shared immersive 3D orbital auth layout (`layouts/auth-stage.ts`) expressed purely as a metadata
+ * node tree via `defineLayout`.
  */
 import { defineLayout } from '@migaia/part-host'
 

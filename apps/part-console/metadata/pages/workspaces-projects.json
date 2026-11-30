@@ -46,9 +46,8 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "open-dialog",
                         "args": {
-                          "action": "open-dialog",
                           "dialog": "copyProjOpen"
                         }
                       }
@@ -64,13 +63,19 @@
                   "select": "canWrite"
                 },
                 "props": {
-                  "label": { "$t": "console:project.syncGovBtn" },
+                  "label": {
+                    "$t": "console:project.syncGovBtn"
+                  },
                   "variant": "ghost",
                   "testId": "project-sync-governance-btn"
                 },
                 "on": {
                   "press": {
-                    "steps": [{ "effect": "ui-action", "args": { "action": "sync-project-governance" } }]
+                    "steps": [
+                      {
+                        "effect": "sync-project-governance"
+                      }
+                    ]
                   }
                 }
               },
@@ -78,13 +83,19 @@
                 "id": "project-link-local-btn",
                 "part": "console-action-btn",
                 "props": {
-                  "label": { "$t": "console:project.linkLocalBtn" },
+                  "label": {
+                    "$t": "console:project.linkLocalBtn"
+                  },
                   "variant": "ghost",
                   "testId": "project-link-local-btn"
                 },
                 "on": {
                   "press": {
-                    "steps": [{ "effect": "ui-action", "args": { "action": "open-link-folder" } }]
+                    "steps": [
+                      {
+                        "effect": "open-link-folder"
+                      }
+                    ]
                   }
                 }
               },
@@ -102,10 +113,7 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "console-action",
-                        "args": {
-                          "action": "launch-editor"
-                        }
+                        "effect": "open-editor"
                       }
                     ]
                   }
@@ -137,9 +145,8 @@
                   "select": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "navigate-project-tab",
                         "args": {
-                          "action": "navigate-project-tab",
                           "value": {
                             "$event": true
                           }
@@ -168,7 +175,7 @@
                 "select": "mapSearch"
               },
               "kinds": {
-                "derive": "project-view",
+                "derive": "project-map-view",
                 "select": "kindChips"
               },
               "countLabel": {
@@ -230,15 +237,15 @@
                     },
                     "bind": {
                       "graph": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "graph"
                       },
                       "selection": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "selectedNodeId"
                       },
                       "localGraphDepth": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "localGraphDepth"
                       },
                       "searchQuery": {
@@ -246,7 +253,7 @@
                         "select": "mapSearch"
                       },
                       "kindFilters": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "kindFilters"
                       }
                     },
@@ -254,9 +261,8 @@
                       "select": {
                         "steps": [
                           {
-                            "effect": "ui-action",
+                            "effect": "select-map-node",
                             "args": {
-                              "action": "select-map-node",
                               "value": {
                                 "$event": "id"
                               }
@@ -293,7 +299,7 @@
                     "id": "project-graph-inspector",
                     "part": "shadcn:tianshu-graph-inspector",
                     "when": {
-                      "derive": "project-view",
+                      "derive": "project-map-view",
                       "select": "hasSelection"
                     },
                     "props": {
@@ -327,47 +333,47 @@
                     },
                     "bind": {
                       "kindLabel": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "inspector.kindLabel"
                       },
                       "title": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "inspector.title"
                       },
                       "address": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "inspector.address"
                       },
                       "location": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "inspector.location"
                       },
                       "description": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "inspector.description"
                       },
                       "contractRows": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "inspector.contractRows"
                       },
                       "incoming": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "inspector.incoming"
                       },
                       "outgoing": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "inspector.outgoing"
                       },
                       "usedBy": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "inspector.usedBy"
                       },
                       "depth": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "inspector.depth"
                       },
                       "depthOptions": {
-                        "derive": "project-view",
+                        "derive": "project-map-view",
                         "select": "inspector.depthOptions"
                       }
                     },
@@ -375,11 +381,10 @@
                       "copyAddress": {
                         "steps": [
                           {
-                            "effect": "ui-action",
+                            "effect": "copy-address",
                             "args": {
-                              "action": "copy-address",
                               "value": {
-                                "derive": "project-view",
+                                "derive": "project-map-view",
                                 "select": "inspector.address"
                               }
                             }
@@ -389,9 +394,8 @@
                       "depthChange": {
                         "steps": [
                           {
-                            "effect": "ui-action",
+                            "effect": "set-local-depth",
                             "args": {
-                              "action": "set-local-depth",
                               "depth": {
                                 "$event": true
                               }
@@ -402,9 +406,8 @@
                       "selectNode": {
                         "steps": [
                           {
-                            "effect": "ui-action",
+                            "effect": "select-map-node",
                             "args": {
-                              "action": "select-map-node",
                               "value": {
                                 "$event": true
                               }
@@ -415,21 +418,17 @@
                       "openEditor": {
                         "steps": [
                           {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "launch-editor"
-                            }
+                            "effect": "open-editor"
                           }
                         ]
                       },
                       "pointAgent": {
                         "steps": [
                           {
-                            "effect": "ui-action",
+                            "effect": "copy-address",
                             "args": {
-                              "action": "copy-address",
                               "value": {
-                                "derive": "project-view",
+                                "derive": "project-map-view",
                                 "select": "inspector.address"
                               }
                             }
@@ -439,9 +438,8 @@
                       "close": {
                         "steps": [
                           {
-                            "effect": "ui-action",
+                            "effect": "select-map-node",
                             "args": {
-                              "action": "select-map-node",
                               "value": ""
                             }
                           }
@@ -491,10 +489,7 @@
                           "press": {
                             "steps": [
                               {
-                                "effect": "console-action",
-                                "args": {
-                                  "action": "enqueue-build"
-                                }
+                                "effect": "enqueue-build"
                               }
                             ]
                           }
@@ -567,9 +562,8 @@
                   "close": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "close-dialog",
                         "args": {
-                          "action": "close-dialog",
                           "dialog": "copyProjOpen"
                         }
                       }
@@ -585,21 +579,14 @@
                       "submit": {
                         "steps": [
                           {
-                            "effect": "ui-action",
-                            "args": {
-                              "action": "validate-copy"
-                            }
+                            "effect": "validate-copy"
                           },
                           {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "copy-project"
-                            }
+                            "effect": "copy-project"
                           },
                           {
-                            "effect": "ui-action",
+                            "effect": "close-dialog-if-ok",
                             "args": {
-                              "action": "close-dialog-if-ok",
                               "dialog": "copyProjOpen"
                             }
                           }
@@ -633,9 +620,8 @@
                           "change": {
                             "steps": [
                               {
-                                "effect": "ui-action",
+                                "effect": "copy-title-change",
                                 "args": {
-                                  "action": "copy-title-change",
                                   "value": {
                                     "$event": true
                                   }
@@ -658,10 +644,7 @@
                           "press": {
                             "steps": [
                               {
-                                "effect": "ui-action",
-                                "args": {
-                                  "action": "toggle-advanced"
-                                }
+                                "effect": "toggle-advanced"
                               }
                             ]
                           }
@@ -742,22 +725,41 @@
           {
             "id": "project-link-local-dialog-wrap",
             "part": "shadcn:stack",
-            "when": { "store": "ui", "select": "linkLocalOpen" },
-            "data": { "testid": "project-link-local-dialog" },
+            "when": {
+              "store": "ui",
+              "select": "linkLocalOpen"
+            },
+            "data": {
+              "testid": "project-link-local-dialog"
+            },
             "children": [
               {
                 "id": "project-link-local-dialog",
                 "part": "shadcn:tianshu-dialog",
                 "props": {
-                  "title": { "$t": "console:project.linkLocalTitle" },
-                  "description": { "$t": "console:project.linkLocalDesc" }
+                  "title": {
+                    "$t": "console:project.linkLocalTitle"
+                  },
+                  "description": {
+                    "$t": "console:project.linkLocalDesc"
+                  }
                 },
                 "bind": {
-                  "open": { "store": "ui", "select": "linkLocalOpen" }
+                  "open": {
+                    "store": "ui",
+                    "select": "linkLocalOpen"
+                  }
                 },
                 "on": {
                   "close": {
-                    "steps": [{ "effect": "ui-action", "args": { "action": "close-dialog", "dialog": "linkLocalOpen" } }]
+                    "steps": [
+                      {
+                        "effect": "close-dialog",
+                        "args": {
+                          "dialog": "linkLocalOpen"
+                        }
+                      }
+                    ]
                   }
                 },
                 "children": [
@@ -766,13 +768,30 @@
                     "part": "console-auth-field",
                     "props": {
                       "fieldId": "project-link-dir",
-                      "label": { "$t": "console:project.linkDirLabel" },
+                      "label": {
+                        "$t": "console:project.linkDirLabel"
+                      },
                       "placeholder": "./apps/orders"
                     },
-                    "bind": { "value": { "store": "ui", "select": "linkLocalDir" } },
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "linkLocalDir"
+                      }
+                    },
                     "on": {
                       "change": {
-                        "steps": [{ "set": { "store": "ui", "select": "linkLocalDir" }, "value": { "$event": true } }]
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "linkLocalDir"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
                       }
                     }
                   },
@@ -781,27 +800,64 @@
                     "part": "console-auth-field",
                     "props": {
                       "fieldId": "project-link-meta",
-                      "label": { "$t": "console:project.linkMetaLabel" },
+                      "label": {
+                        "$t": "console:project.linkMetaLabel"
+                      },
                       "placeholder": "./metadata"
                     },
-                    "bind": { "value": { "store": "ui", "select": "linkLocalMetaDir" } },
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "linkLocalMetaDir"
+                      }
+                    },
                     "on": {
                       "change": {
-                        "steps": [{ "set": { "store": "ui", "select": "linkLocalMetaDir" }, "value": { "$event": true } }]
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "linkLocalMetaDir"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
                       }
                     }
                   },
                   {
                     "id": "project-link-format-picker",
                     "part": "shadcn:tianshu-segmented-control",
-                    "props": { "ariaLabel": { "$t": "console:project.linkConfigLabel" } },
+                    "props": {
+                      "ariaLabel": {
+                        "$t": "console:project.linkConfigLabel"
+                      }
+                    },
                     "bind": {
-                      "value": { "store": "ui", "select": "linkLocalFormat" },
-                      "items": { "derive": "project-view", "select": "linkFormatOptions" }
+                      "value": {
+                        "store": "ui",
+                        "select": "linkLocalFormat"
+                      },
+                      "items": {
+                        "derive": "project-view",
+                        "select": "linkFormatOptions"
+                      }
                     },
                     "on": {
                       "change": {
-                        "steps": [{ "set": { "store": "ui", "select": "linkLocalFormat" }, "value": { "$event": true } }]
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "linkLocalFormat"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
                       }
                     }
                   },
@@ -809,38 +865,65 @@
                     "id": "project-link-cmd-label",
                     "part": "shadcn:text",
                     "className": "console-section-title",
-                    "props": { "text": { "$t": "console:project.linkCmdLabel" } }
+                    "props": {
+                      "text": {
+                        "$t": "console:project.linkCmdLabel"
+                      }
+                    }
                   },
                   {
                     "id": "project-link-cmd-preview",
                     "part": "shadcn:text",
                     "className": "manifest-preview-code",
-                    "data": { "testid": "project-link-cmd-preview" },
-                    "bind": { "text": { "derive": "project-view", "select": "linkCommandText" } }
+                    "data": {
+                      "testid": "project-link-cmd-preview"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "project-view",
+                        "select": "linkCommandText"
+                      }
+                    }
                   },
                   {
                     "id": "project-link-config-label",
                     "part": "shadcn:text",
                     "className": "console-section-title",
-                    "props": { "text": { "$t": "console:project.linkConfigLabel" } }
+                    "props": {
+                      "text": {
+                        "$t": "console:project.linkConfigLabel"
+                      }
+                    }
                   },
                   {
                     "id": "project-link-config-preview",
                     "part": "shadcn:text",
                     "className": "manifest-preview-code",
-                    "data": { "testid": "project-link-config-preview" },
-                    "bind": { "text": { "derive": "project-view", "select": "linkConfigPreview" } }
+                    "data": {
+                      "testid": "project-link-config-preview"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "project-view",
+                        "select": "linkConfigPreview"
+                      }
+                    }
                   },
                   {
                     "id": "project-link-actions",
                     "part": "shadcn:stack",
-                    "props": { "direction": "row", "gap": "2" },
+                    "props": {
+                      "direction": "row",
+                      "gap": "2"
+                    },
                     "children": [
                       {
                         "id": "project-link-copy-btn",
                         "part": "console-action-btn",
                         "props": {
-                          "label": { "$t": "console:project.linkCopyBtn" },
+                          "label": {
+                            "$t": "console:project.linkCopyBtn"
+                          },
                           "variant": "primary",
                           "testId": "project-link-copy-btn"
                         },
@@ -848,10 +931,12 @@
                           "press": {
                             "steps": [
                               {
-                                "effect": "ui-action",
+                                "effect": "copy-text",
                                 "args": {
-                                  "action": "copy-text",
-                                  "value": { "derive": "project-view", "select": "linkCommandText" }
+                                  "value": {
+                                    "derive": "project-view",
+                                    "select": "linkCommandText"
+                                  }
                                 }
                               }
                             ]
@@ -862,15 +947,27 @@
                         "id": "project-link-gov-btn",
                         "part": "console-action-btn",
                         "props": {
-                          "label": { "$t": "console:project.linkOpenGovBtn" },
+                          "label": {
+                            "$t": "console:project.linkOpenGovBtn"
+                          },
                           "variant": "ghost",
                           "testId": "project-link-gov-btn"
                         },
                         "on": {
                           "press": {
                             "steps": [
-                              { "effect": "ui-action", "args": { "action": "close-dialog", "dialog": "linkLocalOpen" } },
-                              { "effect": "ui-action", "args": { "action": "open-governance-domain", "value": "ui-layout" } }
+                              {
+                                "effect": "close-dialog",
+                                "args": {
+                                  "dialog": "linkLocalOpen"
+                                }
+                              },
+                              {
+                                "effect": "open-governance-domain",
+                                "args": {
+                                  "value": "ui-layout"
+                                }
+                              }
                             ]
                           }
                         }

@@ -1,0 +1,131 @@
+/** Reactive derivation for Builds, Presets, and Audit list pages. */
+import { defineDerive } from '@migaia/part-host'
+import type { ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
+import { formatAuditSentence } from '../helpers/audit-format.ts'
+import { formatRelativeTime } from '../helpers/format.ts'
+import { tConsole } from '../messages/console.ts'
+
+type IRowCol = ITianshuTableColumn<Record<string, unknown>>
+
+function asRecords(raw: unknown): readonly Record<string, unknown>[] {
+  return Array.isArray(raw) ? (raw as readonly Record<string, unknown>[]) : []
+}
+
+/** Computes Builds, Presets, and Audit table rows and columns. */
+export function computeBuildsAuditView(stores: {
+  readonly session: Record<string, unknown>
+  readonly ui: Record<string, unknown>
+  readonly catalog: Record<string, unknown>
+}) {
+  const locale = stores.session.locale === 'en' ? 'en' : 'zh'
+  const query = String(stores.ui.searchQuery ?? '')
+    .trim()
+    .toLowerCase()
+  const c = stores.catalog
+
+  const buildRows = asRecords(c.builds)
+    .map((b, i) => ({
+      id: typeof b.id === 'string' ? b.id : `build-${i}`,
+      env: typeof b.env === 'string' ? b.env : 'staging',
+      status: typeof b.status === 'string' ? b.status : 'ready',
+      version: typeof b.version === 'string' ? b.version : String(b.hash ?? b.id ?? ''),
+      createdAt: formatRelativeTime((b.createdAt ?? b.at) as string | number | undefined, locale)
+        .relative
+    }))
+    .filter(
+      (r) =>
+        query === '' || r.id.toLowerCase().includes(query) || r.env.toLowerCase().includes(query)
+    )
+
+  const buildColumns: readonly IRowCol[] = [
+    { id: 'id', header: tConsole(locale, 'builds.colId'), field: 'id', bold: true },
+    { id: 'env', header: tConsole(locale, 'builds.colEnv'), field: 'env', tag: true },
+    { id: 'status', header: tConsole(locale, 'builds.colStatus'), field: 'status', tag: true },
+    {
+      id: 'createdAt',
+      header: tConsole(locale, 'builds.colTime'),
+      field: 'createdAt',
+      align: 'right'
+    }
+  ]
+
+  const presetRows = asRecords(c.presets)
+    .map((p, i) => ({
+      id: typeof p.id === 'string' ? p.id : `preset-${i}`,
+      name: typeof p.name === 'string' && p.name !== '' ? p.name : String(p.id ?? ''),
+      version: typeof p.version === 'string' ? p.version : '1.0.0',
+      scope: typeof p.scope === 'string' ? p.scope : 'tenant'
+    }))
+    .filter(
+      (r) =>
+        query === '' || r.name.toLowerCase().includes(query) || r.id.toLowerCase().includes(query)
+    )
+
+  const presetColumns: readonly IRowCol[] = [
+    { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
+    { id: 'id', header: tConsole(locale, 'common.id'), field: 'id' },
+    { id: 'version', header: tConsole(locale, 'materials.colVersion'), field: 'version', tag: true }
+  ]
+
+  const nameLookup = new Map<string, string>()
+  for (const w of asRecords(c.workspaces)) {
+    if (typeof w.id === 'string' && typeof w.title === 'string' && w.title.trim() !== '')
+      nameLookup.set(w.id, w.title.trim())
+  }
+  for (const p of asRecords(c.projects)) {
+    if (typeof p.id === 'string' && typeof p.title === 'string' && p.title.trim() !== '')
+      nameLookup.set(p.id, p.title.trim())
+  }
+
+  const auditRows = asRecords(c.audit)
+    .map((rec, i) => ({
+      id: typeof rec.id === 'string' ? rec.id : `audit-${i}`,
+      summary: formatAuditSentence(
+        {
+          command: typeof rec.command === 'string' ? rec.command : undefined,
+          action: typeof rec.action === 'string' ? rec.action : undefined,
+          actor: typeof rec.actor === 'string' ? rec.actor : undefined,
+          actorName: typeof rec.actorName === 'string' ? rec.actorName : undefined,
+          target: typeof rec.target === 'string' ? rec.target : undefined,
+          targetName: typeof rec.targetName === 'string' ? rec.targetName : undefined,
+          project: typeof rec.project === 'string' ? rec.project : undefined,
+          projectTitle: typeof rec.projectTitle === 'string' ? rec.projectTitle : undefined,
+          workspace: typeof rec.workspace === 'string' ? rec.workspace : undefined,
+          workspaceTitle: typeof rec.workspaceTitle === 'string' ? rec.workspaceTitle : undefined
+        },
+        locale,
+        nameLookup
+      ),
+      when: formatRelativeTime(
+        (rec.createdAt ?? rec.at ?? rec.timestamp) as string | number | undefined,
+        locale
+      ).relative
+    }))
+    .filter((r) => query === '' || r.summary.toLowerCase().includes(query))
+
+  const auditColumns: readonly IRowCol[] = [
+    { id: 'summary', header: tConsole(locale, 'audit.colSummary'), field: 'summary', bold: true },
+    { id: 'when', header: tConsole(locale, 'builds.colTime'), field: 'when', align: 'right' }
+  ]
+
+  return {
+    buildRows,
+    buildColumns,
+    hasBuilds: buildRows.length > 0,
+    isEmptyBuilds: buildRows.length === 0,
+    buildsLoading: c.buildsStatus === 'loading',
+    presetRows,
+    presetColumns,
+    hasPresets: presetRows.length > 0,
+    isEmptyPresets: presetRows.length === 0,
+    auditRows,
+    auditColumns,
+    hasAudit: auditRows.length > 0,
+    isEmptyAudit: auditRows.length === 0
+  }
+}
+
+export default defineDerive({
+  reads: ['session', 'ui', 'catalog'],
+  compute: 'computeBuildsAuditView'
+})

@@ -40,10 +40,7 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "console-action",
-                        "args": {
-                          "action": "enqueue-build"
-                        }
+                        "effect": "enqueue-build"
                       }
                     ]
                   }
@@ -67,10 +64,7 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "console-action",
-                        "args": {
-                          "action": "promote-env"
-                        }
+                        "effect": "promote-env"
                       }
                     ]
                   }
@@ -94,9 +88,8 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "open-dialog",
                         "args": {
-                          "action": "open-dialog",
                           "dialog": "rollbackConfirmOpen"
                         }
                       }
@@ -144,7 +137,7 @@
             "id": "builds-loading-shimmer",
             "part": "graphics:shimmer",
             "when": {
-              "derive": "list-view",
+              "derive": "builds-audit-view",
               "select": "buildsLoading"
             },
             "props": {
@@ -159,11 +152,11 @@
             "part": "shadcn:tianshu-data-table",
             "bind": {
               "columns": {
-                "derive": "list-view",
+                "derive": "builds-audit-view",
                 "select": "buildColumns"
               },
               "rows": {
-                "derive": "list-view",
+                "derive": "builds-audit-view",
                 "select": "buildRows"
               }
             },
@@ -219,9 +212,8 @@
                   "close": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "close-dialog",
                         "args": {
-                          "action": "close-dialog",
                           "dialog": "rollbackConfirmOpen"
                         }
                       }
@@ -243,15 +235,11 @@
                       "press": {
                         "steps": [
                           {
-                            "effect": "console-action",
-                            "args": {
-                              "action": "rollback-env"
-                            }
+                            "effect": "rollback-env"
                           },
                           {
-                            "effect": "ui-action",
+                            "effect": "close-dialog",
                             "args": {
-                              "action": "close-dialog",
                               "dialog": "rollbackConfirmOpen"
                             }
                           }

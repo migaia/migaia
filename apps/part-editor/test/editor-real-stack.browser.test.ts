@@ -515,7 +515,10 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
         readonly readOnly?: boolean
         readonly pages?: readonly {
           readonly id: string
-          readonly root: { readonly id: string }
+          readonly root: {
+            readonly id: string
+            readonly children?: readonly { readonly id: string }[]
+          }
         }[]
       }
     })
@@ -547,7 +550,7 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
      * preview update.
      */
     const pageId = userState.pages![0]!.id
-    const rootNodeId = userState.pages![0]!.root.id
+    const heroNodeId = userState.pages![0]!.root.children?.[0]?.id ?? userState.pages![0]!.root.id
     const editResult = await userPage.evaluate(
       async ({ pId, nId }) => {
         const res = await fetch('/__part/edit', {
@@ -563,7 +566,7 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
           body: (await res.json()) as { readonly ok?: boolean; readonly rev?: number }
         }
       },
-      { pId: pageId, nId: rootNodeId }
+      { pId: pageId, nId: heroNodeId }
     )
     expect(editResult.status).toBe(200)
     expect(editResult.body.ok).toBe(true)

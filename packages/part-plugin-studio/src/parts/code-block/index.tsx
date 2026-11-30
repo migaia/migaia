@@ -1,37 +1,42 @@
-/** Reusable read-only code preview panel (`studio:code-block`) for Tianshu Studio editors. */
+/** Monospace code / JSON / Graph output card (`studio:code-block`). */
+import { Card, CardContent, CardHeader, CardTitle } from '@migaia/part-plugin-shadcn/ui/card'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import type { ReactElement } from 'react'
-
-/** Props accepted by `StudioCodeBlock`. */
-export type IStudioCodeBlockProps = IRootProps & {
-  /** Optional header title or file path. */
-  readonly title?: string
-  /** Source text displayed inside the code block. */
-  readonly code?: string
-}
-
-/** Renders a titled monospaced code block for metadata or generated TSX inspection. */
-export function StudioCodeBlock({
-  title,
-  code = '',
-  className,
-  style,
-  ...root
-}: IStudioCodeBlockProps): ReactElement {
-  return (
-    <section {...root} className={className} style={style}>
-      {title ? <header style={{ fontWeight: 600, marginBottom: 4 }}>{title}</header> : null}
-      <pre style={{ margin: 0, overflow: 'auto', fontSize: 12 }}>
-        <code>{code}</code>
-      </pre>
-    </section>
-  )
-}
 
 export default definePart({
+  library: 'studio',
   component: 'StudioCodeBlock',
   props: {
     title: 'string',
     code: 'string'
-  }
+  },
+  events: []
 })
+
+/** Monospace code viewer block. */
+export function StudioCodeBlock(
+  props: { readonly title?: string; readonly code?: string } & IRootProps
+) {
+  return (
+    <Card
+      {...(props.attrs as object)}
+      style={props.style}
+      className={`w-full min-w-0 max-w-full gap-2 overflow-hidden py-2.5 ${props.className ?? ''}`}
+    >
+      {props.title ? (
+        <CardHeader className="min-w-0 px-3 py-0">
+          <CardTitle className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            {props.title}
+          </CardTitle>
+        </CardHeader>
+      ) : null}
+      <CardContent className="w-full min-w-0 max-w-full overflow-hidden px-3 py-0">
+        <pre className="max-h-72 w-0 min-w-full max-w-full overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted/60 p-2 font-mono text-[11px] leading-relaxed text-foreground">
+          {props.code ?? ''}
+        </pre>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** Exported props type alias for StudioCodeBlock. */
+export type IStudioCodeBlockProps = Parameters<typeof StudioCodeBlock>[0]

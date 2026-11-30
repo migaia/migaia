@@ -9,18 +9,14 @@ import {
   type IState_session,
   model_login_model,
   modelOptions_login_model,
-  run_auth_action,
-  useStore_forms,
-  createStore_forms,
-  StoreContext_forms
+  run_auth_login
 } from '../wiring.ts'
 import {
   useSelect,
   useT,
   useFormModel,
   useFormScopeRef,
-  FormScopeContext,
-  useStoreInstance
+  FormScopeContext
 } from '@migaia/part-plugin-react/runtime'
 import { memo, useCallback, useMemo, useRef, useEffect } from 'react'
 import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-graphics/parts/vignette'
@@ -273,20 +269,16 @@ const Node_login_form = memo(function Node_login_form() {
     [attr_aria_label]
   )
   const genRef_submit = useRef(0)
-  const store_forms = useStore_forms()
-  const onSubmit = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_submit.current
-      try {
-        await run_auth_action({ action: 'login' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_submit.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_submit.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onSubmit = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_submit.current
+    try {
+      await run_auth_login(detail)
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <FormScopeContext.Provider value={formScopeRef_login_form}>
       <Part_console_form_box attrs={attrs} className={'auth-veil-form'} onSubmit={onSubmit}>
@@ -352,7 +344,6 @@ const Node_login__layout_auth_stage__auth_stage_root = memo(
 /** Page "login" (pages/login.json). */
 export function Page_login() {
   const t = useT(i18n)
-  const pageStore_forms = useStoreInstance(createStore_forms)
   useEffect(
     () =>
       applyDocumentHead({
@@ -366,9 +357,5 @@ export function Page_login() {
       }),
     [t]
   )
-  return (
-    <StoreContext_forms.Provider value={pageStore_forms}>
-      <Node_login__layout_auth_stage__auth_stage_root />
-    </StoreContext_forms.Provider>
-  )
+  return <Node_login__layout_auth_stage__auth_stage_root />
 }

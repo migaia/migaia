@@ -1,5 +1,6 @@
 /** Reusable delivery environment pipeline part (`studio:release-pipeline`) for Tianshu consoles. */
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import type { ReactElement } from 'react'
 
 /** One delivery environment channel (`dev`, `staging`, `prod`) rendered in the pipeline. */
@@ -27,18 +28,22 @@ function ReleaseChannelCard(props: {
       <strong>{props.channel.env}</strong>
       <div style={{ fontSize: 12, opacity: 0.75 }}>{props.channel.buildId ?? 'none'}</div>
       <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => props.onReleaseAction?.({ env: props.channel.env, action: 'promote' })}
         >
           Promote
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => props.onReleaseAction?.({ env: props.channel.env, action: 'rollback' })}
         >
           Rollback
-        </button>
+        </Button>
       </div>
     </article>
   )

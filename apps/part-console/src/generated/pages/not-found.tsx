@@ -2,15 +2,9 @@
 import { GraphicsNoiseField as Part_graphics_noise_field } from '@migaia/part-plugin-graphics/parts/noise-field'
 import { memo, useRef, useCallback, useEffect } from 'react'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
-import {
-  run_ui_action,
-  useStore_forms,
-  i18n,
-  createStore_forms,
-  StoreContext_forms
-} from '../wiring.ts'
+import { run_navigate_home, i18n } from '../wiring.ts'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { useT, useStoreInstance } from '@migaia/part-plugin-react/runtime'
+import { useT } from '@migaia/part-plugin-react/runtime'
 import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
@@ -40,20 +34,16 @@ const Node_not_found_home_btn = memo(function Node_not_found_home_btn() {
     }
   }, [])
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_ui_action({ action: 'navigate-home' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_navigate_home(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_console_action_btn
       label={t('console:notFound.homeBtn')}
@@ -100,14 +90,9 @@ const Node_not_found_root = memo(function Node_not_found_root() {
 /** Page "not-found" (pages/not-found.json). */
 export function Page_not_found() {
   const t = useT(i18n)
-  const pageStore_forms = useStoreInstance(createStore_forms)
   useEffect(
     () => applyDocumentHead({ title: t('console:notFound.title'), titleTemplate: '%s(天枢)' }),
     [t]
   )
-  return (
-    <StoreContext_forms.Provider value={pageStore_forms}>
-      <Node_not_found_root />
-    </StoreContext_forms.Provider>
-  )
+  return <Node_not_found_root />
 }

@@ -2,16 +2,13 @@
 import { GraphicsStarField as Part_graphics_star_field } from '@migaia/part-plugin-graphics/parts/star-field'
 import { memo, useCallback, useRef, useEffect } from 'react'
 import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/part-plugin-shadcn/parts/tianshu-page-head'
-import { useT, useSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
+import { useT, useSelect } from '@migaia/part-plugin-react/runtime'
 import {
   i18n,
   useDerive_shell_view,
   store_session,
   type IState_session,
-  run_auth_action,
-  useStore_forms,
-  createStore_forms,
-  StoreContext_forms
+  run_auth_reset
 } from '../wiring.ts'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
@@ -169,20 +166,16 @@ const Node_forgot_form = memo(function Node_forgot_form() {
     }
   }, [])
   const genRef_submit = useRef(0)
-  const store_forms = useStore_forms()
-  const onSubmit = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_submit.current
-      try {
-        await run_auth_action({ action: 'reset' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_submit.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_submit.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onSubmit = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_submit.current
+    try {
+      await run_auth_reset(detail)
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_console_form_box className={'ts-auth-form'} onSubmit={onSubmit}>
       <Node_forgot_email />
@@ -218,14 +211,9 @@ const Node_forgot_root = memo(function Node_forgot_root() {
 /** Page "forgot-reset" (pages/forgot-reset.json). */
 export function Page_forgot_reset() {
   const t = useT(i18n)
-  const pageStore_forms = useStoreInstance(createStore_forms)
   useEffect(
     () => applyDocumentHead({ title: t('console:auth.forgotTitle'), titleTemplate: '%s(天枢)' }),
     [t]
   )
-  return (
-    <StoreContext_forms.Provider value={pageStore_forms}>
-      <Node_forgot_root />
-    </StoreContext_forms.Provider>
-  )
+  return <Node_forgot_root />
 }

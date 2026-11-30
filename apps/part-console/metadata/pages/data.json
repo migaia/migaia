@@ -46,9 +46,8 @@
                   "select": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "navigate-project-tab",
                         "args": {
-                          "action": "navigate-project-tab",
                           "value": {
                             "$event": true
                           }
@@ -83,9 +82,8 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "set-data-tab",
                         "args": {
-                          "action": "set-data-tab",
                           "value": "resources"
                         }
                       }
@@ -107,9 +105,8 @@
                   "press": {
                     "steps": [
                       {
-                        "effect": "ui-action",
+                        "effect": "set-data-tab",
                         "args": {
-                          "action": "set-data-tab",
                           "value": "models"
                         }
                       }
@@ -123,16 +120,16 @@
             "id": "data-resources-table",
             "part": "shadcn:tianshu-data-table",
             "when": {
-              "derive": "list-view",
+              "derive": "data-materials-view",
               "select": "isResourcesTab"
             },
             "bind": {
               "columns": {
-                "derive": "list-view",
+                "derive": "data-materials-view",
                 "select": "dataColumns"
               },
               "rows": {
-                "derive": "list-view",
+                "derive": "data-materials-view",
                 "select": "resourceRows"
               }
             },
@@ -155,16 +152,16 @@
             "id": "data-models-table",
             "part": "shadcn:tianshu-data-table",
             "when": {
-              "derive": "list-view",
+              "derive": "data-materials-view",
               "select": "isModelsTab"
             },
             "bind": {
               "columns": {
-                "derive": "list-view",
+                "derive": "data-materials-view",
                 "select": "dataColumns"
               },
               "rows": {
-                "derive": "list-view",
+                "derive": "data-materials-view",
                 "select": "modelRows"
               }
             },

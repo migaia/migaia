@@ -2,10 +2,10 @@
 import type { IErrorRaiser, IStoreHandle } from '@migaia/part-host'
 
 export type IProjectStoreId = "forms" | "session" | "ui" | "catalog"
-export type IProjectDeriveId = "shell-view" | "governance-view" | "project-view" | "list-view" | "session-summary" | "home-view"
+export type IProjectDeriveId = "shell-nav-view" | "project-map-view" | "members-outbox-view" | "workspace-view" | "shell-view" | "data-materials-view" | "governance-view" | "project-view" | "session-summary" | "home-view" | "builds-audit-view"
 export type IProjectResourceId = "catalog"
-export type IProjectEffectId = "console-action" | "ui-action" | "auth-action"
-export type IProjectPartId = "console-auth-field" | "status-pill" | "console-form-box" | "console-action-btn" | "console-code-editor" | "shadcn:tianshu-event-chain" | "shadcn:tabs" | "shadcn:tianshu-form-field" | "shadcn:kbd" | "shadcn:live-region" | "shadcn:drawer" | "shadcn:pagination" | "shadcn:tianshu-tenant-menu" | "shadcn:tianshu-list-page" | "shadcn:tianshu-activity-timeline" | "shadcn:tooltip" | "shadcn:tianshu-upgrade-diff" | "shadcn:input-otp" | "shadcn:tianshu-project-card" | "shadcn:section" | "shadcn:calendar" | "shadcn:card" | "shadcn:navigation-menu" | "shadcn:tianshu-stat-strip" | "shadcn:cell-input" | "shadcn:empty" | "shadcn:menubar" | "shadcn:progress" | "shadcn:tianshu-settings-section" | "shadcn:alert-dialog" | "shadcn:tianshu-integration-card" | "shadcn:tianshu-form-footer" | "shadcn:tianshu-project-tabs" | "shadcn:tianshu-search-trigger" | "shadcn:input" | "shadcn:alert" | "shadcn:accordion" | "shadcn:skeleton" | "shadcn:separator" | "shadcn:tianshu-danger-zone" | "shadcn:toast" | "shadcn:tianshu-editor-layout" | "shadcn:tianshu-header-bar" | "shadcn:hover-card" | "shadcn:tianshu-toast-stack" | "shadcn:tianshu-rail-tree" | "shadcn:tianshu-message-matrix" | "shadcn:checkbox" | "shadcn:table-header" | "shadcn:label" | "shadcn:tianshu-empty-state" | "shadcn:dropdown-menu" | "shadcn:slider" | "shadcn:tianshu-material-detail" | "shadcn:spinner" | "shadcn:carousel" | "shadcn:tianshu-inspector-section" | "shadcn:tianshu-dialog" | "shadcn:table-body" | "shadcn:tianshu-data-table" | "shadcn:toggle-group" | "shadcn:context-menu" | "shadcn:toggle" | "shadcn:dialog" | "shadcn:tianshu-map-panel" | "shadcn:popover" | "shadcn:textarea" | "shadcn:tianshu-auth-split" | "shadcn:button" | "shadcn:scroll-area" | "shadcn:table" | "shadcn:tianshu-avatar-menu" | "shadcn:collapsible" | "shadcn:table-head" | "shadcn:table-cell" | "shadcn:avatar" | "shadcn:aspect-ratio" | "shadcn:switch" | "shadcn:tianshu-segmented-control" | "shadcn:cell-number" | "shadcn:tianshu-editor-bar" | "shadcn:resizable" | "shadcn:tianshu-token-swatches" | "shadcn:cell-date" | "shadcn:field-error" | "shadcn:command" | "shadcn:radio-group" | "shadcn:text" | "shadcn:select" | "shadcn:stack" | "shadcn:breadcrumb" | "shadcn:tianshu-preset-cards" | "shadcn:tianshu-page-head" | "shadcn:sheet" | "shadcn:tianshu-crumbs" | "shadcn:tianshu-graph-toolbar" | "shadcn:tianshu-table-skeleton" | "shadcn:tianshu-delivery-pipeline" | "shadcn:table-row" | "shadcn:tianshu-alert" | "shadcn:tianshu-graph-inspector" | "shadcn:cell-select" | "shadcn:badge" | "shadcn:tianshu-app-shell" | "graphics:transition" | "graphics:dot-grid" | "graphics:trail" | "graphics:chart-glow" | "graphics:backdrop-blur" | "graphics:graph-map-3d" | "graphics:focus-glow" | "graphics:three-scene" | "graphics:pulse" | "graphics:ripple" | "graphics:graph-map" | "graphics:grain" | "graphics:noise-field" | "graphics:orbital-field" | "graphics:gradient-field" | "graphics:radial-map" | "graphics:shader" | "graphics:sheen" | "graphics:pivot-glow" | "graphics:vignette" | "graphics:star-field" | "graphics:scene" | "graphics:shimmer" | "layout:splitter" | "layout:region" | "layout:shell-grid" | "router:outlet" | "router:link" | "studio:library-browser" | "studio:audit-table" | "studio:code-block" | "studio:status-badge" | "studio:member-list" | "studio:canvas" | "studio:outline" | "studio:command-bar" | "studio:release-pipeline"
+export type IProjectEffectId = "toggle-advanced" | "close-dialog" | "copy-address" | "restore-version" | "create-project" | "copy-title-change" | "navigate-home" | "set-local-depth" | "validate-proj" | "remove-member" | "set-theme" | "set-member-role" | "gov-confirm-ship" | "open-palette" | "open-edit-role" | "toggle-rail-domain" | "create-tenant" | "enqueue-build" | "gov-save-asset" | "close-dialog-if-ok" | "gov-open-create" | "rename-tenant" | "select-tenant" | "rollback-env" | "open-link-folder" | "set-locale" | "close-menus" | "auth-login" | "sync-project-governance" | "auth-forgot" | "open-governance-domain" | "validate-ws" | "open-dialog" | "create-preset" | "set-data-tab" | "gov-open-edit" | "toggle-menu" | "open-edit-grant" | "auth-signup" | "dismiss-toast" | "open-editor" | "copy-text" | "navigate" | "proj-title-change" | "gov-delete-asset" | "select-map-node" | "promote-env" | "toggle-tenant-menu" | "auth-logout" | "revoke-workspace" | "open-governance-kind" | "invite-member" | "toggle-rail" | "gov-open-ship" | "close-palette" | "auth-reset" | "navigate-project-tab" | "auth-accept-invite" | "ws-title-change" | "auth-create-pat" | "validate-copy" | "navigate-demo" | "copy-project" | "gov-open-preview" | "grant-workspace" | "create-workspace"
+export type IProjectPartId = "console-auth-field" | "status-pill" | "console-form-box" | "console-action-btn" | "console-code-editor" | "shadcn:tianshu-event-chain" | "shadcn:tabs" | "shadcn:tianshu-form-field" | "shadcn:kbd" | "shadcn:live-region" | "shadcn:drawer" | "shadcn:pagination" | "shadcn:tianshu-tenant-menu" | "shadcn:tianshu-list-page" | "shadcn:tianshu-activity-timeline" | "shadcn:tooltip" | "shadcn:tianshu-upgrade-diff" | "shadcn:input-otp" | "shadcn:tianshu-project-card" | "shadcn:section" | "shadcn:calendar" | "shadcn:card" | "shadcn:navigation-menu" | "shadcn:tianshu-stat-strip" | "shadcn:cell-input" | "shadcn:empty" | "shadcn:menubar" | "shadcn:progress" | "shadcn:tianshu-settings-section" | "shadcn:alert-dialog" | "shadcn:tianshu-integration-card" | "shadcn:tianshu-form-footer" | "shadcn:tianshu-project-tabs" | "shadcn:tianshu-search-trigger" | "shadcn:input" | "shadcn:alert" | "shadcn:accordion" | "shadcn:skeleton" | "shadcn:separator" | "shadcn:tianshu-danger-zone" | "shadcn:toast" | "shadcn:tianshu-editor-layout" | "shadcn:tianshu-header-bar" | "shadcn:hover-card" | "shadcn:tianshu-toast-stack" | "shadcn:tianshu-rail-tree" | "shadcn:tianshu-message-matrix" | "shadcn:checkbox" | "shadcn:table-header" | "shadcn:label" | "shadcn:tianshu-empty-state" | "shadcn:dropdown-menu" | "shadcn:slider" | "shadcn:tianshu-material-detail" | "shadcn:spinner" | "shadcn:carousel" | "shadcn:tianshu-inspector-section" | "shadcn:tianshu-dialog" | "shadcn:table-body" | "shadcn:tianshu-data-table" | "shadcn:toggle-group" | "shadcn:context-menu" | "shadcn:toggle" | "shadcn:dialog" | "shadcn:tianshu-map-panel" | "shadcn:popover" | "shadcn:textarea" | "shadcn:tianshu-auth-split" | "shadcn:button" | "shadcn:scroll-area" | "shadcn:table" | "shadcn:tianshu-avatar-menu" | "shadcn:collapsible" | "shadcn:table-head" | "shadcn:table-cell" | "shadcn:avatar" | "shadcn:aspect-ratio" | "shadcn:switch" | "shadcn:tianshu-segmented-control" | "shadcn:cell-number" | "shadcn:tianshu-editor-bar" | "shadcn:resizable" | "shadcn:tianshu-token-swatches" | "shadcn:cell-date" | "shadcn:field-error" | "shadcn:command" | "shadcn:radio-group" | "shadcn:text" | "shadcn:select" | "shadcn:stack" | "shadcn:breadcrumb" | "shadcn:tianshu-preset-cards" | "shadcn:tianshu-page-head" | "shadcn:sheet" | "shadcn:tianshu-crumbs" | "shadcn:tianshu-graph-toolbar" | "shadcn:tianshu-table-skeleton" | "shadcn:tianshu-delivery-pipeline" | "shadcn:table-row" | "shadcn:tianshu-alert" | "shadcn:tianshu-graph-inspector" | "shadcn:cell-select" | "shadcn:badge" | "shadcn:tianshu-app-shell" | "graphics:transition" | "graphics:dot-grid" | "graphics:trail" | "graphics:chart-glow" | "graphics:backdrop-blur" | "graphics:graph-map-3d" | "graphics:focus-glow" | "graphics:three-scene" | "graphics:pulse" | "graphics:ripple" | "graphics:graph-map" | "graphics:grain" | "graphics:noise-field" | "graphics:orbital-field" | "graphics:gradient-field" | "graphics:radial-map" | "graphics:shader" | "graphics:sheen" | "graphics:pivot-glow" | "graphics:vignette" | "graphics:star-field" | "graphics:scene" | "graphics:shimmer" | "layout:splitter" | "layout:region" | "layout:shell-grid" | "router:outlet" | "router:link" | "studio:library-browser" | "studio:sidebar" | "studio:asset-picker" | "studio:preset-block-form" | "studio:audit-table" | "studio:structure-toolbar" | "studio:code-block" | "studio:theme-token-editor" | "studio:unit-creator" | "studio:palette-group" | "studio:editor-bar" | "studio:shell" | "studio:prop-field-row" | "studio:event-step-row" | "studio:layer-extras-section" | "studio:toolbar" | "studio:status-badge" | "studio:boundary-section" | "studio:member-list" | "studio:layer-kv-row" | "studio:canvas" | "studio:event-chain-row" | "studio:store-card" | "studio:outline" | "studio:column-header" | "studio:palette-item" | "studio:preset-preview" | "studio:template-banner" | "studio:column-cell-config" | "studio:source-row" | "studio:unit-config-panel" | "studio:agent-map-panel" | "studio:derive-row" | "studio:free-box-row" | "studio:column-row" | "studio:command-bar" | "studio:release-pipeline"
 export type IProjectContextId = never
 
 export type IProjectModel_console_action_input = {
@@ -77,16 +77,84 @@ export type IProjectUnitExports = {
   readonly "store:session": "initialSession"
   readonly "store:ui": "initialUi"
   readonly "store:catalog": "initialCatalog"
+  readonly "derive:shell-nav-view": "computeShellNavView"
+  readonly "derive:project-map-view": "computeProjectMapView"
+  readonly "derive:members-outbox-view": "computeMembersOutboxView"
+  readonly "derive:workspace-view": "computeWorkspaceView"
   readonly "derive:shell-view": "computeShellView"
+  readonly "derive:data-materials-view": "computeDataMaterialsView"
   readonly "derive:governance-view": "computeGovernanceView"
   readonly "derive:project-view": "computeProjectView"
-  readonly "derive:list-view": "computeListView"
   readonly "derive:session-summary": "computeSessionSummary"
   readonly "derive:home-view": "computeHomeView"
+  readonly "derive:builds-audit-view": "computeBuildsAuditView"
   readonly "resource:catalog": "fetchMe" | "fetchWorkspaces" | "fetchProjects" | "fetchMembers" | "fetchPresets" | "fetchGovernanceAssets" | "fetchMaterials" | "fetchBuilds" | "fetchOutbox" | "fetchAudit" | "fetchProjectMap" | "fetchMapNode" | "fetchMaterialCenter" | "fetchProjectIntegrations" | "fetchPlatformIntegrations" | "runCatalogMutation" | "runCatalogLogout"
-  readonly "effect:console-action": "runConsoleAction"
-  readonly "effect:ui-action": "runUiAction"
-  readonly "effect:auth-action": "runAuthAction"
+  readonly "effect:toggle-advanced": "runToggleAdvanced"
+  readonly "effect:close-dialog": "runCloseDialog"
+  readonly "effect:copy-address": "runCopyAddress"
+  readonly "effect:restore-version": "runRestoreVersion"
+  readonly "effect:create-project": "runCreateProject"
+  readonly "effect:copy-title-change": "runCopyTitleChange"
+  readonly "effect:navigate-home": "runNavigateHome"
+  readonly "effect:set-local-depth": "runSetLocalDepth"
+  readonly "effect:validate-proj": "runValidateProj"
+  readonly "effect:remove-member": "runRemoveMember"
+  readonly "effect:set-theme": "runSetTheme"
+  readonly "effect:set-member-role": "runSetMemberRole"
+  readonly "effect:gov-confirm-ship": "runGovConfirmShip"
+  readonly "effect:open-palette": "runOpenPalette"
+  readonly "effect:open-edit-role": "runOpenEditRole"
+  readonly "effect:toggle-rail-domain": "runToggleRailDomain"
+  readonly "effect:create-tenant": "runCreateTenant"
+  readonly "effect:enqueue-build": "runEnqueueBuild"
+  readonly "effect:gov-save-asset": "runGovSaveAsset"
+  readonly "effect:close-dialog-if-ok": "runCloseDialogIfOk"
+  readonly "effect:gov-open-create": "runGovOpenCreate"
+  readonly "effect:rename-tenant": "runRenameTenant"
+  readonly "effect:select-tenant": "runSelectTenant"
+  readonly "effect:rollback-env": "runRollbackEnv"
+  readonly "effect:open-link-folder": "runOpenLinkFolder"
+  readonly "effect:set-locale": "runSetLocale"
+  readonly "effect:close-menus": "runCloseMenus"
+  readonly "effect:auth-login": "runAuthLogin"
+  readonly "effect:sync-project-governance": "runSyncProjectGovernance"
+  readonly "effect:auth-forgot": "runAuthForgot"
+  readonly "effect:open-governance-domain": "runOpenGovernanceDomain"
+  readonly "effect:validate-ws": "runValidateWs"
+  readonly "effect:open-dialog": "runOpenDialog"
+  readonly "effect:create-preset": "runCreatePreset"
+  readonly "effect:set-data-tab": "runSetDataTab"
+  readonly "effect:gov-open-edit": "runGovOpenEdit"
+  readonly "effect:toggle-menu": "runToggleMenu"
+  readonly "effect:open-edit-grant": "runOpenEditGrant"
+  readonly "effect:auth-signup": "runAuthSignup"
+  readonly "effect:dismiss-toast": "runDismissToast"
+  readonly "effect:open-editor": "runOpenEditor"
+  readonly "effect:copy-text": "runCopyText"
+  readonly "effect:navigate": "runNavigate"
+  readonly "effect:proj-title-change": "runProjTitleChange"
+  readonly "effect:gov-delete-asset": "runGovDeleteAsset"
+  readonly "effect:select-map-node": "runSelectMapNode"
+  readonly "effect:promote-env": "runPromoteEnv"
+  readonly "effect:toggle-tenant-menu": "runToggleTenantMenu"
+  readonly "effect:auth-logout": "runAuthLogout"
+  readonly "effect:revoke-workspace": "runRevokeWorkspace"
+  readonly "effect:open-governance-kind": "runOpenGovernanceKind"
+  readonly "effect:invite-member": "runInviteMember"
+  readonly "effect:toggle-rail": "runToggleRail"
+  readonly "effect:gov-open-ship": "runGovOpenShip"
+  readonly "effect:close-palette": "runClosePalette"
+  readonly "effect:auth-reset": "runAuthReset"
+  readonly "effect:navigate-project-tab": "runNavigateProjectTab"
+  readonly "effect:auth-accept-invite": "runAuthAcceptInvite"
+  readonly "effect:ws-title-change": "runWsTitleChange"
+  readonly "effect:auth-create-pat": "runAuthCreatePat"
+  readonly "effect:validate-copy": "runValidateCopy"
+  readonly "effect:navigate-demo": "runNavigateDemo"
+  readonly "effect:copy-project": "runCopyProject"
+  readonly "effect:gov-open-preview": "runGovOpenPreview"
+  readonly "effect:grant-workspace": "runGrantWorkspace"
+  readonly "effect:create-workspace": "runCreateWorkspace"
   readonly "model:console-action-input": never
   readonly "model:project-model": never
   readonly "model:catalog-scope-query": never
@@ -99,10 +167,24 @@ export type IProjectUnitExports = {
   readonly "model:catalog-map-result": never
   readonly "model:action-result": never
   readonly "helper:error-messages": "localizeCatalogError"
+  readonly "helper:map-graph": "parseProjectGraph"
+  readonly "helper:auth-utils": "EMAIL_PATTERN" | "acquireAuthLock" | "releaseAuthLock" | "hydrateUserPreferences"
+  readonly "helper:gov-records": "collectGovernanceRecords"
+  readonly "helper:shell-nav-helpers": "buildDomainNavItems"
+  readonly "helper:project-manifest": "buildProjectManifestPreview"
+  readonly "helper:data-rows": "projectMapRows" | "TOKEN_SWATCH_ROWS" | "MESSAGE_MATRIX_ROWS"
   readonly "helper:nav": "SLUG_PATTERN" | "navigateTo" | "saveLastTenant" | "readLastTenant" | "deriveSlugFromTitle"
+  readonly "helper:project-chrome": "buildProjectTabs" | "buildLinkPreview"
   readonly "helper:audit-format": "formatAuditSentence"
+  readonly "helper:gov-builtins": "builtinOrgRecords" | "builtinWorkspaceRecords"
+  readonly "helper:part-props": "buildActionBtnAttrs" | "buildAuthInputProps"
+  readonly "helper:shell-crumbs": "buildShellCrumbs"
   readonly "helper:format": "bcp47Locale" | "formatDateTime" | "formatRelativeTime" | "formatNumber" | "formatBytes"
   readonly "helper:preferences": "navigateTo" | "readLastTenant" | "saveLastTenant" | "resolveEffectiveTheme" | "applyThemeMode" | "readThemePreference" | "saveThemePreference" | "readLocalePreference" | "saveLocalePreference"
+  readonly "helper:shell-tenant-nav": "buildTenantPages"
+  readonly "helper:gov-labels": "govScopeLabel" | "govKindLabel"
+  readonly "helper:action-utils": "writeField" | "failAction" | "succeedAction" | "focusFieldById" | "routeCoordsFromLocation" | "parseCustomScripts" | "bumpSemver"
+  readonly "helper:shell-parse": "parseMe" | "resolveTenantLabel" | "leafCrumb"
   readonly "messages:console": "consoleMessages" | "tConsole"
   readonly "layout:auth-stage": never
   readonly "theme:tianshu": never
@@ -239,12 +321,40 @@ export type IProjectUnitExports = {
   readonly "part:router:outlet": "RouterOutlet"
   readonly "part:router:link": "RouterLink"
   readonly "part:studio:library-browser": "WorkbenchLibraryBrowser"
+  readonly "part:studio:sidebar": "StudioSidebar"
+  readonly "part:studio:asset-picker": "AssetPicker"
+  readonly "part:studio:preset-block-form": "StudioPresetBlockForm"
   readonly "part:studio:audit-table": "WorkbenchAuditTable"
+  readonly "part:studio:structure-toolbar": "StudioStructureToolbar"
   readonly "part:studio:code-block": "StudioCodeBlock"
+  readonly "part:studio:theme-token-editor": "ThemeTokenEditor"
+  readonly "part:studio:unit-creator": "StudioUnitCreator"
+  readonly "part:studio:palette-group": "StudioPaletteGroup"
+  readonly "part:studio:editor-bar": "StudioEditorBar"
+  readonly "part:studio:shell": "StudioShell"
+  readonly "part:studio:prop-field-row": "StudioPropFieldRow"
+  readonly "part:studio:event-step-row": "StudioEventStepRow"
+  readonly "part:studio:layer-extras-section": "StudioLayerExtrasSection"
+  readonly "part:studio:toolbar": "StudioToolbar"
   readonly "part:studio:status-badge": "StudioStatusBadge"
+  readonly "part:studio:boundary-section": "StudioBoundarySection"
   readonly "part:studio:member-list": "WorkbenchMemberList"
+  readonly "part:studio:layer-kv-row": "StudioLayerKvRow"
   readonly "part:studio:canvas": "StudioCanvas"
+  readonly "part:studio:event-chain-row": "StudioEventChainRow"
+  readonly "part:studio:store-card": "StudioStoreCard"
   readonly "part:studio:outline": "StudioOutline"
+  readonly "part:studio:column-header": "StudioColumnHeader"
+  readonly "part:studio:palette-item": "StudioPaletteItem"
+  readonly "part:studio:preset-preview": "StudioPresetPreview"
+  readonly "part:studio:template-banner": "StudioTemplateBanner"
+  readonly "part:studio:column-cell-config": "StudioColumnCellConfig"
+  readonly "part:studio:source-row": "StudioSourceRow"
+  readonly "part:studio:unit-config-panel": "StudioUnitConfigPanel"
+  readonly "part:studio:agent-map-panel": "AgentMapPanel"
+  readonly "part:studio:derive-row": "StudioDeriveRow"
+  readonly "part:studio:free-box-row": "StudioFreeBoxRow"
+  readonly "part:studio:column-row": "StudioColumnRow"
   readonly "part:studio:command-bar": "WorkbenchCommandBar"
   readonly "part:studio:release-pipeline": "WorkbenchReleasePipeline"
 }
@@ -252,20 +362,88 @@ export type IProjectUnitExports = {
 export type IMaterialExport<K extends keyof IProjectUnitExports> = IProjectUnitExports[K]
 
 export type IProjectEffectContextMap = {
-  readonly "console-action": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
-  readonly "ui-action": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui>; readonly "forms": IStoreHandle<IProjectStoreState_forms>; readonly "catalog": IStoreHandle<IProjectStoreState_catalog> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
-  readonly "auth-action": { readonly detail: IProjectModel_auth_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "toggle-advanced": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "close-dialog": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "copy-address": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "restore-version": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "create-project": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "copy-title-change": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "navigate-home": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "set-local-depth": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "validate-proj": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "remove-member": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "set-theme": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "set-member-role": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "gov-confirm-ship": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui>; readonly "catalog": IStoreHandle<IProjectStoreState_catalog> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "open-palette": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "open-edit-role": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "toggle-rail-domain": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "create-tenant": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "enqueue-build": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "gov-save-asset": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui>; readonly "catalog": IStoreHandle<IProjectStoreState_catalog> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "close-dialog-if-ok": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "gov-open-create": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "rename-tenant": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "select-tenant": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "rollback-env": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "open-link-folder": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "set-locale": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "close-menus": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "auth-login": { readonly detail: IProjectModel_auth_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "sync-project-governance": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "catalog": IStoreHandle<IProjectStoreState_catalog> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "auth-forgot": { readonly detail: IProjectModel_auth_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "open-governance-domain": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "validate-ws": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "open-dialog": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "create-preset": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "set-data-tab": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "gov-open-edit": { readonly detail: unknown; readonly stores: { readonly "catalog": IStoreHandle<IProjectStoreState_catalog>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "toggle-menu": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "open-edit-grant": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "catalog": IStoreHandle<IProjectStoreState_catalog>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "auth-signup": { readonly detail: IProjectModel_auth_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "dismiss-toast": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "open-editor": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "copy-text": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "navigate": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "proj-title-change": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "gov-delete-asset": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui>; readonly "catalog": IStoreHandle<IProjectStoreState_catalog> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "select-map-node": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "promote-env": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "toggle-tenant-menu": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "auth-logout": { readonly detail: IProjectModel_auth_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "revoke-workspace": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "open-governance-kind": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "invite-member": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "toggle-rail": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "gov-open-ship": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "close-palette": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "auth-reset": { readonly detail: IProjectModel_auth_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "navigate-project-tab": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "auth-accept-invite": { readonly detail: IProjectModel_auth_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "ws-title-change": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "auth-create-pat": { readonly detail: IProjectModel_auth_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "validate-copy": { readonly detail: unknown; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "navigate-demo": { readonly detail: unknown; readonly stores: { readonly "catalog": IStoreHandle<IProjectStoreState_catalog> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "copy-project": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "gov-open-preview": { readonly detail: unknown; readonly stores: { readonly "ui": IStoreHandle<IProjectStoreState_ui>; readonly "catalog": IStoreHandle<IProjectStoreState_catalog> }; readonly resources: {  }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "grant-workspace": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "ui": IStoreHandle<IProjectStoreState_ui> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
+  readonly "create-workspace": { readonly detail: IProjectModel_console_action_input; readonly stores: { readonly "session": IStoreHandle<IProjectStoreState_session>; readonly "forms": IStoreHandle<IProjectStoreState_forms> }; readonly resources: { readonly "catalog": IProjectResourceMap["catalog"] }; readonly features?: {  }; readonly raise: IErrorRaiser<string>; readonly signal?: AbortSignal }
 }
 
 export type IProjectEffectContext<Id extends keyof IProjectEffectContextMap> = IProjectEffectContextMap[Id]
 
 export type IProjectDeriveDepsMap = {
+  readonly "shell-nav-view": { readonly "session": IProjectStoreState_session; readonly "ui": IProjectStoreState_ui; readonly "catalog": IProjectStoreState_catalog }
+  readonly "project-map-view": { readonly "session": IProjectStoreState_session; readonly "ui": IProjectStoreState_ui; readonly "catalog": IProjectStoreState_catalog }
+  readonly "members-outbox-view": { readonly "session": IProjectStoreState_session; readonly "ui": IProjectStoreState_ui; readonly "catalog": IProjectStoreState_catalog }
+  readonly "workspace-view": { readonly "session": IProjectStoreState_session; readonly "ui": IProjectStoreState_ui; readonly "catalog": IProjectStoreState_catalog; readonly "forms": IProjectStoreState_forms }
   readonly "shell-view": { readonly "session": IProjectStoreState_session; readonly "ui": IProjectStoreState_ui; readonly "catalog": IProjectStoreState_catalog }
+  readonly "data-materials-view": { readonly "session": IProjectStoreState_session; readonly "ui": IProjectStoreState_ui; readonly "catalog": IProjectStoreState_catalog }
   readonly "governance-view": { readonly "session": IProjectStoreState_session; readonly "ui": IProjectStoreState_ui; readonly "catalog": IProjectStoreState_catalog }
   readonly "project-view": { readonly "session": IProjectStoreState_session; readonly "ui": IProjectStoreState_ui; readonly "catalog": IProjectStoreState_catalog }
-  readonly "list-view": { readonly "session": IProjectStoreState_session; readonly "ui": IProjectStoreState_ui; readonly "catalog": IProjectStoreState_catalog }
   readonly "session-summary": { readonly "session": IProjectStoreState_session }
   readonly "home-view": { readonly "session": IProjectStoreState_session; readonly "ui": IProjectStoreState_ui; readonly "catalog": IProjectStoreState_catalog; readonly "forms": IProjectStoreState_forms }
+  readonly "builds-audit-view": { readonly "session": IProjectStoreState_session; readonly "ui": IProjectStoreState_ui; readonly "catalog": IProjectStoreState_catalog }
 }
 
 export type IProjectDeriveDeps<Id extends keyof IProjectDeriveDepsMap> = IProjectDeriveDepsMap[Id]

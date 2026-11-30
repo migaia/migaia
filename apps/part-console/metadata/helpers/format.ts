@@ -18,8 +18,13 @@ export function formatDateTime(value: string | number | undefined, locale: strin
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
   return runtimeFormatDateTime(date, bcp47Locale(locale), {
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
   })
 }
 

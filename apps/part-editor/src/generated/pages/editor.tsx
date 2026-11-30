@@ -12,7 +12,8 @@ import {
   run_reload_frame,
   run_set_theme,
   run_set_locale,
-  run_page_action,
+  run_switch_page,
+  run_create_page,
   useDerive_palette,
   store_draft,
   type IState_draft,
@@ -36,54 +37,61 @@ import {
   useDerive_data_view,
   run_integrations_action,
   useDerive_graph_view,
-  run_graph_map_action,
+  run_graph_toggle_kind,
+  run_graph_select,
+  run_graph_open_editor,
+  run_graph_depth_change,
+  run_graph_point_agent,
+  run_graph_copy_address,
+  run_graph_clear_focus,
+  run_graph_agent_event,
   run_set_graph_query,
   run_load_studio
 } from '../wiring.ts'
-import { memo, useRef, useCallback, useEffect } from 'react'
-import { StudioEditorBar as Part_studio_editor_bar } from '../../../metadata/parts/editor-bar/index.tsx'
+import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
+import { StudioEditorBar as Part_studio_editor_bar } from '@migaia/part-plugin-studio/parts/editor-bar'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { StudioPaletteGroup as Part_studio_palette_group } from '../../../metadata/parts/palette-group/index.tsx'
+import { StudioPaletteGroup as Part_studio_palette_group } from '@migaia/part-plugin-studio/parts/palette-group'
 import { ShadcnSection as Part_shadcn_section } from '@migaia/part-plugin-shadcn/parts/section'
-import { StudioPaletteItem as Part_studio_palette_item } from '../../../metadata/parts/palette-item/index.tsx'
+import { StudioPaletteItem as Part_studio_palette_item } from '@migaia/part-plugin-studio/parts/palette-item'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
-import { StudioOutline as Part_studio_outline } from '../../../metadata/parts/outline/index.tsx'
-import { StudioSidebar as Part_studio_sidebar } from '../../../metadata/parts/sidebar/index.tsx'
-import { StudioCanvas as Part_studio_canvas } from '../../../metadata/parts/canvas/index.tsx'
+import { StudioOutline as Part_studio_outline } from '@migaia/part-plugin-studio/parts/outline'
+import { StudioSidebar as Part_studio_sidebar } from '@migaia/part-plugin-studio/parts/sidebar'
+import { StudioCanvas as Part_studio_canvas } from '@migaia/part-plugin-studio/parts/canvas'
 import { useCanvasOverlay as hookFn_canvas_overlay } from '../../../metadata/hooks/canvas-overlay.ts'
 import { ShadcnTabs as Part_shadcn_tabs } from '@migaia/part-plugin-shadcn/parts/tabs'
 import { GraphicsTransition as Part_graphics_transition } from '@migaia/part-plugin-graphics/parts/transition'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/parts/badge'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
-import { StudioStructureToolbar as Part_studio_structure_toolbar } from '../../../metadata/parts/structure-toolbar/index.tsx'
-import { StudioTemplateBanner as Part_studio_template_banner } from '../../../metadata/parts/template-banner/index.tsx'
-import { StudioColumnHeader as Part_studio_column_header } from '../../../metadata/parts/column-header/index.tsx'
-import { StudioColumnRow as Part_studio_column_row } from '../../../metadata/parts/column-row/index.tsx'
-import { StudioPropFieldRow as Part_studio_prop_field_row } from '../../../metadata/parts/prop-field-row/index.tsx'
+import { StudioStructureToolbar as Part_studio_structure_toolbar } from '@migaia/part-plugin-studio/parts/structure-toolbar'
+import { StudioTemplateBanner as Part_studio_template_banner } from '@migaia/part-plugin-studio/parts/template-banner'
+import { StudioColumnHeader as Part_studio_column_header } from '@migaia/part-plugin-studio/parts/column-header'
+import { StudioColumnRow as Part_studio_column_row } from '@migaia/part-plugin-studio/parts/column-row'
+import { StudioPropFieldRow as Part_studio_prop_field_row } from '@migaia/part-plugin-studio/parts/prop-field-row'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
-import { StudioLayerKvRow as Part_studio_layer_kv_row } from '../../../metadata/parts/layer-kv-row/index.tsx'
+import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugin-studio/parts/layer-kv-row'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
-import { StudioFreeBoxRow as Part_studio_free_box_row } from '../../../metadata/parts/free-box-row/index.tsx'
-import { StudioBoundarySection as Part_studio_boundary_section } from '../../../metadata/parts/boundary-section/index.tsx'
-import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '../../../metadata/parts/layer-extras-section/index.tsx'
-import { StudioEventChainRow as Part_studio_event_chain_row } from '../../../metadata/parts/event-chain-row/index.tsx'
-import { ThemeTokenEditor as Part_studio_theme_token_editor } from '../../../metadata/parts/theme-token-editor/index.tsx'
-import { StudioCodeBlock as Part_studio_code_block } from '../../../metadata/parts/code-block/index.tsx'
-import { StudioUnitCreator as Part_studio_unit_creator } from '../../../metadata/parts/unit-creator/index.tsx'
-import { AssetPicker as Part_studio_asset_picker } from '../../../metadata/parts/asset-picker/index.tsx'
-import { StudioUnitConfigPanel as Part_studio_unit_config_panel } from '../../../metadata/parts/unit-config-panel/index.tsx'
-import { StudioStoreCard as Part_studio_store_card } from '../../../metadata/parts/store-card/index.tsx'
-import { StudioSourceRow as Part_studio_source_row } from '../../../metadata/parts/source-row/index.tsx'
+import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
+import { StudioBoundarySection as Part_studio_boundary_section } from '@migaia/part-plugin-studio/parts/boundary-section'
+import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
+import { StudioEventChainRow as Part_studio_event_chain_row } from '@migaia/part-plugin-studio/parts/event-chain-row'
+import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
+import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
+import { StudioUnitCreator as Part_studio_unit_creator } from '@migaia/part-plugin-studio/parts/unit-creator'
+import { AssetPicker as Part_studio_asset_picker } from '@migaia/part-plugin-studio/parts/asset-picker'
+import { StudioUnitConfigPanel as Part_studio_unit_config_panel } from '@migaia/part-plugin-studio/parts/unit-config-panel'
+import { StudioStoreCard as Part_studio_store_card } from '@migaia/part-plugin-studio/parts/store-card'
+import { StudioSourceRow as Part_studio_source_row } from '@migaia/part-plugin-studio/parts/source-row'
 import { useLiveTick as hookFn_live_tick } from '../../../metadata/hooks/live-tick.ts'
-import { StudioDeriveRow as Part_studio_derive_row } from '../../../metadata/parts/derive-row/index.tsx'
+import { StudioDeriveRow as Part_studio_derive_row } from '@migaia/part-plugin-studio/parts/derive-row'
 import { TianshuIntegrationCardPart as Part_shadcn_tianshu_integration_card } from '@migaia/part-plugin-shadcn/parts/tianshu-integration-card'
 import { TianshuGraphToolbarPart as Part_shadcn_tianshu_graph_toolbar } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-toolbar'
 import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plugin-graphics/parts/focus-glow'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { TianshuGraphInspectorPart as Part_shadcn_tianshu_graph_inspector } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-inspector'
-import { AgentMapPanel as Part_studio_agent_map_panel } from '../../../metadata/parts/agent-map-panel/index.tsx'
-import { StudioShell as Part_studio_shell } from '../../../metadata/parts/shell/index.tsx'
+import { AgentMapPanel as Part_studio_agent_map_panel } from '@migaia/part-plugin-studio/parts/agent-map-panel'
+import { StudioShell as Part_studio_shell } from '@migaia/part-plugin-studio/parts/shell'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_selectMode = (s: IState_ui) => s.selectMode
@@ -231,7 +239,7 @@ const Node_toolbar = memo(function Node_toolbar() {
   const onSwitchPage = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_switchPage.current
     try {
-      await run_page_action({ action: 'switch', pageId: detail })
+      await run_switch_page({ pageId: detail })
       if (!mountedRef.current || genRef_switchPage.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_switchPage.current !== __gen) return
@@ -239,10 +247,10 @@ const Node_toolbar = memo(function Node_toolbar() {
     }
   }, [])
   const genRef_addPage = useRef(0)
-  const onAddPage = useCallback(async (_detail?: unknown) => {
+  const onAddPage = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_addPage.current
     try {
-      await run_page_action({ action: 'create' })
+      await run_create_page(detail)
       if (!mountedRef.current || genRef_addPage.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_addPage.current !== __gen) return
@@ -1151,7 +1159,6 @@ const Node_aria_section = memo(function Node_aria_section() {
   )
 })
 
-const ATTRS_style_classname_input = { 'data-testid': 'style-classname-input' } as const
 /** Node "style-classname-input" · part shadcn:input · pages/editor.json */
 const Node_style_classname_input = memo(function Node_style_classname_input() {
   const t = useT(i18n)
@@ -1163,6 +1170,11 @@ const Node_style_classname_input = memo(function Node_style_classname_input() {
     }
   }, [])
   const value = (useDerive_selection() as any)?.['className']
+  const attr_aria_label = t('studio:classNameLabel')
+  const attrs = useMemo(
+    () => ({ 'aria-label': attr_aria_label, 'data-testid': 'style-classname-input' }),
+    [attr_aria_label]
+  )
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_change.current
@@ -1178,7 +1190,7 @@ const Node_style_classname_input = memo(function Node_style_classname_input() {
     <Part_shadcn_input
       placeholder={t('studio:classNameLabel')}
       value={value}
-      attrs={ATTRS_style_classname_input}
+      attrs={attrs}
       onChange={onChange}
     />
   )
@@ -2094,14 +2106,10 @@ const Node_graph_toolbar = memo(function Node_graph_toolbar() {
   const searchValue = useSelect(store_ui, sel_ui_graphSearch)
   const kinds = (useDerive_graph_view() as any)?.['toolbarKinds']
   const countLabel = (useDerive_graph_view() as any)?.['toolbarCountLabel']
-  const genRef_searchChange = useRef(0)
   const onSearchChange = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_searchChange.current
     try {
-      await run_graph_map_action({ action: 'searchChange', value: detail })
-      if (!mountedRef.current || genRef_searchChange.current !== __gen) return
+      store_ui.setField('graphSearch', detail)
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_searchChange.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
@@ -2109,7 +2117,7 @@ const Node_graph_toolbar = memo(function Node_graph_toolbar() {
   const onToggleKind = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_toggleKind.current
     try {
-      await run_graph_map_action({ action: 'toggleKind', kind: detail })
+      await run_graph_toggle_kind({ kind: detail })
       if (!mountedRef.current || genRef_toggleKind.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_toggleKind.current !== __gen) return
@@ -2161,7 +2169,7 @@ const Node_project_graph_map = memo(function Node_project_graph_map() {
   const onSelect = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_select.current
     try {
-      await run_graph_map_action(detail)
+      await run_graph_select(detail)
       if (!mountedRef.current || genRef_select.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_select.current !== __gen) return
@@ -2172,7 +2180,7 @@ const Node_project_graph_map = memo(function Node_project_graph_map() {
   const onOpen = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_open.current
     try {
-      await run_graph_map_action({ action: 'openEditor', id: (detail as any)?.['id'] })
+      await run_graph_open_editor({ id: (detail as any)?.['id'] })
       if (!mountedRef.current || genRef_open.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_open.current !== __gen) return
@@ -2230,7 +2238,7 @@ const Node_graph_inspector = memo(function Node_graph_inspector() {
   const onSelectNode = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_selectNode.current
     try {
-      await run_graph_map_action({ action: 'select', id: detail })
+      await run_graph_select({ id: detail })
       if (!mountedRef.current || genRef_selectNode.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_selectNode.current !== __gen) return
@@ -2241,7 +2249,7 @@ const Node_graph_inspector = memo(function Node_graph_inspector() {
   const onDepthChange = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_depthChange.current
     try {
-      await run_graph_map_action({ action: 'depthChange', depth: detail })
+      await run_graph_depth_change({ depth: detail })
       if (!mountedRef.current || genRef_depthChange.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_depthChange.current !== __gen) return
@@ -2252,10 +2260,7 @@ const Node_graph_inspector = memo(function Node_graph_inspector() {
   const onOpenEditor = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_openEditor.current
     try {
-      await run_graph_map_action({
-        action: 'openEditor',
-        id: { derive: 'graph-view', select: 'inspectorAddress' }
-      })
+      await run_graph_open_editor({ id: { derive: 'graph-view', select: 'inspectorAddress' } })
       if (!mountedRef.current || genRef_openEditor.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_openEditor.current !== __gen) return
@@ -2266,10 +2271,7 @@ const Node_graph_inspector = memo(function Node_graph_inspector() {
   const onPointAgent = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_pointAgent.current
     try {
-      await run_graph_map_action({
-        action: 'pointAgent',
-        address: { derive: 'graph-view', select: 'inspectorAddress' }
-      })
+      await run_graph_point_agent({ address: { derive: 'graph-view', select: 'inspectorAddress' } })
       if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
@@ -2280,8 +2282,7 @@ const Node_graph_inspector = memo(function Node_graph_inspector() {
   const onCopyAddress = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_copyAddress.current
     try {
-      await run_graph_map_action({
-        action: 'copyAddress',
+      await run_graph_copy_address({
         address: { derive: 'graph-view', select: 'inspectorAddress' }
       })
       if (!mountedRef.current || genRef_copyAddress.current !== __gen) return
@@ -2337,7 +2338,7 @@ const Node_agent_map_panel = memo(function Node_agent_map_panel() {
   const onPointAgent = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_pointAgent.current
     try {
-      await run_graph_map_action(detail)
+      await run_graph_point_agent(detail)
       if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
@@ -2348,7 +2349,7 @@ const Node_agent_map_panel = memo(function Node_agent_map_panel() {
   const onClearFocus = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_clearFocus.current
     try {
-      await run_graph_map_action(detail)
+      await run_graph_clear_focus(detail)
       if (!mountedRef.current || genRef_clearFocus.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_clearFocus.current !== __gen) return
@@ -2359,7 +2360,7 @@ const Node_agent_map_panel = memo(function Node_agent_map_panel() {
   const onAgentEvent = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_agentEvent.current
     try {
-      await run_graph_map_action(detail)
+      await run_graph_agent_event(detail)
       if (!mountedRef.current || genRef_agentEvent.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_agentEvent.current !== __gen) return

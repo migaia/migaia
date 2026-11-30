@@ -7,12 +7,9 @@ import {
   useDerive_shell_view,
   store_session,
   type IState_session,
-  run_auth_action,
-  useStore_forms,
-  createStore_forms,
-  StoreContext_forms
+  run_auth_signup
 } from '../wiring.ts'
-import { useSelect, useT, useStoreInstance } from '@migaia/part-plugin-react/runtime'
+import { useSelect, useT } from '@migaia/part-plugin-react/runtime'
 import { memo, useCallback, useMemo, useRef, useEffect } from 'react'
 import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-graphics/parts/vignette'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
@@ -292,20 +289,16 @@ const Node_signup_form = memo(function Node_signup_form() {
   const attr_aria_label = t('console:auth.signupTitle')
   const attrs = useMemo(() => ({ role: 'form', 'aria-label': attr_aria_label }), [attr_aria_label])
   const genRef_submit = useRef(0)
-  const store_forms = useStore_forms()
-  const onSubmit = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_submit.current
-      try {
-        await run_auth_action({ action: 'signup' }, { forms: store_forms })
-        if (!mountedRef.current || genRef_submit.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_submit.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
+  const onSubmit = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_submit.current
+    try {
+      await run_auth_signup(detail)
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_submit.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_console_form_box attrs={attrs} className={'auth-veil-form'} onSubmit={onSubmit}>
       <Node_signup_email />
@@ -371,7 +364,6 @@ const Node_signup__layout_auth_stage__auth_stage_root = memo(
 /** Page "signup" (pages/signup.json). */
 export function Page_signup() {
   const t = useT(i18n)
-  const pageStore_forms = useStoreInstance(createStore_forms)
   useEffect(
     () =>
       applyDocumentHead({
@@ -385,9 +377,5 @@ export function Page_signup() {
       }),
     [t]
   )
-  return (
-    <StoreContext_forms.Provider value={pageStore_forms}>
-      <Node_signup__layout_auth_stage__auth_stage_root />
-    </StoreContext_forms.Provider>
-  )
+  return <Node_signup__layout_auth_stage__auth_stage_root />
 }

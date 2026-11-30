@@ -197,7 +197,11 @@ export const HostErrorCode = {
   /** A project enables an integration that is blocked or not permitted for its tenant. */
   INTEGRATION_NOT_APPROVED: 'INTEGRATION_NOT_APPROVED',
   /** A project's locked integration version differs from the platform registry version. */
-  INTEGRATION_VERSION_DRIFT: 'INTEGRATION_VERSION_DRIFT'
+  INTEGRATION_VERSION_DRIFT: 'INTEGRATION_VERSION_DRIFT',
+  /** A project effect dispatches multiple behaviours on a string action field. */
+  EFFECT_ACTION_SWITCH: 'EFFECT_ACTION_SWITCH',
+  /** A project effect or derive exceeds the 150 code-line granularity ceiling. */
+  UNIT_TOO_LARGE: 'UNIT_TOO_LARGE'
 } as const
 
 /** Union of all host toolchain error code strings. */

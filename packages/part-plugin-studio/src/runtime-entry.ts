@@ -271,3 +271,31 @@ export type {
   IUnitConfigSaveDetail,
   IUnitKindEditable
 } from './helpers/types-ext.ts'
+
+export { useCanvasOverlay } from './studio-helpers/canvas-overlay.ts'
+export type { IAgentActivityItem } from './studio-helpers/types-ext.ts'
+export {
+  buildColumnRows,
+  buildLayerRows,
+  buildPropRows,
+  collectProjectMaterials,
+  emptySelection,
+  STUDIO_LITERAL,
+  STUDIO_STYLE_ADD_OPTIONS,
+  STUDIO_UNSET
+} from './studio-helpers/selection-rows.ts'
+export {
+  buildContractRows,
+  collectTraceAndImpact,
+  emptyGraphView,
+  STUDIO_GRAPH_DEPTH_OPTIONS,
+  type IContractRow,
+  type IInspectorRelation,
+  type IKindChip,
+  type IMapEdge,
+  type IMapNode
+} from './studio-helpers/graph-projection.ts'
+export {
+  applyStructureLocalFallback,
+  buildStructureEditRequest
+} from './studio-helpers/structure-request.ts'

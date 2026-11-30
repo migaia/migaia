@@ -12,11 +12,19 @@ const THEME_KEY = 'tianshu:theme'
 const LOCALE_KEY = 'tianshu:locale'
 
 function safeGet(key: string): string | null {
-  try { return globalThis.localStorage?.getItem(key) ?? null } catch { return null }
+  try {
+    return globalThis.localStorage?.getItem(key) ?? null
+  } catch {
+    return null
+  }
 }
 
 function safeSet(key: string, value: string): void {
-  try { globalThis.localStorage?.setItem(key, value) } catch { /* ignore */ }
+  try {
+    globalThis.localStorage?.setItem(key, value)
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Resolves effective `'light' | 'dark'` theme for `mode`. */
@@ -56,7 +64,10 @@ export function saveThemePreference(mode: ConsoleThemeMode, _userId?: string): v
 export function readLocalePreference(_userId?: string): ConsoleLocale {
   const raw = safeGet(LOCALE_KEY)
   if (raw === 'en' || raw === 'zh') return raw
-  if (typeof globalThis.navigator === 'object' && globalThis.navigator.language.toLowerCase().startsWith('en')) {
+  if (
+    typeof globalThis.navigator === 'object' &&
+    globalThis.navigator.language.toLowerCase().startsWith('en')
+  ) {
     return 'en'
   }
   return 'zh'

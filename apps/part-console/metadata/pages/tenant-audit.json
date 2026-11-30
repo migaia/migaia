@@ -27,11 +27,11 @@
             "part": "shadcn:tianshu-data-table",
             "bind": {
               "columns": {
-                "derive": "list-view",
+                "derive": "builds-audit-view",
                 "select": "auditColumns"
               },
               "rows": {
-                "derive": "list-view",
+                "derive": "builds-audit-view",
                 "select": "auditRows"
               }
             },
