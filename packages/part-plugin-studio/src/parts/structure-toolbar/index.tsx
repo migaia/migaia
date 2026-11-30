@@ -19,7 +19,7 @@ type IStructureToolbarProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{ title: 'structure-toolbar' }],
+  examples: [{ locale: 'en', readOnly: false }],
   library: 'studio',
   component: 'StudioStructureToolbar',
   props: {

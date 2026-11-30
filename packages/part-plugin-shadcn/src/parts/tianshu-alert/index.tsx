@@ -18,7 +18,7 @@ export default definePart({
   props: { lead: 'string', message: 'string', tone: 'string', role: 'string' },
   events: [],
   editor: {
-    examples: [{ title: 'Sync notice', description: 'Workspace is up to date.' }],
+    examples: [{ lead: 'Notice', message: 'Workspace is up to date.', tone: 'info' }],
     category: 'layout',
     label: 'TianshuAlert',
     description: 'In-form alert banner with bold lead and plain explanation.'

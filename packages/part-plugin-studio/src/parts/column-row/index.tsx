@@ -51,7 +51,7 @@ function handleFormatChange(
 }
 
 export default definePart({
-  examples: [{ title: 'column-row' }],
+  examples: [{ item: { key: 'status', index: 0 } }],
   library: 'studio',
   component: 'StudioColumnRow',
   props: { item: 'object' },

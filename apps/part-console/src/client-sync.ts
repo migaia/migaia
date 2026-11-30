@@ -130,7 +130,20 @@ function syncDocumentTitle(coords?: {
   const locale: 'zh' | 'en' = store_session.get().locale === 'en' ? 'en' : 'zh'
   const brand = locale === 'en' ? 'Tianshu' : '天枢'
   const subject = resolveDocumentSubject(resolvedCoords, pathname, locale)
-  globalThis.document.title = subject !== '' ? `${subject} · ${brand}` : brand
+  const expected = subject !== '' ? `${subject} · ${brand}` : brand
+  if (globalThis.document.title !== expected) globalThis.document.title = expected
+}
+
+/**
+ * Keeps `document.title` aligned with localized `<Human Name> · 天枢/Tianshu` after page head
+ * effects.
+ */
+function observeDocumentTitle(): void {
+  if (typeof globalThis.document !== 'object' || typeof MutationObserver !== 'function') return
+  const head = globalThis.document.head
+  if (!head) return
+  const obs = new MutationObserver(() => syncDocumentTitle())
+  obs.observe(head, { childList: true, subtree: true, characterData: true })
 }
 
 /** Probes `<devOrigin>/__part/health` directly from the browser for local dev session liveness. */
@@ -309,6 +322,7 @@ export function startConsoleClientSync(): void {
   })
   store_ui.subscribe(syncSelectedNodeDetail)
   syncRouteAndRefetch()
+  observeDocumentTitle()
 
   globalThis.window?.addEventListener('popstate', syncRouteAndRefetch)
   globalThis.window?.addEventListener('keydown', onGlobalKeyDown)

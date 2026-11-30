@@ -27,7 +27,9 @@ export default definePart({
   },
   events: ['tenantClick'],
   editor: {
-    examples: [{ items: [] }],
+    examples: [
+      { brandTitle: 'Tianshu', tenantName: 'Acme', sectionLabel: 'Workspaces', workspaces: [] }
+    ],
     category: 'layout',
     label: 'TianshuRailTree',
     description: 'Fixed 248px pivot rail with brand row, tenant switcher card, and workspace tree.'

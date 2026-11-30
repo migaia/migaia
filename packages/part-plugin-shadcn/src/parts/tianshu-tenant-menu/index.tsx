@@ -26,7 +26,14 @@ export default definePart({
   },
   events: ['close', 'createTenant'],
   editor: {
-    examples: [{ current: 'Acme' }],
+    examples: [
+      {
+        open: false,
+        switchSectionLabel: 'Switch organization',
+        currentTenantLabel: 'Acme',
+        tenants: []
+      }
+    ],
     category: 'layout',
     label: 'TianshuTenantMenu',
     description: 'Tenant switcher and tenant-level navigation popover menu.'

@@ -13,7 +13,15 @@ import {
 import { DARK_GRAPH_PALETTE, LIGHT_GRAPH_PALETTE, type IGraphicsGraphMapProps } from './types.ts'
 
 export default definePart({
-  examples: [{ testId: 'graph-map-example' }],
+  examples: [
+    {
+      graph: { nodes: [{ id: 'page:home', kind: 'page', label: 'Home' }], edges: [] },
+      layout: 'radial',
+      theme: 'dark',
+      width: 320,
+      height: 200
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsGraphMap',
   props: {

@@ -11,7 +11,7 @@ export type IGraphicsVignetteProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ testId: 'vignette-example' }],
+  examples: [{ strength: 0.4, radius: 0.75, width: 320, height: 180 }],
   library: 'graphics',
   component: 'GraphicsVignette',
   props: {

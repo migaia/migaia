@@ -1009,19 +1009,49 @@ function checkThemeRawCss(project: IProject, findings: IFinding[]): void {
   }
 }
 
+/** Trivial prop keys that alone do not constitute a meaningful part example. */
+const TRIVIAL_EXAMPLE_KEYS: ReadonlySet<string> = new Set(['testId', 'className', 'style'])
+
 /**
- * Checks library and plugin parts for non-empty `examples` or `editor.examples`
+ * Returns true when `examples` is non-empty and every entry sets at least one declared prop other
+ * than `testId`, `className`, or `style` (unless the part declares zero non-trivial props).
+ */
+function hasMeaningfulExamples(
+  examples: readonly Readonly<Record<string, unknown>>[] | undefined,
+  declaredProps: Readonly<Record<string, unknown>>
+): boolean {
+  if (!Array.isArray(examples) || examples.length === 0) return false
+  const meaningfulDeclared = new Set<string>()
+  for (const key of Object.keys(declaredProps)) {
+    if (!TRIVIAL_EXAMPLE_KEYS.has(key)) meaningfulDeclared.add(key)
+  }
+  if (meaningfulDeclared.size === 0) return true
+  for (const entry of examples) {
+    if (entry === null || typeof entry !== 'object') return false
+    let hasMeaningful = false
+    for (const key of Object.keys(entry)) {
+      if (meaningfulDeclared.has(key) && entry[key] !== undefined) {
+        hasMeaningful = true
+        break
+      }
+    }
+    if (!hasMeaningful) return false
+  }
+  return true
+}
+
+/**
+ * Checks library and plugin parts for non-empty, meaningful `examples` or `editor.examples`
  * (`PART_EXAMPLE_MISSING`).
  */
 function checkLibraryPartExamples(project: IProject, findings: IFinding[]): void {
   for (const unit of project.units.values()) {
     if (unit.kind !== 'part' || unit.config.kind !== 'part') continue
     if (unit.origin !== 'library' && unit.origin !== 'plugin') continue
-    const topExamples = unit.config.examples
-    const editorExamples = unit.config.editor?.examples
+    const declaredProps = unit.config.props ?? {}
     const hasExamples =
-      (Array.isArray(topExamples) && topExamples.length > 0) ||
-      (Array.isArray(editorExamples) && editorExamples.length > 0)
+      hasMeaningfulExamples(unit.config.examples, declaredProps) ||
+      hasMeaningfulExamples(unit.config.editor?.examples, declaredProps)
     if (!hasExamples) {
       findings.push({
         level: 'warning',

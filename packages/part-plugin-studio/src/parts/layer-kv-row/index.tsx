@@ -18,7 +18,7 @@ function emitRemove(item: ILayerKvRow, onPatch?: (patch: INodePatch) => void): v
 }
 
 export default definePart({
-  examples: [{ title: 'layer-kv-row' }],
+  examples: [{ item: {} }],
   library: 'studio',
   component: 'StudioLayerKvRow',
   props: { item: 'object' },

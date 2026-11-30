@@ -75,12 +75,17 @@ export function computeProjectMapView(stores: {
       ? projRec.title.trim()
       : activeProjectId
   const selectedNodeId = String(stores.ui.selectedNodeId ?? '')
-  const hasSelection = selectedNodeId !== '' && fullGraph.nodes.some((n) => n.id === selectedNodeId)
+  const matchedNode =
+    selectedNodeId !== ''
+      ? fullGraph.nodes.find((n) => n.id === selectedNodeId || n.address === selectedNodeId)
+      : undefined
+  const resolvedSelectedId = matchedNode?.id ?? ''
+  const hasSelection = resolvedSelectedId !== ''
   const localGraphDepth = Number(stores.ui.localGraphDepth ?? 0)
   const inspector = hasSelection
     ? buildMapInspector(
         fullGraph,
-        selectedNodeId,
+        resolvedSelectedId,
         stores.catalog.nodeDetail,
         localGraphDepth,
         locale,
@@ -105,7 +110,7 @@ export function computeProjectMapView(stores: {
     kindChips,
     kindFilterRows,
     kindFilters: activeKind === 'all' ? undefined : [activeKind],
-    selectedNodeId: hasSelection ? selectedNodeId : undefined,
+    selectedNodeId: hasSelection ? resolvedSelectedId : undefined,
     hasSelection,
     localGraphDepth: localGraphDepth > 0 ? localGraphDepth : undefined,
     showUnused,

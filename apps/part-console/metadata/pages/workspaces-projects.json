@@ -2,7 +2,7 @@
   "id": "workspaces-projects",
   "route": "/t/:tenant/w/:workspace/p/:project",
   "title": {
-    "$t": "console:project.deliveryTitle"
+    "$t": "console:nav.projectMap"
   },
   "root": {
     "id": "project-home-shell",
@@ -565,10 +565,20 @@
                 },
                 "children": [
                   {
-                    "id": "project-graph-inspector",
-                    "part": "shadcn:tianshu-graph-inspector",
+                    "id": "project-graph-inspector-wrap",
+                    "part": "shadcn:stack",
                     "className": "v2-map-inspector",
                     "props": {
+                      "gap": "0"
+                    },
+                    "data": {
+                      "testid": "tianshu-graph-inspector"
+                    },
+                    "children": [
+                      {
+                        "id": "project-graph-inspector",
+                        "part": "shadcn:tianshu-graph-inspector",
+                        "props": {
                       "copyLabel": {
                         "$t": "console:assets.useBtn"
                       },
@@ -712,6 +722,8 @@
                         ]
                       }
                     }
+                      }
+                    ]
                   }
                 ]
               }

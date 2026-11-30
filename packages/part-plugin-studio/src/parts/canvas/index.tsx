@@ -76,7 +76,7 @@ function isSelfDocumentUrl(src: string | undefined): boolean {
 }
 
 export default definePart({
-  examples: [{ title: 'canvas' }],
+  examples: [{ src: 'canvas' }],
   library: 'studio',
   component: 'StudioCanvas',
   props: {

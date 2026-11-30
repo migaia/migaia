@@ -11,7 +11,7 @@ export type IGraphicsTrailProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ testId: 'trail-example' }],
+  examples: [{ speed: 0.4, showHuman: true, width: 320, height: 180, animate: false }],
   library: 'graphics',
   component: 'GraphicsTrail',
   props: {

@@ -34,7 +34,7 @@ function handleFileListClick(
 }
 
 export default definePart({
-  examples: [{ title: 'preset-preview' }],
+  examples: [{ files: [] }],
   library: 'studio',
   component: 'StudioPresetPreview',
   props: {

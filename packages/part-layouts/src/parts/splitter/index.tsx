@@ -107,6 +107,7 @@ function startSplitterDrag(
 }
 
 export default definePart({
+  examples: [{ regionId: 'sidebar', step: 20, label: 'Resize sidebar' }],
   library: 'layout',
   component: 'LayoutSplitter',
   props: {

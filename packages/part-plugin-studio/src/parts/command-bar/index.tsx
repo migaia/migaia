@@ -80,7 +80,7 @@ export function WorkbenchCommandBar({
 }
 
 export default definePart({
-  examples: [{ title: 'command-bar' }],
+  examples: [{ tenant: 'acme', workspace: 'storefront', project: 'orders-admin', commands: [] }],
   component: 'WorkbenchCommandBar',
   props: {
     tenant: 'string',

@@ -15,7 +15,7 @@ type IThemeTokenEditorProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{ title: 'theme-token-editor' }],
+  examples: [{ theme: { name: 'tianshu', tokens: {} } }],
   library: 'studio',
   component: 'ThemeTokenEditor',
   props: {

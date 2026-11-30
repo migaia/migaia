@@ -34,7 +34,7 @@ type IUnitConfigPanelProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{ title: 'unit-config-panel' }],
+  examples: [{ units: [], status: 'Ready', locale: 'en' }],
   library: 'studio',
   component: 'StudioUnitConfigPanel',
   props: {

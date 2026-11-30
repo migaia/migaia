@@ -28,7 +28,7 @@ type IAssetPickerProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{ title: 'asset-picker' }],
+  examples: [{ assets: [], emptyLabel: 'No assets', applyLabel: 'Bind' }],
   library: 'studio',
   component: 'AssetPicker',
   props: {

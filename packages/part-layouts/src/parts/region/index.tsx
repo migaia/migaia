@@ -95,6 +95,7 @@ function regionSurfaceClass(regionId: string, isDrawerOverlay: boolean): string 
 }
 
 export default definePart({
+  examples: [{ regionId: 'main', title: 'Workspace', role: 'main' }],
   library: 'layout',
   component: 'LayoutRegion',
   container: true,

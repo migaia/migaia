@@ -19,7 +19,13 @@ export default definePart({
   props: { leftAriaLabel: 'string', canvasAriaLabel: 'string', rightAriaLabel: 'string' },
   events: [],
   editor: {
-    examples: [{ title: 'Editor' }],
+    examples: [
+      {
+        leftAriaLabel: 'Outline and components',
+        canvasAriaLabel: 'Canvas',
+        rightAriaLabel: 'Inspector'
+      }
+    ],
     category: 'layout',
     label: 'TianshuEditorLayout',
     description: 'Three-pane editor shell (48px bar + 264px left / 1fr canvas / 320px right).'

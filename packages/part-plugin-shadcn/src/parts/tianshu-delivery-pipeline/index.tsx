@@ -18,7 +18,7 @@ export default definePart({
   props: { title: 'string', steps: 'array' },
   events: [],
   editor: {
-    examples: [{ channels: [{ env: 'staging', status: 'ready' }] }],
+    examples: [{ title: 'Release Pipeline', steps: [{ env: 'staging', status: 'ready' }] }],
     category: 'layout',
     label: 'TianshuDeliveryPipeline',
     description: 'Connected-points delivery pipeline column (version, build, dev, prod).'

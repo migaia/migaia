@@ -233,10 +233,11 @@ export default defineEffect({
     expect(addresses).not.toContain('derive:small-view')
   })
 
-  it('flags PART_EXAMPLE_MISSING on library parts without examples and passes when examples or editor.examples is non-empty', async () => {
+  it('flags PART_EXAMPLE_MISSING on library parts without examples or with placeholder-only testId examples', async () => {
     const root = createTempProject()
     const libRoot = join(root, 'libs', 'acme-ui')
     mkdirSync(join(libRoot, 'parts', 'no-examples'), { recursive: true })
+    mkdirSync(join(libRoot, 'parts', 'placeholder-only'), { recursive: true })
     mkdirSync(join(libRoot, 'parts', 'with-top-examples'), { recursive: true })
     mkdirSync(join(libRoot, 'parts', 'with-editor-examples'), { recursive: true })
 
@@ -254,7 +255,20 @@ export default defineEffect({
       join(libRoot, 'parts', 'no-examples', 'index.tsx'),
       `import { definePart } from '@migaia/part-host'
 export function NoExamples() { return <div /> }
-export default definePart({ component: 'NoExamples', props: {}, events: [] })
+export default definePart({ component: 'NoExamples', props: { intensity: 'number' }, events: [] })
+`,
+      'utf8'
+    )
+    writeFileSync(
+      join(libRoot, 'parts', 'placeholder-only', 'index.tsx'),
+      `import { definePart } from '@migaia/part-host'
+export function PlaceholderOnly() { return <div /> }
+export default definePart({
+  component: 'PlaceholderOnly',
+  props: { intensity: 'number', testId: 'string' },
+  events: [],
+  examples: [{ testId: 'grain-example' }]
+})
 `,
       'utf8'
     )
@@ -264,9 +278,9 @@ export default definePart({ component: 'NoExamples', props: {}, events: [] })
 export function WithTopExamples() { return <div /> }
 export default definePart({
   component: 'WithTopExamples',
-  props: {},
+  props: { intensity: 'number', testId: 'string' },
   events: [],
-  examples: [{ label: 'Demo' }]
+  examples: [{ intensity: 0.35 }]
 })
 `,
       'utf8'
@@ -277,9 +291,9 @@ export default definePart({
 export function WithEditorExamples() { return <div /> }
 export default definePart({
   component: 'WithEditorExamples',
-  props: {},
+  props: { to: 'string', label: 'string' },
   events: [],
-  editor: { examples: [{ label: 'Editor Demo' }] }
+  editor: { examples: [{ to: '/orders', label: 'Orders' }] }
 })
 `,
       'utf8'
@@ -288,7 +302,10 @@ export default definePart({
     const project = await scanProject(root)
     const findings = checkProject(project, { strict: true })
     const missing = findings.filter((f) => f.code === HostErrorCode.PART_EXAMPLE_MISSING)
-    expect(missing.map((f) => f.address)).toEqual(['part:acme-ui:no-examples'])
+    expect(missing.map((f) => f.address).sort()).toEqual([
+      'part:acme-ui:no-examples',
+      'part:acme-ui:placeholder-only'
+    ])
     expect(missing[0]?.level).toBe('warning')
   })
 

@@ -56,7 +56,7 @@ function buildStructuredDraft(view: INodeExtrasView | undefined): IStructuredDra
 }
 
 export default definePart({
-  examples: [{ title: 'layer-extras-section' }],
+  examples: [{ extras: {} }],
   library: 'studio',
   component: 'StudioLayerExtrasSection',
   props: { extras: 'object', locale: 'string' },

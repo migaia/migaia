@@ -12,7 +12,7 @@ export type IGraphicsStarFieldProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ testId: 'star-field-example' }],
+  examples: [{ density: 60, depth: 0.8, twinkle: 0.3, width: 320, height: 180, animate: false }],
   library: 'graphics',
   component: 'GraphicsStarField',
   props: {

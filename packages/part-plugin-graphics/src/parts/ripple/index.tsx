@@ -14,7 +14,18 @@ export type IGraphicsRippleProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ testId: 'ripple-example' }],
+  examples: [
+    {
+      trigger: 1,
+      x: 0.5,
+      y: 0.5,
+      durationMs: 480,
+      intensity: 0.5,
+      width: 320,
+      height: 180,
+      animate: false
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsRipple',
   props: {

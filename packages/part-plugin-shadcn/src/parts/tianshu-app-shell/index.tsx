@@ -19,7 +19,7 @@ export default definePart({
   props: { rail: 'object', header: 'object' },
   events: [],
   editor: {
-    examples: [{ title: 'Console' }],
+    examples: [{ rail: 'Navigation', header: 'Overview' }],
     category: 'layout',
     label: 'TianshuAppShell',
     description: 'Two-column Tianshu app shell (248px rail + sticky header + content column).'

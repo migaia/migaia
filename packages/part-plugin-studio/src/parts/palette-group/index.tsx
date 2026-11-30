@@ -91,7 +91,7 @@ function renderSourceGroup(
 }
 
 export default definePart({
-  examples: [{ title: 'palette-group' }],
+  examples: [{ groups: [], emptyLabel: 'No components', searchable: true }],
   library: 'studio',
   component: 'StudioPaletteGroup',
   props: {

@@ -23,7 +23,7 @@ type IGraphicsSceneProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{ testId: 'scene-example' }],
+  examples: [{ speed: 0.3, width: 320, height: 200, animate: false }],
   library: 'graphics',
   component: 'GraphicsScene',
   props: {

@@ -60,7 +60,7 @@ type IEditorBarProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{ title: 'editor-bar' }],
+  examples: [{ projectTitle: 'Orders Admin', pageId: 'home', selectMode: true, showGrid: true }],
   library: 'studio',
   component: 'StudioEditorBar',
   container: true,

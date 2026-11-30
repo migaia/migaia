@@ -12,7 +12,7 @@ export type IGraphicsSheenProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ testId: 'sheen-example' }],
+  examples: [{ active: true, intensity: 0.4, angle: 35, width: 320, height: 120, animate: false }],
   library: 'graphics',
   component: 'GraphicsSheen',
   props: {

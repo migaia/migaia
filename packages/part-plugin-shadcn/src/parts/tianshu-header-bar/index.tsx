@@ -24,7 +24,7 @@ export default definePart({
   },
   events: ['searchClick'],
   editor: {
-    examples: [{ title: 'Overview' }],
+    examples: [{ crumbs: [{ label: 'Acme' }, { label: 'Orders' }], searchPlaceholder: 'Jump to…' }],
     category: 'layout',
     label: 'TianshuHeaderBar',
     description:

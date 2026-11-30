@@ -34,7 +34,7 @@ function handleBindChange(
 }
 
 export default definePart({
-  examples: [{ title: 'prop-field-row' }],
+  examples: [{ item: {} }],
   library: 'studio',
   component: 'StudioPropFieldRow',
   props: { item: 'object' },

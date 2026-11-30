@@ -11,7 +11,7 @@ export type IGraphicsGrainProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ testId: 'grain-example' }],
+  examples: [{ opacity: 0.08, scale: 1.2, width: 320, height: 180 }],
   library: 'graphics',
   component: 'GraphicsGrain',
   props: {

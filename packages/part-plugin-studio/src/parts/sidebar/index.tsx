@@ -9,7 +9,7 @@ import { ScrollArea } from '@migaia/part-plugin-shadcn/ui/scroll-area'
 import { definePart, type IRootProps } from '@migaia/part-host'
 
 export default definePart({
-  examples: [{ title: 'sidebar' }],
+  examples: [{ side: 'left', split: true }],
   library: 'studio',
   component: 'StudioSidebar',
   container: true,

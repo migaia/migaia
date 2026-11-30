@@ -46,7 +46,7 @@ function storeFieldOptions(
 }
 
 export default definePart({
-  examples: [{ title: 'event-chain-row' }],
+  examples: [{ item: {} }],
   library: 'studio',
   component: 'StudioEventChainRow',
   props: { item: 'object', locale: 'string' },

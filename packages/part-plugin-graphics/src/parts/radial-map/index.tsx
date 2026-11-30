@@ -13,7 +13,16 @@ export type IGraphicsRadialMapProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ testId: 'radial-map-example' }],
+  examples: [
+    {
+      nodes: [{ id: 'root', label: 'Orders' }],
+      edges: [],
+      rings: 3,
+      width: 320,
+      height: 200,
+      animate: false
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsRadialMap',
   props: {

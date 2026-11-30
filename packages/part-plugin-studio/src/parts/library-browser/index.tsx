@@ -79,7 +79,7 @@ export function WorkbenchLibraryBrowser({
 }
 
 export default definePart({
-  examples: [{ title: 'library-browser' }],
+  examples: [{ items: [{ id: 'button', title: 'Button' }], query: '' }],
   component: 'WorkbenchLibraryBrowser',
   props: {
     items: 'array',

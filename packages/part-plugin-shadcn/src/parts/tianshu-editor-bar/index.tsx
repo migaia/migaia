@@ -29,7 +29,7 @@ export default definePart({
   },
   events: ['undo', 'redo'],
   editor: {
-    examples: [{ title: 'Orders Admin' }],
+    examples: [{ brandTitle: 'Tianshu', undoLabel: 'Undo', redoLabel: 'Redo', canUndo: true }],
     category: 'layout',
     label: 'TianshuEditorBar',
     description:

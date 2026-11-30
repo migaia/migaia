@@ -90,6 +90,7 @@ export const SHELL_GRID_REGIONS: readonly IShellGridRegionInfo[] = Object.freeze
 ])
 
 export default definePart({
+  examples: [{ layoutId: 'workspace-shell', defaultSidebarWidth: 256 }],
   library: 'layout',
   component: 'LayoutShellGrid',
   container: true,

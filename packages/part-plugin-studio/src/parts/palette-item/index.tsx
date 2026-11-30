@@ -66,7 +66,7 @@ function ExampleMiniPreview(props: {
 }
 
 export default definePart({
-  examples: [{ title: 'palette-item' }],
+  examples: [{ id: 'palette-item' }],
   library: 'studio',
   component: 'StudioPaletteItem',
   props: {

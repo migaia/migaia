@@ -12,7 +12,7 @@ export type IGraphicsNoiseFieldProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ testId: 'noise-field-example' }],
+  examples: [{ speed: 0.25, scale: 2, intensity: 0.35, width: 320, height: 180, animate: false }],
   library: 'graphics',
   component: 'GraphicsNoiseField',
   props: {

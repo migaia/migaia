@@ -32,7 +32,7 @@ export default definePart({
   },
   events: ['selectRelation'],
   editor: {
-    examples: [{ name: 'HeroCard', kind: 'part' }],
+    examples: [{ title: 'Hero Card', kindLabel: 'Component', scopeLabel: 'Project' }],
     category: 'data',
     label: 'TianshuMaterialDetail',
     description:

@@ -2328,7 +2328,6 @@ const Node_project_graph_inspector = memo(function Node_project_graph_inspector(
       usedBy={usedBy}
       depth={depth}
       depthOptions={depthOptions}
-      className={'v2-map-inspector'}
       onCopyAddress={onCopyAddress}
       onDepthChange={onDepthChange}
       onSelectNode={onSelectNode}
@@ -2339,12 +2338,26 @@ const Node_project_graph_inspector = memo(function Node_project_graph_inspector(
   )
 })
 
+const ATTRS_project_graph_inspector_wrap = { 'data-testid': 'tianshu-graph-inspector' } as const
+/** Node "project-graph-inspector-wrap" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_graph_inspector_wrap = memo(function Node_project_graph_inspector_wrap() {
+  return (
+    <Part_shadcn_stack
+      gap={'0'}
+      attrs={ATTRS_project_graph_inspector_wrap}
+      className={'v2-map-inspector'}
+    >
+      <Node_project_graph_inspector />
+    </Part_shadcn_stack>
+  )
+})
+
 const ATTRS_project_side_column = { 'data-testid': 'project-side-column' } as const
 /** Node "project-side-column" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_side_column = memo(function Node_project_side_column() {
   return (
     <Part_shadcn_stack attrs={ATTRS_project_side_column} className={'ts-stack'}>
-      <Node_project_graph_inspector />
+      <Node_project_graph_inspector_wrap />
     </Part_shadcn_stack>
   )
 })
@@ -3750,8 +3763,7 @@ export function Page_workspaces_projects() {
   const t = useT(i18n)
   const pageStore_forms = useStoreInstance(createStore_forms)
   useEffect(
-    () =>
-      applyDocumentHead({ title: t('console:project.deliveryTitle'), titleTemplate: '%s(天枢)' }),
+    () => applyDocumentHead({ title: t('console:nav.projectMap'), titleTemplate: '%s(天枢)' }),
     [t]
   )
   return (

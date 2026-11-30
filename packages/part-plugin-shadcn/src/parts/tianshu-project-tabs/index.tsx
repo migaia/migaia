@@ -18,7 +18,7 @@ export default definePart({
   props: { items: 'array', activeId: 'string', ariaLabel: 'string' },
   events: ['select'],
   editor: {
-    examples: [{ activeTab: 'pages' }],
+    examples: [{ activeId: 'map', items: [{ id: 'map', label: 'Map' }] }],
     category: 'layout',
     label: 'TianshuProjectTabs',
     description: 'Horizontal project navigation tab bar with 2px accent underline.'

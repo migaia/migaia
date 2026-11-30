@@ -14,7 +14,7 @@ type ITemplateBannerProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{ title: 'template-banner' }],
+  examples: [{ ownerTableId: 'template-banner' }],
   library: 'studio',
   component: 'StudioTemplateBanner',
   props: {
