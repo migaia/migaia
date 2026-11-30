@@ -451,7 +451,7 @@
                     "bind": {
                       "value": {
                         "derive": "project-map-view",
-                        "select": "inspector.depth"
+                        "select": "inspectorDepth"
                       },
                       "items": {
                         "derive": "project-map-view",
@@ -610,47 +610,47 @@
                     "bind": {
                       "kindLabel": {
                         "derive": "project-map-view",
-                        "select": "inspector.kindLabel"
+                        "select": "inspectorKindLabel"
                       },
                       "title": {
                         "derive": "project-map-view",
-                        "select": "inspector.title"
+                        "select": "inspectorTitle"
                       },
                       "address": {
                         "derive": "project-map-view",
-                        "select": "inspector.address"
+                        "select": "inspectorAddress"
                       },
                       "location": {
                         "derive": "project-map-view",
-                        "select": "inspector.location"
+                        "select": "inspectorLocation"
                       },
                       "description": {
                         "derive": "project-map-view",
-                        "select": "inspector.description"
+                        "select": "inspectorDescription"
                       },
                       "contractRows": {
                         "derive": "project-map-view",
-                        "select": "inspector.contractRows"
+                        "select": "inspectorContractRows"
                       },
                       "incoming": {
                         "derive": "project-map-view",
-                        "select": "inspector.incoming"
+                        "select": "inspectorIncoming"
                       },
                       "outgoing": {
                         "derive": "project-map-view",
-                        "select": "inspector.outgoing"
+                        "select": "inspectorOutgoing"
                       },
                       "usedBy": {
                         "derive": "project-map-view",
-                        "select": "inspector.usedBy"
+                        "select": "inspectorUsedBy"
                       },
                       "depth": {
                         "derive": "project-map-view",
-                        "select": "inspector.depth"
+                        "select": "inspectorDepth"
                       },
                       "depthOptions": {
                         "derive": "project-map-view",
-                        "select": "inspector.depthOptions"
+                        "select": "inspectorDepthOptions"
                       }
                     },
                     "on": {
@@ -661,7 +661,7 @@
                             "args": {
                               "value": {
                                 "derive": "project-map-view",
-                                "select": "inspector.address"
+                                "select": "inspectorAddress"
                               }
                             }
                           }
@@ -705,7 +705,7 @@
                             "args": {
                               "value": {
                                 "derive": "project-map-view",
-                                "select": "inspector.address"
+                                "select": "inspectorAddress"
                               }
                             }
                           }

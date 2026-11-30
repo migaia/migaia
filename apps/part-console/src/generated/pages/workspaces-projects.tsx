@@ -2111,7 +2111,7 @@ const Node_project_map_depth_control = memo(function Node_project_map_depth_cont
       mountedRef.current = false
     }
   }, [])
-  const value = (useDerive_project_map_view() as any)?.['inspector.depth']
+  const value = (useDerive_project_map_view() as any)?.['inspectorDepth']
   const items = (useDerive_project_map_view() as any)?.['depthOptions']
   const genRef_change = useRef(0)
   const onChange = useCallback(async (detail?: unknown) => {
@@ -2229,22 +2229,22 @@ const Node_project_graph_inspector = memo(function Node_project_graph_inspector(
       mountedRef.current = false
     }
   }, [])
-  const kindLabel = (useDerive_project_map_view() as any)?.['inspector.kindLabel']
-  const title = (useDerive_project_map_view() as any)?.['inspector.title']
-  const address = (useDerive_project_map_view() as any)?.['inspector.address']
-  const location = (useDerive_project_map_view() as any)?.['inspector.location']
-  const description = (useDerive_project_map_view() as any)?.['inspector.description']
-  const contractRows = (useDerive_project_map_view() as any)?.['inspector.contractRows']
-  const incoming = (useDerive_project_map_view() as any)?.['inspector.incoming']
-  const outgoing = (useDerive_project_map_view() as any)?.['inspector.outgoing']
-  const usedBy = (useDerive_project_map_view() as any)?.['inspector.usedBy']
-  const depth = (useDerive_project_map_view() as any)?.['inspector.depth']
-  const depthOptions = (useDerive_project_map_view() as any)?.['inspector.depthOptions']
+  const kindLabel = (useDerive_project_map_view() as any)?.['inspectorKindLabel']
+  const title = (useDerive_project_map_view() as any)?.['inspectorTitle']
+  const address = (useDerive_project_map_view() as any)?.['inspectorAddress']
+  const location = (useDerive_project_map_view() as any)?.['inspectorLocation']
+  const description = (useDerive_project_map_view() as any)?.['inspectorDescription']
+  const contractRows = (useDerive_project_map_view() as any)?.['inspectorContractRows']
+  const incoming = (useDerive_project_map_view() as any)?.['inspectorIncoming']
+  const outgoing = (useDerive_project_map_view() as any)?.['inspectorOutgoing']
+  const usedBy = (useDerive_project_map_view() as any)?.['inspectorUsedBy']
+  const depth = (useDerive_project_map_view() as any)?.['inspectorDepth']
+  const depthOptions = (useDerive_project_map_view() as any)?.['inspectorDepthOptions']
   const genRef_copyAddress = useRef(0)
   const onCopyAddress = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_copyAddress.current
     try {
-      await run_copy_address({ value: { derive: 'project-map-view', select: 'inspector.address' } })
+      await run_copy_address({ value: { derive: 'project-map-view', select: 'inspectorAddress' } })
       if (!mountedRef.current || genRef_copyAddress.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_copyAddress.current !== __gen) return
@@ -2288,7 +2288,7 @@ const Node_project_graph_inspector = memo(function Node_project_graph_inspector(
   const onPointAgent = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_pointAgent.current
     try {
-      await run_copy_address({ value: { derive: 'project-map-view', select: 'inspector.address' } })
+      await run_copy_address({ value: { derive: 'project-map-view', select: 'inspectorAddress' } })
       if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_pointAgent.current !== __gen) return

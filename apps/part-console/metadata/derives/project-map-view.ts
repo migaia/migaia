@@ -119,6 +119,17 @@ export function computeProjectMapView(stores: {
     mapStatsLabel,
     viewModeOptions,
     depthOptions: inspector.depthOptions,
+    inspectorKindLabel: inspector.kindLabel,
+    inspectorTitle: inspector.title,
+    inspectorAddress: inspector.address,
+    inspectorLocation: inspector.location,
+    inspectorDescription: inspector.description,
+    inspectorContractRows: inspector.contractRows,
+    inspectorIncoming: inspector.incoming,
+    inspectorOutgoing: inspector.outgoing,
+    inspectorUsedBy: inspector.usedBy,
+    inspectorDepth: inspector.depth,
+    inspectorDepthOptions: inspector.depthOptions,
     inspector
   }
 }
