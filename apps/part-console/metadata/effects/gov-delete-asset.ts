@@ -1,6 +1,6 @@
 /** Deletes a governance asset via `governance.delete` and refreshes `catalog.governance`. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -45,19 +45,17 @@ export async function runGovDeleteAsset(ctx: ICtx): Promise<void> {
     }
   })) as { readonly ok?: boolean; readonly error?: { readonly message?: string } } | undefined
   if (res?.ok === false) {
-    writeField(
-      ctx.stores.session,
+    ctx.stores.session.setField(
       'errorMessage',
       res.error?.message ?? 'Failed to delete governance asset'
     )
     return
   }
-  writeField(
-    ctx.stores.catalog,
+  ctx.stores.catalog.setField(
     'governance',
     await ctx.resources.catalog.governance({ tenant: activeTenant })
   )
-  writeField(ctx.stores.session, 'statusMessage', tConsole(locale, 'gov.deletedToast'))
+  ctx.stores.session.setField( 'statusMessage', tConsole(locale, 'gov.deletedToast'))
 }
 
 export default defineEffect({

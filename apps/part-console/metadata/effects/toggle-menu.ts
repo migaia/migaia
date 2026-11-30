@@ -1,6 +1,6 @@
 /** Toggles the user account menu. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -18,8 +18,8 @@ type ICtx = {
 
 /** Toggles the user account menu. */
 export async function runToggleMenu(ctx: ICtx): Promise<void> {
-  writeField(ctx.stores.ui, 'tenantMenuOpen', false)
-  writeField(ctx.stores.ui, 'menuOpen', !ctx.stores.ui.get().menuOpen)
+  ctx.stores.ui.setField( 'tenantMenuOpen', false)
+  ctx.stores.ui.setField( 'menuOpen', !ctx.stores.ui.get().menuOpen)
 }
 
 export default defineEffect({ run: 'runToggleMenu', reads: ['ui'], writes: ['ui'] })

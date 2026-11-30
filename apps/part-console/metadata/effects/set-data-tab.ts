@@ -1,6 +1,6 @@
 /** Switches the Data page sub-tab (`resources` | `models`) and updates URL query. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { navigateTo } from '../helpers/nav.ts'
 
 type ICtx = {
@@ -14,7 +14,7 @@ type ICtx = {
 /** Updates `ui.dataTab` and syncs `?tab=` query string. */
 export async function runSetDataTab(ctx: ICtx): Promise<void> {
   const next = ctx.detail?.value === 'models' ? 'models' : 'resources'
-  writeField(ctx.stores.ui, 'dataTab', next)
+  ctx.stores.ui.setField( 'dataTab', next)
   if (typeof globalThis.location === 'object')
     navigateTo(`${globalThis.location.pathname}?tab=${next}`)
 }

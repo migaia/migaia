@@ -4,11 +4,9 @@
  */
 import { defineEffect } from '@migaia/part-host'
 import {
-  failAction,
   parseCustomScripts,
   routeCoordsFromLocation,
   succeedAction,
-  writeField,
   type IMutableStore
 } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
@@ -41,11 +39,11 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
   const wBase = `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}`
   const pid = String(f.newProjectId ?? '').trim()
   if (!SLUG_PATTERN.test(pid)) {
-    writeField(ctx.stores.forms, 'projectIdError', tConsole(locale, 'project.errInvalidSlug'))
-    failAction(ctx.stores.session, tConsole(locale, 'project.errInvalidSlug'))
+    ctx.stores.forms.setField( 'projectIdError', tConsole(locale, 'project.errInvalidSlug'))
+    ctx.stores.session.setField('errorMessage', tConsole(locale, 'project.errInvalidSlug'))
     return
   }
-  writeField(ctx.stores.forms, 'projectIdError', '')
+  ctx.stores.forms.setField( 'projectIdError', '')
   const preset = String(f.newProjectPreset ?? '').trim()
   const res = (await ctx.resources.catalog.mutate({
     path: `${wBase}/cmd/org.createProject`,
@@ -57,7 +55,7 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
   })) as ICatalogErrorEnvelope | undefined
   const err = localizeCatalogError(res, locale)
   if (err !== undefined) {
-    failAction(ctx.stores.session, err)
+    ctx.stores.session.setField('errorMessage', err)
     return
   }
   const projectKind = String(f.newProjectKind || 'app')
@@ -76,7 +74,7 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
       ...(Object.keys(customScripts).length > 0 ? { customScripts } : {})
     }
   })
-  writeField(ctx.stores.session, 'activeProject', pid)
+  ctx.stores.session.setField( 'activeProject', pid)
   succeedAction(ctx.stores.session, tConsole(locale, 'project.created'))
 }
 

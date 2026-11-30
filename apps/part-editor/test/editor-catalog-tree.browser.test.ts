@@ -298,7 +298,7 @@ describe('EditorServer catalog tree mode (editable & read-only)', () => {
 
     await page.goto(`${editorUrl}launch#ticket=tree-ticket-ro`, { waitUntil: 'domcontentloaded' })
     await page.getByTestId('editor-readonly-badge').waitFor({ state: 'visible', timeout: 20000 })
-    await page.getByTestId('editor-readonly-hint').waitFor({ state: 'visible', timeout: 5000 })
+    await page.getByTestId('editor-readonly-banner').waitFor({ state: 'visible', timeout: 5000 })
 
     /** Live preview and outline still populate in read-only mode. */
     const frame = page.frameLocator('iframe[title="Live preview"]')

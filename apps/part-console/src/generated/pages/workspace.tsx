@@ -1782,7 +1782,11 @@ const Node_workspace_project_item_row = memo(function Node_workspace_project_ite
   )
 })
 
-const STYLE_workspace_project_list = { display: 'grid' } as const
+const STYLE_workspace_project_list = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+  gap: '14px'
+} as const
 /** Node "workspace-project-list" · part shadcn:stack · pages/workspace.json */
 const Node_workspace_project_list = memo(function Node_workspace_project_list() {
   const cond_0 = (useDerive_workspace_view() as any)?.['hasProjects']

@@ -6,7 +6,6 @@ import { defineEffect } from '@migaia/part-host'
 import {
   failAction,
   focusFieldById,
-  writeField,
   type IMutableStore
 } from '../helpers/action-utils.ts'
 import {
@@ -41,8 +40,7 @@ type IAuthLoginCtx = {
 
 /** Validates credentials and submits `auth.login` with single-flight submit protection. */
 export async function runAuthLogin(ctx: IAuthLoginCtx): Promise<void> {
-  const sessionStore = ctx.stores.session
-  const s = sessionStore.get()
+  const s = ctx.stores.session.get()
   const locale = String(s.locale ?? 'zh')
   if (!acquireAuthLock(s)) return
 
@@ -55,19 +53,19 @@ export async function runAuthLogin(ctx: IAuthLoginCtx): Promise<void> {
         ? ''
         : tConsole(locale, 'auth.errEmailInvalid')
   const passErr = loginPassword.length < 6 ? tConsole(locale, 'auth.errPasswordShort') : ''
-  writeField(sessionStore, 'loginEmailError', emailErr)
-  writeField(sessionStore, 'loginPasswordError', passErr)
+  ctx.stores.session.setField( 'loginEmailError', emailErr)
+  ctx.stores.session.setField( 'loginPasswordError', passErr)
   if (emailErr !== '' || passErr !== '') {
     releaseAuthLock()
-    writeField(sessionStore, 'statusMessage', '')
-    writeField(sessionStore, 'errorMessage', '')
+    ctx.stores.session.setField( 'statusMessage', '')
+    ctx.stores.session.setField( 'errorMessage', '')
     focusFieldById(emailErr !== '' ? 'login-email' : 'login-password')
     return
   }
 
-  writeField(sessionStore, 'authSubmitting', true)
-  writeField(sessionStore, 'errorMessage', '')
-  writeField(sessionStore, 'statusMessage', '')
+  ctx.stores.session.setField( 'authSubmitting', true)
+  ctx.stores.session.setField( 'errorMessage', '')
+  ctx.stores.session.setField( 'statusMessage', '')
   try {
     const loginRes = (await ctx.resources.catalog.mutate({
       path: '/api/cmd/auth.login',
@@ -75,19 +73,19 @@ export async function runAuthLogin(ctx: IAuthLoginCtx): Promise<void> {
     })) as ILoginResponse | undefined
     const err = localizeCatalogError(loginRes, locale)
     if (err !== undefined) {
-      failAction(sessionStore, err)
+      failAction(ctx.stores.session, err)
       return
     }
     const signedInId = loginRes?.output?.user?.id ?? ''
     if (signedInId === '') {
-      failAction(sessionStore, tConsole(locale, 'common.actionFailed'))
+      failAction(ctx.stores.session, tConsole(locale, 'common.actionFailed'))
       return
     }
-    writeField(sessionStore, 'userId', signedInId)
-    writeField(sessionStore, 'email', loginEmail)
-    writeField(sessionStore, 'displayName', loginRes?.output?.user?.displayName ?? '')
-    hydrateUserPreferences(sessionStore, signedInId)
-    writeField(sessionStore, 'statusMessage', '')
+    ctx.stores.session.setField( 'userId', signedInId)
+    ctx.stores.session.setField( 'email', loginEmail)
+    ctx.stores.session.setField( 'displayName', loginRes?.output?.user?.displayName ?? '')
+    hydrateUserPreferences(ctx.stores.session, signedInId)
+    ctx.stores.session.setField( 'statusMessage', '')
     const meRes = (await ctx.resources.catalog.me({})) as
       | { readonly output?: { readonly tenants?: readonly { readonly id?: string }[] } }
       | undefined
@@ -98,13 +96,13 @@ export async function runAuthLogin(ctx: IAuthLoginCtx): Promise<void> {
       navigateTo('/select-tenant')
     } else {
       const onlyTenant = tenants[0]?.id ?? signedInId
-      writeField(sessionStore, 'activeTenant', onlyTenant)
+      ctx.stores.session.setField( 'activeTenant', onlyTenant)
       saveLastTenant(onlyTenant)
       navigateTo(`/t/${encodeURIComponent(onlyTenant)}`)
     }
   } finally {
     releaseAuthLock()
-    writeField(sessionStore, 'authSubmitting', false)
+    ctx.stores.session.setField( 'authSubmitting', false)
   }
 }
 

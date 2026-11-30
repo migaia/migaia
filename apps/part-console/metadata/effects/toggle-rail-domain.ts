@@ -1,6 +1,6 @@
 /** Expands or collapses one governance domain in the left rail. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -20,8 +20,7 @@ type ICtx = {
 export async function runToggleRailDomain(ctx: ICtx): Promise<void> {
   const v = ctx.detail?.value
   if (!v) return
-  writeField(
-    ctx.stores.ui,
+  ctx.stores.ui.setField(
     'expandedRailDomain',
     String(ctx.stores.ui.get().expandedRailDomain ?? '') === v ? '' : v
   )

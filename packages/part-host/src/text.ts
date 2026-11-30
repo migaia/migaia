@@ -289,8 +289,15 @@ export const hostErrorText = {
   uiJargon(where: string, detail: string): string {
     return `${where} contains UI jargon (${detail}); rewrite in plain user language`
   },
-  /** Reported when a project theme rule uses a descendant selector or `!important`. */
+  /**
+   * Reported when a project theme rule uses a descendant selector, `!important`, or an ad-hoc
+   * page-layout class rule outside registered part variants.
+   */
   themeRawCss(themeId: string, detail: string): string {
     return `theme "${themeId}" contains raw CSS escape hatch (${detail}); compose layout via parts and props`
+  },
+  /** Reported when `<appRoot>/src/` contains a hand-written client app logic `.ts` module. */
+  appSrcHandwrittenLogic(filePath: string): string {
+    return `${filePath}: hand-written client app logic under src/ is forbidden; move runtime behavior into metadata effects, hooks, and stores`
   }
 } as const

@@ -1,6 +1,6 @@
 /** Opens the Governance asset preview drawer showing source code and structured metadata. */
 import { buildDefineTemplate, defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type IGovItem = {
   readonly id: string
@@ -32,15 +32,13 @@ export async function runGovOpenPreview(ctx: ICtx): Promise<void> {
     null,
     2
   )
-  writeField(ctx.stores.ui, 'govActiveAssetKey', key)
-  writeField(ctx.stores.ui, 'govActiveAssetName', ctx.detail?.name ?? rawId ?? key)
-  writeField(
-    ctx.stores.ui,
+  ctx.stores.ui.setField( 'govActiveAssetKey', key)
+  ctx.stores.ui.setField( 'govActiveAssetName', ctx.detail?.name ?? rawId ?? key)
+  ctx.stores.ui.setField(
     'govActiveAssetMeta',
     `${rawKind} · ${ctx.stores.ui.get().assetScope ?? 'org'} · ${ctx.detail?.role ?? '1.0.0'}`
   )
-  writeField(
-    ctx.stores.ui,
+  ctx.stores.ui.setField(
     'govActiveAssetSpec',
     `// Source (${rawKind ?? 'unit'})
 ${sourceCode.trim()}
@@ -48,7 +46,7 @@ ${sourceCode.trim()}
 // Auto-extracted Metadata
 ${metaJson}`
   )
-  writeField(ctx.stores.ui, 'govPreviewOpen', true)
+  ctx.stores.ui.setField( 'govPreviewOpen', true)
 }
 
 export default defineEffect({ run: 'runGovOpenPreview', reads: ['ui', 'catalog'], writes: ['ui'] })

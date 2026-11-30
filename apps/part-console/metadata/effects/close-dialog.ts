@@ -1,6 +1,6 @@
 /** Closes a named modal dialog and clears validation errors. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -20,9 +20,9 @@ type ICtx = {
 export async function runCloseDialog(ctx: ICtx): Promise<void> {
   const d = ctx.detail?.dialog
   if (!d) return
-  writeField(ctx.stores.ui, 'dialogNameError', '')
-  writeField(ctx.stores.ui, 'dialogSlugError', '')
-  writeField(ctx.stores.ui, d, false)
+  ctx.stores.ui.setField( 'dialogNameError', '')
+  ctx.stores.ui.setField( 'dialogSlugError', '')
+  ctx.stores.ui.setField( d, false)
 }
 
 export default defineEffect({ run: 'runCloseDialog', writes: ['ui'] })

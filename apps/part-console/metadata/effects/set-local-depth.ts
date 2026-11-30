@@ -1,6 +1,6 @@
 /** Sets the local neighborhood depth on the 3D metadata graph. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -18,7 +18,7 @@ type ICtx = {
 
 /** Sets the local neighborhood depth on the 3D metadata graph. */
 export async function runSetLocalDepth(ctx: ICtx): Promise<void> {
-  writeField(ctx.stores.ui, 'localGraphDepth', Number(ctx.detail?.depth ?? 0))
+  ctx.stores.ui.setField( 'localGraphDepth', Number(ctx.detail?.depth ?? 0))
 }
 
 export default defineEffect({ run: 'runSetLocalDepth', writes: ['ui'] })

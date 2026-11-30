@@ -1,6 +1,6 @@
 /** Records a version restore confirmation toast in session state. */
 import { defineEffect } from '@migaia/part-host'
-import { succeedAction, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -14,7 +14,7 @@ type ICtx = {
 /** Surfaces localized version-restored feedback. */
 export async function runRestoreVersion(ctx: ICtx): Promise<void> {
   const locale = String(ctx.stores.session.get().locale ?? 'zh')
-  succeedAction(ctx.stores.session, tConsole(locale, 'history.restored'))
+  ctx.stores.session.setField('statusMessage', tConsole(locale, 'history.restored'))
 }
 
 export default defineEffect({

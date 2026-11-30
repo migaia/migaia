@@ -392,9 +392,18 @@ export default defineMessages({ catalogs: 'catalogs', defaultLocale: 'zh' })
     expect(msgs.some((m) => m.includes('cliHelpCommand'))).toBe(false)
   })
 
-  it('flags THEME_RAW_CSS on descendant selectors and !important while passing clean theme classes', async () => {
+  it('flags THEME_RAW_CSS on descendant selectors, !important, and ad-hoc layout classes while allowing part variants', async () => {
     const root = createTempProject()
+    mkdirSync(join(root, 'parts', 'surface-card'), { recursive: true })
     mkdirSync(join(root, 'themes'), { recursive: true })
+    writeFileSync(
+      join(root, 'parts', 'surface-card', 'index.tsx'),
+      `import { definePart, type IRootProps } from '@migaia/part-host'
+export function SurfaceCard(props: IRootProps) { return <div {...(props.attrs as object)} /> }
+export default definePart({ component: 'SurfaceCard', props: {}, events: [] })
+`,
+      'utf8'
+    )
     writeFileSync(
       join(root, 'themes', 'bad-theme.ts'),
       `import { defineTheme } from '@migaia/part-host'
@@ -406,8 +415,13 @@ export default defineTheme({
   },
   classes: {
     'clean-card': { padding: '12px' },
+    'surface-card--compact': { display: 'flex', padding: '8px' },
     'map-grid canvas': { width: '100%' },
-    'forced-grid': { display: 'grid !important' }
+    'forced-grid': { display: 'grid !important' },
+    'console-rail': { width: '256px' },
+    'auth-stage': { 'grid-template-columns': '1fr 480px', display: 'grid' },
+    'sticky-bar': { position: 'fixed', top: '0' },
+    'row-box': { display: 'flex', 'grid-template-rows': 'auto 1fr' }
   }
 })
 `,
@@ -420,6 +434,76 @@ export default defineTheme({
     const msgs = rawCss.map((f) => f.message)
     expect(msgs.some((m) => m.includes('descendant selector "map-grid canvas"'))).toBe(true)
     expect(msgs.some((m) => m.includes('uses !important'))).toBe(true)
+    expect(msgs.some((m) => m.includes('ad-hoc page-layout class "console-rail"'))).toBe(true)
+    expect(msgs.some((m) => m.includes('ad-hoc page-layout class "auth-stage"'))).toBe(true)
+    expect(
+      msgs.some(
+        (m) => m.includes('ad-hoc layout rule "auth-stage"') && m.includes('grid-template-columns')
+      )
+    ).toBe(true)
+    expect(
+      msgs.some(
+        (m) => m.includes('ad-hoc layout rule "sticky-bar"') && m.includes('position: fixed')
+      )
+    ).toBe(true)
+    expect(
+      msgs.some((m) => m.includes('ad-hoc layout rule "row-box"') && m.includes('display: flex'))
+    ).toBe(true)
+    expect(
+      msgs.some(
+        (m) => m.includes('ad-hoc layout rule "row-box"') && m.includes('grid-template-rows')
+      )
+    ).toBe(true)
     expect(msgs.some((m) => m.includes('clean-card'))).toBe(false)
+    expect(msgs.some((m) => m.includes('surface-card--compact'))).toBe(false)
+  })
+
+  it('flags APP_SRC_HANDWRITTEN_LOGIC on hand-written client .ts modules under <appRoot>/src while allowing server/bootstrap files', async () => {
+    const appRoot = mkdtempSync(join(tmpdir(), 'part-host-app-src-'))
+    temps.push(appRoot)
+    const metaRoot = join(appRoot, 'metadata')
+    mkdirSync(metaRoot, { recursive: true })
+    writeFileSync(
+      join(metaRoot, 'part.project.json'),
+      JSON.stringify({ org: 'acme', workspace: 'demo', project: 'app-src-check' }),
+      'utf8'
+    )
+    mkdirSync(join(appRoot, 'src', 'client'), { recursive: true })
+    mkdirSync(join(appRoot, 'src', 'generated'), { recursive: true })
+
+    // Allowed server/bootstrap files -> MUST pass.
+    writeFileSync(join(appRoot, 'src', 'main.ts'), 'export const ok = true\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'server.ts'), 'export const srv = true\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'relay.ts'), 'export const rel = true\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'text.ts'), 'export const txt = true\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'codegen-console.ts'), 'export const cg = true\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'catalog-workspace.ts'), 'export const cw = true\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'compile-css.ts'), 'export const cc = true\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'app-client.ts'), 'export const ac = true\n', 'utf8')
+    writeFileSync(
+      join(appRoot, 'src', 'client', 'main.tsx'),
+      'export const App = () => null\n',
+      'utf8'
+    )
+    writeFileSync(
+      join(appRoot, 'src', 'client', 'router-init.ts'),
+      'export const r = true\n',
+      'utf8'
+    )
+    writeFileSync(join(appRoot, 'src', 'generated', 'wiring.ts'), 'export const g = true\n', 'utf8')
+
+    // Disallowed hand-written client runtime modules -> MUST fail APP_SRC_HANDWRITTEN_LOGIC.
+    writeFileSync(join(appRoot, 'src', 'client-sync.ts'), 'export function sync() {}\n', 'utf8')
+    writeFileSync(
+      join(appRoot, 'src', 'client', 'shortcuts.ts'),
+      'export function keys() {}\n',
+      'utf8'
+    )
+
+    const project = await scanProject(metaRoot)
+    const findings = checkProject(project, { strict: true, appRoot })
+    const logic = findings.filter((f) => f.code === HostErrorCode.APP_SRC_HANDWRITTEN_LOGIC)
+    const paths = logic.map((f) => f.path).sort()
+    expect(paths).toEqual(['src/client-sync.ts', 'src/client/shortcuts.ts'])
   })
 })

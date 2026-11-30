@@ -1,13 +1,10 @@
-/**
- * Dev-mode live-reload watcher for `apps/part-console`: polls `/__dev/version` when the console
- * HTML bootstrap carries `dev: true` and reloads the page on metadata/client rebuilds.
- */
-import { CONSOLE_CONFIG_ID, DEV_VERSION_PATH } from './text.ts'
+/** Dev-mode live-reload watcher polling `/__dev/version` when `dev: true`. */
+import { defineHelper } from '@migaia/part-host'
 
-/** Polls `/__dev/version` in `--dev` mode and reloads the page when the dev server rebuilds. */
-export function startDevAutoReload(): void {
+/** Polls `devVersionPath` in `--dev` mode and reloads the page when the dev server rebuilds. */
+export function startDevAutoReload(configId: string, devVersionPath: string): void {
   if (typeof globalThis.document !== 'object') return
-  const cfgEl = globalThis.document.getElementById(CONSOLE_CONFIG_ID)
+  const cfgEl = globalThis.document.getElementById(configId)
   if (cfgEl === null) return
   let isDev = false
   try {
@@ -19,7 +16,7 @@ export function startDevAutoReload(): void {
   let knownVersion: number | undefined
   globalThis.window?.setInterval(async () => {
     try {
-      const res = await globalThis.fetch(DEV_VERSION_PATH, { cache: 'no-store' })
+      const res = await globalThis.fetch(devVersionPath, { cache: 'no-store' })
       if (!res.ok) return
       const body = (await res.json()) as { readonly version?: number }
       if (typeof body.version !== 'number') return
@@ -30,3 +27,5 @@ export function startDevAutoReload(): void {
     }
   }, 2000)
 }
+
+export default defineHelper({})

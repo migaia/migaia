@@ -1,7 +1,6 @@
 /** Enqueues an isolated project build and publishes its artifact to `dev`. */
 import { defineEffect } from '@migaia/part-host'
 import {
-  failAction,
   routeCoordsFromLocation,
   succeedAction,
   type IMutableStore
@@ -39,7 +38,7 @@ export async function runEnqueueBuild(ctx: ICtx): Promise<void> {
   })) as (ICatalogErrorEnvelope & { readonly build?: { readonly id?: string } }) | undefined
   const err = localizeCatalogError(buildRes, locale)
   if (err !== undefined) {
-    failAction(ctx.stores.session, err)
+    ctx.stores.session.setField('errorMessage', err)
     return
   }
   if (buildRes?.build?.id) {
@@ -49,7 +48,7 @@ export async function runEnqueueBuild(ctx: ICtx): Promise<void> {
     })) as ICatalogErrorEnvelope | undefined
     const pubErr = localizeCatalogError(pubRes, locale)
     if (pubErr !== undefined) {
-      failAction(ctx.stores.session, pubErr)
+      ctx.stores.session.setField('errorMessage', pubErr)
       return
     }
   }

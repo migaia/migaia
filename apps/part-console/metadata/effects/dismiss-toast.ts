@@ -1,6 +1,6 @@
 /** Dismisses the active status toast. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -18,8 +18,7 @@ type ICtx = {
 
 /** Dismisses the active status toast. */
 export async function runDismissToast(ctx: ICtx): Promise<void> {
-  writeField(
-    ctx.stores.ui,
+  ctx.stores.ui.setField(
     'dismissedToast',
     ctx.detail?.value ?? String(ctx.stores.session.get().statusMessage ?? '')
   )

@@ -15,7 +15,8 @@ export default definePart({
   container: true,
   props: {
     side: { type: 'string', options: ['left', 'right'] },
-    split: 'boolean'
+    split: 'boolean',
+    locale: 'string'
   },
   events: []
 })
@@ -25,6 +26,7 @@ export function StudioSidebar(
   props: {
     readonly side?: 'left' | 'right'
     readonly split?: boolean
+    readonly locale?: 'en' | 'zh'
     readonly children?: ReactNode
   } & IRootProps
 ) {
@@ -54,7 +56,9 @@ export function StudioSidebar(
         <div
           role="separator"
           aria-orientation="horizontal"
-          aria-label="Resize outline and palette panes"
+          aria-label={
+            props.locale === 'zh' ? '调整大纲与组件面板高度' : 'Resize outline and palette panes'
+          }
           data-testid="left-pane-resizer"
           tabIndex={0}
           onMouseDown={(e) => {

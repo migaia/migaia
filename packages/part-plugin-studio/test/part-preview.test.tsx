@@ -26,6 +26,25 @@ describe('StudioPartPreview and human Inspector labels', () => {
     expect(btnHtml).toContain('Save Order')
     expect(btnHtml).not.toContain('slot: children')
 
+    const drawerHtml = renderToStaticMarkup(
+      createElement(StudioPartPreview, {
+        partId: 'shadcn:drawer',
+        example: { title: 'Order Filters', description: 'Filter by status' },
+        locale: 'zh'
+      })
+    )
+    expect(drawerHtml).toContain('data-testid="part-preview-frame"')
+    expect(drawerHtml).toContain('Order Filters')
+    expect(drawerHtml).not.toContain('暂无预览')
+
+    const splitHtml = renderToStaticMarkup(
+      createElement(StudioPartPreview, {
+        partId: 'layout:splitter',
+        locale: 'zh'
+      })
+    )
+    expect(splitHtml).toContain('data-testid="part-preview-frame"')
+
     const emptyHtml = renderToStaticMarkup(
       createElement(StudioPartPreview, {
         partId: 'custom:unknown-widget',
@@ -36,14 +55,24 @@ describe('StudioPartPreview and human Inspector labels', () => {
     expect(emptyHtml).toContain('暂无预览')
   })
 
-  it('hides testId from Inspector prop rows and humanizes part and prop labels in zh', () => {
+  it('hides testId and contentClassName from Inspector prop rows and humanizes part and prop labels in zh', () => {
     const rows = buildPropRows(
       { id: 'n1', part: 'shadcn:button', props: { label: 'OK', testId: 'btn-ok' } },
-      { props: { label: 'string', testId: 'string', size: 'string', columns: 'array' } },
+      {
+        props: {
+          label: 'string',
+          testId: 'string',
+          contentClassName: 'string',
+          size: 'string',
+          columns: 'array'
+        }
+      },
       []
     )
     expect(rows.map((r) => r.name)).toEqual(['label', 'size'])
     expect(humanPartName('shadcn:tabs', 'Tabs', 'zh')).toBe('标签页')
+    expect(humanPartName('dom-button', undefined, 'zh')).toBe('交互按钮')
+    expect(humanPartName('stats-card', undefined, 'zh')).toBe('统计卡片')
     expect(humanPartName('layout:splitter', undefined, 'zh')).toBe('分栏容器')
     expect(humanPartName('graphics:dot-grid', undefined, 'zh')).toBe('点阵网格')
     expect(humanPropLabel('title', 'zh')).toBe('标题')

@@ -1,7 +1,6 @@
 /** Promotes a build between delivery environments via `POST .../env/:env/promote`. */
 import { defineEffect } from '@migaia/part-host'
 import {
-  failAction,
   routeCoordsFromLocation,
   succeedAction,
   type IMutableStore
@@ -40,7 +39,7 @@ export async function runPromoteEnv(ctx: ICtx): Promise<void> {
   })) as ICatalogErrorEnvelope | undefined
   const err = localizeCatalogError(res, locale)
   if (err !== undefined) {
-    failAction(ctx.stores.session, err)
+    ctx.stores.session.setField('errorMessage', err)
     return
   }
   succeedAction(ctx.stores.session, tConsole(locale, 'delivery.promoted'))

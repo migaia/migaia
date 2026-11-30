@@ -4,7 +4,6 @@ import {
   failAction,
   focusFieldById,
   succeedAction,
-  writeField,
   type IMutableStore
 } from '../helpers/action-utils.ts'
 import { EMAIL_PATTERN } from '../helpers/auth-utils.ts'
@@ -28,8 +27,7 @@ type IAuthForgotCtx = {
 
 /** Validates email and dispatches `auth.requestPasswordReset`. */
 export async function runAuthForgot(ctx: IAuthForgotCtx): Promise<void> {
-  const sessionStore = ctx.stores.session
-  const s = sessionStore.get()
+  const s = ctx.stores.session.get()
   const locale = String(s.locale ?? 'zh')
   const email = String(s.loginEmail ?? '').trim()
   const emailErr =
@@ -38,9 +36,9 @@ export async function runAuthForgot(ctx: IAuthForgotCtx): Promise<void> {
       : EMAIL_PATTERN.test(email)
         ? ''
         : tConsole(locale, 'auth.errEmailInvalid')
-  writeField(sessionStore, 'loginEmailError', emailErr)
+  ctx.stores.session.setField( 'loginEmailError', emailErr)
   if (emailErr !== '') {
-    writeField(sessionStore, 'errorMessage', '')
+    ctx.stores.session.setField( 'errorMessage', '')
     focusFieldById('forgot-email')
     return
   }
@@ -50,10 +48,10 @@ export async function runAuthForgot(ctx: IAuthForgotCtx): Promise<void> {
   })) as ICatalogErrorEnvelope | undefined
   const err = localizeCatalogError(res, locale)
   if (err !== undefined) {
-    failAction(sessionStore, err)
+    failAction(ctx.stores.session, err)
     return
   }
-  succeedAction(sessionStore, tConsole(locale, 'auth.forgotTitle'))
+  succeedAction(ctx.stores.session, tConsole(locale, 'auth.forgotTitle'))
 }
 
 export default defineEffect({

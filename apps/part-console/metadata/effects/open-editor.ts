@@ -3,7 +3,7 @@
  * Local).
  */
 import { defineEffect } from '@migaia/part-host'
-import { failAction, routeCoordsFromLocation, type IMutableStore } from '../helpers/action-utils.ts'
+import { routeCoordsFromLocation, type IMutableStore } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -42,9 +42,7 @@ export async function runOpenEditor(ctx: ICtx): Promise<void> {
   })) as (ICatalogErrorEnvelope & { readonly output?: { readonly url?: string } }) | undefined
   let url = res?.output?.url
   if (res?.ok !== true || typeof url !== 'string' || url === '') {
-    failAction(
-      ctx.stores.session,
-      localizeCatalogError(res, locale) ?? tConsole(locale, 'project.openEditorError')
+    ctx.stores.session.setField('errorMessage', localizeCatalogError(res, locale) ?? tConsole(locale, 'project.openEditorError')
     )
     return
   }

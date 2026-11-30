@@ -1,6 +1,6 @@
 /** Ships/releases a governance asset version via `governance.ship`. */
 import { defineEffect } from '@migaia/part-host'
-import { bumpSemver, writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { bumpSemver, type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -57,21 +57,19 @@ export async function runGovConfirmShip(ctx: ICtx): Promise<void> {
     | undefined
   if (res?.ok === false) {
     const msg = res.error?.message ?? 'Failed to ship governance asset'
-    writeField(ctx.stores.ui, 'dialogSlugError', msg)
-    writeField(ctx.stores.session, 'errorMessage', msg)
+    ctx.stores.ui.setField( 'dialogSlugError', msg)
+    ctx.stores.session.setField( 'errorMessage', msg)
     return
   }
-  writeField(
-    ctx.stores.catalog,
+  ctx.stores.catalog.setField(
     'governance',
     await ctx.resources.catalog.governance({ tenant: activeTenant })
   )
-  writeField(ctx.stores.ui, 'dialogSlugError', '')
-  writeField(ctx.stores.ui, 'govShipChangelog', '')
-  writeField(ctx.stores.ui, 'govShipOpen', false)
+  ctx.stores.ui.setField( 'dialogSlugError', '')
+  ctx.stores.ui.setField( 'govShipChangelog', '')
+  ctx.stores.ui.setField( 'govShipOpen', false)
   const nextVer = res?.asset?.version ?? bumpSemver(String(u.govActiveAssetMeta ?? '1.0.0'), bump)
-  writeField(
-    ctx.stores.session,
+  ctx.stores.session.setField(
     'statusMessage',
     `${tConsole(locale, 'gov.shippedToast')}: ${nextVer} (${channel})`
   )

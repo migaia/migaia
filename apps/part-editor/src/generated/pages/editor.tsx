@@ -586,8 +586,9 @@ const Node_left_palette_pane = memo(function Node_left_palette_pane() {
 
 /** Node "left-rail" · part studio:sidebar · pages/editor.json */
 const Node_left_rail = memo(function Node_left_rail() {
+  const locale = useSelect(store_ui, sel_ui_locale)
   return (
-    <Part_studio_sidebar side={'left'} split={true}>
+    <Part_studio_sidebar side={'left'} split={true} locale={locale}>
       <Node_outline_section />
       <Node_left_palette_pane />
     </Part_studio_sidebar>
@@ -752,24 +753,6 @@ const Node_panel_transition_fx = memo(function Node_panel_transition_fx() {
       testId={'editor-panel-transition'}
       trigger={trigger}
       className={'pointer-events-none h-1 w-full shrink-0'}
-    />
-  )
-})
-
-const ATTRS_readonly_notice = { 'data-testid': 'editor-readonly-hint' } as const
-/** Node "readonly-notice" · part shadcn:text · pages/editor.json */
-const Node_readonly_notice = memo(function Node_readonly_notice() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_toolbar_view() as any)?.['readOnly']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_text
-      text={t('studio:readOnlyHint')}
-      variant={'muted'}
-      attrs={ATTRS_readonly_notice}
-      className={
-        'rounded-[6px] border border-border bg-muted/40 p-2.5 text-xs text-muted-foreground'
-      }
     />
   )
 })
@@ -1578,7 +1561,6 @@ const Node_inspect_panel = memo(function Node_inspect_panel() {
   if (!(cond_0 === 'inspect')) return null
   return (
     <Part_shadcn_stack gap={'3'} style={STYLE_inspect_panel}>
-      <Node_readonly_notice />
       <Node_empty_selection_hint />
       <Node_inspect_header />
       <Node_structure_section />

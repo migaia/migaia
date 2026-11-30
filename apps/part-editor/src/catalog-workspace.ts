@@ -90,6 +90,7 @@ type IWorkspaceSlot = {
   lastError?: string
   previewJs?: Blob
   previewCss: string
+  partPreviewBundles?: Map<string, Blob>
 }
 
 /** Extracts unique relative sibling library project ids referenced from `part.config.ts`. */
@@ -158,6 +159,15 @@ function previewShellHtml(title: string, rev: number): string {
   const themeSync =
     '(function(){try{var p=window.parent&&window.parent.document&&window.parent.document.documentElement;var t=p&&p.dataset.theme;if(t){document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark")}}catch(e){}})()'
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css?rev=${rev}"><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}[data-testid="partom-devtools-toggle"],[data-testid="partom-devtools-panel"]{display:none!important}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/app.js?rev=${rev}"></script></body></html>`
+}
+
+/** Renders the isolated single-part preview HTML shell for `/__preview/part-preview?part=<id>`. */
+function partPreviewShellHtml(partId: string, rev: number): string {
+  /** Theme sync script mirroring parent editor `data-theme` into the preview iframe. */
+  const themeSync =
+    '(function(){try{var p=window.parent&&window.parent.document&&window.parent.document.documentElement;var t=p&&p.dataset.theme;if(t){document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark")}}catch(e){}})()'
+  const encoded = encodeURIComponent(partId)
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${partId}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css?rev=${rev}"><style>html,body{margin:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif;padding:8px;box-sizing:border-box}#app{display:flex;align-items:center;justify-content:center;width:100%;max-height:100%}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/part-preview.js?part=${encoded}&rev=${rev}"></script></body></html>`
 }
 
 /**
@@ -640,6 +650,7 @@ export class CatalogWorkspaceManager {
   /** Runs `scanProject` -> `buildGraph` -> `generate` -> live preview bundle for `slot`. */
   async #rebuildSlot(slot: IWorkspaceSlot): Promise<void> {
     slot.version += 1
+    slot.partPreviewBundles?.clear()
     try {
       /** Scanned project model. */
       const project = await scanProject(slot.projectDir, String(slot.version))
@@ -770,9 +781,82 @@ export class CatalogWorkspaceManager {
         headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' }
       })
     }
+    if (url.pathname === `${PREVIEW_PREFIX}/part-preview`) {
+      const partId = url.searchParams.get('part') ?? ''
+      return new Response(partPreviewShellHtml(partId, slot.rev), {
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }
+      })
+    }
+    if (url.pathname === `${PREVIEW_PREFIX}/part-preview.js`) {
+      const partId = url.searchParams.get('part') ?? ''
+      const blob = await this.#buildPartPreviewBundle(slot, partId)
+      if (blob === null) {
+        return new Response(`document.getElementById('app').textContent = 'No preview';`, {
+          headers: {
+            'content-type': 'text/javascript; charset=utf-8',
+            'cache-control': 'no-store'
+          }
+        })
+      }
+      return new Response(blob, {
+        headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' }
+      })
+    }
     return new Response(previewShellHtml(slot.title, slot.rev), {
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }
     })
+  }
+
+  /** Bundles one project/library part with its `editor.examples[0]` inside a React ErrorBoundary. */
+  async #buildPartPreviewBundle(slot: IWorkspaceSlot, partId: string): Promise<Blob | null> {
+    if (!partId || slot.project === undefined) return null
+    const cached = slot.partPreviewBundles?.get(partId)
+    if (cached !== undefined) return cached
+    const unit = slot.project.units.get(`part:${partId}`)
+    if (unit === undefined) return null
+    const cfg = unit.config as {
+      readonly component?: string
+      readonly editor?: { readonly examples?: readonly Record<string, unknown>[] }
+      readonly examples?: readonly Record<string, unknown>[]
+    }
+    const compName =
+      typeof cfg.component === 'string' && cfg.component.length > 0 ? cfg.component : ''
+    if (!compName) return null
+    const exampleProps = cfg.editor?.examples?.[0] ?? cfg.examples?.[0] ?? {}
+    const partAbsPath = join(slot.projectDir, unit.path)
+    if (!existsSync(partAbsPath)) return null
+    const safeName = partId.replace(/[^a-zA-Z0-9_-]/g, '_')
+    const entryFile = join(slot.outDir, `_part_preview_${safeName}.tsx`)
+    const source = [
+      `import { Component, type ReactNode } from 'react'`,
+      `import { createRoot } from 'react-dom/client'`,
+      `import * as Mod from ${JSON.stringify(partAbsPath)}`,
+      `class PreviewBoundary extends Component<{ children: ReactNode }, { err: string | null }> {`,
+      `  override state = { err: null as string | null }`,
+      `  static getDerivedStateFromError(e: unknown) { return { err: e instanceof Error ? e.message : String(e) } }`,
+      `  override render() {`,
+      `    if (this.state.err) return <div data-testid="part-preview-error" style={{ fontSize: 12, color: '#ef4444', textAlign: 'center', padding: 8 }}>Error: {this.state.err}</div>`,
+      `    return this.props.children`,
+      `  }`,
+      `}`,
+      `const Comp = (Mod as Record<string, unknown>)[${JSON.stringify(compName)}] as ((p: Record<string, unknown>) => ReactNode) | undefined`,
+      `const el = document.getElementById('app')`,
+      `if (el && typeof Comp === 'function') {`,
+      `  createRoot(el).render(<PreviewBoundary><Comp {...${JSON.stringify(exampleProps)}} /></PreviewBoundary>)`,
+      `}`
+    ].join('\n')
+    writeFileSync(entryFile, source)
+    const built = await Bun.build({
+      entrypoints: [entryFile],
+      target: 'browser',
+      format: 'esm',
+      define: { 'process.env.NODE_ENV': '"development"' },
+      plugins: [createPreviewResolverPlugin(this.#editorDir)]
+    })
+    if (!built.success || built.outputs[0] === undefined) return null
+    if (slot.partPreviewBundles === undefined) slot.partPreviewBundles = new Map()
+    slot.partPreviewBundles.set(partId, built.outputs[0])
+    return built.outputs[0]
   }
 
   /** Serves `/__part/*` studio API endpoints backed by the materialized catalog project tree. */

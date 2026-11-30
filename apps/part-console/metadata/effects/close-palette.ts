@@ -1,6 +1,6 @@
 /** Closes the global command palette. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -18,7 +18,7 @@ type ICtx = {
 
 /** Closes the global command palette. */
 export async function runClosePalette(ctx: ICtx): Promise<void> {
-  writeField(ctx.stores.ui, 'paletteOpen', false)
+  ctx.stores.ui.setField( 'paletteOpen', false)
 }
 
 export default defineEffect({ run: 'runClosePalette', writes: ['ui'] })

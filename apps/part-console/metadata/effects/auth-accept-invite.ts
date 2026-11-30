@@ -4,7 +4,6 @@ import {
   failAction,
   focusFieldById,
   succeedAction,
-  writeField,
   type IMutableStore
 } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
@@ -27,14 +26,13 @@ type IAuthAcceptInviteCtx = {
 
 /** Validates invitation token and submits `org.acceptInvite`. */
 export async function runAuthAcceptInvite(ctx: IAuthAcceptInviteCtx): Promise<void> {
-  const sessionStore = ctx.stores.session
-  const s = sessionStore.get()
+  const s = ctx.stores.session.get()
   const locale = String(s.locale ?? 'zh')
   const token = String(s.inviteToken ?? '').trim()
   const tokenErr = token === '' ? tConsole(locale, 'auth.errTokenRequired') : ''
-  writeField(sessionStore, 'inviteTokenError', tokenErr)
+  ctx.stores.session.setField( 'inviteTokenError', tokenErr)
   if (tokenErr !== '') {
-    writeField(sessionStore, 'errorMessage', '')
+    ctx.stores.session.setField( 'errorMessage', '')
     focusFieldById('invite-token')
     return
   }
@@ -44,10 +42,10 @@ export async function runAuthAcceptInvite(ctx: IAuthAcceptInviteCtx): Promise<vo
   })) as ICatalogErrorEnvelope | undefined
   const err = localizeCatalogError(res, locale)
   if (err !== undefined) {
-    failAction(sessionStore, err)
+    failAction(ctx.stores.session, err)
     return
   }
-  succeedAction(sessionStore, tConsole(locale, 'auth.inviteTitle'))
+  succeedAction(ctx.stores.session, tConsole(locale, 'auth.inviteTitle'))
 }
 
 export default defineEffect({

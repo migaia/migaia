@@ -1,6 +1,6 @@
 /** Navigates to the Governance page filtered to a specific asset domain. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { navigateTo } from '../helpers/nav.ts'
 
 type ICtx = {
@@ -17,16 +17,15 @@ export async function runOpenGovernanceDomain(ctx: ICtx): Promise<void> {
   if (!domain) return
   const s = ctx.stores.session.get()
   const tenant = String(s.activeTenant ?? '')
-  writeField(
-    ctx.stores.ui,
+  ctx.stores.ui.setField(
     'assetScope',
     s.activeProject ? 'project' : s.activeWorkspace ? 'workspace' : 'org'
   )
-  writeField(ctx.stores.ui, 'assetDomain', domain)
-  writeField(ctx.stores.ui, 'assetKindFilter', 'all')
-  writeField(ctx.stores.ui, 'assetSearch', '')
-  writeField(ctx.stores.ui, 'menuOpen', false)
-  writeField(ctx.stores.ui, 'tenantMenuOpen', false)
+  ctx.stores.ui.setField( 'assetDomain', domain)
+  ctx.stores.ui.setField( 'assetKindFilter', 'all')
+  ctx.stores.ui.setField( 'assetSearch', '')
+  ctx.stores.ui.setField( 'menuOpen', false)
+  ctx.stores.ui.setField( 'tenantMenuOpen', false)
   if (tenant !== '') navigateTo(`/t/${encodeURIComponent(tenant)}/governance`)
 }
 

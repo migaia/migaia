@@ -1,6 +1,6 @@
 /** Opens the edit-member-role dialog pre-populated for a member. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -20,10 +20,10 @@ type ICtx = {
 export async function runOpenEditRole(ctx: ICtx): Promise<void> {
   const v = ctx.detail?.value
   if (!v) return
-  writeField(ctx.stores.ui, 'selectedMemberId', v)
-  writeField(ctx.stores.ui, 'selectedMemberName', ctx.detail?.name ?? v)
-  writeField(ctx.stores.ui, 'selectedMemberRole', ctx.detail?.role ?? 'member')
-  writeField(ctx.stores.ui, 'editRoleOpen', true)
+  ctx.stores.ui.setField( 'selectedMemberId', v)
+  ctx.stores.ui.setField( 'selectedMemberName', ctx.detail?.name ?? v)
+  ctx.stores.ui.setField( 'selectedMemberRole', ctx.detail?.role ?? 'member')
+  ctx.stores.ui.setField( 'editRoleOpen', true)
 }
 
 export default defineEffect({ run: 'runOpenEditRole', writes: ['ui'] })

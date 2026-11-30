@@ -1,7 +1,6 @@
 /** Invites a member by email into the active organization via `org.invite`. */
 import { defineEffect } from '@migaia/part-host'
 import {
-  failAction,
   routeCoordsFromLocation,
   succeedAction,
   type IMutableStore
@@ -36,7 +35,7 @@ export async function runInviteMember(ctx: ICtx): Promise<void> {
   })) as ICatalogErrorEnvelope | undefined
   const err = localizeCatalogError(res, locale)
   if (err !== undefined) {
-    failAction(ctx.stores.session, err)
+    ctx.stores.session.setField('errorMessage', err)
     return
   }
   succeedAction(ctx.stores.session, tConsole(locale, 'member.invited'))

@@ -1,6 +1,6 @@
 /** Closes a dialog only when session and dialog error fields are empty. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -27,7 +27,7 @@ export async function runCloseDialogIfOk(ctx: ICtx): Promise<void> {
     String(u.dialogNameError ?? '').trim() === '' &&
     String(u.dialogSlugError ?? '').trim() === ''
   )
-    writeField(ctx.stores.ui, d, false)
+    ctx.stores.ui.setField( d, false)
 }
 
 export default defineEffect({ run: 'runCloseDialogIfOk', reads: ['session', 'ui'], writes: ['ui'] })

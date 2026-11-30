@@ -1,6 +1,6 @@
 /** Validates dialog title and slug before submitting creation/copy. */
 import { defineEffect } from '@migaia/part-host'
-import { focusFieldById, writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { focusFieldById, type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle, SLUG_PATTERN } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -24,17 +24,17 @@ export async function runValidateProj(ctx: ICtx): Promise<void> {
   const slug =
     String(f.newProjectId ?? '').trim() || (title !== '' ? deriveSlugFromTitle(title, 'proj') : '')
   if (title === '') {
-    writeField(ctx.stores.ui, 'dialogNameError', tConsole(locale, 'project.nameRequired'))
+    ctx.stores.ui.setField( 'dialogNameError', tConsole(locale, 'project.nameRequired'))
     focusFieldById('create-proj-name')
     return
   }
   if (!SLUG_PATTERN.test(slug)) {
-    writeField(ctx.stores.ui, 'dialogSlugError', tConsole(locale, 'project.errInvalidSlug'))
-    writeField(ctx.stores.ui, 'advancedSlugOpen', true)
+    ctx.stores.ui.setField( 'dialogSlugError', tConsole(locale, 'project.errInvalidSlug'))
+    ctx.stores.ui.setField( 'advancedSlugOpen', true)
     focusFieldById('create-proj-slug')
     return
   }
-  writeField(ctx.stores.forms, 'newProjectId', slug)
+  ctx.stores.forms.setField( 'newProjectId', slug)
 }
 
 export default defineEffect({

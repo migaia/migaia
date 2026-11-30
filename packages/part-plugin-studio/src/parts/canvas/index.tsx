@@ -184,11 +184,118 @@ export function StudioCanvas(props: IStudioCanvasProps) {
     : 'Read-only demo project — copy to your workspace to edit'
   const canMutateSelected = Boolean(!readOnly && selected && page?.root.id !== selected)
   const selectedBox = highlights.selected?.box
-  const toolbarTop = selectedBox
-    ? selectedBox.top >= 44
-      ? selectedBox.top - 36
-      : selectedBox.top + selectedBox.height + 8
-    : 8
+  const hasSelectedToolbar = Boolean(
+    highlights.selected && highlights.selected.id !== page?.root.id
+  )
+  const dockToolbarInHeader = Boolean(hasSelectedToolbar && selectedBox && selectedBox.top < 80)
+  const toolbarTop = selectedBox ? selectedBox.top - 36 : 8
+  const selectionToolbarButtons = (
+    <>
+      <StudioTip
+        name={isZh ? '上移节点' : 'Move Up'}
+        description={isZh ? '在同级中向前移动' : 'Move node earlier among siblings'}
+        shortcut="⌥↑"
+        disabledReason={readOnly ? readOnlyReason : undefined}
+      >
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={readOnly}
+          aria-label={isZh ? '上移节点' : 'Move Up'}
+          className="h-6 px-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={() => props.onStructureAction?.({ op: 'move', delta: -1 })}
+        >
+          ↑
+        </Button>
+      </StudioTip>
+      <StudioTip
+        name={isZh ? '下移节点' : 'Move Down'}
+        description={isZh ? '在同级中向后移动' : 'Move node later among siblings'}
+        shortcut="⌥↓"
+        disabledReason={readOnly ? readOnlyReason : undefined}
+      >
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={readOnly}
+          aria-label={isZh ? '下移节点' : 'Move Down'}
+          className="h-6 px-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={() => props.onStructureAction?.({ op: 'move', delta: 1 })}
+        >
+          ↓
+        </Button>
+      </StudioTip>
+      <StudioTip
+        name={isZh ? '复制节点' : 'Duplicate'}
+        description={isZh ? '克隆当前节点为相邻兄弟' : 'Duplicate selected node'}
+        shortcut="⌘D"
+        disabledReason={readOnly ? readOnlyReason : undefined}
+      >
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={readOnly}
+          aria-label={isZh ? '复制节点' : 'Duplicate'}
+          className="h-6 px-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={() => props.onStructureAction?.({ op: 'copy' })}
+        >
+          ⧉
+        </Button>
+      </StudioTip>
+      <StudioTip
+        name={isZh ? '包裹片段' : 'Wrap in Fragment'}
+        description={isZh ? '用容器片段包裹当前节点' : 'Wrap node in a reusable fragment'}
+        shortcut="⌘G"
+        disabledReason={readOnly ? readOnlyReason : undefined}
+      >
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={readOnly}
+          aria-label={isZh ? '包裹片段' : 'Wrap'}
+          className="h-6 px-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={() =>
+            props.onStructureAction?.({
+              op: 'wrap-fragment',
+              wrapperPart: 'shadcn:stack'
+            })
+          }
+        >
+          ▢
+        </Button>
+      </StudioTip>
+      <StudioTip
+        name={isZh ? '删除节点' : 'Delete'}
+        description={isZh ? '从当前页面移除该节点' : 'Remove selected node from page'}
+        shortcut="⌫"
+        disabledReason={
+          readOnly
+            ? readOnlyReason
+            : !canMutateSelected
+              ? isZh
+                ? '根节点不可删除'
+                : 'Root node cannot be deleted'
+              : undefined
+        }
+      >
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={!canMutateSelected}
+          aria-label={isZh ? '删除节点' : 'Delete'}
+          className="h-6 px-1.5 text-[11px] text-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={() => props.onRemoveNode?.()}
+        >
+          ×
+        </Button>
+      </StudioTip>
+    </>
+  )
 
   return (
     <main
@@ -236,6 +343,14 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                 (page?.id ? `/${page.id}` : '/')}{' '}
               · {framePx}px
             </span>
+            {dockToolbarInHeader ? (
+              <div
+                data-testid="canvas-selection-toolbar"
+                className="ml-auto flex items-center gap-0.5 rounded border border-border bg-popover px-0.5"
+              >
+                {selectionToolbarButtons}
+              </div>
+            ) : null}
           </div>
 
           <div className="relative flex min-h-0 flex-1 overflow-hidden">
@@ -296,120 +411,18 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                   frameClass="z-20 border-[1.5px] border-primary bg-primary/5"
                   tagClass="bg-primary text-primary-foreground"
                 />
-                <div
-                  data-testid="canvas-selection-toolbar"
-                  style={{
-                    left: Math.max(8, highlights.selected.box.left),
-                    top: toolbarTop
-                  }}
-                  className="absolute z-30 flex items-center gap-0.5 rounded-md border border-border bg-popover p-0.5 shadow-md"
-                >
-                  <StudioTip
-                    name={isZh ? '上移节点' : 'Move Up'}
-                    description={isZh ? '在同级中向前移动' : 'Move node earlier among siblings'}
-                    shortcut="⌥↑"
-                    disabledReason={readOnly ? readOnlyReason : undefined}
+                {!dockToolbarInHeader ? (
+                  <div
+                    data-testid="canvas-selection-toolbar"
+                    style={{
+                      left: Math.max(8, highlights.selected.box.left),
+                      top: toolbarTop
+                    }}
+                    className="absolute z-30 flex items-center gap-0.5 rounded-md border border-border bg-popover p-0.5 shadow-md"
                   >
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={readOnly}
-                      aria-label={isZh ? '上移节点' : 'Move Up'}
-                      className="h-6 px-1.5 text-[11px]"
-                      onClick={() => props.onStructureAction?.({ op: 'move', delta: -1 })}
-                    >
-                      ↑
-                    </Button>
-                  </StudioTip>
-                  <StudioTip
-                    name={isZh ? '下移节点' : 'Move Down'}
-                    description={isZh ? '在同级中向后移动' : 'Move node later among siblings'}
-                    shortcut="⌥↓"
-                    disabledReason={readOnly ? readOnlyReason : undefined}
-                  >
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={readOnly}
-                      aria-label={isZh ? '下移节点' : 'Move Down'}
-                      className="h-6 px-1.5 text-[11px]"
-                      onClick={() => props.onStructureAction?.({ op: 'move', delta: 1 })}
-                    >
-                      ↓
-                    </Button>
-                  </StudioTip>
-                  <StudioTip
-                    name={isZh ? '复制节点' : 'Duplicate'}
-                    description={isZh ? '克隆当前节点为相邻兄弟' : 'Duplicate selected node'}
-                    shortcut="⌘D"
-                    disabledReason={readOnly ? readOnlyReason : undefined}
-                  >
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={readOnly}
-                      aria-label={isZh ? '复制节点' : 'Duplicate'}
-                      className="h-6 px-1.5 text-[11px]"
-                      onClick={() => props.onStructureAction?.({ op: 'copy' })}
-                    >
-                      ⧉
-                    </Button>
-                  </StudioTip>
-                  <StudioTip
-                    name={isZh ? '包裹片段' : 'Wrap in Fragment'}
-                    description={
-                      isZh ? '用容器片段包裹当前节点' : 'Wrap node in a reusable fragment'
-                    }
-                    shortcut="⌘G"
-                    disabledReason={readOnly ? readOnlyReason : undefined}
-                  >
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={readOnly}
-                      aria-label={isZh ? '包裹片段' : 'Wrap'}
-                      className="h-6 px-1.5 text-[11px]"
-                      onClick={() =>
-                        props.onStructureAction?.({
-                          op: 'wrap-fragment',
-                          wrapperPart: 'shadcn:stack'
-                        })
-                      }
-                    >
-                      ▢
-                    </Button>
-                  </StudioTip>
-                  <StudioTip
-                    name={isZh ? '删除节点' : 'Delete'}
-                    description={isZh ? '从当前页面移除该节点' : 'Remove selected node from page'}
-                    shortcut="⌫"
-                    disabledReason={
-                      readOnly
-                        ? readOnlyReason
-                        : !canMutateSelected
-                          ? isZh
-                            ? '根节点不可删除'
-                            : 'Root node cannot be deleted'
-                          : undefined
-                    }
-                  >
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={!canMutateSelected}
-                      aria-label={isZh ? '删除节点' : 'Delete'}
-                      className="h-6 px-1.5 text-[11px] text-destructive hover:text-destructive"
-                      onClick={() => props.onRemoveNode?.()}
-                    >
-                      ×
-                    </Button>
-                  </StudioTip>
-                </div>
+                    {selectionToolbarButtons}
+                  </div>
+                ) : null}
                 <div
                   data-testid="canvas-insert-handle"
                   style={{

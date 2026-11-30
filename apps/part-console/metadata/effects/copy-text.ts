@@ -1,6 +1,6 @@
 /** Copies `detail.value` to the clipboard and shows the link-copied toast. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
@@ -21,7 +21,7 @@ export async function runCopyText(ctx: ICtx): Promise<void> {
     /* ignore headless clipboard error */
   }
   const locale = ctx.stores.session.get().locale === 'en' ? 'en' : 'zh'
-  writeField(ctx.stores.session, 'statusMessage', tConsole(locale, 'project.linkCopied'))
+  ctx.stores.session.setField( 'statusMessage', tConsole(locale, 'project.linkCopied'))
 }
 
 export default defineEffect({ run: 'runCopyText', reads: ['session'], writes: ['session'] })

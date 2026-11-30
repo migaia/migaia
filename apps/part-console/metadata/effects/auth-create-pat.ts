@@ -21,8 +21,7 @@ type IAuthCreatePatCtx = {
 
 /** Submits `auth.createPersonalToken` for the active tenant. */
 export async function runAuthCreatePat(ctx: IAuthCreatePatCtx): Promise<void> {
-  const sessionStore = ctx.stores.session
-  const s = sessionStore.get()
+  const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
   const locale = String(s.locale ?? 'zh')
   const res = (await ctx.resources.catalog.mutate({
@@ -31,10 +30,10 @@ export async function runAuthCreatePat(ctx: IAuthCreatePatCtx): Promise<void> {
   })) as ICatalogErrorEnvelope | undefined
   const err = localizeCatalogError(res, locale)
   if (err !== undefined) {
-    failAction(sessionStore, err)
+    ctx.stores.session.setField('errorMessage', err)
     return
   }
-  succeedAction(sessionStore, tConsole(locale, 'profile.tokenCreated'))
+  succeedAction(ctx.stores.session, tConsole(locale, 'profile.tokenCreated'))
 }
 
 export default defineEffect({

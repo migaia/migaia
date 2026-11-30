@@ -3,7 +3,7 @@
  * `/login`.
  */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { navigateTo, saveLastTenant } from '../helpers/preferences.ts'
 
 type IAuthLogoutCtx = {
@@ -18,20 +18,19 @@ type IAuthLogoutCtx = {
 
 /** Logs out of the catalog session and resets client session state. */
 export async function runAuthLogout(ctx: IAuthLogoutCtx): Promise<void> {
-  const sessionStore = ctx.stores.session
   try {
     await ctx.resources.catalog.logout({})
   } catch {
     /* always clear local session even if server session already expired */
   }
-  writeField(sessionStore, 'userId', '')
-  writeField(sessionStore, 'email', '')
-  writeField(sessionStore, 'displayName', '')
-  writeField(sessionStore, 'activeTenant', '')
-  writeField(sessionStore, 'activeWorkspace', '')
-  writeField(sessionStore, 'activeProject', '')
-  writeField(sessionStore, 'statusMessage', '')
-  writeField(sessionStore, 'errorMessage', '')
+  ctx.stores.session.setField( 'userId', '')
+  ctx.stores.session.setField( 'email', '')
+  ctx.stores.session.setField( 'displayName', '')
+  ctx.stores.session.setField( 'activeTenant', '')
+  ctx.stores.session.setField( 'activeWorkspace', '')
+  ctx.stores.session.setField( 'activeProject', '')
+  ctx.stores.session.setField( 'statusMessage', '')
+  ctx.stores.session.setField( 'errorMessage', '')
   saveLastTenant('')
   navigateTo('/login')
 }

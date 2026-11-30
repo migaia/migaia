@@ -1,6 +1,6 @@
 /** Closes open overlays and navigates via SPA router to `detail.path`. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { navigateTo } from '../helpers/nav.ts'
 
 type ICtx = {
@@ -15,9 +15,9 @@ type ICtx = {
 export async function runNavigate(ctx: ICtx): Promise<void> {
   const path = ctx.detail?.path
   if (!path) return
-  writeField(ctx.stores.ui, 'menuOpen', false)
-  writeField(ctx.stores.ui, 'tenantMenuOpen', false)
-  writeField(ctx.stores.ui, 'paletteOpen', false)
+  ctx.stores.ui.setField( 'menuOpen', false)
+  ctx.stores.ui.setField( 'tenantMenuOpen', false)
+  ctx.stores.ui.setField( 'paletteOpen', false)
   navigateTo(path)
 }
 

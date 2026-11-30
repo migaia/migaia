@@ -1,6 +1,6 @@
 /** Toggles the left navigation rail collapsed state. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -18,7 +18,7 @@ type ICtx = {
 
 /** Toggles the left navigation rail collapsed state. */
 export async function runToggleRail(ctx: ICtx): Promise<void> {
-  writeField(ctx.stores.ui, 'railCollapsed', !ctx.stores.ui.get().railCollapsed)
+  ctx.stores.ui.setField( 'railCollapsed', !ctx.stores.ui.get().railCollapsed)
 }
 
 export default defineEffect({ run: 'runToggleRail', reads: ['ui'], writes: ['ui'] })

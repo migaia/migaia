@@ -35,8 +35,7 @@ export function computeDataMaterialsView(stores: {
 
   const dataColumns: readonly IRowCol[] = [
     { id: 'name', header: tConsole(locale, 'common.name'), field: 'name', bold: true },
-    { id: 'kind', header: tConsole(locale, 'common.kind'), field: 'kind', tag: true },
-    { id: 'address', header: tConsole(locale, 'common.address'), field: 'address' }
+    { id: 'kind', header: tConsole(locale, 'common.kind'), field: 'kind', tag: true }
   ]
   const dataTab = String(stores.ui.dataTab ?? 'resources') === 'models' ? 'models' : 'resources'
   const dataTabs = [
@@ -74,15 +73,18 @@ export function computeDataMaterialsView(stores: {
       const kindLabel = govKindLabel(locale, rawKind)
       const scopeLabel = tConsole(locale, scopeKey)
       const rawDesc = typeof m.description === 'string' ? m.description.trim() : ''
+      const rawName = typeof m.label === 'string' && m.label.trim() !== '' ? m.label.trim() : typeof m.name === 'string' && m.name.trim() !== '' ? m.name.trim() : String(m.id ?? '')
+      const colonIdx = rawName.indexOf(':')
+      const displayName = colonIdx > 0 && colonIdx < rawName.length - 1 ? rawName.slice(colonIdx + 1) : rawName
       return {
         id: typeof m.address === 'string' ? m.address : typeof m.id === 'string' ? m.id : `mat-${i}`,
-        name: typeof m.label === 'string' ? m.label : typeof m.name === 'string' ? m.name : String(m.id ?? ''),
+        name: displayName,
         kind: rawKind,
         kindLabel,
-        description: rawDesc !== '' ? rawDesc : `${scopeLabel} · ${kindLabel}`,
+        description: rawDesc,
         scope: rawScope,
         scopeLabel,
-        version: typeof m.version === 'string' && m.version.trim() !== '' ? m.version.trim() : '—'
+        version: typeof m.version === 'string' && m.version.trim() !== '' ? m.version.trim() : ''
       }
     })
     .filter(

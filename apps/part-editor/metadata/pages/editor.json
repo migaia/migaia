@@ -197,6 +197,12 @@
           "side": "left",
           "split": true
         },
+        "bind": {
+          "locale": {
+            "store": "ui",
+            "select": "locale"
+          }
+        },
         "children": [
           {
             "id": "outline-section",
@@ -653,24 +659,6 @@
               ]
             },
             "children": [
-              {
-                "id": "readonly-notice",
-                "part": "shadcn:text",
-                "data": {
-                  "testid": "editor-readonly-hint"
-                },
-                "className": "rounded-[6px] border border-border bg-muted/40 p-2.5 text-xs text-muted-foreground",
-                "when": {
-                  "derive": "toolbar-view",
-                  "select": "readOnly"
-                },
-                "props": {
-                  "text": {
-                    "$t": "studio:readOnlyHint"
-                  },
-                  "variant": "muted"
-                }
-              },
               {
                 "id": "empty-selection-hint",
                 "part": "shadcn:text",

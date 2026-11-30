@@ -1,6 +1,6 @@
 /** Updates `forms.copyTargetTitle` and auto-derives `forms.copyTargetProject` until manually edited. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 
 type ICtx = {
@@ -14,10 +14,10 @@ type ICtx = {
 /** Syncs title input and derived slug. */
 export async function runCopyTitleChange(ctx: ICtx): Promise<void> {
   const next = String(ctx.detail?.value ?? '')
-  writeField(ctx.stores.ui, 'dialogNameError', '')
-  writeField(ctx.stores.forms, 'copyTargetTitle', next)
+  ctx.stores.ui.setField( 'dialogNameError', '')
+  ctx.stores.forms.setField( 'copyTargetTitle', next)
   if (!ctx.stores.ui.get().slugTouched && next.trim() !== '') {
-    writeField(ctx.stores.forms, 'copyTargetProject', deriveSlugFromTitle(next, 'copy'))
+    ctx.stores.forms.setField( 'copyTargetProject', deriveSlugFromTitle(next, 'copy'))
   }
 }
 

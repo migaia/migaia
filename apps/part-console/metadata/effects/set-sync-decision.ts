@@ -1,6 +1,6 @@
 /** Records a per-file `accept` or `skip` decision in the 3-way governance sync conflict dialog. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: { readonly path?: string; readonly decision?: 'accept' | 'skip' }
@@ -17,7 +17,7 @@ export async function runSetSyncDecision(ctx: ICtx): Promise<void> {
   if (filePath === '') return
   const prev =
     (ctx.stores.ui.get().syncDecisions as Record<string, 'accept' | 'skip'> | undefined) ?? {}
-  writeField(ctx.stores.ui, 'syncDecisions', { ...prev, [filePath]: decision })
+  ctx.stores.ui.setField( 'syncDecisions', { ...prev, [filePath]: decision })
 }
 
 export default defineEffect({ run: 'runSetSyncDecision', reads: ['ui'], writes: ['ui'] })

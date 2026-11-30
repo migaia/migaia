@@ -1,6 +1,6 @@
 /** Opens the Link Local Folder dialog and mints a live one-time `partom link --code` command. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 
 type ICtx = {
@@ -20,10 +20,10 @@ type ICtx = {
 
 /** Opens the link dialog and requests a one-time link code from `link.mintCode`. */
 export async function runOpenLinkFolder(ctx: ICtx): Promise<void> {
-  writeField(ctx.stores.ui, 'menuOpen', false)
-  writeField(ctx.stores.ui, 'tenantMenuOpen', false)
-  writeField(ctx.stores.ui, 'linkCommandText', '')
-  writeField(ctx.stores.ui, 'linkLocalOpen', true)
+  ctx.stores.ui.setField( 'menuOpen', false)
+  ctx.stores.ui.setField( 'tenantMenuOpen', false)
+  ctx.stores.ui.setField( 'linkCommandText', '')
+  ctx.stores.ui.setField( 'linkLocalOpen', true)
   const s = ctx.stores.session.get()
   const activeTenant = String(s.activeTenant ?? '') || readLastTenant()
   const ws = String(s.activeWorkspace ?? '')
@@ -34,7 +34,7 @@ export async function runOpenLinkFolder(ctx: ICtx): Promise<void> {
     payload: {}
   })) as { readonly ok?: boolean; readonly command?: string } | undefined
   if (res?.ok !== false && typeof res?.command === 'string' && res.command.trim() !== '') {
-    writeField(ctx.stores.ui, 'linkCommandText', res.command.trim())
+    ctx.stores.ui.setField( 'linkCommandText', res.command.trim())
   }
 }
 

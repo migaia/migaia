@@ -1,6 +1,6 @@
 /** Switches the active organization tenant and navigates to its home route. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { navigateTo, saveLastTenant } from '../helpers/nav.ts'
 
 type ICtx = {
@@ -15,9 +15,9 @@ type ICtx = {
 export async function runSelectTenant(ctx: ICtx): Promise<void> {
   const id = ctx.detail?.value
   if (!id) return
-  writeField(ctx.stores.ui, 'menuOpen', false)
-  writeField(ctx.stores.ui, 'tenantMenuOpen', false)
-  writeField(ctx.stores.session, 'activeTenant', id)
+  ctx.stores.ui.setField( 'menuOpen', false)
+  ctx.stores.ui.setField( 'tenantMenuOpen', false)
+  ctx.stores.session.setField( 'activeTenant', id)
   saveLastTenant(id)
   navigateTo(`/t/${encodeURIComponent(id)}`)
 }

@@ -562,7 +562,7 @@ export const consoleMessages = {
     'err.genericWithCode': 'Request failed (code: {code}).',
     'gallery.title': 'Tianshu Parts & Shaders Gallery',
     'gallery.subtitle':
-      'Preview shared UI parts and theme-aware visual effects.',
+      'Preview shared UI parts and theme-aware styles.',
     'gallery.alertLead': 'Gallery notice',
     'gallery.alertMessage':
       'Every visual is composed directly from page configuration and shared theme tokens.',

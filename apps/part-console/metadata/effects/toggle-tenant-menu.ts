@@ -1,6 +1,6 @@
 /** Toggles the tenant switcher menu. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -18,8 +18,8 @@ type ICtx = {
 
 /** Toggles the tenant switcher menu. */
 export async function runToggleTenantMenu(ctx: ICtx): Promise<void> {
-  writeField(ctx.stores.ui, 'menuOpen', false)
-  writeField(ctx.stores.ui, 'tenantMenuOpen', !ctx.stores.ui.get().tenantMenuOpen)
+  ctx.stores.ui.setField( 'menuOpen', false)
+  ctx.stores.ui.setField( 'tenantMenuOpen', !ctx.stores.ui.get().tenantMenuOpen)
 }
 
 export default defineEffect({ run: 'runToggleTenantMenu', reads: ['ui'], writes: ['ui'] })

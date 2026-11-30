@@ -1,6 +1,6 @@
 /** Opens the Governance asset authoring modal in edit mode for an existing asset. */
 import { buildDefineTemplate, defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type IGovItem = {
   readonly id: string
@@ -27,19 +27,18 @@ export async function runGovOpenEdit(ctx: ICtx): Promise<void> {
   ) as readonly IGovItem[]
   const found = list.find((item) => `${item.kind}:${item.id}` === key)
   const [rawKind, rawId] = key.split(':')
-  writeField(ctx.stores.ui, 'govEditMode', 'edit')
-  writeField(ctx.stores.ui, 'govDraftId', found?.id ?? rawId ?? '')
-  writeField(ctx.stores.ui, 'govDraftName', found?.name ?? ctx.detail?.name ?? rawId ?? '')
-  writeField(ctx.stores.ui, 'govDraftKind', found?.kind ?? rawKind ?? 'theme')
-  writeField(ctx.stores.ui, 'govDraftVersion', found?.version ?? ctx.detail?.role ?? '1.0.0')
-  writeField(
-    ctx.stores.ui,
+  ctx.stores.ui.setField( 'govEditMode', 'edit')
+  ctx.stores.ui.setField( 'govDraftId', found?.id ?? rawId ?? '')
+  ctx.stores.ui.setField( 'govDraftName', found?.name ?? ctx.detail?.name ?? rawId ?? '')
+  ctx.stores.ui.setField( 'govDraftKind', found?.kind ?? rawKind ?? 'theme')
+  ctx.stores.ui.setField( 'govDraftVersion', found?.version ?? ctx.detail?.role ?? '1.0.0')
+  ctx.stores.ui.setField(
     'govDraftSpec',
     found?.source ?? found?.spec ?? buildDefineTemplate(rawKind ?? 'theme', rawId ?? 'custom')
   )
-  writeField(ctx.stores.ui, 'dialogNameError', '')
-  writeField(ctx.stores.ui, 'dialogSlugError', '')
-  writeField(ctx.stores.ui, 'govEditorOpen', true)
+  ctx.stores.ui.setField( 'dialogNameError', '')
+  ctx.stores.ui.setField( 'dialogSlugError', '')
+  ctx.stores.ui.setField( 'govEditorOpen', true)
 }
 
 export default defineEffect({ run: 'runGovOpenEdit', reads: ['catalog'], writes: ['ui'] })

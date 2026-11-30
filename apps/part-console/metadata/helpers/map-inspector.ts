@@ -3,7 +3,7 @@ import { defineHelper } from '@migaia/part-host'
 import type { IGraph3dData, IGraph3dNode } from '@migaia/part-plugin-graphics'
 import type { ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
 import { govKindLabel } from './gov-labels.ts'
-import { buildMapRelations, sanitizeLocationPath } from './map-relations.ts'
+import { buildMapRelations, humanDisplayName, sanitizeLocationPath } from './map-relations.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Projects the Obsidian-style inspector model for any selected graph node, or project summary when idle. */
@@ -53,7 +53,7 @@ export function buildMapInspector(
   const rawKind = (matches && typeof dn.kind === 'string' ? dn.kind : node?.kind) ?? 'part'
   return {
     kindLabel: govKindLabel(locale, rawKind),
-    title: (matches && typeof dn.label === 'string' ? dn.label : node?.label) ?? selectedId,
+    title: humanDisplayName((matches && typeof dn.label === 'string' ? dn.label : node?.label) ?? selectedId),
     address: (matches && typeof dn.address === 'string' ? dn.address : node?.address) ?? selectedId,
     location: file !== undefined ? (line !== undefined ? `${file}:${line}` : file) : undefined,
     description: matches && typeof dn.description === 'string' ? dn.description : undefined,

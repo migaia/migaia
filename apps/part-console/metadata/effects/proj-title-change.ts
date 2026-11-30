@@ -1,6 +1,6 @@
 /** Updates `forms.newProjectTitle` and auto-derives `forms.newProjectId` until manually edited. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 
 type ICtx = {
@@ -14,10 +14,10 @@ type ICtx = {
 /** Syncs title input and derived slug. */
 export async function runProjTitleChange(ctx: ICtx): Promise<void> {
   const next = String(ctx.detail?.value ?? '')
-  writeField(ctx.stores.ui, 'dialogNameError', '')
-  writeField(ctx.stores.forms, 'newProjectTitle', next)
+  ctx.stores.ui.setField( 'dialogNameError', '')
+  ctx.stores.forms.setField( 'newProjectTitle', next)
   if (!ctx.stores.ui.get().slugTouched && next.trim() !== '') {
-    writeField(ctx.stores.forms, 'newProjectId', deriveSlugFromTitle(next, 'proj'))
+    ctx.stores.forms.setField( 'newProjectId', deriveSlugFromTitle(next, 'proj'))
   }
 }
 

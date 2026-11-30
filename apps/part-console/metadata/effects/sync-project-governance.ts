@@ -1,6 +1,6 @@
 /** Runs 3-way `governance.sync` dry-run first; opens conflict review dialog if conflicts exist. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -54,8 +54,7 @@ export async function runSyncProjectGovernance(ctx: ICtx): Promise<void> {
     | ISyncRes
     | undefined
   if (dry?.ok === false) {
-    writeField(
-      ctx.stores.session,
+    ctx.stores.session.setField(
       'errorMessage',
       dry.error?.message ?? 'Failed to sync upstream governance assets'
     )
@@ -70,18 +69,17 @@ export async function runSyncProjectGovernance(ctx: ICtx): Promise<void> {
       const p = typeof c.path === 'string' ? c.path : ''
       if (p !== '') decisions[p] = 'skip'
     }
-    writeField(ctx.stores.ui, 'syncConflicts', conflicts)
-    writeField(ctx.stores.ui, 'syncLockedVersions', locked)
-    writeField(ctx.stores.ui, 'syncDecisions', decisions)
-    writeField(ctx.stores.ui, 'syncConflictOpen', true)
+    ctx.stores.ui.setField( 'syncConflicts', conflicts)
+    ctx.stores.ui.setField( 'syncLockedVersions', locked)
+    ctx.stores.ui.setField( 'syncDecisions', decisions)
+    ctx.stores.ui.setField( 'syncConflictOpen', true)
     return
   }
   const applied = (await ctx.resources.catalog.mutate({ path, payload: { apply: true } })) as
     | ISyncRes
     | undefined
   if (applied?.ok === false) {
-    writeField(
-      ctx.stores.session,
+    ctx.stores.session.setField(
       'errorMessage',
       applied.error?.message ?? 'Failed to sync upstream governance assets'
     )
@@ -89,11 +87,10 @@ export async function runSyncProjectGovernance(ctx: ICtx): Promise<void> {
   }
   const ab = applied?.output ?? applied
   const nextMap = await ctx.resources.catalog.projectMap({ tenant, workspace: ws, project: proj })
-  if (nextMap !== undefined) writeField(ctx.stores.catalog, 'projectMap', nextMap)
+  if (nextMap !== undefined) ctx.stores.catalog.setField( 'projectMap', nextMap)
   const count = (ab?.added?.length ?? 0) + (ab?.updated?.length ?? 0)
-  writeField(ctx.stores.session, 'errorMessage', '')
-  writeField(
-    ctx.stores.session,
+  ctx.stores.session.setField( 'errorMessage', '')
+  ctx.stores.session.setField(
     'statusMessage',
     `${tConsole(locale, 'project.syncGovDone')} (${count})`
   )

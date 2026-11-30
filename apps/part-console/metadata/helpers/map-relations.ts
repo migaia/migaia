@@ -40,6 +40,14 @@ function formatContractScalar(v: unknown): string {
   return String(v)
 }
 
+const INTERNAL_CONTRACT_KEYS = new Set(['kind', 'id', 'origin', 'source', 'config'])
+
+/** Strips technical `ns:` prefix for human display in inspector titles and relations. */
+export function humanDisplayName(raw: string): string {
+  const idx = raw.indexOf(':')
+  return idx > 0 && idx < raw.length - 1 ? raw.slice(idx + 1) : raw
+}
+
 /** Projects clean contract KV rows and localized incoming/outgoing/usedBy relations for `selectedId`. */
 export function buildMapRelations(
   graph: IGraph3dData,
@@ -51,7 +59,7 @@ export function buildMapRelations(
   const contractRows: ITianshuContractRow[] = []
   if (rawContract != null) {
     for (const [k, v] of Object.entries(rawContract)) {
-      if (v === undefined || v === null) continue
+      if (v === undefined || v === null || INTERNAL_CONTRACT_KEYS.has(k)) continue
       const rawVal = k === 'path' || k === 'file' ? (sanitizeLocationPath(String(v)) ?? '') : formatContractScalar(v)
       if (rawVal !== '') contractRows.push({ id: k, label: k, value: rawVal })
     }
@@ -63,13 +71,13 @@ export function buildMapRelations(
   for (const e of graph.edges) {
     if (e.to === selectedId) {
       const s = nodeById.get(e.from)
-      const item = { id: e.from, label: s?.label ?? e.from, edgeKind: edgeLabel(e.kind), nodeKind: s?.kind }
+      const item = { id: e.from, label: humanDisplayName(s?.label ?? e.from), edgeKind: edgeLabel(e.kind), nodeKind: s?.kind }
       incoming.push(item)
       if (e.kind === 'uses' || e.kind === 'renders' || e.kind === 'reads' || e.kind === 'instance-of') usedBy.push(item)
     }
     if (e.from === selectedId) {
       const d = nodeById.get(e.to)
-      outgoing.push({ id: e.to, label: d?.label ?? e.to, edgeKind: edgeLabel(e.kind), nodeKind: d?.kind })
+      outgoing.push({ id: e.to, label: humanDisplayName(d?.label ?? e.to), edgeKind: edgeLabel(e.kind), nodeKind: d?.kind })
     }
   }
   return { contractRows, incoming, outgoing, usedBy }

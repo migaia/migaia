@@ -1,6 +1,6 @@
 /** Toggles advanced slug options in creation dialogs. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -18,7 +18,7 @@ type ICtx = {
 
 /** Toggles advanced slug options in creation dialogs. */
 export async function runToggleAdvanced(ctx: ICtx): Promise<void> {
-  writeField(ctx.stores.ui, 'advancedSlugOpen', !ctx.stores.ui.get().advancedSlugOpen)
+  ctx.stores.ui.setField( 'advancedSlugOpen', !ctx.stores.ui.get().advancedSlugOpen)
 }
 
 export default defineEffect({ run: 'runToggleAdvanced', reads: ['ui'], writes: ['ui'] })

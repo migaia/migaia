@@ -1,6 +1,6 @@
 /** Commits 3-way `governance.sync` with user-chosen per-file `decisions` (`accept` | `skip`). */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -54,8 +54,7 @@ export async function runConfirmSyncGovernance(ctx: ICtx): Promise<void> {
       }
     | undefined
   if (res?.ok === false) {
-    writeField(
-      ctx.stores.session,
+    ctx.stores.session.setField(
       'errorMessage',
       res.error?.message ?? 'Failed to apply governance sync'
     )
@@ -63,13 +62,12 @@ export async function runConfirmSyncGovernance(ctx: ICtx): Promise<void> {
   }
   const body = res?.output ?? res
   const nextMap = await ctx.resources.catalog.projectMap({ tenant, workspace: ws, project: proj })
-  if (nextMap !== undefined) writeField(ctx.stores.catalog, 'projectMap', nextMap)
-  writeField(ctx.stores.ui, 'syncConflictOpen', false)
-  writeField(ctx.stores.ui, 'syncConflicts', [])
+  if (nextMap !== undefined) ctx.stores.catalog.setField( 'projectMap', nextMap)
+  ctx.stores.ui.setField( 'syncConflictOpen', false)
+  ctx.stores.ui.setField( 'syncConflicts', [])
   const count = (body?.added?.length ?? 0) + (body?.updated?.length ?? 0)
-  writeField(ctx.stores.session, 'errorMessage', '')
-  writeField(
-    ctx.stores.session,
+  ctx.stores.session.setField( 'errorMessage', '')
+  ctx.stores.session.setField(
     'statusMessage',
     `${tConsole(locale, 'project.syncGovDone')} (${count})`
   )

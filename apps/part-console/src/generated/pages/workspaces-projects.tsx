@@ -2383,7 +2383,15 @@ const Node_project_side_column = memo(function Node_project_side_column() {
 })
 
 const ATTRS_project_map_split = { 'data-testid': 'project-map-split' } as const
-const STYLE_project_map_split = { display: 'grid' } as const
+const STYLE_project_map_split = {
+  display: 'grid',
+  gridTemplateColumns: '200px minmax(0, 1fr) 320px',
+  gap: '12px',
+  alignItems: 'start',
+  width: '100%',
+  maxHeight: 'calc(100vh - 220px)',
+  overflow: 'hidden'
+} as const
 /** Node "project-map-split" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_map_split = memo(function Node_project_map_split() {
   return (

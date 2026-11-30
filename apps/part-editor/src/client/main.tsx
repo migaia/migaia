@@ -8,10 +8,19 @@ import { App } from '../generated/app.tsx'
 import { i18n } from '../generated/wiring.ts'
 import { LOCALE_STORAGE_KEY } from '../text.ts'
 
-/** Resolves initial UI locale from `localStorage` or browser language before first render. */
+/**
+ * Resolves initial UI locale from `?lang=`, `localStorage`, or browser language before first
+ * render.
+ */
 function detectLocale(): 'en' | 'zh' {
   try {
-    const saved = localStorage.getItem(LOCALE_STORAGE_KEY)
+    const param = new URLSearchParams(window.location.search).get('lang')
+    if (param === 'en' || param === 'zh') {
+      localStorage.setItem(LOCALE_STORAGE_KEY, param)
+      localStorage.setItem('tianshu:locale', param)
+      return param
+    }
+    const saved = localStorage.getItem(LOCALE_STORAGE_KEY) ?? localStorage.getItem('tianshu:locale')
     if (saved === 'en' || saved === 'zh') return saved
   } catch {
     // Fall back to navigator language.

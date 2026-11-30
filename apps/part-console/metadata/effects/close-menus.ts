@@ -1,6 +1,6 @@
 /** Closes all open header popover menus. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -18,8 +18,8 @@ type ICtx = {
 
 /** Closes all open header popover menus. */
 export async function runCloseMenus(ctx: ICtx): Promise<void> {
-  writeField(ctx.stores.ui, 'menuOpen', false)
-  writeField(ctx.stores.ui, 'tenantMenuOpen', false)
+  ctx.stores.ui.setField( 'menuOpen', false)
+  ctx.stores.ui.setField( 'tenantMenuOpen', false)
 }
 
 export default defineEffect({ run: 'runCloseMenus', writes: ['ui'] })

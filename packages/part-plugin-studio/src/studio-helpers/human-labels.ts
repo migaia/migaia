@@ -7,7 +7,8 @@
 export const HIDDEN_INSPECTOR_PROPS: ReadonlySet<string> = new Set([
   'columns',
   'testId',
-  'data-testid'
+  'data-testid',
+  'contentClassName'
 ])
 
 /** Chinese human display names for built-in platform parts. */
@@ -94,7 +95,15 @@ const ZH_PART_NAMES: Readonly<Record<string, string>> = {
   'graphics:transition': '过渡动效',
   'graphics:vignette': '暗角滤镜',
   'router:link': '路由链接',
-  'router:outlet': '路由视图'
+  'router:outlet': '路由视图',
+  'dom-button': '交互按钮',
+  'stats-card': '统计卡片',
+  'crash-box': '容错演示块',
+  'ctx-currency-badge': '币种徽标',
+  'currency-badge': '币种徽标',
+  'order-status-badge': '订单状态徽标',
+  'price-tag': '价格标签',
+  'ui-lib:price-tag': '价格标签'
 }
 
 /** Human-readable Inspector prop labels `[en, zh]`. */

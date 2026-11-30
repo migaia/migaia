@@ -381,7 +381,12 @@
           "testid": "console-tenant-home"
         },
         "style": {
-          "display": "grid"
+          "display": "grid",
+          "gridTemplateColumns": "minmax(0, 1fr) 280px",
+          "gap": "32px",
+          "alignItems": "start",
+          "width": "100%",
+          "maxWidth": "1240px"
         }
       }
     }

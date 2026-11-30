@@ -1,6 +1,6 @@
 /** Opens the edit-workspace-grant dialog pre-populated for a member. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -30,15 +30,14 @@ export async function runOpenEditGrant(ctx: ICtx): Promise<void> {
     typeof (rawWs[0] as { readonly id?: string } | undefined)?.id === 'string'
       ? (rawWs[0] as { readonly id: string }).id
       : ''
-  writeField(ctx.stores.ui, 'selectedMemberId', v)
-  writeField(ctx.stores.ui, 'selectedMemberName', ctx.detail?.name ?? v)
-  writeField(
-    ctx.stores.ui,
+  ctx.stores.ui.setField( 'selectedMemberId', v)
+  ctx.stores.ui.setField( 'selectedMemberName', ctx.detail?.name ?? v)
+  ctx.stores.ui.setField(
     'grantWorkspaceId',
     String(ctx.stores.session.get().activeWorkspace || firstWs)
   )
-  writeField(ctx.stores.ui, 'grantAccess', 'write')
-  writeField(ctx.stores.ui, 'editGrantOpen', true)
+  ctx.stores.ui.setField( 'grantAccess', 'write')
+  ctx.stores.ui.setField( 'editGrantOpen', true)
 }
 
 export default defineEffect({

@@ -120,6 +120,33 @@ const ALLOWED_BOOTSTRAP_SRC: ReadonlySet<string> = new Set([
   'server.ts'
 ])
 
+/** Exact `.ts` paths under `<appRoot>/src` allowed as server or bootstrap infrastructure. */
+const ALLOWED_APP_SRC_TS_EXACT: ReadonlySet<string> = new Set([
+  'main.ts',
+  'text.ts',
+  'error-code.ts',
+  'dev-reload.ts',
+  'asset-url.ts',
+  'forward.ts',
+  'not-found.ts',
+  'session.ts',
+  'client/router-init.ts'
+])
+
+/** Prefix pattern for top-level server/codegen `.ts` files allowed under `<appRoot>/src`. */
+const ALLOWED_APP_SRC_TS_PREFIX =
+  /^(?:server|relay|catalog-workspace|compile-css|app-client|codegen-)[^/]*\.ts$/
+
+/** Page-layout class naming pattern disallowed in `themes/*.ts` unless scoped to a part variant. */
+const THEME_PAGE_LAYOUT_NAME_PATTERN =
+  /(?:^|[-_])(?:grid|rail|stage|col|column|layout|shell|page|sidebar)(?:$|[-_])/i
+
+/** CSS display values considered page-layout rules when used in ad-hoc theme classes. */
+const THEME_LAYOUT_DISPLAY_PATTERN = /^(?:inline-)?(?:grid|flex)\b/i
+
+/** CSS position value considered a page-layout rule when used in ad-hoc theme classes. */
+const THEME_LAYOUT_POSITION_PATTERN = /^fixed\b/i
+
 /** Pure punctuation / whitespace / icon-separator strings exempted from `APP_PART_TEXT`. */
 const NON_TEXT_ONLY = /^[\s\d.,:;!?/\\|·•›‹—–\-+*=()[\]{}<>#@%&~^`'"]+$/
 
@@ -577,7 +604,17 @@ function scanHelpersAndHooksDir(
   }
 }
 
-/** Recursively scans `<appRoot>/src` for hand-written `.tsx`/`.css` outside bootstrap files. */
+/** Returns true when a `.ts` file under `<appRoot>/src` is an allowed server/bootstrap module. */
+function isAllowedAppSrcTs(relFromSrc: string): boolean {
+  if (ALLOWED_APP_SRC_TS_EXACT.has(relFromSrc)) return true
+  return ALLOWED_APP_SRC_TS_PREFIX.test(relFromSrc)
+}
+
+/**
+ * Recursively scans `<appRoot>/src` for hand-written `.tsx`/`.css` (`APP_HANDWRITTEN_UI`) and
+ * hand-written client logic `.ts` modules (`APP_SRC_HANDWRITTEN_LOGIC`) outside allowed bootstrap
+ * and server infrastructure files.
+ */
 function scanAppSrcDir(
   srcRoot: string,
   currentDir: string,
@@ -591,18 +628,28 @@ function scanAppSrcDir(
       continue
     }
     if (!entry.isFile()) continue
-    if (!entry.name.endsWith('.tsx') && !entry.name.endsWith('.css')) continue
     /** Path relative to `<appRoot>/src` using POSIX slashes. */
     const relFromSrc = relative(srcRoot, join(currentDir, entry.name)).replaceAll('\\', '/')
-    if (ALLOWED_BOOTSTRAP_SRC.has(relFromSrc)) continue
     /** Path relative to `<appRoot>`. */
     const relFromApp = relative(appRoot, join(currentDir, entry.name)).replaceAll('\\', '/')
-    findings.push({
-      level: 'error',
-      path: relFromApp,
-      code: HostErrorCode.APP_HANDWRITTEN_UI,
-      message: `[${HostErrorCode.APP_HANDWRITTEN_UI}] ${hostErrorText.appHandwrittenUi(relFromApp, 'hand-written TSX/CSS outside declared bootstrap files')}`
-    })
+    if (entry.name.endsWith('.tsx') || entry.name.endsWith('.css')) {
+      if (ALLOWED_BOOTSTRAP_SRC.has(relFromSrc)) continue
+      findings.push({
+        level: 'error',
+        path: relFromApp,
+        code: HostErrorCode.APP_HANDWRITTEN_UI,
+        message: `[${HostErrorCode.APP_HANDWRITTEN_UI}] ${hostErrorText.appHandwrittenUi(relFromApp, 'hand-written TSX/CSS outside declared bootstrap files')}`
+      })
+      continue
+    }
+    if (entry.name.endsWith('.ts') && !isAllowedAppSrcTs(relFromSrc)) {
+      findings.push({
+        level: 'error',
+        path: relFromApp,
+        code: HostErrorCode.APP_SRC_HANDWRITTEN_LOGIC,
+        message: `[${HostErrorCode.APP_SRC_HANDWRITTEN_LOGIC}] ${hostErrorText.appSrcHandwrittenLogic(relFromApp)}`
+      })
+    }
   }
 }
 
@@ -964,8 +1011,63 @@ function checkEffectsAndDerivesStrict(project: IProject, findings: IFinding[]): 
   }
 }
 
-/** Checks project theme units for descendant selectors or `!important` (`THEME_RAW_CSS`). */
+/** Collects registered part ids (qualified and short leaf names) from `project` in O(N). */
+function collectRegisteredPartIds(project: IProject): ReadonlySet<string> {
+  /** Set of registered part identifiers used to recognize scoped part-variant selectors. */
+  const ids = new Set<string>()
+  for (const unit of project.units.values()) {
+    if (unit.kind !== 'part') continue
+    ids.add(unit.id)
+    const colon = unit.id.lastIndexOf(':')
+    if (colon >= 0 && colon + 1 < unit.id.length) {
+      ids.add(unit.id.slice(colon + 1))
+    }
+  }
+  return ids
+}
+
+/**
+ * Returns true when a single-segment theme selector targets a registered part variant (e.g.
+ * `card--compact`, `card[data-variant="compact"]`, `card:hover`, or `[data-part="card"]`).
+ */
+function isRegisteredPartVariantSelector(selector: string, partIds: ReadonlySet<string>): boolean {
+  const trimmed = selector.trim()
+  const dataPartMatch = /^\[data-part=["']?([^"'\]]+)["']?\]/.exec(trimmed)
+  if (dataPartMatch?.[1] !== undefined) {
+    return partIds.has(dataPartMatch[1])
+  }
+  const withoutDot = trimmed.startsWith('.') ? trimmed.slice(1) : trimmed
+  /** Base class segment before pseudo-class or attribute selector. */
+  const base = withoutDot.split(/[:[]/, 1)[0] ?? ''
+  if (base.length === 0) return false
+  if (partIds.has(base)) return true
+  const bemIdx = base.indexOf('--')
+  if (bemIdx > 0 && partIds.has(base.slice(0, bemIdx))) return true
+  return false
+}
+
+/** Normalizes a CSS property name (camelCase or kebab-case) to lowercase kebab-case. */
+function normalizeCssPropName(prop: string): string {
+  return prop.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`).toLowerCase()
+}
+
+/** Returns true when a CSS declaration sets a disallowed page-layout property or value. */
+function isDisallowedThemeLayoutDecl(prop: string, rawVal: string): boolean {
+  const normProp = normalizeCssPropName(prop)
+  if (normProp === 'grid-template-columns' || normProp === 'grid-template-rows') return true
+  const normVal = rawVal.trim()
+  if (normProp === 'display' && THEME_LAYOUT_DISPLAY_PATTERN.test(normVal)) return true
+  if (normProp === 'position' && THEME_LAYOUT_POSITION_PATTERN.test(normVal)) return true
+  return false
+}
+
+/**
+ * Checks project theme units for descendant selectors, `!important`, and ad-hoc page-layout class
+ * rules outside registered part variants (`THEME_RAW_CSS`).
+ */
 function checkThemeRawCss(project: IProject, findings: IFinding[]): void {
+  /** Registered part ids eligible for scoped part-variant theme selectors. */
+  const partIds = collectRegisteredPartIds(project)
   for (const unit of project.units.values()) {
     if (unit.origin !== 'project' || unit.kind !== 'theme' || unit.config.kind !== 'theme') {
       continue
@@ -981,14 +1083,35 @@ function checkThemeRawCss(project: IProject, findings: IFinding[]): void {
           message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `descendant selector "${selector}"`)}`
         })
       }
+      /** Whether this selector is scoped to a registered part variant. */
+      const isPartVariant = isRegisteredPartVariantSelector(selector, partIds)
+      if (!isPartVariant && THEME_PAGE_LAYOUT_NAME_PATTERN.test(selector)) {
+        findings.push({
+          level: 'error',
+          path: unit.path,
+          code: HostErrorCode.THEME_RAW_CSS,
+          address: `theme:${unit.id}`,
+          message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `ad-hoc page-layout class "${selector}"`)}`
+        })
+      }
       for (const [prop, val] of Object.entries(decls)) {
-        if (typeof val === 'string' && /!important/i.test(val)) {
+        if (typeof val !== 'string') continue
+        if (/!important/i.test(val)) {
           findings.push({
             level: 'error',
             path: unit.path,
             code: HostErrorCode.THEME_RAW_CSS,
             address: `theme:${unit.id}`,
             message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `"${selector}" property "${prop}" uses !important`)}`
+          })
+        }
+        if (!isPartVariant && isDisallowedThemeLayoutDecl(prop, val)) {
+          findings.push({
+            level: 'error',
+            path: unit.path,
+            code: HostErrorCode.THEME_RAW_CSS,
+            address: `theme:${unit.id}`,
+            message: `[${HostErrorCode.THEME_RAW_CSS}] ${hostErrorText.themeRawCss(unit.id, `ad-hoc layout rule "${selector}" sets "${prop}: ${val}"`)}`
           })
         }
       }

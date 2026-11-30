@@ -145,17 +145,6 @@ export default defineTheme({
     }
   },
   classes: {
-    'auth-stage': {
-      position: 'relative',
-      display: 'grid',
-      'grid-template-columns': 'minmax(0, 1fr) minmax(440px, 520px)',
-      'align-items': 'center',
-      width: '100vw',
-      height: '100dvh',
-      overflow: 'hidden',
-      background: 'var(--bg)',
-      color: 'var(--text)'
-    },
     'auth-backdrop': {
       position: 'absolute',
       top: '0',
@@ -178,7 +167,6 @@ export default defineTheme({
       'z-index': '1',
       'grid-column': '2',
       'justify-self': 'center',
-      display: 'flex',
       'flex-direction': 'column',
       gap: 'var(--s6)',
       width: 'min(400px, calc(100% - 48px))',
@@ -195,7 +183,6 @@ export default defineTheme({
       'font-weight': '500'
     },
     'auth-veil-form': {
-      display: 'flex',
       'flex-direction': 'column',
       gap: 'var(--s4)',
       width: '100%'
@@ -207,7 +194,6 @@ export default defineTheme({
       'margin-top': 'var(--s2)'
     },
     'auth-veil-links': {
-      display: 'flex',
       'flex-direction': 'row',
       'align-items': 'center',
       'justify-content': 'center',
@@ -224,21 +210,7 @@ export default defineTheme({
       margin: '0 auto',
       padding: 'var(--s8) var(--s10) var(--s12)'
     },
-    'console-page-stack': {
-      display: 'flex',
-      'flex-direction': 'column',
-      gap: '40px',
-      width: '100%'
-    },
-    'console-home-grid': {
-      display: 'grid',
-      'grid-template-columns': 'minmax(0, 1.6fr) minmax(300px, 1fr)',
-      gap: '0',
-      'align-items': 'start',
-      width: '100%'
-    },
     'console-section': {
-      display: 'flex',
       'flex-direction': 'column',
       gap: 'var(--s4)',
       width: '100%'
@@ -252,35 +224,17 @@ export default defineTheme({
       color: 'var(--text-3)'
     },
     'console-empty-actions': {
-      display: 'flex',
       'flex-direction': 'row',
       gap: 'var(--s3)',
       'justify-content': 'center',
       'align-items': 'center',
       'flex-wrap': 'wrap'
     },
-    'console-shell-root': {
-      position: 'relative',
-      isolation: 'isolate',
-      transition: 'grid-template-columns 220ms var(--ease-out)'
-    },
-    'console-shell-root[data-rail-collapsed="true"]': {
-      'grid-template-columns': '0px 1fr'
-    },
     'console-ambient-backdrop': {
-      position: 'fixed',
       inset: '0',
       'z-index': '0',
       'pointer-events': 'none',
       opacity: '0.94'
-    },
-    'console-rail': {
-      position: 'sticky',
-      'z-index': '20',
-      background: 'color-mix(in oklch, var(--bg-rail) 58%, transparent)',
-      'backdrop-filter': 'blur(20px) saturate(155%)',
-      '-webkit-backdrop-filter': 'blur(20px) saturate(155%)',
-      transition: 'opacity 180ms var(--ease-out)'
     },
     'console-body': {
       position: 'relative',
@@ -288,27 +242,12 @@ export default defineTheme({
       background: 'transparent'
     },
     'console-header-left': {
-      display: 'flex',
       'flex-direction': 'row',
       'align-items': 'center',
       gap: 'var(--s3)',
       'min-width': '0'
     },
-    'console-rail-toggle': {
-      width: '30px',
-      height: '30px',
-      padding: '0',
-      'justify-content': 'center',
-      'border-radius': 'var(--r-ctl)',
-      'font-size': '14px',
-      color: 'var(--text-2)'
-    },
-    'console-rail-toggle:hover': {
-      background: 'color-mix(in oklch, var(--text) 7%, transparent)',
-      color: 'var(--text)'
-    },
     'console-header': {
-      display: 'flex',
       'flex-direction': 'row',
       'align-items': 'center',
       'justify-content': 'space-between',
@@ -322,7 +261,6 @@ export default defineTheme({
     },
     'console-header-actions': {
       position: 'relative',
-      display: 'flex',
       'flex-direction': 'row',
       'align-items': 'center',
       gap: 'var(--s3)'
@@ -371,7 +309,6 @@ export default defineTheme({
       border: '1px solid var(--line)',
       'border-radius': 'var(--r-panel)',
       'box-shadow': 'var(--shadow-pop)',
-      display: 'flex',
       'flex-direction': 'column',
       gap: '2px'
     },
@@ -379,7 +316,6 @@ export default defineTheme({
       width: '100%'
     },
     'console-menu-user-info': {
-      display: 'flex',
       'flex-direction': 'column',
       gap: '2px',
       padding: 'var(--s2) var(--s3)'
@@ -396,7 +332,6 @@ export default defineTheme({
       'line-height': '1.3'
     },
     'console-menu-row': {
-      display: 'flex',
       'flex-direction': 'row',
       'align-items': 'center',
       'justify-content': 'space-between',
@@ -442,7 +377,6 @@ export default defineTheme({
       'z-index': '60'
     },
     'console-empty-actions': {
-      display: 'flex',
       'flex-direction': 'row',
       gap: 'var(--s3)',
       'justify-content': 'flex-start',
@@ -450,17 +384,7 @@ export default defineTheme({
       'flex-wrap': 'wrap',
       'margin-top': '6px'
     },
-    'console-tenant-stage': {
-      display: 'grid',
-      'grid-template-columns': 'minmax(0, 1fr) 280px',
-      gap: '32px',
-      'align-items': 'start',
-      width: '100%',
-      'max-width': '1240px',
-      'padding-top': '16px'
-    },
     'console-tenant-primary': {
-      display: 'flex',
       'flex-direction': 'column',
       gap: '32px',
       width: '100%',
@@ -469,7 +393,6 @@ export default defineTheme({
       background: 'transparent'
     },
     'console-tenant-hero': {
-      display: 'flex',
       'flex-direction': 'column',
       gap: '12px',
       width: '100%'
@@ -496,7 +419,6 @@ export default defineTheme({
       color: 'var(--text-2)'
     },
     'console-hero-actions': {
-      display: 'flex',
       'flex-direction': 'row',
       'align-items': 'center',
       gap: '12px',
@@ -508,7 +430,6 @@ export default defineTheme({
       background: 'color-mix(in oklch, var(--text) 14%, transparent)'
     },
     'console-directory-list': {
-      display: 'flex',
       'flex-direction': 'column',
       width: '100%'
     },
@@ -533,16 +454,7 @@ export default defineTheme({
       color: 'var(--text-2)',
       'max-width': '480px'
     },
-    'console-telemetry-rail': {
-      display: 'flex',
-      'flex-direction': 'column',
-      gap: '28px',
-      'padding-left': '32px',
-      'border-left': '1px solid color-mix(in oklch, var(--text) 14%, transparent)',
-      background: 'transparent'
-    },
     'console-telemetry-ledger': {
-      display: 'flex',
       'flex-direction': 'column',
       gap: '0',
       background: 'transparent',
@@ -568,7 +480,6 @@ export default defineTheme({
       width: '100%'
     },
     'select-tenant-list': {
-      display: 'flex',
       'flex-direction': 'column',
       gap: '0',
       width: '100%',
@@ -611,7 +522,6 @@ export default defineTheme({
       color: 'var(--text-3)'
     },
     'member-toolbar': {
-      display: 'flex',
       'flex-direction': 'row',
       'flex-wrap': 'wrap',
       'align-items': 'center',
@@ -620,13 +530,11 @@ export default defineTheme({
       width: '100%'
     },
     'member-list': {
-      display: 'flex',
       'flex-direction': 'column',
       width: '100%',
       'border-top': '1px solid color-mix(in oklch, var(--text) 14%, transparent)'
     },
     'member-row': {
-      display: 'flex',
       'flex-direction': 'row',
       'align-items': 'center',
       'justify-content': 'space-between',
@@ -640,59 +548,11 @@ export default defineTheme({
       color: 'var(--text)'
     },
     'member-row-actions': {
-      display: 'flex',
       'flex-direction': 'row',
       'align-items': 'center',
       gap: '6px'
     },
-    'rail-domain-wrap': {
-      padding: '10px 10px 16px',
-      'border-top': '1px solid var(--line-soft)',
-      'margin-top': '8px',
-      flex: 'none'
-    },
-    'console-rail': {
-      'overflow-y': 'auto',
-      'justify-content': 'flex-start'
-    },
-    'rail-domain-sec': {
-      display: 'block',
-      padding: '0 8px 6px',
-      'font-size': '11px',
-      'font-weight': '600',
-      'letter-spacing': '0.06em',
-      'text-transform': 'uppercase',
-      color: 'var(--text-3)'
-    },
-    'rail-domain-item': {
-      width: '100%',
-      height: '32px',
-      padding: '0 8px',
-      'justify-content': 'flex-start',
-      'font-size': '13px',
-      'font-weight': '500',
-      color: 'var(--text-2)',
-      'border-radius': '6px'
-    },
-    'rail-domain-subitem': {
-      width: 'calc(100% - 14px)',
-      'margin-left': '14px',
-      height: '28px',
-      padding: '0 8px 0 12px',
-      'justify-content': 'flex-start',
-      'font-size': '12.5px',
-      color: 'var(--text-3)',
-      'border-radius': '0 6px 6px 0',
-      'border-left': '1px solid var(--line-soft)'
-    },
-    'gov-page-stack': {
-      display: 'flex',
-      'flex-direction': 'column',
-      gap: '18px',
-      width: '100%'
-    },
     'gov-toolbar': {
-      display: 'flex',
       'flex-direction': 'row',
       'flex-wrap': 'wrap',
       'align-items': 'center',
@@ -701,7 +561,6 @@ export default defineTheme({
       width: '100%'
     },
     'gov-controls-left': {
-      display: 'flex',
       'flex-direction': 'row',
       'flex-wrap': 'wrap',
       'align-items': 'center',
@@ -721,13 +580,11 @@ export default defineTheme({
       'margin-bottom': '0'
     },
     'gov-ledger': {
-      display: 'flex',
       'flex-direction': 'column',
       width: '100%',
       'border-top': '1px solid color-mix(in oklch, var(--text) 14%, transparent)'
     },
     'gov-ledger-row': {
-      display: 'flex',
       'flex-direction': 'row',
       'align-items': 'center',
       'justify-content': 'space-between',
@@ -740,7 +597,6 @@ export default defineTheme({
       background: 'color-mix(in oklch, var(--text) 4%, transparent)'
     },
     'gov-ledger-main': {
-      display: 'flex',
       'flex-direction': 'column',
       gap: '2px',
       'min-width': '0'
@@ -756,7 +612,6 @@ export default defineTheme({
       color: 'var(--text-3)'
     },
     'gov-ledger-meta': {
-      display: 'flex',
       'flex-direction': 'row',
       'align-items': 'center',
       gap: '14px',
@@ -784,7 +639,6 @@ export default defineTheme({
       'text-align': 'right'
     },
     'gov-row-actions': {
-      display: 'flex',
       'flex-direction': 'row',
       'align-items': 'center',
       gap: '4px',
@@ -826,15 +680,6 @@ export default defineTheme({
       'word-break': 'break-word',
       color: 'var(--text-2)'
     },
-    'v2-rail-up': {
-      display: 'block',
-      margin: '0 12px 6px',
-      padding: '4px 8px',
-      'font-size': '12px',
-      color: 'var(--text-3)',
-      'text-align': 'left',
-      width: 'calc(100% - 24px)'
-    },
     'v2-scope-lvl': {
       display: 'block',
       padding: '0 16px 4px',
@@ -844,29 +689,10 @@ export default defineTheme({
       color: 'var(--accent)',
       'font-weight': '600'
     },
-    'v2-rail-sec': {
-      display: 'block',
-      padding: '14px 16px 6px',
-      'font-size': '11px',
-      'letter-spacing': '0.04em',
-      'text-transform': 'uppercase',
-      color: 'var(--text-3)'
-    },
-    'v2-rail-nav-btn': {
-      width: '100%',
-      'justify-content': 'flex-start',
-      height: '30px',
-      padding: '0 12px',
-      'font-size': '13px',
-      color: 'var(--text-2)'
-    },
     'v2-pgrid': {
-      display: 'grid',
-      'grid-template-columns': 'repeat(3, minmax(0, 1fr))',
       gap: '16px'
     },
     'v2-pcard': {
-      display: 'flex',
       'flex-direction': 'column',
       gap: '10px',
       padding: '16px',
@@ -881,15 +707,12 @@ export default defineTheme({
       background: 'radial-gradient(70% 70% at 50% 50%, var(--surface-2), var(--bg))'
     },
     'v2-steps': {
-      display: 'flex',
       'align-items': 'center',
       gap: '8px',
       padding: '0 0 12px',
       'border-bottom': '1px solid var(--line-soft)'
     },
     'v2-map-3col': {
-      display: 'grid',
-      'grid-template-columns': '200px minmax(0, 1fr) 320px',
       gap: '12px',
       'align-items': 'start',
       width: '100%',
@@ -922,8 +745,6 @@ export default defineTheme({
       'overflow-y': 'auto'
     },
     'v2-theme-prev': {
-      display: 'grid',
-      'grid-template-columns': '1fr 1fr',
       gap: '10px'
     },
     'v2-theme-pv-dark': {

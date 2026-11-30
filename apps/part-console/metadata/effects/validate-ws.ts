@@ -1,6 +1,6 @@
 /** Validates dialog title and slug before submitting creation/copy. */
 import { defineEffect } from '@migaia/part-host'
-import { focusFieldById, writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { focusFieldById, type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle, SLUG_PATTERN } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -24,17 +24,17 @@ export async function runValidateWs(ctx: ICtx): Promise<void> {
   const slug =
     String(f.newWorkspaceId ?? '').trim() || (title !== '' ? deriveSlugFromTitle(title, 'ws') : '')
   if (title === '') {
-    writeField(ctx.stores.ui, 'dialogNameError', tConsole(locale, 'workspace.nameRequired'))
+    ctx.stores.ui.setField( 'dialogNameError', tConsole(locale, 'workspace.nameRequired'))
     focusFieldById('create-ws-name')
     return
   }
   if (!SLUG_PATTERN.test(slug)) {
-    writeField(ctx.stores.ui, 'dialogSlugError', tConsole(locale, 'workspace.slugInvalid'))
-    writeField(ctx.stores.ui, 'advancedSlugOpen', true)
+    ctx.stores.ui.setField( 'dialogSlugError', tConsole(locale, 'workspace.slugInvalid'))
+    ctx.stores.ui.setField( 'advancedSlugOpen', true)
     focusFieldById('create-ws-slug')
     return
   }
-  writeField(ctx.stores.forms, 'newWorkspaceId', slug)
+  ctx.stores.forms.setField( 'newWorkspaceId', slug)
 }
 
 export default defineEffect({

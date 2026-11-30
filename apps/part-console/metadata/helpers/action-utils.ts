@@ -6,7 +6,7 @@ export type IMutableStore = {
   get(): Record<string, unknown>
   set?(next: Record<string, unknown>): void
   update?(fn: (cur: Record<string, unknown>) => Record<string, unknown>): void
-  setField?(key: string, value: unknown): void
+  setField(key: string, value: unknown): void
 }
 
 /** Writes one field on `store` regardless of whether it exposes `setField`, `update`, or `set`. */

@@ -209,8 +209,16 @@ export const HostErrorCode = {
    * untranslated English in zh copy.
    */
   UI_JARGON: 'UI_JARGON',
-  /** A project theme rule uses a descendant selector (whitespace) or `!important` override. */
-  THEME_RAW_CSS: 'THEME_RAW_CSS'
+  /**
+   * A project theme rule uses a descendant selector, `!important` override, or ad-hoc page-layout
+   * class rule outside registered part variants.
+   */
+  THEME_RAW_CSS: 'THEME_RAW_CSS',
+  /**
+   * An app contains a hand-written client logic `.ts` module under `<appRoot>/src/` outside allowed
+   * server/bootstrap infrastructure files.
+   */
+  APP_SRC_HANDWRITTEN_LOGIC: 'APP_SRC_HANDWRITTEN_LOGIC'
 } as const
 
 /** Union of all host toolchain error code strings. */

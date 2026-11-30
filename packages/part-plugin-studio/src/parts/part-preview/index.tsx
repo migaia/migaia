@@ -15,6 +15,7 @@ export type IStudioPartPreviewProps = {
   readonly isContainer?: boolean
   readonly locale?: 'en' | 'zh'
   readonly component?: IPreviewPartComponent
+  readonly previewUrl?: string
   readonly width?: number
   readonly height?: number
 } & IRootProps
@@ -28,6 +29,7 @@ export default definePart({
     example: 'object',
     isContainer: 'boolean',
     locale: 'string',
+    previewUrl: 'string',
     width: 'number',
     height: 'number'
   }
@@ -82,6 +84,24 @@ export function StudioPartPreview(props: IStudioPartPreviewProps) {
   const width = props.width ?? 280
   const height = props.height ?? 160
   const Comp = props.component ?? resolveStudioPreviewPart(props.partId)
+
+  if (!Comp && props.previewUrl) {
+    return (
+      <div
+        data-testid="part-preview-frame"
+        data-preview-part={props.partId}
+        style={{ width, height }}
+        className="relative flex max-w-full items-center justify-center overflow-hidden rounded-md border border-border bg-background text-foreground"
+      >
+        <iframe
+          data-testid="part-preview-iframe"
+          src={props.previewUrl}
+          title={props.partId}
+          className="pointer-events-none h-full w-full border-0 bg-background"
+        />
+      </div>
+    )
+  }
 
   if (!Comp) {
     return (

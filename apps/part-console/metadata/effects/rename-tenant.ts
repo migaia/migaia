@@ -1,7 +1,6 @@
 /** Renames the active organization tenant via `org.renameTenant`. */
 import { defineEffect } from '@migaia/part-host'
 import {
-  failAction,
   routeCoordsFromLocation,
   succeedAction,
   type IMutableStore
@@ -36,7 +35,7 @@ export async function runRenameTenant(ctx: ICtx): Promise<void> {
   })) as ICatalogErrorEnvelope | undefined
   const err = localizeCatalogError(res, locale)
   if (err !== undefined) {
-    failAction(ctx.stores.session, err)
+    ctx.stores.session.setField('errorMessage', err)
     return
   }
   succeedAction(ctx.stores.session, tConsole(locale, 'tenant.renamed'))

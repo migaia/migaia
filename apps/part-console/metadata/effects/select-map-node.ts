@@ -1,6 +1,6 @@
 /** Selects a node id in the 3D metadata graph inspector and syncs `?node=` in URL query. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: { readonly value?: string }
@@ -13,7 +13,7 @@ type ICtx = {
 /** Selects a node id and persists `?node=<id>` in the URL query string for shareable links. */
 export async function runSelectMapNode(ctx: ICtx): Promise<void> {
   const nodeId = String(ctx.detail?.value ?? '')
-  writeField(ctx.stores.ui, 'selectedNodeId', nodeId)
+  ctx.stores.ui.setField( 'selectedNodeId', nodeId)
   if (
     typeof globalThis.location === 'object' &&
     typeof globalThis.history?.replaceState === 'function'

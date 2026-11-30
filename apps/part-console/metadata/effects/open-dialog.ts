@@ -1,6 +1,6 @@
 /** Opens a named modal dialog and clears prior validation errors. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -20,13 +20,13 @@ type ICtx = {
 export async function runOpenDialog(ctx: ICtx): Promise<void> {
   const d = ctx.detail?.dialog
   if (!d) return
-  writeField(ctx.stores.ui, 'menuOpen', false)
-  writeField(ctx.stores.ui, 'tenantMenuOpen', false)
-  writeField(ctx.stores.ui, 'dialogNameError', '')
-  writeField(ctx.stores.ui, 'dialogSlugError', '')
-  writeField(ctx.stores.ui, 'advancedSlugOpen', false)
-  writeField(ctx.stores.ui, 'slugTouched', false)
-  writeField(ctx.stores.ui, d, true)
+  ctx.stores.ui.setField( 'menuOpen', false)
+  ctx.stores.ui.setField( 'tenantMenuOpen', false)
+  ctx.stores.ui.setField( 'dialogNameError', '')
+  ctx.stores.ui.setField( 'dialogSlugError', '')
+  ctx.stores.ui.setField( 'advancedSlugOpen', false)
+  ctx.stores.ui.setField( 'slugTouched', false)
+  ctx.stores.ui.setField( d, true)
 }
 
 export default defineEffect({ run: 'runOpenDialog', writes: ['ui'] })

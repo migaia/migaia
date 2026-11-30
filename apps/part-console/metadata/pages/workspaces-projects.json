@@ -280,7 +280,13 @@
             "part": "shadcn:stack",
             "className": "v2-map-3col",
             "style": {
-              "display": "grid"
+              "display": "grid",
+              "gridTemplateColumns": "200px minmax(0, 1fr) 320px",
+              "gap": "12px",
+              "alignItems": "start",
+              "width": "100%",
+              "maxHeight": "calc(100vh - 220px)",
+              "overflow": "hidden"
             },
             "data": {
               "testid": "project-map-split"

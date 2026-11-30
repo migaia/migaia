@@ -1,6 +1,6 @@
 /** Opens the global command palette with an empty query. */
 import { defineEffect } from '@migaia/part-host'
-import { writeField, type IMutableStore } from '../helpers/action-utils.ts'
+import { type IMutableStore } from '../helpers/action-utils.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -18,8 +18,8 @@ type ICtx = {
 
 /** Opens the global command palette with an empty query. */
 export async function runOpenPalette(ctx: ICtx): Promise<void> {
-  writeField(ctx.stores.ui, 'paletteQuery', '')
-  writeField(ctx.stores.ui, 'paletteOpen', true)
+  ctx.stores.ui.setField( 'paletteQuery', '')
+  ctx.stores.ui.setField( 'paletteOpen', true)
 }
 
 export default defineEffect({ run: 'runOpenPalette', writes: ['ui'] })

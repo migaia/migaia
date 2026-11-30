@@ -1896,7 +1896,14 @@ const Node_tenant_telemetry_rail = memo(function Node_tenant_telemetry_rail() {
 })
 
 const ATTRS_tenants_content = { 'data-testid': 'console-tenant-home' } as const
-const STYLE_tenants_content = { display: 'grid' } as const
+const STYLE_tenants_content = {
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) 280px',
+  gap: '32px',
+  alignItems: 'start',
+  width: '100%',
+  maxWidth: '1240px'
+} as const
 /** Node "tenants-content" · part shadcn:stack · pages/tenants.json */
 const Node_tenants_content = memo(function Node_tenants_content() {
   return (

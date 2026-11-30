@@ -3,7 +3,6 @@ import { defineEffect } from '@migaia/part-host'
 import {
   failAction,
   focusFieldById,
-  writeField,
   type IMutableStore
 } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
@@ -27,17 +26,16 @@ type IAuthResetCtx = {
 
 /** Validates reset token & new password, submits `auth.resetPassword`, and navigates to `/login`. */
 export async function runAuthReset(ctx: IAuthResetCtx): Promise<void> {
-  const sessionStore = ctx.stores.session
-  const s = sessionStore.get()
+  const s = ctx.stores.session.get()
   const locale = String(s.locale ?? 'zh')
   const token = String(s.resetToken ?? '').trim()
   const password = String(s.resetPassword ?? '')
   const tokenErr = token === '' ? tConsole(locale, 'auth.errTokenRequired') : ''
   const passErr = password.length < 8 ? tConsole(locale, 'auth.errSignupPasswordShort') : ''
-  writeField(sessionStore, 'resetTokenError', tokenErr)
-  writeField(sessionStore, 'resetPasswordError', passErr)
+  ctx.stores.session.setField( 'resetTokenError', tokenErr)
+  ctx.stores.session.setField( 'resetPasswordError', passErr)
   if (tokenErr !== '' || passErr !== '') {
-    writeField(sessionStore, 'errorMessage', '')
+    ctx.stores.session.setField( 'errorMessage', '')
     focusFieldById(tokenErr !== '' ? 'reset-token' : 'reset-password')
     return
   }
@@ -47,11 +45,11 @@ export async function runAuthReset(ctx: IAuthResetCtx): Promise<void> {
   })) as ICatalogErrorEnvelope | undefined
   const err = localizeCatalogError(res, locale)
   if (err !== undefined) {
-    failAction(sessionStore, err)
+    failAction(ctx.stores.session, err)
     return
   }
-  writeField(sessionStore, 'errorMessage', '')
-  writeField(sessionStore, 'statusMessage', '')
+  ctx.stores.session.setField( 'errorMessage', '')
+  ctx.stores.session.setField( 'statusMessage', '')
   saveLastTenant('')
   navigateTo('/login')
 }

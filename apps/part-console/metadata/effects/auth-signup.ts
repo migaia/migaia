@@ -3,7 +3,6 @@ import { defineEffect } from '@migaia/part-host'
 import {
   failAction,
   focusFieldById,
-  writeField,
   type IMutableStore
 } from '../helpers/action-utils.ts'
 import {
@@ -37,8 +36,7 @@ type IAuthSignupCtx = {
 
 /** Validates signup form fields, creates the account and org tenant, and redirects. */
 export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
-  const sessionStore = ctx.stores.session
-  const s = sessionStore.get()
+  const s = ctx.stores.session.get()
   const locale = String(s.locale ?? 'zh')
   if (!acquireAuthLock(s)) return
 
@@ -53,22 +51,22 @@ export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
         : tConsole(locale, 'auth.errEmailInvalid')
   const orgErr = orgName.length === 0 ? tConsole(locale, 'auth.errOrgNameRequired') : ''
   const passErr = password.length < 8 ? tConsole(locale, 'auth.errSignupPasswordShort') : ''
-  writeField(sessionStore, 'signupEmailError', emailErr)
-  writeField(sessionStore, 'signupOrgNameError', orgErr)
-  writeField(sessionStore, 'signupPasswordError', passErr)
+  ctx.stores.session.setField( 'signupEmailError', emailErr)
+  ctx.stores.session.setField( 'signupOrgNameError', orgErr)
+  ctx.stores.session.setField( 'signupPasswordError', passErr)
   if (emailErr !== '' || orgErr !== '' || passErr !== '') {
     releaseAuthLock()
-    writeField(sessionStore, 'statusMessage', '')
-    writeField(sessionStore, 'errorMessage', '')
+    ctx.stores.session.setField( 'statusMessage', '')
+    ctx.stores.session.setField( 'errorMessage', '')
     focusFieldById(
       emailErr !== '' ? 'signup-email' : orgErr !== '' ? 'signup-org-name' : 'signup-password'
     )
     return
   }
 
-  writeField(sessionStore, 'authSubmitting', true)
-  writeField(sessionStore, 'errorMessage', '')
-  writeField(sessionStore, 'statusMessage', '')
+  ctx.stores.session.setField( 'authSubmitting', true)
+  ctx.stores.session.setField( 'errorMessage', '')
+  ctx.stores.session.setField( 'statusMessage', '')
   try {
     const res = (await ctx.resources.catalog.mutate({
       path: '/api/cmd/auth.signup',
@@ -76,12 +74,12 @@ export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
     })) as ISignupResponse | undefined
     const err = localizeCatalogError(res, locale)
     if (err !== undefined) {
-      failAction(sessionStore, err)
+      failAction(ctx.stores.session, err)
       return
     }
     const uid = res?.output?.user?.id ?? ''
     if (uid === '') {
-      failAction(sessionStore, tConsole(locale, 'common.actionFailed'))
+      failAction(ctx.stores.session, tConsole(locale, 'common.actionFailed'))
       return
     }
     const tenantRes = (await ctx.resources.catalog.mutate({
@@ -89,18 +87,18 @@ export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
       payload: { name: orgName }
     })) as { readonly output?: { readonly tenant?: { readonly id?: string } } } | undefined
     const targetTenant = tenantRes?.output?.tenant?.id || uid
-    writeField(sessionStore, 'userId', uid)
-    writeField(sessionStore, 'activeTenant', targetTenant)
-    writeField(sessionStore, 'email', email)
-    writeField(sessionStore, 'displayName', res?.output?.user?.displayName ?? '')
-    writeField(sessionStore, 'signupOrgName', '')
-    hydrateUserPreferences(sessionStore, uid)
+    ctx.stores.session.setField( 'userId', uid)
+    ctx.stores.session.setField( 'activeTenant', targetTenant)
+    ctx.stores.session.setField( 'email', email)
+    ctx.stores.session.setField( 'displayName', res?.output?.user?.displayName ?? '')
+    ctx.stores.session.setField( 'signupOrgName', '')
+    hydrateUserPreferences(ctx.stores.session, uid)
     saveLastTenant(targetTenant)
-    writeField(sessionStore, 'statusMessage', '')
+    ctx.stores.session.setField( 'statusMessage', '')
     navigateTo(`/t/${encodeURIComponent(targetTenant)}`)
   } finally {
     releaseAuthLock()
-    writeField(sessionStore, 'authSubmitting', false)
+    ctx.stores.session.setField( 'authSubmitting', false)
   }
 }
 

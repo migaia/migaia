@@ -171,8 +171,8 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
     await page.locator('[data-testid="signup-submit"]').click()
     await page.waitForURL((u) => u.pathname.startsWith('/t/'), { timeout: 15_000 })
 
-    /** Resolve seeded Demo tenant id via authenticated `POST /api/cmd/auth.me`. */
-    const demoTenantId = await page.evaluate(async () => {
+    /** Resolve own tenant id + seeded Demo tenant id via authenticated `POST /api/cmd/auth.me`. */
+    const tenantIds = await page.evaluate(async () => {
       const res = await fetch('/api/cmd/auth.me', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -182,24 +182,47 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
         readonly output?: { readonly tenants?: readonly { id: string; name: string }[] }
       }
       const list = body.output?.tenants ?? []
-      return list.find((t) => t.name === 'Demo' || t.id === 'demo')?.id ?? ''
+      const demo = list.find((t) => t.name === 'Demo' || t.id === 'demo')?.id ?? ''
+      const own = list.find((t) => t.id !== demo)?.id ?? ''
+      return { demo, own }
     })
+    const demoTenantId = tenantIds.demo
+    const ownTenantId = tenantIds.own
     expect(demoTenantId).not.toBe('')
+    expect(ownTenantId).not.toBe('')
+
+    /** Assert Item 1: left-rail first nav button sits directly under scope switcher (`top < 220`). */
+    await page.goto(`${consoleUrl}/t/${demoTenantId}`, { waitUntil: 'networkidle' })
+    const firstRailBtnTop = await page
+      .locator('[data-testid="rail-scoped-primary"] button')
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().top)
+    expect(firstRailBtnTop).toBeGreaterThan(80)
+    expect(firstRailBtnTop).toBeLessThan(220)
 
     const routes: readonly string[] = [
       '/forgot-reset',
       '/select-tenant',
       '/me',
+      '/dev/gallery',
       '/unknown-404',
+      `/t/${ownTenantId}`,
+      `/t/${ownTenantId}/governance`,
+      `/t/${ownTenantId}/members`,
+      `/t/${ownTenantId}/presets`,
+      `/t/${ownTenantId}/settings`,
+      `/t/${ownTenantId}/audit`,
       `/t/${demoTenantId}`,
       `/t/${demoTenantId}/w/acme`,
       `/t/${demoTenantId}/w/acme/p/orders-app`,
       `/t/${demoTenantId}/w/acme/p/orders-app/materials`,
-      `/t/${demoTenantId}/governance`,
       `/t/${demoTenantId}/w/acme/p/orders-app/builds`,
       `/t/${demoTenantId}/w/acme/p/orders-app/data`,
       `/t/${demoTenantId}/w/acme/p/orders-app/history`,
+      `/t/${demoTenantId}/w/acme/p/orders-app/assets`,
+      `/t/${demoTenantId}/governance`,
       `/t/${demoTenantId}/members`,
+      `/t/${demoTenantId}/presets`,
       `/t/${demoTenantId}/settings`,
       `/t/${demoTenantId}/audit`
     ]

@@ -1,10 +1,8 @@
 /** Creates a new workspace in the active organization via `org.createWorkspace`. */
 import { defineEffect } from '@migaia/part-host'
 import {
-  failAction,
   routeCoordsFromLocation,
   succeedAction,
-  writeField,
   type IMutableStore
 } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
@@ -35,7 +33,7 @@ export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
   const wsId = String(f.newWorkspaceId ?? '').trim()
   const wsTitle = String(f.newWorkspaceTitle ?? '').trim()
   if (!SLUG_PATTERN.test(wsId)) {
-    failAction(ctx.stores.session, tConsole(locale, 'workspace.slugInvalid'))
+    ctx.stores.session.setField('errorMessage', tConsole(locale, 'workspace.slugInvalid'))
     return
   }
   const res = (await ctx.resources.catalog.mutate({
@@ -44,10 +42,10 @@ export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
   })) as ICatalogErrorEnvelope | undefined
   const err = localizeCatalogError(res, locale)
   if (err !== undefined) {
-    failAction(ctx.stores.session, err)
+    ctx.stores.session.setField('errorMessage', err)
     return
   }
-  writeField(ctx.stores.session, 'activeWorkspace', wsId)
+  ctx.stores.session.setField( 'activeWorkspace', wsId)
   succeedAction(ctx.stores.session, tConsole(locale, 'workspace.created'))
 }
 

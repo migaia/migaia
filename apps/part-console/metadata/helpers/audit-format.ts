@@ -76,14 +76,12 @@ export function formatAuditSentence(
     entry.target ||
     ''
   ).trim()
-  const target =
-    rawTarget !== '' && !/^[a-z0-9]{16,}$/i.test(rawTarget)
-      ? (nameLookup?.get(rawTarget) ?? rawTarget)
-      : ''
-  if (target !== '') {
-    return formatMessage(tConsole(locale, 'audit.sentenceWithTarget'), { actor, verb, target })
-  }
-  return formatMessage(tConsole(locale, 'audit.sentence'), { actor, verb })
+  const fallbackTarget =
+    rawTarget === 'studio' ? (locale === 'en' ? 'Editor' : '编辑器') : rawTarget === 'presets' ? (locale === 'en' ? 'Presets' : '预设库') : rawTarget
+  const target = rawTarget !== '' && !/^[a-z0-9]{16,}$/i.test(rawTarget) ? (nameLookup?.get(rawTarget) ?? fallbackTarget) : ''
+  return target !== ''
+    ? formatMessage(tConsole(locale, 'audit.sentenceWithTarget'), { actor, verb, target })
+    : formatMessage(tConsole(locale, 'audit.sentence'), { actor, verb })
 }
 
 export default defineHelper({})
