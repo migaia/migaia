@@ -134,7 +134,7 @@
             "id": "shell-scoped-primary-nav",
             "part": "shadcn:stack",
             "props": {
-              "gap": "0"
+              "gap": "1"
             },
             "data": {
               "testid": "rail-scoped-primary"
@@ -206,7 +206,7 @@
                 "id": "shell-scoped-secondary-list",
                 "part": "shadcn:stack",
                 "props": {
-                  "gap": "0"
+                  "gap": "1"
                 },
                 "template": {
                   "rows": {
@@ -371,6 +371,80 @@
               "derive": "shell-nav-view",
               "select": "showDomainNav"
             }
+          },
+          {
+            "id": "shell-scoped-footer-wrap",
+            "part": "shadcn:stack",
+            "when": {
+              "derive": "shell-nav-view",
+              "select": "hasFooterNav"
+            },
+            "props": {
+              "gap": "1"
+            },
+            "data": {
+              "testid": "rail-scoped-footer"
+            },
+            "children": [
+              {
+                "id": "shell-scoped-footer-title",
+                "part": "shadcn:text",
+                "className": "rail-domain-sec",
+                "bind": {
+                  "text": {
+                    "derive": "shell-nav-view",
+                    "select": "footerSectionTitle"
+                  }
+                }
+              },
+              {
+                "id": "shell-scoped-footer-list",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "1"
+                },
+                "template": {
+                  "rows": {
+                    "derive": "shell-nav-view",
+                    "select": "footerNavItems"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "shell-scoped-footer-item",
+                    "part": "console-action-btn",
+                    "className": "v2-rail-nav-btn",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "sm"
+                    },
+                    "bind": {
+                      "label": {
+                        "$item": "label"
+                      },
+                      "ariaLabel": {
+                        "$item": "label"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "navigate",
+                            "args": {
+                              "path": {
+                                "$item": "href"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           },
           {
             "id": "shell-tenant-menu-wrap",
@@ -583,6 +657,56 @@
                         }
                       }
                     ]
+                  }
+                ]
+              },
+              {
+                "id": "shell-tenant-menu-list",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "1"
+                },
+                "template": {
+                  "rows": {
+                    "derive": "shell-nav-view",
+                    "select": "tenantMenuItems"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "shell-tenant-menu-row",
+                    "part": "console-action-btn",
+                    "className": "v2-rail-nav-btn",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "sm"
+                    },
+                    "bind": {
+                      "label": {
+                        "$item": "menuLabel"
+                      },
+                      "ariaLabel": {
+                        "$item": "name"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "navigate",
+                            "args": {
+                              "path": {
+                                "$item": "href"
+                              }
+                            }
+                          },
+                          {
+                            "effect": "close-menus"
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
               }

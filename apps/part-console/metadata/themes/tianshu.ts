@@ -1017,7 +1017,7 @@ export default defineTheme({
       color: 'var(--text-2)'
     },
     'v2-pgrid': {
-      display: 'grid',
+      display: 'grid !important',
       'grid-template-columns': 'repeat(3, minmax(0, 1fr))',
       gap: '16px'
     },
@@ -1044,16 +1044,33 @@ export default defineTheme({
       'border-bottom': '1px solid var(--line-soft)'
     },
     'v2-map-3col': {
-      display: 'grid',
-      'grid-template-columns': '200px minmax(0, 1fr) 340px',
+      display: 'grid !important',
+      'grid-template-columns': '200px minmax(0, 1fr) 320px',
       gap: '12px',
-      'align-items': 'start'
+      'align-items': 'start',
+      width: '100%',
+      'max-width': '100%',
+      'min-width': '0',
+      'box-sizing': 'border-box',
+      'overflow-x': 'hidden'
+    },
+    'v2-map-3col > *': {
+      'min-width': '0',
+      'max-width': '100%',
+      overflow: 'hidden',
+      'box-sizing': 'border-box'
+    },
+    'v2-map-3col canvas': {
+      'max-width': '100%'
     },
     'v2-map-kinds': {
       border: '1px solid var(--line-soft)',
       'border-radius': 'var(--r-panel)',
       background: 'var(--surface)',
-      padding: '12px 10px'
+      padding: '12px 10px',
+      'min-width': '0',
+      'max-width': '100%',
+      overflow: 'hidden'
     },
     'v2-theme-prev': {
       display: 'grid',
@@ -1073,6 +1090,13 @@ export default defineTheme({
       border: '1px solid var(--line-soft)',
       background: '#ffffff',
       color: 'oklch(0.2 0.02 262)'
+    },
+    'ts-seg-ctl button': {
+      height: '30px',
+      'min-height': '30px'
+    },
+    'v2-map-3col button': {
+      'min-height': '30px'
     }
   }
 })

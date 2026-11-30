@@ -126,6 +126,100 @@ const NON_TEXT_ONLY = /^[\s\d.,:;!?/\\|·•›‹—–\-+*=()[\]{}<>#@%&~^`'"]
 /** Pattern extracting `.propName` member accesses from source files in a single O(n) pass. */
 const MEMBER_PROP_PATTERN = /\.([A-Za-z_$][A-Za-z0-9_$]*)\b/g
 
+/** Implementation jargon terms forbidden in user-facing UI copy (`UI_JARGON`). */
+const UI_JARGON_TERM_PATTERN =
+  /\b(?:define(?:XXX|Part|Store|Effect|Derive|Resource|Model|Theme|Messages|Errors|Layout|Helper|Hook|Context)|slug|semver|digest|sha256|kebab|ast|hmr|oxc|catalog|19\s+metadata)\b/i
+
+/** Forbidden Chinese implementation jargon phrases in user-facing UI copy (`UI_JARGON`). */
+const UI_JARGON_ZH_TERM_PATTERN = /目录服务|工作树|零手写|19\s*类/
+
+/** Forbidden `partom` brand/CLI identifier outside explicit CLI command help keys. */
+const UI_JARGON_PARTOM_PATTERN = /\bpartom\b/i
+
+/** File extensions and filesystem/config paths forbidden inside user-facing copy. */
+const UI_JARGON_FILE_PATH_PATTERN =
+  /(?:^|[\s(`'"/\\])[^\s"'`]*\.(?:tsx?|json|ya?ml|css)\b|\.\.?\/|\.partom\/|\\[a-z0-9_.-]+/i
+
+/** Glob brace patterns such as `{ts,json,yaml}` forbidden inside user-facing copy. */
+const UI_JARGON_GLOB_PATTERN = /\{[a-z0-9_.-]+,[a-z0-9_,.\s-]+\}/i
+
+/** Message key suffix/segment identifying explicit CLI command help snippets. */
+const CLI_HELP_KEY_PATTERN = /(?:cli|cmd|command|linkCmd|linkCommand)/i
+
+/** Tight allow-list of ASCII words > 3 letters permitted inside `zh` user-facing copy. */
+const ZH_ALLOWED_ASCII_WORDS: ReadonlySet<string> = new Set([
+  'react',
+  'agent',
+  'demo',
+  'acme',
+  'preset',
+  'store',
+  'derive',
+  'effect',
+  'model',
+  'hook',
+  'helper',
+  'context',
+  'http',
+  'shadcn',
+  'tanstack',
+  'valibot',
+  'github',
+  'node',
+  'vite',
+  'html',
+  'json',
+  'i18n',
+  'oauth',
+  'rbac',
+  'wcag',
+  'aria',
+  'oklch',
+  'webgl'
+])
+
+/**
+ * Checks a single user-facing copy string for implementation jargon, file paths/globs, or
+ * untranslated English words in `zh` copy. Returns a short reason string or `undefined` when
+ * clean.
+ */
+function findUiJargonIssue(
+  rawText: string,
+  locale: string | undefined,
+  isCliHelpKey: boolean
+): string | undefined {
+  const termMatch = UI_JARGON_TERM_PATTERN.exec(rawText)
+  if (termMatch !== null) return `forbidden term "${termMatch[0]}"`
+  const zhTermMatch = UI_JARGON_ZH_TERM_PATTERN.exec(rawText)
+  if (zhTermMatch !== null) return `forbidden term "${zhTermMatch[0]}"`
+  if (!isCliHelpKey && UI_JARGON_PARTOM_PATTERN.test(rawText)) {
+    return 'forbidden term "partom" outside CLI help copy'
+  }
+  const isZh = locale === 'zh' || (locale === undefined && /\p{Script=Han}/u.test(rawText))
+  if (isZh && rawText.includes('租户')) {
+    return 'use "组织" instead of "租户" in zh copy'
+  }
+  const globMatch = UI_JARGON_GLOB_PATTERN.exec(rawText)
+  if (globMatch !== null) return `glob braces "${globMatch[0]}"`
+  if (!isCliHelpKey) {
+    const pathMatch = UI_JARGON_FILE_PATH_PATTERN.exec(rawText)
+    if (pathMatch !== null) return `file/config path "${pathMatch[0].trim()}"`
+  }
+  if (isZh && !isCliHelpKey) {
+    const stripped = rawText.replace(/\{[A-Za-z0-9_.]+\}/g, ' ').replace(/\bVS\s+Code\b/g, ' ')
+    const wordRe = /\b[A-Za-z][A-Za-z0-9]*\b/g
+    let m = wordRe.exec(stripped)
+    while (m !== null) {
+      const word = m[0]
+      if (word.length > 3 && !ZH_ALLOWED_ASCII_WORDS.has(word.toLowerCase())) {
+        return `untranslated English word "${word}" in zh copy`
+      }
+      m = wordRe.exec(stripped)
+    }
+  }
+  return undefined
+}
+
 /** True when `raw` looks like user-visible human text (contains letters or CJK characters). */
 function isUserFacingLiteral(raw: string): boolean {
   /** Trimmed candidate string. */
@@ -363,7 +457,7 @@ function unwrapSingleChildChain(node: IPageNode): IPageNode {
   return cur
 }
 
-/** Checks a page node subtree for literal user-facing string props (`APP_PART_TEXT`). */
+/** Checks a page node subtree for literal user-facing string props (`APP_PART_TEXT` & `UI_JARGON`). */
 function checkPageLiteralProps(page: IPage, node: IPageNode, findings: IFinding[]): void {
   for (const [prop, val] of Object.entries(node.props ?? {})) {
     if (!USER_FACING_PAGE_PROPS.has(prop)) continue
@@ -375,6 +469,16 @@ function checkPageLiteralProps(page: IPage, node: IPageNode, findings: IFinding[
         address: `node:${page.id}/${node.id}`,
         message: `[${HostErrorCode.APP_PART_TEXT}] ${hostErrorText.appPartText(`page "${page.id}" node "${node.id}" prop "${prop}"`, val.trim().slice(0, 40))}`
       })
+      const jargon = findUiJargonIssue(val, undefined, false)
+      if (jargon !== undefined) {
+        findings.push({
+          level: 'error',
+          path: page.path,
+          code: HostErrorCode.UI_JARGON,
+          address: `node:${page.id}/${node.id}`,
+          message: `[${HostErrorCode.UI_JARGON}] ${hostErrorText.uiJargon(`page "${page.id}" node "${node.id}" prop "${prop}"`, jargon)}`
+        })
+      }
     }
   }
   for (const child of node.children ?? []) {
@@ -595,18 +699,18 @@ function staticAstKeyName(keyNode: unknown): string | undefined {
   return undefined
 }
 
-/** Extracts static `{ [locale]: { [key]: string } }` tables from a `messages/*.ts` unit file. */
+/** Extracts static `{ [locale]: Map<key, value> }` tables from a `messages/*.ts` unit file. */
 function extractMessageLocales(
   filePath: string,
   catalogsExportName: string
-): Readonly<Record<string, ReadonlySet<string>>> {
+): Readonly<Record<string, ReadonlyMap<string, string>>> {
   if (!existsSync(filePath)) return {}
   /** Source text of the message unit file. */
   const source = readFileSync(filePath, 'utf8')
   /** Parsed AST. */
   const parsed = parseSync(filePath, source)
-  /** Result map from locale name to declared key set. */
-  const locales: Record<string, Set<string>> = {}
+  /** Result map from locale name to declared key -> string value map. */
+  const locales: Record<string, Map<string, string>> = {}
   walkAst(parsed.program, (n) => {
     if (n.type !== 'VariableDeclarator') return
     const id = n.id as Record<string, unknown> | undefined
@@ -624,25 +728,29 @@ function extractMessageLocales(
         !Array.isArray(valObj.properties)
       )
         continue
-      const keys = new Set<string>()
+      const entries = new Map<string, string>()
       for (const entry of valObj.properties) {
         const e = entry as Record<string, unknown>
         if (e.type !== 'Property') continue
         const msgKey = staticAstKeyName(e.key)
-        if (msgKey !== undefined) keys.add(msgKey)
+        if (msgKey === undefined) continue
+        const valNode = unwrapAstExpr(e.value)
+        const strVal =
+          valNode?.type === 'Literal' && typeof valNode.value === 'string' ? valNode.value : ''
+        entries.set(msgKey, strVal)
       }
-      locales[locale] = keys
+      locales[locale] = entries
     }
   })
   return locales
 }
 
-/** Checks `MESSAGE_KEY_MISSING` (always) and `MESSAGE_KEY_UNUSED` (when `strict`). */
+/** Checks `MESSAGE_KEY_MISSING` (always), `MESSAGE_KEY_UNUSED` (strict), and `UI_JARGON` (strict). */
 function checkMessageCatalogs(project: IProject, strict: boolean, findings: IFinding[]): void {
   /** Parsed message units with their extracted locale key tables. */
   const parsedUnits: {
     readonly unit: IUnit
-    readonly locales: Readonly<Record<string, ReadonlySet<string>>>
+    readonly locales: Readonly<Record<string, ReadonlyMap<string, string>>>
     readonly allKeys: ReadonlySet<string>
   }[] = []
   /** Union of all declared keys across project message catalogs. */
@@ -653,10 +761,22 @@ function checkMessageCatalogs(project: IProject, strict: boolean, findings: IFin
     const locales = extractMessageLocales(unit.file, unit.config.catalogs)
     /** Union of keys across all locales in this message unit. */
     const unitKeys = new Set<string>()
-    for (const keySet of Object.values(locales)) {
-      for (const k of keySet) {
+    for (const [locale, entries] of Object.entries(locales)) {
+      for (const [k, v] of entries) {
         unitKeys.add(k)
         allDeclared.add(k)
+        if (strict && v.length > 0) {
+          const jargon = findUiJargonIssue(v, locale, CLI_HELP_KEY_PATTERN.test(k))
+          if (jargon !== undefined) {
+            findings.push({
+              level: 'error',
+              path: unit.path,
+              code: HostErrorCode.UI_JARGON,
+              address: `messages:${unit.id}`,
+              message: `[${HostErrorCode.UI_JARGON}] ${hostErrorText.uiJargon(`messages "${unit.id}" (${locale}.${k})`, jargon)}`
+            })
+          }
+        }
       }
     }
     parsedUnits.push({ unit, locales, allKeys: unitKeys })

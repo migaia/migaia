@@ -401,6 +401,19 @@ function createPreviewResolverPlugin(editorDir: string): BunPlugin {
   return {
     name: 'part-editor-preview-resolver',
     setup(build) {
+      build.onResolve({ filter: /^@migaia\/part-plugin-devtools(?:\/.*)?$/ }, () => ({
+        path: 'partom-devtools-noop',
+        namespace: 'preview-devtools-noop'
+      }))
+      build.onLoad({ filter: /.*/, namespace: 'preview-devtools-noop' }, () => ({
+        contents: [
+          'export function PartomDevtoolsProvider(props) { return props?.children ?? null }',
+          'export function DevtoolsProvider(props) { return props?.children ?? null }',
+          'export function createDevtoolsController() { return { record() {}, snapshot() { return {} } } }',
+          'export const partomDevtoolsPlugin = { name: "devtools", providers: [] }'
+        ].join('\n'),
+        loader: 'js'
+      }))
       build.onResolve(
         { filter: /(?:part-host\/(?:dist|src)\/(?:browser|core)\/index\.ts|\/dist\/.*\.ts)$/ },
         (args) => {

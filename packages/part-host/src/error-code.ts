@@ -203,7 +203,12 @@ export const HostErrorCode = {
   /** A project effect or derive exceeds the 150 code-line granularity ceiling. */
   UNIT_TOO_LARGE: 'UNIT_TOO_LARGE',
   /** A library or plugin part does not declare a non-empty `examples` / `editor.examples` array. */
-  PART_EXAMPLE_MISSING: 'PART_EXAMPLE_MISSING'
+  PART_EXAMPLE_MISSING: 'PART_EXAMPLE_MISSING',
+  /**
+   * A user-facing message catalog value or page prop contains implementation jargon, raw paths, or
+   * untranslated English in zh copy.
+   */
+  UI_JARGON: 'UI_JARGON'
 } as const
 
 /** Union of all host toolchain error code strings. */

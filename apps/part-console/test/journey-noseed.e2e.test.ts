@@ -241,11 +241,19 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
 
     /** 1. Sign up (no re-login) -> lands on `/t/:tenant` with live session & 200 audit.list. */
     await page.goto(`${consoleUrl}/signup`, { waitUntil: 'networkidle' })
-    await page.getByPlaceholder('name@company.com').fill('journey@tianshu.dev')
-    await page.getByPlaceholder('请输入姓名').fill('Journey User')
+    await page.locator('[data-field-id="signup-email"]').fill('journey@tianshu.dev')
+    await page.locator('[data-field-id="signup-display-name"]').fill('Journey User')
+    await page.locator('[data-field-id="signup-org-name"]').fill('Journey Org')
     await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
     await page.getByPlaceholder('请输入密码').press('Enter')
-    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    await page.waitForURL(
+      (url) => url.pathname === '/select-tenant' || url.pathname.startsWith('/t/'),
+      { timeout: 15_000 }
+    )
+    if (new URL(page.url()).pathname === '/select-tenant') {
+      await page.locator('.select-tenant-row', { hasText: 'Journey Org' }).first().click()
+      await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    }
     const tenantPath = new URL(page.url()).pathname
 
     /** 2. Create workspace via TianshuDialog (click-only). */
@@ -253,28 +261,25 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     await page.locator('[data-testid="create-workspace-dialog"]').waitFor({ state: 'visible' })
     await page.getByPlaceholder('例如：商城').fill('商城')
     await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('acme-shop').fill('shop')
+    await page.getByPlaceholder('例如：ws-01').fill('shop')
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
     /** 3. Click workspace in rail -> create project from preset via TianshuDialog on Workspace page. */
     await page.reload({ waitUntil: 'networkidle' })
-    await page.locator('[data-console-region="rail"]').getByRole('link', { name: '商城' }).click()
+    await page.getByRole('button', { name: '商城' }).first().click()
     await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
     await page.getByPlaceholder('例如：会员中心').fill('订单后台')
     await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('orders-app').fill('orders')
+    await page.getByPlaceholder('例如：app-01').fill('orders')
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
     /** 4. Open Project Home by clicking project card -> verify rich preset map & delivery pipeline. */
     await page.reload({ waitUntil: 'networkidle' })
-    await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: '订单后台' })
-      .click()
+    await page.getByRole('button', { name: '订单后台' }).first().click()
     await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop/p/orders`, {
       timeout: 10_000
     })
@@ -293,18 +298,18 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
 
     /** 6. Return to console -> click Builds project tab -> build -> promote -> rollback (confirm). */
     await page.goto(`${consoleUrl}${tenantPath}/w/shop/p/orders`, { waitUntil: 'networkidle' })
-    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '构建' }).click()
+    await page.locator('[data-console-region="rail"]').getByRole('button', { name: /构建/ }).click()
     await page.locator('[data-testid="builds-trigger-btn"]').click()
     await page.getByText('已触发隔离构建').first().waitFor({ timeout: 15_000 })
 
     await page.reload({ waitUntil: 'networkidle' })
-    await page.getByRole('button', { name: '晋升到 prod' }).first().click()
+    await page.getByRole('button', { name: '晋升到生产环境' }).first().click()
     await page.getByText('环境已晋升').first().waitFor({ timeout: 10_000 })
 
     await page.locator('[data-testid="builds-trigger-btn"]').click()
     await page.getByText('已触发隔离构建').first().waitFor({ timeout: 15_000 })
     await page.reload({ waitUntil: 'networkidle' })
-    await page.getByRole('button', { name: '晋升到 prod' }).first().click()
+    await page.getByRole('button', { name: '晋升到生产环境' }).first().click()
     await page.getByText('环境已晋升').first().waitFor({ timeout: 10_000 })
     await page.locator('[data-testid="builds-rollback-btn"]').first().click()
     await page.locator('[data-testid="rollback-confirm-btn"]').click()
@@ -314,7 +319,7 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     await page.locator('[data-testid="user-menu-trigger"]').click()
     await page
       .locator('[data-testid="user-menu"]')
-      .getByRole('menuitem', { name: '退出登录' })
+      .getByRole('button', { name: '退出登录' })
       .click()
     await page.waitForURL((url) => url.pathname === '/login', { timeout: 10_000 })
 
@@ -322,18 +327,30 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     page.on('request', (req) => {
       if (req.method() === 'POST' && req.url().includes('/api/cmd/auth.login')) loginPosts += 1
     })
-    await page.getByPlaceholder('name@company.com').fill('journey@tianshu.dev')
+    await page.locator('[data-field-id="login-email"]').fill('journey@tianshu.dev')
     await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
     await page.getByPlaceholder('请输入密码').press('Enter')
-    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    await page.waitForURL(
+      (url) => url.pathname === '/select-tenant' || url.pathname.startsWith('/t/'),
+      { timeout: 15_000 }
+    )
+    if (new URL(page.url()).pathname === '/select-tenant') {
+      await page.locator('.select-tenant-row', { hasText: 'Journey Org' }).first().click()
+      await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    }
     await page.waitForTimeout(200)
     expect(loginPosts).toBe(1)
     await page.locator('[data-testid="console-tenant-home"]').waitFor({ state: 'visible' })
     await expect
-      .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
+      .poll(() => page.locator('[data-console-region="main"]').innerText(), { timeout: 5_000 })
       .toContain('商城')
+    await page
+      .locator('[data-console-region="main"]')
+      .getByRole('button', { name: '商城' })
+      .first()
+      .click()
     await expect
-      .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
+      .poll(() => page.locator('[data-console-region="main"]').innerText(), { timeout: 5_000 })
       .toContain('订单后台')
 
     expect(badResponses).toEqual([])

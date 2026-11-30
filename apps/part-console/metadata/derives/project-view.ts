@@ -9,17 +9,15 @@ import { buildLinkPreview, buildProjectTabs } from '../helpers/project-chrome.ts
 import { tConsole } from '../messages/console.ts'
 
 /**
- * Computes Project Home chrome, delivery pipeline, Local · running status, and 3-way sync conflict
- * rows.
+ * Computes Project Home chrome, delivery pipeline, Local · running/offline status, and sync
+ * conflict rows.
  */
 export function computeProjectView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
   readonly catalog: Record<string, unknown>
 }) {
-  const s = stores.session
-  const u = stores.ui
-  const c = stores.catalog
+  const { session: s, ui: u, catalog: c } = stores
   const locale = s.locale === 'en' ? 'en' : 'zh'
   const tenant = String(s.activeTenant ?? '')
   const workspace = String(s.activeWorkspace ?? '')
@@ -35,7 +33,6 @@ export function computeProjectView(stores: {
   >[]
   const matched = tenants.find((t) => t.id === tenant)
   const isReadOnlyDemo = matched?.name === 'Demo' || tenant === 'demo' || matched?.role === 'viewer'
-  const canWrite = !isReadOnlyDemo
 
   const rawProj = Array.isArray(c.projects)
     ? (c.projects as readonly Record<string, unknown>[])
@@ -57,20 +54,17 @@ export function computeProjectView(stores: {
   })
 
   const rawBuilds = Array.isArray(c.builds) ? (c.builds as readonly Record<string, unknown>[]) : []
-  const latestBuild = rawBuilds[0]
-  const buildStatus = typeof latestBuild?.status === 'string' ? latestBuild.status : 'idle'
+  const latest = rawBuilds[0]
+  const buildStatus = typeof latest?.status === 'string' ? latest.status : 'idle'
   const isLive = (b: Record<string, unknown>, env: string) =>
-    b.env === env &&
-    b.status !== 'failed' &&
-    b.status !== 'queued' &&
-    b.status !== 'running' &&
-    b.status !== 'cancelled'
+    b.env === env && !['failed', 'queued', 'running', 'cancelled'].includes(String(b.status ?? ''))
   const hasStaging = rawBuilds.some((b) => isLive(b, 'staging'))
   const hasProd = rawBuilds.some((b) => isLive(b, 'prod'))
   const shortLatest =
-    typeof latestBuild?.id === 'string' && latestBuild.id.length > 10
-      ? `#${latestBuild.id.slice(0, 8)}`
-      : String(latestBuild?.id ?? buildStatus)
+    typeof latest?.id === 'string' && latest.id.length > 10
+      ? `#${latest.id.slice(0, 8)}`
+      : String(latest?.id ?? buildStatus)
+  const none = tConsole(locale, 'builds.none')
   const deliverySteps: readonly ITianshuPipelineStep[] = [
     {
       id: 'draft',
@@ -81,33 +75,33 @@ export function computeProjectView(stores: {
     {
       id: 'build',
       title: tConsole(locale, 'delivery.stageBuild'),
-      subtitle: rawBuilds.length > 0 ? shortLatest : tConsole(locale, 'builds.none'),
+      subtitle: rawBuilds.length > 0 ? shortLatest : none,
       live: rawBuilds.length > 0 && buildStatus !== 'failed'
     },
     {
       id: 'staging',
       title: tConsole(locale, 'delivery.stageStaging'),
-      subtitle: hasStaging ? 'staging' : tConsole(locale, 'builds.none'),
+      subtitle: hasStaging ? 'staging' : none,
       live: hasStaging
     },
     {
       id: 'prod',
       title: tConsole(locale, 'delivery.stageProd'),
-      subtitle: hasProd ? 'prod' : tConsole(locale, 'builds.none'),
+      subtitle: hasProd ? 'prod' : none,
       live: hasProd
     }
   ]
 
   const devSessions = c.devSessions as
-    | { readonly mine?: { readonly origin?: string; readonly folderPath?: string } }
+    | { readonly mine?: { readonly origin?: string; readonly reachable?: boolean } }
     | null
     | undefined
   const hasLocalDevSession = Boolean(devSessions?.mine?.origin)
-  const rawConflicts = Array.isArray(u.syncConflicts)
-    ? (u.syncConflicts as readonly Record<string, unknown>[])
-    : []
+  const isLocalReachable = hasLocalDevSession && devSessions?.mine?.reachable !== false
   const decisions = (u.syncDecisions as Record<string, string> | undefined) ?? {}
-  const syncConflictRows = rawConflicts.map((item, i) => {
+  const syncConflictRows = (
+    Array.isArray(u.syncConflicts) ? (u.syncConflicts as readonly Record<string, unknown>[]) : []
+  ).map((item, i) => {
     const path = typeof item.path === 'string' ? item.path : `conflict-${i}`
     const decision = decisions[path] === 'accept' ? 'accept' : 'skip'
     return {
@@ -131,14 +125,18 @@ export function computeProjectView(stores: {
   return {
     projectTitle,
     isReadOnlyDemo,
-    canWrite,
+    canWrite: !isReadOnlyDemo,
     copyActionVariant: isReadOnlyDemo ? 'primary' : 'default',
     tabs,
     activeTabId: tabs.find((t) => t.active)?.id ?? 'map',
     devAppHref,
     hasDevApp: devAppHref !== '',
     hasLocalDevSession,
-    localRunningLabel: tConsole(locale, 'project.localRunning'),
+    isLocalReachable,
+    localRunningLabel: isLocalReachable
+      ? tConsole(locale, 'project.localRunning')
+      : tConsole(locale, 'project.localOffline'),
+    localStatusTone: isLocalReachable ? 'success' : 'warning',
     syncConflictRows,
     hasLockedSyncVersions: lockedList.length > 0,
     syncLockedSummary:

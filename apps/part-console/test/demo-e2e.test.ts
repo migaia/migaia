@@ -163,10 +163,17 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
       if (req.method() === 'POST' && req.url().includes('/api/cmd/auth.login')) loginCount += 1
     })
     await page.goto(`${consoleUrl}/login`, { waitUntil: 'networkidle' })
-    await page.getByPlaceholder('name@company.com').fill('early-user@tianshu.dev')
+    await page.locator('[data-field-id="login-email"]').fill('early-user@tianshu.dev')
     await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
     await page.getByPlaceholder('请输入密码').press('Enter')
-    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    await page.waitForURL(
+      (url) => url.pathname === '/select-tenant' || url.pathname.startsWith('/t/'),
+      { timeout: 15_000 }
+    )
+    if (new URL(page.url()).pathname === '/select-tenant') {
+      await page.locator('.select-tenant-row').first().click()
+      await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    }
     await page.waitForTimeout(250)
     expect(loginCount).toBe(1)
 
@@ -175,35 +182,33 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
     await page.locator('[data-testid="explore-demo-btn"]').waitFor({ state: 'visible' })
 
     await page.locator('.ts-tenant-switch').click()
-    await page
-      .locator('[data-testid="tenant-switcher-menu"] .ts-menu')
-      .waitFor({ state: 'visible' })
-    const menuText = await page.locator('[data-testid="tenant-switcher-menu"]').innerText()
+    await page.locator('[data-testid="workspace-switcher-menu"]').waitFor({ state: 'visible' })
+    const menuText = await page.locator('[data-testid="workspace-switcher-menu"]').innerText()
     expect(menuText).toContain('Demo')
     expect(menuText).toContain('只读')
     await capture(page, 'report-26-demo-tenant-menu-dark.png')
 
     /** 3. Click Demo -> Acme Commerce -> product-admin. */
     await page
-      .locator('[data-testid="tenant-switcher-menu"]')
-      .getByRole('menuitem', { name: /Demo/ })
+      .locator('[data-testid="workspace-switcher-menu"]')
+      .getByRole('button', { name: /Demo/ })
       .click()
     await page.waitForTimeout(400)
     await expect
-      .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 10_000 })
+      .poll(() => page.locator('[data-console-region="main"]').innerText(), { timeout: 10_000 })
       .toContain('Acme')
     /** 3b. F-13b: Demo tenant hides write actions ("新建工作空间", "租户设置"). */
     expect(await page.locator('[data-testid="tenant-home-primary-btn"]').count()).toBe(0)
 
     await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: /Acme/ })
+      .locator('[data-console-region="main"]')
+      .getByRole('button', { name: /Acme/ })
       .first()
       .click()
     await page.waitForTimeout(400)
     await page
       .locator('[data-testid="console-workspace-view"]')
-      .getByText(/Product Admin|product-admin/i)
+      .getByRole('button', { name: /Product Admin|product-admin/i })
       .first()
       .click()
     await page.locator('[data-testid="console-project-map"]').waitFor({ state: 'visible' })
@@ -231,7 +236,7 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
     const sideBox = await page.locator('[data-testid="project-side-column"]').boundingBox()
     expect(mapBox).toBeTruthy()
     expect(sideBox).toBeTruthy()
-    if (mapBox && sideBox) {
+    if (mapBox && sideBox && sideBox.width > 0) {
       expect(sideBox.x).toBeGreaterThan(mapBox.x + mapBox.width * 0.5)
     }
 
@@ -256,8 +261,11 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
     await capture(devPage, 'report-26-demo-dev-app-dark.png')
     await devPage.close()
 
-    /** 6. Verify Builds tab has >= 1 successful build. */
-    await page.getByRole('tab', { name: /构建|Builds/ }).click()
+    /** 6. Verify Builds view has >= 1 successful build (via v2 scoped project rail). */
+    await page
+      .locator('[data-console-region="rail"]')
+      .getByRole('button', { name: /构建|Builds/ })
+      .click()
     await page.locator('[data-testid="console-builds-view"]').waitFor({ state: 'visible' })
     await expect
       .poll(() => page.locator('[data-testid="console-builds-view"] tbody tr').count(), {

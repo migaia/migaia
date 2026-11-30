@@ -291,4 +291,72 @@ export default definePart({
     expect(missing.map((f) => f.address)).toEqual(['part:acme-ui:no-examples'])
     expect(missing[0]?.level).toBe('warning')
   })
+
+  it('flags UI_JARGON on forbidden terms, paths/globs, zh 租户, and untranslated English while passing clean copy', async () => {
+    const root = createTempProject()
+    mkdirSync(join(root, 'messages'), { recursive: true })
+    mkdirSync(join(root, 'pages'), { recursive: true })
+    mkdirSync(join(root, 'parts', 'box'), { recursive: true })
+    writeFileSync(
+      join(root, 'parts', 'box', 'index.tsx'),
+      `import { definePart, type IRootProps } from '@migaia/part-host'
+export function Box(props: { readonly title?: string } & IRootProps) { return <div {...(props.attrs as object)}>{props.title}</div> }
+export default definePart({ component: 'Box', props: { title: 'string' }, events: [] })
+`,
+      'utf8'
+    )
+    writeFileSync(
+      join(root, 'messages', 'app.ts'),
+      `import { defineMessages } from '@migaia/part-host'
+export const catalogs = {
+  zh: {
+    cleanOk: '在 VS Code 中使用 React 与 Agent 编辑 {count} 个项目',
+    badDefine: '通过 definePart 定义组件',
+    badTenant: '切换当前租户',
+    badGlob: '编辑 config.{ts,json,yaml} 文件',
+    badPath: '读取 src/main.ts 路径',
+    badEnglish: '查看 Local 状态与 Cloud 环境',
+    cliHelpCommand: '运行 partom link 绑定 .partom/config.ts'
+  },
+  en: {
+    cleanOk: 'Edit {count} projects with React and Agent in VS Code',
+    badDefine: 'Author components cleanly',
+    badTenant: 'Switch organization',
+    badGlob: 'Update your config file',
+    badPath: 'Read your entry file',
+    badEnglish: 'Check local and cloud status',
+    cliHelpCommand: 'Run partom link to connect your folder'
+  }
+} as const
+export default defineMessages({ catalogs: 'catalogs', defaultLocale: 'zh' })
+`,
+      'utf8'
+    )
+    writeFileSync(
+      join(root, 'pages', 'home.json'),
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: {
+          id: 'r',
+          part: 'box',
+          props: { title: 'Check semver digest in catalog' }
+        }
+      }),
+      'utf8'
+    )
+
+    const project = await scanProject(root)
+    const findings = checkProject(project, { strict: true })
+    const jargon = findings.filter((f) => f.code === HostErrorCode.UI_JARGON)
+    const msgs = jargon.map((f) => f.message)
+    expect(msgs.some((m) => m.includes('zh.badDefine') && m.includes('definePart'))).toBe(true)
+    expect(msgs.some((m) => m.includes('zh.badTenant') && m.includes('租户'))).toBe(true)
+    expect(msgs.some((m) => m.includes('zh.badGlob') && m.includes('{ts,json,yaml}'))).toBe(true)
+    expect(msgs.some((m) => m.includes('zh.badPath') && m.includes('src/main.ts'))).toBe(true)
+    expect(msgs.some((m) => m.includes('zh.badEnglish') && m.includes('Local'))).toBe(true)
+    expect(msgs.some((m) => m.includes('page "home"') && m.includes('semver'))).toBe(true)
+    expect(msgs.some((m) => m.includes('cleanOk'))).toBe(false)
+    expect(msgs.some((m) => m.includes('cliHelpCommand'))).toBe(false)
+  })
 })

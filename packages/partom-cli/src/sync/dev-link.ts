@@ -109,6 +109,10 @@ export type ILocalLinkSyncOptions = {
   readonly pollMs?: number
   readonly fetchImpl?: typeof fetch
   readonly onConflictStop?: (result: ISyncWatchStepResult) => void
+  readonly onError?: (
+    stage: 'register' | 'heartbeat' | 'unregister' | 'sync',
+    message: string
+  ) => void
 }
 
 /**
@@ -139,6 +143,15 @@ export class LocalLinkSyncController {
     return this.#stopped
   }
 
+  /** Reports a non-fatal or fatal dev-link error without silently swallowing it. */
+  #reportError(stage: 'register' | 'heartbeat' | 'unregister' | 'sync', message: string): void {
+    if (this.#opts.onError !== undefined) {
+      this.#opts.onError(stage, message)
+    } else {
+      console.error(JSON.stringify({ ok: false, stage, error: message }))
+    }
+  }
+
   /** Registers the dev session and starts periodic heartbeats when catalog coordinates are set. */
   async startHeartbeat(): Promise<void> {
     if (this.#opts.serviceUrl === undefined || this.#opts.ref === undefined) return
@@ -147,13 +160,20 @@ export class LocalLinkSyncController {
       folderPath: resolve(this.#opts.cwd),
       pid: this.#opts.pid ?? process.pid
     }
-    await registerDevSession(
-      this.#opts.serviceUrl,
-      this.#opts.ref,
-      this.#opts.token,
-      payload,
-      this.#opts.fetchImpl
-    ).catch(() => undefined)
+    try {
+      const reg = await registerDevSession(
+        this.#opts.serviceUrl,
+        this.#opts.ref,
+        this.#opts.token,
+        payload,
+        this.#opts.fetchImpl
+      )
+      if (!reg.ok) {
+        this.#reportError('register', `POST /dev-sessions returned HTTP ${reg.status}`)
+      }
+    } catch (error) {
+      this.#reportError('register', error instanceof Error ? error.message : String(error))
+    }
     const intervalMs = this.#opts.heartbeatMs ?? 30_000
     this.#heartbeatTimer = setInterval(() => {
       if (this.#stopped || this.#opts.serviceUrl === undefined || this.#opts.ref === undefined) {
@@ -165,7 +185,19 @@ export class LocalLinkSyncController {
         this.#opts.token,
         { ...payload, heartbeat: true },
         this.#opts.fetchImpl
-      ).catch(() => undefined)
+      ).then(
+        (res) => {
+          if (!res.ok) {
+            this.#reportError(
+              'heartbeat',
+              `POST /dev-sessions heartbeat returned HTTP ${res.status}`
+            )
+          }
+        },
+        (error: unknown) => {
+          this.#reportError('heartbeat', error instanceof Error ? error.message : String(error))
+        }
+      )
     }, intervalMs)
   }
 
@@ -260,12 +292,19 @@ export class LocalLinkSyncController {
     if (this.#debounceTimer !== undefined) clearTimeout(this.#debounceTimer)
     for (const watcher of this.#watchers.splice(0)) watcher.close()
     if (this.#opts.serviceUrl !== undefined && this.#opts.ref !== undefined) {
-      await unregisterDevSession(
-        this.#opts.serviceUrl,
-        this.#opts.ref,
-        this.#opts.token,
-        this.#opts.fetchImpl
-      ).catch(() => undefined)
+      try {
+        const res = await unregisterDevSession(
+          this.#opts.serviceUrl,
+          this.#opts.ref,
+          this.#opts.token,
+          this.#opts.fetchImpl
+        )
+        if (!res.ok) {
+          this.#reportError('unregister', `DELETE /dev-sessions returned HTTP ${res.status}`)
+        }
+      } catch (error) {
+        this.#reportError('unregister', error instanceof Error ? error.message : String(error))
+      }
     }
   }
 }

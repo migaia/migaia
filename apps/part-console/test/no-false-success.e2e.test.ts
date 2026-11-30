@@ -138,42 +138,49 @@ describe('console no-false-success & single-flight auth submission', () => {
      *    optimistic rail item.
      */
     await page.goto(`${consoleUrl}/t/unauth-tenant`, { waitUntil: 'networkidle' })
-    await page.locator('[data-testid="tenant-home-primary-btn"]').click()
-    await page.getByPlaceholder('例如：商城').fill('Ghost Workspace')
-    await page.locator('[data-testid="create-workspace-submit-btn"]').click()
-    await page
-      .locator('[data-testid="console-error"]')
-      .waitFor({ state: 'visible', timeout: 8_000 })
+    await page.waitForURL((url) => url.pathname === '/login', { timeout: 10_000 })
     expect(await page.locator('[data-testid="console-toast-root"] [role="status"]').count()).toBe(0)
-    expect(await page.locator('[data-console-region="rail"]').innerText()).not.toContain(
-      'Ghost Workspace'
-    )
 
     /**
      * 2. Sign up cleanly, log out, then press Enter on `/login` and verify EXACTLY ONE `auth.login`
      *    request fires.
      */
     await page.goto(`${consoleUrl}/signup`, { waitUntil: 'networkidle' })
-    await page.getByPlaceholder('name@company.com').fill('nofalse@tianshu.dev')
-    await page.getByPlaceholder('请输入姓名').fill('NoFalse User')
+    await page.locator('[data-field-id="signup-email"]').fill('nofalse@tianshu.dev')
+    await page.locator('[data-field-id="signup-display-name"]').fill('NoFalse User')
+    await page.locator('[data-field-id="signup-org-name"]').fill('NoFalse Org')
     await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
     await page.getByPlaceholder('请输入密码').press('Enter')
-    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    await page.waitForURL(
+      (url) => url.pathname === '/select-tenant' || url.pathname.startsWith('/t/'),
+      { timeout: 15_000 }
+    )
+    if (new URL(page.url()).pathname === '/select-tenant') {
+      await page.locator('.select-tenant-row').first().click()
+      await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    }
     const tenantPath = new URL(page.url()).pathname
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
     await page
       .locator('[data-testid="user-menu"]')
-      .getByRole('menuitem', { name: '退出登录' })
+      .getByRole('button', { name: '退出登录' })
       .click()
     await page.waitForURL((url) => url.pathname === '/login', { timeout: 10_000 })
 
     const loginCounter = { count: 0 }
     countLoginRequests(page, loginCounter)
-    await page.getByPlaceholder('name@company.com').fill('nofalse@tianshu.dev')
+    await page.locator('[data-field-id="login-email"]').fill('nofalse@tianshu.dev')
     await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
     await page.getByPlaceholder('请输入密码').press('Enter')
-    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    await page.waitForURL(
+      (url) => url.pathname === '/select-tenant' || url.pathname.startsWith('/t/'),
+      { timeout: 15_000 }
+    )
+    if (new URL(page.url()).pathname === '/select-tenant') {
+      await page.locator('.select-tenant-row').first().click()
+      await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    }
     await page.waitForTimeout(200)
     expect(loginCounter.count).toBe(1)
 

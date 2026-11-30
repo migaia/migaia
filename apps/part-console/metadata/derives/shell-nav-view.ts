@@ -15,9 +15,7 @@ export function computeShellNavView(stores: {
   readonly ui: Record<string, unknown>
   readonly catalog: Record<string, unknown>
 }) {
-  const s = stores.session
-  const u = stores.ui
-  const c = stores.catalog
+  const { session: s, ui: u, catalog: c } = stores
   const locale = s.locale === 'en' ? 'en' : 'zh'
   const tenant = String(s.activeTenant ?? '')
   const workspace = String(s.activeWorkspace ?? '')
@@ -73,13 +71,16 @@ export function computeShellNavView(stores: {
   const tenantMenuItems: readonly ITianshuTenantMenuItem[] = me.tenants.map((t) => {
     const isDemo = t.name === 'Demo' || t.id === 'demo' || t.role === 'viewer'
     const href = `/t/${encodeURIComponent(t.id)}`
+    const name = resolveTenantLabel(t, t.id, userName, locale)
+    const tag = isDemo ? tConsole(locale, 'tenant.readOnlyTag') : undefined
     return {
       id: t.id,
-      name: resolveTenantLabel(t, t.id, userName, locale),
+      name,
       href,
       active: t.id === tenant,
       readOnly: isDemo,
-      readOnlyLabel: isDemo ? tConsole(locale, 'tenant.readOnlyTag') : undefined,
+      readOnlyLabel: tag,
+      menuLabel: tag ? `${name} (${tag})` : name,
       onSelect: () => navigateTo(href)
     }
   })

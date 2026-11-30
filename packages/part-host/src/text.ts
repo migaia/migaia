@@ -281,5 +281,12 @@ export const hostErrorText = {
   /** Reported when a library or plugin part omits a non-empty `examples` / `editor.examples` list. */
   partExampleMissing(partId: string): string {
     return `library part "${partId}" is missing non-empty examples (declare examples or editor.examples in definePart)`
+  },
+  /**
+   * Reported when user-facing UI copy contains implementation jargon, file paths, or untranslated
+   * English in zh.
+   */
+  uiJargon(where: string, detail: string): string {
+    return `${where} contains UI jargon (${detail}); rewrite in plain user language`
   }
 } as const

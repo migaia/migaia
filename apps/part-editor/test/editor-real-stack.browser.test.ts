@@ -543,6 +543,8 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
     )
     const initialPreviewText = await userFrame!.evaluate(() => document.body.innerText)
     expect(initialPreviewText).not.toContain('Project preview not running')
+    expect(initialPreviewText).not.toContain('Partom Devtools')
+    expect(await userFrame!.locator('[data-testid="partom-devtools-toggle"]').count()).toBe(0)
     expect(initialPreviewText).toContain('Orders Admin')
 
     /**

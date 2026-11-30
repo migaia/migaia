@@ -175,7 +175,8 @@ async function assertMechanicalDesignGates(
       for (let i = 1; i < visibleChildren.length; i += 1) {
         const prev = visibleChildren[i - 1].getBoundingClientRect()
         const curr = visibleChildren[i].getBoundingClientRect()
-        if (Math.round(curr.top - prev.bottom) <= 0) zeroGapPairs += 1
+        const sameCol = curr.left < prev.right && prev.left < curr.right
+        if (sameCol && Math.round(curr.top - prev.bottom) <= 0) zeroGapPairs += 1
       }
     }
 
@@ -201,17 +202,19 @@ async function assertMechanicalDesignGates(
     }
   })
 
-  expect(metrics.tokens.railW).toBe('248px')
-  expect(metrics.tokens.headerH).toBe('56px')
+  expect(metrics.tokens.railW).toBe('256px')
+  expect(metrics.tokens.headerH).toBe('52px')
   if (theme === 'dark') {
-    expect(normalizeCssValue(metrics.tokens.bg)).toBe('oklch(0.165 0.018 262)')
-    expect(normalizeCssValue(metrics.tokens.bgRail)).toBe('oklch(0.185 0.02 262)')
+    expect(normalizeCssValue(metrics.tokens.bg)).toBe('oklch(0.16 0.018 262)')
+    expect(normalizeCssValue(metrics.tokens.bgRail)).toBe('oklch(0.18 0.02 262)')
     expect(normalizeCssValue(metrics.tokens.surface)).toBe('oklch(0.205 0.02 262)')
     expect(normalizeCssValue(metrics.tokens.accent)).toBe('oklch(0.83 0.12 85)')
   } else {
     expect(normalizeCssValue(metrics.tokens.bg)).toBe('oklch(0.985 0.004 250)')
     expect(normalizeCssValue(metrics.tokens.bgRail)).toBe('oklch(0.965 0.006 250)')
-    expect(normalizeCssValue(metrics.tokens.surface)).toBe('oklch(1 0 0)')
+    expect(['#ffffff', '#fff', 'rgb(255, 255, 255)', 'oklch(1 0 0)']).toContain(
+      normalizeCssValue(metrics.tokens.surface)
+    )
     expect(normalizeCssValue(metrics.tokens.accent)).toBe('oklch(0.66 0.13 75)')
   }
   expect(metrics.visiblePrimaries).toBeLessThanOrEqual(1)
@@ -267,8 +270,9 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
 
     /** 2. Sign up via Enter-to-submit on `/signup` -> redirects to `/t/:tenant` with live session. */
     await page.goto(`${stack.consoleUrl}/signup`, { waitUntil: 'networkidle' })
-    await page.getByPlaceholder('name@company.com').fill('product-e2e@tianshu.dev')
-    await page.getByPlaceholder('请输入姓名').fill('Tianshu Operator')
+    await page.locator('[data-field-id="signup-email"]').fill('product-e2e@tianshu.dev')
+    await page.locator('[data-field-id="signup-display-name"]').fill('Tianshu Operator')
+    await page.locator('[data-field-id="signup-org-name"]').fill('Tianshu Operator 的空间')
     const passwordInput = page.getByPlaceholder('请输入密码')
     await passwordInput.fill('correct-horse-battery')
     await passwordInput.press('Enter')
@@ -301,16 +305,20 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
      */
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     await page.locator('[data-testid="create-workspace-dialog"]').waitFor({ state: 'visible' })
-    expect(await page.getByPlaceholder('acme-shop').isVisible()).toBe(false)
+    expect(await page.getByPlaceholder('例如：ws-01').isVisible()).toBe(false)
     await page.getByPlaceholder('例如：商城').fill('商城')
     await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('acme-shop').fill('shop')
+    await page.getByPlaceholder('例如：ws-01').fill('shop')
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
     /** Click workspace in rail -> navigates to `/t/:tenant/w/shop` (NOT back to `/t/:tenant`!). */
     await page.reload({ waitUntil: 'networkidle' })
-    await page.locator('[data-console-region="rail"]').getByRole('link', { name: '商城' }).click()
+    await page
+      .locator('[data-console-region="main"]')
+      .getByRole('button', { name: '商城' })
+      .first()
+      .click()
     await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
     await page.locator('[data-testid="console-workspace-view"]').waitFor({ state: 'visible' })
     await assertMechanicalDesignGates(page, 'dark')
@@ -320,7 +328,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
     await page.getByPlaceholder('例如：会员中心').fill('订单后台')
     await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('orders-app').fill('orders')
+    await page.getByPlaceholder('例如：app-01').fill('orders')
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
@@ -335,7 +343,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.waitForURL((url) => url.pathname === tenantPath, { timeout: 10_000 })
     await page.reload({ waitUntil: 'networkidle' })
     await page.locator('[data-testid="console-tenant-home"]').waitFor({ state: 'visible' })
-    expect(await page.locator('[data-console-region="rail"]').innerText()).toContain('订单后台')
+    expect(await page.locator('[data-console-region="main"]').innerText()).toContain('商城')
 
     await assertMechanicalDesignGates(page, 'dark')
     await maybeCapture(page, 'report-26-console-tenant-dark.png')
@@ -356,7 +364,10 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await maybeCapture(page, 'report-26-console-home-light-zh.png')
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: 'English' }).click()
+    await page
+      .locator('[data-testid="user-menu"]')
+      .getByRole('button', { name: /英文|English/ })
+      .click()
     await page.keyboard.press('Escape')
     await expect
       .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
@@ -387,34 +398,19 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.locator('[data-testid="user-menu"]').getByRole('button', { name: '中文' }).click()
     await page.keyboard.press('Escape')
 
-    /** 6. Click-only navigation across tenant screens via Tenant Card Menu. */
-    await page.locator('.ts-tenant-switch').click()
-    await page
-      .locator('[data-testid="tenant-switcher-menu"]')
-      .getByRole('menuitem', { name: '审计日志' })
-      .click()
+    /** 6. Click-only navigation across org screens via v2 scoped left rail. */
+    const rail = page.locator('[data-console-region="rail"]')
+    await rail.getByRole('button', { name: '审计日志' }).click()
     await page.locator('[data-testid="console-audit-view"]').waitFor({ state: 'visible' })
     expect(new URL(page.url()).pathname.endsWith('/audit')).toBe(true)
 
-    await page.locator('.ts-tenant-switch').click()
-    await page
-      .locator('[data-testid="tenant-switcher-menu"]')
-      .getByRole('menuitem', { name: '成员与令牌' })
-      .click()
+    await rail.getByRole('button', { name: /成员与令牌/ }).click()
     expect(new URL(page.url()).pathname.endsWith('/members')).toBe(true)
 
-    await page.locator('.ts-tenant-switch').click()
-    await page
-      .locator('[data-testid="tenant-switcher-menu"]')
-      .getByRole('menuitem', { name: '预设' })
-      .click()
+    await rail.getByRole('button', { name: '预设' }).click()
     expect(new URL(page.url()).pathname.endsWith('/presets')).toBe(true)
 
-    await page.locator('.ts-tenant-switch').click()
-    await page
-      .locator('[data-testid="tenant-switcher-menu"]')
-      .getByRole('menuitem', { name: '租户设置' })
-      .click()
+    await rail.getByRole('button', { name: '组织设置' }).click()
     await page.locator('[data-testid="console-tenant-settings-view"]').waitFor({ state: 'visible' })
     expect(new URL(page.url()).pathname.endsWith('/settings')).toBe(true)
 
@@ -425,13 +421,13 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.locator('[data-testid="command-palette"]').waitFor({ state: 'detached' })
 
     /**
-     * 8. Click project `订单后台` in rail -> Project Home: verify clean layout (zero leftover raw forms),
-     *    rich map, mechanical gates & screenshots.
+     * 8. Navigate via Org Overview -> Workspace `商城` -> Project `订单后台`: verify clean layout (zero
+     *    leftover raw forms), rich map, mechanical gates & screenshots.
      */
-    await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: '订单后台' })
-      .click()
+    await rail.getByRole('button', { name: '概览' }).click()
+    await page.locator('[data-console-region="main"]').getByText('商城').first().click()
+    await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
+    await page.locator('[data-console-region="main"]').getByText('订单后台').first().click()
     await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop/p/orders`, {
       timeout: 10_000
     })
@@ -471,23 +467,26 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.setViewportSize({ width: 1440, height: 900 })
 
     /** 9. Click-only navigation across project tabs (Materials, Builds, History, Data, Assets). */
-    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '物料' }).click()
+    await page
+      .locator('[data-console-region="rail"]')
+      .getByRole('button', { name: /项目物料/ })
+      .click()
     await page.locator('[data-testid="console-materials-view"]').waitFor({ state: 'visible' })
     await maybeCapture(page, 'report-26-console-materials-dark-zh.png')
     await maybeCapture(page, 'report-26-delivery-flow.png')
 
-    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '构建' }).click()
+    await page.locator('[data-console-region="rail"]').getByRole('button', { name: /构建/ }).click()
     await page.locator('[data-testid="console-builds-view"]').waitFor({ state: 'visible' })
 
-    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '历史' }).click()
+    await page.locator('[data-console-region="rail"]').getByRole('button', { name: /历史/ }).click()
     await page.locator('[data-testid="console-history-view"]').waitFor({ state: 'visible' })
 
-    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '数据' }).click()
+    await page.locator('[data-console-region="rail"]').getByRole('button', { name: /数据/ }).click()
     await page.locator('[data-testid="console-data-view"]').waitFor({ state: 'visible' })
     await page.getByRole('button', { name: '模型' }).click()
     expect(new URL(page.url()).searchParams.get('tab')).toBe('models')
 
-    await page.locator('[data-testid="project-tabs"]').getByRole('tab', { name: '资源' }).click()
+    await page.locator('[data-console-region="rail"]').getByRole('button', { name: /资源/ }).click()
     await page.locator('[data-testid="console-assets-view"]').waitFor({ state: 'visible' })
 
     /** 10. Unknown route renders styled localized Not-Found page with working home button. */

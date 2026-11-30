@@ -260,7 +260,7 @@ const Node_project_home_shell__shell_scoped_primary_nav = memo(
   function Node_project_home_shell__shell_scoped_primary_nav() {
     const tplRows = (useDerive_shell_nav_view() as any)?.['primaryNavItems']
     return (
-      <Part_shadcn_stack gap={'0'} attrs={ATTRS_project_home_shell__shell_scoped_primary_nav}>
+      <Part_shadcn_stack gap={'1'} attrs={ATTRS_project_home_shell__shell_scoped_primary_nav}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_project_home_shell__shell_scoped_primary_item
             key={String((item as any)?.['id'] ?? itemIndex)}
@@ -340,7 +340,7 @@ const Node_project_home_shell__shell_scoped_secondary_list = memo(
   function Node_project_home_shell__shell_scoped_secondary_list() {
     const tplRows = (useDerive_shell_nav_view() as any)?.['secondaryNavItems']
     return (
-      <Part_shadcn_stack gap={'0'}>
+      <Part_shadcn_stack gap={'1'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_project_home_shell__shell_scoped_secondary_item
             key={String((item as any)?.['id'] ?? itemIndex)}
@@ -520,6 +520,106 @@ const Node_project_home_shell__shell_domain_nav_wrap = memo(
       <Part_shadcn_stack gap={'0'} attrs={attrs} className={'rail-domain-wrap'}>
         <Node_project_home_shell__shell_domain_nav_title />
         <Node_project_home_shell__shell_domain_nav_list />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "project-home-shell__shell-scoped-footer-title" · part shadcn:text ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_home_shell__shell_scoped_footer_title = memo(
+  function Node_project_home_shell__shell_scoped_footer_title() {
+    const text = (useDerive_shell_nav_view() as any)?.['footerSectionTitle']
+    return <Part_shadcn_text text={text} className={'rail-domain-sec'} />
+  }
+)
+
+/**
+ * Node "project-home-shell__shell-scoped-footer-item" · part console-action-btn ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_home_shell__shell_scoped_footer_item = memo(
+  function Node_project_home_shell__shell_scoped_footer_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const label = (item as any)?.['label']
+    const ariaLabel = (item as any)?.['label']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_navigate({ path: (item as any)?.['href'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_console_action_btn
+        variant={'ghost'}
+        size={'sm'}
+        label={label}
+        ariaLabel={ariaLabel}
+        className={'v2-rail-nav-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "project-home-shell__shell-scoped-footer-list" · part shadcn:stack ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_home_shell__shell_scoped_footer_list = memo(
+  function Node_project_home_shell__shell_scoped_footer_list() {
+    const tplRows = (useDerive_shell_nav_view() as any)?.['footerNavItems']
+    return (
+      <Part_shadcn_stack gap={'1'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_project_home_shell__shell_scoped_footer_item
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_project_home_shell__shell_scoped_footer_wrap = {
+  'data-testid': 'rail-scoped-footer'
+} as const
+/**
+ * Node "project-home-shell__shell-scoped-footer-wrap" · part shadcn:stack ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_home_shell__shell_scoped_footer_wrap = memo(
+  function Node_project_home_shell__shell_scoped_footer_wrap() {
+    const cond_0 = (useDerive_shell_nav_view() as any)?.['hasFooterNav']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack gap={'1'} attrs={ATTRS_project_home_shell__shell_scoped_footer_wrap}>
+        <Node_project_home_shell__shell_scoped_footer_title />
+        <Node_project_home_shell__shell_scoped_footer_list />
       </Part_shadcn_stack>
     )
   }
@@ -773,6 +873,77 @@ const Node_project_home_shell__shell_tenant_menu_card = memo(
 )
 
 /**
+ * Node "project-home-shell__shell-tenant-menu-row" · part console-action-btn ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_home_shell__shell_tenant_menu_row = memo(
+  function Node_project_home_shell__shell_tenant_menu_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const label = (item as any)?.['menuLabel']
+    const ariaLabel = (item as any)?.['name']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_navigate({ path: (item as any)?.['href'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          await run_close_menus(detail)
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_console_action_btn
+        variant={'ghost'}
+        size={'sm'}
+        label={label}
+        ariaLabel={ariaLabel}
+        className={'v2-rail-nav-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "project-home-shell__shell-tenant-menu-list" · part shadcn:stack ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_home_shell__shell_tenant_menu_list = memo(
+  function Node_project_home_shell__shell_tenant_menu_list() {
+    const tplRows = (useDerive_shell_nav_view() as any)?.['tenantMenuItems']
+    return (
+      <Part_shadcn_stack gap={'1'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_project_home_shell__shell_tenant_menu_row
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
  * Node "project-home-shell__shell-tenant-menu-wrap" · part shadcn:stack ·
  * pages/workspaces-projects.json
  */
@@ -814,6 +985,7 @@ const Node_project_home_shell__shell_tenant_menu_wrap = memo(
           className={'console-tenant-menu-pop'}
         >
           <Node_project_home_shell__shell_tenant_menu_card />
+          <Node_project_home_shell__shell_tenant_menu_list />
         </Part_shadcn_stack>
       </div>
     )
@@ -842,6 +1014,7 @@ const Node_project_home_shell__shell_rail_wrap = memo(
         <Node_project_home_shell__shell_scoped_primary_nav />
         <Node_project_home_shell__shell_scoped_secondary_wrap />
         <Node_project_home_shell__shell_domain_nav_wrap />
+        <Node_project_home_shell__shell_scoped_footer_wrap />
         <Node_project_home_shell__shell_tenant_menu_wrap />
       </Part_shadcn_stack>
     )
@@ -1547,10 +1720,9 @@ const ATTRS_project_local_running_chip = { 'data-testid': 'project-local-running
 const Node_project_local_running_chip = memo(function Node_project_local_running_chip() {
   const cond_0 = (useDerive_project_view() as any)?.['hasLocalDevSession']
   const label = (useDerive_project_view() as any)?.['localRunningLabel']
+  const tone = (useDerive_project_view() as any)?.['localStatusTone']
   if (!cond_0) return null
-  return (
-    <Part_status_pill tone={'success'} label={label} attrs={ATTRS_project_local_running_chip} />
-  )
+  return <Part_status_pill label={label} tone={tone} attrs={ATTRS_project_local_running_chip} />
 })
 
 /** Node "project-copy-btn" · part console-action-btn · pages/workspaces-projects.json */
@@ -1659,7 +1831,7 @@ const Node_project_open_editor_local_btn = memo(function Node_project_open_edito
       mountedRef.current = false
     }
   }, [])
-  const cond_0 = (useDerive_project_view() as any)?.['hasLocalDevSession']
+  const cond_0 = (useDerive_project_view() as any)?.['isLocalReachable']
   const genRef_press = useRef(0)
   const onPress = useCallback(async (_detail?: unknown) => {
     const __gen = ++genRef_press.current
@@ -2148,20 +2320,10 @@ const Node_project_side_column = memo(function Node_project_side_column() {
 })
 
 const ATTRS_project_map_split = { 'data-testid': 'project-map-split' } as const
-const STYLE_project_map_split = {
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) 340px',
-  gap: '20px',
-  alignItems: 'start'
-} as const
 /** Node "project-map-split" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_map_split = memo(function Node_project_map_split() {
   return (
-    <Part_shadcn_stack
-      attrs={ATTRS_project_map_split}
-      className={'v2-map-3col'}
-      style={STYLE_project_map_split}
-    >
+    <Part_shadcn_stack attrs={ATTRS_project_map_split} className={'v2-map-3col'}>
       <Node_project_map_left_col />
       <Node_project_graph_3d_panel />
       <Node_project_side_column />

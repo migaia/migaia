@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { transportFromArgs } from '../sync/command.ts'
 import { LocalLinkSyncController } from '../sync/dev-link.ts'
 import { loadWorkspaceConfig } from '../sync/workspace-config.ts'
+import { startLocalProjectDevServer, type IRunningLocalDevServer } from './dev-server.ts'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import {
@@ -276,9 +277,10 @@ export async function skillGenCommand(args: IArgs): Promise<number> {
 
 /**
  * Runs `partom dev [--project <dir>] [--out .generated] [--watch] [--sync|--no-sync]`: runs dev
- * codegen and, when `--watch` is enabled in a linked folder, registers the local dev server with
- * `part-catalog`, sends heartbeats, and pushes debounced local edits with non-destructive conflict
- * detection.
+ * codegen and, when `--watch` is enabled, starts real programmatic Vite dev server(s) for EVERY
+ * linked project in `.partom/config` (or the single project named by `--project`), waits for `GET
+ * /__part/graph` HTTP 200, and ONLY THEN registers dev sessions with `part-catalog` and starts
+ * debounced non-destructive `--sync` push watching.
  */
 export async function devCommand(args: IArgs): Promise<number> {
   /** Dev flags ensuring `--prod` is not enabled. */
@@ -287,28 +289,48 @@ export async function devCommand(args: IArgs): Promise<number> {
   const code = await codegenCommand({ ...args, flags: devFlags })
   if (code !== ExitCode.ok || !args.flags.has('--watch')) return code
 
-  /** Target project directory. */
+  /** Target workspace/project directory. */
   const cwd = resolveTargetRoot(args)
+  /** Optional explicit `--project` filter. */
+  const explicitProject = flag(args, '--project')
   /** Whether auto-sync push watching is enabled (default `true` when linked unless `--no-sync`). */
   const syncEnabled = !args.flags.has('--no-sync')
-  /** Optional catalog project coordinates resolved from `.partom/config` or `part.project.json`. */
-  let serviceUrl = flag(args, '--service') ?? process.env.PARTOM_SERVICE
-  let ref:
-    | { readonly tenant: string; readonly workspace: string; readonly project: string }
-    | undefined
+  /** Base port for the first dev server (`0` for ephemeral). */
+  const basePort = Number.parseInt(flag(args, '--port') ?? '5179', 10)
+  /** Target projects to serve, register, and watch. */
+  const targets: {
+    readonly dir: string
+    readonly serviceUrl?: string
+    readonly ref?: { readonly tenant: string; readonly workspace: string; readonly project: string }
+  }[] = []
+
   try {
     const loaded = await loadWorkspaceConfig(cwd)
-    serviceUrl = serviceUrl ?? loaded.config.org.catalogUrl
-    const firstProj = Object.values(loaded.config.link.projects)[0]
-    if (firstProj !== undefined) {
-      ref = {
-        tenant: loaded.config.org.id,
-        workspace: loaded.config.workspace.id,
-        project: firstProj.projectId
+    const serviceUrl =
+      flag(args, '--service') ?? process.env.PARTOM_SERVICE ?? loaded.config.org.catalogUrl
+    for (const entry of Object.values(loaded.config.link.projects)) {
+      if (
+        explicitProject !== undefined &&
+        entry.projectId !== explicitProject &&
+        resolve(cwd, entry.dir) !== resolve(explicitProject)
+      ) {
+        continue
       }
+      targets.push({
+        dir: resolve(cwd, entry.dir),
+        serviceUrl,
+        ref: {
+          tenant: loaded.config.org.id,
+          workspace: loaded.config.workspace.id,
+          project: entry.projectId
+        }
+      })
     }
   } catch {
     const manifestPath = join(cwd, 'part.project.json')
+    let ref:
+      | { readonly tenant: string; readonly workspace: string; readonly project: string }
+      | undefined
     if (existsSync(manifestPath)) {
       try {
         const m = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
@@ -323,27 +345,65 @@ export async function devCommand(args: IArgs): Promise<number> {
         /* Ignore unreadable manifest. */
       }
     }
+    targets.push({
+      dir: cwd,
+      serviceUrl: flag(args, '--service') ?? process.env.PARTOM_SERVICE,
+      ...(ref !== undefined ? { ref } : {})
+    })
   }
-  const port = flag(args, '--port') ?? '5179'
-  const controller = new LocalLinkSyncController({
-    cwd,
-    transport: transportFromArgs(args),
-    ...(serviceUrl !== undefined ? { serviceUrl } : {}),
-    ...(ref !== undefined ? { ref } : {}),
-    token: process.env.PARTOM_TOKEN,
-    origin: `http://127.0.0.1:${port}`,
-    onConflictStop: (report) => {
-      console.error(JSON.stringify(report))
-    }
-  })
-  await controller.startHeartbeat()
-  if (syncEnabled && ref !== undefined) controller.startPushWatch()
+
+  const servers: IRunningLocalDevServer[] = []
+  const controllers: LocalLinkSyncController[] = []
+  const transport = transportFromArgs(args)
+
+  for (let i = 0; i < targets.length; i += 1) {
+    const target = targets[i]!
+    const port = basePort === 0 ? 0 : basePort + i
+    const running = await startLocalProjectDevServer({
+      projectDir: target.dir,
+      port,
+      ...(target.ref !== undefined
+        ? { org: target.ref.workspace, projectId: target.ref.project }
+        : {})
+    })
+    servers.push(running)
+    console.log(
+      JSON.stringify({
+        ok: true,
+        event: 'dev-server-ready',
+        project: running.projectId,
+        origin: running.origin,
+        dir: target.dir
+      })
+    )
+    const controller = new LocalLinkSyncController({
+      cwd: target.dir,
+      transport,
+      ...(target.serviceUrl !== undefined ? { serviceUrl: target.serviceUrl } : {}),
+      ...(target.ref !== undefined ? { ref: target.ref } : {}),
+      token: process.env.PARTOM_TOKEN,
+      origin: running.origin,
+      onConflictStop: (report) => {
+        console.error(JSON.stringify(report))
+      }
+    })
+    await controller.startHeartbeat()
+    if (syncEnabled && target.ref !== undefined) controller.startPushWatch()
+    controllers.push(controller)
+  }
+
   await new Promise<void>((resolveStop) => {
     process.once('SIGINT', () => {
-      void controller.stop().finally(resolveStop)
+      void Promise.all([
+        ...controllers.map((c) => c.stop()),
+        ...servers.map((s) => s.close())
+      ]).finally(resolveStop)
     })
     process.once('SIGTERM', () => {
-      void controller.stop().finally(resolveStop)
+      void Promise.all([
+        ...controllers.map((c) => c.stop()),
+        ...servers.map((s) => s.close())
+      ]).finally(resolveStop)
     })
   })
   return ExitCode.ok

@@ -34,9 +34,6 @@
                   "derive": "project-view",
                   "select": "hasLocalDevSession"
                 },
-                "props": {
-                  "tone": "success"
-                },
                 "data": {
                   "testid": "project-local-running-chip"
                 },
@@ -44,6 +41,10 @@
                   "label": {
                     "derive": "project-view",
                     "select": "localRunningLabel"
+                  },
+                  "tone": {
+                    "derive": "project-view",
+                    "select": "localStatusTone"
                   }
                 }
               },
@@ -124,7 +125,7 @@
                 "part": "console-action-btn",
                 "when": {
                   "derive": "project-view",
-                  "select": "hasLocalDevSession"
+                  "select": "isLocalReachable"
                 },
                 "props": {
                   "label": {
@@ -672,13 +673,7 @@
                   }
                 ]
               }
-            ],
-            "style": {
-              "display": "grid",
-              "gridTemplateColumns": "minmax(0, 1fr) 340px",
-              "gap": "20px",
-              "alignItems": "start"
-            }
+            ]
           },
           {
             "id": "project-copy-dialog-wrap",

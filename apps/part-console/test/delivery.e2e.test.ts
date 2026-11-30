@@ -246,11 +246,19 @@ describe('generated console delivery browser flows (copy project, builds, env po
 
     // 1. Sign up on `/signup` and confirm redirect to `/t/:tenant` and HttpOnly session cookie.
     await page.goto(`${stack.consoleUrl}/signup`, { waitUntil: 'networkidle' })
-    await page.getByPlaceholder('name@company.com').fill('alice@tianshu.dev')
-    await page.getByPlaceholder('请输入姓名').fill('Alice')
+    await page.locator('[data-field-id="signup-email"]').fill('alice@tianshu.dev')
+    await page.locator('[data-field-id="signup-display-name"]').fill('Alice')
+    await page.locator('[data-field-id="signup-org-name"]').fill('Alice Org')
     await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
     await page.getByRole('button', { name: '注册' }).click()
-    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 10_000 })
+    await page.waitForURL(
+      (url) => url.pathname === '/select-tenant' || url.pathname.startsWith('/t/'),
+      { timeout: 15_000 }
+    )
+    if (new URL(page.url()).pathname === '/select-tenant') {
+      await page.locator('.select-tenant-row').first().click()
+      await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    }
 
     /** Authenticated user returned by `auth.me` using the HttpOnly console cookie. */
     const meAfterSignup = await browserApiJson<{
@@ -265,18 +273,28 @@ describe('generated console delivery browser flows (copy project, builds, env po
     // 2. Log out, log back in via `/login`, and verify session persists across navigation.
     await browserApiJson(page, '/api/cmd/auth.logout', 'POST', { input: {} })
     await page.goto(`${stack.consoleUrl}/login`, { waitUntil: 'networkidle' })
-    await page.getByPlaceholder('name@company.com').fill('alice@tianshu.dev')
+    await page.locator('[data-field-id="login-email"]').fill('alice@tianshu.dev')
     await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
     await page.getByRole('button', { name: '登录' }).click()
-    await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 10_000 })
+    await page.waitForURL(
+      (url) => url.pathname === '/select-tenant' || url.pathname.startsWith('/t/'),
+      { timeout: 15_000 }
+    )
+    if (new URL(page.url()).pathname === '/select-tenant') {
+      await page.locator('.select-tenant-row').first().click()
+      await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
+    }
 
     // 3. Create team tenant on `/t/:tenant/settings` (tenant settings moved off tenant home).
     await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(personalTenant)}/settings`, {
       waitUntil: 'networkidle'
     })
-    await page.getByPlaceholder('例如：Acme 商务').nth(1).fill('Acme Team')
+    await page.locator('[data-field-id="settings-new-team-name"]').fill('Acme Team')
     await page.locator('[data-testid="tenant-create-team-btn"]').click()
-    await page.getByText('团队租户已创建').first().waitFor({ timeout: 10_000 })
+    await page.waitForURL(
+      (url) => url.pathname.startsWith('/t/') && !url.pathname.endsWith('/settings'),
+      { timeout: 10_000 }
+    )
 
     /** Verify created team tenant via `auth.me` tenants list. */
     const meWithTenants = await browserApiJson<{
@@ -301,7 +319,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     await page.getByPlaceholder('例如：商城').fill('Shop Workspace')
     await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('acme-shop').fill('shop')
+    await page.getByPlaceholder('例如：ws-01').fill('shop')
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
@@ -311,18 +329,20 @@ describe('generated console delivery browser flows (copy project, builds, env po
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.getByPlaceholder('例如：会员中心').fill('Orders App')
     await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('orders-app').fill('orders')
+    await page.getByPlaceholder('例如：app-01').fill('orders')
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
     /** Push rev 2 source files on top of preset-seeded rev 1 before copying and building. */
     const treePath = `/api/t/${encodeURIComponent(teamTenant)}/w/shop/p/orders/tree`
+    const curTree = await browserApiJson<{ readonly rev?: number }>(page, treePath, 'GET')
+    const baseRev = curTree.data.rev ?? 1
     const push1 = await browserApiJson<{ readonly ok?: boolean; readonly rev?: number }>(
       page,
       treePath,
       'PUT',
       {
-        base: 1,
+        base: baseRev,
         changes: [
           { path: 'parts/order-card.ts', content: 'export const version = "v1"\n' },
           { path: 'pages/home.json', content: '{"id":"home"}' }
@@ -330,7 +350,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
       }
     )
     expect(push1.status).toBe(200)
-    expect(push1.data.rev).toBe(2)
+    expect(push1.data.rev).toBe(baseRev + 1)
 
     await page.goto(`${stack.consoleUrl}/t/${encodeURIComponent(teamTenant)}/w/shop/p/orders`, {
       waitUntil: 'networkidle'
@@ -338,7 +358,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
     await page.locator('[data-testid="project-copy-toggle-btn"]').click()
     await page.getByPlaceholder('例如：订单后台副本').fill('Orders Copy')
     await page.locator('[data-testid="copy-project-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('orders-copy').fill('orders-copy')
+    await page.getByPlaceholder('例如：app-02').fill('orders-copy')
     await page.locator('[data-testid="copy-project-submit-btn"]').click()
     await page.getByText('项目已复制').first().waitFor({ timeout: 10_000 })
 
@@ -378,16 +398,16 @@ describe('generated console delivery browser flows (copy project, builds, env po
     expect(b1Hash).toMatch(/^[0-9a-f]{64}$/)
 
     await page.reload({ waitUntil: 'networkidle' })
-    await page.getByRole('button', { name: '晋升到 prod' }).first().click()
+    await page.getByRole('button', { name: '晋升到生产环境' }).first().click()
     await waitForProdBuild(page, buildsPath, b1Id)
 
     // Push rev 3, trigger build 2 (dev), promote v2 to prod, then rollback prod back to v1.
     const push2 = await browserApiJson<{ readonly rev?: number }>(page, treePath, 'PUT', {
-      base: 2,
+      base: baseRev + 1,
       changes: [{ path: 'parts/order-card.ts', content: 'export const version = "v2"\n' }]
     })
     expect(push2.status).toBe(200)
-    expect(push2.data.rev).toBe(3)
+    expect(push2.data.rev).toBe(baseRev + 2)
 
     await page.locator('[data-testid="builds-trigger-btn"]').click()
     await waitForDevBuild(page, buildsPath, b1Id)
@@ -404,7 +424,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
     expect(b2Hash).not.toBe(b1Hash)
 
     await page.reload({ waitUntil: 'networkidle' })
-    await page.getByRole('button', { name: '晋升到 prod' }).first().click()
+    await page.getByRole('button', { name: '晋升到生产环境' }).first().click()
     await waitForProdBuild(page, buildsPath, b2Id)
 
     await page.locator('[data-testid="builds-rollback-btn"]').first().click()

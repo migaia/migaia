@@ -594,8 +594,9 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
 
     /** Step 1: Sign up in ConsoleServer and obtain a real one-time `editor.launch` ticket. */
     await page.goto(`${stack.consoleUrl}/signup`, { waitUntil: 'networkidle' })
-    await page.getByPlaceholder('name@company.com').fill('editor-e2e@example.com')
-    await page.getByPlaceholder('请输入姓名').fill('Editor Operator')
+    await page.locator('[data-field-id="signup-email"]').fill('editor-e2e@example.com')
+    await page.locator('[data-field-id="signup-display-name"]').fill('Editor Operator')
+    await page.locator('[data-field-id="signup-org-name"]').fill('Editor Org')
     await page.getByPlaceholder('请输入密码').fill('editor-pass-12345')
     await page.getByRole('button', { name: '注册' }).click()
     await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 10_000 })
@@ -603,8 +604,7 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     /** Authenticated session scope (`auth.me` -> personal tenant id). */
     const me = await browserJson(page, '/api/cmd/auth.me', 'POST', { input: {} })
     expect(me.status).toBe(200)
-    const tenantId =
-      (me.data.output as { readonly user?: { readonly id?: string } } | undefined)?.user?.id ?? ''
+    const tenantId = decodeURIComponent(new URL(page.url()).pathname.split('/')[2] ?? '')
     expect(tenantId.length).toBeGreaterThan(0)
 
     /**
@@ -614,7 +614,7 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     await page.getByPlaceholder('例如：商城').fill('Studio Workspace')
     await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('acme-shop').fill('studio')
+    await page.getByPlaceholder('例如：ws-01').fill('studio')
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
@@ -624,7 +624,7 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.getByPlaceholder('例如：会员中心').fill('Demo App')
     await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('orders-app').fill('demo-app')
+    await page.getByPlaceholder('例如：app-01').fill('demo-app')
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
@@ -673,9 +673,13 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     expect(await previewBtn.textContent()).toBe('Click me')
 
     /** Step 4: Edit one prop (`label`) in the Inspect panel and verify live preview + disk. */
+    await page.waitForTimeout(300)
     const labelInput = page.locator('input[value="Click me"]')
     await labelInput.waitFor({ state: 'visible', timeout: 10_000 })
+    await labelInput.click()
     await labelInput.fill('Run Action')
+    await page.keyboard.press('Tab')
+    await page.locator('input[value="Run Action"]').waitFor({ state: 'visible', timeout: 5_000 })
 
     await expect.poll(() => previewBtn.textContent(), { timeout: 15_000 }).toBe('Run Action')
     await expect

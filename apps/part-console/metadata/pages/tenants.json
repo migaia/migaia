@@ -77,7 +77,7 @@
                     "props": {
                       "direction": "row",
                       "align": "center",
-                      "gap": "0"
+                      "gap": "2"
                     },
                     "children": [
                       {
@@ -91,12 +91,17 @@
                           "label": {
                             "$t": "console:workspace.createBtn"
                           },
-                          "variant": "primary",
                           "tabIndex": 0,
                           "ariaLabel": {
                             "$t": "console:workspace.createBtn"
                           },
                           "testId": "tenant-home-primary-btn"
+                        },
+                        "bind": {
+                          "variant": {
+                            "derive": "home-view",
+                            "select": "workspaceHeadVariant"
+                          }
                         },
                         "on": {
                           "press": {

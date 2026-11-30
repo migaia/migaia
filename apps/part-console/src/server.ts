@@ -143,7 +143,10 @@ export class ConsoleServer {
       : ''
     /** Generated `defineTheme` tokens CSS from `metadata/themes/tianshu.ts`. */
     const themeCss = existsSync(GENERATED_THEME_CSS_PATH)
-      ? readFileSync(GENERATED_THEME_CSS_PATH, 'utf8')
+      ? readFileSync(GENERATED_THEME_CSS_PATH, 'utf8').replace(
+          /(?<!:root)\[data-theme=/g,
+          ':root[data-theme='
+        )
       : ''
     this.#css = `${shadcnCss}\n${themeCss}`
   }

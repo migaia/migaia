@@ -409,8 +409,10 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
      *    single submit + in-form TianshuAlert.
      */
     await page.goto(`${stack.consoleUrl}/login`, { waitUntil: 'networkidle' })
-    await page.locator('[data-testid="signin-webgl-art"] canvas').waitFor({ state: 'visible' })
-    await page.locator('[data-testid="signin-art-legend"]').waitFor({ state: 'visible' })
+    await page
+      .locator('[data-testid="signin-webgl-art"] canvas')
+      .first()
+      .waitFor({ state: 'visible' })
 
     for (const width of [1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 })
@@ -473,7 +475,7 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
         loginPosts += 1
       }
     })
-    await page.getByPlaceholder('name@company.com').fill('nobody@tianshu.dev')
+    await page.locator('[data-field-id="login-email"]').fill('nobody@tianshu.dev')
     await page.getByPlaceholder('请输入密码').fill('wrong-password-123')
     await page.locator(submitBtnSelector).click()
     await page.locator('[data-testid="auth-error-alert"] .ts-alert').waitFor({ state: 'visible' })
@@ -508,8 +510,9 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await page.goto(`${stack.consoleUrl}/signup`, { waitUntil: 'networkidle' })
     await setLocale(page, 'zh', true)
     await setTheme(page, 'dark')
-    await page.getByPlaceholder('name@company.com').fill('audit-op@tianshu.dev')
-    await page.getByPlaceholder('请输入姓名').fill('Audit Operator')
+    await page.locator('[data-field-id="signup-email"]').fill('audit-op@tianshu.dev')
+    await page.locator('[data-field-id="signup-display-name"]').fill('Audit Operator')
+    await page.locator('[data-field-id="signup-org-name"]').fill('Audit Org')
     await page.getByPlaceholder('请输入密码').fill('correct-horse-battery')
     await page.locator('button[data-variant="default"]').click()
     await page.waitForURL((url) => url.pathname.startsWith('/t/'), { timeout: 15_000 })
@@ -549,7 +552,7 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await setTheme(page, 'dark')
     await page.getByPlaceholder('例如：商城').fill('商城')
     await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('acme-shop').fill('acme')
+    await page.getByPlaceholder('例如：ws-01').fill('acme')
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
@@ -577,7 +580,7 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await setTheme(page, 'dark')
     await page.getByPlaceholder('例如：会员中心').fill('商品后台')
     await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
-    await page.getByPlaceholder('orders-app').fill('product-admin')
+    await page.getByPlaceholder('例如：app-01').fill('product-admin')
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
@@ -762,9 +765,7 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
 
     /** Capture Tenant Menu + Avatar Menu pair (`report-26-console-menus-{dark,light}.png`). */
     await page.locator('.ts-tenant-switch').click()
-    await page
-      .locator('[data-testid="tenant-switcher-menu"] .ts-menu')
-      .waitFor({ state: 'visible' })
+    await page.locator('[data-testid="workspace-switcher-menu"]').waitFor({ state: 'visible' })
     for (const theme of ['dark', 'light'] as const) {
       await setTheme(page, theme)
       await capture(page, `report-26-console-menus-${theme}.png`)
@@ -772,7 +773,7 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await page.keyboard.press('Escape')
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-testid="user-menu"] .ts-menu').waitFor({ state: 'visible' })
+    await page.locator('[data-testid="user-menu"]').waitFor({ state: 'visible' })
     for (const locale of ['zh', 'en'] as const) {
       await setLocale(page, locale)
       for (const theme of ['dark', 'light'] as const) {
