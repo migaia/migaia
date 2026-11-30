@@ -26,5 +26,8 @@ export function setLocale(ctx: IProjectEffectContext<'set-locale'>): void {
   } catch {
     // Ignore storage quota / private mode failures.
   }
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en'
+  }
   ctx.stores.ui.update((u) => ({ ...u, locale }))
 }

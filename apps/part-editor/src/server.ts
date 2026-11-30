@@ -541,10 +541,13 @@ export class EditorServer {
       readonly mode?: unknown
       readonly devOrigin?: unknown
       readonly folderPath?: unknown
+      readonly lang?: unknown
     }
     /** Ticket. */
     const ticket = body.ticket
     if (typeof ticket !== 'string' || ticket === '') return notFound()
+    const rawLang = typeof body.lang === 'string' ? body.lang : (url.searchParams.get('lang') ?? '')
+    const langQuery = rawLang === 'zh' || rawLang === 'en' ? `?lang=${rawLang}` : ''
     const mode =
       typeof body.mode === 'string' ? body.mode : (url.searchParams.get('mode') ?? 'cloud')
     const rawDevOrigin =
@@ -597,7 +600,7 @@ export class EditorServer {
     }
     return json(
       {
-        url: `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/e`,
+        url: `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/e${langQuery}`,
         mode: validatedLocalOrigin !== undefined ? 'local' : 'cloud'
       },
       { 'set-cookie': setCookie(id, maxAge) }

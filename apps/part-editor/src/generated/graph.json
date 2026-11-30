@@ -862,7 +862,7 @@
       "path": "helpers/boot.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/boot.ts",
-        "line": 95,
+        "line": 92,
         "column": 16
       },
       "origin": "project"
