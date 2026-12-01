@@ -5,6 +5,7 @@
  * - No branching on part ids in app or plugin code to make one item pass.
  * - No inline `style` objects in app metadata or app sources.
  * - App lint covers `metadata/`.
+ * - No literal UI text in the Demo project (pages, fragments, parts, models).
  * - No home-made Tailwind candidate regex in the styling pipeline.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -98,6 +99,38 @@ describe('A01 source rules', () => {
       ) as { scripts: Record<string, string> }
       expect(pkg.scripts.lint, `${app} lint script`).toMatch(/\bmetadata\b/)
     }
+  })
+
+  it('keeps every Demo UI text in the message catalog, not as a literal', () => {
+    const demo = join(REPO_ROOT, 'examples/orders-app')
+    const hits: string[] = []
+    // Page and fragment JSON: user-visible keys must hold a `{ "$t": … }` reference.
+    const jsonKey =
+      /"(header|label|emptyText|title|description|placeholder|text|caption|alt|tooltip)"\s*:\s*"[^"]*[A-Za-z\p{Script=Han}]/u
+    // Part and model sources: literal labels, English fallbacks and literal validation messages.
+    const tsText =
+      /\b(label|header|title|placeholder|emptyText|description|caption)\s*:\s*['"`][A-Z\p{Script=Han}]|\?\?\s*['"`][A-Z\p{Script=Han}]|return\s+['"`][A-Z\p{Script=Han}][^'"`]*\s/u
+    for (const [dir, pattern, exts] of [
+      ['pages', jsonKey, ['.json']],
+      ['fragments', jsonKey, ['.json']],
+      ['parts', tsText, ['.ts', '.tsx']],
+      ['models', tsText, ['.ts']]
+    ] as const) {
+      const root = join(demo, dir)
+      try {
+        statSync(root)
+      } catch {
+        continue
+      }
+      for (const file of listSources(root, exts)) {
+        const lines = readFileSync(file, 'utf8').split('\n')
+        for (let i = 0; i < lines.length; i += 1) {
+          if (pattern.test(lines[i] ?? ''))
+            hits.push(`${relative(REPO_ROOT, file)}:${i + 1}: ${(lines[i] ?? '').trim()}`)
+        }
+      }
+    }
+    expect(hits).toEqual([])
   })
 
   it('uses Tailwind’s own candidate scanner, not a home-made regex', () => {

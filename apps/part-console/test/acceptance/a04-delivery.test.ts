@@ -19,6 +19,7 @@ import {
   copyDemoProject,
   openEditor,
   previewFrame,
+  RELOAD_LABEL,
   publish,
   readDeployedApp,
   selectNode,
@@ -72,7 +73,7 @@ describe('A04 delivery loop', () => {
     await selectNode(page, 'reload')
     await setButtonVariant(page, 'secondary', 'destructive')
     await expect
-      .poll(async () => buttonClass(previewFrame(page), /^(Reload|刷新)$/), { timeout: 10_000 })
+      .poll(async () => buttonClass(previewFrame(page), RELOAD_LABEL), { timeout: 10_000 })
       .toMatch(/(^|\s)text-destructive(\s|$)/)
     await shot(page, 'a04-editor-after-edit')
     expect(await publish(page)).toBe(200)

@@ -25,6 +25,7 @@ import {
   copyDemoProject,
   openEditor,
   previewFrame,
+  RELOAD_LABEL,
   selectNode,
   setButtonVariant
 } from './flows.ts'
@@ -84,6 +85,46 @@ async function inspectorText(
       right: box?.right ?? 0
     }
   })
+}
+
+/** Counts painted boxes of at least 40×40 and reads the text inside a part preview document. */
+function measurePreviewDocument(): { text: string; boxes: number } {
+  let boxes = 0
+  for (const el of Array.from(document.querySelectorAll('#app *, #root *'))) {
+    const r = el.getBoundingClientRect()
+    if (r.width >= 40 && r.height >= 40 && r.width < innerWidth) boxes += 1
+  }
+  return { text: document.body.innerText, boxes }
+}
+
+/**
+ * Waits for the hover preview card and its rendered part (up to 4 s, no fixed sleep) and returns
+ * the card text, the preview frame and what the frame shows.
+ */
+async function readHoverPreview(page: Page): Promise<{
+  cardText: string
+  frame: import('playwright').Frame | undefined
+  view: { text: string; boxes: number }
+}> {
+  const card = page.locator('[data-testid="palette-preview-card"]').last()
+  await card.waitFor({ state: 'visible', timeout: 4_000 }).catch(() => undefined)
+  const deadline = Date.now() + 4_000
+  let frame: import('playwright').Frame | undefined
+  let view = { text: '', boxes: 0 }
+  while (Date.now() < deadline) {
+    frame = page
+      .frames()
+      .filter((f) => f.url().includes('part-preview'))
+      .pop()
+    view = frame ? await frame.evaluate(measurePreviewDocument).catch(() => view) : view
+    if (view.boxes > 0) break
+    await page.waitForTimeout(100)
+  }
+  // One extra frame lets late text (translations, fonts) settle before reading.
+  await page.waitForTimeout(150)
+  if (frame) view = await frame.evaluate(measurePreviewDocument).catch(() => view)
+  const cardText = (await card.innerText().catch(() => '')) ?? ''
+  return { cardText, frame, view }
 }
 
 describe('A05 editor', () => {
@@ -162,26 +203,11 @@ describe('A05 editor', () => {
         const label = (await item.innerText()).split('\n')[0] ?? ''
         const errorsBefore = problems.pageErrors.length + problems.consoleErrors.length
         await item.hover()
-        await page.waitForTimeout(1200)
-        const card = page.locator('[data-testid="palette-preview-card"]').last()
-        const cardText = (await card.innerText().catch(() => '')) ?? ''
-        const frame = page
-          .frames()
-          .filter((f) => f.url().includes('part-preview'))
-          .pop()
-        const view = frame
-          ? await frame.evaluate(() => {
-              let best = 0
-              for (const el of Array.from(document.querySelectorAll('#app *, #root *'))) {
-                const r = el.getBoundingClientRect()
-                if (r.width >= 40 && r.height >= 40 && r.width < innerWidth) best += 1
-              }
-              return { text: document.body.innerText, boxes: best }
-            })
-          : { text: '', boxes: 0 }
+        const { cardText, frame, view } = await readHoverPreview(page)
         const all = `${label}\n${cardText}\n${view.text}`
         if (!frame) failures.push(`${label}: no preview frame`)
-        else if (view.boxes === 0) failures.push(`${label}: blank preview`)
+        else if (view.boxes === 0 || (view.boxes < 2 && view.text.trim() === ''))
+          failures.push(`${label}: blank preview`)
         if (BANNED_TEXT.test(all))
           failures.push(`${label}: banned text "${all.match(BANNED_TEXT)?.[0]}"`)
         if (/\S示例内容|示例内容\S|\SExample content/.test(view.text))
@@ -194,7 +220,10 @@ describe('A05 editor', () => {
           failures.push(`${label}: errors on hover`)
         if (i % 10 === 0) await shot(page, `a05-hover-${locale}-${String(i).padStart(2, '0')}`)
         await page.mouse.move(700, 5)
-        await page.waitForTimeout(200)
+        await page
+          .locator('[data-testid="palette-preview-card"]')
+          .waitFor({ state: 'hidden', timeout: 2_000 })
+          .catch(() => undefined)
       }
       expect(failures).toEqual([])
     }, 600_000)
@@ -257,7 +286,7 @@ describe('A05 editor', () => {
     const started = Date.now()
     await setButtonVariant(page, 'secondary', 'destructive')
     await expect
-      .poll(async () => buttonClass(previewFrame(page), /^(Reload|刷新)$/).catch(() => ''), {
+      .poll(async () => buttonClass(previewFrame(page), RELOAD_LABEL).catch(() => ''), {
         timeout: 3_000
       })
       .toMatch(/(^|\s)text-destructive(\s|$)/)

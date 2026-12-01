@@ -66,10 +66,30 @@ export async function selectNode(page: Page, nodeId: string): Promise<void> {
   await page.waitForTimeout(800)
 }
 
+/**
+ * Button variant tokens and the display words a localized inspector may show for them. The
+ * inspector may show the token, a label, or both; the test accepts any of them so the product never
+ * has to shape its labels or accessible names around this test.
+ */
+const VARIANT_WORDS: Readonly<Record<string, string>> = {
+  secondary: 'secondary|次要|次级',
+  destructive: 'destructive|危险|破坏|警示'
+}
+
+/** Visible label of the Demo's reload button in en or zh (either wording the Demo may use). */
+export const RELOAD_LABEL = /^(Reload|Reload orders|刷新|刷新订单)$/
+
 /** Changes the selected button's visual variant through the inspector's variant select. */
 export async function setButtonVariant(page: Page, from: string, to: string): Promise<void> {
-  await page.getByText(from, { exact: true }).last().click()
-  await page.getByRole('option', { name: to, exact: true }).first().click()
+  await page
+    .getByRole('combobox')
+    .filter({ hasText: new RegExp(VARIANT_WORDS[from] ?? from, 'i') })
+    .last()
+    .click()
+  await page
+    .getByRole('option', { name: new RegExp(VARIANT_WORDS[to] ?? to, 'i') })
+    .first()
+    .click()
 }
 
 /** Class list of the first button whose label matches `label` inside `frame`. */
@@ -118,7 +138,7 @@ export async function readDeployedApp(
     { timeout: 20_000 }
   )
   const text = await app.locator('#root').innerText()
-  const reloadClass = await buttonClass(app, /^(Reload|刷新)$/)
+  const reloadClass = await buttonClass(app, RELOAD_LABEL)
   await app.close()
   expect(bad).toEqual([])
   return { text, reloadClass }
