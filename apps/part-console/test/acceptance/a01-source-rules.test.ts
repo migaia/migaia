@@ -6,6 +6,7 @@
  * - No inline `style` objects in app metadata or app sources.
  * - App lint covers `metadata/`.
  * - No literal UI text in the Demo project (pages, fragments, parts, models).
+ * - Every Demo store, derive, resource, effect, model and context declares a zh/en title.
  * - No home-made Tailwind candidate regex in the styling pipeline.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -131,6 +132,26 @@ describe('A01 source rules', () => {
       }
     }
     expect(hits).toEqual([])
+  })
+
+  it('gives every Demo store, derive, resource, effect, model and context a zh/en title', () => {
+    const demo = join(REPO_ROOT, 'examples/orders-app')
+    const missing: string[] = []
+    for (const dir of ['stores', 'derives', 'resources', 'effects', 'models', 'contexts']) {
+      const root = join(demo, dir)
+      try {
+        statSync(root)
+      } catch {
+        continue
+      }
+      for (const file of listSources(root, ['.ts'])) {
+        const src = readFileSync(file, 'utf8')
+        if (!/export default define\w+\(/.test(src)) continue
+        if (!/\btitle\s*:\s*\{\s*zh\s*:\s*['"`][^'"`]*\p{Script=Han}/u.test(src))
+          missing.push(relative(REPO_ROOT, file))
+      }
+    }
+    expect(missing).toEqual([])
   })
 
   it('uses Tailwind’s own candidate scanner, not a home-made regex', () => {
