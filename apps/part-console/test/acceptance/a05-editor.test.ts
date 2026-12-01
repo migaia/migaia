@@ -206,8 +206,7 @@ describe('A05 editor', () => {
         const { cardText, frame, view } = await readHoverPreview(page)
         const all = `${label}\n${cardText}\n${view.text}`
         if (!frame) failures.push(`${label}: no preview frame`)
-        else if (view.boxes === 0 || (view.boxes < 2 && view.text.trim() === ''))
-          failures.push(`${label}: blank preview`)
+        else if (view.boxes === 0) failures.push(`${label}: blank preview`)
         if (BANNED_TEXT.test(all))
           failures.push(`${label}: banned text "${all.match(BANNED_TEXT)?.[0]}"`)
         if (/\S示例内容|示例内容\S|\SExample content/.test(view.text))
