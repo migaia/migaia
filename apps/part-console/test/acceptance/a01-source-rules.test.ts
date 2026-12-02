@@ -7,8 +7,10 @@
  * - App lint covers `metadata/`.
  * - No literal UI text in the Demo project (pages, fragments, parts, models).
  * - Every Demo store, derive, resource, effect, model and context declares a zh/en title.
+ * - The platform apps pass `partom check --strict`, and their metadata is formatted.
  * - No home-made Tailwind candidate regex in the styling pipeline.
  */
+import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -152,6 +154,36 @@ describe('A01 source rules', () => {
       }
     }
     expect(missing).toEqual([])
+  })
+
+  it('keeps the platform apps clean under `partom check --strict`', () => {
+    for (const app of ['part-console', 'part-editor']) {
+      const run = spawnSync(
+        'bun',
+        [
+          join(REPO_ROOT, 'packages/partom-cli/src/cli.ts'),
+          'check',
+          '--project',
+          join(REPO_ROOT, 'apps', app, 'metadata'),
+          '--strict'
+        ],
+        { encoding: 'utf8' }
+      )
+      const out = `${run.stdout}${run.stderr}`
+      const messages = out.match(/"message": "(?:[^"\\]|\\.)*"/g) ?? []
+      expect(messages, `${app} strict findings`).toEqual([])
+      expect(out, `${app} strict check`).toMatch(/"ok": true/)
+    }
+  })
+
+  it('formats app metadata with the repository formatter (size limits count formatted code)', () => {
+    for (const app of ['part-console', 'part-editor']) {
+      const run = spawnSync('bun', ['x', 'oxfmt', '--check', 'metadata'], {
+        cwd: join(REPO_ROOT, 'apps', app),
+        encoding: 'utf8'
+      })
+      expect(run.status, `${app} metadata formatting:\n${run.stdout}${run.stderr}`).toBe(0)
+    }
   })
 
   it('uses Tailwind’s own candidate scanner, not a home-made regex', () => {

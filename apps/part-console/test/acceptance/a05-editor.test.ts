@@ -295,6 +295,10 @@ describe('A05 editor', () => {
     )
     expect(marker).toBe('kept')
     expect(elapsed).toBeLessThan(1500)
+    // The preview keeps the editor language across the edit (zh project texts stay zh).
+    const after = await previewFrame(page).evaluate(() => document.body.innerText)
+    expect(HAN.test(after), 'preview language after edit').toBe(true)
+    expect(after).not.toMatch(/\b(Reload|Toggle currency|Show paid|Filters)\b/)
   }, 120_000)
 
   it('makes the read-only Demo inspector fully read-only', async () => {
