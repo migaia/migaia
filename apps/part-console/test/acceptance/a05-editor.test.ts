@@ -301,6 +301,23 @@ describe('A05 editor', () => {
     expect(after).not.toMatch(/\b(Reload|Toggle currency|Show paid|Filters)\b/)
   }, 120_000)
 
+  it('names every outline row so each node can be told apart', async () => {
+    const page = await signedInPage('zh')
+    await openEditor(page, stack.consoleUrl, copyPath)
+    const rows = await page
+      .locator('[data-outline-node]')
+      .evaluateAll((els) =>
+        els.map((el) => (el as HTMLElement).innerText.replace(/\s+/g, ' ').trim())
+      )
+    expect(rows.length).toBeGreaterThan(5)
+    const seen = new Map<string, number>()
+    for (const row of rows) seen.set(row, (seen.get(row) ?? 0) + 1)
+    expect(
+      [...seen].filter(([, n]) => n > 1).map(([row]) => row),
+      'duplicate outline rows'
+    ).toEqual([])
+  }, 120_000)
+
   it('makes the read-only Demo inspector fully read-only', async () => {
     const page = await signedInPage('zh')
     await page.goto(`${stack.consoleUrl}/t/${demo}/w/acme/p/orders-app`, {
