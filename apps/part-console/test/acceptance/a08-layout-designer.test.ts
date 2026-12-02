@@ -4,9 +4,14 @@
  * room, sets the gap, picks a kind per region (card, native, scale; draggable kinds may be marked
  * as not yet supported) and edits each region like any node. The saved layout is metadata only; the
  * generated app lays it out with CSS grid, and only a scale region adds the small splitter script
- * (drag, keyboard, remembered size). The UI contract (test ids) is defined in Addendum 39.
- * Reviewer-owned; do not edit.
+ * (drag, keyboard, remembered size). Scale settings are typed props of the region part, so an agent
+ * reads them with `partom graph node` and changes them with `partom edit`. The UI contract (test
+ * ids) is defined in Addendum 39. Reviewer-owned; do not edit.
  */
+import { spawnSync } from 'node:child_process'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, dirname, join } from 'node:path'
 import type { Locator, Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
@@ -14,6 +19,7 @@ import {
   demoOrgId,
   HAN,
   openContext,
+  REPO_ROOT,
   shot,
   signUp,
   startStack,
@@ -29,6 +35,10 @@ let copyPath = ''
 let storage: Awaited<ReturnType<import('playwright').BrowserContext['storageState']>>
 /** Staged app URL of the published copy, set by the generation test and reused after it. */
 let stagedOrdersUrl = ''
+/** Saved layout source and its project-relative path, set by the generation test. */
+let savedLayout = { path: '', source: '' }
+/** Node id given to the scale region, so agents can address it. */
+const SIDE_ID = 'ops-side'
 
 beforeAll(async () => {
   stack = await startStack()
@@ -183,11 +193,28 @@ async function buildReferenceBoard(page: Page, designer: Locator): Promise<void>
   await advanced.locator('[data-testid="dataset-key"]').fill('panel')
   await advanced.locator('[data-testid="dataset-value"]').fill('orders')
   await advanced.locator('[data-testid="dataset-add"]').click()
-  // Side: scale along x with a minimum width.
+  // Side: a stable node id, scale along x with a minimum width.
   await region(designer, 1).click({ position: { x: 12, y: 12 } })
+  await inspector.locator('[data-testid="region-id"]').fill(SIDE_ID)
+  await inspector.locator('[data-testid="region-id"]').press('Tab')
   await inspector.locator('[data-testid="scale-axis-x"]').click()
   await inspector.locator('[data-testid="scale-min-width"]').fill('200')
   await inspector.locator('[data-testid="scale-min-width"]').press('Tab')
+}
+
+/** Graph node query result fields this file reads. */
+type IGraphNode = {
+  readonly props?: Readonly<Record<string, unknown>>
+  readonly part?: unknown
+}
+
+/** Runs `partom graph node <SIDE_ID>` on a local project and returns the parsed result. */
+function readGraphNode(cli: string, root: string): IGraphNode {
+  const run = spawnSync('bun', [cli, 'graph', 'node', SIDE_ID, '--project', root], {
+    encoding: 'utf8'
+  })
+  expect(run.status, `partom graph node ${SIDE_ID}:\n${run.stdout}${run.stderr}`).toBe(0)
+  return JSON.parse(run.stdout) as IGraphNode
 }
 
 /** Bounding boxes of the three reference regions in a rendered app, by accessible name. */
@@ -365,11 +392,18 @@ describe('A08 custom layout designer', () => {
     // The saved layout is metadata: cells and a spacing token, labels as messages, no literals.
     const code = await designer.locator('[data-testid="layout-code"]').innerText()
     expect(code).toMatch(/defineLayout/)
-    expect(code).toMatch(/\bw["']?\s*:\s*8\b/)
+    expect(code).toMatch(/\b(?:w|colSpan)["']?\s*:\s*8\b/)
     expect(code).toMatch(/\$t/)
     for (const literal of ['运营看板', '主内容', '侧栏', '日志'])
       expect(code).not.toContain(literal)
     expect(code).not.toMatch(/gap["']?\s*:\s*["']?\d+(px)?["']?\s*[,}\n]/)
+    // Scale settings are plain props of the region's part; the layout holds no code.
+    expect(code).toMatch(/axis["']?\s*:\s*["']x["']/)
+    expect(code).toMatch(/minWidth["']?\s*:\s*["']?200(px)?["']?/)
+    expect(code).not.toMatch(/=>|\bfunction\b/)
+    const path = (await designer.locator('[data-testid="layout-code-path"]').innerText()).trim()
+    expect(path).toMatch(/^layouts\/[a-z0-9-]+\.ts$/)
+    savedLayout = { path, source: code }
 
     // Apply it to the Orders page: the page content moves into the primary region.
     await choose(page, designer, 'layout-apply-page', /^订单管理$/)
@@ -452,6 +486,42 @@ describe('A08 custom layout designer', () => {
     expect(narrow.side.y).toBeGreaterThanOrEqual(narrow.main.y + narrow.main.height)
     await shot(phone, 'a08-staged-390')
   }, 360_000)
+
+  it('lets an agent read and change the scale settings through the graph and edit commands', () => {
+    expect(savedLayout.path, 'generation test must save the layout first').not.toBe('')
+    // The saved file, placed in a local copy of the Demo, as an agent gets it after a pull.
+    const root = join(mkdtempSync(join(tmpdir(), 'a08-agent-')), 'demo')
+    try {
+      cpSync(join(REPO_ROOT, 'examples/orders-app'), root, { recursive: true })
+      mkdirSync(join(root, dirname(savedLayout.path)), { recursive: true })
+      writeFileSync(join(root, savedLayout.path), savedLayout.source)
+      const cli = join(REPO_ROOT, 'packages/partom-cli/src/cli.ts')
+      const node = readGraphNode(cli, root)
+      expect(node.props, 'node query reports the region props').toMatchObject({ axis: 'x' })
+      expect(String(node.props?.minWidth)).toMatch(/^200(px)?$/)
+      const partSpec = JSON.stringify(node.part ?? {})
+      expect(partSpec, 'node query reports the part').toMatch(/scale/i)
+      expect(partSpec, 'part reports its typed axis prop').toMatch(/"axis"[\s\S]*"y"/)
+      // Change the axis with the shared edit command, then read it back.
+      const layout = basename(savedLayout.path, '.ts')
+      const edit = spawnSync(
+        'bun',
+        [
+          cli,
+          'edit',
+          'set-prop',
+          JSON.stringify({ layout, nodeId: SIDE_ID, name: 'axis', value: 'y' }),
+          '--project',
+          root
+        ],
+        { encoding: 'utf8' }
+      )
+      expect(edit.status, `${edit.stdout}${edit.stderr}`).toBe(0)
+      expect(readGraphNode(cli, root).props).toMatchObject({ axis: 'y' })
+    } finally {
+      rmSync(dirname(root), { recursive: true, force: true })
+    }
+  }, 60_000)
 
   it('lets the user resize a scale region by pointer and keyboard, with a minimum and memory', async () => {
     expect(stagedOrdersUrl, 'generation test must publish first').not.toBe('')
