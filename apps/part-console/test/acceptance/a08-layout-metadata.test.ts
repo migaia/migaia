@@ -48,7 +48,7 @@ function layoutSource(cells: Partial<typeof BOARD> = {}): string {
   return `import { defineLayout } from '@migaia/part-host'
 
 export default defineLayout({
-  title: { $t: 'layouts:opsBoard' },
+  title: { zh: '运营看板', en: 'Ops board' },
   slots: { content: { required: true }, side: {}, log: {} },
   root: {
     id: 'ops-grid',
@@ -89,8 +89,8 @@ const MESSAGES = `import { defineMessages } from '@migaia/part-host'
 
 /** Localized names of the ops board layout and its regions. */
 export const layoutMessages = {
-  en: { opsBoard: 'Ops board', opsMain: 'Main', opsSide: 'Side', opsLog: 'Log' },
-  zh: { opsBoard: '运营看板', opsMain: '主内容', opsSide: '侧栏', opsLog: '日志' }
+  en: { opsMain: 'Main', opsSide: 'Side', opsLog: 'Log' },
+  zh: { opsMain: '主内容', opsSide: '侧栏', opsLog: '日志' }
 } as const
 
 /** Message catalog unit registering the \`layouts\` namespace. */
@@ -209,7 +209,7 @@ describe('A08 custom layouts as metadata', () => {
     const setProp = partom(
       'edit',
       'set-prop',
-      JSON.stringify({ layout: 'ops-board', nodeId: 'ops-side', name: 'axis', value: 'y' })
+      JSON.stringify({ page: 'layout:ops-board', nodeId: 'ops-side', name: 'axis', value: 'y' })
     )
     expect(setProp.status, setProp.out).toBe(0)
     expect((graph('node', 'ops-side') as { props?: unknown }).props).toMatchObject({ axis: 'y' })
@@ -222,7 +222,7 @@ describe('A08 custom layouts as metadata', () => {
       'edit',
       'set-layer',
       JSON.stringify({
-        layout: 'ops-board',
+        page: 'layout:ops-board',
         nodeId: 'ops-side',
         layer: 'layout',
         value: { colStart: 7, colSpan: 6, rowStart: 1, rowSpan: 4 }
@@ -234,7 +234,7 @@ describe('A08 custom layouts as metadata', () => {
       'edit',
       'set-layer',
       JSON.stringify({
-        layout: 'ops-board',
+        page: 'layout:ops-board',
         nodeId: 'ops-main',
         layer: 'layout',
         value: { colStart: 1, colSpan: 6, rowStart: 1, rowSpan: 4 }

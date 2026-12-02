@@ -394,8 +394,9 @@ describe('A08 custom layout designer', () => {
     expect(code).toMatch(/defineLayout/)
     expect(code).toMatch(/\b(?:w|colSpan)["']?\s*:\s*8\b/)
     expect(code).toMatch(/\$t/)
-    for (const literal of ['运营看板', '主内容', '侧栏', '日志'])
-      expect(code).not.toContain(literal)
+    // The layout's own title is a unit title in zh/en; UI text inside it is messages.
+    expect(code).toMatch(/title[\s\S]{0,60}zh[\s\S]{0,12}运营看板/)
+    for (const literal of ['主内容', '侧栏', '日志']) expect(code).not.toContain(literal)
     expect(code).not.toMatch(/gap["']?\s*:\s*["']?\d+(px)?["']?\s*[,}\n]/)
     // Scale settings are plain props of the region's part; the layout holds no code.
     expect(code).toMatch(/axis["']?\s*:\s*["']x["']/)
@@ -510,7 +511,7 @@ describe('A08 custom layout designer', () => {
           cli,
           'edit',
           'set-prop',
-          JSON.stringify({ layout, nodeId: SIDE_ID, name: 'axis', value: 'y' }),
+          JSON.stringify({ page: `layout:${layout}`, nodeId: SIDE_ID, name: 'axis', value: 'y' }),
           '--project',
           root
         ],
