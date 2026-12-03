@@ -15,6 +15,7 @@ import {
   fragmentSlug,
   instanceParamRows,
   nextFragmentDraft,
+  textParamValue,
   StudioFragmentEditor,
   StudioFragmentParams,
   StudioFragmentsList
@@ -175,5 +176,16 @@ describe('fragment parts', () => {
     for (const id of ['fragment-param-label-zh', 'fragment-param-label-en', 'fragment-param-tone'])
       expect(html, id).toContain(`data-testid="${id}"`)
     expect(html).not.toContain('data-testid="fragment-param-tone-zh"')
+  })
+})
+
+describe('text parameter values', () => {
+  it('keeps only the filled locales and removes the value when both are blank', () => {
+    expect(textParamValue('切换币种', 'Switch currency')).toEqual({
+      zh: '切换币种',
+      en: 'Switch currency'
+    })
+    expect(textParamValue('切换币种', ' ')).toEqual({ zh: '切换币种' })
+    expect(textParamValue('', '')).toBeUndefined()
   })
 })
