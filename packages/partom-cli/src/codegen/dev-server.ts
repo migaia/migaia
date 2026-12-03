@@ -26,6 +26,7 @@ import { buildGraph, scanProject } from '@migaia/part-host'
 import {
   sendJson,
   startProjectViteDevServer,
+  type IRunningProjectViteDevServer,
   type IViteDevServerHandle
 } from '@migaia/part-host/vite'
 import { reactTarget } from '@migaia/part-plugin-react'
@@ -217,6 +218,31 @@ async function waitForHealthReady(origin: string, timeoutMs = 15_000): Promise<v
 }
 
 /**
+ * Rolls back a failed `partom dev` start: closes the dev server when it was started, then removes
+ * the bridge workspace. A close failure is reported and never replaces the start failure the caller
+ * rethrows.
+ */
+async function rollbackLocalDevServer(
+  running: IRunningProjectViteDevServer | undefined,
+  bridgeRoot: string
+): Promise<void> {
+  if (running !== undefined) {
+    try {
+      await running.close()
+    } catch (closeError) {
+      console.error(
+        JSON.stringify({
+          ok: false,
+          stage: 'dev-server-rollback',
+          error: closeError instanceof Error ? closeError.message : String(closeError)
+        })
+      )
+    }
+  }
+  rmSync(bridgeRoot, { recursive: true, force: true })
+}
+
+/**
  * Starts a real Vite dev server for `options.projectDir` via `@migaia/part-host/vite`
  * `startProjectViteDevServer`, waits until `GET /__part/health` returns HTTP 200, and returns its
  * bound origin and `close()` handle.
@@ -283,36 +309,37 @@ export async function startLocalProjectDevServer(
       ? options.allowedOrigins
       : await resolveWorkspaceCorsOrigins(absProjectDir)
   const devMiddleware = new LocalDevMiddleware(absProjectDir, fullProjectId, allowedOrigins)
-  /** Running shared Vite dev server from `@migaia/part-host/vite`. */
-  const running = await startProjectViteDevServer({
-    projectsRoot,
-    outDir,
-    viteRoot,
-    target: reactTarget,
-    defaultProject: fullProjectId,
-    projectDir: absProjectDir,
-    host,
-    port: requestedPort,
-    fsAllow: [absProjectDir, bridgeRoot, CLI_PACKAGE_DIR, REPO_ROOT_DIR, process.cwd()],
-    resolveAnchors: [join(CLI_PACKAGE_DIR, 'package.json')],
-    middleware: (req, res, next) => devMiddleware.handle(req, res, next)
-  })
-
+  /** Running shared Vite dev server from `@migaia/part-host/vite` (set once it has started). */
+  let running: IRunningProjectViteDevServer | undefined
   try {
+    running = await startProjectViteDevServer({
+      projectsRoot,
+      outDir,
+      viteRoot,
+      target: reactTarget,
+      defaultProject: fullProjectId,
+      projectDir: absProjectDir,
+      host,
+      port: requestedPort,
+      fsAllow: [absProjectDir, bridgeRoot, CLI_PACKAGE_DIR, REPO_ROOT_DIR, process.cwd()],
+      resolveAnchors: [join(CLI_PACKAGE_DIR, 'package.json')],
+      middleware: (req, res, next) => devMiddleware.handle(req, res, next)
+    })
     await waitForHealthReady(running.origin)
   } catch (error) {
-    await running.close().catch(() => undefined)
-    rmSync(bridgeRoot, { recursive: true, force: true })
+    await rollbackLocalDevServer(running, bridgeRoot)
     throw error
   }
+  /** Started and healthy dev server. */
+  const started = running
 
   return {
-    origin: running.origin,
-    port: running.port,
+    origin: started.origin,
+    port: started.port,
     projectId: fullProjectId,
-    server: running.server,
+    server: started.server,
     close: async () => {
-      await running.close()
+      await started.close()
       rmSync(bridgeRoot, { recursive: true, force: true })
     }
   }
