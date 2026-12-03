@@ -21,11 +21,26 @@ import { LAYOUT_PAGE_PREFIX } from './node-layout.ts'
 import { hostErrorText } from './text.ts'
 import { openLayoutTreePage, type ILayoutTreeTarget } from './unit-files.ts'
 
-/** Target field on a page node bound to a `$t` message key. */
+/**
+ * Target bound to a `$t` message key: a node prop or ARIA attribute (`nodeId` required), or a page
+ * text (`kind: 'page'`, no node): its `title` or its `description` meta.
+ */
 export type II18nEditTarget = {
-  readonly kind: 'prop' | 'aria'
+  readonly kind: 'prop' | 'aria' | 'page'
   readonly name: string
 }
+
+/** Page texts `set-i18n-text` can bind with `target.kind: 'page'`. */
+export const PAGE_TEXT_TARGETS = {
+  title: 'title',
+  description: 'description'
+} as const
+
+/** One page text bindable to a message. */
+export type IPageTextTarget = keyof typeof PAGE_TEXT_TARGETS
+
+/** Mutable `document.meta` entry of a page, as read from JSON. */
+type IMutableMetaEntry = Record<string, unknown> & { name?: unknown; content?: unknown }
 
 /** Captured pre-edit state of a node prop or ARIA attribute for exact 1-step undo. */
 export type II18nPreviousTarget = {
@@ -377,10 +392,13 @@ function parseTargetSpec(raw: unknown): II18nEditTarget | undefined {
     )
   }
   const rec = raw as Readonly<Record<string, unknown>>
-  if (rec.kind !== 'prop' && rec.kind !== 'aria') {
+  if (rec.kind !== 'prop' && rec.kind !== 'aria' && rec.kind !== 'page') {
     throw createHostError(
       HostErrorCode.EDIT_INVALID_COMMAND,
-      hostErrorText.editInvalidCommand('set-i18n-text', 'target.kind must be "prop" or "aria"')
+      hostErrorText.editInvalidCommand(
+        'set-i18n-text',
+        'target.kind must be "prop", "aria" or "page"'
+      )
     )
   }
   if (typeof rec.name !== 'string' || rec.name.trim().length === 0) {
@@ -389,7 +407,88 @@ function parseTargetSpec(raw: unknown): II18nEditTarget | undefined {
       hostErrorText.editInvalidCommand('set-i18n-text', 'target.name must be a non-empty string')
     )
   }
+  if (rec.kind === 'page' && !Object.hasOwn(PAGE_TEXT_TARGETS, rec.name.trim())) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand(
+        'set-i18n-text',
+        `page target name must be one of: ${Object.keys(PAGE_TEXT_TARGETS).join(', ')}`
+      )
+    )
+  }
   return { kind: rec.kind, name: rec.name.trim() }
+}
+
+/** Mutable `document.meta` list of a page, created when `create` is set. */
+function pageMetaList(
+  page: Record<string, unknown>,
+  create: boolean
+): IMutableMetaEntry[] | undefined {
+  /** Existing `document` object of the page. */
+  let doc = page.document as Record<string, unknown> | undefined
+  if (doc === undefined) {
+    if (!create) return undefined
+    doc = page.document = {}
+  }
+  /** Existing meta list. */
+  let meta = doc.meta as IMutableMetaEntry[] | undefined
+  if (meta === undefined) {
+    if (!create) return undefined
+    meta = doc.meta = []
+  }
+  return meta
+}
+
+/** Reads the current value of a page text target (`title`, or the `description` meta content). */
+function readPageTarget(page: Record<string, unknown>, name: string): II18nPreviousTarget {
+  if (name === PAGE_TEXT_TARGETS.title) {
+    return page.title === undefined
+      ? { exists: false }
+      : { exists: true, value: cloneJson(page.title) }
+  }
+  for (const entry of pageMetaList(page, false) ?? []) {
+    if (entry.name === PAGE_TEXT_TARGETS.description && entry.content !== undefined)
+      return { exists: true, value: cloneJson(entry.content) }
+  }
+  return { exists: false }
+}
+
+/**
+ * Writes or deletes a page text target. The description lives in one `document.meta` entry named
+ * `description`; it is updated in place, created when absent, and removed with empty containers.
+ */
+function writePageTarget(
+  page: Record<string, unknown>,
+  name: string,
+  next: II18nPreviousTarget
+): void {
+  if (name === PAGE_TEXT_TARGETS.title) {
+    if (next.exists) page.title = cloneJson(next.value)
+    else delete page.title
+    return
+  }
+  /** Meta list, created only when a value is written. */
+  const meta = pageMetaList(page, next.exists)
+  if (meta === undefined) return
+  /** Index of the existing description entry, or -1. */
+  let at = -1
+  for (let i = 0; i < meta.length; i += 1) {
+    if (meta[i].name === PAGE_TEXT_TARGETS.description) {
+      at = i
+      break
+    }
+  }
+  if (next.exists) {
+    if (at === -1)
+      meta.push({ name: PAGE_TEXT_TARGETS.description, content: cloneJson(next.value) })
+    else meta[at].content = cloneJson(next.value)
+    return
+  }
+  if (at !== -1) meta.splice(at, 1)
+  /** The page's document object, cleaned when the edit left it empty. */
+  const doc = page.document as Record<string, unknown>
+  if (meta.length === 0) delete doc.meta
+  if (Object.keys(doc).length === 0) delete page.document
 }
 
 /** Reads the current value of `target` (`prop` or `aria`) from `node`. */
@@ -487,9 +586,17 @@ export function executeSetI18nText(
       : typeof payload.page === 'string' && payload.page.length > 0
         ? payload.page
         : undefined
+  /** True when the target is a page text rather than a node prop or ARIA attribute. */
+  const pageTarget = target?.kind === 'page'
+  if (pageTarget && pageId?.startsWith(LAYOUT_PAGE_PREFIX) === true) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('set-i18n-text', `"${pageId}" is a layout, not a page`)
+    )
+  }
   /** Target node id when binding a prop or ARIA attribute. */
   const nodeId =
-    target !== undefined
+    target !== undefined && !pageTarget
       ? requireString(payload, 'nodeId', 'set-i18n-text')
       : typeof payload.nodeId === 'string' && payload.nodeId.length > 0
         ? payload.nodeId
@@ -532,7 +639,12 @@ export function executeSetI18nText(
     }
   }
   if (mutablePage !== undefined) {
-    if (nodeId !== undefined) {
+    if (pageTarget && target !== undefined) {
+      previousTarget = readPageTarget(
+        mutablePage as unknown as Record<string, unknown>,
+        target.name
+      )
+    } else if (nodeId !== undefined) {
       const loc = locateNode(mutablePage.root, nodeId)
       if (loc === undefined) {
         throw createHostError(
@@ -570,7 +682,7 @@ export function executeSetI18nText(
       unitId = resolveMessageUnitId(projectRoot, explicitUnitId, leafKey)
     }
   } else {
-    if (target === undefined || pageId === undefined || nodeId === undefined) {
+    if (target === undefined || pageId === undefined || (nodeId === undefined && !pageTarget)) {
       throw createHostError(
         HostErrorCode.EDIT_INVALID_COMMAND,
         hostErrorText.editInvalidCommand(
@@ -589,8 +701,9 @@ export function executeSetI18nText(
     const keyScope =
       layoutTree === undefined ? pageId : `layouts.${pageId.slice(LAYOUT_PAGE_PREFIX.length)}`
     /** Deterministic base key derived from page, node, and target slot. */
-    const baseKey =
-      target.kind === 'aria'
+    const baseKey = pageTarget
+      ? `${keyScope}.${target.name}`
+      : target.kind === 'aria'
         ? `${keyScope}.${nodeId}.aria.${target.name}`
         : `${keyScope}.${nodeId}.${target.name}`
     leafKey = allocateMessageKey(baseKey, existingCatalogs)
@@ -643,13 +756,17 @@ export function executeSetI18nText(
   if (
     pageFile !== undefined &&
     mutablePage !== undefined &&
-    targetNode !== undefined &&
+    (targetNode !== undefined || pageTarget) &&
     target !== undefined
   ) {
-    if (restoreTarget !== undefined) {
-      writeNodeTarget(targetNode, target, restoreTarget)
-    } else if (existingBoundKey !== resolvedKey) {
-      writeNodeTarget(targetNode, target, { exists: true, value: { $t: resolvedKey } })
+    /** Binding to write: the undo restore value, or the resolved key when not bound yet. */
+    const next: II18nPreviousTarget | undefined =
+      restoreTarget ??
+      (existingBoundKey !== resolvedKey ? { exists: true, value: { $t: resolvedKey } } : undefined)
+    if (next !== undefined && pageTarget) {
+      writePageTarget(mutablePage as unknown as Record<string, unknown>, target.name, next)
+    } else if (next !== undefined && targetNode !== undefined) {
+      writeNodeTarget(targetNode, target, next)
     }
     if (layoutTree !== undefined) {
       if (JSON.stringify(mutablePage.root) !== pageBeforeText) {

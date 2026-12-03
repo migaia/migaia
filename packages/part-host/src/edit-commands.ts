@@ -18,6 +18,7 @@ import {
   type INodeLayerKey,
   type ITreeEditOutcome
 } from './edit-tree.ts'
+import { executeSetPage } from './edit-page.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { LAYOUT_PAGE_PREFIX } from './node-layout.ts'
 import type { IPage } from './scan.ts'
@@ -44,7 +45,8 @@ export const EDIT_COMMANDS = {
   'set-layer': 'set-layer',
   'set-i18n-text': 'set-i18n-text',
   'batch-nodes': 'batch-nodes',
-  'set-unit-config': 'set-unit-config'
+  'set-unit-config': 'set-unit-config',
+  'set-page': 'set-page'
 } as const
 
 /** Union of all supported edit command names. */
@@ -147,6 +149,9 @@ export function executeEditCommand(
   }
   if (command === 'set-i18n-text') {
     return executeSetI18nText(projectRoot, payload)
+  }
+  if (command === 'set-page') {
+    return executeSetPage(projectRoot, payload)
   }
   /** Target page id (`pages/<page>.json`, or `layout:<id>` for a layout tree). */
   const pageId = requireString(payload, 'page', command)

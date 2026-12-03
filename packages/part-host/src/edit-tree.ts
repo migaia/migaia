@@ -42,7 +42,8 @@ export const NODE_LAYER_KEYS = {
   layout: 'layout',
   responsive: 'responsive',
   states: 'states',
-  behavior: 'behavior'
+  behavior: 'behavior',
+  stores: 'stores'
 } as const
 
 /** Union of all node layer keys supported by `set-layer`. */
@@ -530,6 +531,8 @@ function applySetLayer(
     const trimmed = payload.value.trim()
     if (trimmed.length === 0) delete loc.node[layer]
     else loc.node[layer] = trimmed
+  } else if (layer === 'stores' && Array.isArray(payload.value) && payload.value.length === 0) {
+    delete loc.node[layer]
   } else if (
     (layer === 'responsive' ||
       layer === 'states' ||
