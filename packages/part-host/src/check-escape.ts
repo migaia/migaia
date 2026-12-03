@@ -738,21 +738,73 @@ function checkEscapeLeaf(unit: IUnit, findings: IFinding[]): void {
   const scan = new LeafScan(naming.name, naming.locals, transient)
   if (isPassThroughPart(component, naming.name))
     report(findings, unit, HostErrorCode.PASS_THROUGH, hostErrorText.passThrough(`part:${unit.id}`))
-  for (const file of files) checkLeafFile(unit, file, scan, findings)
+  checkLeafSources(unit, files, scan, findings)
   reportScan(unit, scan, escape?.kind, findings)
   reportExampleCoverage(unit, findings)
 }
 
-/** Walks one file of a part into `scan` and checks its imports and network calls. */
-function checkLeafFile(unit: IUnit, file: string, scan: LeafScan, findings: IFinding[]): void {
+/**
+ * Walks the part's files and every `.tsx` module they render from outside the part folder, each
+ * once: a component kept in another module is still part of the leaf.
+ */
+function checkLeafSources(
+  unit: IUnit,
+  files: readonly string[],
+  scan: LeafScan,
+  findings: IFinding[]
+): void {
+  /** Folder of the part. */
+  const folder = dirname(unit.file)
+  /** Files queued or walked. */
+  const seen = new Set(files)
+  /** Files to walk, in discovery order. */
+  const queue = [...files]
+  for (let index = 0; index < queue.length; index += 1) {
+    for (const path of checkLeafFile(unit, queue[index] as string, scan, findings)) {
+      if (seen.has(path) || !isRenderedModule(path, folder)) continue
+      seen.add(path)
+      queue.push(path)
+    }
+  }
+}
+
+/**
+ * True when `path` is a `.tsx` module outside the part folder `folder` and outside every sibling
+ * part folder (entering one is reported as composition instead).
+ */
+function isRenderedModule(path: string, folder: string): boolean {
+  /** Folder holding the sibling part folders. */
+  const partsRoot = dirname(folder)
+  return (
+    path.endsWith('.tsx') &&
+    !path.startsWith(folder + sep) &&
+    !(basename(partsRoot) === 'parts' && path.startsWith(partsRoot + sep)) &&
+    !path.includes(`${sep}node_modules${sep}`) &&
+    existsSync(path)
+  )
+}
+
+/**
+ * Walks one file of a part into `scan`, checks its imports and network calls, and returns its
+ * relative value imports.
+ */
+function checkLeafFile(
+  unit: IUnit,
+  file: string,
+  scan: LeafScan,
+  findings: IFinding[]
+): readonly string[] {
   /** File text. */
   const source = readFileSync(file, 'utf8')
   /** Parsed program. */
   const program = parseSync(file, source, PARSE_OPTIONS).program as unknown as INode
   scan.startFile(source)
   walk(program, TOP, scan)
-  checkImports(unit, relativeImports(program, file), dirname(unit.file), findings)
+  /** Relative value imports of the file. */
+  const imports = relativeImports(program, file)
+  checkImports(unit, imports, dirname(unit.file), findings)
   if (unit.origin !== 'project') checkPartFetchesAst(unit, program, findings)
+  return imports
 }
 
 /** True when fragment `fragment` is one bare node: no children, slots, props, bindings or events. */
