@@ -26,12 +26,22 @@
               "htmlFor": {
                 "$field": "productType",
                 "select": "controlId"
-              },
-              "required": {
-                "$field": "productType",
-                "select": "ariaRequired"
               }
-            }
+            },
+            "children": [
+              {
+                "id": "lbl-productType-required",
+                "part": "shadcn:text",
+                "props": {
+                  "text": "*",
+                  "variant": "error"
+                },
+                "when": {
+                  "$field": "productType",
+                  "select": "ariaRequired"
+                }
+              }
+            ]
           },
           {
             "id": "ctl-productType",
@@ -109,12 +119,22 @@
                   "htmlFor": {
                     "$field": "name",
                     "select": "controlId"
-                  },
-                  "required": {
-                    "$field": "name",
-                    "select": "ariaRequired"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "lbl-name-required",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "*",
+                      "variant": "error"
+                    },
+                    "when": {
+                      "$field": "name",
+                      "select": "ariaRequired"
+                    }
+                  }
+                ]
               },
               {
                 "id": "ctl-name",
@@ -164,12 +184,22 @@
                   "htmlFor": {
                     "$field": "sku",
                     "select": "controlId"
-                  },
-                  "required": {
-                    "$field": "sku",
-                    "select": "ariaRequired"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "lbl-sku-required",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "*",
+                      "variant": "error"
+                    },
+                    "when": {
+                      "$field": "sku",
+                      "select": "ariaRequired"
+                    }
+                  }
+                ]
               },
               {
                 "id": "ctl-sku",
@@ -231,12 +261,22 @@
                   "htmlFor": {
                     "$field": "categoryId",
                     "select": "controlId"
-                  },
-                  "required": {
-                    "$field": "categoryId",
-                    "select": "ariaRequired"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "lbl-categoryId-required",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "*",
+                      "variant": "error"
+                    },
+                    "when": {
+                      "$field": "categoryId",
+                      "select": "ariaRequired"
+                    }
+                  }
+                ]
               },
               {
                 "id": "ctl-categoryId",
@@ -294,12 +334,22 @@
                   "htmlFor": {
                     "$field": "price",
                     "select": "controlId"
-                  },
-                  "required": {
-                    "$field": "price",
-                    "select": "ariaRequired"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "lbl-price-required",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "*",
+                      "variant": "error"
+                    },
+                    "when": {
+                      "$field": "price",
+                      "select": "ariaRequired"
+                    }
+                  }
+                ]
               },
               {
                 "id": "ctl-price",
@@ -368,12 +418,22 @@
                   "htmlFor": {
                     "$field": "shippingMethod",
                     "select": "controlId"
-                  },
-                  "required": {
-                    "$field": "shippingMethod",
-                    "select": "ariaRequired"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "lbl-shippingMethod-required",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "*",
+                      "variant": "error"
+                    },
+                    "when": {
+                      "$field": "shippingMethod",
+                      "select": "ariaRequired"
+                    }
+                  }
+                ]
               },
               {
                 "id": "ctl-shippingMethod",
@@ -443,12 +503,22 @@
                       "htmlFor": {
                         "$field": "weight",
                         "select": "controlId"
-                      },
-                      "required": {
-                        "$field": "weight",
-                        "select": "ariaRequired"
                       }
-                    }
+                    },
+                    "children": [
+                      {
+                        "id": "lbl-weight-required",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": "*",
+                          "variant": "error"
+                        },
+                        "when": {
+                          "$field": "weight",
+                          "select": "ariaRequired"
+                        }
+                      }
+                    ]
                   },
                   {
                     "id": "ctl-weight",
@@ -499,12 +569,22 @@
                       "htmlFor": {
                         "$field": "carrierId",
                         "select": "controlId"
-                      },
-                      "required": {
-                        "$field": "carrierId",
-                        "select": "ariaRequired"
                       }
-                    }
+                    },
+                    "children": [
+                      {
+                        "id": "lbl-carrierId-required",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": "*",
+                          "variant": "error"
+                        },
+                        "when": {
+                          "$field": "carrierId",
+                          "select": "ariaRequired"
+                        }
+                      }
+                    ]
                   },
                   {
                     "id": "ctl-carrierId",
@@ -591,12 +671,22 @@
                   "htmlFor": {
                     "$field": "licenseType",
                     "select": "controlId"
-                  },
-                  "required": {
-                    "$field": "licenseType",
-                    "select": "ariaRequired"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "lbl-licenseType-required",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "*",
+                      "variant": "error"
+                    },
+                    "when": {
+                      "$field": "licenseType",
+                      "select": "ariaRequired"
+                    }
+                  }
+                ]
               },
               {
                 "id": "ctl-licenseType",
@@ -656,12 +746,22 @@
                   "htmlFor": {
                     "$field": "downloadUrl",
                     "select": "controlId"
-                  },
-                  "required": {
-                    "$field": "downloadUrl",
-                    "select": "ariaRequired"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "lbl-downloadUrl-required",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "*",
+                      "variant": "error"
+                    },
+                    "when": {
+                      "$field": "downloadUrl",
+                      "select": "ariaRequired"
+                    }
+                  }
+                ]
               },
               {
                 "id": "ctl-downloadUrl",
@@ -721,12 +821,22 @@
                       "htmlFor": {
                         "$field": "seatCount",
                         "select": "controlId"
-                      },
-                      "required": {
-                        "$field": "seatCount",
-                        "select": "ariaRequired"
                       }
-                    }
+                    },
+                    "children": [
+                      {
+                        "id": "lbl-seatCount-required",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": "*",
+                          "variant": "error"
+                        },
+                        "when": {
+                          "$field": "seatCount",
+                          "select": "ariaRequired"
+                        }
+                      }
+                    ]
                   },
                   {
                     "id": "ctl-seatCount",
@@ -776,12 +886,22 @@
                       "htmlFor": {
                         "$field": "expiryDate",
                         "select": "controlId"
-                      },
-                      "required": {
-                        "$field": "expiryDate",
-                        "select": "ariaRequired"
                       }
-                    }
+                    },
+                    "children": [
+                      {
+                        "id": "lbl-expiryDate-required",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": "*",
+                          "variant": "error"
+                        },
+                        "when": {
+                          "$field": "expiryDate",
+                          "select": "ariaRequired"
+                        }
+                      }
+                    ]
                   },
                   {
                     "id": "ctl-expiryDate",
@@ -870,12 +990,22 @@
                       "htmlFor": {
                         "$field": "durationMinutes",
                         "select": "controlId"
-                      },
-                      "required": {
-                        "$field": "durationMinutes",
-                        "select": "ariaRequired"
                       }
-                    }
+                    },
+                    "children": [
+                      {
+                        "id": "lbl-durationMinutes-required",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": "*",
+                          "variant": "error"
+                        },
+                        "when": {
+                          "$field": "durationMinutes",
+                          "select": "ariaRequired"
+                        }
+                      }
+                    ]
                   },
                   {
                     "id": "ctl-durationMinutes",
@@ -925,12 +1055,22 @@
                       "htmlFor": {
                         "$field": "supportTier",
                         "select": "controlId"
-                      },
-                      "required": {
-                        "$field": "supportTier",
-                        "select": "ariaRequired"
                       }
-                    }
+                    },
+                    "children": [
+                      {
+                        "id": "lbl-supportTier-required",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": "*",
+                          "variant": "error"
+                        },
+                        "when": {
+                          "$field": "supportTier",
+                          "select": "ariaRequired"
+                        }
+                      }
+                    ]
                   },
                   {
                     "id": "ctl-supportTier",
@@ -1014,12 +1154,22 @@
                   "htmlFor": {
                     "$field": "bundleSkus",
                     "select": "controlId"
-                  },
-                  "required": {
-                    "$field": "bundleSkus",
-                    "select": "ariaRequired"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "id": "lbl-bundleSkus-required",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "*",
+                      "variant": "error"
+                    },
+                    "when": {
+                      "$field": "bundleSkus",
+                      "select": "ariaRequired"
+                    }
+                  }
+                ]
               },
               {
                 "id": "ctl-bundleSkus",

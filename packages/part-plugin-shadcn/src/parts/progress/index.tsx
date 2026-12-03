@@ -31,6 +31,7 @@ export default definePart({
     value: 'number',
     max: 'number',
     label: 'string',
+    className: 'string',
     testId: 'string'
   },
   events: [],
@@ -40,10 +41,16 @@ export default definePart({
     label: 'Progress',
     description: {
       zh: '展示任务完成度的线性进度条',
-      en: 'Linear completion bar normalized against max with optional label.'
+      en: 'Linear completion bar normalized against max; label is its accessible name.'
     },
     examples: [
-      { testId: 'shadcn-progress', value: 65, max: 100, label: { zh: '上传进度', en: 'Upload' } }
+      {
+        testId: 'shadcn-progress',
+        value: 65,
+        max: 100,
+        label: { zh: '上传进度', en: 'Upload' },
+        className: 'w-48'
+      }
     ],
     dropConstraints: { maxChildren: 0 }
   }
@@ -64,21 +71,18 @@ export function ShadcnProgress(props: IShadcnProgressProps) {
   const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
 
   return (
-    <div
+    <Progress
       {...(props.attrs as object)}
       {...testAttr}
       style={props.style}
+      className={props.className}
       data-value={rawValue}
       data-max={max}
-      className={`flex w-full flex-col gap-1.5 ${props.className ?? ''}`}
-    >
-      {props.label ? (
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>{props.label}</span>
-          <span className="font-mono">{Math.round(percent)}%</span>
-        </div>
-      ) : null}
-      <Progress value={percent} max={100} aria-valuenow={rawValue} aria-valuemax={max} />
-    </div>
+      value={percent}
+      max={100}
+      aria-label={props.label}
+      aria-valuenow={rawValue}
+      aria-valuemax={max}
+    />
   )
 }

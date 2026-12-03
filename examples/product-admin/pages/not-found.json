@@ -19,30 +19,56 @@
         "id": "not-found-card",
         "part": "shadcn:card",
         "props": {
-          "title": "404 — Back-Office Screen Not Found",
-          "description": "The requested Acme Commerce route does not exist.",
-          "className": "w-full max-w-md",
-          "contentClassName": "flex flex-col gap-3"
+          "className": "w-full max-w-md"
         },
         "children": [
           {
-            "id": "not-found-badge",
-            "part": "shadcn:badge",
-            "props": {
-              "text": "404 NOT FOUND",
-              "variant": "destructive",
-              "testId": "not-found-badge"
-            }
+            "id": "not-found-card-header",
+            "part": "shadcn:card-header",
+            "children": [
+              {
+                "id": "not-found-card-title",
+                "part": "shadcn:card-title",
+                "props": {
+                  "text": "404 — Back-Office Screen Not Found"
+                }
+              },
+              {
+                "id": "not-found-card-description",
+                "part": "shadcn:card-description",
+                "props": {
+                  "text": "The requested Acme Commerce route does not exist."
+                }
+              }
+            ]
           },
           {
-            "id": "not-found-return-link",
-            "part": "router:link",
+            "id": "not-found-card-content",
+            "part": "shadcn:card-content",
             "props": {
-              "to": "/dashboard",
-              "label": "Return to Commerce Dashboard",
-              "className": "text-sm font-medium text-primary hover:underline",
-              "testId": "not-found-home"
-            }
+              "className": "flex flex-col gap-3"
+            },
+            "children": [
+              {
+                "id": "not-found-badge",
+                "part": "shadcn:badge",
+                "props": {
+                  "text": "404 NOT FOUND",
+                  "variant": "destructive",
+                  "testId": "not-found-badge"
+                }
+              },
+              {
+                "id": "not-found-return-link",
+                "part": "router:link",
+                "props": {
+                  "to": "/dashboard",
+                  "label": "Return to Commerce Dashboard",
+                  "className": "text-sm font-medium text-primary hover:underline",
+                  "testId": "not-found-home"
+                }
+              }
+            ]
           }
         ]
       }

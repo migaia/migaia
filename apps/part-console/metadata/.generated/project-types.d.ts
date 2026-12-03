@@ -3,15 +3,24 @@ import type { IErrorRaiser, IStoreHandle } from '@migaia/part-host'
 
 export type IProjectStoreId = 'forms' | 'session' | 'ui' | 'catalog'
 export type IProjectDeriveId =
+  | 'workspace-wizard-view'
   | 'shell-nav-view'
+  | 'command-palette-view'
+  | 'data-view'
   | 'project-map-view'
   | 'members-outbox-view'
   | 'workspace-view'
+  | 'materials-integrations-view'
   | 'shell-view'
   | 'data-materials-view'
+  | 'platform-catalog-view'
   | 'governance-view'
   | 'project-view'
+  | 'project-dialogs-view'
   | 'platform-admin-view'
+  | 'presets-audit-view'
+  | 'governance-editor-view'
+  | 'materials-tokens-view'
   | 'session-summary'
   | 'home-view'
   | 'builds-audit-view'
@@ -99,6 +108,7 @@ export type IProjectPartId =
   | 'shadcn:tianshu-form-field'
   | 'shadcn:kbd'
   | 'shadcn:live-region'
+  | 'shadcn:card-title'
   | 'shadcn:drawer'
   | 'shadcn:pagination'
   | 'shadcn:tianshu-tenant-menu'
@@ -106,6 +116,7 @@ export type IProjectPartId =
   | 'shadcn:tianshu-activity-timeline'
   | 'shadcn:tooltip'
   | 'shadcn:tianshu-upgrade-diff'
+  | 'shadcn:card-header'
   | 'shadcn:input-otp'
   | 'shadcn:tianshu-project-card'
   | 'shadcn:section'
@@ -143,6 +154,7 @@ export type IProjectPartId =
   | 'shadcn:dropdown-menu'
   | 'shadcn:slider'
   | 'shadcn:tianshu-material-detail'
+  | 'shadcn:alert-title'
   | 'shadcn:spinner'
   | 'shadcn:carousel'
   | 'shadcn:tianshu-inspector-section'
@@ -167,6 +179,7 @@ export type IProjectPartId =
   | 'shadcn:avatar'
   | 'shadcn:aspect-ratio'
   | 'shadcn:switch'
+  | 'shadcn:alert-description'
   | 'shadcn:tianshu-segmented-control'
   | 'shadcn:cell-number'
   | 'shadcn:tianshu-editor-bar'
@@ -188,8 +201,10 @@ export type IProjectPartId =
   | 'shadcn:tianshu-table-skeleton'
   | 'shadcn:tianshu-delivery-pipeline'
   | 'shadcn:table-row'
+  | 'shadcn:card-content'
   | 'shadcn:tianshu-alert'
   | 'shadcn:tianshu-graph-inspector'
+  | 'shadcn:card-description'
   | 'shadcn:cell-select'
   | 'shadcn:badge'
   | 'shadcn:tianshu-app-shell'
@@ -202,6 +217,7 @@ export type IProjectPartId =
   | 'graphics:focus-glow'
   | 'graphics:three-scene'
   | 'graphics:pulse'
+  | 'graphics:graph-control'
   | 'graphics:ripple'
   | 'graphics:graph-map'
   | 'graphics:grain'
@@ -216,21 +232,32 @@ export type IProjectPartId =
   | 'graphics:star-field'
   | 'graphics:scene'
   | 'graphics:shimmer'
+  | 'layout:scale-region'
   | 'layout:splitter'
+  | 'layout:native-region'
+  | 'layout:card-region'
   | 'layout:region'
   | 'layout:shell-grid'
+  | 'layout:control'
+  | 'layout:grid'
   | 'router:outlet'
   | 'router:link'
   | 'studio:library-browser'
   | 'studio:sidebar'
   | 'studio:asset-picker'
+  | 'studio:advanced-tools'
+  | 'studio:a11y-editor'
+  | 'studio:event-add'
   | 'studio:preset-block-form'
   | 'studio:audit-table'
+  | 'studio:layout-editor'
   | 'studio:structure-toolbar'
   | 'studio:code-block'
   | 'studio:theme-token-editor'
   | 'studio:unit-creator'
+  | 'studio:fragment-params'
   | 'studio:palette-group'
+  | 'studio:dataset-editor'
   | 'studio:editor-bar'
   | 'studio:shell'
   | 'studio:prop-field-row'
@@ -240,27 +267,35 @@ export type IProjectPartId =
   | 'studio:status-badge'
   | 'studio:boundary-section'
   | 'studio:member-list'
+  | 'studio:state-editor'
   | 'studio:layer-kv-row'
+  | 'studio:fragment-editor'
   | 'studio:canvas'
   | 'studio:event-chain-row'
+  | 'studio:fragments-list'
   | 'studio:store-card'
   | 'studio:outline'
   | 'studio:part-preview'
   | 'studio:column-header'
   | 'studio:palette-item'
   | 'studio:expressive-inspector'
+  | 'studio:layout-designer'
   | 'studio:preset-preview'
   | 'studio:template-banner'
   | 'studio:column-cell-config'
   | 'studio:source-row'
   | 'studio:unit-config-panel'
+  | 'studio:surface-tokens'
   | 'studio:agent-map-panel'
   | 'studio:derive-row'
   | 'studio:free-box-row'
   | 'studio:column-row'
+  | 'studio:layouts-list'
   | 'studio:page-settings-panel'
   | 'studio:command-bar'
   | 'studio:release-pipeline'
+  | 'studio:inspector-section'
+  | 'studio:behaviour-code-panel'
 export type IProjectContextId = never
 
 export type IProjectModel_console_action_input = {
@@ -501,15 +536,24 @@ export type IProjectUnitExports = {
   readonly 'store:session': 'initialSession'
   readonly 'store:ui': 'initialUi'
   readonly 'store:catalog': 'initialCatalog'
+  readonly 'derive:workspace-wizard-view': 'computeWorkspaceWizardView'
   readonly 'derive:shell-nav-view': 'computeShellNavView'
+  readonly 'derive:command-palette-view': 'computeCommandPaletteView'
+  readonly 'derive:data-view': 'computeDataView'
   readonly 'derive:project-map-view': 'computeProjectMapView'
   readonly 'derive:members-outbox-view': 'computeMembersOutboxView'
   readonly 'derive:workspace-view': 'computeWorkspaceView'
+  readonly 'derive:materials-integrations-view': 'computeMaterialsIntegrationsView'
   readonly 'derive:shell-view': 'computeShellView'
   readonly 'derive:data-materials-view': 'computeDataMaterialsView'
+  readonly 'derive:platform-catalog-view': 'computePlatformCatalogView'
   readonly 'derive:governance-view': 'computeGovernanceView'
   readonly 'derive:project-view': 'computeProjectView'
+  readonly 'derive:project-dialogs-view': 'computeProjectDialogsView'
   readonly 'derive:platform-admin-view': 'computePlatformAdminView'
+  readonly 'derive:presets-audit-view': 'computePresetsAuditView'
+  readonly 'derive:governance-editor-view': 'computeGovernanceEditorView'
+  readonly 'derive:materials-tokens-view': 'computeMaterialsTokensView'
   readonly 'derive:session-summary': 'computeSessionSummary'
   readonly 'derive:home-view': 'computeHomeView'
   readonly 'derive:builds-audit-view': 'computeBuildsAuditView'
@@ -616,7 +660,8 @@ export type IProjectUnitExports = {
   readonly 'model:action-result': never
   readonly 'helper:map-inspector': 'buildMapInspector'
   readonly 'helper:error-messages': 'localizeCatalogError'
-  readonly 'helper:map-graph': 'parseProjectGraph' | 'filterUnusedParts'
+  readonly 'helper:map-graph': 'parseProjectGraphWithMeta' | 'parseProjectGraph'
+  readonly 'helper:client-sync-fetch': 'refreshProjectScope'
   readonly 'helper:auth-utils':
     | 'EMAIL_PATTERN'
     | 'acquireAuthLock'
@@ -627,8 +672,9 @@ export type IProjectUnitExports = {
   readonly 'helper:gov-records': 'collectGovernanceRecords'
   readonly 'helper:shell-nav-helpers': 'buildDomainNavItems'
   readonly 'helper:project-manifest': 'buildProjectManifestPreview'
-  readonly 'helper:map-relations': 'sanitizeLocationPath' | 'humanDisplayName' | 'buildMapRelations'
-  readonly 'helper:data-rows': 'tokenDisplayLabel' | 'projectMapRows'
+  readonly 'helper:map-relations': 'buildMapRelations'
+  readonly 'helper:audit-verbs': 'resolveAuditVerbKey'
+  readonly 'helper:data-rows': 'resolveMaterialDisplay' | 'projectMapRows'
   readonly 'helper:nav':
     | 'CONSOLE_NAVIGATE_EVENT'
     | 'SLUG_PATTERN'
@@ -636,11 +682,20 @@ export type IProjectUnitExports = {
     | 'saveLastTenant'
     | 'readLastTenant'
     | 'deriveSlugFromTitle'
-  readonly 'helper:client-sync-route': 'runConsoleRouteSync'
+  readonly 'helper:client-sync-route':
+    | 'IConsoleSyncFetchers'
+    | 'IConsoleSyncReader'
+    | 'IConsoleSyncStore'
+    | 'runConsoleRouteSync'
   readonly 'helper:project-chrome': 'buildProjectTabs' | 'buildLinkPreview'
   readonly 'helper:rail-org': 'buildOrgRail'
   readonly 'helper:audit-format': 'formatAuditSentence'
+  readonly 'helper:map-contract': 'sanitizeLocationPath' | 'buildContractRows'
   readonly 'helper:part-props': 'buildActionBtnAttrs' | 'buildAuthInputProps'
+  readonly 'helper:map-inspector-summary':
+    | 'resolveNodeLocation'
+    | 'buildMapDepthOptions'
+    | 'buildProjectSummaryInspector'
   readonly 'helper:shell-crumbs': 'buildShellCrumbs'
   readonly 'helper:format':
     | 'bcp47Locale'
@@ -652,6 +707,7 @@ export type IProjectUnitExports = {
     | 'navigateTo'
     | 'readLastTenant'
     | 'saveLastTenant'
+    | 'CONSOLE_DEFAULT_LOCALE'
     | 'resolveEffectiveTheme'
     | 'applyThemeMode'
     | 'readThemePreference'
@@ -659,8 +715,11 @@ export type IProjectUnitExports = {
     | 'readLocalePreference'
     | 'saveLocalePreference'
   readonly 'helper:client-sync-boot': 'startConsoleClientSync'
+  readonly 'helper:client-shortcuts': 'bindConsoleShortcuts' | 'MapNodeSelectionSync'
+  readonly 'helper:token-labels': 'tokenDisplayLabel'
   readonly 'helper:gov-structured': 'buildGovStructuredModel'
   readonly 'helper:ws-health': 'buildWsHealth'
+  readonly 'helper:map-filter': 'filterUnusedParts'
   readonly 'helper:shell-tenant-nav': 'buildTenantPages'
   readonly 'helper:rail-ws': 'buildWsRail'
   readonly 'helper:gov-labels': 'govScopeLabel' | 'govKindLabel'
@@ -674,7 +733,6 @@ export type IProjectUnitExports = {
     | 'parseCustomScripts'
     | 'bumpSemver'
   readonly 'helper:shell-parse': 'parseMe' | 'resolveTenantLabel' | 'leafCrumb'
-  readonly 'helper:dev-reload': 'startDevAutoReload'
   readonly 'messages:console': 'consoleMessages' | 'tConsole'
   readonly 'layout:auth-stage': never
   readonly 'theme:tianshu': never
@@ -689,6 +747,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:tianshu-form-field': 'TianshuFormFieldPart'
   readonly 'part:shadcn:kbd': 'ShadcnKbd'
   readonly 'part:shadcn:live-region': 'ShadcnLiveRegion'
+  readonly 'part:shadcn:card-title': 'ShadcnCardTitle'
   readonly 'part:shadcn:drawer': 'ShadcnDrawer'
   readonly 'part:shadcn:pagination': 'ShadcnPagination'
   readonly 'part:shadcn:tianshu-tenant-menu': 'TianshuTenantMenuPart'
@@ -696,6 +755,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:tianshu-activity-timeline': 'TianshuActivityTimelinePart'
   readonly 'part:shadcn:tooltip': 'ShadcnTooltip'
   readonly 'part:shadcn:tianshu-upgrade-diff': 'TianshuUpgradeDiffPart'
+  readonly 'part:shadcn:card-header': 'ShadcnCardHeader'
   readonly 'part:shadcn:input-otp': 'ShadcnInputOtp'
   readonly 'part:shadcn:tianshu-project-card': 'TianshuProjectCardPart'
   readonly 'part:shadcn:section': 'ShadcnSection'
@@ -733,6 +793,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:dropdown-menu': 'ShadcnDropdownMenu'
   readonly 'part:shadcn:slider': 'ShadcnSlider'
   readonly 'part:shadcn:tianshu-material-detail': 'TianshuMaterialDetailPart'
+  readonly 'part:shadcn:alert-title': 'ShadcnAlertTitle'
   readonly 'part:shadcn:spinner': 'ShadcnSpinner'
   readonly 'part:shadcn:carousel': 'ShadcnCarousel'
   readonly 'part:shadcn:tianshu-inspector-section': 'TianshuInspectorSectionPart'
@@ -757,6 +818,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:avatar': 'ShadcnAvatar'
   readonly 'part:shadcn:aspect-ratio': 'ShadcnAspectRatio'
   readonly 'part:shadcn:switch': 'ShadcnSwitch'
+  readonly 'part:shadcn:alert-description': 'ShadcnAlertDescription'
   readonly 'part:shadcn:tianshu-segmented-control': 'TianshuSegmentedControlPart'
   readonly 'part:shadcn:cell-number': 'ShadcnCellNumber'
   readonly 'part:shadcn:tianshu-editor-bar': 'TianshuEditorBarPart'
@@ -778,8 +840,10 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:tianshu-table-skeleton': 'TianshuTableSkeletonPart'
   readonly 'part:shadcn:tianshu-delivery-pipeline': 'TianshuDeliveryPipelinePart'
   readonly 'part:shadcn:table-row': 'ShadcnTableRow'
+  readonly 'part:shadcn:card-content': 'ShadcnCardContent'
   readonly 'part:shadcn:tianshu-alert': 'TianshuAlertPart'
   readonly 'part:shadcn:tianshu-graph-inspector': 'TianshuGraphInspectorPart'
+  readonly 'part:shadcn:card-description': 'ShadcnCardDescription'
   readonly 'part:shadcn:cell-select': 'ShadcnCellSelect'
   readonly 'part:shadcn:badge': 'ShadcnBadge'
   readonly 'part:shadcn:tianshu-app-shell': 'TianshuAppShellPart'
@@ -792,6 +856,7 @@ export type IProjectUnitExports = {
   readonly 'part:graphics:focus-glow': 'GraphicsFocusGlow'
   readonly 'part:graphics:three-scene': 'GraphicsThreeScene'
   readonly 'part:graphics:pulse': 'GraphicsPulse'
+  readonly 'part:graphics:graph-control': 'GraphControlAction' | 'GraphicsGraphControl'
   readonly 'part:graphics:ripple': 'GraphicsRipple'
   readonly 'part:graphics:graph-map': 'GraphicsGraphMap'
   readonly 'part:graphics:grain': 'GraphicsGrain'
@@ -806,51 +871,75 @@ export type IProjectUnitExports = {
   readonly 'part:graphics:star-field': 'GraphicsStarField'
   readonly 'part:graphics:scene': 'GraphicsScene'
   readonly 'part:graphics:shimmer': 'GraphicsShimmer'
+  readonly 'part:layout:scale-region': 'LayoutScaleRegion'
   readonly 'part:layout:splitter': 'LayoutSplitter'
+  readonly 'part:layout:native-region': 'LayoutNativeRegion'
+  readonly 'part:layout:card-region': 'LayoutCardRegion'
   readonly 'part:layout:region': 'LayoutRegion'
-  readonly 'part:layout:shell-grid': 'SHELL_GRID_REGIONS' | 'LayoutShellGrid'
+  readonly 'part:layout:shell-grid': 'LayoutShellGrid'
+  readonly 'part:layout:control': 'LayoutControlAction' | 'LayoutControl'
+  readonly 'part:layout:grid': 'LayoutGrid'
   readonly 'part:router:outlet': 'RouterOutlet'
   readonly 'part:router:link': 'RouterLink'
   readonly 'part:studio:library-browser': 'WorkbenchLibraryBrowser'
   readonly 'part:studio:sidebar': 'StudioSidebar'
   readonly 'part:studio:asset-picker': 'AssetPicker'
+  readonly 'part:studio:advanced-tools': 'StudioAdvancedTools'
+  readonly 'part:studio:a11y-editor': 'StudioA11yEditor'
+  readonly 'part:studio:event-add': 'eventLabel' | 'StudioEventAdd'
   readonly 'part:studio:preset-block-form': 'StudioPresetBlockForm'
   readonly 'part:studio:audit-table': 'WorkbenchAuditTable'
+  readonly 'part:studio:layout-editor': 'StudioLayoutEditor'
   readonly 'part:studio:structure-toolbar': 'StudioStructureToolbar'
   readonly 'part:studio:code-block': 'StudioCodeBlock'
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
   readonly 'part:studio:unit-creator': 'StudioUnitCreator'
+  readonly 'part:studio:fragment-params': 'StudioFragmentParams'
   readonly 'part:studio:palette-group': 'StudioPaletteGroup'
+  readonly 'part:studio:dataset-editor': 'isDatasetKeyAllowed' | 'StudioDatasetEditor'
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
-  readonly 'part:studio:shell': 'StudioShell'
+  readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
   readonly 'part:studio:prop-field-row': 'StudioPropFieldRow'
-  readonly 'part:studio:event-step-row': 'StudioEventStepRow'
+  readonly 'part:studio:event-step-row': 'StepList' | 'stepEditContext' | 'StudioEventStepRow'
   readonly 'part:studio:layer-extras-section': 'StudioLayerExtrasSection'
   readonly 'part:studio:toolbar': 'StudioToolbar'
   readonly 'part:studio:status-badge': 'StudioStatusBadge'
   readonly 'part:studio:boundary-section': 'StudioBoundarySection'
   readonly 'part:studio:member-list': 'WorkbenchMemberList'
+  readonly 'part:studio:state-editor': 'StudioStateEditor'
   readonly 'part:studio:layer-kv-row': 'StudioLayerKvRow'
+  readonly 'part:studio:fragment-editor': 'StudioFragmentEditor'
   readonly 'part:studio:canvas': 'StudioCanvas'
   readonly 'part:studio:event-chain-row': 'StudioEventChainRow'
+  readonly 'part:studio:fragments-list': 'StudioFragmentsList'
   readonly 'part:studio:store-card': 'StudioStoreCard'
   readonly 'part:studio:outline': 'StudioOutline'
   readonly 'part:studio:part-preview': 'StudioPartPreview'
   readonly 'part:studio:column-header': 'StudioColumnHeader'
   readonly 'part:studio:palette-item': 'StudioPaletteItem'
   readonly 'part:studio:expressive-inspector': 'StudioExpressiveInspector'
+  readonly 'part:studio:layout-designer':
+    | 'LayoutRegionKind'
+    | 'ILayoutDesignerAction'
+    | 'ILayoutDesignerRegion'
+    | 'ILayoutGapStep'
+    | 'StudioLayoutDesigner'
   readonly 'part:studio:preset-preview': 'StudioPresetPreview'
   readonly 'part:studio:template-banner': 'StudioTemplateBanner'
   readonly 'part:studio:column-cell-config': 'StudioColumnCellConfig'
   readonly 'part:studio:source-row': 'StudioSourceRow'
   readonly 'part:studio:unit-config-panel': 'StudioUnitConfigPanel'
+  readonly 'part:studio:surface-tokens': 'surfaceStep' | 'withSurfaceStep' | 'StudioSurfaceTokens'
   readonly 'part:studio:agent-map-panel': 'AgentMapPanel'
   readonly 'part:studio:derive-row': 'StudioDeriveRow'
   readonly 'part:studio:free-box-row': 'StudioFreeBoxRow'
   readonly 'part:studio:column-row': 'StudioColumnRow'
+  readonly 'part:studio:layouts-list': 'StudioLayoutsList'
   readonly 'part:studio:page-settings-panel': 'StudioPageSettingsPanel'
   readonly 'part:studio:command-bar': 'WorkbenchCommandBar'
   readonly 'part:studio:release-pipeline': 'WorkbenchReleasePipeline'
+  readonly 'part:studio:inspector-section': 'StudioInspectorSection'
+  readonly 'part:studio:behaviour-code-panel': 'StudioBehaviourCodePanel'
 }
 
 export type IMaterialExport<K extends keyof IProjectUnitExports> = IProjectUnitExports[K]
@@ -1550,7 +1639,23 @@ export type IProjectEffectContext<Id extends keyof IProjectEffectContextMap> =
   IProjectEffectContextMap[Id]
 
 export type IProjectDeriveDepsMap = {
+  readonly 'workspace-wizard-view': {
+    readonly session: IProjectStoreState_session
+    readonly ui: IProjectStoreState_ui
+    readonly catalog: IProjectStoreState_catalog
+    readonly forms: IProjectStoreState_forms
+  }
   readonly 'shell-nav-view': {
+    readonly session: IProjectStoreState_session
+    readonly ui: IProjectStoreState_ui
+    readonly catalog: IProjectStoreState_catalog
+  }
+  readonly 'command-palette-view': {
+    readonly session: IProjectStoreState_session
+    readonly ui: IProjectStoreState_ui
+    readonly catalog: IProjectStoreState_catalog
+  }
+  readonly 'data-view': {
     readonly session: IProjectStoreState_session
     readonly ui: IProjectStoreState_ui
     readonly catalog: IProjectStoreState_catalog
@@ -1569,7 +1674,10 @@ export type IProjectDeriveDepsMap = {
     readonly session: IProjectStoreState_session
     readonly ui: IProjectStoreState_ui
     readonly catalog: IProjectStoreState_catalog
-    readonly forms: IProjectStoreState_forms
+  }
+  readonly 'materials-integrations-view': {
+    readonly session: IProjectStoreState_session
+    readonly catalog: IProjectStoreState_catalog
   }
   readonly 'shell-view': {
     readonly session: IProjectStoreState_session
@@ -1581,6 +1689,10 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
     readonly catalog: IProjectStoreState_catalog
   }
+  readonly 'platform-catalog-view': {
+    readonly session: IProjectStoreState_session
+    readonly catalog: IProjectStoreState_catalog
+  }
   readonly 'governance-view': {
     readonly session: IProjectStoreState_session
     readonly ui: IProjectStoreState_ui
@@ -1588,12 +1700,28 @@ export type IProjectDeriveDepsMap = {
   }
   readonly 'project-view': {
     readonly session: IProjectStoreState_session
+    readonly catalog: IProjectStoreState_catalog
+  }
+  readonly 'project-dialogs-view': {
+    readonly session: IProjectStoreState_session
     readonly ui: IProjectStoreState_ui
     readonly catalog: IProjectStoreState_catalog
   }
   readonly 'platform-admin-view': {
     readonly session: IProjectStoreState_session
+    readonly catalog: IProjectStoreState_catalog
+  }
+  readonly 'presets-audit-view': {
+    readonly session: IProjectStoreState_session
     readonly ui: IProjectStoreState_ui
+    readonly catalog: IProjectStoreState_catalog
+  }
+  readonly 'governance-editor-view': {
+    readonly session: IProjectStoreState_session
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'materials-tokens-view': {
+    readonly session: IProjectStoreState_session
     readonly catalog: IProjectStoreState_catalog
   }
   readonly 'session-summary': { readonly session: IProjectStoreState_session }

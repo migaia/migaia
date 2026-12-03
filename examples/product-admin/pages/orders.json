@@ -17,191 +17,548 @@
       {
         "id": "orders-toolbar-card",
         "part": "shadcn:card",
-        "props": {
-          "title": "Fulfillment Orders (query-mini · Infinite Scroll · ORDER_LOCKED Catch · Parallel all)",
-          "description": "Manage active fulfillment orders with reducer-driven filters, parallel sync, and D12 locked-order recovery.",
-          "contentClassName": "flex flex-wrap items-center justify-between gap-3"
-        },
         "children": [
           {
-            "id": "orders-filter-controls",
-            "part": "shadcn:stack",
-            "props": {
-              "direction": "row",
-              "wrap": true,
-              "align": "center",
-              "gap": "2"
-            },
+            "id": "orders-toolbar-card-header",
+            "part": "shadcn:card-header",
             "children": [
               {
-                "id": "orders-status-filter",
-                "part": "shadcn:select",
+                "id": "orders-toolbar-card-title",
+                "part": "shadcn:card-title",
                 "props": {
-                  "placeholder": "Status",
-                  "size": "sm",
-                  "testId": "orders-status-filter",
-                  "options": [
-                    {
-                      "value": "all",
-                      "label": "All Statuses"
-                    },
-                    {
-                      "value": "pending",
-                      "label": "Pending"
-                    },
-                    {
-                      "value": "paid",
-                      "label": "Paid"
-                    },
-                    {
-                      "value": "shipped",
-                      "label": "Shipped"
-                    },
-                    {
-                      "value": "delivered",
-                      "label": "Delivered"
-                    }
-                  ]
-                },
-                "bind": {
-                  "value": {
-                    "store": "orders-view",
-                    "select": "status"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "effect": "order-actions",
-                        "args": {
-                          "op": "setStatus",
-                          "status": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  }
+                  "text": "Fulfillment Orders (query-mini · Infinite Scroll · ORDER_LOCKED Catch · Parallel all)"
                 }
               },
               {
-                "id": "orders-search-input",
-                "part": "shadcn:input",
+                "id": "orders-toolbar-card-description",
+                "part": "shadcn:card-description",
                 "props": {
-                  "placeholder": "Search order # or customer...",
-                  "type": "search",
-                  "className": "w-56",
-                  "testId": "orders-search-input"
-                },
-                "bind": {
-                  "value": {
-                    "store": "orders-view",
-                    "select": "search"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "effect": "order-actions",
-                        "args": {
-                          "op": "setSearch",
-                          "search": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "orders-avg-price-tag",
-                "part": "ui-lib:price-tag",
-                "props": {
-                  "amount": 428.5,
-                  "promo": "AVG ORDER",
-                  "testId": "orders-avg-price-tag"
-                },
-                "bind": {
-                  "currency": {
-                    "context": "operator-prefs",
-                    "field": "currency"
-                  }
+                  "text": "Manage active fulfillment orders with reducer-driven filters, parallel sync, and D12 locked-order recovery."
                 }
               }
             ]
           },
           {
-            "id": "orders-action-controls",
-            "part": "shadcn:stack",
+            "id": "orders-toolbar-card-content",
+            "part": "shadcn:card-content",
             "props": {
-              "direction": "row",
-              "wrap": true,
-              "align": "center",
-              "gap": "2"
+              "className": "flex flex-wrap items-center justify-between gap-3"
             },
             "children": [
               {
-                "id": "btn-orders-parallel-sync",
-                "part": "shadcn:button",
+                "id": "orders-filter-controls",
+                "part": "shadcn:stack",
                 "props": {
-                  "label": "Sync Orders & Dashboard (all)",
-                  "variant": "secondary",
-                  "size": "sm",
-                  "testId": "btn-orders-parallel-sync"
+                  "direction": "row",
+                  "wrap": true,
+                  "align": "center",
+                  "gap": "2"
                 },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "all": [
+                "children": [
+                  {
+                    "id": "orders-status-filter",
+                    "part": "shadcn:select",
+                    "props": {
+                      "placeholder": "Status",
+                      "size": "sm",
+                      "testId": "orders-status-filter",
+                      "options": [
+                        {
+                          "value": "all",
+                          "label": "All Statuses"
+                        },
+                        {
+                          "value": "pending",
+                          "label": "Pending"
+                        },
+                        {
+                          "value": "paid",
+                          "label": "Paid"
+                        },
+                        {
+                          "value": "shipped",
+                          "label": "Shipped"
+                        },
+                        {
+                          "value": "delivered",
+                          "label": "Delivered"
+                        }
+                      ]
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "orders-view",
+                        "select": "status"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
                           {
                             "effect": "order-actions",
                             "args": {
-                              "op": "syncAll"
+                              "op": "setStatus",
+                              "status": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "orders-search-input",
+                    "part": "shadcn:input",
+                    "props": {
+                      "placeholder": "Search order # or customer...",
+                      "type": "search",
+                      "className": "w-56",
+                      "testId": "orders-search-input"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "orders-view",
+                        "select": "search"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "order-actions",
+                            "args": {
+                              "op": "setSearch",
+                              "search": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "orders-avg-price-tag",
+                    "part": "ui-lib:price-tag",
+                    "props": {
+                      "amount": 428.5,
+                      "promo": "AVG ORDER",
+                      "testId": "orders-avg-price-tag"
+                    },
+                    "bind": {
+                      "currency": {
+                        "context": "operator-prefs",
+                        "field": "currency"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "orders-action-controls",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "wrap": true,
+                  "align": "center",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "btn-orders-parallel-sync",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "Sync Orders & Dashboard (all)",
+                      "variant": "secondary",
+                      "size": "sm",
+                      "testId": "btn-orders-parallel-sync"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "all": [
+                              {
+                                "effect": "order-actions",
+                                "args": {
+                                  "op": "syncAll"
+                                }
+                              },
+                              {
+                                "invalidate": [
+                                  "orders",
+                                  "dashboard"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "btn-advance-locked-order",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "Advance Locked Order",
+                      "variant": "destructive",
+                      "size": "sm",
+                      "testId": "btn-advance-locked-order"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "order-actions",
+                            "args": {
+                              "op": "advance",
+                              "id": "ord-lock-1"
+                            },
+                            "catch": [
+                              {
+                                "code": "ORDER_LOCKED",
+                                "steps": [
+                                  {
+                                    "dispatch": {
+                                      "store": "orders-view",
+                                      "type": "setCaught"
+                                    },
+                                    "payload": {
+                                      "code": {
+                                        "$error": "code"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "orders-caught-badge",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "prefix": "Caught:",
+                      "variant": "outline",
+                      "testId": "orders-caught-code"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "orders-view",
+                        "select": "caughtCode"
+                      }
+                    }
+                  },
+                  {
+                    "id": "orders-last-action-badge",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "prefix": "Action:",
+                      "variant": "secondary",
+                      "testId": "orders-last-action"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "orders-view",
+                        "select": "lastAction"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "orders-table-card",
+        "part": "shadcn:card",
+        "children": [
+          {
+            "id": "orders-table-card-content",
+            "part": "shadcn:card-content",
+            "props": {
+              "className": "p-0"
+            },
+            "children": [
+              {
+                "id": "orders-table",
+                "part": "shadcn:table",
+                "props": {
+                  "testId": "orders-table"
+                },
+                "children": [
+                  {
+                    "id": "orders-thead",
+                    "part": "shadcn:table-header",
+                    "children": [
+                      {
+                        "id": "orders-head-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "oh-number",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": "Order #"
                             }
                           },
                           {
-                            "invalidate": ["orders", "dashboard"]
+                            "id": "oh-customer",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": "Customer"
+                            }
+                          },
+                          {
+                            "id": "oh-warehouse",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": "Warehouse"
+                            }
+                          },
+                          {
+                            "id": "oh-status",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": "Status"
+                            }
+                          },
+                          {
+                            "id": "oh-total",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": "Total",
+                              "align": "right"
+                            }
+                          },
+                          {
+                            "id": "oh-items",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": "Items",
+                              "align": "right"
+                            }
+                          },
+                          {
+                            "id": "oh-action",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": ""
+                            }
                           }
                         ]
                       }
                     ]
-                  }
-                }
-              },
-              {
-                "id": "btn-advance-locked-order",
-                "part": "shadcn:button",
-                "props": {
-                  "label": "Advance Locked Order",
-                  "variant": "destructive",
-                  "size": "sm",
-                  "testId": "btn-advance-locked-order"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
+                  },
+                  {
+                    "id": "orders-tbody",
+                    "part": "shadcn:table-body",
+                    "template": {
+                      "rows": {
+                        "resource": "orders-api.list",
+                        "select": "data.items"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
                       {
-                        "effect": "order-actions",
-                        "args": {
-                          "op": "advance",
-                          "id": "ord-lock-1"
+                        "id": "order-row",
+                        "part": "shadcn:table-row",
+                        "data": {
+                          "order-id": {
+                            "$item": "id"
+                          }
                         },
-                        "catch": [
+                        "children": [
                           {
-                            "code": "ORDER_LOCKED",
-                            "steps": [
+                            "id": "oc-number",
+                            "part": "shadcn:table-cell",
+                            "props": {},
+                            "children": [
                               {
-                                "dispatch": {
-                                  "store": "orders-view",
-                                  "type": "setCaught"
+                                "id": "order-number",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "text": {
+                                    "$item": "orderNumber"
+                                  },
+                                  "variant": "mono"
+                                }
+                              },
+                              {
+                                "id": "order-locked",
+                                "part": "shadcn:badge",
+                                "props": {
+                                  "text": "Locked",
+                                  "variant": "destructive"
                                 },
-                                "payload": {
-                                  "code": {
-                                    "$error": "code"
+                                "className": "ml-1.5",
+                                "when": {
+                                  "$item": "locked"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "oc-customer",
+                            "part": "shadcn:table-cell",
+                            "props": {},
+                            "children": [
+                              {
+                                "id": "order-customer",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "text": {
+                                    "$item": "customerName"
+                                  },
+                                  "variant": "body"
+                                },
+                                "className": "block font-medium"
+                              },
+                              {
+                                "id": "order-carrier",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "text": {
+                                    "$item": "carrier"
+                                  },
+                                  "variant": "muted"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "oc-warehouse",
+                            "part": "shadcn:table-cell",
+                            "props": {},
+                            "children": [
+                              {
+                                "id": "order-warehouse",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "text": {
+                                    "$item": "warehouse"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "oc-status",
+                            "part": "shadcn:table-cell",
+                            "props": {},
+                            "children": [
+                              {
+                                "id": "order-status",
+                                "part": "shadcn:badge",
+                                "props": {
+                                  "text": {
+                                    "$item": "status"
+                                  },
+                                  "variant": "outline"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "oc-total",
+                            "part": "shadcn:table-cell",
+                            "props": {
+                              "align": "right"
+                            },
+                            "children": [
+                              {
+                                "id": "order-total",
+                                "part": "ui-lib:price-tag",
+                                "props": {
+                                  "amount": {
+                                    "$item": "total"
+                                  }
+                                },
+                                "bind": {
+                                  "currency": {
+                                    "context": "operator-prefs",
+                                    "field": "currency"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "oc-items",
+                            "part": "shadcn:table-cell",
+                            "props": {
+                              "align": "right"
+                            },
+                            "children": [
+                              {
+                                "id": "order-items",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "text": {
+                                    "$item": "itemCount"
+                                  },
+                                  "variant": "mono"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "oc-action",
+                            "part": "shadcn:table-cell",
+                            "props": {
+                              "align": "right"
+                            },
+                            "children": [
+                              {
+                                "id": "order-advance",
+                                "part": "shadcn:button",
+                                "props": {
+                                  "label": "Advance",
+                                  "variant": "outline",
+                                  "size": "xs"
+                                },
+                                "aria": {
+                                  "label": {
+                                    "$item": "orderNumber"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "order-actions",
+                                        "args": {
+                                          "op": "advance",
+                                          "id": {
+                                            "$item": "id"
+                                          }
+                                        },
+                                        "catch": [
+                                          {
+                                            "code": "ORDER_LOCKED",
+                                            "steps": [
+                                              {
+                                                "dispatch": {
+                                                  "store": "orders-view",
+                                                  "type": "setCaught"
+                                                },
+                                                "payload": {
+                                                  "code": {
+                                                    "$error": "code"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
                                   }
                                 }
                               }
@@ -211,349 +568,25 @@
                       }
                     ]
                   }
-                }
+                ]
               },
               {
-                "id": "orders-caught-badge",
+                "id": "orders-total-summary",
                 "part": "shadcn:badge",
                 "props": {
-                  "prefix": "Caught:",
-                  "variant": "outline",
-                  "testId": "orders-caught-code"
-                },
-                "bind": {
-                  "text": {
-                    "store": "orders-view",
-                    "select": "caughtCode"
-                  }
-                }
-              },
-              {
-                "id": "orders-last-action-badge",
-                "part": "shadcn:badge",
-                "props": {
-                  "prefix": "Action:",
+                  "prefix": "Matching orders:",
                   "variant": "secondary",
-                  "testId": "orders-last-action"
+                  "testId": "orders-visible-summary"
                 },
+                "className": "m-3",
                 "bind": {
                   "text": {
-                    "store": "orders-view",
-                    "select": "lastAction"
+                    "resource": "orders-api.list",
+                    "select": "data.page.total"
                   }
                 }
               }
             ]
-          }
-        ]
-      },
-      {
-        "id": "orders-table-card",
-        "part": "shadcn:card",
-        "props": {
-          "contentClassName": "p-0"
-        },
-        "children": [
-          {
-            "id": "orders-table",
-            "part": "shadcn:table",
-            "props": {
-              "testId": "orders-table"
-            },
-            "children": [
-              {
-                "id": "orders-thead",
-                "part": "shadcn:table-header",
-                "children": [
-                  {
-                    "id": "orders-head-row",
-                    "part": "shadcn:table-row",
-                    "children": [
-                      {
-                        "id": "oh-number",
-                        "part": "shadcn:table-head",
-                        "props": {
-                          "text": "Order #"
-                        }
-                      },
-                      {
-                        "id": "oh-customer",
-                        "part": "shadcn:table-head",
-                        "props": {
-                          "text": "Customer"
-                        }
-                      },
-                      {
-                        "id": "oh-warehouse",
-                        "part": "shadcn:table-head",
-                        "props": {
-                          "text": "Warehouse"
-                        }
-                      },
-                      {
-                        "id": "oh-status",
-                        "part": "shadcn:table-head",
-                        "props": {
-                          "text": "Status"
-                        }
-                      },
-                      {
-                        "id": "oh-total",
-                        "part": "shadcn:table-head",
-                        "props": {
-                          "text": "Total",
-                          "align": "right"
-                        }
-                      },
-                      {
-                        "id": "oh-items",
-                        "part": "shadcn:table-head",
-                        "props": {
-                          "text": "Items",
-                          "align": "right"
-                        }
-                      },
-                      {
-                        "id": "oh-action",
-                        "part": "shadcn:table-head",
-                        "props": {
-                          "text": ""
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "orders-tbody",
-                "part": "shadcn:table-body",
-                "template": {
-                  "rows": {
-                    "resource": "orders-api.list",
-                    "select": "data.items"
-                  },
-                  "itemKey": "id"
-                },
-                "children": [
-                  {
-                    "id": "order-row",
-                    "part": "shadcn:table-row",
-                    "data": {
-                      "order-id": {
-                        "$item": "id"
-                      }
-                    },
-                    "children": [
-                      {
-                        "id": "oc-number",
-                        "part": "shadcn:table-cell",
-                        "props": {},
-                        "children": [
-                          {
-                            "id": "order-number",
-                            "part": "shadcn:text",
-                            "props": {
-                              "text": {
-                                "$item": "orderNumber"
-                              },
-                              "variant": "mono"
-                            }
-                          },
-                          {
-                            "id": "order-locked",
-                            "part": "shadcn:badge",
-                            "props": {
-                              "text": "Locked",
-                              "variant": "destructive"
-                            },
-                            "className": "ml-1.5",
-                            "when": {
-                              "$item": "locked"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "oc-customer",
-                        "part": "shadcn:table-cell",
-                        "props": {},
-                        "children": [
-                          {
-                            "id": "order-customer",
-                            "part": "shadcn:text",
-                            "props": {
-                              "text": {
-                                "$item": "customerName"
-                              },
-                              "variant": "body"
-                            },
-                            "className": "block font-medium"
-                          },
-                          {
-                            "id": "order-carrier",
-                            "part": "shadcn:text",
-                            "props": {
-                              "text": {
-                                "$item": "carrier"
-                              },
-                              "variant": "muted"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "oc-warehouse",
-                        "part": "shadcn:table-cell",
-                        "props": {},
-                        "children": [
-                          {
-                            "id": "order-warehouse",
-                            "part": "shadcn:text",
-                            "props": {
-                              "text": {
-                                "$item": "warehouse"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "oc-status",
-                        "part": "shadcn:table-cell",
-                        "props": {},
-                        "children": [
-                          {
-                            "id": "order-status",
-                            "part": "shadcn:badge",
-                            "props": {
-                              "text": {
-                                "$item": "status"
-                              },
-                              "variant": "outline"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "oc-total",
-                        "part": "shadcn:table-cell",
-                        "props": {
-                          "align": "right"
-                        },
-                        "children": [
-                          {
-                            "id": "order-total",
-                            "part": "ui-lib:price-tag",
-                            "props": {
-                              "amount": {
-                                "$item": "total"
-                              }
-                            },
-                            "bind": {
-                              "currency": {
-                                "context": "operator-prefs",
-                                "field": "currency"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "oc-items",
-                        "part": "shadcn:table-cell",
-                        "props": {
-                          "align": "right"
-                        },
-                        "children": [
-                          {
-                            "id": "order-items",
-                            "part": "shadcn:text",
-                            "props": {
-                              "text": {
-                                "$item": "itemCount"
-                              },
-                              "variant": "mono"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "oc-action",
-                        "part": "shadcn:table-cell",
-                        "props": {
-                          "align": "right"
-                        },
-                        "children": [
-                          {
-                            "id": "order-advance",
-                            "part": "shadcn:button",
-                            "props": {
-                              "label": "Advance",
-                              "variant": "outline",
-                              "size": "xs"
-                            },
-                            "aria": {
-                              "label": {
-                                "$item": "orderNumber"
-                              }
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "order-actions",
-                                    "args": {
-                                      "op": "advance",
-                                      "id": {
-                                        "$item": "id"
-                                      }
-                                    },
-                                    "catch": [
-                                      {
-                                        "code": "ORDER_LOCKED",
-                                        "steps": [
-                                          {
-                                            "dispatch": {
-                                              "store": "orders-view",
-                                              "type": "setCaught"
-                                            },
-                                            "payload": {
-                                              "code": {
-                                                "$error": "code"
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "orders-total-summary",
-            "part": "shadcn:badge",
-            "props": {
-              "prefix": "Matching orders:",
-              "variant": "secondary",
-              "testId": "orders-visible-summary"
-            },
-            "className": "m-3",
-            "bind": {
-              "text": {
-                "resource": "orders-api.list",
-                "select": "data.page.total"
-              }
-            }
           }
         ]
       },

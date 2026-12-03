@@ -48,11 +48,29 @@
               "triggerLabel": "Format",
               "triggerVariant": "outline",
               "items": [
-                { "value": "csv", "label": "CSV (.csv)" },
-                { "value": "json", "label": "JSON (.json)" },
-                { "value": "pdf", "label": "PDF (.pdf)" }
+                {
+                  "value": "csv",
+                  "label": "CSV (.csv)"
+                },
+                {
+                  "value": "json",
+                  "label": "JSON (.json)"
+                },
+                {
+                  "value": "pdf",
+                  "label": "PDF (.pdf)"
+                }
               ],
               "testId": "download-format-menu"
+            }
+          },
+          {
+            "id": "download-button-spinner-caption",
+            "part": "shadcn:text",
+            "props": {
+              "text": "Downloading...",
+              "variant": "muted",
+              "size": "xs"
             }
           },
           {
@@ -75,6 +93,15 @@
             }
           }
         ]
+      },
+      {
+        "id": "download-button-progress-caption",
+        "part": "shadcn:text",
+        "props": {
+          "text": "Progress",
+          "variant": "muted",
+          "size": "xs"
+        }
       },
       {
         "id": "download-button-progress",

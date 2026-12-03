@@ -32,32 +32,50 @@
         "part": "shadcn:card",
         "className": "flex-1",
         "props": {
-          "title": "Available",
           "size": "sm",
           "testId": "transfer-left-card"
         },
         "children": [
           {
-            "id": "transfer-left-scroll",
-            "part": "shadcn:scroll-area",
-            "className": "h-48",
+            "id": "transfer-left-card-header",
+            "part": "shadcn:card-header",
             "children": [
               {
-                "id": "transfer-left-check",
-                "part": "shadcn:checkbox",
+                "id": "transfer-left-card-title",
+                "part": "shadcn:card-title",
                 "props": {
-                  "label": "Select all available",
-                  "testId": "transfer-left-checkbox"
+                  "text": "Available"
                 }
-              },
+              }
+            ]
+          },
+          {
+            "id": "transfer-left-card-content",
+            "part": "shadcn:card-content",
+            "children": [
               {
-                "id": "transfer-left-items",
-                "part": "shadcn:stack",
-                "slot": "leftItems",
-                "props": {
-                  "direction": "column",
-                  "gap": "1"
-                }
+                "id": "transfer-left-scroll",
+                "part": "shadcn:scroll-area",
+                "className": "h-48",
+                "children": [
+                  {
+                    "id": "transfer-left-check",
+                    "part": "shadcn:checkbox",
+                    "props": {
+                      "label": "Select all available",
+                      "testId": "transfer-left-checkbox"
+                    }
+                  },
+                  {
+                    "id": "transfer-left-items",
+                    "part": "shadcn:stack",
+                    "slot": "leftItems",
+                    "props": {
+                      "direction": "column",
+                      "gap": "1"
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -102,32 +120,50 @@
         "part": "shadcn:card",
         "className": "flex-1",
         "props": {
-          "title": "Selected",
           "size": "sm",
           "testId": "transfer-right-card"
         },
         "children": [
           {
-            "id": "transfer-right-scroll",
-            "part": "shadcn:scroll-area",
-            "className": "h-48",
+            "id": "transfer-right-card-header",
+            "part": "shadcn:card-header",
             "children": [
               {
-                "id": "transfer-right-check",
-                "part": "shadcn:checkbox",
+                "id": "transfer-right-card-title",
+                "part": "shadcn:card-title",
                 "props": {
-                  "label": "Select all chosen",
-                  "testId": "transfer-right-checkbox"
+                  "text": "Selected"
                 }
-              },
+              }
+            ]
+          },
+          {
+            "id": "transfer-right-card-content",
+            "part": "shadcn:card-content",
+            "children": [
               {
-                "id": "transfer-right-items",
-                "part": "shadcn:stack",
-                "slot": "rightItems",
-                "props": {
-                  "direction": "column",
-                  "gap": "1"
-                }
+                "id": "transfer-right-scroll",
+                "part": "shadcn:scroll-area",
+                "className": "h-48",
+                "children": [
+                  {
+                    "id": "transfer-right-check",
+                    "part": "shadcn:checkbox",
+                    "props": {
+                      "label": "Select all chosen",
+                      "testId": "transfer-right-checkbox"
+                    }
+                  },
+                  {
+                    "id": "transfer-right-items",
+                    "part": "shadcn:stack",
+                    "slot": "rightItems",
+                    "props": {
+                      "direction": "column",
+                      "gap": "1"
+                    }
+                  }
+                ]
               }
             ]
           }

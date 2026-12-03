@@ -39,10 +39,17 @@
                 "props": {
                   "text": {
                     "$t": "createOrder.codeLabel"
-                  },
-                  "required": true
+                  }
                 },
                 "children": [
+                  {
+                    "id": "field-code-label-required",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "*",
+                      "variant": "error"
+                    }
+                  },
                   {
                     "id": "field-code-input",
                     "part": "shadcn:input",
@@ -58,10 +65,17 @@
                 "props": {
                   "text": {
                     "$t": "createOrder.customerLabel"
-                  },
-                  "required": true
+                  }
                 },
                 "children": [
+                  {
+                    "id": "field-customer-label-required",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "*",
+                      "variant": "error"
+                    }
+                  },
                   {
                     "id": "field-customer-input",
                     "part": "shadcn:input",
@@ -77,10 +91,17 @@
                 "props": {
                   "text": {
                     "$t": "createOrder.amountLabel"
-                  },
-                  "required": true
+                  }
                 },
                 "children": [
+                  {
+                    "id": "field-amount-label-required",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "*",
+                      "variant": "error"
+                    }
+                  },
                   {
                     "id": "field-amount-input",
                     "part": "shadcn:input",

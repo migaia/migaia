@@ -26,6 +26,7 @@ export default definePart({
     step: 'number',
     disabled: 'boolean',
     label: 'string',
+    className: 'string',
     testId: 'string'
   },
   events: ['change'],
@@ -40,7 +41,7 @@ export default definePart({
     },
     examples: [
       { value: 50, min: 0, max: 100, step: 5, label: { zh: '音量', en: 'Volume' } },
-      { disabled: true, testId: 'shadcn-slider' }
+      { disabled: true, className: 'w-56', testId: 'shadcn-slider' }
     ],
     dropConstraints: { maxChildren: 0 }
   }
@@ -64,12 +65,6 @@ export function ShadcnSlider(props: IShadcnSliderProps) {
       {...(props.attrs as object)}
       {...testAttr}
     >
-      {props.label ? (
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>{props.label}</span>
-          <span className="font-mono tabular-nums">{current}</span>
-        </div>
-      ) : null}
       <SliderPrimitive.Root
         data-slot="slider"
         value={[current]}
@@ -86,7 +81,7 @@ export function ShadcnSlider(props: IShadcnSliderProps) {
           <SliderPrimitive.Range className="absolute h-full bg-primary" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb
-          aria-label={props.label ?? 'Slider'}
+          aria-label={props.label}
           className="block size-4 rounded-full border border-primary bg-background shadow-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         />
       </SliderPrimitive.Root>

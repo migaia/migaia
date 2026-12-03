@@ -24,201 +24,228 @@
       {
         "id": "product-detail-header",
         "part": "shadcn:card",
-        "props": {
-          "title": "Product Detail, 3D Preview & Virtualized SKU Matrix",
-          "description": "Route loader + action + leaveGuard + RHF/Zod SPU form + Three.js boundary + rowSubscribe virtualized SKU table.",
-          "contentClassName": "flex flex-wrap items-center justify-between gap-3"
-        },
         "children": [
           {
-            "id": "product-detail-badges",
-            "part": "shadcn:stack",
-            "props": {
-              "direction": "row",
-              "wrap": true,
-              "align": "center",
-              "gap": "2"
-            },
+            "id": "product-detail-header-header",
+            "part": "shadcn:card-header",
             "children": [
               {
-                "id": "detail-loader-name",
-                "part": "shadcn:badge",
+                "id": "product-detail-header-title",
+                "part": "shadcn:card-title",
                 "props": {
-                  "prefix": "Loaded:",
-                  "variant": "default",
-                  "testId": "detail-loader-name"
-                },
-                "data": {
-                  "route-loaded": {
-                    "$route": "data.name"
-                  }
-                },
-                "bind": {
-                  "text": {
-                    "resource": "products-api.detail",
-                    "select": "data.name"
-                  }
+                  "text": "Product Detail, 3D Preview & Virtualized SKU Matrix"
                 }
               },
               {
-                "id": "detail-sku-summary",
-                "part": "shadcn:badge",
+                "id": "product-detail-header-description",
+                "part": "shadcn:card-description",
                 "props": {
-                  "variant": "secondary",
-                  "testId": "detail-sku-summary"
-                },
-                "bind": {
-                  "text": {
-                    "derive": "sku-linked-fields",
-                    "select": "summaryText"
-                  }
-                }
-              },
-              {
-                "id": "detail-save-status",
-                "part": "shadcn:badge",
-                "props": {
-                  "prefix": "Status:",
-                  "variant": "outline",
-                  "testId": "detail-save-status"
-                },
-                "bind": {
-                  "text": {
-                    "store": "sku-editor",
-                    "select": "saveStatus"
-                  }
-                }
-              },
-              {
-                "id": "detail-caught-code",
-                "part": "shadcn:badge",
-                "props": {
-                  "prefix": "Caught:",
-                  "variant": "destructive",
-                  "testId": "detail-caught-code"
-                },
-                "bind": {
-                  "text": {
-                    "store": "sku-editor",
-                    "select": "caughtCode"
-                  }
-                }
-              },
-              {
-                "id": "detail-copied-sku",
-                "part": "shadcn:badge",
-                "props": {
-                  "prefix": "Copied SKU:",
-                  "variant": "outline",
-                  "testId": "detail-copied-sku"
-                },
-                "bind": {
-                  "text": {
-                    "store": "sku-editor",
-                    "select": "lastCopiedSku"
-                  }
+                  "text": "Route loader + action + leaveGuard + RHF/Zod SPU form + Three.js boundary + rowSubscribe virtualized SKU table."
                 }
               }
             ]
           },
           {
-            "id": "product-detail-nav",
-            "part": "shadcn:stack",
+            "id": "product-detail-header-content",
+            "part": "shadcn:card-content",
             "props": {
-              "direction": "row",
-              "align": "center",
-              "gap": "2"
+              "className": "flex flex-wrap items-center justify-between gap-3"
             },
             "children": [
               {
-                "id": "detail-back-products",
-                "part": "router:link",
+                "id": "product-detail-badges",
+                "part": "shadcn:stack",
                 "props": {
-                  "to": "/products",
-                  "label": "Back to Catalog",
-                  "className": "rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-accent",
-                  "testId": "detail-back-products"
-                }
-              },
-              {
-                "id": "btn-toggle-conflict",
-                "part": "shadcn:button",
-                "props": {
-                  "label": "Arm SKU_CONFLICT",
-                  "variant": "outline",
-                  "size": "sm",
-                  "testId": "btn-toggle-conflict"
+                  "direction": "row",
+                  "wrap": true,
+                  "align": "center",
+                  "gap": "2"
                 },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "sku-actions",
-                        "args": {
-                          "op": "toggleConflict"
-                        }
+                "children": [
+                  {
+                    "id": "detail-loader-name",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "prefix": "Loaded:",
+                      "variant": "default",
+                      "testId": "detail-loader-name"
+                    },
+                    "data": {
+                      "route-loaded": {
+                        "$route": "data.name"
                       }
-                    ]
+                    },
+                    "bind": {
+                      "text": {
+                        "resource": "products-api.detail",
+                        "select": "data.name"
+                      }
+                    }
+                  },
+                  {
+                    "id": "detail-sku-summary",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "variant": "secondary",
+                      "testId": "detail-sku-summary"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "sku-linked-fields",
+                        "select": "summaryText"
+                      }
+                    }
+                  },
+                  {
+                    "id": "detail-save-status",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "prefix": "Status:",
+                      "variant": "outline",
+                      "testId": "detail-save-status"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "sku-editor",
+                        "select": "saveStatus"
+                      }
+                    }
+                  },
+                  {
+                    "id": "detail-caught-code",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "prefix": "Caught:",
+                      "variant": "destructive",
+                      "testId": "detail-caught-code"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "sku-editor",
+                        "select": "caughtCode"
+                      }
+                    }
+                  },
+                  {
+                    "id": "detail-copied-sku",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "prefix": "Copied SKU:",
+                      "variant": "outline",
+                      "testId": "detail-copied-sku"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "sku-editor",
+                        "select": "lastCopiedSku"
+                      }
+                    }
                   }
-                }
+                ]
               },
               {
-                "id": "btn-save-product-tx",
-                "part": "shadcn:button",
+                "id": "product-detail-nav",
+                "part": "shadcn:stack",
                 "props": {
-                  "label": {
-                    "$t": "admin:saveProduct"
-                  },
-                  "variant": "default",
-                  "size": "sm",
-                  "testId": "btn-save-product-tx"
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "2"
                 },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "dialog": "confirm-product-save",
-                        "title": "Save Product & SKU Matrix",
-                        "message": "Commit SPU details and all edited SKU rows in an atomic transaction?",
-                        "confirmLabel": "Commit Save",
-                        "cancelLabel": "Cancel"
-                      },
-                      {
-                        "transaction": {
-                          "stores": ["sku-editor", "admin-ui"],
-                          "steps": [
-                            {
-                              "set": {
-                                "store": "sku-editor",
-                                "select": "saveStatus"
-                              },
-                              "value": "committing..."
-                            },
-                            {
-                              "effect": "product-save-action"
-                            }
-                          ]
-                        },
-                        "catch": [
+                "children": [
+                  {
+                    "id": "detail-back-products",
+                    "part": "router:link",
+                    "props": {
+                      "to": "/products",
+                      "label": "Back to Catalog",
+                      "className": "rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-accent",
+                      "testId": "detail-back-products"
+                    }
+                  },
+                  {
+                    "id": "btn-toggle-conflict",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "Arm SKU_CONFLICT",
+                      "variant": "outline",
+                      "size": "sm",
+                      "testId": "btn-toggle-conflict"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
                           {
-                            "code": "SKU_CONFLICT",
-                            "steps": [
-                              {
-                                "set": {
-                                  "store": "sku-editor",
-                                  "select": "caughtCode"
+                            "effect": "sku-actions",
+                            "args": {
+                              "op": "toggleConflict"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "btn-save-product-tx",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": {
+                        "$t": "admin:saveProduct"
+                      },
+                      "variant": "default",
+                      "size": "sm",
+                      "testId": "btn-save-product-tx"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "dialog": "confirm-product-save",
+                            "title": "Save Product & SKU Matrix",
+                            "message": "Commit SPU details and all edited SKU rows in an atomic transaction?",
+                            "confirmLabel": "Commit Save",
+                            "cancelLabel": "Cancel"
+                          },
+                          {
+                            "transaction": {
+                              "stores": [
+                                "sku-editor",
+                                "admin-ui"
+                              ],
+                              "steps": [
+                                {
+                                  "set": {
+                                    "store": "sku-editor",
+                                    "select": "saveStatus"
+                                  },
+                                  "value": "committing..."
                                 },
-                                "value": {
-                                  "$error": "code"
+                                {
+                                  "effect": "product-save-action"
                                 }
+                              ]
+                            },
+                            "catch": [
+                              {
+                                "code": "SKU_CONFLICT",
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "sku-editor",
+                                      "select": "caughtCode"
+                                    },
+                                    "value": {
+                                      "$error": "code"
+                                    }
+                                  }
+                                ]
                               }
                             ]
                           }
                         ]
                       }
-                    ]
+                    }
                   }
-                }
+                ]
               }
             ]
           }
@@ -237,7 +264,6 @@
             "id": "detail-spu-form",
             "part": "shadcn:card",
             "props": {
-              "title": "Product details",
               "testId": "spu-form-panel"
             },
             "className": "lg:col-span-2",
@@ -251,540 +277,629 @@
             },
             "children": [
               {
-                "id": "spu-body",
-                "part": "shadcn:stack",
-                "props": {
-                  "direction": "column",
-                  "gap": "3"
-                },
+                "id": "detail-spu-form-header",
+                "part": "shadcn:card-header",
                 "children": [
                   {
-                    "id": "spu-row-1",
-                    "part": "shadcn:stack",
+                    "id": "detail-spu-form-title",
+                    "part": "shadcn:card-title",
                     "props": {
-                      "direction": "row",
-                      "gap": "3"
-                    },
-                    "className": "[&>*]:flex-1",
-                    "children": [
-                      {
-                        "id": "spu-grp-name",
-                        "part": "shadcn:stack",
-                        "props": {
-                          "direction": "column",
-                          "gap": "1.5"
-                        },
-                        "children": [
-                          {
-                            "id": "spu-lbl-name",
-                            "part": "shadcn:label",
-                            "props": {
-                              "text": "Title"
-                            },
-                            "bind": {
-                              "htmlFor": {
-                                "$field": "name",
-                                "select": "controlId"
-                              },
-                              "required": {
-                                "$field": "name",
-                                "select": "ariaRequired"
-                              }
-                            }
-                          },
-                          {
-                            "id": "spu-ctl-name",
-                            "field": "name",
-                            "part": "shadcn:input",
-                            "props": {
-                              "testId": "spu-name-input"
-                            }
-                          },
-                          {
-                            "id": "spu-err-name",
-                            "part": "shadcn:field-error",
-                            "bind": {
-                              "message": {
-                                "$field": "name",
-                                "select": "error"
-                              },
-                              "errorId": {
-                                "$field": "name",
-                                "select": "errorId"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "spu-grp-sku",
-                        "part": "shadcn:stack",
-                        "props": {
-                          "direction": "column",
-                          "gap": "1.5"
-                        },
-                        "children": [
-                          {
-                            "id": "spu-lbl-sku",
-                            "part": "shadcn:label",
-                            "props": {
-                              "text": "SPU code"
-                            },
-                            "bind": {
-                              "htmlFor": {
-                                "$field": "sku",
-                                "select": "controlId"
-                              },
-                              "required": {
-                                "$field": "sku",
-                                "select": "ariaRequired"
-                              }
-                            }
-                          },
-                          {
-                            "id": "spu-ctl-sku",
-                            "field": "sku",
-                            "part": "shadcn:input",
-                            "props": {
-                              "testId": "spu-sku-input"
-                            },
-                            "className": "font-mono"
-                          },
-                          {
-                            "id": "spu-err-sku",
-                            "part": "shadcn:field-error",
-                            "bind": {
-                              "message": {
-                                "$field": "sku",
-                                "select": "error"
-                              },
-                              "errorId": {
-                                "$field": "sku",
-                                "select": "errorId"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "spu-grp-brand",
-                        "part": "shadcn:stack",
-                        "props": {
-                          "direction": "column",
-                          "gap": "1.5"
-                        },
-                        "children": [
-                          {
-                            "id": "spu-lbl-brand",
-                            "part": "shadcn:label",
-                            "props": {
-                              "text": "Brand"
-                            },
-                            "bind": {
-                              "htmlFor": {
-                                "$field": "brand",
-                                "select": "controlId"
-                              },
-                              "required": {
-                                "$field": "brand",
-                                "select": "ariaRequired"
-                              }
-                            }
-                          },
-                          {
-                            "id": "spu-ctl-brand",
-                            "field": "brand",
-                            "part": "shadcn:input",
-                            "props": {
-                              "testId": "spu-brand-input"
-                            }
-                          },
-                          {
-                            "id": "spu-err-brand",
-                            "part": "shadcn:field-error",
-                            "bind": {
-                              "message": {
-                                "$field": "brand",
-                                "select": "error"
-                              },
-                              "errorId": {
-                                "$field": "brand",
-                                "select": "errorId"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "spu-grp-categoryId",
-                        "part": "shadcn:stack",
-                        "props": {
-                          "direction": "column",
-                          "gap": "1.5"
-                        },
-                        "children": [
-                          {
-                            "id": "spu-lbl-categoryId",
-                            "part": "shadcn:label",
-                            "props": {
-                              "text": "Category"
-                            },
-                            "bind": {
-                              "htmlFor": {
-                                "$field": "categoryId",
-                                "select": "controlId"
-                              },
-                              "required": {
-                                "$field": "categoryId",
-                                "select": "ariaRequired"
-                              }
-                            }
-                          },
-                          {
-                            "id": "spu-ctl-categoryId",
-                            "field": "categoryId",
-                            "part": "shadcn:select",
-                            "props": {
-                              "valueKey": "id",
-                              "labelKey": "name",
-                              "placeholder": "Choose a category",
-                              "testId": "spu-category-select"
-                            },
-                            "bind": {
-                              "options": {
-                                "resource": "categories-api.list",
-                                "select": "data.items"
-                              }
-                            }
-                          },
-                          {
-                            "id": "spu-err-categoryId",
-                            "part": "shadcn:field-error",
-                            "bind": {
-                              "message": {
-                                "$field": "categoryId",
-                                "select": "error"
-                              },
-                              "errorId": {
-                                "$field": "categoryId",
-                                "select": "errorId"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  },
+                      "text": "Product details"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "detail-spu-form-content",
+                "part": "shadcn:card-content",
+                "children": [
                   {
-                    "id": "spu-row-2",
+                    "id": "spu-body",
                     "part": "shadcn:stack",
                     "props": {
-                      "direction": "row",
+                      "direction": "column",
                       "gap": "3"
                     },
-                    "className": "[&>*]:flex-1",
                     "children": [
                       {
-                        "id": "spu-grp-price",
+                        "id": "spu-row-1",
                         "part": "shadcn:stack",
                         "props": {
-                          "direction": "column",
-                          "gap": "1.5"
+                          "direction": "row",
+                          "gap": "3"
                         },
+                        "className": "[&>*]:flex-1",
                         "children": [
                           {
-                            "id": "spu-lbl-price",
-                            "part": "shadcn:label",
+                            "id": "spu-grp-name",
+                            "part": "shadcn:stack",
                             "props": {
-                              "text": "Base price"
+                              "direction": "column",
+                              "gap": "1.5"
                             },
-                            "bind": {
-                              "htmlFor": {
-                                "$field": "price",
-                                "select": "controlId"
-                              },
-                              "required": {
-                                "$field": "price",
-                                "select": "ariaRequired"
-                              }
-                            }
-                          },
-                          {
-                            "id": "spu-ctl-price",
-                            "field": "price",
-                            "part": "shadcn:input",
-                            "props": {
-                              "testId": "spu-price-input"
-                            },
-                            "className": "font-mono"
-                          },
-                          {
-                            "id": "spu-err-price",
-                            "part": "shadcn:field-error",
-                            "bind": {
-                              "message": {
-                                "$field": "price",
-                                "select": "error"
-                              },
-                              "errorId": {
-                                "$field": "price",
-                                "select": "errorId"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "spu-grp-stock",
-                        "part": "shadcn:stack",
-                        "props": {
-                          "direction": "column",
-                          "gap": "1.5"
-                        },
-                        "children": [
-                          {
-                            "id": "spu-lbl-stock",
-                            "part": "shadcn:label",
-                            "props": {
-                              "text": "Warehouse stock"
-                            },
-                            "bind": {
-                              "htmlFor": {
-                                "$field": "stock",
-                                "select": "controlId"
-                              },
-                              "required": {
-                                "$field": "stock",
-                                "select": "ariaRequired"
-                              }
-                            }
-                          },
-                          {
-                            "id": "spu-ctl-stock",
-                            "field": "stock",
-                            "part": "shadcn:input",
-                            "props": {
-                              "testId": "spu-stock-input",
-                              "type": "number"
-                            }
-                          },
-                          {
-                            "id": "spu-err-stock",
-                            "part": "shadcn:field-error",
-                            "bind": {
-                              "message": {
-                                "$field": "stock",
-                                "select": "error"
-                              },
-                              "errorId": {
-                                "$field": "stock",
-                                "select": "errorId"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "id": "spu-grp-status",
-                        "part": "shadcn:stack",
-                        "props": {
-                          "direction": "column",
-                          "gap": "1.5"
-                        },
-                        "children": [
-                          {
-                            "id": "spu-lbl-status",
-                            "part": "shadcn:label",
-                            "props": {
-                              "text": "Catalog status"
-                            },
-                            "bind": {
-                              "htmlFor": {
-                                "$field": "status",
-                                "select": "controlId"
-                              },
-                              "required": {
-                                "$field": "status",
-                                "select": "ariaRequired"
-                              }
-                            }
-                          },
-                          {
-                            "id": "spu-ctl-status",
-                            "field": "status",
-                            "part": "shadcn:select",
-                            "props": {
-                              "testId": "spu-status-select",
-                              "options": [
-                                {
-                                  "value": "active",
-                                  "label": "Active"
-                                },
-                                {
-                                  "value": "draft",
-                                  "label": "Draft"
-                                },
-                                {
-                                  "value": "archived",
-                                  "label": "Archived"
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "id": "spu-err-status",
-                            "part": "shadcn:field-error",
-                            "bind": {
-                              "message": {
-                                "$field": "status",
-                                "select": "error"
-                              },
-                              "errorId": {
-                                "$field": "status",
-                                "select": "errorId"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "spu-upload",
-                    "part": "shadcn:stack",
-                    "props": {
-                      "direction": "row",
-                      "align": "center",
-                      "gap": "3"
-                    },
-                    "className": "rounded-md border bg-muted/20 p-2.5",
-                    "children": [
-                      {
-                        "id": "spu-upload-btn",
-                        "part": "shadcn:button",
-                        "props": {
-                          "label": "Upload hero image",
-                          "variant": "outline",
-                          "size": "sm",
-                          "testId": "spu-upload-btn"
-                        },
-                        "on": {
-                          "press": {
-                            "steps": [
+                            "children": [
                               {
-                                "effect": "sku-actions",
-                                "args": {
-                                  "op": "uploadImage",
-                                  "payloadBytes": 98304
+                                "id": "spu-lbl-name",
+                                "part": "shadcn:label",
+                                "props": {
+                                  "text": "Title"
+                                },
+                                "bind": {
+                                  "htmlFor": {
+                                    "$field": "name",
+                                    "select": "controlId"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "spu-lbl-name-required",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "text": "*",
+                                      "variant": "error"
+                                    },
+                                    "when": {
+                                      "$field": "name",
+                                      "select": "ariaRequired"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "spu-ctl-name",
+                                "field": "name",
+                                "part": "shadcn:input",
+                                "props": {
+                                  "testId": "spu-name-input"
+                                }
+                              },
+                              {
+                                "id": "spu-err-name",
+                                "part": "shadcn:field-error",
+                                "bind": {
+                                  "message": {
+                                    "$field": "name",
+                                    "select": "error"
+                                  },
+                                  "errorId": {
+                                    "$field": "name",
+                                    "select": "errorId"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "spu-grp-sku",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "column",
+                              "gap": "1.5"
+                            },
+                            "children": [
+                              {
+                                "id": "spu-lbl-sku",
+                                "part": "shadcn:label",
+                                "props": {
+                                  "text": "SPU code"
+                                },
+                                "bind": {
+                                  "htmlFor": {
+                                    "$field": "sku",
+                                    "select": "controlId"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "spu-lbl-sku-required",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "text": "*",
+                                      "variant": "error"
+                                    },
+                                    "when": {
+                                      "$field": "sku",
+                                      "select": "ariaRequired"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "spu-ctl-sku",
+                                "field": "sku",
+                                "part": "shadcn:input",
+                                "props": {
+                                  "testId": "spu-sku-input"
+                                },
+                                "className": "font-mono"
+                              },
+                              {
+                                "id": "spu-err-sku",
+                                "part": "shadcn:field-error",
+                                "bind": {
+                                  "message": {
+                                    "$field": "sku",
+                                    "select": "error"
+                                  },
+                                  "errorId": {
+                                    "$field": "sku",
+                                    "select": "errorId"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "spu-grp-brand",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "column",
+                              "gap": "1.5"
+                            },
+                            "children": [
+                              {
+                                "id": "spu-lbl-brand",
+                                "part": "shadcn:label",
+                                "props": {
+                                  "text": "Brand"
+                                },
+                                "bind": {
+                                  "htmlFor": {
+                                    "$field": "brand",
+                                    "select": "controlId"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "spu-lbl-brand-required",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "text": "*",
+                                      "variant": "error"
+                                    },
+                                    "when": {
+                                      "$field": "brand",
+                                      "select": "ariaRequired"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "spu-ctl-brand",
+                                "field": "brand",
+                                "part": "shadcn:input",
+                                "props": {
+                                  "testId": "spu-brand-input"
+                                }
+                              },
+                              {
+                                "id": "spu-err-brand",
+                                "part": "shadcn:field-error",
+                                "bind": {
+                                  "message": {
+                                    "$field": "brand",
+                                    "select": "error"
+                                  },
+                                  "errorId": {
+                                    "$field": "brand",
+                                    "select": "errorId"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "spu-grp-categoryId",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "column",
+                              "gap": "1.5"
+                            },
+                            "children": [
+                              {
+                                "id": "spu-lbl-categoryId",
+                                "part": "shadcn:label",
+                                "props": {
+                                  "text": "Category"
+                                },
+                                "bind": {
+                                  "htmlFor": {
+                                    "$field": "categoryId",
+                                    "select": "controlId"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "spu-lbl-categoryId-required",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "text": "*",
+                                      "variant": "error"
+                                    },
+                                    "when": {
+                                      "$field": "categoryId",
+                                      "select": "ariaRequired"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "spu-ctl-categoryId",
+                                "field": "categoryId",
+                                "part": "shadcn:select",
+                                "props": {
+                                  "valueKey": "id",
+                                  "labelKey": "name",
+                                  "placeholder": "Choose a category",
+                                  "testId": "spu-category-select"
+                                },
+                                "bind": {
+                                  "options": {
+                                    "resource": "categories-api.list",
+                                    "select": "data.items"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "spu-err-categoryId",
+                                "part": "shadcn:field-error",
+                                "bind": {
+                                  "message": {
+                                    "$field": "categoryId",
+                                    "select": "error"
+                                  },
+                                  "errorId": {
+                                    "$field": "categoryId",
+                                    "select": "errorId"
+                                  }
                                 }
                               }
                             ]
                           }
-                        }
+                        ]
                       },
                       {
-                        "id": "spu-upload-progress",
-                        "part": "shadcn:progress",
+                        "id": "spu-row-2",
+                        "part": "shadcn:stack",
                         "props": {
-                          "testId": "spu-upload-progress"
+                          "direction": "row",
+                          "gap": "3"
                         },
-                        "className": "flex-1",
-                        "aria": {
-                          "label": "Upload progress"
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "sku-editor",
-                            "select": "uploadProgress"
-                          }
-                        }
-                      },
-                      {
-                        "id": "spu-uploaded-url",
-                        "part": "shadcn:text",
-                        "props": {
-                          "variant": "mono",
-                          "testId": "spu-uploaded-url"
-                        },
-                        "bind": {
-                          "text": {
-                            "store": "sku-editor",
-                            "select": "uploadedUrl"
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "spu-errors",
-                    "part": "shadcn:live-region",
-                    "props": {
-                      "tone": "error"
-                    },
-                    "bind": {
-                      "message": {
-                        "$form": "announcement"
-                      }
-                    }
-                  },
-                  {
-                    "id": "spu-footer",
-                    "part": "shadcn:stack",
-                    "props": {
-                      "direction": "row",
-                      "justify": "between",
-                      "align": "center"
-                    },
-                    "children": [
-                      {
-                        "id": "spu-status",
-                        "part": "shadcn:text",
-                        "props": {
-                          "variant": "muted",
-                          "testId": "spu-dirty-badge"
-                        },
-                        "bind": {
-                          "text": {
-                            "$form": "statusText"
-                          }
-                        }
-                      },
-                      {
-                        "id": "spu-save",
-                        "part": "shadcn:button",
-                        "props": {
-                          "label": "Save details",
-                          "size": "sm",
-                          "testId": "spu-save-btn"
-                        },
-                        "aria": {
-                          "disabled": {
-                            "$form": "submitBlocked"
-                          }
-                        },
-                        "on": {
-                          "press": {
-                            "steps": [
+                        "className": "[&>*]:flex-1",
+                        "children": [
+                          {
+                            "id": "spu-grp-price",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "column",
+                              "gap": "1.5"
+                            },
+                            "children": [
                               {
-                                "submitForm": true,
-                                "then": [
+                                "id": "spu-lbl-price",
+                                "part": "shadcn:label",
+                                "props": {
+                                  "text": "Base price"
+                                },
+                                "bind": {
+                                  "htmlFor": {
+                                    "$field": "price",
+                                    "select": "controlId"
+                                  }
+                                },
+                                "children": [
                                   {
-                                    "when": {
-                                      "$result": "ok"
+                                    "id": "spu-lbl-price-required",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "text": "*",
+                                      "variant": "error"
                                     },
+                                    "when": {
+                                      "$field": "price",
+                                      "select": "ariaRequired"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "spu-ctl-price",
+                                "field": "price",
+                                "part": "shadcn:input",
+                                "props": {
+                                  "testId": "spu-price-input"
+                                },
+                                "className": "font-mono"
+                              },
+                              {
+                                "id": "spu-err-price",
+                                "part": "shadcn:field-error",
+                                "bind": {
+                                  "message": {
+                                    "$field": "price",
+                                    "select": "error"
+                                  },
+                                  "errorId": {
+                                    "$field": "price",
+                                    "select": "errorId"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "spu-grp-stock",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "column",
+                              "gap": "1.5"
+                            },
+                            "children": [
+                              {
+                                "id": "spu-lbl-stock",
+                                "part": "shadcn:label",
+                                "props": {
+                                  "text": "Warehouse stock"
+                                },
+                                "bind": {
+                                  "htmlFor": {
+                                    "$field": "stock",
+                                    "select": "controlId"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "spu-lbl-stock-required",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "text": "*",
+                                      "variant": "error"
+                                    },
+                                    "when": {
+                                      "$field": "stock",
+                                      "select": "ariaRequired"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "spu-ctl-stock",
+                                "field": "stock",
+                                "part": "shadcn:input",
+                                "props": {
+                                  "testId": "spu-stock-input",
+                                  "type": "number"
+                                }
+                              },
+                              {
+                                "id": "spu-err-stock",
+                                "part": "shadcn:field-error",
+                                "bind": {
+                                  "message": {
+                                    "$field": "stock",
+                                    "select": "error"
+                                  },
+                                  "errorId": {
+                                    "$field": "stock",
+                                    "select": "errorId"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "spu-grp-status",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "column",
+                              "gap": "1.5"
+                            },
+                            "children": [
+                              {
+                                "id": "spu-lbl-status",
+                                "part": "shadcn:label",
+                                "props": {
+                                  "text": "Catalog status"
+                                },
+                                "bind": {
+                                  "htmlFor": {
+                                    "$field": "status",
+                                    "select": "controlId"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "spu-lbl-status-required",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "text": "*",
+                                      "variant": "error"
+                                    },
+                                    "when": {
+                                      "$field": "status",
+                                      "select": "ariaRequired"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "spu-ctl-status",
+                                "field": "status",
+                                "part": "shadcn:select",
+                                "props": {
+                                  "testId": "spu-status-select",
+                                  "options": [
+                                    {
+                                      "value": "active",
+                                      "label": "Active"
+                                    },
+                                    {
+                                      "value": "draft",
+                                      "label": "Draft"
+                                    },
+                                    {
+                                      "value": "archived",
+                                      "label": "Archived"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "id": "spu-err-status",
+                                "part": "shadcn:field-error",
+                                "bind": {
+                                  "message": {
+                                    "$field": "status",
+                                    "select": "error"
+                                  },
+                                  "errorId": {
+                                    "$field": "status",
+                                    "select": "errorId"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "spu-upload",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "gap": "3"
+                        },
+                        "className": "rounded-md border bg-muted/20 p-2.5",
+                        "children": [
+                          {
+                            "id": "spu-upload-btn",
+                            "part": "shadcn:button",
+                            "props": {
+                              "label": "Upload hero image",
+                              "variant": "outline",
+                              "size": "sm",
+                              "testId": "spu-upload-btn"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
                                     "effect": "sku-actions",
                                     "args": {
-                                      "op": "saveSpu",
-                                      "values": {
-                                        "$result": "values"
-                                      }
+                                      "op": "uploadImage",
+                                      "payloadBytes": 98304
                                     }
                                   }
                                 ]
                               }
-                            ]
+                            }
+                          },
+                          {
+                            "id": "spu-upload-progress",
+                            "part": "shadcn:progress",
+                            "props": {
+                              "testId": "spu-upload-progress"
+                            },
+                            "className": "flex-1",
+                            "aria": {
+                              "label": "Upload progress"
+                            },
+                            "bind": {
+                              "value": {
+                                "store": "sku-editor",
+                                "select": "uploadProgress"
+                              }
+                            }
+                          },
+                          {
+                            "id": "spu-uploaded-url",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "mono",
+                              "testId": "spu-uploaded-url"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "sku-editor",
+                                "select": "uploadedUrl"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "spu-errors",
+                        "part": "shadcn:live-region",
+                        "props": {
+                          "tone": "error"
+                        },
+                        "bind": {
+                          "message": {
+                            "$form": "announcement"
                           }
                         }
+                      },
+                      {
+                        "id": "spu-footer",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center"
+                        },
+                        "children": [
+                          {
+                            "id": "spu-status",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "muted",
+                              "testId": "spu-dirty-badge"
+                            },
+                            "bind": {
+                              "text": {
+                                "$form": "statusText"
+                              }
+                            }
+                          },
+                          {
+                            "id": "spu-save",
+                            "part": "shadcn:button",
+                            "props": {
+                              "label": "Save details",
+                              "size": "sm",
+                              "testId": "spu-save-btn"
+                            },
+                            "aria": {
+                              "disabled": {
+                                "$form": "submitBlocked"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "submitForm": true,
+                                    "then": [
+                                      {
+                                        "when": {
+                                          "$result": "ok"
+                                        },
+                                        "effect": "sku-actions",
+                                        "args": {
+                                          "op": "saveSpu",
+                                          "values": {
+                                            "$result": "values"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
                       }
                     ]
                   }
@@ -796,93 +911,113 @@
             "id": "detail-3d-card",
             "part": "shadcn:card",
             "props": {
-              "title": "3D product preview",
-              "contentClassName": "flex flex-col gap-3",
               "testId": "detail-3d-card"
             },
             "children": [
               {
-                "id": "detail-3d-asset",
-                "part": "shadcn:toggle-group",
-                "props": {
-                  "type": "single",
-                  "variant": "outline",
-                  "size": "sm",
-                  "testId": "detail-3d-asset",
-                  "options": [
-                    {
-                      "value": "icosahedron",
-                      "label": "Standard edition"
-                    },
-                    {
-                      "value": "torus",
-                      "label": "Collector edition"
-                    },
-                    {
-                      "value": "obj-scan",
-                      "label": "Legacy scan (.obj)"
+                "id": "detail-3d-card-header",
+                "part": "shadcn:card-header",
+                "children": [
+                  {
+                    "id": "detail-3d-card-title",
+                    "part": "shadcn:card-title",
+                    "props": {
+                      "text": "3D product preview"
                     }
-                  ]
-                },
-                "aria": {
-                  "label": "3D asset"
-                },
-                "bind": {
-                  "value": {
-                    "store": "sku-editor",
-                    "select": "previewAsset"
                   }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": {
-                          "store": "sku-editor",
-                          "select": "previewAsset"
-                        },
-                        "value": {
-                          "$event": true
-                        }
-                      }
-                    ]
-                  }
-                }
+                ]
               },
               {
-                "id": "detail-3d-boundary-box",
-                "part": "shadcn:stack",
+                "id": "detail-3d-card-content",
+                "part": "shadcn:card-content",
                 "props": {
-                  "direction": "column",
-                  "gap": "0",
-                  "testId": "detail-3d-boundary"
-                },
-                "boundary": {
-                  "fallbackTitle": "3D preview unavailable",
-                  "fallbackText": "This asset format cannot be rendered. Choose another edition or re-export the model.",
-                  "resetOn": [
-                    {
-                      "store": "sku-editor",
-                      "select": "previewAsset"
-                    }
-                  ]
+                  "className": "flex flex-col gap-3"
                 },
                 "children": [
                   {
-                    "id": "detail-3d-preview",
-                    "part": "graphics:three-scene",
+                    "id": "detail-3d-asset",
+                    "part": "shadcn:toggle-group",
                     "props": {
-                      "color": "#38bdf8",
-                      "speed": 1.2,
-                      "height": 220,
-                      "testId": "product-3d-canvas"
+                      "type": "single",
+                      "variant": "outline",
+                      "size": "sm",
+                      "testId": "detail-3d-asset",
+                      "options": [
+                        {
+                          "value": "icosahedron",
+                          "label": "Standard edition"
+                        },
+                        {
+                          "value": "torus",
+                          "label": "Collector edition"
+                        },
+                        {
+                          "value": "obj-scan",
+                          "label": "Legacy scan (.obj)"
+                        }
+                      ]
+                    },
+                    "aria": {
+                      "label": "3D asset"
                     },
                     "bind": {
-                      "mesh": {
+                      "value": {
                         "store": "sku-editor",
                         "select": "previewAsset"
                       }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "sku-editor",
+                              "select": "previewAsset"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
                     }
+                  },
+                  {
+                    "id": "detail-3d-boundary-box",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "column",
+                      "gap": "0",
+                      "testId": "detail-3d-boundary"
+                    },
+                    "boundary": {
+                      "fallbackTitle": "3D preview unavailable",
+                      "fallbackText": "This asset format cannot be rendered. Choose another edition or re-export the model.",
+                      "resetOn": [
+                        {
+                          "store": "sku-editor",
+                          "select": "previewAsset"
+                        }
+                      ]
+                    },
+                    "children": [
+                      {
+                        "id": "detail-3d-preview",
+                        "part": "graphics:three-scene",
+                        "props": {
+                          "color": "#38bdf8",
+                          "speed": 1.2,
+                          "height": 220,
+                          "testId": "product-3d-canvas"
+                        },
+                        "bind": {
+                          "mesh": {
+                            "store": "sku-editor",
+                            "select": "previewAsset"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -893,217 +1028,235 @@
       {
         "id": "detail-variations-bulk-card",
         "part": "shadcn:card",
-        "props": {
-          "title": "Variation Axes (Incremental Cartesian) & Bulk Column Actions",
-          "contentClassName": "flex flex-wrap items-center justify-between gap-3"
-        },
         "children": [
           {
-            "id": "variation-add-buttons",
-            "part": "shadcn:stack",
-            "props": {
-              "direction": "row",
-              "wrap": true,
-              "align": "center",
-              "gap": "2"
-            },
+            "id": "detail-variations-bulk-card-header",
+            "part": "shadcn:card-header",
             "children": [
               {
-                "id": "btn-add-color",
-                "part": "shadcn:button",
+                "id": "detail-variations-bulk-card-title",
+                "part": "shadcn:card-title",
                 "props": {
-                  "label": "+ Add Color: Crimson Matte",
-                  "variant": "outline",
-                  "size": "sm",
-                  "testId": "btn-add-color"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "sku-actions",
-                        "args": {
-                          "op": "addVariation",
-                          "axis": "colors",
-                          "value": "Crimson Matte"
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "btn-add-edition",
-                "part": "shadcn:button",
-                "props": {
-                  "label": "+ Add Edition: Collector 256GB",
-                  "variant": "outline",
-                  "size": "sm",
-                  "testId": "btn-add-edition"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "sku-actions",
-                        "args": {
-                          "op": "addVariation",
-                          "axis": "editions",
-                          "value": "Collector 256GB"
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "btn-add-region",
-                "part": "shadcn:button",
-                "props": {
-                  "label": "+ Add Region: JP Retail",
-                  "variant": "outline",
-                  "size": "sm",
-                  "testId": "btn-add-region"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "sku-actions",
-                        "args": {
-                          "op": "addVariation",
-                          "axis": "regions",
-                          "value": "JP Retail"
-                        }
-                      }
-                    ]
-                  }
+                  "text": "Variation Axes (Incremental Cartesian) & Bulk Column Actions"
                 }
               }
             ]
           },
           {
-            "id": "bulk-column-actions",
-            "part": "shadcn:stack",
+            "id": "detail-variations-bulk-card-content",
+            "part": "shadcn:card-content",
             "props": {
-              "direction": "row",
-              "wrap": true,
-              "align": "center",
-              "gap": "2"
+              "className": "flex flex-wrap items-center justify-between gap-3"
             },
             "children": [
               {
-                "id": "bulk-price-input",
-                "part": "shadcn:input",
+                "id": "variation-add-buttons",
+                "part": "shadcn:stack",
                 "props": {
-                  "placeholder": "279",
-                  "type": "number",
-                  "className": "h-8 w-24 font-mono text-xs",
-                  "testId": "bulk-price-input"
+                  "direction": "row",
+                  "wrap": true,
+                  "align": "center",
+                  "gap": "2"
                 },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "effect": "sku-actions",
-                        "args": {
-                          "op": "setBulkPrice",
-                          "value": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "btn-bulk-apply-price",
-                "part": "shadcn:button",
-                "props": {
-                  "label": {
-                    "$t": "admin:bulkApply"
-                  },
-                  "variant": "secondary",
-                  "size": "sm",
-                  "testId": "btn-bulk-apply-price"
-                },
-                "bind": {
-                  "disabled": {
-                    "derive": "sku-linked-fields",
-                    "select": "bulkDisabled"
-                  }
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "sku-actions",
-                        "args": {
-                          "op": "bulkApplyPrice"
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "btn-bulk-warehouse",
-                "part": "shadcn:button",
-                "when": {
-                  "derive": "sku-linked-fields",
-                  "select": "showBulkWarehouse"
-                },
-                "props": {
-                  "label": "Set All Warehouse -> Tokyo",
-                  "variant": "outline",
-                  "size": "sm",
-                  "testId": "btn-bulk-warehouse"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "sku-actions",
-                        "args": {
-                          "op": "bulkApplyWarehouse",
-                          "value": "Tokyo"
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "btn-patch-match-pin",
-                "part": "shadcn:button",
-                "props": {
-                  "label": "Pin SKU #2 Top (Patch Match)",
-                  "variant": "ghost",
-                  "size": "sm",
-                  "testId": "btn-patch-match-pin"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "patch": {
-                          "store": "sku-editor",
-                          "ops": [
-                            {
-                              "op": "move",
-                              "path": "skus",
-                              "match": {
-                                "sku": "AUR-1001-0002"
-                              },
-                              "at": "start"
+                "children": [
+                  {
+                    "id": "btn-add-color",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "+ Add Color: Crimson Matte",
+                      "variant": "outline",
+                      "size": "sm",
+                      "testId": "btn-add-color"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "sku-actions",
+                            "args": {
+                              "op": "addVariation",
+                              "axis": "colors",
+                              "value": "Crimson Matte"
                             }
-                          ]
-                        }
+                          }
+                        ]
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "btn-add-edition",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "+ Add Edition: Collector 256GB",
+                      "variant": "outline",
+                      "size": "sm",
+                      "testId": "btn-add-edition"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "sku-actions",
+                            "args": {
+                              "op": "addVariation",
+                              "axis": "editions",
+                              "value": "Collector 256GB"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "btn-add-region",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "+ Add Region: JP Retail",
+                      "variant": "outline",
+                      "size": "sm",
+                      "testId": "btn-add-region"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "sku-actions",
+                            "args": {
+                              "op": "addVariation",
+                              "axis": "regions",
+                              "value": "JP Retail"
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
-                }
+                ]
+              },
+              {
+                "id": "bulk-column-actions",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "wrap": true,
+                  "align": "center",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "bulk-price-input",
+                    "part": "shadcn:input",
+                    "props": {
+                      "placeholder": "279",
+                      "type": "number",
+                      "className": "h-8 w-24 font-mono text-xs",
+                      "testId": "bulk-price-input"
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "sku-actions",
+                            "args": {
+                              "op": "setBulkPrice",
+                              "value": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "btn-bulk-apply-price",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": {
+                        "$t": "admin:bulkApply"
+                      },
+                      "variant": "secondary",
+                      "size": "sm",
+                      "testId": "btn-bulk-apply-price"
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "sku-linked-fields",
+                        "select": "bulkDisabled"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "sku-actions",
+                            "args": {
+                              "op": "bulkApplyPrice"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "btn-bulk-warehouse",
+                    "part": "shadcn:button",
+                    "when": {
+                      "derive": "sku-linked-fields",
+                      "select": "showBulkWarehouse"
+                    },
+                    "props": {
+                      "label": "Set All Warehouse -> Tokyo",
+                      "variant": "outline",
+                      "size": "sm",
+                      "testId": "btn-bulk-warehouse"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "sku-actions",
+                            "args": {
+                              "op": "bulkApplyWarehouse",
+                              "value": "Tokyo"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "btn-patch-match-pin",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "Pin SKU #2 Top (Patch Match)",
+                      "variant": "ghost",
+                      "size": "sm",
+                      "testId": "btn-patch-match-pin"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "patch": {
+                              "store": "sku-editor",
+                              "ops": [
+                                {
+                                  "op": "move",
+                                  "path": "skus",
+                                  "match": {
+                                    "sku": "AUR-1001-0002"
+                                  },
+                                  "at": "start"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -1112,295 +1265,319 @@
       {
         "id": "detail-sku-table-card",
         "part": "shadcn:card",
-        "props": {
-          "title": "Editable SKU Table (rowSubscribe + Virtualized 44px Rows)",
-          "description": "Editing a single cell re-renders only that row; copy button writes SKU to clipboard.",
-          "contentClassName": "flex flex-col gap-0 p-0"
-        },
         "children": [
           {
-            "id": "sku-table-header",
-            "part": "shadcn:stack",
-            "props": {
-              "direction": "row",
-              "gap": "2",
-              "className": "grid grid-cols-[132px_1fr_92px_80px_118px_132px_72px] border-b bg-muted/40 px-2 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
-            },
+            "id": "detail-sku-table-card-header",
+            "part": "shadcn:card-header",
             "children": [
               {
-                "id": "sku-hdr-code",
-                "part": "shadcn:text",
+                "id": "detail-sku-table-card-title",
+                "part": "shadcn:card-title",
                 "props": {
-                  "text": "SKU / Renders",
-                  "variant": "muted"
+                  "text": "Editable SKU Table (rowSubscribe + Virtualized 44px Rows)"
                 }
               },
               {
-                "id": "sku-hdr-variant",
-                "part": "shadcn:text",
+                "id": "detail-sku-table-card-description",
+                "part": "shadcn:card-description",
                 "props": {
-                  "text": "Variant",
-                  "variant": "muted"
-                }
-              },
-              {
-                "id": "sku-hdr-price",
-                "part": "shadcn:text",
-                "props": {
-                  "text": "Price",
-                  "variant": "muted"
-                }
-              },
-              {
-                "id": "sku-hdr-stock",
-                "part": "shadcn:text",
-                "props": {
-                  "text": "Stock",
-                  "variant": "muted"
-                }
-              },
-              {
-                "id": "sku-hdr-wh",
-                "part": "shadcn:text",
-                "props": {
-                  "text": "Warehouse",
-                  "variant": "muted"
-                }
-              },
-              {
-                "id": "sku-hdr-date",
-                "part": "shadcn:text",
-                "props": {
-                  "text": "Listing Date",
-                  "variant": "muted"
-                }
-              },
-              {
-                "id": "sku-hdr-copy",
-                "part": "shadcn:text",
-                "props": {
-                  "text": "Copy",
-                  "variant": "muted"
+                  "text": "Editing a single cell re-renders only that row; copy button writes SKU to clipboard."
                 }
               }
             ]
           },
           {
-            "id": "sku-virtual-table",
-            "part": "shadcn:stack",
+            "id": "detail-sku-table-card-content",
+            "part": "shadcn:card-content",
             "props": {
-              "direction": "column",
-              "gap": "0",
-              "testId": "sku-virtual-table"
-            },
-            "template": {
-              "rows": {
-                "store": "sku-editor",
-                "select": "skus"
-              },
-              "itemKey": "sku",
-              "rowSubscribe": true,
-              "virtual": {
-                "itemHeight": 44,
-                "overscan": 4,
-                "height": 320
-              }
+              "className": "flex flex-col gap-0 p-0"
             },
             "children": [
               {
-                "id": "sku-row",
+                "id": "sku-table-header",
                 "part": "shadcn:stack",
                 "props": {
                   "direction": "row",
-                  "align": "center",
-                  "gap": "2"
+                  "gap": "2",
+                  "className": "grid grid-cols-[132px_1fr_92px_80px_118px_132px_72px] border-b bg-muted/40 px-2 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
                 },
-                "className": "grid grid-cols-[132px_1fr_92px_80px_118px_132px_72px] border-b px-2 py-1 text-xs",
-                "data": {
-                  "sku": {
-                    "$item": "sku"
+                "children": [
+                  {
+                    "id": "sku-hdr-code",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "SKU / Renders",
+                      "variant": "muted"
+                    }
+                  },
+                  {
+                    "id": "sku-hdr-variant",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "Variant",
+                      "variant": "muted"
+                    }
+                  },
+                  {
+                    "id": "sku-hdr-price",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "Price",
+                      "variant": "muted"
+                    }
+                  },
+                  {
+                    "id": "sku-hdr-stock",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "Stock",
+                      "variant": "muted"
+                    }
+                  },
+                  {
+                    "id": "sku-hdr-wh",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "Warehouse",
+                      "variant": "muted"
+                    }
+                  },
+                  {
+                    "id": "sku-hdr-date",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "Listing Date",
+                      "variant": "muted"
+                    }
+                  },
+                  {
+                    "id": "sku-hdr-copy",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "Copy",
+                      "variant": "muted"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "sku-virtual-table",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": "0",
+                  "testId": "sku-virtual-table"
+                },
+                "template": {
+                  "rows": {
+                    "store": "sku-editor",
+                    "select": "skus"
+                  },
+                  "itemKey": "sku",
+                  "rowSubscribe": true,
+                  "virtual": {
+                    "itemHeight": 44,
+                    "overscan": 4,
+                    "height": 320
                   }
                 },
                 "children": [
                   {
-                    "id": "sku-code",
-                    "part": "shadcn:text",
-                    "props": {
-                      "text": {
-                        "$item": "sku"
-                      },
-                      "variant": "mono"
-                    }
-                  },
-                  {
-                    "id": "sku-variant",
+                    "id": "sku-row",
                     "part": "shadcn:stack",
                     "props": {
                       "direction": "row",
-                      "gap": "1",
-                      "wrap": true
+                      "align": "center",
+                      "gap": "2"
+                    },
+                    "className": "grid grid-cols-[132px_1fr_92px_80px_118px_132px_72px] border-b px-2 py-1 text-xs",
+                    "data": {
+                      "sku": {
+                        "$item": "sku"
+                      }
                     },
                     "children": [
                       {
-                        "id": "sku-color",
-                        "part": "shadcn:badge",
+                        "id": "sku-code",
+                        "part": "shadcn:text",
                         "props": {
                           "text": {
-                            "$item": "color"
+                            "$item": "sku"
                           },
-                          "variant": "outline"
+                          "variant": "mono"
                         }
                       },
                       {
-                        "id": "sku-edition",
-                        "part": "shadcn:badge",
+                        "id": "sku-variant",
+                        "part": "shadcn:stack",
                         "props": {
-                          "text": {
-                            "$item": "edition"
-                          },
-                          "variant": "secondary"
-                        }
-                      },
-                      {
-                        "id": "sku-region",
-                        "part": "shadcn:badge",
-                        "props": {
-                          "text": {
-                            "$item": "region"
-                          },
-                          "variant": "ghost"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "sku-price",
-                    "part": "shadcn:cell-number",
-                    "props": {
-                      "rowKey": {
-                        "$item": "sku"
-                      },
-                      "column": "price",
-                      "value": {
-                        "$item": "price"
-                      },
-                      "min": 1,
-                      "step": 1
-                    },
-                    "aria": {
-                      "label": "Unit price"
-                    },
-                    "on": {
-                      "change": "sku-actions"
-                    }
-                  },
-                  {
-                    "id": "sku-stock",
-                    "part": "shadcn:cell-number",
-                    "props": {
-                      "rowKey": {
-                        "$item": "sku"
-                      },
-                      "column": "stock",
-                      "value": {
-                        "$item": "stock"
-                      },
-                      "min": 0,
-                      "step": 1
-                    },
-                    "aria": {
-                      "label": "Stock"
-                    },
-                    "on": {
-                      "change": "sku-actions"
-                    }
-                  },
-                  {
-                    "id": "sku-warehouse",
-                    "part": "shadcn:cell-select",
-                    "props": {
-                      "rowKey": {
-                        "$item": "sku"
-                      },
-                      "column": "warehouse",
-                      "value": {
-                        "$item": "warehouse"
-                      },
-                      "options": [
-                        {
-                          "value": "Shenzhen",
-                          "label": "Shenzhen"
+                          "direction": "row",
+                          "gap": "1",
+                          "wrap": true
                         },
-                        {
-                          "value": "Shanghai",
-                          "label": "Shanghai"
-                        },
-                        {
-                          "value": "Frankfurt",
-                          "label": "Frankfurt"
-                        },
-                        {
-                          "value": "Dallas",
-                          "label": "Dallas"
-                        },
-                        {
-                          "value": "Tokyo",
-                          "label": "Tokyo"
-                        }
-                      ]
-                    },
-                    "aria": {
-                      "label": "Warehouse"
-                    },
-                    "on": {
-                      "change": "sku-actions"
-                    }
-                  },
-                  {
-                    "id": "sku-date",
-                    "part": "shadcn:cell-date",
-                    "props": {
-                      "rowKey": {
-                        "$item": "sku"
-                      },
-                      "column": "listingDate",
-                      "value": {
-                        "$item": "listingDate"
-                      }
-                    },
-                    "aria": {
-                      "label": "Listing date"
-                    },
-                    "on": {
-                      "change": "sku-actions"
-                    }
-                  },
-                  {
-                    "id": "sku-copy",
-                    "part": "shadcn:button",
-                    "props": {
-                      "label": "Copy",
-                      "variant": "outline",
-                      "size": "xs"
-                    },
-                    "aria": {
-                      "label": "Copy SKU code"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
+                        "children": [
                           {
-                            "effect": "sku-actions",
-                            "args": {
-                              "op": "copySku",
-                              "sku": {
-                                "$item": "sku"
-                              }
+                            "id": "sku-color",
+                            "part": "shadcn:badge",
+                            "props": {
+                              "text": {
+                                "$item": "color"
+                              },
+                              "variant": "outline"
+                            }
+                          },
+                          {
+                            "id": "sku-edition",
+                            "part": "shadcn:badge",
+                            "props": {
+                              "text": {
+                                "$item": "edition"
+                              },
+                              "variant": "secondary"
+                            }
+                          },
+                          {
+                            "id": "sku-region",
+                            "part": "shadcn:badge",
+                            "props": {
+                              "text": {
+                                "$item": "region"
+                              },
+                              "variant": "ghost"
                             }
                           }
                         ]
+                      },
+                      {
+                        "id": "sku-price",
+                        "part": "shadcn:cell-number",
+                        "props": {
+                          "rowKey": {
+                            "$item": "sku"
+                          },
+                          "column": "price",
+                          "value": {
+                            "$item": "price"
+                          },
+                          "min": 1,
+                          "step": 1
+                        },
+                        "aria": {
+                          "label": "Unit price"
+                        },
+                        "on": {
+                          "change": "sku-actions"
+                        }
+                      },
+                      {
+                        "id": "sku-stock",
+                        "part": "shadcn:cell-number",
+                        "props": {
+                          "rowKey": {
+                            "$item": "sku"
+                          },
+                          "column": "stock",
+                          "value": {
+                            "$item": "stock"
+                          },
+                          "min": 0,
+                          "step": 1
+                        },
+                        "aria": {
+                          "label": "Stock"
+                        },
+                        "on": {
+                          "change": "sku-actions"
+                        }
+                      },
+                      {
+                        "id": "sku-warehouse",
+                        "part": "shadcn:cell-select",
+                        "props": {
+                          "rowKey": {
+                            "$item": "sku"
+                          },
+                          "column": "warehouse",
+                          "value": {
+                            "$item": "warehouse"
+                          },
+                          "options": [
+                            {
+                              "value": "Shenzhen",
+                              "label": "Shenzhen"
+                            },
+                            {
+                              "value": "Shanghai",
+                              "label": "Shanghai"
+                            },
+                            {
+                              "value": "Frankfurt",
+                              "label": "Frankfurt"
+                            },
+                            {
+                              "value": "Dallas",
+                              "label": "Dallas"
+                            },
+                            {
+                              "value": "Tokyo",
+                              "label": "Tokyo"
+                            }
+                          ]
+                        },
+                        "aria": {
+                          "label": "Warehouse"
+                        },
+                        "on": {
+                          "change": "sku-actions"
+                        }
+                      },
+                      {
+                        "id": "sku-date",
+                        "part": "shadcn:cell-date",
+                        "props": {
+                          "rowKey": {
+                            "$item": "sku"
+                          },
+                          "column": "listingDate",
+                          "value": {
+                            "$item": "listingDate"
+                          }
+                        },
+                        "aria": {
+                          "label": "Listing date"
+                        },
+                        "on": {
+                          "change": "sku-actions"
+                        }
+                      },
+                      {
+                        "id": "sku-copy",
+                        "part": "shadcn:button",
+                        "props": {
+                          "label": "Copy",
+                          "variant": "outline",
+                          "size": "xs"
+                        },
+                        "aria": {
+                          "label": "Copy SKU code"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "sku-actions",
+                                "args": {
+                                  "op": "copySku",
+                                  "sku": {
+                                    "$item": "sku"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 ]
               }

@@ -6,183 +6,301 @@
   "root": {
     "id": "promotions-root",
     "part": "shadcn:stack",
-    "props": { "direction": "column", "gap": "4", "testId": "promotions-page" },
+    "props": {
+      "direction": "column",
+      "gap": "4",
+      "testId": "promotions-page"
+    },
     "children": [
       {
         "id": "promo-controls-card",
         "part": "shadcn:card",
-        "props": {
-          "title": "Promotion Campaign Designer (store-mini Reducer · TTL-Cached Derive)",
-          "description": "Configure live campaign hero banner uniforms, WAAPI/GSAP motion presets, reduced motion, and audience uplift projections.",
-          "contentClassName": "flex flex-col gap-3"
-        },
         "children": [
           {
-            "id": "promo-control-row-1",
-            "part": "shadcn:stack",
-            "props": { "direction": "row", "wrap": true, "align": "center", "gap": "3" },
+            "id": "promo-controls-card-header",
+            "part": "shadcn:card-header",
             "children": [
               {
-                "id": "promo-headline-input",
-                "part": "shadcn:input",
+                "id": "promo-controls-card-title",
+                "part": "shadcn:card-title",
                 "props": {
-                  "placeholder": "Campaign headline...",
-                  "className": "w-64",
-                  "testId": "promo-headline-input"
-                },
-                "bind": { "value": { "store": "promo-campaign", "select": "headline" } },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "dispatch": { "store": "promo-campaign", "type": "setHeadline" },
-                        "payload": { "headline": { "$event": true } }
-                      }
-                    ]
-                  }
+                  "text": "Promotion Campaign Designer (store-mini Reducer · TTL-Cached Derive)"
                 }
               },
               {
-                "id": "promo-speed-slider",
-                "part": "shadcn:slider",
+                "id": "promo-controls-card-description",
+                "part": "shadcn:card-description",
                 "props": {
-                  "label": "Shader Speed Uniform",
-                  "min": 0.2,
-                  "max": 5,
-                  "step": 0.2,
-                  "className": "w-56",
-                  "testId": "promo-speed-slider"
-                },
-                "bind": { "value": { "store": "promo-campaign", "select": "shaderSpeed" } },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "dispatch": { "store": "promo-campaign", "type": "setSpeed" },
-                        "payload": { "speed": { "$event": true } }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "promo-reduced-switch",
-                "part": "shadcn:switch",
-                "props": { "label": "Reduced Motion", "testId": "promo-reduced-switch" },
-                "bind": { "checked": { "store": "promo-campaign", "select": "reducedMotion" } },
-                "on": {
-                  "change": {
-                    "steps": [
-                      { "dispatch": { "store": "promo-campaign", "type": "toggleReduced" } }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "btn-open-storefront",
-                "part": "shadcn:button",
-                "props": {
-                  "label": "Open Storefront Preview",
-                  "variant": "default",
-                  "size": "sm",
-                  "testId": "btn-open-storefront"
-                },
-                "on": {
-                  "press": {
-                    "steps": [{ "effect": "admin-actions", "args": { "op": "openStorefront" } }]
-                  }
+                  "text": "Configure live campaign hero banner uniforms, WAAPI/GSAP motion presets, reduced motion, and audience uplift projections."
                 }
               }
             ]
           },
           {
-            "id": "promo-preset-row",
-            "part": "shadcn:stack",
-            "props": { "direction": "row", "wrap": true, "align": "center", "gap": "2" },
+            "id": "promo-controls-card-content",
+            "part": "shadcn:card-content",
+            "props": {
+              "className": "flex flex-col gap-3"
+            },
             "children": [
               {
-                "id": "btn-preset-pop",
-                "part": "shadcn:button",
+                "id": "promo-control-row-1",
+                "part": "shadcn:stack",
                 "props": {
-                  "label": "Preset: Pop",
-                  "variant": "outline",
-                  "size": "sm",
-                  "testId": "btn-preset-pop"
+                  "direction": "row",
+                  "wrap": true,
+                  "align": "center",
+                  "gap": "3"
                 },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "dispatch": { "store": "promo-campaign", "type": "setPreset" },
-                        "payload": { "preset": "pop" }
+                "children": [
+                  {
+                    "id": "promo-headline-input",
+                    "part": "shadcn:input",
+                    "props": {
+                      "placeholder": "Campaign headline...",
+                      "className": "w-64",
+                      "testId": "promo-headline-input"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "promo-campaign",
+                        "select": "headline"
                       }
-                    ]
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "dispatch": {
+                              "store": "promo-campaign",
+                              "type": "setHeadline"
+                            },
+                            "payload": {
+                              "headline": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "promo-speed-slider-caption",
+                    "part": "shadcn:text",
+                    "props": {
+                      "text": "Shader Speed Uniform",
+                      "variant": "muted",
+                      "size": "xs"
+                    }
+                  },
+                  {
+                    "id": "promo-speed-slider",
+                    "part": "shadcn:slider",
+                    "props": {
+                      "label": "Shader Speed Uniform",
+                      "min": 0.2,
+                      "max": 5,
+                      "step": 0.2,
+                      "className": "w-56",
+                      "testId": "promo-speed-slider"
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "promo-campaign",
+                        "select": "shaderSpeed"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "dispatch": {
+                              "store": "promo-campaign",
+                              "type": "setSpeed"
+                            },
+                            "payload": {
+                              "speed": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "promo-reduced-switch",
+                    "part": "shadcn:switch",
+                    "props": {
+                      "label": "Reduced Motion",
+                      "testId": "promo-reduced-switch"
+                    },
+                    "bind": {
+                      "checked": {
+                        "store": "promo-campaign",
+                        "select": "reducedMotion"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "dispatch": {
+                              "store": "promo-campaign",
+                              "type": "toggleReduced"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "btn-open-storefront",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "Open Storefront Preview",
+                      "variant": "default",
+                      "size": "sm",
+                      "testId": "btn-open-storefront"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "admin-actions",
+                            "args": {
+                              "op": "openStorefront"
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
-                }
+                ]
               },
               {
-                "id": "btn-preset-slide",
-                "part": "shadcn:button",
+                "id": "promo-preset-row",
+                "part": "shadcn:stack",
                 "props": {
-                  "label": "Preset: Slide",
-                  "variant": "outline",
-                  "size": "sm",
-                  "testId": "btn-preset-slide"
+                  "direction": "row",
+                  "wrap": true,
+                  "align": "center",
+                  "gap": "2"
                 },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "dispatch": { "store": "promo-campaign", "type": "setPreset" },
-                        "payload": { "preset": "slide" }
+                "children": [
+                  {
+                    "id": "btn-preset-pop",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "Preset: Pop",
+                      "variant": "outline",
+                      "size": "sm",
+                      "testId": "btn-preset-pop"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "dispatch": {
+                              "store": "promo-campaign",
+                              "type": "setPreset"
+                            },
+                            "payload": {
+                              "preset": "pop"
+                            }
+                          }
+                        ]
                       }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "btn-preset-fade",
-                "part": "shadcn:button",
-                "props": {
-                  "label": "Preset: Fade",
-                  "variant": "outline",
-                  "size": "sm",
-                  "testId": "btn-preset-fade"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "dispatch": { "store": "promo-campaign", "type": "setPreset" },
-                        "payload": { "preset": "fade" }
+                    }
+                  },
+                  {
+                    "id": "btn-preset-slide",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "Preset: Slide",
+                      "variant": "outline",
+                      "size": "sm",
+                      "testId": "btn-preset-slide"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "dispatch": {
+                              "store": "promo-campaign",
+                              "type": "setPreset"
+                            },
+                            "payload": {
+                              "preset": "slide"
+                            }
+                          }
+                        ]
                       }
-                    ]
+                    }
+                  },
+                  {
+                    "id": "btn-preset-fade",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": "Preset: Fade",
+                      "variant": "outline",
+                      "size": "sm",
+                      "testId": "btn-preset-fade"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "dispatch": {
+                              "store": "promo-campaign",
+                              "type": "setPreset"
+                            },
+                            "payload": {
+                              "preset": "fade"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "promo-metrics-vip",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "variant": "secondary",
+                      "testId": "promo-metrics-vip"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "promo-metrics",
+                        "select": "summary",
+                        "params": {
+                          "audience": "VIP Members",
+                          "multiplier": 1.5
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "promo-metrics-new",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "variant": "outline",
+                      "testId": "promo-metrics-new"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "promo-metrics",
+                        "select": "summary",
+                        "params": {
+                          "audience": "New Visitors",
+                          "multiplier": 1.1
+                        }
+                      }
+                    }
                   }
-                }
-              },
-              {
-                "id": "promo-metrics-vip",
-                "part": "shadcn:badge",
-                "props": { "variant": "secondary", "testId": "promo-metrics-vip" },
-                "bind": {
-                  "text": {
-                    "derive": "promo-metrics",
-                    "select": "summary",
-                    "params": { "audience": "VIP Members", "multiplier": 1.5 }
-                  }
-                }
-              },
-              {
-                "id": "promo-metrics-new",
-                "part": "shadcn:badge",
-                "props": { "variant": "outline", "testId": "promo-metrics-new" },
-                "bind": {
-                  "text": {
-                    "derive": "promo-metrics",
-                    "select": "summary",
-                    "params": { "audience": "New Visitors", "multiplier": 1.1 }
-                  }
-                }
+                ]
               }
             ]
           }
@@ -201,28 +319,76 @@
             "id": "promo-waapi-graphics-card",
             "part": "shadcn:card",
             "props": {
-              "title": "WebGL2 Banner Shader & 2D Scene Badge (WAAPI Motion)",
-              "description": "Live u_speed uniform driven by promo-campaign.shaderSpeed.",
-              "contentClassName": "flex flex-col gap-3",
               "testId": "promo-waapi-card"
             },
             "motion": {
-              "trigger": ["enter", "hover", "press"],
+              "trigger": [
+                "enter",
+                "hover",
+                "press"
+              ],
               "preset": "slideUp",
               "duration": 220
             },
             "children": [
               {
-                "id": "promo-shader-banner",
-                "part": "graphics:shader",
-                "props": { "height": 200, "animate": true, "testId": "promo-graphics-shader" },
-                "bind": { "speed": { "store": "promo-campaign", "select": "shaderSpeed" } }
+                "id": "promo-waapi-graphics-card-header",
+                "part": "shadcn:card-header",
+                "children": [
+                  {
+                    "id": "promo-waapi-graphics-card-title",
+                    "part": "shadcn:card-title",
+                    "props": {
+                      "text": "WebGL2 Banner Shader & 2D Scene Badge (WAAPI Motion)"
+                    }
+                  },
+                  {
+                    "id": "promo-waapi-graphics-card-description",
+                    "part": "shadcn:card-description",
+                    "props": {
+                      "text": "Live u_speed uniform driven by promo-campaign.shaderSpeed."
+                    }
+                  }
+                ]
               },
               {
-                "id": "promo-scene-badge",
-                "part": "graphics:scene",
-                "props": { "height": 120, "animate": true, "testId": "promo-graphics-scene" },
-                "bind": { "speed": { "store": "promo-campaign", "select": "shaderSpeed" } }
+                "id": "promo-waapi-graphics-card-content",
+                "part": "shadcn:card-content",
+                "props": {
+                  "className": "flex flex-col gap-3"
+                },
+                "children": [
+                  {
+                    "id": "promo-shader-banner",
+                    "part": "graphics:shader",
+                    "props": {
+                      "height": 200,
+                      "animate": true,
+                      "testId": "promo-graphics-shader"
+                    },
+                    "bind": {
+                      "speed": {
+                        "store": "promo-campaign",
+                        "select": "shaderSpeed"
+                      }
+                    }
+                  },
+                  {
+                    "id": "promo-scene-badge",
+                    "part": "graphics:scene",
+                    "props": {
+                      "height": 120,
+                      "animate": true,
+                      "testId": "promo-graphics-scene"
+                    },
+                    "bind": {
+                      "speed": {
+                        "store": "promo-campaign",
+                        "select": "shaderSpeed"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -230,62 +396,114 @@
             "id": "promo-gsap-banner-card",
             "part": "shadcn:card",
             "props": {
-              "title": "Live Campaign Hero Preview (GSAP Motion + React Bits)",
-              "description": "Aurora background, shimmer headline, and pointer-tracked spotlight offer card.",
-              "contentClassName": "flex flex-col gap-3",
               "testId": "promo-gsap-card"
             },
             "motion": {
               "engine": "gsap",
-              "trigger": ["enter", "hover", "press", "state"],
+              "trigger": [
+                "enter",
+                "hover",
+                "press",
+                "state"
+              ],
               "preset": "pop",
               "duration": 200,
-              "state": { "store": "promo-campaign", "select": "animRuns" }
+              "state": {
+                "store": "promo-campaign",
+                "select": "animRuns"
+              }
             },
             "children": [
               {
-                "id": "promo-aurora-bg",
-                "part": "aurora-background",
+                "id": "promo-gsap-banner-card-header",
+                "part": "shadcn:card-header",
+                "children": [
+                  {
+                    "id": "promo-gsap-banner-card-title",
+                    "part": "shadcn:card-title",
+                    "props": {
+                      "text": "Live Campaign Hero Preview (GSAP Motion + React Bits)"
+                    }
+                  },
+                  {
+                    "id": "promo-gsap-banner-card-description",
+                    "part": "shadcn:card-description",
+                    "props": {
+                      "text": "Aurora background, shimmer headline, and pointer-tracked spotlight offer card."
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "promo-gsap-banner-card-content",
+                "part": "shadcn:card-content",
                 "props": {
-                  "intensity": 0.72,
-                  "speed": 10,
-                  "className": "p-5",
-                  "testId": "promo-rb-aurora"
+                  "className": "flex flex-col gap-3"
                 },
                 "children": [
                   {
-                    "id": "promo-banner-inner",
-                    "part": "shadcn:stack",
-                    "props": { "direction": "column", "gap": "3" },
+                    "id": "promo-aurora-bg",
+                    "part": "aurora-background",
+                    "props": {
+                      "intensity": 0.72,
+                      "speed": 10,
+                      "className": "p-5",
+                      "testId": "promo-rb-aurora"
+                    },
                     "children": [
                       {
-                        "id": "promo-shiny-headline",
-                        "part": "shiny-text",
-                        "props": { "speed": 3, "className": "text-xl", "testId": "promo-rb-shiny" },
-                        "bind": {
-                          "text": { "store": "promo-campaign", "select": "headline" },
-                          "disabled": { "store": "promo-campaign", "select": "reducedMotion" }
-                        }
-                      },
-                      {
-                        "id": "promo-spotlight-offer",
-                        "part": "spotlight-card",
+                        "id": "promo-banner-inner",
+                        "part": "shadcn:stack",
                         "props": {
-                          "title": "VIP Early Access · Up to 25% Off",
-                          "subtitle": "Hover to test radial spotlight · click to pulse GSAP state trigger.",
-                          "spotlightColor": "rgba(56, 189, 248, 0.28)",
-                          "testId": "promo-rb-spotlight"
+                          "direction": "column",
+                          "gap": "3"
                         },
-                        "on": {
-                          "press": {
-                            "steps": [
-                              {
-                                "dispatch": { "store": "promo-campaign", "type": "setPreset" },
-                                "payload": { "preset": "pop" }
+                        "children": [
+                          {
+                            "id": "promo-shiny-headline",
+                            "part": "shiny-text",
+                            "props": {
+                              "speed": 3,
+                              "className": "text-xl",
+                              "testId": "promo-rb-shiny"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "promo-campaign",
+                                "select": "headline"
+                              },
+                              "disabled": {
+                                "store": "promo-campaign",
+                                "select": "reducedMotion"
                               }
-                            ]
+                            }
+                          },
+                          {
+                            "id": "promo-spotlight-offer",
+                            "part": "spotlight-card",
+                            "props": {
+                              "title": "VIP Early Access · Up to 25% Off",
+                              "subtitle": "Hover to test radial spotlight · click to pulse GSAP state trigger.",
+                              "spotlightColor": "rgba(56, 189, 248, 0.28)",
+                              "testId": "promo-rb-spotlight"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "dispatch": {
+                                      "store": "promo-campaign",
+                                      "type": "setPreset"
+                                    },
+                                    "payload": {
+                                      "preset": "pop"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
                           }
-                        }
+                        ]
                       }
                     ]
                   }

@@ -1,142 +1,144 @@
 {
   "id": "orders",
   "route": "/orders",
-  "title": {
-    "$t": "orders.title"
-  },
+  "title": { "$t": "orders.title" },
   "onMount": "load-orders",
   "root": {
     "id": "layout",
     "part": "page-layout",
     "props": {
-      "title": {
-        "$t": "orders.title"
-      },
-      "description": {
-        "$t": "orders.subtitle"
-      }
+      "title": { "$t": "orders.title" },
+      "description": { "$t": "orders.subtitle" }
     },
     "context": "shop",
     "children": [
       {
         "id": "toolbar",
         "part": "shadcn:card",
-        "props": {
-          "title": {
-            "$t": "orders.filtersTitle"
-          },
-          "description": {
-            "$t": "orders.filtersDesc"
-          },
-          "contentClassName": "flex flex-wrap items-end gap-3"
-        },
         "children": [
           {
-            "id": "filter",
-            "part": "status-filter",
-            "props": {
-              "label": {
-                "$t": "orders.statusLabel"
+            "id": "toolbar-header",
+            "part": "shadcn:card-header",
+            "children": [
+              {
+                "id": "toolbar-title",
+                "part": "shadcn:card-title",
+                "props": {
+                  "text": { "$t": "orders.filtersTitle" }
+                }
               },
-              "statusLabels": {
-                "all": { "$t": "orders.statusAll" },
-                "new": { "$t": "orders.statusNew" },
-                "paid": { "$t": "orders.statusPaid" },
-                "shipped": { "$t": "orders.statusShipped" }
+              {
+                "id": "toolbar-description",
+                "part": "shadcn:card-description",
+                "props": {
+                  "text": { "$t": "orders.filtersDesc" }
+                }
               }
-            },
-            "bind": {
-              "value": {
-                "store": "filters",
-                "select": "status"
-              }
-            },
-            "aria": {
-              "label": {
-                "$t": "orders.filterAria"
-              }
-            },
-            "on": {
-              "change": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "filters",
-                      "select": "status"
-                    },
-                    "value": {
-                      "$event": true
-                    }
-                  }
-                ]
-              }
-            }
+            ]
           },
           {
-            "id": "currency-toggle",
-            "part": "shadcn:button",
+            "id": "toolbar-content",
+            "part": "shadcn:card-content",
             "props": {
-              "label": {
-                "$t": "orders.toggleCurrency"
-              },
-              "variant": "outline"
+              "className": "flex flex-wrap items-end gap-3"
             },
-            "on": {
-              "press": {
-                "modifiers": [
-                  {
-                    "use": "throttle",
-                    "ms": 500
+            "children": [
+              {
+                "id": "filter",
+                "part": "status-filter",
+                "props": {
+                  "label": { "$t": "orders.statusLabel" },
+                  "statusLabels": {
+                    "all": { "$t": "orders.statusAll" },
+                    "new": { "$t": "orders.statusNew" },
+                    "paid": { "$t": "orders.statusPaid" },
+                    "shipped": { "$t": "orders.statusShipped" }
                   }
-                ],
-                "steps": [
-                  {
-                    "effect": "toggle-currency"
+                },
+                "bind": {
+                  "value": {
+                    "store": "filters",
+                    "select": "status"
                   }
-                ]
-              }
-            }
-          },
-          {
-            "id": "reload",
-            "part": "shadcn:button",
-            "props": {
-              "label": {
-                "$t": "orders.reload"
-              },
-              "variant": "secondary"
-            },
-            "on": {
-              "press": "load-orders"
-            }
-          },
-          {
-            "id": "show-paid",
-            "part": "shadcn:button",
-            "props": {
-              "label": {
-                "$t": "orders.showPaid"
-              },
-              "variant": "ghost"
-            },
-            "aria": {
-              "label": {
-                "$t": "orders.showPaidAria"
-              }
-            },
-            "on": {
-              "press": {
-                "steps": [
-                  {
-                    "set": {
-                      "store": "filters",
-                      "select": "status"
-                    },
-                    "value": "paid"
+                },
+                "aria": {
+                  "label": { "$t": "orders.filterAria" }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "filters",
+                          "select": "status"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
                   }
-                ]
+                }
+              },
+              {
+                "id": "currency-toggle",
+                "part": "shadcn:button",
+                "props": {
+                  "label": { "$t": "orders.toggleCurrency" },
+                  "variant": "outline"
+                },
+                "on": {
+                  "press": {
+                    "modifiers": [
+                      {
+                        "use": "throttle",
+                        "ms": 500
+                      }
+                    ],
+                    "steps": [
+                      {
+                        "effect": "toggle-currency"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "reload",
+                "part": "shadcn:button",
+                "props": {
+                  "label": { "$t": "orders.reload" },
+                  "variant": "secondary"
+                },
+                "on": {
+                  "press": "load-orders"
+                }
+              },
+              {
+                "id": "show-paid",
+                "part": "shadcn:button",
+                "props": {
+                  "label": { "$t": "orders.showPaid" },
+                  "variant": "ghost"
+                },
+                "aria": {
+                  "label": { "$t": "orders.showPaidAria" }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "filters",
+                          "select": "status"
+                        },
+                        "value": "paid"
+                      }
+                    ]
+                  }
+                }
               }
-            }
+            ]
           }
         ]
       },
@@ -144,9 +146,7 @@
         "id": "stats",
         "part": "stats-card",
         "props": {
-          "countLabel": {
-            "$t": "orders.countSuffix"
-          }
+          "countLabel": { "$t": "orders.countSuffix" }
         },
         "bind": {
           "stats": {
@@ -162,30 +162,22 @@
         "id": "table",
         "part": "data-table",
         "aria": {
-          "label": {
-            "$t": "orders.tableAria"
-          },
+          "label": { "$t": "orders.tableAria" },
           "live": "polite"
         },
         "props": {
           "columns": [
             {
               "field": "id",
-              "header": {
-                "$t": "orders.colOrder"
-              }
+              "header": { "$t": "orders.colOrder" }
             },
             {
               "field": "customer",
-              "header": {
-                "$t": "orders.colCustomer"
-              }
+              "header": { "$t": "orders.colCustomer" }
             },
             {
               "field": "amount",
-              "header": {
-                "$t": "orders.colAmount"
-              },
+              "header": { "$t": "orders.colAmount" },
               "format": "custom",
               "cell": "amount-cell",
               "cellProps": {
@@ -195,9 +187,7 @@
             },
             {
               "field": "status",
-              "header": {
-                "$t": "orders.colStatus"
-              },
+              "header": { "$t": "orders.colStatus" },
               "format": "custom",
               "cell": "status-cell",
               "cellProps": {
@@ -212,16 +202,12 @@
               "field": "next",
               "header": "",
               "format": "button",
-              "label": {
-                "$t": "orders.advance"
-              },
+              "label": { "$t": "orders.advance" },
               "action": "advance",
               "align": "right"
             }
           ],
-          "emptyText": {
-            "$t": "orders.emptyText"
-          }
+          "emptyText": { "$t": "orders.emptyText" }
         },
         "bind": {
           "rows": {
@@ -239,66 +225,76 @@
       {
         "id": "live",
         "part": "shadcn:card",
-        "props": {
-          "title": {
-            "$t": "orders.liveTitle"
-          },
-          "description": {
-            "$t": "orders.liveDesc"
-          }
-        },
         "children": [
           {
-            "id": "live-table",
-            "part": "data-table",
-            "props": {
-              "columns": [
-                {
-                  "field": "id",
-                  "header": {
-                    "$t": "orders.colOrder"
-                  }
-                },
-                {
-                  "field": "customer",
-                  "header": {
-                    "$t": "orders.colCustomer"
-                  },
-                  "template": {
-                    "id": "live-customer-tpl",
-                    "part": "shadcn:badge",
-                    "props": {
-                      "text": {
-                        "$item": "customer"
-                      },
-                      "variant": "outline"
+            "id": "live-header",
+            "part": "shadcn:card-header",
+            "children": [
+              {
+                "id": "live-title",
+                "part": "shadcn:card-title",
+                "props": {
+                  "text": { "$t": "orders.liveTitle" }
+                }
+              },
+              {
+                "id": "live-description",
+                "part": "shadcn:card-description",
+                "props": {
+                  "text": { "$t": "orders.liveDesc" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "live-content",
+            "part": "shadcn:card-content",
+            "children": [
+              {
+                "id": "live-table",
+                "part": "data-table",
+                "props": {
+                  "columns": [
+                    {
+                      "field": "id",
+                      "header": { "$t": "orders.colOrder" }
+                    },
+                    {
+                      "field": "customer",
+                      "header": { "$t": "orders.colCustomer" },
+                      "template": {
+                        "id": "live-customer-tpl",
+                        "part": "shadcn:badge",
+                        "props": {
+                          "text": {
+                            "$item": "customer"
+                          },
+                          "variant": "outline"
+                        }
+                      }
+                    },
+                    {
+                      "field": "status",
+                      "header": { "$t": "orders.colStatus" },
+                      "format": "badge",
+                      "cellProps": {
+                        "labels": {
+                          "new": { "$t": "orders.statusNew" },
+                          "paid": { "$t": "orders.statusPaid" },
+                          "shipped": { "$t": "orders.statusShipped" }
+                        }
+                      }
                     }
-                  }
+                  ],
+                  "caption": { "$t": "orders.liveCaption" }
                 },
-                {
-                  "field": "status",
-                  "header": {
-                    "$t": "orders.colStatus"
-                  },
-                  "format": "badge",
-                  "cellProps": {
-                    "labels": {
-                      "new": { "$t": "orders.statusNew" },
-                      "paid": { "$t": "orders.statusPaid" },
-                      "shipped": { "$t": "orders.statusShipped" }
-                    }
+                "bind": {
+                  "source": {
+                    "resource": "order-list.list"
                   }
                 }
-              ],
-              "caption": {
-                "$t": "orders.liveCaption"
               }
-            },
-            "bind": {
-              "source": {
-                "resource": "order-list.list"
-              }
-            }
+            ]
           }
         ]
       }

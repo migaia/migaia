@@ -1408,8 +1408,6 @@
       "key": "part:shadcn:tianshu-event-chain",
       "kind": "part",
       "id": "shadcn:tianshu-event-chain",
-      "title": "TianshuEventChain",
-      "description": "Connected-steps event chain list for editor inspectors.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-event-chain/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-event-chain/index.tsx",
@@ -1418,25 +1416,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuEventChainPart",
-      "propSpec": {
-        "steps": "array",
-        "emptyLabel": "string",
-        "addLabel": "string"
-      }
+      "material": "TianshuEventChainPart"
     },
     {
       "key": "part:shadcn:tabs",
       "kind": "part",
       "id": "shadcn:tabs",
-      "title": {
-        "zh": "标签页",
-        "en": "Tabs"
-      },
-      "description": {
-        "zh": "受控选项卡切换栏与内容面板",
-        "en": "Controlled tab bar with optional panel content."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/tabs/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tabs/index.tsx",
@@ -1445,34 +1430,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTabs",
-      "propSpec": {
-        "value": "string",
-        "items": "array",
-        "tabs": "array",
-        "variant": {
-          "type": "string",
-          "options": ["default", "line"],
-          "optionLabels": {
-            "default": {
-              "zh": "默认",
-              "en": "Default"
-            },
-            "line": {
-              "zh": "下划线",
-              "en": "Line"
-            }
-          }
-        },
-        "testId": "string"
-      }
+      "material": "ShadcnTabs"
     },
     {
       "key": "part:shadcn:tianshu-form-field",
       "kind": "part",
       "id": "shadcn:tianshu-form-field",
-      "title": "TianshuFormField",
-      "description": "Form field enforcing visible label above control with inline danger error message.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-form-field/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-form-field/index.tsx",
@@ -1481,27 +1444,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuFormFieldPart",
-      "propSpec": {
-        "label": "string",
-        "htmlFor": "string",
-        "help": "string",
-        "error": "string",
-        "errorId": "string"
-      }
+      "material": "TianshuFormFieldPart"
     },
     {
       "key": "part:shadcn:kbd",
       "kind": "part",
       "id": "shadcn:kbd",
-      "title": {
-        "zh": "快捷键标签",
-        "en": "Kbd"
-      },
-      "description": {
-        "zh": "展示键盘快捷键组合的样式标签",
-        "en": "Inline keyboard shortcut badge displaying key combinations."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/kbd/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/kbd/index.tsx",
@@ -1510,24 +1458,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnKbd",
-      "propSpec": {
-        "keys": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnKbd"
     },
     {
       "key": "part:shadcn:live-region",
       "kind": "part",
       "id": "shadcn:live-region",
-      "title": {
-        "zh": "播报区域",
-        "en": "Live Region"
-      },
-      "description": {
-        "zh": "面向屏幕阅读器的无障碍动态播报区",
-        "en": "Screen-reader live region (role=alert for errors, role=status otherwise); empty while there is nothing to say."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/live-region/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/live-region/index.tsx",
@@ -1536,28 +1472,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnLiveRegion",
-      "propSpec": {
-        "message": "string",
-        "tone": {
-          "type": "string",
-          "options": ["status", "error"]
-        },
-        "testId": "string"
-      }
+      "material": "ShadcnLiveRegion"
+    },
+    {
+      "key": "part:shadcn:card-title",
+      "kind": "part",
+      "id": "shadcn:card-title",
+      "path": "packages/part-plugin-shadcn/src/parts/card-title/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/card-title/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCardTitle"
     },
     {
       "key": "part:shadcn:drawer",
       "kind": "part",
       "id": "shadcn:drawer",
-      "title": {
-        "zh": "抽屉",
-        "en": "Drawer"
-      },
-      "description": {
-        "zh": "从屏幕边缘滑出的交互抽屉面板",
-        "en": "Edge-docked mobile-friendly drawer panel with optional handle bar."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/drawer/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/drawer/index.tsx",
@@ -1566,33 +1500,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnDrawer",
-      "propSpec": {
-        "open": "boolean",
-        "defaultOpen": "boolean",
-        "title": "string",
-        "description": "string",
-        "triggerLabel": "string",
-        "direction": {
-          "type": "string",
-          "options": ["bottom", "top", "left", "right"]
-        },
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+      "material": "ShadcnDrawer"
     },
     {
       "key": "part:shadcn:pagination",
       "kind": "part",
       "id": "shadcn:pagination",
-      "title": {
-        "zh": "分页",
-        "en": "Pagination"
-      },
-      "description": {
-        "zh": "列表与表格的分页切换控件",
-        "en": "Accessible page navigation bar emitting 1-based page indices on change."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/pagination/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/pagination/index.tsx",
@@ -1601,24 +1514,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnPagination",
-      "propSpec": {
-        "page": "number",
-        "totalPages": "number",
-        "total": "number",
-        "pageSize": "number",
-        "prevLabel": "string",
-        "nextLabel": "string",
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnPagination"
     },
     {
       "key": "part:shadcn:tianshu-tenant-menu",
       "kind": "part",
       "id": "shadcn:tianshu-tenant-menu",
-      "title": "TianshuTenantMenu",
-      "description": "Tenant switcher and tenant-level navigation popover menu.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-tenant-menu/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-tenant-menu/index.tsx",
@@ -1627,23 +1528,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuTenantMenuPart",
-      "propSpec": {
-        "open": "boolean",
-        "switchSectionLabel": "string",
-        "tenants": "array",
-        "createTenantLabel": "string",
-        "currentTenantLabel": "string",
-        "tenantPages": "array",
-        "ariaLabel": "string"
-      }
+      "material": "TianshuTenantMenuPart"
     },
     {
       "key": "part:shadcn:tianshu-list-page",
       "kind": "part",
       "id": "shadcn:tianshu-list-page",
-      "title": "TianshuListPage",
-      "description": "List page container with search input, segmented filters, count label, and body slot.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-list-page/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-list-page/index.tsx",
@@ -1652,23 +1542,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuListPagePart",
-      "propSpec": {
-        "searchValue": "string",
-        "searchPlaceholder": "string",
-        "searchAriaLabel": "string",
-        "filters": "array",
-        "activeFilter": "string",
-        "filtersAriaLabel": "string",
-        "countLabel": "string"
-      }
+      "material": "TianshuListPagePart"
     },
     {
       "key": "part:shadcn:tianshu-activity-timeline",
       "kind": "part",
       "id": "shadcn:tianshu-activity-timeline",
-      "title": "TianshuActivityTimeline",
-      "description": "Connected-points vertical activity timeline panel.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-activity-timeline/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-activity-timeline/index.tsx",
@@ -1677,25 +1556,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuActivityTimelinePart",
-      "propSpec": {
-        "title": "string",
-        "items": "array",
-        "emptyText": "string"
-      }
+      "material": "TianshuActivityTimelinePart"
     },
     {
       "key": "part:shadcn:tooltip",
       "kind": "part",
       "id": "shadcn:tooltip",
-      "title": {
-        "zh": "文字提示",
-        "en": "Tooltip"
-      },
-      "description": {
-        "zh": "鼠标悬停时显示的简短文字提示",
-        "en": "Accessible hover/focus tooltip wrapping child content or trigger text."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/tooltip/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tooltip/index.tsx",
@@ -1704,25 +1570,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTooltip",
-      "propSpec": {
-        "content": "string",
-        "triggerLabel": "string",
-        "side": {
-          "type": "string",
-          "options": ["top", "right", "bottom", "left"]
-        },
-        "delayDuration": "number",
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+      "material": "ShadcnTooltip"
     },
     {
       "key": "part:shadcn:tianshu-upgrade-diff",
       "kind": "part",
       "id": "shadcn:tianshu-upgrade-diff",
-      "title": "TianshuUpgradeDiff",
-      "description": "Audited upgrade-offer diff panel with Apply and Undo actions.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-upgrade-diff/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-upgrade-diff/index.tsx",
@@ -1731,31 +1584,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuUpgradeDiffPart",
-      "propSpec": {
-        "title": "string",
-        "subtitle": "string",
-        "packageHeader": "string",
-        "beforeHeader": "string",
-        "afterHeader": "string",
-        "rows": "array",
-        "notes": "string",
-        "applyLabel": "string",
-        "undoLabel": "string"
-      }
+      "material": "TianshuUpgradeDiffPart"
+    },
+    {
+      "key": "part:shadcn:card-header",
+      "kind": "part",
+      "id": "shadcn:card-header",
+      "path": "packages/part-plugin-shadcn/src/parts/card-header/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/card-header/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCardHeader"
     },
     {
       "key": "part:shadcn:input-otp",
       "kind": "part",
       "id": "shadcn:input-otp",
-      "title": {
-        "zh": "验证码输入",
-        "en": "Input OTP"
-      },
-      "description": {
-        "zh": "分段式一次性验证码输入框",
-        "en": "Segmented one-time passcode input emitting change and complete events."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/input-otp/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/input-otp/index.tsx",
@@ -1764,21 +1612,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnInputOtp",
-      "propSpec": {
-        "value": "string",
-        "maxLength": "number",
-        "separatorAt": "number",
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnInputOtp"
     },
     {
       "key": "part:shadcn:tianshu-project-card",
       "kind": "part",
       "id": "shadcn:tianshu-project-card",
-      "title": "TianshuProjectCard",
-      "description": "Project summary card with avatar, slug, status tag, environment rows, and footer.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-project-card/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-project-card/index.tsx",
@@ -1787,30 +1626,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuProjectCardPart",
-      "propSpec": {
-        "avatar": "string",
-        "title": "string",
-        "slug": "string",
-        "statusLabel": "string",
-        "statusTone": "string",
-        "rows": "array",
-        "footerLeft": "string",
-        "footerRight": "string"
-      }
+      "material": "TianshuProjectCardPart"
     },
     {
       "key": "part:shadcn:section",
       "kind": "part",
       "id": "shadcn:section",
-      "title": {
-        "zh": "分区容器",
-        "en": "Section"
-      },
-      "description": {
-        "zh": "用于组织页面模块的语义化分区容器",
-        "en": "Titled panel section with optional badge and collapsible body."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/section/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/section/index.tsx",
@@ -1819,27 +1640,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSection",
-      "propSpec": {
-        "title": "string",
-        "badge": "string",
-        "collapsible": "boolean",
-        "defaultOpen": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnSection"
     },
     {
       "key": "part:shadcn:calendar",
       "kind": "part",
       "id": "shadcn:calendar",
-      "title": {
-        "zh": "日历",
-        "en": "Calendar"
-      },
-      "description": {
-        "zh": "支持单选或区间选择的日期日历",
-        "en": "Interactive monthly date picker emitting YYYY-MM-DD strings on change."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/calendar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/calendar/index.tsx",
@@ -1848,71 +1654,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCalendar",
-      "propSpec": {
-        "value": "string",
-        "month": "string",
-        "minDate": "string",
-        "maxDate": "string",
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnCalendar"
     },
     {
       "key": "part:shadcn:card",
       "kind": "part",
       "id": "shadcn:card",
-      "title": {
-        "zh": "卡片",
-        "en": "Card"
-      },
-      "description": {
-        "zh": "带标题与内容区域的结构化卡片容器",
-        "en": "Surface container with optional header title, description, and body slot."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/card/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/card/index.tsx",
-        "line": 64,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCard",
-      "propSpec": {
-        "title": "string",
-        "description": "string",
-        "size": {
-          "type": "string",
-          "options": ["default", "sm"],
-          "optionLabels": {
-            "default": {
-              "zh": "默认",
-              "en": "Default"
-            },
-            "sm": {
-              "zh": "紧凑",
-              "en": "Compact"
-            }
-          }
-        },
-        "contentClassName": "string",
-        "className": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnCard"
     },
     {
       "key": "part:shadcn:navigation-menu",
       "kind": "part",
       "id": "shadcn:navigation-menu",
-      "title": {
-        "zh": "导航菜单",
-        "en": "Navigation Menu"
-      },
-      "description": {
-        "zh": "支持多级展开的顶部导航菜单",
-        "en": "Accessible top or vertical navigation menu backed by Radix NavigationMenu."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/navigation-menu/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/navigation-menu/index.tsx",
@@ -1921,23 +1682,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnNavigationMenu",
-      "propSpec": {
-        "items": "array",
-        "activeValue": "string",
-        "orientation": {
-          "type": "string",
-          "options": ["horizontal", "vertical"]
-        },
-        "testId": "string"
-      }
+      "material": "ShadcnNavigationMenu"
     },
     {
       "key": "part:shadcn:tianshu-stat-strip",
       "kind": "part",
       "id": "shadcn:tianshu-stat-strip",
-      "title": "TianshuStatStrip",
-      "description": "Four-column hairline-divided stat strip with tabular numerals.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-stat-strip/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-stat-strip/index.tsx",
@@ -1946,23 +1696,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuStatStripPart",
-      "propSpec": {
-        "items": "array"
-      }
+      "material": "TianshuStatStripPart"
     },
     {
       "key": "part:shadcn:cell-input",
       "kind": "part",
       "id": "shadcn:cell-input",
-      "title": {
-        "zh": "输入单元格",
-        "en": "Cell Input"
-      },
-      "description": {
-        "zh": "数据表格中的行内文本输入单元格",
-        "en": "Inline editable text table cell emitting { rowKey, column, value } on change."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/cell-input/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/cell-input/index.tsx",
@@ -1971,55 +1710,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCellInput",
-      "propSpec": {
-        "rowKey": "any",
-        "column": "string",
-        "value": "string",
-        "placeholder": "string",
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnCellInput"
     },
     {
       "key": "part:shadcn:empty",
       "kind": "part",
       "id": "shadcn:empty",
-      "title": {
-        "zh": "空状态",
-        "en": "Empty State"
-      },
-      "description": {
-        "zh": "无数据或空列表时的引导占位视图",
-        "en": "Centered placeholder block for empty lists, tables, or search results."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/empty/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/empty/index.tsx",
-        "line": 50,
+        "line": 46,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnEmpty",
-      "propSpec": {
-        "title": "string",
-        "description": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnEmpty"
     },
     {
       "key": "part:shadcn:menubar",
       "kind": "part",
       "id": "shadcn:menubar",
-      "title": {
-        "zh": "菜单栏",
-        "en": "Menubar"
-      },
-      "description": {
-        "zh": "桌面风格顶部应用菜单栏",
-        "en": "Desktop-style horizontal application menubar backed by Radix Menubar."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/menubar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/menubar/index.tsx",
@@ -2028,46 +1738,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnMenubar",
-      "propSpec": {
-        "menus": "array",
-        "testId": "string"
-      }
+      "material": "ShadcnMenubar"
     },
     {
       "key": "part:shadcn:progress",
       "kind": "part",
       "id": "shadcn:progress",
-      "title": {
-        "zh": "进度条",
-        "en": "Progress"
-      },
-      "description": {
-        "zh": "展示任务完成度的线性进度条",
-        "en": "Linear completion bar normalized against max with optional label."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/progress/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/progress/index.tsx",
-        "line": 56,
+        "line": 63,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnProgress",
-      "propSpec": {
-        "value": "number",
-        "max": "number",
-        "label": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnProgress"
     },
     {
       "key": "part:shadcn:tianshu-settings-section",
       "kind": "part",
       "id": "shadcn:tianshu-settings-section",
-      "title": "TianshuSettingsSection",
-      "description": "Two-column settings section (280px description column + form controls column).",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-settings-section/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-settings-section/index.tsx",
@@ -2076,25 +1766,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuSettingsSectionPart",
-      "propSpec": {
-        "title": "string",
-        "description": "string",
-        "danger": "boolean"
-      }
+      "material": "TianshuSettingsSectionPart"
     },
     {
       "key": "part:shadcn:alert-dialog",
       "kind": "part",
       "id": "shadcn:alert-dialog",
-      "title": {
-        "zh": "确认弹窗",
-        "en": "Alert Dialog"
-      },
-      "description": {
-        "zh": "需要用户明确确认的阻断式确认弹窗",
-        "en": "Blocking confirmation modal requiring explicit confirm or cancel response."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/alert-dialog/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/alert-dialog/index.tsx",
@@ -2103,28 +1780,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnAlertDialog",
-      "propSpec": {
-        "open": "boolean",
-        "defaultOpen": "boolean",
-        "title": "string",
-        "description": "string",
-        "triggerLabel": "string",
-        "confirmLabel": "string",
-        "cancelLabel": "string",
-        "destructive": "boolean",
-        "showClose": "boolean",
-        "dismiss": "object",
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+      "material": "ShadcnAlertDialog"
     },
     {
       "key": "part:shadcn:tianshu-integration-card",
       "kind": "part",
       "id": "shadcn:tianshu-integration-card",
-      "title": "TianshuIntegrationCard",
-      "description": "Platform/project integration registry card with enable/disable and status tag.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-integration-card/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-integration-card/index.tsx",
@@ -2133,28 +1794,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuIntegrationCardPart",
-      "propSpec": {
-        "name": "string",
-        "category": "string",
-        "version": "string",
-        "statusLabel": "string",
-        "statusTone": "string",
-        "packages": "array",
-        "usedByLabel": "string",
-        "enabled": "boolean",
-        "toggleLabel": "string",
-        "disabled": "boolean",
-        "disabledReason": "string",
-        "configureLabel": "string"
-      }
+      "material": "TianshuIntegrationCardPart"
     },
     {
       "key": "part:shadcn:tianshu-form-footer",
       "kind": "part",
       "id": "shadcn:tianshu-form-footer",
-      "title": "TianshuFormFooter",
-      "description": "Hairline-separated form footer aligning secondary and primary actions.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-form-footer/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-form-footer/index.tsx",
@@ -2163,15 +1808,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuFormFooterPart",
-      "propSpec": {}
+      "material": "TianshuFormFooterPart"
     },
     {
       "key": "part:shadcn:tianshu-project-tabs",
       "kind": "part",
       "id": "shadcn:tianshu-project-tabs",
-      "title": "TianshuProjectTabs",
-      "description": "Horizontal project navigation tab bar with 2px accent underline.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-project-tabs/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-project-tabs/index.tsx",
@@ -2180,19 +1822,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuProjectTabsPart",
-      "propSpec": {
-        "items": "array",
-        "activeId": "string",
-        "ariaLabel": "string"
-      }
+      "material": "TianshuProjectTabsPart"
     },
     {
       "key": "part:shadcn:tianshu-search-trigger",
       "kind": "part",
       "id": "shadcn:tianshu-search-trigger",
-      "title": "TianshuSearchTrigger",
-      "description": "Search input trigger with inline keyboard shortcut badge.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-search-trigger/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-search-trigger/index.tsx",
@@ -2201,25 +1836,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuSearchTriggerPart",
-      "propSpec": {
-        "placeholder": "string",
-        "shortcut": "string",
-        "testId": "string"
-      }
+      "material": "TianshuSearchTriggerPart"
     },
     {
       "key": "part:shadcn:input",
       "kind": "part",
       "id": "shadcn:input",
-      "title": {
-        "zh": "输入框",
-        "en": "Input"
-      },
-      "description": {
-        "zh": "单行文本输入控件",
-        "en": "Single-line text input emitting change and submit events."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/input/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/input/index.tsx",
@@ -2228,72 +1850,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnInput",
-      "propSpec": {
-        "value": "string",
-        "placeholder": "string",
-        "type": {
-          "type": "string",
-          "options": ["text", "number", "password", "email", "search", "url"]
-        },
-        "disabled": "boolean",
-        "readOnly": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnInput"
     },
     {
       "key": "part:shadcn:alert",
       "kind": "part",
       "id": "shadcn:alert",
-      "title": {
-        "zh": "提示横幅",
-        "en": "Alert"
-      },
-      "description": {
-        "zh": "用于展示重要提示与状态信息的横幅",
-        "en": "Inline callout banner for notices, warnings, and destructive errors."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/alert/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/alert/index.tsx",
-        "line": 63,
+        "line": 59,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnAlert",
-      "propSpec": {
-        "title": "string",
-        "description": "string",
-        "variant": {
-          "type": "string",
-          "options": ["default", "destructive"],
-          "optionLabels": {
-            "default": {
-              "zh": "默认",
-              "en": "Default"
-            },
-            "destructive": {
-              "zh": "危险",
-              "en": "Destructive"
-            }
-          }
-        },
-        "testId": "string"
-      }
+      "material": "ShadcnAlert"
     },
     {
       "key": "part:shadcn:accordion",
       "kind": "part",
       "id": "shadcn:accordion",
-      "title": {
-        "zh": "手风琴",
-        "en": "Accordion"
-      },
-      "description": {
-        "zh": "可折叠的手风琴分组面板",
-        "en": "Vertically stacked disclosure sections backed by Radix Accordion."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/accordion/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/accordion/index.tsx",
@@ -2302,26 +1878,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnAccordion",
-      "propSpec": {
-        "items": "array",
-        "value": "string",
-        "collapsible": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnAccordion"
     },
     {
       "key": "part:shadcn:skeleton",
       "kind": "part",
       "id": "shadcn:skeleton",
-      "title": {
-        "zh": "骨架屏",
-        "en": "Skeleton"
-      },
-      "description": {
-        "zh": "内容加载时的骨架屏占位块",
-        "en": "Animated loading placeholder supporting custom dimensions and multi-line stacks."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/skeleton/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/skeleton/index.tsx",
@@ -2330,30 +1892,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSkeleton",
-      "propSpec": {
-        "width": "string",
-        "height": "string",
-        "rounded": {
-          "type": "string",
-          "options": ["default", "full", "none"]
-        },
-        "lines": "number",
-        "testId": "string"
-      }
+      "material": "ShadcnSkeleton"
     },
     {
       "key": "part:shadcn:separator",
       "kind": "part",
       "id": "shadcn:separator",
-      "title": {
-        "zh": "分割线",
-        "en": "Separator"
-      },
-      "description": {
-        "zh": "分隔内容区域的水平或垂直分割线",
-        "en": "Horizontal or vertical visual divider between adjacent sections."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/separator/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/separator/index.tsx",
@@ -2362,22 +1906,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSeparator",
-      "propSpec": {
-        "orientation": {
-          "type": "string",
-          "options": ["horizontal", "vertical"]
-        },
-        "decorative": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnSeparator"
     },
     {
       "key": "part:shadcn:tianshu-danger-zone",
       "kind": "part",
       "id": "shadcn:tianshu-danger-zone",
-      "title": "TianshuDangerZone",
-      "description": "Destructive settings zone with hairline danger border and confirmation slot.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-danger-zone/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-danger-zone/index.tsx",
@@ -2386,24 +1920,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuDangerZonePart",
-      "propSpec": {
-        "title": "string",
-        "description": "string"
-      }
+      "material": "TianshuDangerZonePart"
     },
     {
       "key": "part:shadcn:toast",
       "kind": "part",
       "id": "shadcn:toast",
-      "title": {
-        "zh": "消息提示",
-        "en": "Toast"
-      },
-      "description": {
-        "zh": "轻量级非阻断操作反馈消息提示",
-        "en": "Non-blocking notification toast with variant, duration, action button, position, and dismissible toggle."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/toast/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/toast/index.tsx",
@@ -2412,32 +1934,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnToast",
-      "propSpec": {
-        "open": "boolean",
-        "title": "string",
-        "description": "string",
-        "variant": {
-          "type": "string",
-          "options": ["default", "success", "warning", "destructive"]
-        },
-        "duration": "number",
-        "actionLabel": "string",
-        "position": {
-          "type": "string",
-          "options": ["top-left", "top-right", "bottom-left", "bottom-right"]
-        },
-        "dismissible": "boolean",
-        "swipeToDismiss": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnToast"
     },
     {
       "key": "part:shadcn:tianshu-editor-layout",
       "kind": "part",
       "id": "shadcn:tianshu-editor-layout",
-      "title": "TianshuEditorLayout",
-      "description": "Three-pane editor shell (48px bar + 264px left / 1fr canvas / 320px right).",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-editor-layout/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-editor-layout/index.tsx",
@@ -2446,19 +1948,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuEditorLayoutPart",
-      "propSpec": {
-        "leftAriaLabel": "string",
-        "canvasAriaLabel": "string",
-        "rightAriaLabel": "string"
-      }
+      "material": "TianshuEditorLayoutPart"
     },
     {
       "key": "part:shadcn:tianshu-header-bar",
       "kind": "part",
       "id": "shadcn:tianshu-header-bar",
-      "title": "TianshuHeaderBar",
-      "description": "Sticky 56px header bar with connected-point crumbs, search trigger, and utility slot.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-header-bar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-header-bar/index.tsx",
@@ -2467,26 +1962,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuHeaderBarPart",
-      "propSpec": {
-        "crumbs": "array",
-        "crumbsAriaLabel": "string",
-        "searchPlaceholder": "string",
-        "searchShortcut": "string"
-      }
+      "material": "TianshuHeaderBarPart"
     },
     {
       "key": "part:shadcn:hover-card",
       "kind": "part",
       "id": "shadcn:hover-card",
-      "title": {
-        "zh": "悬浮卡片",
-        "en": "Hover Card"
-      },
-      "description": {
-        "zh": "鼠标悬停时展示补充信息的悬浮卡片",
-        "en": "Rich preview card revealed on hover or focus."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/hover-card/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/hover-card/index.tsx",
@@ -2495,27 +1976,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnHoverCard",
-      "propSpec": {
-        "triggerLabel": "string",
-        "title": "string",
-        "description": "string",
-        "openDelay": "number",
-        "closeDelay": "number",
-        "side": {
-          "type": "string",
-          "options": ["top", "right", "bottom", "left"]
-        },
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+      "material": "ShadcnHoverCard"
     },
     {
       "key": "part:shadcn:tianshu-toast-stack",
       "kind": "part",
       "id": "shadcn:tianshu-toast-stack",
-      "title": "TianshuToastStack",
-      "description": "Bottom-right floating transient toast stack with auto-dismiss and zero layout shift.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-toast-stack/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-toast-stack/index.tsx",
@@ -2524,19 +1990,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuToastStackPart",
-      "propSpec": {
-        "items": "array",
-        "dismissLabel": "string",
-        "ariaLabel": "string"
-      }
+      "material": "TianshuToastStackPart"
     },
     {
       "key": "part:shadcn:tianshu-rail-tree",
       "kind": "part",
       "id": "shadcn:tianshu-rail-tree",
-      "title": "TianshuRailTree",
-      "description": "Fixed 248px pivot rail with brand row, tenant switcher card, and workspace tree.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-rail-tree/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-rail-tree/index.tsx",
@@ -2545,24 +2004,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuRailTreePart",
-      "propSpec": {
-        "brandTitle": "string",
-        "tenantName": "string",
-        "tenantMeta": "string",
-        "tenantAvatar": "string",
-        "tenantMenuOpen": "boolean",
-        "sectionLabel": "string",
-        "workspaces": "array",
-        "ariaLabel": "string"
-      }
+      "material": "TianshuRailTreePart"
     },
     {
       "key": "part:shadcn:tianshu-message-matrix",
       "kind": "part",
       "id": "shadcn:tianshu-message-matrix",
-      "title": "TianshuMessageMatrix",
-      "description": "Side-by-side editable zh/en message catalog matrix.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-message-matrix/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-message-matrix/index.tsx",
@@ -2571,28 +2018,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuMessageMatrixPart",
-      "propSpec": {
-        "keyHeader": "string",
-        "zhHeader": "string",
-        "enHeader": "string",
-        "rows": "array",
-        "readOnly": "boolean",
-        "activeLocale": "string"
-      }
+      "material": "TianshuMessageMatrixPart"
     },
     {
       "key": "part:shadcn:checkbox",
       "kind": "part",
       "id": "shadcn:checkbox",
-      "title": {
-        "zh": "复选框",
-        "en": "Checkbox"
-      },
-      "description": {
-        "zh": "支持勾选与取消勾选的复选框",
-        "en": "Boolean checkbox control with optional inline label."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/checkbox/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/checkbox/index.tsx",
@@ -2601,26 +2032,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCheckbox",
-      "propSpec": {
-        "checked": "boolean",
-        "label": "string",
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnCheckbox"
     },
     {
       "key": "part:shadcn:table-header",
       "kind": "part",
       "id": "shadcn:table-header",
-      "title": {
-        "zh": "表头",
-        "en": "Table Header"
-      },
-      "description": {
-        "zh": "表格的表头区域容器",
-        "en": "Table header section (<thead>) holding the column heading row. Parent: shadcn:table."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/table-header/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-header/index.tsx",
@@ -2629,45 +2046,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTableHeader",
-      "propSpec": {
-        "testId": "string"
-      }
+      "material": "ShadcnTableHeader"
     },
     {
       "key": "part:shadcn:label",
       "kind": "part",
       "id": "shadcn:label",
-      "title": {
-        "zh": "标签",
-        "en": "Label"
-      },
-      "description": {
-        "zh": "与表单控件关联的字段标签",
-        "en": "Accessible form field label linked via htmlFor with optional required marker."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/label/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/label/index.tsx",
-        "line": 50,
+        "line": 49,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnLabel",
-      "propSpec": {
-        "text": "string",
-        "htmlFor": "string",
-        "required": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnLabel"
     },
     {
       "key": "part:shadcn:tianshu-empty-state",
       "kind": "part",
       "id": "shadcn:tianshu-empty-state",
-      "title": "TianshuEmptyState",
-      "description": "Centered empty state panel with title, description, and primary action slot.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-empty-state/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-empty-state/index.tsx",
@@ -2676,24 +2074,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuEmptyStatePart",
-      "propSpec": {
-        "title": "string",
-        "description": "string"
-      }
+      "material": "TianshuEmptyStatePart"
     },
     {
       "key": "part:shadcn:dropdown-menu",
       "kind": "part",
       "id": "shadcn:dropdown-menu",
-      "title": {
-        "zh": "下拉菜单",
-        "en": "Dropdown Menu"
-      },
-      "description": {
-        "zh": "点击按钮展开的下拉操作菜单",
-        "en": "Action menu triggered by a button and backed by Radix DropdownMenu."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/dropdown-menu/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/dropdown-menu/index.tsx",
@@ -2702,63 +2088,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnDropdownMenu",
-      "propSpec": {
-        "triggerLabel": "string",
-        "triggerVariant": {
-          "type": "string",
-          "options": ["default", "outline", "secondary", "ghost", "destructive"]
-        },
-        "triggerSize": {
-          "type": "string",
-          "options": ["default", "sm", "lg", "icon"]
-        },
-        "items": "array",
-        "align": {
-          "type": "string",
-          "options": ["start", "center", "end"]
-        },
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+      "material": "ShadcnDropdownMenu"
     },
     {
       "key": "part:shadcn:slider",
       "kind": "part",
       "id": "shadcn:slider",
-      "title": {
-        "zh": "滑块",
-        "en": "Slider"
-      },
-      "description": {
-        "zh": "通过拖动滑块选择数值的控件",
-        "en": "Accessible numeric range slider backed by Radix Slider."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/slider/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/slider/index.tsx",
-        "line": 50,
+        "line": 51,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSlider",
-      "propSpec": {
-        "value": "number",
-        "min": "number",
-        "max": "number",
-        "step": "number",
-        "disabled": "boolean",
-        "label": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnSlider"
     },
     {
       "key": "part:shadcn:tianshu-material-detail",
       "kind": "part",
       "id": "shadcn:tianshu-material-detail",
-      "title": "TianshuMaterialDetail",
-      "description": "Material Management Center detail view with contract, source, relations, and actions.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-material-detail/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-material-detail/index.tsx",
@@ -2767,65 +2116,40 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuMaterialDetailPart",
-      "propSpec": {
-        "kindLabel": "string",
-        "scopeLabel": "string",
-        "title": "string",
-        "address": "string",
-        "location": "string",
-        "description": "string",
-        "contractLabel": "string",
-        "contractRows": "array",
-        "sourceLabel": "string",
-        "source": "string",
-        "relationsLabel": "string",
-        "relations": "array",
-        "actions": "array"
-      }
+      "material": "TianshuMaterialDetailPart"
+    },
+    {
+      "key": "part:shadcn:alert-title",
+      "kind": "part",
+      "id": "shadcn:alert-title",
+      "path": "packages/part-plugin-shadcn/src/parts/alert-title/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/alert-title/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAlertTitle"
     },
     {
       "key": "part:shadcn:spinner",
       "kind": "part",
       "id": "shadcn:spinner",
-      "title": {
-        "zh": "加载指示器",
-        "en": "Spinner"
-      },
-      "description": {
-        "zh": "表示加载中状态的旋转指示器",
-        "en": "Animated circular loading spinner with status semantics and optional label."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/spinner/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/spinner/index.tsx",
-        "line": 50,
+        "line": 56,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSpinner",
-      "propSpec": {
-        "size": {
-          "type": "string",
-          "options": ["sm", "default", "lg"]
-        },
-        "label": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnSpinner"
     },
     {
       "key": "part:shadcn:carousel",
       "kind": "part",
       "id": "shadcn:carousel",
-      "title": {
-        "zh": "轮播图",
-        "en": "Carousel"
-      },
-      "description": {
-        "zh": "支持左右切换的多项内容轮播组件",
-        "en": "Accessible slide carousel with previous/next controls and slide indicators."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/carousel/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/carousel/index.tsx",
@@ -2834,25 +2158,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCarousel",
-      "propSpec": {
-        "items": "array",
-        "activeIndex": "number",
-        "orientation": {
-          "type": "string",
-          "options": ["horizontal", "vertical"]
-        },
-        "loop": "boolean",
-        "showControls": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnCarousel"
     },
     {
       "key": "part:shadcn:tianshu-inspector-section",
       "kind": "part",
       "id": "shadcn:tianshu-inspector-section",
-      "title": "TianshuInspectorSection",
-      "description": "Inspector section with 12px muted heading and key-value property grid.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-inspector-section/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-inspector-section/index.tsx",
@@ -2861,19 +2172,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuInspectorSectionPart",
-      "propSpec": {
-        "title": "string",
-        "rows": "array",
-        "emptyLabel": "string"
-      }
+      "material": "TianshuInspectorSectionPart"
     },
     {
       "key": "part:shadcn:tianshu-dialog",
       "kind": "part",
       "id": "shadcn:tianshu-dialog",
-      "title": "TianshuDialog",
-      "description": "560px modal dialog with 20px body field gap, Escape dismiss, and hairline footer.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-dialog/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-dialog/index.tsx",
@@ -2882,26 +2186,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuDialogPart",
-      "propSpec": {
-        "open": "boolean",
-        "title": "string",
-        "description": "string",
-        "closeOnScrim": "boolean"
-      }
+      "material": "TianshuDialogPart"
     },
     {
       "key": "part:shadcn:table-body",
       "kind": "part",
       "id": "shadcn:table-body",
-      "title": {
-        "zh": "表格主体",
-        "en": "Table Body"
-      },
-      "description": {
-        "zh": "表格的数据行主体区域",
-        "en": "Table body section (<tbody>); put a `template` here to render one row per record. Parent: shadcn:table."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/table-body/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-body/index.tsx",
@@ -2910,17 +2200,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTableBody",
-      "propSpec": {
-        "testId": "string"
-      }
+      "material": "ShadcnTableBody"
     },
     {
       "key": "part:shadcn:tianshu-data-table",
       "kind": "part",
       "id": "shadcn:tianshu-data-table",
-      "title": "TianshuDataTable",
-      "description": "Normative 52px-row data table with loading skeleton and empty state support.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-data-table/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-data-table/index.tsx",
@@ -2929,27 +2214,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuDataTablePart",
-      "propSpec": {
-        "columns": "array",
-        "rows": "array",
-        "loading": "boolean",
-        "skeletonRows": "number",
-        "loadingAriaLabel": "string"
-      }
+      "material": "TianshuDataTablePart"
     },
     {
       "key": "part:shadcn:toggle-group",
       "kind": "part",
       "id": "shadcn:toggle-group",
-      "title": {
-        "zh": "切换按钮组",
-        "en": "Toggle Group"
-      },
-      "description": {
-        "zh": "支持单选或多选的切换按钮组",
-        "en": "Segmented group of single- or multi-select toggle buttons."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/toggle-group/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/toggle-group/index.tsx",
@@ -2958,38 +2228,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnToggleGroup",
-      "propSpec": {
-        "type": {
-          "type": "string",
-          "options": ["single", "multiple"]
-        },
-        "value": "any",
-        "options": "array",
-        "variant": {
-          "type": "string",
-          "options": ["default", "outline"]
-        },
-        "size": {
-          "type": "string",
-          "options": ["default", "sm", "lg"]
-        },
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnToggleGroup"
     },
     {
       "key": "part:shadcn:context-menu",
       "kind": "part",
       "id": "shadcn:context-menu",
-      "title": {
-        "zh": "右键菜单",
-        "en": "Context Menu"
-      },
-      "description": {
-        "zh": "右键触发的上下文操作菜单",
-        "en": "Right-click context menu backed by Radix ContextMenu."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/context-menu/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/context-menu/index.tsx",
@@ -2998,26 +2242,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnContextMenu",
-      "propSpec": {
-        "items": "array",
-        "triggerLabel": "string",
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+      "material": "ShadcnContextMenu"
     },
     {
       "key": "part:shadcn:toggle",
       "kind": "part",
       "id": "shadcn:toggle",
-      "title": {
-        "zh": "切换按钮",
-        "en": "Toggle"
-      },
-      "description": {
-        "zh": "具备按下与未按下双态的切换按钮",
-        "en": "Two-state pressable toggle button backed by Radix Toggle."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/toggle/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/toggle/index.tsx",
@@ -3026,34 +2256,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnToggle",
-      "propSpec": {
-        "pressed": "boolean",
-        "label": "string",
-        "variant": {
-          "type": "string",
-          "options": ["default", "outline"]
-        },
-        "size": {
-          "type": "string",
-          "options": ["default", "sm", "lg"]
-        },
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnToggle"
     },
     {
       "key": "part:shadcn:dialog",
       "kind": "part",
       "id": "shadcn:dialog",
-      "title": {
-        "zh": "对话框",
-        "en": "Dialog"
-      },
-      "description": {
-        "zh": "模态对话框容器，用于表单与详情展示",
-        "en": "Modal dialog overlay backed by Radix Dialog with focus trap and Esc dismiss."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/dialog/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/dialog/index.tsx",
@@ -3062,25 +2270,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnDialog",
-      "propSpec": {
-        "open": "boolean",
-        "defaultOpen": "boolean",
-        "title": "string",
-        "description": "string",
-        "triggerLabel": "string",
-        "showClose": "boolean",
-        "dismiss": "object",
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+      "material": "ShadcnDialog"
     },
     {
       "key": "part:shadcn:tianshu-map-panel",
       "kind": "part",
       "id": "shadcn:tianshu-map-panel",
-      "title": "TianshuMapPanel",
-      "description": "520px radial map container with floating tools, legend, and optional agent card.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-map-panel/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-map-panel/index.tsx",
@@ -3089,24 +2284,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuMapPanelPart",
-      "propSpec": {
-        "ariaLabel": "string",
-        "legend": "array"
-      }
+      "material": "TianshuMapPanelPart"
     },
     {
       "key": "part:shadcn:popover",
       "kind": "part",
       "id": "shadcn:popover",
-      "title": {
-        "zh": "气泡弹窗",
-        "en": "Popover"
-      },
-      "description": {
-        "zh": "锚定于触发元素的轻量气泡浮层",
-        "en": "Anchored floating popover panel backed by Radix Popover."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/popover/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/popover/index.tsx",
@@ -3115,39 +2298,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnPopover",
-      "propSpec": {
-        "open": "boolean",
-        "defaultOpen": "boolean",
-        "triggerLabel": "string",
-        "triggerVariant": {
-          "type": "string",
-          "options": ["default", "outline", "secondary", "ghost"]
-        },
-        "side": {
-          "type": "string",
-          "options": ["top", "right", "bottom", "left"]
-        },
-        "align": {
-          "type": "string",
-          "options": ["start", "center", "end"]
-        },
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+      "material": "ShadcnPopover"
     },
     {
       "key": "part:shadcn:textarea",
       "kind": "part",
       "id": "shadcn:textarea",
-      "title": {
-        "zh": "多行文本",
-        "en": "Textarea"
-      },
-      "description": {
-        "zh": "支持多行长文本输入的文本域",
-        "en": "Multi-line text input emitting string values on change."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/textarea/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/textarea/index.tsx",
@@ -3156,22 +2312,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTextarea",
-      "propSpec": {
-        "value": "string",
-        "placeholder": "string",
-        "rows": "number",
-        "disabled": "boolean",
-        "readOnly": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnTextarea"
     },
     {
       "key": "part:shadcn:tianshu-auth-split",
       "kind": "part",
       "id": "shadcn:tianshu-auth-split",
-      "title": "TianshuAuthSplit",
-      "description": "Split sign-in layout with ambient left art column and centered 380px form column.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-auth-split/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-auth-split/index.tsx",
@@ -3180,25 +2326,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuAuthSplitPart",
-      "propSpec": {
-        "brandTitle": "string",
-        "title": "string",
-        "subtitle": "string"
-      }
+      "material": "TianshuAuthSplitPart"
     },
     {
       "key": "part:shadcn:button",
       "kind": "part",
       "id": "shadcn:button",
-      "title": {
-        "zh": "按钮",
-        "en": "Button"
-      },
-      "description": {
-        "zh": "触发提交、跳转或交互动作的按钮",
-        "en": "Action trigger button supporting variants, sizes, links, and tooltips."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/button/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/button/index.tsx",
@@ -3207,96 +2340,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnButton",
-      "propSpec": {
-        "label": "string",
-        "variant": {
-          "type": "string",
-          "options": ["default", "outline", "secondary", "ghost", "destructive", "link"],
-          "optionLabels": {
-            "default": {
-              "zh": "默认",
-              "en": "Default"
-            },
-            "outline": {
-              "zh": "描边",
-              "en": "Outline"
-            },
-            "secondary": {
-              "zh": "次要",
-              "en": "Secondary"
-            },
-            "ghost": {
-              "zh": "幽灵",
-              "en": "Ghost"
-            },
-            "destructive": {
-              "zh": "危险",
-              "en": "Destructive"
-            },
-            "link": {
-              "zh": "链接",
-              "en": "Link"
-            }
-          }
-        },
-        "size": {
-          "type": "string",
-          "options": ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"],
-          "optionLabels": {
-            "default": {
-              "zh": "默认",
-              "en": "Default"
-            },
-            "xs": {
-              "zh": "极小",
-              "en": "Extra small"
-            },
-            "sm": {
-              "zh": "小",
-              "en": "Small"
-            },
-            "lg": {
-              "zh": "大",
-              "en": "Large"
-            },
-            "icon": {
-              "zh": "图标",
-              "en": "Icon"
-            },
-            "icon-xs": {
-              "zh": "极小图标",
-              "en": "Icon XS"
-            },
-            "icon-sm": {
-              "zh": "小图标",
-              "en": "Icon SM"
-            },
-            "icon-lg": {
-              "zh": "大图标",
-              "en": "Icon LG"
-            }
-          }
-        },
-        "disabled": "boolean",
-        "title": "string",
-        "href": "string",
-        "tooltip": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnButton"
     },
     {
       "key": "part:shadcn:scroll-area",
       "kind": "part",
       "id": "shadcn:scroll-area",
-      "title": {
-        "zh": "滚动区域",
-        "en": "Scroll Area"
-      },
-      "description": {
-        "zh": "带自定义滚动条的内容滚动区域",
-        "en": "Styled scrollable viewport container."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/scroll-area/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/scroll-area/index.tsx",
@@ -3305,24 +2354,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnScrollArea",
-      "propSpec": {
-        "className": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnScrollArea"
     },
     {
       "key": "part:shadcn:table",
       "kind": "part",
       "id": "shadcn:table",
-      "title": {
-        "zh": "表格",
-        "en": "Table"
-      },
-      "description": {
-        "zh": "结构化展示行列数据的表格组件",
-        "en": "Structured data table supporting column/row bindings or custom table children."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/table/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table/index.tsx",
@@ -3331,21 +2368,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTable",
-      "propSpec": {
-        "caption": "string",
-        "columns": "columns",
-        "rows": "array",
-        "emptyText": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnTable"
     },
     {
       "key": "part:shadcn:tianshu-avatar-menu",
       "kind": "part",
       "id": "shadcn:tianshu-avatar-menu",
-      "title": "TianshuAvatarMenu",
-      "description": "User-level avatar popover menu with theme/locale segmented controls, profile, and sign out.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-avatar-menu/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-avatar-menu/index.tsx",
@@ -3354,35 +2382,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuAvatarMenuPart",
-      "propSpec": {
-        "open": "boolean",
-        "userName": "string",
-        "userEmail": "string",
-        "themeLabel": "string",
-        "themeValue": "string",
-        "themeOptions": "array",
-        "localeLabel": "string",
-        "localeValue": "string",
-        "localeOptions": "array",
-        "profileLabel": "string",
-        "profileHref": "string",
-        "signOutLabel": "string",
-        "ariaLabel": "string"
-      }
+      "material": "TianshuAvatarMenuPart"
     },
     {
       "key": "part:shadcn:collapsible",
       "kind": "part",
       "id": "shadcn:collapsible",
-      "title": {
-        "zh": "折叠面板",
-        "en": "Collapsible"
-      },
-      "description": {
-        "zh": "可展开与收起内容的折叠容器",
-        "en": "Expandable disclosure panel backed by Radix Collapsible."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/collapsible/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/collapsible/index.tsx",
@@ -3391,27 +2396,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCollapsible",
-      "propSpec": {
-        "open": "boolean",
-        "defaultOpen": "boolean",
-        "triggerLabel": "string",
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnCollapsible"
     },
     {
       "key": "part:shadcn:table-head",
       "kind": "part",
       "id": "shadcn:table-head",
-      "title": {
-        "zh": "表头列",
-        "en": "Column Heading"
-      },
-      "description": {
-        "zh": "表格列标题单元格",
-        "en": "Column heading cell (<th>) with optional text and alignment. Parent: shadcn:table-row."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/table-head/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-head/index.tsx",
@@ -3420,28 +2410,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTableHead",
-      "propSpec": {
-        "text": "string",
-        "align": {
-          "type": "string",
-          "options": ["left", "center", "right"]
-        },
-        "testId": "string"
-      }
+      "material": "ShadcnTableHead"
     },
     {
       "key": "part:shadcn:table-cell",
       "kind": "part",
       "id": "shadcn:table-cell",
-      "title": {
-        "zh": "表格单元格",
-        "en": "Table Cell"
-      },
-      "description": {
-        "zh": "表格中的单个数据单元格",
-        "en": "Data cell (<td>) holding any parts, with optional text and alignment. Parent: shadcn:table-row."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/table-cell/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-cell/index.tsx",
@@ -3450,60 +2424,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTableCell",
-      "propSpec": {
-        "text": "string",
-        "align": {
-          "type": "string",
-          "options": ["left", "center", "right"]
-        },
-        "testId": "string"
-      }
+      "material": "ShadcnTableCell"
     },
     {
       "key": "part:shadcn:avatar",
       "kind": "part",
       "id": "shadcn:avatar",
-      "title": {
-        "zh": "头像",
-        "en": "Avatar"
-      },
-      "description": {
-        "zh": "展示用户头像或首字母缩写",
-        "en": "Circular user avatar with automatic initials fallback."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/avatar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/avatar/index.tsx",
-        "line": 62,
+        "line": 67,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnAvatar",
-      "propSpec": {
-        "src": "string",
-        "alt": "string",
-        "fallback": "string",
-        "size": {
-          "type": "string",
-          "options": ["sm", "default", "lg"]
-        },
-        "testId": "string"
-      }
+      "material": "ShadcnAvatar"
     },
     {
       "key": "part:shadcn:aspect-ratio",
       "kind": "part",
       "id": "shadcn:aspect-ratio",
-      "title": {
-        "zh": "比例容器",
-        "en": "Aspect Ratio"
-      },
-      "description": {
-        "zh": "按固定宽高比约束内容的容器",
-        "en": "Constrains child media or layouts to a fixed width-to-height ratio."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/aspect-ratio/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/aspect-ratio/index.tsx",
@@ -3512,24 +2452,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnAspectRatio",
-      "propSpec": {
-        "ratio": "number",
-        "testId": "string"
-      }
+      "material": "ShadcnAspectRatio"
     },
     {
       "key": "part:shadcn:switch",
       "kind": "part",
       "id": "shadcn:switch",
-      "title": {
-        "zh": "开关",
-        "en": "Switch"
-      },
-      "description": {
-        "zh": "用于开启或关闭状态的切换开关",
-        "en": "On/off toggle switch with optional inline label."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/switch/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/switch/index.tsx",
@@ -3538,34 +2466,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSwitch",
-      "propSpec": {
-        "checked": "boolean",
-        "label": "string",
-        "disabled": "boolean",
-        "size": {
-          "type": "string",
-          "options": ["default", "sm"],
-          "optionLabels": {
-            "default": {
-              "zh": "默认",
-              "en": "Default"
-            },
-            "sm": {
-              "zh": "小",
-              "en": "Small"
-            }
-          }
-        },
-        "testId": "string"
-      }
+      "material": "ShadcnSwitch"
+    },
+    {
+      "key": "part:shadcn:alert-description",
+      "kind": "part",
+      "id": "shadcn:alert-description",
+      "path": "packages/part-plugin-shadcn/src/parts/alert-description/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/alert-description/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAlertDescription"
     },
     {
       "key": "part:shadcn:tianshu-segmented-control",
       "kind": "part",
       "id": "shadcn:tianshu-segmented-control",
-      "title": "TianshuSegmentedControl",
-      "description": "Unified 6px-radius segmented toggle control.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-segmented-control/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-segmented-control/index.tsx",
@@ -3574,25 +2494,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuSegmentedControlPart",
-      "propSpec": {
-        "items": "array",
-        "value": "string",
-        "ariaLabel": "string"
-      }
+      "material": "TianshuSegmentedControlPart"
     },
     {
       "key": "part:shadcn:cell-number",
       "kind": "part",
       "id": "shadcn:cell-number",
-      "title": {
-        "zh": "数字单元格",
-        "en": "Cell Number"
-      },
-      "description": {
-        "zh": "数据表格中的数值与货币单元格",
-        "en": "Inline editable numeric table cell emitting { rowKey, column, value } on change."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/cell-number/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/cell-number/index.tsx",
@@ -3601,24 +2508,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCellNumber",
-      "propSpec": {
-        "rowKey": "any",
-        "column": "string",
-        "value": "number",
-        "min": "number",
-        "max": "number",
-        "step": "number",
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnCellNumber"
     },
     {
       "key": "part:shadcn:tianshu-editor-bar",
       "kind": "part",
       "id": "shadcn:tianshu-editor-bar",
-      "title": "TianshuEditorBar",
-      "description": "48px editor top bar with brand mark, crumbs, segmented controls, undo/redo, and sync dot.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-editor-bar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-editor-bar/index.tsx",
@@ -3627,31 +2522,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuEditorBarPart",
-      "propSpec": {
-        "brandTitle": "string",
-        "crumbs": "array",
-        "crumbsAriaLabel": "string",
-        "modeGroups": "array",
-        "undoLabel": "string",
-        "canUndo": "boolean",
-        "redoLabel": "string",
-        "canRedo": "boolean",
-        "syncStatus": "object"
-      }
+      "material": "TianshuEditorBarPart"
     },
     {
       "key": "part:shadcn:resizable",
       "kind": "part",
       "id": "shadcn:resizable",
-      "title": {
-        "zh": "可调分栏",
-        "en": "Resizable"
-      },
-      "description": {
-        "zh": "支持拖拽调整比例的分栏容器",
-        "en": "Two-pane resizable split container with draggable and keyboard-accessible separator."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/resizable/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/resizable/index.tsx",
@@ -3660,25 +2536,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnResizable",
-      "propSpec": {
-        "direction": {
-          "type": "string",
-          "options": ["horizontal", "vertical"]
-        },
-        "defaultSize": "number",
-        "minSize": "number",
-        "maxSize": "number",
-        "withHandle": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnResizable"
     },
     {
       "key": "part:shadcn:tianshu-token-swatches",
       "kind": "part",
       "id": "shadcn:tianshu-token-swatches",
-      "title": "TianshuTokenSwatches",
-      "description": "Live dark and light OKLCH design token table with colour swatches.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-token-swatches/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-token-swatches/index.tsx",
@@ -3687,26 +2550,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuTokenSwatchesPart",
-      "propSpec": {
-        "tokenHeader": "string",
-        "darkHeader": "string",
-        "lightHeader": "string",
-        "rows": "array"
-      }
+      "material": "TianshuTokenSwatchesPart"
     },
     {
       "key": "part:shadcn:cell-date",
       "kind": "part",
       "id": "shadcn:cell-date",
-      "title": {
-        "zh": "日期单元格",
-        "en": "Cell Date"
-      },
-      "description": {
-        "zh": "数据表格中的日期格式化单元格",
-        "en": "Inline editable date table cell emitting { rowKey, column, value } on change."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/cell-date/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/cell-date/index.tsx",
@@ -3715,29 +2564,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCellDate",
-      "propSpec": {
-        "rowKey": "any",
-        "column": "string",
-        "value": "string",
-        "min": "string",
-        "max": "string",
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnCellDate"
     },
     {
       "key": "part:shadcn:field-error",
       "kind": "part",
       "id": "shadcn:field-error",
-      "title": {
-        "zh": "字段错误",
-        "en": "Field Error"
-      },
-      "description": {
-        "zh": "展示表单字段校验错误信息的提示",
-        "en": "Validation message referenced by the control aria-describedby; hidden while valid."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/field-error/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/field-error/index.tsx",
@@ -3746,25 +2578,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnFieldError",
-      "propSpec": {
-        "message": "string",
-        "errorId": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnFieldError"
     },
     {
       "key": "part:shadcn:command",
       "kind": "part",
       "id": "shadcn:command",
-      "title": {
-        "zh": "命令面板",
-        "en": "Command"
-      },
-      "description": {
-        "zh": "支持快速检索与执行的命令面板",
-        "en": "Searchable command list emitting select and searchChange events."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/command/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/command/index.tsx",
@@ -3773,28 +2592,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCommand",
-      "propSpec": {
-        "items": "array",
-        "query": "string",
-        "placeholder": "string",
-        "emptyText": "string",
-        "selectedValues": "array",
-        "testId": "string"
-      }
+      "material": "ShadcnCommand"
     },
     {
       "key": "part:shadcn:radio-group",
       "kind": "part",
       "id": "shadcn:radio-group",
-      "title": {
-        "zh": "单选组",
-        "en": "Radio Group"
-      },
-      "description": {
-        "zh": "从多个互斥选项中单选的控件组",
-        "en": "Mutually exclusive radio options backed by Radix RadioGroup."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/radio-group/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/radio-group/index.tsx",
@@ -3803,30 +2606,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnRadioGroup",
-      "propSpec": {
-        "value": "string",
-        "options": "array",
-        "orientation": {
-          "type": "string",
-          "options": ["vertical", "horizontal"]
-        },
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnRadioGroup"
     },
     {
       "key": "part:shadcn:text",
       "kind": "part",
       "id": "shadcn:text",
-      "title": {
-        "zh": "文本",
-        "en": "Text"
-      },
-      "description": {
-        "zh": "支持标题、正文与辅助样式的排版文本",
-        "en": "Styled typography span for headings, labels, body copy, and status errors."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/text/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/text/index.tsx",
@@ -3835,33 +2620,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnText",
-      "propSpec": {
-        "text": "string",
-        "prefix": "string",
-        "variant": {
-          "type": "string",
-          "options": ["brand", "title", "subtitle", "muted", "mono", "label", "body", "error"]
-        },
-        "size": {
-          "type": "string",
-          "options": ["xs", "sm", "base", "lg", "xl", "2xl", "3xl"]
-        },
-        "testId": "string"
-      }
+      "material": "ShadcnText"
     },
     {
       "key": "part:shadcn:select",
       "kind": "part",
       "id": "shadcn:select",
-      "title": {
-        "zh": "下拉选择",
-        "en": "Select"
-      },
-      "description": {
-        "zh": "从下拉列表中选择一项的选择器",
-        "en": "Dropdown single-select control backed by Radix Select."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
@@ -3870,43 +2634,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSelect",
-      "propSpec": {
-        "value": "string",
-        "options": "array",
-        "valueKey": "string",
-        "labelKey": "string",
-        "placeholder": "string",
-        "disabled": "boolean",
-        "size": {
-          "type": "string",
-          "options": ["default", "sm"],
-          "optionLabels": {
-            "default": {
-              "zh": "默认",
-              "en": "Default"
-            },
-            "sm": {
-              "zh": "小",
-              "en": "Small"
-            }
-          }
-        },
-        "testId": "string"
-      }
+      "material": "ShadcnSelect"
     },
     {
       "key": "part:shadcn:stack",
       "kind": "part",
       "id": "shadcn:stack",
-      "title": {
-        "zh": "堆叠布局",
-        "en": "Stack"
-      },
-      "description": {
-        "zh": "按水平或垂直方向排列子元素的弹性容器",
-        "en": "Flexbox row or column container with gap, alignment, and wrap options."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/stack/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/stack/index.tsx",
@@ -3915,45 +2648,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnStack",
-      "propSpec": {
-        "direction": {
-          "type": "string",
-          "options": ["row", "column"]
-        },
-        "gap": {
-          "type": "string",
-          "options": ["0", "1", "1.5", "2", "3", "4", "6", "8"]
-        },
-        "align": {
-          "type": "string",
-          "options": ["start", "center", "end", "stretch", "baseline"]
-        },
-        "justify": {
-          "type": "string",
-          "options": ["start", "center", "end", "between", "around", "evenly"]
-        },
-        "wrap": "boolean",
-        "padding": {
-          "type": "string",
-          "options": ["0", "1", "2", "3", "4", "6"]
-        },
-        "className": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnStack"
     },
     {
       "key": "part:shadcn:breadcrumb",
       "kind": "part",
       "id": "shadcn:breadcrumb",
-      "title": {
-        "zh": "面包屑",
-        "en": "Breadcrumb"
-      },
-      "description": {
-        "zh": "展示当前页面层级路径的面包屑导航",
-        "en": "Hierarchical path indicator emitting navigate events on parent links."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/breadcrumb/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/breadcrumb/index.tsx",
@@ -3962,19 +2662,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnBreadcrumb",
-      "propSpec": {
-        "items": "array",
-        "separator": "string",
-        "testId": "string"
-      }
+      "material": "ShadcnBreadcrumb"
     },
     {
       "key": "part:shadcn:tianshu-preset-cards",
       "kind": "part",
       "id": "shadcn:tianshu-preset-cards",
-      "title": "TianshuPresetCards",
-      "description": "Three-column selectable preset card radiogroup.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-preset-cards/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-preset-cards/index.tsx",
@@ -3983,19 +2676,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuPresetCardsPart",
-      "propSpec": {
-        "items": "array",
-        "value": "string",
-        "ariaLabel": "string"
-      }
+      "material": "TianshuPresetCardsPart"
     },
     {
       "key": "part:shadcn:tianshu-page-head",
       "kind": "part",
       "id": "shadcn:tianshu-page-head",
-      "title": "TianshuPageHead",
-      "description": "Page header with 24px title, subtitle, and right-aligned action slots.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-page-head/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-page-head/index.tsx",
@@ -4004,24 +2690,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuPageHeadPart",
-      "propSpec": {
-        "title": "string",
-        "subtitle": "string"
-      }
+      "material": "TianshuPageHeadPart"
     },
     {
       "key": "part:shadcn:sheet",
       "kind": "part",
       "id": "shadcn:sheet",
-      "title": {
-        "zh": "侧边抽屉",
-        "en": "Sheet"
-      },
-      "description": {
-        "zh": "从侧边滑出的扩展面板容器",
-        "en": "Slide-over side panel for mobile navigation, inspectors, and detail drawers."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/sheet/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/sheet/index.tsx",
@@ -4030,31 +2704,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSheet",
-      "propSpec": {
-        "open": "boolean",
-        "defaultOpen": "boolean",
-        "side": {
-          "type": "string",
-          "options": ["right", "left", "top", "bottom"]
-        },
-        "title": "string",
-        "description": "string",
-        "triggerLabel": "string",
-        "triggerVariant": {
-          "type": "string",
-          "options": ["default", "outline", "secondary", "ghost"]
-        },
-        "testId": "string"
-      },
-      "slots": ["trigger"]
+      "material": "ShadcnSheet"
     },
     {
       "key": "part:shadcn:tianshu-crumbs",
       "kind": "part",
       "id": "shadcn:tianshu-crumbs",
-      "title": "TianshuCrumbs",
-      "description": "Compact breadcrumb trail with active amber dot indicator.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-crumbs/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-crumbs/index.tsx",
@@ -4063,18 +2718,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuCrumbsPart",
-      "propSpec": {
-        "items": "array",
-        "ariaLabel": "string"
-      }
+      "material": "TianshuCrumbsPart"
     },
     {
       "key": "part:shadcn:tianshu-graph-toolbar",
       "kind": "part",
       "id": "shadcn:tianshu-graph-toolbar",
-      "title": "TianshuGraphToolbar",
-      "description": "Graph search input, metadata kind filter chips, and node/edge count toolbar.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-graph-toolbar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-graph-toolbar/index.tsx",
@@ -4083,21 +2732,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuGraphToolbarPart",
-      "propSpec": {
-        "searchValue": "string",
-        "searchPlaceholder": "string",
-        "searchAriaLabel": "string",
-        "kinds": "array",
-        "countLabel": "string"
-      }
+      "material": "TianshuGraphToolbarPart"
     },
     {
       "key": "part:shadcn:tianshu-table-skeleton",
       "kind": "part",
       "id": "shadcn:tianshu-table-skeleton",
-      "title": "TianshuTableSkeleton",
-      "description": "52px-row table loading skeleton matching TianshuDataTable geometry.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-table-skeleton/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-table-skeleton/index.tsx",
@@ -4106,19 +2746,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuTableSkeletonPart",
-      "propSpec": {
-        "columns": "number",
-        "rows": "number",
-        "ariaLabel": "string"
-      }
+      "material": "TianshuTableSkeletonPart"
     },
     {
       "key": "part:shadcn:tianshu-delivery-pipeline",
       "kind": "part",
       "id": "shadcn:tianshu-delivery-pipeline",
-      "title": "TianshuDeliveryPipeline",
-      "description": "Connected-points delivery pipeline column (version, build, dev, prod).",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-delivery-pipeline/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-delivery-pipeline/index.tsx",
@@ -4127,24 +2760,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuDeliveryPipelinePart",
-      "propSpec": {
-        "title": "string",
-        "steps": "array"
-      }
+      "material": "TianshuDeliveryPipelinePart"
     },
     {
       "key": "part:shadcn:table-row",
       "kind": "part",
       "id": "shadcn:table-row",
-      "title": {
-        "zh": "表格行",
-        "en": "Table Row"
-      },
-      "description": {
-        "zh": "表格中的单行容器",
-        "en": "One table row (<tr>) holding head or data cells. Parent: shadcn:table-header, shadcn:table-body."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/table-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-row/index.tsx",
@@ -4153,17 +2774,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTableRow",
-      "propSpec": {
-        "testId": "string"
-      }
+      "material": "ShadcnTableRow"
+    },
+    {
+      "key": "part:shadcn:card-content",
+      "kind": "part",
+      "id": "shadcn:card-content",
+      "path": "packages/part-plugin-shadcn/src/parts/card-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/card-content/index.tsx",
+        "line": 32,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCardContent"
     },
     {
       "key": "part:shadcn:tianshu-alert",
       "kind": "part",
       "id": "shadcn:tianshu-alert",
-      "title": "TianshuAlert",
-      "description": "In-form alert banner with bold lead and plain explanation.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-alert/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-alert/index.tsx",
@@ -4172,20 +2802,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuAlertPart",
-      "propSpec": {
-        "lead": "string",
-        "message": "string",
-        "tone": "string",
-        "role": "string"
-      }
+      "material": "TianshuAlertPart"
     },
     {
       "key": "part:shadcn:tianshu-graph-inspector",
       "kind": "part",
       "id": "shadcn:tianshu-graph-inspector",
-      "title": "TianshuGraphInspector",
-      "description": "Obsidian-like 3D metadata graph right-side inspector panel.",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-graph-inspector/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-graph-inspector/index.tsx",
@@ -4194,43 +2816,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuGraphInspectorPart",
-      "propSpec": {
-        "kindLabel": "string",
-        "title": "string",
-        "titleMono": "boolean",
-        "address": "string",
-        "copyLabel": "string",
-        "location": "string",
-        "description": "string",
-        "contractLabel": "string",
-        "contractRows": "array",
-        "incomingLabel": "string",
-        "incoming": "array",
-        "outgoingLabel": "string",
-        "outgoing": "array",
-        "usedByLabel": "string",
-        "usedBy": "array",
-        "depthLabel": "string",
-        "depth": "string",
-        "depthOptions": "array",
-        "openEditorLabel": "string",
-        "pointAgentLabel": "string",
-        "closeLabel": "string"
-      }
+      "material": "TianshuGraphInspectorPart"
+    },
+    {
+      "key": "part:shadcn:card-description",
+      "kind": "part",
+      "id": "shadcn:card-description",
+      "path": "packages/part-plugin-shadcn/src/parts/card-description/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/card-description/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCardDescription"
     },
     {
       "key": "part:shadcn:cell-select",
       "kind": "part",
       "id": "shadcn:cell-select",
-      "title": {
-        "zh": "选择单元格",
-        "en": "Cell Select"
-      },
-      "description": {
-        "zh": "数据表格中的下拉选择单元格",
-        "en": "Inline editable select table cell emitting { rowKey, column, value } on change."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/cell-select/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/cell-select/index.tsx",
@@ -4239,28 +2844,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCellSelect",
-      "propSpec": {
-        "rowKey": "any",
-        "column": "string",
-        "value": "string",
-        "options": "array",
-        "disabled": "boolean",
-        "testId": "string"
-      }
+      "material": "ShadcnCellSelect"
     },
     {
       "key": "part:shadcn:badge",
       "kind": "part",
       "id": "shadcn:badge",
-      "title": {
-        "zh": "徽章",
-        "en": "Badge"
-      },
-      "description": {
-        "zh": "用于状态标记与标签展示的徽章",
-        "en": "Compact status pill or metadata tag."
-      },
       "path": "packages/part-plugin-shadcn/src/parts/badge/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/badge/index.tsx",
@@ -4269,49 +2858,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnBadge",
-      "propSpec": {
-        "text": "string",
-        "prefix": "string",
-        "variant": {
-          "type": "string",
-          "options": ["default", "secondary", "destructive", "outline", "ghost", "link"],
-          "optionLabels": {
-            "default": {
-              "zh": "默认",
-              "en": "Default"
-            },
-            "secondary": {
-              "zh": "次要",
-              "en": "Secondary"
-            },
-            "destructive": {
-              "zh": "危险",
-              "en": "Destructive"
-            },
-            "outline": {
-              "zh": "描边",
-              "en": "Outline"
-            },
-            "ghost": {
-              "zh": "幽灵",
-              "en": "Ghost"
-            },
-            "link": {
-              "zh": "链接",
-              "en": "Link"
-            }
-          }
-        },
-        "testId": "string"
-      }
+      "material": "ShadcnBadge"
     },
     {
       "key": "part:shadcn:tianshu-app-shell",
       "kind": "part",
       "id": "shadcn:tianshu-app-shell",
-      "title": "TianshuAppShell",
-      "description": "Two-column Tianshu app shell (248px rail + sticky header + content column).",
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-app-shell/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-app-shell/index.tsx",
@@ -4320,11 +2872,7 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuAppShellPart",
-      "propSpec": {
-        "rail": "object",
-        "header": "object"
-      }
+      "material": "TianshuAppShellPart"
     },
     {
       "key": "part:studio:library-browser",
@@ -4338,11 +2886,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "WorkbenchLibraryBrowser",
-      "propSpec": {
-        "items": "array",
-        "query": "string"
-      }
+      "material": "WorkbenchLibraryBrowser"
     },
     {
       "key": "part:studio:sidebar",
@@ -4356,15 +2900,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioSidebar",
-      "propSpec": {
-        "side": {
-          "type": "string",
-          "options": ["left", "right"]
-        },
-        "split": "boolean",
-        "locale": "string"
-      }
+      "material": "StudioSidebar"
     },
     {
       "key": "part:studio:asset-picker",
@@ -4378,15 +2914,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "AssetPicker",
-      "propSpec": {
-        "assets": "array",
-        "emptyLabel": "string",
-        "applyLabel": "string",
-        "propPlaceholder": "string",
-        "hashLabel": "string",
-        "locale": "string"
-      }
+      "material": "AssetPicker"
     },
     {
       "key": "part:studio:advanced-tools",
@@ -4400,15 +2928,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioAdvancedTools",
-      "propSpec": {
-        "nodeId": "string",
-        "locale": "string",
-        "readOnly": "boolean",
-        "folderPath": "string",
-        "unitPath": "string",
-        "modelIds": "array"
-      }
+      "material": "StudioAdvancedTools"
     },
     {
       "key": "part:studio:a11y-editor",
@@ -4422,29 +2942,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioA11yEditor",
-      "propSpec": {
-        "nodeId": "string",
-        "ariaLabelZh": "string",
-        "ariaLabelEn": "string",
-        "ariaLabelKey": "string",
-        "derivedRole": "string",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioA11yEditor"
     },
     {
       "key": "part:studio:event-add",
       "kind": "part",
       "id": "studio:event-add",
-      "title": {
-        "zh": "添加事件",
-        "en": "Add event"
-      },
-      "description": {
-        "zh": "为选中节点添加一个事件处理链",
-        "en": "Adds an event chain to the selected node"
-      },
       "path": "packages/part-plugin-studio/src/parts/event-add/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/event-add/index.tsx",
@@ -4453,12 +2956,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioEventAdd",
-      "propSpec": {
-        "events": "array",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioEventAdd"
     },
     {
       "key": "part:studio:preset-block-form",
@@ -4472,11 +2970,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPresetBlockForm",
-      "propSpec": {
-        "preset": "object",
-        "locale": "string"
-      }
+      "material": "StudioPresetBlockForm"
     },
     {
       "key": "part:studio:audit-table",
@@ -4490,10 +2984,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "WorkbenchAuditTable",
-      "propSpec": {
-        "entries": "array"
-      }
+      "material": "WorkbenchAuditTable"
     },
     {
       "key": "part:studio:layout-editor",
@@ -4507,16 +2998,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioLayoutEditor",
-      "propSpec": {
-        "nodeId": "string",
-        "isContainer": "boolean",
-        "deviceWidth": "string",
-        "layoutView": "object",
-        "spacingTokens": "array",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioLayoutEditor"
     },
     {
       "key": "part:studio:structure-toolbar",
@@ -4530,12 +3012,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioStructureToolbar",
-      "propSpec": {
-        "view": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioStructureToolbar"
     },
     {
       "key": "part:studio:code-block",
@@ -4549,12 +3026,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioCodeBlock",
-      "propSpec": {
-        "title": "string",
-        "code": "string",
-        "testId": "string"
-      }
+      "material": "StudioCodeBlock"
     },
     {
       "key": "part:studio:theme-token-editor",
@@ -4568,11 +3040,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "ThemeTokenEditor",
-      "propSpec": {
-        "theme": "string",
-        "readOnly": "boolean"
-      }
+      "material": "ThemeTokenEditor"
     },
     {
       "key": "part:studio:unit-creator",
@@ -4586,26 +3054,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioUnitCreator",
-      "propSpec": {
-        "idPlaceholder": "string",
-        "createLabel": "string",
-        "readOnly": "boolean",
-        "locale": "string"
-      }
+      "material": "StudioUnitCreator"
     },
     {
       "key": "part:studio:fragment-params",
       "kind": "part",
       "id": "studio:fragment-params",
-      "title": {
-        "zh": "片段参数",
-        "en": "Fragment parameters"
-      },
-      "description": {
-        "zh": "设置选中片段实例的参数",
-        "en": "Sets the parameters of the selected fragment instance"
-      },
       "path": "packages/part-plugin-studio/src/parts/fragment-params/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/fragment-params/index.tsx",
@@ -4614,12 +3068,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioFragmentParams",
-      "propSpec": {
-        "params": "array",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioFragmentParams"
     },
     {
       "key": "part:studio:palette-group",
@@ -4633,31 +3082,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPaletteGroup",
-      "propSpec": {
-        "scopes": "array",
-        "groups": "array",
-        "scopeTitle": "string",
-        "defaultOpen": "boolean",
-        "emptyLabel": "string",
-        "testId": "string",
-        "searchable": "boolean",
-        "searchPlaceholder": "string",
-        "locale": "string"
-      }
+      "material": "StudioPaletteGroup"
     },
     {
       "key": "part:studio:dataset-editor",
       "kind": "part",
       "id": "studio:dataset-editor",
-      "title": {
-        "zh": "数据属性",
-        "en": "Data attributes"
-      },
-      "description": {
-        "zh": "编辑节点的数据属性",
-        "en": "Edits the node data-* attributes"
-      },
       "path": "packages/part-plugin-studio/src/parts/dataset-editor/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/dataset-editor/index.tsx",
@@ -4666,13 +3096,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioDatasetEditor",
-      "propSpec": {
-        "nodeId": "string",
-        "entries": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioDatasetEditor"
     },
     {
       "key": "part:studio:editor-bar",
@@ -4686,33 +3110,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioEditorBar",
-      "propSpec": {
-        "projectId": "string",
-        "projectTitle": "string",
-        "pageId": "string",
-        "pageTitle": "string",
-        "pageOptions": "array",
-        "readOnly": "boolean",
-        "projectOptions": "array",
-        "selectMode": "boolean",
-        "showGrid": "boolean",
-        "deviceWidth": "string",
-        "undoDisabled": "boolean",
-        "redoDisabled": "boolean",
-        "openUrl": "string",
-        "themeMode": "string",
-        "themeOptions": "array",
-        "locale": "string",
-        "statusPhase": "string",
-        "statusDetail": "string",
-        "lastWriteMs": "number",
-        "paintMs": "number",
-        "errorText": "string",
-        "problems": "array",
-        "userName": "string",
-        "userEmail": "string"
-      }
+      "material": "StudioEditorBar"
     },
     {
       "key": "part:studio:shell",
@@ -4726,8 +3124,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioShell",
-      "propSpec": {}
+      "material": "StudioShell"
     },
     {
       "key": "part:studio:prop-field-row",
@@ -4741,12 +3138,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPropFieldRow",
-      "propSpec": {
-        "item": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioPropFieldRow"
     },
     {
       "key": "part:studio:event-step-row",
@@ -4760,20 +3152,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioEventStepRow",
-      "propSpec": {
-        "event": "string",
-        "chain": "object",
-        "step": "object",
-        "index": "number",
-        "effects": "array",
-        "stores": "array",
-        "resources": "array",
-        "messageUnits": "array",
-        "storeShapes": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioEventStepRow"
     },
     {
       "key": "part:studio:layer-extras-section",
@@ -4787,12 +3166,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioLayerExtrasSection",
-      "propSpec": {
-        "extras": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioLayerExtrasSection"
     },
     {
       "key": "part:studio:toolbar",
@@ -4806,8 +3180,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioToolbar",
-      "propSpec": {}
+      "material": "StudioToolbar"
     },
     {
       "key": "part:studio:status-badge",
@@ -4821,18 +3194,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioStatusBadge",
-      "propSpec": {
-        "phase": "string",
-        "detail": "string",
-        "lastWriteMs": "number",
-        "paintMs": "number",
-        "idleLabel": "string",
-        "pendingLabel": "string",
-        "savingLabel": "string",
-        "savedLabel": "string",
-        "errorLabel": "string"
-      }
+      "material": "StudioStatusBadge"
     },
     {
       "key": "part:studio:boundary-section",
@@ -4846,15 +3208,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioBoundarySection",
-      "propSpec": {
-        "boundary": "object",
-        "enabledLabel": "string",
-        "fallbackLabel": "string",
-        "fallbackTextLabel": "string",
-        "resetOnLabel": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioBoundarySection"
     },
     {
       "key": "part:studio:member-list",
@@ -4868,10 +3222,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "WorkbenchMemberList",
-      "propSpec": {
-        "members": "array"
-      }
+      "material": "WorkbenchMemberList"
     },
     {
       "key": "part:studio:state-editor",
@@ -4885,15 +3236,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioStateEditor",
-      "propSpec": {
-        "nodeId": "string",
-        "supportedStates": "array",
-        "states": "object",
-        "previewState": "string",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioStateEditor"
     },
     {
       "key": "part:studio:layer-kv-row",
@@ -4907,24 +3250,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioLayerKvRow",
-      "propSpec": {
-        "item": "object",
-        "readOnly": "boolean"
-      }
+      "material": "StudioLayerKvRow"
     },
     {
       "key": "part:studio:fragment-editor",
       "kind": "part",
       "id": "studio:fragment-editor",
-      "title": {
-        "zh": "片段编辑器",
-        "en": "Fragment editor"
-      },
-      "description": {
-        "zh": "编辑片段的参数：把根节点的属性提升为参数",
-        "en": "Edits a fragment's parameters, promoted from its root's props"
-      },
       "path": "packages/part-plugin-studio/src/parts/fragment-editor/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/fragment-editor/index.tsx",
@@ -4933,15 +3264,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioFragmentEditor",
-      "propSpec": {
-        "fragmentId": "string",
-        "label": "string",
-        "params": "array",
-        "candidates": "array",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioFragmentEditor"
     },
     {
       "key": "part:studio:canvas",
@@ -4955,26 +3278,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioCanvas",
-      "propSpec": {
-        "src": "string",
-        "frameKey": "number",
-        "selectMode": "boolean",
-        "showGrid": "boolean",
-        "deviceWidth": "string",
-        "locale": "string",
-        "readOnly": "boolean",
-        "multiSelectMode": "boolean",
-        "previewState": "string",
-        "writePhase": "string",
-        "waitingLabel": "string",
-        "dragPart": "string",
-        "selected": "string",
-        "hovered": "string",
-        "page": "object",
-        "units": "array",
-        "overlay": "object"
-      }
+      "material": "StudioCanvas"
     },
     {
       "key": "part:studio:event-chain-row",
@@ -4988,25 +3292,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioEventChainRow",
-      "propSpec": {
-        "item": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioEventChainRow"
     },
     {
       "key": "part:studio:fragments-list",
       "kind": "part",
       "id": "studio:fragments-list",
-      "title": {
-        "zh": "片段列表",
-        "en": "Fragments list"
-      },
-      "description": {
-        "zh": "项目中的片段，点击打开片段编辑器",
-        "en": "The project's fragments; a click opens the fragment editor"
-      },
       "path": "packages/part-plugin-studio/src/parts/fragments-list/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/fragments-list/index.tsx",
@@ -5015,12 +3306,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioFragmentsList",
-      "propSpec": {
-        "fragments": "array",
-        "activeId": "string",
-        "locale": "string"
-      }
+      "material": "StudioFragmentsList"
     },
     {
       "key": "part:studio:store-card",
@@ -5034,11 +3320,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioStoreCard",
-      "propSpec": {
-        "item": "object",
-        "locale": "string"
-      }
+      "material": "StudioStoreCard"
     },
     {
       "key": "part:studio:outline",
@@ -5052,17 +3334,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioOutline",
-      "propSpec": {
-        "page": "object",
-        "units": "array",
-        "selected": "string",
-        "hovered": "string",
-        "dragPart": "string",
-        "readOnly": "boolean",
-        "multiSelectMode": "boolean",
-        "locale": "string"
-      }
+      "material": "StudioOutline"
     },
     {
       "key": "part:studio:part-preview",
@@ -5076,16 +3348,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPartPreview",
-      "propSpec": {
-        "partId": "string",
-        "example": "object",
-        "isContainer": "boolean",
-        "locale": "string",
-        "previewUrl": "string",
-        "width": "number",
-        "height": "number"
-      }
+      "material": "StudioPartPreview"
     },
     {
       "key": "part:studio:column-header",
@@ -5099,8 +3362,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioColumnHeader",
-      "propSpec": {}
+      "material": "StudioColumnHeader"
     },
     {
       "key": "part:studio:palette-item",
@@ -5114,21 +3376,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPaletteItem",
-      "propSpec": {
-        "id": "string",
-        "isCell": "boolean",
-        "badge": "string",
-        "materialUrl": "string",
-        "label": "string",
-        "hasTitle": "boolean",
-        "category": "string",
-        "description": "string",
-        "propNames": "array",
-        "isContainer": "boolean",
-        "example": "object",
-        "locale": "string"
-      }
+      "material": "StudioPaletteItem"
     },
     {
       "key": "part:studio:expressive-inspector",
@@ -5142,30 +3390,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioExpressiveInspector",
-      "propSpec": {
-        "nodeId": "string",
-        "deviceWidth": "string",
-        "locale": "string",
-        "readOnly": "boolean",
-        "folderPath": "string",
-        "unitPath": "string",
-        "unitSource": "string",
-        "modelIds": "array"
-      }
+      "material": "StudioExpressiveInspector"
     },
     {
       "key": "part:studio:layout-designer",
       "kind": "part",
       "id": "studio:layout-designer",
-      "title": {
-        "zh": "布局设计器",
-        "en": "Layout designer"
-      },
-      "description": {
-        "zh": "设计自定义网格布局：区块、间距、类型和应用页面",
-        "en": "Designs a custom grid layout: regions, gap, kinds and the page using it"
-      },
       "path": "packages/part-plugin-studio/src/parts/layout-designer/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/layout-designer/index.tsx",
@@ -5174,25 +3404,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioLayoutDesigner",
-      "propSpec": {
-        "open": "boolean",
-        "layoutId": "string",
-        "nameZh": "string",
-        "nameEn": "string",
-        "columns": "number",
-        "gapPx": "number",
-        "rowHeightPx": "number",
-        "gapSteps": "array",
-        "regions": "array",
-        "selected": "string",
-        "code": "string",
-        "codePath": "string",
-        "pages": "array",
-        "appliedPageId": "string",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioLayoutDesigner"
     },
     {
       "key": "part:studio:preset-preview",
@@ -5206,13 +3418,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPresetPreview",
-      "propSpec": {
-        "files": "array",
-        "activeFile": "string",
-        "status": "string",
-        "locale": "string"
-      }
+      "material": "StudioPresetPreview"
     },
     {
       "key": "part:studio:template-banner",
@@ -5226,12 +3432,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioTemplateBanner",
-      "propSpec": {
-        "ownerTableId": "string",
-        "hintLabel": "string",
-        "backLabel": "string"
-      }
+      "material": "StudioTemplateBanner"
     },
     {
       "key": "part:studio:column-cell-config",
@@ -5245,13 +3446,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioColumnCellConfig",
-      "propSpec": {
-        "index": "number",
-        "cell": "string",
-        "cellProps": "object",
-        "cellParts": "array"
-      }
+      "material": "StudioColumnCellConfig"
     },
     {
       "key": "part:studio:source-row",
@@ -5265,12 +3460,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioSourceRow",
-      "propSpec": {
-        "item": "object",
-        "tick": "number",
-        "locale": "string"
-      }
+      "material": "StudioSourceRow"
     },
     {
       "key": "part:studio:unit-config-panel",
@@ -5284,26 +3474,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioUnitConfigPanel",
-      "propSpec": {
-        "units": "array",
-        "status": "string",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioUnitConfigPanel"
     },
     {
       "key": "part:studio:surface-tokens",
       "kind": "part",
       "id": "studio:surface-tokens",
-      "title": {
-        "zh": "圆角与阴影",
-        "en": "Radius and shadow"
-      },
-      "description": {
-        "zh": "从主题刻度中选择节点的圆角和阴影",
-        "en": "Picks the node corner radius and shadow from the theme scale"
-      },
       "path": "packages/part-plugin-studio/src/parts/surface-tokens/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/surface-tokens/index.tsx",
@@ -5312,12 +3488,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioSurfaceTokens",
-      "propSpec": {
-        "nodeClassName": "string",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioSurfaceTokens"
     },
     {
       "key": "part:studio:agent-map-panel",
@@ -5331,16 +3502,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "AgentMapPanel",
-      "propSpec": {
-        "selectedAddress": "string",
-        "focusIds": "array",
-        "activity": "array",
-        "pointLabel": "string",
-        "clearLabel": "string",
-        "activityTitle": "string",
-        "emptyLabel": "string"
-      }
+      "material": "AgentMapPanel"
     },
     {
       "key": "part:studio:derive-row",
@@ -5354,11 +3516,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioDeriveRow",
-      "propSpec": {
-        "item": "object",
-        "locale": "string"
-      }
+      "material": "StudioDeriveRow"
     },
     {
       "key": "part:studio:free-box-row",
@@ -5372,11 +3530,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioFreeBoxRow",
-      "propSpec": {
-        "box": "object",
-        "readOnly": "boolean"
-      }
+      "material": "StudioFreeBoxRow"
     },
     {
       "key": "part:studio:column-row",
@@ -5390,24 +3544,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioColumnRow",
-      "propSpec": {
-        "item": "object",
-        "readOnly": "boolean"
-      }
+      "material": "StudioColumnRow"
     },
     {
       "key": "part:studio:layouts-list",
       "kind": "part",
       "id": "studio:layouts-list",
-      "title": {
-        "zh": "布局列表",
-        "en": "Layouts list"
-      },
-      "description": {
-        "zh": "添加自定义布局的入口和已保存的布局",
-        "en": "Entry point to add a custom layout, and the saved layouts"
-      },
       "path": "packages/part-plugin-studio/src/parts/layouts-list/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/layouts-list/index.tsx",
@@ -5416,13 +3558,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioLayoutsList",
-      "propSpec": {
-        "layouts": "array",
-        "activeId": "string",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioLayoutsList"
     },
     {
       "key": "part:studio:page-settings-panel",
@@ -5436,17 +3572,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPageSettingsPanel",
-      "propSpec": {
-        "page": "object",
-        "titleValues": "object",
-        "descriptionValues": "object",
-        "effectOptions": "array",
-        "layoutOptions": "array",
-        "storeOptions": "array",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioPageSettingsPanel"
     },
     {
       "key": "part:studio:command-bar",
@@ -5460,13 +3586,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "WorkbenchCommandBar",
-      "propSpec": {
-        "tenant": "string",
-        "workspace": "string",
-        "project": "string",
-        "commands": "array"
-      }
+      "material": "WorkbenchCommandBar"
     },
     {
       "key": "part:studio:release-pipeline",
@@ -5480,10 +3600,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "WorkbenchReleasePipeline",
-      "propSpec": {
-        "channels": "array"
-      }
+      "material": "WorkbenchReleasePipeline"
     },
     {
       "key": "part:studio:inspector-section",
@@ -5497,15 +3614,7 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioInspectorSection",
-      "propSpec": {
-        "sectionId": "string",
-        "title": "string",
-        "badge": "string",
-        "empty": "boolean",
-        "emptyText": "string",
-        "defaultOpen": "boolean"
-      }
+      "material": "StudioInspectorSection"
     },
     {
       "key": "part:studio:behaviour-code-panel",
@@ -5519,32 +3628,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioBehaviourCodePanel",
-      "propSpec": {
-        "unitKind": "string",
-        "unitId": "string",
-        "unitLabel": "string",
-        "path": "string",
-        "source": "string",
-        "types": "string",
-        "sourceUrl": "string",
-        "error": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
+      "material": "StudioBehaviourCodePanel"
     },
     {
       "key": "part:router:outlet",
       "kind": "part",
       "id": "router:outlet",
-      "title": {
-        "zh": "路由出口",
-        "en": "Route Outlet"
-      },
-      "description": {
-        "zh": "在布局页中渲染当前匹配的嵌套子路由页面",
-        "en": "Renders the active matched nested child route inside layout pages"
-      },
       "path": "packages/part-plugin-router/src/parts/outlet/index.tsx",
       "loc": {
         "file": "packages/part-plugin-router/src/parts/outlet/index.tsx",
@@ -5553,21 +3642,12 @@
       },
       "origin": "plugin",
       "source": "router",
-      "material": "RouterOutlet",
-      "propSpec": {}
+      "material": "RouterOutlet"
     },
     {
       "key": "part:router:link",
       "kind": "part",
       "id": "router:link",
-      "title": {
-        "zh": "链接",
-        "en": "Link"
-      },
-      "description": {
-        "zh": "路由导航链接",
-        "en": "Route navigation link"
-      },
       "path": "packages/part-plugin-router/src/parts/link/index.tsx",
       "loc": {
         "file": "packages/part-plugin-router/src/parts/link/index.tsx",
@@ -5576,30 +3656,12 @@
       },
       "origin": "plugin",
       "source": "router",
-      "material": "RouterLink",
-      "propSpec": {
-        "to": "string",
-        "params": "object",
-        "label": "string",
-        "replace": "boolean",
-        "scroll": "string",
-        "prefetch": "string",
-        "testId": "string",
-        "className": "string"
-      }
+      "material": "RouterLink"
     },
     {
       "key": "part:graphics:transition",
       "kind": "part",
       "id": "graphics:transition",
-      "title": {
-        "zh": "过渡动效",
-        "en": "Transition"
-      },
-      "description": {
-        "zh": "面板与视图切换的溶解或滑入光效",
-        "en": "Dissolve or slide panel transition effect"
-      },
       "path": "packages/part-plugin-graphics/src/parts/transition/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/transition/index.tsx",
@@ -5608,43 +3670,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsTransition",
-      "propSpec": {
-        "trigger": "string",
-        "mode": {
-          "type": "string",
-          "options": ["dissolve", "slide"],
-          "optionLabels": {
-            "dissolve": {
-              "zh": "溶解",
-              "en": "Dissolve"
-            },
-            "slide": {
-              "zh": "滑入",
-              "en": "Slide"
-            }
-          }
-        },
-        "durationMs": "number",
-        "intensity": "number",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsTransition"
     },
     {
       "key": "part:graphics:dot-grid",
       "kind": "part",
       "id": "graphics:dot-grid",
-      "title": {
-        "zh": "点阵网格",
-        "en": "Dot Grid"
-      },
-      "description": {
-        "zh": "与画布吸附步长对齐的点阵背景",
-        "en": "Snap-aligned dot-grid background surface"
-      },
       "path": "packages/part-plugin-graphics/src/parts/dot-grid/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/dot-grid/index.tsx",
@@ -5653,27 +3684,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsDotGrid",
-      "propSpec": {
-        "snapStep": "number",
-        "dotRadius": "number",
-        "width": "number",
-        "height": "number",
-        "testId": "string"
-      }
+      "material": "GraphicsDotGrid"
     },
     {
       "key": "part:graphics:trail",
       "kind": "part",
       "id": "graphics:trail",
-      "title": {
-        "zh": "轨迹动效",
-        "en": "Trail"
-      },
-      "description": {
-        "zh": "展示协作与活动路径的流动光轨",
-        "en": "Flowing motion trail for activity paths"
-      },
       "path": "packages/part-plugin-graphics/src/parts/trail/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/trail/index.tsx",
@@ -5682,28 +3698,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsTrail",
-      "propSpec": {
-        "speed": "number",
-        "showHuman": "boolean",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsTrail"
     },
     {
       "key": "part:graphics:chart-glow",
       "kind": "part",
       "id": "graphics:chart-glow",
-      "title": {
-        "zh": "图表辉光",
-        "en": "Chart Glow"
-      },
-      "description": {
-        "zh": "随高亮数据系列联动的柔和光晕",
-        "en": "Soft highlight glow aligned to active chart series"
-      },
       "path": "packages/part-plugin-graphics/src/parts/chart-glow/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/chart-glow/index.tsx",
@@ -5712,28 +3712,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsChartGlow",
-      "propSpec": {
-        "activeIndex": "number",
-        "count": "number",
-        "intensity": "number",
-        "width": "number",
-        "height": "number",
-        "testId": "string"
-      }
+      "material": "GraphicsChartGlow"
     },
     {
       "key": "part:graphics:backdrop-blur",
       "kind": "part",
       "id": "graphics:backdrop-blur",
-      "title": {
-        "zh": "背景模糊",
-        "en": "Backdrop Blur"
-      },
-      "description": {
-        "zh": "弹窗与浮层的毛玻璃背景遮罩",
-        "en": "Frosted glass blur backdrop for overlays"
-      },
       "path": "packages/part-plugin-graphics/src/parts/backdrop-blur/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/backdrop-blur/index.tsx",
@@ -5742,27 +3726,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsBackdropBlur",
-      "propSpec": {
-        "strength": "number",
-        "tint": "number",
-        "width": "number",
-        "height": "number",
-        "testId": "string"
-      }
+      "material": "GraphicsBackdropBlur"
     },
     {
       "key": "part:graphics:graph-map-3d",
       "kind": "part",
       "id": "graphics:graph-map-3d",
-      "title": {
-        "zh": "三维关系图谱",
-        "en": "3D Graph Map"
-      },
-      "description": {
-        "zh": "可交互的三维节点与连线关系图谱",
-        "en": "Interactive 3D node-and-edge relationship graph"
-      },
       "path": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
@@ -5771,33 +3740,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsGraphMap3d",
-      "propSpec": {
-        "graph": "object",
-        "selection": "string",
-        "localGraphDepth": "number",
-        "searchQuery": "string",
-        "kindFilters": "array",
-        "agentTrail": "array",
-        "humanFocus": "array",
-        "width": "number",
-        "height": "number",
-        "testId": "string",
-        "ariaLabel": "string"
-      }
+      "material": "GraphicsGraphMap3d"
     },
     {
       "key": "part:graphics:focus-glow",
       "kind": "part",
       "id": "graphics:focus-glow",
-      "title": {
-        "zh": "聚焦光晕",
-        "en": "Focus Glow"
-      },
-      "description": {
-        "zh": "激活表面周围的柔和聚焦辉光",
-        "en": "Soft focus glow around active surfaces"
-      },
       "path": "packages/part-plugin-graphics/src/parts/focus-glow/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/focus-glow/index.tsx",
@@ -5806,28 +3754,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsFocusGlow",
-      "propSpec": {
-        "active": "boolean",
-        "intensity": "number",
-        "spread": "number",
-        "width": "number",
-        "height": "number",
-        "testId": "string"
-      }
+      "material": "GraphicsFocusGlow"
     },
     {
       "key": "part:graphics:three-scene",
       "kind": "part",
       "id": "graphics:three-scene",
-      "title": {
-        "zh": "三维舞台",
-        "en": "3D Stage"
-      },
-      "description": {
-        "zh": "可旋转的三维几何体展示舞台",
-        "en": "Interactive rotating 3D mesh stage"
-      },
       "path": "packages/part-plugin-graphics/src/parts/three-scene/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/three-scene/index.tsx",
@@ -5836,32 +3768,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsThreeScene",
-      "propSpec": {
-        "speed": "number",
-        "color": "string",
-        "mesh": {
-          "type": "string",
-          "options": ["cube", "icosahedron", "torus"]
-        },
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsThreeScene"
     },
     {
       "key": "part:graphics:pulse",
       "kind": "part",
       "id": "graphics:pulse",
-      "title": {
-        "zh": "脉冲动效",
-        "en": "Pulse"
-      },
-      "description": {
-        "zh": "状态变更触发的单次扩散脉冲环",
-        "en": "One-shot expanding pulse ring on change"
-      },
       "path": "packages/part-plugin-graphics/src/parts/pulse/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/pulse/index.tsx",
@@ -5870,30 +3782,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsPulse",
-      "propSpec": {
-        "trigger": "string",
-        "x": "number",
-        "y": "number",
-        "durationMs": "number",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsPulse"
     },
     {
       "key": "part:graphics:graph-control",
       "kind": "part",
       "id": "graphics:graph-control",
-      "title": {
-        "zh": "图谱控制",
-        "en": "Graph control"
-      },
-      "description": {
-        "zh": "放大、缩小或重置三维图谱视角的按钮",
-        "en": "Button that zooms or resets the 3D graph camera"
-      },
       "path": "packages/part-plugin-graphics/src/parts/graph-control/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/graph-control/index.tsx",
@@ -5902,30 +3796,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsGraphControl",
-      "propSpec": {
-        "action": {
-          "type": "string",
-          "options": ["zoom-in", "zoom-out", "reset"]
-        },
-        "label": "string",
-        "glyph": "string",
-        "className": "string",
-        "testId": "string"
-      }
+      "material": "GraphicsGraphControl"
     },
     {
       "key": "part:graphics:ripple",
       "kind": "part",
       "id": "graphics:ripple",
-      "title": {
-        "zh": "涟漪动效",
-        "en": "Ripple"
-      },
-      "description": {
-        "zh": "主操作按压触发的扩散水波涟漪",
-        "en": "Expanding press ripple wave effect"
-      },
       "path": "packages/part-plugin-graphics/src/parts/ripple/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/ripple/index.tsx",
@@ -5934,31 +3810,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsRipple",
-      "propSpec": {
-        "trigger": "string",
-        "x": "number",
-        "y": "number",
-        "durationMs": "number",
-        "intensity": "number",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsRipple"
     },
     {
       "key": "part:graphics:graph-map",
       "kind": "part",
       "id": "graphics:graph-map",
-      "title": {
-        "zh": "关系图谱",
-        "en": "Graph Map"
-      },
-      "description": {
-        "zh": "平面节点与连线关系图谱视图",
-        "en": "Interactive 2D node-and-edge graph view"
-      },
       "path": "packages/part-plugin-graphics/src/parts/graph-map/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/graph-map/index.tsx",
@@ -5967,41 +3824,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsGraphMap",
-      "propSpec": {
-        "graph": "object",
-        "focus": "array",
-        "highlight": "array",
-        "trail": "array",
-        "pulse": "array",
-        "selection": "string",
-        "layout": {
-          "type": "string",
-          "options": ["radial"]
-        },
-        "theme": {
-          "type": "string",
-          "options": ["dark", "light"]
-        },
-        "width": "number",
-        "height": "number",
-        "testId": "string",
-        "ariaLabel": "string",
-        "listLabel": "string"
-      }
+      "material": "GraphicsGraphMap"
     },
     {
       "key": "part:graphics:grain",
       "kind": "part",
       "id": "graphics:grain",
-      "title": {
-        "zh": "颗粒质感",
-        "en": "Film Grain"
-      },
-      "description": {
-        "zh": "为大背景面叠加细腻胶片颗粒纹理",
-        "en": "Subtle film-grain surface texture overlay"
-      },
       "path": "packages/part-plugin-graphics/src/parts/grain/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/grain/index.tsx",
@@ -6010,27 +3838,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsGrain",
-      "propSpec": {
-        "opacity": "number",
-        "scale": "number",
-        "width": "number",
-        "height": "number",
-        "testId": "string"
-      }
+      "material": "GraphicsGrain"
     },
     {
       "key": "part:graphics:noise-field",
       "kind": "part",
       "id": "graphics:noise-field",
-      "title": {
-        "zh": "噪点纹理",
-        "en": "Noise Field"
-      },
-      "description": {
-        "zh": "大面积空域的低频柔和噪声背景",
-        "en": "Low-frequency noise field for empty surfaces"
-      },
       "path": "packages/part-plugin-graphics/src/parts/noise-field/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/noise-field/index.tsx",
@@ -6039,29 +3852,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsNoiseField",
-      "propSpec": {
-        "speed": "number",
-        "scale": "number",
-        "intensity": "number",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsNoiseField"
     },
     {
       "key": "part:graphics:orbital-field",
       "kind": "part",
       "id": "graphics:orbital-field",
-      "title": {
-        "zh": "轨道星场",
-        "en": "Orbital Field"
-      },
-      "description": {
-        "zh": "三维倾斜轨道、星点与微光星云背景",
-        "en": "3D inclined orbits, stars, and nebula glow backdrop"
-      },
       "path": "packages/part-plugin-graphics/src/parts/orbital-field/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/orbital-field/index.tsx",
@@ -6070,34 +3866,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsOrbitalField",
-      "propSpec": {
-        "starCount": "number",
-        "orbitCount": "number",
-        "speed": "number",
-        "parallax": "number",
-        "focusOffsetX": "number",
-        "focusOffsetY": "number",
-        "pointerX": "number",
-        "pointerY": "number",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsOrbitalField"
     },
     {
       "key": "part:graphics:gradient-field",
       "kind": "part",
       "id": "graphics:gradient-field",
-      "title": {
-        "zh": "渐变背景",
-        "en": "Gradient Field"
-      },
-      "description": {
-        "zh": "绑定主题色的缓慢流动渐变背景",
-        "en": "Slow theme-bound gradient background field"
-      },
       "path": "packages/part-plugin-graphics/src/parts/gradient-field/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/gradient-field/index.tsx",
@@ -6106,28 +3880,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsGradientField",
-      "propSpec": {
-        "speed": "number",
-        "intensity": "number",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsGradientField"
     },
     {
       "key": "part:graphics:radial-map",
       "kind": "part",
       "id": "graphics:radial-map",
-      "title": {
-        "zh": "放射图谱",
-        "en": "Radial Map"
-      },
-      "description": {
-        "zh": "以中心为枢轴的放射状节点装饰图",
-        "en": "Radial hub-and-spoke decorative node map"
-      },
       "path": "packages/part-plugin-graphics/src/parts/radial-map/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/radial-map/index.tsx",
@@ -6136,30 +3894,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsRadialMap",
-      "propSpec": {
-        "nodes": "number",
-        "edges": "number",
-        "rings": "number",
-        "dimmed": "boolean",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsRadialMap"
     },
     {
       "key": "part:graphics:shader",
       "kind": "part",
       "id": "graphics:shader",
-      "title": {
-        "zh": "着色器画布",
-        "en": "Shader Canvas"
-      },
-      "description": {
-        "zh": "可调节参数的实时渐变着色器画布",
-        "en": "Parameter-driven real-time shader canvas"
-      },
       "path": "packages/part-plugin-graphics/src/parts/shader/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/shader/index.tsx",
@@ -6168,30 +3908,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsShader",
-      "propSpec": {
-        "fragment": "string",
-        "uniforms": "object",
-        "speed": "number",
-        "mix": "number",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsShader"
     },
     {
       "key": "part:graphics:sheen",
       "kind": "part",
       "id": "graphics:sheen",
-      "title": {
-        "zh": "光泽扫过",
-        "en": "Sheen"
-      },
-      "description": {
-        "zh": "卡片悬停时掠过表面的高光扫光",
-        "en": "Hover highlight sheen sweep for cards"
-      },
       "path": "packages/part-plugin-graphics/src/parts/sheen/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/sheen/index.tsx",
@@ -6200,29 +3922,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsSheen",
-      "propSpec": {
-        "active": "boolean",
-        "intensity": "number",
-        "angle": "number",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsSheen"
     },
     {
       "key": "part:graphics:pivot-glow",
       "kind": "part",
       "id": "graphics:pivot-glow",
-      "title": {
-        "zh": "焦点光晕",
-        "en": "Pivot Glow"
-      },
-      "description": {
-        "zh": "跟随锚点的径向焦点辉光背景",
-        "en": "Radial focus glow anchored to a focal point"
-      },
       "path": "packages/part-plugin-graphics/src/parts/pivot-glow/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/pivot-glow/index.tsx",
@@ -6231,29 +3936,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsPivotGlow",
-      "propSpec": {
-        "x": "number",
-        "y": "number",
-        "radius": "number",
-        "intensity": "number",
-        "width": "number",
-        "height": "number",
-        "testId": "string"
-      }
+      "material": "GraphicsPivotGlow"
     },
     {
       "key": "part:graphics:vignette",
       "kind": "part",
       "id": "graphics:vignette",
-      "title": {
-        "zh": "暗角滤镜",
-        "en": "Vignette"
-      },
-      "description": {
-        "zh": "突出中心内容的柔和边缘暗角遮罩",
-        "en": "Soft edge vignette overlay framing center content"
-      },
       "path": "packages/part-plugin-graphics/src/parts/vignette/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/vignette/index.tsx",
@@ -6262,27 +3950,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsVignette",
-      "propSpec": {
-        "strength": "number",
-        "radius": "number",
-        "width": "number",
-        "height": "number",
-        "testId": "string"
-      }
+      "material": "GraphicsVignette"
     },
     {
       "key": "part:graphics:star-field",
       "kind": "part",
       "id": "graphics:star-field",
-      "title": {
-        "zh": "星空背景",
-        "en": "Star Field"
-      },
-      "description": {
-        "zh": "多层视差与柔和闪烁的星空点阵背景",
-        "en": "Layered twinkling starfield backdrop"
-      },
       "path": "packages/part-plugin-graphics/src/parts/star-field/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/star-field/index.tsx",
@@ -6291,29 +3964,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsStarField",
-      "propSpec": {
-        "density": "number",
-        "depth": "number",
-        "twinkle": "number",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsStarField"
     },
     {
       "key": "part:graphics:scene",
       "kind": "part",
       "id": "graphics:scene",
-      "title": {
-        "zh": "几何场景",
-        "en": "Geometric Scene"
-      },
-      "description": {
-        "zh": "轻量级交互式几何动画画布场景",
-        "en": "Lightweight interactive geometric canvas scene"
-      },
       "path": "packages/part-plugin-graphics/src/parts/scene/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/scene/index.tsx",
@@ -6322,28 +3978,12 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsScene",
-      "propSpec": {
-        "document": "object",
-        "speed": "number",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsScene"
     },
     {
       "key": "part:graphics:shimmer",
       "kind": "part",
       "id": "graphics:shimmer",
-      "title": {
-        "zh": "微光骨架",
-        "en": "Shimmer"
-      },
-      "description": {
-        "zh": "加载占位态使用的流动微光效果",
-        "en": "Animated loading shimmer wave overlay"
-      },
       "path": "packages/part-plugin-graphics/src/parts/shimmer/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/shimmer/index.tsx",
@@ -6352,16 +3992,7 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsShimmer",
-      "propSpec": {
-        "speed": "number",
-        "intensity": "number",
-        "angle": "number",
-        "width": "number",
-        "height": "number",
-        "animate": "boolean",
-        "testId": "string"
-      }
+      "material": "GraphicsShimmer"
     },
     {
       "key": "fragment:shadcn:top-nav",
@@ -6397,8 +4028,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 21,
-        "column": 3,
+        "line": 1,
         "pointer": "/root"
       }
     },
@@ -6409,8 +4039,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 33,
-        "column": 7,
+        "line": 1,
         "pointer": "/root/children/0"
       }
     },
@@ -6421,8 +4050,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 42,
-        "column": 11,
+        "line": 1,
         "pointer": "/root/children/0/children/0"
       }
     },
@@ -6433,8 +4061,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 54,
-        "column": 15,
+        "line": 1,
         "pointer": "/root/children/0/children/0/children/0"
       }
     },
@@ -6445,8 +4072,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 79,
-        "column": 7,
+        "line": 1,
         "pointer": "/root/children/1"
       }
     },
@@ -6457,8 +4083,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 92,
-        "column": 7,
+        "line": 1,
         "pointer": "/root/children/2"
       }
     },
@@ -6469,8 +4094,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 111,
-        "column": 11,
+        "line": 1,
         "pointer": "/root/children/2/children/1"
       }
     },
@@ -6481,8 +4105,7 @@
       "path": "plugins/shadcn/./src/fragments/top-nav.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/top-nav.json",
-        "line": 120,
-        "column": 11,
+        "line": 1,
         "pointer": "/root/children/2/children/2"
       }
     },
@@ -6513,8 +4136,7 @@
       "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
-        "line": 20,
-        "column": 3,
+        "line": 1,
         "pointer": "/root"
       }
     },
@@ -6525,8 +4147,7 @@
       "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
-        "line": 43,
-        "column": 7,
+        "line": 1,
         "pointer": "/root/children/1"
       }
     },
@@ -6537,8 +4158,7 @@
       "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
-        "line": 52,
-        "column": 11,
+        "line": 1,
         "pointer": "/root/children/1/children/0"
       }
     },
@@ -6549,8 +4169,7 @@
       "path": "plugins/shadcn/./src/fragments/confirm-dialog.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/confirm-dialog.json",
-        "line": 61,
-        "column": 11,
+        "line": 1,
         "pointer": "/root/children/1/children/1"
       }
     },
@@ -6588,8 +4207,7 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 20,
-        "column": 3,
+        "line": 1,
         "pointer": "/root"
       }
     },
@@ -6600,9 +4218,41 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 30,
-        "column": 7,
+        "line": 1,
         "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:transfer-list/transfer-left-card-header",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-left-card-header",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 1,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:transfer-list/transfer-left-card-title",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-left-card-title",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 1,
+        "pointer": "/root/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:transfer-list/transfer-left-card-content",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-left-card-content",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 1,
+        "pointer": "/root/children/0/children/1"
       }
     },
     {
@@ -6612,9 +4262,8 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 40,
-        "column": 11,
-        "pointer": "/root/children/0/children/0"
+        "line": 1,
+        "pointer": "/root/children/0/children/1/children/0"
       }
     },
     {
@@ -6624,9 +4273,8 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 45,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/0"
+        "line": 1,
+        "pointer": "/root/children/0/children/1/children/0/children/0"
       }
     },
     {
@@ -6636,8 +4284,7 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 66,
-        "column": 7,
+        "line": 1,
         "pointer": "/root/children/1"
       }
     },
@@ -6648,8 +4295,7 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 76,
-        "column": 11,
+        "line": 1,
         "pointer": "/root/children/1/children/0"
       }
     },
@@ -6660,8 +4306,7 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 87,
-        "column": 11,
+        "line": 1,
         "pointer": "/root/children/1/children/1"
       }
     },
@@ -6672,9 +4317,41 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 100,
-        "column": 7,
+        "line": 1,
         "pointer": "/root/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:transfer-list/transfer-right-card-header",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-right-card-header",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 1,
+        "pointer": "/root/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:transfer-list/transfer-right-card-title",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-right-card-title",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 1,
+        "pointer": "/root/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:transfer-list/transfer-right-card-content",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-right-card-content",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 1,
+        "pointer": "/root/children/2/children/1"
       }
     },
     {
@@ -6684,9 +4361,8 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 110,
-        "column": 11,
-        "pointer": "/root/children/2/children/0"
+        "line": 1,
+        "pointer": "/root/children/2/children/1/children/0"
       }
     },
     {
@@ -6696,9 +4372,8 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 115,
-        "column": 15,
-        "pointer": "/root/children/2/children/0/children/0"
+        "line": 1,
+        "pointer": "/root/children/2/children/1/children/0/children/0"
       }
     },
     {
@@ -6728,8 +4403,7 @@
       "path": "plugins/shadcn/./src/fragments/multi-select.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/multi-select.json",
-        "line": 18,
-        "column": 3,
+        "line": 1,
         "pointer": "/root"
       }
     },
@@ -6740,8 +4414,7 @@
       "path": "plugins/shadcn/./src/fragments/multi-select.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/multi-select.json",
-        "line": 27,
-        "column": 7,
+        "line": 1,
         "pointer": "/root/children/0"
       }
     },
@@ -6752,8 +4425,7 @@
       "path": "plugins/shadcn/./src/fragments/multi-select.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/multi-select.json",
-        "line": 37,
-        "column": 11,
+        "line": 1,
         "pointer": "/root/children/0/children/0"
       }
     },
@@ -6764,8 +4436,7 @@
       "path": "plugins/shadcn/./src/fragments/multi-select.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/multi-select.json",
-        "line": 53,
-        "column": 7,
+        "line": 1,
         "pointer": "/root/children/1"
       }
     },
@@ -6776,8 +4447,7 @@
       "path": "plugins/shadcn/./src/fragments/multi-select.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/multi-select.json",
-        "line": 62,
-        "column": 11,
+        "line": 1,
         "pointer": "/root/children/1/children/0"
       }
     },
@@ -6808,8 +4478,7 @@
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 17,
-        "column": 3,
+        "line": 1,
         "pointer": "/root"
       }
     },
@@ -6820,8 +4489,7 @@
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 26,
-        "column": 7,
+        "line": 1,
         "pointer": "/root/children/0"
       }
     },
@@ -6832,8 +4500,7 @@
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 35,
-        "column": 11,
+        "line": 1,
         "pointer": "/root/children/0/children/0"
       }
     },
@@ -6844,9 +4511,19 @@
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 44,
-        "column": 11,
+        "line": 1,
         "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:download-button/download-button-spinner-caption",
+      "kind": "node",
+      "id": "fragment:shadcn:download-button/download-button-spinner-caption",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/download-button.json",
+        "line": 1,
+        "pointer": "/root/children/0/children/2"
       }
     },
     {
@@ -6856,9 +4533,19 @@
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 58,
-        "column": 11,
-        "pointer": "/root/children/0/children/2"
+        "line": 1,
+        "pointer": "/root/children/0/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:download-button/download-button-progress-caption",
+      "kind": "node",
+      "id": "fragment:shadcn:download-button/download-button-progress-caption",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/download-button.json",
+        "line": 1,
+        "pointer": "/root/children/1"
       }
     },
     {
@@ -6868,9 +4555,8 @@
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 79,
-        "column": 7,
-        "pointer": "/root/children/1"
+        "line": 1,
+        "pointer": "/root/children/2"
       }
     },
     {
@@ -6900,8 +4586,7 @@
       "path": "plugins/shadcn/./src/fragments/tree.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/tree.json",
-        "line": 11,
-        "column": 3,
+        "line": 1,
         "pointer": "/root"
       }
     },
@@ -6912,8 +4597,7 @@
       "path": "plugins/shadcn/./src/fragments/tree.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/tree.json",
-        "line": 22,
-        "column": 7,
+        "line": 1,
         "pointer": "/root/children/1"
       }
     },
@@ -6924,8 +4608,7 @@
       "path": "plugins/shadcn/./src/fragments/tree.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/tree.json",
-        "line": 29,
-        "column": 22,
+        "line": 1,
         "pointer": "/root/children/1/children/0"
       }
     },
@@ -9942,6 +7625,21 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:shadcn:transfer-list/transfer-left-card-header",
+      "to": "part:shadcn:card-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:transfer-list/transfer-left-card-title",
+      "to": "part:shadcn:card-title",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:transfer-list/transfer-left-card-content",
+      "to": "part:shadcn:card-content",
+      "type": "instance-of"
+    },
+    {
       "from": "node:fragment:shadcn:transfer-list/transfer-left-scroll",
       "to": "part:shadcn:scroll-area",
       "type": "instance-of"
@@ -9969,6 +7667,21 @@
     {
       "from": "node:fragment:shadcn:transfer-list/transfer-right-card",
       "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:transfer-list/transfer-right-card-header",
+      "to": "part:shadcn:card-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:transfer-list/transfer-right-card-title",
+      "to": "part:shadcn:card-title",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:transfer-list/transfer-right-card-content",
+      "to": "part:shadcn:card-content",
       "type": "instance-of"
     },
     {
@@ -10049,8 +7762,18 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:shadcn:download-button/download-button-spinner-caption",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
       "from": "node:fragment:shadcn:download-button/download-button-spinner",
       "to": "part:shadcn:spinner",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:download-button/download-button-progress-caption",
+      "to": "part:shadcn:text",
       "type": "instance-of"
     },
     {

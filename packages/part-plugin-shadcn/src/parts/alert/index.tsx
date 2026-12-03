@@ -1,9 +1,9 @@
 /**
- * Shared shadcn Alert part (`shadcn:alert`) displaying inline status callouts with title,
- * description, or children.
+ * Shared shadcn Alert part (`shadcn:alert`): an inline status callout. Metadata composes its
+ * `shadcn:alert-title` and `shadcn:alert-description` parts inside it.
  */
 import type { ReactNode } from 'react'
-import { Alert, AlertDescription, AlertTitle } from '../../ui/alert.tsx'
+import { Alert } from '../../ui/alert.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
@@ -12,8 +12,6 @@ type IAlertVariant = 'default' | 'destructive'
 
 /** Props accepted by `ShadcnAlert`. */
 type IShadcnAlertProps = {
-  readonly title?: string
-  readonly description?: string
   readonly variant?: IAlertVariant
   readonly testId?: string
   readonly children?: ReactNode
@@ -26,8 +24,6 @@ export default definePart({
   marker: 'attrs',
   container: true,
   props: {
-    title: 'string',
-    description: 'string',
     variant: {
       type: 'string',
       options: ['default', 'destructive'],
@@ -36,6 +32,7 @@ export default definePart({
         destructive: { zh: '危险', en: 'Destructive' }
       }
     },
+    className: 'string',
     testId: 'string'
   },
   events: [],
@@ -50,16 +47,15 @@ export default definePart({
     examples: [
       {
         testId: 'shadcn-alert',
-        title: { zh: '温馨提示', en: 'Heads up' },
-        description: { zh: '更改将立即生效。', en: 'Changes apply immediately.' },
-        variant: 'default'
+        variant: 'default',
+        className: 'max-w-md'
       }
     ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Shared shadcn Alert banner rendering optional title, description, and nested child content. */
+/** Shared shadcn Alert banner around the title, description and content metadata composes. */
 export function ShadcnAlert(props: IShadcnAlertProps) {
   /** Optional explicit `data-testid` attribute. */
   const testAttr = testIdAttr(props.testId)
@@ -71,8 +67,6 @@ export function ShadcnAlert(props: IShadcnAlertProps) {
       {...(props.attrs as object)}
       {...testAttr}
     >
-      {props.title ? <AlertTitle>{props.title}</AlertTitle> : null}
-      {props.description ? <AlertDescription>{props.description}</AlertDescription> : null}
       {props.children}
     </Alert>
   )

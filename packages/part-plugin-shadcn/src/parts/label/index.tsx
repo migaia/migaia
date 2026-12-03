@@ -8,7 +8,6 @@ import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 type IShadcnLabelProps = {
   readonly text?: string
   readonly htmlFor?: string
-  readonly required?: boolean
   readonly testId?: string
   readonly children?: ReactNode
 } & IRootProps
@@ -22,7 +21,7 @@ export default definePart({
   props: {
     text: 'string',
     htmlFor: 'string',
-    required: 'boolean',
+    className: 'string',
     testId: 'string'
   },
   events: [],
@@ -32,14 +31,14 @@ export default definePart({
     label: 'Label',
     description: {
       zh: '与表单控件关联的字段标签',
-      en: 'Accessible form field label linked via htmlFor with optional required marker.'
+      en: 'Accessible form field label linked via htmlFor; metadata composes any required marker.'
     },
     examples: [
       {
         testId: 'shadcn-label',
         text: { zh: '电子邮箱', en: 'Email address' },
         htmlFor: 'email',
-        required: true
+        className: 'gap-1'
       }
     ],
     dropConstraints: { accepts: ['*'] }
@@ -59,7 +58,6 @@ export function ShadcnLabel(props: IShadcnLabelProps) {
       {...testAttr}
     >
       {props.text}
-      {props.required ? <span className="text-destructive">*</span> : null}
       {props.children}
     </Label>
   )

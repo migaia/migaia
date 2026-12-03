@@ -35,6 +35,7 @@ export default definePart({
     alt: 'string',
     fallback: 'string',
     size: { type: 'string', options: ['sm', 'default', 'lg'] },
+    className: 'string',
     testId: 'string'
   },
   events: [],
@@ -52,7 +53,11 @@ export default definePart({
         alt: { zh: '林薇', en: 'Lin Wei' },
         size: 'default'
       },
-      { src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', testId: 'shadcn-avatar' }
+      {
+        src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
+        className: 'ring-2',
+        testId: 'shadcn-avatar'
+      }
     ],
     dropConstraints: { maxChildren: 0 }
   }
@@ -74,14 +79,12 @@ export function ShadcnAvatar(props: IShadcnAvatarProps) {
       {...(props.attrs as object)}
       {...testAttr}
     >
-      {props.src ? (
-        <AvatarPrimitive.Image
-          data-slot="avatar-image"
-          src={props.src}
-          alt={props.alt ?? ''}
-          className="aspect-square size-full object-cover"
-        />
-      ) : null}
+      <AvatarPrimitive.Image
+        data-slot="avatar-image"
+        src={props.src}
+        alt={props.alt ?? ''}
+        className="aspect-square size-full object-cover"
+      />
       <AvatarPrimitive.Fallback
         data-slot="avatar-fallback"
         className="flex size-full items-center justify-center rounded-full bg-muted font-medium text-muted-foreground"

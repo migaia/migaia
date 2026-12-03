@@ -19,51 +19,75 @@
       {
         "id": "import-card",
         "part": "shadcn:card",
-        "props": {
-          "title": {
-            "$t": "import.cardTitle"
-          },
-          "description": {
-            "$t": "import.cardDesc"
-          },
-          "contentClassName": "flex flex-wrap items-center gap-3"
-        },
         "children": [
           {
-            "id": "import-start-btn",
-            "part": "shadcn:button",
-            "props": {
-              "label": {
-                "$t": "import.startBtn"
+            "id": "import-card-header",
+            "part": "shadcn:card-header",
+            "children": [
+              {
+                "id": "import-card-title",
+                "part": "shadcn:card-title",
+                "props": {
+                  "text": {
+                    "$t": "import.cardTitle"
+                  }
+                }
               },
-              "variant": "default"
-            },
-            "on": {
-              "press": "start-import"
-            }
-          },
-          {
-            "id": "import-cancel-btn",
-            "part": "shadcn:button",
-            "props": {
-              "label": {
-                "$t": "import.cancelBtn"
-              },
-              "variant": "outline"
-            },
-            "on": {
-              "press": "cancel-import"
-            }
-          },
-          {
-            "id": "import-phase-badge",
-            "part": "value-badge",
-            "bind": {
-              "value": {
-                "store": "import-state",
-                "select": "phase"
+              {
+                "id": "import-card-description",
+                "part": "shadcn:card-description",
+                "props": {
+                  "text": {
+                    "$t": "import.cardDesc"
+                  }
+                }
               }
-            }
+            ]
+          },
+          {
+            "id": "import-card-content",
+            "part": "shadcn:card-content",
+            "props": {
+              "className": "flex flex-wrap items-center gap-3"
+            },
+            "children": [
+              {
+                "id": "import-start-btn",
+                "part": "shadcn:button",
+                "props": {
+                  "label": {
+                    "$t": "import.startBtn"
+                  },
+                  "variant": "default"
+                },
+                "on": {
+                  "press": "start-import"
+                }
+              },
+              {
+                "id": "import-cancel-btn",
+                "part": "shadcn:button",
+                "props": {
+                  "label": {
+                    "$t": "import.cancelBtn"
+                  },
+                  "variant": "outline"
+                },
+                "on": {
+                  "press": "cancel-import"
+                }
+              },
+              {
+                "id": "import-phase-badge",
+                "part": "value-badge",
+                "bind": {
+                  "value": {
+                    "store": "import-state",
+                    "select": "phase"
+                  }
+                }
+              }
+            ]
           }
         ]
       }

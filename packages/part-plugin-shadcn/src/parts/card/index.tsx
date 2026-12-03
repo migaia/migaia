@@ -1,15 +1,15 @@
-/** Shared shadcn Card container part (`shadcn:card`) with optional title and description header. */
+/**
+ * Shared shadcn Card container part (`shadcn:card`). Metadata composes its header, title,
+ * description and content from the `shadcn:card-*` parts.
+ */
 import type { ReactNode } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card.tsx'
+import { Card } from '../../ui/card.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import type { IShadcnPartInput } from '../../helpers.ts'
+import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Props accepted by `ShadcnCard`. */
 type IShadcnCardProps = {
-  readonly title?: string
-  readonly description?: string
   readonly size?: 'default' | 'sm'
-  readonly contentClassName?: string
   readonly testId?: string
   readonly children?: ReactNode
 } & IRootProps
@@ -21,8 +21,6 @@ export default definePart({
   marker: 'attrs',
   container: true,
   props: {
-    title: 'string',
-    description: 'string',
     size: {
       type: 'string',
       options: ['default', 'sm'],
@@ -31,7 +29,6 @@ export default definePart({
         sm: { zh: '紧凑', en: 'Compact' }
       }
     },
-    contentClassName: 'string',
     className: 'string',
     testId: 'string'
   },
@@ -41,47 +38,25 @@ export default definePart({
     title: { zh: '卡片', en: 'Card' },
     label: 'Card',
     description: {
-      zh: '带标题与内容区域的结构化卡片容器',
-      en: 'Surface container with optional header title, description, and body slot.'
+      zh: '卡片容器；头部、标题、说明与内容由 shadcn:card-* 组合',
+      en: 'Surface container; compose its header, title, description and content from shadcn:card-* parts.'
     },
-    examples: [
-      {
-        title: { zh: '概览摘要', en: 'Summary' },
-        description: { zh: '关键指标', en: 'Key metrics' }
-      },
-      {
-        size: 'default',
-        contentClassName: 'contentClassName',
-        className: 'w-full',
-        testId: 'shadcn-card'
-      }
-    ],
+    examples: [{ size: 'default', className: 'w-full', testId: 'shadcn-card' }, { size: 'sm' }],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Shared shadcn Card container rendering an optional title/description header and child content. */
+/** Shared shadcn Card surface around the parts metadata composes inside it. */
 export function ShadcnCard(props: IShadcnCardProps) {
-  /** Optional explicit `data-testid` override when `testId` prop is supplied. */
-  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
-  /** Whether the card header block should be rendered. */
-  const hasHeader = Boolean(props.title || props.description)
-
   return (
     <Card
       {...(props.attrs as object)}
-      {...testAttr}
+      {...testIdAttr(props.testId)}
       size={props.size ?? 'default'}
       style={props.style}
       className={props.className}
     >
-      {hasHeader ? (
-        <CardHeader>
-          {props.title ? <CardTitle>{props.title}</CardTitle> : null}
-          {props.description ? <CardDescription>{props.description}</CardDescription> : null}
-        </CardHeader>
-      ) : null}
-      <CardContent className={props.contentClassName}>{props.children}</CardContent>
+      {props.children}
     </Card>
   )
 }

@@ -28,6 +28,7 @@ export default definePart({
   props: {
     size: { type: 'string', options: ['sm', 'default', 'lg'] },
     label: 'string',
+    className: 'string',
     testId: 'string'
   },
   events: [],
@@ -37,10 +38,15 @@ export default definePart({
     label: 'Spinner',
     description: {
       zh: '表示加载中状态的旋转指示器',
-      en: 'Animated circular loading spinner with status semantics and optional label.'
+      en: 'Animated circular loading spinner; label is its accessible status name.'
     },
     examples: [
-      { testId: 'shadcn-spinner', size: 'default', label: { zh: '加载中…', en: 'Loading...' } }
+      {
+        testId: 'shadcn-spinner',
+        size: 'default',
+        label: { zh: '加载中…', en: 'Loading...' },
+        className: 'text-primary'
+      }
     ],
     dropConstraints: { maxChildren: 0 }
   }
@@ -56,6 +62,7 @@ export function ShadcnSpinner(props: IShadcnSpinnerProps) {
     <span
       role="status"
       aria-live="polite"
+      aria-label={props.label}
       data-slot="spinner"
       className={`inline-flex items-center gap-1.5 text-muted-foreground ${props.className ?? ''}`}
       style={props.style}
@@ -63,11 +70,6 @@ export function ShadcnSpinner(props: IShadcnSpinnerProps) {
       {...testAttr}
     >
       <Loader2 className={`animate-spin ${iconClass}`} aria-hidden="true" />
-      {props.label ? (
-        <span className="text-xs">{props.label}</span>
-      ) : (
-        <span className="sr-only">Loading</span>
-      )}
     </span>
   )
 }

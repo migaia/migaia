@@ -2224,6 +2224,33 @@
       }
     },
     {
+      "key": "part:shadcn:card-title",
+      "kind": "part",
+      "id": "shadcn:card-title",
+      "title": {
+        "zh": "卡片标题",
+        "en": "Card title"
+      },
+      "description": {
+        "zh": "卡片头部的标题文字",
+        "en": "Heading text of a card header."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/card-title/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/card-title/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCardTitle",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:drawer",
       "kind": "part",
       "id": "shadcn:drawer",
@@ -2422,6 +2449,32 @@
       }
     },
     {
+      "key": "part:shadcn:card-header",
+      "kind": "part",
+      "id": "shadcn:card-header",
+      "title": {
+        "zh": "卡片头部",
+        "en": "Card header"
+      },
+      "description": {
+        "zh": "卡片顶部放置标题与说明的区域",
+        "en": "Top area of a card that holds its title and description."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/card-header/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/card-header/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCardHeader",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:input-otp",
       "kind": "part",
       "id": "shadcn:input-otp",
@@ -2544,21 +2597,19 @@
         "en": "Card"
       },
       "description": {
-        "zh": "带标题与内容区域的结构化卡片容器",
-        "en": "Surface container with optional header title, description, and body slot."
+        "zh": "卡片容器；头部、标题、说明与内容由 shadcn:card-* 组合",
+        "en": "Surface container; compose its header, title, description and content from shadcn:card-* parts."
       },
       "path": "packages/part-plugin-shadcn/src/parts/card/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/card/index.tsx",
-        "line": 64,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnCard",
       "propSpec": {
-        "title": "string",
-        "description": "string",
         "size": {
           "type": "string",
           "options": ["default", "sm"],
@@ -2573,7 +2624,6 @@
             }
           }
         },
-        "contentClassName": "string",
         "className": "string",
         "testId": "string"
       }
@@ -2673,15 +2723,14 @@
       "path": "packages/part-plugin-shadcn/src/parts/empty/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/empty/index.tsx",
-        "line": 50,
+        "line": 46,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnEmpty",
       "propSpec": {
-        "title": "string",
-        "description": "string",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -2721,12 +2770,12 @@
       },
       "description": {
         "zh": "展示任务完成度的线性进度条",
-        "en": "Linear completion bar normalized against max with optional label."
+        "en": "Linear completion bar normalized against max; label is its accessible name."
       },
       "path": "packages/part-plugin-shadcn/src/parts/progress/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/progress/index.tsx",
-        "line": 56,
+        "line": 63,
         "column": 8
       },
       "origin": "plugin",
@@ -2736,6 +2785,7 @@
         "value": "number",
         "max": "number",
         "label": "string",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -2933,15 +2983,13 @@
       "path": "packages/part-plugin-shadcn/src/parts/alert/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/alert/index.tsx",
-        "line": 63,
+        "line": 59,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnAlert",
       "propSpec": {
-        "title": "string",
-        "description": "string",
         "variant": {
           "type": "string",
           "options": ["default", "destructive"],
@@ -2956,6 +3004,7 @@
             }
           }
         },
+        "className": "string",
         "testId": "string"
       }
     },
@@ -3321,12 +3370,12 @@
       },
       "description": {
         "zh": "与表单控件关联的字段标签",
-        "en": "Accessible form field label linked via htmlFor with optional required marker."
+        "en": "Accessible form field label linked via htmlFor; metadata composes any required marker."
       },
       "path": "packages/part-plugin-shadcn/src/parts/label/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/label/index.tsx",
-        "line": 50,
+        "line": 49,
         "column": 8
       },
       "origin": "plugin",
@@ -3335,7 +3384,7 @@
       "propSpec": {
         "text": "string",
         "htmlFor": "string",
-        "required": "boolean",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -3414,7 +3463,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/slider/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/slider/index.tsx",
-        "line": 50,
+        "line": 51,
         "column": 8
       },
       "origin": "plugin",
@@ -3427,6 +3476,7 @@
         "step": "number",
         "disabled": "boolean",
         "label": "string",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -3462,6 +3512,33 @@
       }
     },
     {
+      "key": "part:shadcn:alert-title",
+      "kind": "part",
+      "id": "shadcn:alert-title",
+      "title": {
+        "zh": "提示标题",
+        "en": "Alert title"
+      },
+      "description": {
+        "zh": "提示框的标题文字",
+        "en": "Heading text of an alert."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/alert-title/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/alert-title/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAlertTitle",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:spinner",
       "kind": "part",
       "id": "shadcn:spinner",
@@ -3471,12 +3548,12 @@
       },
       "description": {
         "zh": "表示加载中状态的旋转指示器",
-        "en": "Animated circular loading spinner with status semantics and optional label."
+        "en": "Animated circular loading spinner; label is its accessible status name."
       },
       "path": "packages/part-plugin-shadcn/src/parts/spinner/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/spinner/index.tsx",
-        "line": 50,
+        "line": 56,
         "column": 8
       },
       "origin": "plugin",
@@ -3488,6 +3565,7 @@
           "options": ["sm", "default", "lg"]
         },
         "label": "string",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -4152,7 +4230,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/avatar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/avatar/index.tsx",
-        "line": 62,
+        "line": 67,
         "column": 8
       },
       "origin": "plugin",
@@ -4166,6 +4244,7 @@
           "type": "string",
           "options": ["sm", "default", "lg"]
         },
+        "className": "string",
         "testId": "string"
       }
     },
@@ -4234,6 +4313,33 @@
             }
           }
         },
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:alert-description",
+      "kind": "part",
+      "id": "shadcn:alert-description",
+      "title": {
+        "zh": "提示说明",
+        "en": "Alert description"
+      },
+      "description": {
+        "zh": "提示框标题下的说明文字",
+        "en": "Supporting text of an alert."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/alert-description/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/alert-description/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnAlertDescription",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
         "testId": "string"
       }
     },
@@ -4836,6 +4942,32 @@
       }
     },
     {
+      "key": "part:shadcn:card-content",
+      "kind": "part",
+      "id": "shadcn:card-content",
+      "title": {
+        "zh": "卡片内容",
+        "en": "Card content"
+      },
+      "description": {
+        "zh": "卡片的主体内容区域",
+        "en": "Body area of a card."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/card-content/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/card-content/index.tsx",
+        "line": 32,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCardContent",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:tianshu-alert",
       "kind": "part",
       "id": "shadcn:tianshu-alert",
@@ -4894,6 +5026,33 @@
         "openEditorLabel": "string",
         "pointAgentLabel": "string",
         "closeLabel": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:card-description",
+      "kind": "part",
+      "id": "shadcn:card-description",
+      "title": {
+        "zh": "卡片说明",
+        "en": "Card description"
+      },
+      "description": {
+        "zh": "卡片头部标题下的说明文字",
+        "en": "Supporting text under a card title."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/card-description/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/card-description/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnCardDescription",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
       }
     },
     {
@@ -8562,15 +8721,51 @@
       }
     },
     {
+      "key": "node:fragment:shadcn:transfer-list/transfer-left-card-header",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-left-card-header",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 39,
+        "column": 11,
+        "pointer": "/root/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:transfer-list/transfer-left-card-title",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-left-card-title",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 43,
+        "column": 15,
+        "pointer": "/root/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:transfer-list/transfer-left-card-content",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-left-card-content",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 52,
+        "column": 11,
+        "pointer": "/root/children/0/children/1"
+      }
+    },
+    {
       "key": "node:fragment:shadcn:transfer-list/transfer-left-scroll",
       "kind": "node",
       "id": "fragment:shadcn:transfer-list/transfer-left-scroll",
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 40,
-        "column": 11,
-        "pointer": "/root/children/0/children/0"
+        "line": 56,
+        "column": 15,
+        "pointer": "/root/children/0/children/1/children/0"
       }
     },
     {
@@ -8580,9 +8775,9 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 45,
-        "column": 15,
-        "pointer": "/root/children/0/children/0/children/0"
+        "line": 61,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/0"
       }
     },
     {
@@ -8592,7 +8787,7 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 66,
+        "line": 84,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -8604,7 +8799,7 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 76,
+        "line": 94,
         "column": 11,
         "pointer": "/root/children/1/children/0"
       }
@@ -8616,7 +8811,7 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 87,
+        "line": 105,
         "column": 11,
         "pointer": "/root/children/1/children/1"
       }
@@ -8628,9 +8823,45 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 100,
+        "line": 118,
         "column": 7,
         "pointer": "/root/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:transfer-list/transfer-right-card-header",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-right-card-header",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 127,
+        "column": 11,
+        "pointer": "/root/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:transfer-list/transfer-right-card-title",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-right-card-title",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 131,
+        "column": 15,
+        "pointer": "/root/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:transfer-list/transfer-right-card-content",
+      "kind": "node",
+      "id": "fragment:shadcn:transfer-list/transfer-right-card-content",
+      "path": "plugins/shadcn/./src/fragments/transfer-list.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/transfer-list.json",
+        "line": 140,
+        "column": 11,
+        "pointer": "/root/children/2/children/1"
       }
     },
     {
@@ -8640,9 +8871,9 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 110,
-        "column": 11,
-        "pointer": "/root/children/2/children/0"
+        "line": 144,
+        "column": 15,
+        "pointer": "/root/children/2/children/1/children/0"
       }
     },
     {
@@ -8652,9 +8883,9 @@
       "path": "plugins/shadcn/./src/fragments/transfer-list.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/transfer-list.json",
-        "line": 115,
-        "column": 15,
-        "pointer": "/root/children/2/children/0/children/0"
+        "line": 149,
+        "column": 19,
+        "pointer": "/root/children/2/children/1/children/0/children/0"
       }
     },
     {
@@ -8806,15 +9037,39 @@
       }
     },
     {
+      "key": "node:fragment:shadcn:download-button/download-button-spinner-caption",
+      "kind": "node",
+      "id": "fragment:shadcn:download-button/download-button-spinner-caption",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/download-button.json",
+        "line": 67,
+        "column": 11,
+        "pointer": "/root/children/0/children/2"
+      }
+    },
+    {
       "key": "node:fragment:shadcn:download-button/download-button-spinner",
       "kind": "node",
       "id": "fragment:shadcn:download-button/download-button-spinner",
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 58,
+        "line": 76,
         "column": 11,
-        "pointer": "/root/children/0/children/2"
+        "pointer": "/root/children/0/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:download-button/download-button-progress-caption",
+      "kind": "node",
+      "id": "fragment:shadcn:download-button/download-button-progress-caption",
+      "path": "plugins/shadcn/./src/fragments/download-button.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/download-button.json",
+        "line": 97,
+        "column": 7,
+        "pointer": "/root/children/1"
       }
     },
     {
@@ -8824,9 +9079,9 @@
       "path": "plugins/shadcn/./src/fragments/download-button.json",
       "loc": {
         "file": "plugins/shadcn/./src/fragments/download-button.json",
-        "line": 79,
+        "line": 106,
         "column": 7,
-        "pointer": "/root/children/1"
+        "pointer": "/root/children/2"
       }
     },
     {
@@ -18125,6 +18380,21 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:shadcn:transfer-list/transfer-left-card-header",
+      "to": "part:shadcn:card-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:transfer-list/transfer-left-card-title",
+      "to": "part:shadcn:card-title",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:transfer-list/transfer-left-card-content",
+      "to": "part:shadcn:card-content",
+      "type": "instance-of"
+    },
+    {
       "from": "node:fragment:shadcn:transfer-list/transfer-left-scroll",
       "to": "part:shadcn:scroll-area",
       "type": "instance-of"
@@ -18152,6 +18422,21 @@
     {
       "from": "node:fragment:shadcn:transfer-list/transfer-right-card",
       "to": "part:shadcn:card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:transfer-list/transfer-right-card-header",
+      "to": "part:shadcn:card-header",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:transfer-list/transfer-right-card-title",
+      "to": "part:shadcn:card-title",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:transfer-list/transfer-right-card-content",
+      "to": "part:shadcn:card-content",
       "type": "instance-of"
     },
     {
@@ -18232,8 +18517,18 @@
       "type": "instance-of"
     },
     {
+      "from": "node:fragment:shadcn:download-button/download-button-spinner-caption",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
       "from": "node:fragment:shadcn:download-button/download-button-spinner",
       "to": "part:shadcn:spinner",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:download-button/download-button-progress-caption",
+      "to": "part:shadcn:text",
       "type": "instance-of"
     },
     {
