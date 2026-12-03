@@ -305,7 +305,6 @@ export {
   applyPageSettingsPatch,
   applyResponsivePatch,
   buildVscodeFileUrl,
-  EVENT_CHAIN_STEP_PALETTE,
   generateModelFormNode,
   generateTableColumnsFromModel,
   insertNodeIntoParent,
@@ -404,3 +403,26 @@ export {
   StudioAdvancedTools,
   type IStudioAdvancedToolsProps
 } from './parts/advanced-tools/index.tsx'
+export {
+  followMove,
+  newStep,
+  optionLabel,
+  readStepArg,
+  stepArgTestId,
+  stepListKey,
+  stepTypeOf,
+  writeStepArg,
+  type IStepRecord,
+  type IStepUnitDefaults
+} from './studio-helpers/step-forms.ts'
+export {
+  StudioStepPalette,
+  type IStudioStepPaletteProps
+} from './parts/event-chain-row/step-palette.tsx'
+export { StepList, StudioEventStepRow, type IStepListProps } from './parts/event-step-row/index.tsx'
+export type {
+  IEditCodeDetail,
+  IStepEditContext,
+  IStepPath,
+  IStepTextDetail
+} from './parts/event-step-row/step-context.ts'

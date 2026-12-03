@@ -42,11 +42,16 @@ export type IModifier = {
   key?: string
 }
 
-/** One step of an event chain. */
+/**
+ * One step of an event chain. The three shapes the chain editor builds by hand are spelled out;
+ * every other step type of the part-host step catalog (dialog, navigate, all, ...) is an open
+ * record keyed by its catalog discriminant.
+ */
 export type IStep =
   | { effect: string; args?: unknown; schedule?: string }
   | { set: { store: string; select: string }; value?: unknown; schedule?: string }
   | { locale: string | { $event: true }; schedule?: string }
+  | Readonly<Record<string, unknown>>
 
 /** Ordered event chain. */
 export type IChain = { modifiers?: IModifier[]; steps: IStep[]; when?: unknown }
@@ -100,6 +105,8 @@ export type IUnit = {
   readonly path: string
   readonly origin?: 'project' | 'library' | 'plugin'
   readonly source?: string
+  /** `vscode://file/...` link to the unit source, at its run function when it has one. */
+  readonly sourceUrl?: string
   readonly config: any
 }
 
@@ -406,6 +413,10 @@ export type IEventChainRow = {
   readonly chain: IChain | undefined
   readonly effects: readonly IUnit[]
   readonly stores: readonly IUnit[]
+  /** Project resources, offered by resource step arguments. */
+  readonly resources?: readonly IUnit[]
+  /** Message units, used to show the zh and en values of step text arguments. */
+  readonly messageUnits?: readonly IUnit[]
   readonly storeShapes: Readonly<Record<string, readonly string[]>>
 }
 

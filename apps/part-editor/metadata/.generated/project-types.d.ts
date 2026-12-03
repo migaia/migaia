@@ -23,6 +23,7 @@ export type IProjectEffectId =
   | 'integrations-action'
   | 'graph-agent-event'
   | 'select-node'
+  | 'apply-step-text'
   | 'hover-node'
   | 'set-theme'
   | 'create-unit'
@@ -367,6 +368,7 @@ export type IProjectUnitExports = {
   readonly 'effect:integrations-action': 'toggleProjectIntegration'
   readonly 'effect:graph-agent-event': 'graphAgentEvent'
   readonly 'effect:select-node': 'selectNode'
+  readonly 'effect:apply-step-text': 'applyStepText'
   readonly 'effect:hover-node': 'hoverNode'
   readonly 'effect:set-theme': 'resolveThemeMode' | 'applyThemeToDocument' | 'setTheme'
   readonly 'effect:create-unit': 'createUnit'
@@ -652,7 +654,7 @@ export type IProjectUnitExports = {
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
   readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
   readonly 'part:studio:prop-field-row': 'StudioPropFieldRow'
-  readonly 'part:studio:event-step-row': 'StudioEventStepRow'
+  readonly 'part:studio:event-step-row': 'StepList' | 'stepEditContext' | 'StudioEventStepRow'
   readonly 'part:studio:layer-extras-section': 'StudioLayerExtrasSection'
   readonly 'part:studio:toolbar': 'StudioToolbar'
   readonly 'part:studio:status-badge': 'StudioStatusBadge'
@@ -768,6 +770,18 @@ export type IProjectEffectContextMap = {
     readonly signal?: AbortSignal
   }
   readonly 'select-node': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'apply-step-text': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
       readonly draft: IStoreHandle<IProjectStoreState_draft>

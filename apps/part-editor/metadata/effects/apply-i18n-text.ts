@@ -8,20 +8,30 @@ import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyNodePatch } from '../helpers/draft-ops.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { isUnsavedLayoutPage, refreshedPage } from '../helpers/layout-page.ts'
+import { pageWithStepText } from '../helpers/step-text.ts'
 import type { IEditCommandHttpResult } from '../resources/dev-server.ts'
 import type { IDraftState, II18nUndoMeta } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
 import type { IPage, IState } from '../types.ts'
 
-/** Action payload emitted by `StudioA11yEditor` or `StudioPropFieldRow` bilingual inputs. */
+/**
+ * Bilingual text edit: a prop or `aria-*` text of a node (`StudioA11yEditor`, `StudioPropFieldRow`)
+ * or a text argument of an event-chain step (`kind: 'step'`, with its event and the path from the
+ * chain to the step, such as `['steps', 0, 'then', 1]`).
+ */
 export type II18nTextDetail = {
-  readonly kind: 'prop' | 'aria'
+  readonly kind: 'prop' | 'aria' | 'step'
   readonly name: string
   readonly key?: string
+  readonly event?: string
+  readonly path?: readonly (string | number)[]
   readonly zh: string
   readonly en: string
 }
+
+/** `set-i18n-text` target of a node text edit. */
+export type II18nEditTarget = Pick<II18nTextDetail, 'kind' | 'name' | 'event' | 'path'>
 
 /** Shared context shape required to execute `set-i18n-text` and refresh project state. */
 type II18nExecContext = Pick<IProjectEffectContext<'apply-i18n-text'>, 'stores' | 'resources'>
@@ -35,8 +45,20 @@ export default defineEffect({
 })
 
 /**
- * Stores a bilingual text as a literal `{ zh, en }` pair on a node of an unsaved layout. The layout
- * file does not exist yet, so the text has no catalog to go to; saving the layout moves it there.
+ * `set-i18n-text` target of `detail`: the prop or aria name, or a step text with its event and
+ * path.
+ */
+function editTarget(detail: II18nTextDetail): II18nEditTarget {
+  return detail.kind === 'step'
+    ? { kind: 'step', name: detail.name, event: detail.event, path: detail.path }
+    : { kind: detail.kind, name: detail.name }
+}
+
+/**
+ * Stores a text edited on an unsaved layout in the draft. The layout file does not exist yet, so
+ * the text has no catalog to go to: a prop or aria text stays a literal `{ zh, en }` pair, which
+ * saving the layout moves to the catalog; a step text becomes a plain string (see
+ * `pageWithStepText`).
  */
 function keepLiteralText(
   ctx: II18nExecContext,
@@ -45,11 +67,19 @@ function keepLiteralText(
   detail: II18nTextDetail
 ): void {
   /** Page with the literal text on the node. */
-  const next = applyNodePatch(page, nodeId, {
-    op: detail.kind === 'aria' ? 'aria' : 'prop',
-    name: detail.name,
-    value: { zh: detail.zh, en: detail.en }
-  })
+  const next =
+    detail.kind === 'step'
+      ? pageWithStepText(
+          page,
+          nodeId,
+          detail,
+          (ctx.stores.ui.get() as unknown as IUiState).locale === 'zh' ? 'zh' : 'en'
+        )
+      : applyNodePatch(page, nodeId, {
+          op: detail.kind === 'aria' ? 'aria' : 'prop',
+          name: detail.name,
+          value: { zh: detail.zh, en: detail.en }
+        })
   if (next === undefined) return
   ctx.stores.draft.update((d) => ({
     ...d,
@@ -85,13 +115,15 @@ export async function executeI18nTextCommit(
   }))
 
   const values: Record<string, string> = { zh: detail.zh, en: detail.en }
+  /** Edit target as the stored page addresses it. */
+  const target = editTarget(detail)
   const res = (await ctx.resources['dev-server'].runEditCommand({
     project: project.projectId,
     command: 'set-i18n-text',
     payload: {
       page: pageId,
       nodeId,
-      target: { kind: detail.kind, name: detail.name },
+      target,
       ...(detail.key ? { key: detail.key } : {}),
       values
     }
@@ -117,7 +149,7 @@ export async function executeI18nTextCommit(
     ? {
         pageId,
         nodeId,
-        target: { kind: detail.kind, name: detail.name },
+        target,
         key: res.messageKey,
         unitId: res.messageUnitId,
         previousValues: res.previousValues ?? {},

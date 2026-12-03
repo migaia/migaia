@@ -42,11 +42,15 @@ export type IModifier = {
   key?: string
 }
 
-/** One step of an event chain. */
+/**
+ * One step of an event chain. The three shapes the chain editor builds by hand are spelled out;
+ * every other step type of the part-host step catalog is an open record keyed by its discriminant.
+ */
 export type IStep =
   | { effect: string; args?: unknown; schedule?: string }
   | { set: { store: string; select: string }; value?: unknown; schedule?: string }
   | { locale: string | { $event: true }; schedule?: string }
+  | Readonly<Record<string, unknown>>
 
 /** Ordered event chain. */
 export type IChain = { modifiers?: IModifier[]; steps: IStep[]; when?: unknown }
@@ -398,6 +402,8 @@ export type IEventChainRow = {
   readonly chain: IChain | undefined
   readonly effects: readonly IUnit[]
   readonly stores: readonly IUnit[]
+  readonly resources: readonly IUnit[]
+  readonly messageUnits: readonly IUnit[]
   readonly storeShapes: Readonly<Record<string, readonly string[]>>
 }
 

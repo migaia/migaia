@@ -11,26 +11,6 @@ import type {
   NodeStateName
 } from '@migaia/part-host'
 
-/** All 16 event-chain step kinds exposed in the Studio Interactions editor. */
-export const EVENT_CHAIN_STEP_PALETTE = [
-  { kind: 'effect', label: 'Run Effect', description: 'Invoke a declared metadata effect' },
-  { kind: 'set', label: 'Set Store', description: 'Write a value to a store field' },
-  { kind: 'navigate', label: 'Navigate', description: 'Transition to another app route' },
-  { kind: 'openDialog', label: 'Open Overlay', description: 'Open a dialog, sheet, or drawer' },
-  { kind: 'closeDialog', label: 'Close Overlay', description: 'Dismiss the active overlay' },
-  { kind: 'toast', label: 'Show Toast', description: 'Display a status toast notification' },
-  { kind: 'confirm', label: 'Confirm', description: 'Prompt user confirmation before continuing' },
-  { kind: 'emit', label: 'Emit Event', description: 'Broadcast a custom event upward' },
-  { kind: 'copy', label: 'Copy Text', description: 'Copy a value to the system clipboard' },
-  { kind: 'download', label: 'Download', description: 'Trigger a file or asset download' },
-  { kind: 'focus', label: 'Focus Node', description: 'Move keyboard focus to a target node' },
-  { kind: 'scroll', label: 'Scroll Into View', description: 'Scroll the viewport to a node' },
-  { kind: 'locale', label: 'Set Locale', description: 'Switch active UI language (zh/en)' },
-  { kind: 'theme', label: 'Set Theme', description: 'Switch dark/light/system theme mode' },
-  { kind: 'delay', label: 'Delay', description: 'Pause chain execution for N ms' },
-  { kind: 'log', label: 'Log Telemetry', description: 'Record a structured debug trace entry' }
-] as const
-
 /** Page-level settings patch for §1.7 (route/params, guard, head, layout, stores, onMount). */
 export type IPageSettingsPatch = {
   readonly route?: string

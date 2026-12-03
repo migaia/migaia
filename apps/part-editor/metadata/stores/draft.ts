@@ -11,7 +11,13 @@ export type II18nUndoMeta = {
   readonly pageId: string
   /** Node of a node text; absent for a page text (`target.kind: 'page'`). */
   readonly nodeId?: string
-  readonly target: { readonly kind: 'prop' | 'aria' | 'page'; readonly name: string }
+  /** Text target; a step text also names its event and the path to the step. */
+  readonly target: {
+    readonly kind: 'prop' | 'aria' | 'page' | 'step'
+    readonly name: string
+    readonly event?: string
+    readonly path?: readonly (string | number)[]
+  }
   readonly key: string
   readonly unitId?: string
   readonly previousValues: Readonly<Record<string, string | null>>

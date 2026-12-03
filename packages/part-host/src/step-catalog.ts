@@ -231,3 +231,65 @@ export function listStepCatalog(): {
     steps.push({ type, ...STEP_CATALOG[type] })
   return { steps }
 }
+
+/**
+ * Localized label of every step argument name, shown next to its control in the step forms instead
+ * of the metadata key. Keyed by argument name, so an argument shared by several step types (`args`,
+ * `title`) has one label. A catalog test keeps the keys equal to the argument names in use.
+ */
+export const STEP_ARG_LABELS = {
+  effect: { zh: '副作用', en: 'Effect' },
+  args: { zh: '参数', en: 'Arguments' },
+  'set.store': { zh: '状态仓库', en: 'Store' },
+  'set.select': { zh: '字段', en: 'Field' },
+  value: { zh: '值', en: 'Value' },
+  'patch.store': { zh: '状态仓库', en: 'Store' },
+  'patch.ops': { zh: '修补操作', en: 'Patch operations' },
+  'dispatch.store': { zh: '状态仓库', en: 'Store' },
+  'dispatch.type': { zh: '动作类型', en: 'Action type' },
+  payload: { zh: '动作数据', en: 'Payload' },
+  resource: { zh: '资源', en: 'Resource' },
+  invalidate: { zh: '要刷新的资源', en: 'Resources to refresh' },
+  dialog: { zh: '对话框类型', en: 'Dialog kind' },
+  title: { zh: '标题', en: 'Title' },
+  message: { zh: '正文', en: 'Message' },
+  confirmLabel: { zh: '确认按钮文字', en: 'Confirm label' },
+  cancelLabel: { zh: '取消按钮文字', en: 'Cancel label' },
+  locale: { zh: '语言', en: 'Locale' },
+  theme: { zh: '主题', en: 'Theme' },
+  'clipboard.write': { zh: '写入内容', en: 'Text to write' },
+  'clipboard.read': { zh: '读取剪贴板', en: 'Read clipboard' },
+  'scrollTo.top': { zh: '纵向位置', en: 'Top' },
+  'scrollTo.left': { zh: '横向位置', en: 'Left' },
+  'scrollTo.behavior': { zh: '滚动方式', en: 'Behavior' },
+  navigate: { zh: '目标路由', en: 'Route' },
+  replace: { zh: '替换当前记录', en: 'Replace history entry' },
+  query: { zh: '查询参数', en: 'Query' },
+  scroll: { zh: '滚动位置', en: 'Scroll' },
+  'download.url': { zh: '下载地址', en: 'URL' },
+  'download.data': { zh: '文件内容', en: 'Data' },
+  'download.resource': { zh: '数据资源', en: 'Resource' },
+  'download.args': { zh: '资源参数', en: 'Resource arguments' },
+  'download.filename': { zh: '文件名', en: 'File name' },
+  'download.mimeType': { zh: '文件类型', en: 'MIME type' },
+  all: { zh: '并行步骤', en: 'Parallel steps' },
+  'transaction.stores': { zh: '参与的状态仓库', en: 'Stores' },
+  'transaction.steps': { zh: '事务步骤', en: 'Steps' }
+} as const satisfies Readonly<Record<string, IStepText>>
+
+/**
+ * Localized label of every option of an `enum` step argument, keyed by argument name and then by
+ * the stored option value. The value is what metadata stores; the label is what the step form
+ * shows.
+ */
+export const STEP_ARG_OPTION_LABELS = {
+  scroll: {
+    top: { zh: '回到顶部', en: 'Back to top' },
+    preserve: { zh: '保持位置', en: 'Keep position' },
+    none: { zh: '不滚动', en: 'Do not scroll' }
+  },
+  'scrollTo.behavior': {
+    auto: { zh: '立即', en: 'Instant' },
+    smooth: { zh: '平滑', en: 'Smooth' }
+  }
+} as const satisfies Readonly<Record<string, Readonly<Record<string, IStepText>>>>

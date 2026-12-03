@@ -13,7 +13,6 @@ import {
   applyPageSettingsPatch,
   applyResponsivePatch,
   buildVscodeFileUrl,
-  EVENT_CHAIN_STEP_PALETTE,
   generateModelFormNode,
   generateTableColumnsFromModel,
   insertNodeIntoParent,
@@ -183,7 +182,6 @@ describe('Addendum 20 §1 Expressiveness Proof (3 reference pages via editor edi
     expect(css).toContain('flex-direction: column')
     expect(css).toContain(':hover')
 
-    expect(EVENT_CHAIN_STEP_PALETTE.length).toBe(16)
     expect(buildVscodeFileUrl('/repo/app', 'metadata/pages/dashboard.json')).toBe(
       'vscode://file//repo/app/metadata/pages/dashboard.json'
     )

@@ -77,6 +77,8 @@ export function computeSelection(stores: {
     chain: node.on?.[event] ? chainOf(node.on[event]) : undefined,
     effects: materials.effects,
     stores: materials.storeUnits,
+    resources: materials.resources,
+    messageUnits: materials.messageUnits,
     storeShapes: state.storeShapes
   }))
   const freeBox: IFreeBox = {

@@ -1,8 +1,9 @@
 /**
  * Single inspector event chain row (`studio:event-chain-row`, `data-testid="chain-<event>"`): edits
- * modifiers (`ModifierChip`) and ordered steps (`StudioEventStepRow`).
+ * modifiers (`ModifierChip`) and ordered steps (`StepList`), which adds any step type from the
+ * catalog palette. Text arguments leave as `text` events (written as messages), code editing as
+ * `editCode` events.
  */
-import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import {
   Select,
   SelectContent,
@@ -11,10 +12,12 @@ import {
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
 import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
-import { addChainModifier, appendChainStep } from '../../runtime-entry.ts'
+import { addChainModifier } from '../../runtime-entry.ts'
 import { studioMessages } from '../../studio-helpers/messages.ts'
-import type { IChain, IEventChainRow, INodePatch, IUnit } from '../../studio-helpers/types.ts'
-import { StudioEventStepRow } from '../event-step-row/index.tsx'
+import type { IStepRecord } from '../../studio-helpers/step-forms.ts'
+import type { IChain, IEventChainRow, INodePatch, IStep } from '../../studio-helpers/types.ts'
+import { StepList, stepEditContext } from '../event-step-row/index.tsx'
+import type { IEditCodeDetail, IStepTextDetail } from '../event-step-row/step-context.ts'
 import { ModifierChip } from './modifier-chip.tsx'
 
 /** Props accepted by `StudioEventChainRow`. */
@@ -23,6 +26,8 @@ type IEventChainRowProps = {
   readonly locale?: 'en' | 'zh'
   readonly readOnly?: boolean
   readonly onPatch?: (patch: INodePatch) => void
+  readonly onText?: (detail: IStepTextDetail) => void
+  readonly onEditCode?: (detail: IEditCodeDetail) => void
 } & IRootProps
 
 /** Message catalog keys for standard part event trigger names. */
@@ -76,25 +81,13 @@ function emitChain(
   onPatch?.({ op: 'event-chain', event, chain, immediate: true })
 }
 
-/** Builds flat `store.field` select options across all project stores in O(S*F). */
-function storeFieldOptions(
-  stores: readonly IUnit[],
-  shapes: Readonly<Record<string, readonly string[]>>
-): string[] {
-  const out: string[] = []
-  for (const st of stores) {
-    for (const field of shapes[st.id] ?? []) out.push(`${st.id}.${field}`)
-  }
-  return out
-}
-
 export default definePart({
   examples: [{ item: {} }],
   library: 'studio',
   component: 'StudioEventChainRow',
   props: { item: 'object', locale: 'string', readOnly: 'boolean' },
-  events: ['patch'],
-  eventPayloads: { patch: 'studio-action' }
+  events: ['patch', 'text', 'editCode'],
+  eventPayloads: { patch: 'studio-action', text: 'studio-action', editCode: 'studio-action' }
 })
 
 /** Fine-grained event chain editor card preserving `data-testid="chain-<event>"`. */
@@ -105,9 +98,6 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
   const catalog = studioMessages[normalizeUiLocale(props.locale)]
   const chain: IChain = item.chain ?? { steps: [] }
   const modifiers = chain.modifiers ?? []
-  const fieldOptions = storeFieldOptions(item.stores, item.storeShapes)
-  const firstEffect = item.effects[0]?.id
-  const firstField = fieldOptions[0]
 
   return (
     <div
@@ -120,56 +110,6 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
         <span className="truncate font-medium text-foreground">
           {formatEventTriggerLabel(item.event, catalog)}
         </span>
-        <div className="flex flex-wrap gap-1">
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 px-2 text-[11px]"
-            disabled={readOnly || !firstEffect}
-            onClick={() =>
-              !readOnly &&
-              firstEffect &&
-              emitChain(item.event, appendChainStep(chain, { effect: firstEffect }), props.onPatch)
-            }
-          >
-            {catalog.addEffect}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 px-2 text-[11px]"
-            disabled={readOnly || !firstField}
-            onClick={() => {
-              if (readOnly || !firstField) return
-              const [store, select] = firstField.split('.')
-              emitChain(
-                item.event,
-                appendChainStep(chain, { set: { store, select }, value: { $event: true } }),
-                props.onPatch
-              )
-            }}
-          >
-            {catalog.addSet}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 px-2 text-[11px]"
-            disabled={readOnly}
-            onClick={() =>
-              !readOnly &&
-              emitChain(
-                item.event,
-                appendChainStep(chain, { navigate: '/' } as unknown as Parameters<
-                  typeof appendChainStep
-                >[1]),
-                props.onPatch
-              )
-            }
-          >
-            {catalog.addNavigate}
-          </Button>
-        </div>
       </div>
       {modifiers.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -215,24 +155,27 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
           </SelectContent>
         </Select>
       ) : null}
-      <div className="grid gap-1.5">
-        {chain.steps.map((step, i) => (
-          <div key={`s-${i}`} className="relative grid grid-cols-[12px_1fr] items-center gap-3">
-            <span className="h-3 w-3 rounded-full border border-primary bg-sidebar" />
-            <StudioEventStepRow
-              event={item.event}
-              chain={chain}
-              step={step}
-              index={i}
-              effects={item.effects}
-              fieldOptions={fieldOptions}
-              locale={props.locale}
-              readOnly={readOnly}
-              onPatch={props.onPatch}
-            />
-          </div>
-        ))}
-      </div>
+      <StepList
+        ctx={stepEditContext(
+          {
+            effects: item.effects,
+            stores: item.stores,
+            resources: item.resources,
+            messageUnits: item.messageUnits,
+            storeShapes: item.storeShapes,
+            locale: props.locale,
+            readOnly,
+            onText: props.onText,
+            onEditCode: props.onEditCode
+          },
+          item.event
+        )}
+        steps={chain.steps as readonly IStepRecord[]}
+        basePath={['steps']}
+        onChange={(steps) =>
+          emitChain(item.event, { ...chain, steps: steps as unknown as IStep[] }, props.onPatch)
+        }
+      />
     </div>
   )
 }

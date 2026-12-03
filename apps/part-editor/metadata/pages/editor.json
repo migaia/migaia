@@ -1124,7 +1124,8 @@
                               }
                             },
                             "on": {
-                              "patch": "patch-node"
+                              "patch": "patch-node",
+                              "text": "apply-step-text"
                             }
                           }
                         ]

@@ -89,6 +89,10 @@ export function collectProjectMaterials(state: IState, page: IPage, selectedId: 
   const allContexts: IUnit[] = []
   const effects: IUnit[] = []
   const storeUnits: IUnit[] = []
+  /** Resource units, offered by step forms with a resource argument. */
+  const resources: IUnit[] = []
+  /** Message catalog units, offered by step forms with a message argument. */
+  const messageUnits: IUnit[] = []
   const bindOptions: IBindOption[] = []
   const inScopeContexts = new Set(collectContextsInScope(page.root, selectedId) ?? [])
 
@@ -121,6 +125,7 @@ export function collectProjectMaterials(state: IState, page: IPage, selectedId: 
         binding: selBinding
       })
     } else if (u.kind === 'messages') {
+      messageUnits.push(u)
       const catalogs =
         (u.config?.catalogs as Record<string, Record<string, string>> | undefined) ?? {}
       const firstLocale = Object.values(catalogs)[0] ?? {}
@@ -133,13 +138,23 @@ export function collectProjectMaterials(state: IState, page: IPage, selectedId: 
         })
       }
     } else if (u.kind === 'resource') {
+      resources.push(u)
       for (const op of Object.keys(u.config?.operations ?? {})) {
         const binding: IBinding = { resource: `${u.id}.${op}` }
         bindOptions.push({ value: JSON.stringify(binding), label: bindingText(binding), binding })
       }
     }
   }
-  return { partLookup, cellParts, allContexts, effects, storeUnits, bindOptions }
+  return {
+    partLookup,
+    cellParts,
+    allContexts,
+    effects,
+    storeUnits,
+    resources,
+    messageUnits,
+    bindOptions
+  }
 }
 
 /** Builds per-prop inspector rows excluding `columns` (handled by `columnRows`). */

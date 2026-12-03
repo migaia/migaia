@@ -250,7 +250,7 @@ describe('StudioPartPreview and human Inspector labels', () => {
     expect(eventRowHtml).not.toContain('args JSON')
     expect(eventRowHtml).toContain('触发 · 点击')
     expect(eventRowHtml).toContain('防抖')
-    expect(eventRowHtml).toContain('参数 JSON')
+    expect(eventRowHtml).toContain('data-testid="step-arg-args"')
 
     const unitCreatorHtml = renderToStaticMarkup(createElement(StudioUnitCreator, { locale: 'zh' }))
     expect(unitCreatorHtml).toContain('数据模型')
