@@ -5,6 +5,7 @@
  * `behavior.describedBy` / `behavior.controls` references a node `id` (or `props.id`) existing on
  * the same page.
  */
+import { childNodesOf } from './page-tree.ts'
 import type { IFinding } from './check.ts'
 import { HostErrorCode } from './error-code.ts'
 import type { IPage, IPageNode } from './scan.ts'
@@ -21,7 +22,7 @@ function collectPageIds(node: IPageNode, out: Set<string>): void {
   /** Optional explicit DOM `id` literal declared in `node.props`. */
   const propId = node.props?.id
   if (typeof propId === 'string' && propId.length > 0) out.add(propId)
-  for (const child of node.children ?? []) collectPageIds(child, out)
+  for (const child of childNodesOf(node)) collectPageIds(child, out)
 }
 
 /** Checks one space-separated literal IDREF attribute value against `pageIds`. */
@@ -69,7 +70,7 @@ function walkNodeAriaIdRefs(
       }
     }
   }
-  for (const child of node.children ?? []) walkNodeAriaIdRefs(page, child, pageIds, findings)
+  for (const child of childNodesOf(node)) walkNodeAriaIdRefs(page, child, pageIds, findings)
 }
 
 /** Validates `aria.idref-exists` across all nodes of `page` in O(N). */

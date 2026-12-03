@@ -7,6 +7,7 @@ import {
   chainOf,
   isBinding,
   isI18nRef,
+  childNodesOf,
   parseStoreRead,
   sectionStoresOf,
   unitKey,
@@ -231,7 +232,7 @@ function collectNodeUnitKeys(
   if (node.behavior?.onDismiss !== undefined) {
     collectStepUnitKeys(project, chainOf(node.behavior.onDismiss).steps, seen, result)
   }
-  for (const child of node.children ?? []) collectNodeUnitKeys(project, child, seen, result)
+  for (const child of childNodesOf(node)) collectNodeUnitKeys(project, child, seen, result)
 }
 
 /**

@@ -2,6 +2,7 @@
  * Plugin conflict, model Standard Schema, form engine, and fragment slot contract checker
  * (`framework/check-fragments.ts`).
  */
+import { childNodesOf } from './page-tree.ts'
 import type { IFinding } from './check.ts'
 import { HostErrorCode } from './error-code.ts'
 import { resolveFragmentUnit } from './fragments.ts'
@@ -208,7 +209,7 @@ export function checkPageFormsAndSlots(
     }
   }
 
-  for (const child of node.children ?? []) {
+  for (const child of childNodesOf(node)) {
     checkPageFormsAndSlots(project, page, child, findings)
   }
 }
@@ -247,7 +248,7 @@ function walkUnguardedFragmentRefs(
       }
     }
   }
-  for (const child of node.children ?? []) {
+  for (const child of childNodesOf(node)) {
     walkUnguardedFragmentRefs(project, child, visiting, visited, path, out)
   }
 }

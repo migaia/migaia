@@ -2,6 +2,7 @@
  * Responsive breakpoint (`responsive`) and interactive/visual state (`states`) validation and
  * deterministic CSS codegen for page nodes (`@migaia/part-host`).
  */
+import { childNodesOf } from './page-tree.ts'
 import type { IFinding } from './check.ts'
 import {
   narrowLayoutClasses,
@@ -257,7 +258,7 @@ function collectNodeStyleBlocks(
     }
   }
 
-  for (const child of node.children ?? []) {
+  for (const child of childNodesOf(node)) {
     collectNodeStyleBlocks(page, child, breakpoints, blocks)
   }
 }

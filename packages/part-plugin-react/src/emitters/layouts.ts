@@ -15,6 +15,7 @@ import {
   LAYOUT_PAGE_PREFIX,
   unitKey,
   type IBinding,
+  childNodesOf,
   type ILayoutConfig,
   type IPage,
   type IPageNode,
@@ -77,7 +78,7 @@ function collectLayoutOwners(
 ): void {
   if (node.slot !== undefined) return
   out.set(`${prefix}__${node.id}`, { page: ownerPage, node: node.id })
-  for (const child of node.children ?? []) collectLayoutOwners(child, prefix, ownerPage, out)
+  for (const child of childNodesOf(node)) collectLayoutOwners(child, prefix, ownerPage, out)
 }
 
 /** Merges optional class names without duplicating identical tokens. */

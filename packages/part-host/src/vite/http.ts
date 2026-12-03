@@ -1,7 +1,8 @@
 /** Shared dev-server HTTP and node-code snippet utilities (`@migaia/part-host/vite`). */
+import { childNodesOf } from '../page-tree.ts'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
-/** Finds a node (including column template subtrees) by id in a page tree. */
+/** Finds a node (including column template and slot subtrees) by id in a page tree. */
 export function findNode(node: any, id: string): unknown {
   if (node.id === id) return node
   if (Array.isArray(node.props?.columns)) {
@@ -13,8 +14,8 @@ export function findNode(node: any, id: string): unknown {
       }
     }
   }
-  for (const child of node.children ?? []) {
-    /** Matching node inside child subtree. */
+  for (const child of childNodesOf(node)) {
+    /** Matching node inside a child or slotted subtree. */
     const found = findNode(child, id)
     if (found) return found
   }

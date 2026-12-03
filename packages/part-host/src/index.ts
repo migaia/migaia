@@ -29,6 +29,7 @@ export * from './messages.ts'
 export * from './metadata-taxonomy.ts'
 export * from './node-layout.ts'
 export * from './node-styles.ts'
+export * from './page-tree.ts'
 export * from './plugin-registry.ts'
 export * from './prod-build.ts'
 export {

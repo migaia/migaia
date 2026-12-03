@@ -3,6 +3,7 @@
  * (`check-units.ts`), page/node checks (part resolution, cells, templates, `$item` placement), and
  * exports source-structure checks (`check-structure.ts`).
  */
+import { slotNodesOf } from './page-tree.ts'
 import type { IColumnTemplateNode } from './define.ts'
 import { checkPageAriaIdRefs } from './check-aria.ts'
 import { checkGridCells, checkLayoutSlots, checkNodeLayoutLayer } from './check-layout.ts'
@@ -267,6 +268,9 @@ function checkPageNode(
   const childInTemplate = inTemplate || node.template !== undefined
   for (const child of node.children ?? [])
     checkPageNode(project, page, child, childInTemplate, findings)
+  // A slotted node renders once with its part, not once per template row.
+  for (const slotted of slotNodesOf(node))
+    checkPageNode(project, page, slotted, inTemplate, findings)
 }
 
 /**

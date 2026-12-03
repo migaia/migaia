@@ -6,6 +6,7 @@
  * 3. `UNDECLARED_ERROR_RAISE` — every `raise('CODE')` / `ctx.raise('CODE')` in an effect AST is known
  *    AND listed in that effect's `config.raises`.
  */
+import { childNodesOf } from './page-tree.ts'
 import type { IFinding } from './check.ts'
 import { HostErrorCode } from './error-code.ts'
 import {
@@ -283,7 +284,7 @@ export function checkPageTransactionStores(
       findings
     )
   }
-  for (const child of node.children ?? []) {
+  for (const child of childNodesOf(node)) {
     checkPageTransactionStores(project, page, child, findings)
   }
 }
@@ -311,7 +312,7 @@ export function checkPageChainErrors(
       findings
     )
   }
-  for (const child of node.children ?? []) {
+  for (const child of childNodesOf(node)) {
     checkPageChainErrors(page, child, errorIndex, findings)
   }
 }

@@ -19,6 +19,7 @@
  *   GLSL inside app parts;
  * - `MESSAGE_KEY_MISSING` / `MESSAGE_KEY_UNUSED`: balanced `zh`/`en` catalogs with zero dead keys.
  */
+import { childNodesOf } from './page-tree.ts'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { parseSync } from 'oxc-parser'
@@ -554,7 +555,7 @@ function checkPageLiteralProps(page: IPage, node: IPageNode, findings: IFinding[
       }
     }
   }
-  for (const child of node.children ?? []) {
+  for (const child of childNodesOf(node)) {
     checkPageLiteralProps(page, child, findings)
   }
 }

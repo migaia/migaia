@@ -10,6 +10,7 @@
  */
 import type { IFragmentUnit, IPageNode, IPartSlotOverride, IProject } from './scan.ts'
 import { ident } from './emit/kit.ts'
+import { isSlotNode } from './page-tree.ts'
 
 /** Slots a host passed to a fragment usage (`node.slots`). */
 export type IHostSlots = Readonly<Record<string, IPageNode | IPartSlotOverride>> | undefined
@@ -128,11 +129,6 @@ export function instantiateFragmentNode(
     ...(nextChildren === undefined ? {} : { children: nextChildren }),
     ...(nextSlots === undefined ? {} : { slots: nextSlots })
   }
-}
-
-/** True when a slot value is a page node (it has an id), not a `{ part, props }` override. */
-function isSlotNode(value: IPageNode | IPartSlotOverride): value is IPageNode {
-  return typeof (value as { id?: unknown }).id === 'string'
 }
 
 /**
