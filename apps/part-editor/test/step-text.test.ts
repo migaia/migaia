@@ -2,11 +2,14 @@
  * Step forms in the inspector: every event row carries the project's resources and message units
  * for the step argument controls, and a step text edit goes to `set-i18n-text` with a step target
  * that undo can replay. An unsaved layout has no catalog yet and a step text is a string or a
- * message reference, so it keeps the text in the editor's language as a plain string.
+ * message reference, so it keeps the text in the editor's language as a plain string. A step moved
+ * while a step text is still being written waits for it and moves the step on the page the server
+ * returned, so the text is kept and lands on the step it was typed into.
  */
 import { describe, expect, it } from 'vitest'
 import { computeSelection } from '../metadata/derives/selection.ts'
 import { executeI18nTextCommit } from '../metadata/effects/apply-i18n-text.ts'
+import { patchNode } from '../metadata/effects/patch-node.ts'
 import type { IDraftState } from '../metadata/stores/draft.ts'
 import type { IPage, IState } from '../metadata/types.ts'
 
@@ -37,6 +40,32 @@ class FakeStore<T> {
   /** Replaces the value with `fn(value)`. */
   update(fn: (value: T) => T): void {
     this.#value = fn(this.#value)
+  }
+}
+
+/** Edit command result the fake server holds back until the test releases it. */
+class PendingEdit {
+  /** Result the edit resolves with. */
+  readonly #result: unknown
+  /** Resolver of `promise`, set by its executor. */
+  #resolve: (result: unknown) => void = () => undefined
+  /** True once released: the server then holds the edited page. */
+  released = false
+  /** Edit command response the effect awaits. */
+  readonly promise: Promise<unknown>
+
+  /** Creates the pending edit answering `result`. */
+  constructor(result: unknown) {
+    this.#result = result
+    this.promise = new Promise((resolve) => {
+      this.#resolve = resolve
+    })
+  }
+
+  /** Finishes the edit on the server and answers the waiting effect. */
+  release(): void {
+    this.released = true
+    this.#resolve(this.#result)
   }
 }
 
@@ -130,6 +159,62 @@ describe('step text commit', () => {
       })
     }
   )
+})
+
+describe('step move after a step text', () => {
+  it('waits for the text commit and moves the step on the page the server returned', async () => {
+    /** Step text as the server stores it once the edit has run. */
+    const title = { $t: 'orders.go.on.press.title' }
+    /** Set step that stays in the chain. */
+    const set = { set: { store: 'filters', select: 'status' }, value: 'paid' }
+    const before = pageWith({ steps: [set, { dialog: 'confirm' }] })
+    const after = pageWith({ steps: [set, { dialog: 'confirm', title }] })
+    /** Text edit the fake server holds until released. */
+    const edit = new PendingEdit({ ok: true, messageKey: title.$t, previousValues: {} })
+    /** Pages the fake dev server was asked to write. */
+    const written: IPage[] = []
+    const ctx = fakeContext(before, [])
+    Object.assign(ctx.resources['dev-server'], {
+      runEditCommand: () => edit.promise,
+      getState: async () => ({
+        units: [],
+        pages: [edit.released ? after : before],
+        storeShapes: {}
+      }),
+      writePage: async (args: { readonly page: IPage }) => {
+        written.push(args.page)
+        return { ok: true }
+      }
+    })
+    /** Text commit still waiting for the server. */
+    const text = executeI18nTextCommit(ctx as never, {
+      kind: 'step',
+      name: 'title',
+      event: 'press',
+      path: ['steps', 1],
+      zh: '确认筛选',
+      en: 'Confirm filter'
+    })
+    /** Move dropped while the text commit is pending. */
+    const move = patchNode({
+      ...ctx,
+      detail: {
+        op: 'event-step-move',
+        event: 'press',
+        path: ['steps'],
+        from: 1,
+        to: 0,
+        immediate: true
+      }
+    } as never)
+    await Promise.resolve()
+    expect(written).toEqual([])
+    edit.release()
+    await Promise.all([text, move])
+    expect(written.map((page) => page.root.children?.[0]?.on?.press)).toEqual([
+      { steps: [{ dialog: 'confirm', title }, set] }
+    ])
+  })
 })
 
 describe('event rows', () => {
