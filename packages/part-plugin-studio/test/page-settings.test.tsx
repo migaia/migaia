@@ -9,6 +9,7 @@ import {
   PAGE_SETTINGS_NONE,
   pageFieldChange,
   pageMetadataJson,
+  routeCommit,
   routeParams,
   StudioPageSettingsPanel
 } from '../src/runtime-entry.ts'
@@ -94,5 +95,29 @@ describe('StudioPageSettingsPanel', () => {
     expect(html).toContain('购物车')
     expect(html).not.toContain('保存页面设置')
     expect(html).not.toContain('&quot;root&quot;')
+  })
+})
+
+describe('route commit', () => {
+  it('writes a changed route and never clears it', () => {
+    expect(routeCommit(' /orders/:id ', '/orders')).toEqual({
+      op: 'field',
+      field: 'route',
+      value: '/orders/:id'
+    })
+    expect(routeCommit('/orders', '/orders')).toBeUndefined()
+    expect(routeCommit('   ', '/orders')).toBeUndefined()
+  })
+})
+
+describe('StudioPageSettingsPanel without a page', () => {
+  it('disables every control when no page is open', () => {
+    const html = renderToStaticMarkup(<StudioPageSettingsPanel locale="en" />)
+    expect(html).toMatch(
+      /data-testid="page-route"[^>]*disabled=""|disabled=""[^>]*data-testid="page-route"/
+    )
+    expect(html).toMatch(
+      /data-testid="page-title-zh"[^>]*disabled=""|disabled=""[^>]*data-testid="page-title-zh"/
+    )
   })
 })
