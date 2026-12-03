@@ -12,7 +12,8 @@ export type IProjectState = {
   readonly projectId: string
   readonly projects: readonly IProjectSummary[]
   readonly state: IState | undefined
-  readonly codeData: { readonly metadata?: unknown; readonly code: string }
+  /** Selected node snippet; `path` names the source file when the server reports it. */
+  readonly codeData: { readonly metadata?: unknown; readonly code: string; readonly path?: string }
   readonly storeMsg: string
   readonly newStoreId: string
   readonly integrations: readonly IProjectIntegrationItem[]

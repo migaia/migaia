@@ -7,7 +7,7 @@
       "path": "stores/project.ts",
       "loc": {
         "file": "apps/part-editor/metadata/stores/project.ts",
-        "line": 36,
+        "line": 37,
         "column": 16
       },
       "origin": "project"
@@ -20,6 +20,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/stores/draft.ts",
         "line": 49,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "store:designer",
+      "kind": "store",
+      "id": "designer",
+      "path": "stores/designer.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/stores/designer.ts",
+        "line": 29,
         "column": 16
       },
       "origin": "project"
@@ -43,7 +55,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-editor/metadata/stores/ui.ts",
-        "line": 81,
+        "line": 87,
         "column": 16
       },
       "origin": "project"
@@ -62,13 +74,26 @@
       "material": "computeDataView"
     },
     {
+      "key": "derive:designer-view",
+      "kind": "derive",
+      "id": "designer-view",
+      "path": "derives/designer-view.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/derives/designer-view.ts",
+        "line": 59,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computeDesignerView"
+    },
+    {
       "key": "derive:selection",
       "kind": "derive",
       "id": "selection",
       "path": "derives/selection.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/selection.ts",
-        "line": 29,
+        "line": 31,
         "column": 8
       },
       "origin": "project",
@@ -81,7 +106,7 @@
       "path": "derives/selection-depth.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/selection-depth.ts",
-        "line": 36,
+        "line": 37,
         "column": 8
       },
       "origin": "project",
@@ -185,7 +210,7 @@
       "path": "resources/dev-server.ts",
       "loc": {
         "file": "apps/part-editor/metadata/resources/dev-server.ts",
-        "line": 434,
+        "line": 437,
         "column": 16
       },
       "origin": "project"
@@ -301,7 +326,7 @@
       "path": "effects/apply-i18n-text.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/apply-i18n-text.ts",
-        "line": 113,
+        "line": 144,
         "column": 8
       },
       "origin": "project",
@@ -438,6 +463,19 @@
       "material": "setGraphQuery"
     },
     {
+      "key": "effect:add-event",
+      "kind": "effect",
+      "id": "add-event",
+      "path": "effects/add-event.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/effects/add-event.ts",
+        "line": 19,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "addEvent"
+    },
+    {
       "key": "effect:graph-toggle-kind",
       "kind": "effect",
       "id": "graph-toggle-kind",
@@ -483,7 +521,7 @@
       "path": "effects/redo.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/redo.ts",
-        "line": 21,
+        "line": 22,
         "column": 8
       },
       "origin": "project",
@@ -522,7 +560,7 @@
       "path": "effects/undo.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/undo.ts",
-        "line": 21,
+        "line": 22,
         "column": 8
       },
       "origin": "project",
@@ -535,11 +573,24 @@
       "path": "effects/patch-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/patch-node.ts",
-        "line": 56,
+        "line": 57,
         "column": 8
       },
       "origin": "project",
       "material": "patchNode"
+    },
+    {
+      "key": "effect:open-layout-designer",
+      "kind": "effect",
+      "id": "open-layout-designer",
+      "path": "effects/open-layout-designer.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/effects/open-layout-designer.ts",
+        "line": 39,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "openLayoutDesigner"
     },
     {
       "key": "effect:graph-copy-address",
@@ -672,6 +723,32 @@
       "material": "structureOp"
     },
     {
+      "key": "effect:designer-write",
+      "kind": "effect",
+      "id": "designer-write",
+      "path": "effects/designer-write.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/effects/designer-write.ts",
+        "line": 147,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "designerWrite"
+    },
+    {
+      "key": "effect:designer-action",
+      "kind": "effect",
+      "id": "designer-action",
+      "path": "effects/designer-action.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/effects/designer-action.ts",
+        "line": 82,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "designerAction"
+    },
+    {
       "key": "effect:save-page-settings",
       "kind": "effect",
       "id": "save-page-settings",
@@ -709,6 +786,19 @@
       },
       "origin": "project",
       "material": "applyState"
+    },
+    {
+      "key": "effect:designer-save",
+      "kind": "effect",
+      "id": "designer-save",
+      "path": "effects/designer-save.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/effects/designer-save.ts",
+        "line": 133,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "designerSave"
     },
     {
       "key": "effect:switch-page",
@@ -887,6 +977,18 @@
       },
       "origin": "project",
       "material": "useLiveTick"
+    },
+    {
+      "key": "helper:layout-page",
+      "kind": "helper",
+      "id": "layout-page",
+      "path": "helpers/layout-page.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/layout-page.ts",
+        "line": 86,
+        "column": 16
+      },
+      "origin": "project"
     },
     {
       "key": "helper:draft-ops",
@@ -1088,6 +1190,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/helpers/tree.ts",
         "line": 29,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:event-options",
+      "kind": "helper",
+      "id": "event-options",
+      "path": "helpers/event-options.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/event-options.ts",
+        "line": 38,
         "column": 16
       },
       "origin": "project"
@@ -2562,6 +2676,20 @@
       "material": "StudioA11yEditor"
     },
     {
+      "key": "part:studio:event-add",
+      "kind": "part",
+      "id": "studio:event-add",
+      "path": "packages/part-plugin-studio/src/parts/event-add/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/event-add/index.tsx",
+        "line": 54,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioEventAdd"
+    },
+    {
       "key": "part:studio:preset-block-form",
       "kind": "part",
       "id": "studio:preset-block-form",
@@ -2674,6 +2802,20 @@
       "material": "StudioPaletteGroup"
     },
     {
+      "key": "part:studio:dataset-editor",
+      "kind": "part",
+      "id": "studio:dataset-editor",
+      "path": "packages/part-plugin-studio/src/parts/dataset-editor/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/dataset-editor/index.tsx",
+        "line": 94,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioDatasetEditor"
+    },
+    {
       "key": "part:studio:editor-bar",
       "kind": "part",
       "id": "studio:editor-bar",
@@ -2694,7 +2836,7 @@
       "path": "packages/part-plugin-studio/src/parts/shell/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/shell/index.tsx",
-        "line": 70,
+        "line": 97,
         "column": 8
       },
       "origin": "plugin",
@@ -2940,6 +3082,20 @@
       "material": "StudioExpressiveInspector"
     },
     {
+      "key": "part:studio:layout-designer",
+      "kind": "part",
+      "id": "studio:layout-designer",
+      "path": "packages/part-plugin-studio/src/parts/layout-designer/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/layout-designer/index.tsx",
+        "line": 111,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioLayoutDesigner"
+    },
+    {
       "key": "part:studio:preset-preview",
       "kind": "part",
       "id": "studio:preset-preview",
@@ -3010,6 +3166,20 @@
       "material": "StudioUnitConfigPanel"
     },
     {
+      "key": "part:studio:surface-tokens",
+      "kind": "part",
+      "id": "studio:surface-tokens",
+      "path": "packages/part-plugin-studio/src/parts/surface-tokens/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/surface-tokens/index.tsx",
+        "line": 103,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioSurfaceTokens"
+    },
+    {
       "key": "part:studio:agent-map-panel",
       "kind": "part",
       "id": "studio:agent-map-panel",
@@ -3064,6 +3234,20 @@
       "origin": "plugin",
       "source": "studio",
       "material": "StudioColumnRow"
+    },
+    {
+      "key": "part:studio:layouts-list",
+      "kind": "part",
+      "id": "studio:layouts-list",
+      "path": "packages/part-plugin-studio/src/parts/layouts-list/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/layouts-list/index.tsx",
+        "line": 53,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioLayoutsList"
     },
     {
       "key": "part:studio:page-settings-panel",
@@ -4216,13 +4400,25 @@
       }
     },
     {
+      "key": "node:editor/layouts-list",
+      "kind": "node",
+      "id": "editor/layouts-list",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 279,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/1"
+      }
+    },
+    {
       "key": "node:editor/left-palette-pane",
       "kind": "node",
       "id": "editor/left-palette-pane",
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 281,
+        "line": 306,
         "column": 11,
         "pointer": "/root/children/1/children/1"
       }
@@ -4234,7 +4430,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 288,
+        "line": 313,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/0"
       }
@@ -4246,7 +4442,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 297,
+        "line": 322,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/0/children/0"
       }
@@ -4258,7 +4454,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 345,
+        "line": 370,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/1"
       }
@@ -4270,7 +4466,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 358,
+        "line": 383,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/1/children/0"
       }
@@ -4282,7 +4478,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 372,
+        "line": 397,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/1/children/0/children/0"
       }
@@ -4294,7 +4490,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 407,
+        "line": 432,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -4306,7 +4502,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 499,
+        "line": 524,
         "column": 7,
         "pointer": "/root/children/3"
       }
@@ -4318,7 +4514,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 506,
+        "line": 531,
         "column": 11,
         "pointer": "/root/children/3/children/0"
       }
@@ -4330,9 +4526,21 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 536,
+        "line": 561,
         "column": 11,
         "pointer": "/root/children/3/children/1"
+      }
+    },
+    {
+      "key": "node:editor/layout-designer",
+      "kind": "node",
+      "id": "editor/layout-designer",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 578,
+        "column": 11,
+        "pointer": "/root/children/3/children/2"
       }
     },
     {
@@ -4342,9 +4550,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 553,
-        "column": 11,
-        "pointer": "/root/children/3/children/2"
+        "line": 651,
+        "column": 15,
+        "pointer": "/root/children/3/children/2/children/0"
       }
     },
     {
@@ -4354,9 +4562,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 572,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/0"
+        "line": 670,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/0/children/0"
       }
     },
     {
@@ -4366,9 +4574,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 589,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/1"
+        "line": 687,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/0/children/1"
       }
     },
     {
@@ -4378,9 +4586,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 609,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/2"
+        "line": 707,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/0/children/2"
       }
     },
     {
@@ -4390,9 +4598,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 621,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/2/children/0"
+        "line": 719,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/2/children/0"
       }
     },
     {
@@ -4402,9 +4610,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 629,
-        "column": 23,
-        "pointer": "/root/children/3/children/2/children/2/children/0/children/0"
+        "line": 727,
+        "column": 27,
+        "pointer": "/root/children/3/children/2/children/0/children/2/children/0/children/0"
       }
     },
     {
@@ -4414,9 +4622,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 643,
-        "column": 23,
-        "pointer": "/root/children/3/children/2/children/2/children/0/children/1"
+        "line": 741,
+        "column": 27,
+        "pointer": "/root/children/3/children/2/children/0/children/2/children/0/children/1"
       }
     },
     {
@@ -4426,9 +4634,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 661,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/3"
+        "line": 759,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/0/children/3"
       }
     },
     {
@@ -4438,9 +4646,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 686,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/4"
+        "line": 784,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/0/children/4"
       }
     },
     {
@@ -4450,9 +4658,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 709,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/4/children/0"
+        "line": 807,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/4/children/0"
       }
     },
     {
@@ -4462,9 +4670,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 723,
-        "column": 23,
-        "pointer": "/root/children/3/children/2/children/4/children/0/children/0"
+        "line": 821,
+        "column": 27,
+        "pointer": "/root/children/3/children/2/children/0/children/4/children/0/children/0"
       }
     },
     {
@@ -4474,9 +4682,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 749,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/5"
+        "line": 847,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/0/children/5"
       }
     },
     {
@@ -4486,9 +4694,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 763,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/5/children/0"
+        "line": 861,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/5/children/0"
       }
     },
     {
@@ -4498,9 +4706,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 800,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/5/children/1"
+        "line": 898,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/5/children/1"
       }
     },
     {
@@ -4510,9 +4718,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 823,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/6"
+        "line": 921,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/0/children/6"
       }
     },
     {
@@ -4522,9 +4730,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 846,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/6/children/0"
+        "line": 944,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/6/children/0"
       }
     },
     {
@@ -4534,9 +4742,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 860,
-        "column": 23,
-        "pointer": "/root/children/3/children/2/children/6/children/0/children/0"
+        "line": 958,
+        "column": 27,
+        "pointer": "/root/children/3/children/2/children/0/children/6/children/0/children/0"
       }
     },
     {
@@ -4546,9 +4754,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 867,
-        "column": 23,
-        "pointer": "/root/children/3/children/2/children/6/children/0/children/1"
+        "line": 965,
+        "column": 27,
+        "pointer": "/root/children/3/children/2/children/0/children/6/children/0/children/1"
       }
     },
     {
@@ -4558,9 +4766,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 881,
-        "column": 27,
-        "pointer": "/root/children/3/children/2/children/6/children/0/children/1/children/0"
+        "line": 979,
+        "column": 31,
+        "pointer": "/root/children/3/children/2/children/0/children/6/children/0/children/1/children/0"
       }
     },
     {
@@ -4570,9 +4778,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 904,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/6/children/1"
+        "line": 1002,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/6/children/1"
       }
     },
     {
@@ -4582,9 +4790,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 915,
-        "column": 23,
-        "pointer": "/root/children/3/children/2/children/6/children/1/children/0"
+        "line": 1013,
+        "column": 27,
+        "pointer": "/root/children/3/children/2/children/0/children/6/children/1/children/0"
       }
     },
     {
@@ -4594,9 +4802,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 957,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/7"
+        "line": 1055,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/0/children/7"
       }
     },
     {
@@ -4606,9 +4814,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 980,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/7/children/0"
+        "line": 1078,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/7/children/0"
       }
     },
     {
@@ -4618,9 +4826,21 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 994,
+        "line": 1092,
+        "column": 27,
+        "pointer": "/root/children/3/children/2/children/0/children/7/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/event-add",
+      "kind": "node",
+      "id": "editor/event-add",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1116,
         "column": 23,
-        "pointer": "/root/children/3/children/2/children/7/children/0/children/0"
+        "pointer": "/root/children/3/children/2/children/0/children/7/children/1"
       }
     },
     {
@@ -4630,9 +4850,21 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1020,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/8"
+        "line": 1139,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/0/children/8"
+      }
+    },
+    {
+      "key": "node:editor/surface-tokens",
+      "kind": "node",
+      "id": "editor/surface-tokens",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1153,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/8/children/0"
       }
     },
     {
@@ -4642,9 +4874,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1034,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/8/children/0"
+        "line": 1174,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/8/children/1"
       }
     },
     {
@@ -4654,9 +4886,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1080,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/8/children/1"
+        "line": 1220,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/8/children/2"
       }
     },
     {
@@ -4666,9 +4898,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1118,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/8/children/2"
+        "line": 1258,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/8/children/3"
       }
     },
     {
@@ -4678,9 +4910,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1132,
-        "column": 23,
-        "pointer": "/root/children/3/children/2/children/8/children/2/children/0"
+        "line": 1272,
+        "column": 27,
+        "pointer": "/root/children/3/children/2/children/0/children/8/children/3/children/0"
       }
     },
     {
@@ -4690,9 +4922,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1152,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/8/children/3"
+        "line": 1292,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/8/children/4"
       }
     },
     {
@@ -4702,9 +4934,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1168,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/9"
+        "line": 1308,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/0/children/9"
       }
     },
     {
@@ -4714,9 +4946,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1182,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/9/children/0"
+        "line": 1322,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/9/children/0"
       }
     },
     {
@@ -4726,9 +4958,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1219,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/9/children/1"
+        "line": 1359,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/9/children/1"
       }
     },
     {
@@ -4738,9 +4970,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1261,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/9/children/2"
+        "line": 1401,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/9/children/2"
       }
     },
     {
@@ -4750,9 +4982,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1275,
-        "column": 23,
-        "pointer": "/root/children/3/children/2/children/9/children/2/children/0"
+        "line": 1415,
+        "column": 27,
+        "pointer": "/root/children/3/children/2/children/0/children/9/children/2/children/0"
       }
     },
     {
@@ -4762,9 +4994,21 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1297,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/10"
+        "line": 1437,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/0/children/10"
+      }
+    },
+    {
+      "key": "node:editor/dataset-editor",
+      "kind": "node",
+      "id": "editor/dataset-editor",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1451,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/10/children/0"
       }
     },
     {
@@ -4774,9 +5018,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1311,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/10/children/0"
+        "line": 1476,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/10/children/1"
       }
     },
     {
@@ -4786,9 +5030,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1342,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/10/children/1"
+        "line": 1507,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/10/children/2"
       }
     },
     {
@@ -4798,9 +5042,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1363,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/10/children/2"
+        "line": 1528,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/10/children/3"
       }
     },
     {
@@ -4810,9 +5054,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1413,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/10/children/3"
+        "line": 1578,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/0/children/10/children/4"
       }
     },
     {
@@ -4822,7 +5066,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1443,
+        "line": 1610,
         "column": 11,
         "pointer": "/root/children/3/children/3"
       }
@@ -4834,7 +5078,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1459,
+        "line": 1626,
         "column": 15,
         "pointer": "/root/children/3/children/3/children/0"
       }
@@ -4846,7 +5090,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1475,
+        "line": 1642,
         "column": 15,
         "pointer": "/root/children/3/children/3/children/1"
       }
@@ -4858,7 +5102,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1493,
+        "line": 1660,
         "column": 11,
         "pointer": "/root/children/3/children/4"
       }
@@ -4870,7 +5114,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1506,
+        "line": 1673,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/0"
       }
@@ -4882,7 +5126,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1515,
+        "line": 1682,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/0/children/0"
       }
@@ -4894,7 +5138,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1548,
+        "line": 1715,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/1"
       }
@@ -4906,7 +5150,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1557,
+        "line": 1724,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/1/children/0"
       }
@@ -4918,7 +5162,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1586,
+        "line": 1753,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/2"
       }
@@ -4930,7 +5174,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1595,
+        "line": 1762,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/2/children/0"
       }
@@ -4942,7 +5186,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1623,
+        "line": 1790,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/3"
       }
@@ -4954,7 +5198,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1632,
+        "line": 1799,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/3/children/0"
       }
@@ -4966,7 +5210,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1643,
+        "line": 1810,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/3/children/0/children/0"
       }
@@ -4978,7 +5222,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1664,
+        "line": 1831,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/3/children/1"
       }
@@ -4990,7 +5234,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1671,
+        "line": 1838,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/3/children/1/children/0"
       }
@@ -5002,7 +5246,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1681,
+        "line": 1848,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/3/children/1/children/1"
       }
@@ -5014,7 +5258,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1689,
+        "line": 1856,
         "column": 27,
         "pointer": "/root/children/3/children/4/children/3/children/1/children/1/children/0"
       }
@@ -5026,7 +5270,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1735,
+        "line": 1902,
         "column": 27,
         "pointer": "/root/children/3/children/4/children/3/children/1/children/1/children/1"
       }
@@ -5038,7 +5282,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1762,
+        "line": 1929,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/3/children/2"
       }
@@ -5050,7 +5294,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1777,
+        "line": 1944,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/4"
       }
@@ -5062,7 +5306,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1786,
+        "line": 1953,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/4/children/0"
       }
@@ -5074,7 +5318,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1797,
+        "line": 1964,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/4/children/0/children/0"
       }
@@ -5086,7 +5330,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1832,
+        "line": 1999,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/5"
       }
@@ -5098,7 +5342,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1841,
+        "line": 2008,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/5/children/0"
       }
@@ -5110,7 +5354,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1852,
+        "line": 2019,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/5/children/0/children/0"
       }
@@ -5122,7 +5366,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1874,
+        "line": 2041,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/6"
       }
@@ -5134,7 +5378,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1886,
+        "line": 2053,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/6/children/0"
       }
@@ -5146,7 +5390,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1900,
+        "line": 2067,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/6/children/1"
       }
@@ -5158,7 +5402,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1914,
+        "line": 2081,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/6/children/1/children/0"
       }
@@ -5170,7 +5414,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1972,
+        "line": 2139,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/6/children/2"
       }
@@ -5182,7 +5426,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1995,
+        "line": 2162,
         "column": 11,
         "pointer": "/root/children/3/children/5"
       }
@@ -5194,7 +5438,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2011,
+        "line": 2178,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/0"
       }
@@ -5206,7 +5450,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2064,
+        "line": 2231,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/1"
       }
@@ -5218,7 +5462,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2074,
+        "line": 2241,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/2"
       }
@@ -5230,7 +5474,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2141,
+        "line": 2308,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/3"
       }
@@ -5242,7 +5486,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2285,
+        "line": 2452,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/4"
       }
@@ -5254,7 +5498,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2322,
+        "line": 2489,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/5"
       }
@@ -5266,7 +5510,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2343,
+        "line": 2510,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/6"
       }
@@ -5289,6 +5533,76 @@
       "to": "store:ui",
       "type": "reads",
       "label": "locale"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "store:designer",
+      "type": "reads",
+      "label": "open"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "store:designer",
+      "type": "reads",
+      "label": "layoutId"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "store:designer",
+      "type": "reads",
+      "label": "nameZh"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "store:designer",
+      "type": "reads",
+      "label": "nameEn"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "store:draft",
+      "type": "reads",
+      "label": "page"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "store:draft",
+      "type": "reads",
+      "label": "selected"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "store:project",
+      "type": "reads",
+      "label": "state"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "store:project",
+      "type": "reads",
+      "label": "codeData"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "deviceWidth"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "helper:layout-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:designer-view",
+      "to": "helper:page-title",
+      "type": "uses-helper"
     },
     {
       "from": "derive:selection",
@@ -5316,7 +5630,23 @@
     },
     {
       "from": "derive:selection",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "addedEvents"
+    },
+    {
+      "from": "derive:selection",
       "to": "helper:draft-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:selection",
+      "to": "helper:event-options",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:selection",
+      "to": "helper:layout-page",
       "type": "uses-helper"
     },
     {
@@ -5356,6 +5686,11 @@
     {
       "from": "derive:selection-depth",
       "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:selection-depth",
+      "to": "helper:layout-page",
       "type": "uses-helper"
     },
     {
@@ -5734,7 +6069,17 @@
     },
     {
       "from": "effect:apply-i18n-text",
+      "to": "helper:draft-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-i18n-text",
       "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-i18n-text",
+      "to": "helper:layout-page",
       "type": "uses-helper"
     },
     {
@@ -5848,6 +6193,16 @@
       "type": "writes"
     },
     {
+      "from": "effect:add-event",
+      "to": "store:draft",
+      "type": "reads"
+    },
+    {
+      "from": "effect:add-event",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
       "from": "effect:graph-toggle-kind",
       "to": "store:ui",
       "type": "writes"
@@ -5908,6 +6263,11 @@
       "type": "calls"
     },
     {
+      "from": "effect:redo",
+      "to": "helper:layout-page",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:apply-expressive",
       "to": "store:draft",
       "type": "writes"
@@ -5956,6 +6316,11 @@
       "from": "effect:undo",
       "to": "resource:dev-server",
       "type": "calls"
+    },
+    {
+      "from": "effect:undo",
+      "to": "helper:layout-page",
+      "type": "uses-helper"
     },
     {
       "from": "effect:patch-node",
@@ -5985,6 +6350,41 @@
     {
       "from": "effect:patch-node",
       "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:patch-node",
+      "to": "helper:layout-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:open-layout-designer",
+      "to": "store:designer",
+      "type": "writes"
+    },
+    {
+      "from": "effect:open-layout-designer",
+      "to": "store:draft",
+      "type": "writes"
+    },
+    {
+      "from": "effect:open-layout-designer",
+      "to": "store:project",
+      "type": "writes"
+    },
+    {
+      "from": "effect:open-layout-designer",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:open-layout-designer",
+      "to": "resource:dev-server",
+      "type": "calls"
+    },
+    {
+      "from": "effect:open-layout-designer",
+      "to": "helper:layout-page",
       "type": "uses-helper"
     },
     {
@@ -6138,6 +6538,66 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:designer-write",
+      "to": "store:designer",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-write",
+      "to": "store:draft",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-write",
+      "to": "store:project",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-write",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-write",
+      "to": "resource:dev-server",
+      "type": "calls"
+    },
+    {
+      "from": "effect:designer-write",
+      "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:designer-write",
+      "to": "helper:layout-page",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:designer-action",
+      "to": "store:designer",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-action",
+      "to": "store:draft",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-action",
+      "to": "store:project",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-action",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-action",
+      "to": "resource:dev-server",
+      "type": "calls"
+    },
+    {
       "from": "effect:save-page-settings",
       "to": "store:draft",
       "type": "writes"
@@ -6200,6 +6660,36 @@
     {
       "from": "effect:apply-state",
       "to": "helper:tree",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:designer-save",
+      "to": "store:designer",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-save",
+      "to": "store:draft",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-save",
+      "to": "store:project",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-save",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:designer-save",
+      "to": "resource:dev-server",
+      "type": "calls"
+    },
+    {
+      "from": "effect:designer-save",
+      "to": "helper:layout-page",
       "type": "uses-helper"
     },
     {
@@ -7123,6 +7613,41 @@
       "label": "removeNode"
     },
     {
+      "from": "node:editor/layouts-list",
+      "to": "part:studio:layouts-list",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/layouts-list",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "layouts"
+    },
+    {
+      "from": "node:editor/layouts-list",
+      "to": "store:designer",
+      "type": "reads",
+      "label": "activeId"
+    },
+    {
+      "from": "node:editor/layouts-list",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/layouts-list",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/layouts-list",
+      "to": "effect:open-layout-designer",
+      "type": "handled-by",
+      "label": "open"
+    },
+    {
       "from": "node:editor/left-palette-pane",
       "to": "part:shadcn:stack",
       "type": "instance-of"
@@ -7399,6 +7924,113 @@
       "to": "store:ui",
       "type": "reads",
       "label": "trigger"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "part:studio:layout-designer",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "open"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "layoutId"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "nameZh"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "nameEn"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "columns"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "gapPx"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "rowHeightPx"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "gapSteps"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "regions"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "selected"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "code"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "codePath"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "pages"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "derive:designer-view",
+      "type": "reads",
+      "label": "appliedPageId"
+    },
+    {
+      "from": "node:editor/layout-designer",
+      "to": "effect:designer-action",
+      "type": "handled-by",
+      "label": "action"
     },
     {
       "from": "node:editor/inspect-panel",
@@ -7875,6 +8507,35 @@
       "label": "patch"
     },
     {
+      "from": "node:editor/event-add",
+      "to": "part:studio:event-add",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/event-add",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "events"
+    },
+    {
+      "from": "node:editor/event-add",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/event-add",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/event-add",
+      "to": "effect:add-event",
+      "type": "handled-by",
+      "label": "add"
+    },
+    {
       "from": "node:editor/section-appearance",
       "to": "part:studio:inspector-section",
       "type": "instance-of"
@@ -7890,6 +8551,35 @@
       "to": "messages:studio",
       "type": "uses-i18n",
       "label": "title"
+    },
+    {
+      "from": "node:editor/surface-tokens",
+      "to": "part:studio:surface-tokens",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/surface-tokens",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "nodeClassName"
+    },
+    {
+      "from": "node:editor/surface-tokens",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/surface-tokens",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/surface-tokens",
+      "to": "effect:patch-node",
+      "type": "handled-by",
+      "label": "change"
     },
     {
       "from": "node:editor/state-editor",
@@ -8167,6 +8857,41 @@
       "to": "messages:studio",
       "type": "uses-i18n",
       "label": "title"
+    },
+    {
+      "from": "node:editor/dataset-editor",
+      "to": "part:studio:dataset-editor",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/dataset-editor",
+      "to": "store:draft",
+      "type": "reads",
+      "label": "nodeId"
+    },
+    {
+      "from": "node:editor/dataset-editor",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "entries"
+    },
+    {
+      "from": "node:editor/dataset-editor",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/dataset-editor",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/dataset-editor",
+      "to": "effect:patch-node",
+      "type": "handled-by",
+      "label": "change"
     },
     {
       "from": "node:editor/boundary-editor",

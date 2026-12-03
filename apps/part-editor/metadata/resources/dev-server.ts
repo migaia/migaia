@@ -403,6 +403,8 @@ export async function createUnit(
     readonly kind: string
     readonly id: string
     readonly source?: string
+    /** Plain config written as the unit literal when no source is given. */
+    readonly config?: Readonly<Record<string, unknown>>
   },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly path?: string; readonly error?: string }> {
@@ -414,7 +416,8 @@ export async function createUnit(
       body: JSON.stringify({
         kind: args.kind,
         id: args.id,
-        ...(args.source ? { source: args.source } : {})
+        ...(args.source ? { source: args.source } : {}),
+        ...(args.config ? { config: args.config } : {})
       }),
       signal: opCtx.signal
     })

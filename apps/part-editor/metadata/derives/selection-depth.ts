@@ -13,6 +13,7 @@ import {
   type ILayoutView,
   type ISpacingTokenOption
 } from '../helpers/e4-ops.ts'
+import { holdsOnlySlots } from '../helpers/layout-page.ts'
 import { buildPartLookup, locate, lookupPart } from '../helpers/tree.ts'
 import type { IPage, IState } from '../types.ts'
 
@@ -80,7 +81,7 @@ export function computeSelectionDepth(stores: {
   return {
     spacingTokens,
     layoutView: readNodeLayoutView(node, deviceWidth),
-    isContainer: partConfig?.container === true,
+    isContainer: partConfig?.container === true && !holdsOnlySlots(node),
     supportedStates: resolveSupportedStates(partConfig),
     nodeStates: (node.states ?? {}) as Partial<Readonly<Record<NodeStateName, INodeStateSpec>>>,
     ariaLabelZh: ariaLabel.zh,

@@ -5,12 +5,14 @@
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { applyNodePatch } from '../helpers/draft-ops.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
+import { isUnsavedLayoutPage, refreshedPage } from '../helpers/layout-page.ts'
 import type { IEditCommandHttpResult } from '../resources/dev-server.ts'
 import type { IDraftState, II18nUndoMeta } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
-import type { IState } from '../types.ts'
+import type { IPage, IState } from '../types.ts'
 
 /** Action payload emitted by `StudioA11yEditor` or `StudioPropFieldRow` bilingual inputs. */
 export type II18nTextDetail = {
@@ -32,6 +34,30 @@ export default defineEffect({
   result: 'studio-result'
 })
 
+/**
+ * Stores a bilingual text as a literal `{ zh, en }` pair on a node of an unsaved layout. The layout
+ * file does not exist yet, so the text has no catalog to go to; saving the layout moves it there.
+ */
+function keepLiteralText(
+  ctx: II18nExecContext,
+  page: IPage,
+  nodeId: string,
+  detail: II18nTextDetail
+): void {
+  /** Page with the literal text on the node. */
+  const next = applyNodePatch(page, nodeId, {
+    op: detail.kind === 'aria' ? 'aria' : 'prop',
+    name: detail.name,
+    value: { zh: detail.zh, en: detail.en }
+  })
+  if (next === undefined) return
+  ctx.stores.draft.update((d) => ({
+    ...d,
+    ...appendHistoryStep(d as unknown as IDraftState, page, null),
+    page: next
+  }))
+}
+
 /** Executes `set-i18n-text` through `POST /__part/edit`, records undo metadata, and refreshes state. */
 export async function executeI18nTextCommit(
   ctx: II18nExecContext,
@@ -44,6 +70,10 @@ export async function executeI18nTextCommit(
   const prevPage = draft.page
   const pageId = draft.page.id
   const nodeId = draft.selected
+  if (isUnsavedLayoutPage(prevPage)) {
+    keepLiteralText(ctx, prevPage, nodeId, detail)
+    return
+  }
   ctx.stores.ui.update((u) => ({
     ...u,
     pendingWriteAt: performance.now(),
@@ -81,7 +111,8 @@ export async function executeI18nTextCommit(
   const nextState = (await ctx.resources['dev-server'].getState({
     project: project.projectId
   })) as IState
-  const refreshedPage = nextState.pages.find((p) => p.id === pageId) ?? prevPage
+  /** Page as the server holds it after the edit (a layout tree is read from its layout unit). */
+  const storedPage = refreshedPage(nextState, pageId, prevPage)
   const undoMeta: II18nUndoMeta | null = res.messageKey
     ? {
         pageId,
@@ -98,7 +129,7 @@ export async function executeI18nTextCommit(
   ctx.stores.draft.update((d) => ({
     ...d,
     ...appendHistoryStep(d as unknown as IDraftState, prevPage, undoMeta),
-    page: refreshedPage
+    page: storedPage
   }))
 
   const codeData = (await ctx.resources['dev-server'].getNodeCode({

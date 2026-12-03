@@ -1,9 +1,10 @@
 // GENERATED project types for platform/studio. Do not edit.
 import type { IErrorRaiser, IStoreHandle } from '@migaia/part-host'
 
-export type IProjectStoreId = 'project' | 'draft' | 'presets' | 'ui'
+export type IProjectStoreId = 'project' | 'draft' | 'designer' | 'presets' | 'ui'
 export type IProjectDeriveId =
   | 'data-view'
+  | 'designer-view'
   | 'selection'
   | 'selection-depth'
   | 'selection-extras'
@@ -26,6 +27,7 @@ export type IProjectEffectId =
   | 'create-unit'
   | 'graph-clear-focus'
   | 'set-graph-query'
+  | 'add-event'
   | 'graph-toggle-kind'
   | 'save-preset'
   | 'switch-target'
@@ -34,6 +36,7 @@ export type IProjectEffectId =
   | 'graph-open-editor'
   | 'undo'
   | 'patch-node'
+  | 'open-layout-designer'
   | 'graph-copy-address'
   | 'set-locale'
   | 'sign-out'
@@ -44,9 +47,12 @@ export type IProjectEffectId =
   | 'publish-build'
   | 'graph-depth-change'
   | 'structure-op'
+  | 'designer-write'
+  | 'designer-action'
   | 'save-page-settings'
   | 'save-store'
   | 'apply-state'
+  | 'designer-save'
   | 'switch-page'
   | 'open-source'
   | 'save-unit-config'
@@ -160,6 +166,7 @@ export type IProjectPartId =
   | 'studio:asset-picker'
   | 'studio:advanced-tools'
   | 'studio:a11y-editor'
+  | 'studio:event-add'
   | 'studio:preset-block-form'
   | 'studio:audit-table'
   | 'studio:layout-editor'
@@ -168,6 +175,7 @@ export type IProjectPartId =
   | 'studio:theme-token-editor'
   | 'studio:unit-creator'
   | 'studio:palette-group'
+  | 'studio:dataset-editor'
   | 'studio:editor-bar'
   | 'studio:shell'
   | 'studio:prop-field-row'
@@ -187,15 +195,18 @@ export type IProjectPartId =
   | 'studio:column-header'
   | 'studio:palette-item'
   | 'studio:expressive-inspector'
+  | 'studio:layout-designer'
   | 'studio:preset-preview'
   | 'studio:template-banner'
   | 'studio:column-cell-config'
   | 'studio:source-row'
   | 'studio:unit-config-panel'
+  | 'studio:surface-tokens'
   | 'studio:agent-map-panel'
   | 'studio:derive-row'
   | 'studio:free-box-row'
   | 'studio:column-row'
+  | 'studio:layouts-list'
   | 'studio:page-settings-panel'
   | 'studio:command-bar'
   | 'studio:release-pipeline'
@@ -259,12 +270,20 @@ export type IProjectModel_studio_void = {
 
 export type IProjectStoreState_project = Record<string, unknown>
 export type IProjectStoreState_draft = Record<string, unknown>
+export type IProjectStoreState_designer = {
+  readonly open: boolean
+  readonly layoutId: string
+  readonly nameZh: string
+  readonly nameEn: string
+  readonly returnPageId: string
+}
 export type IProjectStoreState_presets = Record<string, unknown>
 export type IProjectStoreState_ui = Record<string, unknown>
 
 export type IProjectStoreStateMap = {
   readonly project: IProjectStoreState_project
   readonly draft: IProjectStoreState_draft
+  readonly designer: IProjectStoreState_designer
   readonly presets: IProjectStoreState_presets
   readonly ui: IProjectStoreState_ui
 }
@@ -310,9 +329,11 @@ export type IProjectResourceMap = {
 export type IProjectUnitExports = {
   readonly 'store:project': 'initial'
   readonly 'store:draft': 'initial'
+  readonly 'store:designer': 'initial'
   readonly 'store:presets': 'initial'
   readonly 'store:ui': 'initial'
   readonly 'derive:data-view': 'computeDataView'
+  readonly 'derive:designer-view': 'computeDesignerView'
   readonly 'derive:selection': 'computeSelection'
   readonly 'derive:selection-depth': 'computeSelectionDepth'
   readonly 'derive:selection-extras': 'computeSelectionExtras'
@@ -347,6 +368,7 @@ export type IProjectUnitExports = {
   readonly 'effect:create-unit': 'createUnit'
   readonly 'effect:graph-clear-focus': 'graphClearFocus'
   readonly 'effect:set-graph-query': 'setGraphQuery'
+  readonly 'effect:add-event': 'addEvent'
   readonly 'effect:graph-toggle-kind': 'graphToggleKind'
   readonly 'effect:save-preset': 'savePreset'
   readonly 'effect:switch-target': 'switchTarget'
@@ -355,6 +377,7 @@ export type IProjectUnitExports = {
   readonly 'effect:graph-open-editor': 'graphOpenEditor'
   readonly 'effect:undo': 'undoDraft'
   readonly 'effect:patch-node': 'patchNode'
+  readonly 'effect:open-layout-designer': 'openLayoutDesigner'
   readonly 'effect:graph-copy-address': 'graphCopyAddress'
   readonly 'effect:set-locale': 'setLocale'
   readonly 'effect:sign-out': 'signOut'
@@ -365,9 +388,19 @@ export type IProjectUnitExports = {
   readonly 'effect:publish-build': 'publishBuild'
   readonly 'effect:graph-depth-change': 'graphDepthChange'
   readonly 'effect:structure-op': 'structureOp'
+  readonly 'effect:designer-write':
+    | 'markWriting'
+    | 'markWritten'
+    | 'runEdit'
+    | 'writeNow'
+    | 'refresh'
+    | 'applyTreeAction'
+    | 'designerWrite'
+  readonly 'effect:designer-action': 'designerAction'
   readonly 'effect:save-page-settings': 'savePageSettings'
   readonly 'effect:save-store': 'saveStore'
   readonly 'effect:apply-state': 'applyState'
+  readonly 'effect:designer-save': 'applyNames' | 'saveLayout' | 'designerSave'
   readonly 'effect:switch-page': 'switchPage'
   readonly 'effect:open-source': 'openSource'
   readonly 'effect:save-unit-config': 'saveUnitConfig'
@@ -382,6 +415,15 @@ export type IProjectUnitExports = {
   readonly 'model:studio-void': never
   readonly 'hook:canvas-overlay': 'useCanvasOverlay'
   readonly 'hook:live-tick': 'useLiveTick'
+  readonly 'helper:layout-page':
+    | 'isLayoutPage'
+    | 'isUnsavedLayoutPage'
+    | 'layoutIdOfPage'
+    | 'layoutUnit'
+    | 'layoutDraftPage'
+    | 'refreshedPage'
+    | 'layoutSlotsEdit'
+    | 'holdsOnlySlots'
   readonly 'helper:draft-ops':
     | 'addChainModifier'
     | 'appendChainStep'
@@ -491,6 +533,7 @@ export type IProjectUnitExports = {
     | 'snap'
     | 'STYLE_PROPS'
     | 'IPartLookup'
+  readonly 'helper:event-options': 'handledEvents' | 'addableEvents'
   readonly 'messages:studio': 'studioMessages'
   readonly 'part:shadcn:tianshu-event-chain': 'TianshuEventChainPart'
   readonly 'part:shadcn:tabs': 'ShadcnTabs'
@@ -596,6 +639,7 @@ export type IProjectUnitExports = {
   readonly 'part:studio:asset-picker': 'AssetPicker'
   readonly 'part:studio:advanced-tools': 'StudioAdvancedTools'
   readonly 'part:studio:a11y-editor': 'StudioA11yEditor'
+  readonly 'part:studio:event-add': 'eventLabel' | 'StudioEventAdd'
   readonly 'part:studio:preset-block-form': 'StudioPresetBlockForm'
   readonly 'part:studio:audit-table': 'WorkbenchAuditTable'
   readonly 'part:studio:layout-editor': 'StudioLayoutEditor'
@@ -604,8 +648,9 @@ export type IProjectUnitExports = {
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
   readonly 'part:studio:unit-creator': 'StudioUnitCreator'
   readonly 'part:studio:palette-group': 'StudioPaletteGroup'
+  readonly 'part:studio:dataset-editor': 'StudioDatasetEditor'
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
-  readonly 'part:studio:shell': 'StudioShell'
+  readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
   readonly 'part:studio:prop-field-row': 'StudioPropFieldRow'
   readonly 'part:studio:event-step-row': 'StudioEventStepRow'
   readonly 'part:studio:layer-extras-section': 'StudioLayerExtrasSection'
@@ -623,15 +668,23 @@ export type IProjectUnitExports = {
   readonly 'part:studio:column-header': 'StudioColumnHeader'
   readonly 'part:studio:palette-item': 'StudioPaletteItem'
   readonly 'part:studio:expressive-inspector': 'StudioExpressiveInspector'
+  readonly 'part:studio:layout-designer':
+    | 'LayoutRegionKind'
+    | 'ILayoutDesignerAction'
+    | 'ILayoutDesignerRegion'
+    | 'ILayoutGapStep'
+    | 'StudioLayoutDesigner'
   readonly 'part:studio:preset-preview': 'StudioPresetPreview'
   readonly 'part:studio:template-banner': 'StudioTemplateBanner'
   readonly 'part:studio:column-cell-config': 'StudioColumnCellConfig'
   readonly 'part:studio:source-row': 'StudioSourceRow'
   readonly 'part:studio:unit-config-panel': 'StudioUnitConfigPanel'
+  readonly 'part:studio:surface-tokens': 'surfaceStep' | 'withSurfaceStep' | 'StudioSurfaceTokens'
   readonly 'part:studio:agent-map-panel': 'AgentMapPanel'
   readonly 'part:studio:derive-row': 'StudioDeriveRow'
   readonly 'part:studio:free-box-row': 'StudioFreeBoxRow'
   readonly 'part:studio:column-row': 'StudioColumnRow'
+  readonly 'part:studio:layouts-list': 'StudioLayoutsList'
   readonly 'part:studio:page-settings-panel': 'StudioPageSettingsPanel'
   readonly 'part:studio:command-bar': 'WorkbenchCommandBar'
   readonly 'part:studio:release-pipeline': 'WorkbenchReleasePipeline'
@@ -769,6 +822,17 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'add-event': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'graph-toggle-kind': {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
@@ -847,6 +911,19 @@ export type IProjectEffectContextMap = {
   readonly 'patch-node': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'open-layout-designer': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly designer: IStoreHandle<IProjectStoreState_designer>
       readonly draft: IStoreHandle<IProjectStoreState_draft>
       readonly project: IStoreHandle<IProjectStoreState_project>
       readonly ui: IStoreHandle<IProjectStoreState_ui>
@@ -952,6 +1029,32 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'designer-write': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly designer: IStoreHandle<IProjectStoreState_designer>
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'designer-action': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly designer: IStoreHandle<IProjectStoreState_designer>
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'save-page-settings': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -978,6 +1081,19 @@ export type IProjectEffectContextMap = {
   readonly 'apply-state': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'designer-save': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly designer: IStoreHandle<IProjectStoreState_designer>
       readonly draft: IStoreHandle<IProjectStoreState_draft>
       readonly project: IStoreHandle<IProjectStoreState_project>
       readonly ui: IStoreHandle<IProjectStoreState_ui>
@@ -1076,6 +1192,12 @@ export type IProjectEffectContext<Id extends keyof IProjectEffectContextMap> =
 
 export type IProjectDeriveDepsMap = {
   readonly 'data-view': {
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'designer-view': {
+    readonly designer: IProjectStoreState_designer
+    readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }

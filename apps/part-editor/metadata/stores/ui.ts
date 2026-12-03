@@ -47,6 +47,11 @@ export type IUiState = {
   readonly pendingWriteAt: number | undefined
   readonly userName: string
   readonly userEmail: string
+  /**
+   * Events added through the event adder that have no steps yet, as `<nodeId>:<event>`, so their
+   * empty chain row shows until a step is added.
+   */
+  readonly addedEvents: readonly string[]
 }
 
 /** Initial state of the UI store. */
@@ -75,7 +80,8 @@ export const initial: IUiState = {
   pendingWrites: 0,
   pendingWriteAt: undefined,
   userName: '',
-  userEmail: ''
+  userEmail: '',
+  addedEvents: []
 }
 
 export default defineStore({

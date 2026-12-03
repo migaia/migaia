@@ -4,6 +4,7 @@
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
+import { isUnsavedLayoutPage, layoutSlotsEdit } from '../helpers/layout-page.ts'
 import type { IDraftState, II18nUndoMeta } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -40,6 +41,8 @@ export async function redoDraft(ctx: IProjectEffectContext<'redo'>): Promise<voi
       i18nFuture: cur.i18nFuture.slice(1)
     }
   })
+  // An unsaved layout keeps its history in the draft only.
+  if (isUnsavedLayoutPage(draft.page)) return
   ctx.stores.ui.update((u) => ({
     ...u,
     pendingWriteAt: performance.now(),
@@ -78,6 +81,16 @@ export async function redoDraft(ctx: IProjectEffectContext<'redo'>): Promise<voi
     ok = writeRes.ok
     errorText = writeRes.error
     lastWriteMs = writeRes.lastWriteMs
+    /** Slot declarations of a saved layout tree, kept equal to the tree just written. */
+    const slotsEdit = ok ? layoutSlotsEdit(next) : undefined
+    if (slotsEdit !== undefined) {
+      const res = (await ctx.resources['dev-server'].runEditCommand({
+        project: project.projectId,
+        ...slotsEdit
+      })) as { readonly ok: boolean; readonly error?: string }
+      ok = res.ok
+      errorText = res.error
+    }
   }
 
   ctx.stores.ui.update((u) => ({

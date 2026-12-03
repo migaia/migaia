@@ -5,6 +5,8 @@
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
 import { formatResetOn } from '../helpers/draft-ops.ts'
+import { addableEvents, handledEvents } from '../helpers/event-options.ts'
+import { holdsOnlySlots } from '../helpers/layout-page.ts'
 import { studioMessages } from '../messages/studio.ts'
 import {
   buildColumnRows,
@@ -29,7 +31,7 @@ import type {
 export function computeSelection(stores: {
   readonly draft: { readonly page: IPage | undefined; readonly selected: string | undefined }
   readonly project: { readonly state: IState | undefined }
-  readonly ui?: { readonly locale?: 'en' | 'zh' }
+  readonly ui?: { readonly locale?: 'en' | 'zh'; readonly addedEvents?: readonly string[] }
 }) {
   const { page, selected } = stores.draft
   const state = stores.project.state
@@ -65,7 +67,11 @@ export function computeSelection(stores: {
       label: resolvePartDisplayInfo({ id: c.id, config: c.config }, locale).label
     }))
   ]
-  const events: readonly string[] = partConfig?.events ?? []
+  const partEvents: readonly string[] = partConfig?.events ?? []
+  /** Events with a row: declared by the part, handled on the node, or just added. */
+  const events = handledEvents(partEvents, node.on, node.id, stores.ui?.addedEvents ?? [])
+  /** Events the event adder offers: the part's and the standard DOM events without a row. */
+  const addEventOptions = addableEvents(partEvents, events)
   const eventRows: IEventChainRow[] = events.map((event) => ({
     event,
     chain: node.on?.[event] ? chainOf(node.on[event]) : undefined,
@@ -101,7 +107,7 @@ export function computeSelection(stores: {
     partId: node.part,
     partDisplayName: partDisplay.label,
     partNameVariant: partDisplay.hasTitle ? 'body' : 'mono',
-    isContainer: partConfig?.container === true,
+    isContainer: partConfig?.container === true && !holdsOnlySlots(node),
     canRemove: !isRoot,
     isDataTable,
     isTemplateNode: located.ownerTable !== undefined,
@@ -111,7 +117,9 @@ export function computeSelection(stores: {
     hasProps: propRows.length > 0,
     emptyContent: propRows.length === 0,
     emptyData: !hasData,
-    emptyInteractions: eventRows.length === 0,
+    emptyInteractions: eventRows.length === 0 && addEventOptions.length === 0,
+    addEventOptions,
+    dataEntries: node.data ?? {},
     propRows,
     columnRows,
     showContext,
@@ -130,6 +138,6 @@ export function computeSelection(stores: {
 }
 
 export default defineDerive({
-  reads: ['draft.page', 'draft.selected', 'project.state', 'ui.locale'],
+  reads: ['draft.page', 'draft.selected', 'project.state', 'ui.locale', 'ui.addedEvents'],
   compute: 'computeSelection'
 })

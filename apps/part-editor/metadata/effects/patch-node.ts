@@ -6,6 +6,7 @@ import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyNodePatch } from '../helpers/draft-ops.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
+import { isUnsavedLayoutPage } from '../helpers/layout-page.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
@@ -73,6 +74,8 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
     ...appendHistoryStep(d as unknown as IDraftState, prev, null),
     page: next
   }))
+  // An unsaved layout keeps its edits in the draft until the designer saves it.
+  if (isUnsavedLayoutPage(prev)) return
   ctx.stores.ui.update((u) => ({
     ...u,
     pendingWriteAt: performance.now(),
