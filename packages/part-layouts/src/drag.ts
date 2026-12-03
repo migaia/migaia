@@ -1,64 +1,84 @@
 /**
- * Pointer-drag session controller for `layout:splitter` (`plugins/layout/drag.ts`): Handles
- * `pointermove`, `pointerup`, and `pointercancel` via `EventListenerObject` so dragging updates and
- * persists sidebar width without `bind` or nested closures.
+ * Pointer-drag session shared by every layout splitter (`layout:splitter` and
+ * `layout:scale-region`): listens to `pointermove`, `pointerup` and `pointercancel` on `window` via
+ * `EventListenerObject`, turns pointer travel along one axis into a clamped size, and reports it
+ * through `onSize`. This is the only module of the plugin that listens to pointer movement.
  */
-import type { LayoutController } from './runtime.ts'
 
-/** Resize notification detail emitted when a splitter drag updates width. */
+/** Resize notification detail emitted when a splitter changes a region size. */
 export type ISplitterResizeDetail = {
   readonly regionId: string
   readonly width: number
 }
 
-/** Callback invoked when a splitter updates the target region width. */
+/** Callback invoked when a splitter updates the target region size. */
 export type ISplitterResizeHandler = (detail: ISplitterResizeDetail) => void
 
+/** Axis a splitter resizes along: `x` reads `clientX` (width), `y` reads `clientY` (height). */
+export type ISplitterAxis = 'x' | 'y'
+
 /**
- * Tracks one active pointer drag on a vertical layout splitter. Implements DOM
- * `EventListenerObject` (`handleEvent`) for clean listener disposal.
+ * Edge of the region the separator sits on: `end` (right/bottom edge, dragging right/down grows the
+ * region) or `start` (left/top edge of a right- or bottom-docked region, dragging left/up grows
+ * it).
+ */
+export type ISplitterEdge = 'start' | 'end'
+
+/** Options of one drag session. */
+export type ISplitterDragSessionOptions = {
+  /** Axis to follow; defaults to `x`. */
+  readonly axis?: ISplitterAxis
+  /** Edge the separator sits on; defaults to `end`. */
+  readonly edge?: ISplitterEdge
+  /** Pointer coordinate along the axis when the drag started. */
+  readonly startCoord: number
+  /** Region size in pixels when the drag started. */
+  readonly startSize: number
+  /** Lower pixel bound applied before `onSize`, when given. */
+  readonly min?: number
+  /** Upper pixel bound applied before `onSize`, when given. */
+  readonly max?: number
+  /** Pointer captured on the separator, when the browser reports one. */
+  readonly pointerId?: number
+  /** Separator element that holds pointer capture during the drag. */
+  readonly captureTarget?: HTMLElement
+  /** Receives every clamped size the drag produces. */
+  readonly onSize: (nextSize: number) => void
+}
+
+/** Clamps `size` into the optional `[min, max]` bounds and rounds it to whole pixels. */
+export function clampSplitterSize(size: number, min?: number, max?: number): number {
+  /** Size after the lower bound. */
+  const low = min === undefined ? size : Math.max(min, size)
+  return Math.round(max === undefined ? low : Math.min(max, low))
+}
+
+/**
+ * Tracks one active pointer drag on a splitter separator. Implements DOM `EventListenerObject`
+ * (`handleEvent`) so disposal removes exactly the listeners it added; it ends on `pointerup`,
+ * `pointercancel` or `dispose()`, and ignores events after that.
  */
 export class SplitterDragSession {
-  /** Owning layout controller updated on pointer movement. */
-  readonly #controller: LayoutController
-  /** Target region identifier being resized (typically `'sidebar'`). */
-  readonly #regionId: string
-  /** Pointer X coordinate recorded when the drag started. */
-  readonly #startX: number
-  /** Region pixel width recorded when the drag started. */
-  readonly #startWidth: number
-  /** Optional resize callback notified after width changes. */
-  readonly #onResize: ISplitterResizeHandler | undefined
-  /** Splitter element that optionally holds pointer capture. */
-  readonly #captureTarget: HTMLElement | undefined
-  /** Pointer identifier captured on `pointerdown`. */
-  readonly #pointerId: number
+  /** Session options fixed when the drag started. */
+  readonly #options: ISplitterDragSessionOptions
   /** Guards against duplicate disposal on overlapping pointer end events. */
   #disposed = false
 
-  /** Begins listening to global pointer events for an active splitter drag. */
-  constructor(
-    controller: LayoutController,
-    regionId: string,
-    startX: number,
-    startWidth: number,
-    pointerId: number,
-    captureTarget: HTMLElement | undefined,
-    onResize?: ISplitterResizeHandler
-  ) {
-    this.#controller = controller
-    this.#regionId = regionId
-    this.#startX = startX
-    this.#startWidth = startWidth
-    this.#pointerId = pointerId
-    this.#captureTarget = captureTarget
-    this.#onResize = onResize
-
-    if (captureTarget !== undefined && typeof captureTarget.setPointerCapture === 'function') {
+  /** Captures the pointer on the separator and begins listening to global pointer events. */
+  constructor(options: ISplitterDragSessionOptions) {
+    this.#options = options
+    /** Separator that should hold pointer capture. */
+    const target = options.captureTarget
+    if (
+      target !== undefined &&
+      options.pointerId !== undefined &&
+      typeof target.setPointerCapture === 'function'
+    ) {
       try {
-        captureTarget.setPointerCapture(pointerId)
+        target.setPointerCapture(options.pointerId)
       } catch {
-        /* ignore synthetic pointer events without an active browser pointer */
+        // Synthetic pointer events carry no active browser pointer; dragging still works through
+        // the window listeners below, so there is nothing to report.
       }
     }
     if (typeof window !== 'undefined') {
@@ -68,22 +88,14 @@ export class SplitterDragSession {
     }
   }
 
-  /** Processes global `pointermove`, `pointerup`, and `pointercancel` events for this drag session. */
+  /** Processes global `pointermove`, `pointerup`, and `pointercancel` events for this drag. */
   handleEvent(event: Event): void {
     if (this.#disposed) return
     if (event.type === 'pointermove') {
-      /** Narrowed pointer move event carrying current horizontal coordinate. */
-      const moveEvent = event as PointerEvent
-      /** Horizontal pointer displacement in pixels since drag start. */
-      const delta = moveEvent.clientX - this.#startX
-      /** Clamped and persisted width applied to the target region. */
-      const nextWidth = this.#controller.setSize(this.#regionId, this.#startWidth + delta)
-      this.#onResize?.({ regionId: this.#regionId, width: nextWidth })
+      this.#options.onSize(this.#sizeAt(event as PointerEvent))
       return
     }
-    if (event.type === 'pointerup' || event.type === 'pointercancel') {
-      this.dispose()
-    }
+    if (event.type === 'pointerup' || event.type === 'pointercancel') this.dispose()
   }
 
   /** Detaches all global pointer listeners and releases any held pointer capture. */
@@ -95,17 +107,28 @@ export class SplitterDragSession {
       window.removeEventListener('pointerup', this)
       window.removeEventListener('pointercancel', this)
     }
-    if (
-      this.#captureTarget !== undefined &&
-      typeof this.#captureTarget.releasePointerCapture === 'function'
-    ) {
-      try {
-        if (this.#captureTarget.hasPointerCapture?.(this.#pointerId)) {
-          this.#captureTarget.releasePointerCapture(this.#pointerId)
-        }
-      } catch {
-        /* ignore pointer capture release failures after synthetic events */
-      }
+    /** Separator that may hold pointer capture. */
+    const target = this.#options.captureTarget
+    /** Captured pointer id. */
+    const pointerId = this.#options.pointerId
+    if (target === undefined || pointerId === undefined) return
+    if (typeof target.releasePointerCapture !== 'function') return
+    try {
+      if (target.hasPointerCapture?.(pointerId)) target.releasePointerCapture(pointerId)
+    } catch {
+      // The browser already dropped the capture (synthetic events); nothing is left to release.
     }
+  }
+
+  /** Clamped size for the pointer position of `event`, following the axis and edge. */
+  #sizeAt(event: PointerEvent): number {
+    /** Session options. */
+    const options = this.#options
+    /** Pointer coordinate along the session axis. */
+    const coord = options.axis === 'y' ? event.clientY : event.clientX
+    /** Signed travel; a start-edge separator grows the region when moved towards the start. */
+    const travel =
+      options.edge === 'start' ? options.startCoord - coord : coord - options.startCoord
+    return clampSplitterSize(options.startSize + travel, options.min, options.max)
   }
 }

@@ -93,17 +93,26 @@ function startSplitterDrag(
   if (controller === undefined || event.button !== 0) return
   event.preventDefault()
   disposeActiveDrag(dragRef)
-  /** Initial region pixel width captured at drag start. */
-  const startWidth = controller.getSize(regionId)
-  dragRef.current = new SplitterDragSession(
-    controller,
-    regionId,
-    event.clientX,
-    startWidth,
-    event.pointerId,
-    event.currentTarget,
-    onResize
-  )
+  dragRef.current = new SplitterDragSession({
+    axis: 'x',
+    startCoord: event.clientX,
+    startSize: controller.getSize(regionId),
+    pointerId: event.pointerId,
+    captureTarget: event.currentTarget,
+    onSize: (size) => applySplitterSize(controller, regionId, size, onResize)
+  })
+}
+
+/** Applies a dragged width through `controller` (which clamps and persists it) and reports it. */
+function applySplitterSize(
+  controller: LayoutController,
+  regionId: string,
+  size: number,
+  onResize: ISplitterResizeHandler | undefined
+): void {
+  /** Clamped and persisted width applied to the target region. */
+  const width = controller.setSize(regionId, size)
+  onResize?.({ regionId, width })
 }
 
 export default definePart({

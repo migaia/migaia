@@ -6,10 +6,18 @@ export {
   useOptionalLayoutController
 } from './context.ts'
 export {
+  clampSplitterSize,
   SplitterDragSession,
+  type ISplitterAxis,
+  type ISplitterDragSessionOptions,
+  type ISplitterEdge,
   type ISplitterResizeDetail,
   type ISplitterResizeHandler
 } from './drag.ts'
+export { LayoutCardRegion, type ILayoutCardRegionProps } from './parts/card-region/index.tsx'
+export { LayoutGrid, type ILayoutGridProps } from './parts/grid/index.tsx'
+export { LayoutNativeRegion, type ILayoutNativeRegionProps } from './parts/native-region/index.tsx'
+export { LayoutScaleRegion, type ILayoutScaleRegionProps } from './parts/scale-region/index.tsx'
 export { SHELL_GRID_REGIONS, type IShellGridRegionInfo } from './parts/shell-grid/index.tsx'
 export {
   createLayoutController,
