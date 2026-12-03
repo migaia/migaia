@@ -28,7 +28,9 @@ import {
   extractNodeSnippet,
   findNode,
   readRequestBody,
-  sendJson
+  sendJson,
+  unitSourceUrl,
+  vscodeFileUrl
 } from './http.ts'
 import { attachDevHtmlMiddleware, type IViteDevServerLike } from './spa.ts'
 import { partReactRefresh } from './react-refresh.ts'
@@ -485,6 +487,7 @@ class PartCodegenHost {
           origin: u.origin,
           ...(u.source === undefined ? {} : { source: u.source }),
           path: u.path,
+          sourceUrl: unitSourceUrl(u),
           config: rawCatalogs !== undefined ? { ...u.config, locales: rawCatalogs } : u.config
         }
         units.push(entry)
@@ -578,7 +581,7 @@ class PartCodegenHost {
 
     if (url.pathname === '/__part/open') {
       const relFile = url.searchParams.get('file') ?? ''
-      sendJson(res, 200, { url: `vscode://file${join(slot.info.root, relFile)}` })
+      sendJson(res, 200, { url: vscodeFileUrl(join(slot.info.root, relFile)) })
       return
     }
 
