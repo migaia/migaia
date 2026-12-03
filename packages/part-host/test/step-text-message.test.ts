@@ -61,7 +61,7 @@ beforeEach(() => {
               on: {
                 press: {
                   steps: [
-                    { dialog: 'confirm', then: [{ dialog: 'toast' }] },
+                    JSON.parse('{"dialog":"confirm","then":[{"dialog":"toast"}]}'),
                     { set: { store: 'ui', select: 'paid' }, value: true }
                   ]
                 }
