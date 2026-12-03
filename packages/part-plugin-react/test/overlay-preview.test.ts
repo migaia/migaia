@@ -8,7 +8,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildGraph, generate, scanProject } from '@migaia/part-host'
 import { reactTarget } from '../src/index.ts'
 import {
@@ -140,6 +140,32 @@ describe('overlay preview registry', () => {
       expect(previewOpenProps('o1')).toBeUndefined()
       expect(toEditor).toHaveLength(1)
       unsubscribe()
+    } finally {
+      globals.window = saved
+    }
+  })
+})
+
+describe('overlay preview after a frame reload', () => {
+  it('keeps an open message that arrives before any overlay node subscribes', async () => {
+    /** Fake preview window present when the runtime module loads. */
+    const win = Object.assign(new EventTarget(), { parent: { postMessage: () => undefined } })
+    /** Global view used to install the fake window. */
+    const globals = globalThis as Record<string, unknown>
+    /** Window present before the test, restored at the end. */
+    const saved = globals.window
+    globals.window = win
+    try {
+      vi.resetModules()
+      /** Runtime loaded fresh in the reloaded frame. */
+      const runtime = await import('../src/runtime/preview-open.ts')
+      // The canvas posts on the frame's load, before React has rendered the overlay node.
+      win.dispatchEvent(
+        new MessageEvent('message', {
+          data: { type: runtime.PREVIEW_OPEN_MESSAGE_TYPE, nodeId: 'o1', open: true }
+        })
+      )
+      expect(runtime.previewOpenProps('o1')?.open).toBe(true)
     } finally {
       globals.window = saved
     }
