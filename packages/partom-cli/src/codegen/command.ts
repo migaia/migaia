@@ -334,15 +334,6 @@ export async function devCommand(args: IArgs): Promise<number> {
         : {})
     })
     servers.push(running)
-    console.log(
-      JSON.stringify({
-        ok: true,
-        event: 'dev-server-ready',
-        project: running.projectId,
-        origin: running.origin,
-        dir: target.dir
-      })
-    )
     const controller = new LocalLinkSyncController({
       cwd: target.dir,
       transport,
@@ -355,6 +346,16 @@ export async function devCommand(args: IArgs): Promise<number> {
       }
     })
     await controller.startHeartbeat()
+    // Ready means a linked catalog already lists this dev session, not only that Vite listens.
+    console.log(
+      JSON.stringify({
+        ok: true,
+        event: 'dev-server-ready',
+        project: running.projectId,
+        origin: running.origin,
+        dir: target.dir
+      })
+    )
     if (syncEnabled && target.ref !== undefined) controller.startPushWatch()
     controllers.push(controller)
   }
