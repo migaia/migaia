@@ -26,6 +26,29 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
 }
 
+/** Key event fields the shell shortcuts depend on; `editable` is true inside a text control. */
+export type IShellKeyEvent = {
+  readonly key: string
+  readonly metaKey: boolean
+  readonly ctrlKey: boolean
+  readonly shiftKey: boolean
+  readonly defaultPrevented: boolean
+  readonly editable: boolean
+}
+
+/**
+ * Shortcut a key event triggers: undo, redo, or the Escape that clears the selection. Keys typed in
+ * text controls trigger none, and neither does an Escape that a popup already used to close itself
+ * (it calls `preventDefault`), so closing a select list keeps the selection.
+ */
+export function shellShortcutOf(event: IShellKeyEvent): 'undo' | 'redo' | 'escape' | undefined {
+  if (event.editable) return undefined
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z')
+    return event.shiftKey ? 'redo' : 'undo'
+  if (event.key === 'Escape' && !event.defaultPrevented) return 'escape'
+  return undefined
+}
+
 /** Window keyboard shortcut binding with symmetric attach/detach lifecycle. */
 class StudioShortcutBinding {
   /** Ref holding the latest React event handler props. */
@@ -39,15 +62,19 @@ class StudioShortcutBinding {
 
   /** Dispatches Undo/Redo/Escape shortcuts outside editable inputs. */
   readonly #onKeyDown = (event: KeyboardEvent): void => {
-    if (isEditableTarget(event.target)) return
-    const mod = event.metaKey || event.ctrlKey
-    if (mod && event.key.toLowerCase() === 'z') {
-      event.preventDefault()
-      if (event.shiftKey) this.#ref.current.onRedo?.()
-      else this.#ref.current.onUndo?.()
-    } else if (event.key === 'Escape') {
-      this.#ref.current.onEscape?.('')
-    }
+    /** Shortcut the key event triggers. */
+    const shortcut = shellShortcutOf({
+      key: event.key,
+      metaKey: event.metaKey,
+      ctrlKey: event.ctrlKey,
+      shiftKey: event.shiftKey,
+      defaultPrevented: event.defaultPrevented,
+      editable: isEditableTarget(event.target)
+    })
+    if (shortcut === 'undo' || shortcut === 'redo') event.preventDefault()
+    if (shortcut === 'undo') this.#ref.current.onUndo?.()
+    else if (shortcut === 'redo') this.#ref.current.onRedo?.()
+    else if (shortcut === 'escape') this.#ref.current.onEscape?.('')
   }
 
   /** Removes the keydown listener from `window`. */
