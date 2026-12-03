@@ -68,6 +68,9 @@ export const NARROW_LAYOUT_VARIANT = 'max-md:'
 /** Matches a theme spacing step (`4`, `2.5`); other values are emitted as arbitrary values. */
 const SPACING_TOKEN = /^\d+(?:\.5)?$/
 
+/** Matches a theme token name (`--s4`): a CSS custom property the project theme defines. */
+const THEME_TOKEN = /^--[a-z0-9-]+$/i
+
 /** Matches a whole column count (`12`). */
 const COLUMN_COUNT = /^\d+$/
 
@@ -141,9 +144,14 @@ function arbitrary(value: string): string {
   return `[${value.trim().replace(/\s+/g, '_')}]`
 }
 
-/** Utility for a spacing-valued key: a theme step (`gap-4`) or an arbitrary value. */
+/**
+ * Utility for a spacing-valued key: a Tailwind step (`gap-4`), a theme spacing token read as its
+ * variable (`--s4` becomes `gap-(--s4)`), or an arbitrary value.
+ */
 function spacingClass(prefix: string, value: string): string {
-  return SPACING_TOKEN.test(value) ? `${prefix}-${value}` : `${prefix}-${arbitrary(value)}`
+  if (SPACING_TOKEN.test(value)) return `${prefix}-${value}`
+  if (THEME_TOKEN.test(value)) return `${prefix}-(${value})`
+  return `${prefix}-${arbitrary(value)}`
 }
 
 /** Placement utilities of the cell keys present in `layout`, with `variant` prepended. */

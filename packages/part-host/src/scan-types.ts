@@ -183,7 +183,7 @@ export type INodeResponsiveLayoutSpec = {
   readonly display?: 'flex' | 'grid' | 'block'
   readonly direction?: 'row' | 'column'
   readonly wrap?: 'nowrap' | 'wrap'
-  /** Gap between children: a theme spacing token (`'4'`) or a CSS length. */
+  /** Gap between children: a spacing step (`'4'`), a theme token (`'--s4'`) or a CSS length. */
   readonly gap?: string
   readonly align?: string
   readonly justify?: string
