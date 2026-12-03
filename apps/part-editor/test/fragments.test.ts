@@ -229,3 +229,17 @@ describe('leaving the fragment editor', () => {
     expect(ctx.stores.ui.get().tab).toBe('data')
   })
 })
+
+describe('saving several siblings as a fragment', () => {
+  it('drops the extracted siblings from the multi-selection', async () => {
+    const ctx = fakeContext(
+      { op: 'save-fragment', fragmentId: 'order-actions', title: TITLE },
+      { ok: true, affectedIds: ['currency-toggle'] },
+      []
+    )
+    ctx.stores.draft.update((d) => ({ ...d, selectedIds: ['currency-toggle', 'gone-sibling'] }))
+    await structureOp(ctx as never)
+    expect(ctx.stores.draft.get().selected).toBe('currency-toggle')
+    expect(ctx.stores.draft.get().selectedIds).toEqual([])
+  })
+})
