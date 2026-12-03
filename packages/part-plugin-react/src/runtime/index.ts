@@ -16,6 +16,7 @@ export {
 export { useFormField, type IUseFormFieldResult } from './form-hooks.ts'
 export * from './form-scope.ts'
 export * from './fragment-depth.ts'
+export * from './preview-open.ts'
 export * from './preview-state.ts'
 export * from './row-subscribe.ts'
 export * from './runtime.tsx'

@@ -26,6 +26,13 @@ export type ICanvasSelectionToolbarProps = {
   readonly onStructureAction?: (action: IStructureAction) => void
   /** Deletes the currently selected node. */
   readonly onRemoveNode?: () => void
+  /** Open-preview toggle of a selected overlay; absent when the selection is not an overlay. */
+  readonly overlayPreview?: {
+    /** True while the overlay is previewed open. */
+    readonly pressed: boolean
+    /** Opens or closes the overlay in the preview. */
+    readonly onToggle: () => void
+  }
 }
 
 /** Floating action strip rendered in the canvas frame header when a non-root node is selected. */
@@ -120,6 +127,22 @@ export function CanvasSelectionToolbar(props: ICanvasSelectionToolbarProps): Rea
           ▢
         </Button>
       </StudioTip>
+      {props.overlayPreview !== undefined ? (
+        <StudioTip name={msg.overlayPreview} description={msg.overlayPreviewDesc}>
+          <Button
+            type="button"
+            size="sm"
+            variant={props.overlayPreview.pressed ? 'secondary' : 'ghost'}
+            data-action="overlay-preview"
+            aria-pressed={props.overlayPreview.pressed}
+            aria-label={msg.overlayPreview}
+            className="h-6 px-1.5 text-[11px]"
+            onClick={props.overlayPreview.onToggle}
+          >
+            ◫
+          </Button>
+        </StudioTip>
+      ) : null}
       <StudioTip
         name={msg.deleteNode}
         description={msg.deleteNodeDesc}

@@ -69,6 +69,15 @@ function collectPreviewCapabilities(part: IUnit): Readonly<Record<string, true>>
   return count > 0 ? caps : undefined
 }
 
+/**
+ * True when `part` is an overlay the editor can preview open: it declares the `trigger` slot and an
+ * `open` prop.
+ */
+function isOverlayPart(part: IUnit): boolean {
+  if (part.config.kind !== 'part') return false
+  return (part.config.slots ?? []).includes('trigger') && 'open' in part.config.props
+}
+
 /** Extracts per-state `props` override maps from `node.states`, or `undefined` when empty. */
 function collectNodeStateProps(
   node: IPageNode
@@ -201,6 +210,12 @@ export function emitNode(
         `  const previewProps = useMemo(() => resolvePreviewStateProps(previewState, ${statePropsArg}, ${capsArg}), [previewState])`
       )
       state.props.push('{...(previewProps as any)}')
+    }
+    // Spread after the node's own props, so the editor's open preview wins over `open` bindings.
+    if (isOverlayPart(part)) {
+      ctx.imports.add(spec(ctx.file, RUNTIME_REACT), 'usePreviewOpenProps')
+      state.lines.push(`  const previewOpen = usePreviewOpenProps(${JSON.stringify(node.id)})`)
+      state.props.push('{...(previewOpen as any)}')
     }
   }
 

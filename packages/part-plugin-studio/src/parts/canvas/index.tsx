@@ -14,7 +14,12 @@ import {
   buildOptimisticLayoutCss,
   syncOptimisticPreviewStyle
 } from '../../studio-helpers/optimistic-preview.ts'
-import { buildPartLookup, GRID, lookupPart } from '../../studio-helpers/tree.ts'
+import {
+  isOverlayPart,
+  listenOverlayPreviewClosed,
+  postOverlayPreview
+} from '../../studio-helpers/overlay-preview.ts'
+import { buildPartLookup, GRID, locate, lookupPart } from '../../studio-helpers/tree.ts'
 import type { ICanvasOverlayApi, ICanvasOverlayContext, INode } from '../../studio-helpers/types.ts'
 import type { IStructureAction } from '../../studio-helpers/types-ext.ts'
 import { OverlayBox } from './overlay-box.tsx'
@@ -107,6 +112,22 @@ function postPreviewStateToIframe(
   win.postMessage({ type: 'part-preview:set-state', nodeId, state: previewState }, '*')
 }
 
+/**
+ * Toggles the open preview of overlay `nodeId`: closes it when it is the open one, else opens it.
+ * Writes nothing to the page; only the preview frame and the canvas state change.
+ */
+function toggleOverlayPreview(
+  iframe: HTMLIFrameElement | null | undefined,
+  nodeId: string,
+  openOverlay: string | undefined,
+  setOpenOverlay: (next: string | undefined) => void
+): void {
+  /** True when this toggle opens the overlay. */
+  const open = openOverlay !== nodeId
+  postOverlayPreview(iframe, nodeId, open)
+  setOpenOverlay(open ? nodeId : undefined)
+}
+
 export default definePart({
   examples: [{ src: 'canvas' }],
   library: 'studio',
@@ -160,6 +181,24 @@ export function StudioCanvas(props: IStudioCanvasProps) {
   } = props
   /** Open right-click node context menu state, or null when closed. */
   const [menu, setMenu] = useState<ICanvasMenuState | null>(null)
+  /** Overlay node previewed open in the frame, or undefined. */
+  const [openOverlay, setOpenOverlay] = useState<string | undefined>(undefined)
+
+  // Selecting another node ends the open preview of the previous overlay.
+  useEffect(() => {
+    if (openOverlay === undefined || openOverlay === selected) return
+    postOverlayPreview(overlay?.iframeRef?.current, openOverlay, false)
+    setOpenOverlay(undefined)
+  }, [overlay, selected, openOverlay])
+
+  // The preview reports the overlay closed itself (Escape, outside click).
+  useEffect(
+    () =>
+      openOverlay === undefined
+        ? undefined
+        : listenOverlayPreviewClosed(overlay?.iframeRef?.current, openOverlay, setOpenOverlay),
+    [overlay, openOverlay]
+  )
 
   useEffect(() => {
     overlay?.sync({
@@ -244,6 +283,11 @@ export function StudioCanvas(props: IStudioCanvasProps) {
   const hasSelectedToolbar = Boolean(selected && page?.root.id !== selected)
   const selectedBounds =
     page && selected ? getSiblingBounds(page, selected) : { canMoveUp: false, canMoveDown: false }
+  /** Part of the selected node, for the overlay-preview toggle. */
+  const selectedPart =
+    page && selected
+      ? lookupPart(partLookup, locate(page.root, selected)?.node.part ?? '')
+      : undefined
   const menuBounds =
     page && menu ? getSiblingBounds(page, menu.nodeId) : { canMoveUp: false, canMoveDown: false }
 
@@ -305,6 +349,20 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                 canMutate={canMutateSelected}
                 onStructureAction={props.onStructureAction}
                 onRemoveNode={props.onRemoveNode}
+                overlayPreview={
+                  selected !== undefined && isOverlayPart(selectedPart?.config)
+                    ? {
+                        pressed: openOverlay === selected,
+                        onToggle: () =>
+                          toggleOverlayPreview(
+                            overlay?.iframeRef?.current,
+                            selected,
+                            openOverlay,
+                            setOpenOverlay
+                          )
+                      }
+                    : undefined
+                }
               />
             ) : null}
           </div>
@@ -329,6 +387,9 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                 onLoad={() => {
                   overlay?.onIframeLoad()
                   postPreviewStateToIframe(overlay?.iframeRef?.current, selected, previewState)
+                  // A reloaded frame lost the open preview; open the overlay again.
+                  if (openOverlay !== undefined)
+                    postOverlayPreview(overlay?.iframeRef?.current, openOverlay, true)
                 }}
                 className="h-full w-full border-0 bg-background"
               />
