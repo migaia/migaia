@@ -17,7 +17,8 @@ export type ILayoutCardRegionProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{}],
+  examples: [{ className: 'p-4' }],
+  escape: { reason: 'one container element the generated grid places', kind: 'primitive' },
   library: 'layout',
   component: 'LayoutCardRegion',
   container: true,
