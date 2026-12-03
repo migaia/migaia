@@ -4,7 +4,7 @@
  * real metadata keys. The editor palette, `partom graph steps` and MCP read only this list.
  */
 import { describe, expect, it } from 'vitest'
-import { STEP_CATALOG, type IStep, type IStepType } from '../src/index.ts'
+import { STEP_ARG_LABELS, STEP_CATALOG, type IStep, type IStepType } from '../src/index.ts'
 
 /** `IStep` members whose keys include no catalog type: must be `never`. */
 type IUncovered = IStep extends infer M
@@ -74,5 +74,17 @@ describe('STEP_CATALOG', () => {
       kind: 'route',
       required: true
     })
+  })
+
+  it('labels every argument name in both languages, and no name that no step uses', () => {
+    /** Argument names used by any catalog entry. */
+    const used = new Set(
+      Object.values(STEP_CATALOG).flatMap((entry) => entry.args.map((a) => a.name))
+    )
+    expect(new Set(Object.keys(STEP_ARG_LABELS))).toEqual(used)
+    for (const [name, label] of Object.entries(STEP_ARG_LABELS)) {
+      expect(label.zh, name).toMatch(/\p{Script=Han}/u)
+      expect(label.en, name).toMatch(/[A-Za-z]/)
+    }
   })
 })

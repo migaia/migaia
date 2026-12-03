@@ -1,9 +1,10 @@
 /**
- * Step palette and step forms read the step catalog: the palette lists every catalog entry with
- * its localized title, a new step carries the catalog defaults, every argument has its own control
- * named after the argument, text arguments are zh/en pairs, and an effect step links to its source.
+ * Step palette and step forms read the step catalog: the palette lists every catalog entry with its
+ * localized title, a new step carries the catalog defaults, every argument has its own control
+ * named after the argument, text arguments are zh/en pairs, and an effect step links to its
+ * source.
  */
-import { STEP_CATALOG } from '@migaia/part-host'
+import { STEP_ARG_LABELS, STEP_CATALOG } from '@migaia/part-host'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import {
@@ -87,6 +88,22 @@ describe('StudioEventStepRow', () => {
       expect(html, id).toContain(`data-testid="${id}"`)
     expect(html).not.toContain('step-arg-json')
     expect(html).toMatch(HAN)
+  })
+
+  it('labels arguments in the UI language instead of their metadata keys', () => {
+    const html = renderToStaticMarkup(
+      <StudioEventStepRow
+        locale="zh"
+        event="press"
+        chain={{ steps: [{ set: { store: 'filters', select: 'status' }, value: 'paid' }] }}
+        step={{ set: { store: 'filters', select: 'status' }, value: 'paid' }}
+        index={0}
+      />
+    )
+    expect(html).toContain(STEP_ARG_LABELS['set.store'].zh)
+    expect(html).toContain(STEP_ARG_LABELS['set.select'].zh)
+    expect(html).not.toContain('>set.store<')
+    expect(html).not.toContain('>set.select<')
   })
 
   it('links an effect step to its source line and offers inline code editing', () => {
