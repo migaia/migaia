@@ -179,6 +179,26 @@ describe('slot edits', () => {
     expect(pageText()).toBe(before)
   })
 
+  it('treats a slot holding a part override as full', async () => {
+    put(
+      'pages/home.json',
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: { id: 'p1', part: 'panel', slots: { trigger: { part: 'btn' } } }
+      })
+    )
+    const before = pageText()
+    const error = await failure('add-node', {
+      page: 'home',
+      parentId: 'p1',
+      slot: 'trigger',
+      node: { id: 't1', part: 'btn' }
+    })
+    expect(error?.code).toBe('EDIT_INVALID_COMMAND')
+    expect(pageText()).toBe(before)
+  })
+
   it('finds, moves and removes a slotted node like a child', async () => {
     await run('add-node', {
       page: 'home',
