@@ -43,8 +43,8 @@ export type ISetPageResult = {
   readonly page: string
   readonly file: string
   readonly files: readonly string[]
-  /** Value the field held before the edit (`null` when it was absent), for undo. */
-  readonly previousValue: unknown
+  /** Value the field held before the edit, for undo; absent when the field was not set. */
+  readonly previousValue?: unknown
 }
 
 /** Reads and validates the `field` of a `set-page` payload against `PAGE_FIELDS`. */
@@ -107,10 +107,17 @@ export function executeSetPage(
       error
     )
   }
-  /** Replaced value, for undo. */
-  const previousValue = page[field] === undefined ? null : cloneJson(page[field])
+  /** Replaced value, for undo; `undefined` when the field was not set. */
+  const previousValue = page[field] === undefined ? undefined : cloneJson(page[field])
   if (payload.value === undefined || payload.value === null) delete page[field]
   else page[field] = cloneJson(payload.value)
   writeFileSync(file, `${JSON.stringify(page, null, 2)}\n`)
-  return { ok: true, command: 'set-page', page: pageId, file, files: [file], previousValue }
+  return {
+    ok: true,
+    command: 'set-page',
+    page: pageId,
+    file,
+    files: [file],
+    ...(previousValue === undefined ? {} : { previousValue })
+  }
 }
