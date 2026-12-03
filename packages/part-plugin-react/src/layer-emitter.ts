@@ -66,6 +66,12 @@ export const RUNTIME_CORE = '@migaia/part-runtime'
 export const RUNTIME_BROWSER = '@migaia/part-plugin-dom'
 /** Shell runtime package specifier emitted into generated files. */
 export const RUNTIME_SHELL = '@migaia/part-runtime/shell'
+/**
+ * `localStorage` key the generated i18n runtime restores and persists the active locale under. The
+ * console and the editor store the user's language under the same key, so an app hosted by the
+ * platform (staged or production) opens in the language the user chose there; `?lang=` still wins.
+ */
+export const LOCALE_PERSIST_KEY = 'tianshu:locale'
 /** React runtime bindings specifier emitted into generated files. */
 export const RUNTIME_REACT = '@migaia/part-plugin-react/runtime'
 /** React behavior and gesture hooks specifier emitted into generated files. */

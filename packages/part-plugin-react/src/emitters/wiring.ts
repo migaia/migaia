@@ -22,6 +22,7 @@ import {
   fileHeader,
   ident,
   Imports,
+  LOCALE_PERSIST_KEY,
   RUNTIME_CORE,
   RUNTIME_SHELL,
   SelectorRegistry,
@@ -437,7 +438,7 @@ export function emitWiring(project: IProject, file: string, dev = false): string
     body.push(
       '',
       '// i18n',
-      `export const i18n = new I18nRuntime(${JSON.stringify(defaultLocale)}, { ${entries.join(', ')} })`
+      `export const i18n = new I18nRuntime(${JSON.stringify(defaultLocale)}, { ${entries.join(', ')} }, { persistKey: ${JSON.stringify(LOCALE_PERSIST_KEY)} })`
     )
     if (dev) {
       body.push(

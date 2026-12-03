@@ -149,7 +149,11 @@ export function useStore_forms(): Store<IState_forms> {
 }
 
 // i18n
-export const i18n = new I18nRuntime('zh', { console: messages_console })
+export const i18n = new I18nRuntime(
+  'zh',
+  { console: messages_console },
+  { persistKey: 'tianshu:locale' }
+)
 
 // resources
 export const read_catalog_me = new ResourceRead('catalog.me', (opCtx) =>

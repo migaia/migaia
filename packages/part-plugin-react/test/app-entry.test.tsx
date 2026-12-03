@@ -96,5 +96,9 @@ export default definePart({ component: 'Home', props: { title: 'string' }, event
     expect(appSource).toContain('CustomTelemetryProvider')
     expect(appSource).toContain('ReactRouterApp')
     expect(wiringSource).toContain('I18nRuntime')
+    // Apps hosted by the platform follow the language the user chose in the console.
+    expect(wiringSource).toMatch(
+      /new I18nRuntime\("en", \{[^}]*\}, \{ persistKey: "tianshu:locale" \}\)/
+    )
   })
 })
