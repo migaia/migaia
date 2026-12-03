@@ -58,8 +58,8 @@ export function StudioA11yEditor(props: IStudioA11yEditorProps) {
         <span className="text-[11px] font-medium text-foreground">{t.ariaLabelTitle}</span>
         <I18nInputPair
           nodeId={props.nodeId}
-          zh={props.ariaLabelZh ?? ''}
-          en={props.ariaLabelEn ?? ''}
+          zh={props.ariaLabelZh}
+          en={props.ariaLabelEn}
           refKey={props.ariaLabelKey}
           zhTestId="aria-label-zh"
           enTestId="aria-label-en"

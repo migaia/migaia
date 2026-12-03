@@ -65,7 +65,11 @@ export function LiteralControl(props: ILiteralControlProps) {
   const readOnly = Boolean(props.readOnly)
 
   if (item.isTextProp === true || isMessageRefValue(item.rawValue)) {
-    const fallbackText = typeof item.rawValue === 'string' ? item.rawValue : ''
+    /**
+     * Text shown while no catalog value is known: the literal itself, or undefined for a message
+     * reference whose catalog value has not loaded yet (the input keeps its draft).
+     */
+    const fallbackText = typeof item.rawValue === 'string' ? item.rawValue : undefined
     const refKey = item.i18nKey ?? (isMessageRefValue(item.rawValue) ? item.rawValue.$t : '')
     return (
       <I18nInputPair

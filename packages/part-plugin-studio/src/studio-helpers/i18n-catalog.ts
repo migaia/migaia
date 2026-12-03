@@ -25,8 +25,13 @@ export type IResolvedI18nField = {
   readonly isMessageRef: boolean
   readonly refKey: string
   readonly unitId: string
-  readonly zh: string
-  readonly en: string
+  /**
+   * Chinese text; undefined for a message reference whose key the known catalog does not hold yet
+   * (for example right after an edit created it), so editors keep their draft.
+   */
+  readonly zh: string | undefined
+  /** English text; undefined under the same condition as `zh`. */
+  readonly en: string | undefined
 }
 
 /** True when `value` is a declarative `{ $t: string }` i18n message reference. */
@@ -98,8 +103,8 @@ export function resolveI18nField(
   const colonIdx = refKey.indexOf(':')
   const unitId = colonIdx > 0 ? refKey.slice(0, colonIdx) : defaultUnitId
   const localKey = colonIdx > 0 ? refKey.slice(colonIdx + 1) : refKey
-  let zh = ''
-  let en = ''
+  let zh: string | undefined
+  let en: string | undefined
   for (const unit of units ?? []) {
     if (unit.kind !== 'messages') continue
     if (unit.id !== unitId && (colonIdx > 0 || unit.id !== defaultUnitId)) continue

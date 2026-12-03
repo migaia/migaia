@@ -15,10 +15,10 @@ export type II18nInputPairProps = {
   readonly nodeId?: string
   /** Optional input id attached to the primary zh input for label association. */
   readonly id?: string
-  /** Current Chinese catalog value. */
-  readonly zh: string
-  /** Current English catalog value. */
-  readonly en: string
+  /** Current Chinese catalog value; undefined while it is not known yet (the draft is kept). */
+  readonly zh: string | undefined
+  /** Current English catalog value; undefined while it is not known yet (the draft is kept). */
+  readonly en: string | undefined
   /** Optional existing `$t` key shown as a subtle monospace hint. */
   readonly refKey?: string
   /** `data-testid` applied to the zh `<Input>`. */
@@ -49,36 +49,44 @@ function commitI18nDraft(
   onCommit({ zh: nextZh, en: nextEn })
 }
 
+/**
+ * Returns the draft one locale field shows after its catalog value changed. The field being edited
+ * keeps its draft, and so does every field while the catalog value is unknown (`undefined`): right
+ * after the first commit the text becomes a message reference whose catalog value loads later, and
+ * clearing the draft then would commit an empty value with the next edit.
+ */
+export function syncI18nDraft(
+  propValue: string | undefined,
+  draft: string,
+  focused: boolean
+): string {
+  return focused || propValue === undefined ? draft : propValue
+}
+
 /** Side-by-side zh/en text inputs committing message catalog updates without literal writes. */
 export function I18nInputPair(props: II18nInputPairProps): ReactElement {
   const catalog = studioMessages[normalizeUiLocale(props.locale)]
   const readOnly = Boolean(props.readOnly)
   /** Local draft for Chinese text. */
-  const [draftZh, setDraftZh] = useState(props.zh)
+  const [draftZh, setDraftZh] = useState(props.zh ?? '')
   /** Local draft for English text. */
-  const [draftEn, setDraftEn] = useState(props.en)
+  const [draftEn, setDraftEn] = useState(props.en ?? '')
   /** Latest draft values tracked via refs so blur commits always carry both fields. */
-  const zhRef = useRef(props.zh)
-  const enRef = useRef(props.en)
+  const zhRef = useRef(props.zh ?? '')
+  const enRef = useRef(props.en ?? '')
   /** Tracks which input is actively focused so external state refreshes do not wipe typing. */
   const focusRef = useRef<'zh' | 'en' | null>(null)
   /** Tracks last committed pair so unmodified blurs do not fire redundant edit commands. */
-  const committedRef = useRef({ zh: props.zh, en: props.en })
-
+  const committedRef = useRef({ zh: props.zh ?? '', en: props.en ?? '' })
   useEffect(() => {
-    if (focusRef.current !== 'zh') {
-      setDraftZh(props.zh)
-      zhRef.current = props.zh
-    }
-    committedRef.current = { ...committedRef.current, zh: props.zh }
+    zhRef.current = syncI18nDraft(props.zh, zhRef.current, focusRef.current === 'zh')
+    setDraftZh(zhRef.current)
+    if (props.zh !== undefined) committedRef.current = { ...committedRef.current, zh: props.zh }
   }, [props.nodeId, props.zh])
-
   useEffect(() => {
-    if (focusRef.current !== 'en') {
-      setDraftEn(props.en)
-      enRef.current = props.en
-    }
-    committedRef.current = { ...committedRef.current, en: props.en }
+    enRef.current = syncI18nDraft(props.en, enRef.current, focusRef.current === 'en')
+    setDraftEn(enRef.current)
+    if (props.en !== undefined) committedRef.current = { ...committedRef.current, en: props.en }
   }, [props.nodeId, props.en])
 
   return (
