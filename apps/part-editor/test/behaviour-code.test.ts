@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { openBehaviourCode } from '../metadata/effects/open-behaviour-code.ts'
 import { saveBehaviourCode } from '../metadata/effects/save-behaviour-code.ts'
+import type { IUnitSourceResult } from '../metadata/resources/dev-server.ts'
 import type { IBehaviourState } from '../metadata/stores/behaviour.ts'
 
 /** In-memory store with the `get`/`update` shape effects use. */
@@ -48,7 +49,7 @@ function fakeContext(detail: unknown, editResult: Record<string, unknown>, calls
     },
     resources: {
       'dev-server': {
-        getUnitSource: async (args: Record<string, unknown>) => {
+        getUnitSource: async (args: Record<string, unknown>): Promise<IUnitSourceResult> => {
           calls.push({ op: 'getUnitSource', args })
           return { ok: true, ...READ }
         },
@@ -116,5 +117,38 @@ describe('behaviour code effects', () => {
       message: refused.error
     })
     expect(ctx.stores.behaviour.get().source).toBe(READ.source)
+  })
+
+  it('drops a save result once another unit is open', async () => {
+    const calls: ICall[] = []
+    const ctx = fakeContext({ source: 'next\n' }, { ok: true }, calls)
+    ctx.stores.behaviour.update(() => ({ open: true, kind: 'effect', id: 'load-orders', ...READ }))
+    /** Unit opened while the save is in flight. */
+    const other: IBehaviourState = { open: true, kind: 'effect', id: 'other', source: 'other\n' }
+    ctx.resources['dev-server'].runEditCommand = async (args: Record<string, unknown>) => {
+      calls.push({ op: 'runEditCommand', args })
+      ctx.stores.behaviour.update(() => other)
+      return { ok: true }
+    }
+    await saveBehaviourCode(ctx as never)
+    expect(ctx.stores.behaviour.get()).toEqual(other)
+  })
+
+  it('opens the panel with the coded error when the unit cannot be read', async () => {
+    const calls: ICall[] = []
+    const ctx = fakeContext({ kind: 'effect', id: 'gone' }, { ok: true }, calls)
+    ctx.resources['dev-server'].getUnitSource = async () => ({
+      ok: false,
+      code: 'EDIT_TARGET_NOT_FOUND',
+      error: 'effect "gone" not found'
+    })
+    await openBehaviourCode(ctx as never)
+    expect(ctx.stores.behaviour.get()).toEqual({
+      open: true,
+      kind: 'effect',
+      id: 'gone',
+      error: { code: 'EDIT_TARGET_NOT_FOUND', message: 'effect "gone" not found' }
+    })
+    expect(ctx.stores.ui.get().tab).toBe('behaviour')
   })
 })

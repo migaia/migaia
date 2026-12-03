@@ -61,6 +61,34 @@ describe('StudioBehaviourCodePanel', () => {
     expect(html).toContain('data-testid="behaviour-code-error"')
     expect(html).toMatch(/第 3 行/)
   })
+
+  it('shows no error once revert clears it to null', () => {
+    const html = renderToStaticMarkup(
+      <StudioBehaviourCodePanel
+        locale="zh"
+        unitKind="effect"
+        unitId="load-orders"
+        source={SOURCE}
+        error={null}
+      />
+    )
+    expect(html).not.toContain('data-testid="behaviour-code-error"')
+  })
+
+  it('cannot save while no source is loaded', () => {
+    const html = renderToStaticMarkup(
+      <StudioBehaviourCodePanel
+        locale="en"
+        unitKind="effect"
+        unitId="load-orders"
+        error={{ code: 'EDIT_TARGET_NOT_FOUND', message: 'effect "load-orders" not found' }}
+      />
+    )
+    /** Save button markup. */
+    const save = /<button[^>]*data-testid="behaviour-code-save"[^>]*>/.exec(html)?.[0] ?? ''
+    expect(save).toMatch(/\sdisabled=""/)
+    expect(html).toContain('data-testid="behaviour-code-error"')
+  })
 })
 
 describe('behaviour code helpers', () => {
