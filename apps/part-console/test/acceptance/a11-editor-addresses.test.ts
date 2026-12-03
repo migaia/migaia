@@ -3,7 +3,8 @@
  * address (Addendum 42):
  *
  * - The editor generated in dev mode marks every node of its pages and fragments with its
- *   `data-address`, rows of a list template included, and every template row with `data-item-key`.
+ *   `data-address`, rows of a list template included, and every template row with
+ *   `data-item-index`.
  * - Every node of the editor and console graphs (pages and project fragments) is located at the line
  *   that opens the node in its file (its `"id"` is on that line or the next), so an agent opens the
  *   exact place.
@@ -143,7 +144,7 @@ describe('A11 editor addresses', () => {
       /** Generated block of the row's node. */
       const at = source.search(new RegExp(`node:[^/"']+/${row.id}["']`))
       expect(at, row.id).toBeGreaterThanOrEqual(0)
-      expect(source.slice(at, at + 600), `${row.id} row key`).toContain('data-item-key')
+      expect(source.slice(at, at + 600), `${row.id} row index`).toContain('data-item-index')
     }
   })
 
