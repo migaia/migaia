@@ -19,7 +19,13 @@ import {
   listenOverlayPreviewClosed,
   postOverlayPreview
 } from '../../studio-helpers/overlay-preview.ts'
-import { buildPartLookup, GRID, locate, lookupPart } from '../../studio-helpers/tree.ts'
+import {
+  buildPartLookup,
+  GRID,
+  locate,
+  lookupPart,
+  slotNodesOf
+} from '../../studio-helpers/tree.ts'
 import type { ICanvasOverlayApi, ICanvasOverlayContext, INode } from '../../studio-helpers/types.ts'
 import type { IStructureAction } from '../../studio-helpers/types-ext.ts'
 import { OverlayBox } from './overlay-box.tsx'
@@ -62,14 +68,18 @@ export type IStudioCanvasProps = {
 } & ICanvasOverlayContext &
   IRootProps
 
-/** Iteratively computes the breadcrumb path from `root` to `targetId` in O(N). */
+/**
+ * Iteratively computes the breadcrumb path from `root` to `targetId` in O(N), through children and
+ * the nodes held in named slots.
+ */
 function computeSelectionPath(root: INode | undefined, targetId: string | undefined): INode[] {
   if (!root || !targetId) return []
   const stack: { readonly node: INode; readonly path: INode[] }[] = [{ node: root, path: [root] }]
   while (stack.length > 0) {
     const current = stack.pop()!
     if (current.node.id === targetId) return current.path
-    const children = current.node.children ?? []
+    /** Slot nodes, then children: the order the outline lists them. */
+    const children = [...slotNodesOf(current.node), ...(current.node.children ?? [])]
     for (let i = children.length - 1; i >= 0; i -= 1) {
       const child = children[i]
       if (child) stack.push({ node: child, path: [...current.path, child] })
