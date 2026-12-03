@@ -1,0 +1,78 @@
+/**
+ * The step catalog is the one list of event-chain step types: exactly one entry per member of the
+ * `IStep` union, each with a title and description in both languages and typed arguments that name
+ * real metadata keys. The editor palette, `partom graph steps` and MCP read only this list.
+ */
+import { describe, expect, it } from 'vitest'
+import { STEP_CATALOG, type IStep, type IStepType } from '../src/index.ts'
+
+/** `IStep` members whose keys include no catalog type: must be `never`. */
+type IUncovered = IStep extends infer M
+  ? M extends unknown
+    ? [keyof M & IStepType] extends [never]
+      ? M
+      : never
+    : never
+  : never
+
+/** Compile-time proof that every `IStep` member has a catalog entry. */
+const uncovered: [IUncovered] extends [never] ? true : false = true
+
+/** Argument kinds the forms know how to render. */
+const ARG_KINDS = new Set([
+  'effect',
+  'resource',
+  'store',
+  'store-path',
+  'value',
+  'text',
+  'string',
+  'route',
+  'enum',
+  'boolean',
+  'number',
+  'steps',
+  'condition'
+])
+
+describe('STEP_CATALOG', () => {
+  it('has one entry per IStep member', () => {
+    expect(uncovered).toBe(true)
+    expect(Object.keys(STEP_CATALOG)).toHaveLength(17)
+  })
+
+  it('titles and describes every step type in both languages', () => {
+    for (const [type, entry] of Object.entries(STEP_CATALOG)) {
+      expect(entry.title.zh, type).toMatch(/\p{Script=Han}/u)
+      expect(entry.title.en, type).toMatch(/[A-Za-z]/)
+      expect(entry.description.zh, type).toMatch(/\p{Script=Han}/u)
+      expect(entry.description.en, type).toMatch(/[A-Za-z]/)
+    }
+  })
+
+  it('types every argument with a known kind and keys rooted at the step type or a step field', () => {
+    for (const [type, entry] of Object.entries(STEP_CATALOG)) {
+      for (const arg of entry.args) {
+        expect(ARG_KINDS.has(arg.kind), `${type}.${arg.name}: ${arg.kind}`).toBe(true)
+        if (arg.kind === 'enum')
+          expect(arg.options?.length, `${type}.${arg.name}`).toBeGreaterThan(1)
+      }
+    }
+    expect(STEP_CATALOG.set.args.map((a) => [a.name, a.kind])).toEqual([
+      ['set.store', 'store'],
+      ['set.select', 'store-path'],
+      ['value', 'value']
+    ])
+    expect(STEP_CATALOG.dialog.args.filter((a) => a.kind === 'text').map((a) => a.name)).toEqual([
+      'title',
+      'message',
+      'confirmLabel',
+      'cancelLabel'
+    ])
+    expect(STEP_CATALOG.navigate.args[0]).toMatchObject({
+      name: 'navigate',
+      kind: 'route',
+      required: true
+    })
+  })
+})
