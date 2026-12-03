@@ -69,6 +69,9 @@ const CALLBACK_PROP = /^on[A-Z]/
 /** Folder names that hold side-effect units a part must not import. */
 const SIDE_EFFECT_FOLDERS: readonly string[] = [`${sep}stores${sep}`, `${sep}resources${sep}`]
 
+/** Parser options: parentheses are dropped, so `(<x/>)` is the JSX element itself. */
+const PARSE_OPTIONS = { preserveParens: false } as const
+
 /** AST node as plain record. */
 type INode = Record<string, unknown>
 
@@ -310,8 +313,18 @@ function walkAttribute(attribute: INode, ctx: IWalkContext, scan: LeafScan): boo
   return true
 }
 
-/** True when `expression` is a template literal whose fixed parts hold user-facing text. */
+/**
+ * True when `expression` is a template literal whose fixed parts hold user-facing text, directly or
+ * as a branch of `??`, `||`, `&&` or `?:`.
+ */
 function templateHasText(expression: INode): boolean {
+  if (expression.type === 'LogicalExpression')
+    return templateHasText(expression.left as INode) || templateHasText(expression.right as INode)
+  if (expression.type === 'ConditionalExpression')
+    return (
+      templateHasText(expression.consequent as INode) ||
+      templateHasText(expression.alternate as INode)
+    )
   if (expression.type !== 'TemplateLiteral') return false
   /** Fixed parts of the template. */
   const quasis = (expression.quasis as INode[] | undefined) ?? []
@@ -713,7 +726,8 @@ function checkEscapeLeaf(unit: IUnit, findings: IFinding[]): void {
       hostErrorText.partLeafTooLarge(unit.id, 'folder', lines, MAX_LEAF_FOLDER_LINES)
     )
   /** Parsed entry file. */
-  const entry = parseSync(unit.file, readFileSync(unit.file, 'utf8')).program as unknown as INode
+  const entry = parseSync(unit.file, readFileSync(unit.file, 'utf8'), PARSE_OPTIONS)
+    .program as unknown as INode
   /** Component function. */
   const component = findComponent(entry, unit.config.component)
   /** Props naming of the component. */
@@ -734,7 +748,7 @@ function checkLeafFile(unit: IUnit, file: string, scan: LeafScan, findings: IFin
   /** File text. */
   const source = readFileSync(file, 'utf8')
   /** Parsed program. */
-  const program = parseSync(file, source).program as unknown as INode
+  const program = parseSync(file, source, PARSE_OPTIONS).program as unknown as INode
   scan.startFile(source)
   walk(program, TOP, scan)
   checkImports(unit, relativeImports(program, file), dirname(unit.file), findings)
