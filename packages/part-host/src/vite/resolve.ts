@@ -176,6 +176,10 @@ class WorkspaceDepResolver {
   readonly #domPluginJs: string
   /** Canonical `@migaia/part-runtime/dist/index.js` path. */
   readonly #runtimeJs: string
+  /** `package.json` of the single `react` copy browser modules share, when resolvable. */
+  readonly #reactAnchor: string | undefined
+  /** `package.json` of the single `react-dom` copy browser modules share, when resolvable. */
+  readonly #reactDomAnchor: string | undefined
 
   /** Collects existing `package.json` anchors and workspace target paths. */
   constructor(options: IWorkspaceDepResolverOptions) {
@@ -210,6 +214,24 @@ class WorkspaceDepResolver {
     this.#hostBrowserJs = join(WORKSPACE_ROOT_DIR, 'packages', 'part-host', 'dist', 'define.js')
     this.#domPluginJs = join(WORKSPACE_ROOT_DIR, 'packages', 'part-plugin-dom', 'dist', 'index.js')
     this.#runtimeJs = join(WORKSPACE_ROOT_DIR, 'packages', 'part-runtime', 'dist', 'index.js')
+    this.#reactAnchor = packageJsonOf(
+      resolvePackageDir('react', options.projectDir, options.resolveAnchors ?? [])
+    )
+    this.#reactDomAnchor = packageJsonOf(
+      resolvePackageDir('react-dom', options.projectDir, options.resolveAnchors ?? [])
+    )
+  }
+
+  /**
+   * Returns the importer a browser `react` / `react-dom` specifier (or subpath) is re-resolved
+   * from, so every module shares one copy. Server-side graphs and other specifiers get undefined:
+   * they keep bare specifiers, which Vite externalizes for `ssrLoadModule`.
+   */
+  reactAnchorFor(source: string, isSsr: boolean): string | undefined {
+    if (isSsr) return undefined
+    if (source === 'react-dom' || source.startsWith('react-dom/')) return this.#reactDomAnchor
+    if (source === 'react' || source.startsWith('react/')) return this.#reactAnchor
+    return undefined
   }
 
   /** Resolves one module specifier during Vite's `resolveId` hook. */
@@ -267,6 +289,24 @@ class WorkspaceDepResolver {
   }
 }
 
+/** Options Vite passes to a `resolveId` hook (`ssr`, `scan`, `isEntry`, `custom`, ...). */
+type IResolveHookOptions = { readonly ssr?: boolean } & Readonly<Record<string, unknown>>
+
+/** Subset of Vite's `resolveId` hook context used by the workspace resolver plugin. */
+type IResolveHookContext = {
+  readonly environment?: { readonly name?: string }
+  readonly resolve?: (
+    source: string,
+    importer: string | undefined,
+    options: IResolveHookOptions & { readonly skipSelf: boolean }
+  ) => Promise<unknown>
+}
+
+/** Returns `<dir>/package.json`, or undefined when `dir` is undefined. */
+function packageJsonOf(dir: string | undefined): string | undefined {
+  return dir === undefined ? undefined : join(dir, 'package.json')
+}
+
 /**
  * Creates a Vite `enforce: 'pre'` plugin resolving `@migaia/*` workspace packages, generated
  * `dist/*.ts` specifiers, shadcn `theme.css`, and optional devtools no-op stubbing.
@@ -276,11 +316,11 @@ export function createWorkspaceDepResolverPlugin(
 ): IVitePluginLike & {
   readonly enforce: 'pre'
   readonly resolveId: (
-    this: { readonly environment?: { readonly name?: string } },
+    this: IResolveHookContext,
     source: string,
     importer?: string,
-    resolveOpts?: { readonly ssr?: boolean }
-  ) => string | null
+    resolveOpts?: IResolveHookOptions
+  ) => string | null | Promise<unknown>
 } {
   /** Shared stateful resolver backing this plugin instance. */
   const resolver = new WorkspaceDepResolver(options)
@@ -290,6 +330,13 @@ export function createWorkspaceDepResolverPlugin(
     resolveId(source, importer, resolveOpts) {
       /** True when Vite is resolving a server-side (`ssrLoadModule`) graph. */
       const isSsr = this.environment?.name === 'ssr' || resolveOpts?.ssr === true
+      /** Importer that pins a browser React specifier to the shared copy. */
+      const reactAnchor = resolver.reactAnchorFor(source, isSsr)
+      // Vite resolves the bare specifier itself, so its dep optimizer still serves the
+      // pre-bundled ESM copy instead of React's raw CommonJS entry.
+      if (reactAnchor !== undefined && reactAnchor !== importer && this.resolve !== undefined) {
+        return this.resolve(source, reactAnchor, { ...resolveOpts, skipSelf: true })
+      }
       return resolver.resolveId(source, importer, isSsr)
     },
     load(id) {

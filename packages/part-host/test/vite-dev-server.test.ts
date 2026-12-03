@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -102,6 +102,79 @@ function createMinimalProject(
   )
   return { ws, projectsRoot, projRoot, outDir, homePagePath }
 }
+
+describe('startProjectViteDevServer plugin loading', () => {
+  it('refreshes a project whose workspace plugin module imports react through the dev server', async () => {
+    /** Built React codegen target. */
+    const reactTarget = await loadReactTarget()
+    /** Project routed by the React Router plugin, whose entry module imports react. */
+    const proj = createMinimalProject('acme', 'routed', 'Routed')
+    writeFileSync(
+      join(proj.projRoot, 'part.config.ts'),
+      `import { defineProjectConfig } from '@migaia/part-host'\nexport default defineProjectConfig({ plugins: ['router-react-router'], router: 'react-router' })\n`
+    )
+    /** Dev server whose own SSR graph loads the plugin entries. */
+    const srv = await startProjectViteDevServer({
+      projectsRoot: proj.projectsRoot,
+      outDir: proj.outDir,
+      viteRoot: proj.ws,
+      target: reactTarget,
+      defaultProject: 'acme/routed',
+      projectDir: proj.projRoot,
+      fsAllow: [proj.ws, REPO_ROOT],
+      devtoolsNoop: true
+    })
+    servers.push(srv)
+
+    await srv.refresh()
+
+    expect(srv.getSlotState()?.lastError).toBeUndefined()
+    expect(srv.getSlotState()?.project?.pluginRegistry?.routerEmitters.has('react-router')).toBe(
+      true
+    )
+  }, 30_000)
+})
+
+describe('startProjectViteDevServer module invalidation', () => {
+  it('serves a regenerated module fresh right after refresh when the output path is a symlink', async () => {
+    /** Built React codegen target. */
+    const reactTarget = await loadReactTarget()
+    // `tmpdir()` is a symlinked path on macOS (/var -> /private/var); Vite keys modules by real path.
+    const proj = createMinimalProject('acme', 'fresh', 'Before')
+    /** Dev server whose generated output lives under the non-real temp path. */
+    const srv = await startProjectViteDevServer({
+      projectsRoot: proj.projectsRoot,
+      outDir: proj.outDir,
+      viteRoot: proj.ws,
+      target: reactTarget,
+      defaultProject: 'acme/fresh',
+      projectDir: proj.projRoot,
+      fsAllow: [proj.ws, realpathSync(proj.ws), REPO_ROOT],
+      devtoolsNoop: true
+    })
+    servers.push(srv)
+    /** Fetches the generated page module the way the browser does. */
+    const fetchPage = async (): Promise<string> =>
+      (await fetch(`${srv.origin}/.generated/acme/fresh/pages/home.tsx`)).text()
+    await srv.refresh()
+    expect(srv.getSlotState()?.lastError).toBeUndefined()
+    expect(await fetchPage()).toContain('Before')
+
+    writeFileSync(
+      proj.homePagePath,
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: { id: 'home-banner', part: 'banner', props: { title: 'After' } }
+      })
+    )
+    await srv.refresh()
+
+    expect(srv.getSlotState()?.lastError).toBeUndefined()
+    // Requested before Vite's own file watcher reports the rewrite: the refresh itself invalidates.
+    expect(await fetchPage()).toContain('After')
+  }, 30_000)
+})
 
 describe('ViteDevServerPool', () => {
   it('enforces maxSlots with O(1) LRU eviction, idle sweep, and disposeAll', async () => {

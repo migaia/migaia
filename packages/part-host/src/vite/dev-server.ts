@@ -16,7 +16,6 @@ import {
   type IPartCodegenSlotSnapshot
 } from './plugin.ts'
 import {
-  buildReactDedupeAliases,
   createWorkspaceDepResolverPlugin,
   loadViteCreateServer,
   type IViteDevServerHandle
@@ -173,8 +172,6 @@ export async function startProjectViteDevServer(
     ...(options.resolveAnchors === undefined ? {} : { resolveAnchors: options.resolveAnchors }),
     ...(options.devtoolsNoop === true ? { devtoolsNoop: true } : {})
   })
-  /** Deduplicated React / ReactDOM aliases. */
-  const reactAliases = buildReactDedupeAliases(options.projectDir, options.resolveAnchors)
   /** Vite HMR config: omits host/port unless requested so proxied clients inherit `location.host`. */
   const hmrConfig: Record<string, unknown> | boolean =
     options.hmr === undefined
@@ -199,10 +196,9 @@ export async function startProjectViteDevServer(
     cacheDir,
     configFile: false,
     logLevel: 'silent',
-    resolve: {
-      dedupe: ['react', 'react-dom'],
-      alias: reactAliases
-    },
+    // No `resolve.dedupe` or React aliases: they apply to the SSR graph too, resolve React from
+    // `viteRoot` (which may sit outside any node_modules tree) and inline React's CommonJS entry
+    // into the module runner. The workspace resolver pins browser React imports to one copy.
     optimizeDeps: {
       include: [
         'react',
