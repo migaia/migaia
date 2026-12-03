@@ -69,3 +69,32 @@ it('opens the save dialog from the menu and emits the extract action on confirm'
   ])
   expect(closed).toBe(1)
 })
+
+it('keeps the wider save dialog inside the viewport near its right edge', async () => {
+  const win = mountWindow()
+  const { createRoot } = await import('react-dom/client')
+  mounted.root = createRoot(win.document.getElementById('root') as HTMLElement)
+  act(() =>
+    mounted.root?.render(
+      createElement(NodeContextMenu, {
+        open: true,
+        x: win.innerWidth - 4,
+        y: 10,
+        canMoveUp: true,
+        canMoveDown: true,
+        isRoot: false,
+        readOnly: false,
+        locale: 'zh',
+        onClose: () => undefined
+      })
+    )
+  )
+  act(() =>
+    (win.document.querySelector('[data-action="wrap-fragment"]') as HTMLButtonElement).click()
+  )
+  /** The open menu, now holding the dialog. */
+  const menu = win.document.querySelector('[data-testid="node-context-menu"]') as HTMLElement
+  /** Width of the dialog (`w-72`). */
+  const dialogWidth = 288
+  expect(Number.parseFloat(menu.style.left) + dialogWidth).toBeLessThanOrEqual(win.innerWidth)
+})
