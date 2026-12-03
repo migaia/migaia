@@ -6,6 +6,7 @@
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyNodePatch } from '../helpers/draft-ops.ts'
+import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { isUnsavedLayoutPage, refreshedPage } from '../helpers/layout-page.ts'
 import { pageWithStepText } from '../helpers/step-text.ts'
@@ -88,11 +89,19 @@ function keepLiteralText(
   }))
 }
 
-/** Executes `set-i18n-text` through `POST /__part/edit`, records undo metadata, and refreshes state. */
-export async function executeI18nTextCommit(
+/**
+ * Executes `set-i18n-text` through `POST /__part/edit`, records undo metadata, and refreshes state.
+ * Runs in the draft write order, after the writes queued before it.
+ */
+export function executeI18nTextCommit(
   ctx: II18nExecContext,
   detail: II18nTextDetail
 ): Promise<void> {
+  return draftWriteOrder.run(() => commitI18nText(ctx, detail))
+}
+
+/** Sends one text edit and reads the edited page back into the draft. */
+async function commitI18nText(ctx: II18nExecContext, detail: II18nTextDetail): Promise<void> {
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState
   if (!draft.page || !draft.selected) return

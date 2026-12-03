@@ -5,6 +5,7 @@
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyNodePatch } from '../helpers/draft-ops.ts'
+import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { isUnsavedLayoutPage } from '../helpers/layout-page.ts'
 import type { IDraftState } from '../stores/draft.ts'
@@ -53,7 +54,11 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Applies an inspector patch, writes via `/__part/edit` or `dev-server`, and syncs state + code. */
+/**
+ * Applies an inspector patch, writes via `/__part/edit` or `dev-server`, and syncs state + code. A
+ * step move runs in the draft write order, so it reads the page after the step texts queued before
+ * it.
+ */
 export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promise<void> {
   const patch = ctx.detail as INodePatch | undefined
   if (!patch) return
@@ -61,6 +66,18 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
     await executeI18nTextCommit(ctx, patch)
     return
   }
+  if (patch.op === 'event-step-move') {
+    await draftWriteOrder.run(() => writeNodePatch(ctx, patch))
+    return
+  }
+  await writeNodePatch(ctx, patch)
+}
+
+/** Applies `patch` to the selected node of the current draft and writes the page. */
+async function writeNodePatch(
+  ctx: IProjectEffectContext<'patch-node'>,
+  patch: INodePatch
+): Promise<void> {
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState
   if (!draft.page || !draft.selected) return
