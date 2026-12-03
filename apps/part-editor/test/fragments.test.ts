@@ -67,6 +67,7 @@ const STATE = {
   fragments: [
     {
       id: 'currency-switch',
+      origin: 'project',
       path: 'fragments/currency-switch.json',
       definition: {
         id: 'currency-switch',
@@ -133,6 +134,28 @@ describe('fragments view', () => {
     expect(view.label).toBe('币种切换')
     expect(view.params).toEqual([{ name: 'label', type: 'text' }])
     expect(view.candidates).toEqual([{ name: 'variant', type: 'string' }])
+  })
+
+  it('leaves plugin fragments out of the list, since the project does not own their files', () => {
+    /** State that also holds a fragment a plugin ships, without a title. */
+    const state = {
+      ...STATE,
+      fragments: [
+        ...STATE.fragments,
+        {
+          id: 'shadcn:top-nav',
+          origin: 'plugin',
+          path: 'fragments/top-nav.json',
+          definition: { id: 'top-nav', root: { id: 'top-nav-bar', part: 'shadcn:stack' } }
+        }
+      ]
+    } as unknown as IState
+    const view = computeFragmentsView({
+      project: { state },
+      ui: { locale: 'zh' },
+      fragment: {}
+    })
+    expect(view.fragments).toEqual([{ id: 'currency-switch', label: '币种切换' }])
   })
 
   it('shows an instance parameter in the Content section of a selected instance', () => {
