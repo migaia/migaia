@@ -157,6 +157,64 @@ export const HostErrorCode = {
   /** A part directly calls `fetch`, `httpRequest`, or a resource instead of using effects/stores. */
   PART_FETCHES: 'PART_FETCHES',
   /**
+   * Strict: a part with a hand-written component has no `escape: { reason, kind }`, an empty
+   * reason, or a kind other than `dom-measure`, `third-party`, `native-render` or `primitive`.
+   * Hand-written parts are allowed only as escape leaves; the author declares why metadata cannot
+   * express it.
+   */
+  PART_ESCAPE_MISSING: 'PART_ESCAPE_MISSING',
+  /**
+   * Strict: a part imports a value from another part folder or renders another part's component.
+   * Composition belongs in metadata; the author moves it to a page or fragment tree.
+   */
+  PART_COMPOSES_PART: 'PART_COMPOSES_PART',
+  /**
+   * Strict: a part maps a data list to JSX. Lists are metadata `template` nodes; only a
+   * `native-render` part (a virtual scroller) draws its own rows.
+   */
+  PART_MAPS_LIST: 'PART_MAPS_LIST',
+  /**
+   * Strict: a part keeps state (`useState`/`useReducer`) whose name `escape.transient` does not
+   * list. Business state lives in a store or `sectionStore`; only UI-only state may stay.
+   */
+  PART_BUSINESS_STATE: 'PART_BUSINESS_STATE',
+  /**
+   * Strict: a part imports a store or resource module. Side effects and store writes are effects;
+   * the part emits an event instead.
+   */
+  PART_SIDE_EFFECT: 'PART_SIDE_EFFECT',
+  /**
+   * Strict: a part folder is over 150 lines or one of its functions is over 80 lines. The author
+   * splits it into smaller leaves and metadata.
+   */
+  PART_LEAF_TOO_LARGE: 'PART_LEAF_TOO_LARGE',
+  /**
+   * Strict: a part contains a pattern metadata can express (prop conditional, side-effect handler,
+   * static composition, class branch on a prop). The finding's `fix` names the metadata form.
+   */
+  PART_METADATA_PATTERN: 'PART_METADATA_PATTERN',
+  /**
+   * Strict: a part calls or passes a callback prop `onX` that `events` does not declare, or emits a
+   * value without an `eventPayloads` entry. The author declares the event and its payload.
+   */
+  PART_EVENT_UNDECLARED: 'PART_EVENT_UNDECLARED',
+  /**
+   * Strict: a part whose JSX is one component receiving the part's props, or a fragment whose tree
+   * is one bare node, only forwards to another unit. The author removes the layer.
+   */
+  PASS_THROUGH: 'PASS_THROUGH',
+  /**
+   * Strict: a `part.exemptions.json` entry is stale: its gap test is no longer an `it.fails` test
+   * with that title, the entry is incomplete, or it exempts no current finding. The author removes
+   * it.
+   */
+  EXEMPTION_STALE: 'EXEMPTION_STALE',
+  /**
+   * Strict: `part.exemptions.json` holds more entries than its `budget`. The budget only goes down;
+   * the author fixes a generator gap instead of raising it.
+   */
+  EXEMPTION_OVER_BUDGET: 'EXEMPTION_OVER_BUDGET',
+  /**
    * A page JSON tree is a single non-library part (or shell + 1 hand-written app view blob), or
    * references an app part exceeding the granularity ceiling.
    */

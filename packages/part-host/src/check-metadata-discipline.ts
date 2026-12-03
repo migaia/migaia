@@ -71,7 +71,7 @@ const MESSAGE_FN_PATTERN =
   /^(?:t|tConsole|tStudio|resolveCatalogMessage|formatMessage|localizeCatalogError)$/
 
 /** JSX attribute names whose literal string values are user-facing copy (must use `$t` / props). */
-const USER_FACING_ATTRS: ReadonlySet<string> = new Set([
+export const USER_FACING_ATTRS: ReadonlySet<string> = new Set([
   'label',
   'title',
   'placeholder',
@@ -284,7 +284,7 @@ function findUiJargonIssue(
 }
 
 /** True when `raw` looks like user-visible human text (contains letters or CJK characters). */
-function isUserFacingLiteral(raw: string): boolean {
+export function isUserFacingLiteral(raw: string): boolean {
   /** Trimmed candidate string. */
   const trimmed = raw.trim()
   if (trimmed.length === 0) return false
@@ -349,7 +349,7 @@ function callIdentifierName(callee: Record<string, unknown> | undefined): string
 }
 
 /** Checks a single project part AST for `PART_FETCHES` (`fetch`, `httpRequest`, resource calls). */
-function checkPartFetchesAst(unit: IUnit, program: unknown, findings: IFinding[]): void {
+export function checkPartFetchesAst(unit: IUnit, program: unknown, findings: IFinding[]): void {
   walkAst(program, (n) => {
     if (n.type !== 'CallExpression') return
     const callee = n.callee as Record<string, unknown> | undefined

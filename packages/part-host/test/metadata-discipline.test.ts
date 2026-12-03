@@ -35,7 +35,7 @@ function makeFixture(files: Readonly<Record<string, string>>): string {
 function makePartWithCodeLines(name: string, targetCodeLines: number): string {
   const header = [
     "import { definePart } from '@migaia/part-host'",
-    `export default definePart({ component: '${name}', props: { label: 'string' }, events: [] })`,
+    `export default definePart({ component: '${name}', props: { label: 'string' }, events: [], escape: { reason: 'fixture leaf', kind: 'primitive' } })`,
     `export function ${name}(props: { label?: string }) {`,
     '  let total = 0'
   ]
@@ -199,7 +199,7 @@ describe('strict metadata-first discipline checks', () => {
       // Exactly 12 JSX elements + 1 library component -> passes APP_PART_TOO_LARGE & APP_PART_COMPOSES
       'metadata/parts/exact-twelve/index.tsx': [
         "import { definePart } from '@migaia/part-host'",
-        "export default definePart({ component: 'ExactTwelve', props: { label: 'string' }, events: [] })",
+        "export default definePart({ component: 'ExactTwelve', props: { label: 'string' }, events: [], escape: { reason: 'fixture leaf', kind: 'primitive' } })",
         'declare const Badge: (p: { children?: unknown }) => unknown',
         'export function ExactTwelve(props: { label?: string }) {',
         '  return <div><Badge>{props.label}</Badge><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div>',
@@ -207,7 +207,7 @@ describe('strict metadata-first discipline checks', () => {
       ].join('\n'),
       'metadata/parts/stack/index.tsx': [
         "import { definePart } from '@migaia/part-host'",
-        "export default definePart({ component: 'Stack', props: {}, events: [], container: true })",
+        "export default definePart({ component: 'Stack', props: {}, events: [], container: true, escape: { reason: 'fixture leaf', kind: 'primitive' } })",
         'export function Stack(props: { children?: unknown }) {',
         '  return <section className="flex flex-col gap-4">{props.children}</section>',
         '}'

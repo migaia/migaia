@@ -453,6 +453,34 @@ export type IThemeConfig = {
   readonly classes?: Readonly<Record<string, Readonly<Record<string, string>>>>
 }
 
+/**
+ * Why a hand-written part cannot be metadata (strict check `PART_ESCAPE_MISSING`):
+ *
+ * - `dom-measure`: DOM measurement or direct DOM work (overlay geometry, drag hit testing,
+ *   `ResizeObserver`, focus trap);
+ * - `third-party`: wraps a third-party runtime control (code editor, chart, Radix primitive);
+ * - `native-render`: renders what nodes cannot express (canvas, WebGL, virtual scroller); the only
+ *   kind allowed to map a list to JSX;
+ * - `primitive`: one intrinsic element as its root, with no state and no list.
+ */
+export const PartEscapeKind = {
+  'dom-measure': 'dom-measure',
+  'third-party': 'third-party',
+  'native-render': 'native-render',
+  primitive: 'primitive'
+} as const
+
+export type PartEscapeKind = keyof typeof PartEscapeKind
+
+/** Escape declaration of a hand-written part: why it is not metadata, and its UI-only state. */
+export type IPartEscape = {
+  /** One sentence naming what metadata cannot express. */
+  readonly reason: string
+  readonly kind: PartEscapeKind
+  /** Names of `useState`/`useReducer` values that are UI-only (hover, active drag, measured size). */
+  readonly transient?: readonly string[]
+}
+
 /** Part config: plain React component (plugin material, domain widget, layout, or custom cell). */
 export type IPartConfig = {
   readonly kind: 'part'
@@ -465,6 +493,8 @@ export type IPartConfig = {
   readonly description?: ILocalizedText
   /** Optional category label for grouping in editor palette and material center. */
   readonly category?: ILocalizedText
+  /** Escape declaration; strict requires it on every hand-written part. */
+  readonly escape?: IPartEscape
   /** Optional example prop records shown in catalog. */
   readonly examples?: readonly Readonly<Record<string, unknown>>[]
   /** Optional editor metadata including localized title/description/category, preview, and examples. */

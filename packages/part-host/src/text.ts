@@ -233,6 +233,58 @@ export const hostErrorText = {
   partFetches(partId: string, callee: string): string {
     return `part "${partId}" performs network/resource call "${callee}"; move data fetching to resources and effects`
   },
+  /** Reported when a hand-written part has no valid `escape` declaration. */
+  partEscapeMissing(partId: string, problem: string): string {
+    return `part "${partId}" ${problem}; declare escape: { reason, kind } with kind dom-measure, third-party, native-render or primitive, or express it in metadata`
+  },
+  /** Reported when a part imports or renders another part. */
+  partComposesPart(partId: string, other: string): string {
+    return `part "${partId}" composes "${other}"; compose parts in a page or fragment tree`
+  },
+  /** Reported when a part maps a data list to JSX. */
+  partMapsList(partId: string): string {
+    return `part "${partId}" maps a list to JSX; use a metadata template`
+  },
+  /** Reported when a part keeps state its escape does not list as transient. */
+  partBusinessState(partId: string, name: string): string {
+    return `part "${partId}" keeps state "${name}"; move it to a store or sectionStore, or list it in escape.transient when it is UI-only`
+  },
+  /** Reported when a part imports a store or resource module. */
+  partSideEffect(partId: string, module: string): string {
+    return `part "${partId}" imports "${module}"; side effects belong in effects, the part emits an event`
+  },
+  /** Reported when a part folder or one of its functions is over its line bound. */
+  partLeafTooLarge(partId: string, what: string, lines: number, limit: number): string {
+    return `part "${partId}" ${what} has ${lines} lines (max ${limit}); split it into smaller leaves and metadata`
+  },
+  /** Reported when a part contains a pattern metadata can express. */
+  partMetadataPattern(partId: string, pattern: string, form: string): string {
+    return `part "${partId}" has ${pattern}; express it in metadata as ${form}`
+  },
+  /** Reported when a part uses an undeclared event or emits a value without a payload. */
+  partEventUndeclared(partId: string, event: string, problem: string): string {
+    return `part "${partId}" event "${event}" ${problem}; declare it in events and its value in eventPayloads`
+  },
+  /** Reported when a hand-written part renders literal user-facing text. */
+  partLiteralTextInLeaf(partId: string): string {
+    return `part "${partId}" renders literal text; take text from props or messages`
+  },
+  /** Reported when a part or fragment only forwards to another unit. */
+  passThrough(address: string): string {
+    return `${address} only forwards to another unit; remove the layer`
+  },
+  /** Reported when an exemption ledger entry is stale. */
+  exemptionStale(gap: string, problem: string): string {
+    return `exemption "${gap}" is stale: ${problem}; remove the entry`
+  },
+  /** Reported when an exemption ledger holds more entries than its budget. */
+  exemptionOverBudget(count: number, budget: number): string {
+    return `part.exemptions.json has ${count} entries over its budget ${budget}; fix a generator gap instead`
+  },
+  /** Reported when declared examples leave some props without a value. */
+  partPropsWithoutExample(partId: string, names: string): string {
+    return `part "${partId}" has no example for props ${names}; add them to examples`
+  },
   /** Reported when a page JSON delegates its UI to a single coarse non-library part blob. */
   pageTooCoarse(pageId: string, detail: string): string {
     return `page "${pageId}" is too coarse (${detail}); compose pages from fine-grained parts and fragments`

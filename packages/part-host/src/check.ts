@@ -33,6 +33,14 @@ import {
 import { hostErrorText } from './text.ts'
 
 export {
+  applyExemptions,
+  checkEscapeLeaves,
+  EXEMPTION_LEDGER_FILE,
+  MAX_LEAF_FOLDER_LINES,
+  MAX_LEAF_FUNCTION_LINES,
+  MetadataForm
+} from './check-escape.ts'
+export {
   checkMetadataDiscipline,
   MAX_PART_CODE_LINES,
   MAX_UNIT_CODE_LINES,
