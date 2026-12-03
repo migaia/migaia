@@ -338,43 +338,56 @@ export function findInProject(
   return paginateItems(matched, options.limit, options.cursor)
 }
 
+/**
+ * Catalog entry of one part: its address, origin and typed props/events/slots, as the part catalog
+ * lists it. Returns `undefined` when `unit` is not a part.
+ */
+export function partCatalogEntry(
+  project: IProject,
+  unit: IUnit
+): Record<string, unknown> | undefined {
+  if (unit.config.kind !== 'part') return undefined
+  /** Declared localized title and description extracted from `editor.*` or top-level config. */
+  const title = extractUnitTitle(unit.config as unknown as Readonly<Record<string, unknown>>)
+  const description = extractUnitDescription(
+    unit.config as unknown as Readonly<Record<string, unknown>>
+  )
+  return {
+    address: `part:${unit.id}`,
+    id: unit.id,
+    localId: unit.localId,
+    ...(title === undefined ? {} : { title }),
+    origin: unit.origin,
+    ...(unit.source === undefined ? {} : { source: unit.source }),
+    component: unit.config.component,
+    ...(description === undefined ? {} : { description }),
+    ...(unit.config.examples === undefined ? {} : { examples: unit.config.examples }),
+    container: unit.config.container === true,
+    ...(unit.config.role === undefined ? {} : { role: unit.config.role }),
+    props: unit.config.props,
+    events: unit.config.events,
+    ...(unit.config.eventPayloads === undefined
+      ? {}
+      : { eventPayloads: unit.config.eventPayloads }),
+    ...(unit.config.slots === undefined ? {} : { slots: unit.config.slots }),
+    ...(unit.config.allowedParents === undefined
+      ? {}
+      : { allowedParents: unit.config.allowedParents }),
+    ...(unit.config.allowedChildren === undefined
+      ? {}
+      : { allowedChildren: unit.config.allowedChildren }),
+    loc: locationOfUnit(project, unit)
+  }
+}
+
 /** Returns a paginated catalog of all parts available to the project with typed props/events/slots. */
 export function catalogParts(project: IProject, options: ICatalogOptions = {}) {
   const parts: Record<string, unknown>[] = []
   for (const unit of project.units.values()) {
-    if (unit.config.kind !== 'part') continue
     if (options.origin !== undefined && unit.origin !== options.origin) continue
-    /** Declared localized title and description extracted from `editor.*` or top-level config. */
-    const title = extractUnitTitle(unit.config as unknown as Readonly<Record<string, unknown>>)
-    const description = extractUnitDescription(
-      unit.config as unknown as Readonly<Record<string, unknown>>
-    )
-    parts.push({
-      address: `part:${unit.id}`,
-      id: unit.id,
-      localId: unit.localId,
-      ...(title === undefined ? {} : { title }),
-      origin: unit.origin,
-      ...(unit.source === undefined ? {} : { source: unit.source }),
-      component: unit.config.component,
-      ...(description === undefined ? {} : { description }),
-      ...(unit.config.examples === undefined ? {} : { examples: unit.config.examples }),
-      container: unit.config.container === true,
-      ...(unit.config.role === undefined ? {} : { role: unit.config.role }),
-      props: unit.config.props,
-      events: unit.config.events,
-      ...(unit.config.eventPayloads === undefined
-        ? {}
-        : { eventPayloads: unit.config.eventPayloads }),
-      ...(unit.config.slots === undefined ? {} : { slots: unit.config.slots }),
-      ...(unit.config.allowedParents === undefined
-        ? {}
-        : { allowedParents: unit.config.allowedParents }),
-      ...(unit.config.allowedChildren === undefined
-        ? {}
-        : { allowedChildren: unit.config.allowedChildren }),
-      loc: locationOfUnit(project, unit)
-    })
+    /** Catalog entry, absent for non-part units. */
+    const entry = partCatalogEntry(project, unit)
+    if (entry !== undefined) parts.push(entry)
   }
   return paginateItems(parts, options.limit, options.cursor)
 }
