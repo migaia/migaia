@@ -1058,7 +1058,7 @@ export const studioMessages = {
     tokenLg: '大',
     tokenXl: '特大',
     tokenNone: '无',
-    datasetTitle: '数据属性（data-*）',
+    datasetTitle: '数据属性',
     datasetKey: '键',
     datasetValue: '值',
     datasetAdd: '添加',

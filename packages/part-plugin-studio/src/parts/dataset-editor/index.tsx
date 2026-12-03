@@ -31,7 +31,7 @@ export default definePart({
   examples: [{ nodeId: 'main', entries: { panel: 'orders' } }],
   editor: {
     title: { zh: '数据属性', en: 'Data attributes' },
-    description: { zh: '编辑节点的 data-* 属性', en: 'Edits the node data-* attributes' }
+    description: { zh: '编辑节点的数据属性', en: 'Edits the node data-* attributes' }
   },
   props: { nodeId: 'string', entries: 'object', locale: 'string', readOnly: 'boolean' },
   events: ['change'],

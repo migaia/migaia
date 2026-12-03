@@ -19,7 +19,7 @@ export default definePart({
   container: true,
   editor: {
     title: { zh: '原生区块', en: 'Native region' },
-    description: { zh: '无外观的原生 section 区块', en: 'Plain section region without a surface' },
+    description: { zh: '没有外观的原生区块', en: 'Plain section region without a surface' },
     category: { zh: '布局', en: 'Layout' },
     preview: { placeholder: { zh: '原生区块', en: 'Native region' } }
   },
