@@ -6,19 +6,12 @@
  * `pages/home.json` persistence with no save action.
  */
 import { spawn, spawnSync } from 'node:child_process'
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync
-} from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { collectProjectMessageTables, scanProject } from '@migaia/part-host'
 import { partCodegen } from '@migaia/part-host/vite'
 import { reactTarget } from '@migaia/part-plugin-react'
 import { chromium, type Page } from 'playwright'
@@ -581,14 +574,29 @@ function findChildNode(page: IPersistedPage, id: string): IPersistedNode | undef
   return undefined
 }
 
-/** Reads concatenated contents of all persisted `messages/*.ts` files next to `pages/home.json`. */
-function readPersistedMessages(pageJsonPath: string): string {
-  const dir = resolve(dirname(pageJsonPath), '../messages')
-  if (!existsSync(dir)) return ''
-  return readdirSync(dir)
-    .filter((name) => name.endsWith('.ts'))
-    .map((name) => readFileSync(join(dir, name), 'utf8'))
-    .join('\n')
+/** Locale the browser context runs in; the preview falls back to it without a `?lang=` override. */
+const BROWSER_PREVIEW_LOCALE = 'zh'
+
+/**
+ * Reads the persisted catalog value of message `key` in `locale` by scanning the project next to
+ * `pages/home.json` (`undefined` until the key exists in that locale).
+ */
+async function readCatalogValue(
+  pageJsonPath: string,
+  locale: string,
+  key: string | undefined
+): Promise<string | undefined> {
+  if (key === undefined) return undefined
+  /** Freshly scanned project holding the persisted messages units. */
+  const project = await scanProject(resolve(dirname(pageJsonPath), '..'), String(Date.now()))
+  return collectProjectMessageTables(project).byLocale[locale]?.[key]
+}
+
+/** Returns the locale the live preview renders in: its `?lang=` override or the browser locale. */
+async function readPreviewLocale(page: Page): Promise<string> {
+  /** Preview iframe `src` relative to the editor page. */
+  const src = await page.locator('iframe[data-testid="live-preview-iframe"]').getAttribute('src')
+  return new URL(src ?? '', page.url()).searchParams.get('lang') ?? BROWSER_PREVIEW_LOCALE
 }
 
 /** Extracts the `$t` message key from a persisted prop/aria value, or `undefined` if not bound. */
@@ -706,11 +714,12 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     const labelZhInput = contentSection.locator('[data-testid="text-i18n-zh"]').first()
     const labelEnInput = contentSection.locator('[data-testid="text-i18n-en"]').first()
     await labelZhInput.waitFor({ state: 'visible', timeout: 10_000 })
-    await labelZhInput.fill('Run Action')
+    await labelZhInput.fill('运行')
     await labelEnInput.fill('Run Action')
     await labelEnInput.press('Tab')
 
-    await expect.poll(() => previewBtn.textContent(), { timeout: 15_000 }).toBe('Run Action')
+    /** Typed value per locale; distinct so a locale mix-up cannot pass. */
+    const labelValues: Readonly<Record<string, string>> = { zh: '运行', en: 'Run Action' }
     await expect
       .poll(
         () =>
@@ -720,7 +729,27 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
         { timeout: 10_000 }
       )
       .toBeTruthy()
-    expect(readPersistedMessages(stack.pageJsonPath)).toContain('Run Action')
+    /** Message key the label is bound to. */
+    const labelKey = readMessageRef(
+      findChildNode(readPersistedPage(stack.pageJsonPath), 'action-btn-1')?.props?.label
+    )
+    await expect
+      .poll(() => readCatalogValue(stack.pageJsonPath, 'zh', labelKey), {
+        timeout: 10_000,
+        message: 'catalog zh value of labelKey'
+      })
+      .toBe(labelValues.zh)
+    await expect
+      .poll(() => readCatalogValue(stack.pageJsonPath, 'en', labelKey), {
+        timeout: 10_000,
+        message: 'catalog en value of labelKey'
+      })
+      .toBe(labelValues.en)
+    /** Locale the live preview renders in. */
+    const previewLocale = await readPreviewLocale(page)
+    await expect
+      .poll(() => previewBtn.textContent(), { timeout: 15_000, message: 'preview label text' })
+      .toBe(labelValues[previewLocale])
 
     /**
      * Step 5: Edit `aria-label` via Accessibility zh/en inputs and verify live preview + `$t` disk
@@ -730,15 +759,15 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     const ariaZhInput = a11ySection.locator('[data-testid="aria-label-zh"]')
     const ariaEnInput = a11ySection.locator('[data-testid="aria-label-en"]')
     await ariaZhInput.waitFor({ state: 'visible', timeout: 10_000 })
-    await ariaZhInput.fill('Trigger demo action')
+    await ariaZhInput.fill('触发演示操作')
     await ariaEnInput.fill('Trigger demo action')
     await ariaEnInput.press('Tab')
 
-    /** Live `<button>` rendered inside the dev `[data-node="action-btn-1"]` wrapper. */
-    const previewButtonEl = previewBtn.locator('button')
-    await expect
-      .poll(() => previewButtonEl.getAttribute('aria-label'), { timeout: 15_000 })
-      .toBe('Trigger demo action')
+    /** Typed aria label per locale; distinct so a locale mix-up cannot pass. */
+    const ariaValues: Readonly<Record<string, string>> = {
+      zh: '触发演示操作',
+      en: 'Trigger demo action'
+    }
     await expect
       .poll(
         () =>
@@ -748,7 +777,30 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
         { timeout: 10_000 }
       )
       .toBeTruthy()
-    expect(readPersistedMessages(stack.pageJsonPath)).toContain('Trigger demo action')
+    /** Message key the aria label is bound to. */
+    const ariaKey = readMessageRef(
+      findChildNode(readPersistedPage(stack.pageJsonPath), 'action-btn-1')?.aria?.label
+    )
+    await expect
+      .poll(() => readCatalogValue(stack.pageJsonPath, 'zh', ariaKey), {
+        timeout: 10_000,
+        message: 'catalog zh value of ariaKey'
+      })
+      .toBe(ariaValues.zh)
+    await expect
+      .poll(() => readCatalogValue(stack.pageJsonPath, 'en', ariaKey), {
+        timeout: 10_000,
+        message: 'catalog en value of ariaKey'
+      })
+      .toBe(ariaValues.en)
+    /** Live `<button>` rendered inside the dev `[data-node="action-btn-1"]` wrapper. */
+    const previewButtonEl = previewBtn.locator('button')
+    await expect
+      .poll(() => previewButtonEl.getAttribute('aria-label'), {
+        timeout: 15_000,
+        message: 'preview aria-label'
+      })
+      .toBe(ariaValues[previewLocale])
 
     /** Step 6: Add one event-chain step (`+ Effect` -> `mark-triggered`) in Inspect panel. */
     const clickChain = page.locator('[data-testid="chain-click"]')
