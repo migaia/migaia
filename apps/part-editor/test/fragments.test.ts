@@ -12,6 +12,7 @@ import { computeSelection } from '../metadata/derives/selection.ts'
 import { openFragmentEditor } from '../metadata/effects/open-fragment-editor.ts'
 import { setFragmentParam } from '../metadata/effects/set-fragment-param.ts'
 import { setFragmentParams } from '../metadata/effects/set-fragment-params.ts'
+import { selectNode } from '../metadata/effects/select-node.ts'
 import { structureOp } from '../metadata/effects/structure-op.ts'
 import type { IPage, IState } from '../metadata/types.ts'
 
@@ -210,5 +211,21 @@ describe('fragment effects', () => {
       phase: 'error',
       error: 'fragment "currency-switch" already exists'
     })
+  })
+})
+
+describe('leaving the fragment editor', () => {
+  it('shows the inspector again when a node is selected', async () => {
+    const ctx = fakeContext('currency-toggle', { ok: true }, [])
+    ctx.stores.ui.update((u) => ({ ...u, tab: 'fragment' }))
+    await selectNode(ctx as never)
+    expect(ctx.stores.ui.get().tab).toBe('inspect')
+  })
+
+  it('keeps a bar tab such as data when a node is selected', async () => {
+    const ctx = fakeContext('currency-toggle', { ok: true }, [])
+    ctx.stores.ui.update((u) => ({ ...u, tab: 'data' }))
+    await selectNode(ctx as never)
+    expect(ctx.stores.ui.get().tab).toBe('data')
   })
 })
