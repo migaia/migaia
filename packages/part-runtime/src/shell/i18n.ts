@@ -108,7 +108,7 @@ function readUrlLocaleOverride(catalogs: II18nCatalogs): string | undefined {
   const param = new URLSearchParams(window.location.search).get('lang')?.trim()
   if (!param) return undefined
   for (const nsMap of Object.values(catalogs)) {
-    if (Object.prototype.hasOwnProperty.call(nsMap, param)) return param
+    if (Object.hasOwn(nsMap, param)) return param
   }
   return undefined
 }

@@ -283,7 +283,7 @@ function messageUnitContainsKey(file: string, key: string): boolean {
   }
   for (const rawDict of Object.values(rawCatalogs as Readonly<Record<string, unknown>>)) {
     if (rawDict === null || typeof rawDict !== 'object' || Array.isArray(rawDict)) continue
-    if (Object.prototype.hasOwnProperty.call(rawDict, key)) return true
+    if (Object.hasOwn(rawDict, key)) return true
   }
   return false
 }
@@ -313,7 +313,7 @@ function catalogHasKey(
   leafKey: string
 ): boolean {
   for (const dict of Object.values(catalogs)) {
-    if (Object.prototype.hasOwnProperty.call(dict, leafKey)) return true
+    if (Object.hasOwn(dict, leafKey)) return true
   }
   return false
 }
@@ -395,7 +395,7 @@ function readNodeTarget(node: IMutablePageNode, target: II18nEditTarget): II18nP
   /** Container map (`node.props` or `node.aria`) inspected for `target.name`. */
   const bag =
     target.kind === 'prop' ? node.props : (node.aria as Record<string, unknown> | undefined)
-  if (bag === undefined || !Object.prototype.hasOwnProperty.call(bag, target.name)) {
+  if (bag === undefined || !Object.hasOwn(bag, target.name)) {
     return { exists: false }
   }
   return { exists: true, value: cloneJson(bag[target.name]) }
@@ -594,7 +594,7 @@ export function executeSetI18nText(
   for (const [locale, nextVal] of Object.entries(values)) {
     const existingDict = nextCatalogs[locale]
     previousValues[locale] =
-      existingDict !== undefined && Object.prototype.hasOwnProperty.call(existingDict, leafKey)
+      existingDict !== undefined && Object.hasOwn(existingDict, leafKey)
         ? (existingDict[leafKey] ?? null)
         : null
     if (nextVal === null) {
