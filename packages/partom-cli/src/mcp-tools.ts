@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import {
   buildGraph,
   buildUnitContractSchema,
+  listStepCatalog,
   catalogParts,
   catalogUnits,
   checkProject,
@@ -96,6 +97,12 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
         cursor: { type: 'string' }
       }
     }
+  },
+  {
+    name: 'catalog_steps',
+    description:
+      'List every event-chain step type with its localized title, description and typed arguments (the editor step palette reads the same catalog).',
+    inputSchema: { type: 'object', properties: {} }
   },
   {
     name: 'catalog_units',
@@ -498,6 +505,8 @@ async function runMcpToolCore(
       ? runDryRunEdit(projectRoot, (tmp) => renameAddress(tmp, from, to))
       : renameAddress(projectRoot, from, to)
   }
+
+  if (name === 'catalog_steps') return listStepCatalog()
 
   const project = await scanProject(projectRoot)
   const graph = buildGraph(project)

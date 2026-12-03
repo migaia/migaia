@@ -80,7 +80,7 @@ export const PartCliText = {
     `partom graph ${subcommand}: "${input}" is ambiguous (matches: ${candidates.join(', ')}); expected: ${expected}`,
   /** `partom graph <subcommand>` received an unsupported query kind. */
   graphQueryUnknownSubcommand: (subcommand: string): string =>
-    `partom graph: unknown query "${subcommand}"; expected one of: overview, node, part, resource, store, context, feature, event, trace, impact`,
+    `partom graph: unknown query "${subcommand}"; expected one of: overview, node, part, resource, store, context, feature, event, trace, impact, steps`,
   /** Unknown command. */
   usageInvalid: 'invalid arguments'
 } as const

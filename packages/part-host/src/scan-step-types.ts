@@ -98,6 +98,9 @@ export type IRouteScrollMode = 'top' | 'preserve' | 'none'
 /** Route prefetch trigger strategy accepted on page definitions. */
 export type IRoutePrefetchMode = 'intent' | 'render' | 'none'
 
+/** Text shown by a step: a literal string or a message reference written by the editor. */
+export type IStepMessage = string | { readonly $t: string }
+
 /**
  * One step of an event chain: effect, store set/patch/dispatch, resource, invalidate, dialog,
  * download, all, transaction, locale, theme, title, clipboard, scrollTo, or navigate.
@@ -119,10 +122,10 @@ export type IStep = IStepControlFlow &
     | {
         readonly dialog: string
         readonly args?: unknown
-        readonly title?: string
-        readonly message?: string
-        readonly confirmLabel?: string
-        readonly cancelLabel?: string
+        readonly title?: IStepMessage
+        readonly message?: IStepMessage
+        readonly confirmLabel?: IStepMessage
+        readonly cancelLabel?: IStepMessage
       }
     | { readonly locale: string | { readonly $event: true } }
     | { readonly theme: string | { readonly $event: true | string } }

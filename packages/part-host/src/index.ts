@@ -36,6 +36,7 @@ export {
 } from './scan-plugins.ts'
 export * from './scan.ts'
 export * from './static-read.ts'
+export * from './step-catalog.ts'
 export { hostErrorText } from './text.ts'
 export { generateProjectTypes } from './types-gen.ts'
 export {

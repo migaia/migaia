@@ -5,6 +5,7 @@
  * missing, ambiguous, or unmatched (never returning `undefined`).
  */
 import {
+  listStepCatalog,
   queryContext,
   queryEvent,
   queryImpact,
@@ -345,6 +346,8 @@ export function executeCliGraphQuery(
       return resolveEventOrTraceQuery(graph, 'trace', qArgs)
     case 'impact':
       return resolveSingleArgQuery('impact', qArgs, (key) => queryImpact(graph, key))
+    case 'steps':
+      return listStepCatalog()
     default:
       throw createPartCliError(
         PartCliErrorCode.usageInvalid,
