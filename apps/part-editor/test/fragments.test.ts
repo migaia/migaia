@@ -1,0 +1,214 @@
+/**
+ * Fragments in the editor: the fragments view lists the project's fragments by localized title and
+ * projects the open fragment's parameters and the root part props it can still promote; a selected
+ * fragment instance shows its parameters in the Content section; the effects open the fragment
+ * editor, write the parameters through `set-unit-config` and an instance value through `set-prop`;
+ * a refused structure edit without a local fallback reports the error instead of staying
+ * "writing".
+ */
+import { describe, expect, it } from 'vitest'
+import { computeFragmentsView } from '../metadata/derives/fragments-view.ts'
+import { computeSelection } from '../metadata/derives/selection.ts'
+import { openFragmentEditor } from '../metadata/effects/open-fragment-editor.ts'
+import { setFragmentParam } from '../metadata/effects/set-fragment-param.ts'
+import { setFragmentParams } from '../metadata/effects/set-fragment-params.ts'
+import { structureOp } from '../metadata/effects/structure-op.ts'
+import type { IPage, IState } from '../metadata/types.ts'
+
+/** In-memory store with the `get`/`update` shape effects use. */
+class FakeStore<T> {
+  /** Current value. */
+  #value: T
+  /** Creates the store with `value`. */
+  constructor(value: T) {
+    this.#value = value
+  }
+  /** Current value. */
+  get(): T {
+    return this.#value
+  }
+  /** Replaces the value with `fn(value)`. */
+  update(fn: (value: T) => T): void {
+    this.#value = fn(this.#value)
+  }
+}
+
+/** Title of the fragment under test. */
+const TITLE = { zh: '币种切换', en: 'Currency switch' }
+
+/** Page holding one instance of the fragment. */
+const PAGE = {
+  id: 'orders',
+  root: {
+    id: 'layout',
+    part: 'shadcn:stack',
+    children: [{ id: 'currency-toggle', fragment: 'currency-switch', props: {} }]
+  }
+} as unknown as IPage
+
+/** Project state with the button part, the fragment and the page. */
+const STATE = {
+  graph: { nodes: [], edges: [] },
+  pages: [PAGE],
+  units: [
+    {
+      kind: 'part',
+      id: 'shadcn:button',
+      config: {
+        props: {
+          label: 'string',
+          variant: { type: 'string', options: ['default', 'outline'] }
+        }
+      }
+    }
+  ],
+  fragments: [
+    {
+      id: 'currency-switch',
+      path: 'fragments/currency-switch.json',
+      definition: {
+        id: 'currency-switch',
+        title: TITLE,
+        props: { label: 'text' },
+        root: {
+          id: 'currency-toggle',
+          part: 'shadcn:button',
+          props: { label: { $t: 'orders.toggleCurrency' } }
+        }
+      }
+    }
+  ],
+  storeShapes: {}
+} as unknown as IState
+
+/** Requests the fake dev server received. */
+type ICall = { readonly op: string; readonly args: Record<string, unknown> }
+
+/** Effect context over the given detail, with a dev server answering edits with `editResult`. */
+function fakeContext(detail: unknown, editResult: Record<string, unknown>, calls: ICall[]) {
+  return {
+    detail,
+    stores: {
+      draft: new FakeStore({
+        page: PAGE,
+        selected: 'currency-toggle',
+        selectedIds: [] as string[],
+        past: [] as IPage[],
+        future: [] as IPage[],
+        i18nPast: [],
+        i18nFuture: []
+      }),
+      fragment: new FakeStore<{ readonly id?: string }>({}),
+      project: new FakeStore({ projectId: 'p', state: STATE }),
+      ui: new FakeStore({ tab: 'props', writeStatus: { phase: 'idle' } as Record<string, unknown> })
+    },
+    resources: {
+      'dev-server': {
+        runEditCommand: async (args: Record<string, unknown>) => {
+          calls.push({ op: 'runEditCommand', args })
+          return editResult
+        },
+        getState: async () => {
+          calls.push({ op: 'getState', args: {} })
+          return STATE
+        },
+        getNodeCode: async () => ({ code: '' }),
+        writePage: async () => ({ ok: true })
+      }
+    }
+  }
+}
+
+describe('fragments view', () => {
+  it('lists fragments by localized title and projects the open fragment', () => {
+    const view = computeFragmentsView({
+      project: { state: STATE },
+      ui: { locale: 'zh' },
+      fragment: { id: 'currency-switch' }
+    })
+    expect(view.fragments).toEqual([{ id: 'currency-switch', label: '币种切换' }])
+    expect(view.open).toBe(true)
+    expect(view.label).toBe('币种切换')
+    expect(view.params).toEqual([{ name: 'label', type: 'text' }])
+    expect(view.candidates).toEqual([{ name: 'variant', type: 'string' }])
+  })
+
+  it('shows an instance parameter in the Content section of a selected instance', () => {
+    const selection = computeSelection({
+      draft: { page: PAGE, selected: 'currency-toggle' },
+      project: { state: STATE },
+      ui: { locale: 'zh' }
+    })
+    expect(selection.fragmentParams).toEqual([
+      { name: 'label', type: 'text', zh: '', en: '', value: '' }
+    ])
+    expect(selection.emptyContent).toBe(false)
+  })
+})
+
+describe('fragment effects', () => {
+  it('opens the fragment editor', async () => {
+    const ctx = fakeContext({ fragmentId: 'currency-switch' }, { ok: true }, [])
+    await openFragmentEditor(ctx as never)
+    expect(ctx.stores.fragment.get()).toEqual({ id: 'currency-switch' })
+    expect(ctx.stores.ui.get().tab).toBe('fragment')
+  })
+
+  it('writes the parameters through set-unit-config and refreshes the state', async () => {
+    const calls: ICall[] = []
+    const ctx = fakeContext({ props: { label: 'text' } }, { ok: true }, calls)
+    ctx.stores.fragment.update(() => ({ id: 'currency-switch' }))
+    await setFragmentParams(ctx as never)
+    expect(calls).toEqual([
+      {
+        op: 'runEditCommand',
+        args: {
+          project: 'p',
+          command: 'set-unit-config',
+          payload: {
+            kind: 'fragment',
+            id: 'currency-switch',
+            config: { props: { label: 'text' } },
+            merge: true
+          }
+        }
+      },
+      { op: 'getState', args: {} }
+    ])
+  })
+
+  it('sets an instance parameter through set-prop on the instance node', async () => {
+    const calls: ICall[] = []
+    /** Text value of the parameter. */
+    const value = { zh: '切换币种', en: 'Switch currency' }
+    const ctx = fakeContext({ name: 'label', value }, { ok: true }, calls)
+    await setFragmentParam(ctx as never)
+    expect(calls[0]).toEqual({
+      op: 'runEditCommand',
+      args: {
+        project: 'p',
+        command: 'set-prop',
+        payload: { page: 'orders', nodeId: 'currency-toggle', name: 'label', value }
+      }
+    })
+    expect(calls[1]?.op).toBe('getState')
+    expect(ctx.stores.draft.get().past).toEqual([PAGE])
+  })
+
+  it('reports a refused save as fragment instead of staying in the writing phase', async () => {
+    const ctx = fakeContext(
+      { op: 'save-fragment', fragmentId: 'currency-switch', title: TITLE },
+      {
+        ok: false,
+        code: 'EDIT_INVALID_COMMAND',
+        error: 'fragment "currency-switch" already exists'
+      },
+      []
+    )
+    await structureOp(ctx as never)
+    expect(ctx.stores.ui.get().writeStatus).toMatchObject({
+      phase: 'error',
+      error: 'fragment "currency-switch" already exists'
+    })
+  })
+})
