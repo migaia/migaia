@@ -22,6 +22,7 @@ import {
   PAGE_SETTINGS_NONE,
   pageFieldChange,
   pageMetadataJson,
+  routeCommit,
   routeParams,
   type IPageSettingsChange
 } from '../../studio-helpers/page-settings.ts'
@@ -116,6 +117,17 @@ function pageStores(page: Readonly<Record<string, unknown>>): readonly string[] 
   return Array.isArray(root?.stores)
     ? root.stores.filter((id): id is string => typeof id === 'string')
     : []
+}
+
+/** Sends the route write for a committed input, unless it is blank or unchanged. */
+function commitRoute(
+  raw: string,
+  route: string,
+  onChange: ((change: IPageSettingsChange) => void) | undefined
+): void {
+  /** Write request, if any. */
+  const change = routeCommit(raw, route)
+  if (change !== undefined) onChange?.(change)
 }
 
 /** Commits the route input on Enter by blurring it, so blur is the one commit path. */
@@ -217,8 +229,8 @@ export function StudioPageSettingsPanel(props: IStudioPageSettingsPanelProps) {
   const locale = normalizeUiLocale(props.locale)
   /** Localized studio messages. */
   const t = studioMessages[locale]
-  /** True when the project cannot be edited. */
-  const readOnly = Boolean(props.readOnly)
+  /** True when nothing can be edited: a read-only project, or no page open (a layout tree). */
+  const readOnly = Boolean(props.readOnly) || props.page === undefined
   /** Page being edited (empty while none is open). */
   const page = props.page ?? {}
   /** Committed route. */
@@ -244,10 +256,7 @@ export function StudioPageSettingsPanel(props: IStudioPageSettingsPanelProps) {
           placeholder={t.pageRoutePlaceholder}
           className="h-7 font-mono text-xs"
           onKeyDown={blurOnEnter}
-          onBlur={(e) =>
-            e.currentTarget.value.trim() !== route &&
-            props.onChange?.(pageFieldChange('route', e.currentTarget.value))
-          }
+          onBlur={(e) => commitRoute(e.currentTarget.value, route, props.onChange)}
         />
       </label>
       <div className="flex min-w-0 flex-col gap-1">

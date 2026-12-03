@@ -3,6 +3,7 @@
  * and the project's effects, layouts and stores as localized choices.
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
+import { layoutIdOfPage } from '../helpers/layout-page.ts'
 import { resolveTextValues } from '../helpers/page-title.ts'
 import type { IPage, ISelectOption, IState, IUnit } from '../types.ts'
 
@@ -49,8 +50,11 @@ export function computePageSettingsView(stores: {
   readonly project: { readonly state: IState | undefined }
   readonly ui: { readonly locale: 'en' | 'zh' }
 }) {
-  /** Page being edited, as stored. */
-  const page = stores.draft.page as Readonly<Record<string, unknown>> | undefined
+  /** Page being edited, as stored; none for a layout tree, which has no page fields. */
+  const page =
+    stores.draft.page === undefined || layoutIdOfPage(stores.draft.page.id) !== ''
+      ? undefined
+      : (stores.draft.page as Readonly<Record<string, unknown>>)
   /** Scanned project units. */
   const units = (stores.project.state?.units ?? []) as readonly IUnit[]
   /** Choices per unit kind. */

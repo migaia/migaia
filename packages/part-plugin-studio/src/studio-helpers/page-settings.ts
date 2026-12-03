@@ -67,3 +67,13 @@ export function pageFieldChange(field: string, raw: string): IPageSettingsChange
     value: value.length === 0 || value === PAGE_SETTINGS_NONE ? null : value
   }
 }
+
+/**
+ * Write request for the route input on commit: `undefined` when the route did not change or the
+ * input is blank, since a page always keeps a route.
+ */
+export function routeCommit(raw: string, current: string): IPageSettingsChange | undefined {
+  /** Route without surrounding blanks. */
+  const next = raw.trim()
+  return next.length === 0 || next === current ? undefined : pageFieldChange('route', next)
+}

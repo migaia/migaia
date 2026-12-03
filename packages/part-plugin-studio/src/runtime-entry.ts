@@ -328,6 +328,7 @@ export {
   pageFieldChange,
   pageMetadataJson,
   PageTextName,
+  routeCommit,
   routeParams,
   type IPageSettingsChange
 } from './studio-helpers/page-settings.ts'

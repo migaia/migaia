@@ -97,7 +97,11 @@ export type IState_designer = typeof initial_designer
 export const store_designer = new Store(initial_designer)
 
 // i18n
-export const i18n = new I18nRuntime('en', { studio: messages_studio })
+export const i18n = new I18nRuntime(
+  'en',
+  { studio: messages_studio },
+  { persistKey: 'tianshu:locale' }
+)
 
 // resources
 export const resource_dev_server = {
