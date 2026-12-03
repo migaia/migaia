@@ -2,9 +2,10 @@
  * Fragments in the editor: the fragments view lists the project's fragments by localized title and
  * projects the open fragment's parameters and the root part props it can still promote; a selected
  * fragment instance shows its parameters in the Content section; the effects open the fragment
- * editor, write the parameters through `set-unit-config` and an instance value through `set-prop`;
- * a refused structure edit without a local fallback reports the error instead of staying
- * "writing".
+ * editor, write the parameters through `set-unit-config`, an instance text through `set-i18n-text`
+ * (stored as a message the generated page can render) and any other instance value through
+ * `set-prop`; a refused structure edit without a local fallback reports the error instead of
+ * staying "writing".
  */
 import { describe, expect, it } from 'vitest'
 import { computeFragmentsView } from '../metadata/derives/fragments-view.ts'
@@ -178,18 +179,43 @@ describe('fragment effects', () => {
     ])
   })
 
-  it('sets an instance parameter through set-prop on the instance node', async () => {
+  it('sets an instance text parameter as a message on the instance node', async () => {
     const calls: ICall[] = []
-    /** Text value of the parameter. */
-    const value = { zh: '切换币种', en: 'Switch currency' }
-    const ctx = fakeContext({ name: 'label', value }, { ok: true }, calls)
+    /** Texts of the parameter. */
+    const text = { zh: '切换币种', en: 'Switch currency' }
+    const ctx = fakeContext(
+      { name: 'label', text },
+      { ok: true, messageKey: 'orders.currency-toggle.label', previousValues: {} },
+      calls
+    )
+    await setFragmentParam(ctx as never)
+    expect(calls[0]).toEqual({
+      op: 'runEditCommand',
+      args: {
+        project: 'p',
+        command: 'set-i18n-text',
+        payload: {
+          page: 'orders',
+          nodeId: 'currency-toggle',
+          target: { kind: 'prop', name: 'label' },
+          values: text
+        }
+      }
+    })
+    expect(calls[1]?.op).toBe('getState')
+    expect(ctx.stores.draft.get().past).toEqual([PAGE])
+  })
+
+  it('sets any other instance parameter through set-prop on the instance node', async () => {
+    const calls: ICall[] = []
+    const ctx = fakeContext({ name: 'variant', value: 'outline' }, { ok: true }, calls)
     await setFragmentParam(ctx as never)
     expect(calls[0]).toEqual({
       op: 'runEditCommand',
       args: {
         project: 'p',
         command: 'set-prop',
-        payload: { page: 'orders', nodeId: 'currency-toggle', name: 'label', value }
+        payload: { page: 'orders', nodeId: 'currency-toggle', name: 'variant', value: 'outline' }
       }
     })
     expect(calls[1]?.op).toBe('getState')
