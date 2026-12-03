@@ -6,3 +6,4 @@
 export * from './define.ts'
 export * from './graph-query.ts'
 export * from './node-layout.ts'
+export { STANDARD_DOM_EVENTS } from './graph-types.ts'
