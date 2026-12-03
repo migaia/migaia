@@ -3,7 +3,8 @@
  * the English name), the parameters a fragment can promote from its root part, the fragment `props`
  * map the fragment editor writes, and the parameter rows of a fragment instance.
  */
-import { isEditableTextProp } from './i18n-catalog.ts'
+import { isEditableTextProp, resolveI18nField } from './i18n-catalog.ts'
+import type { IUnit } from './types.ts'
 
 /** Parameter type of a text prop: edited in zh and en side by side. */
 export const FRAGMENT_TEXT_PARAM = 'text'
@@ -120,18 +121,25 @@ export function fragmentParamsWithout(
   return any ? next : null
 }
 
-/** Text of `value` in `locale` when it is a `{ zh, en }` literal, else empty. */
-function localeText(value: unknown, locale: 'zh' | 'en'): string {
-  if (value === null || typeof value !== 'object') return ''
-  /** Text of the locale. */
-  const text = (value as Readonly<Record<string, unknown>>)[locale]
-  return typeof text === 'string' ? text : ''
+/** Text row of parameter `name`: the zh and en texts its stored message holds in `messageUnits`. */
+function textParamRow(
+  name: string,
+  value: unknown,
+  messageUnits: readonly IUnit[]
+): IFragmentParamRow {
+  /** Texts of the stored value. */
+  const texts = resolveI18nField(messageUnits, value)
+  return { name, type: FRAGMENT_TEXT_PARAM, zh: texts.zh ?? '', en: texts.en ?? '', value: '' }
 }
 
-/** Parameter rows of an instance: one per fragment prop, with the instance's current value. */
+/**
+ * Parameter rows of an instance: one per fragment prop, with the instance's current value. A text
+ * parameter is stored as a message, read from `messageUnits`.
+ */
 export function instanceParamRows(
   params: Readonly<Record<string, string>> | undefined,
-  instanceProps: Readonly<Record<string, unknown>> | undefined
+  instanceProps: Readonly<Record<string, unknown>> | undefined,
+  messageUnits: readonly IUnit[]
 ): IFragmentParamRow[] {
   /** Rows in declaration order. */
   const rows: IFragmentParamRow[] = []
@@ -140,7 +148,7 @@ export function instanceParamRows(
     const value = instanceProps?.[name]
     rows.push(
       type === FRAGMENT_TEXT_PARAM
-        ? { name, type, zh: localeText(value, 'zh'), en: localeText(value, 'en'), value: '' }
+        ? textParamRow(name, value, messageUnits)
         : {
             name,
             type,
@@ -177,16 +185,4 @@ export function paramValueOf(type: string, text: string): unknown {
   if (type === 'number') return Number.isFinite(Number(trimmed)) ? Number(trimmed) : trimmed
   if (type === 'boolean') return trimmed === 'true'
   return text
-}
-
-/**
- * Instance value of a text parameter: the filled locales only, so a blank locale falls back to the
- * fragment's own text; undefined (remove the instance value) when both are blank.
- */
-export function textParamValue(zh: string, en: string): Record<string, string> | undefined {
-  /** Filled locales. */
-  const out: Record<string, string> = {}
-  if (zh.trim() !== '') out.zh = zh
-  if (en.trim() !== '') out.en = en
-  return out.zh === undefined && out.en === undefined ? undefined : out
 }

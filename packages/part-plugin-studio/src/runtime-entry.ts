@@ -447,7 +447,6 @@ export {
   instanceParamRows,
   nextFragmentDraft,
   paramValueOf,
-  textParamValue,
   type IFragmentDraft,
   type IFragmentDraftField,
   type IFragmentParam,

@@ -1,8 +1,8 @@
 /**
  * Parameters of a selected fragment instance (`studio:fragment-params`) in the Content section: a
  * text parameter is edited in zh and en side by side (`fragment-param-<name>-zh` / `-en`), any
- * other in one field (`fragment-param-<name>`). Leaving a field emits the instance value for
- * `set-prop`.
+ * other in one field (`fragment-param-<name>`). Leaving a field emits the instance value: a text as
+ * its zh and en pair, written as a message; any other value for `set-prop`.
  */
 import { useState, type ReactElement } from 'react'
 import { Input } from '@migaia/part-plugin-shadcn/ui/input'
@@ -10,15 +10,23 @@ import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-hos
 import {
   FRAGMENT_TEXT_PARAM,
   paramValueOf,
-  textParamValue,
   type IFragmentParamRow
 } from '../../studio-helpers/fragments.ts'
 import { studioMessages } from '../../studio-helpers/messages.ts'
 
-/** Payload of the `set` event: the parameter and its instance value; no value removes it. */
+/**
+ * Payload of the `set` event: the parameter and its instance value, or its zh and en texts for a
+ * text parameter; neither removes the instance value.
+ */
 export type IStudioFragmentParamSet = {
   readonly name: string
   readonly value?: unknown
+  readonly text?: { readonly zh: string; readonly en: string }
+}
+
+/** `set` payload of a text parameter: both texts, or a removal when both are blank. */
+function textParamSet(name: string, zh: string, en: string): IStudioFragmentParamSet {
+  return zh.trim() === '' && en.trim() === '' ? { name } : { name, text: { zh, en } }
 }
 
 /** Props accepted by `StudioFragmentParams`. */
@@ -72,7 +80,7 @@ function TextParamField(props: IParamFieldProps): ReactElement {
       onBlur={(e) => {
         if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
         if (zh === props.row.zh && en === props.row.en) return
-        props.onSet?.({ name: props.row.name, value: textParamValue(zh, en) })
+        props.onSet?.(textParamSet(props.row.name, zh, en))
       }}
     >
       <Input
