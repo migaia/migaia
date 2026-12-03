@@ -67,14 +67,14 @@ afterEach(() => {
 })
 
 describe('set-page', () => {
-  it('writes one field with its previous value and deletes it on null', () => {
+  it('writes one field with its previous value, none when it was unset, and deletes it on null', () => {
     const set = executeEditCommand(root, 'set-page', {
       page: 'home',
       field: 'guard',
       value: 'auth-guard'
     })
     expect(home().guard).toBe('auth-guard')
-    expect(set.previousValue).toBeNull()
+    expect(set.previousValue).toBeUndefined()
     const route = executeEditCommand(root, 'set-page', {
       page: 'home',
       field: 'route',
