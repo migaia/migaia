@@ -68,7 +68,7 @@ describe('slotted nodes in page walks', () => {
   })
 
   it('checks a slotted node', async () => {
-    writePage({ aria: { labelledBy: 'missing-id' }, responsive: [] })
+    writePage({ aria: { labelledby: 'missing-id' }, responsive: [] })
     const messages = checkProject(await scanProject(root)).map((f) => f.message)
     expect(messages.some((m) => m.includes('"t1"') && m.includes('missing-id'))).toBe(true)
     expect(messages.some((m) => m.includes('"t1"') && m.includes('responsive'))).toBe(true)
