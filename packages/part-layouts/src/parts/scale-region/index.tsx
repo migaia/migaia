@@ -146,6 +146,19 @@ function measureRegion(element: HTMLElement | null, axis: ISplitterAxis): number
 }
 
 /**
+ * Records the laid-out size of a region that has no size yet, so the separator reports it and the
+ * first key press or drag starts from it.
+ */
+function syncMeasuredSize(
+  element: HTMLElement | null,
+  axis: ISplitterAxis,
+  size: number | undefined,
+  setMeasured: Dispatch<SetStateAction<number>>
+): void {
+  if (size === undefined) setMeasured(measureRegion(element, axis))
+}
+
+/**
  * Stores `size` as the region size: updates React state, remembers it under the storage key and
  * reports it through the event chain.
  */
@@ -325,10 +338,16 @@ export function LayoutScaleRegion(props: ILayoutScaleRegionProps) {
   const dragRef = useRef<SplitterDragSession | null>(null)
   /** Region label from the prop or the node aria layer. */
   const label = props['aria-label'] ?? (props.attrs?.['aria-label'] as string | undefined)
+  /** Laid-out size, used while the region has no size of its own. */
+  const [measured, setMeasured] = useState(0)
   /** Size reported to assistive technology and used as the drag start. */
-  const valueNow = current.size ?? measureRegion(regionRef.current, options.axis)
+  const valueNow = current.size ?? measured
 
   useEffect(() => scaleDragCleanup(dragRef), [])
+  useLayoutEffect(
+    () => syncMeasuredSize(regionRef.current, options.axis, current.size, setMeasured),
+    [options.axis, current.size]
+  )
   useLayoutEffect(
     () => applyTrackSize(regionRef.current, props.trackVar, options.axis, current.size),
     [props.trackVar, options.axis, current.size]
