@@ -5,6 +5,7 @@
  */
 import type { ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { joinClasses, REGION_CELL_CLASS } from '../../classes.ts'
 
 /** Props accepted by `LayoutNativeRegion`. */
 export type ILayoutNativeRegionProps = {
@@ -33,7 +34,7 @@ export function LayoutNativeRegion(props: ILayoutNativeRegionProps) {
     <section
       {...(props.attrs as object)}
       aria-label={props['aria-label'] ?? (props.attrs?.['aria-label'] as string | undefined)}
-      className={props.className}
+      className={joinClasses(REGION_CELL_CLASS, props.className)}
     >
       {props.children}
     </section>

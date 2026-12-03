@@ -20,7 +20,7 @@ import {
   type SetStateAction
 } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { joinClasses } from '../../classes.ts'
+import { joinClasses, REGION_CELL_CLASS } from '../../classes.ts'
 import {
   clampSplitterSize,
   SplitterDragSession,
@@ -382,12 +382,12 @@ export function LayoutScaleRegion(props: ILayoutScaleRegionProps) {
       aria-label={label}
       style={ownSizeStyle(options.axis, current.size, props.trackVar)}
       className={joinClasses(
-        options.axis === 'x' ? 'flex min-w-0 flex-row' : 'flex min-h-0 flex-col',
+        options.axis === 'x' ? 'flex min-h-0 min-w-0 flex-row' : 'flex min-h-0 min-w-0 flex-col',
         props.className
       )}
     >
       {options.edge === 'start' ? separator : null}
-      <div className="min-h-0 min-w-0 flex-1">{props.children}</div>
+      <div className={`flex-1 ${REGION_CELL_CLASS}`}>{props.children}</div>
       {options.edge === 'end' ? separator : null}
     </section>
   )

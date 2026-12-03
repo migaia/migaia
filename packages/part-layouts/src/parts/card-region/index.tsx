@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { joinClasses } from '../../classes.ts'
+import { joinClasses, REGION_CELL_CLASS } from '../../classes.ts'
 
 /** Theme card surface classes, the same tokens as the shadcn Card. */
 const CARD_SURFACE_CLASS = 'rounded-xl border bg-card text-card-foreground shadow-sm'
@@ -37,7 +37,7 @@ export function LayoutCardRegion(props: ILayoutCardRegionProps) {
     <section
       {...(props.attrs as object)}
       aria-label={props['aria-label'] ?? (props.attrs?.['aria-label'] as string | undefined)}
-      className={joinClasses(CARD_SURFACE_CLASS, props.className)}
+      className={joinClasses(`${CARD_SURFACE_CLASS} ${REGION_CELL_CLASS}`, props.className)}
     >
       {props.children}
     </section>

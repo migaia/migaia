@@ -240,6 +240,14 @@ export function narrowLayoutClasses(node: ILayoutClassNode): string[] {
   if (layout.display === 'grid' && typeof layout.columns === 'string') {
     out.push(`${NARROW_LAYOUT_VARIANT}grid-cols-1`)
   }
+  // Stacked regions take the height of their content; the designed row height is for wide screens.
+  if (
+    layout.display === 'grid' &&
+    typeof layout.rowHeight === 'string' &&
+    layout.rowHeight.trim()
+  ) {
+    out.push(`${NARROW_LAYOUT_VARIANT}auto-rows-auto`)
+  }
   if (nodeLayoutCellClasses(layout).length > 0) {
     out.push(`${NARROW_LAYOUT_VARIANT}col-start-auto`, `${NARROW_LAYOUT_VARIANT}col-span-full`)
     out.push(`${NARROW_LAYOUT_VARIANT}row-start-auto`)
