@@ -101,6 +101,8 @@ export type IGraphNode = {
    * props and options the part accepts.
    */
   readonly propSpec?: Readonly<Record<string, IPropSpec>>
+  /** Named slots a part declares (part units only), such as an overlay's `trigger`. */
+  readonly slots?: readonly string[]
   /** Props a layout region passes to its part, as declared in metadata (layout nodes only). */
   readonly props?: Readonly<Record<string, unknown>>
   /** Base layout layer of a layout region (container and cell keys; layout nodes only). */

@@ -53,8 +53,17 @@ export type INodeLayerKey = keyof typeof NODE_LAYER_KEYS
 export type INodeLocation = {
   readonly node: IMutablePageNode
   readonly parent?: IMutablePageNode
+  /** Index in `parent.children`, or `-1` for the root and for a slotted node. */
   readonly index: number
+  /** Slot of `parent` holding the node (`parent.slots[slot]`) when it is not a child. */
+  readonly slot?: string
 }
+
+/**
+ * Slot names a node accepts: its part's declared `slots`, or the slot keys of the fragment it
+ * instantiates; `undefined` when its part or fragment is unknown.
+ */
+export type ISlotCatalog = (node: IMutablePageNode) => readonly string[] | undefined
 
 /** Output of one pure page-tree edit operation. */
 export type ITreeEditOutcome = {
@@ -83,22 +92,40 @@ function previousOf(value: unknown): unknown {
   return value === undefined ? null : cloneJson(value)
 }
 
-/** Collects every node id in a subtree into `out` in O(n) time. */
+/**
+ * The node a slot holds, or `undefined` for a `{ part, props }` override, which has no id and is
+ * not an editable node.
+ */
+function slottedNode(value: unknown): IMutablePageNode | undefined {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return undefined
+  /** Candidate node id. */
+  const id = (value as { id?: unknown }).id
+  return typeof id === 'string' && id.length > 0 ? (value as IMutablePageNode) : undefined
+}
+
+/** Collects every node id in a subtree, children and slotted nodes, into `out` in O(n) time. */
 export function collectNodeIds(node: IMutablePageNode, out: Set<string>): void {
   out.add(node.id)
   for (const child of node.children ?? []) {
     collectNodeIds(child, out)
   }
+  for (const value of Object.values(node.slots ?? {})) {
+    /** Editable node held by the slot. */
+    const slotted = slottedNode(value)
+    if (slotted !== undefined) collectNodeIds(slotted, out)
+  }
 }
 
-/** Finds a node and its parent/child-index in a page tree in O(n) time. */
+/** Finds a node and its parent with its child index or slot in a page tree in O(n) time. */
 export function locateNode(
   root: IMutablePageNode,
   targetId: string,
   parent?: IMutablePageNode,
-  index = -1
+  index = -1,
+  slot?: string
 ): INodeLocation | undefined {
-  if (root.id === targetId) return { node: root, parent, index }
+  if (root.id === targetId)
+    return slot === undefined ? { node: root, parent, index } : { node: root, parent, index, slot }
   /** Child list of the current node. */
   const children = root.children ?? []
   for (let i = 0; i < children.length; i += 1) {
@@ -106,16 +133,102 @@ export function locateNode(
     const found = locateNode(children[i], targetId, root, i)
     if (found !== undefined) return found
   }
+  for (const [name, value] of Object.entries(root.slots ?? {})) {
+    /** Editable node held by slot `name`. */
+    const slotted = slottedNode(value)
+    /** Recursive match within the slotted node. */
+    const found = slotted === undefined ? undefined : locateNode(slotted, targetId, root, -1, name)
+    if (found !== undefined) return found
+  }
   return undefined
 }
 
-/** True when `candidateId` equals `node.id` or appears anywhere inside `node`'s descendants. */
+/** True when `candidateId` equals `node.id` or appears among its children or slotted nodes. */
 export function isDescendant(node: IMutablePageNode, candidateId: string): boolean {
   if (node.id === candidateId) return true
   for (const child of node.children ?? []) {
     if (isDescendant(child, candidateId)) return true
   }
+  for (const value of Object.values(node.slots ?? {})) {
+    /** Editable node held by the slot. */
+    const slotted = slottedNode(value)
+    if (slotted !== undefined && isDescendant(slotted, candidateId)) return true
+  }
   return false
+}
+
+/** Detaches a located non-root node from its parent's children or slot. */
+function detachNode(loc: INodeLocation): void {
+  if (loc.parent === undefined) return
+  if (loc.slot === undefined) {
+    loc.parent.children?.splice(loc.index, 1)
+    return
+  }
+  /** Slots of the parent, which hold the node. */
+  const slots = loc.parent.slots ?? {}
+  delete slots[loc.slot]
+  if (Object.keys(slots).length === 0) delete loc.parent.slots
+}
+
+/** Puts `next` where a located node sits: the page root, its child index or its slot. */
+function replaceAt(page: IMutablePage, loc: INodeLocation, next: IMutablePageNode): void {
+  if (loc.parent === undefined) page.root = next
+  else if (loc.slot !== undefined) fillSlot(loc.parent, loc.slot, next)
+  else if (loc.parent.children !== undefined) loc.parent.children[loc.index] = next
+}
+
+/** Puts `node` into slot `slot` of `parent`, creating the slot map when absent. */
+function fillSlot(parent: IMutablePageNode, slot: string, node: IMutablePageNode): void {
+  if (parent.slots === undefined) parent.slots = {}
+  parent.slots[slot] = node
+}
+
+/** Reads the optional `slot` of a payload; an empty or non-string value is no slot. */
+function payloadSlot(payload: Readonly<Record<string, unknown>>): string | undefined {
+  return typeof payload.slot === 'string' && payload.slot.length > 0 ? payload.slot : undefined
+}
+
+/**
+ * Refuses putting a node into slot `slot` of `parent` unless the catalog says the parent accepts
+ * the slot and the slot is empty (or already holds `movingId`). Runs before any mutation.
+ */
+function assertSlotOpen(
+  command: string,
+  parent: IMutablePageNode,
+  slot: string,
+  catalog: ISlotCatalog | undefined,
+  movingId?: string
+): void {
+  if (catalog === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand(command, 'slot edits need the scanned project catalog')
+    )
+  }
+  /** Slots the parent's part or fragment declares. */
+  const declared = catalog(parent) ?? []
+  if (!declared.includes(slot)) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand(
+        command,
+        declared.length === 0
+          ? `"${parent.id}" declares no slots`
+          : `"${parent.id}" has no slot "${slot}"; declared slots: ${declared.join(', ')}`
+      )
+    )
+  }
+  /** Node already in the slot. */
+  const occupant = slottedNode(parent.slots?.[slot])
+  if (parent.slots?.[slot] !== undefined && (occupant === undefined || occupant.id !== movingId)) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand(
+        command,
+        `slot "${slot}" of "${parent.id}" already holds "${occupant?.id ?? 'a part override'}"`
+      )
+    )
+  }
 }
 
 /** Generates a collision-free node id derived from `base` and registers it in `usedIds`. */
@@ -139,6 +252,11 @@ function reidSubtree(node: IMutablePageNode, usedIds: Set<string>, explicitRootI
   for (const child of node.children ?? []) {
     reidSubtree(child, usedIds)
   }
+  for (const value of Object.values(node.slots ?? {})) {
+    /** Editable node held by the slot. */
+    const slotted = slottedNode(value)
+    if (slotted !== undefined) reidSubtree(slotted, usedIds)
+  }
 }
 
 /** Reads a required non-empty string field from an edit payload. */
@@ -160,12 +278,15 @@ export function requireString(
 
 /**
  * Inserts a new node into `parentId`'s children at optional `index` (or immediately after
- * `afterNodeId`).
+ * `afterNodeId`), or into its declared, empty slot `slot`.
  */
 function applyAddNode(
   page: IMutablePage,
-  payload: Readonly<Record<string, unknown>>
+  payload: Readonly<Record<string, unknown>>,
+  catalog: ISlotCatalog | undefined
 ): ITreeEditOutcome {
+  /** Slot of the parent receiving the node, when not a child. */
+  const slot = payloadSlot(payload)
   /** Optional sibling node id after which the new node should be inserted. */
   const afterNodeId =
     typeof payload.afterNodeId === 'string' && payload.afterNodeId.length > 0
@@ -196,7 +317,7 @@ function applyAddNode(
       hostErrorText.editInvalidCommand('add-node', `node "${nextNode.id}" already exists`)
     )
   }
-  if (afterNodeId !== undefined) {
+  if (afterNodeId !== undefined && slot === undefined) {
     /** Located sibling node after which `nextNode` will be spliced. */
     const afterLoc = locateNode(page.root, afterNodeId)
     if (afterLoc === undefined) {
@@ -205,10 +326,15 @@ function applyAddNode(
         hostErrorText.editTargetNotFound('node', afterNodeId)
       )
     }
-    if (afterLoc.parent === undefined) {
+    if (afterLoc.parent === undefined || afterLoc.slot !== undefined) {
       throw createHostError(
         HostErrorCode.EDIT_INVALID_COMMAND,
-        hostErrorText.editInvalidCommand('add-node', 'cannot insert sibling after page root node')
+        hostErrorText.editInvalidCommand(
+          'add-node',
+          afterLoc.parent === undefined
+            ? 'cannot insert sibling after page root node'
+            : `"${afterNodeId}" fills a slot, which holds one node`
+        )
       )
     }
     /** Mutable sibling children array on the target parent. */
@@ -225,6 +351,11 @@ function applyAddNode(
       HostErrorCode.EDIT_TARGET_NOT_FOUND,
       hostErrorText.editTargetNotFound('node', parentId)
     )
+  }
+  if (slot !== undefined) {
+    assertSlotOpen('add-node', parentLoc.node, slot, catalog)
+    fillSlot(parentLoc.node, slot, nextNode)
+    return { page, affectedIds: [nextNode.id] }
   }
   /** Mutable children array of the parent node. */
   const children = parentLoc.node.children ?? (parentLoc.node.children = [])
@@ -250,21 +381,27 @@ function applyRemoveNode(
       hostErrorText.editTargetNotFound('node', nodeId)
     )
   }
-  if (loc.parent === undefined || loc.parent.children === undefined) {
+  if (loc.parent === undefined) {
     throw createHostError(
       HostErrorCode.EDIT_INVALID_COMMAND,
       hostErrorText.editInvalidCommand('remove-node', 'cannot remove page root node')
     )
   }
-  loc.parent.children.splice(loc.index, 1)
+  detachNode(loc)
   return { page, affectedIds: [nodeId] }
 }
 
-/** Reorders a node within its parent (`delta` or `index`) or reparents it under `parentId`. */
+/**
+ * Reorders a node within its parent (`delta` or `index`), reparents it under `parentId`, or puts it
+ * into the parent's declared, empty slot `slot`. Every check runs before the node is detached.
+ */
 function applyMoveNode(
   page: IMutablePage,
-  payload: Readonly<Record<string, unknown>>
+  payload: Readonly<Record<string, unknown>>,
+  catalog: ISlotCatalog | undefined
 ): ITreeEditOutcome {
+  /** Destination slot, when the node goes into a slot instead of the children. */
+  const slot = payloadSlot(payload)
   /** Target node id to move. */
   const nodeId = requireString(payload, 'nodeId', 'move-node')
   /** Current location of `nodeId`. */
@@ -275,7 +412,7 @@ function applyMoveNode(
       hostErrorText.editTargetNotFound('node', nodeId)
     )
   }
-  if (loc.parent === undefined || loc.parent.children === undefined) {
+  if (loc.parent === undefined) {
     throw createHostError(
       HostErrorCode.EDIT_INVALID_COMMAND,
       hostErrorText.editInvalidCommand('move-node', 'cannot move page root node')
@@ -303,16 +440,26 @@ function applyMoveNode(
       hostErrorText.editTargetNotFound('parent node', targetParentId)
     )
   }
+  if (slot !== undefined) {
+    assertSlotOpen('move-node', destLoc.node, slot, catalog, nodeId)
+    detachNode(loc)
+    fillSlot(destLoc.node, slot, loc.node)
+    return { page, affectedIds: [nodeId] }
+  }
   /** Original index before detachment. */
   const oldIndex = loc.index
-  loc.parent.children.splice(oldIndex, 1)
+  detachNode(loc)
   /** Destination children array. */
   const destChildren = destLoc.node.children ?? (destLoc.node.children = [])
   /** Computed destination insertion index. */
   let nextIndex = destChildren.length
   if (typeof payload.index === 'number') {
     nextIndex = Math.max(0, Math.min(destChildren.length, Math.trunc(payload.index)))
-  } else if (typeof payload.delta === 'number' && destLoc.node.id === loc.parent.id) {
+  } else if (
+    typeof payload.delta === 'number' &&
+    loc.slot === undefined &&
+    destLoc.node.id === loc.parent.id
+  ) {
     nextIndex = Math.max(0, Math.min(destChildren.length, oldIndex + Math.trunc(payload.delta)))
   }
   destChildren.splice(nextIndex, 0, loc.node)
@@ -368,7 +515,10 @@ function applyCopyNode(
   /** Destination children array. */
   const destChildren = destLoc.node.children ?? (destLoc.node.children = [])
   /** Insertion index (defaults to immediately after original sibling when same parent). */
-  const defaultIdx = loc.parent?.id === destLoc.node.id ? loc.index + 1 : destChildren.length
+  const defaultIdx =
+    loc.parent?.id === destLoc.node.id && loc.slot === undefined
+      ? loc.index + 1
+      : destChildren.length
   const insertIdx =
     typeof payload.index === 'number'
       ? Math.max(0, Math.min(destChildren.length, Math.trunc(payload.index)))
@@ -415,11 +565,7 @@ function applyWrapFragment(
     fragment: fragmentId,
     slots: { [slotName]: loc.node }
   }
-  if (loc.parent === undefined || loc.parent.children === undefined) {
-    page.root = wrapperNode
-  } else {
-    loc.parent.children[loc.index] = wrapperNode
-  }
+  replaceAt(page, loc, wrapperNode)
   /** Optional local fragment definition when the caller requests creating a new local fragment. */
   const createFragment = payload.createFragment !== false && !fragmentId.includes(':')
   /** Wrapper container part used when synthesizing a new local fragment file. */
@@ -558,7 +704,8 @@ function applySetLayer(
  */
 function applyBatchNodes(
   page: IMutablePage,
-  payload: Readonly<Record<string, unknown>>
+  payload: Readonly<Record<string, unknown>>,
+  catalog: ISlotCatalog | undefined
 ): ITreeEditOutcome {
   /** Batch sub-action name. */
   const action = requireString(payload, 'action', 'batch-nodes')
@@ -585,7 +732,7 @@ function applyBatchNodes(
     if (action === 'remove') {
       applyRemoveNode(page, { nodeId: rawId })
     } else if (action === 'move') {
-      applyMoveNode(page, { ...payload, nodeId: rawId })
+      applyMoveNode(page, { ...payload, nodeId: rawId }, catalog)
     } else if (action === 'set-prop') {
       recordPrevious(previousValues, rawId, applySetProp(page, { ...payload, nodeId: rawId }))
     } else if (action === 'set-layer') {
@@ -622,22 +769,26 @@ function recordPrevious(
   if (outcome.previousValue !== undefined) previousValues[nodeId] = outcome.previousValue
 }
 
-/** Dispatches one pure page-tree edit command against a cloned `IPage`. */
+/**
+ * Dispatches one pure page-tree edit command against a cloned `IPage`. `catalog` answers which
+ * slots a node accepts; a `slot` edit without it is refused.
+ */
 export function applyPageNodeCommand(
   sourcePage: IPage,
   command: string,
-  payload: Readonly<Record<string, unknown>>
+  payload: Readonly<Record<string, unknown>>,
+  catalog?: ISlotCatalog
 ): ITreeEditOutcome {
   /** Mutable working copy of the page document. */
   const page = cloneJson(sourcePage) as unknown as IMutablePage
-  if (command === 'add-node') return applyAddNode(page, payload)
+  if (command === 'add-node') return applyAddNode(page, payload, catalog)
   if (command === 'remove-node') return applyRemoveNode(page, payload)
-  if (command === 'move-node') return applyMoveNode(page, payload)
+  if (command === 'move-node') return applyMoveNode(page, payload, catalog)
   if (command === 'copy-node') return applyCopyNode(page, payload)
   if (command === 'wrap-fragment') return applyWrapFragment(page, payload)
   if (command === 'set-prop') return applySetProp(page, payload)
   if (command === 'set-layer') return applySetLayer(page, payload)
-  if (command === 'batch-nodes') return applyBatchNodes(page, payload)
+  if (command === 'batch-nodes') return applyBatchNodes(page, payload, catalog)
   throw createHostError(
     HostErrorCode.EDIT_INVALID_COMMAND,
     hostErrorText.editInvalidCommand(command, 'unknown page node command')

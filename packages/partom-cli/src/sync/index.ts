@@ -23,6 +23,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import {
   buildGraph,
   checkProject,
+  editOptionsFor,
   executeEditCommand,
   scanProject,
   type IFinding
@@ -616,7 +617,12 @@ export async function saveMetadataEdit(options: {
     const before = new Map<string, Uint8Array>()
     walkFiles(root, root, before)
     try {
-      executeEditCommand(root, options.command, options.payload)
+      executeEditCommand(
+        root,
+        options.command,
+        options.payload,
+        await editOptionsFor(root, options.payload)
+      )
     } catch (error) {
       return {
         ok: false,
@@ -658,7 +664,12 @@ export async function saveMetadataEdit(options: {
       writeFileSync(dest, bytes)
     }
     try {
-      executeEditCommand(stageDir, options.command, options.payload)
+      executeEditCommand(
+        stageDir,
+        options.command,
+        options.payload,
+        await editOptionsFor(stageDir, options.payload)
+      )
     } catch (error) {
       return {
         ok: false,

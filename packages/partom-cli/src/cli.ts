@@ -58,7 +58,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     if (command === 'check') return await checkCommand(args)
     if (command === 'graph') return await graphCommand(args)
     if (command === 'usage') return await usageCommand(args)
-    if (command === 'edit') return editCommand(args)
+    if (command === 'edit') return await editCommand(args)
     if (command === 'extract') return extractCommand(args)
     if (command === 'mcp') return await mcpCommand(args)
     if (command === 'skill') return await skillGenCommand(args)

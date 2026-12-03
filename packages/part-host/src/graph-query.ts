@@ -50,7 +50,8 @@ function describeNode(idx: IGraphIndex, key: string) {
         ...(n.source ? { source: n.source } : {}),
         ...(n.version ? { version: n.version } : {}),
         ...(n.material ? { material: n.material } : {}),
-        ...(n.propSpec === undefined ? {} : { propSpec: n.propSpec })
+        ...(n.propSpec === undefined ? {} : { propSpec: n.propSpec }),
+        ...(n.slots === undefined ? {} : { slots: n.slots })
       }
     : { key }
 }

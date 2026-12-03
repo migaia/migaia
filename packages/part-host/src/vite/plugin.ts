@@ -9,6 +9,7 @@ import { join, resolve } from 'node:path'
 import { checkProject } from '../check.ts'
 import { createStore, rewriteConfig } from '../config-rewrite.ts'
 import { executeEditCommand } from '../edit-commands.ts'
+import { editOptionsFor } from '../edit-slots.ts'
 import { createHostError, HostErrorCode } from '../error-code.ts'
 import type { IGenerateTarget } from '../emit/kit.ts'
 import { generate } from '../generate.ts'
@@ -660,7 +661,12 @@ class PartCodegenHost {
           ? (body.payload as Record<string, unknown>)
           : body
       const result = await this.#enqueueSlot(slot.info.id, async () => {
-        const editRes = executeEditCommand(slot.info.root, command, payload)
+        const editRes = executeEditCommand(
+          slot.info.root,
+          command,
+          payload,
+          await editOptionsFor(slot.info.root, payload)
+        )
         await this.#runRefreshSlot(slot, server)
         return editRes
       })

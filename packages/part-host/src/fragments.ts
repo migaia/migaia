@@ -117,11 +117,72 @@ export function instantiateFragmentNode(
       if (expanded !== undefined) nextChildren.push(expanded)
     }
   }
+  /** Part slots with their nodes scoped and expanded like children. */
+  const nextSlots =
+    node.slots === undefined
+      ? undefined
+      : instantiatePartSlots(project, node.slots, prefix, slots, activeStack, recursiveRefs)
   return {
     ...node,
     id: scopedId,
-    ...(nextChildren === undefined ? {} : { children: nextChildren })
+    ...(nextChildren === undefined ? {} : { children: nextChildren }),
+    ...(nextSlots === undefined ? {} : { slots: nextSlots })
   }
+}
+
+/** True when a slot value is a page node (it has an id), not a `{ part, props }` override. */
+function isSlotNode(value: IPageNode | IPartSlotOverride): value is IPageNode {
+  return typeof (value as { id?: unknown }).id === 'string'
+}
+
+/**
+ * Scopes and expands the node-valued slots of a part node inside a fragment tree; part overrides
+ * are kept as they are.
+ */
+function instantiatePartSlots(
+  project: IProject,
+  partSlots: Readonly<Record<string, IPageNode | IPartSlotOverride>>,
+  prefix: string,
+  hostSlots: Readonly<Record<string, IPageNode | IPartSlotOverride>> | undefined,
+  activeStack: ReadonlySet<string>,
+  recursiveRefs: IRecursiveRefs
+): Record<string, IPageNode | IPartSlotOverride> {
+  /** Expanded slot map. */
+  const out: Record<string, IPageNode | IPartSlotOverride> = {}
+  for (const [name, value] of Object.entries(partSlots)) {
+    if (!isSlotNode(value)) {
+      out[name] = value
+      continue
+    }
+    /** Scoped slot node, absent when it was an omitted optional fragment slot. */
+    const expanded = instantiateFragmentNode(
+      project,
+      value,
+      prefix,
+      hostSlots,
+      activeStack,
+      recursiveRefs
+    )
+    if (expanded !== undefined) out[name] = expanded
+  }
+  return out
+}
+
+/** Expands fragment usages inside the node-valued slots of a part node of a page tree. */
+function expandPartSlots(
+  project: IProject,
+  partSlots: Readonly<Record<string, IPageNode | IPartSlotOverride>>,
+  activeStack: ReadonlySet<string>,
+  recursiveRefs: IRecursiveRefs
+): Record<string, IPageNode | IPartSlotOverride> {
+  /** Expanded slot map. */
+  const out: Record<string, IPageNode | IPartSlotOverride> = {}
+  for (const [name, value] of Object.entries(partSlots)) {
+    out[name] = isSlotNode(value)
+      ? expandPageTree(project, value, activeStack, recursiveRefs)
+      : value
+  }
+  return out
 }
 
 /** Expands a node declaring `node.fragment` into its resolved root subtree (or marks recursion). */
@@ -194,13 +255,23 @@ export function expandPageTree(
   if (node.fragment !== undefined) {
     return expandFragmentUsage(project, node, activeStack, recursiveRefs)
   }
-  if (node.children === undefined || node.children.length === 0) return node
+  /** Part slots with fragment usages expanded. */
+  const nextSlots =
+    node.slots === undefined
+      ? undefined
+      : expandPartSlots(project, node.slots, activeStack, recursiveRefs)
+  if (node.children === undefined || node.children.length === 0)
+    return nextSlots === undefined ? node : { ...node, slots: nextSlots }
   /** Recursively expanded children list. */
   const nextChildren: IPageNode[] = []
   for (const child of node.children) {
     nextChildren.push(expandPageTree(project, child, activeStack, recursiveRefs))
   }
-  return { ...node, children: nextChildren }
+  return {
+    ...node,
+    children: nextChildren,
+    ...(nextSlots === undefined ? {} : { slots: nextSlots })
+  }
 }
 
 /**

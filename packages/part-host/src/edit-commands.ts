@@ -16,13 +16,15 @@ import {
   NODE_LAYER_KEYS,
   requireString,
   type INodeLayerKey,
+  type ISlotCatalog,
   type ITreeEditOutcome
 } from './edit-tree.ts'
 import { executeSetPage } from './edit-page.ts'
+import { slotNamesOf, type IEditCommandOptions } from './edit-slots.ts'
 import { executeSetUnitSource } from './edit-unit-source.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { LAYOUT_PAGE_PREFIX } from './node-layout.ts'
-import type { IPage } from './scan.ts'
+import type { IPage, IProject } from './scan.ts'
 import { readModule } from './static-read.ts'
 import { hostErrorText } from './text.ts'
 import { openLayoutTreePage, resolveUnitSourceFile, UNIT_KIND_TO_FOLDER } from './unit-files.ts'
@@ -127,15 +129,22 @@ function executeSetUnitConfig(
   return { ok: true, command: 'set-unit-config', kind, id, file, files: [file] }
 }
 
+/** Slot catalog of a scanned project, or `undefined` when the caller passed no project. */
+function slotCatalogOf(project: IProject | undefined): ISlotCatalog | undefined {
+  return project === undefined ? undefined : (node) => slotNamesOf(project, node)
+}
+
 /**
  * Executes one deterministic edit command against `projectRoot` and writes updated
  * page/fragment/unit files. Throws coded `part.host` errors preserving `cause` on invalid commands,
- * missing targets, or write failures.
+ * missing targets, or write failures. `options.project` (see `editOptionsFor`) is required by tree
+ * edits that place a node into a slot.
  */
 export function executeEditCommand(
   projectRoot: string,
   command: string,
-  payload: Readonly<Record<string, unknown>>
+  payload: Readonly<Record<string, unknown>>,
+  options: IEditCommandOptions = {}
 ): IEditCommandResult {
   if (!(command in EDIT_COMMANDS)) {
     throw createHostError(
@@ -160,8 +169,16 @@ export function executeEditCommand(
   }
   /** Target page id (`pages/<page>.json`, or `layout:<id>` for a layout tree). */
   const pageId = requireString(payload, 'page', command)
+  /** Slot catalog for slot edits. */
+  const catalog = slotCatalogOf(options.project)
   if (pageId.startsWith(LAYOUT_PAGE_PREFIX)) {
-    return executeLayoutTreeCommand(projectRoot, command as IEditCommandName, pageId, payload)
+    return executeLayoutTreeCommand(
+      projectRoot,
+      command as IEditCommandName,
+      pageId,
+      payload,
+      catalog
+    )
   }
   /** Absolute path to the page JSON file. */
   const pageFile = join(projectRoot, 'pages', `${pageId}.json`)
@@ -186,7 +203,8 @@ export function executeEditCommand(
   const outcome = applyPageNodeCommand(
     { ...parsedPage, path: `pages/${pageId}.json` },
     command,
-    payload
+    payload,
+    catalog
   )
   /** Clean page object without the transient `path` property. */
   const persistedPage: Record<string, unknown> = { ...outcome.page }
@@ -204,7 +222,8 @@ function executeLayoutTreeCommand(
   projectRoot: string,
   command: IEditCommandName,
   pageId: string,
-  payload: Readonly<Record<string, unknown>>
+  payload: Readonly<Record<string, unknown>>,
+  catalog: ISlotCatalog | undefined
 ): IEditCommandResult {
   /** Layout tree source and file. */
   const { file, source } = openLayoutTreePage(projectRoot, pageId)
@@ -212,7 +231,8 @@ function executeLayoutTreeCommand(
   const outcome = applyPageNodeCommand(
     { id: pageId, path: file, root: source.root() },
     command,
-    payload
+    payload,
+    catalog
   )
   source.write(outcome.page.root as unknown as IPage['root'])
   return treeEditResult(projectRoot, command, pageId, file, outcome)

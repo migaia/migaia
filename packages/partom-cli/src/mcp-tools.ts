@@ -19,6 +19,7 @@ import {
   DEFAULT_PLATFORM_INTEGRATIONS,
   deriveProjectPackageJson,
   EDIT_COMMANDS,
+  editOptionsFor,
   executeEditCommand,
   findInProject,
   findIntegrationReferrers,
@@ -456,9 +457,11 @@ async function runMcpToolCore(
       ...(parsed.pageId !== undefined ? { page: parsed.pageId } : {}),
       ...(parsed.nodeId !== undefined ? { nodeId: parsed.nodeId } : {})
     }
+    /** Scanned project when the edit fills a slot. */
+    const editOptions = await editOptionsFor(projectRoot, payload)
     return dryRun
-      ? runDryRunEdit(projectRoot, (tmp) => executeEditCommand(tmp, command, payload))
-      : executeEditCommand(projectRoot, command, payload)
+      ? runDryRunEdit(projectRoot, (tmp) => executeEditCommand(tmp, command, payload, editOptions))
+      : executeEditCommand(projectRoot, command, payload, editOptions)
   }
 
   if (name === 'edit_unit_config') {

@@ -13,6 +13,7 @@ import {
   buildGraph,
   buildProdStaticApp,
   checkProject,
+  editOptionsFor,
   executeEditCommand,
   generatePageJsonSchema,
   generateProject,
@@ -176,7 +177,7 @@ export async function codegenCommand(args: IArgs): Promise<number> {
 }
 
 /** Runs `partom edit <command> '<json>' [--project <dir>]`. */
-export function editCommand(args: IArgs): number {
+export async function editCommand(args: IArgs): Promise<number> {
   /** Target project directory. */
   const root = resolveTargetRoot(args)
   /** Edit command name (e.g. `add-node`, `set-prop`). */
@@ -186,7 +187,7 @@ export function editCommand(args: IArgs): number {
   /** Parsed edit payload object. */
   const payload = JSON.parse(rawPayload) as Record<string, unknown>
   /** Deterministic edit command result. */
-  const result = executeEditCommand(root, commandName, payload)
+  const result = executeEditCommand(root, commandName, payload, await editOptionsFor(root, payload))
   console.log(JSON.stringify(result, null, 2))
   return result.ok ? ExitCode.ok : ExitCode.problems
 }

@@ -353,42 +353,43 @@ function walkNode(
   for (const storeId of sectionStoresOf(node)) {
     addRef(project, edges, problems, where, key, 'store', storeId, 'provides', 'section-store')
   }
-  if (node.fragment !== undefined) {
+  if (node.fragment !== undefined)
     edges.push({ from: key, to: `fragment:${node.fragment}`, type: 'uses-fragment' })
-    for (const [slotName, slotOverride] of Object.entries(node.slots ?? {})) {
+  // Slots of a fragment instance or a part node: a slotted node is contained like a child.
+  for (const [slotName, slotOverride] of Object.entries(node.slots ?? {})) {
+    if (node.fragment !== undefined)
       edges.push({
         from: key,
         to: `slot:${node.fragment}#${slotName}`,
         type: 'fills-slot',
         label: slotName
       })
-      if (
-        slotOverride !== null &&
-        typeof slotOverride === 'object' &&
-        'id' in slotOverride &&
-        typeof slotOverride.id === 'string' &&
-        slotOverride.id.length > 0
-      ) {
-        edges.push({
-          from: key,
-          to: nodeKey(page.id, slotOverride.id),
-          type: 'contains',
-          label: slotName
-        })
-        walkNode(
-          project,
-          page,
-          slotOverride as IPageNode,
-          `${pointer}/slots/${slotName}`,
-          inScope,
-          inTemplate,
-          errorOwners,
-          resourceTagOwners,
-          nodes,
-          edges,
-          problems
-        )
-      }
+    if (
+      slotOverride !== null &&
+      typeof slotOverride === 'object' &&
+      'id' in slotOverride &&
+      typeof slotOverride.id === 'string' &&
+      slotOverride.id.length > 0
+    ) {
+      edges.push({
+        from: key,
+        to: nodeKey(page.id, slotOverride.id),
+        type: 'contains',
+        label: slotName
+      })
+      walkNode(
+        project,
+        page,
+        slotOverride as IPageNode,
+        `${pointer}/slots/${slotName}`,
+        inScope,
+        inTemplate,
+        errorOwners,
+        resourceTagOwners,
+        nodes,
+        edges,
+        problems
+      )
     }
   }
   for (const h of node.hooks ?? []) {
@@ -721,7 +722,8 @@ export function buildGraph(project: IProject): IGraph {
       ...(unit.source === undefined ? {} : { source: unit.source }),
       ...(unit.version === undefined ? {} : { version: unit.version }),
       ...(material ? { material } : {}),
-      ...(c.kind === 'part' ? { propSpec: c.props } : {})
+      ...(c.kind === 'part' ? { propSpec: c.props } : {}),
+      ...(c.kind === 'part' && c.slots !== undefined ? { slots: c.slots } : {})
     })
 
     if (c.kind === 'derive') {
