@@ -15,9 +15,9 @@ type ICtx = {
 export async function runNavigate(ctx: ICtx): Promise<void> {
   const path = ctx.detail?.path
   if (!path) return
-  ctx.stores.ui.setField( 'menuOpen', false)
-  ctx.stores.ui.setField( 'tenantMenuOpen', false)
-  ctx.stores.ui.setField( 'paletteOpen', false)
+  ctx.stores.ui.setField('menuOpen', false)
+  ctx.stores.ui.setField('tenantMenuOpen', false)
+  ctx.stores.ui.setField('paletteOpen', false)
   navigateTo(path)
 }
 

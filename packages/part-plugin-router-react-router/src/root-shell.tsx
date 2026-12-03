@@ -61,6 +61,9 @@ import { ReactRouterAdapterOutlet } from './outlet.tsx'
 /** Internal React Context passing active route metadata into `ReactRouterRootShell`. */
 export const ReactRouterRoutesContext = createContext<readonly IRouteRecord[]>([])
 
+/** Internal React Context controlling whether `ReactRouterRootShell` writes `document.title`. */
+export const ReactRouterManageTitleContext = createContext<boolean>(true)
+
 /** Snapshot inputs assembled into a React Router `IRouterBridge` instance. */
 type IReactRouterBridgeInputs = {
   readonly params: IRouteParams
@@ -160,6 +163,8 @@ function createReactRouterBridge(inputs: IReactRouterBridgeInputs): IRouterBridg
 export function ReactRouterRootShell(): ReactNode {
   /** Active route records used for title, scroll, action, and leave-guard resolution. */
   const routes = useContext(ReactRouterRoutesContext)
+  /** Whether this router shell owns writing `document.title` for matched routes. */
+  const manageTitle = useContext(ReactRouterManageTitleContext)
   /** O(1) route lookup map keyed by route id. */
   const routesById = useMemo(() => indexRoutesById(routes), [routes])
   /** Real React Router location state. */
@@ -194,7 +199,7 @@ export function ReactRouterRootShell(): ReactNode {
     [rrMatches, routesById]
   )
 
-  usePageTitle(activeTitle)
+  usePageTitle(manageTitle ? activeTitle : undefined)
   useRouteScroll(pathname, activeScroll)
 
   /** Ref tracking the latest pathname for scroll save inside `navigateImpl`. */

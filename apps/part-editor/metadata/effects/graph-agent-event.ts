@@ -48,11 +48,7 @@ export async function graphAgentEvent(
     ctx.stores.ui.update((u) => ({ ...u, agentFocus: focusIds }))
     return
   }
-  const trailIds = [
-    ...payload.addresses,
-    ...(payload.trace ?? []),
-    ...(payload.impact ?? [])
-  ]
+  const trailIds = [...payload.addresses, ...(payload.trace ?? []), ...(payload.impact ?? [])]
   const pulseIds = payload.edited
     ? [...payload.edited]
     : payload.type === 'edit'

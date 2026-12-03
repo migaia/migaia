@@ -33,7 +33,7 @@ export default definePart({
       zh: '支持勾选与取消勾选的复选框',
       en: 'Boolean checkbox control with optional inline label.'
     },
-    examples: [{ label: 'Accept terms', checked: false }],
+    examples: [{ label: { zh: '同意服务条款', en: 'Accept terms' }, checked: false }],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

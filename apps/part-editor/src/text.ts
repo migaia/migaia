@@ -41,6 +41,9 @@ export const ASSET_PREFIX = '/a/'
 /** Same-origin prefix mounting the proxied project preview app when `--dev-server` is set. */
 export const PREVIEW_PREFIX = '/__preview'
 
+/** WebSocket path carrying Vite HMR frames for the self-hosted editor UI in `--dev` mode. */
+export const EDITOR_DEV_HMR_WS_PATH = '/__editor_hmr'
+
 /** Environment variable holding the app client credential. */
 export const APP_CLIENT_ENV = 'PART_APP_CLIENT'
 
@@ -102,9 +105,8 @@ export const PAGE_CSS =
   'html,body{height:100%}body{margin:0;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}' +
   '#app,#app [data-router-outlet],#app [data-router-consumed],#app [data-part-blueprint],#app [data-part-address="wb-shell"],#app [data-part-region="body"]>*{height:100%}' +
   '#app [data-part-region="stage"]{display:flex;flex-direction:column}#app [data-part-region="stage"]>iframe{flex:1 1 auto;min-height:0}' +
-  '#app main:has(>iframe[title="Live preview"]){position:relative;display:flex;flex:1 1 auto;min-height:480px;overflow:hidden}' +
-  '#app iframe[title="Live preview"]{width:100%;height:100%;min-height:480px;border:0;display:block}' +
-  '#app [data-testid="drop-overlay"]{position:absolute;inset:0;z-index:10;cursor:crosshair}'
+  '#app main:has(>iframe[data-testid="live-preview-iframe"]),#app main:has(>iframe[title="Live preview"]){position:relative;display:flex;flex:1 1 auto;min-height:480px;overflow:hidden}' +
+  '#app iframe[data-testid="live-preview-iframe"],#app iframe[title="Live preview"]{width:100%;height:100%;min-height:480px;border:0;display:block}'
 
 /**
  * Non-recursive fallback document returned by `/__preview/` when no project build or dev server
@@ -120,6 +122,38 @@ const THEME_INIT_SCRIPT = `(function(){try{var k='${THEME_STORAGE_KEY}';var v=lo
 export function pageHtml(config: unknown): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Part editor</title><script>${THEME_INIT_SCRIPT}</script><link rel="stylesheet" href="${CSS_PATH}"><style>${PAGE_CSS}</style></head><body><div id="app"></div><script>window.${CONFIG_GLOBAL}=${JSON.stringify(config).replace(/</g, '\\u003c')}</script><script type="module" src="${APP_PATH}"></script></body></html>`
 }
+
+/**
+ * Vite `--dev` mode page shell: zero-FOUC theme init, page CSS, config global, and HMR module
+ * entry.
+ */
+export function devPageHtml(config: unknown, entrySrc: string): string {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Part editor</title><script>${THEME_INIT_SCRIPT}</script><style>${PAGE_CSS}</style></head><body><div id="app"></div><script>window.${CONFIG_GLOBAL}=${JSON.stringify(config).replace(/</g, '\\u003c')}</script><script type="module" src="${entrySrc}"></script></body></html>\n`
+}
+
+/** Localized loading text shown if `/launch` renders inside the client bootstrap bundle. */
+export const OPENING_EDITOR_TEXT: Readonly<Record<'en' | 'zh', string>> = {
+  en: 'Opening editor…',
+  zh: '正在打开编辑器…'
+}
+
+/** Localized fallback labels embedded in the single-part hover preview runtime. */
+export const PreviewFallbackText = {
+  en: { sample: 'Example content', empty: 'No preview' },
+  zh: { sample: '示例内容', empty: '暂无预览' }
+} as const
+
+/** Canonical server-side HTTP error messages and diagnostic log prefixes for `EditorServer`. */
+export const ServerText = {
+  /** JSON `error` returned with HTTP 502 when catalog `auth.logout` cannot be reached. */
+  catalogLogoutFailed: 'Catalog logout request failed',
+  /** JSON `error` returned with HTTP 400 when `mode=local` passes a non-loopback origin. */
+  localDevOriginNotLoopback: 'Local devOrigin must be loopback',
+  /** JSON `error` returned with HTTP 400 when `mode=local` passes an unparseable URL. */
+  localDevOriginInvalid: 'Invalid local devOrigin URL',
+  /** Log prefix reporting a caught server-side failure with its original `cause`. */
+  operationFailed: (operation: string): string => `part-editor: ${operation} failed`
+} as const
 
 /** Error messages of the editor's workspace resolution (`part.editor` codes). */
 export const WorkspaceText = {

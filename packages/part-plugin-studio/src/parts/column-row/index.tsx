@@ -21,6 +21,7 @@ import { StudioColumnCellConfig } from '../column-cell-config/index.tsx'
 /** Props accepted by `StudioColumnRow`. */
 type IColumnRowProps = {
   readonly item?: IColumnRowItem
+  readonly readOnly?: boolean
   readonly onPatch?: (patch: INodePatch) => void
   readonly onSelectNode?: (detail: { id: string; scroll: boolean }) => void
 } & IRootProps
@@ -54,7 +55,7 @@ export default definePart({
   examples: [{ item: { key: 'status', index: 0 } }],
   library: 'studio',
   component: 'StudioColumnRow',
-  props: { item: 'object' },
+  props: { item: 'object', readOnly: 'boolean' },
   events: ['patch', 'selectNode'],
   eventPayloads: { patch: 'studio-action', selectNode: 'studio-action' }
 })
@@ -63,6 +64,7 @@ export default definePart({
 export function StudioColumnRow(props: IColumnRowProps) {
   const item = props.item
   if (!item) return null
+  const readOnly = Boolean(props.readOnly)
 
   const { index, column, cellParts } = item
   const format = column.format ?? 'text'
@@ -75,16 +77,22 @@ export function StudioColumnRow(props: IColumnRowProps) {
     >
       <div className="flex items-center gap-1">
         <Input
+          disabled={readOnly}
+          readOnly={readOnly}
           value={column.field}
           onChange={(e) =>
+            !readOnly &&
             props.onPatch?.({ op: 'column-update', index, patch: { field: e.target.value } })
           }
           placeholder="field"
           className="h-7 flex-1 font-mono text-[11px]"
         />
         <Input
+          disabled={readOnly}
+          readOnly={readOnly}
           value={column.header}
           onChange={(e) =>
+            !readOnly &&
             props.onPatch?.({ op: 'column-update', index, patch: { header: e.target.value } })
           }
           placeholder="header"
@@ -93,23 +101,30 @@ export function StudioColumnRow(props: IColumnRowProps) {
         <Button
           variant="ghost"
           size="xs"
-          disabled={item.isFirst}
-          onClick={() => props.onPatch?.({ op: 'column-move', index, delta: -1, immediate: true })}
+          disabled={readOnly || item.isFirst}
+          onClick={() =>
+            !readOnly && props.onPatch?.({ op: 'column-move', index, delta: -1, immediate: true })
+          }
         >
           ↑
         </Button>
         <Button
           variant="ghost"
           size="xs"
-          disabled={item.isLast}
-          onClick={() => props.onPatch?.({ op: 'column-move', index, delta: 1, immediate: true })}
+          disabled={readOnly || item.isLast}
+          onClick={() =>
+            !readOnly && props.onPatch?.({ op: 'column-move', index, delta: 1, immediate: true })
+          }
         >
           ↓
         </Button>
         <Button
           variant="ghost"
           size="xs"
-          onClick={() => props.onPatch?.({ op: 'column-remove', index, immediate: true })}
+          disabled={readOnly}
+          onClick={() =>
+            !readOnly && props.onPatch?.({ op: 'column-remove', index, immediate: true })
+          }
         >
           ×
         </Button>
@@ -132,10 +147,11 @@ export function StudioColumnRow(props: IColumnRowProps) {
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-1.5">
             <Select
+              disabled={readOnly}
               value={format}
-              onValueChange={(v) => handleFormatChange(item, v, props.onPatch)}
+              onValueChange={(v) => !readOnly && handleFormatChange(item, v, props.onPatch)}
             >
-              <SelectTrigger size="sm" className="h-7 flex-1 text-[11px]">
+              <SelectTrigger disabled={readOnly} size="sm" className="h-7 flex-1 text-[11px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -147,8 +163,10 @@ export function StudioColumnRow(props: IColumnRowProps) {
               </SelectContent>
             </Select>
             <Select
+              disabled={readOnly}
               value={column.align ?? 'left'}
               onValueChange={(v) =>
+                !readOnly &&
                 props.onPatch?.({
                   op: 'column-update',
                   index,
@@ -157,7 +175,7 @@ export function StudioColumnRow(props: IColumnRowProps) {
                 })
               }
             >
-              <SelectTrigger size="sm" className="h-7 w-20 text-[11px]">
+              <SelectTrigger disabled={readOnly} size="sm" className="h-7 w-20 text-[11px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -185,16 +203,22 @@ export function StudioColumnRow(props: IColumnRowProps) {
           {format === 'button' ? (
             <div className="flex gap-1">
               <Input
+                disabled={readOnly}
+                readOnly={readOnly}
                 value={column.label ?? ''}
                 onChange={(e) =>
+                  !readOnly &&
                   props.onPatch?.({ op: 'column-update', index, patch: { label: e.target.value } })
                 }
                 placeholder="label"
                 className="h-7 flex-1 text-[11px]"
               />
               <Input
+                disabled={readOnly}
+                readOnly={readOnly}
                 value={column.action ?? ''}
                 onChange={(e) =>
+                  !readOnly &&
                   props.onPatch?.({ op: 'column-update', index, patch: { action: e.target.value } })
                 }
                 placeholder="action"

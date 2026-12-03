@@ -10,10 +10,14 @@ import {
   clearPrefetchedRoutes,
   getLastBlockedNav,
   getPrefetchedRoutes,
+  getRegisteredRoutes,
   navigateRoute,
   prefetchRoute,
   preloadRoute,
   registerLeaveGuard,
+  resolveRouteDocumentTitle,
+  resolveRouteMatch,
+  resolveRouteTitleValue,
   setLeaveGuardBlocked,
   setLeaveGuardConfirmHandler,
   submitRouteAction,
@@ -30,8 +34,10 @@ import {
 } from '@migaia/part-plugin-router/runtime'
 import type {
   IBlockedNavEvent,
+  IMatchedRouteInfo,
   INavigateOptions,
   IRouteController,
+  IRouteDocumentTitleOptions,
   IRouteQuery,
   IRouteRecord,
   IRouterAppProps,
@@ -41,7 +47,7 @@ import type {
 } from '@migaia/part-plugin-router/runtime'
 import { buildTanstackRouteTree, createTanstackHistory } from './helpers.ts'
 import { TanstackNotFoundContext, TanstackNotFoundShell } from './not-found-shell.tsx'
-import { TanstackRoutesContext } from './root-shell.tsx'
+import { TanstackManageTitleContext, TanstackRoutesContext } from './root-shell.tsx'
 
 /** Reads runtime router basename from explicit prop or `__PART_ROUTER_BASENAME__` global. */
 function readRuntimeBasepath(explicit: string | undefined): string | undefined {
@@ -84,9 +90,11 @@ export function TanstackRouterApp(props: IRouterAppProps): ReactNode {
 
   return (
     <TanstackNotFoundContext.Provider value={props.notFound}>
-      <TanstackRoutesContext.Provider value={props.routes}>
-        <RouterProvider router={router} />
-      </TanstackRoutesContext.Provider>
+      <TanstackManageTitleContext.Provider value={props.manageTitle ?? true}>
+        <TanstackRoutesContext.Provider value={props.routes}>
+          <RouterProvider router={router} />
+        </TanstackRoutesContext.Provider>
+      </TanstackManageTitleContext.Provider>
     </TanstackNotFoundContext.Provider>
   )
 }
@@ -96,10 +104,14 @@ export {
   clearPrefetchedRoutes,
   getLastBlockedNav,
   getPrefetchedRoutes,
+  getRegisteredRoutes,
   navigateRoute,
   prefetchRoute,
   preloadRoute,
   registerLeaveGuard,
+  resolveRouteDocumentTitle,
+  resolveRouteMatch,
+  resolveRouteTitleValue,
   setLeaveGuardBlocked,
   setLeaveGuardConfirmHandler,
   submitRouteAction,
@@ -116,8 +128,10 @@ export {
 }
 export type {
   IBlockedNavEvent,
+  IMatchedRouteInfo,
   INavigateOptions,
   IRouteController,
+  IRouteDocumentTitleOptions,
   IRouteQuery,
   IRouteRecord,
   IRouterAppProps,

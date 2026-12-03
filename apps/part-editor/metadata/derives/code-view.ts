@@ -1,6 +1,4 @@
-/**
- * Code tab projection: formats the selected node's page JSON metadata and generated React TSX.
- */
+/** Code tab projection: formats the selected node's page JSON metadata and generated React TSX. */
 import { defineDerive } from '@migaia/part-host'
 
 /** Projects formatted metadata JSON and generated TSX code strings. */

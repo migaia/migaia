@@ -8,7 +8,10 @@ export type IMiniMapProps = {
   readonly className?: string
 }
 
-export default definePart({ component: 'ConsoleMiniMap', props: { seed: 'string', ariaLabel: 'string' } })
+export default definePart({
+  component: 'ConsoleMiniMap',
+  props: { seed: 'string', ariaLabel: 'string' }
+})
 
 /** Pure deterministic mini star-map SVG leaf derived from the project identifier. */
 export function ConsoleMiniMap(p: IMiniMapProps) {
@@ -20,12 +23,35 @@ export function ConsoleMiniMap(p: IMiniMapProps) {
     return { x: 18 + (h % 164), y: 12 + ((h >>> 8) % 52), r: idx === 0 ? 3.5 : 2 + (idx % 2) }
   })
   return (
-    <svg viewBox="0 0 200 76" width="100%" height="76" role="img" aria-label={p.ariaLabel ?? raw} className={p.className}>
+    <svg
+      viewBox="0 0 200 76"
+      width="100%"
+      height="76"
+      role="img"
+      aria-label={p.ariaLabel ?? raw}
+      className={p.className}
+    >
       {pts.slice(1).map((pt, i) => (
-        <line key={i} x1={pts[0]!.x} y1={pts[0]!.y} x2={pt.x} y2={pt.y} stroke="currentColor" strokeOpacity={0.28} strokeWidth={1} />
+        <line
+          key={i}
+          x1={pts[0]!.x}
+          y1={pts[0]!.y}
+          x2={pt.x}
+          y2={pt.y}
+          stroke="currentColor"
+          strokeOpacity={0.28}
+          strokeWidth={1}
+        />
       ))}
       {pts.map((pt, i) => (
-        <circle key={i} cx={pt.x} cy={pt.y} r={pt.r} fill="currentColor" fillOpacity={i === 0 ? 0.95 : 0.55} />
+        <circle
+          key={i}
+          cx={pt.x}
+          cy={pt.y}
+          r={pt.r}
+          fill="currentColor"
+          fillOpacity={i === 0 ? 0.95 : 0.55}
+        />
       ))}
     </svg>
   )

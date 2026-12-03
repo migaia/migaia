@@ -193,21 +193,28 @@ function delay(ms: number): Promise<void> {
   return deferred.promise
 }
 
-/** Polls `buildsUrl` until `envs.dev.buildId` is populated and distinct from `prevId`. */
-async function waitForDevBuild(page: IBrowserPage, buildsUrl: string, prevId = ''): Promise<void> {
+/** Polls `buildsUrl` until `envs.staging.buildId` is populated and distinct from `prevId`. */
+async function waitForStagingBuild(
+  page: IBrowserPage,
+  buildsUrl: string,
+  prevId = ''
+): Promise<void> {
   /** Hard polling deadline. */
   const deadline = Date.now() + 15_000
+  let lastSnapshot = ''
   while (Date.now() < deadline) {
     /** Latest delivery state from `/builds`. */
     const res = await browserApiJson<{
-      readonly envs?: { readonly dev?: { readonly buildId?: string } }
+      readonly envs?: { readonly staging?: { readonly buildId?: string } }
+      readonly builds?: readonly unknown[]
     }>(page, buildsUrl)
-    /** Current `dev` build id. */
-    const id = res.data.envs?.dev?.buildId
+    lastSnapshot = JSON.stringify(res.data)
+    /** Current `staging` build id. */
+    const id = res.data.envs?.staging?.buildId
     if (id !== undefined && id !== '' && id !== prevId) return
     await delay(100)
   }
-  expect.fail(`timed out waiting for dev build different from "${prevId}"`)
+  expect.fail(`timed out waiting for staging build different from "${prevId}": ${lastSnapshot}`)
 }
 
 /** Polls `buildsUrl` until `envs.prod.buildId === expectedId`. */
@@ -328,8 +335,9 @@ describe('generated console delivery browser flows (copy project, builds, env po
     })
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.getByPlaceholder('例如：会员中心').fill('Orders App')
-    await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
     await page.getByPlaceholder('例如：app-01').fill('orders')
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
@@ -344,8 +352,20 @@ describe('generated console delivery browser flows (copy project, builds, env po
       {
         base: baseRev,
         changes: [
-          { path: 'parts/order-card.ts', content: 'export const version = "v1"\n' },
-          { path: 'pages/home.json', content: '{"id":"home"}' }
+          {
+            path: 'parts/order-card.tsx',
+            content:
+              "import { definePart } from '@migaia/part-host'\nexport function OrderCard() { return <div data-version=\"v1\">v1</div> }\nexport default definePart({ component: 'OrderCard', props: {} })\n"
+          },
+          {
+            path: 'pages/home.json',
+            content: JSON.stringify({
+              id: 'home',
+              route: '/',
+              title: 'Home',
+              root: { id: 'home-root', part: 'order-card' }
+            })
+          }
         ]
       }
     )
@@ -357,7 +377,6 @@ describe('generated console delivery browser flows (copy project, builds, env po
     })
     await page.locator('[data-testid="project-copy-toggle-btn"]').click()
     await page.getByPlaceholder('例如：订单后台副本').fill('Orders Copy')
-    await page.locator('[data-testid="copy-project-dialog"] .ts-disclosure-btn').click()
     await page.getByPlaceholder('例如：app-02').fill('orders-copy')
     await page.locator('[data-testid="copy-project-submit-btn"]').click()
     await page.getByText('项目已复制').first().waitFor({ timeout: 10_000 })
@@ -379,21 +398,21 @@ describe('generated console delivery browser flows (copy project, builds, env po
     /** Builds endpoint path for verifying delivery state transitions. */
     const buildsPath = `/api/t/${encodeURIComponent(teamTenant)}/w/shop/p/orders/builds`
 
-    // Trigger build 1 (builds + publishes to `dev`), then promote `dev -> prod`.
+    // Trigger build 1 (builds + publishes to `staging`), then promote `staging -> prod`.
     await page.locator('[data-testid="builds-trigger-btn"]').click()
-    await waitForDevBuild(page, buildsPath)
-    /** Build state after build 1 + dev publish. */
+    await waitForStagingBuild(page, buildsPath)
+    /** Build state after build 1 + staging publish. */
     const afterBuild1 = await browserApiJson<{
       readonly builds: readonly { readonly id: string; readonly artifactHash: string }[]
       readonly envs: {
-        readonly dev?: { readonly buildId: string; readonly artifactHash: string }
+        readonly staging?: { readonly buildId: string; readonly artifactHash: string }
         readonly prod?: { readonly buildId: string; readonly artifactHash: string }
       }
     }>(page, buildsPath)
     expect(afterBuild1.data.builds).toHaveLength(1)
     /** First build id & artifact hash. */
-    const b1Id = afterBuild1.data.envs.dev?.buildId as string
-    const b1Hash = afterBuild1.data.envs.dev?.artifactHash as string
+    const b1Id = afterBuild1.data.envs.staging?.buildId as string
+    const b1Hash = afterBuild1.data.envs.staging?.artifactHash as string
     expect(b1Id).toBeTruthy()
     expect(b1Hash).toMatch(/^[0-9a-f]{64}$/)
 
@@ -401,25 +420,31 @@ describe('generated console delivery browser flows (copy project, builds, env po
     await page.getByRole('button', { name: '晋升到生产环境' }).first().click()
     await waitForProdBuild(page, buildsPath, b1Id)
 
-    // Push rev 3, trigger build 2 (dev), promote v2 to prod, then rollback prod back to v1.
+    // Push rev 3, trigger build 2 (staging), promote v2 to prod, then rollback prod back to v1.
     const push2 = await browserApiJson<{ readonly rev?: number }>(page, treePath, 'PUT', {
       base: baseRev + 1,
-      changes: [{ path: 'parts/order-card.ts', content: 'export const version = "v2"\n' }]
+      changes: [
+        {
+          path: 'parts/order-card.tsx',
+          content:
+            "import { definePart } from '@migaia/part-host'\nexport function OrderCard() { return <div data-version=\"v2\">v2</div> }\nexport default definePart({ component: 'OrderCard', props: {} })\n"
+        }
+      ]
     })
     expect(push2.status).toBe(200)
     expect(push2.data.rev).toBe(baseRev + 2)
 
     await page.locator('[data-testid="builds-trigger-btn"]').click()
-    await waitForDevBuild(page, buildsPath, b1Id)
+    await waitForStagingBuild(page, buildsPath, b1Id)
     const afterBuild2 = await browserApiJson<{
       readonly builds: readonly { readonly id: string; readonly artifactHash: string }[]
       readonly envs: {
-        readonly dev?: { readonly buildId: string; readonly artifactHash: string }
+        readonly staging?: { readonly buildId: string; readonly artifactHash: string }
       }
     }>(page, buildsPath)
     /** Second build id & artifact hash. */
-    const b2Id = afterBuild2.data.envs.dev?.buildId as string
-    const b2Hash = afterBuild2.data.envs.dev?.artifactHash as string
+    const b2Id = afterBuild2.data.envs.staging?.buildId as string
+    const b2Hash = afterBuild2.data.envs.staging?.artifactHash as string
     expect(b2Id).not.toBe(b1Id)
     expect(b2Hash).not.toBe(b1Hash)
 
@@ -435,7 +460,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
     const finalState = await browserApiJson<{
       readonly builds: readonly { readonly id: string }[]
       readonly envs: {
-        readonly dev?: { readonly buildId: string; readonly artifactHash: string }
+        readonly staging?: { readonly buildId: string; readonly artifactHash: string }
         readonly prod?: { readonly buildId: string; readonly artifactHash: string }
       }
     }>(page, buildsPath)

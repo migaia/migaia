@@ -1,8 +1,9 @@
 /**
  * Creates any `defineXXX` metadata unit (`model`, `store`, `derive`, `context`, `resource`,
- * `effect`, `hook`, `helper`, `theme`, `layout`, `errors`, `messages`, `part`) via `POST /__part/unit`.
+ * `effect`, `hook`, `helper`, `theme`, `layout`, `errors`, `messages`, `part`) via `POST
+ * /__part/unit`.
  */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -17,14 +18,16 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Submits a new unit file creation to `POST /__part/unit`, refreshes studio state, and bumps `ui.frameKey`. */
+/** Submits a new unit file creation to `POST /__part/unit` and refreshes studio state. */
 export async function createUnit(ctx: IProjectEffectContext<'create-unit'>): Promise<void> {
-  const detail = ctx.detail as { readonly kind?: string; readonly id?: string; readonly source?: string } | undefined
+  const detail = ctx.detail as
+    | { readonly kind?: string; readonly id?: string; readonly source?: string }
+    | undefined
   const kind = detail?.kind?.trim() ?? ''
   const id = detail?.id?.trim() ?? ''
   if (!kind || !id) return
-  const locale = (ctx.stores.ui.get() as IUiState).locale ?? 'en'
-  const catalog = studioMessages[locale] ?? studioMessages.en
+  const locale = normalizeUiLocale((ctx.stores.ui.get() as IUiState).locale)
+  const catalog = studioMessages[locale]
   if (!/^[a-z][a-z0-9-]*$/.test(id)) {
     ctx.stores.project.update((s) => ({ ...s, storeMsg: catalog.errIdKebab }))
     return
@@ -43,11 +46,13 @@ export async function createUnit(ctx: IProjectEffectContext<'create-unit'>): Pro
     }))
     return
   }
-  const nextState = (await ctx.resources['dev-server'].getState({ project: project.projectId })) as IState
+  const nextState = (await ctx.resources['dev-server'].getState({
+    project: project.projectId
+  })) as IState
   ctx.stores.project.update((s) => ({
     ...s,
     state: nextState,
     storeMsg: `${catalog.msgCreatedUnit} ${res.path ?? `${kind}:${id}`}`
   }))
-  ctx.stores.ui.update((u) => ({ ...u, frameKey: Number(u.frameKey ?? 0) + 1 }))
+  ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'saved' } }))
 }

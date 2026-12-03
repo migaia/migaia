@@ -1,8 +1,9 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { buildGraph, checkProject, generate, queryNode, scanProject } from '@migaia/part-host'
+import { reactTarget } from '@migaia/part-plugin-react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { EditorCodegenSession, resolveStudioWorkspace } from '../src/codegen-session.ts'
 
 /** Temporary workspace directories cleaned up after each test. */
 const tempDirs: string[] = []
@@ -12,7 +13,7 @@ afterEach(() => {
 })
 
 /** Creates a temporary workspace root with `<org>/<project>` and `<org>/<project>/studio`. */
-function createSampleWorkspace(): string {
+function createSampleWorkspace(): { readonly appRoot: string; readonly studioRoot: string } {
   /** Workspace root directory. */
   const root = mkdtempSync(join(tmpdir(), 'part-editor-session-'))
   tempDirs.push(root)
@@ -73,49 +74,39 @@ function createSampleWorkspace(): string {
       }
     })
   )
-  return root
+  return { appRoot, studioRoot }
 }
 
-describe('EditorCodegenSession (<org>/<project> + <org>/<project>/studio)', () => {
-  it('enforces <org>/<project>/studio paths and rejects traversal slugs', () => {
-    /** Valid resolved paths. */
-    const paths = resolveStudioWorkspace('/tmp/ws', 'acme', 'orders-app')
-    expect(paths.appRoot).toBe('/tmp/ws/acme/orders-app')
-    expect(paths.studioRoot).toBe('/tmp/ws/acme/orders-app/studio')
-    expect(() => resolveStudioWorkspace('/tmp/ws', '../escape', 'orders-app')).toThrow(RangeError)
-  })
-
+describe('shared part-host codegen for <org>/<project> and <org>/<project>/studio', () => {
   it('inspects, queries, and generates both target app (with charts/graphics) and self-hosted studio', async () => {
-    /** Temporary workspace root. */
-    const ws = createSampleWorkspace()
-    /** Open editor session. */
-    const session = EditorCodegenSession.open(ws, 'acme', 'orders-app')
+    /** Temporary workspace paths. */
+    const { appRoot, studioRoot } = createSampleWorkspace()
 
     /** Inspection of target app `acme/orders-app`. */
-    const appInfo = await session.inspect('app')
-    expect(appInfo.project.info.org).toBe('acme')
-    expect(appInfo.project.info.project).toBe('orders-app')
-    expect(appInfo.graph.problems).toEqual([])
-    expect(appInfo.findings.filter((f) => f.level === 'error')).toEqual([])
+    const appProject = await scanProject(appRoot)
+    const appGraph = buildGraph(appProject)
+    const appFindings = checkProject(appProject)
+    expect(appProject.info.org).toBe('acme')
+    expect(appProject.info.project).toBe('orders-app')
+    expect(appGraph.problems).toEqual([])
+    expect(appFindings.filter((f) => f.level === 'error')).toEqual([])
 
     /** Agent query on financial chart node in app. */
-    const klineNode = (await session.query('app', {
-      kind: 'node',
-      pageId: 'orders',
-      nodeId: 'kline'
-    })) as { readonly part?: { readonly key: string } }
-    expect(klineNode.part?.key).toBe('part:chart-lightweight:chart')
+    const klineNode = queryNode(appGraph, 'orders', 'kline')
+    expect(klineNode?.part?.key).toBe('part:chart-lightweight:chart')
 
     /** Inspection and codegen of self-hosted studio `acme/orders-app/studio`. */
-    const studioInfo = await session.inspect('studio')
-    expect(studioInfo.project.info.studio).toBe(true)
-    expect(studioInfo.graph.problems).toEqual([])
-    expect(studioInfo.findings.filter((f) => f.level === 'error')).toEqual([])
+    const studioProject = await scanProject(studioRoot)
+    const studioGraph = buildGraph(studioProject)
+    const studioFindings = checkProject(studioProject)
+    expect(studioProject.info.studio).toBe(true)
+    expect(studioGraph.problems).toEqual([])
+    expect(studioFindings.filter((f) => f.level === 'error')).toEqual([])
 
-    /** Generated studio TSX files. */
-    const generated = await session.generate('studio', { dev: true })
-    expect(generated.ok).toBe(true)
-    expect(generated.written.length).toBeGreaterThan(0)
-    expect(existsSync(join(session.paths.studioRoot, '.generated', 'app.tsx'))).toBe(true)
+    /** Generated studio TSX files via canonical `generate` + `reactTarget`. */
+    const outDir = join(studioRoot, '.generated')
+    const written = generate(studioProject, studioGraph, { outDir, dev: true }, reactTarget)
+    expect(written.length).toBeGreaterThan(0)
+    expect(existsSync(join(outDir, 'app.tsx'))).toBe(true)
   })
 })

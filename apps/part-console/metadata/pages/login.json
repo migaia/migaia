@@ -1,6 +1,10 @@
 {
   "id": "login",
   "route": "/login",
+  "lazy": false,
+  "title": {
+    "$t": "console:auth.loginTitle"
+  },
   "layout": "auth-stage",
   "layoutAria": {
     "label": {
@@ -29,10 +33,10 @@
   "root": {
     "id": "login-card",
     "part": "shadcn:stack",
-    "className": "relative z-10 md:col-start-2 justify-self-center w-[min(400px,calc(100vw-48px))] px-7 py-8 bg-[var(--surface)] border border-[var(--line-soft)] rounded-[var(--r-panel)] shadow-xl",
+    "className": "relative z-10 w-[min(400px,calc(100vw-32px))] px-6 py-6 bg-[var(--surface)]/85 backdrop-blur-md border border-[var(--line-soft)] rounded-[var(--r-panel)] shadow-xl",
     "props": {
       "direction": "column",
-      "gap": "4"
+      "gap": "3"
     },
     "aria": {
       "role": "region",
@@ -44,6 +48,16 @@
       "testid": "login-glass-card"
     },
     "children": [
+      {
+        "id": "login-brand",
+        "part": "shadcn:text",
+        "className": "text-sm font-semibold tracking-wide text-[var(--accent)]",
+        "props": {
+          "text": {
+            "$t": "console:app.brand"
+          }
+        }
+      },
       {
         "id": "login-head",
         "part": "shadcn:tianshu-page-head",
@@ -215,7 +229,7 @@
           {
             "id": "login-submit-btn",
             "part": "console-action-btn",
-            "className": "auth-veil-submit",
+            "className": "w-full justify-center auth-veil-submit",
             "props": {
               "label": {
                 "$t": "console:auth.loginBtn"

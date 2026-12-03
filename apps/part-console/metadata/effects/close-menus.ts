@@ -18,8 +18,8 @@ type ICtx = {
 
 /** Closes all open header popover menus. */
 export async function runCloseMenus(ctx: ICtx): Promise<void> {
-  ctx.stores.ui.setField( 'menuOpen', false)
-  ctx.stores.ui.setField( 'tenantMenuOpen', false)
+  ctx.stores.ui.setField('menuOpen', false)
+  ctx.stores.ui.setField('tenantMenuOpen', false)
 }
 
 export default defineEffect({ run: 'runCloseMenus', writes: ['ui'] })

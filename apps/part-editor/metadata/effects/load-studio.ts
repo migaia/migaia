@@ -1,15 +1,12 @@
 /**
- * Loads the discovered project list and initial project state on mount via `dev-server`,
- * falling back cleanly to `GET /api/session` on the console-launched ticket path (no `--dev-server`)
- * so the preview iframe resolves to the project's catalog `preview.url` and never loads `/`.
+ * Loads the discovered project list and initial project state on mount via `dev-server`, falling
+ * back cleanly to `GET /api/session` on the console-launched ticket path (no `--dev-server`) so the
+ * preview iframe resolves to the project's catalog `preview.url` and never loads `/`.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
-import {
-  detectInitialLocale,
-  detectInitialThemeMode,
-  loadTicketSession
-} from '../helpers/boot.ts'
+import { detectInitialLocale, detectInitialThemeMode } from '../helpers/boot.ts'
+import { loadTicketSession } from '../helpers/session.ts'
 import { partApiUrl, setPartApiOrigin } from '../helpers/api-origin.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IProjectsResponse, IState } from '../types.ts'
@@ -22,6 +19,27 @@ export default defineEffect({
   input: 'studio-void',
   result: 'studio-void'
 })
+
+/** Picks the initial landing page: `'/'`, `home`/`index`, else the shallowest route in O(n). */
+function pickInitialPage<T extends { readonly id: string; readonly route?: string }>(
+  pages: readonly T[]
+): T | undefined {
+  const rootRoute = pages.find((p) => p.route === '/')
+  if (rootRoute !== undefined) return rootRoute
+  const namedHome = pages.find((p) => p.id === 'home' || p.id === 'index')
+  if (namedHome !== undefined) return namedHome
+  let best = pages[0]
+  let bestLen = (best?.route ?? '').length || Number.MAX_SAFE_INTEGER
+  for (let i = 1; i < pages.length; i += 1) {
+    const candidate = pages[i]!
+    const len = (candidate.route ?? '').length || Number.MAX_SAFE_INTEGER
+    if (len < bestLen) {
+      best = candidate
+      bestLen = len
+    }
+  }
+  return best
+}
 
 /** Initializes theme/locale, discovered projects, active project state, selection, and Code snippet. */
 export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Promise<void> {
@@ -86,10 +104,7 @@ export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Pro
     listing.projects[0]?.id ||
     (ctx.stores.project.get() as IProjectState).projectId
   const state = (await ctx.resources['dev-server'].getState({ project: projectId })) as IState
-  const firstPage =
-    state.pages.find((p) => (p as { readonly route?: string }).route === '/') ??
-    state.pages.find((p) => p.id === 'home' || p.id === 'index') ??
-    state.pages[0]
+  const firstPage = pickInitialPage(state.pages)
   const rootId = firstPage?.root.children?.[0]?.id ?? firstPage?.root.id
   const firstUnit =
     state.graph.nodes.find((n) => n.kind === 'store') ??

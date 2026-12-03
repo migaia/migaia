@@ -37,7 +37,14 @@ export function StudioGraphPanel(props: IStudioGraphPanelProps): ReactElement {
       data-graph-target={props.result.targetId}
       data-graph-reader-count={props.result.highlightTargets.length}
     >
-      <header>{`${props.result.kind}: ${props.result.targetId}`}</header>
+      <header>
+        {props.result.kind}:{' '}
+        {props.result.targetTitle !== undefined ? (
+          <span>{props.result.targetTitle}</span>
+        ) : (
+          <code className="font-mono">{props.result.targetId}</code>
+        )}
+      </header>
       <ul data-graph-readers="true">{items}</ul>
     </section>
   )

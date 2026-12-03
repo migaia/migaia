@@ -137,6 +137,7 @@ class CanvasOverlayController {
 
   /** Handles node selection and begins free-layout dragging when the parent uses `layout: 'free'`. */
   readonly onOverlayDown = (e: MouseEvent<HTMLDivElement>): void => {
+    if (e.button !== 0) return
     const hit = this.#resolveHit(e.clientX, e.clientY)
     if (!hit) return
     const id = hit.host?.getAttribute('data-node') ?? undefined
@@ -232,6 +233,11 @@ class CanvasOverlayController {
     this.#ctx.onDropPart?.({ partId, parentId: target.id, at })
   }
 
+  /** Returns the `[data-node]` id at viewport coordinates `(clientX, clientY)`, if any. */
+  readonly hitTestAt = (clientX: number, clientY: number): string | undefined => {
+    return this.#resolveHit(clientX, clientY)?.host?.getAttribute('data-node') ?? undefined
+  }
+
   /** Detaches all DOM observers when the canvas unmounts. */
   detach(): void {
     this.#tracker.detach()
@@ -268,7 +274,8 @@ export function useCanvasOverlay(): ICanvasOverlayApi {
     onOverlayLeave: controller.onOverlayLeave,
     onDragOver: controller.onDragOver,
     onDragLeave: controller.onDragLeave,
-    onDrop: controller.onDrop
+    onDrop: controller.onDrop,
+    hitTestAt: controller.hitTestAt
   }
 }
 

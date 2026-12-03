@@ -1,9 +1,9 @@
 /**
- * Selection projection: locates the selected node (including DataTable column templates)
- * and builds fine-grained row arrays (`propRows`, `columnRows`, `ariaRows`, `styleRows`, `eventRows`)
- * consumed directly by `pages/editor.json` inspector templates.
+ * Selection projection: locates the selected node (including DataTable column templates) and builds
+ * fine-grained row arrays (`propRows`, `columnRows`, `ariaRows`, `styleRows`, `eventRows`) consumed
+ * directly by `pages/editor.json` inspector templates.
  */
-import { defineDerive } from '@migaia/part-host'
+import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
 import { formatResetOn } from '../helpers/draft-ops.ts'
 import { studioMessages } from '../messages/studio.ts'
 import {
@@ -33,7 +33,7 @@ export function computeSelection(stores: {
 }) {
   const { page, selected } = stores.draft
   const state = stores.project.state
-  const locale = stores.ui?.locale ?? 'en'
+  const locale = normalizeUiLocale(stores.ui?.locale)
   if (!page || !state || !selected) return emptySelection()
 
   const located = locate(page.root, selected)
@@ -47,10 +47,10 @@ export function computeSelection(stores: {
     : undefined
   const partConfig = partUnit?.config
   const isRoot = page.root.id === node.id
-  const propRows = buildPropRows(node, partConfig, materials.bindOptions)
+  const propRows = buildPropRows(node, partConfig, materials.bindOptions, state.units)
   const columnRows = buildColumnRows(node, materials.cellParts)
   const { ariaRows, styleRows } = buildLayerRows(node)
-  const usedAria = new Set(Object.keys(node.aria ?? {}))
+  const usedAria = new Set([...Object.keys(node.aria ?? {}), 'label'])
   const availableAriaOptions: ISelectOption[] = ARIA_KEYS.filter((k) => !usedAria.has(k)).map(
     (k) => ({
       value: k,
@@ -60,7 +60,10 @@ export function computeSelection(stores: {
   const catalog = studioMessages[locale] ?? studioMessages.en
   const contextOptions: ISelectOption[] = [
     { value: UNSET, label: catalog.noneLabel },
-    ...materials.allContexts.map((c) => ({ value: c.id, label: c.id }))
+    ...materials.allContexts.map((c) => ({
+      value: c.id,
+      label: resolvePartDisplayInfo({ id: c.id, config: c.config }, locale).label
+    }))
   ]
   const events: readonly string[] = partConfig?.events ?? []
   const eventRows: IEventChainRow[] = events.map((event) => ({
@@ -87,20 +90,31 @@ export function computeSelection(stores: {
     spec: node.boundary
   }
 
+  const partDisplay = resolvePartDisplayInfo({ id: node.part, config: partConfig }, locale)
+  const isDataTable = Boolean(partConfig?.props?.columns)
+  const showContext = partConfig?.container === true && materials.allContexts.length > 0
+  const hasData = isDataTable || showContext
+
   return {
     hasSelection: true,
     nodeId: node.id,
     partId: node.part,
+    partDisplayName: partDisplay.label,
+    partNameVariant: partDisplay.hasTitle ? 'body' : 'mono',
+    isContainer: partConfig?.container === true,
     canRemove: !isRoot,
-    isDataTable: Boolean(partConfig?.props?.columns),
+    isDataTable,
     isTemplateNode: located.ownerTable !== undefined,
     ownerTableId: located.ownerTable?.id ?? '',
     parentFree: parentPart?.config?.layout === 'free',
     freeBox,
     hasProps: propRows.length > 0,
+    emptyContent: propRows.length === 0,
+    emptyData: !hasData,
+    emptyInteractions: eventRows.length === 0,
     propRows,
     columnRows,
-    showContext: partConfig?.container === true && materials.allContexts.length > 0,
+    showContext,
     contextValue: node.context ?? UNSET,
     contextOptions,
     hasAvailableAria: availableAriaOptions.length > 0,

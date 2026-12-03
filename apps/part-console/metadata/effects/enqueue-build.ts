@@ -1,5 +1,6 @@
 /** Enqueues an isolated project build and publishes its artifact to `dev`. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
   routeCoordsFromLocation,
   succeedAction,
@@ -26,7 +27,7 @@ type ICtx = {
 /** Triggers a build and publishes to the `dev` environment. */
 export async function runEnqueueBuild(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const coords = routeCoordsFromLocation()
   const tenant = String(coords.tenant || s.activeTenant || '')
   const workspace = String(coords.workspace || s.activeWorkspace || '')

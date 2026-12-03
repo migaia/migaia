@@ -1,5 +1,6 @@
 /** Reactive derivation for Org Overview (`组织 · 汇总`) and Tenant Settings. */
-import { defineDerive } from '@migaia/part-host'
+import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuActivityItem, ITianshuStatItem } from '@migaia/part-plugin-shadcn'
 import { formatAuditSentence } from '../helpers/audit-format.ts'
 import { formatRelativeTime } from '../helpers/format.ts'
@@ -19,7 +20,7 @@ export function computeHomeView(stores: {
   const u = stores.ui
   const c = stores.catalog
   const f = stores.forms
-  const locale = s.locale === 'en' ? 'en' : 'zh'
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const tenant = String(s.activeTenant ?? '')
   const workspace = String(s.activeWorkspace ?? '')
   const rootMe = c.me as
@@ -84,11 +85,6 @@ export function computeHomeView(stores: {
     tone: i === 0 ? 'accent' : undefined
   }))
 
-  const govList = Array.isArray(c.governance)
-    ? (c.governance as readonly Record<string, unknown>[])
-    : []
-  const presetsCount = Array.isArray(c.presets) ? c.presets.length : 0
-  const materialsCount = Array.isArray(c.materials) ? c.materials.length : 0
   const buildsCount = Array.isArray(c.builds) ? c.builds.length : 0
 
   const stats: readonly ITianshuStatItem[] = [
@@ -102,14 +98,7 @@ export function computeHomeView(stores: {
     { id: 'activity', label: tConsole(locale, 'tenant.statActivity'), value: activity.length }
   ]
 
-  const matrix = buildOrgMatrix(
-    c.orgSummary,
-    presetsCount,
-    materialsCount,
-    govList,
-    projects.length,
-    locale
-  )
+  const matrix = buildOrgMatrix(c.orgSummary, locale)
   const wsHealth = buildWsHealth(workspaces, projects, tenant, locale)
   const isEmptyWorkspaces = workspaces.length === 0
   const previewWsSlug =

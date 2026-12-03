@@ -1,9 +1,10 @@
 /**
- * Reverts the active page draft to the previous history entry and flushes via `dev-server.writePage`.
+ * Reverts the active page draft (and atomic message catalog edits when present) to the previous
+ * history entry via `POST /__part/edit` or `dev-server.writePage`.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
-import type { IDraftState } from '../stores/draft.ts'
+import type { IDraftState, II18nUndoMeta } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
 import type { IState, IWritePageResult } from '../types.ts'
@@ -16,45 +17,85 @@ export default defineEffect({
   result: 'studio-void'
 })
 
-/** Pops the undo stack, flushes the previous page immediately, and refreshes state + code. */
+/** Pops the undo stack, reverts either the i18n message edit or page draft, and refreshes state. */
 export async function undoDraft(ctx: IProjectEffectContext<'undo'>): Promise<void> {
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState
   if (draft.past.length === 0 || !draft.page) return
   const prev = draft.past[draft.past.length - 1]
+  const i18nMeta: II18nUndoMeta | null =
+    draft.i18nPast.length === draft.past.length
+      ? (draft.i18nPast[draft.i18nPast.length - 1] ?? null)
+      : null
 
-  ctx.stores.draft.update((d) => ({
-    ...d,
-    past: (d as unknown as IDraftState).past.slice(0, -1),
-    page: prev,
-    future: (d as unknown as IDraftState).page ? [(d as unknown as IDraftState).page, ...(d as unknown as IDraftState).future] : (d as unknown as IDraftState).future
-  }))
+  ctx.stores.draft.update((d) => {
+    const cur = d as unknown as IDraftState
+    const nextI18nPast =
+      cur.i18nPast.length === cur.past.length ? cur.i18nPast.slice(0, -1) : cur.i18nPast
+    return {
+      ...d,
+      past: cur.past.slice(0, -1),
+      i18nPast: nextI18nPast,
+      page: prev,
+      future: cur.page ? [cur.page, ...cur.future] : cur.future,
+      i18nFuture: [i18nMeta, ...cur.i18nFuture]
+    }
+  })
   ctx.stores.ui.update((u) => ({
     ...u,
     pendingWriteAt: performance.now(),
-    writeStatus: { phase: 'writing', lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs, paintMs: undefined }
+    writeStatus: {
+      phase: 'writing',
+      lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs,
+      paintMs: undefined
+    }
   }))
 
-  const writeRes = (await ctx.resources['dev-server'].writePage({
-    project: project.projectId,
-    page: prev,
-    immediate: true
-  })) as IWritePageResult
-  if (writeRes.coalesced) return
+  let ok = false
+  let errorText: string | undefined
+  let lastWriteMs: number | undefined
+  if (i18nMeta !== null) {
+    const res = (await ctx.resources['dev-server'].runEditCommand({
+      project: project.projectId,
+      command: 'set-i18n-text',
+      payload: {
+        page: i18nMeta.pageId,
+        nodeId: i18nMeta.nodeId,
+        target: i18nMeta.target,
+        key: i18nMeta.key,
+        ...(i18nMeta.unitId ? { unitId: i18nMeta.unitId } : {}),
+        values: i18nMeta.previousValues,
+        ...(i18nMeta.previousTarget ? { restoreTarget: i18nMeta.previousTarget } : {})
+      }
+    })) as { readonly ok: boolean; readonly error?: string }
+    ok = res.ok
+    errorText = res.error
+  } else {
+    const writeRes = (await ctx.resources['dev-server'].writePage({
+      project: project.projectId,
+      page: prev,
+      immediate: true
+    })) as IWritePageResult
+    if (writeRes.coalesced) return
+    ok = writeRes.ok
+    errorText = writeRes.error
+    lastWriteMs = writeRes.lastWriteMs
+  }
 
   ctx.stores.ui.update((u) => ({
     ...u,
-    ...(writeRes.ok ? { frameKey: Number((u as unknown as IUiState).frameKey ?? 0) + 1 } : {}),
     writeStatus: {
-      phase: writeRes.ok ? 'saved' : 'error',
-      error: writeRes.error,
-      lastWriteMs: writeRes.lastWriteMs ?? (u as unknown as IUiState).writeStatus.lastWriteMs,
+      phase: ok ? 'saved' : 'error',
+      error: errorText,
+      lastWriteMs: lastWriteMs ?? (u as unknown as IUiState).writeStatus.lastWriteMs,
       paintMs: (u as unknown as IUiState).writeStatus.paintMs
     }
   }))
-  if (!writeRes.ok) return
+  if (!ok) return
 
-  const nextState = (await ctx.resources['dev-server'].getState({ project: project.projectId })) as IState
+  const nextState = (await ctx.resources['dev-server'].getState({
+    project: project.projectId
+  })) as IState
   const selectedId = (ctx.stores.draft.get() as IDraftState).selected
   if (selectedId) {
     const codeData = (await ctx.resources['dev-server'].getNodeCode({

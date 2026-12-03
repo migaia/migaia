@@ -4,7 +4,7 @@
  * automation hooks. User-visible page text lives in `src/messages/<locale>.ts`.
  */
 /** Default BCP-47 locale of the console HTML shell. */
-const CONSOLE_DEFAULT_LOCALE = 'zh-CN'
+const CONSOLE_HTML_LANG = 'zh-CN'
 /** Default document title of the console HTML shell. */
 const CONSOLE_DEFAULT_TITLE = 'Part Console'
 
@@ -30,8 +30,15 @@ export const ConsoleServerText = {
   /** Body message when the catalog cannot be reached; the outcome of the request is unknown. */
   upstreamUnavailable: 'catalog service unavailable; the result is unknown',
   /** Server log prefix of an upstream connection failure (the detail never reaches the page). */
-  upstreamLog: 'part-console: catalog request failed:'
+  upstreamLog: 'part-console: catalog request failed:',
+  /** Body message when the internal Vite dev server cannot be reached in `--dev` mode. */
+  devViteUnavailable: 'console dev server unavailable',
+  /** Server log prefix when forwarding to the internal Vite dev server fails in `--dev` mode. */
+  devViteLog: 'part-console: dev vite request failed:'
 } as const
+
+/** Path of the Vite dev entry module written inside the temporary dev bridge directory. */
+export const DEV_ENTRY_PATH = '/_console_entry.tsx'
 
 /** Path of the bundled page module. */
 export const APP_PATH = '/app.js'
@@ -42,17 +49,14 @@ export const APP_CSS_PATH = '/app.css'
 /** Path of the synchronous pre-paint theme & locale initializer script (same-origin, CSP-safe). */
 export const THEME_INIT_PATH = '/theme-init.js'
 
-/** Path of the dev-mode live-rebuild version endpoint (only active when `--dev` is enabled). */
-export const DEV_VERSION_PATH = '/__dev/version'
-
 /** Synchronous pre-paint script applying persisted theme and locale before first paint (zero FOUC). */
 export const THEME_INIT_SCRIPT =
   '(function(){try{var d=document.documentElement;' +
   'var m=localStorage.getItem("tianshu:theme")||"dark";' +
   'var dark=m==="dark"||(m==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);' +
   'd.classList.toggle("dark",dark);d.setAttribute("data-theme",dark?"dark":"light");d.setAttribute("data-theme-mode",m);' +
-  'var l=localStorage.getItem("tianshu:locale")||((navigator.language||"").toLowerCase().indexOf("en")===0?"en":"zh");' +
-  'd.setAttribute("lang",l==="zh"?"zh-CN":"en");}catch(e){}})();'
+  'var b={zh:"zh-CN",en:"en"}[localStorage.getItem("tianshu:locale")||""];' +
+  'if(b)d.setAttribute("lang",b);}catch(e){}})();'
 
 /** Same-origin forwarding prefix; the workbench `api` option of the page. */
 export const API_PREFIX = '/api'
@@ -109,10 +113,25 @@ export type IConsolePageConfig = { readonly dev: boolean }
 export const CONTENT_SECURITY_POLICY =
   "default-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
-/** Headers of every page response. */
+/**
+ * Dev-mode Content-Security-Policy allowing Vite's `@react-refresh` inline preamble and loopback
+ * HMR WebSocket connections while preserving `frame-ancestors 'none'` and `form-action 'self'`.
+ */
+export const DEV_CONTENT_SECURITY_POLICY =
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+
+/** Headers of every production page response. */
 export const PAGE_HEADERS: Readonly<Record<string, string>> = Object.freeze({
   'content-type': 'text/html; charset=utf-8',
   'content-security-policy': CONTENT_SECURITY_POLICY,
+  'referrer-policy': 'no-referrer',
+  'x-content-type-options': 'nosniff'
+})
+
+/** Headers of every `--dev` Vite HMR page response. */
+export const DEV_PAGE_HEADERS: Readonly<Record<string, string>> = Object.freeze({
+  'content-type': 'text/html; charset=utf-8',
+  'content-security-policy': DEV_CONTENT_SECURITY_POLICY,
   'referrer-policy': 'no-referrer',
   'x-content-type-options': 'nosniff'
 })
@@ -268,5 +287,10 @@ function scriptSafe(json: string): string {
 
 /** Page shell: pre-paint theme script, stylesheet, JSON config block (no inline script), and bundle. */
 export function pageHtml(config: IConsolePageConfig): string {
-  return `<!doctype html><html lang="${CONSOLE_DEFAULT_LOCALE}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${CONSOLE_DEFAULT_TITLE}</title><script src="${THEME_INIT_PATH}"></script><link rel="stylesheet" href="${APP_CSS_PATH}"><style>${PAGE_CSS}</style></head><body><div id="${CONSOLE_ROOT_ID}"></div><script type="application/json" id="${CONSOLE_CONFIG_ID}">${scriptSafe(JSON.stringify(config))}</script><script type="module" src="${APP_PATH}"></script></body></html>`
+  return `<!doctype html><html lang="${CONSOLE_HTML_LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${CONSOLE_DEFAULT_TITLE}</title><script src="${THEME_INIT_PATH}"></script><link rel="stylesheet" href="${APP_CSS_PATH}"><style>${PAGE_CSS}</style></head><body><div id="${CONSOLE_ROOT_ID}"></div><script type="application/json" id="${CONSOLE_CONFIG_ID}">${scriptSafe(JSON.stringify(config))}</script><script type="module" src="${APP_PATH}"></script></body></html>`
+}
+
+/** Dev HTML shell transformed by the shared Vite dev server with React Fast Refresh & HMR. */
+export function pageDevHtml(): string {
+  return `<!doctype html><html lang="${CONSOLE_HTML_LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${CONSOLE_DEFAULT_TITLE}</title><script src="${THEME_INIT_PATH}"></script><style>${PAGE_CSS}</style></head><body><div id="${CONSOLE_ROOT_ID}"></div><script type="application/json" id="${CONSOLE_CONFIG_ID}">${scriptSafe(JSON.stringify({ dev: true }))}</script><script type="module" src="${DEV_ENTRY_PATH}"></script></body></html>`
 }

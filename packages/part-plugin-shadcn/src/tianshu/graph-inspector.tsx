@@ -27,7 +27,11 @@ function RelationGroup(props: {
             className="ts-menu-item"
             onClick={() => props.onSelect?.(rel.id)}
           >
-            <span className="truncate">{rel.label}</span>
+            {rel.mono === true ? (
+              <code className="ts-mono font-mono truncate">{rel.label}</code>
+            ) : (
+              <span className="truncate">{rel.label}</span>
+            )}
             <span className="ts-menu-end ts-mono">{rel.edgeKind}</span>
           </button>
         ))}
@@ -43,7 +47,13 @@ export function TianshuGraphInspector(props: ITianshuGraphInspectorProps): React
       <div className="flex items-start justify-between gap-[var(--s2)]">
         <div className="grid gap-[4px] min-w-0">
           <span className="ts-tag w-max">{props.kindLabel}</span>
-          <h3 className="m-0 text-[16px] font-semibold truncate">{props.title}</h3>
+          <h3 className="m-0 text-[16px] font-semibold truncate">
+            {props.titleMono === true ? (
+              <code className="ts-mono font-mono font-semibold">{props.title}</code>
+            ) : (
+              props.title
+            )}
+          </h3>
         </div>
         {props.onClose !== undefined ? (
           <button

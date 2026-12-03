@@ -1,5 +1,6 @@
 /** Records a version restore confirmation toast in session state. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -13,7 +14,7 @@ type ICtx = {
 
 /** Surfaces localized version-restored feedback. */
 export async function runRestoreVersion(ctx: ICtx): Promise<void> {
-  const locale = String(ctx.stores.session.get().locale ?? 'zh')
+  const locale = normalizeUiLocale(ctx.stores.session.get().locale, CONSOLE_DEFAULT_LOCALE)
   ctx.stores.session.setField('statusMessage', tConsole(locale, 'history.restored'))
 }
 

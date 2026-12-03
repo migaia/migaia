@@ -4,6 +4,8 @@
  * there) to keep every module under 300 code lines.
  */
 
+import type { IDocumentText } from './define.ts'
+
 /** Keyboard modifier keys accepted by the `exact` modifier and gesture filters. */
 export type IModifierKey = 'shift' | 'ctrl' | 'alt' | 'meta'
 
@@ -200,9 +202,9 @@ export type IBehaviorSpec = {
 /** Node error boundary layer configuration (`boundary`). */
 export type IBoundarySpec = {
   readonly fallback?: string
-  readonly fallbackText?: string
-  readonly fallbackTitle?: string
-  readonly resetLabel?: string
+  readonly fallbackText?: IDocumentText
+  readonly fallbackTitle?: IDocumentText
+  readonly resetLabel?: IDocumentText
   readonly resetOn?: readonly (string | IBinding)[]
 }
 

@@ -3,19 +3,20 @@
  * `shadcn:tianshu-graph-toolbar` chips & count, `shadcn:tianshu-graph-inspector` contract/relations
  * & depth options, bidirectional selection, hover trace/impact lighting, and live agent activity.
  */
-import { defineDerive } from '@migaia/part-host'
+import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
+import { buildGraphNodeIndex } from '../helpers/graph-index.ts'
 import {
   buildContractRows,
   collectTraceAndImpact,
   DEPTH_OPTIONS,
   emptyGraphView,
-  type IInspectorRelation,
-  type IKindChip,
-  type IMapEdge,
-  type IMapNode
+  localizeGraphKind,
+  type IMapEdge
 } from '../helpers/graph-projection.ts'
+import { formatGraphSummary, mapInspectorRelations } from '../helpers/graph-relations.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IAgentActivityItem } from '../stores/ui.ts'
-import type { IGraphTargetOption, IPage, IState } from '../types.ts'
+import type { IPage, IState } from '../types.ts'
 
 /** Projects 3D graph data, toolbar chips, Obsidian inspector fields, and agent activity. */
 export function computeGraphView(stores: {
@@ -33,32 +34,33 @@ export function computeGraphView(stores: {
     readonly agentFocus: readonly string[]
     readonly agentActivity: readonly IAgentActivityItem[]
     readonly resolvedTheme: 'dark' | 'light'
+    readonly locale?: 'en' | 'zh'
   }
 }) {
   const state = stores.project.state
   const graph = state?.graph
-  const { queryKind, queryId, graphHovered, graphKinds, graphDepth, agentTrail, agentPulse, agentFocus, agentActivity, resolvedTheme } = stores.ui
+  const {
+    queryKind,
+    queryId,
+    graphHovered,
+    graphKinds,
+    graphDepth,
+    agentTrail,
+    agentPulse,
+    agentFocus,
+    agentActivity,
+    resolvedTheme
+  } = stores.ui
+  const locale = normalizeUiLocale(stores.ui.locale)
+  const catalog = studioMessages[locale]
 
   if (!graph || !state) return emptyGraphView(stores.ui)
 
-  const targets: IGraphTargetOption[] = []
-  const nodeByKey = new Map<string, (typeof graph.nodes)[number]>()
-  const kindCounts = new Map<string, number>()
-  const mapNodes: IMapNode[] = []
-
-  for (const n of graph.nodes) {
-    nodeByKey.set(n.key, n)
-    kindCounts.set(n.kind, (kindCounts.get(n.kind) ?? 0) + 1)
-    mapNodes.push({ id: n.key, kind: n.kind, label: n.id })
-    if (n.kind !== 'node') targets.push({ value: `${n.kind}:${n.id}`, label: `${n.kind}:${n.id}` })
-  }
-
-  const activeKindSet = new Set(graphKinds)
-  const toolbarKinds: IKindChip[] = []
-  for (const [kind, count] of kindCounts) {
-    toolbarKinds.push({ id: kind, label: kind, count, active: activeKindSet.has(kind) })
-  }
-
+  const { nodeByKey, displayByKey, mapNodes, targets, toolbarKinds } = buildGraphNodeIndex(
+    state,
+    graphKinds,
+    locale
+  )
   const mapEdges: IMapEdge[] = graph.edges.map((e) => ({ from: e.from, to: e.to, kind: e.type }))
   const key = `${queryKind}:${queryId}`
   const pageId = stores.draft.page?.id
@@ -76,43 +78,18 @@ export function computeGraphView(stores: {
 
   const inspectedNode = nodeByKey.get(mapSelection) ?? nodeByKey.get(key)
   const inspectedKey = inspectedNode?.key ?? key
+  const inspectedDisplay = inspectedNode ? displayByKey.get(inspectedNode.key) : undefined
   const outEdges = graph.edges.filter((e) => e.from === inspectedKey)
   const inEdges = graph.edges.filter((e) => e.to === inspectedKey)
-
-  const inspectorOutgoing: IInspectorRelation[] = outEdges.map((e) => ({
-    id: e.to,
-    label: nodeByKey.get(e.to)?.id ?? e.to,
-    edgeKind: e.type
-  }))
-  const inspectorIncoming: IInspectorRelation[] = inEdges.map((e) => ({
-    id: e.from,
-    label: nodeByKey.get(e.from)?.id ?? e.from,
-    edgeKind: e.type
-  }))
-  const inspectorUsedBy: IInspectorRelation[] = inEdges
-    .filter((e) => e.from.startsWith('page:') || e.from.startsWith('node:'))
-    .map((e) => ({ id: e.from, label: nodeByKey.get(e.from)?.id ?? e.from, edgeKind: e.type }))
-
-  const lines = inspectedNode
-    ? [
-        `${inspectedNode.kind} "${inspectedNode.id}"  (${inspectedNode.path}${inspectedNode.material ? ` · ${inspectedNode.material}` : ''})`,
-        '',
-        `Outgoing (${outEdges.length}):`,
-        ...(outEdges.length > 0
-          ? outEdges.map((e) => `  --[${e.type}${e.label ? `:${e.label}` : ''}]--> ${e.to}`)
-          : ['  (none)']),
-        '',
-        `Incoming (${inEdges.length}):`,
-        ...(inEdges.length > 0
-          ? inEdges.map((e) => `  <--[${e.type}${e.label ? `:${e.label}` : ''}]-- ${e.from}`)
-          : ['  (none)'])
-      ]
-    : [`Not found: ${key}`]
+  const usedByEdges = inEdges.filter(
+    (e) => e.from.startsWith('page:') || e.from.startsWith('node:')
+  )
+  const inspectedLabel = inspectedDisplay?.label ?? inspectedNode?.id ?? ''
 
   return {
     targets,
     selectedValue: nodeByKey.has(key) ? key : (targets[0]?.value ?? ''),
-    outputText: lines.join('\n'),
+    outputText: formatGraphSummary(inspectedNode, inspectedLabel, key, outEdges, inEdges, catalog),
     mapGraph: { nodes: mapNodes, edges: mapEdges },
     mapSelection,
     mapHighlight,
@@ -125,22 +102,35 @@ export function computeGraphView(stores: {
     toolbarCountLabel: `${mapNodes.length} · ${mapEdges.length}`,
     depthStr: String(graphDepth),
     depthOptions: DEPTH_OPTIONS,
-    inspectorKind: inspectedNode?.kind ?? '',
-    inspectorTitle: inspectedNode?.id ?? '',
+    inspectorKind: inspectedNode ? localizeGraphKind(inspectedNode.kind, locale) : '',
+    inspectorTitle: inspectedLabel,
+    inspectorTitleMono: inspectedDisplay ? !inspectedDisplay.hasTitle : false,
     inspectorAddress: inspectedNode?.key ?? '',
     inspectorLocation: inspectedNode?.path ?? '',
-    inspectorContractRows: inspectedNode ? buildContractRows(inspectedNode, state) : [],
-    inspectorIncoming,
-    inspectorOutgoing,
-    inspectorUsedBy
+    inspectorContractRows: inspectedNode ? buildContractRows(inspectedNode, state, locale) : [],
+    inspectorIncoming: mapInspectorRelations(inEdges, 'from', displayByKey, nodeByKey),
+    inspectorOutgoing: mapInspectorRelations(outEdges, 'to', displayByKey, nodeByKey),
+    inspectorUsedBy: mapInspectorRelations(usedByEdges, 'from', displayByKey, nodeByKey)
   }
 }
 
 export default defineDerive({
   reads: [
-    'project.state', 'draft.selected', 'draft.page',
-    'ui.queryKind', 'ui.queryId', 'ui.graphHovered', 'ui.graphSearch', 'ui.graphKinds', 'ui.graphDepth',
-    'ui.agentTrail', 'ui.agentPulse', 'ui.agentFocus', 'ui.agentActivity', 'ui.resolvedTheme'
+    'project.state',
+    'draft.selected',
+    'draft.page',
+    'ui.queryKind',
+    'ui.queryId',
+    'ui.graphHovered',
+    'ui.graphSearch',
+    'ui.graphKinds',
+    'ui.graphDepth',
+    'ui.agentTrail',
+    'ui.agentPulse',
+    'ui.agentFocus',
+    'ui.agentActivity',
+    'ui.resolvedTheme',
+    'ui.locale'
   ],
   compute: 'computeGraphView'
 })

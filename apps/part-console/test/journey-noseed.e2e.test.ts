@@ -272,8 +272,9 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
     await page.getByPlaceholder('例如：会员中心').fill('订单后台')
-    await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
     await page.getByPlaceholder('例如：app-01').fill('orders')
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 

@@ -32,8 +32,8 @@ export async function runGovOpenPreview(ctx: ICtx): Promise<void> {
     null,
     2
   )
-  ctx.stores.ui.setField( 'govActiveAssetKey', key)
-  ctx.stores.ui.setField( 'govActiveAssetName', ctx.detail?.name ?? rawId ?? key)
+  ctx.stores.ui.setField('govActiveAssetKey', key)
+  ctx.stores.ui.setField('govActiveAssetName', ctx.detail?.name ?? rawId ?? key)
   ctx.stores.ui.setField(
     'govActiveAssetMeta',
     `${rawKind} · ${ctx.stores.ui.get().assetScope ?? 'org'} · ${ctx.detail?.role ?? '1.0.0'}`
@@ -46,7 +46,7 @@ ${sourceCode.trim()}
 // Auto-extracted Metadata
 ${metaJson}`
   )
-  ctx.stores.ui.setField( 'govPreviewOpen', true)
+  ctx.stores.ui.setField('govPreviewOpen', true)
 }
 
 export default defineEffect({ run: 'runGovOpenPreview', reads: ['ui', 'catalog'], writes: ['ui'] })

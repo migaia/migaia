@@ -11,7 +11,16 @@ export default definePart({
       en: 'Standard page frame with title, subtitle, and stacked content area'
     },
     category: { zh: '页面布局', en: 'Layout' },
-    examples: [{ title: '订单管理', description: '实时查看、筛选并处理商店订单' }]
+    examples: [
+      {
+        title: { zh: '订单管理', en: 'Order Management' },
+        description: {
+          zh: '实时查看、筛选并处理商店订单',
+          en: 'View, filter, and process store orders in real time'
+        }
+      }
+    ],
+    preview: { placeholder: false }
   },
   props: { title: 'string', description: 'string' },
   container: true

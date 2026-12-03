@@ -4,7 +4,10 @@
  */
 import type { IPaletteItem } from './types.ts'
 
-/** Origin tier for 4-scope palette part grouping (project, workspace library, tenant library, platform). */
+/**
+ * Origin tier for 4-scope palette part grouping (project, workspace library, tenant library,
+ * platform).
+ */
 export type IPaletteOrigin = 'project' | 'workspace-library' | 'tenant-library' | 'platform'
 
 /** One project integration item returned by `GET /__part/integrations`. */

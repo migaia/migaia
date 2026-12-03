@@ -3,6 +3,11 @@ import type { IOrder } from '../stores/orders.ts'
 
 /** The order API (mocked in memory for the POC). */
 export default defineResource({
+  title: { zh: '订单服务接口', en: 'Orders API' },
+  description: {
+    zh: '拉取商店订单列表并更新单笔订单履约状态。',
+    en: 'Fetches the store order list and patches individual order fulfillment statuses.'
+  },
   operations: { list: 'fetchOrders', setStatus: 'patchOrderStatus' },
   reads: ['list'],
   invalidates: { setStatus: ['list'] }

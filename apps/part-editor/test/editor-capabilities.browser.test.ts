@@ -186,7 +186,7 @@ async function waitForPreviewDom(
   let lastHtml = ''
   while (Date.now() < deadline) {
     try {
-      const handle = await page.locator('iframe[title="Live preview"]').elementHandle()
+      const handle = await page.locator('iframe[data-testid="live-preview-iframe"]').elementHandle()
       const frame = handle ? await handle.contentFrame() : null
       if (frame) {
         if (await predicate(frame)) return
@@ -329,7 +329,9 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
     await page.goto(`${editorOrigin}/launch?lang=zh#ticket=${encodeURIComponent(ticket)}`, {
       waitUntil: 'domcontentloaded'
     })
-    const tInput = page.getByTestId('prop-t-input-title')
+    const tInput = page
+      .locator('[data-testid="inspector-section-content"] [data-testid="text-i18n-zh"]')
+      .first()
     await tInput.waitFor({ state: 'visible', timeout: 25_000 })
 
     // Baseline: real catalog title, default home page, 0 problems, 0 [object Object], live preview renders.
@@ -338,47 +340,65 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
     expect(await page.evaluate(() => document.body.innerText)).not.toContain('[object Object]')
     await waitForPreviewDom(page, async (f) => {
       const txt = await f.evaluate(() => document.getElementById('app')?.innerText ?? '')
-      return txt.includes('Shop Admin') && txt.includes('ORD-1001')
+      return (txt.includes('后台管理') || txt.includes('Shop Admin')) && txt.includes('ORD-1001')
     })
 
-    // 1. Layout editor: apply responsive flex layout and assert computed `display: flex` in preview DOM.
+    // 1. Layout & responsive editor: apply container row + 24px gap and per-breakpoint visibility.
     const expressive = page.getByTestId('studio-expressive-inspector')
     await expressive.waitFor({ state: 'visible', timeout: 10_000 })
-    await expressive.getByRole('button', { name: /应用到 桌面端|Apply to Desktop/ }).click()
+    const rootOutline = page.locator('[data-outline-node]').first()
+    const rootId = (await rootOutline.getAttribute('data-outline-node')) ?? ''
+    await rootOutline.click()
+    const layoutSec = page.getByTestId('inspector-section-layout')
+    await layoutSec.getByTestId('layout-direction-row').click()
+    await layoutSec.getByTestId('layout-gap').click()
+    await page.locator('[role="option"]').filter({ hasText: /24/ }).first().click()
+    await waitForPreviewDom(page, async (f) =>
+      f.evaluate((id) => {
+        const el = document.querySelector(`[data-node="${id}"]`)
+        if (!el) return false
+        const cs = getComputedStyle(el)
+        return cs.flexDirection === 'row' && cs.rowGap === '24px'
+      }, rootId)
+    )
+    await page.locator('[data-outline-node="hero-1"]').click()
+    await page.getByTestId('seg-device-width').getByText('390', { exact: true }).click()
+    await layoutSec.getByTestId('responsive-hidden').click()
     await waitForPreviewDom(page, async (f) =>
       f.evaluate(() => {
-        const wrap = document.querySelector('[data-node="hero-1"]')
-        const el = wrap?.firstElementChild ?? wrap
-        return (
-          el !== null &&
-          getComputedStyle(el).display === 'flex' &&
-          el.hasAttribute('data-responsive-desktop')
-        )
+        const el = document.querySelector('[data-node="hero-1"]')
+        return el !== null && getComputedStyle(el).display === 'none'
+      })
+    )
+    await page.getByTestId('seg-device-width').getByText('1280', { exact: true }).click()
+    await waitForPreviewDom(page, async (f) =>
+      f.evaluate(() => {
+        const el = document.querySelector('[data-node="hero-1"]')
+        return el !== null && getComputedStyle(el).display !== 'none'
       })
     )
 
-    // 2. States: apply `disabled` state className and assert visible class + data attr in preview DOM.
-    await expressive.locator('[data-state-choice="disabled"]').click()
-    await expressive.getByLabel('State className').fill('opacity-50')
-    await expressive.getByRole('button', { name: /保存|Set/ }).click()
+    // 2. Interaction states: set hover opacity 50% and preview live on the canvas.
+    const appearanceSec = page.getByTestId('inspector-section-appearance')
+    await appearanceSec.getByTestId('state-tab-hover').click()
+    await appearanceSec.getByTestId('state-style-opacity').click()
+    await page.locator('[role="option"]').filter({ hasText: /50/ }).first().click()
+    await appearanceSec.getByTestId('state-preview').click()
     await waitForPreviewDom(page, async (f) =>
       f.evaluate(() => {
-        const wrap = document.querySelector('[data-node="hero-1"]')
-        const el = wrap?.firstElementChild ?? wrap
-        return (
-          el !== null &&
-          el.className.includes('disabled:opacity-50') &&
-          el.getAttribute('data-state-disabled') === 'opacity-50'
-        )
+        const el = document.querySelector('[data-node="hero-1"]')
+        return el !== null && getComputedStyle(el).opacity === '0.5'
       })
     )
+    await appearanceSec.getByTestId('state-preview').click()
 
-    // 3. Overlays: toggle overlay preview open & back to closed cleanly.
-    await expressive.getByRole('button', { name: /预览浮层打开|Preview Overlay/ }).click()
-    await expressive.getByRole('button', { name: /关闭浮层预览|Close Overlay/ }).waitFor({
-      state: 'visible'
-    })
-    await expressive.getByRole('button', { name: /关闭浮层预览|Close Overlay/ }).click()
+    // 3. Context menu: right-clicking outline node opens structure menu and Escape closes without deselecting.
+    await page.locator('[data-outline-node="hero-1"]').click({ button: 'right' })
+    const menu = page.locator('[role="menu"]')
+    await menu.waitFor({ state: 'visible', timeout: 5_000 })
+    expect(await menu.innerText()).toMatch(/上移[\s\S]*下移[\s\S]*复制[\s\S]*包裹/)
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden', timeout: 5_000 })
 
     // 4. List & form builders: map model columns on `orders-table` and assert `<th>` headers update in preview DOM.
     await page.locator('[data-outline-node="orders-table"]').click()
@@ -421,8 +441,8 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
 
     // 7. Page settings: edit route & title and assert canvas frame bar + page switcher update visibly.
     const pageSettings = page.getByTestId('studio-page-settings')
-    await pageSettings.getByLabel('Page route').fill('/orders-overview')
-    await pageSettings.getByLabel('Page title').fill('Orders Overview')
+    await pageSettings.getByLabel(/Page route|页面路由/).fill('/orders-overview')
+    await pageSettings.getByLabel(/Page title|页面标题/).fill('Orders Overview')
     await pageSettings.getByRole('button', { name: /保存页面设置|Save Page Settings/ }).click()
     await page.waitForFunction(
       () =>

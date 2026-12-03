@@ -2,6 +2,12 @@
  * Declared pure helper unit (`defineHelper`): immutable page-draft patch, insert, remove,
  * free-move, column-row, and event-chain operations used by studio effects and rows.
  */
+import {
+  DEFAULT_UI_LOCALE,
+  normalizeUiLocale,
+  resolveLocalizedExampleProps,
+  type IPartMessageCatalogs
+} from '@migaia/part-host'
 import type {
   IBinding,
   IBoundarySpec,
@@ -126,13 +132,106 @@ export function applyNodePatch(page: IPage, nodeId: string, patch: INodePatch): 
   return next
 }
 
-/** Inserts a new node for `partUnit` into `parentId` (with optional free-layout position). */
+/** Returns true when `value` is a plain JSON-serializable prop value safe for page metadata. */
+function isSerializablePropValue(value: unknown): boolean {
+  if (value === undefined) return false
+  if (
+    value === null ||
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+  ) {
+    return true
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      if (!isSerializablePropValue(item)) return false
+    }
+    return true
+  }
+  if (typeof value === 'object') {
+    for (const entry of Object.values(value as Readonly<Record<string, unknown>>)) {
+      if (entry !== undefined && !isSerializablePropValue(entry)) return false
+    }
+    return true
+  }
+  return false
+}
+
+/**
+ * Resolves initial props for a newly dropped part generically from declared `props[k].default` and
+ * the part's first `editor.examples` / `examples` entry in `locale` (zero part-id branching).
+ */
+function buildDefaultNodeProps(
+  partUnit: IUnit,
+  locale: string,
+  messages?: IPartMessageCatalogs
+): Record<string, unknown> {
+  /** Accumulated initial prop values for the inserted node. */
+  const props: Record<string, unknown> = {}
+  /** Part configuration record from `/__part/state`. */
+  const cfg = (partUnit.config ?? {}) as Readonly<Record<string, unknown>>
+  /** Declared prop schema map when present on the part definition. */
+  const declaredProps =
+    cfg.props !== null && typeof cfg.props === 'object' && !Array.isArray(cfg.props)
+      ? (cfg.props as Readonly<Record<string, unknown>>)
+      : undefined
+  if (declaredProps !== undefined) {
+    for (const [key, def] of Object.entries(declaredProps)) {
+      if (
+        def !== null &&
+        typeof def === 'object' &&
+        'default' in def &&
+        (def as { readonly default?: unknown }).default !== undefined
+      ) {
+        props[key] = (def as { readonly default: unknown }).default
+      }
+    }
+  }
+  /** Editor display metadata sub-object when declared on the part. */
+  const editorMeta =
+    cfg.editor !== null && typeof cfg.editor === 'object' && !Array.isArray(cfg.editor)
+      ? (cfg.editor as Readonly<Record<string, unknown>>)
+      : undefined
+  /** Declared example prop lists (`editor.examples` preferred over top-level `examples`). */
+  const rawExamples = editorMeta?.examples ?? cfg.examples
+  /** First declared example prop map used to give dropped nodes visible default content. */
+  const firstExample =
+    Array.isArray(rawExamples) &&
+    rawExamples[0] !== null &&
+    typeof rawExamples[0] === 'object' &&
+    !Array.isArray(rawExamples[0])
+      ? (rawExamples[0] as Readonly<Record<string, unknown>>)
+      : undefined
+  if (firstExample === undefined) return props
+  /** Example props resolved into the active locale. */
+  const resolvedExample = resolveLocalizedExampleProps(firstExample, locale, messages)
+  /** Restrict example keys to declared props when the part declares a non-empty prop schema. */
+  const declaredKeys = declaredProps !== undefined ? Object.keys(declaredProps) : []
+  const enforceDeclared = declaredKeys.length > 0
+  for (const [key, value] of Object.entries(resolvedExample)) {
+    if (key === 'children' || props[key] !== undefined) continue
+    if (enforceDeclared && !(key in declaredProps!)) continue
+    if (!isSerializablePropValue(value)) continue
+    props[key] = value
+  }
+  return props
+}
+
+/**
+ * Inserts a new node for `partUnit` into `parentId` (at optional `insertIndex`, defaulting to last
+ * child, with optional free-layout position and locale-resolved default content from
+ * `editor.examples`).
+ */
 export function applyInsertNode(
   page: IPage,
   partUnit: IUnit,
   parentId: string,
-  at?: { readonly x: number; readonly y: number }
-): { readonly page: IPage; readonly newId: string } | undefined {
+  at?: { readonly x: number; readonly y: number },
+  locale: string = DEFAULT_UI_LOCALE,
+  messages?: IPartMessageCatalogs,
+  insertIndex?: number
+): { readonly page: IPage; readonly newId: string; readonly createdNode: INode } | undefined {
   /** Deep-cloned draft page. */
   const next = clone(page)
   /** Destination container node. */
@@ -140,11 +239,8 @@ export function applyInsertNode(
   if (!parent) return undefined
   /** Unique id generated for the inserted node. */
   const newId = freshId(next.root, partUnit.id)
-  /** Default props extracted from the part spec. */
-  const props: Record<string, unknown> = {}
-  for (const [k, def] of Object.entries<any>(partUnit.config?.props ?? {})) {
-    if (def && typeof def === 'object' && def.default !== undefined) props[k] = def.default
-  }
+  /** Initial props resolved from declared defaults and localized `editor.examples[0]`. */
+  const props = buildDefaultNodeProps(partUnit, normalizeUiLocale(locale), messages)
   /** Newly constructed node metadata entry. */
   const created: INode = {
     id: newId,
@@ -153,8 +249,16 @@ export function applyInsertNode(
     ...(at ? { style: { x: at.x, y: at.y } } : {}),
     ...(partUnit.config?.container ? { children: [] } : {})
   }
-  parent.children = [...(parent.children ?? []), created]
-  return { page: next, newId }
+  /** Existing sibling list before inserting `created`. */
+  const siblings = [...(parent.children ?? [])]
+  /** Clamped insertion index (appends at end when omitted). */
+  const idx =
+    insertIndex === undefined
+      ? siblings.length
+      : Math.max(0, Math.min(siblings.length, Math.trunc(insertIndex)))
+  siblings.splice(idx, 0, created)
+  parent.children = siblings
+  return { page: next, newId, createdNode: created }
 }
 
 /**

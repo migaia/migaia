@@ -6,7 +6,8 @@ import type { MouseEvent } from 'react'
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@migaia/part-plugin-shadcn/ui/card'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import type { IPresetRenderedFile } from '../../studio-helpers/types-ext.ts'
 
 /** Props accepted by `StudioPresetPreview`. */
@@ -49,8 +50,8 @@ export default definePart({
 
 /** Live rendered file tree and code preview pane for `/studio/presets`. */
 export function StudioPresetPreview(props: IPresetPreviewProps) {
-  /** Whether Chinese UI labels are active. */
-  const zh = props.locale !== 'en'
+  /** Localized catalog for the active UI locale. */
+  const catalog = studioMessages[normalizeUiLocale(props.locale)]
   /** Rendered preview files produced by all 9 preset blocks. */
   const files = props.files ?? []
   /** Currently selected preview file falling back to the first rendered file. */
@@ -66,18 +67,18 @@ export function StudioPresetPreview(props: IPresetPreviewProps) {
       <CardHeader className="flex flex-row items-center justify-between gap-2 px-4 py-0">
         <div className="flex items-center gap-2">
           <CardTitle className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {zh ? '生成文件预览' : 'Generated Files Preview'}
+            {catalog.presetFilesTitle}
           </CardTitle>
           <Badge variant="secondary" className="font-mono text-[10px]">
-            {zh ? `${files.length} 个文件` : `${files.length} files`}
+            {`${files.length} ${catalog.presetFilesCountSuffix}`}
           </Badge>
         </div>
         <div className="flex items-center gap-2">
           <Button size="default" variant="outline" onClick={() => props.onReload?.()}>
-            {zh ? '重新加载' : 'Reload'}
+            {catalog.presetReloadBtn}
           </Button>
           <Button size="default" onClick={() => props.onSave?.()}>
-            {zh ? '保存到磁盘' : 'Save to Disk'}
+            {catalog.presetSaveDiskBtn}
           </Button>
         </div>
       </CardHeader>
@@ -112,7 +113,7 @@ export function StudioPresetPreview(props: IPresetPreviewProps) {
             <div className="flex items-center justify-between text-[11px] text-muted-foreground">
               <span className="font-mono font-medium text-foreground">{current.path}</span>
               <Badge variant="outline" className="font-mono text-[10px]">
-                {zh ? `块: ${current.block || '-'}` : `block: ${current.block || '-'}`}
+                {`${catalog.presetBlockPrefix}: ${current.block || '-'}`}
               </Badge>
             </div>
             <pre
@@ -123,9 +124,7 @@ export function StudioPresetPreview(props: IPresetPreviewProps) {
             </pre>
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">
-            {zh ? '暂无可预览的生成文件。' : 'No generated files to preview.'}
-          </p>
+          <p className="text-xs text-muted-foreground">{catalog.presetNoFiles}</p>
         )}
       </CardContent>
     </Card>

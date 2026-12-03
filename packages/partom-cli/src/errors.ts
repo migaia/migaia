@@ -64,6 +64,23 @@ export const PartCliText = {
   /** Local Vite dev server failed to start or answer `/__part/health`. */
   devServerStartFailed: (origin: string, detail: string): string =>
     `local dev server at ${origin} failed to start: ${detail}`,
+  /** `partom graph <subcommand>` invoked without its required positional arguments. */
+  graphQueryMissingArgs: (subcommand: string, expected: string): string =>
+    `partom graph ${subcommand}: missing required argument; expected: ${expected}`,
+  /** `partom graph <subcommand>` matched no entity in the scanned graph. */
+  graphQueryNotFound: (subcommand: string, input: string, expected: string): string =>
+    `partom graph ${subcommand}: "${input}" matched no graph entry; expected: ${expected}`,
+  /** `partom graph <subcommand>` shorthand argument matched multiple graph entries. */
+  graphQueryAmbiguous: (
+    subcommand: string,
+    input: string,
+    expected: string,
+    candidates: readonly string[]
+  ): string =>
+    `partom graph ${subcommand}: "${input}" is ambiguous (matches: ${candidates.join(', ')}); expected: ${expected}`,
+  /** `partom graph <subcommand>` received an unsupported query kind. */
+  graphQueryUnknownSubcommand: (subcommand: string): string =>
+    `partom graph: unknown query "${subcommand}"; expected one of: overview, node, part, resource, store, context, feature, event, trace, impact`,
   /** Unknown command. */
   usageInvalid: 'invalid arguments'
 } as const

@@ -3,7 +3,7 @@
  * `grain`, `sheen`, `gradient-field`, `dot-grid`, `pulse`) combining GLSL ES 3.00 fragment shaders
  * and Canvas2D fallback painters. All colours derive strictly from theme token uniforms.
  */
-import type { IMaterialSpec } from './material-runtime.ts'
+import type { IMaterialSpec, IMaterialTokenPalette } from './material-runtime.ts'
 
 /** Shared GLSL header declaring standard resolution, time, theme token, and parameter uniforms. */
 const GLSL_HEADER = `#version 300 es
@@ -229,6 +229,92 @@ void main() {
   }
 }
 
+/** Compile-time wrap tile offsets ensuring tilted Canvas2D sheen sweeps cover every corner. */
+const SHEEN_WRAP_OFFSETS = [-1, 0, 1, 2] as const
+
+/** Formats a normalized RGBA token tuple with `alpha` so Canvas2D fades without black fringing. */
+function rgbaTokenCss(color: readonly [number, number, number, number], alpha: number): string {
+  return `rgba(${Math.round(color[0] * 255)}, ${Math.round(color[1] * 255)}, ${Math.round(color[2] * 255)}, ${alpha})`
+}
+
+/** Draws a periodic diagonal sheen sweep in Canvas2D matching `SHEEN_SPEC`'s WebGL2 shader. */
+function drawSheenCanvas2d(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  t: number,
+  pal: IMaterialTokenPalette,
+  p: Readonly<Record<string, unknown>>
+): void {
+  /** Clamped diagonal slope matching the WebGL2 projection (`v_uv.x + (v_uv.y - 0.5) * slant`). */
+  const slant = Math.max(-1.5, Math.min(1.5, num(p, 'angle', 0.45)))
+  /** Continuous sweep phase centered at `0.5` on frame zero with zero off-screen dead zone. */
+  const phase = (((t * 0.28 + 0.5) % 1) + 1) % 1
+  /** Opacity multiplier keeping inactive surfaces subtle while highlighting hovered/active cards. */
+  const activeWeight = p.active === true ? 1 : 0.25
+  /** Clamped peak sheen alpha preserving readability when layered over cards and buttons. */
+  const baseAlpha = Math.max(0, Math.min(0.92, num(p, 'intensity', 0.18) * activeWeight))
+  if (baseAlpha <= 0 || w <= 0 || h <= 0) return
+
+  /** Relative luminance of `--bg` keeping specular highlights vivid on both dark and light themes. */
+  const bgLuma = pal.bg[0] * 0.2126 + pal.bg[1] * 0.7152 + pal.bg[2] * 0.0722
+  /** Transparent-edge accent CSS colour preventing grey fringing on light themes. */
+  const accentFade = rgbaTokenCss(pal.accent, 0)
+  /** Solid accent CSS colour matching the resolved theme token. */
+  const accentSolid = rgbaTokenCss(pal.accent, 1)
+  /** Normalized RGB token tuple used for the crisp primary specular core streak. */
+  const coreTuple = bgLuma < 0.5 ? pal.text : pal.accent
+  /** Transparent-edge core CSS colour matching `coreTuple`. */
+  const coreFade = rgbaTokenCss(coreTuple, 0)
+  /** Solid core CSS colour matching `coreTuple`. */
+  const coreSolid = rgbaTokenCss(coreTuple, 1)
+  /** Horizontal shear per vertical pixel aligning top-left-to-bottom-right slant with WebGL2. */
+  const shearX = (slant * w) / Math.max(1, h)
+  /** Horizontal anchor shift keeping the diagonal centered at vertical midpoint. */
+  const shiftX = -0.5 * slant * w
+  /** Half-width of the soft satin halo band in CSS pixels. */
+  const haloHalf = w * 0.24
+  /** Half-width of the crisp primary specular core in CSS pixels. */
+  const coreHalf = w * 0.065
+  /** Half-width of the trailing companion specular reflection line in CSS pixels. */
+  const trailHalf = w * 0.045
+  /** Horizontal trailing distance of the companion specular line in CSS pixels. */
+  const trailLag = w * 0.13
+
+  ctx.save()
+  ctx.transform(1, 0, shearX, 1, shiftX, 0)
+  // Fixed 4-element compile-time constant (`SHEEN_WRAP_OFFSETS`) covers every slant in `[-1.5, 1.5]`.
+  for (const offset of SHEEN_WRAP_OFFSETS) {
+    const cx = (phase + offset) * w
+    const haloGrad = ctx.createLinearGradient(cx - haloHalf, 0, cx + haloHalf, 0)
+    haloGrad.addColorStop(0, accentFade)
+    haloGrad.addColorStop(0.5, accentSolid)
+    haloGrad.addColorStop(1, accentFade)
+    ctx.globalAlpha = baseAlpha * 0.55
+    ctx.fillStyle = haloGrad
+    ctx.fillRect(cx - haloHalf, 0, haloHalf * 2, h)
+
+    const coreGrad = ctx.createLinearGradient(cx - coreHalf, 0, cx + coreHalf, 0)
+    coreGrad.addColorStop(0, coreFade)
+    coreGrad.addColorStop(0.5, coreSolid)
+    coreGrad.addColorStop(1, coreFade)
+    ctx.globalAlpha = baseAlpha * 0.72
+    ctx.fillStyle = coreGrad
+    ctx.fillRect(cx - coreHalf, 0, coreHalf * 2, h)
+
+    const trailCx = cx - trailLag
+    const trailGrad = ctx.createLinearGradient(trailCx - trailHalf, 0, trailCx + trailHalf, 0)
+    trailGrad.addColorStop(0, accentFade)
+    trailGrad.addColorStop(0.5, accentSolid)
+    trailGrad.addColorStop(1, accentFade)
+    ctx.globalAlpha = baseAlpha * 0.28
+    ctx.fillStyle = trailGrad
+    ctx.fillRect(trailCx - trailHalf, 0, trailHalf * 2, h)
+  }
+  ctx.restore()
+  ctx.globalAlpha = 1
+}
+
 /** 6. `graphics:sheen`: purposeful hover/focus light sweep for cards and buttons. */
 export const SHEEN_SPEC: IMaterialSpec = {
   id: 'sheen',
@@ -236,23 +322,24 @@ export const SHEEN_SPEC: IMaterialSpec = {
   uniforms: (p) => [p.active === true ? 1 : 0, num(p, 'intensity', 0.18), num(p, 'angle', 0.45), 0],
   fragment: `${GLSL_HEADER}
 void main() {
-  float sweep = fract(u_time * 0.55) * 1.6 - 0.3;
-  float proj = v_uv.x + v_uv.y * u_params.z;
-  float band = smoothstep(0.18, 0.0, abs(proj - sweep));
-  float active = max(0.25, u_params.x);
-  outColor = vec4(mix(u_text.rgb, u_accent.rgb, 0.5), band * u_params.y * active);
+  float slant = clamp(u_params.z, -1.5, 1.5);
+  float coord = v_uv.x + (v_uv.y - 0.5) * slant;
+  float phase = fract(u_time * 0.28 + 0.5);
+  float dist = abs(fract(coord - phase + 0.5) - 0.5);
+  float trailDist = abs(fract(coord - phase + 0.13 + 0.5) - 0.5);
+  float halo = 1.0 - smoothstep(0.0, 0.24, dist);
+  float core = 1.0 - smoothstep(0.0, 0.065, dist);
+  float trail = 1.0 - smoothstep(0.0, 0.045, trailDist);
+  float band = clamp(halo * 0.55 + core * 0.65 + trail * 0.25, 0.0, 1.0);
+  float activeWeight = max(0.25, u_params.x);
+  float bgLuma = dot(u_bg.rgb, vec3(0.2126, 0.7152, 0.0722));
+  float isDark = step(bgLuma, 0.5);
+  vec3 coreCol = mix(u_accent.rgb, u_text.rgb, isDark * 0.65);
+  vec3 col = mix(u_accent.rgb, coreCol, core);
+  float alpha = clamp(band * u_params.y * activeWeight, 0.0, 0.92);
+  outColor = vec4(col, alpha);
 }`,
-  draw2d: (ctx, w, h, t, pal, p) => {
-    const pos = (((t * 0.55) % 1) * 1.4 - 0.2) * w
-    const grad = ctx.createLinearGradient(pos - 48, 0, pos + 48, h)
-    grad.addColorStop(0, 'transparent')
-    grad.addColorStop(0.5, pal.accentCss)
-    grad.addColorStop(1, 'transparent')
-    ctx.globalAlpha = num(p, 'intensity', 0.18) * (p.active === true ? 1 : 0.3)
-    ctx.fillStyle = grad
-    ctx.fillRect(0, 0, w, h)
-    ctx.globalAlpha = 1
-  }
+  draw2d: drawSheenCanvas2d
 }
 
 /** 7. `graphics:gradient-field`: slow token-coloured ambient gradient mesh for large surfaces. */

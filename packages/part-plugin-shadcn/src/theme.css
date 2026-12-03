@@ -134,15 +134,15 @@
 .dark,
 :root[data-theme='dark'],
 [data-theme='dark'] {
-  --bg: oklch(0.2 0.02 262);
-  --bg-rail: oklch(0.225 0.022 262);
-  --surface: oklch(0.25 0.022 262);
-  --surface-2: oklch(0.29 0.024 262);
-  --line: oklch(0.36 0.022 262);
-  --line-soft: oklch(0.31 0.02 262);
-  --text: oklch(0.98 0.005 85);
-  --text-2: oklch(0.89 0.008 255);
-  --text-3: oklch(0.78 0.01 255);
+  --bg: oklch(0.165 0.018 262);
+  --bg-rail: oklch(0.185 0.02 262);
+  --surface: oklch(0.205 0.02 262);
+  --surface-2: oklch(0.235 0.022 262);
+  --line: oklch(0.3 0.02 262);
+  --line-soft: oklch(0.26 0.018 262);
+  --text: oklch(0.95 0.008 85);
+  --text-2: oklch(0.76 0.012 262);
+  --text-3: oklch(0.6 0.014 262);
   --accent: oklch(0.83 0.12 85);
   --accent-ink: oklch(0.22 0.03 85);
   --accent-soft: oklch(0.83 0.12 85 / 0.14);
@@ -1574,9 +1574,14 @@
   box-shadow: var(--accent-glow);
 }
 .ts-disclosure {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  min-width: 30px;
   background: transparent;
   border: 0;
-  padding: 0;
+  border-radius: 4px;
+  padding: 0 4px;
   justify-self: start;
   font-size: 13px;
   color: var(--indigo);

@@ -1,0 +1,15 @@
+{
+  "id": "console-layout",
+  "route": "/t/:tenant",
+  "lazy": false,
+  "root": {
+    "id": "console-layout-shell",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "console-layout-outlet",
+        "part": "router:outlet"
+      }
+    }
+  }
+}

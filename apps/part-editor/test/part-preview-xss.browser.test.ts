@@ -147,12 +147,14 @@ describe('EditorServer /__preview/part-preview XSS & allowlist hardening', () =>
     })
     expect(unknownRes.status).toBe(404)
 
-    // 3. Declared project part ID succeeds with HTTP 200 on the single preview runtime.
+    // 3. Declared project part ID succeeds with HTTP 200 on the single Vite HMR preview runtime.
     const okRes = await fetch(`${origin}/__preview/?part-preview=hero-btn`, {
       headers: { cookie }
     })
     expect(okRes.status).toBe(200)
-    expect(await okRes.text()).toContain('app.js')
+    const okHtml = await okRes.text()
+    expect(okHtml).toContain('/__preview/@vite/client')
+    expect(okHtml).toContain('_preview_entry.tsx')
 
     // 4. Chromium navigation to crafted XSS URL fires zero alert dialogs.
     if (!sharedBrowser) sharedBrowser = await chromium.launch({ headless: true })

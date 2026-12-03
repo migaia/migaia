@@ -235,4 +235,88 @@ describe('strict metadata-first discipline checks', () => {
     const findings = checkProject(project, { strict: true })
     expect(findings).toEqual([])
   })
+
+  it('enforces strict checks automatically when part.config.ts declares strictMetadata: true', async () => {
+    /**
+     * Fixture with `strictMetadata: true` and an oversized app part, checked without `{ strict:
+     * true }`.
+     */
+    const appRoot = makeFixture({
+      'metadata/part.project.json': JSON.stringify({ org: 'acme', project: 'strict-flag-app' }),
+      'metadata/part.config.ts': 'export default { strictMetadata: true }\n',
+      'metadata/parts/too-big/index.tsx': makePartWithCodeLines('TooBig', 61),
+      'metadata/pages/home.json': JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: { id: 'n1', part: 'too-big', props: { label: 'Hardcoded Label' } }
+      })
+    })
+    /** Scanned project carrying `config.strictMetadata === true`. */
+    const project = await scanProject(join(appRoot, 'metadata'))
+    expect(project.config.strictMetadata).toBe(true)
+
+    /** Checking without `options.strict` must still enforce strict checks. */
+    const defaultFindings = checkProject(project)
+    const defaultCodes = new Set(defaultFindings.map((f) => f.code))
+    expect(defaultCodes.has(HostErrorCode.APP_PART_TOO_LARGE)).toBe(true)
+    expect(defaultCodes.has(HostErrorCode.APP_PART_TEXT)).toBe(true)
+
+    /** Even explicit `{ strict: false }` from a CLI flag must still honour `strictMetadata: true`. */
+    const flagFalseFindings = checkProject(project, { strict: false })
+    expect(flagFalseFindings.some((f) => f.code === HostErrorCode.APP_PART_TOO_LARGE)).toBe(true)
+  })
+
+  it('does not falsely flag Tailwind className expressions as APP_PART_TEXT while still flagging user-facing props and children', async () => {
+    /** Fixture matching console-auth-field className expression vs real literal user-facing text. */
+    const appRoot = makeFixture({
+      'metadata/part.project.json': JSON.stringify({ org: 'acme', project: 'text-check-app' }),
+      'metadata/part.config.ts': 'export default { strictMetadata: true }\n',
+      'metadata/parts/clean-field/index.tsx': [
+        "import { definePart } from '@migaia/part-host'",
+        "export default definePart({ component: 'CleanField', props: { label: 'string', className: 'string', secret: 'boolean' }, events: [] })",
+        'export function CleanField(p: { label?: string; className?: string; secret?: boolean }) {',
+        '  return (',
+        "    <div className={p.className ? `mb-3 ${p.className}` : 'mb-3'} data-state={p.secret ? 'masked' : 'plain'}>",
+        "      <label>{p.label ?? ''}</label>",
+        "      <input type={p.secret ? 'password' : 'text'} />",
+        '    </div>',
+        '  )',
+        '}'
+      ].join('\n'),
+      'metadata/parts/bad-placeholder/index.tsx': [
+        "import { definePart } from '@migaia/part-host'",
+        "export default definePart({ component: 'BadPlaceholder', props: { edit: 'boolean' }, events: [] })",
+        'export function BadPlaceholder(p: { edit?: boolean }) {',
+        "  return <input placeholder={p.edit ? 'Edit name' : 'Enter name'} />",
+        '}'
+      ].join('\n'),
+      'metadata/parts/bad-child/index.tsx': [
+        "import { definePart } from '@migaia/part-host'",
+        "export default definePart({ component: 'BadChild', props: { ok: 'boolean' }, events: [] })",
+        'export function BadChild(p: { ok?: boolean }) {',
+        "  return <div>{p.ok ? 'Saved' : 'Pending'}</div>",
+        '}'
+      ].join('\n'),
+      'metadata/pages/home.json': JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: {
+          id: 'root',
+          part: 'clean-field',
+          children: [
+            { id: 'c1', part: 'bad-placeholder' },
+            { id: 'c2', part: 'bad-child' }
+          ]
+        }
+      })
+    })
+    /** Scanned project verified under strict mode. */
+    const project = await scanProject(join(appRoot, 'metadata'))
+    /** Emitted `APP_PART_TEXT` findings across the three parts. */
+    const textFindings = checkProject(project).filter((f) => f.code === HostErrorCode.APP_PART_TEXT)
+    const flaggedAddresses = textFindings.map((f) => f.address)
+    expect(flaggedAddresses).not.toContain('part:clean-field')
+    expect(flaggedAddresses).toContain('part:bad-placeholder')
+    expect(flaggedAddresses).toContain('part:bad-child')
+  })
 })

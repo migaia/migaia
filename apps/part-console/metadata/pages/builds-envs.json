@@ -1,189 +1,238 @@
 {
   "id": "builds-envs",
   "route": "/t/:tenant/w/:workspace/p/:project/builds",
+  "parent": "console-layout",
+  "lazy": false,
   "title": {
     "$t": "console:nav.builds"
   },
   "root": {
-    "id": "builds-shell",
-    "fragment": "console-shell",
-    "slots": {
-      "content": {
-        "id": "builds-envs-content",
-        "part": "shadcn:stack",
-        "className": "ts-stack",
+    "id": "builds-envs-content",
+    "part": "shadcn:stack",
+    "className": "ts-stack flex flex-col gap-5",
+    "children": [
+      {
+        "id": "builds-head",
+        "part": "shadcn:tianshu-page-head",
+        "props": {
+          "title": {
+            "$t": "console:nav.builds"
+          }
+        },
         "children": [
           {
-            "id": "builds-head",
-            "part": "shadcn:tianshu-page-head",
+            "id": "builds-trigger-btn",
+            "part": "console-action-btn",
+            "when": {
+              "derive": "project-view",
+              "select": "canWrite"
+            },
             "props": {
-              "title": {
-                "$t": "console:nav.builds"
+              "label": {
+                "$t": "console:delivery.buildBtn"
+              },
+              "variant": "primary",
+              "testId": "builds-trigger-btn"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "enqueue-build"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "builds-promote-btn",
+            "part": "console-action-btn",
+            "when": {
+              "derive": "project-view",
+              "select": "canWrite"
+            },
+            "props": {
+              "label": {
+                "$t": "console:delivery.promoteProdBtn"
+              },
+              "variant": "default",
+              "testId": "builds-promote-btn"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "promote-env"
+                  }
+                ]
               }
             },
-            "children": [
-              {
-                "id": "builds-trigger-btn",
-                "part": "console-action-btn",
-                "when": {
-                  "derive": "project-view",
-                  "select": "canWrite"
-                },
-                "props": {
-                  "label": {
-                    "$t": "console:delivery.buildBtn"
-                  },
-                  "variant": "primary",
-                  "testId": "builds-trigger-btn"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "enqueue-build"
-                      }
-                    ]
-                  }
-                }
+            "bind": {
+              "disabled": {
+                "derive": "builds-audit-view",
+                "select": "noSucceededBuild"
+              }
+            }
+          },
+          {
+            "id": "builds-open-staged-link",
+            "part": "console-action-btn",
+            "when": {
+              "derive": "builds-audit-view",
+              "select": "hasStagedApp"
+            },
+            "props": {
+              "label": {
+                "$t": "console:builds.openStagedApp"
               },
-              {
-                "id": "builds-promote-btn",
-                "part": "console-action-btn",
-                "when": {
-                  "derive": "project-view",
-                  "select": "canWrite"
-                },
-                "props": {
-                  "label": {
-                    "$t": "console:delivery.promoteProdBtn"
-                  },
-                  "variant": "default",
-                  "testId": "builds-promote-btn"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "promote-env"
-                      }
-                    ]
-                  }
-                },
-                "bind": {
-                  "disabled": {
-                    "derive": "builds-audit-view",
-                    "select": "noSucceededBuild"
-                  }
-                }
+              "variant": "ghost",
+              "target": "_blank",
+              "testId": "builds-open-staged-link"
+            },
+            "bind": {
+              "href": {
+                "derive": "builds-audit-view",
+                "select": "stagedAppHref"
+              }
+            }
+          },
+          {
+            "id": "builds-rollback-btn",
+            "part": "console-action-btn",
+            "when": {
+              "derive": "project-view",
+              "select": "canWrite"
+            },
+            "props": {
+              "label": {
+                "$t": "console:builds.rollbackShort"
               },
-              {
-                "id": "builds-open-staged-link",
-                "part": "console-action-btn",
-                "when": {
-                  "derive": "builds-audit-view",
-                  "select": "hasStagedApp"
-                },
-                "props": {
-                  "label": {
-                    "$t": "console:builds.openStagedApp"
-                  },
-                  "variant": "ghost",
-                  "target": "_blank",
-                  "testId": "builds-open-staged-link"
-                },
-                "bind": {
-                  "href": {
-                    "derive": "builds-audit-view",
-                    "select": "stagedAppHref"
+              "variant": "ghost",
+              "testId": "builds-rollback-btn"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "open-dialog",
+                    "args": {
+                      "dialog": "rollbackConfirmOpen"
+                    }
                   }
-                }
-              },
+                ]
+              }
+            },
+            "bind": {
+              "disabled": {
+                "derive": "builds-audit-view",
+                "select": "noSucceededBuild"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "builds-pipeline",
+        "part": "shadcn:tianshu-delivery-pipeline",
+        "props": {
+          "title": {
+            "$t": "console:project.deliveryTitle"
+          }
+        },
+        "bind": {
+          "steps": {
+            "derive": "project-view",
+            "select": "deliverySteps"
+          }
+        }
+      },
+      {
+        "id": "builds-loading-shimmer",
+        "part": "graphics:shimmer",
+        "when": {
+          "derive": "builds-audit-view",
+          "select": "buildsLoading"
+        },
+        "props": {
+          "height": 48,
+          "speed": 1,
+          "intensity": 0.45,
+          "testId": "builds-shimmer"
+        }
+      },
+      {
+        "id": "builds-table",
+        "part": "shadcn:tianshu-data-table",
+        "bind": {
+          "columns": {
+            "derive": "builds-audit-view",
+            "select": "buildColumns"
+          },
+          "rows": {
+            "derive": "builds-audit-view",
+            "select": "buildRows"
+          }
+        },
+        "on": {
+          "rowClick": {
+            "steps": [
               {
-                "id": "builds-rollback-btn",
-                "part": "console-action-btn",
-                "when": {
-                  "derive": "project-view",
-                  "select": "canWrite"
-                },
-                "props": {
-                  "label": {
-                    "$t": "console:builds.rollbackShort"
-                  },
-                  "variant": "ghost",
-                  "testId": "builds-rollback-btn"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "open-dialog",
-                        "args": {
-                          "dialog": "rollbackConfirmOpen"
-                        }
-                      }
-                    ]
-                  }
-                },
-                "bind": {
-                  "disabled": {
-                    "derive": "builds-audit-view",
-                    "select": "noSucceededBuild"
+                "effect": "open-build-log",
+                "args": {
+                  "row": {
+                    "$event": true
                   }
                 }
               }
             ]
-          },
+          }
+        },
+        "children": [
           {
-            "id": "builds-pipeline",
-            "part": "shadcn:tianshu-delivery-pipeline",
+            "id": "builds-empty",
+            "part": "shadcn:tianshu-empty-state",
             "props": {
               "title": {
-                "$t": "console:project.deliveryTitle"
-              }
-            },
-            "bind": {
-              "steps": {
-                "derive": "project-view",
-                "select": "deliverySteps"
-              }
-            }
-          },
-          {
-            "id": "builds-loading-shimmer",
-            "part": "graphics:shimmer",
-            "when": {
-              "derive": "builds-audit-view",
-              "select": "buildsLoading"
-            },
-            "props": {
-              "height": 48,
-              "speed": 1,
-              "intensity": 0.45,
-              "testId": "builds-shimmer"
-            }
-          },
-          {
-            "id": "builds-table",
-            "part": "shadcn:tianshu-data-table",
-            "bind": {
-              "columns": {
-                "derive": "builds-audit-view",
-                "select": "buildColumns"
+                "$t": "console:builds.none"
               },
-              "rows": {
-                "derive": "builds-audit-view",
-                "select": "buildRows"
+              "description": {
+                "$t": "console:common.empty"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "builds-log-dialog-wrap",
+        "part": "shadcn:stack",
+        "when": {
+          "store": "ui",
+          "select": "buildLogOpen"
+        },
+        "data": {
+          "testid": "build-log-dialog"
+        },
+        "children": [
+          {
+            "id": "builds-log-dialog",
+            "part": "shadcn:tianshu-dialog",
+            "bind": {
+              "open": {
+                "store": "ui",
+                "select": "buildLogOpen"
+              },
+              "title": {
+                "store": "ui",
+                "select": "buildLogTitle"
               }
             },
             "on": {
-              "rowClick": {
+              "close": {
                 "steps": [
                   {
-                    "effect": "open-build-log",
+                    "effect": "close-dialog",
                     "args": {
-                      "row": {
-                        "$event": true
-                      }
+                      "dialog": "buildLogOpen"
                     }
                   }
                 ]
@@ -191,176 +240,105 @@
             },
             "children": [
               {
-                "id": "builds-empty",
-                "part": "shadcn:tianshu-empty-state",
-                "props": {
-                  "title": {
-                    "$t": "console:builds.none"
-                  },
-                  "description": {
-                    "$t": "console:common.empty"
+                "id": "builds-log-body",
+                "part": "shadcn:text",
+                "data": {
+                  "testid": "build-log-text"
+                },
+                "bind": {
+                  "text": {
+                    "store": "ui",
+                    "select": "buildLogText"
                   }
+                },
+                "props": {
+                  "className": "block whitespace-pre-wrap font-mono text-xs leading-[1.6] max-h-[60vh] overflow-y-auto p-3 rounded-[6px] bg-muted/40"
                 }
-              }
-            ]
-          },
-          {
-            "id": "builds-log-dialog-wrap",
-            "part": "shadcn:stack",
-            "when": {
-              "store": "ui",
-              "select": "buildLogOpen"
-            },
-            "data": {
-              "testid": "build-log-dialog"
-            },
-            "style": {
-              "minHeight": "1px",
-              "position": "relative",
-              "zIndex": 50
-            },
-            "children": [
-              {
-                "id": "builds-log-dialog",
-                "part": "shadcn:tianshu-dialog",
-                "bind": {
-                  "open": {
-                    "store": "ui",
-                    "select": "buildLogOpen"
-                  },
-                  "title": {
-                    "store": "ui",
-                    "select": "buildLogTitle"
-                  }
-                },
-                "on": {
-                  "close": {
-                    "steps": [
-                      {
-                        "effect": "close-dialog",
-                        "args": {
-                          "dialog": "buildLogOpen"
-                        }
-                      }
-                    ]
-                  }
-                },
-                "children": [
-                  {
-                    "id": "builds-log-body",
-                    "part": "shadcn:text",
-                    "data": {
-                      "testid": "build-log-text"
-                    },
-                    "style": {
-                      "display": "block",
-                      "whiteSpace": "pre-wrap",
-                      "fontFamily": "var(--f-mono, monospace)",
-                      "fontSize": "12px",
-                      "lineHeight": "1.6",
-                      "maxHeight": "60vh",
-                      "overflowY": "auto",
-                      "padding": "12px",
-                      "borderRadius": "6px",
-                      "background": "var(--bg-subtle, rgba(0,0,0,0.2))"
-                    },
-                    "bind": {
-                      "text": {
-                        "store": "ui",
-                        "select": "buildLogText"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "builds-rollback-dialog-wrap",
-            "part": "shadcn:stack",
-            "when": {
-              "store": "ui",
-              "select": "rollbackConfirmOpen"
-            },
-            "data": {
-              "testid": "rollback-confirm-dialog"
-            },
-            "style": {
-              "minHeight": "1px",
-              "position": "relative",
-              "zIndex": 50
-            },
-            "children": [
-              {
-                "id": "builds-rollback-dialog",
-                "part": "shadcn:tianshu-dialog",
-                "props": {
-                  "title": {
-                    "$t": "console:delivery.rollbackConfirmTitle"
-                  },
-                  "description": {
-                    "$t": "console:delivery.rollbackConfirmDesc"
-                  }
-                },
-                "bind": {
-                  "open": {
-                    "store": "ui",
-                    "select": "rollbackConfirmOpen"
-                  }
-                },
-                "on": {
-                  "close": {
-                    "steps": [
-                      {
-                        "effect": "close-dialog",
-                        "args": {
-                          "dialog": "rollbackConfirmOpen"
-                        }
-                      }
-                    ]
-                  }
-                },
-                "children": [
-                  {
-                    "id": "builds-rollback-confirm-btn",
-                    "part": "console-action-btn",
-                    "props": {
-                      "label": {
-                        "$t": "console:delivery.confirm"
-                      },
-                      "variant": "danger",
-                      "testId": "rollback-confirm-btn"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "rollback-env"
-                          },
-                          {
-                            "effect": "close-dialog",
-                            "args": {
-                              "dialog": "rollbackConfirmOpen"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                ]
               }
             ]
           }
         ],
-        "data": {
-          "testid": "console-builds-view"
+        "props": {
+          "className": "min-h-px relative z-50"
+        }
+      },
+      {
+        "id": "builds-rollback-dialog-wrap",
+        "part": "shadcn:stack",
+        "when": {
+          "store": "ui",
+          "select": "rollbackConfirmOpen"
         },
-        "style": {
-          "display": "flex",
-          "flexDirection": "column",
-          "gap": "20px"
+        "data": {
+          "testid": "rollback-confirm-dialog"
+        },
+        "children": [
+          {
+            "id": "builds-rollback-dialog",
+            "part": "shadcn:tianshu-dialog",
+            "props": {
+              "title": {
+                "$t": "console:delivery.rollbackConfirmTitle"
+              },
+              "description": {
+                "$t": "console:delivery.rollbackConfirmDesc"
+              }
+            },
+            "bind": {
+              "open": {
+                "store": "ui",
+                "select": "rollbackConfirmOpen"
+              }
+            },
+            "on": {
+              "close": {
+                "steps": [
+                  {
+                    "effect": "close-dialog",
+                    "args": {
+                      "dialog": "rollbackConfirmOpen"
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "builds-rollback-confirm-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:delivery.confirm"
+                  },
+                  "variant": "danger",
+                  "testId": "rollback-confirm-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "rollback-env"
+                      },
+                      {
+                        "effect": "close-dialog",
+                        "args": {
+                          "dialog": "rollbackConfirmOpen"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "props": {
+          "className": "min-h-px relative z-50"
         }
       }
+    ],
+    "data": {
+      "testid": "console-builds-view"
     }
   }
 }

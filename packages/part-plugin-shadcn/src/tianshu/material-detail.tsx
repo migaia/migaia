@@ -18,6 +18,8 @@ export type ITianshuMaterialDetailProps = {
   readonly kindLabel: string
   readonly scopeLabel?: string
   readonly title: string
+  /** When true, renders `title` in code style (used for raw ids without a localized title). */
+  readonly titleMono?: boolean
   readonly address: string
   readonly location?: string
   readonly description?: string
@@ -45,7 +47,13 @@ export function TianshuMaterialDetail(props: ITianshuMaterialDetailProps): React
               <span className="ts-tag">{props.scopeLabel}</span>
             ) : null}
           </div>
-          <h2 className="m-0 text-[20px] font-semibold truncate">{props.title}</h2>
+          <h2 className="m-0 text-[20px] font-semibold truncate">
+            {props.titleMono === true ? (
+              <code className="ts-mono font-mono font-semibold">{props.title}</code>
+            ) : (
+              props.title
+            )}
+          </h2>
           <div className="flex flex-wrap items-center gap-[var(--s3)]">
             <code className="ts-mono">{props.address}</code>
             {props.location !== undefined ? (
@@ -96,7 +104,11 @@ export function TianshuMaterialDetail(props: ITianshuMaterialDetailProps): React
                 className="ts-btn ts-btn-sm"
                 onClick={() => props.onSelectRelation?.(rel.id)}
               >
-                <span>{rel.label}</span>
+                {rel.mono === true ? (
+                  <code className="ts-mono font-mono">{rel.label}</code>
+                ) : (
+                  <span>{rel.label}</span>
+                )}
                 <span className="ts-mono">{rel.edgeKind}</span>
               </button>
             ))}

@@ -7,7 +7,8 @@ import { useEffect, useState } from 'react'
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import { Input } from '@migaia/part-plugin-shadcn/ui/input'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import { PRESET_BLOCK_KEYS } from '../../studio-helpers/preset-ops.ts'
 import type { IPresetSpec } from '../../studio-helpers/types-ext.ts'
 import { PresetBlockCard } from './block-card.tsx'
@@ -35,8 +36,8 @@ export default definePart({
 export function StudioPresetBlockForm(props: IPresetBlockFormProps) {
   /** Active preset spec being edited. */
   const preset = props.preset
-  /** Whether Chinese UI labels are active. */
-  const zh = props.locale !== 'en'
+  /** Localized catalog for the active UI locale. */
+  const catalog = studioMessages[normalizeUiLocale(props.locale)]
   /** Editable preset display name. */
   const [name, setName] = useState(preset?.name ?? '')
 
@@ -56,7 +57,7 @@ export function StudioPresetBlockForm(props: IPresetBlockFormProps) {
       <div className="flex items-end gap-3 rounded-md border border-border bg-card p-3">
         <label className="grid flex-1 gap-2">
           <span className="text-xs font-medium text-muted-foreground">
-            {zh ? '预设名称' : 'Preset name'}
+            {catalog.presetNameLabel}
           </span>
           <Input
             value={name}
@@ -74,7 +75,7 @@ export function StudioPresetBlockForm(props: IPresetBlockFormProps) {
           data-testid="btn-preset-save"
           onClick={() => props.onChange?.({ preset: { ...preset, name }, save: true })}
         >
-          {zh ? '保存预设' : 'Save Preset'}
+          {catalog.presetSaveBtn}
         </Button>
       </div>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">

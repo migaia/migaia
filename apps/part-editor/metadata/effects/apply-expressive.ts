@@ -57,7 +57,7 @@ function applyExpressiveToNode(node: INode, action: IExpressiveAction): INode {
     return rec as unknown as INode
   }
   if (action.op === 'generateForm' && typeof payload.modelId === 'string') {
-    rec.form = { ...((rec.form as Record<string, unknown> | undefined) ?? {}), model: payload.modelId }
+    rec.form = { ...(rec.form as Record<string, unknown> | undefined), model: payload.modelId }
     return rec as unknown as INode
   }
   if (action.op === 'mapColumns' && typeof payload.modelId === 'string') {
@@ -115,7 +115,6 @@ export async function applyExpressive(
 
   ctx.stores.ui.update((u) => ({
     ...u,
-    ...(result.ok ? { frameKey: Number((u as unknown as IUiState).frameKey ?? 0) + 1 } : {}),
     writeStatus: {
       phase: result.ok ? 'saved' : 'error',
       error: result.error,
@@ -125,6 +124,8 @@ export async function applyExpressive(
   }))
   if (!result.ok) return
 
-  const nextState = (await ctx.resources['dev-server'].getState({ project: project.projectId })) as IState
+  const nextState = (await ctx.resources['dev-server'].getState({
+    project: project.projectId
+  })) as IState
   ctx.stores.project.update((s) => ({ ...s, state: nextState }))
 }

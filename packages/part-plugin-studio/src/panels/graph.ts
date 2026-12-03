@@ -10,6 +10,7 @@ import {
   queryPart,
   queryResource,
   queryStore,
+  resolvePartDisplayInfo,
   type IGraph
 } from '@migaia/part-host'
 
@@ -29,6 +30,7 @@ export type IGraphHighlightTarget = {
 export type IGraphPanelQueryResult = {
   readonly kind: IGraphPanelQueryKind
   readonly targetId: string
+  readonly targetTitle?: string
   readonly raw: unknown
   readonly highlightTargets: readonly IGraphHighlightTarget[]
 }
@@ -85,6 +87,20 @@ function extractPartHighlightTargets(
   return targets
 }
 
+/** Resolves the declared localized title of `kind:targetId` from `graph.nodes`, or `undefined`. */
+function resolveGraphTargetTitle(
+  graph: IGraph,
+  kind: IGraphPanelQueryKind,
+  targetId: string,
+  locale: 'en' | 'zh'
+): string | undefined {
+  const key = `${kind}:${targetId}`
+  const node = graph.nodes.find((n) => n.key === key || (n.kind === kind && n.id === targetId))
+  if (node === undefined) return undefined
+  const resolved = resolvePartDisplayInfo({ id: node.id, title: node.title }, locale)
+  return resolved.hasTitle ? resolved.label : undefined
+}
+
 /**
  * Executes a relationship graph query using `@migaia/part-host`'s canonical `query*` functions and
  * returns both the unmodified raw result and canvas-highlightable node targets.
@@ -92,13 +108,17 @@ function extractPartHighlightTargets(
 export function queryGraphPanel(
   graph: IGraph,
   kind: IGraphPanelQueryKind,
-  targetId: string
+  targetId: string,
+  locale: 'en' | 'zh' = 'en'
 ): IGraphPanelQueryResult {
+  const targetTitle = resolveGraphTargetTitle(graph, kind, targetId, locale)
+  const titleField = targetTitle === undefined ? {} : { targetTitle }
   if (kind === 'store') {
     const raw = queryStore(graph, targetId)
     return {
       kind,
       targetId,
+      ...titleField,
       raw,
       highlightTargets: extractStoreHighlightTargets(raw)
     }
@@ -108,6 +128,7 @@ export function queryGraphPanel(
     return {
       kind,
       targetId,
+      ...titleField,
       raw,
       highlightTargets: extractPartHighlightTargets(raw)
     }
@@ -126,13 +147,25 @@ export function queryGraphPanel(
         })
       }
     }
-    return { kind, targetId, raw, highlightTargets: targets }
+    return { kind, targetId, ...titleField, raw, highlightTargets: targets }
   }
   if (kind === 'context') {
-    return { kind, targetId, raw: queryContext(graph, targetId), highlightTargets: [] }
+    return {
+      kind,
+      targetId,
+      ...titleField,
+      raw: queryContext(graph, targetId),
+      highlightTargets: []
+    }
   }
   if (kind === 'impact') {
-    return { kind, targetId, raw: queryImpact(graph, targetId), highlightTargets: [] }
+    return {
+      kind,
+      targetId,
+      ...titleField,
+      raw: queryImpact(graph, targetId),
+      highlightTargets: []
+    }
   }
   return { kind: 'overview', targetId, raw: queryOverview(graph), highlightTargets: [] }
 }

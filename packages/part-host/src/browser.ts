@@ -1,0 +1,7 @@
+/**
+ * Browser-safe barrel (`@migaia/part-host` `browser` export condition): exposes unit `defineXXX`
+ * factories, localized display/example helpers, and pure O(V+E) graph query functions with zero
+ * Node.js runtime imports.
+ */
+export * from './define.ts'
+export * from './graph-query.ts'

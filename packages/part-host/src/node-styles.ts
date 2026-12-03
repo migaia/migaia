@@ -33,6 +33,65 @@ const ALLOWED_WRAP: ReadonlySet<string> = new Set(['nowrap', 'wrap'])
 /** Allowed keys for `node.states`. */
 const ALLOWED_STATES: ReadonlySet<string> = new Set(Object.values(NodeStateName))
 
+/** Tailwind variant prefixes corresponding to each canonical responsive breakpoint key. */
+export const RESPONSIVE_CLASS_PREFIX: Readonly<Record<string, string>> = {
+  mobile: 'max-sm:',
+  tablet: 'sm:max-lg:',
+  desktop: 'lg:',
+  sm: 'sm:',
+  md: 'md:',
+  lg: 'lg:',
+  xl: 'xl:'
+}
+
+/** Tailwind variant prefixes corresponding to each canonical interactive/visual state key. */
+export const STATE_CLASS_PREFIX: Readonly<Record<NodeStateName, string>> = {
+  hover: 'hover:',
+  focus: 'focus-visible:',
+  disabled: 'disabled:',
+  loading: 'data-[state=loading]:',
+  empty: 'data-[state=empty]:'
+}
+
+/** Prefixes whitespace-delimited utility classes with `variantPrefix` unless already prefixed. */
+export function prefixClassList(raw: string | undefined, variantPrefix: string): string[] {
+  if (typeof raw !== 'string') return []
+  /** Expanded utility tokens. */
+  const out: string[] = []
+  for (const token of raw.split(/\s+/)) {
+    if (token.length === 0) continue
+    out.push(token.startsWith(variantPrefix) ? token : `${variantPrefix}${token}`)
+  }
+  return out
+}
+
+/**
+ * Expands `responsive[bp].className` and `states[state].className` on a page node into Tailwind
+ * variant-prefixed utility tokens shared identically by Tailwind scanning and React codegen.
+ */
+export function expandNodeLayerClassTokens(node: {
+  readonly responsive?: Readonly<Record<string, INodeResponsiveSpec | undefined>>
+  readonly states?: Partial<Readonly<Record<NodeStateName, INodeStateSpec | undefined>>>
+}): string[] {
+  /** Collected variant-prefixed utility tokens. */
+  const out: string[] = []
+  if (node.responsive !== undefined && typeof node.responsive === 'object') {
+    for (const [bp, spec] of Object.entries(node.responsive)) {
+      const prefix = RESPONSIVE_CLASS_PREFIX[bp]
+      if (prefix === undefined || spec === undefined) continue
+      for (const tok of prefixClassList(spec.className, prefix)) out.push(tok)
+    }
+  }
+  if (node.states !== undefined && typeof node.states === 'object') {
+    for (const [stateName, spec] of Object.entries(node.states)) {
+      if (!ALLOWED_STATES.has(stateName) || spec === undefined) continue
+      const prefix = STATE_CLASS_PREFIX[stateName as NodeStateName]
+      for (const tok of prefixClassList(spec.className, prefix)) out.push(tok)
+    }
+  }
+  return out
+}
+
 /** Sanitizes an identifier into a safe CSS class token. */
 function toCssToken(raw: string): string {
   return raw.replace(/[^a-zA-Z0-9_-]+/g, '-')
@@ -72,6 +131,13 @@ function resolveProjectBreakpoints(project: IProject): Readonly<Record<string, s
   return queries
 }
 
+/** Maps Tailwind/stack justify shorthands to valid CSS `justify-content` values. */
+const JUSTIFY_CSS_MAP: Readonly<Record<string, string>> = {
+  between: 'space-between',
+  around: 'space-around',
+  evenly: 'space-evenly'
+}
+
 /** Converts a responsive `layout` object into ordered CSS declarations. */
 function layoutToCssDecls(layout: INodeResponsiveLayoutSpec | undefined): string[] {
   if (layout === undefined) return []
@@ -81,7 +147,10 @@ function layoutToCssDecls(layout: INodeResponsiveLayoutSpec | undefined): string
   if (layout.wrap !== undefined) decls.push(`flex-wrap: ${layout.wrap};`)
   if (layout.gap !== undefined) decls.push(`gap: ${layout.gap};`)
   if (layout.align !== undefined) decls.push(`align-items: ${layout.align};`)
-  if (layout.justify !== undefined) decls.push(`justify-content: ${layout.justify};`)
+  if (layout.justify !== undefined) {
+    const cssJustify = JUSTIFY_CSS_MAP[layout.justify] ?? layout.justify
+    decls.push(`justify-content: ${cssJustify};`)
+  }
   if (layout.columns !== undefined) decls.push(`grid-template-columns: ${layout.columns};`)
   if (layout.colSpan !== undefined) decls.push(`grid-column: span ${layout.colSpan};`)
   if (layout.rowSpan !== undefined) decls.push(`grid-row: span ${layout.rowSpan};`)

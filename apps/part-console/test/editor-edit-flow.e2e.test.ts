@@ -6,7 +6,15 @@
  * `pages/home.json` persistence with no save action.
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -573,6 +581,23 @@ function findChildNode(page: IPersistedPage, id: string): IPersistedNode | undef
   return undefined
 }
 
+/** Reads concatenated contents of all persisted `messages/*.ts` files next to `pages/home.json`. */
+function readPersistedMessages(pageJsonPath: string): string {
+  const dir = resolve(dirname(pageJsonPath), '../messages')
+  if (!existsSync(dir)) return ''
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.ts'))
+    .map((name) => readFileSync(join(dir, name), 'utf8'))
+    .join('\n')
+}
+
+/** Extracts the `$t` message key from a persisted prop/aria value, or `undefined` if not bound. */
+function readMessageRef(value: unknown): string | undefined {
+  if (typeof value !== 'object' || value === null) return undefined
+  const key = (value as { readonly $t?: unknown }).$t
+  return typeof key === 'string' && key.length > 0 ? key : undefined
+}
+
 describe('live editor drag, prop, aria, and event-chain edit flow', () => {
   it('launches part-editor via ticket, drags a part, edits prop/aria/event-chain with live preview sync and disk persistence', async () => {
     /** Running live catalog, console, Vite codegen, and editor servers. */
@@ -623,8 +648,9 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     })
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.getByPlaceholder('例如：会员中心').fill('Demo App')
-    await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
     await page.getByPlaceholder('例如：app-01').fill('demo-app')
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 
@@ -650,7 +676,7 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     })
 
     /** Preview iframe locator inside the editor canvas. */
-    const previewFrame = page.frameLocator('iframe[title="Live preview"]')
+    const previewFrame = page.frameLocator('iframe[data-testid="live-preview-iframe"]')
     await previewFrame.locator('[data-node="status-label"]').waitFor({
       state: 'visible',
       timeout: 15_000
@@ -672,36 +698,41 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
     await previewBtn.waitFor({ state: 'visible', timeout: 15_000 })
     expect(await previewBtn.textContent()).toBe('Click me')
 
-    /** Step 4: Edit one prop (`label`) in the Inspect panel and verify live preview + disk. */
-    await page.waitForTimeout(300)
-    const labelInput = page.locator('input[value="Click me"]')
-    await labelInput.waitFor({ state: 'visible', timeout: 10_000 })
-    await labelInput.click()
-    await labelInput.fill('Run Action')
-    await page.keyboard.press('Tab')
-    await page.locator('input[value="Run Action"]').waitFor({ state: 'visible', timeout: 5_000 })
+    /**
+     * Step 4: Edit one prop (`label`) via zh/en message inputs and verify live preview + `$t` disk
+     * persistence.
+     */
+    const contentSection = page.locator('[data-testid="inspector-section-content"]')
+    const labelZhInput = contentSection.locator('[data-testid="text-i18n-zh"]').first()
+    const labelEnInput = contentSection.locator('[data-testid="text-i18n-en"]').first()
+    await labelZhInput.waitFor({ state: 'visible', timeout: 10_000 })
+    await labelZhInput.fill('Run Action')
+    await labelEnInput.fill('Run Action')
+    await labelEnInput.press('Tab')
 
     await expect.poll(() => previewBtn.textContent(), { timeout: 15_000 }).toBe('Run Action')
     await expect
       .poll(
-        () => findChildNode(readPersistedPage(stack.pageJsonPath), 'action-btn-1')?.props?.label,
+        () =>
+          readMessageRef(
+            findChildNode(readPersistedPage(stack.pageJsonPath), 'action-btn-1')?.props?.label
+          ),
         { timeout: 10_000 }
       )
-      .toBe('Run Action')
+      .toBeTruthy()
+    expect(readPersistedMessages(stack.pageJsonPath)).toContain('Run Action')
 
-    /** Step 5: Add and edit one aria attribute (`aria-label`) in the Inspect panel. */
-    await page
-      .getByRole('combobox')
-      .filter({ hasText: /\+ (aria|无障碍属性|无障碍标签|Accessibility label)/ })
-      .click()
-    await page.getByRole('option', { name: 'aria-label', exact: true }).click()
-    /** Input control inside the newly added `aria-label` row. */
-    const ariaRow = page
-      .locator('div')
-      .filter({ has: page.locator('span', { hasText: /^aria-label$/ }) })
-      .filter({ has: page.locator('input') })
-      .last()
-    await ariaRow.locator('input').fill('Trigger demo action')
+    /**
+     * Step 5: Edit `aria-label` via Accessibility zh/en inputs and verify live preview + `$t` disk
+     * persistence.
+     */
+    const a11ySection = page.locator('[data-testid="inspector-section-accessibility"]')
+    const ariaZhInput = a11ySection.locator('[data-testid="aria-label-zh"]')
+    const ariaEnInput = a11ySection.locator('[data-testid="aria-label-en"]')
+    await ariaZhInput.waitFor({ state: 'visible', timeout: 10_000 })
+    await ariaZhInput.fill('Trigger demo action')
+    await ariaEnInput.fill('Trigger demo action')
+    await ariaEnInput.press('Tab')
 
     /** Live `<button>` rendered inside the dev `[data-node="action-btn-1"]` wrapper. */
     const previewButtonEl = previewBtn.locator('button')
@@ -710,10 +741,14 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
       .toBe('Trigger demo action')
     await expect
       .poll(
-        () => findChildNode(readPersistedPage(stack.pageJsonPath), 'action-btn-1')?.aria?.label,
+        () =>
+          readMessageRef(
+            findChildNode(readPersistedPage(stack.pageJsonPath), 'action-btn-1')?.aria?.label
+          ),
         { timeout: 10_000 }
       )
-      .toBe('Trigger demo action')
+      .toBeTruthy()
+    expect(readPersistedMessages(stack.pageJsonPath)).toContain('Trigger demo action')
 
     /** Step 6: Add one event-chain step (`+ Effect` -> `mark-triggered`) in Inspect panel. */
     const clickChain = page.locator('[data-testid="chain-click"]')

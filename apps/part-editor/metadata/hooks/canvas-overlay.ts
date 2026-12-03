@@ -1,6 +1,6 @@
 /**
- * Canvas overlay hook: delegates iframe highlight tracking, hit-testing,
- * and free-layout snapping to @migaia/part-plugin-studio.
+ * Canvas overlay hook: delegates iframe highlight tracking, hit-testing, and free-layout snapping
+ * to @migaia/part-plugin-studio.
  */
 import { defineHook } from '@migaia/part-host'
 import { useCanvasOverlay as studioUseCanvasOverlay } from '@migaia/part-plugin-studio'

@@ -2,11 +2,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
-import { emitStudioMetadata, STUDIO_METADATA_ROOT } from '@migaia/part-editor/src/codegen-studio.ts'
 import { reactTarget } from '@migaia/part-plugin-react'
 import { chromium } from 'playwright'
 import { describe, expect, it } from 'vitest'
-import { CONSOLE_METADATA_ROOT, emitConsoleMetadata } from '../src/codegen-console.ts'
 
 /** Repository workspace root resolved from this test file. */
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
@@ -14,8 +12,14 @@ const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 /** Canonical source directory of `apps/part-console`. */
 const CONSOLE_SRC_DIR = resolve(REPO_ROOT, 'apps/part-console/src')
 
+/** Canonical metadata root of `apps/part-console`. */
+const CONSOLE_METADATA_ROOT = resolve(REPO_ROOT, 'apps/part-console/metadata')
+
 /** Canonical source directory of `apps/part-editor`. */
 const EDITOR_SRC_DIR = resolve(REPO_ROOT, 'apps/part-editor/src')
+
+/** Canonical metadata root of `apps/part-editor`. */
+const STUDIO_METADATA_ROOT = resolve(REPO_ROOT, 'apps/part-editor/metadata')
 
 /** Canonical business example project opened by the platform editor. */
 const BUSINESS_EXAMPLE_ROOT = resolve(REPO_ROOT, 'examples/product-admin')
@@ -67,13 +71,27 @@ function isHandWrittenTsx(_rel: string, name: string): boolean {
   return name.endsWith('.tsx')
 }
 
+/** Predicate matching forbidden app-local `codegen-*.ts` driver files. */
+function isAppCodegenDriver(_rel: string, name: string): boolean {
+  return /^codegen-.*\.ts$/.test(name)
+}
+
 describe('Generated console & editor self-hosting, legacy patch removal, and single platform editor', () => {
-  it('generates both part-console and part-editor via part-host with zero hand-written page TSX', async () => {
+  it('generates both part-console and part-editor via shared part-host/reactTarget with zero hand-written page TSX or codegen-*.ts drivers', async () => {
     /** Emitted console application from `apps/part-console/metadata`. */
-    const consoleEmit = await emitConsoleMetadata({ metadataRoot: CONSOLE_METADATA_ROOT })
-    expect(consoleEmit.graph.problems).toEqual([])
-    expect(consoleEmit.findings.filter((f) => f.level === 'error')).toEqual([])
-    expect(consoleEmit.files.size).toBeGreaterThan(0)
+    const consoleProject = await scanProject(CONSOLE_METADATA_ROOT)
+    const consoleGraph = buildGraph(consoleProject)
+    const consoleFindings = checkProject(consoleProject)
+    const consoleFiles = reactTarget.emit(consoleProject, consoleGraph, {
+      outDir: resolve(CONSOLE_SRC_DIR, 'generated'),
+      dev: false
+    })
+    expect(consoleGraph.problems).toEqual([])
+    expect(consoleFindings.filter((f) => f.level === 'error')).toEqual([])
+    expect(consoleFiles.size).toBeGreaterThan(0)
+    expect(consoleFiles.has(resolve(CONSOLE_SRC_DIR, 'generated', 'boot.ts'))).toBe(true)
+    expect(walkFiles(CONSOLE_SRC_DIR, isAppCodegenDriver)).toEqual([])
+
     /** Non-generated `.tsx` files in `apps/part-console/src/` (only the thin React root bootstrap). */
     const consoleTsx = walkFiles(CONSOLE_SRC_DIR, isHandWrittenTsx).map((f) =>
       relative(CONSOLE_SRC_DIR, f).replace(/\\/g, '/')
@@ -84,10 +102,18 @@ describe('Generated console & editor self-hosting, legacy patch removal, and sin
     )
 
     /** Emitted studio application from `apps/part-editor/metadata`. */
-    const studioEmit = await emitStudioMetadata({ metadataRoot: STUDIO_METADATA_ROOT })
-    expect(studioEmit.graph.problems).toEqual([])
-    expect(studioEmit.findings.filter((f) => f.level === 'error')).toEqual([])
-    expect(studioEmit.files.size).toBeGreaterThan(0)
+    const studioProject = await scanProject(STUDIO_METADATA_ROOT)
+    const studioGraph = buildGraph(studioProject)
+    const studioFindings = checkProject(studioProject)
+    const studioFiles = reactTarget.emit(studioProject, studioGraph, {
+      outDir: resolve(EDITOR_SRC_DIR, 'generated'),
+      dev: false
+    })
+    expect(studioGraph.problems).toEqual([])
+    expect(studioFindings.filter((f) => f.level === 'error')).toEqual([])
+    expect(studioFiles.size).toBeGreaterThan(0)
+    expect(walkFiles(EDITOR_SRC_DIR, isAppCodegenDriver)).toEqual([])
+
     /** Non-generated `.tsx` files in `apps/part-editor/src/` (only the thin React root bootstrap). */
     const editorTsx = walkFiles(EDITOR_SRC_DIR, isHandWrittenTsx).map((f) =>
       relative(EDITOR_SRC_DIR, f).replace(/\\/g, '/')
@@ -99,7 +125,7 @@ describe('Generated console & editor self-hosting, legacy patch removal, and sin
 
     // Verify Playwright Chromium renders a real generated console shell document with zero errors
     /** Page IDs emitted by `apps/part-console/metadata`. */
-    const consolePages = consoleEmit.project.pages.map((p) => p.id)
+    const consolePages = consoleProject.pages.map((p) => p.id)
     expect(consolePages.length).toBeGreaterThan(0)
 
     /** Headless Chromium browser verifying generated console page shell boot. */

@@ -1,6 +1,7 @@
 /**
  * Project store: holds the opened project id (`acme/orders-app`, `platform/studio`, etc.),
- * discovered project list, scanned `/__part/state`, selected node code snippet, and store-editor feedback.
+ * discovered project list, scanned `/__part/state`, selected node code snippet, and store-editor
+ * feedback.
  */
 import { defineStore } from '@migaia/part-host'
 import type { IProjectSummary, IState } from '../types.ts'

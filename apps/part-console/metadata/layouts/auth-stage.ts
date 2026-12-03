@@ -23,8 +23,8 @@ export default defineLayout({
     id: 'auth-stage-root',
     part: 'shadcn:stack',
     className:
-      'relative !grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(440px,520px)] items-center w-screen h-[100dvh] overflow-hidden bg-[var(--bg)] text-[var(--text)]',
-    props: { align: 'center', justify: 'center', gap: '0' },
+      'relative w-full min-h-[100dvh] overflow-x-hidden overflow-y-auto px-4 py-6 bg-[var(--bg)] text-[var(--text)]',
+    props: { direction: 'column', align: 'center', justify: 'center', gap: '0' },
     on: {
       pointerMove: {
         steps: [
@@ -37,8 +37,7 @@ export default defineLayout({
       {
         id: 'auth-stage-backdrop',
         part: 'shadcn:stack',
-        className:
-          'hidden md:block absolute top-0 left-0 bottom-0 w-[calc(100%-480px)] h-full overflow-hidden pointer-events-none z-0',
+        className: 'fixed inset-0 w-full h-full overflow-hidden pointer-events-none z-0',
         props: { gap: '0' },
         aria: { hidden: 'true' },
         data: { testid: 'signin-webgl-art' },

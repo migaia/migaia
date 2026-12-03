@@ -1,12 +1,15 @@
 /**
- * Live tick hook (`defineHook`): increments a lightweight counter once per second
- * so live resource statuses read from the preview iframe stay fresh in the Data tab.
+ * Live tick hook (`defineHook`): increments a lightweight counter once per second so live resource
+ * statuses read from the preview iframe stay fresh in the Data tab.
  */
 import { useEffect, useState } from 'react'
 import { defineHook } from '@migaia/part-host'
 
 /** Increments the tick state every `intervalMs`; returns the cleanup that stops the timer. */
-function startTicking(setTick: (update: (n: number) => number) => void, intervalMs: number): () => void {
+function startTicking(
+  setTick: (update: (n: number) => number) => void,
+  intervalMs: number
+): () => void {
   /** Interval handle cleared on cleanup. */
   const id = setInterval(() => setTick(incrementTick), intervalMs)
   return () => clearInterval(id)

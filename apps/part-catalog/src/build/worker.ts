@@ -7,21 +7,15 @@
  * default static production bundles, and writes the produced artifact bytes to
  * `PART_BUILD_OUTFILE`.
  */
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  unlinkSync,
-  writeFileSync
-} from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { buildProdStaticApp } from '@migaia/part-host'
 import { CatalogFailure, Code } from '../failure.ts'
+import { buildLibraryArtifact } from './library-build.ts'
+import { prepareSandboxDependencies } from './sandbox-deps.ts'
 
 /** Environment keys consumed by the isolated child-process worker. */
 const ENV_WORKDIR = 'PART_BUILD_WORKDIR'
@@ -179,37 +173,22 @@ function isPlatformStudioProject(workDir: string): boolean {
 
 /**
  * Runs the canonical `@migaia/part-host` `buildProdStaticApp` pipeline for app projects and packs
- * the emitted `index.html` + hashed `assets/*` into a `part-static-site-v1` artifact manifest.
+ * the emitted `index.html` + hashed `assets/*` into a `part-static-site-v1` artifact manifest, or
+ * compiles library projects into a versioned `part-library-v1` artifact manifest.
  */
 async function runDefaultProdBuild(workDir: string, rev: number): Promise<Uint8Array> {
   if (!existsSync(join(workDir, 'pages')) || isPlatformStudioProject(workDir)) {
-    const emptyHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Library Build rev=${rev}</title></head><body><div id="app"></div></body></html>\n`
-    const manifest = {
-      kind: 'part-static-site-v1',
-      rev,
-      files: [
-        {
-          path: 'index.html',
-          contentType: 'text/html; charset=utf-8',
-          bytesBase64: Buffer.from(emptyHtml, 'utf8').toString('base64')
-        }
-      ]
-    }
-    console.log(`[build] static library bundle rev=${rev} files=1`)
-    return new TextEncoder().encode(JSON.stringify(manifest))
+    const libraryManifest = await buildLibraryArtifact(workDir, rev)
+    console.log(
+      `[build] compiled library ${libraryManifest.name}@${libraryManifest.version} rev=${rev} units=${libraryManifest.units.length} files=${libraryManifest.files.length}`
+    )
+    return new TextEncoder().encode(JSON.stringify(libraryManifest))
   }
   const outDir = mkdtempSync(join(tmpdir(), 'part-prod-out-'))
-  const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..')
-  const candidateNodeModules = [
-    join(repoRoot, 'examples', 'product-admin', 'node_modules'),
-    join(repoRoot, 'apps', 'part-editor', 'node_modules')
-  ].find((p) => existsSync(p))
-  const linkedNodeModules = join(workDir, 'node_modules')
-  let createdNodeModulesLink = false
-  if (!existsSync(linkedNodeModules) && candidateNodeModules !== undefined) {
-    symlinkSync(candidateNodeModules, linkedNodeModules, 'dir')
-    createdNodeModulesLink = true
-  }
+  const deps = prepareSandboxDependencies(workDir)
+  console.log(
+    `[build] sandbox deps hash=${deps.depsHash} cached=${String(deps.cacheHit)} packages=${deps.packageCount}`
+  )
   try {
     const built = await buildProdStaticApp({ projectDir: workDir, outDir })
     const files = built.files.map((f) => ({
@@ -220,13 +199,7 @@ async function runDefaultProdBuild(workDir: string, rev: number): Promise<Uint8A
     console.log(`[build] static prod app rev=${rev} files=${files.length}`)
     return new TextEncoder().encode(JSON.stringify({ kind: 'part-static-site-v1', rev, files }))
   } finally {
-    if (createdNodeModulesLink) {
-      try {
-        unlinkSync(linkedNodeModules)
-      } catch {
-        /* Ignore cleanup errors on temp workDir. */
-      }
-    }
+    deps.cleanup()
     rmSync(outDir, { recursive: true, force: true })
   }
 }

@@ -47,8 +47,8 @@ export default definePart({
     examples: [
       {
         items: [
-          { label: 'Home', value: '/' },
-          { label: 'Orders', value: '/orders' }
+          { label: { zh: '首页', en: 'Home' }, value: '/' },
+          { label: { zh: '订单', en: 'Orders' }, value: '/orders' }
         ]
       }
     ],

@@ -15,14 +15,15 @@ import { fillRouteParams, scrollManager, serializeNavigationTarget } from '../..
 import type { IRouterLinkProps } from '../../types.ts'
 
 export default definePart({
-  examples: [{ to: '/orders', label: 'View orders' }],
+  examples: [{ to: '/orders', label: { zh: '查看订单', en: 'View orders' } }],
   library: 'router',
   component: 'RouterLink',
   container: true,
   editor: {
     title: { zh: '链接', en: 'Link' },
     description: { zh: '路由导航链接', en: 'Route navigation link' },
-    category: { zh: '导航', en: 'Navigation' }
+    category: 'navigation',
+    preview: { placeholder: false }
   },
   props: {
     to: 'string',

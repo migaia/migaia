@@ -17,6 +17,7 @@ type IShadcnTextareaProps = {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnTextarea',
+  marker: 'attrs',
   props: {
     value: 'string',
     placeholder: 'string',
@@ -34,7 +35,7 @@ export default definePart({
       zh: '支持多行长文本输入的文本域',
       en: 'Multi-line text input emitting string values on change.'
     },
-    examples: [{ placeholder: 'Enter notes...', rows: 3 }],
+    examples: [{ placeholder: { zh: '输入备注…', en: 'Enter notes...' }, rows: 3 }],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

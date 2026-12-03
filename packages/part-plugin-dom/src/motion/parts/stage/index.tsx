@@ -16,6 +16,37 @@ export default definePart({
   library: 'motion',
   component: 'MotionStage',
   container: true,
+  editor: {
+    title: { zh: '动效舞台', en: 'Motion Stage' },
+    description: {
+      zh: '用于承载和编排子组件动画效果的轻量容器',
+      en: 'Lightweight stage container for grouping animated children'
+    },
+    category: 'motion',
+    examples: [
+      {
+        label: { zh: '动效舞台', en: 'Motion Stage' },
+        className:
+          'flex flex-col gap-2 rounded-lg border border-primary/40 bg-card/90 p-3 text-xs font-medium text-foreground shadow-sm'
+      }
+    ],
+    preview: {
+      children: [
+        {
+          tag: 'div',
+          className:
+            'flex items-center justify-between rounded-md border border-border bg-muted/60 px-2.5 py-1.5 text-[11px] text-muted-foreground',
+          text: { zh: '进入动效 · 180ms', en: 'Enter motion · 180ms' }
+        },
+        {
+          tag: 'div',
+          className:
+            'h-1.5 w-3/4 rounded-full bg-gradient-to-r from-primary/80 via-primary/40 to-transparent'
+        }
+      ],
+      size: { width: 280, height: 110 }
+    }
+  },
   props: {
     label: 'string',
     className: 'string',

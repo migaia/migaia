@@ -7,63 +7,30 @@ import {
   routePrefetchRegistry
 } from '@migaia/part-plugin-router/runtime'
 import { Page_signup } from './pages/signup.tsx'
-import { lazy } from 'react'
+import { i18n } from './wiring.ts'
+import { Page_tenants } from './pages/tenants.tsx'
+import { Page_workspace } from './pages/workspace.tsx'
+import { Page_select_tenant } from './pages/select-tenant.tsx'
+import { Page_profile_outbox } from './pages/profile-outbox.tsx'
+import { Page_workspaces_projects } from './pages/workspaces-projects.tsx'
+import { Page_presets } from './pages/presets.tsx'
+import { Page_invite_accept } from './pages/invite-accept.tsx'
+import { Page_history } from './pages/history.tsx'
+import { Page_builds_envs } from './pages/builds-envs.tsx'
+import { Page_members } from './pages/members.tsx'
+import { Page_tenant_audit } from './pages/tenant-audit.tsx'
+import { Page_data } from './pages/data.tsx'
+import { Page_login } from './pages/login.tsx'
 import { Page_not_found } from './pages/not-found.tsx'
+import { Page_tenant_settings } from './pages/tenant-settings.tsx'
+import { Page_platform_admin } from './pages/platform-admin.tsx'
+import { Page_governance } from './pages/governance.tsx'
+import { Page_materials_delivery } from './pages/materials-delivery.tsx'
+import { Page_assets } from './pages/assets.tsx'
+import { Page_forgot_reset } from './pages/forgot-reset.tsx'
+import { Page_console_layout } from './pages/console-layout.tsx'
+import { lazy } from 'react'
 
-const load_tenants = () => import('./pages/tenants.tsx')
-const Lazy_tenants = lazy(() => load_tenants().then((m) => ({ default: m.Page_tenants })))
-const load_workspace = () => import('./pages/workspace.tsx')
-const Lazy_workspace = lazy(() => load_workspace().then((m) => ({ default: m.Page_workspace })))
-const load_select_tenant = () => import('./pages/select-tenant.tsx')
-const Lazy_select_tenant = lazy(() =>
-  load_select_tenant().then((m) => ({ default: m.Page_select_tenant }))
-)
-const load_profile_outbox = () => import('./pages/profile-outbox.tsx')
-const Lazy_profile_outbox = lazy(() =>
-  load_profile_outbox().then((m) => ({ default: m.Page_profile_outbox }))
-)
-const load_workspaces_projects = () => import('./pages/workspaces-projects.tsx')
-const Lazy_workspaces_projects = lazy(() =>
-  load_workspaces_projects().then((m) => ({ default: m.Page_workspaces_projects }))
-)
-const load_presets = () => import('./pages/presets.tsx')
-const Lazy_presets = lazy(() => load_presets().then((m) => ({ default: m.Page_presets })))
-const load_invite_accept = () => import('./pages/invite-accept.tsx')
-const Lazy_invite_accept = lazy(() =>
-  load_invite_accept().then((m) => ({ default: m.Page_invite_accept }))
-)
-const load_history = () => import('./pages/history.tsx')
-const Lazy_history = lazy(() => load_history().then((m) => ({ default: m.Page_history })))
-const load_builds_envs = () => import('./pages/builds-envs.tsx')
-const Lazy_builds_envs = lazy(() =>
-  load_builds_envs().then((m) => ({ default: m.Page_builds_envs }))
-)
-const load_members = () => import('./pages/members.tsx')
-const Lazy_members = lazy(() => load_members().then((m) => ({ default: m.Page_members })))
-const load_tenant_audit = () => import('./pages/tenant-audit.tsx')
-const Lazy_tenant_audit = lazy(() =>
-  load_tenant_audit().then((m) => ({ default: m.Page_tenant_audit }))
-)
-const load_data = () => import('./pages/data.tsx')
-const Lazy_data = lazy(() => load_data().then((m) => ({ default: m.Page_data })))
-const load_login = () => import('./pages/login.tsx')
-const Lazy_login = lazy(() => load_login().then((m) => ({ default: m.Page_login })))
-const load_tenant_settings = () => import('./pages/tenant-settings.tsx')
-const Lazy_tenant_settings = lazy(() =>
-  load_tenant_settings().then((m) => ({ default: m.Page_tenant_settings }))
-)
-const load_governance = () => import('./pages/governance.tsx')
-const Lazy_governance = lazy(() => load_governance().then((m) => ({ default: m.Page_governance })))
-const load_materials_delivery = () => import('./pages/materials-delivery.tsx')
-const Lazy_materials_delivery = lazy(() =>
-  load_materials_delivery().then((m) => ({ default: m.Page_materials_delivery }))
-)
-const load_assets = () => import('./pages/assets.tsx')
-const Lazy_assets = lazy(() => load_assets().then((m) => ({ default: m.Page_assets })))
-const load_forgot_reset = () => import('./pages/forgot-reset.tsx')
-const Lazy_forgot_reset = lazy(() =>
-  load_forgot_reset().then((m) => ({ default: m.Page_forgot_reset }))
-)
 const load_dev_gallery = () => import('./pages/dev-gallery.tsx')
 const Lazy_dev_gallery = lazy(() =>
   load_dev_gallery().then((m) => ({ default: m.Page_dev_gallery }))
@@ -72,150 +39,152 @@ const Lazy_dev_gallery = lazy(() =>
 /** Generated route table wired into ReactRouterApp. */
 export const ROUTES: readonly IRouteRecord[] = [
   { id: '__root_redirect__', path: '/', redirect: '/signup' },
-  { id: 'signup', path: '/signup', component: Page_signup },
-  { id: 'tenants', path: '/t/:tenant', component: Lazy_tenants, lazy: true, preload: load_tenants },
+  {
+    id: 'signup',
+    path: '/signup',
+    component: Page_signup,
+    title: () => i18n.t('console:auth.signupTitle')
+  },
+  {
+    id: 'tenants',
+    path: '/t/:tenant',
+    component: Page_tenants,
+    parent: 'console-layout',
+    title: () => i18n.t('console:nav.workspaces')
+  },
   {
     id: 'workspace',
     path: '/t/:tenant/w/:workspace',
-    component: Lazy_workspace,
-    lazy: true,
-    preload: load_workspace
+    component: Page_workspace,
+    parent: 'console-layout',
+    title: () => i18n.t('console:nav.projects')
   },
   {
     id: 'select-tenant',
     path: '/select-tenant',
-    component: Lazy_select_tenant,
-    lazy: true,
-    preload: load_select_tenant
+    component: Page_select_tenant,
+    title: () => i18n.t('console:tenant.selectTitle')
   },
   {
     id: 'profile-outbox',
     path: '/me',
-    component: Lazy_profile_outbox,
-    lazy: true,
-    preload: load_profile_outbox
+    component: Page_profile_outbox,
+    title: () => i18n.t('console:nav.profile')
   },
   {
     id: 'workspaces-projects',
     path: '/t/:tenant/w/:workspace/p/:project',
-    component: Lazy_workspaces_projects,
-    lazy: true,
-    preload: load_workspaces_projects
+    component: Page_workspaces_projects,
+    parent: 'console-layout',
+    title: () => i18n.t('console:nav.projectMap')
   },
   {
     id: 'presets',
     path: '/t/:tenant/presets',
-    component: Lazy_presets,
-    lazy: true,
-    preload: load_presets
+    component: Page_presets,
+    parent: 'console-layout',
+    title: () => i18n.t('console:preset.title')
   },
   {
     id: 'invite-accept',
     path: '/invite/:token',
-    component: Lazy_invite_accept,
-    lazy: true,
-    preload: load_invite_accept
+    component: Page_invite_accept,
+    title: () => i18n.t('console:auth.inviteTitle')
   },
   {
     id: 'history',
     path: '/t/:tenant/w/:workspace/p/:project/history',
-    component: Lazy_history,
-    lazy: true,
-    preload: load_history
+    component: Page_history,
+    parent: 'console-layout',
+    title: () => i18n.t('console:history.title')
   },
   {
     id: 'builds-envs',
     path: '/t/:tenant/w/:workspace/p/:project/builds',
-    component: Lazy_builds_envs,
-    lazy: true,
-    preload: load_builds_envs
+    component: Page_builds_envs,
+    parent: 'console-layout',
+    title: () => i18n.t('console:nav.builds')
   },
   {
     id: 'members',
     path: '/t/:tenant/members',
-    component: Lazy_members,
-    lazy: true,
-    preload: load_members
+    component: Page_members,
+    parent: 'console-layout',
+    title: () => i18n.t('console:member.title')
   },
   {
     id: 'tenant-audit',
     path: '/t/:tenant/audit',
-    component: Lazy_tenant_audit,
-    lazy: true,
-    preload: load_tenant_audit
+    component: Page_tenant_audit,
+    parent: 'console-layout',
+    title: () => i18n.t('console:audit.title')
   },
   {
     id: 'data',
     path: '/t/:tenant/w/:workspace/p/:project/data',
-    component: Lazy_data,
-    lazy: true,
-    preload: load_data
+    component: Page_data,
+    parent: 'console-layout',
+    title: () => i18n.t('console:data.title')
   },
-  { id: 'login', path: '/login', component: Lazy_login, lazy: true, preload: load_login },
+  {
+    id: 'login',
+    path: '/login',
+    component: Page_login,
+    title: () => i18n.t('console:auth.loginTitle')
+  },
   {
     id: 'tenant-settings',
     path: '/t/:tenant/settings',
-    component: Lazy_tenant_settings,
-    lazy: true,
-    preload: load_tenant_settings
+    component: Page_tenant_settings,
+    parent: 'console-layout',
+    title: () => i18n.t('console:tenant.settingsTitle')
+  },
+  {
+    id: 'platform-admin',
+    path: '/platform',
+    component: Page_platform_admin,
+    title: () => i18n.t('console:platform.title')
   },
   {
     id: 'governance',
     path: '/t/:tenant/governance',
-    component: Lazy_governance,
-    lazy: true,
-    preload: load_governance
+    component: Page_governance,
+    parent: 'console-layout',
+    title: () => i18n.t('console:gov.title')
   },
   {
     id: 'materials-delivery',
     path: '/t/:tenant/w/:workspace/p/:project/materials',
-    component: Lazy_materials_delivery,
-    lazy: true,
-    preload: load_materials_delivery
+    component: Page_materials_delivery,
+    parent: 'console-layout',
+    title: () => i18n.t('console:material.title')
   },
   {
     id: 'assets',
     path: '/t/:tenant/w/:workspace/p/:project/assets',
-    component: Lazy_assets,
-    lazy: true,
-    preload: load_assets
+    component: Page_assets,
+    parent: 'console-layout',
+    title: () => i18n.t('console:assets.title')
   },
   {
     id: 'forgot-reset',
     path: '/forgot-reset',
-    component: Lazy_forgot_reset,
-    lazy: true,
-    preload: load_forgot_reset
+    component: Page_forgot_reset,
+    title: () => i18n.t('console:auth.forgotTitle')
   },
+  { id: 'console-layout', path: '/t/:tenant', component: Page_console_layout },
   {
     id: 'dev-gallery',
     path: '/dev/gallery',
     component: Lazy_dev_gallery,
     lazy: true,
-    preload: load_dev_gallery
+    preload: load_dev_gallery,
+    title: () => i18n.t('console:gallery.title')
   }
 ]
 
 /** Lazy chunk preloader map indexed by route pattern for intent/render prefetching. */
 export const ROUTE_PRELOADERS: Readonly<Record<string, () => Promise<unknown>>> = {
-  '/t/:tenant': load_tenants,
-  '/t/:tenant/w/:workspace': load_workspace,
-  '/select-tenant': load_select_tenant,
-  '/me': load_profile_outbox,
-  '/t/:tenant/w/:workspace/p/:project': load_workspaces_projects,
-  '/t/:tenant/presets': load_presets,
-  '/invite/:token': load_invite_accept,
-  '/t/:tenant/w/:workspace/p/:project/history': load_history,
-  '/t/:tenant/w/:workspace/p/:project/builds': load_builds_envs,
-  '/t/:tenant/members': load_members,
-  '/t/:tenant/audit': load_tenant_audit,
-  '/t/:tenant/w/:workspace/p/:project/data': load_data,
-  '/login': load_login,
-  '/t/:tenant/settings': load_tenant_settings,
-  '/t/:tenant/governance': load_governance,
-  '/t/:tenant/w/:workspace/p/:project/materials': load_materials_delivery,
-  '/t/:tenant/w/:workspace/p/:project/assets': load_assets,
-  '/forgot-reset': load_forgot_reset,
   '/dev/gallery': load_dev_gallery
 }
 
@@ -237,6 +206,7 @@ export function App(props: Partial<IRouterAppProps> = {}) {
       mode={props.mode ?? 'browser'}
       basepath={props.basepath}
       initialPath={props.initialPath}
+      manageTitle={props.manageTitle ?? false}
     />
   )
 }

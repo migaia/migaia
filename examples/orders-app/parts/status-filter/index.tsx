@@ -10,9 +10,9 @@ export default definePart({
       en: 'Filter orders by fulfillment status'
     },
     category: { zh: '表单输入', en: 'Forms' },
-    examples: [{ label: '订单状态', value: 'all' }]
+    examples: [{ label: { zh: '订单状态', en: 'Order Status' }, value: 'all' }]
   },
-  props: { value: 'string', label: 'string' },
+  props: { value: 'string', label: 'string', statusLabels: 'object' },
   events: ['change']
 })
 
@@ -21,7 +21,12 @@ const STATUSES = ['all', 'new', 'paid', 'shipped'] as const
 
 /** Labelled status select; `onChange` is wired by metadata. */
 export function StatusFilter(
-  props: { value?: string; label?: string; onChange?: (status: string) => void } & IRootProps
+  props: {
+    value?: string
+    label?: string
+    statusLabels?: Readonly<Record<string, string>>
+    onChange?: (status: string) => void
+  } & IRootProps
 ) {
   return (
     <label className="flex flex-col gap-1.5 text-sm font-medium" style={props.style}>
@@ -36,7 +41,7 @@ export function StatusFilter(
       >
         {STATUSES.map((s) => (
           <option key={s} value={s}>
-            {s}
+            {props.statusLabels?.[s] ?? s}
           </option>
         ))}
       </select>

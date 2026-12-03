@@ -1,6 +1,4 @@
-/**
- * Opens a project unit source file in VS Code via `dev-server.openSource`.
- */
+/** Opens a project unit source file in VS Code via `dev-server.openSource`. */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { IProjectState } from '../stores/project.ts'

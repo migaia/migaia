@@ -32,8 +32,11 @@ export function buildProjectManifestPreview(
     importTokensInEntry: true,
     tailwind: true
   } as const
-  const rawScope = String(forms.newProjectScope ?? '').trim().replace(/^@+/, '')
-  const pkgScope = rawScope !== '' ? rawScope : tenant !== '' && tenant.length <= 24 ? tenant : 'app'
+  const rawScope = String(forms.newProjectScope ?? '')
+    .trim()
+    .replace(/^@+/, '')
+  const pkgScope =
+    rawScope !== '' ? rawScope : tenant !== '' && tenant.length <= 24 ? tenant : 'app'
   const m = deriveProjectPackageManifest({
     packageName: `@${pkgScope}/${slug || 'app'}`,
     projectKind: pkgKind,

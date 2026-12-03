@@ -9,7 +9,14 @@ import {
   SelectTrigger,
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
-import { buildDefineTemplate, definePart, type IRootProps } from '@migaia/part-host'
+import {
+  buildDefineTemplate,
+  definePart,
+  normalizeUiLocale,
+  type IRootProps
+} from '@migaia/part-host'
+import { localizeGraphKind } from '../../studio-helpers/graph-projection.ts'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 
 /** All 13 `defineXXX` metadata unit kinds supported by `POST /__part/unit`. */
 const UNIT_KINDS = [
@@ -32,6 +39,7 @@ type IUnitCreatorProps = {
   readonly idPlaceholder?: string
   readonly createLabel?: string
   readonly readOnly?: boolean
+  readonly locale?: 'en' | 'zh'
   readonly onCreateUnit?: (detail: {
     readonly kind: string
     readonly id: string
@@ -43,7 +51,7 @@ export default definePart({
   examples: [{ idPlaceholder: 'my-unit', createLabel: 'Create' }],
   library: 'studio',
   component: 'StudioUnitCreator',
-  props: { idPlaceholder: 'string', createLabel: 'string', readOnly: 'boolean' },
+  props: { idPlaceholder: 'string', createLabel: 'string', readOnly: 'boolean', locale: 'string' },
   events: ['createUnit'],
   eventPayloads: { createUnit: 'studio-action' }
 })
@@ -53,6 +61,10 @@ export function StudioUnitCreator(props: IUnitCreatorProps) {
   const [kind, setKind] = useState<string>('model')
   const [unitId, setUnitId] = useState<string>('')
   const [source, setSource] = useState<string>(() => buildDefineTemplate('model', 'new-model'))
+  /** Normalized locale used for kind select labels and fallback strings. */
+  const locale = normalizeUiLocale(props.locale)
+  /** Localized studio messages for this panel. */
+  const catalog = studioMessages[locale]
 
   return (
     <div
@@ -64,6 +76,7 @@ export function StudioUnitCreator(props: IUnitCreatorProps) {
       <div className="flex min-w-0 items-center gap-1.5">
         <Select
           value={kind}
+          disabled={Boolean(props.readOnly)}
           onValueChange={(nextKind) => {
             setKind(nextKind)
             setSource(
@@ -77,23 +90,25 @@ export function StudioUnitCreator(props: IUnitCreatorProps) {
           <SelectTrigger
             size="sm"
             data-testid="create-unit-kind"
-            className="h-8 w-28 shrink-0 font-mono text-xs"
+            className="h-8 w-28 shrink-0 text-xs"
           >
-            <SelectValue />
+            <SelectValue>{localizeGraphKind(kind, locale)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {UNIT_KINDS.map((k) => (
-              <SelectItem key={k} value={k} className="font-mono text-xs">
-                {k}
+              <SelectItem key={k} value={k} className="text-xs">
+                {localizeGraphKind(k, locale)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <Input
           data-testid="create-unit-id"
-          aria-label={props.idPlaceholder ?? 'Unit ID'}
+          aria-label={props.idPlaceholder ?? catalog.unitIdPlaceholder}
+          disabled={Boolean(props.readOnly)}
+          readOnly={Boolean(props.readOnly)}
           value={unitId}
-          placeholder={props.idPlaceholder ?? 'unit-slug'}
+          placeholder={props.idPlaceholder ?? catalog.unitIdPlaceholder}
           onChange={(e) => {
             const v = e.target.value
             setUnitId(v)
@@ -106,7 +121,9 @@ export function StudioUnitCreator(props: IUnitCreatorProps) {
       </div>
       <textarea
         data-testid="create-unit-source"
-        aria-label="Unit source"
+        aria-label={catalog.unitSourceAria}
+        disabled={Boolean(props.readOnly)}
+        readOnly={Boolean(props.readOnly)}
         value={source}
         onChange={(e) => setSource(e.target.value)}
         rows={4}
@@ -118,9 +135,7 @@ export function StudioUnitCreator(props: IUnitCreatorProps) {
         variant="outline"
         data-testid="create-unit-submit"
         disabled={Boolean(props.readOnly) || unitId.trim() === ''}
-        title={
-          props.readOnly ? 'Read-only demo project — copy to your workspace to edit' : undefined
-        }
+        title={props.readOnly ? catalog.readOnlyHint : undefined}
         onClick={() => {
           const clean = unitId.trim()
           if (!clean) return
@@ -128,7 +143,7 @@ export function StudioUnitCreator(props: IUnitCreatorProps) {
           setUnitId('')
         }}
       >
-        {props.createLabel ?? 'Create Unit'}
+        {props.createLabel ?? catalog.createUnitBtn}
       </Button>
     </div>
   )

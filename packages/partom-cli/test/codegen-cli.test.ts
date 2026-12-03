@@ -1,11 +1,15 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { join, resolve } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { main } from '../src/cli.ts'
+import { PartCliErrorCode } from '../src/error-code.ts'
 import { extractPartToDir } from '../src/extract.ts'
 import { executeMcpTool } from '../src/mcp.ts'
 import { generateProjectSkill } from '../src/skill-gen.ts'
+
+/** Demo orders-app project root used to verify localized material titles in CLI/MCP outputs. */
+const ORDERS_APP_DIR = resolve(import.meta.dirname, '../../../examples/orders-app')
 
 /** Temp directories cleaned up after each test case. */
 const tempDirs: string[] = []
@@ -96,5 +100,147 @@ describe('@migaia/partom-cli Tianshu commands', () => {
     /** Extract outcome. */
     const extracted = extractPartToDir(srcComp, extractedDir)
     expect(readFileSync(extracted.outputFile, 'utf8')).toContain("from '@migaia/part-host'")
+  })
+
+  it('exposes localized material titles and descriptions across MCP overview, find, catalog, store, node, trace, and impact', async () => {
+    /** Overview returned by `graph_overview` MCP tool. */
+    const overview = (await executeMcpTool(ORDERS_APP_DIR, 'graph_overview', {})) as {
+      readonly points: Readonly<
+        Record<string, readonly { readonly id: string; readonly title?: unknown }[]>
+      >
+    }
+    expect(overview.points.store?.find((s) => s.id === 'filters')?.title).toEqual({
+      zh: '筛选条件',
+      en: 'Order Filters'
+    })
+    expect(overview.points.model?.find((m) => m.id === 'order-draft')?.title).toEqual({
+      zh: '订单草稿',
+      en: 'Order Draft'
+    })
+
+    /** Search by localized zh title via `graph_find`. */
+    const found = (await executeMcpTool(ORDERS_APP_DIR, 'graph_find', {
+      query: '履约工作台状态'
+    })) as {
+      readonly items: readonly { readonly address: string; readonly title?: unknown }[]
+    }
+    expect(found.items.find((i) => i.address === 'store:fulfillment-state')?.title).toEqual({
+      zh: '履约工作台状态',
+      en: 'Fulfillment Workspace State'
+    })
+
+    /** Unit catalog via `catalog_units`. */
+    const catalog = (await executeMcpTool(ORDERS_APP_DIR, 'catalog_units', {
+      kind: 'derive'
+    })) as {
+      readonly items: readonly { readonly address: string; readonly title?: unknown }[]
+    }
+    expect(catalog.items.find((i) => i.address === 'derive:order-stats')?.title).toEqual({
+      zh: '订单统计汇总',
+      en: 'Order Summary Stats'
+    })
+
+    /** Targeted `graph_store`, `graph_node`, `graph_trace`, and `graph_impact` MCP tools. */
+    const storeRes = (await executeMcpTool(ORDERS_APP_DIR, 'graph_store', {
+      address: 'store:filters'
+    })) as { readonly node: { readonly title?: unknown } }
+    expect(storeRes.node.title).toEqual({ zh: '筛选条件', en: 'Order Filters' })
+
+    const nodeRes = (await executeMcpTool(ORDERS_APP_DIR, 'graph_node', {
+      address: 'node:orders/filter'
+    })) as {
+      readonly reads: readonly {
+        readonly target: { readonly id: string; readonly title?: unknown }
+      }[]
+    }
+    expect(nodeRes.reads.find((r) => r.target.id === 'filters')?.target.title).toEqual({
+      zh: '筛选条件',
+      en: 'Order Filters'
+    })
+
+    const traceRes = (await executeMcpTool(ORDERS_APP_DIR, 'graph_trace', {
+      address: 'node:orders/filter#on.change'
+    })) as {
+      readonly mutatedStores: readonly { readonly id: string; readonly title?: unknown }[]
+    }
+    expect(traceRes.mutatedStores.find((s) => s.id === 'filters')?.title).toEqual({
+      zh: '筛选条件',
+      en: 'Order Filters'
+    })
+
+    const impactRes = (await executeMcpTool(ORDERS_APP_DIR, 'graph_impact', {
+      address: 'store:filters'
+    })) as { readonly target: { readonly title?: unknown } }
+    expect(impactRes.target.title).toEqual({ zh: '筛选条件', en: 'Order Filters' })
+  })
+
+  it('resolves `partom graph trace reload` and `partom graph node table` and returns coded USAGE_INVALID instead of printing undefined', async () => {
+    /** Captured stdout lines from `main(...)`. */
+    const stdoutLines: string[] = []
+    /** Captured stderr lines from `main(...)`. */
+    const stderrLines: string[] = []
+    const logSpy = vi.spyOn(console, 'log').mockImplementation((msg: unknown) => {
+      stdoutLines.push(String(msg))
+    })
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((msg: unknown) => {
+      stderrLines.push(String(msg))
+    })
+    try {
+      // Unambiguous shorthand node id: `partom graph node table`
+      expect(await main(['graph', 'node', 'table', '--project', ORDERS_APP_DIR])).toBe(0)
+      const tableOut = JSON.parse(stdoutLines.pop() ?? 'null') as {
+        readonly node?: { readonly key?: string }
+        readonly part?: { readonly id?: string }
+      }
+      expect(tableOut.node?.key).toBe('node:orders/table')
+      expect(tableOut.part?.id).toBe('data-table')
+
+      // Unambiguous shorthand event node id: `partom graph trace reload`
+      expect(await main(['graph', 'trace', 'reload', '--project', ORDERS_APP_DIR])).toBe(0)
+      const reloadOut = JSON.parse(stdoutLines.pop() ?? 'null') as {
+        readonly trigger?: { readonly node?: { readonly key?: string }; readonly event?: string }
+        readonly effects?: readonly { readonly effect?: { readonly id?: string } }[]
+      }
+      expect(reloadOut.trigger?.node?.key).toBe('node:orders/reload')
+      expect(reloadOut.trigger?.event).toBe('press')
+      expect(reloadOut.effects?.some((e) => e.effect?.id === 'load-orders')).toBe(true)
+
+      // Canonical address forms work identically.
+      expect(
+        await main(['graph', 'trace', 'node:orders/reload#on.press', '--project', ORDERS_APP_DIR])
+      ).toBe(0)
+      const canonicalOut = JSON.parse(stdoutLines.pop() ?? 'null') as {
+        readonly trigger?: { readonly event?: string }
+      }
+      expect(canonicalOut.trigger?.event).toBe('press')
+
+      // Missing / unknown targets return exit 2 with coded `part.cli` `USAGE_INVALID` explaining expected arguments.
+      expect(await main(['graph', 'node', 'does-not-exist', '--project', ORDERS_APP_DIR])).toBe(2)
+      const missingNodeErr = JSON.parse(stderrLines.pop() ?? '{}') as {
+        readonly error?: {
+          readonly source?: string
+          readonly code?: string
+          readonly message?: string
+        }
+      }
+      expect(missingNodeErr.error?.source).toBe('part.cli')
+      expect(missingNodeErr.error?.code).toBe(PartCliErrorCode.usageInvalid)
+      expect(missingNodeErr.error?.message).toContain('partom graph node <page> <nodeId>')
+
+      expect(await main(['graph', 'trace', '--project', ORDERS_APP_DIR])).toBe(2)
+      const missingTraceErr = JSON.parse(stderrLines.pop() ?? '{}') as {
+        readonly error?: {
+          readonly source?: string
+          readonly code?: string
+          readonly message?: string
+        }
+      }
+      expect(missingTraceErr.error?.source).toBe('part.cli')
+      expect(missingTraceErr.error?.code).toBe(PartCliErrorCode.usageInvalid)
+      expect(missingTraceErr.error?.message).toContain('partom graph trace <page> <nodeId> <event>')
+    } finally {
+      logSpy.mockRestore()
+      errSpy.mockRestore()
+    }
   })
 })

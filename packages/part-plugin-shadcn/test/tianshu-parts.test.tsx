@@ -6,7 +6,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { TianshuDataTable } from '../src/tianshu/data-table.tsx'
+import { TianshuGraphInspector } from '../src/tianshu/graph-inspector.tsx'
+import { TianshuMaterialDetail } from '../src/tianshu/material-detail.tsx'
 
 /** Package root of `@migaia/part-plugin-shadcn`. */
 const PKG_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
@@ -76,5 +81,58 @@ describe('@migaia/part-plugin-shadcn fine-grained Tianshu parts', () => {
       const src = readFileSync(join(tianshuDir, name), 'utf8')
       expect(countCodeLines(src), `${name} exceeded 150 code lines`).toBeLessThanOrEqual(150)
     }
+  })
+
+  it('renders code-styled ids when monoField/titleMono/rel.mono are true and normal text otherwise', () => {
+    const tableHtml = renderToStaticMarkup(
+      createElement(
+        TianshuDataTable<{
+          readonly id: string
+          readonly name: string
+          readonly nameMono: boolean
+        }>,
+        {
+          columns: [
+            { id: 'name', header: 'Name', field: 'name', bold: true, monoField: 'nameMono' }
+          ],
+          rows: [
+            { id: '1', name: '订单筛选', nameMono: false },
+            { id: '2', name: 'orders-state', nameMono: true }
+          ]
+        }
+      )
+    )
+    expect(tableHtml).toContain('<b>订单筛选</b>')
+    expect(tableHtml).toContain('<code class="ts-mono font-mono">orders-state</code>')
+
+    const inspHtml = renderToStaticMarkup(
+      createElement(TianshuGraphInspector, {
+        kindLabel: '状态仓库',
+        title: 'orders-state',
+        titleMono: true,
+        address: 'store:orders-state',
+        incoming: [
+          { id: 'derive:a', label: '可见订单', edgeKind: '读取', mono: false },
+          { id: 'derive:b', label: 'raw-derive', edgeKind: '读取', mono: true }
+        ]
+      })
+    )
+    expect(inspHtml).toContain('<code class="ts-mono font-mono font-semibold">orders-state</code>')
+    expect(inspHtml).toContain('<span class="truncate">可见订单</span>')
+    expect(inspHtml).toContain('<code class="ts-mono font-mono truncate">raw-derive</code>')
+
+    const detailHtml = renderToStaticMarkup(
+      createElement(TianshuMaterialDetail, {
+        kindLabel: '状态仓库',
+        title: 'orders-state',
+        titleMono: true,
+        address: 'store:orders-state',
+        relations: [{ id: 'derive:b', label: 'raw-derive', edgeKind: '读取', mono: true }]
+      })
+    )
+    expect(detailHtml).toContain(
+      '<code class="ts-mono font-mono font-semibold">orders-state</code>'
+    )
+    expect(detailHtml).toContain('<code class="ts-mono font-mono">raw-derive</code>')
   })
 })

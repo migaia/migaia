@@ -12,6 +12,8 @@ type IShadcnPaginationProps = {
   readonly totalPages?: number
   readonly total?: number
   readonly pageSize?: number
+  readonly prevLabel?: string
+  readonly nextLabel?: string
   readonly disabled?: boolean
   readonly testId?: string
   readonly onChange?: (page: number) => void
@@ -42,6 +44,8 @@ export default definePart({
     totalPages: 'number',
     total: 'number',
     pageSize: 'number',
+    prevLabel: 'string',
+    nextLabel: 'string',
     disabled: 'boolean',
     testId: 'string'
   },
@@ -54,7 +58,14 @@ export default definePart({
       zh: '列表与表格的分页切换控件',
       en: 'Accessible page navigation bar emitting 1-based page indices on change.'
     },
-    examples: [{ page: 1, totalPages: 5 }],
+    examples: [
+      {
+        page: 1,
+        totalPages: 5,
+        prevLabel: { zh: '上一页', en: 'Prev' },
+        nextLabel: { zh: '下一页', en: 'Next' }
+      }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
@@ -102,7 +113,7 @@ export function ShadcnPagination(props: IShadcnPaginationProps) {
         className="inline-flex h-8 items-center gap-1 rounded-md border px-2.5 text-xs hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
       >
         <ChevronLeft className="size-3.5" />
-        <span>Prev</span>
+        <span>{props.prevLabel ?? 'Prev'}</span>
       </button>
       {tokens.map((token, idx) =>
         token === 'ellipsis' ? (
@@ -134,7 +145,7 @@ export function ShadcnPagination(props: IShadcnPaginationProps) {
         data-page-num={current + 1}
         className="inline-flex h-8 items-center gap-1 rounded-md border px-2.5 text-xs hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
       >
-        <span>Next</span>
+        <span>{props.nextLabel ?? 'Next'}</span>
         <ChevronRight className="size-3.5" />
       </button>
     </nav>

@@ -18,7 +18,7 @@ type ICtx = {
 
 /** Sets the local neighborhood depth on the 3D metadata graph. */
 export async function runSetLocalDepth(ctx: ICtx): Promise<void> {
-  ctx.stores.ui.setField( 'localGraphDepth', Number(ctx.detail?.depth ?? 0))
+  ctx.stores.ui.setField('localGraphDepth', Number(ctx.detail?.depth ?? 0))
 }
 
 export default defineEffect({ run: 'runSetLocalDepth', writes: ['ui'] })

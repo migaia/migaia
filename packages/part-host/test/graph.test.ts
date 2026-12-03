@@ -6,13 +6,19 @@ import {
   buildGraph,
   queryContext,
   queryEvent,
+  queryImpact,
+  queryNode,
+  queryOverview,
   queryResource,
   queryStore,
+  queryTrace,
   scanProject
 } from '../src/index.ts'
 
 /** Example project directory used to verify graph queries on real metadata. */
 const EXAMPLE = resolve(import.meta.dirname, '../../../examples/product-admin')
+/** Demo orders-app project directory used to verify localized material titles end-to-end. */
+const ORDERS_APP = resolve(import.meta.dirname, '../../../examples/orders-app')
 
 /** Temporary directories removed after each test. */
 const temps: string[] = []
@@ -190,5 +196,70 @@ describe('relationship graph queries', () => {
       path: 'effects/order-actions.ts',
       material: expect.any(String)
     })
+  })
+
+  it('propagates localized material titles and descriptions through buildGraph and every query API on orders-app', async () => {
+    /** Scanned Demo orders-app project. */
+    const project = await scanProject(ORDERS_APP)
+    /** Relationship graph built from Demo orders-app. */
+    const graph = buildGraph(project)
+    expect(graph.problems).toEqual([])
+
+    /**
+     * Every Demo store, derive, resource, effect, model, and context carries zh/en title in graph
+     * nodes.
+     */
+    const materialKinds = new Set(['store', 'derive', 'resource', 'effect', 'model', 'context'])
+    const materialNodes = graph.nodes.filter((n) => materialKinds.has(n.kind))
+    expect(materialNodes.length).toBe(26)
+    for (const node of materialNodes) {
+      expect(node.title).toEqual({
+        zh: expect.any(String),
+        en: expect.any(String)
+      })
+    }
+
+    /** `queryOverview` points carry localized titles and descriptions. */
+    const overview = queryOverview(graph)
+    const filtersPoint = overview.points.store?.find((p) => p.id === 'filters')
+    expect(filtersPoint?.title).toEqual({ zh: '筛选条件', en: 'Order Filters' })
+    expect(filtersPoint?.description).toBeDefined()
+
+    /** `queryStore`, `queryResource`, `queryContext` carry localized titles. */
+    expect(queryStore(graph, 'filters').node).toMatchObject({
+      id: 'filters',
+      title: { zh: '筛选条件', en: 'Order Filters' }
+    })
+    expect(queryResource(graph, 'order-list')?.resource).toMatchObject({
+      id: 'order-list',
+      title: { zh: '订单服务接口', en: 'Orders API' }
+    })
+    expect(queryContext(graph, 'shop').context).toMatchObject({
+      id: 'shop',
+      title: { zh: '商店上下文', en: 'Shop Context' }
+    })
+
+    /** `queryNode`, `queryTrace`, and `queryImpact` carry localized titles on referenced materials. */
+    const filterNode = queryNode(graph, 'orders', 'filter')
+    expect(filterNode?.reads.some((r) => 'title' in r.target && r.target.id === 'filters')).toBe(
+      true
+    )
+    const trace = queryTrace(graph, 'orders', 'filter', 'change')
+    expect(trace?.mutatedStores[0]).toMatchObject({
+      id: 'filters',
+      title: { zh: '筛选条件', en: 'Order Filters' }
+    })
+    expect(trace?.affectedDerives[0]).toMatchObject({
+      id: 'visible-orders',
+      title: { zh: '筛选后订单列表', en: 'Filtered Orders' }
+    })
+    const impact = queryImpact(graph, 'store:filters')
+    expect(impact?.target).toMatchObject({
+      id: 'filters',
+      title: { zh: '筛选条件', en: 'Order Filters' }
+    })
+    expect(impact?.direct.some((d) => 'title' in d.unit && d.unit.id === 'visible-orders')).toBe(
+      true
+    )
   })
 })

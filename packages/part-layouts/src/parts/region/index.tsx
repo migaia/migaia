@@ -95,14 +95,17 @@ function regionSurfaceClass(regionId: string, isDrawerOverlay: boolean): string 
 }
 
 export default definePart({
-  examples: [{ regionId: 'main', title: 'Workspace', role: 'main' }],
+  examples: [{ regionId: 'main', title: { zh: '工作区', en: 'Workspace' }, role: 'main' }],
   library: 'layout',
   component: 'LayoutRegion',
   container: true,
   editor: {
     title: { zh: '区域容器', en: 'Region' },
     description: { zh: '可折叠的工作区命名区域', en: 'Collapsible named workspace region' },
-    category: { zh: '布局', en: 'Layout' }
+    category: { zh: '布局', en: 'Layout' },
+    preview: {
+      placeholder: true
+    }
   },
   props: {
     regionId: { type: 'string', options: ['header', 'sidebar', 'main', 'aside', 'footer'] },

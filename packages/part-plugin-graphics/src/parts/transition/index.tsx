@@ -16,12 +16,12 @@ export default definePart({
   examples: [
     {
       trigger: 1,
-      mode: 'dissolve',
+      mode: 'slide',
       durationMs: 180,
-      intensity: 0.5,
+      intensity: 0.85,
       width: 320,
       height: 180,
-      animate: false
+      animate: true
     }
   ],
   library: 'graphics',
@@ -36,7 +36,14 @@ export default definePart({
   },
   props: {
     trigger: 'string',
-    mode: { type: 'string', options: ['dissolve', 'slide'] },
+    mode: {
+      type: 'string',
+      options: ['dissolve', 'slide'],
+      optionLabels: {
+        dissolve: { zh: '溶解', en: 'Dissolve' },
+        slide: { zh: '滑入', en: 'Slide' }
+      }
+    },
     durationMs: 'number',
     intensity: 'number',
     width: 'number',

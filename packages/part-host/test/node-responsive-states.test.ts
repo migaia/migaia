@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   buildGraph,
   checkProject,
+  compileProjectTailwindCss,
   emitProjectNodeStylesCss,
+  expandNodeLayerClassTokens,
   generate,
   nodeStyleScopeClass,
   scanProject,
@@ -178,5 +180,47 @@ export default defineTheme({
     generate(project, buildGraph(project), { outDir, dev: false }, STUB_TARGET)
     expect(existsSync(join(outDir, 'node-styles.css'))).toBe(false)
     expect(readFileSync(join(outDir, 'app.tsx'), 'utf8')).not.toContain('node-styles.css')
+  })
+
+  it('expands and compiles Tailwind classes declared in node.responsive and node.states layers', async () => {
+    const root = createTempProject()
+    writeFileSync(
+      join(root, 'pages', 'styled.json'),
+      JSON.stringify({
+        id: 'styled',
+        route: '/',
+        root: {
+          id: 'stack',
+          part: 'box',
+          className: 'flex flex-row gap-6 items-center',
+          responsive: {
+            mobile: {
+              className: 'flex-col',
+              layout: { justify: 'between' }
+            }
+          },
+          states: {
+            hover: { className: 'opacity-50' }
+          }
+        }
+      }),
+      'utf8'
+    )
+
+    const project = await scanProject(root)
+    expect(expandNodeLayerClassTokens(project.pages[0]!.root)).toEqual([
+      'max-sm:flex-col',
+      'hover:opacity-50'
+    ])
+    const nodeCss = emitProjectNodeStylesCss(project)
+    expect(nodeCss).toContain('justify-content: space-between;')
+
+    const twCss = await compileProjectTailwindCss({
+      roots: [root],
+      appendCss: nodeCss
+    })
+    expect(twCss).toContain('.gap-6')
+    expect(twCss).toContain('.max-sm\\:flex-col')
+    expect(twCss).toContain('.hover\\:opacity-50')
   })
 })

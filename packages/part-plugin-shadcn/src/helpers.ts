@@ -1,5 +1,5 @@
 /** Shared pure types and O(n) helper utilities for `plugins/shadcn/parts/*`. */
-import type { definePart } from '@migaia/part-host'
+import type { definePart, IPartPreviewSpec } from '@migaia/part-host'
 
 /** Visual editor drop constraints for a part inside the Studio canvas. */
 export type IEditorDropConstraints = {
@@ -15,6 +15,7 @@ export type IPartEditorHints = {
   readonly title?: string | Readonly<Record<string, string>>
   readonly label: string
   readonly description: string | Readonly<Record<string, string>>
+  readonly preview?: IPartPreviewSpec
   readonly examples?: readonly Readonly<Record<string, unknown>>[]
   readonly dropConstraints?: IEditorDropConstraints
 }

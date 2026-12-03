@@ -1,5 +1,9 @@
-/** Validates `defineXXX` source via server `governance.inspectSource` and saves via `governance.upsert`. */
-import { defineEffect } from '@migaia/part-host'
+/**
+ * Validates `defineXXX` source via server `governance.inspectSource` and saves via
+ * `governance.upsert`.
+ */
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle, readLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
@@ -28,7 +32,7 @@ type ICtx = {
 export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const u = ctx.stores.ui.get()
-  const locale = s.locale === 'en' ? 'en' : 'zh'
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const name = String(u.govDraftName ?? '').trim()
   const rawId = String(u.govDraftId ?? '').trim() || deriveSlugFromTitle(name, 'asset')
   const version = String(u.govDraftVersion ?? '0.1.0').trim() || '0.1.0'
@@ -43,7 +47,7 @@ export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
         : 'org'
   const kind = String(u.govDraftKind ?? 'theme').trim() || 'theme'
   if (name === '') {
-    ctx.stores.ui.setField( 'dialogNameError', tConsole(locale, 'workspace.nameRequired'))
+    ctx.stores.ui.setField('dialogNameError', tConsole(locale, 'workspace.nameRequired'))
     return
   }
   const activeTenant = String(s.activeTenant ?? '') || readLastTenant()
@@ -91,9 +95,9 @@ export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
     'governance',
     await ctx.resources.catalog.governance({ tenant: activeTenant })
   )
-  ctx.stores.ui.setField( 'dialogSlugError', '')
-  ctx.stores.ui.setField( 'govEditorOpen', false)
-  ctx.stores.session.setField( 'statusMessage', tConsole(locale, 'gov.savedToast'))
+  ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('govEditorOpen', false)
+  ctx.stores.session.setField('statusMessage', tConsole(locale, 'gov.savedToast'))
 }
 
 export default defineEffect({

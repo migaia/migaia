@@ -3,7 +3,7 @@
  * `MotionHookFields` and `FormWhenTemplateFields` cleanly under 100 lines.
  */
 import { useEffect, useRef, useState } from 'react'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
 import { studioMessages } from '../../studio-helpers/messages.ts'
 import type { INodePatch } from '../../studio-helpers/types.ts'
 import type { INodeExtrasView } from '../../studio-helpers/types-ext.ts'
@@ -69,7 +69,7 @@ export default definePart({
 export function StudioLayerExtrasSection(props: ILayerExtrasProps) {
   const view = props.extras
   const nodeId = view?.nodeId ?? ''
-  const catalog = studioMessages[props.locale ?? 'en'] ?? studioMessages.en
+  const catalog = studioMessages[normalizeUiLocale(props.locale)]
   const [draft, setDraft] = useState<IStructuredDraft>(() => buildStructuredDraft(view))
   const syncedNodeRef = useRef(nodeId)
 

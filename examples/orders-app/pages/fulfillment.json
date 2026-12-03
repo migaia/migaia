@@ -1,0 +1,152 @@
+{
+  "id": "fulfillment",
+  "route": "/orders/fulfillment",
+  "title": {
+    "$t": "fulfillment.title"
+  },
+  "guard": "admin-route-guard",
+  "action": "export-orders-action",
+  "root": {
+    "id": "fulfillment-layout",
+    "part": "page-layout",
+    "props": {
+      "title": {
+        "$t": "fulfillment.title"
+      },
+      "description": {
+        "$t": "fulfillment.subtitle"
+      }
+    },
+    "children": [
+      {
+        "id": "fulfillment-tools-card",
+        "part": "shadcn:card",
+        "props": {
+          "title": {
+            "$t": "fulfillment.toolsTitle"
+          },
+          "description": {
+            "$t": "fulfillment.toolsDesc"
+          },
+          "contentClassName": "flex flex-wrap items-center gap-3"
+        },
+        "children": [
+          {
+            "id": "fulfillment-theme-btn",
+            "part": "shadcn:button",
+            "props": {
+              "label": {
+                "$t": "fulfillment.themeBtn"
+              },
+              "variant": "outline"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "shop-browser-tools",
+                    "args": "theme"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "fulfillment-copy-btn",
+            "part": "shadcn:button",
+            "props": {
+              "label": {
+                "$t": "fulfillment.copyBtn"
+              },
+              "variant": "secondary"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "shop-browser-tools",
+                    "args": "copy"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "fulfillment-export-btn",
+            "part": "shadcn:button",
+            "props": {
+              "label": {
+                "$t": "fulfillment.exportBtn"
+              },
+              "variant": "default"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "export-orders-action",
+                    "args": "csv"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "fulfillment-protected-panel",
+        "part": "shadcn:card",
+        "boundary": {
+          "fallbackTitle": {
+            "$t": "fulfillment.boundaryTitle"
+          },
+          "fallbackText": {
+            "$t": "fulfillment.boundaryFallback"
+          },
+          "resetOn": ["fulfillment-state.panelResetKey"]
+        },
+        "props": {
+          "title": {
+            "$t": "fulfillment.canvasTitle"
+          },
+          "description": {
+            "$t": "fulfillment.canvasDesc"
+          }
+        },
+        "children": [
+          {
+            "id": "storefront-floor",
+            "part": "floor-canvas",
+            "props": {
+              "title": {
+                "$t": "fulfillment.canvasTitle"
+              }
+            },
+            "children": [
+              {
+                "id": "zone-packing",
+                "part": "shadcn:badge",
+                "props": {
+                  "text": {
+                    "$t": "fulfillment.zonePacking"
+                  },
+                  "variant": "secondary"
+                }
+              },
+              {
+                "id": "zone-dispatch",
+                "part": "shadcn:badge",
+                "props": {
+                  "text": {
+                    "$t": "fulfillment.zoneDispatch"
+                  },
+                  "variant": "outline"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

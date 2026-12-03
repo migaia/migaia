@@ -60,7 +60,11 @@ function seedAgentProject(root: string): void {
     'stores/orders-view.ts',
     `import { defineStore } from '@migaia/part-host'
 export const initial = { status: 'open', count: 0 }
-export default defineStore({ initial: 'initial' })
+export default defineStore({
+  title: { zh: '订单视图状态', en: 'Orders View State' },
+  description: { zh: '管理当前订单状态筛选与计数', en: 'Tracks active order view status and count' },
+  initial: 'initial'
+})
 `
   )
   writeProjectFile(
@@ -251,6 +255,22 @@ describe('agent-first core: addresses, loc, find, catalog, contracts, schema, an
     expect(unitsPage1.nextCursor).toBe('2')
     const unitsPage2 = catalogUnits(project, { limit: 2, cursor: unitsPage1.nextCursor })
     expect(unitsPage2.items.length).toBeGreaterThan(0)
+
+    // Localized titles & descriptions are searchable via findInProject and exposed by catalogUnits.
+    const zhFound = findInProject(project, { query: '订单视图状态' })
+    expect(zhFound.items.find((i) => i.address === 'store:orders-view')).toMatchObject({
+      address: 'store:orders-view',
+      title: { zh: '订单视图状态', en: 'Orders View State' },
+      description: {
+        zh: '管理当前订单状态筛选与计数',
+        en: 'Tracks active order view status and count'
+      }
+    })
+    const storeCatalog = catalogUnits(project, { kind: 'store' })
+    expect(storeCatalog.items.find((i) => i.address === 'store:orders-view')).toMatchObject({
+      address: 'store:orders-view',
+      title: { zh: '订单视图状态', en: 'Orders View State' }
+    })
   })
 
   it('generates binding project types, unit contract JSON Schema, and per-project page JSON Schema', async () => {

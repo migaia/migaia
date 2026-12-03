@@ -1,9 +1,21 @@
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
-import type { IColumn } from '@migaia/part-host'
+import type { ICellComponent, IColumn, IResourceSnapshot, IRootProps } from '@migaia/part-host'
 
 /** A DataTable row record with an optional identifier. */
 export type IDataTableRow = Readonly<Record<string, unknown>> & { readonly id?: unknown }
+
+/** Props accepted by `DataTable`. */
+export type IDataTableProps = {
+  readonly columns?: readonly IColumn[]
+  readonly cells?: Readonly<Record<number, ICellComponent>>
+  readonly rows?: readonly IDataTableRow[]
+  readonly source?: IResourceSnapshot<readonly IDataTableRow[]>
+  readonly currency?: string
+  readonly emptyText?: string
+  readonly caption?: string
+  readonly onRowAction?: (detail: { action: string; id: unknown }) => void
+} & IRootProps
 
 /** Props accepted by `DataTableCell`. */
 type IDataTableCellProps = {
@@ -36,8 +48,13 @@ export function DataTableCell(props: IDataTableCellProps) {
           {String(value ?? '')}
         </>
       )
-    case 'badge':
-      return <Badge variant={badgeVariant(value)}>{String(value ?? '')}</Badge>
+    case 'badge': {
+      const token = String(value ?? '')
+      const labels = (
+        column.cellProps as { readonly labels?: Readonly<Record<string, string>> } | undefined
+      )?.labels
+      return <Badge variant={badgeVariant(value)}>{labels?.[token] ?? token}</Badge>
+    }
     case 'date':
       return <>{value ? new Date(String(value)).toLocaleDateString() : ''}</>
     case 'button':

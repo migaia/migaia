@@ -17,6 +17,7 @@ type IBoundarySectionProps = {
   readonly fallbackLabel?: string
   readonly fallbackTextLabel?: string
   readonly resetOnLabel?: string
+  readonly readOnly?: boolean
   readonly onPatch?: (patch: INodePatch) => void
 } & IRootProps
 
@@ -62,7 +63,8 @@ export default definePart({
     enabledLabel: 'string',
     fallbackLabel: 'string',
     fallbackTextLabel: 'string',
-    resetOnLabel: 'string'
+    resetOnLabel: 'string',
+    readOnly: 'boolean'
   },
   events: ['patch'],
   eventPayloads: { patch: 'studio-action' }
@@ -92,6 +94,7 @@ export function StudioBoundarySection(props: IBoundarySectionProps) {
   }, [activeNodeId, derivedReset])
 
   if (!view) return null
+  const readOnly = Boolean(props.readOnly)
 
   return (
     <div
@@ -107,9 +110,10 @@ export function StudioBoundarySection(props: IBoundarySectionProps) {
         <Switch
           id="boundary-toggle-switch"
           size="sm"
+          disabled={readOnly}
           data-testid="boundary-toggle"
           checked={view.enabled}
-          onCheckedChange={(checked) => emitBoundaryToggle(checked, props.onPatch)}
+          onCheckedChange={(checked) => !readOnly && emitBoundaryToggle(checked, props.onPatch)}
         />
       </div>
       {view.enabled ? (
@@ -120,10 +124,13 @@ export function StudioBoundarySection(props: IBoundarySectionProps) {
             </Label>
             <Input
               id="boundary-fallback-text"
+              disabled={readOnly}
+              readOnly={readOnly}
               data-testid="boundary-fallback-text-input"
               value={view.fallbackText}
               placeholder="Something went wrong"
               onChange={(e) =>
+                !readOnly &&
                 emitBoundaryTextField(view.spec, 'fallbackText', e.target.value, props.onPatch)
               }
               className="h-7 text-[11px]"
@@ -135,10 +142,13 @@ export function StudioBoundarySection(props: IBoundarySectionProps) {
             </Label>
             <Input
               id="boundary-fallback-part"
+              disabled={readOnly}
+              readOnly={readOnly}
               data-testid="boundary-fallback-input"
               value={view.fallback}
               placeholder="e.g. error-card"
               onChange={(e) =>
+                !readOnly &&
                 emitBoundaryTextField(view.spec, 'fallback', e.target.value, props.onPatch)
               }
               className="h-7 font-mono text-[11px]"
@@ -150,10 +160,13 @@ export function StudioBoundarySection(props: IBoundarySectionProps) {
             </Label>
             <Input
               id="boundary-reset-on"
+              disabled={readOnly}
+              readOnly={readOnly}
               data-testid="boundary-reset-on-input"
               value={resetDraft}
               placeholder="e.g. shell-demo.shouldCrash"
               onChange={(e) => {
+                if (readOnly) return
                 setResetDraft(e.target.value)
                 lastEmittedRef.current = applyResetOnText(view, e.target.value, props.onPatch)
               }}

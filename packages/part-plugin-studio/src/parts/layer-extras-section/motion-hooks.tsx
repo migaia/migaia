@@ -45,7 +45,7 @@ export function MotionHookFields(props: {
     <>
       <div data-testid="inspector-motion" className="grid gap-4">
         <Label className="text-xs font-medium text-foreground">{catalog.motionTitle}</Label>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
           <div className="grid gap-2">
             <Label className="text-xs text-muted-foreground">{catalog.motionPreset}</Label>
             <Select
@@ -65,7 +65,7 @@ export function MotionHookFields(props: {
                 })
               }}
             >
-              <SelectTrigger className="h-8 text-xs">
+              <SelectTrigger disabled={readOnly} className="h-8 text-xs">
                 <SelectValue placeholder={catalog.motionNone} />
               </SelectTrigger>
               <SelectContent>
@@ -80,9 +80,11 @@ export function MotionHookFields(props: {
             <span>{catalog.motionDuration}</span>
             <Input
               type="number"
+              disabled={readOnly}
+              readOnly={readOnly}
               value={draft.motionDuration}
               placeholder="180"
-              onChange={(e) => onDraft({ ...draft, motionDuration: e.target.value })}
+              onChange={(e) => !readOnly && onDraft({ ...draft, motionDuration: e.target.value })}
               className="h-8 font-mono text-xs text-foreground"
             />
           </label>
@@ -95,9 +97,11 @@ export function MotionHookFields(props: {
           <label className="grid gap-2 text-xs text-muted-foreground">
             <span>{catalog.hookName}</span>
             <Input
+              disabled={readOnly}
+              readOnly={readOnly}
               value={draft.hookName}
-              placeholder="live-tick"
-              onChange={(e) => onDraft({ ...draft, hookName: e.target.value })}
+              placeholder={catalog.hookNamePlaceholder}
+              onChange={(e) => !readOnly && onDraft({ ...draft, hookName: e.target.value })}
               className="h-8 text-xs text-foreground"
             />
           </label>
@@ -105,9 +109,11 @@ export function MotionHookFields(props: {
             <span>{catalog.hookInterval}</span>
             <Input
               type="number"
+              disabled={readOnly}
+              readOnly={readOnly}
               value={draft.hookInterval}
               placeholder="1000"
-              onChange={(e) => onDraft({ ...draft, hookInterval: e.target.value })}
+              onChange={(e) => !readOnly && onDraft({ ...draft, hookInterval: e.target.value })}
               className="h-8 font-mono text-xs text-foreground"
             />
           </label>

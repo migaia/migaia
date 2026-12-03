@@ -36,7 +36,7 @@ export default definePart({
       zh: '通过拖动滑块选择数值的控件',
       en: 'Accessible numeric range slider backed by Radix Slider.'
     },
-    examples: [{ value: 50, min: 0, max: 100, step: 5, label: 'Volume' }],
+    examples: [{ value: 50, min: 0, max: 100, step: 5, label: { zh: '音量', en: 'Volume' } }],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

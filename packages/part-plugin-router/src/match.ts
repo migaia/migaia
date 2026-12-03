@@ -1,8 +1,16 @@
 /**
- * O(n) route path normalization, adapter syntax conversion, hierarchy indexing, and active title
- * resolution shared by `plugins/router` and all router adapters.
+ * O(n) route path normalization, adapter syntax conversion, hierarchy indexing, route matching, and
+ * active document title resolution shared by `plugins/router` and all router adapters.
  */
-import type { IRouteHierarchy, IRouteMatchResult, IRouteParams, IRouteRecord } from './types.ts'
+import { formatDocumentTitle } from '@migaia/part-plugin-dom'
+import type {
+  IMatchedRouteInfo,
+  IRouteDocumentTitleOptions,
+  IRouteHierarchy,
+  IRouteMatchResult,
+  IRouteParams,
+  IRouteRecord
+} from './types.ts'
 
 /** Normalizes a pathname by collapsing slashes and trimming trailing slashes (keeping `'/'`). */
 export function normalizePathname(input: string): string {
@@ -280,6 +288,67 @@ export function matchRouteChain(
   return { chain: reversed, params: matchedParams }
 }
 
+/** Evaluates a route record's static or thunk `title` into a non-empty string, if present. */
+export function resolveRouteTitleValue(title: IRouteRecord['title']): string | undefined {
+  if (typeof title === 'function') {
+    /** Evaluated thunk return value. */
+    const resolved = title()
+    return typeof resolved === 'string' && resolved.trim().length > 0 ? resolved.trim() : undefined
+  }
+  return typeof title === 'string' && title.trim().length > 0 ? title.trim() : undefined
+}
+
+/** Returns true when `route` is a wildcard catch-all or explicit 404 route record. */
+function isWildcardOrNotFoundRoute(route: IRouteRecord): boolean {
+  /** Trimmed route path pattern checked for wildcard suffixes. */
+  const path = route.path.trim()
+  return (
+    route.id === 'not-found' ||
+    route.id === '404' ||
+    path === '*' ||
+    path === '/*' ||
+    path.endsWith('/*') ||
+    path === '/$' ||
+    path.endsWith('/$')
+  )
+}
+
+/**
+ * Matches `pathname` against `routes` in O(n) and returns structured route metadata, params, and
+ * `isNotFound` status so apps never duplicate route regex tables.
+ */
+export function resolveRouteMatch(
+  routes: readonly IRouteRecord[],
+  pathname: string
+): IMatchedRouteInfo {
+  /** Normalized pathname without query string or hash. */
+  const normPath = normalizePathname(pathname)
+  /** Active matched ancestor chain for `normPath`, if any. */
+  const matched = matchRouteChain(routes, normPath)
+  if (matched === undefined || matched.chain.length === 0) {
+    return {
+      route: undefined,
+      chain: [],
+      params: {},
+      pathname: normPath,
+      matched: false,
+      isNotFound: true
+    }
+  }
+  /** Deepest matched leaf route record. */
+  const leaf = matched.chain[matched.chain.length - 1]
+  /** True when the matched leaf is only a catch-all/not-found fallback route. */
+  const isNotFound = isWildcardOrNotFoundRoute(leaf)
+  return {
+    route: leaf,
+    chain: matched.chain,
+    params: matched.params,
+    pathname: normPath,
+    matched: !isNotFound,
+    isNotFound
+  }
+}
+
 /**
  * Resolves the active document title for `pathname` by searching the matched route chain from
  * innermost leaf route outward to its ancestor layouts.
@@ -293,8 +362,37 @@ export function resolveActiveRouteTitle(
   if (matched === undefined) return undefined
   for (let i = matched.chain.length - 1; i >= 0; i -= 1) {
     /** Candidate title declared on this route level. */
-    const title = matched.chain[i].title
-    if (typeof title === 'string' && title.length > 0) return title
+    const title = resolveRouteTitleValue(matched.chain[i].title)
+    if (title !== undefined) return title
   }
   return undefined
+}
+
+/**
+ * Resolves a formatted `document.title` from `routes` metadata, optional dynamic subject resolver,
+ * not-found fallback, and brand/template formatting.
+ */
+export function resolveRouteDocumentTitle(
+  routes: readonly IRouteRecord[],
+  pathname: string,
+  options: IRouteDocumentTitleOptions = {}
+): string {
+  /** Structured route match and params for `pathname`. */
+  const match = resolveRouteMatch(routes, pathname)
+  /** Template or brand suffix forwarded to `formatDocumentTitle`. */
+  const templateOrBrand = options.titleTemplate ?? options.brand
+  if (options.isNotFound === true || match.isNotFound) {
+    /** Subject used for unmatched or explicitly not-found views. */
+    const notFoundSubject =
+      options.notFoundTitle?.trim() || resolveRouteTitleValue(match.route?.title) || ''
+    return formatDocumentTitle(notFoundSubject, templateOrBrand, options.separator)
+  }
+  /** Optional dynamic subject computed by the caller (for example from entity state). */
+  const customSubject = options.resolveSubject?.(match)?.trim()
+  /** Effective subject falling back from dynamic override to route metadata `title`. */
+  const subject =
+    customSubject !== undefined && customSubject.length > 0
+      ? customSubject
+      : (resolveActiveRouteTitle(routes, match.pathname) ?? '')
+  return formatDocumentTitle(subject, templateOrBrand, options.separator)
 }

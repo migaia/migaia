@@ -514,7 +514,7 @@ describe('apps/part-editor real-Chromium comprehensive UI acceptance', () => {
     expect(await page.locator('input[placeholder*="{\\""]').count()).toBe(0)
     /** Styled preview iframe check: button inside iframe has real computed background & radius. */
     const previewBtnStyle = await page
-      .frameLocator('iframe[title="Live preview"]')
+      .frameLocator('iframe[data-testid="live-preview-iframe"]')
       .getByTestId('preview-action-btn')
       .first()
       .evaluate((el) => {
@@ -641,7 +641,7 @@ describe('apps/part-editor real-Chromium comprehensive UI acceptance', () => {
       await page.mouse.click(overlayBox.x + 80, overlayBox.y + 80)
     }
     await page
-      .frameLocator('iframe[title="Live preview"]')
+      .frameLocator('iframe[data-testid="live-preview-iframe"]')
       .locator('body')
       .evaluate(() => {
         window.scrollTo(0, 80)

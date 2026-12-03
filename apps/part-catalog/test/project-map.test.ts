@@ -54,7 +54,7 @@ const INITIAL_TREE_FILES = [
       root: {
         id: 'hero-1',
         part: 'hero',
-        bind: { title: { store: 'counter', field: 'count' } }
+        bind: { title: { store: 'counter', select: 'count' } }
       }
     })
   }
@@ -261,5 +261,84 @@ describe('server-side read-only cached project relationship map', () => {
     const fourth = await maps.readMap(org.h.store.kv, ref)
     expect(fourth.cached).toBe(true)
     expect(maps.rebuildCount).toBe(2)
+  })
+
+  it('passes through declared localized material titles and descriptions without synthesizing English names', async () => {
+    const org = await openOrg()
+    const base = `/t/${org.tenant}/w/shop/p/site`
+    const pushRes = await org.h.request(
+      'PUT',
+      `${base}/tree`,
+      {
+        base: 0,
+        changes: [
+          {
+            path: 'part.project.json',
+            bytesBase64: b64(JSON.stringify({ org: 'acme', project: 'site' }))
+          },
+          {
+            path: 'stores/order-filters.ts',
+            bytesBase64: b64(
+              [
+                "import { defineStore } from '@migaia/part-host'",
+                "export default defineStore({ initial: 'initialFilters', title: { zh: '订单筛选', en: 'Order Filters' }, description: { zh: '筛选订单列表的状态条件', en: 'Filter state for orders' } })",
+                "export const initialFilters = { status: 'all' }"
+              ].join('\n')
+            )
+          },
+          {
+            path: 'stores/raw-state.ts',
+            bytesBase64: b64(
+              [
+                "import { defineStore } from '@migaia/part-host'",
+                "export default defineStore({ initial: 'initialRaw' })",
+                'export const initialRaw = { count: 0 }'
+              ].join('\n')
+            )
+          }
+        ]
+      },
+      { session: org.owner.session, origin: CONSOLE }
+    )
+    expect(pushRes.status).toBe(200)
+
+    const mapRes = await org.h.request('GET', `${base}/map`, undefined, {
+      session: org.owner.session
+    })
+    expect(mapRes.status).toBe(200)
+    const mapBody = mapRes.body as IProjectMapResponse
+    const titledNode = mapBody.nodes.find((n) => n.id === 'store:order-filters')
+    const untitledNode = mapBody.nodes.find((n) => n.id === 'store:raw-state')
+    expect(titledNode?.title).toEqual({ zh: '订单筛选', en: 'Order Filters' })
+    expect(titledNode?.description).toEqual({
+      zh: '筛选订单列表的状态条件',
+      en: 'Filter state for orders'
+    })
+    expect(untitledNode?.title).toBeUndefined()
+    expect(untitledNode?.label).toBe('raw-state')
+
+    const mcRes = await org.h.request('GET', `${base}/material-center`, undefined, {
+      session: org.owner.session
+    })
+    expect(mcRes.status).toBe(200)
+    const mcItems = (
+      mcRes.body as {
+        readonly items: readonly {
+          readonly address: string
+          readonly id: string
+          readonly title?: unknown
+          readonly description?: unknown
+        }[]
+      }
+    ).items
+    const mcTitled = mcItems.find((i) => i.address === 'store:order-filters')
+    const mcUntitled = mcItems.find((i) => i.address === 'store:raw-state')
+    expect(mcTitled?.title).toEqual({ zh: '订单筛选', en: 'Order Filters' })
+    expect(mcTitled?.description).toEqual({
+      zh: '筛选订单列表的状态条件',
+      en: 'Filter state for orders'
+    })
+    expect(mcUntitled?.title).toBeUndefined()
+    expect(mcUntitled?.id).toBe('raw-state')
   })
 })

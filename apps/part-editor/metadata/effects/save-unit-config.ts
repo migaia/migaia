@@ -1,9 +1,9 @@
 /**
- * Saves edited config fields for any unit kind (`store`, `derive`, `resource`, `effect`,
- * `errors`, `context`, `model`, `hook`, `layout`) via `POST /__part/edit` (`set-unit-config`),
- * falling back to `dev-server.writeStore` for stores.
+ * Saves edited config fields for any unit kind (`store`, `derive`, `resource`, `effect`, `errors`,
+ * `context`, `model`, `hook`, `layout`) via `POST /__part/edit` (`set-unit-config`), falling back
+ * to `dev-server.writeStore` for stores.
  */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -20,12 +20,14 @@ export default defineEffect({
 })
 
 /** Persists a unit config edit through `/__part/edit` and refreshes scanned project state. */
-export async function saveUnitConfig(ctx: IProjectEffectContext<'save-unit-config'>): Promise<void> {
+export async function saveUnitConfig(
+  ctx: IProjectEffectContext<'save-unit-config'>
+): Promise<void> {
   const detail = ctx.detail as IUnitConfigSaveDetail | undefined
   if (!detail || !detail.kind || !detail.id) return
   const project = ctx.stores.project.get() as IProjectState
-  const locale = (ctx.stores.ui.get() as IUiState).locale ?? 'en'
-  const catalog = studioMessages[locale] ?? studioMessages.en
+  const locale = normalizeUiLocale((ctx.stores.ui.get() as IUiState).locale)
+  const catalog = studioMessages[locale]
 
   let res = (await ctx.resources['dev-server'].runEditCommand({
     project: project.projectId,
@@ -50,11 +52,13 @@ export async function saveUnitConfig(ctx: IProjectEffectContext<'save-unit-confi
     return
   }
 
-  const nextState = (await ctx.resources['dev-server'].getState({ project: project.projectId })) as IState
+  const nextState = (await ctx.resources['dev-server'].getState({
+    project: project.projectId
+  })) as IState
   ctx.stores.project.update((s) => ({
     ...s,
     state: nextState,
     storeMsg: `${catalog.msgSavedUnit} ${detail.kind}:${detail.id}`
   }))
-  ctx.stores.ui.update((u) => ({ ...u, frameKey: Number(u.frameKey ?? 0) + 1 }))
+  ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'saved' } }))
 }

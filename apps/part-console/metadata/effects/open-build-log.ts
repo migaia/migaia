@@ -1,5 +1,6 @@
 /** Opens the build log viewer modal for a clicked build row, fetching server logs when available. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { routeCoordsFromLocation, type IMutableStore } from '../helpers/action-utils.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -21,7 +22,7 @@ type ICtx = {
 /** Loads and displays the log output for the selected build row. */
 export async function runOpenBuildLog(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
-  const locale = s.locale === 'en' ? 'en' : 'zh'
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const row = ctx.detail?.row ?? {}
   const buildId = String(ctx.detail?.id ?? row.id ?? '').trim()
   const shortId = String(row.shortId ?? buildId)
@@ -49,10 +50,7 @@ export async function runOpenBuildLog(ctx: ICtx): Promise<void> {
 
   ctx.stores.ui.setField('selectedBuildId', buildId)
   ctx.stores.ui.setField('buildLogTitle', `${tConsole(locale, 'builds.logsAction')} · ${shortId}`)
-  ctx.stores.ui.setField(
-    'buildLogText',
-    inlineLog || tConsole(locale, 'builds.logsLoading')
-  )
+  ctx.stores.ui.setField('buildLogText', inlineLog || tConsole(locale, 'builds.logsLoading'))
   ctx.stores.ui.setField('buildLogOpen', true)
 
   const coords = routeCoordsFromLocation()

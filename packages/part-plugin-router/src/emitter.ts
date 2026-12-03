@@ -20,7 +20,7 @@ import {
   type INodeEmitState,
   type IPageEmitCtx
 } from '@migaia/part-plugin-react'
-import { chainOf, type IPage, type IPageNode, type IProject } from '@migaia/part-host'
+import { chainOf, isI18nRef, type IPage, type IPageNode, type IProject } from '@migaia/part-host'
 import {
   appendRouteExtraFields,
   emitNavigateStepStatement,
@@ -199,6 +199,62 @@ function registerPageComponent(
   return { componentSymbol: lazyName, preloadSymbol: loadName }
 }
 
+/** Returns true when `project` declares at least one `messages` unit (`wiring.ts` exports `i18n`). */
+function hasProjectMessages(project: IProject): boolean {
+  for (const unit of project.units.values()) {
+    if (unit.config.kind === 'messages') return true
+  }
+  return false
+}
+
+/** Extracts the raw route title candidate from `page.title` or `page.document.title`. */
+function readPageTitleCandidate(page: IPage, meta: IPageRouteMeta): unknown {
+  if (meta.title !== undefined) return meta.title
+  /** Optional document-level title spec declared on `page.document`. */
+  const docTitle = page.document?.title
+  if (docTitle === undefined) return undefined
+  if (typeof docTitle === 'string' || isI18nRef(docTitle)) return docTitle
+  return docTitle.text
+}
+
+/** Returns true when project, layout, or page document metadata manages a title template. */
+function hasDocumentTitleTemplate(project: IProject): boolean {
+  if (project.config.document?.titleTemplate !== undefined) return true
+  for (const unit of project.units.values()) {
+    if (unit.config.kind === 'layout' && unit.config.document?.titleTemplate !== undefined) {
+      return true
+    }
+  }
+  for (const page of project.pages) {
+    if (page.document?.titleTemplate !== undefined) return true
+  }
+  return false
+}
+
+/** Emits an `IRouteRecord.title` literal or localized `() => i18n.t(...)` thunk when declared. */
+function emitRouteTitleField(
+  imports: Imports,
+  appFile: string,
+  page: IPage,
+  meta: IPageRouteMeta,
+  hasMessages: boolean
+): string | undefined {
+  /** Candidate title value extracted from page metadata or page document spec. */
+  const raw = readPageTitleCandidate(page, meta)
+  if (typeof raw === 'string' && raw.trim().length > 0) {
+    return `title: ${JSON.stringify(raw)}`
+  }
+  if (hasMessages && isI18nRef(raw)) {
+    /** Relative specifier from `app.tsx` to sibling `wiring.ts`. */
+    const wiringSpec = spec(appFile, join(dirname(appFile), 'wiring.ts'))
+    imports.add(wiringSpec, 'i18n')
+    /** Optional serialized interpolation arguments passed to `i18n.t`. */
+    const args = raw.args !== undefined ? `, ${JSON.stringify(raw.args)}` : ''
+    return `title: () => i18n.t(${JSON.stringify(raw.$t)}${args})`
+  }
+  return undefined
+}
+
 /**
  * Emits a complete `.generated/app.tsx` wiring all project pages into the chosen router adapter
  * (`'react-router'` or `'tanstack'`), supporting lazy pages, nested `parent` layouts, `:param`
@@ -242,6 +298,8 @@ export function emitRouterApp(
       (p) => !isNotFoundPage(p, readPageMeta(p)) && (p.id === 'orders' || p.id === 'editor')
     ) ?? project.pages.find((p) => !isNotFoundPage(p, readPageMeta(p)))
 
+  /** True when the project declares `messages` units so route titles can resolve via `i18n.t`. */
+  const hasMessages = hasProjectMessages(project)
   /** Emitted lazy thunk and `React.lazy(...)` declarations. */
   const lazyDecls: string[] = []
   /** Emitted `IRouteRecord` object literal strings. */
@@ -293,9 +351,9 @@ export function emitRouterApp(
       }
     }
     if (meta.parent !== undefined) fields.push(`parent: ${JSON.stringify(meta.parent)}`)
-    if (typeof meta.title === 'string' && project.config.document?.titleTemplate === undefined) {
-      fields.push(`title: ${JSON.stringify(meta.title)}`)
-    }
+    /** Emitted route record `title` literal or localized thunk, if declared on the page. */
+    const titleField = emitRouteTitleField(imports, appFile, page, meta, hasMessages)
+    if (titleField !== undefined) fields.push(titleField)
     appendRouteExtraFields(project, imports, appFile, meta, fields)
     routeEntries.push(`  { ${fields.join(', ')} },`)
   }
@@ -318,6 +376,10 @@ export function emitRouterApp(
   /** Default base path (`'/studio'` for standalone studio app, `'/'` otherwise). */
   const basepathExpr =
     project.info.studio === true ? "props.basepath ?? '/studio'" : 'props.basepath'
+  /** Disable root-shell title writes when page document effects manage a `titleTemplate`. */
+  const manageTitleLine = hasDocumentTitleTemplate(project)
+    ? '\n      manageTitle={props.manageTitle ?? false}'
+    : ''
 
   return `${fileHeader(project)}${imports.print()}
 ${lazyBlock}
@@ -348,7 +410,7 @@ export function App(props: Partial<IRouterAppProps> = {}) {
       notFound={${notFoundProp}}
       mode={props.mode ?? 'browser'}
       basepath={${basepathExpr}}
-      initialPath={props.initialPath}
+      initialPath={props.initialPath}${manageTitleLine}
     />
   )
 }

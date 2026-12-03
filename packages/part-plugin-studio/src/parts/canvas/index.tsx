@@ -1,18 +1,24 @@
 /**
  * Studio preview canvas (`studio:canvas`): renders a centered device frame (`1280` / `768` /
- * `390`), pixel rulers, selection path breadcrumbs, on-canvas selection toolbar
- * (Move/Duplicate/Wrap/Delete with tooltips & shortcuts), sibling insertion handle, dot-grid, and
- * `data-testid="drop-overlay"`.
+ * `390`), pixel rulers, selection path breadcrumbs, on-canvas selection toolbar, right-click node
+ * context menu, preview interaction-state `postMessage` bridge, dot-grid, and `drop-overlay`.
  */
-import { useEffect } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
+import { getSiblingBounds } from '../../helpers/structure-ops.ts'
 import { humanPartName } from '../../studio-helpers/human-labels.ts'
-import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
-import { GRID } from '../../studio-helpers/tree.ts'
+import { studioMessages } from '../../studio-helpers/messages.ts'
+import { NodeContextMenu } from '../../studio-helpers/node-context-menu.tsx'
+import {
+  buildOptimisticLayoutCss,
+  syncOptimisticPreviewStyle
+} from '../../studio-helpers/optimistic-preview.ts'
+import { buildPartLookup, GRID, lookupPart } from '../../studio-helpers/tree.ts'
 import type { ICanvasOverlayApi, ICanvasOverlayContext, INode } from '../../studio-helpers/types.ts'
 import type { IStructureAction } from '../../studio-helpers/types-ext.ts'
 import { OverlayBox } from './overlay-box.tsx'
+import { CanvasSelectionToolbar } from './selection-toolbar.tsx'
 
 /** Device viewport pixel widths keyed by device preset. */
 const DEVICE_WIDTH_PX: Readonly<Record<string, number>> = {
@@ -24,6 +30,13 @@ const DEVICE_WIDTH_PX: Readonly<Record<string, number>> = {
 /** Fixed horizontal ruler ticks (compile-time constant list). */
 const RULER_TICKS = [0, 160, 320, 480, 640, 800, 960, 1120] as const
 
+/** Active canvas context menu anchor state. */
+type ICanvasMenuState = {
+  readonly nodeId: string
+  readonly x: number
+  readonly y: number
+}
+
 /** Props accepted by `StudioCanvas`. */
 export type IStudioCanvasProps = {
   readonly src?: string
@@ -34,6 +47,9 @@ export type IStudioCanvasProps = {
   readonly deviceWidth?: 'desktop' | 'tablet' | 'mobile'
   readonly locale?: 'en' | 'zh'
   readonly readOnly?: boolean
+  readonly multiSelectMode?: boolean
+  readonly previewState?: string
+  readonly writePhase?: string
   readonly waitingLabel?: string
   readonly overlay?: ICanvasOverlayApi
   readonly onStructureAction?: (action: IStructureAction) => void
@@ -76,6 +92,21 @@ function isSelfDocumentUrl(src: string | undefined): boolean {
   }
 }
 
+/** Posts the active dev-only interaction preview state into the preview iframe window. */
+function postPreviewStateToIframe(
+  iframe: HTMLIFrameElement | null | undefined,
+  nodeId: string | undefined,
+  previewState: string | undefined
+): void {
+  const win = iframe?.contentWindow
+  if (!win) return
+  if (!nodeId || !previewState) {
+    win.postMessage({ type: 'part-preview:clear-states' }, '*')
+    return
+  }
+  win.postMessage({ type: 'part-preview:set-state', nodeId, state: previewState }, '*')
+}
+
 export default definePart({
   examples: [{ src: 'canvas' }],
   library: 'studio',
@@ -88,6 +119,9 @@ export default definePart({
     deviceWidth: 'string',
     locale: 'string',
     readOnly: 'boolean',
+    multiSelectMode: 'boolean',
+    previewState: 'string',
+    writePhase: 'string',
     waitingLabel: 'string',
     dragPart: 'string',
     selected: 'string',
@@ -108,7 +142,7 @@ export default definePart({
   }
 })
 
-/** Preview canvas with device frame, rulers, selection breadcrumbs, and on-canvas action toolbar. */
+/** Preview canvas with device frame, rulers, selection breadcrumbs, context menu, and toolbar. */
 export function StudioCanvas(props: IStudioCanvasProps) {
   const {
     overlay,
@@ -117,12 +151,15 @@ export function StudioCanvas(props: IStudioCanvasProps) {
     page,
     units,
     dragPart,
+    previewState,
     onSelect,
     onHover,
     onDropPart,
     onMoveFree,
     onPaint
   } = props
+  /** Open right-click node context menu state, or null when closed. */
+  const [menu, setMenu] = useState<ICanvasMenuState | null>(null)
 
   useEffect(() => {
     overlay?.sync({
@@ -151,6 +188,28 @@ export function StudioCanvas(props: IStudioCanvasProps) {
     onPaint
   ])
 
+  useEffect(() => {
+    postPreviewStateToIframe(overlay?.iframeRef?.current, selected, previewState)
+    if (!previewState || !selected) return undefined
+    const timer = window.setTimeout(() => {
+      postPreviewStateToIframe(overlay?.iframeRef?.current, selected, previewState)
+    }, 180)
+    return () => window.clearTimeout(timer)
+  }, [overlay, selected, previewState, props.writePhase, page])
+
+  useEffect(() => {
+    const iframe = overlay?.iframeRef?.current
+    if (!iframe) return undefined
+    if (props.writePhase === 'writing') {
+      syncOptimisticPreviewStyle(iframe, buildOptimisticLayoutCss(page))
+      return undefined
+    }
+    const timer = window.setTimeout(() => {
+      syncOptimisticPreviewStyle(overlay?.iframeRef?.current, '')
+    }, 200)
+    return () => window.clearTimeout(timer)
+  }, [overlay, page, props.writePhase])
+
   if (isNestedPreview()) {
     return (
       <main
@@ -168,10 +227,12 @@ export function StudioCanvas(props: IStudioCanvasProps) {
     )
   }
 
-  const isZh = props.locale === 'zh'
+  const locale = normalizeUiLocale(props.locale)
+  const msg = studioMessages[locale]
   const highlights = overlay?.highlights ?? {}
   const dropHint = overlay?.dropHint
   const guides = overlay?.guides ?? []
+  const partLookup = buildPartLookup(props.units ?? [])
   const resolvedSrc = props.src ?? props.targetUrl
   const showOverlay = Boolean(props.selectMode || dragPart)
   const previewBlocked = isSelfDocumentUrl(resolvedSrc)
@@ -179,120 +240,12 @@ export function StudioCanvas(props: IStudioCanvasProps) {
   const framePx = DEVICE_WIDTH_PX[deviceKey] ?? 1280
   const breadcrumbs = computeSelectionPath(page?.root, selected)
   const readOnly = Boolean(props.readOnly)
-  const readOnlyReason = isZh
-    ? '只读示例项目 — 复制到自己的工作空间后可编辑'
-    : 'Read-only demo project — copy to your workspace to edit'
   const canMutateSelected = Boolean(!readOnly && selected && page?.root.id !== selected)
-  const hasSelectedToolbar = Boolean(
-    highlights.selected && highlights.selected.id !== page?.root.id
-  )
-  const selectionToolbarButtons = (
-    <>
-      <StudioTip
-        name={isZh ? '上移节点' : 'Move Up'}
-        description={isZh ? '在同级中向前移动' : 'Move node earlier among siblings'}
-        shortcut="⌥↑"
-        disabledReason={readOnly ? readOnlyReason : undefined}
-      >
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          disabled={readOnly}
-          aria-label={isZh ? '上移节点' : 'Move Up'}
-          className="h-6 px-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-40"
-          onClick={() => props.onStructureAction?.({ op: 'move', delta: -1 })}
-        >
-          ↑
-        </Button>
-      </StudioTip>
-      <StudioTip
-        name={isZh ? '下移节点' : 'Move Down'}
-        description={isZh ? '在同级中向后移动' : 'Move node later among siblings'}
-        shortcut="⌥↓"
-        disabledReason={readOnly ? readOnlyReason : undefined}
-      >
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          disabled={readOnly}
-          aria-label={isZh ? '下移节点' : 'Move Down'}
-          className="h-6 px-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-40"
-          onClick={() => props.onStructureAction?.({ op: 'move', delta: 1 })}
-        >
-          ↓
-        </Button>
-      </StudioTip>
-      <StudioTip
-        name={isZh ? '复制节点' : 'Duplicate'}
-        description={isZh ? '克隆当前节点为相邻兄弟' : 'Duplicate selected node'}
-        shortcut="⌘D"
-        disabledReason={readOnly ? readOnlyReason : undefined}
-      >
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          disabled={readOnly}
-          aria-label={isZh ? '复制节点' : 'Duplicate'}
-          className="h-6 px-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-40"
-          onClick={() => props.onStructureAction?.({ op: 'copy' })}
-        >
-          ⧉
-        </Button>
-      </StudioTip>
-      <StudioTip
-        name={isZh ? '包裹片段' : 'Wrap in Fragment'}
-        description={isZh ? '用容器片段包裹当前节点' : 'Wrap node in a reusable fragment'}
-        shortcut="⌘G"
-        disabledReason={readOnly ? readOnlyReason : undefined}
-      >
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          disabled={readOnly}
-          aria-label={isZh ? '包裹片段' : 'Wrap'}
-          className="h-6 px-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-40"
-          onClick={() =>
-            props.onStructureAction?.({
-              op: 'wrap-fragment',
-              wrapperPart: 'shadcn:stack'
-            })
-          }
-        >
-          ▢
-        </Button>
-      </StudioTip>
-      <StudioTip
-        name={isZh ? '删除节点' : 'Delete'}
-        description={isZh ? '从当前页面移除该节点' : 'Remove selected node from page'}
-        shortcut="⌫"
-        disabledReason={
-          readOnly
-            ? readOnlyReason
-            : !canMutateSelected
-              ? isZh
-                ? '根节点不可删除'
-                : 'Root node cannot be deleted'
-              : undefined
-        }
-      >
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          disabled={!canMutateSelected}
-          aria-label={isZh ? '删除节点' : 'Delete'}
-          className="h-6 px-1.5 text-[11px] text-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-40"
-          onClick={() => props.onRemoveNode?.()}
-        >
-          ×
-        </Button>
-      </StudioTip>
-    </>
-  )
+  const hasSelectedToolbar = Boolean(selected && page?.root.id !== selected)
+  const selectedBounds =
+    page && selected ? getSiblingBounds(page, selected) : { canMoveUp: false, canMoveDown: false }
+  const menuBounds =
+    page && menu ? getSiblingBounds(page, menu.nodeId) : { canMoveUp: false, canMoveDown: false }
 
   return (
     <main
@@ -319,7 +272,7 @@ export function StudioCanvas(props: IStudioCanvasProps) {
           data-testid="editor-readonly-banner"
           className="flex shrink-0 items-center justify-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300"
         >
-          <span>{readOnlyReason}</span>
+          <span>{msg.readOnlyHint}</span>
         </div>
       ) : null}
 
@@ -328,8 +281,11 @@ export function StudioCanvas(props: IStudioCanvasProps) {
         <div
           data-testid="canvas-device-frame"
           data-device-width={deviceKey}
-          style={{ maxWidth: deviceKey === 'desktop' ? '100%' : `${framePx}px` }}
-          className="relative flex min-h-0 w-full flex-col overflow-hidden rounded-lg border border-border bg-background shadow-sm"
+          style={{
+            width: deviceKey === 'desktop' ? '100%' : `${framePx}px`,
+            maxWidth: deviceKey === 'desktop' ? '100%' : `${framePx}px`
+          }}
+          className="relative flex min-h-0 shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-background shadow-sm"
         >
           <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-border bg-muted/50 px-3 text-[11px] text-muted-foreground">
             <span className="size-2 rounded-full bg-border" />
@@ -341,12 +297,15 @@ export function StudioCanvas(props: IStudioCanvasProps) {
               · {framePx}px
             </span>
             {hasSelectedToolbar ? (
-              <div
-                data-testid="canvas-selection-toolbar"
-                className="ml-auto flex items-center gap-0.5 rounded border border-border bg-popover px-0.5"
-              >
-                {selectionToolbarButtons}
-              </div>
+              <CanvasSelectionToolbar
+                msg={msg}
+                readOnly={readOnly}
+                canMoveUp={selectedBounds.canMoveUp}
+                canMoveDown={selectedBounds.canMoveDown}
+                canMutate={canMutateSelected}
+                onStructureAction={props.onStructureAction}
+                onRemoveNode={props.onRemoveNode}
+              />
             ) : null}
           </div>
 
@@ -365,8 +324,12 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                 key={`${resolvedSrc}-${props.frameKey ?? 0}`}
                 ref={overlay?.iframeRef}
                 src={resolvedSrc}
-                title="Live preview"
-                onLoad={overlay?.onIframeLoad}
+                data-testid="live-preview-iframe"
+                title={msg.livePreviewTitle}
+                onLoad={() => {
+                  overlay?.onIframeLoad()
+                  postPreviewStateToIframe(overlay?.iframeRef?.current, selected, previewState)
+                }}
                 className="h-full w-full border-0 bg-background"
               />
             )}
@@ -384,7 +347,14 @@ export function StudioCanvas(props: IStudioCanvasProps) {
               <OverlayBox
                 highlightKind="hover"
                 box={highlights.hovered.box}
-                label={`${humanPartName(highlights.hovered.part, undefined, isZh ? 'zh' : 'en')} · ${highlights.hovered.id}`}
+                label={`${humanPartName(
+                  highlights.hovered.part,
+                  undefined,
+                  locale,
+                  lookupPart(partLookup, highlights.hovered.part)?.config as Parameters<
+                    typeof humanPartName
+                  >[3]
+                )} · ${highlights.hovered.id}`}
                 frameClass="z-20 border border-dashed border-primary/70 bg-primary/5"
                 tagClass="bg-card text-foreground border border-border"
               />
@@ -394,7 +364,14 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                 <OverlayBox
                   highlightKind="select"
                   box={highlights.selected.box}
-                  label={`${humanPartName(highlights.selected.part, undefined, isZh ? 'zh' : 'en')} · ${highlights.selected.id}`}
+                  label={`${humanPartName(
+                    highlights.selected.part,
+                    undefined,
+                    locale,
+                    lookupPart(partLookup, highlights.selected.part)?.config as Parameters<
+                      typeof humanPartName
+                    >[3]
+                  )} · ${highlights.selected.id}`}
                   frameClass="z-20 border-[1.5px] border-primary bg-primary/5"
                   tagClass="bg-primary text-primary-foreground"
                 />
@@ -436,6 +413,14 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                 onMouseLeave={overlay?.onOverlayLeave}
                 onMouseDown={overlay?.onOverlayDown}
                 onMouseUp={overlay?.onOverlayUp}
+                onContextMenu={(e: MouseEvent<HTMLDivElement>) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  const targetId = overlay?.hitTestAt?.(e.clientX, e.clientY) ?? selected
+                  if (!targetId) return
+                  onSelect?.({ id: targetId, scroll: false })
+                  setMenu({ nodeId: targetId, x: e.clientX, y: e.clientY })
+                }}
                 onWheel={(e) => {
                   const win = overlay?.iframeRef?.current?.contentWindow
                   if (win) win.scrollBy(e.deltaX, e.deltaY)
@@ -443,8 +428,7 @@ export function StudioCanvas(props: IStudioCanvasProps) {
                 onDragOver={overlay?.onDragOver}
                 onDragLeave={overlay?.onDragLeave}
                 onDrop={overlay?.onDrop}
-                style={{ top: 0, bottom: 0, left: 0, right: 16 }}
-                className="absolute z-10 cursor-crosshair"
+                className="absolute inset-y-0 left-0 right-4 z-10 cursor-crosshair"
               />
             ) : null}
           </div>
@@ -477,6 +461,21 @@ export function StudioCanvas(props: IStudioCanvasProps) {
           ))
         )}
       </div>
+
+      <NodeContextMenu
+        open={menu !== null}
+        x={menu?.x ?? 0}
+        y={menu?.y ?? 0}
+        canMoveUp={menuBounds.canMoveUp}
+        canMoveDown={menuBounds.canMoveDown}
+        isRoot={menu?.nodeId === page?.root.id}
+        readOnly={readOnly}
+        multiSelectMode={props.multiSelectMode}
+        locale={locale}
+        onAction={props.onStructureAction}
+        onDelete={props.onRemoveNode}
+        onClose={() => setMenu(null)}
+      />
     </main>
   )
 }

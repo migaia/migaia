@@ -1,6 +1,10 @@
 {
   "id": "select-tenant",
   "route": "/select-tenant",
+  "lazy": false,
+  "title": {
+    "$t": "console:tenant.selectTitle"
+  },
   "layout": "auth-stage",
   "layoutAria": {
     "label": {

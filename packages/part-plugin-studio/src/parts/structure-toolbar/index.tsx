@@ -5,7 +5,7 @@
  */
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
 import { studioMessages } from '../../studio-helpers/messages.ts'
 import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
 import type { IStructureAction, IStructureToolbarView } from '../../studio-helpers/types-ext.ts'
@@ -38,12 +38,9 @@ export default definePart({
 export function StudioStructureToolbar(props: IStructureToolbarProps) {
   const view = props.view
   if (!view || !view.nodeId) return null
-  const isZh = props.locale === 'zh'
-  const catalog = studioMessages[props.locale ?? 'en'] ?? studioMessages.en
+  const catalog = studioMessages[normalizeUiLocale(props.locale)]
   const ro = props.readOnly === true
-  const roReason = isZh
-    ? '只读 Demo 项目，复制到个人空间后可编辑'
-    : 'Read-only Demo project — copy to your workspace to edit'
+  const roReason = catalog.readOnlyHint
 
   return (
     <div
@@ -55,17 +52,9 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
       <div className="flex flex-wrap items-center gap-2">
         <StudioTip
           name={catalog.moveUp}
-          description={isZh ? '将当前节点向上移动一位' : 'Move node earlier among siblings'}
+          description={catalog.moveUpDesc}
           shortcut="⌥↑"
-          disabledReason={
-            ro
-              ? roReason
-              : !view.canMoveUp
-                ? isZh
-                  ? '已在同级最前位置'
-                  : 'Already first sibling'
-                : undefined
-          }
+          disabledReason={ro ? roReason : !view.canMoveUp ? catalog.alreadyFirstSibling : undefined}
         >
           <Button
             size="default"
@@ -79,16 +68,10 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
         </StudioTip>
         <StudioTip
           name={catalog.moveDown}
-          description={isZh ? '将当前节点向下移动一位' : 'Move node later among siblings'}
+          description={catalog.moveDownDesc}
           shortcut="⌥↓"
           disabledReason={
-            ro
-              ? roReason
-              : !view.canMoveDown
-                ? isZh
-                  ? '已在同级最后位置'
-                  : 'Already last sibling'
-                : undefined
+            ro ? roReason : !view.canMoveDown ? catalog.alreadyLastSibling : undefined
           }
         >
           <Button
@@ -103,17 +86,9 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
         </StudioTip>
         <StudioTip
           name={catalog.duplicate}
-          description={isZh ? '复制当前节点为相邻兄弟' : 'Duplicate this node next to itself'}
+          description={catalog.duplicateDesc}
           shortcut="⌘D"
-          disabledReason={
-            ro
-              ? roReason
-              : !view.canCopy
-                ? isZh
-                  ? '根节点不可复制'
-                  : 'Root node cannot be duplicated'
-                : undefined
-          }
+          disabledReason={ro ? roReason : !view.canCopy ? catalog.rootCannotDuplicate : undefined}
         >
           <Button
             size="default"
@@ -127,17 +102,9 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
         </StudioTip>
         <StudioTip
           name={catalog.wrapFragment}
-          description={isZh ? '用容器片段包裹当前节点' : 'Extract & wrap into a reusable fragment'}
+          description={catalog.wrapFragmentDesc}
           shortcut="⌘G"
-          disabledReason={
-            ro
-              ? roReason
-              : !view.canWrap
-                ? isZh
-                  ? '根节点不可包裹'
-                  : 'Root node cannot be wrapped'
-                : undefined
-          }
+          disabledReason={ro ? roReason : !view.canWrap ? catalog.rootCannotWrap : undefined}
         >
           <Button
             size="default"
@@ -151,9 +118,7 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
         </StudioTip>
         <StudioTip
           name={catalog.multiSelect}
-          description={
-            isZh ? '开启批量多选多个节点同时操作' : 'Select multiple nodes for batch ops'
-          }
+          description={catalog.multiSelectDesc}
           shortcut="⇧"
           disabledReason={ro ? roReason : undefined}
         >
@@ -183,8 +148,8 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
           <div className="flex flex-wrap items-center gap-2">
             <StudioTip
               name={catalog.batchUp}
-              description={isZh ? '批量上移已选节点' : 'Move all selected nodes up'}
-              disabledReason={view.selectedCount === 0 ? 'Select at least 1 node' : undefined}
+              description={catalog.batchUpDesc}
+              disabledReason={view.selectedCount === 0 ? catalog.selectAtLeastOne : undefined}
             >
               <Button
                 size="default"
@@ -198,8 +163,8 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
             </StudioTip>
             <StudioTip
               name={catalog.batchDown}
-              description={isZh ? '批量下移已选节点' : 'Move all selected nodes down'}
-              disabledReason={view.selectedCount === 0 ? 'Select at least 1 node' : undefined}
+              description={catalog.batchDownDesc}
+              disabledReason={view.selectedCount === 0 ? catalog.selectAtLeastOne : undefined}
             >
               <Button
                 size="default"
@@ -213,8 +178,8 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
             </StudioTip>
             <StudioTip
               name={catalog.batchCopy}
-              description={isZh ? '批量复制已选节点' : 'Duplicate all selected nodes'}
-              disabledReason={view.selectedCount === 0 ? 'Select at least 1 node' : undefined}
+              description={catalog.batchCopyDesc}
+              disabledReason={view.selectedCount === 0 ? catalog.selectAtLeastOne : undefined}
             >
               <Button
                 size="default"
@@ -228,8 +193,8 @@ export function StudioStructureToolbar(props: IStructureToolbarProps) {
             </StudioTip>
             <StudioTip
               name={catalog.batchDelete}
-              description={isZh ? '批量删除已选节点' : 'Remove all selected nodes'}
-              disabledReason={view.selectedCount === 0 ? 'Select at least 1 node' : undefined}
+              description={catalog.batchDeleteDesc}
+              disabledReason={view.selectedCount === 0 ? catalog.selectAtLeastOne : undefined}
             >
               <Button
                 size="default"

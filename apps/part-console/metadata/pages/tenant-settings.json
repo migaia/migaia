@@ -1,248 +1,268 @@
 {
   "id": "tenant-settings",
   "route": "/t/:tenant/settings",
+  "parent": "console-layout",
+  "lazy": false,
   "title": {
     "$t": "console:tenant.settingsTitle"
   },
   "root": {
-    "id": "settings-shell",
-    "fragment": "console-shell",
-    "slots": {
-      "content": {
-        "id": "tenant-settings-content",
-        "part": "shadcn:stack",
-        "className": "ts-stack",
+    "id": "tenant-settings-content",
+    "part": "shadcn:stack",
+    "className": "ts-stack flex flex-col gap-5",
+    "children": [
+      {
+        "id": "settings-head",
+        "part": "shadcn:tianshu-page-head",
+        "props": {
+          "title": {
+            "$t": "console:tenant.settingsTitle"
+          },
+          "subtitle": {
+            "$t": "console:settings.tenantSubtitle"
+          }
+        }
+      },
+      {
+        "id": "settings-basic-section",
+        "part": "shadcn:tianshu-settings-section",
+        "props": {
+          "title": {
+            "$t": "console:settings.basicTitle"
+          },
+          "description": {
+            "$t": "console:settings.basicDesc"
+          }
+        },
         "children": [
           {
-            "id": "settings-head",
-            "part": "shadcn:tianshu-page-head",
-            "props": {
-              "title": {
-                "$t": "console:tenant.settingsTitle"
-              },
-              "subtitle": {
-                "$t": "console:settings.tenantSubtitle"
-              }
-            }
-          },
-          {
-            "id": "settings-basic-section",
-            "part": "shadcn:tianshu-settings-section",
-            "props": {
-              "title": {
-                "$t": "console:settings.basicTitle"
-              },
-              "description": {
-                "$t": "console:settings.basicDesc"
-              }
-            },
-            "children": [
-              {
-                "id": "settings-rename-form",
-                "part": "console-form-box",
-                "className": "ts-form",
-                "on": {
-                  "submit": {
-                    "steps": [
-                      {
-                        "effect": "rename-tenant"
-                      }
-                    ]
-                  }
-                },
-                "children": [
+            "id": "settings-rename-form",
+            "part": "console-form-box",
+            "className": "ts-form",
+            "on": {
+              "submit": {
+                "steps": [
                   {
-                    "id": "settings-tenant-name",
-                    "part": "console-auth-field",
-                    "props": {
-                      "fieldId": "settings-tenant-name",
-                      "label": {
-                        "$t": "console:settings.tenantNameLabel"
-                      },
-                      "placeholder": {
-                        "$t": "console:settings.tenantNameExample"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "derive": "home-view",
-                        "select": "effectiveTenantName"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "forms",
-                              "select": "renameTenantName"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "settings-save-btn",
-                    "part": "console-action-btn",
-                    "when": {
-                      "derive": "home-view",
-                      "select": "canWrite"
-                    },
-                    "props": {
-                      "label": {
-                        "$t": "console:settings.saveBtn"
-                      },
-                      "variant": "primary",
-                      "type": "submit"
-                    }
+                    "effect": "rename-tenant"
                   }
                 ]
               }
-            ]
-          },
-          {
-            "id": "settings-team-section",
-            "part": "shadcn:tianshu-settings-section",
-            "props": {
-              "title": {
-                "$t": "console:settings.teamTitle"
-              },
-              "description": {
-                "$t": "console:settings.teamDesc"
-              }
             },
             "children": [
               {
-                "id": "settings-team-form",
-                "part": "console-form-box",
-                "className": "ts-form",
-                "on": {
-                  "submit": {
-                    "steps": [
-                      {
-                        "effect": "create-tenant"
-                      }
-                    ]
-                  }
-                },
-                "children": [
-                  {
-                    "id": "settings-new-team-name",
-                    "part": "console-auth-field",
-                    "props": {
-                      "fieldId": "settings-new-team-name",
-                      "label": {
-                        "$t": "console:settings.newTeamLabel"
-                      },
-                      "placeholder": {
-                        "$t": "console:settings.newTeamExample"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "forms",
-                        "select": "newTenantName"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "forms",
-                              "select": "newTenantName"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "settings-create-team-btn",
-                    "part": "console-action-btn",
-                    "props": {
-                      "label": {
-                        "$t": "console:tenant.createBtn"
-                      },
-                      "variant": "default",
-                      "type": "submit",
-                      "testId": "tenant-create-team-btn"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "id": "settings-danger-zone",
-            "part": "shadcn:tianshu-danger-zone",
-            "when": {
-              "derive": "home-view",
-              "select": "canWrite"
-            },
-            "props": {
-              "title": {
-                "$t": "console:settings.dangerTitle"
-              },
-              "description": {
-                "$t": "console:settings.dangerDesc"
-              }
-            },
-            "children": [
-              {
-                "id": "settings-danger-btn",
-                "part": "console-action-btn",
+                "id": "settings-tenant-name",
+                "part": "console-auth-field",
                 "props": {
+                  "fieldId": "settings-tenant-name",
                   "label": {
-                    "$t": "console:settings.dangerAction"
+                    "$t": "console:settings.tenantNameLabel"
                   },
-                  "variant": "danger"
+                  "placeholder": {
+                    "$t": "console:settings.tenantNameExample"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "derive": "home-view",
+                    "select": "effectiveTenantName"
+                  }
                 },
                 "on": {
-                  "press": {
+                  "change": {
                     "steps": [
                       {
-                        "effect": "open-dialog",
-                        "args": {
-                          "dialog": "dangerConfirmOpen"
+                        "set": {
+                          "store": "forms",
+                          "select": "renameTenantName"
+                        },
+                        "value": {
+                          "$event": true
                         }
                       }
                     ]
                   }
                 }
+              },
+              {
+                "id": "settings-save-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "derive": "home-view",
+                  "select": "canWrite"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:settings.saveBtn"
+                  },
+                  "variant": "primary",
+                  "type": "submit"
+                }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "settings-team-section",
+        "part": "shadcn:tianshu-settings-section",
+        "props": {
+          "title": {
+            "$t": "console:settings.teamTitle"
           },
+          "description": {
+            "$t": "console:settings.teamDesc"
+          }
+        },
+        "children": [
           {
-            "id": "settings-danger-dialog",
-            "part": "shadcn:tianshu-dialog",
-            "when": {
-              "store": "ui",
-              "select": "dangerConfirmOpen"
+            "id": "settings-team-form",
+            "part": "console-form-box",
+            "className": "ts-form",
+            "on": {
+              "submit": {
+                "steps": [
+                  {
+                    "effect": "create-tenant"
+                  }
+                ]
+              }
             },
-            "props": {
-              "title": {
-                "$t": "console:settings.dangerConfirmTitle"
+            "children": [
+              {
+                "id": "settings-new-team-name",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "settings-new-team-name",
+                  "label": {
+                    "$t": "console:settings.newTeamLabel"
+                  },
+                  "placeholder": {
+                    "$t": "console:settings.newTeamExample"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "store": "forms",
+                    "select": "newTenantName"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "forms",
+                          "select": "newTenantName"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                }
               },
-              "description": {
-                "$t": "console:settings.dangerConfirmDesc"
+              {
+                "id": "settings-create-team-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:tenant.createBtn"
+                  },
+                  "variant": "default",
+                  "type": "submit",
+                  "testId": "tenant-create-team-btn"
+                }
               }
-            },
-            "bind": {
-              "open": {
-                "store": "ui",
-                "select": "dangerConfirmOpen"
-              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "settings-danger-zone",
+        "part": "shadcn:tianshu-danger-zone",
+        "when": {
+          "derive": "home-view",
+          "select": "canWrite"
+        },
+        "props": {
+          "title": {
+            "$t": "console:settings.dangerTitle"
+          },
+          "description": {
+            "$t": "console:settings.dangerDesc"
+          }
+        },
+        "children": [
+          {
+            "id": "settings-danger-btn",
+            "part": "console-action-btn",
+            "props": {
+              "label": {
+                "$t": "console:settings.dangerAction"
+              },
+              "variant": "danger"
             },
             "on": {
-              "close": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "open-dialog",
+                    "args": {
+                      "dialog": "dangerConfirmOpen"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "settings-danger-dialog",
+        "part": "shadcn:tianshu-dialog",
+        "when": {
+          "store": "ui",
+          "select": "dangerConfirmOpen"
+        },
+        "props": {
+          "title": {
+            "$t": "console:settings.dangerConfirmTitle"
+          },
+          "description": {
+            "$t": "console:settings.dangerConfirmDesc"
+          }
+        },
+        "bind": {
+          "open": {
+            "store": "ui",
+            "select": "dangerConfirmOpen"
+          }
+        },
+        "on": {
+          "close": {
+            "steps": [
+              {
+                "effect": "close-dialog",
+                "args": {
+                  "dialog": "dangerConfirmOpen"
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "settings-danger-cancel",
+            "part": "console-action-btn",
+            "props": {
+              "label": {
+                "$t": "console:delivery.cancel"
+              },
+              "variant": "ghost"
+            },
+            "on": {
+              "press": {
                 "steps": [
                   {
                     "effect": "close-dialog",
@@ -252,42 +272,13 @@
                   }
                 ]
               }
-            },
-            "children": [
-              {
-                "id": "settings-danger-cancel",
-                "part": "console-action-btn",
-                "props": {
-                  "label": {
-                    "$t": "console:delivery.cancel"
-                  },
-                  "variant": "ghost"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "close-dialog",
-                        "args": {
-                          "dialog": "dangerConfirmOpen"
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
+            }
           }
-        ],
-        "data": {
-          "testid": "console-tenant-settings-view"
-        },
-        "style": {
-          "display": "flex",
-          "flexDirection": "column",
-          "gap": "20px"
-        }
+        ]
       }
+    ],
+    "data": {
+      "testid": "console-tenant-settings-view"
     }
   }
 }

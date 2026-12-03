@@ -81,9 +81,11 @@ export default definePart({
     },
     examples: [
       {
-        title: 'Delete item?',
-        description: 'This action is permanent.',
-        confirmLabel: 'Delete',
+        triggerLabel: { zh: '打开确认弹窗', en: 'Open Confirm Dialog' },
+        title: { zh: '确认删除该项？', en: 'Delete item?' },
+        description: { zh: '此操作不可撤销。', en: 'This action is permanent.' },
+        confirmLabel: { zh: '删除', en: 'Delete' },
+        cancelLabel: { zh: '取消', en: 'Cancel' },
         destructive: true
       }
     ],

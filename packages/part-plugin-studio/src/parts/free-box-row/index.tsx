@@ -10,6 +10,7 @@ import { AxisField } from './axis-field.tsx'
 /** Props accepted by `StudioFreeBoxRow`. */
 type IFreeBoxRowProps = {
   readonly box?: IFreeBox
+  readonly readOnly?: boolean
   readonly onPatch?: (patch: INodePatch) => void
 } & IRootProps
 
@@ -17,7 +18,7 @@ export default definePart({
   examples: [{ box: { x: '0', y: '0', w: '320', h: '200' } }],
   library: 'studio',
   component: 'StudioFreeBoxRow',
-  props: { box: 'object' },
+  props: { box: 'object', readOnly: 'boolean' },
   events: ['patch'],
   eventPayloads: { patch: 'studio-action' }
 })
@@ -28,7 +29,13 @@ export function StudioFreeBoxRow(props: IFreeBoxRowProps) {
   return (
     <div {...(props.attrs as object)} style={props.style} className="grid grid-cols-4 gap-1">
       {FREE_AXES.map((axis) => (
-        <AxisField key={axis} axis={axis} value={box[axis]} onPatch={props.onPatch} />
+        <AxisField
+          key={axis}
+          axis={axis}
+          value={box[axis]}
+          readOnly={Boolean(props.readOnly)}
+          onPatch={props.onPatch}
+        />
       ))}
     </div>
   )

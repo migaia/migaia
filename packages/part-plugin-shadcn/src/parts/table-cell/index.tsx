@@ -27,7 +27,12 @@ export default definePart({
   },
   events: [],
   editor: {
-    examples: [{ text: 'Paid' }],
+    examples: [{ text: { zh: '已支付', en: 'Paid' } }],
+    preview: {
+      wrapper: 'table > tbody > tr',
+      wrapperClassName: 'w-full border-collapse text-xs',
+      placeholder: false
+    },
     category: 'display',
     title: { zh: '表格单元格', en: 'Table Cell' },
     label: 'Table cell',

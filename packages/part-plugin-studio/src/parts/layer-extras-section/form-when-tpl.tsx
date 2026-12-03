@@ -13,6 +13,8 @@ import {
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
 import { Switch } from '@migaia/part-plugin-shadcn/ui/switch'
+import { normalizeUiLocale } from '@migaia/part-host'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import type { INodePatch } from '../../studio-helpers/types.ts'
 import type { IExtrasLabels, IStructuredDraft } from './motion-hooks.tsx'
 
@@ -26,7 +28,7 @@ export function FormWhenTemplateFields(props: {
   readonly onPatch?: (patch: INodePatch) => void
 }) {
   const { draft, catalog, onDraft, onPatch } = props
-  const isZh = props.locale === 'zh'
+  const msg = studioMessages[normalizeUiLocale(props.locale)]
   const readOnly = Boolean(props.readOnly)
   return (
     <>
@@ -36,26 +38,29 @@ export function FormWhenTemplateFields(props: {
           <label className="grid gap-2 text-xs text-muted-foreground">
             <span>{catalog.formModel}</span>
             <Input
+              disabled={readOnly}
+              readOnly={readOnly}
               value={draft.formModel}
-              placeholder="order-form"
-              onChange={(e) => onDraft({ ...draft, formModel: e.target.value })}
+              placeholder={msg.formModelPlaceholder}
+              onChange={(e) => !readOnly && onDraft({ ...draft, formModel: e.target.value })}
               className="h-8 text-xs text-foreground"
             />
           </label>
           <div className="grid gap-2">
             <Label className="text-xs text-muted-foreground">{catalog.formEngine}</Label>
             <Select
+              disabled={readOnly}
               value={draft.formEngine}
               onValueChange={(v) =>
-                onDraft({ ...draft, formEngine: v === 'mini' ? 'mini' : 'rhf' })
+                !readOnly && onDraft({ ...draft, formEngine: v === 'mini' ? 'mini' : 'rhf' })
               }
             >
-              <SelectTrigger className="h-8 text-xs">
-                <SelectValue placeholder={isZh ? '表单绑定' : 'Standard form'} />
+              <SelectTrigger disabled={readOnly} className="h-8 text-xs">
+                <SelectValue placeholder={msg.formStandard} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="rhf">{isZh ? '表单绑定' : 'Standard form'}</SelectItem>
-                <SelectItem value="mini">{isZh ? '轻量表单' : 'Lightweight form'}</SelectItem>
+                <SelectItem value="rhf">{msg.formStandard}</SelectItem>
+                <SelectItem value="mini">{msg.formLightweight}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -63,8 +68,9 @@ export function FormWhenTemplateFields(props: {
         <div className="flex items-center justify-between gap-2">
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <Switch
+              disabled={readOnly}
               checked={draft.formLeavePrompt}
-              onCheckedChange={(c) => onDraft({ ...draft, formLeavePrompt: c })}
+              onCheckedChange={(c) => !readOnly && onDraft({ ...draft, formLeavePrompt: c })}
             />
             <span>{catalog.formLeavePrompt}</span>
           </label>
@@ -99,18 +105,22 @@ export function FormWhenTemplateFields(props: {
           <label className="grid gap-2 text-xs text-muted-foreground">
             <span>{catalog.whenStore}</span>
             <Input
+              disabled={readOnly}
+              readOnly={readOnly}
               value={draft.whenStore}
-              placeholder="ui"
-              onChange={(e) => onDraft({ ...draft, whenStore: e.target.value })}
+              placeholder={msg.whenStorePlaceholder}
+              onChange={(e) => !readOnly && onDraft({ ...draft, whenStore: e.target.value })}
               className="h-8 text-xs text-foreground"
             />
           </label>
           <label className="grid gap-2 text-xs text-muted-foreground">
             <span>{catalog.whenField}</span>
             <Input
+              disabled={readOnly}
+              readOnly={readOnly}
               value={draft.whenField}
-              placeholder="open"
-              onChange={(e) => onDraft({ ...draft, whenField: e.target.value })}
+              placeholder={msg.whenFieldPlaceholder}
+              onChange={(e) => !readOnly && onDraft({ ...draft, whenField: e.target.value })}
               className="h-8 text-xs text-foreground"
             />
           </label>
@@ -142,27 +152,33 @@ export function FormWhenTemplateFields(props: {
           <label className="grid gap-2 text-xs text-muted-foreground">
             <span>{catalog.tplRowsStore}</span>
             <Input
+              disabled={readOnly}
+              readOnly={readOnly}
               value={draft.tplStore}
-              placeholder="orders"
-              onChange={(e) => onDraft({ ...draft, tplStore: e.target.value })}
+              placeholder={msg.tplStorePlaceholder}
+              onChange={(e) => !readOnly && onDraft({ ...draft, tplStore: e.target.value })}
               className="h-8 text-xs text-foreground"
             />
           </label>
           <label className="grid gap-2 text-xs text-muted-foreground">
             <span>{catalog.tplRowsField}</span>
             <Input
+              disabled={readOnly}
+              readOnly={readOnly}
               value={draft.tplField}
-              placeholder="rows"
-              onChange={(e) => onDraft({ ...draft, tplField: e.target.value })}
+              placeholder={msg.tplFieldPlaceholder}
+              onChange={(e) => !readOnly && onDraft({ ...draft, tplField: e.target.value })}
               className="h-8 text-xs text-foreground"
             />
           </label>
           <label className="grid gap-2 text-xs text-muted-foreground">
             <span>{catalog.tplItemKey}</span>
             <Input
+              disabled={readOnly}
+              readOnly={readOnly}
               value={draft.tplItemKey}
-              placeholder="id"
-              onChange={(e) => onDraft({ ...draft, tplItemKey: e.target.value })}
+              placeholder={msg.tplItemKeyPlaceholder}
+              onChange={(e) => !readOnly && onDraft({ ...draft, tplItemKey: e.target.value })}
               className="h-8 text-xs text-foreground"
             />
           </label>
@@ -170,8 +186,9 @@ export function FormWhenTemplateFields(props: {
         <div className="flex items-center justify-between gap-2">
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <Switch
+              disabled={readOnly}
               checked={draft.tplRowSubscribe}
-              onCheckedChange={(c) => onDraft({ ...draft, tplRowSubscribe: c })}
+              onCheckedChange={(c) => !readOnly && onDraft({ ...draft, tplRowSubscribe: c })}
             />
             <span>{catalog.tplRowSubscribe}</span>
           </label>

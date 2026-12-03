@@ -2,7 +2,8 @@
  * Mints a one-time editor launch ticket via `editor.launch` and opens `part-editor` (Cloud or
  * Local).
  */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { routeCoordsFromLocation, type IMutableStore } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
@@ -28,7 +29,7 @@ type ICtx = {
  */
 export async function runOpenEditor(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const coords = routeCoordsFromLocation()
   const tenant = String(coords.tenant || s.activeTenant || '')
   const workspace = String(coords.workspace || s.activeWorkspace || '')
@@ -42,12 +43,14 @@ export async function runOpenEditor(ctx: ICtx): Promise<void> {
   })) as (ICatalogErrorEnvelope & { readonly output?: { readonly url?: string } }) | undefined
   let url = res?.output?.url
   if (res?.ok !== true || typeof url !== 'string' || url === '') {
-    ctx.stores.session.setField('errorMessage', localizeCatalogError(res, locale) ?? tConsole(locale, 'project.openEditorError')
+    ctx.stores.session.setField(
+      'errorMessage',
+      localizeCatalogError(res, locale) ?? tConsole(locale, 'project.openEditorError')
     )
     return
   }
   const parsed = new URL(url, globalThis.location?.origin ?? 'http://127.0.0.1')
-  parsed.searchParams.set('lang', locale === 'en' ? 'en' : 'zh')
+  parsed.searchParams.set('lang', locale)
   if (ctx.detail?.mode === 'local') {
     const devSessions = ctx.stores.catalog?.get().devSessions as
       | { readonly mine?: { readonly origin?: string; readonly folderPath?: string } }

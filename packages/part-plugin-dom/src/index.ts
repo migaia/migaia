@@ -22,6 +22,9 @@ export {
 } from './download.ts'
 export {
   applyDocumentHead,
+  formatDocumentTitle,
+  syncDocumentTitle,
+  type IDocumentTitleSyncOptions,
   type IRuntimeAttrValue,
   type IRuntimeDocumentSpec,
   type IRuntimeHtmlSpec,
@@ -111,6 +114,34 @@ export {
   type IObserverOptions,
   type IObserverSource
 } from './observer.ts'
+export {
+  applyDocumentLang,
+  applyThemeMode,
+  bindPresentationSync,
+  detectLocalePreference,
+  readThemePreference,
+  resolveThemeMode,
+  saveLocalePreference,
+  saveThemePreference,
+  type IApplyThemeModeOptions,
+  type ILocalePreferenceOptions,
+  type IPresentationState,
+  type IPresentationSyncOptions,
+  type IResolvedTheme,
+  type ISaveLocalePreferenceOptions,
+  type ISaveThemePreferenceOptions,
+  type IThemeMode
+} from './presentation.ts'
+export {
+  focusElement,
+  isEditableTarget,
+  KeyboardShortcutRegistry,
+  matchesShortcut,
+  parseShortcutCombo,
+  registerKeyboardShortcuts,
+  type IParsedShortcut,
+  type IShortcutBinding
+} from './shortcuts.ts'
 export {
   registerTransitionRunner,
   runTransitionWork,

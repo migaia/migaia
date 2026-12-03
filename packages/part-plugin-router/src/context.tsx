@@ -14,6 +14,7 @@ import {
   EMPTY_QUERY,
   getLastBlockedNav,
   getPrefetchedRoutes,
+  getRegisteredRoutes,
   normalizeNavigateOptions,
   parseQueryString,
   preloadRoute,
@@ -25,7 +26,12 @@ import {
   setLeaveGuardBlocked,
   setLeaveGuardConfirmHandler
 } from './extras.ts'
-import { normalizePathname } from './match.ts'
+import {
+  normalizePathname,
+  resolveRouteDocumentTitle,
+  resolveRouteMatch,
+  resolveRouteTitleValue
+} from './match.ts'
 import type {
   INavigateOptions,
   IRouteController,
@@ -317,8 +323,12 @@ export {
   clearPrefetchedRoutes,
   getLastBlockedNav,
   getPrefetchedRoutes,
+  getRegisteredRoutes,
   preloadRoute,
   registerLeaveGuard,
+  resolveRouteDocumentTitle,
+  resolveRouteMatch,
+  resolveRouteTitleValue,
   setLeaveGuardBlocked,
   setLeaveGuardConfirmHandler
 }

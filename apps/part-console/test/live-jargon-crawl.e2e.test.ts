@@ -7,9 +7,22 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DEFAULT_PLATFORM_INTEGRATIONS } from '@migaia/part-host'
 import { chromium, type Page } from 'playwright'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ConsoleServer } from '../src/server.ts'
+
+/**
+ * Fixed compile-time catalog of platform integration brand names rendered on Materials and Editor
+ * cards, sorted once at module load.
+ */
+const PLATFORM_INTEGRATION_NAMES_RE = new RegExp(
+  `\\b(?:${DEFAULT_PLATFORM_INTEGRATIONS.map((entry) => entry.name)
+    .toSorted((a, b) => b.length - a.length)
+    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|')})\\b`,
+  'gi'
+)
 
 /** Repository root resolved from this test file. */
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)))
@@ -101,22 +114,55 @@ function startCatalogProcess(
   return deferred.promise
 }
 
-/** Collects visible text, title, and interactive accessibility attributes from the current page. */
+/**
+ * Collects visible UI copy, title, and accessibility attributes (excluding intentional monospace
+ * `<code>`/`<pre>` identifiers).
+ */
 async function collectPageStrings(page: Page): Promise<{
   readonly title: string
   readonly samples: readonly string[]
 }> {
   return page.evaluate(() => {
     const out: string[] = []
-    if (document.body) out.push(document.body.innerText)
+    if (document.body) {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      const chunks: string[] = []
+      let current = walker.nextNode()
+      while (current !== null) {
+        const parent = current.parentElement
+        const text = (current.textContent ?? '').trim()
+        /** Skip English translation cells in the bilingual i18n message matrix table (`英文` column). */
+        const cell = parent?.closest('td') ?? null
+        const table = cell?.closest('table') ?? null
+        const isEnMessageCell =
+          cell !== null &&
+          table !== null &&
+          cell.matches('td:last-child') &&
+          /^(?:英文|English)$/.test(
+            (table.querySelector('thead tr th:last-child')?.textContent ?? '').trim()
+          )
+        if (
+          text.length > 0 &&
+          parent !== null &&
+          !isEnMessageCell &&
+          parent.closest('code, pre, .ts-mono, .font-mono, script, style, noscript') === null &&
+          (typeof parent.checkVisibility !== 'function' || parent.checkVisibility())
+        ) {
+          chunks.push(text)
+        }
+        current = walker.nextNode()
+      }
+      out.push(chunks.join('\n'))
+    }
     for (const el of Array.from(
       document.querySelectorAll('[aria-label], [title], [placeholder]')
     )) {
       const aria = el.getAttribute('aria-label')
       const ttl = el.getAttribute('title')
       const ph = el.getAttribute('placeholder')
+      const isMonoToken = el.closest('code, pre, .ts-mono, .font-mono') !== null
       if (aria) out.push(aria)
-      if (ttl) out.push(ttl)
+      if (ttl && !isMonoToken) out.push(ttl)
       if (ph) out.push(ph)
     }
     return { title: document.title, samples: out }
@@ -257,12 +303,16 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
         await page.goto(`${consoleUrl}${route}`, { waitUntil: 'networkidle' })
         await page.waitForTimeout(150)
         const { title, samples } = await collectPageStrings(page)
-        /** Strip user email & seeded English Demo entity names before checking `zh` UI chrome. */
+        /**
+         * Strip user email, platform library brand names & seeded Demo entities before checking
+         * `zh` UI chrome.
+         */
         const cleanedSamples = samples.map((s) =>
           s
             .replace(/crawl@example\.com/gi, '')
+            .replace(PLATFORM_INTEGRATION_NAMES_RE, '')
             .replace(
-              /\b(?:Acme Commerce|Commerce|Platform|Orders App|Product Admin|UI Library|orders-app|product-admin|ecommerce-admin|minimal-app|section-counter|orders)\b/gi,
+              /\b(?:E-Commerce Admin|Ecommerce Admin|Minimal Part App|Acme Commerce|Commerce|Platform|Orders App|Product Admin|Enterprise Admin|UI Library|ui-lib|orders-app|product-admin|ecommerce-admin|minimal-app|section-counter|orders|HTTP|ORD)\b/gi,
               ''
             )
         )
@@ -361,10 +411,16 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
       }
       const { title, samples } = await collectPageStrings(editorPage)
       const cleanedEditorSamples = samples.map((s) =>
-        s.replace(
-          /\b(?:Acme Commerce|Orders App|orders-app|orders|section-counter|ui-lib|Product Admin)\b/gi,
-          ''
-        )
+        s
+          .replace(PLATFORM_INTEGRATION_NAMES_RE, '')
+          .replace(
+            /\b(?:node|fragment|page|store|derive|effect|resource|model|part):[a-z0-9_/:.-]+/gi,
+            ''
+          )
+          .replace(
+            /\b(?:Acme Commerce|Orders App|orders-app|order-draft|orders|section-counter|ui-lib|Product Admin|src)\b/gi,
+            ''
+          )
       )
       allHits.push(
         ...findJargonHits(

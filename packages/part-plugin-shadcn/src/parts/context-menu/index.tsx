@@ -36,7 +36,16 @@ export default definePart({
       zh: '右键触发的上下文操作菜单',
       en: 'Right-click context menu backed by Radix ContextMenu.'
     },
-    examples: [{ triggerLabel: 'Right click here', items: ['Rename', 'Duplicate', 'Delete'] }],
+    examples: [
+      {
+        triggerLabel: { zh: '在此处右键点击', en: 'Right click here' },
+        items: [
+          { zh: '重命名', en: 'Rename' },
+          { zh: '复制', en: 'Duplicate' },
+          { zh: '删除', en: 'Delete' }
+        ]
+      }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

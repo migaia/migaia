@@ -8,6 +8,7 @@ import type { ILayerKvRow, INodePatch } from '../../studio-helpers/types.ts'
 /** Props accepted by `StudioLayerKvRow`. */
 type ILayerKvRowProps = {
   readonly item?: ILayerKvRow
+  readonly readOnly?: boolean
   readonly onPatch?: (patch: INodePatch) => void
 } & IRootProps
 
@@ -21,7 +22,7 @@ export default definePart({
   examples: [{ item: {} }],
   library: 'studio',
   component: 'StudioLayerKvRow',
-  props: { item: 'object' },
+  props: { item: 'object', readOnly: 'boolean' },
   events: ['patch'],
   eventPayloads: { patch: 'studio-action' }
 })
@@ -30,28 +31,37 @@ export default definePart({
 export function StudioLayerKvRow(props: ILayerKvRowProps) {
   const item = props.item
   if (!item) return null
+  const readOnly = Boolean(props.readOnly)
 
   return (
     <div
       {...(props.attrs as object)}
       style={props.style}
-      className="flex items-center gap-1 text-xs"
+      className="flex min-w-0 max-w-full items-center gap-1 text-xs"
     >
-      <span className="w-24 shrink-0 truncate font-mono text-[11px]">{item.label}</span>
+      <span className="w-20 shrink-0 truncate font-mono text-[11px]">{item.label}</span>
       {item.isBinding ? (
-        <Badge variant="secondary" className="flex-1 truncate font-mono text-[10px]">
+        <Badge variant="secondary" className="min-w-0 flex-1 truncate font-mono text-[10px]">
           {item.displayValue}
         </Badge>
       ) : (
         <Input
+          disabled={readOnly}
+          readOnly={readOnly}
           value={item.displayValue}
-          onChange={(e) =>
+          onChange={(e) => {
+            if (readOnly) return
             props.onPatch?.({ op: item.kind, name: item.key, value: e.target.value })
-          }
-          className="h-7 flex-1 font-mono text-[11px]"
+          }}
+          className="h-7 min-w-0 flex-1 font-mono text-[11px]"
         />
       )}
-      <Button variant="ghost" size="xs" onClick={() => emitRemove(item, props.onPatch)}>
+      <Button
+        variant="ghost"
+        size="xs"
+        disabled={readOnly}
+        onClick={() => !readOnly && emitRemove(item, props.onPatch)}
+      >
         ×
       </Button>
     </div>

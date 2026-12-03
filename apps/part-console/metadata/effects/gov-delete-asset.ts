@@ -1,5 +1,6 @@
 /** Deletes a governance asset via `governance.delete` and refreshes `catalog.governance`. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
@@ -30,7 +31,7 @@ export async function runGovDeleteAsset(ctx: ICtx): Promise<void> {
   if (!key) return
   const s = ctx.stores.session.get()
   const u = ctx.stores.ui.get()
-  const locale = s.locale === 'en' ? 'en' : 'zh'
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const [rawKind, rawId] = key.split(':')
   const activeTenant = String(s.activeTenant ?? '') || readLastTenant()
   if (!rawKind || !rawId || activeTenant === '') return
@@ -55,7 +56,7 @@ export async function runGovDeleteAsset(ctx: ICtx): Promise<void> {
     'governance',
     await ctx.resources.catalog.governance({ tenant: activeTenant })
   )
-  ctx.stores.session.setField( 'statusMessage', tConsole(locale, 'gov.deletedToast'))
+  ctx.stores.session.setField('statusMessage', tConsole(locale, 'gov.deletedToast'))
 }
 
 export default defineEffect({

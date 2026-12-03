@@ -153,6 +153,29 @@ function collectStepUnitKeys(
   }
 }
 
+/** Walks nested arrays/objects in `value` to register any referenced `messages:<ns>` units. */
+function collectNestedI18nUnitKeys(
+  project: IProject,
+  value: unknown,
+  seen: Set<string>,
+  result: IUnit[]
+): void {
+  if (isI18nRef(value)) {
+    const ns = value.$t.includes(':') ? value.$t.split(':')[0] : 'common'
+    visitUnitKey(project, unitKey('messages', ns), seen, result)
+    return
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectNestedI18nUnitKeys(project, item, seen, result)
+    return
+  }
+  if (value !== null && typeof value === 'object') {
+    for (const entry of Object.values(value as Readonly<Record<string, unknown>>)) {
+      collectNestedI18nUnitKeys(project, entry, seen, result)
+    }
+  }
+}
+
 /** Walks a page node tree to record referenced unit keys in deterministic metadata order. */
 function collectNodeUnitKeys(
   project: IProject,
@@ -171,6 +194,9 @@ function collectNodeUnitKeys(
       collectBindingUnitKeys(project, h.enabled, seen, result)
   }
   if (node.when !== undefined) collectConditionUnitKeys(project, node.when, seen, result)
+  if (node.boundary !== undefined) {
+    collectNestedI18nUnitKeys(project, node.boundary, seen, result)
+  }
   if (node.boundary?.resetOn !== undefined) {
     for (const entry of node.boundary.resetOn) {
       if (isBinding(entry)) {
@@ -190,10 +216,7 @@ function collectNodeUnitKeys(
   for (const value of Object.values(node.data ?? {}))
     if (isBinding(value)) collectBindingUnitKeys(project, value, seen, result)
   for (const value of Object.values(node.props ?? {})) {
-    if (isI18nRef(value)) {
-      const ns = value.$t.includes(':') ? value.$t.split(':')[0] : 'common'
-      visitUnitKey(project, unitKey('messages', ns), seen, result)
-    }
+    collectNestedI18nUnitKeys(project, value, seen, result)
   }
   for (const wiring of Object.values(node.on ?? {})) {
     const chain = chainOf(wiring)
@@ -353,9 +376,10 @@ function emitWiringErrors(
 
 /**
  * Emits `wiring.ts`: pluggable http feature init, stores, contexts, i18n, resources, derives,
- * models, errors, and effects.
+ * models, errors, and effects. When `dev` is true, emits Vite `import.meta.hot` locale preservation
+ * for `i18n` so hot updates keep the active preview locale.
  */
-export function emitWiring(project: IProject, file: string): string {
+export function emitWiring(project: IProject, file: string, dev = false): string {
   const imports = new Imports()
   const selectors = new SelectorRegistry()
   const body: string[] = []
@@ -397,16 +421,52 @@ export function emitWiring(project: IProject, file: string): string {
     const defaultLocale =
       messages[0].config.kind === 'messages' ? messages[0].config.defaultLocale : 'en'
     const entries: string[] = []
+    /** Message module specifiers and export names for dev-mode zero-reload HMR acceptance. */
+    const hmrSpecs: {
+      readonly id: string
+      readonly specifier: string
+      readonly exportName: string
+    }[] = []
     for (const m of messages) {
       if (m.config.kind !== 'messages') continue
-      imports.add(spec(file, m.file), `${m.config.catalogs} as messages_${ident(m.id)}`)
+      const msgSpec = spec(file, m.file)
+      imports.add(msgSpec, `${m.config.catalogs} as messages_${ident(m.id)}`)
       entries.push(`${JSON.stringify(m.id)}: messages_${ident(m.id)}`)
+      hmrSpecs.push({ id: m.id, specifier: msgSpec, exportName: m.config.catalogs })
     }
     body.push(
       '',
       '// i18n',
       `export const i18n = new I18nRuntime(${JSON.stringify(defaultLocale)}, { ${entries.join(', ')} })`
     )
+    if (dev) {
+      body.push(
+        'const __hmrHot = (import.meta as unknown as { readonly hot?: { readonly data?: Record<string, unknown>; dispose(cb: (data: Record<string, unknown>) => void): void } }).hot',
+        'if (__hmrHot !== undefined) {',
+        '  const __savedLocale = __hmrHot.data?.__partomI18nLocale',
+        "  if (typeof __savedLocale === 'string' && __savedLocale.length > 0) i18n.setLocale(__savedLocale)",
+        '  __hmrHot.dispose((data) => { data.__partomI18nLocale = i18n.getLocale() })',
+        '}'
+      )
+      if (hmrSpecs.length > 0) {
+        body.push(
+          '// @ts-ignore Vite injects import.meta.hot in dev; literal syntax registers HMR boundaries.',
+          'if (import.meta.hot) {'
+        )
+        for (const item of hmrSpecs) {
+          body.push(
+            '  // @ts-ignore Vite HMR dependency accept callback.',
+            `  import.meta.hot.accept(${JSON.stringify(item.specifier)}, (mod: Record<string, unknown> | undefined) => {`,
+            `    const next = mod?.[${JSON.stringify(item.exportName)}]`,
+            "    if (next !== null && typeof next === 'object') {",
+            `      i18n.replaceNamespaceCatalog(${JSON.stringify(item.id)}, next as Record<string, Record<string, string>>)`,
+            '    }',
+            '  })'
+          )
+        }
+        body.push('}')
+      }
+    }
   }
 
   emitWiringResources(

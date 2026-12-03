@@ -34,7 +34,7 @@ export default definePart({
       zh: '具备按下与未按下双态的切换按钮',
       en: 'Two-state pressable toggle button backed by Radix Toggle.'
     },
-    examples: [{ label: 'Bold', variant: 'outline', pressed: false }],
+    examples: [{ label: { zh: '加粗', en: 'Bold' }, variant: 'outline', pressed: false }],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

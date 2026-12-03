@@ -1,6 +1,7 @@
 {
   "id": "profile-outbox",
   "route": "/me",
+  "lazy": false,
   "title": {
     "$t": "console:nav.profile"
   },
@@ -11,7 +12,7 @@
       "content": {
         "id": "profile-outbox-content",
         "part": "shadcn:stack",
-        "className": "ts-stack",
+        "className": "ts-stack flex flex-col gap-5",
         "children": [
           {
             "id": "profile-head",
@@ -174,11 +175,6 @@
             ]
           }
         ],
-        "style": {
-          "display": "flex",
-          "flexDirection": "column",
-          "gap": "20px"
-        },
         "data": {
           "testid": "console-profile-view"
         }

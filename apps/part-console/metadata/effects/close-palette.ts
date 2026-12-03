@@ -18,7 +18,7 @@ type ICtx = {
 
 /** Closes the global command palette. */
 export async function runClosePalette(ctx: ICtx): Promise<void> {
-  ctx.stores.ui.setField( 'paletteOpen', false)
+  ctx.stores.ui.setField('paletteOpen', false)
 }
 
 export default defineEffect({ run: 'runClosePalette', writes: ['ui'] })

@@ -54,9 +54,12 @@ export default definePart({
   events: [],
   editor: {
     category: 'commerce',
+    title: { zh: '库存状态徽章', en: 'Stock Pill' },
     label: 'Stock Pill',
-    description:
-      'Shows In Stock, Low Stock, or Out of Stock status pill with live inventory count.',
+    description: {
+      zh: '展示有货、低库存或缺货状态及实时库存数量',
+      en: 'Shows In Stock, Low Stock, or Out of Stock status pill with live inventory count.'
+    },
     examples: [
       { count: 42, lowThreshold: 10, showCount: true },
       { count: 3, lowThreshold: 10, showCount: true },

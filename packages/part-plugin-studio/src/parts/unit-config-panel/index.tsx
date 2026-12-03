@@ -14,7 +14,14 @@ import {
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
 import { Textarea } from '@migaia/part-plugin-shadcn/ui/textarea'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import {
+  definePart,
+  normalizeUiLocale,
+  resolvePartDisplayInfo,
+  type IRootProps
+} from '@migaia/part-host'
+import { localizeGraphKind } from '../../studio-helpers/graph-projection.ts'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import type { IUnit } from '../../studio-helpers/types.ts'
 import type { IUnitConfigSaveDetail, IUnitKindEditable } from '../../studio-helpers/types-ext.ts'
 import {
@@ -50,8 +57,10 @@ export default definePart({
 
 /** Multi-kind unit configuration editor saving through `/__part/edit`. */
 export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
-  /** Whether Chinese UI labels are active. */
-  const zh = props.locale !== 'en'
+  /** Active UI locale tag (`'en'` | `'zh'`). */
+  const locale = normalizeUiLocale(props.locale)
+  /** Localized catalog for the active UI locale. */
+  const catalog = studioMessages[locale]
   /** All scanned units of the active target project. */
   const allUnits = props.units ?? []
   /** Currently selected unit kind filter. */
@@ -62,6 +71,10 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
   const [unitId, setUnitId] = useState<string>('')
   /** Active unit entry resolved from `unitId` or the first match. */
   const activeUnit = matching.find((u) => u.id === unitId) ?? matching[0]
+  /** Display info for `activeUnit` used to toggle monospace vs title styling. */
+  const activeDisplay = activeUnit
+    ? resolvePartDisplayInfo({ id: activeUnit.id, config: activeUnit.config }, locale)
+    : undefined
   /** Editable JSON config text for `activeUnit`. */
   const [configText, setConfigText] = useState<string>(() => formatUnitConfig(activeUnit))
   /** Local JSON validation error, if any. */
@@ -82,17 +95,13 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
     >
       <div className="flex items-center gap-1.5">
         <Select value={kind} onValueChange={(next) => setKind(next as IUnitKindEditable)}>
-          <SelectTrigger
-            size="sm"
-            data-testid="unit-kind-select"
-            className="h-7 w-28 font-mono text-[11px]"
-          >
-            <SelectValue />
+          <SelectTrigger size="sm" data-testid="unit-kind-select" className="h-7 w-28 text-[11px]">
+            <SelectValue>{localizeGraphKind(kind, locale)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {EDITABLE_UNIT_KINDS.map((k) => (
-              <SelectItem key={k} value={k} className="font-mono text-xs">
-                {k}
+              <SelectItem key={k} value={k} className="text-xs">
+                {localizeGraphKind(k, locale)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -106,16 +115,29 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
           <SelectTrigger
             size="sm"
             data-testid="unit-id-select"
-            className="h-7 flex-1 font-mono text-[11px]"
+            className={
+              activeDisplay?.hasTitle
+                ? 'h-7 flex-1 text-[11px]'
+                : 'h-7 flex-1 font-mono text-[11px]'
+            }
           >
-            <SelectValue placeholder={`No ${kind} units`} />
+            <SelectValue
+              placeholder={`${catalog.noUnitsPrefix} ${localizeGraphKind(kind, locale)}`}
+            />
           </SelectTrigger>
           <SelectContent>
-            {matching.map((u) => (
-              <SelectItem key={u.id} value={u.id} className="font-mono text-xs">
-                {u.id}
-              </SelectItem>
-            ))}
+            {matching.map((u) => {
+              const info = resolvePartDisplayInfo({ id: u.id, config: u.config }, locale)
+              return (
+                <SelectItem
+                  key={u.id}
+                  value={u.id}
+                  className={info.hasTitle ? 'text-xs' : 'font-mono text-xs'}
+                >
+                  {info.hasTitle ? info.label : <code className="font-mono">{u.id}</code>}
+                </SelectItem>
+              )
+            })}
           </SelectContent>
         </Select>
       </div>
@@ -127,11 +149,13 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
               {activeUnit.path}
             </Badge>
             <Button size="sm" variant="ghost" onClick={() => props.onOpen?.(activeUnit.path)}>
-              {zh ? '打开' : 'Open'}
+              {catalog.openBtn}
             </Button>
           </div>
           <Textarea
             data-testid="unit-config-editor"
+            disabled={Boolean(props.readOnly)}
+            readOnly={Boolean(props.readOnly)}
             value={configText}
             onChange={(e) => setConfigText(e.target.value)}
             rows={7}
@@ -145,13 +169,7 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
               size="default"
               variant="outline"
               disabled={Boolean(props.readOnly)}
-              title={
-                props.readOnly
-                  ? zh
-                    ? '只读示例项目 — 复制到自己的工作空间后可编辑'
-                    : 'Read-only demo project — copy to your workspace to edit'
-                  : undefined
-              }
+              title={props.readOnly ? catalog.readOnlyHint : undefined}
               data-testid="unit-config-save"
               onClick={() => {
                 const parsed = parseUnitConfigText(configText)
@@ -163,14 +181,12 @@ export function StudioUnitConfigPanel(props: IUnitConfigPanelProps) {
                 props.onSave?.({ kind, id: activeUnit.id, config: parsed.config })
               }}
             >
-              {zh ? '保存配置' : 'Save Config'}
+              {catalog.saveConfigBtn}
             </Button>
           </div>
         </div>
       ) : (
-        <p className="text-[11px] text-muted-foreground">
-          {zh ? `当前项目暂无 ${kind} 单元。` : `No \`${kind}\` units in this project.`}
-        </p>
+        <p className="text-[11px] text-muted-foreground">{`${catalog.noUnitsPrefix} ${kind}`}</p>
       )}
     </div>
   )

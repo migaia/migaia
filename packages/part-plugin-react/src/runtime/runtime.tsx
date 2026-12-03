@@ -6,6 +6,7 @@ import {
   Component,
   startTransition,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -82,17 +83,30 @@ export function useResourceSelect<T, R>(
   return useSyncExternalStore(read.subscribe, () => select(read.get()))
 }
 
-/** Subscribes a React component to active i18n locale changes and returns the translator function. */
+/** Creates a fresh translator callback bound to `i18n` so `[t]` hooks re-run on version changes. */
+function createBoundTranslator(
+  i18n: I18nRuntime,
+  _version: number
+): (key: string, args?: Readonly<Record<string, unknown>>) => string {
+  return (key: string, args?: Readonly<Record<string, unknown>>) => i18n.t(key, args)
+}
+
+/**
+ * Subscribes a React component to active i18n locale and catalog revisions and returns a
+ * version-keyed translator function so downstream `useMemo([t])` and `useEffect([t])` re-run on
+ * locale changes.
+ */
 export function useT(
   i18n: I18nRuntime
 ): (key: string, args?: Readonly<Record<string, unknown>>) => string {
-  useSyncExternalStore(i18n.subscribe, i18n.getLocale)
-  return i18n.t
+  /** Monotonic revision token incremented on locale switches and lazy catalog loads. */
+  const version = useSyncExternalStore(i18n.subscribe, i18n.getVersion, i18n.getVersion)
+  return useMemo(() => createBoundTranslator(i18n, version), [i18n, version])
 }
 
 /** Subscribes a React component to the active i18n locale code. */
 export function useLocale(i18n: I18nRuntime): string {
-  return useSyncExternalStore(i18n.subscribe, i18n.getLocale)
+  return useSyncExternalStore(i18n.subscribe, i18n.getLocale, i18n.getLocale)
 }
 
 /** True when any own enumerable property differs via `Object.is` between `prev` and `next`. */

@@ -16,18 +16,21 @@ export type ITianshuMessageMatrixProps = {
   readonly enHeader: string
   readonly rows: readonly ITianshuMessageRow[]
   readonly readOnly?: boolean
+  readonly activeLocale?: 'zh' | 'en' | 'all'
   readonly onChange?: (key: string, locale: 'zh' | 'en', value: string) => void
   readonly className?: string
 }
 
 /** Normative side-by-side editable zh/en message matrix for i18n namespaces. */
 export function TianshuMessageMatrix(props: ITianshuMessageMatrixProps): ReactElement {
+  /** Whether to show the Chinese column (hidden when `activeLocale === 'en'`). */
+  const showZh = props.activeLocale !== 'en'
   return (
     <table className={cn('ts-table', props.className)}>
       <thead>
         <tr>
           <th>{props.keyHeader}</th>
-          <th>{props.zhHeader}</th>
+          {showZh ? <th>{props.zhHeader}</th> : null}
           <th>{props.enHeader}</th>
         </tr>
       </thead>
@@ -39,18 +42,20 @@ export function TianshuMessageMatrix(props: ITianshuMessageMatrixProps): ReactEl
                 {row.key}
               </span>
             </td>
-            <td>
-              {props.readOnly === true || props.onChange === undefined ? (
-                <span>{row.zh}</span>
-              ) : (
-                <input
-                  className="ts-input w-full"
-                  aria-label={`${row.key} ${props.zhHeader}`}
-                  value={row.zh}
-                  onChange={(event) => props.onChange?.(row.key, 'zh', event.target.value)}
-                />
-              )}
-            </td>
+            {showZh ? (
+              <td>
+                {props.readOnly === true || props.onChange === undefined ? (
+                  <span>{row.zh}</span>
+                ) : (
+                  <input
+                    className="ts-input w-full"
+                    aria-label={`${row.key} ${props.zhHeader}`}
+                    value={row.zh}
+                    onChange={(event) => props.onChange?.(row.key, 'zh', event.target.value)}
+                  />
+                )}
+              </td>
+            ) : null}
             <td>
               {props.readOnly === true || props.onChange === undefined ? (
                 <span>{row.en}</span>

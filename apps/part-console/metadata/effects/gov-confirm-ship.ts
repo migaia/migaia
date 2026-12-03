@@ -1,5 +1,6 @@
 /** Ships/releases a governance asset version via `governance.ship`. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { bumpSemver, type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
@@ -28,7 +29,7 @@ type ICtx = {
 export async function runGovConfirmShip(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const u = ctx.stores.ui.get()
-  const locale = s.locale === 'en' ? 'en' : 'zh'
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const [rawKind, rawId] = String(u.govActiveAssetKey ?? '').split(':')
   const activeTenant = String(s.activeTenant ?? '') || readLastTenant()
   if (!rawKind || !rawId || activeTenant === '') return
@@ -57,17 +58,17 @@ export async function runGovConfirmShip(ctx: ICtx): Promise<void> {
     | undefined
   if (res?.ok === false) {
     const msg = res.error?.message ?? 'Failed to ship governance asset'
-    ctx.stores.ui.setField( 'dialogSlugError', msg)
-    ctx.stores.session.setField( 'errorMessage', msg)
+    ctx.stores.ui.setField('dialogSlugError', msg)
+    ctx.stores.session.setField('errorMessage', msg)
     return
   }
   ctx.stores.catalog.setField(
     'governance',
     await ctx.resources.catalog.governance({ tenant: activeTenant })
   )
-  ctx.stores.ui.setField( 'dialogSlugError', '')
-  ctx.stores.ui.setField( 'govShipChangelog', '')
-  ctx.stores.ui.setField( 'govShipOpen', false)
+  ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('govShipChangelog', '')
+  ctx.stores.ui.setField('govShipOpen', false)
   const nextVer = res?.asset?.version ?? bumpSemver(String(u.govActiveAssetMeta ?? '1.0.0'), bump)
   ctx.stores.session.setField(
     'statusMessage',

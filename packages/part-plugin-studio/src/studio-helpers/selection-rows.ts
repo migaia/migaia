@@ -1,5 +1,6 @@
 /** Pure inspector row builders for studio selection projections. */
 import { HIDDEN_INSPECTOR_PROPS } from './human-labels.ts'
+import { isEditableTextProp, resolveI18nField } from './i18n-catalog.ts'
 import {
   bindingText,
   buildPartLookup,
@@ -44,6 +45,8 @@ export function emptySelection() {
     hasSelection: false,
     nodeId: '',
     partId: '',
+    partDisplayName: '',
+    partNameVariant: 'body',
     canRemove: false,
     isDataTable: false,
     isTemplateNode: false,
@@ -51,6 +54,9 @@ export function emptySelection() {
     parentFree: false,
     freeBox: { x: '', y: '', w: '', h: '' } as IFreeBox,
     hasProps: false,
+    emptyContent: true,
+    emptyData: true,
+    emptyInteractions: true,
     propRows: [] as IPropFieldRow[],
     columnRows: [] as IColumnRowItem[],
     showContext: false,
@@ -140,7 +146,8 @@ export function collectProjectMaterials(state: IState, page: IPage, selectedId: 
 export function buildPropRows(
   node: INode,
   partConfig: any,
-  bindOptions: readonly IBindOption[]
+  bindOptions: readonly IBindOption[],
+  units?: readonly IUnit[]
 ): IPropFieldRow[] {
   const rows: IPropFieldRow[] = []
   for (const [name, spec] of Object.entries<any>(partConfig?.props ?? {})) {
@@ -148,18 +155,29 @@ export function buildPropRows(
     const type = typeof spec === 'string' ? spec : String(spec?.type ?? 'any')
     const options: readonly string[] | undefined =
       typeof spec === 'object' ? spec?.options : undefined
+    const optionLabels:
+      | Readonly<Record<string, string | Readonly<Record<string, string>>>>
+      | undefined = typeof spec === 'object' ? spec?.optionLabels : undefined
     const bound = node.bind?.[name]
     const rawValue = node.props?.[name]
     const isItem = isItemBinding(rawValue)
+    const isTextProp = !bound && !isItem && isEditableTextProp(name, type, options, rawValue)
+    const i18n = isTextProp ? resolveI18nField(units, rawValue) : undefined
     rows.push({
+      nodeId: node.id,
       name,
       type,
       options,
+      optionLabels,
       bound,
       boundKey: bound ? JSON.stringify(bound) : STUDIO_LITERAL,
       rawValue,
       isItem,
       itemField: isItem ? String(rawValue.$item) : '',
+      isTextProp,
+      ...(i18n
+        ? { i18nZh: i18n.zh, i18nEn: i18n.en, i18nKey: i18n.refKey, i18nUnitId: i18n.unitId }
+        : {}),
       bindOptions
     })
   }
@@ -185,13 +203,14 @@ export function buildColumnRows(node: INode, cellParts: readonly IUnit[]): IColu
   return rows
 }
 
-/** Builds `aria` and non-placement `style` key-value rows for `StudioLayerKvRow`. */
+/** Builds `aria` (excluding `label`, edited via `StudioA11yEditor`) and non-placement `style` rows. */
 export function buildLayerRows(node: INode): {
   readonly ariaRows: ILayerKvRow[]
   readonly styleRows: ILayerKvRow[]
 } {
   const ariaRows: ILayerKvRow[] = []
   for (const [key, val] of Object.entries(node.aria ?? {})) {
+    if (key === 'label') continue
     const bound = isBinding(val)
     ariaRows.push({
       kind: 'aria',

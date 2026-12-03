@@ -288,6 +288,7 @@ export {
   buildContractRows,
   collectTraceAndImpact,
   emptyGraphView,
+  localizeGraphKind,
   STUDIO_GRAPH_DEPTH_OPTIONS,
   type IContractRow,
   type IInspectorRelation,
@@ -330,3 +331,42 @@ export {
   humanPartName,
   humanPropLabel
 } from './studio-helpers/human-labels.ts'
+export {
+  isEditableTextProp,
+  isMessageRefValue,
+  resolveDefaultMessagesUnitId,
+  resolveI18nField,
+  type IResolvedI18nField
+} from './studio-helpers/i18n-catalog.ts'
+export {
+  applyBaseLayoutClassName,
+  applyResponsiveLayoutPatch,
+  extractThemeSpacingTokens,
+  readNodeLayoutView,
+  type ILayoutPatch,
+  type ILayoutView,
+  type ISpacingTokenOption
+} from './studio-helpers/layout-tokens.ts'
+export {
+  resolveDerivedAriaRole,
+  resolveSupportedStates
+} from './studio-helpers/state-capabilities.ts'
+export {
+  StudioInspectorSection,
+  type IStudioInspectorSectionProps
+} from './parts/inspector-section/index.tsx'
+export { StudioLayoutEditor, type IStudioLayoutEditorProps } from './parts/layout-editor/index.tsx'
+export {
+  StudioStateEditor,
+  type IStateEditDetail,
+  type IStudioStateEditorProps
+} from './parts/state-editor/index.tsx'
+export {
+  StudioA11yEditor,
+  type IA11yI18nCommit,
+  type IStudioA11yEditorProps
+} from './parts/a11y-editor/index.tsx'
+export {
+  StudioAdvancedTools,
+  type IStudioAdvancedToolsProps
+} from './parts/advanced-tools/index.tsx'

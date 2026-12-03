@@ -10,7 +10,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'vitest'
 import { CatalogService } from '../src/service.ts'
 import { CatalogStore } from '../src/store.ts'
 import { IdentityHeader } from '../src/text.ts'
@@ -309,7 +309,7 @@ describe('Catalog privacy, host-path sanitization, and CLI workspace CORS', () =
     expect(treeWriteRes.status).toBe(403)
 
     // 4. Item 24: link.redeem -> .partom/config -> dev-server CORS on ALL /__part/* routes
-    const repoRoot = resolve(import.meta.dir, '..', '..', '..')
+    const repoRoot = resolve(import.meta.dirname, '..', '..', '..')
     const cliArgsMod = (await import(
       pathToFileURL(join(repoRoot, 'packages/partom-cli/src/args.ts')).href
     )) as { parseArgs: (argv: readonly string[]) => unknown }

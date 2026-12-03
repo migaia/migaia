@@ -18,8 +18,8 @@ type ICtx = {
 
 /** Toggles the tenant switcher menu. */
 export async function runToggleTenantMenu(ctx: ICtx): Promise<void> {
-  ctx.stores.ui.setField( 'menuOpen', false)
-  ctx.stores.ui.setField( 'tenantMenuOpen', !ctx.stores.ui.get().tenantMenuOpen)
+  ctx.stores.ui.setField('menuOpen', false)
+  ctx.stores.ui.setField('tenantMenuOpen', !ctx.stores.ui.get().tenantMenuOpen)
 }
 
 export default defineEffect({ run: 'runToggleTenantMenu', reads: ['ui'], writes: ['ui'] })

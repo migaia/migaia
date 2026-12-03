@@ -23,6 +23,18 @@ async function openOrg(): Promise<Org> {
   return org
 }
 
+/** Decodes one compiled file from a `part-library-v1` JSON artifact payload. */
+function decodeLibraryArtifactFile(rawJson: string, filePath: string): string {
+  const manifest = JSON.parse(rawJson) as {
+    readonly kind: string
+    readonly files: readonly { readonly path: string; readonly bytesBase64: string }[]
+  }
+  expect(manifest.kind).toBe('part-library-v1')
+  const entry = manifest.files.find((f) => f.path === filePath)
+  expect(entry).toBeDefined()
+  return Buffer.from(entry!.bytesBase64, 'base64').toString('utf8')
+}
+
 describe('environment promotion, rollback, and public-read artifact delivery', () => {
   it('promotes the exact same artifact hash to prod without rebuilding, rolls back, and rejects rollback with no prior build', async () => {
     /** Tenant fixture with owner and reader member. */
@@ -168,7 +180,9 @@ describe('environment promotion, rollback, and public-read artifact delivery', (
     })
     expect(authedPrivate.status).toBe(200)
     expect(authedPrivate.headers.get('etag')).toBe(`"${b1.artifactHash}"`)
-    expect(authedPrivate.text).toContain('release = "v1"')
+    expect(decodeLibraryArtifactFile(authedPrivate.text, 'dist/parts/app.js')).toContain(
+      'release = "v1"'
+    )
 
     /** Delivery service enabling public read on `prod`. */
     const delivery = new DeliveryBuildService(org.h.store)
@@ -179,6 +193,8 @@ describe('environment promotion, rollback, and public-read artifact delivery', (
     })
     expect(anonPublic.status).toBe(200)
     expect(anonPublic.headers.get('etag')).toBe(`"${b1.artifactHash}"`)
-    expect(anonPublic.text).toContain('release = "v1"')
+    expect(decodeLibraryArtifactFile(anonPublic.text, 'dist/parts/app.js')).toContain(
+      'release = "v1"'
+    )
   })
 })

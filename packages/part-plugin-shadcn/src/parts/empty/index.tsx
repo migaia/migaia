@@ -15,6 +15,7 @@ type IShadcnEmptyProps = {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnEmpty',
+  marker: 'attrs',
   container: true,
   props: {
     title: 'string',
@@ -30,7 +31,12 @@ export default definePart({
       zh: '无数据或空列表时的引导占位视图',
       en: 'Centered placeholder block for empty lists, tables, or search results.'
     },
-    examples: [{ title: 'No results', description: 'Try adjusting your filters.' }],
+    examples: [
+      {
+        title: { zh: '暂无结果', en: 'No results' },
+        description: { zh: '请尝试调整筛选条件。', en: 'Try adjusting your filters.' }
+      }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

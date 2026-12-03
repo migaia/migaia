@@ -1,9 +1,8 @@
 /**
  * Expressive Inspector Panel (`studio:expressive-inspector`): visual Flex/Grid & per-breakpoint
- * `responsive` layout controls (§1.1–1.2), typed data binding tree picker & inline zh/en `$t`
- * editor (§1.3, §1.6), Model Form / Table Column generators (§1.4–1.5), named slot & fragment
- * extraction (§1.9), inline TS code & VS Code link (§1.8), and node `states` + preview toggle
- * (§1.10).
+ * `responsive` layout controls, state style presets with advanced raw-class toggle, named slot
+ * assignment & fragment extraction, inline zh/en `$t` creator, Model Form / Table Column
+ * generators, and VS Code link.
  */
 import { useState } from 'react'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
@@ -15,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
 import { buildVscodeFileUrl } from '../../studio-helpers/expressive-ops.ts'
 import { studioMessages } from '../../studio-helpers/messages.ts'
 import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
@@ -24,16 +23,22 @@ import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
 const BREAKPOINTS = ['desktop', 'tablet', 'mobile'] as const
 /** Supported visual interaction & data states. */
 const NODE_STATES = ['hover', 'focus', 'disabled', 'loading', 'empty'] as const
-/** Standard spacing token scale for gap / padding / margin. */
-const SPACE_TOKENS = ['0', '2', '4', '6', '8', '12', '16', '24'] as const
 /** Named slot presets for container/overlay insertion. */
 const SLOT_NAMES = ['default', 'header', 'footer', 'trigger', 'content'] as const
+/** Visual state style presets mapping preset id to Tailwind utility class. */
+const STATE_PRESETS = [
+  { id: 'dim', className: 'opacity-50' },
+  { id: 'ring', className: 'ring-2 ring-primary' },
+  { id: 'muted', className: 'bg-muted/60' },
+  { id: 'disabled', className: 'cursor-not-allowed opacity-60' }
+] as const
 
 /** Props accepted by `StudioExpressiveInspector`. */
 export type IStudioExpressiveInspectorProps = {
   readonly nodeId?: string
   readonly deviceWidth?: 'desktop' | 'tablet' | 'mobile'
   readonly locale?: 'en' | 'zh'
+  readonly readOnly?: boolean
   readonly folderPath?: string
   readonly unitPath?: string
   readonly unitSource?: string
@@ -63,6 +68,7 @@ export default definePart({
     nodeId: 'string',
     deviceWidth: 'string',
     locale: 'string',
+    readOnly: 'boolean',
     folderPath: 'string',
     unitPath: 'string',
     unitSource: 'string',
@@ -90,11 +96,11 @@ export default definePart({
   }
 })
 
-/** Visual expressiveness editor for responsive layout, states, i18n, model forms, and VS Code link. */
+/** Visual expressiveness editor for responsive layout, states, slots, i18n, and model generators. */
 export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps) {
-  const locale: 'en' | 'zh' = props.locale === 'zh' ? 'zh' : 'en'
-  const isZh = locale === 'zh'
+  const locale = normalizeUiLocale(props.locale)
   const t = studioMessages[locale]
+  const readOnly = Boolean(props.readOnly)
   const bpLabels: Readonly<Record<(typeof BREAKPOINTS)[number], string>> = {
     desktop: t.bpDesktop,
     tablet: t.bpTablet,
@@ -114,13 +120,23 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
     trigger: t.slotTrigger,
     content: t.slotContent
   }
+  const presetLabels: Readonly<Record<(typeof STATE_PRESETS)[number]['id'], string>> = {
+    dim: t.statePresetDim,
+    ring: t.statePresetRing,
+    muted: t.statePresetMuted,
+    disabled: t.statePresetDisabled
+  }
+
   const [bp, setBp] = useState<string>(props.deviceWidth ?? 'desktop')
   const [display, setDisplay] = useState('flex')
   const [direction, setDirection] = useState('column')
   const [gap, setGap] = useState('4')
+  const [align, setAlign] = useState('start')
   const [columns, setColumns] = useState('1fr 1fr')
+  const [showAdvanced, setShowAdvanced] = useState(false)
   const [activeState, setActiveState] = useState<string>('hover')
-  const [stateClass, setStateClass] = useState('')
+  const [statePreset, setStatePreset] = useState<string>('dim')
+  const [stateClass, setStateClass] = useState('opacity-50')
   const [overlayOpen, setOverlayOpen] = useState(false)
   const [msgKey, setMsgKey] = useState('')
   const [msgEn, setMsgEn] = useState('')
@@ -139,12 +155,10 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
       data-testid="studio-expressive-inspector"
       className="flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-3 text-xs"
     >
-      {/* Responsive & Visual Layout (§1.1–1.2) */}
+      {/* Visual Responsive Layout */}
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
-          <span className="font-semibold text-foreground">
-            {isZh ? '响应式布局' : 'Responsive Layout'}
-          </span>
+        <div className="flex items-center justify-between gap-1">
+          <span className="font-semibold text-foreground">{t.responsiveLayout}</span>
           <div className="flex gap-1">
             {BREAKPOINTS.map((b) => (
               <StudioTip
@@ -156,6 +170,7 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
                   type="button"
                   size="sm"
                   data-bp={b}
+                  disabled={readOnly}
                   variant={bp === b ? 'secondary' : 'ghost'}
                   className="h-6 px-1.5 text-[10px]"
                   onClick={() => setBp(b)}
@@ -166,138 +181,212 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
             ))}
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-1.5">
-          <Select value={display} onValueChange={setDisplay}>
-            <SelectTrigger size="sm" aria-label="Layout display" className="h-7 text-xs">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-1.5">
+          <Select disabled={readOnly} value={display} onValueChange={setDisplay}>
+            <SelectTrigger
+              disabled={readOnly}
+              size="sm"
+              aria-label={t.ariaLayoutDisplay}
+              className="h-7 text-xs"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="flex">flex</SelectItem>
-              <SelectItem value="grid">grid</SelectItem>
-              <SelectItem value="block">block</SelectItem>
+              <SelectItem value="flex">{t.layoutDisplayFlex}</SelectItem>
+              <SelectItem value="grid">{t.layoutDisplayGrid}</SelectItem>
+              <SelectItem value="block">{t.layoutDisplayBlock}</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={direction} onValueChange={setDirection}>
-            <SelectTrigger size="sm" aria-label="Flex direction" className="h-7 text-xs">
+          <Select disabled={readOnly} value={direction} onValueChange={setDirection}>
+            <SelectTrigger
+              disabled={readOnly}
+              size="sm"
+              aria-label={t.ariaFlexDirection}
+              className="h-7 text-xs"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="row">row</SelectItem>
-              <SelectItem value="column">column</SelectItem>
+              <SelectItem value="row">{t.layoutDirRow}</SelectItem>
+              <SelectItem value="column">{t.layoutDirColumn}</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={gap} onValueChange={setGap}>
-            <SelectTrigger size="sm" aria-label="Layout gap token" className="h-7 text-xs">
+          <Select disabled={readOnly} value={gap} onValueChange={setGap}>
+            <SelectTrigger
+              disabled={readOnly}
+              size="sm"
+              aria-label={t.ariaLayoutGap}
+              className="h-7 text-xs"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {SPACE_TOKENS.map((t) => (
-                <SelectItem key={t} value={t}>
-                  gap-{t}
-                </SelectItem>
-              ))}
+              <SelectItem value="2">{t.layoutGapCompact}</SelectItem>
+              <SelectItem value="4">{t.layoutGapNormal}</SelectItem>
+              <SelectItem value="8">{t.layoutGapRelaxed}</SelectItem>
             </SelectContent>
           </Select>
+          <Select disabled={readOnly} value={align} onValueChange={setAlign}>
+            <SelectTrigger
+              disabled={readOnly}
+              size="sm"
+              aria-label={t.ariaLayoutAlign}
+              className="h-7 text-xs"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="start">{t.layoutAlignStart}</SelectItem>
+              <SelectItem value="center">{t.layoutAlignCenter}</SelectItem>
+              <SelectItem value="end">{t.layoutAlignEnd}</SelectItem>
+              <SelectItem value="between">{t.layoutAlignBetween}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        {showAdvanced ? (
           <Input
-            aria-label="Grid columns"
+            aria-label={t.ariaGridColumns}
+            disabled={readOnly}
+            readOnly={readOnly}
             value={columns}
             onChange={(e) => setColumns(e.target.value)}
             placeholder="1fr 1fr"
             className="h-7 font-mono text-xs"
           />
-        </div>
-        <StudioTip
-          name={isZh ? '应用断点布局' : 'Apply Responsive Layout'}
-          description="Save Flex/Grid rules into node.responsive"
-        >
+        ) : null}
+        <div className="flex gap-1.5">
           <Button
             type="button"
             size="sm"
             variant="outline"
-            className="h-7 w-full text-xs"
+            disabled={readOnly}
+            className="h-7 flex-1 text-xs"
             onClick={() =>
+              !readOnly &&
               props.onResponsiveChange?.({
                 breakpoint: bp,
-                layout: { display, direction, gap: `${Number(gap) * 4}px`, columns }
+                layout: { display, direction, gap: `${Number(gap) * 4}px`, align, columns }
               })
             }
           >
             {`${t.applyToBreakpoint} ${bpLabels[bp as (typeof BREAKPOINTS)[number]] ?? bp}`}
           </Button>
-        </StudioTip>
+          <Button
+            type="button"
+            size="sm"
+            variant={showAdvanced ? 'secondary' : 'ghost'}
+            disabled={readOnly}
+            className="h-7 px-2 text-[10px]"
+            onClick={() => setShowAdvanced((prev) => !prev)}
+          >
+            {t.advancedToggle}
+          </Button>
+        </div>
       </div>
 
-      {/* States & Variants + Overlay Preview (§1.9–1.10) */}
+      {/* States & Variants + Overlay Preview */}
       <div className="flex flex-col gap-1.5 border-t border-border pt-2">
-        <span className="font-semibold text-foreground">
-          {isZh ? '交互与数据状态' : 'States & Preview'}
-        </span>
+        <span className="font-semibold text-foreground">{t.statesTitle}</span>
         <div className="flex flex-wrap gap-1">
           {NODE_STATES.map((st) => (
-            <StudioTip key={st} name={stateLabels[st]} description={stateLabels[st]}>
-              <Button
-                type="button"
-                size="sm"
-                data-state-choice={st}
-                variant={activeState === st ? 'secondary' : 'ghost'}
-                className="h-6 px-1.5 text-[10px]"
-                onClick={() => {
-                  setActiveState(st)
-                  props.onPreviewStateChange?.(st)
-                }}
-              >
-                {stateLabels[st]}
-              </Button>
-            </StudioTip>
+            <Button
+              key={st}
+              type="button"
+              size="sm"
+              disabled={readOnly}
+              data-state-choice={st}
+              variant={activeState === st ? 'secondary' : 'ghost'}
+              className="h-6 px-1.5 text-[10px]"
+              onClick={() => {
+                setActiveState(st)
+                props.onPreviewStateChange?.(st)
+              }}
+            >
+              {stateLabels[st]}
+            </Button>
           ))}
         </div>
         <div className="flex gap-1.5">
+          <Select
+            disabled={readOnly}
+            value={statePreset}
+            onValueChange={(presetId) => {
+              setStatePreset(presetId)
+              const found = STATE_PRESETS.find((p) => p.id === presetId)
+              if (found) setStateClass(found.className)
+            }}
+          >
+            <SelectTrigger
+              disabled={readOnly}
+              size="sm"
+              aria-label={t.ariaStatePreset}
+              className="h-7 min-w-0 flex-1 text-xs"
+            >
+              <SelectValue placeholder={t.statePresetNone} />
+            </SelectTrigger>
+            <SelectContent>
+              {STATE_PRESETS.map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  {presetLabels[p.id]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={readOnly}
+            className="h-7 px-2 text-xs"
+            onClick={() =>
+              !readOnly && props.onStateChange?.({ state: activeState, className: stateClass })
+            }
+          >
+            {t.save}
+          </Button>
+        </div>
+        {showAdvanced ? (
           <Input
-            aria-label="State className"
+            aria-label={t.ariaStateClass}
+            disabled={readOnly}
+            readOnly={readOnly}
             value={stateClass}
             onChange={(e) => setStateClass(e.target.value)}
             placeholder={t.stateClassPlaceholder}
-            className="h-7 min-w-0 flex-1 font-mono text-xs"
+            className="h-7 min-w-0 font-mono text-xs"
           />
-          <StudioTip name="Apply State" description="Write className into node.states">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="h-7 px-2 text-xs"
-              onClick={() => props.onStateChange?.({ state: activeState, className: stateClass })}
-            >
-              {isZh ? '保存' : 'Set'}
-            </Button>
-          </StudioTip>
-        </div>
+        ) : null}
+        <Button
+          type="button"
+          size="sm"
+          disabled={readOnly}
+          variant={overlayOpen ? 'secondary' : 'outline'}
+          className="h-7 w-full text-xs"
+          onClick={() => {
+            if (readOnly) return
+            const next = !overlayOpen
+            setOverlayOpen(next)
+            props.onOverlayPreviewChange?.(next)
+          }}
+        >
+          {overlayOpen ? t.closeOverlay : t.openOverlay}
+        </Button>
+      </div>
+
+      {/* Slots & Fragment Extraction */}
+      <div
+        data-testid="inspector-slots-section"
+        className="flex flex-col gap-1.5 border-t border-border pt-2"
+      >
+        <span className="font-semibold text-foreground">{t.sectionSlots}</span>
         <div className="flex items-center gap-1.5">
-          <StudioTip
-            name={isZh ? '浮层预览' : 'Overlay Preview'}
-            description="Toggle dialog/drawer open preview on canvas"
-          >
-            <Button
-              type="button"
+          <Select disabled={readOnly} value={slot} onValueChange={setSlot}>
+            <SelectTrigger
+              disabled={readOnly}
               size="sm"
-              variant={overlayOpen ? 'secondary' : 'outline'}
-              className="h-7 flex-1 text-xs"
-              onClick={() => {
-                const next = !overlayOpen
-                setOverlayOpen(next)
-                props.onOverlayPreviewChange?.(next)
-              }}
+              aria-label={t.ariaNamedSlot}
+              className="h-7 min-w-0 flex-1 text-xs"
             >
-              {overlayOpen
-                ? isZh
-                  ? '关闭浮层预览'
-                  : 'Close Overlay'
-                : isZh
-                  ? '预览浮层打开'
-                  : 'Preview Overlay'}
-            </Button>
-          </StudioTip>
-          <Select value={slot} onValueChange={setSlot}>
-            <SelectTrigger size="sm" aria-label="Named slot" className="h-7 w-24 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -308,77 +397,77 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
               ))}
             </SelectContent>
           </Select>
-          <StudioTip name="Save as Fragment" description="Extract selection into reusable fragment">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="h-7 px-2 text-xs"
-              onClick={() => props.onSaveFragment?.({ nodeId: props.nodeId!, slot })}
-            >
-              {isZh ? '存为片段' : 'Fragment'}
-            </Button>
-          </StudioTip>
-        </div>
-      </div>
-
-      {/* Inline zh/en i18n Message Creator (§1.6) */}
-      <div className="flex flex-col gap-1.5 border-t border-border pt-2">
-        <span className="font-semibold text-foreground">
-          {isZh ? '内联多语言 ($t)' : 'Inline i18n ($t)'}
-        </span>
-        <Input
-          aria-label="Message key"
-          value={msgKey}
-          onChange={(e) => setMsgKey(e.target.value)}
-          placeholder="key (e.g. orders.title)"
-          className="h-7 font-mono text-xs"
-        />
-        <div className="grid grid-cols-2 gap-1.5">
-          <Input
-            aria-label="English text"
-            value={msgEn}
-            onChange={(e) => setMsgEn(e.target.value)}
-            placeholder="EN text"
-            className="h-7 text-xs"
-          />
-          <Input
-            aria-label="Chinese text"
-            value={msgZh}
-            onChange={(e) => setMsgZh(e.target.value)}
-            placeholder="中文文案"
-            className="h-7 text-xs"
-          />
-        </div>
-        <StudioTip name="Create $t Key" description="Add bilingual message key and bind">
           <Button
             type="button"
             size="sm"
             variant="outline"
-            disabled={msgKey.trim() === ''}
-            className="h-7 w-full text-xs"
-            onClick={() => {
-              if (!msgKey.trim()) return
-              props.onCreateMessage?.({ key: msgKey.trim(), en: msgEn, zh: msgZh })
-              setMsgKey('')
-            }}
+            disabled={readOnly}
+            className="h-7 px-2 text-xs"
+            onClick={() => !readOnly && props.onSaveFragment?.({ nodeId: props.nodeId!, slot })}
           >
-            {isZh ? '创建并绑定 $t' : 'Create $t Key'}
+            {t.saveFragment}
           </Button>
-        </StudioTip>
+        </div>
       </div>
 
-      {/* Model Form Generator & Table Column Mapper (§1.4–1.5) */}
+      {/* Inline zh/en i18n Message Creator */}
+      <div className="flex flex-col gap-1.5 border-t border-border pt-2">
+        <span className="font-semibold text-foreground">{t.inlineI18n}</span>
+        <Input
+          aria-label={t.ariaMessageKey}
+          disabled={readOnly}
+          readOnly={readOnly}
+          value={msgKey}
+          onChange={(e) => setMsgKey(e.target.value)}
+          placeholder={t.messageKeyPlaceholder}
+          className="h-7 font-mono text-xs"
+        />
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-1.5">
+          <Input
+            aria-label={t.ariaEnglishText}
+            disabled={readOnly}
+            readOnly={readOnly}
+            value={msgEn}
+            onChange={(e) => setMsgEn(e.target.value)}
+            placeholder={t.enPlaceholder}
+            className="h-7 text-xs"
+          />
+          <Input
+            aria-label={t.ariaChineseText}
+            disabled={readOnly}
+            readOnly={readOnly}
+            value={msgZh}
+            onChange={(e) => setMsgZh(e.target.value)}
+            placeholder="中文"
+            className="h-7 text-xs"
+          />
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={readOnly || msgKey.trim() === ''}
+          className="h-7 w-full text-xs"
+          onClick={() => {
+            if (readOnly || !msgKey.trim()) return
+            props.onCreateMessage?.({ key: msgKey.trim(), en: msgEn, zh: msgZh })
+            setMsgKey('')
+          }}
+        >
+          {t.createMsgKey}
+        </Button>
+      </div>
+
+      {/* Model Form Generator & Table Column Mapper */}
       {props.modelIds && props.modelIds.length > 0 ? (
         <div className="flex flex-col gap-1.5 border-t border-border pt-2">
-          <span className="font-semibold text-foreground">
-            {isZh ? '模型驱动生成' : 'Model Generators'}
-          </span>
+          <span className="font-semibold text-foreground">{t.modelGenerators}</span>
           <div className="flex gap-1.5">
-            <Select value={effectiveModel} onValueChange={setSelectedModel}>
+            <Select disabled={readOnly} value={effectiveModel} onValueChange={setSelectedModel}>
               <SelectTrigger
+                disabled={readOnly}
                 size="sm"
-                aria-label="Target model"
+                aria-label={t.ariaTargetModel}
                 className="h-7 min-w-0 flex-1 text-xs"
               >
                 <SelectValue />
@@ -391,47 +480,42 @@ export function StudioExpressiveInspector(props: IStudioExpressiveInspectorProps
                 ))}
               </SelectContent>
             </Select>
-            <StudioTip name="Generate Form" description="Scaffold validated form fields from model">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="h-7 px-2 text-xs"
-                onClick={() =>
-                  effectiveModel && props.onGenerateForm?.({ modelId: effectiveModel })
-                }
-              >
-                {isZh ? '生成表单' : 'Form'}
-              </Button>
-            </StudioTip>
-            <StudioTip name="Map Columns" description="Generate DataTable columns from model">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="h-7 px-2 text-xs"
-                onClick={() => effectiveModel && props.onMapColumns?.({ modelId: effectiveModel })}
-              >
-                {isZh ? '映射列' : 'Cols'}
-              </Button>
-            </StudioTip>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={readOnly}
+              className="h-7 px-2 text-xs"
+              onClick={() =>
+                !readOnly && effectiveModel && props.onGenerateForm?.({ modelId: effectiveModel })
+              }
+            >
+              {t.generateForm}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={readOnly}
+              className="h-7 px-2 text-xs"
+              onClick={() =>
+                !readOnly && effectiveModel && props.onMapColumns?.({ modelId: effectiveModel })
+              }
+            >
+              {t.mapColumns}
+            </Button>
           </div>
         </div>
       ) : null}
 
-      {/* Open in VS Code (§1.8) */}
+      {/* Open in VS Code */}
       {vscodeUrl ? (
         <div className="border-t border-border pt-2">
-          <StudioTip
-            name="Open in VS Code"
-            description="Open this file directly in your local VS Code"
-          >
-            <Button asChild size="sm" variant="outline" className="h-7 w-full text-xs">
-              <a href={vscodeUrl} data-testid="editor-open-vscode-link">
-                {isZh ? '在 VS Code 中打开' : 'Open in VS Code'}
-              </a>
-            </Button>
-          </StudioTip>
+          <Button asChild size="sm" variant="outline" className="h-7 w-full text-xs">
+            <a href={vscodeUrl} data-testid="editor-open-vscode-link">
+              {t.openInVscode}
+            </a>
+          </Button>
         </div>
       ) : null}
     </div>

@@ -13,6 +13,11 @@ export function setShaderSpeed(ctx: IEffectContext): void {
 }
 
 export default defineEffect({
+  title: { zh: '调整着色器速度', en: 'Set Shader Speed' },
+  description: {
+    zh: '将滑块输入限制在有效范围并同步更新着色器速率状态。',
+    en: 'Clamps slider input and updates the numeric shader speed in the visual demo store.'
+  },
   run: 'setShaderSpeed',
   reads: [],
   writes: ['visual-demo'],

@@ -36,7 +36,13 @@ export default definePart({
       en: 'Compact badge rendering a formatted metric or status value'
     },
     category: { zh: '数据展示', en: 'Data Display' },
-    examples: [{ prefix: '已支付', value: '¥48,200', variant: 'secondary' }]
+    examples: [
+      {
+        prefix: { zh: '已支付', en: 'Paid' },
+        value: { zh: '¥48,200', en: '$48,200' },
+        variant: 'secondary'
+      }
+    ]
   },
   props: {
     value: { type: 'any', reason: 'Displays arbitrary formatted metric or status values' },

@@ -264,7 +264,7 @@ describe('apps/part-editor real-Chromium acceptance', () => {
     await page.waitForSelector('iframe[title="Live preview"]', { timeout: 15000 })
 
     const iframeSrc = await page.locator('iframe[title="Live preview"]').getAttribute('src')
-    expect(iframeSrc).toBe(`${previewOrigin}/`)
+    expect(iframeSrc).toBe(`${previewOrigin}/?lang=en`)
 
     const frame = page.frameLocator('iframe[title="Live preview"]')
     await frame.getByTestId('real-project-page').waitFor({ state: 'visible', timeout: 10000 })

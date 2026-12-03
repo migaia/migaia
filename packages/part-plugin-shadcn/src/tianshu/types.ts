@@ -146,6 +146,8 @@ export type ITianshuTableColumn<T> = {
   readonly align?: 'left' | 'right'
   readonly numeric?: boolean
   readonly mono?: boolean
+  /** Optional row boolean field name; when truthy, renders the cell value in code style. */
+  readonly monoField?: string
   readonly muted?: boolean
   readonly bold?: boolean
   readonly tag?: boolean

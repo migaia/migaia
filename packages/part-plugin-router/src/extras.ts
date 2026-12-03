@@ -26,6 +26,9 @@ import type {
 /** Empty frozen query parameter map shared when a URL has no search parameters. */
 export const EMPTY_QUERY: IRouteQuery = Object.freeze({})
 
+/** Ambient compile-time shape for bundler `define: { 'process.env.NODE_ENV': '"production"' }`. */
+declare const process: { readonly env: { readonly NODE_ENV?: string } }
+
 /** Default reason message used when a leave guard returns `true` without custom text. */
 const DEFAULT_LEAVE_REASON = 'Unsaved changes'
 
@@ -106,6 +109,23 @@ export function serializeNavigationTarget(
   /** Serialized query string without leading `?`. */
   const encoded = sp.toString()
   return encoded.length > 0 ? `${pathPart}?${encoded}${hashPart}` : `${pathPart}${hashPart}`
+}
+
+/**
+ * Preserves `currentSearch` (for example `?lang=zh`) across a declarative route redirect when
+ * `redirectTo` does not already specify its own query string.
+ */
+export function resolveRedirectTarget(redirectTo: string, currentSearch: string): string {
+  if (redirectTo.includes('?')) return redirectTo
+  /** Trimmed current search string excluding empty `?`. */
+  const trimmed = currentSearch.trim()
+  if (trimmed.length === 0 || trimmed === '?') return redirectTo
+  /** Normalized search string prefixed with `?`. */
+  const search = trimmed.startsWith('?') ? trimmed : `?${trimmed}`
+  /** Hash delimiter offset inside `redirectTo`, if any. */
+  const hashIdx = redirectTo.indexOf('#')
+  if (hashIdx < 0) return `${redirectTo}${search}`
+  return `${redirectTo.slice(0, hashIdx)}${search}${redirectTo.slice(hashIdx)}`
 }
 
 /** Normalizes legacy boolean `replace` or `INavigateOptions` into a uniform options object. */
@@ -326,7 +346,11 @@ export class LeaveGuardRegistry {
   /** Publishes a blocked navigation event and invokes any configured confirmation handler. */
   handleBlocked(event: IBlockedNavEvent): void {
     this.#lastBlocked = event
-    if (typeof window !== 'undefined') {
+    if (
+      (import.meta as { readonly env?: { readonly DEV?: boolean } }).env?.DEV &&
+      process.env.NODE_ENV !== 'production' &&
+      typeof window !== 'undefined'
+    ) {
       ;(window as unknown as IRouterWindowDebug).__partomLastBlockedNav = event
     }
     if (this.#confirmHandler === undefined) return
@@ -355,7 +379,11 @@ export class LeaveGuardRegistry {
     this.#blockedReason = undefined
     this.#confirmHandler = undefined
     this.#lastBlocked = undefined
-    if (typeof window !== 'undefined') {
+    if (
+      (import.meta as { readonly env?: { readonly DEV?: boolean } }).env?.DEV &&
+      process.env.NODE_ENV !== 'production' &&
+      typeof window !== 'undefined'
+    ) {
       delete (window as unknown as IRouterWindowDebug).__partomLastBlockedNav
     }
   }
@@ -410,6 +438,11 @@ export class RoutePrefetchRegistry {
     }
   }
 
+  /** Returns the most recently registered route records table. */
+  getRoutes(): readonly IRouteRecord[] {
+    return this.#routes
+  }
+
   /** Registers an explicit preloader thunk for a route path or pattern. */
   registerPreloader(path: string, loader: () => Promise<unknown>): void {
     this.#preloaders.set(normalizePathname(path), loader)
@@ -429,9 +462,16 @@ export class RoutePrefetchRegistry {
     return leaf.preload ?? this.#preloaders.get(normalizePathname(leaf.path))
   }
 
-  /** Publishes the current prefetched pathname list onto `window.__partomPrefetchedRoutes`. */
+  /**
+   * Publishes the current prefetched pathname list onto `window.__partomPrefetchedRoutes` in dev
+   * builds.
+   */
   #syncWindowDebug(): void {
-    if (typeof window !== 'undefined') {
+    if (
+      (import.meta as { readonly env?: { readonly DEV?: boolean } }).env?.DEV &&
+      process.env.NODE_ENV !== 'production' &&
+      typeof window !== 'undefined'
+    ) {
       ;(window as unknown as IRouterWindowDebug).__partomPrefetchedRoutes = [...this.#prefetched]
     }
   }
@@ -486,6 +526,11 @@ export class RoutePrefetchRegistry {
  * `app.tsx`.
  */
 export const routePrefetchRegistry = new RoutePrefetchRegistry()
+
+/** Returns the active route records table registered by generated `app.tsx` or router adapters. */
+export function getRegisteredRoutes(): readonly IRouteRecord[] {
+  return routePrefetchRegistry.getRoutes()
+}
 
 /** Preloads the lazy page chunk matching `path` and records it in `getPrefetchedRoutes()`. */
 export function preloadRoute(path: string): Promise<void> {

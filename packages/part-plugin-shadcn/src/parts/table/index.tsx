@@ -53,7 +53,48 @@ export default definePart({
       zh: '结构化展示行列数据的表格组件',
       en: 'Structured data table supporting column/row bindings or custom table children.'
     },
-    examples: [{ caption: 'Recent items', emptyText: 'No rows.' }],
+    examples: [
+      {
+        caption: { zh: '近期订单', en: 'Recent items' },
+        emptyText: { zh: '暂无数据', en: 'No rows.' }
+      }
+    ],
+    preview: {
+      children: [
+        {
+          tag: 'thead',
+          children: [
+            {
+              tag: 'tr',
+              children: [
+                {
+                  tag: 'th',
+                  className: 'border-b border-border px-2 py-1 text-left font-medium',
+                  text: { zh: '订单号', en: 'Order ID' }
+                },
+                {
+                  tag: 'th',
+                  className: 'border-b border-border px-2 py-1 text-left font-medium',
+                  text: { zh: '状态', en: 'Status' }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          tag: 'tbody',
+          children: [
+            {
+              tag: 'tr',
+              children: [
+                { tag: 'td', className: 'px-2 py-1', text: 'ORD-1001' },
+                { tag: 'td', className: 'px-2 py-1', text: { zh: '已支付', en: 'Paid' } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

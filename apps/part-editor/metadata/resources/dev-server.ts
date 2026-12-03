@@ -1,8 +1,8 @@
 /**
- * Dev-server resource unit (`defineResource`): models EVERY studio HTTP operation
- * (`listProjects`, `getState`, `writePage`, `writeStore`, `getNodeCode`, `openSource`)
- * with explicit `project` arguments and per-project `DraftWriter` single-flight coalescing.
- * ZERO module-level `let` targets or listener globals.
+ * Dev-server resource unit (`defineResource`): models EVERY studio HTTP operation (`listProjects`,
+ * `getState`, `writePage`, `writeStore`, `getNodeCode`, `openSource`) with explicit `project`
+ * arguments and per-project `DraftWriter` single-flight coalescing. ZERO module-level `let` targets
+ * or listener globals.
  */
 import { defineResource, type IResourceOpContext } from '@migaia/part-host'
 import { DraftWriter, type IDraftWriteStatus } from '@migaia/part-plugin-studio'
@@ -32,9 +32,14 @@ class ProjectWriteSlot {
         ),
       onStatus: this.#handleStatus,
       onWritten: this.#handleWritten,
-      /** Wrapper prevents `this.#fetchImpl(...)` from throwing `Illegal invocation` on browser `window.fetch`. */
-      fetchImpl: ((input: Parameters<typeof globalThis.fetch>[0], init?: Parameters<typeof globalThis.fetch>[1]) =>
-        globalThis.fetch(input, init)) as typeof globalThis.fetch
+      /**
+       * Wrapper prevents `this.#fetchImpl(...)` from throwing `Illegal invocation` on browser
+       * `window.fetch`.
+       */
+      fetchImpl: ((
+        input: Parameters<typeof globalThis.fetch>[0],
+        init?: Parameters<typeof globalThis.fetch>[1]
+      ) => globalThis.fetch(input, init)) as typeof globalThis.fetch
     })
   }
 
@@ -97,7 +102,10 @@ class ProjectWriterPool {
 const writerPool = new ProjectWriterPool()
 
 /** Lists all projects discovered by the dev server (`GET /__part/projects`). */
-export async function listProjects(_args: unknown, opCtx: IResourceOpContext): Promise<IProjectsResponse> {
+export async function listProjects(
+  _args: unknown,
+  opCtx: IResourceOpContext
+): Promise<IProjectsResponse> {
   const res = await opCtx.http.request<IProjectsResponse>(partApiUrl('/__part/projects'), {
     signal: opCtx.signal
   })
@@ -105,13 +113,19 @@ export async function listProjects(_args: unknown, opCtx: IResourceOpContext): P
 }
 
 /** Fetches scanned project state, graph, units, pages, and store shapes (`GET /__part/state`). */
-export async function getState(args: { readonly project: string }, opCtx: IResourceOpContext): Promise<IState> {
+export async function getState(
+  args: { readonly project: string },
+  opCtx: IResourceOpContext
+): Promise<IState> {
   const url = partApiUrl(`/__part/state?project=${encodeURIComponent(args.project)}`)
   const res = await opCtx.http.request<IState>(url, { signal: opCtx.signal })
   return res.data
 }
 
-/** Persists a page draft through per-project debounced single-flight `DraftWriter` (`POST /__part/page/:id`). */
+/**
+ * Persists a page draft through per-project debounced single-flight `DraftWriter` (`POST
+ * /__part/page/:id`).
+ */
 export function writePage(args: {
   readonly project: string
   readonly page: IPage
@@ -122,7 +136,12 @@ export function writePage(args: {
 
 /** Persists a store config rewrite or creates a new store file (`POST /__part/store/:id`). */
 export async function writeStore(
-  args: { readonly project: string; readonly id: string; readonly config: unknown; readonly create?: boolean },
+  args: {
+    readonly project: string
+    readonly id: string
+    readonly config: unknown
+    readonly create?: boolean
+  },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly error?: string }> {
   const url = partApiUrl(
@@ -145,9 +164,12 @@ export async function getNodeCode(
   const url = partApiUrl(
     `/__part/node-code?project=${encodeURIComponent(args.project)}&page=${encodeURIComponent(args.pageId)}&node=${encodeURIComponent(args.nodeId)}`
   )
-  const res = await opCtx.http.request<{ readonly metadata?: unknown; readonly code: string }>(url, {
-    signal: opCtx.signal
-  })
+  const res = await opCtx.http.request<{ readonly metadata?: unknown; readonly code: string }>(
+    url,
+    {
+      signal: opCtx.signal
+    }
+  )
   return res.data
 }
 
@@ -164,11 +186,50 @@ export async function openSource(
   return res.data
 }
 
-/** Dispatches a shared edit command (`POST /__part/edit`) for node or unit-config mutations. */
-export async function runEditCommand(
-  args: { readonly project: string; readonly command: string; readonly payload: Readonly<Record<string, unknown>> },
+/** Per-project FIFO queue serializing `POST /__part/edit` calls so rapid blurs never race. */
+class EditCommandQueue {
+  /** Tail promise per project id. */
+  readonly #chains = new Map<string, Promise<void>>()
+
+  /** Runs `task` after all prior edit commands for `projectId` finish. */
+  enqueue<T>(projectId: string, task: () => Promise<T>): Promise<T> {
+    const prev = this.#chains.get(projectId) ?? Promise.resolve()
+    const next = prev.then(task, task)
+    this.#chains.set(
+      projectId,
+      next.then(
+        () => undefined,
+        () => undefined
+      )
+    )
+    return next
+  }
+}
+
+/** Shared per-project serializer for `/__part/edit` calls. */
+const editCommandQueue = new EditCommandQueue()
+
+/** Result returned by `POST /__part/edit`. */
+export type IEditCommandHttpResult = {
+  readonly ok: boolean
+  readonly error?: string
+  readonly affectedIds?: readonly string[]
+  readonly status?: number
+  readonly messageKey?: string
+  readonly messageUnitId?: string
+  readonly previousValues?: Readonly<Record<string, string | null>>
+  readonly previousTarget?: { readonly exists: boolean; readonly value?: unknown }
+}
+
+/** Executes one HTTP request to `POST /__part/edit`. */
+async function postEditCommandRequest(
+  args: {
+    readonly project: string
+    readonly command: string
+    readonly payload: Readonly<Record<string, unknown>>
+  },
   opCtx: IResourceOpContext
-): Promise<{ readonly ok: boolean; readonly error?: string; readonly affectedIds?: readonly string[]; readonly status?: number }> {
+): Promise<IEditCommandHttpResult> {
   const url = partApiUrl(`/__part/edit?project=${encodeURIComponent(args.project)}`)
   try {
     const res = await fetch(url, {
@@ -181,10 +242,22 @@ export async function runEditCommand(
       const body = (await res.json().catch(() => ({}))) as { readonly error?: string }
       return { ok: false, status: res.status, error: body.error ?? `HTTP ${res.status}` }
     }
-    return (await res.json()) as { readonly ok: boolean; readonly error?: string; readonly affectedIds?: readonly string[] }
+    return (await res.json()) as IEditCommandHttpResult
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) }
   }
+}
+
+/** Dispatches a serialized shared edit command (`POST /__part/edit`) for node or catalog mutations. */
+export function runEditCommand(
+  args: {
+    readonly project: string
+    readonly command: string
+    readonly payload: Readonly<Record<string, unknown>>
+  },
+  opCtx: IResourceOpContext
+): Promise<IEditCommandHttpResult> {
+  return editCommandQueue.enqueue(args.project, () => postEditCommandRequest(args, opCtx))
 }
 
 /** Lists all local presets (`GET /__part/presets`) with their specs and rendered files. */
@@ -219,20 +292,35 @@ export async function listPresets(
 export async function getPreset(
   args: { readonly id: string },
   opCtx: IResourceOpContext
-): Promise<{ readonly ok: boolean; readonly spec?: IPresetSpec; readonly files?: readonly IPresetRenderedFile[] }> {
+): Promise<{
+  readonly ok: boolean
+  readonly spec?: IPresetSpec
+  readonly files?: readonly IPresetRenderedFile[]
+}> {
   const res = await fetch(partApiUrl(`/__part/presets/${encodeURIComponent(args.id)}`), {
     signal: opCtx.signal
   })
   if (!res.ok) return { ok: false }
-  const data = (await res.json()) as { readonly spec?: IPresetSpec; readonly files?: readonly IPresetRenderedFile[] }
+  const data = (await res.json()) as {
+    readonly spec?: IPresetSpec
+    readonly files?: readonly IPresetRenderedFile[]
+  }
   return { ok: true, spec: data.spec, files: data.files }
 }
 
-/** Saves a preset spec (`POST /__part/presets/:id`) or requests a live preview (`POST /__part/presets/preview`). */
+/**
+ * Saves a preset spec (`POST /__part/presets/:id`) or requests a live preview (`POST
+ * /__part/presets/preview`).
+ */
 export async function savePreset(
   args: { readonly id: string; readonly spec: IPresetSpec; readonly previewOnly?: boolean },
   opCtx: IResourceOpContext
-): Promise<{ readonly ok: boolean; readonly spec?: IPresetSpec; readonly files?: readonly IPresetRenderedFile[]; readonly error?: string }> {
+): Promise<{
+  readonly ok: boolean
+  readonly spec?: IPresetSpec
+  readonly files?: readonly IPresetRenderedFile[]
+  readonly error?: string
+}> {
   const url = partApiUrl(
     args.previewOnly ? '/__part/presets/preview' : `/__part/presets/${encodeURIComponent(args.id)}`
   )
@@ -244,7 +332,11 @@ export async function savePreset(
       signal: opCtx.signal
     })
     if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
-    return (await res.json()) as { readonly ok: boolean; readonly spec?: IPresetSpec; readonly files?: readonly IPresetRenderedFile[] }
+    return (await res.json()) as {
+      readonly ok: boolean
+      readonly spec?: IPresetSpec
+      readonly files?: readonly IPresetRenderedFile[]
+    }
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) }
   }
@@ -252,7 +344,12 @@ export async function savePreset(
 
 /** Creates a new metadata page (`POST /__part/page`). */
 export async function createPage(
-  args: { readonly project: string; readonly id: string; readonly route?: string; readonly title?: string },
+  args: {
+    readonly project: string
+    readonly id: string
+    readonly route?: string
+    readonly title?: string
+  },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly id?: string; readonly error?: string }> {
   const url = partApiUrl(`/__part/page?project=${encodeURIComponent(args.project)}`)
@@ -263,8 +360,14 @@ export async function createPage(
       body: JSON.stringify({ id: args.id, route: args.route, title: args.title }),
       signal: opCtx.signal
     })
-    const data = (await res.json().catch(() => ({}))) as { readonly ok?: boolean; readonly id?: string; readonly error?: string }
-    return res.ok ? { ok: true, id: data.id ?? args.id } : { ok: false, error: data.error ?? `HTTP ${res.status}` }
+    const data = (await res.json().catch(() => ({}))) as {
+      readonly ok?: boolean
+      readonly id?: string
+      readonly error?: string
+    }
+    return res.ok
+      ? { ok: true, id: data.id ?? args.id }
+      : { ok: false, error: data.error ?? `HTTP ${res.status}` }
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) }
   }
@@ -280,8 +383,14 @@ export async function deletePage(
   )
   try {
     const res = await fetch(url, { method: 'DELETE', signal: opCtx.signal })
-    const data = (await res.json().catch(() => ({}))) as { readonly ok?: boolean; readonly id?: string; readonly error?: string }
-    return res.ok ? { ok: true, id: data.id ?? args.id } : { ok: false, error: data.error ?? `HTTP ${res.status}` }
+    const data = (await res.json().catch(() => ({}))) as {
+      readonly ok?: boolean
+      readonly id?: string
+      readonly error?: string
+    }
+    return res.ok
+      ? { ok: true, id: data.id ?? args.id }
+      : { ok: false, error: data.error ?? `HTTP ${res.status}` }
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) }
   }
@@ -289,7 +398,12 @@ export async function deletePage(
 
 /** Creates any `defineXXX` metadata unit file (`POST /__part/unit`). */
 export async function createUnit(
-  args: { readonly project: string; readonly kind: string; readonly id: string; readonly source?: string },
+  args: {
+    readonly project: string
+    readonly kind: string
+    readonly id: string
+    readonly source?: string
+  },
   opCtx: IResourceOpContext
 ): Promise<{ readonly ok: boolean; readonly path?: string; readonly error?: string }> {
   const url = partApiUrl(`/__part/unit?project=${encodeURIComponent(args.project)}`)
@@ -297,11 +411,21 @@ export async function createUnit(
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ kind: args.kind, id: args.id, ...(args.source ? { source: args.source } : {}) }),
+      body: JSON.stringify({
+        kind: args.kind,
+        id: args.id,
+        ...(args.source ? { source: args.source } : {})
+      }),
       signal: opCtx.signal
     })
-    const data = (await res.json().catch(() => ({}))) as { readonly ok?: boolean; readonly path?: string; readonly error?: string }
-    return res.ok ? { ok: true, path: data.path } : { ok: false, error: data.error ?? `HTTP ${res.status}` }
+    const data = (await res.json().catch(() => ({}))) as {
+      readonly ok?: boolean
+      readonly path?: string
+      readonly error?: string
+    }
+    return res.ok
+      ? { ok: true, path: data.path }
+      : { ok: false, error: data.error ?? `HTTP ${res.status}` }
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) }
   }

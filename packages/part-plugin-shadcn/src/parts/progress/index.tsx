@@ -25,6 +25,7 @@ function computePercent(value: number, max: number): number {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnProgress',
+  marker: 'attrs',
   props: {
     value: 'number',
     max: 'number',
@@ -40,7 +41,7 @@ export default definePart({
       zh: '展示任务完成度的线性进度条',
       en: 'Linear completion bar normalized against max with optional label.'
     },
-    examples: [{ value: 65, max: 100, label: 'Upload' }],
+    examples: [{ value: 65, max: 100, label: { zh: '上传进度', en: 'Upload' } }],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

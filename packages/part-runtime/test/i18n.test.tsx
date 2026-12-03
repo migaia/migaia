@@ -165,4 +165,32 @@ describe('I18nRuntime reactivity, lazy catalog fallback, default locale chain, a
     })
     expect(i18n.formatError(plainCoded)).toBe('商品 SKU-7 库存不足')
   })
+
+  it('replaces a namespace catalog in place and re-renders subscribers while preserving active locale', async () => {
+    /** I18n runtime initialized with default en and zh entries. */
+    const i18n = new I18nRuntime('en', {
+      common: {
+        en: { 'orders.reload': 'Reload' },
+        zh: { 'orders.reload': '刷新订单' }
+      }
+    })
+    i18n.setLocale('zh')
+
+    await act(async () => {
+      root.render(<TranslatedGreeting i18n={i18n} messageKey="orders.reload" />)
+    })
+    expect(container.querySelector('[data-testid="translated"]')?.textContent).toBe('刷新订单')
+
+    /** Version snapshot prior to hot catalog replacement. */
+    const beforeVersion = i18n.getVersion()
+    await act(async () => {
+      i18n.replaceNamespaceCatalog('common', {
+        en: { 'orders.reload': 'Reload' },
+        zh: { 'orders.reload': '刷新列表' }
+      })
+    })
+    expect(i18n.getVersion()).toBeGreaterThan(beforeVersion)
+    expect(i18n.getLocale()).toBe('zh')
+    expect(container.querySelector('[data-testid="translated"]')?.textContent).toBe('刷新列表')
+  })
 })

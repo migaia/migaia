@@ -1,5 +1,6 @@
 /** Reactive derivation for Members (roles/grants) and Profile Outbox pages. */
-import { defineDerive } from '@migaia/part-host'
+import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuSegmentOption, ITianshuTableColumn } from '@migaia/part-plugin-shadcn'
 import { formatRelativeTime } from '../helpers/format.ts'
 import { tConsole } from '../messages/console.ts'
@@ -16,7 +17,7 @@ export function computeMembersOutboxView(stores: {
   readonly ui: Record<string, unknown>
   readonly catalog: Record<string, unknown>
 }) {
-  const locale = stores.session.locale === 'en' ? 'en' : 'zh'
+  const locale = normalizeUiLocale(stores.session.locale, CONSOLE_DEFAULT_LOCALE)
   const query = String(stores.ui.searchQuery ?? '')
     .trim()
     .toLowerCase()

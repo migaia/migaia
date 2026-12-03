@@ -102,6 +102,17 @@ function cloneInitialCatalogs(
   return out
 }
 
+/** Reads an explicit `?lang=` URL query override when present and supported by `catalogs`. */
+function readUrlLocaleOverride(catalogs: II18nCatalogs): string | undefined {
+  if (typeof window === 'undefined' || !window.location?.search) return undefined
+  const param = new URLSearchParams(window.location.search).get('lang')?.trim()
+  if (!param) return undefined
+  for (const nsMap of Object.values(catalogs)) {
+    if (Object.prototype.hasOwnProperty.call(nsMap, param)) return param
+  }
+  return undefined
+}
+
 /**
  * Reactive i18n runtime with O(1) fallback chain, lazy catalogs, `Intl` formatters, and coded error
  * localization.
@@ -136,10 +147,12 @@ export class I18nRuntime {
     this.#defaultBase = baseLocaleTag(defaultLocale)
     this.#persistKey = options?.persistKey
     this.#catalogs = cloneInitialCatalogs(catalogs)
+    /** Explicit `?lang=` override when the catalog supports that locale. */
+    const urlLocale = readUrlLocaleOverride(catalogs)
     /** Restored persisted locale when `persistKey` is configured and non-empty. */
     const persisted =
       this.#persistKey !== undefined ? readPersistedLocale(this.#persistKey) : undefined
-    this.#locale = persisted ?? defaultLocale
+    this.#locale = urlLocale ?? persisted ?? defaultLocale
   }
 
   /** Returns the active locale code. */
@@ -156,6 +169,23 @@ export class I18nRuntime {
     if (!next || next === this.#locale) return
     this.#locale = next
     if (this.#persistKey !== undefined) writePersistedLocale(this.#persistKey, next)
+    this.#notify()
+  }
+
+  /**
+   * Replaces all locale message maps for namespace `ns` in place and notifies subscribers so
+   * reactive consumers (such as `useT(i18n)`) re-render immediately without losing active locale.
+   */
+  replaceNamespaceCatalog(
+    ns: string,
+    locales: Readonly<Record<string, Readonly<Record<string, string>>>>
+  ): void {
+    /** Fresh mutable locale table for `ns`. */
+    const localeMap = new Map<string, Record<string, string>>()
+    for (const [locale, messages] of Object.entries(locales)) {
+      localeMap.set(locale, { ...messages })
+    }
+    this.#catalogs.set(ns, localeMap)
     this.#notify()
   }
 

@@ -1,0 +1,147 @@
+{
+  "id": "create-order",
+  "route": "/orders/new",
+  "title": {
+    "$t": "createOrder.title"
+  },
+  "root": {
+    "id": "create-order-layout",
+    "part": "page-layout",
+    "props": {
+      "title": {
+        "$t": "createOrder.title"
+      },
+      "description": {
+        "$t": "createOrder.subtitle"
+      }
+    },
+    "children": [
+      {
+        "id": "new-order-form",
+        "part": "order-form",
+        "props": {
+          "title": {
+            "$t": "createOrder.formTitle"
+          }
+        },
+        "children": [
+          {
+            "id": "order-fields-grid",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "col",
+              "gap": "3"
+            },
+            "children": [
+              {
+                "id": "field-code-label",
+                "part": "shadcn:label",
+                "props": {
+                  "text": {
+                    "$t": "createOrder.codeLabel"
+                  },
+                  "required": true
+                },
+                "children": [
+                  {
+                    "id": "field-code-input",
+                    "part": "shadcn:input",
+                    "props": {
+                      "type": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "field-customer-label",
+                "part": "shadcn:label",
+                "props": {
+                  "text": {
+                    "$t": "createOrder.customerLabel"
+                  },
+                  "required": true
+                },
+                "children": [
+                  {
+                    "id": "field-customer-input",
+                    "part": "shadcn:input",
+                    "props": {
+                      "type": "text"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "field-amount-label",
+                "part": "shadcn:label",
+                "props": {
+                  "text": {
+                    "$t": "createOrder.amountLabel"
+                  },
+                  "required": true
+                },
+                "children": [
+                  {
+                    "id": "field-amount-input",
+                    "part": "shadcn:input",
+                    "props": {
+                      "type": "number"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "field-notes-label",
+                "part": "shadcn:label",
+                "props": {
+                  "text": {
+                    "$t": "createOrder.notesLabel"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "field-notes-input",
+                    "part": "shadcn:input",
+                    "props": {
+                      "type": "text"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "order-form-actions",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "submit-order-btn",
+                "part": "shadcn:button",
+                "props": {
+                  "label": {
+                    "$t": "createOrder.submitBtn"
+                  },
+                  "variant": "default"
+                }
+              },
+              {
+                "id": "reset-order-btn",
+                "part": "shadcn:button",
+                "props": {
+                  "label": {
+                    "$t": "createOrder.resetBtn"
+                  },
+                  "variant": "outline"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

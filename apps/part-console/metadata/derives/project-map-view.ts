@@ -1,9 +1,11 @@
 /** Reactive derivation for the 3-column Project Map (kind filters, 3D/2D graph, Obsidian inspector). */
-import { defineDerive } from '@migaia/part-host'
+import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuGraphKindChip, ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
 import { formatMessage } from '@migaia/part-runtime'
 import { govKindLabel } from '../helpers/gov-labels.ts'
-import { filterUnusedParts, parseProjectGraph } from '../helpers/map-graph.ts'
+import { filterUnusedParts } from '../helpers/map-filter.ts'
+import { parseProjectGraphWithMeta } from '../helpers/map-graph.ts'
 import { buildMapInspector } from '../helpers/map-inspector.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -31,8 +33,11 @@ export function computeProjectMapView(stores: {
   readonly ui: Record<string, unknown>
   readonly catalog: Record<string, unknown>
 }) {
-  const locale = stores.session.locale === 'en' ? 'en' : 'zh'
-  const fullGraph = parseProjectGraph(stores.catalog.projectMap)
+  const locale = normalizeUiLocale(stores.session.locale, CONSOLE_DEFAULT_LOCALE)
+  const { graph: fullGraph, metaById } = parseProjectGraphWithMeta(
+    stores.catalog.projectMap,
+    locale
+  )
   const showUnused = stores.ui.mapShowUnused === true
   const { graph, unusedCount } = filterUnusedParts(fullGraph, showUnused)
   const kindCounts = new Map<string, number>()
@@ -89,9 +94,10 @@ export function computeProjectMapView(stores: {
         stores.catalog.nodeDetail,
         localGraphDepth,
         locale,
-        projectTitle
+        projectTitle,
+        metaById
       )
-    : buildMapInspector(fullGraph, '', null, 0, locale, projectTitle)
+    : buildMapInspector(fullGraph, '', null, 0, locale, projectTitle, metaById)
   const mapStatsLabel = formatMessage(tConsole(locale, 'map.showingCounts'), {
     visible: graph.nodes.length,
     total: fullGraph.nodes.length,
@@ -121,6 +127,7 @@ export function computeProjectMapView(stores: {
     depthOptions: inspector.depthOptions,
     inspectorKindLabel: inspector.kindLabel,
     inspectorTitle: inspector.title,
+    inspectorTitleMono: inspector.titleMono,
     inspectorAddress: inspector.address,
     inspectorLocation: inspector.location,
     inspectorDescription: inspector.description,

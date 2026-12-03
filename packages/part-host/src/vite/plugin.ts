@@ -6,14 +6,16 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { checkProject } from '../check.ts'
 import { createStore, rewriteConfig } from '../config-rewrite.ts'
 import { executeEditCommand } from '../edit-commands.ts'
 import type { IGenerateTarget } from '../emit/kit.ts'
 import { generate } from '../generate.ts'
-import { buildGraph } from '../graph.ts'
+import { buildGraph, type IGraph } from '../graph.ts'
+import { extractUnitMessageCatalogs } from '../messages.ts'
 import { setPluginModuleLoader } from '../scan-plugins.ts'
-import { discoverProjects, scanProject, type IDiscoveredProject } from '../scan.ts'
+import { discoverProjects, scanProject, type IDiscoveredProject, type IProject } from '../scan.ts'
 import {
   AgentMapController,
   removeDevServerDiscovery,
@@ -47,6 +49,68 @@ export type IDevMiddlewareHook = (
   next: () => void
 ) => void | Promise<void>
 
+/** Active Vite dev servers registered with `partCodegen`, in registration order. */
+const ACTIVE_VITE_SERVERS = new Set<IViteDevServerLike>()
+
+/** Default native ESM plugin loader used when no Vite dev server is active. */
+function loadPluginNative(entryPath: string): Promise<Record<string, unknown>> {
+  return import(pathToFileURL(entryPath).href) as Promise<Record<string, unknown>>
+}
+
+/**
+ * Loads a plugin module through the most recently registered active Vite server, falling back to
+ * another active server or native ESM if a server is closing.
+ */
+async function loadPluginViaActiveViteServer(entryPath: string): Promise<Record<string, unknown>> {
+  /** Snapshot of active servers tried newest-first. */
+  const servers = [...ACTIVE_VITE_SERVERS]
+  for (let i = servers.length - 1; i >= 0; i -= 1) {
+    /** Candidate active Vite server. */
+    const srv = servers[i]!
+    try {
+      return await srv.ssrLoadModule(entryPath)
+    } catch {
+      // Server may be closing; try remaining active servers before native fallback.
+    }
+  }
+  return loadPluginNative(entryPath)
+}
+
+/**
+ * Registers an active Vite dev server as a plugin SSR loader without breaking other live Vite
+ * servers when multiple workspaces run concurrently.
+ */
+export function registerActiveViteServer(server: IViteDevServerLike): void {
+  ACTIVE_VITE_SERVERS.delete(server)
+  ACTIVE_VITE_SERVERS.add(server)
+  setPluginModuleLoader(loadPluginViaActiveViteServer)
+}
+
+/**
+ * Unregisters a closing Vite dev server; restores native ESM loading only when the last active
+ * server closes so sibling servers keep working uninterrupted.
+ */
+export function unregisterActiveViteServer(server: IViteDevServerLike): void {
+  ACTIVE_VITE_SERVERS.delete(server)
+  if (ACTIVE_VITE_SERVERS.size === 0) {
+    setPluginModuleLoader(loadPluginNative)
+  }
+}
+
+/** Snapshot of one project slot's latest scan, graph, output directory, and error state. */
+export type IPartCodegenSlotSnapshot = {
+  readonly project?: IProject
+  readonly graph?: IGraph
+  readonly outDir?: string
+  readonly lastError?: string
+}
+
+/** Programmatic control handle exposed to callers via `IPartCodegenOptions.onHostReady`. */
+export type IPartCodegenController = {
+  refreshSlot(projectId?: string): Promise<void>
+  getSlotState(projectId?: string): IPartCodegenSlotSnapshot | undefined
+}
+
 /** Options for `partCodegen`. */
 export type IPartCodegenOptions = {
   /** Directory containing `<org>/<name>` projects. */
@@ -63,6 +127,10 @@ export type IPartCodegenOptions = {
   readonly htmlRoutes?: Readonly<Record<string, string>>
   /** Optional custom middleware invoked before built-in `/__part/*` routes. */
   readonly middleware?: IDevMiddlewareHook
+  /** Optional hook normalizing scanned legacy projects before code generation. */
+  readonly normalizeProject?: (project: IProject) => IProject
+  /** Optional callback receiving programmatic refresh and snapshot controls for this host. */
+  readonly onHostReady?: (controller: IPartCodegenController) => void
 }
 
 /** Result of one scan + graph + generate cycle. */
@@ -81,16 +149,48 @@ async function runOne(
   outDir: string,
   dev: boolean,
   bust: string,
-  target: IGenerateTarget
+  target: IGenerateTarget,
+  normalizeProject?: (project: IProject) => IProject
 ) {
   /** Scanned project model. */
-  const project = await scanProject(root, bust)
-  /** Relationship graph. */
-  const graph = buildGraph(project)
+  const scanned = await scanProject(root, bust)
+  /** Relationship graph built from the scanned project. */
+  const graph = buildGraph(scanned)
+  /** Normalized project passed to codegen when `normalizeProject` is configured. */
+  const projectForEmit =
+    graph.problems.length === 0 && normalizeProject !== undefined
+      ? normalizeProject(scanned)
+      : scanned
   /** Written output file paths (skipped when graph has problems). */
   const written =
-    graph.problems.length === 0 ? generate(project, graph, { outDir, dev }, target) : []
-  return { project, graph, written }
+    graph.problems.length === 0 ? generate(projectForEmit, graph, { outDir, dev }, target) : []
+  return { project: scanned, graph, written }
+}
+
+/** Invalidates written generated files in Vite's `moduleGraph` with an HMR timestamp. */
+function invalidateWrittenModules(
+  server: IViteDevServerLike | undefined,
+  writtenFiles: readonly string[]
+): void {
+  if (server === undefined || writtenFiles.length === 0) return
+  const graph = server.moduleGraph
+  if (
+    typeof graph.getModulesByFile === 'function' &&
+    typeof graph.invalidateModule === 'function'
+  ) {
+    /** Shared seen set and timestamp so imported generated modules receive `?t=` cache-busting. */
+    const seen = new Set<unknown>()
+    const timestamp = Date.now()
+    for (const file of writtenFiles) {
+      const mods = graph.getModulesByFile(file)
+      if (mods === undefined) continue
+      for (const mod of mods) {
+        graph.invalidateModule(mod, seen, timestamp, true)
+      }
+    }
+    return
+  }
+  graph.invalidateAll()
 }
 
 /** Stateful multi-project dev host owned by one `partCodegen` Vite plugin instance. */
@@ -101,6 +201,10 @@ class PartCodegenHost {
   readonly #pluginsRoot: string
   /** Active project slots keyed by `<org>/<name>`. */
   readonly #slots = new Map<string, IProjectSlot>()
+  /** Per-slot promise chains serializing concurrent HTTP edits and file-watcher refreshes. */
+  readonly #slotQueues = new Map<string, Promise<void>>()
+  /** Slot ids that already have a coalesced watcher refresh waiting in `#slotQueues`. */
+  readonly #queuedWatcherRefreshes = new Set<string>()
   /** True during `vite dev`, false during `vite build`. */
   #dev = true
   /** Monotonic refresh counter passed to `scanProject`. */
@@ -181,29 +285,66 @@ class PartCodegenHost {
     return list
   }
 
-  /** Regenerates one project slot, keeping its last working output on error. */
-  async refreshSlot(projectId: string, server?: IViteDevServerLike): Promise<void> {
-    /** Target project slot. */
-    const slot = this.#slots.get(projectId)
-    if (!slot || !existsSync(slot.info.root)) return
+  /** Runs `work` strictly sequentially after all prior queued operations for `slotId`. */
+  #enqueueSlot<T>(slotId: string, work: () => Promise<T>): Promise<T> {
+    /** Prior tail promise for `slotId` (always settles without rejecting). */
+    const prev = this.#slotQueues.get(slotId) ?? Promise.resolve()
+    /** Chained execution promise returning `work()`'s outcome to the caller. */
+    const run = prev.then(work)
+    /** Settled tail stored for subsequent callers on the same slot. */
+    const tail = run.then(
+      () => undefined,
+      () => undefined
+    )
+    this.#slotQueues.set(slotId, tail)
+    void tail.then(() => {
+      if (this.#slotQueues.get(slotId) === tail) {
+        this.#slotQueues.delete(slotId)
+      }
+    })
+    return run
+  }
+
+  /** Executes one unqueued regeneration pass for `slot` (must be called inside `#enqueueSlot`). */
+  async #runRefreshSlot(slot: IProjectSlot, server?: IViteDevServerLike): Promise<void> {
+    if (!existsSync(slot.info.root)) return
     /** Whether the previous refresh had an active error (for overlay recovery reload). */
     const hadError = slot.lastError !== undefined
+    /** Whether this slot had already completed at least one initial generation pass. */
+    const hadPreviousRun = slot.last !== undefined
+    /** Whether the previous pass already emitted an `i18n` export in `wiring.ts`. */
+    const prevHadMessages =
+      slot.last !== undefined &&
+      [...slot.last.project.units.values()].some((u) => u.kind === 'messages')
     try {
       slot.last = await runOne(
         slot.info.root,
         slot.info.outDir,
         this.#dev,
         String(++this.#version),
-        this.#options.target
+        this.#options.target,
+        this.#options.normalizeProject
       )
+      invalidateWrittenModules(server, slot.last.written)
       slot.lastError =
         slot.last.graph.problems.length > 0 ? slot.last.graph.problems.join('\n') : undefined
+      /**
+       * True when `wiring.ts` itself changed after initial boot (e.g. first `messages/*.ts` unit
+       * added).
+       */
+      const nextHasMessages = [...slot.last.project.units.values()].some(
+        (u) => u.kind === 'messages'
+      )
+      const wiringRewritten = slot.last.written.includes(join(slot.info.outDir, 'wiring.ts'))
       if (slot.lastError !== undefined) {
         server?.ws?.send({
           type: 'error',
           err: { message: slot.lastError, stack: '', plugin: 'part-codegen' }
         })
-      } else if (hadError) {
+      } else if (
+        hadError ||
+        (hadPreviousRun && wiringRewritten && !prevHadMessages && nextHasMessages)
+      ) {
         server?.ws?.send({ type: 'full-reload' })
       }
       if (slot.last.written.length > 0) {
@@ -219,6 +360,29 @@ class PartCodegenHost {
         err: { message: slot.lastError, stack: '', plugin: 'part-codegen' }
       })
     }
+  }
+
+  /** Regenerates one project slot sequentially, keeping its last working output on error. */
+  async refreshSlot(projectId?: string, server?: IViteDevServerLike): Promise<void> {
+    /**
+     * Target project slot (falling back to the host's default project when `projectId` differs from
+     * manifest org/project).
+     */
+    const slot =
+      (projectId !== undefined ? this.#slots.get(projectId) : undefined) ??
+      this.#slots.get(this.#defaultProjectId())
+    if (!slot || !existsSync(slot.info.root)) return
+    await this.#enqueueSlot(slot.info.id, () => this.#runRefreshSlot(slot, server))
+  }
+
+  /** Coalesces redundant file-watcher events per slot behind any active edit or refresh task. */
+  #scheduleWatcherRefresh(slot: IProjectSlot, server: IViteDevServerLike): void {
+    if (this.#queuedWatcherRefreshes.has(slot.info.id)) return
+    this.#queuedWatcherRefreshes.add(slot.info.id)
+    void this.#enqueueSlot(slot.info.id, async () => {
+      this.#queuedWatcherRefreshes.delete(slot.info.id)
+      await this.#runRefreshSlot(slot, server)
+    })
   }
 
   /** Regenerates all discovered projects (skipping libraries and studio during production builds). */
@@ -238,14 +402,14 @@ class PartCodegenHost {
     const absFile = resolve(file)
     if (absFile.startsWith(`${this.#pluginsRoot}/`) || absFile === this.#pluginsRoot) {
       server.moduleGraph.invalidateAll()
-      for (const slot of this.#slots.values()) void this.refreshSlot(slot.info.id, server)
+      for (const slot of this.#slots.values()) this.#scheduleWatcherRefresh(slot, server)
       return
     }
     if (!absFile.startsWith(`${this.#options.projectsRoot}/`)) return
     this.#syncDiscoveredProjects()
     for (const slot of this.#slots.values()) {
       if (absFile.startsWith(`${slot.info.root}/`) || absFile === slot.info.root) {
-        void this.refreshSlot(slot.info.id, server)
+        this.#scheduleWatcherRefresh(slot, server)
         return
       }
     }
@@ -260,6 +424,8 @@ class PartCodegenHost {
     const fragments: Record<string, unknown>[] = []
     if (project !== undefined) {
       for (const u of project.units.values()) {
+        /** Extracted static locale catalogs attached onto `messages` units for studio state parity. */
+        const rawCatalogs = extractUnitMessageCatalogs(u)
         const entry = {
           kind: u.kind,
           id: u.id,
@@ -267,7 +433,7 @@ class PartCodegenHost {
           origin: u.origin,
           ...(u.source === undefined ? {} : { source: u.source }),
           path: u.path,
-          config: u.config
+          config: rawCatalogs !== undefined ? { ...u.config, locales: rawCatalogs } : u.config
         }
         units.push(entry)
         if (u.kind === 'part') parts.push(entry)
@@ -384,9 +550,11 @@ class PartCodegenHost {
       }
       const file = join(slot.info.root, 'stores', `${storeWrite[1]}.ts`)
       try {
-        if (create) createStore(file, config)
-        else rewriteConfig(file, config)
-        await this.refreshSlot(slot.info.id, server)
+        await this.#enqueueSlot(slot.info.id, async () => {
+          if (create) createStore(file, config)
+          else rewriteConfig(file, config)
+          await this.#runRefreshSlot(slot, server)
+        })
         sendJson(res, 200, { ok: slot.lastError === undefined, error: slot.lastError })
       } catch (error) {
         sendJson(res, 409, { ok: false, error: String(error) })
@@ -399,11 +567,13 @@ class PartCodegenHost {
     if (pageWrite && req.method === 'POST') {
       const page = JSON.parse(await readRequestBody(req)) as Record<string, unknown>
       delete page.path
-      writeFileSync(
-        join(slot.info.root, 'pages', `${pageWrite[1]}.json`),
-        `${JSON.stringify(page, null, 2)}\n`
-      )
-      await this.refreshSlot(slot.info.id, server)
+      await this.#enqueueSlot(slot.info.id, async () => {
+        writeFileSync(
+          join(slot.info.root, 'pages', `${pageWrite[1]}.json`),
+          `${JSON.stringify(page, null, 2)}\n`
+        )
+        await this.#runRefreshSlot(slot, server)
+      })
       sendJson(res, 200, { ok: slot.lastError === undefined, error: slot.lastError })
       return
     }
@@ -440,8 +610,11 @@ class PartCodegenHost {
         body.payload !== null && typeof body.payload === 'object' && !Array.isArray(body.payload)
           ? (body.payload as Record<string, unknown>)
           : body
-      const result = executeEditCommand(slot.info.root, command, payload)
-      await this.refreshSlot(slot.info.id, server)
+      const result = await this.#enqueueSlot(slot.info.id, async () => {
+        const editRes = executeEditCommand(slot.info.root, command, payload)
+        await this.#runRefreshSlot(slot, server)
+        return editRes
+      })
       sendJson(res, 200, {
         ...result,
         ...(slot.lastError === undefined ? {} : { refreshError: slot.lastError })
@@ -494,6 +667,27 @@ class PartCodegenHost {
   cleanupDevServerDiscovery(): void {
     for (const slot of this.#slots.values()) {
       removeDevServerDiscovery(slot.info.root)
+    }
+  }
+
+  /**
+   * Returns the latest scanned project, graph, output directory, and error snapshot for
+   * `projectId`.
+   */
+  getSlotState(projectId?: string): IPartCodegenSlotSnapshot | undefined {
+    /**
+     * Target project slot (falling back to the host's default project when `projectId` differs from
+     * manifest org/project).
+     */
+    const slot =
+      (projectId !== undefined ? this.#slots.get(projectId) : undefined) ??
+      this.#slots.get(this.#defaultProjectId())
+    if (slot === undefined) return undefined
+    return {
+      outDir: slot.info.outDir,
+      ...(slot.last?.project === undefined ? {} : { project: slot.last.project }),
+      ...(slot.last?.graph === undefined ? {} : { graph: slot.last.graph }),
+      ...(slot.lastError === undefined ? {} : { lastError: slot.lastError })
     }
   }
 
@@ -556,7 +750,11 @@ export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginL
       return injectShadcnThemeImport(code)
     },
     configureServer(server) {
-      setPluginModuleLoader((entryPath) => server.ssrLoadModule(entryPath))
+      registerActiveViteServer(server)
+      options.onHostReady?.({
+        refreshSlot: (projectId?: string) => host.refreshSlot(projectId, server),
+        getSlotState: (projectId?: string) => host.getSlotState(projectId)
+      })
       server.watcher.add(options.projectsRoot)
       if (existsSync(pluginsRoot)) server.watcher.add(pluginsRoot)
       server.watcher.on('change', (file) => host.handleFileChange(file, server))
@@ -587,6 +785,7 @@ export function partCodegen(options: IPartCodegenOptions): readonly IVitePluginL
           }
         })
         httpSrv.once('close', () => {
+          unregisterActiveViteServer(server)
           host.cleanupDevServerDiscovery()
         })
       }

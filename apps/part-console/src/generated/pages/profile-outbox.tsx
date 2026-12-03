@@ -20,12 +20,12 @@ import {
   type IState_session,
   run_set_theme,
   run_set_locale,
-  run_open_governance_domain,
   run_auth_logout,
   type IState_forms,
   run_auth_create_pat,
   useDerive_members_outbox_view,
   run_dismiss_toast,
+  useDerive_command_palette_view,
   run_close_palette,
   run_ws_title_change,
   run_toggle_advanced,
@@ -80,11 +80,6 @@ const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
 const sel_ui_createTenantOpen = (s: IState_ui) => s.createTenantOpen
 const sel_ui_railCollapsed = (s: IState_ui) => s.railCollapsed
 
-const STYLE_profile_shell__shell_rail_tree = {
-  height: 'auto',
-  minHeight: '0',
-  flex: 'none'
-} as const
 /** Node "profile-shell__shell-rail-tree" · part shadcn:tianshu-rail-tree · pages/profile-outbox.json */
 const Node_profile_shell__shell_rail_tree = memo(function Node_profile_shell__shell_rail_tree() {
   const t = useT(i18n)
@@ -119,7 +114,7 @@ const Node_profile_shell__shell_rail_tree = memo(function Node_profile_shell__sh
       tenantMeta={tenantMeta}
       tenantMenuOpen={tenantMenuOpen}
       workspaces={workspaces}
-      style={STYLE_profile_shell__shell_rail_tree}
+      className={'h-auto min-h-0 flex-none'}
       onTenantClick={onTenantClick}
     />
   )
@@ -1411,7 +1406,7 @@ const Node_profile_shell__shell_platform_admin_btn = memo(
     const onPress = useCallback(async (detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        await run_open_governance_domain({ domain: 'theme-preset' })
+        await run_navigate({ path: '/platform' })
         if (!mountedRef.current || genRef_press.current !== __gen) return
         await run_close_menus(detail)
         if (!mountedRef.current || genRef_press.current !== __gen) return
@@ -1780,18 +1775,12 @@ const Node_profile_session_section = memo(function Node_profile_session_section(
 })
 
 const ATTRS_profile_outbox_content = { 'data-testid': 'console-profile-view' } as const
-const STYLE_profile_outbox_content = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '20px'
-} as const
 /** Node "profile-outbox-content" · part shadcn:stack · pages/profile-outbox.json */
 const Node_profile_outbox_content = memo(function Node_profile_outbox_content() {
   return (
     <Part_shadcn_stack
       attrs={ATTRS_profile_outbox_content}
-      className={'ts-stack'}
-      style={STYLE_profile_outbox_content}
+      className={'ts-stack flex flex-col gap-5'}
     >
       <Node_profile_head />
       <Node_profile_pat_section />
@@ -1927,7 +1916,7 @@ const Node_profile_shell__shell_palette_row = memo(
 /** Node "profile-shell__shell-palette-list" · part shadcn:stack · pages/profile-outbox.json */
 const Node_profile_shell__shell_palette_list = memo(
   function Node_profile_shell__shell_palette_list() {
-    const tplRows = (useDerive_shell_nav_view() as any)?.['paletteRows']
+    const tplRows = (useDerive_command_palette_view() as any)?.['paletteRows']
     return (
       <Part_shadcn_stack className={'ts-list'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -1990,7 +1979,7 @@ const Node_profile_shell__shell_palette_wrap = memo(
     return (
       <Part_shadcn_stack
         attrs={ATTRS_profile_shell__shell_palette_wrap}
-        className={'console-palette-wrap'}
+        className={'relative z-50 min-h-px'}
       >
         <Node_profile_shell__shell_palette_dialog />
       </Part_shadcn_stack>

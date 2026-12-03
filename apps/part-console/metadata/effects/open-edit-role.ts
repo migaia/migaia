@@ -20,10 +20,10 @@ type ICtx = {
 export async function runOpenEditRole(ctx: ICtx): Promise<void> {
   const v = ctx.detail?.value
   if (!v) return
-  ctx.stores.ui.setField( 'selectedMemberId', v)
-  ctx.stores.ui.setField( 'selectedMemberName', ctx.detail?.name ?? v)
-  ctx.stores.ui.setField( 'selectedMemberRole', ctx.detail?.role ?? 'member')
-  ctx.stores.ui.setField( 'editRoleOpen', true)
+  ctx.stores.ui.setField('selectedMemberId', v)
+  ctx.stores.ui.setField('selectedMemberName', ctx.detail?.name ?? v)
+  ctx.stores.ui.setField('selectedMemberRole', ctx.detail?.role ?? 'member')
+  ctx.stores.ui.setField('editRoleOpen', true)
 }
 
 export default defineEffect({ run: 'runOpenEditRole', writes: ['ui'] })

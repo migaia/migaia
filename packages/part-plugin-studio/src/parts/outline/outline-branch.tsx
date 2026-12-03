@@ -1,6 +1,7 @@
 /** Recursive outline tree branch component used by `StudioOutline`. */
-import { useState, type DragEvent } from 'react'
-import { humanPartName } from '../../studio-helpers/human-labels.ts'
+import { useState, type DragEvent, type MouseEvent } from 'react'
+import { normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import { lookupPart, type IPartLookup } from '../../studio-helpers/tree.ts'
 import type { IColumn, INode } from '../../studio-helpers/types.ts'
 
@@ -17,6 +18,11 @@ export type IOutlineBranchProps = {
   readonly onSelect?: (detail: { id: string; scroll: boolean }) => void
   readonly onHover?: (id: string) => void
   readonly onDropPart?: (detail: { partId: string; parentId: string }) => void
+  readonly onNodeContextMenu?: (detail: {
+    readonly nodeId: string
+    readonly x: number
+    readonly y: number
+  }) => void
 }
 
 /** Handles drag-over on any outline row (leaf drops fall back to parent container in `insert-node`). */
@@ -64,6 +70,17 @@ export function OutlineBranch(props: IOutlineBranchProps) {
   const isSelected = props.selected === node.id
   const isHovered = props.hovered === node.id && !isSelected
   const columns = Array.isArray(node.props?.columns) ? (node.props.columns as IColumn[]) : []
+  const locale = normalizeUiLocale(props.locale)
+  const catalog = studioMessages[locale]
+  const partDisplay = resolvePartDisplayInfo(
+    {
+      id: node.part,
+      config: lookupPart(props.partLookup, node.part)?.config as Parameters<
+        typeof resolvePartDisplayInfo
+      >[0]['config']
+    },
+    locale
+  )
 
   return (
     <div>
@@ -71,6 +88,11 @@ export function OutlineBranch(props: IOutlineBranchProps) {
         data-outline-node={node.id}
         style={{ paddingLeft: `${depth * 16 + 8}px` }}
         onClick={() => props.onSelect?.({ id: node.id, scroll: true })}
+        onContextMenu={(e: MouseEvent<HTMLDivElement>) => {
+          e.preventDefault()
+          e.stopPropagation()
+          props.onNodeContextMenu?.({ nodeId: node.id, x: e.clientX, y: e.clientY })
+        }}
         onMouseEnter={() => props.onHover?.(node.id)}
         onMouseLeave={() => props.onHover?.('')}
         onDragOver={(e) => onBranchDragOver(e, setOver)}
@@ -78,18 +100,26 @@ export function OutlineBranch(props: IOutlineBranchProps) {
         onDrop={(e) => onBranchDrop(e, props, setOver)}
         className={rowClassName(over, isSelected, isHovered)}
       >
-        <span className="truncate font-mono text-[11px]">{node.id}</span>
-        <span
-          className={`ml-1 shrink-0 text-[10px] ${isSelected ? 'opacity-80' : 'text-muted-foreground'}`}
-        >
-          {props.badge ??
-            humanPartName(
-              node.part,
-              undefined,
-              props.locale ?? 'en',
-              lookupPart(props.partLookup, node.part)?.config as Parameters<typeof humanPartName>[3]
-            )}
-        </span>
+        <code className="truncate font-mono text-[11px]">{node.id}</code>
+        {props.badge !== undefined ? (
+          <span
+            className={`ml-1 shrink-0 text-[10px] ${isSelected ? 'opacity-80' : 'text-muted-foreground'}`}
+          >
+            {props.badge}
+          </span>
+        ) : partDisplay.hasTitle ? (
+          <span
+            className={`ml-1 shrink-0 text-[10px] ${isSelected ? 'opacity-80' : 'text-muted-foreground'}`}
+          >
+            {partDisplay.label}
+          </span>
+        ) : (
+          <code
+            className={`ml-1 shrink-0 font-mono text-[10px] ${isSelected ? 'opacity-80' : 'text-muted-foreground'}`}
+          >
+            {partDisplay.label}
+          </code>
+        )}
       </div>
       {columns.map((col, idx) =>
         col.template ? (
@@ -98,7 +128,7 @@ export function OutlineBranch(props: IOutlineBranchProps) {
             {...props}
             node={col.template}
             depth={depth + 1}
-            badge={`tpl:${col.field || idx}`}
+            badge={catalog.columnTemplateBadge}
           />
         ) : null
       )}

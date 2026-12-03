@@ -1,5 +1,5 @@
 import { defineResource } from '@migaia/part-host'
-import { navigateTo } from '../helpers/nav.ts'
+import { navigateTo, readLastTenant } from '../helpers/nav.ts'
 
 /** Public auth endpoints whose 401 responses should stay on the auth form instead of redirecting. */
 const PUBLIC_AUTH_ENDPOINTS: ReadonlySet<string> = new Set([
@@ -67,7 +67,13 @@ function routeCoords(): {
   const pathname = typeof globalThis.location === 'object' ? globalThis.location.pathname : ''
   /** Route segment match. */
   const match = /^\/t\/([^/]+)(?:\/w\/([^/]+)(?:\/p\/([^/]+))?)?/.exec(pathname)
-  if (match === null) return {}
+  if (match === null) {
+    if (pathname.startsWith('/platform') || pathname === '/me') {
+      const savedTenant = readLastTenant()
+      return savedTenant !== '' ? { tenant: savedTenant } : {}
+    }
+    return {}
+  }
   return {
     ...(match[1] ? { tenant: decodeURIComponent(match[1]) } : {}),
     ...(match[2] ? { workspace: decodeURIComponent(match[2]) } : {}),

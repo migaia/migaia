@@ -1,5 +1,6 @@
 /** Opens a named modal dialog, clears prior validation errors, and prefills wizard/copy defaults. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { routeCoordsFromLocation, type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
@@ -67,7 +68,7 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
   if (d === 'copyProjOpen') {
     const s = ctx.stores.session.get()
     const c = ctx.stores.catalog.get()
-    const locale = s.locale === 'en' ? 'en' : 'zh'
+    const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
     const coords = routeCoordsFromLocation()
     const activeTenant = String(coords.tenant || s.activeTenant || '')
     const activeWorkspace = String(coords.workspace || s.activeWorkspace || '')

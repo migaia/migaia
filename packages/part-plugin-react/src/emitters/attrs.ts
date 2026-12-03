@@ -3,9 +3,11 @@
  * (`framework/react/emitters/attrs.ts`).
  */
 import {
+  expandNodeLayerClassTokens,
   isBinding,
   isI18nRef,
   isItemRef,
+  nodeStyleScopeClass,
   type IBinding,
   type IPageNode,
   type IUnit
@@ -23,10 +25,57 @@ import { bindingExpr } from './bindings.ts'
 /** Keys of `style` that place a node inside a free-layout parent rather than inline on the part. */
 const PLACEMENT = new Set(['x', 'y', 'w', 'h'])
 
+/** Returns true when `node` declares at least one responsive or interactive state rule. */
+export function hasNodeStyleLayers(node: IPageNode): boolean {
+  return (
+    (node.responsive !== undefined && Object.keys(node.responsive).length > 0) ||
+    (node.states !== undefined && Object.keys(node.states).length > 0)
+  )
+}
+
+/** Extracts per-state `className` overrides from `node.states`, or `undefined` when none exist. */
+function collectStateClassNames(node: IPageNode): Readonly<Record<string, string>> | undefined {
+  if (node.states === undefined) return undefined
+  /** Map of state name -> non-empty utility class string. */
+  const out: Record<string, string> = {}
+  /** Count of states with a non-empty className override. */
+  let count = 0
+  for (const [stateName, spec] of Object.entries(node.states)) {
+    const trimmed = typeof spec?.className === 'string' ? spec.className.trim() : ''
+    if (trimmed.length === 0) continue
+    out[stateName] = trimmed
+    count += 1
+  }
+  return count > 0 ? out : undefined
+}
+
+/**
+ * Extracts and removes any prior `className={...}` entry from `state.props` so `attrsLayerEmitter`
+ * always emits at most one merged `className` attribute per JSX element.
+ */
+function takeExistingClassNameExpr(props: string[]): {
+  readonly staticText?: string
+  readonly dynamicExpr?: string
+} {
+  for (let i = 0; i < props.length; i += 1) {
+    const entry = props[i] ?? ''
+    if (!entry.startsWith('className={') || !entry.endsWith('}')) continue
+    props.splice(i, 1)
+    const inner = entry.slice('className={'.length, -1).trim()
+    if (inner.startsWith('"') && inner.endsWith('"')) {
+      return { staticText: JSON.parse(inner) as string }
+    }
+    return { dynamicExpr: inner }
+  }
+  return {}
+}
+
 /** Layer emitter for `aria`, `data`, `className`, `style`/`styleHooks`, and `boundary` wrapping. */
 export const attrsLayerEmitter: ILayerEmitter = {
   name: 'attrs',
   emit(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode, part: IUnit): void {
+    /** True when dev live preview-state bridging applies to this node. */
+    const devPreview = ctx.dev && !state.inTemplate
     /**
      * Merged attribute map: behavior-derived attrs first, then explicit `node.attrs`,
      * `node.tabIndex`, `node.aria`, and `node.data`.
@@ -77,7 +126,16 @@ export const attrsLayerEmitter: ILayerEmitter = {
 
       if (!dynamic) {
         state.hoisted.push(`const ATTRS_${state.name} = { ${entries.join(', ')} } as const`)
-        state.props.push(`attrs={ATTRS_${state.name}}`)
+        if (devPreview) {
+          ctx.imports.add('react', 'useMemo')
+          ctx.imports.add(spec(ctx.file, RUNTIME_REACT), 'mergePreviewStateAttrs')
+          state.lines.push(
+            `  const attrs = useMemo(() => mergePreviewStateAttrs(ATTRS_${state.name}, previewState), [previewState])`
+          )
+          state.props.push('attrs={attrs}')
+        } else {
+          state.props.push(`attrs={ATTRS_${state.name}}`)
+        }
       } else {
         ctx.imports.add('react', 'useMemo')
         const depList = [
@@ -85,14 +143,69 @@ export const attrsLayerEmitter: ILayerEmitter = {
           ...(usesItem ? ['item'] : []),
           ...(usesI18n ? ['t'] : [])
         ]
-        state.lines.push(
-          `  const attrs = useMemo(() => ({ ${entries.join(', ')} }), [${depList.join(', ')}])`
-        )
+        if (devPreview) {
+          ctx.imports.add(spec(ctx.file, RUNTIME_REACT), 'mergePreviewStateAttrs')
+          state.lines.push(
+            `  const attrs = useMemo(() => mergePreviewStateAttrs({ ${entries.join(', ')} }, previewState), [${[...depList, 'previewState'].join(', ')}])`
+          )
+        } else {
+          state.lines.push(
+            `  const attrs = useMemo(() => ({ ${entries.join(', ')} }), [${depList.join(', ')}])`
+          )
+        }
         state.props.push('attrs={attrs}')
       }
+    } else if (devPreview) {
+      ctx.imports.add('react', 'useMemo')
+      ctx.imports.add(spec(ctx.file, RUNTIME_REACT), 'mergePreviewStateAttrs')
+      state.lines.push(
+        '  const attrs = useMemo(() => mergePreviewStateAttrs(undefined, previewState), [previewState])'
+      )
+      state.props.push('attrs={attrs}')
     }
 
-    if (node.className) state.props.push(`className={${JSON.stringify(node.className)}}`)
+    /** Optional scoped CSS class linking this node to emitted `node-styles.css` rules. */
+    const scopeClass = hasNodeStyleLayers(node)
+      ? nodeStyleScopeClass(ctx.page.id, node.id)
+      : undefined
+    /** Variant-prefixed Tailwind utility tokens from `node.responsive` and `node.states`. */
+    const layerClassTokens = expandNodeLayerClassTokens(node)
+    /** Any prior `className` emitted by `propsLayerEmitter` or `bindingsLayerEmitter`. */
+    const priorClass = takeExistingClassNameExpr(state.props)
+    /** Combined static class string across props, node layer, scope class, and variant tokens. */
+    const staticParts: string[] = []
+    if (priorClass.staticText !== undefined && priorClass.staticText.trim().length > 0) {
+      staticParts.push(priorClass.staticText.trim())
+    }
+    if (typeof node.className === 'string' && node.className.trim().length > 0) {
+      staticParts.push(node.className.trim())
+    }
+    if (scopeClass !== undefined) staticParts.push(scopeClass)
+    for (const tok of layerClassTokens) staticParts.push(tok)
+    /** Merged static class string when non-empty. */
+    const combinedStaticClass = staticParts.join(' ')
+    /** Base className expression combining dynamic prior prop and static segments. */
+    const baseClassExpr =
+      priorClass.dynamicExpr !== undefined
+        ? combinedStaticClass.length > 0
+          ? `[${priorClass.dynamicExpr}, ${JSON.stringify(combinedStaticClass)}].filter(Boolean).join(' ')`
+          : priorClass.dynamicExpr
+        : combinedStaticClass.length > 0
+          ? JSON.stringify(combinedStaticClass)
+          : undefined
+    /** Dev-only per-state `className` overrides applied dynamically during state preview. */
+    const stateClasses = devPreview ? collectStateClassNames(node) : undefined
+    if (stateClasses !== undefined) {
+      ctx.imports.add(spec(ctx.file, RUNTIME_REACT), 'mergePreviewStateClassName')
+      state.hoisted.push(
+        `const STATE_CLASS_${state.name} = ${JSON.stringify(stateClasses)} as const`
+      )
+      state.props.push(
+        `className={mergePreviewStateClassName(${baseClassExpr ?? 'undefined'}, previewState, STATE_CLASS_${state.name})}`
+      )
+    } else if (baseClassExpr !== undefined) {
+      state.props.push(`className={${baseClassExpr}}`)
+    }
 
     const styleHooks = part.config.kind === 'part' ? (part.config.styleHooks ?? {}) : {}
     const styleObj: Record<string, string | number> = {}

@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
 import { addChainModifier, appendChainStep } from '../../runtime-entry.ts'
 import { studioMessages } from '../../studio-helpers/messages.ts'
 import type { IChain, IEventChainRow, INodePatch, IUnit } from '../../studio-helpers/types.ts'
@@ -21,8 +21,51 @@ import { ModifierChip } from './modifier-chip.tsx'
 type IEventChainRowProps = {
   readonly item?: IEventChainRow
   readonly locale?: 'en' | 'zh'
+  readonly readOnly?: boolean
   readonly onPatch?: (patch: INodePatch) => void
 } & IRootProps
+
+/** Message catalog keys for standard part event trigger names. */
+type IEventLabelKey =
+  | 'eventPress'
+  | 'eventClick'
+  | 'eventChange'
+  | 'eventSubmit'
+  | 'eventRowClick'
+  | 'eventOpenChange'
+  | 'eventSelect'
+  | 'eventClose'
+  | 'eventBlur'
+  | 'eventFocus'
+  | 'eventInput'
+  | 'eventSearch'
+
+/** Lookup table from canonical event name to its localized `studioMessages` key. */
+const EVENT_LABEL_KEY: Readonly<Record<string, IEventLabelKey>> = {
+  press: 'eventPress',
+  click: 'eventClick',
+  change: 'eventChange',
+  submit: 'eventSubmit',
+  rowClick: 'eventRowClick',
+  openChange: 'eventOpenChange',
+  select: 'eventSelect',
+  close: 'eventClose',
+  blur: 'eventBlur',
+  focus: 'eventFocus',
+  input: 'eventInput',
+  search: 'eventSearch'
+}
+
+/** Formats an event trigger heading in the active catalog locale without raw `on:<event>` tokens. */
+function formatEventTriggerLabel(
+  eventName: string,
+  catalog: (typeof studioMessages)['en'] | (typeof studioMessages)['zh']
+): string {
+  /** Catalog key for common part event names. */
+  const key = EVENT_LABEL_KEY[eventName]
+  const resolved = key !== undefined ? catalog[key] : eventName
+  return `${catalog.eventTriggerPrefix} · ${resolved}`
+}
 
 /** Emits an updated event chain patch for `event`. */
 function emitChain(
@@ -49,7 +92,7 @@ export default definePart({
   examples: [{ item: {} }],
   library: 'studio',
   component: 'StudioEventChainRow',
-  props: { item: 'object', locale: 'string' },
+  props: { item: 'object', locale: 'string', readOnly: 'boolean' },
   events: ['patch'],
   eventPayloads: { patch: 'studio-action' }
 })
@@ -58,7 +101,8 @@ export default definePart({
 export function StudioEventChainRow(props: IEventChainRowProps) {
   const item = props.item
   if (!item) return null
-  const catalog = studioMessages[props.locale ?? 'en'] ?? studioMessages.en
+  const readOnly = Boolean(props.readOnly)
+  const catalog = studioMessages[normalizeUiLocale(props.locale)]
   const chain: IChain = item.chain ?? { steps: [] }
   const modifiers = chain.modifiers ?? []
   const fieldOptions = storeFieldOptions(item.stores, item.storeShapes)
@@ -70,16 +114,20 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
       {...(props.attrs as object)}
       style={props.style}
       data-testid={`chain-${item.event}`}
-      className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 text-xs"
+      className="flex min-w-0 max-w-full flex-col gap-2.5 overflow-x-hidden rounded-lg border border-border bg-card p-2.5 text-xs"
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-mono font-medium text-foreground">on:{item.event}</span>
-        <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <span className="truncate font-medium text-foreground">
+          {formatEventTriggerLabel(item.event, catalog)}
+        </span>
+        <div className="flex flex-wrap gap-1">
           <Button
             variant="outline"
-            size="default"
-            disabled={!firstEffect}
+            size="sm"
+            className="h-7 px-2 text-[11px]"
+            disabled={readOnly || !firstEffect}
             onClick={() =>
+              !readOnly &&
               firstEffect &&
               emitChain(item.event, appendChainStep(chain, { effect: firstEffect }), props.onPatch)
             }
@@ -88,10 +136,11 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
           </Button>
           <Button
             variant="outline"
-            size="default"
-            disabled={!firstField}
+            size="sm"
+            className="h-7 px-2 text-[11px]"
+            disabled={readOnly || !firstField}
             onClick={() => {
-              if (!firstField) return
+              if (readOnly || !firstField) return
               const [store, select] = firstField.split('.')
               emitChain(
                 item.event,
@@ -104,8 +153,11 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
           </Button>
           <Button
             variant="outline"
-            size="default"
+            size="sm"
+            className="h-7 px-2 text-[11px]"
+            disabled={readOnly}
             onClick={() =>
+              !readOnly &&
               emitChain(
                 item.event,
                 appendChainStep(chain, { navigate: '/' } as unknown as Parameters<
@@ -128,6 +180,8 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
               chain={chain}
               mod={m}
               index={i}
+              locale={props.locale}
+              readOnly={readOnly}
               onPatch={props.onPatch}
             />
           ))}
@@ -135,7 +189,9 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
       ) : null}
       {chain.steps.length > 0 ? (
         <Select
+          disabled={readOnly}
           onValueChange={(v) =>
+            !readOnly &&
             emitChain(
               item.event,
               addChainModifier(chain, v as 'debounce' | 'throttle' | 'once'),
@@ -143,18 +199,18 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
             )
           }
         >
-          <SelectTrigger size="default" className="h-8 w-36 text-xs">
+          <SelectTrigger disabled={readOnly} size="default" className="h-8 w-36 text-xs">
             <SelectValue placeholder={catalog.addModifier} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="debounce" className="text-xs">
-              debounce
+              {catalog.modifierDebounce}
             </SelectItem>
             <SelectItem value="throttle" className="text-xs">
-              throttle
+              {catalog.modifierThrottle}
             </SelectItem>
             <SelectItem value="once" className="text-xs">
-              once
+              {catalog.modifierOnce}
             </SelectItem>
           </SelectContent>
         </Select>
@@ -170,6 +226,8 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
               index={i}
               effects={item.effects}
               fieldOptions={fieldOptions}
+              locale={props.locale}
+              readOnly={readOnly}
               onPatch={props.onPatch}
             />
           </div>

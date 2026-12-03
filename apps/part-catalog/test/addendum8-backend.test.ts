@@ -111,9 +111,9 @@ describe('catalog backend signup session, concurrent login, tenant audit.list, a
     expect(map.nodes.length).toBeGreaterThanOrEqual(8)
     expect(map.edges.length).toBeGreaterThanOrEqual(5)
     expect(map.nodes.some((n) => n.id === 'page:home')).toBe(true)
-    expect(map.nodes.some((n) => n.id === 'store:workspace-items')).toBe(true)
-    expect(map.nodes.some((n) => n.id === 'resource:items-api')).toBe(true)
-    expect(map.nodes.some((n) => n.id === 'effect:refresh-items')).toBe(true)
+    expect(map.nodes.some((n) => n.id === 'store:orders-state')).toBe(true)
+    expect(map.nodes.some((n) => n.id === 'resource:orders-api')).toBe(true)
+    expect(map.nodes.some((n) => n.id === 'effect:refresh-orders')).toBe(true)
 
     // Full delivery lifecycle on the fresh preset project: build 1 -> publish dev -> promote prod -> build 2 -> publish prod -> rollback prod.
     const b1Res = await h.request(

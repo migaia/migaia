@@ -1,10 +1,6 @@
 /** Registers a new user via `auth.signup`, creates their initial org tenant, and navigates to it. */
-import { defineEffect } from '@migaia/part-host'
-import {
-  failAction,
-  focusFieldById,
-  type IMutableStore
-} from '../helpers/action-utils.ts'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { failAction, focusFieldById, type IMutableStore } from '../helpers/action-utils.ts'
 import {
   acquireAuthLock,
   EMAIL_PATTERN,
@@ -12,7 +8,7 @@ import {
   releaseAuthLock
 } from '../helpers/auth-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
-import { navigateTo, saveLastTenant } from '../helpers/preferences.ts'
+import { CONSOLE_DEFAULT_LOCALE, navigateTo, saveLastTenant } from '../helpers/preferences.ts'
 import { tConsole } from '../messages/console.ts'
 
 type ISignupResponse = ICatalogErrorEnvelope & {
@@ -37,7 +33,7 @@ type IAuthSignupCtx = {
 /** Validates signup form fields, creates the account and org tenant, and redirects. */
 export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
   const s = ctx.stores.session.get()
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   if (!acquireAuthLock(s)) return
 
   const email = String(s.signupEmail ?? '').trim()
@@ -51,22 +47,22 @@ export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
         : tConsole(locale, 'auth.errEmailInvalid')
   const orgErr = orgName.length === 0 ? tConsole(locale, 'auth.errOrgNameRequired') : ''
   const passErr = password.length < 8 ? tConsole(locale, 'auth.errSignupPasswordShort') : ''
-  ctx.stores.session.setField( 'signupEmailError', emailErr)
-  ctx.stores.session.setField( 'signupOrgNameError', orgErr)
-  ctx.stores.session.setField( 'signupPasswordError', passErr)
+  ctx.stores.session.setField('signupEmailError', emailErr)
+  ctx.stores.session.setField('signupOrgNameError', orgErr)
+  ctx.stores.session.setField('signupPasswordError', passErr)
   if (emailErr !== '' || orgErr !== '' || passErr !== '') {
     releaseAuthLock()
-    ctx.stores.session.setField( 'statusMessage', '')
-    ctx.stores.session.setField( 'errorMessage', '')
+    ctx.stores.session.setField('statusMessage', '')
+    ctx.stores.session.setField('errorMessage', '')
     focusFieldById(
       emailErr !== '' ? 'signup-email' : orgErr !== '' ? 'signup-org-name' : 'signup-password'
     )
     return
   }
 
-  ctx.stores.session.setField( 'authSubmitting', true)
-  ctx.stores.session.setField( 'errorMessage', '')
-  ctx.stores.session.setField( 'statusMessage', '')
+  ctx.stores.session.setField('authSubmitting', true)
+  ctx.stores.session.setField('errorMessage', '')
+  ctx.stores.session.setField('statusMessage', '')
   try {
     const res = (await ctx.resources.catalog.mutate({
       path: '/api/cmd/auth.signup',
@@ -87,18 +83,18 @@ export async function runAuthSignup(ctx: IAuthSignupCtx): Promise<void> {
       payload: { name: orgName }
     })) as { readonly output?: { readonly tenant?: { readonly id?: string } } } | undefined
     const targetTenant = tenantRes?.output?.tenant?.id || uid
-    ctx.stores.session.setField( 'userId', uid)
-    ctx.stores.session.setField( 'activeTenant', targetTenant)
-    ctx.stores.session.setField( 'email', email)
-    ctx.stores.session.setField( 'displayName', res?.output?.user?.displayName ?? '')
-    ctx.stores.session.setField( 'signupOrgName', '')
+    ctx.stores.session.setField('userId', uid)
+    ctx.stores.session.setField('activeTenant', targetTenant)
+    ctx.stores.session.setField('email', email)
+    ctx.stores.session.setField('displayName', res?.output?.user?.displayName ?? '')
+    ctx.stores.session.setField('signupOrgName', '')
     hydrateUserPreferences(ctx.stores.session, uid)
     saveLastTenant(targetTenant)
-    ctx.stores.session.setField( 'statusMessage', '')
+    ctx.stores.session.setField('statusMessage', '')
     navigateTo(`/t/${encodeURIComponent(targetTenant)}`)
   } finally {
     releaseAuthLock()
-    ctx.stores.session.setField( 'authSubmitting', false)
+    ctx.stores.session.setField('authSubmitting', false)
   }
 }
 

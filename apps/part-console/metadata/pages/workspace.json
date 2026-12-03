@@ -1,35 +1,202 @@
 {
   "id": "workspace",
   "route": "/t/:tenant/w/:workspace",
+  "parent": "console-layout",
+  "lazy": false,
   "title": {
     "$t": "console:nav.projects"
   },
   "root": {
-    "id": "workspace-home-shell",
-    "fragment": "console-shell",
-    "slots": {
-      "content": {
-        "id": "workspace-content",
-        "part": "shadcn:stack",
-        "className": "ts-stack",
+    "id": "workspace-content",
+    "part": "shadcn:stack",
+    "className": "ts-stack flex flex-col gap-5",
+    "children": [
+      {
+        "id": "workspace-head",
+        "part": "shadcn:tianshu-page-head",
+        "props": {
+          "subtitle": {
+            "$t": "console:workspace.subtitle"
+          }
+        },
+        "bind": {
+          "title": {
+            "derive": "workspace-view",
+            "select": "workspaceTitle"
+          }
+        },
         "children": [
           {
-            "id": "workspace-head",
-            "part": "shadcn:tianshu-page-head",
+            "id": "workspace-create-proj-btn",
+            "part": "console-action-btn",
+            "when": {
+              "derive": "workspace-view",
+              "select": "canWrite"
+            },
             "props": {
-              "subtitle": {
-                "$t": "console:workspace.subtitle"
-              }
+              "label": {
+                "$t": "console:project.newBtn"
+              },
+              "testId": "workspace-create-project-btn"
             },
             "bind": {
-              "title": {
+              "variant": {
                 "derive": "workspace-view",
-                "select": "workspaceTitle"
+                "select": "projectHeadVariant"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "open-dialog",
+                    "args": {
+                      "dialog": "createProjOpen"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "workspace-projects-panel",
+        "part": "shadcn:stack",
+        "className": "ts-panel",
+        "children": [
+          {
+            "id": "workspace-project-list",
+            "part": "shadcn:stack",
+            "className": "v2-pgrid grid grid-cols-3 gap-[14px]",
+            "when": {
+              "derive": "workspace-view",
+              "select": "hasProjects"
+            },
+            "template": {
+              "rows": {
+                "derive": "workspace-view",
+                "select": "projectRows"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "workspace-project-item-row",
+                "part": "shadcn:stack",
+                "className": "v2-pcard",
+                "props": {
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "workspace-project-mini-map",
+                    "part": "console-mini-map",
+                    "className": "v2-pcard-mini",
+                    "bind": {
+                      "seed": {
+                        "$item": "id"
+                      },
+                      "ariaLabel": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "workspace-project-row",
+                    "part": "console-action-btn",
+                    "props": {
+                      "variant": "ghost"
+                    },
+                    "bind": {
+                      "label": {
+                        "$item": "title"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "navigate",
+                            "args": {
+                              "path": {
+                                "$item": "href"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "workspace-project-slug",
+                    "part": "shadcn:text",
+                    "className": "ts-mono",
+                    "bind": {
+                      "text": {
+                        "$item": "slug"
+                      }
+                    }
+                  },
+                  {
+                    "id": "workspace-project-status",
+                    "part": "status-pill",
+                    "bind": {
+                      "label": {
+                        "$item": "statusLabel"
+                      },
+                      "tone": {
+                        "$item": "statusTone"
+                      }
+                    }
+                  },
+                  {
+                    "id": "workspace-open-editor-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:project.openEditorBtn"
+                      },
+                      "variant": "default",
+                      "testId": "workspace-open-editor-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "open-editor",
+                            "args": {
+                              "project": {
+                                "$item": "id"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "workspace-projects-empty",
+            "part": "shadcn:tianshu-empty-state",
+            "when": {
+              "derive": "workspace-view",
+              "select": "isEmptyProjects"
+            },
+            "props": {
+              "title": {
+                "$t": "console:project.empty"
+              },
+              "description": {
+                "$t": "console:workspace.emptyProjects"
               }
             },
             "children": [
               {
-                "id": "workspace-create-proj-btn",
+                "id": "workspace-empty-create-btn",
                 "part": "console-action-btn",
                 "when": {
                   "derive": "workspace-view",
@@ -38,13 +205,12 @@
                 "props": {
                   "label": {
                     "$t": "console:project.newBtn"
-                  },
-                  "testId": "workspace-create-project-btn"
+                  }
                 },
                 "bind": {
                   "variant": {
                     "derive": "workspace-view",
-                    "select": "projectHeadVariant"
+                    "select": "projectEmptyVariant"
                   }
                 },
                 "on": {
@@ -61,253 +227,103 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "workspace-activity-panel",
+        "part": "shadcn:stack",
+        "className": "ts-panel",
+        "props": {
+          "gap": "2"
+        },
+        "data": {
+          "testid": "workspace-recent-activity"
+        },
+        "children": [
+          {
+            "id": "workspace-activity-heading",
+            "part": "shadcn:text",
+            "className": "console-section-title",
+            "props": {
+              "text": {
+                "$t": "console:ws.recentActivity"
+              }
+            }
           },
           {
-            "id": "workspace-projects-panel",
-            "part": "shadcn:stack",
-            "className": "ts-panel",
-            "children": [
-              {
-                "id": "workspace-project-list",
-                "part": "shadcn:stack",
-                "className": "v2-pgrid",
-                "style": {
-                  "display": "grid",
-                  "gridTemplateColumns": "repeat(3, minmax(0, 1fr))",
-                  "gap": "14px"
-                },
-                "when": {
-                  "derive": "workspace-view",
-                  "select": "hasProjects"
-                },
-                "template": {
-                  "rows": {
-                    "derive": "workspace-view",
-                    "select": "projectRows"
-                  },
-                  "itemKey": "id"
-                },
-                "children": [
-                  {
-                    "id": "workspace-project-item-row",
-                    "part": "shadcn:stack",
-                    "className": "v2-pcard",
-                    "props": {
-                      "gap": "2"
-                    },
-                    "children": [
-                      {
-                        "id": "workspace-project-mini-map",
-                        "part": "console-mini-map",
-                        "className": "v2-pcard-mini",
-                        "bind": {
-                          "seed": {
-                            "$item": "id"
-                          },
-                          "ariaLabel": {
-                            "$item": "title"
-                          }
-                        }
-                      },
-                      {
-                        "id": "workspace-project-row",
-                        "part": "console-action-btn",
-                        "props": {
-                          "variant": "ghost"
-                        },
-                        "bind": {
-                          "label": {
-                            "$item": "title"
-                          }
-                        },
-                        "on": {
-                          "press": {
-                            "steps": [
-                              {
-                                "effect": "navigate",
-                                "args": {
-                                  "path": {
-                                    "$item": "href"
-                                  }
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      },
-                      {
-                        "id": "workspace-project-slug",
-                        "part": "shadcn:text",
-                        "className": "ts-mono",
-                        "bind": {
-                          "text": {
-                            "$item": "slug"
-                          }
-                        }
-                      },
-                      {
-                        "id": "workspace-project-status",
-                        "part": "status-pill",
-                        "bind": {
-                          "label": {
-                            "$item": "statusLabel"
-                          },
-                          "tone": {
-                            "$item": "statusTone"
-                          }
-                        }
-                      },
-                      {
-                        "id": "workspace-open-editor-btn",
-                        "part": "console-action-btn",
-                        "props": {
-                          "label": {
-                            "$t": "console:project.openEditorBtn"
-                          },
-                          "variant": "default",
-                          "testId": "workspace-open-editor-btn"
-                        },
-                        "on": {
-                          "press": {
-                            "steps": [
-                              {
-                                "effect": "open-editor",
-                                "args": {
-                                  "project": {
-                                    "$item": "id"
-                                  }
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      }
-                    ]
-                  }
-                ]
+            "id": "workspace-activity-timeline",
+            "part": "shadcn:tianshu-activity-timeline",
+            "props": {
+              "emptyText": {
+                "$t": "console:audit.empty"
+              }
+            },
+            "bind": {
+              "items": {
+                "derive": "workspace-view",
+                "select": "recentActivity"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "workspace-create-proj-dialog-wrap",
+        "part": "shadcn:stack",
+        "when": {
+          "store": "ui",
+          "select": "createProjOpen"
+        },
+        "data": {
+          "testid": "create-project-dialog"
+        },
+        "children": [
+          {
+            "id": "workspace-create-proj-dialog",
+            "part": "shadcn:tianshu-dialog",
+            "props": {
+              "title": {
+                "$t": "console:project.title"
               },
-              {
-                "id": "workspace-projects-empty",
-                "part": "shadcn:tianshu-empty-state",
-                "when": {
-                  "derive": "workspace-view",
-                  "select": "isEmptyProjects"
-                },
-                "props": {
-                  "title": {
-                    "$t": "console:project.empty"
-                  },
-                  "description": {
-                    "$t": "console:workspace.emptyProjects"
-                  }
-                },
-                "children": [
+              "description": {
+                "$t": "console:dialog.createProjectDesc"
+              }
+            },
+            "bind": {
+              "open": {
+                "store": "ui",
+                "select": "createProjOpen"
+              }
+            },
+            "on": {
+              "close": {
+                "steps": [
                   {
-                    "id": "workspace-empty-create-btn",
-                    "part": "console-action-btn",
-                    "when": {
-                      "derive": "workspace-view",
-                      "select": "canWrite"
-                    },
-                    "props": {
-                      "label": {
-                        "$t": "console:project.newBtn"
-                      }
-                    },
-                    "bind": {
-                      "variant": {
-                        "derive": "workspace-view",
-                        "select": "projectEmptyVariant"
-                      }
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "open-dialog",
-                            "args": {
-                              "dialog": "createProjOpen"
-                            }
-                          }
-                        ]
-                      }
+                    "effect": "close-dialog",
+                    "args": {
+                      "dialog": "createProjOpen"
                     }
                   }
                 ]
               }
-            ]
-          },
-          {
-            "id": "workspace-activity-panel",
-            "part": "shadcn:stack",
-            "className": "ts-panel",
-            "props": {
-              "gap": "2"
-            },
-            "data": {
-              "testid": "workspace-recent-activity"
             },
             "children": [
               {
-                "id": "workspace-activity-heading",
-                "part": "shadcn:text",
-                "className": "console-section-title",
-                "props": {
-                  "text": {
-                    "$t": "console:ws.recentActivity"
-                  }
-                }
-              },
-              {
-                "id": "workspace-activity-timeline",
-                "part": "shadcn:tianshu-activity-timeline",
-                "props": {
-                  "emptyText": {
-                    "$t": "console:audit.empty"
-                  }
-                },
-                "bind": {
-                  "items": {
-                    "derive": "workspace-view",
-                    "select": "recentActivity"
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "id": "workspace-create-proj-dialog-wrap",
-            "part": "shadcn:stack",
-            "when": {
-              "store": "ui",
-              "select": "createProjOpen"
-            },
-            "data": {
-              "testid": "create-project-dialog"
-            },
-            "children": [
-              {
-                "id": "workspace-create-proj-dialog",
-                "part": "shadcn:tianshu-dialog",
-                "props": {
-                  "title": {
-                    "$t": "console:project.title"
-                  },
-                  "description": {
-                    "$t": "console:dialog.createProjectDesc"
-                  }
-                },
-                "bind": {
-                  "open": {
-                    "store": "ui",
-                    "select": "createProjOpen"
-                  }
-                },
+                "id": "create-proj-form",
+                "part": "console-form-box",
+                "className": "ts-form",
                 "on": {
-                  "close": {
+                  "submit": {
                     "steps": [
                       {
-                        "effect": "close-dialog",
+                        "effect": "validate-proj"
+                      },
+                      {
+                        "effect": "create-project"
+                      },
+                      {
+                        "effect": "close-dialog-if-ok",
                         "args": {
                           "dialog": "createProjOpen"
                         }
@@ -317,687 +333,659 @@
                 },
                 "children": [
                   {
-                    "id": "create-proj-form",
-                    "part": "console-form-box",
-                    "className": "ts-form",
-                    "on": {
-                      "submit": {
-                        "steps": [
-                          {
-                            "effect": "validate-proj"
-                          },
-                          {
-                            "effect": "create-project"
-                          },
-                          {
-                            "effect": "close-dialog-if-ok",
-                            "args": {
-                              "dialog": "createProjOpen"
-                            }
-                          }
-                        ]
-                      }
+                    "id": "wizard-stepper-bar",
+                    "part": "shadcn:stack",
+                    "className": "v2-steps",
+                    "props": {
+                      "direction": "row",
+                      "gap": "2"
                     },
                     "children": [
                       {
-                        "id": "wizard-stepper-bar",
-                        "part": "shadcn:stack",
-                        "className": "v2-steps",
+                        "id": "wizard-step-1-btn",
+                        "part": "console-action-btn",
                         "props": {
-                          "direction": "row",
-                          "gap": "2"
+                          "label": {
+                            "$t": "console:wizard.step1"
+                          },
+                          "variant": "ghost",
+                          "size": "sm"
                         },
-                        "children": [
-                          {
-                            "id": "wizard-step-1-btn",
-                            "part": "console-action-btn",
-                            "props": {
-                              "label": {
-                                "$t": "console:wizard.step1"
-                              },
-                              "variant": "ghost",
-                              "size": "sm"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "createProjStep"
-                                    },
-                                    "value": 1
-                                  }
-                                ]
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "createProjStep"
+                                },
+                                "value": 1
                               }
-                            }
-                          },
-                          {
-                            "id": "wizard-step-2-btn",
-                            "part": "console-action-btn",
-                            "props": {
-                              "label": {
-                                "$t": "console:wizard.step2"
-                              },
-                              "variant": "ghost",
-                              "size": "sm"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "createProjStep"
-                                    },
-                                    "value": 2
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "wizard-step-3-btn",
-                            "part": "console-action-btn",
-                            "props": {
-                              "label": {
-                                "$t": "console:wizard.step3"
-                              },
-                              "variant": "ghost",
-                              "size": "sm"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "createProjStep"
-                                    },
-                                    "value": 3
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "wizard-prev-to-1-btn",
-                            "part": "console-action-btn",
-                            "when": {
-                              "derive": "workspace-view",
-                              "select": "isStep2"
-                            },
-                            "props": {
-                              "label": {
-                                "$t": "console:wizard.prevBtn"
-                              },
-                              "variant": "ghost",
-                              "size": "sm",
-                              "testId": "wizard-prev-btn"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "createProjStep"
-                                    },
-                                    "value": 1
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "wizard-prev-to-2-btn",
-                            "part": "console-action-btn",
-                            "when": {
-                              "derive": "workspace-view",
-                              "select": "isStep3"
-                            },
-                            "props": {
-                              "label": {
-                                "$t": "console:wizard.prevBtn"
-                              },
-                              "variant": "ghost",
-                              "size": "sm",
-                              "testId": "wizard-prev-btn"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "createProjStep"
-                                    },
-                                    "value": 2
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "wizard-next-to-2-btn",
-                            "part": "console-action-btn",
-                            "when": {
-                              "derive": "workspace-view",
-                              "select": "isStep1"
-                            },
-                            "props": {
-                              "label": {
-                                "$t": "console:wizard.nextBtn"
-                              },
-                              "variant": "default",
-                              "size": "sm",
-                              "testId": "wizard-next-btn"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "createProjStep"
-                                    },
-                                    "value": 2
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "wizard-next-to-3-btn",
-                            "part": "console-action-btn",
-                            "when": {
-                              "derive": "workspace-view",
-                              "select": "isStep2"
-                            },
-                            "props": {
-                              "label": {
-                                "$t": "console:wizard.nextBtn"
-                              },
-                              "variant": "default",
-                              "size": "sm",
-                              "testId": "wizard-next-btn"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "createProjStep"
-                                    },
-                                    "value": 3
-                                  }
-                                ]
-                              }
-                            }
+                            ]
                           }
-                        ]
+                        }
                       },
                       {
-                        "id": "wizard-step-1-pane",
-                        "part": "shadcn:stack",
-                        "when": {
-                          "derive": "workspace-view",
-                          "select": "isStep1"
-                        },
+                        "id": "wizard-step-2-btn",
+                        "part": "console-action-btn",
                         "props": {
-                          "direction": "column",
-                          "gap": "3"
-                        },
-                        "data": {
-                          "testid": "wizard-step-1-pane"
-                        },
-                        "children": [
-                          {
-                            "id": "create-proj-name",
-                            "part": "console-auth-field",
-                            "props": {
-                              "fieldId": "create-proj-name",
-                              "label": {
-                                "$t": "console:project.nameLabel"
-                              },
-                              "placeholder": {
-                                "$t": "console:dialog.projectNameExample"
-                              }
-                            },
-                            "bind": {
-                              "value": {
-                                "store": "forms",
-                                "select": "newProjectTitle"
-                              },
-                              "error": {
-                                "store": "ui",
-                                "select": "dialogNameError"
-                              }
-                            },
-                            "on": {
-                              "change": {
-                                "steps": [
-                                  {
-                                    "effect": "proj-title-change",
-                                    "args": {
-                                      "value": {
-                                        "$event": true
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            }
+                          "label": {
+                            "$t": "console:wizard.step2"
                           },
-                          {
-                            "id": "create-proj-slug",
-                            "part": "console-auth-field",
-                            "props": {
-                              "fieldId": "create-proj-slug",
-                              "label": {
-                                "$t": "console:project.slugLabel"
-                              },
-                              "placeholder": {
-                                "$t": "console:dialog.projectSlugExample"
+                          "variant": "ghost",
+                          "size": "sm"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "createProjStep"
+                                },
+                                "value": 2
                               }
-                            },
-                            "bind": {
-                              "value": {
-                                "store": "forms",
-                                "select": "newProjectId"
-                              },
-                              "error": {
-                                "store": "ui",
-                                "select": "dialogSlugError"
-                              }
-                            },
-                            "on": {
-                              "change": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "ui",
-                                      "select": "slugTouched"
-                                    },
-                                    "value": true
-                                  },
-                                  {
-                                    "set": {
-                                      "store": "forms",
-                                      "select": "newProjectId"
-                                    },
-                                    "value": {
-                                      "$event": true
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "create-proj-scope",
-                            "part": "console-auth-field",
-                            "props": {
-                              "fieldId": "create-proj-scope",
-                              "label": {
-                                "$t": "console:project.scopeLabel"
-                              },
-                              "placeholder": {
-                                "$t": "console:project.scopePlaceholder"
-                              }
-                            },
-                            "bind": {
-                              "value": {
-                                "store": "forms",
-                                "select": "newProjectScope"
-                              }
-                            },
-                            "on": {
-                              "change": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "forms",
-                                      "select": "newProjectScope"
-                                    },
-                                    "value": {
-                                      "$event": true
-                                    }
-                                  }
-                                ]
-                              }
-                            }
+                            ]
                           }
-                        ]
+                        }
                       },
                       {
-                        "id": "wizard-step-2-pane",
-                        "part": "shadcn:stack",
+                        "id": "wizard-step-3-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:wizard.step3"
+                          },
+                          "variant": "ghost",
+                          "size": "sm"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "createProjStep"
+                                },
+                                "value": 3
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "wizard-prev-to-1-btn",
+                        "part": "console-action-btn",
                         "when": {
-                          "derive": "workspace-view",
+                          "derive": "workspace-wizard-view",
                           "select": "isStep2"
                         },
                         "props": {
-                          "direction": "column",
-                          "gap": "3"
-                        },
-                        "data": {
-                          "testid": "wizard-step-2-pane"
-                        },
-                        "children": [
-                          {
-                            "id": "create-proj-preset-grid",
-                            "part": "shadcn:tianshu-preset-cards",
-                            "bind": {
-                              "items": {
-                                "derive": "workspace-view",
-                                "select": "presetCards"
-                              },
-                              "value": {
-                                "derive": "workspace-view",
-                                "select": "selectedPreset"
-                              }
-                            },
-                            "on": {
-                              "change": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "forms",
-                                      "select": "newProjectPreset"
-                                    },
-                                    "value": {
-                                      "$event": true
-                                    }
-                                  }
-                                ]
-                              }
-                            }
+                          "label": {
+                            "$t": "console:wizard.prevBtn"
                           },
-                          {
-                            "id": "create-proj-pkg-kind",
-                            "part": "shadcn:tianshu-segmented-control",
-                            "props": {
-                              "ariaLabel": {
-                                "$t": "console:project.kindLabel"
+                          "variant": "ghost",
+                          "size": "sm",
+                          "testId": "wizard-prev-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "createProjStep"
+                                },
+                                "value": 1
                               }
-                            },
-                            "bind": {
-                              "value": {
-                                "store": "forms",
-                                "select": "newProjectKind"
-                              },
-                              "items": {
-                                "derive": "workspace-view",
-                                "select": "projectKindOptions"
-                              }
-                            },
-                            "on": {
-                              "change": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "forms",
-                                      "select": "newProjectKind"
-                                    },
-                                    "value": {
-                                      "$event": true
-                                    }
-                                  }
-                                ]
-                              }
-                            }
+                            ]
                           }
-                        ]
+                        }
                       },
                       {
-                        "id": "wizard-step-3-pane",
-                        "part": "shadcn:stack",
+                        "id": "wizard-prev-to-2-btn",
+                        "part": "console-action-btn",
                         "when": {
-                          "derive": "workspace-view",
+                          "derive": "workspace-wizard-view",
                           "select": "isStep3"
                         },
                         "props": {
-                          "direction": "column",
-                          "gap": "3"
-                        },
-                        "data": {
-                          "testid": "wizard-step-3-pane"
-                        },
-                        "children": [
-                          {
-                            "id": "create-proj-theme-mode",
-                            "part": "shadcn:tianshu-segmented-control",
-                            "props": {
-                              "ariaLabel": {
-                                "$t": "console:project.themeModeLabel"
-                              }
-                            },
-                            "bind": {
-                              "value": {
-                                "store": "forms",
-                                "select": "newProjectThemeMode"
-                              },
-                              "items": {
-                                "derive": "workspace-view",
-                                "select": "themeModeOptions"
-                              }
-                            },
-                            "on": {
-                              "change": {
-                                "steps": [
-                                  {
-                                    "set": {
-                                      "store": "forms",
-                                      "select": "newProjectThemeMode"
-                                    },
-                                    "value": {
-                                      "$event": true
-                                    }
-                                  }
-                                ]
-                              }
-                            }
+                          "label": {
+                            "$t": "console:wizard.prevBtn"
                           },
-                          {
-                            "id": "wizard-advanced-toggle",
-                            "part": "console-action-btn",
-                            "props": {
-                              "label": {
-                                "$t": "console:wizard.advancedToggle"
-                              },
-                              "variant": "disclosure",
-                              "testId": "wizard-advanced-toggle"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "toggle-advanced",
-                                    "args": {
-                                      "field": "wizardAdvancedOpen"
-                                    }
-                                  }
-                                ]
+                          "variant": "ghost",
+                          "size": "sm",
+                          "testId": "wizard-prev-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "createProjStep"
+                                },
+                                "value": 2
                               }
-                            }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "wizard-next-to-2-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "workspace-wizard-view",
+                          "select": "isStep1"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:wizard.nextBtn"
                           },
-                          {
-                            "id": "wizard-advanced-pane",
-                            "part": "shadcn:stack",
-                            "when": {
-                              "derive": "workspace-view",
-                              "select": "wizardAdvancedOpen"
-                            },
-                            "props": {
-                              "direction": "column",
-                              "gap": "3"
-                            },
-                            "children": [
+                          "variant": "default",
+                          "size": "sm",
+                          "testId": "wizard-next-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
                               {
-                                "id": "create-proj-manifest-label",
-                                "part": "shadcn:text",
-                                "className": "text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]",
-                                "props": {
-                                  "text": {
-                                    "$t": "console:project.manifestPreviewLabel"
-                                  }
-                                }
-                              },
-                              {
-                                "id": "create-proj-manifest-preview",
-                                "part": "shadcn:text",
-                                "className": "block whitespace-pre-wrap max-h-[200px] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]",
-                                "data": {
-                                  "testid": "derived-manifest-preview"
+                                "set": {
+                                  "store": "ui",
+                                  "select": "createProjStep"
                                 },
-                                "bind": {
-                                  "text": {
-                                    "derive": "workspace-view",
-                                    "select": "derivedManifestPreview"
-                                  }
-                                }
-                              },
+                                "value": 2
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "wizard-next-to-3-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "workspace-wizard-view",
+                          "select": "isStep2"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:wizard.nextBtn"
+                          },
+                          "variant": "default",
+                          "size": "sm",
+                          "testId": "wizard-next-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
                               {
-                                "id": "create-proj-entry-css",
-                                "part": "shadcn:tianshu-segmented-control",
-                                "props": {
-                                  "ariaLabel": {
-                                    "$t": "console:project.entryCssLabel"
-                                  }
+                                "set": {
+                                  "store": "ui",
+                                  "select": "createProjStep"
                                 },
-                                "bind": {
+                                "value": 3
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "wizard-step-1-pane",
+                    "part": "shadcn:stack",
+                    "when": {
+                      "derive": "workspace-wizard-view",
+                      "select": "isStep1"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "gap": "3"
+                    },
+                    "data": {
+                      "testid": "wizard-step-1-pane"
+                    },
+                    "children": [
+                      {
+                        "id": "create-proj-name",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "create-proj-name",
+                          "label": {
+                            "$t": "console:project.nameLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.projectNameExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectTitle"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogNameError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "proj-title-change",
+                                "args": {
                                   "value": {
-                                    "store": "forms",
-                                    "select": "newProjectEntryCss"
-                                  },
-                                  "items": {
-                                    "derive": "workspace-view",
-                                    "select": "entryCssOptions"
-                                  }
-                                },
-                                "on": {
-                                  "change": {
-                                    "steps": [
-                                      {
-                                        "set": {
-                                          "store": "forms",
-                                          "select": "newProjectEntryCss"
-                                        },
-                                        "value": {
-                                          "$event": true
-                                        }
-                                      }
-                                    ]
-                                  }
-                                }
-                              },
-                              {
-                                "id": "create-proj-repo",
-                                "part": "console-auth-field",
-                                "props": {
-                                  "fieldId": "create-proj-repo",
-                                  "label": {
-                                    "$t": "console:project.repoLabel"
-                                  },
-                                  "placeholder": "https://github.com/org/repo.git"
-                                },
-                                "bind": {
-                                  "value": {
-                                    "store": "forms",
-                                    "select": "newProjectRepoUrl"
-                                  }
-                                },
-                                "on": {
-                                  "change": {
-                                    "steps": [
-                                      {
-                                        "set": {
-                                          "store": "forms",
-                                          "select": "newProjectRepoUrl"
-                                        },
-                                        "value": {
-                                          "$event": true
-                                        }
-                                      }
-                                    ]
-                                  }
-                                }
-                              },
-                              {
-                                "id": "create-proj-custom-script",
-                                "part": "console-auth-field",
-                                "props": {
-                                  "fieldId": "create-proj-custom-script",
-                                  "label": {
-                                    "$t": "console:project.customScriptLabel"
-                                  },
-                                  "placeholder": "preview=vite preview"
-                                },
-                                "bind": {
-                                  "value": {
-                                    "store": "forms",
-                                    "select": "newProjectCustomScript"
-                                  }
-                                },
-                                "on": {
-                                  "change": {
-                                    "steps": [
-                                      {
-                                        "set": {
-                                          "store": "forms",
-                                          "select": "newProjectCustomScript"
-                                        },
-                                        "value": {
-                                          "$event": true
-                                        }
-                                      }
-                                    ]
+                                    "$event": true
                                   }
                                 }
                               }
                             ]
                           }
-                        ]
+                        }
                       },
                       {
-                        "id": "create-proj-submit",
-                        "part": "console-action-btn",
-                        "when": {
-                          "derive": "workspace-view",
-                          "select": "isStep3"
-                        },
+                        "id": "create-proj-slug",
+                        "part": "console-auth-field",
                         "props": {
+                          "fieldId": "create-proj-slug",
                           "label": {
-                            "$t": "console:project.createBtn"
+                            "$t": "console:project.slugLabel"
                           },
-                          "variant": "primary",
-                          "type": "submit",
-                          "testId": "create-project-submit-btn"
+                          "placeholder": {
+                            "$t": "console:dialog.projectSlugExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectId"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogSlugError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "slugTouched"
+                                },
+                                "value": true
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectId"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-scope",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "create-proj-scope",
+                          "label": {
+                            "$t": "console:project.scopeLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:project.scopePlaceholder"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectScope"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectScope"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     ]
+                  },
+                  {
+                    "id": "wizard-step-2-pane",
+                    "part": "shadcn:stack",
+                    "when": {
+                      "derive": "workspace-wizard-view",
+                      "select": "isStep2"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "gap": "3"
+                    },
+                    "data": {
+                      "testid": "wizard-step-2-pane"
+                    },
+                    "children": [
+                      {
+                        "id": "create-proj-preset-grid",
+                        "part": "shadcn:tianshu-preset-cards",
+                        "bind": {
+                          "items": {
+                            "derive": "workspace-wizard-view",
+                            "select": "presetCards"
+                          },
+                          "value": {
+                            "derive": "workspace-wizard-view",
+                            "select": "selectedPreset"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectPreset"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-pkg-kind",
+                        "part": "shadcn:tianshu-segmented-control",
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "console:project.kindLabel"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectKind"
+                          },
+                          "items": {
+                            "derive": "workspace-wizard-view",
+                            "select": "projectKindOptions"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectKind"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "wizard-step-3-pane",
+                    "part": "shadcn:stack",
+                    "when": {
+                      "derive": "workspace-wizard-view",
+                      "select": "isStep3"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "gap": "3"
+                    },
+                    "data": {
+                      "testid": "wizard-step-3-pane"
+                    },
+                    "children": [
+                      {
+                        "id": "create-proj-theme-mode",
+                        "part": "shadcn:tianshu-segmented-control",
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "console:project.themeModeLabel"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newProjectThemeMode"
+                          },
+                          "items": {
+                            "derive": "workspace-wizard-view",
+                            "select": "themeModeOptions"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newProjectThemeMode"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "wizard-advanced-toggle",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:wizard.advancedToggle"
+                          },
+                          "variant": "disclosure",
+                          "testId": "wizard-advanced-toggle"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "toggle-advanced",
+                                "args": {
+                                  "field": "wizardAdvancedOpen"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "wizard-advanced-pane",
+                        "part": "shadcn:stack",
+                        "when": {
+                          "derive": "workspace-wizard-view",
+                          "select": "wizardAdvancedOpen"
+                        },
+                        "props": {
+                          "direction": "column",
+                          "gap": "3"
+                        },
+                        "children": [
+                          {
+                            "id": "create-proj-manifest-label",
+                            "part": "shadcn:text",
+                            "className": "text-xs font-semibold uppercase tracking-wide text-[var(--text-2)]",
+                            "props": {
+                              "text": {
+                                "$t": "console:project.manifestPreviewLabel"
+                              }
+                            }
+                          },
+                          {
+                            "id": "create-proj-manifest-preview",
+                            "part": "shadcn:text",
+                            "className": "block whitespace-pre-wrap max-h-[200px] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]",
+                            "data": {
+                              "testid": "derived-manifest-preview"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "workspace-wizard-view",
+                                "select": "derivedManifestPreview"
+                              }
+                            }
+                          },
+                          {
+                            "id": "create-proj-entry-css",
+                            "part": "shadcn:tianshu-segmented-control",
+                            "props": {
+                              "ariaLabel": {
+                                "$t": "console:project.entryCssLabel"
+                              }
+                            },
+                            "bind": {
+                              "value": {
+                                "store": "forms",
+                                "select": "newProjectEntryCss"
+                              },
+                              "items": {
+                                "derive": "workspace-wizard-view",
+                                "select": "entryCssOptions"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "forms",
+                                      "select": "newProjectEntryCss"
+                                    },
+                                    "value": {
+                                      "$event": true
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "create-proj-repo",
+                            "part": "console-auth-field",
+                            "props": {
+                              "fieldId": "create-proj-repo",
+                              "label": {
+                                "$t": "console:project.repoLabel"
+                              },
+                              "placeholder": {
+                                "$t": "console:project.repoPlaceholder"
+                              }
+                            },
+                            "bind": {
+                              "value": {
+                                "store": "forms",
+                                "select": "newProjectRepoUrl"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "forms",
+                                      "select": "newProjectRepoUrl"
+                                    },
+                                    "value": {
+                                      "$event": true
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "create-proj-custom-script",
+                            "part": "console-auth-field",
+                            "props": {
+                              "fieldId": "create-proj-custom-script",
+                              "label": {
+                                "$t": "console:project.customScriptLabel"
+                              },
+                              "placeholder": {
+                                "$t": "console:project.customScriptPlaceholder"
+                              }
+                            },
+                            "bind": {
+                              "value": {
+                                "store": "forms",
+                                "select": "newProjectCustomScript"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "forms",
+                                      "select": "newProjectCustomScript"
+                                    },
+                                    "value": {
+                                      "$event": true
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "create-proj-submit",
+                    "part": "console-action-btn",
+                    "when": {
+                      "derive": "workspace-wizard-view",
+                      "select": "isStep3"
+                    },
+                    "props": {
+                      "label": {
+                        "$t": "console:project.createBtn"
+                      },
+                      "variant": "primary",
+                      "type": "submit",
+                      "testId": "create-project-submit-btn"
+                    }
                   }
                 ]
               }
-            ],
-            "style": {
-              "minHeight": "1px",
-              "position": "relative",
-              "zIndex": 50
-            }
+            ]
           }
         ],
-        "data": {
-          "testid": "console-workspace-view"
-        },
-        "style": {
-          "display": "flex",
-          "flexDirection": "column",
-          "gap": "20px"
+        "props": {
+          "className": "min-h-px relative z-50"
         }
       }
+    ],
+    "data": {
+      "testid": "console-workspace-view"
     }
   }
 }

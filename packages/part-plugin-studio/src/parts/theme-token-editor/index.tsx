@@ -12,6 +12,7 @@ const TOKEN_KEYS = ['--primary', '--background', '--radius'] as const
 /** Props accepted by `ThemeTokenEditor`. */
 type IThemeTokenEditorProps = {
   readonly theme?: 'dark' | 'light'
+  readonly readOnly?: boolean
 } & IRootProps
 
 export default definePart({
@@ -19,13 +20,15 @@ export default definePart({
   library: 'studio',
   component: 'ThemeTokenEditor',
   props: {
-    theme: 'string'
+    theme: 'string',
+    readOnly: 'boolean'
   },
   events: []
 })
 
 /** Renders live-editable CSS token fields for Inspect theme editing. */
 export function ThemeTokenEditor(props: IThemeTokenEditorProps) {
+  const readOnly = Boolean(props.readOnly)
   const [values, setValues] = useState<Record<string, string>>({
     '--primary': 'oklch(0.83 0.12 85)',
     '--background': 'oklch(0.17 0.02 260)',
@@ -40,13 +43,19 @@ export function ThemeTokenEditor(props: IThemeTokenEditorProps) {
       data-testid="theme-token-editor"
     >
       {TOKEN_KEYS.map((token) => (
-        <label key={token} className="grid grid-cols-[110px_1fr] items-center gap-2 text-[11px]">
-          <span className="font-mono text-muted-foreground">{token}</span>
+        <label
+          key={token}
+          className="grid min-w-0 grid-cols-[96px_minmax(0,1fr)] items-center gap-2 text-[11px]"
+        >
+          <span className="truncate font-mono text-muted-foreground">{token}</span>
           <Input
-            className="h-6 font-mono text-[11px]"
+            disabled={readOnly}
+            readOnly={readOnly}
+            className="h-6 min-w-0 font-mono text-[11px]"
             data-testid={`theme-token-${token.slice(2)}`}
             value={values[token] ?? ''}
             onChange={(e) => {
+              if (readOnly) return
               const next = e.target.value
               setValues((prev) => ({ ...prev, [token]: next }))
               if (typeof document !== 'undefined') {

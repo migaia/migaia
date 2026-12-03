@@ -1,5 +1,6 @@
 /** Bilingual (zh / en) UI copy catalog for `apps/part-console` in plain user language. */
-import { defineMessages } from '@migaia/part-host'
+import { defineMessages, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 
 export const consoleMessages = {
   zh: {
@@ -228,8 +229,7 @@ export const consoleMessages = {
     'project.openEditorBtn': '在编辑器中打开',
     'project.linkLocalBtn': '关联本地文件夹',
     'project.linkLocalTitle': '关联本地代码文件夹',
-    'project.linkLocalDesc':
-      '通过命令行工具将项目绑定到本地目录，自动写入本地配置并映射全部物料。',
+    'project.linkLocalDesc': '通过命令行工具将项目绑定到本地目录，自动写入本地配置并映射全部物料。',
     'project.linkDirLabel': '本地项目目录',
     'project.linkMetaLabel': '项目配置目录',
     'project.linkCmdLabel': '在工作空间根目录执行命令',
@@ -428,6 +428,9 @@ export const consoleMessages = {
     'materials.tokensTitle': '主题令牌与色板',
     'materials.messagesTitle': '双语词条矩阵',
     'materials.integrationsTitle': '集成与依赖注册表',
+    'materials.statusApproved': '已批准',
+    'materials.statusDeprecated': '已弃用',
+    'materials.statusBlocked': '已禁用',
     'materials.colToken': '令牌',
     'materials.colDark': '深色',
     'materials.colLight': '浅色',
@@ -504,7 +507,60 @@ export const consoleMessages = {
     'builds.statusSucceeded': '成功',
     'builds.statusFailed': '失败',
     'builds.statusRunning': '构建中',
-    'builds.statusQueued': '排队中'
+    'builds.statusQueued': '排队中',
+    'token.bg': '背景',
+    'token.bgRail': '侧栏背景',
+    'token.surface': '表面',
+    'token.surface2': '次级表面',
+    'token.line': '边框',
+    'token.lineSoft': '浅边框',
+    'token.text': '主文字',
+    'token.text2': '次级文字',
+    'token.text3': '弱文字',
+    'token.accent': '强调色',
+    'token.accentInk': '强调文字',
+    'token.accentSoft': '浅强调底色',
+    'token.indigo': '信息靛蓝',
+    'token.ok': '成功色',
+    'token.warn': '警示色',
+    'token.danger': '危险色',
+    'token.background': '页面背景',
+    'token.foreground': '页面前景',
+    'token.primary': '主品牌色',
+    'token.primaryForeground': '主品牌前景',
+    'platform.title': '平台管理',
+    'platform.subtitle': '统一管理平台集成、项目预设、平台组件库与注册用户。',
+    'platform.integrationsTitle': '平台集成',
+    'platform.integrationsEmpty': '暂无已注册的平台集成。',
+    'platform.presetsTitle': '平台预设',
+    'platform.presetsEmpty': '暂无可用预设。',
+    'platform.librariesTitle': '平台组件库',
+    'platform.librariesEmpty': '暂无已注册的平台组件库。',
+    'platform.usersTitle': '用户与成员',
+    'platform.usersEmpty': '暂无用户记录。',
+    'platform.colCategory': '分类',
+    'platform.colStatus': '状态',
+    'platform.colEmail': '邮箱',
+    'platform.colRole': '角色',
+    'platform.backToOrg': '返回组织',
+    'project.repoPlaceholder': '输入代码仓库地址',
+    'project.customScriptPlaceholder': '例如 预览名称=运行指令',
+    'project.linkDirPlaceholder': '输入项目所在文件夹路径',
+    'project.linkMetaPlaceholder': '输入配置目录名称',
+    'member.workspaceIdPlaceholder': '输入工作空间标识',
+    'gov.fieldIdPlaceholder': '例如 品牌主题标识',
+    'map.contractPath': '文件路径',
+    'map.contractFile': '文件',
+    'map.contractRoute': '路由',
+    'map.contractOnMount': '挂载操作',
+    'map.contractSlots': '插槽',
+    'map.edgeReads': '读取',
+    'map.edgeWrites': '写入',
+    'map.edgeUses': '使用',
+    'map.edgeRenders': '渲染',
+    'map.edgeCalls': '调用',
+    'map.edgeNavigates': '跳转',
+    'map.edgeBinds': '绑定'
   },
   en: {
     'app.brand': 'Tianshu',
@@ -577,8 +633,7 @@ export const consoleMessages = {
     'err.serverError': 'The server encountered an error. Please try again.',
     'err.genericWithCode': 'Request failed (code: {code}).',
     'gallery.title': 'Tianshu Parts & Shaders Gallery',
-    'gallery.subtitle':
-      'Preview shared UI parts and theme-aware styles.',
+    'gallery.subtitle': 'Preview shared UI parts and theme-aware styles.',
     'gallery.alertLead': 'Gallery notice',
     'gallery.alertMessage':
       'Every visual is composed directly from page configuration and shared theme tokens.',
@@ -611,8 +666,7 @@ export const consoleMessages = {
     'gov.shipBtn': 'Ship',
     'gov.deleteBtn': 'Delete',
     'gov.editorTitle': 'Create / Edit material',
-    'gov.editorDesc':
-      'Create or override a material in the active scope.',
+    'gov.editorDesc': 'Create or override a material in the active scope.',
     'gov.fieldName': 'Asset name',
     'gov.fieldId': 'Asset identifier',
     'gov.fieldVersion': 'Version',
@@ -867,7 +921,8 @@ export const consoleMessages = {
     'materials.colScope': 'Scope',
     'materials.empty':
       'No shared material libraries yet. Create one to share parts across projects.',
-    'members.empty': 'No additional members in this organization yet. Send an invite to collaborate.',
+    'members.empty':
+      'No additional members in this organization yet. Send an invite to collaborate.',
     'members.inviteDialogTitle': 'Invite organization member',
     'members.inviteDialogDesc': 'Invite a collaborator by email and assign a organization role.',
     'members.emailLabel': 'Member email',
@@ -956,6 +1011,9 @@ export const consoleMessages = {
     'materials.tokensTitle': 'Theme Tokens & Swatches',
     'materials.messagesTitle': 'Bilingual Message Matrix',
     'materials.integrationsTitle': 'Integrations Registry',
+    'materials.statusApproved': 'Approved',
+    'materials.statusDeprecated': 'Deprecated',
+    'materials.statusBlocked': 'Blocked',
     'materials.colToken': 'Token',
     'materials.colDark': 'Dark',
     'materials.colLight': 'Light',
@@ -1033,16 +1091,69 @@ export const consoleMessages = {
     'builds.statusSucceeded': 'Succeeded',
     'builds.statusFailed': 'Failed',
     'builds.statusRunning': 'Running',
-    'builds.statusQueued': 'Queued'
+    'builds.statusQueued': 'Queued',
+    'token.bg': 'Background',
+    'token.bgRail': 'Rail background',
+    'token.surface': 'Surface',
+    'token.surface2': 'Secondary surface',
+    'token.line': 'Border',
+    'token.lineSoft': 'Subtle border',
+    'token.text': 'Primary text',
+    'token.text2': 'Secondary text',
+    'token.text3': 'Muted text',
+    'token.accent': 'Accent',
+    'token.accentInk': 'Accent text',
+    'token.accentSoft': 'Soft accent',
+    'token.indigo': 'Info indigo',
+    'token.ok': 'Success',
+    'token.warn': 'Warning',
+    'token.danger': 'Danger',
+    'token.background': 'Page background',
+    'token.foreground': 'Page foreground',
+    'token.primary': 'Primary',
+    'token.primaryForeground': 'Primary foreground',
+    'platform.title': 'Platform Admin',
+    'platform.subtitle': 'Manage platform integrations, presets, platform libraries, and users.',
+    'platform.integrationsTitle': 'Platform Integrations',
+    'platform.integrationsEmpty': 'No platform integrations registered yet.',
+    'platform.presetsTitle': 'Platform Presets',
+    'platform.presetsEmpty': 'No platform presets available.',
+    'platform.librariesTitle': 'Platform Libraries',
+    'platform.librariesEmpty': 'No platform libraries registered yet.',
+    'platform.usersTitle': 'Users & Members',
+    'platform.usersEmpty': 'No user records found.',
+    'platform.colCategory': 'Category',
+    'platform.colStatus': 'Status',
+    'platform.colEmail': 'Email',
+    'platform.colRole': 'Role',
+    'platform.backToOrg': 'Back to organization',
+    'project.repoPlaceholder': 'Enter repository address',
+    'project.customScriptPlaceholder': 'e.g. preview=run command',
+    'project.linkDirPlaceholder': 'Enter project folder path',
+    'project.linkMetaPlaceholder': 'Enter config folder name',
+    'member.workspaceIdPlaceholder': 'Enter workspace identifier',
+    'gov.fieldIdPlaceholder': 'e.g. brand-theme',
+    'map.contractPath': 'Path',
+    'map.contractFile': 'File',
+    'map.contractRoute': 'Route',
+    'map.contractOnMount': 'On mount',
+    'map.contractSlots': 'Slots',
+    'map.edgeReads': 'reads',
+    'map.edgeWrites': 'writes',
+    'map.edgeUses': 'uses',
+    'map.edgeRenders': 'renders',
+    'map.edgeCalls': 'calls',
+    'map.edgeNavigates': 'navigates',
+    'map.edgeBinds': 'binds'
   }
 } as const
 
 /** Type of one message key in `consoleMessages`. */
 export type IConsoleMessageKey = keyof typeof consoleMessages.zh
 
-/** Looks up a localized console string for `locale`, falling back to `zh`. */
+/** Looks up a localized console string for `locale`, falling back to `CONSOLE_DEFAULT_LOCALE`. */
 export function tConsole(locale: string, key: IConsoleMessageKey): string {
-  const dict = locale.startsWith('en') ? consoleMessages.en : consoleMessages.zh
+  const dict = consoleMessages[normalizeUiLocale(locale, CONSOLE_DEFAULT_LOCALE)]
   return dict[key]
 }
 

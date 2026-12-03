@@ -27,18 +27,18 @@ export async function runGovOpenEdit(ctx: ICtx): Promise<void> {
   ) as readonly IGovItem[]
   const found = list.find((item) => `${item.kind}:${item.id}` === key)
   const [rawKind, rawId] = key.split(':')
-  ctx.stores.ui.setField( 'govEditMode', 'edit')
-  ctx.stores.ui.setField( 'govDraftId', found?.id ?? rawId ?? '')
-  ctx.stores.ui.setField( 'govDraftName', found?.name ?? ctx.detail?.name ?? rawId ?? '')
-  ctx.stores.ui.setField( 'govDraftKind', found?.kind ?? rawKind ?? 'theme')
-  ctx.stores.ui.setField( 'govDraftVersion', found?.version ?? ctx.detail?.role ?? '1.0.0')
+  ctx.stores.ui.setField('govEditMode', 'edit')
+  ctx.stores.ui.setField('govDraftId', found?.id ?? rawId ?? '')
+  ctx.stores.ui.setField('govDraftName', found?.name ?? ctx.detail?.name ?? rawId ?? '')
+  ctx.stores.ui.setField('govDraftKind', found?.kind ?? rawKind ?? 'theme')
+  ctx.stores.ui.setField('govDraftVersion', found?.version ?? ctx.detail?.role ?? '1.0.0')
   ctx.stores.ui.setField(
     'govDraftSpec',
     found?.source ?? found?.spec ?? buildDefineTemplate(rawKind ?? 'theme', rawId ?? 'custom')
   )
-  ctx.stores.ui.setField( 'dialogNameError', '')
-  ctx.stores.ui.setField( 'dialogSlugError', '')
-  ctx.stores.ui.setField( 'govEditorOpen', true)
+  ctx.stores.ui.setField('dialogNameError', '')
+  ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('govEditorOpen', true)
 }
 
 export default defineEffect({ run: 'runGovOpenEdit', reads: ['catalog'], writes: ['ui'] })

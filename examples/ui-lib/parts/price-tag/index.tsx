@@ -46,10 +46,20 @@ export default definePart({
   events: [],
   editor: {
     category: 'commerce',
+    title: { zh: '价格标签', en: 'Price Tag' },
     label: 'Price Tag',
-    description:
-      'Displays formatted price with optional compare-at strike-through and promo badge.',
-    examples: [{ amount: 249.99, currency: 'USD', compareAt: 299.99, promo: 'SAVE 17%' }],
+    description: {
+      zh: '展示格式化售价、原价划线及促销徽章',
+      en: 'Displays formatted price with optional compare-at strike-through and promo badge.'
+    },
+    examples: [
+      {
+        amount: 249.99,
+        currency: 'USD',
+        compareAt: 299.99,
+        promo: { zh: '立省 17%', en: 'SAVE 17%' }
+      }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } as unknown as Parameters<typeof definePart>[0])

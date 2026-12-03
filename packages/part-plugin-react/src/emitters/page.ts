@@ -4,7 +4,14 @@
  * router-less `App` entry (browser history paths).
  */
 import { dirname, join } from 'node:path'
-import type { IAppRootWrapper, IPage, IPageNode, IProject } from '@migaia/part-host'
+import {
+  nodeStyleScopeClass,
+  type IAppRootWrapper,
+  type IPage,
+  type IPageNode,
+  type IProject,
+  type IUnit
+} from '@migaia/part-host'
 import {
   fileHeader,
   ident,
@@ -21,6 +28,7 @@ import {
   type INodeEmitState,
   type IPageEmitCtx
 } from '../layer-emitter.ts'
+import { hasNodeStyleLayers } from './attrs.ts'
 import { bindingExpr } from './bindings.ts'
 import { emitPageDocumentEffect } from './document.ts'
 import {
@@ -36,6 +44,46 @@ import { emitNodeChildren } from './template.ts'
 
 /** Runtime module providing `FragmentDepthContext` to recursive fragment levels. */
 const FRAGMENT_DEPTH_MODULE = RUNTIME_FRAGMENT_DEPTH
+
+/** Part prop keys inspected to synthesize dev-only preview state prop overrides generically. */
+const PREVIEW_CAPABILITY_KEYS = ['disabled', 'loading', 'empty', 'rows', 'items', 'data'] as const
+
+/** Extracts declared preview-capable prop flags from `part.config.props`. */
+function collectPreviewCapabilities(part: IUnit): Readonly<Record<string, true>> | undefined {
+  if (part.config.kind !== 'part') return undefined
+  /** Declared prop schema keys on the part definition. */
+  const partProps = part.config.props
+  /** Capability flag map for dev preview prop synthesis. */
+  const caps: Record<string, true> = {}
+  /** Count of detected capabilities. */
+  let count = 0
+  // Bounded compile-time constant (`PREVIEW_CAPABILITY_KEYS` has 6 entries).
+  for (const key of PREVIEW_CAPABILITY_KEYS) {
+    if (key in partProps) {
+      caps[key] = true
+      count += 1
+    }
+  }
+  return count > 0 ? caps : undefined
+}
+
+/** Extracts per-state `props` override maps from `node.states`, or `undefined` when empty. */
+function collectNodeStateProps(
+  node: IPageNode
+): Readonly<Record<string, Readonly<Record<string, unknown>>>> | undefined {
+  if (node.states === undefined) return undefined
+  /** State -> prop override map. */
+  const out: Record<string, Readonly<Record<string, unknown>>> = {}
+  /** Number of states with non-empty prop overrides. */
+  let count = 0
+  for (const [stateName, spec] of Object.entries(node.states)) {
+    if (spec?.props !== undefined && Object.keys(spec.props).length > 0) {
+      out[stateName] = spec.props
+      count += 1
+    }
+  }
+  return count > 0 ? out : undefined
+}
 
 /**
  * Emits one page node (and first its children) by running the configured `ILayerEmitter[]`
@@ -93,6 +141,8 @@ export function emitNode(
 
   /** True when dev markers ride on the part root via `attrs` instead of a wrapper `<div>`. */
   const markerAttrs = ctx.dev && !inTemplate && part.config.marker === 'attrs'
+  /** True when dev-only live interaction-state preview hooks are emitted for this node. */
+  const devPreview = ctx.dev && !inTemplate
   if (markerAttrs) state.extraAttrs.set('data-node', node.id).set('data-part', node.part)
   for (const layer of emitters) layer.beforeRender?.(ctx, state, node, part)
   for (const layer of emitters) layer.emit?.(ctx, state, node, part)
@@ -113,6 +163,32 @@ export function emitNode(
     ctx.imports.add(spec(ctx.file, RUNTIME_REACT), 'useT')
     ctx.imports.add(spec(ctx.file, ctx.wiringFile), 'i18n')
     state.lines.unshift('  const t = useT(i18n)')
+  }
+  if (devPreview) {
+    ctx.imports.add(spec(ctx.file, RUNTIME_REACT), 'usePreviewState')
+    state.lines.unshift(`  const previewState = usePreviewState(${JSON.stringify(node.id)})`)
+    /** Preview-capable prop flags declared by this part. */
+    const previewCaps = collectPreviewCapabilities(part)
+    /** Explicit per-state prop overrides declared in `node.states`. */
+    const stateProps = collectNodeStateProps(node)
+    if (previewCaps !== undefined || stateProps !== undefined) {
+      ctx.imports.add('react', 'useMemo')
+      ctx.imports.add(spec(ctx.file, RUNTIME_REACT), 'resolvePreviewStateProps')
+      let statePropsArg = 'undefined'
+      if (stateProps !== undefined) {
+        statePropsArg = `STATE_PROPS_${state.name}`
+        state.hoisted.push(`const ${statePropsArg} = ${JSON.stringify(stateProps)} as const`)
+      }
+      let capsArg = 'undefined'
+      if (previewCaps !== undefined) {
+        capsArg = `PREVIEW_CAPS_${state.name}`
+        state.hoisted.push(`const ${capsArg} = ${JSON.stringify(previewCaps)} as const`)
+      }
+      state.lines.push(
+        `  const previewProps = useMemo(() => resolvePreviewStateProps(previewState, ${statePropsArg}, ${capsArg}), [previewState])`
+      )
+      state.props.push('{...(previewProps as any)}')
+    }
   }
 
   for (const layer of emitters) layer.afterHooks?.(ctx, state, node, part)
@@ -137,8 +213,20 @@ export function emitNode(
   const place = parentFree
     ? `{ position: 'absolute', left: ${Number(s.x ?? 0)}, top: ${Number(s.y ?? 0)}${s.w === undefined ? '' : `, width: ${Number(s.w)}`}${s.h === undefined ? '' : `, height: ${Number(s.h)}`} }`
     : undefined
+  /**
+   * Scoped node style class copied onto dev wrapper divs so responsive/state CSS targets
+   * `[data-node]` even without `marker: 'attrs'`.
+   */
+  const wrapperScopeAttr =
+    devPreview && !markerAttrs && hasNodeStyleLayers(node)
+      ? ` className={${JSON.stringify(nodeStyleScopeClass(ctx.page.id, node.id))}}`
+      : ''
+  /** Dev preview-state attribute placed on wrapper divs alongside `data-node`. */
+  const wrapperPreviewAttr = devPreview && !markerAttrs ? ' data-preview-state={previewState}' : ''
   const marker =
-    ctx.dev && !inTemplate && !markerAttrs ? ` data-node="${node.id}" data-part="${node.part}"` : ''
+    ctx.dev && !inTemplate && !markerAttrs
+      ? ` data-node="${node.id}" data-part="${node.part}"${wrapperPreviewAttr}${wrapperScopeAttr}`
+      : ''
   const obsRefAttr = state.needsObserverRef ? ' ref={obsRef}' : ''
   let rendered = place
     ? `<div${marker}${obsRefAttr} style={${place}}>${element}</div>`

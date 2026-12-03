@@ -59,6 +59,9 @@ import { TanstackAdapterOutlet } from './outlet.tsx'
 /** Internal React Context passing active route metadata into `TanstackRootShell`. */
 export const TanstackRoutesContext = createContext<readonly IRouteRecord[]>([])
 
+/** Internal React Context controlling whether `TanstackRootShell` writes `document.title`. */
+export const TanstackManageTitleContext = createContext<boolean>(true)
+
 /** Snapshot inputs assembled into a TanStack Router `IRouterBridge` instance. */
 type ITanstackBridgeInputs = {
   readonly params: IRouteParams
@@ -163,6 +166,8 @@ function createTanstackBridge(inputs: ITanstackBridgeInputs): IRouterBridge {
 export function TanstackRootShell(): ReactNode {
   /** Active route records used for title, scroll, action, and leave-guard resolution. */
   const routes = useContext(TanstackRoutesContext)
+  /** Whether this router shell owns writing `document.title` for matched routes. */
+  const manageTitle = useContext(TanstackManageTitleContext)
   /** Active TanStack Router instance. */
   const router = useRouter()
   /** Real TanStack Router location state. */
@@ -195,7 +200,7 @@ export function TanstackRootShell(): ReactNode {
   /** Loader data resolved from the deepest matched TanStack route. */
   const loaderData = useMemo(() => resolveTanstackLoaderData(tsMatches), [tsMatches])
 
-  usePageTitle(activeTitle)
+  usePageTitle(manageTitle ? activeTitle : undefined)
   useRouteScroll(pathname, activeScroll)
 
   /** Ref tracking the latest pathname for scroll save inside `navigateImpl`. */

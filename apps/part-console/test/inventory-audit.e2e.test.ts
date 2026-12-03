@@ -560,6 +560,8 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await spaNavigate(page, `${personalTenantPath}/w/acme`)
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.locator('#create-proj-name-error').waitFor({ state: 'visible' })
     expect(
@@ -579,8 +581,9 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await setLocale(page, 'zh')
     await setTheme(page, 'dark')
     await page.getByPlaceholder('例如：会员中心').fill('商品后台')
-    await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
     await page.getByPlaceholder('例如：app-01').fill('product-admin')
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 

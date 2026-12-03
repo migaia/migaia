@@ -17,7 +17,8 @@ export default definePart({
     zhHeader: 'string',
     enHeader: 'string',
     rows: 'array',
-    readOnly: 'boolean'
+    readOnly: 'boolean',
+    activeLocale: 'string'
   },
   events: ['change'],
   editor: {

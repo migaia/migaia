@@ -24,6 +24,27 @@ export default definePart({
   events: [],
   editor: {
     examples: [{ testId: 'orders-header' }],
+    preview: {
+      wrapper: 'table',
+      wrapperClassName: 'w-full border-collapse text-xs',
+      children: [
+        {
+          tag: 'tr',
+          children: [
+            {
+              tag: 'th',
+              className: 'border-b border-border px-2 py-1 text-left font-medium',
+              text: { zh: '订单号', en: 'Order ID' }
+            },
+            {
+              tag: 'th',
+              className: 'border-b border-border px-2 py-1 text-left font-medium',
+              text: { zh: '状态', en: 'Status' }
+            }
+          ]
+        }
+      ]
+    },
     category: 'display',
     title: { zh: '表头', en: 'Table Header' },
     label: 'Table header',

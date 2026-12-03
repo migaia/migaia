@@ -5,7 +5,7 @@
  */
 import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import type { IColumnTemplateNode } from './define.ts'
+import { extractUnitDescription, extractUnitTitle, type IColumnTemplateNode } from './define.ts'
 import { HostErrorCode } from './error-code.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
 import {
@@ -643,10 +643,18 @@ export function buildGraph(project: IProject): IGraph {
       line: primaryLoc?.line ?? 1,
       ...(primaryLoc?.column === undefined ? {} : { column: primaryLoc.column })
     }
+    /** Optional declared localized human title for this unit. */
+    const unitTitle = extractUnitTitle(c as unknown as Readonly<Record<string, unknown>>)
+    /** Optional declared localized human description for this unit. */
+    const unitDescription = extractUnitDescription(
+      c as unknown as Readonly<Record<string, unknown>>
+    )
     nodes.push({
       key: fromKey,
       kind: unit.kind,
       id: unit.id,
+      ...(unitTitle === undefined ? {} : { title: unitTitle }),
+      ...(unitDescription === undefined ? {} : { description: unitDescription }),
       path: unit.path,
       loc: unitLoc,
       origin: unit.origin,

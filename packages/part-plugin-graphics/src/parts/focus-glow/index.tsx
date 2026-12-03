@@ -15,7 +15,7 @@ export type IGraphicsFocusGlowProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ active: true, intensity: 0.6, spread: 24, width: 320, height: 120 }],
+  examples: [{ active: true, intensity: 0.85, spread: 0.14, width: 320, height: 140 }],
   library: 'graphics',
   component: 'GraphicsFocusGlow',
   editor: {

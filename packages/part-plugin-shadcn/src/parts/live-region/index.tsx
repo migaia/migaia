@@ -29,7 +29,7 @@ export default definePart({
       zh: '面向屏幕阅读器的无障碍动态播报区',
       en: 'Screen-reader live region (role=alert for errors, role=status otherwise); empty while there is nothing to say.'
     },
-    examples: [{ message: '2 validation errors', tone: 'error' }],
+    examples: [{ message: { zh: '发现 2 项校验错误', en: '2 validation errors' }, tone: 'error' }],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

@@ -5,6 +5,7 @@
 import { useState, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import type { IShadcnPartInput } from '../../helpers.ts'
+import { cn } from '../../lib/utils.ts'
 
 /** Props accepted by `ShadcnSection`. */
 type IShadcnSectionProps = {
@@ -19,6 +20,7 @@ type IShadcnSectionProps = {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnSection',
+  marker: 'attrs',
   container: true,
   props: {
     title: 'string',
@@ -36,7 +38,7 @@ export default definePart({
       zh: '用于组织页面模块的语义化分区容器',
       en: 'Titled panel section with optional badge and collapsible body.'
     },
-    examples: [{ title: 'Details', collapsible: true }],
+    examples: [{ title: { zh: '详细信息', en: 'Details' }, collapsible: true }],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
@@ -57,7 +59,7 @@ export function ShadcnSection(props: IShadcnSectionProps) {
       {...(props.attrs as object)}
       {...testAttr}
       style={props.style}
-      className={`flex flex-col gap-1.5 ${props.className ?? ''}`}
+      className={cn('flex flex-col gap-1.5', props.className)}
     >
       {hasHeader ? (
         props.collapsible ? (

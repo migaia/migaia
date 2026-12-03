@@ -110,7 +110,18 @@ describe('isolated child-process build worker', () => {
         },
         {
           path: 'pages/orders.json',
-          bytes: enc.encode('{"id":"orders","route":"/orders","metaKey":"PAGE_METADATA_SENTINEL"}')
+          bytes: enc.encode(
+            JSON.stringify({
+              id: 'orders',
+              route: '/',
+              metaKey: 'PAGE_METADATA_SENTINEL',
+              root: {
+                id: 'card-1',
+                part: 'order-card',
+                props: { title: 'Orders' }
+              }
+            })
+          )
         },
         {
           path: 'parts/order-card/index.tsx',
@@ -122,8 +133,8 @@ describe('isolated child-process build worker', () => {
               '  props: { title: "string" },',
               '  metaSentinel: "DEFINE_PART_METADATA_SENTINEL"',
               '})',
-              'export function OrderCard(title: string): string {',
-              '  return `<section>${title}</section>`',
+              'export function OrderCard(props: { readonly title?: string }) {',
+              '  return <section data-part="OrderCard">{props.title}</section>',
               '}'
             ].join('\n')
           )
@@ -142,22 +153,33 @@ describe('isolated child-process build worker', () => {
     expect(build.status).toBe(BuildStatus.succeeded)
     expect(build.artifactHash).toMatch(/^[0-9a-f]{64}$/)
     expect(build.logs.length).toBeGreaterThan(0)
-    expect(hasLogContaining(build.logs, 'static prod bundle')).toBe(true)
+    expect(hasLogContaining(build.logs, 'static prod app')).toBe(true)
 
-    /** Stored production bundle bytes. */
+    /** Stored production bundle bytes (`part-static-site-v1` JSON manifest). */
     const artifact = await delivery.readArtifact(ref, build.artifactHash as string)
     expect(artifact).not.toBeNull()
-    /** Decoded static production artifact text. */
-    const bundleText = new TextDecoder().decode(artifact as Uint8Array)
-    expect(bundleText).toContain('OrderCard')
-    // Zero metadata or configuration strings may appear in the built artifact.
-    expect(bundleText).not.toContain('PROJECT_META_SECRET')
-    expect(bundleText).not.toContain('CONFIG_SENTINEL_999')
-    expect(bundleText).not.toContain('PAGE_METADATA_SENTINEL')
-    expect(bundleText).not.toContain('DEFINE_PART_METADATA_SENTINEL')
-    expect(bundleText).not.toContain('definePart')
-    expect(bundleText).not.toContain('part.project.json')
-    expect(bundleText).not.toContain('part.config.ts')
+    /** Decoded static production manifest text. */
+    const manifestRaw = new TextDecoder().decode(artifact as Uint8Array)
+    const manifest = JSON.parse(manifestRaw) as {
+      readonly kind: string
+      readonly files: readonly { readonly path: string; readonly bytesBase64: string }[]
+    }
+    expect(manifest.kind).toBe('part-static-site-v1')
+    /** Concatenated decoded contents of every emitted asset in the static site bundle. */
+    const decodedFilesText = manifest.files
+      .map((f) => Buffer.from(f.bytesBase64, 'base64').toString('utf8'))
+      .join('\n')
+    expect(decodedFilesText).toContain('OrderCard')
+    // Zero metadata or configuration strings may appear in the manifest or any emitted asset.
+    for (const haystack of [manifestRaw, decodedFilesText]) {
+      expect(haystack).not.toContain('PROJECT_META_SECRET')
+      expect(haystack).not.toContain('CONFIG_SENTINEL_999')
+      expect(haystack).not.toContain('PAGE_METADATA_SENTINEL')
+      expect(haystack).not.toContain('DEFINE_PART_METADATA_SENTINEL')
+      expect(haystack).not.toContain('definePart')
+      expect(haystack).not.toContain('part.project.json')
+      expect(haystack).not.toContain('part.config.ts')
+    }
   })
 
   it('fails when a build script accesses a host outside the allowlist and succeeds when allowlisted', async () => {

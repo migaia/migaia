@@ -36,7 +36,9 @@ export default definePart({
       zh: '可展开与收起内容的折叠容器',
       en: 'Expandable disclosure panel backed by Radix Collapsible.'
     },
-    examples: [{ triggerLabel: 'Toggle details', defaultOpen: false }],
+    examples: [
+      { triggerLabel: { zh: '展开或收起详情', en: 'Toggle details' }, defaultOpen: false }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

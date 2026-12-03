@@ -21,11 +21,11 @@ export async function runOpenGovernanceDomain(ctx: ICtx): Promise<void> {
     'assetScope',
     s.activeProject ? 'project' : s.activeWorkspace ? 'workspace' : 'org'
   )
-  ctx.stores.ui.setField( 'assetDomain', domain)
-  ctx.stores.ui.setField( 'assetKindFilter', 'all')
-  ctx.stores.ui.setField( 'assetSearch', '')
-  ctx.stores.ui.setField( 'menuOpen', false)
-  ctx.stores.ui.setField( 'tenantMenuOpen', false)
+  ctx.stores.ui.setField('assetDomain', domain)
+  ctx.stores.ui.setField('assetKindFilter', 'all')
+  ctx.stores.ui.setField('assetSearch', '')
+  ctx.stores.ui.setField('menuOpen', false)
+  ctx.stores.ui.setField('tenantMenuOpen', false)
   if (tenant !== '') navigateTo(`/t/${encodeURIComponent(tenant)}/governance`)
 }
 

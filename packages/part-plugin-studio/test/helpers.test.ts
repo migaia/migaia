@@ -64,6 +64,48 @@ describe('@migaia/part-plugin-studio extracted editor helpers', () => {
     )
     expect(inserted?.page.root.children?.length).toBe(3)
 
+    const localizedZh = applyInsertNode(
+      page,
+      {
+        kind: 'part',
+        id: 'shadcn:button',
+        path: 'parts/button/index.tsx',
+        config: {
+          props: { label: 'string', variant: 'string' },
+          editor: {
+            examples: [
+              { label: { zh: '保存', en: 'Save' }, variant: 'default', children: 'ignored' }
+            ]
+          }
+        }
+      },
+      'orders-root',
+      undefined,
+      'zh'
+    )
+    const zhNode = locate(localizedZh!.page.root, localizedZh!.newId)?.node
+    expect(zhNode?.props).toEqual({ label: '保存', variant: 'default' })
+
+    const localizedEn = applyInsertNode(
+      page,
+      {
+        kind: 'part',
+        id: 'shadcn:button',
+        path: 'parts/button/index.tsx',
+        config: {
+          props: { label: 'string', variant: { type: 'string', default: 'outline' } },
+          editor: {
+            examples: [{ label: { zh: '保存', en: 'Save' }, variant: 'default' }]
+          }
+        }
+      },
+      'orders-root',
+      undefined,
+      'en'
+    )
+    const enNode = locate(localizedEn!.page.root, localizedEn!.newId)?.node
+    expect(enNode?.props).toEqual({ label: 'Save', variant: 'outline' })
+
     const removed = applyRemoveNode(page, 'cta')
     expect(removed?.page.root.children?.length).toBe(1)
 

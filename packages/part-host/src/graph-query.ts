@@ -2,8 +2,9 @@
  * Linear-time O(V+E) relationship graph queries (`framework/graph-query.ts`): `overview`, `node`,
  * `part`, `resource`, `store`, `event`, `trace`, `impact`, `context`.
  */
+import type { ILocalizedText } from './define.ts'
 import { nodeKey, type IEdge, type IGraph, type IGraphNode } from './graph-types.ts'
-import { unitKey } from './scan.ts'
+import { unitKey } from './scan-types.ts'
 
 /** Pre-built O(V+E) adjacency indexes over `IGraph` for linear-time Agent & developer queries. */
 type IGraphIndex = {
@@ -32,7 +33,7 @@ function indexGraph(graph: IGraph): IGraphIndex {
   return { byKey, out, inc }
 }
 
-/** Formats a node reference with its source path, origin/version, and exported symbol. */
+/** Formats a node reference with its localized title/description, path, origin, and exported symbol. */
 function describeNode(idx: IGraphIndex, key: string) {
   /** Indexed graph node, if present. */
   const n = idx.byKey.get(key)
@@ -41,6 +42,8 @@ function describeNode(idx: IGraphIndex, key: string) {
         key: n.key,
         kind: n.kind,
         id: n.id,
+        ...(n.title === undefined ? {} : { title: n.title }),
+        ...(n.description === undefined ? {} : { description: n.description }),
         path: n.path,
         ...(n.loc ? { loc: n.loc } : {}),
         ...(n.origin ? { origin: n.origin } : {}),
@@ -54,7 +57,16 @@ function describeNode(idx: IGraphIndex, key: string) {
 /** Full-app point/line/surface overview for Agent cold-start comprehension. */
 export function queryOverview(graph: IGraph) {
   /** Units grouped by kind. */
-  const pointsByKind: Record<string, { id: string; path: string; material?: string }[]> = {}
+  const pointsByKind: Record<
+    string,
+    {
+      id: string
+      title?: ILocalizedText
+      description?: ILocalizedText
+      path: string
+      material?: string
+    }[]
+  > = {}
   /** Page ids in declaration order. */
   const pages: string[] = []
   /** Context ids in declaration order. */
@@ -69,7 +81,13 @@ export function queryOverview(graph: IGraph) {
     if (n.kind === 'page') pages.push(n.id)
     if (n.kind === 'context') contexts.push(n.id)
     const bucket = pointsByKind[n.kind] ?? (pointsByKind[n.kind] = [])
-    bucket.push({ id: n.id, path: n.path, ...(n.material ? { material: n.material } : {}) })
+    bucket.push({
+      id: n.id,
+      ...(n.title === undefined ? {} : { title: n.title }),
+      ...(n.description === undefined ? {} : { description: n.description }),
+      path: n.path,
+      ...(n.material ? { material: n.material } : {})
+    })
   }
   /** Edge counts keyed by edge type. */
   const edgeCounts: Record<string, number> = {}

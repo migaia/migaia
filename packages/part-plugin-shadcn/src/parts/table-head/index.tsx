@@ -27,7 +27,12 @@ export default definePart({
   },
   events: [],
   editor: {
-    examples: [{ text: 'Order ID' }],
+    examples: [{ text: { zh: '订单号', en: 'Order ID' } }],
+    preview: {
+      wrapper: 'table > thead > tr',
+      wrapperClassName: 'w-full border-collapse text-xs',
+      placeholder: false
+    },
     category: 'display',
     title: { zh: '表头列', en: 'Column Heading' },
     label: 'Column heading',

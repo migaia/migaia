@@ -47,11 +47,6 @@
           {
             "id": "shell-rail-tree",
             "part": "shadcn:tianshu-rail-tree",
-            "style": {
-              "height": "auto",
-              "minHeight": "0",
-              "flex": "none"
-            },
             "props": {
               "brandTitle": {
                 "$t": "console:app.brand"
@@ -59,7 +54,8 @@
               "ariaLabel": {
                 "$t": "console:nav.railAria"
               },
-              "sectionLabel": ""
+              "sectionLabel": "",
+              "className": "h-auto min-h-0 flex-none"
             },
             "bind": {
               "tenantName": {
@@ -1187,9 +1183,9 @@
                               "press": {
                                 "steps": [
                                   {
-                                    "effect": "open-governance-domain",
+                                    "effect": "navigate",
                                     "args": {
-                                      "domain": "theme-preset"
+                                      "path": "/platform"
                                     }
                                   },
                                   {
@@ -1318,7 +1314,7 @@
       {
         "id": "shell-palette-wrap",
         "part": "shadcn:stack",
-        "className": "console-palette-wrap",
+        "className": "relative z-50 min-h-px",
         "when": {
           "store": "ui",
           "select": "paletteOpen"
@@ -1391,7 +1387,7 @@
                 "className": "ts-list",
                 "template": {
                   "rows": {
-                    "derive": "shell-nav-view",
+                    "derive": "command-palette-view",
                     "select": "paletteRows"
                   },
                   "itemKey": "id"

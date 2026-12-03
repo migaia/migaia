@@ -1,48 +1,63 @@
 /**
  * Server-mode catalog workspace manager for `EditorServer`: materializes any catalog project tree
- * (plus sibling workspace libraries) into an isolated temp workspace, runs `@migaia/part-host`
- * `scanProject` + `buildGraph` + `generate(reactTarget)`, builds an instant live styled preview
- * bundle at `/__preview/`, serves `/__part/*`, and syncs editable project writes back to `PUT
- * /t/:t/w/:w/p/:p/tree`.
+ * (plus sibling workspace libraries) into an isolated temp workspace, runs the single shared Vite
+ * dev pipeline (`startProjectViteDevServer` + `ViteDevServerPool` from `@migaia/part-host/vite`)
+ * with React Fast Refresh and Tailwind v4 HMR at `/__preview/`, serves `/__part/*`, and syncs
+ * editable project writes back to `PUT /t/:t/w/:w/p/:p/tree` with rollback on push failure.
  */
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync
 } from 'node:fs'
-import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
-import type { BunPlugin } from 'bun'
+import { dirname, join, relative, resolve } from 'node:path'
 import type { IEditorBinding } from '@migaia/part-contract/commands'
 import {
   buildDefineTemplate,
-  buildGraph,
   checkProject,
-  compileProjectTailwindCss,
   createStore,
   executeEditCommand,
   extractDefineMetadata,
-  generate,
+  extractUnitMessageCatalogs,
   rewriteConfig,
-  scanProject,
   type IGraph,
   type IProject
 } from '@migaia/part-host'
-import { writePreviewRuntimeEntries } from './catalog-workspace-preview.ts'
+import {
+  startProjectViteDevServer,
+  ViteDevServerPool,
+  type IRunningProjectViteDevServer,
+  type IViteDevServerPoolOptions
+} from '@migaia/part-host/vite'
 import { reactTarget } from '@migaia/part-plugin-react'
-import type { CatalogLink } from './forward.ts'
-import { PREVIEW_PREFIX, PREVIEW_UNAVAILABLE_HTML } from './text.ts'
+import { writePreviewRuntimeEntries } from './catalog-workspace-preview.ts'
+import type { CatalogLink, ICatalogAnswer } from './forward.ts'
+import { PREVIEW_PREFIX, PREVIEW_UNAVAILABLE_HTML, ServerText } from './text.ts'
 
 /** Pattern matching relative sibling library paths like `'../ui-lib'` in `part.config.ts`. */
 const SIBLING_LIB_PATTERN = /['"]\.\.\/([a-zA-Z0-9._-]+)['"]/g
+
 /** Pattern validating kebab-case page and metadata unit identifiers. */
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/
+
+/** WebSocket endpoint path used by Vite HMR inside the `/__preview/` base. */
+export const PREVIEW_HMR_WS_PATH = '/__vite_hmr'
+
+/** Hop-by-hop response headers stripped when proxying Vite HTTP responses to the browser. */
+const STRIPPED_PROXY_HEADERS = new Set([
+  'content-length',
+  'transfer-encoding',
+  'content-encoding',
+  'set-cookie'
+])
+
 /** Canonical project directory for each metadata unit kind supported by `POST /__part/unit`. */
 const UNIT_DIR_BY_KIND: Readonly<Record<string, string>> = {
   model: 'models',
@@ -74,23 +89,73 @@ type ITreeEntry = {
   readonly size: number
 }
 
-/** One materialized catalog project workspace cached for an active editor server. */
+/** One materialized catalog project workspace backed by a live Vite dev server. */
 type IWorkspaceSlot = {
   readonly key: string
   readonly binding: IEditorBinding
   readonly wsRoot: string
+  readonly projectsRoot: string
   readonly projectDir: string
-  readonly siblingDirs: readonly string[]
   readonly outDir: string
+  readonly projectOutDir: string
   readonly title: string
   readonly readOnly: boolean
+  readonly fileHashes: Map<string, string>
+  readonly devServer: IRunningProjectViteDevServer
+  readonly close: () => Promise<void>
+  writeChain: Promise<void>
   rev: number
-  version: number
   project?: IProject
   graph?: IGraph
   lastError?: string
-  previewJs?: Blob
-  previewCss: string
+}
+
+/**
+ * Links every entry from `sourceDir` into `targetDir` without overwriting existing entries,
+ * recursing one level into `@scope` directories so scoped plugin deps merge cleanly.
+ */
+function mergeNodeModulesDir(sourceDir: string, targetDir: string): void {
+  if (!existsSync(sourceDir)) return
+  mkdirSync(targetDir, { recursive: true })
+  for (const entry of readdirSync(sourceDir, { withFileTypes: true })) {
+    const srcPath = join(sourceDir, entry.name)
+    const dstPath = join(targetDir, entry.name)
+    if (entry.name.startsWith('@') && entry.isDirectory()) {
+      mergeNodeModulesDir(srcPath, dstPath)
+      continue
+    }
+    if (!existsSync(dstPath)) {
+      symlinkSync(srcPath, dstPath, 'dir')
+    }
+  }
+}
+
+/**
+ * Populates a temp workspace `node_modules` directory by merging `apps/part-editor/node_modules`
+ * with workspace `@migaia/*` packages and runtime dependencies installed under
+ * `part-plugin-<name>`.
+ */
+function populateWorkspaceNodeModules(
+  wsNodeModules: string,
+  editorNodeModules: string,
+  packagesDir: string
+): void {
+  mergeNodeModulesDir(editorNodeModules, wsNodeModules)
+  if (!existsSync(packagesDir)) return
+  /** `@migaia` scope directory inside `wsNodeModules`. */
+  const migaiaScopeDir = join(wsNodeModules, '@migaia')
+  mkdirSync(migaiaScopeDir, { recursive: true })
+  for (const pkg of readdirSync(packagesDir, { withFileTypes: true })) {
+    if (!pkg.isDirectory()) continue
+    const pkgDir = join(packagesDir, pkg.name)
+    const dstPkg = join(migaiaScopeDir, pkg.name)
+    if (!existsSync(dstPkg) && existsSync(join(pkgDir, 'package.json'))) {
+      symlinkSync(pkgDir, dstPkg, 'dir')
+    }
+    if (pkg.name.startsWith('part-plugin-')) {
+      mergeNodeModulesDir(join(pkgDir, 'node_modules'), wsNodeModules)
+    }
+  }
 }
 
 /** Extracts unique relative sibling library project ids referenced from `part.config.ts`. */
@@ -163,12 +228,14 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;')
 }
 
-/** Renders the live preview HTML shell referencing `/__preview/app.css` and `/__preview/app.js`. */
-function previewShellHtml(title: string, rev: number): string {
+/** Builds the synthesized Vite `index.html` for a catalog preview workspace. */
+function buildPreviewIndexHtml(title: string, entryRelPath: string): string {
   /** Theme sync script mirroring parent editor `data-theme` into the preview iframe. */
   const themeSync =
     '(function(){window.process=window.process||{env:{NODE_ENV:"development"},emitWarning:function(){}};try{var p=window.parent&&window.parent.document&&window.parent.document.documentElement;var t=p&&p.dataset.theme;if(t){document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark")}}catch(e){}})()'
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(title)}</title><script>${themeSync}</script><link rel="stylesheet" href="${PREVIEW_PREFIX}/app.css?rev=${rev}"><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}[data-testid="partom-devtools-toggle"],[data-testid="partom-devtools-panel"]{display:none!important}</style></head><body><div id="app"></div><script type="module" src="${PREVIEW_PREFIX}/app.js?rev=${rev}"></script></body></html>`
+  /** POSIX-normalized relative entry URL inside `wsRoot`. */
+  const entrySrc = `./${entryRelPath.replaceAll('\\', '/')}`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(title)}</title><script>${themeSync}</script><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}[data-testid="partom-devtools-toggle"],[data-testid="partom-devtools-panel"]{display:none!important}</style></head><body><div id="app"></div><script type="module" src="${entrySrc}"></script></body></html>\n`
 }
 
 /**
@@ -365,103 +432,32 @@ function normalizeLegacyProject(project: IProject): IProject {
   }
 }
 
-/**
- * Resolves bare workspace specifiers from fallback `package.json` anchors when a catalog project
- * imports optional plugins (e.g. `ahooks`, `rhf`, `zustand`, `jotai`, `@tanstack/react-query`) not
- * listed in `apps/part-editor/package.json`.
- */
-function resolveFromAnchors(specifier: string, anchors: readonly NodeRequire[]): string | null {
-  for (const req of anchors) {
-    try {
-      const hit = req.resolve(specifier)
-      if (typeof hit === 'string' && hit.startsWith('/')) return hit
-    } catch {
-      // Try next anchor.
-    }
+/** Captures pre-edit raw bytes (`null` when absent) for rollback if catalog `treePush` fails. */
+function snapshotFiles(
+  projectDir: string,
+  relPaths: readonly string[]
+): Map<string, Buffer | null> {
+  /** Map from project-relative path to its original file bytes (or `null` if newly created). */
+  const backup = new Map<string, Buffer | null>()
+  for (const rel of relPaths) {
+    if (backup.has(rel)) continue
+    /** Absolute file path inside `projectDir`. */
+    const abs = join(projectDir, rel)
+    backup.set(rel, existsSync(abs) ? readFileSync(abs) : null)
   }
-  return null
+  return backup
 }
 
-/**
- * Creates a `Bun.build` plugin for catalog preview bundles that:
- *
- * 1. Rewrites generated `dist/.../*.ts` imports (e.g. `packages/part-host/dist/browser/index.ts`) to
- *    their emitted `.js` counterparts on disk.
- * 2. Resolves optional workspace plugin packages from monorepo anchors.
- */
-function createPreviewResolverPlugin(editorDir: string): BunPlugin {
-  /** Monorepo root directory (`apps/part-editor` -> `../..`). */
-  const repoRoot = resolve(editorDir, '..', '..')
-  /** Candidate `package.json` anchor paths for `createRequire`. */
-  const anchorPaths = [
-    join(editorDir, 'package.json'),
-    join(repoRoot, 'packages', 'part-plugin-shadcn', 'package.json'),
-    join(repoRoot, 'packages', 'part-plugin-graphics', 'package.json'),
-    join(repoRoot, 'packages', 'part-plugin-layout', 'package.json'),
-    join(repoRoot, 'examples', 'product-admin', 'package.json'),
-    join(repoRoot, 'packages', 'part-plugin-query-tanstack', 'package.json'),
-    join(repoRoot, 'package.json')
-  ]
-  /** Active `createRequire` resolvers for existing anchors. */
-  const anchors: NodeRequire[] = []
-  for (const p of anchorPaths) {
-    if (existsSync(p)) anchors.push(createRequire(p))
-  }
-  /** Canonical path to `@migaia/part-plugin-dom` exporting `xhrHttp`. */
-  const domPluginJs = join(repoRoot, 'packages', 'part-plugin-dom', 'dist', 'index.js')
-  /** Canonical path to `@migaia/part-runtime` exporting `fetchHttp`. */
-  const runtimeJs = join(repoRoot, 'packages', 'part-runtime', 'dist', 'index.js')
-
-  return {
-    name: 'part-editor-preview-resolver',
-    setup(build) {
-      build.onResolve({ filter: /^@migaia\/part-plugin-devtools(?:\/.*)?$/ }, () => ({
-        path: 'partom-devtools-noop',
-        namespace: 'preview-devtools-noop'
-      }))
-      build.onLoad({ filter: /.*/, namespace: 'preview-devtools-noop' }, () => ({
-        contents: [
-          'export function PartomDevtoolsProvider(props) { return props?.children ?? null }',
-          'export function DevtoolsProvider(props) { return props?.children ?? null }',
-          'export function createDevtoolsController() { return { record() {}, snapshot() { return {} } } }',
-          'export const partomDevtoolsPlugin = { name: "devtools", providers: [] }'
-        ].join('\n'),
-        loader: 'js'
-      }))
-      build.onResolve(
-        { filter: /(?:part-host\/(?:dist|src)\/(?:browser|core)\/index\.ts|\/dist\/.*\.ts)$/ },
-        (args) => {
-          if (
-            args.path.includes('part-host/') &&
-            args.path.endsWith('/browser/index.ts') &&
-            existsSync(domPluginJs)
-          ) {
-            return { path: domPluginJs }
-          }
-          if (
-            args.path.includes('part-host/') &&
-            args.path.endsWith('/core/index.ts') &&
-            existsSync(runtimeJs)
-          ) {
-            return { path: runtimeJs }
-          }
-          const candidate = resolve(dirname(args.importer), args.path).replace(/\.ts$/, '.js')
-          if (existsSync(candidate)) return { path: candidate }
-          return undefined
-        }
-      )
-      build.onResolve({ filter: /^[^./]/ }, (args) => {
-        if (
-          args.path.startsWith('node:') ||
-          args.path.startsWith('bun:') ||
-          args.path === '@migaia/part-host' ||
-          args.path.startsWith('@migaia/part-host/')
-        ) {
-          return undefined
-        }
-        const hit = resolveFromAnchors(args.path, anchors)
-        return hit === null ? undefined : { path: hit }
-      })
+/** Restores pre-edit file bytes on disk after a failed catalog `treePush`. */
+function restoreSnapshot(projectDir: string, backup: ReadonlyMap<string, Buffer | null>): void {
+  for (const [rel, bytes] of backup) {
+    /** Absolute file path inside `projectDir`. */
+    const abs = join(projectDir, rel)
+    if (bytes === null) {
+      rmSync(abs, { force: true })
+    } else {
+      mkdirSync(dirname(abs), { recursive: true })
+      writeFileSync(abs, bytes)
     }
   }
 }
@@ -474,30 +470,102 @@ function json(body: unknown, status = 200): Response {
   })
 }
 
-/** Manages materialized catalog project workspaces and live preview bundles for `EditorServer`. */
+/** Options configuring `CatalogWorkspaceManager` LRU limits and diagnostic error reporting. */
+export type ICatalogWorkspaceManagerOptions = IViteDevServerPoolOptions & {
+  /** Optional sink receiving caught catalog/preview errors with their original `cause`. */
+  readonly onError?: (operation: string, cause: unknown) => void
+}
+
+/**
+ * Manages materialized catalog project workspaces backed by a bounded LRU pool of Vite dev servers
+ * (`@migaia/part-host/vite`).
+ */
 export class CatalogWorkspaceManager {
   /** Catalog HTTP client. */
   readonly #catalog: CatalogLink
-  /** Directory of `apps/part-editor` used to anchor Tailwind + shadcn CSS compilation. */
+  /** Directory of `apps/part-editor` used as a dependency anchor for Vite preview servers. */
   readonly #editorDir: string
-  /** Active workspace slots keyed by `<tenant>/<workspace>/<project>`. */
-  readonly #slots = new Map<string, IWorkspaceSlot>()
+  /** Monorepo root directory for `server.fs.allow` workspace packages access. */
+  readonly #repoRoot: string
+  /** Bounded LRU pool of active materialized project Vite dev servers. */
+  readonly #pool: ViteDevServerPool<IWorkspaceSlot>
+  /** Optional error sink forwarded from `EditorServer`. */
+  readonly #onError: ((operation: string, cause: unknown) => void) | undefined
+  /** In-flight `ensureWorkspace` promises coalesced per project key. */
+  readonly #pending = new Map<string, Promise<IWorkspaceSlot | null>>()
 
-  /** Creates a manager bound to `catalog` and `editorDir`. */
-  constructor(catalog: CatalogLink, editorDir: string) {
+  /** Creates a manager bound to `catalog`, `editorDir`, and optional LRU pool/error options. */
+  constructor(catalog: CatalogLink, editorDir: string, options?: ICatalogWorkspaceManagerOptions) {
     this.#catalog = catalog
     this.#editorDir = editorDir
+    this.#repoRoot = resolve(editorDir, '..', '..')
+    this.#pool = new ViteDevServerPool<IWorkspaceSlot>(options)
+    this.#onError = options?.onError
   }
 
-  /** Removes all temporary materialized workspaces on server shutdown. */
-  dispose(): void {
-    for (const slot of this.#slots.values()) {
-      rmSync(slot.wsRoot, { recursive: true, force: true })
+  /** Reports a caught workspace or catalog error while preserving its original `cause`. */
+  #reportError(operation: string, cause: unknown): void {
+    if (this.#onError !== undefined) {
+      this.#onError(operation, cause)
+      return
     }
-    this.#slots.clear()
+    console.error(ServerText.operationFailed(`workspace.${operation}`), { cause })
   }
 
-  /** Fetches, materializes, scans, generates, and bundles a catalog project (reusing when fresh). */
+  /** Parses a JSON request body, reporting malformed non-empty payloads via `#reportError`. */
+  async #readJsonBody(
+    request: Request,
+    operation: string
+  ): Promise<Readonly<Record<string, unknown>>> {
+    let rawText: string
+    try {
+      rawText = await request.text()
+    } catch (error) {
+      this.#reportError(`${operation}.readBody`, error)
+      return {}
+    }
+    if (rawText.trim().length === 0) return {}
+    try {
+      const parsed: unknown = JSON.parse(rawText)
+      return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Readonly<Record<string, unknown>>)
+        : {}
+    } catch (error) {
+      this.#reportError(`${operation}.parseJson`, error)
+      return {}
+    }
+  }
+
+  /** Number of currently active Vite workspace slots. */
+  get activeSlotCount(): number {
+    return this.#pool.size
+  }
+
+  /** Evicts any workspace slots idle past the configured threshold. */
+  sweepIdle(now = Date.now()): Promise<number> {
+    return this.#pool.sweepIdle(now)
+  }
+
+  /** Closes all Vite dev servers and removes all temporary materialized workspaces on shutdown. */
+  async dispose(): Promise<void> {
+    await this.#pool.disposeAll()
+    this.#pending.clear()
+  }
+
+  /**
+   * Resolves the loopback Vite origin for a project's preview WebSocket proxy, returning `null`
+   * when no catalog workspace is available.
+   */
+  async resolvePreviewWsTarget(
+    binding: IEditorBinding,
+    sessionId: string,
+    address: string
+  ): Promise<string | null> {
+    const slot = await this.ensureWorkspace(binding, sessionId, address)
+    return slot === null ? null : slot.devServer.origin
+  }
+
+  /** Fetches, materializes, and starts/syncs a live Vite dev server for a catalog project. */
   async ensureWorkspace(
     binding: IEditorBinding,
     sessionId: string,
@@ -505,18 +573,48 @@ export class CatalogWorkspaceManager {
   ): Promise<IWorkspaceSlot | null> {
     /** Cache key for this project scope. */
     const key = `${binding.tenant}/${binding.workspace}/${binding.project}`
+    /** Coalesce concurrent initializations for the same project key. */
+    const inflight = this.#pending.get(key)
+    if (inflight !== undefined) return inflight
+    const task = this.#ensureWorkspaceInner(key, binding, sessionId, address)
+    this.#pending.set(key, task)
+    try {
+      return await task
+    } finally {
+      if (this.#pending.get(key) === task) this.#pending.delete(key)
+    }
+  }
+
+  /** Inner workspace materialization and in-place sync logic. */
+  async #ensureWorkspaceInner(
+    key: string,
+    binding: IEditorBinding,
+    sessionId: string,
+    address: string
+  ): Promise<IWorkspaceSlot | null> {
+    void this.#pool.sweepIdle()
     /** Remote tree listing from the catalog. */
-    const treeAnswer = await this.#catalog
-      .treeRead(binding, sessionId, address)
-      .catch(() => undefined)
-    if (treeAnswer === undefined || treeAnswer.response.status !== 200) return null
+    let treeAnswer: ICatalogAnswer
+    try {
+      treeAnswer = await this.#catalog.treeRead(binding, sessionId, address)
+    } catch (error) {
+      this.#reportError('treeRead', error)
+      return null
+    }
+    if (treeAnswer.response.status !== 200) return null
     /** Parsed remote revision and file list. */
     const parsed = parseTreeResponse(treeAnswer.body)
     if (parsed === null || parsed.files.length === 0) return null
 
-    /** Existing slot when already materialized at the same revision. */
-    const existing = this.#slots.get(key)
-    if (existing !== undefined && existing.rev === parsed.rev && existing.project !== undefined) {
+    /** Existing warm slot in LRU pool (touches recency on hit). */
+    const existing = this.#pool.get(key)
+    if (existing !== undefined) {
+      if (existing.rev === parsed.rev && existing.project !== undefined) {
+        return existing
+      }
+      await this.#syncSlotFilesInPlace(existing, parsed.files, sessionId, address)
+      existing.rev = parsed.rev
+      await this.#refreshSlot(existing)
       return existing
     }
 
@@ -524,84 +622,183 @@ export class CatalogWorkspaceManager {
     const meta = await this.#resolveProjectMeta(binding, sessionId, address)
     let title = meta.title
     const readOnly = meta.readOnly
+
     /**
-     * Canonical temp workspace root holding `<project>/`, sibling libraries, and `.preview-gen/`.
-     * Uses `realpathSync` so macOS `/var` -> `/private/var` never shifts relative import depths.
+     * Canonical temp workspace root holding `projects/<workspace>/<project>`, sibling libraries,
+     * `.preview-gen/`, and `index.html`. Uses `realpathSync` so macOS `/var` -> `/private/var`
+     * never shifts relative import depths.
      */
-    const wsRoot = existing?.wsRoot ?? realpathSync(mkdtempSync(join(tmpdir(), 'part-editor-ws-')))
+    const wsRoot = realpathSync(mkdtempSync(join(tmpdir(), 'part-editor-ws-')))
+    /** `<org>/<project>` root scanned by `partCodegen`. */
+    const projectsRoot = join(wsRoot, 'projects')
+    /** Workspace directory hosting the project and sibling libraries. */
+    const orgDir = join(projectsRoot, binding.workspace)
     /** Materialized project directory. */
-    const projectDir = join(wsRoot, binding.project)
-    /** Generated preview output directory. */
+    const projectDir = join(orgDir, binding.project)
+    /** Root output directory passed to `partCodegen`. */
     const outDir = join(wsRoot, '.preview-gen')
+    /** Concrete project generated output directory inside `outDir`. */
+    const projectOutDir = join(outDir, binding.workspace, binding.project)
+
     /**
-     * Symlink `apps/part-editor/node_modules` into `wsRoot` so `Bun.build` resolves React &
-     * workspace packages.
+     * Populate `wsRoot/node_modules` with `apps/part-editor/node_modules` plus workspace plugin
+     * runtime dependencies (`@tanstack/react-query`, `zustand`, `jotai`, `ahooks`, etc.) so any
+     * catalog project preview resolves every enabled plugin's imports cleanly.
      */
     const wsNodeModules = join(wsRoot, 'node_modules')
     const editorNodeModules = join(this.#editorDir, 'node_modules')
-    if (!existsSync(wsNodeModules) && existsSync(editorNodeModules)) {
-      symlinkSync(editorNodeModules, wsNodeModules, 'dir')
-    }
+    populateWorkspaceNodeModules(wsNodeModules, editorNodeModules, join(this.#repoRoot, 'packages'))
 
-    rmSync(projectDir, { recursive: true, force: true })
     mkdirSync(projectDir, { recursive: true })
+    /** Map from relative path to content hash for incremental future syncs. */
+    const fileHashes = new Map<string, string>()
+    await this.#materializeFiles(binding, parsed.files, projectDir, sessionId, address, fileHashes)
 
-    await this.#materializeFiles(binding, parsed.files, projectDir, sessionId, address)
-
-    /** Fall back to `part.project.json` title when catalog listing did not supply a human title. */
-    if (title === binding.project) {
-      const manifestPath = join(projectDir, 'part.project.json')
-      if (existsSync(manifestPath)) {
-        try {
-          const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
-            readonly title?: unknown
-          }
-          if (typeof manifest.title === 'string' && manifest.title.trim().length > 0) {
-            title = manifest.title.trim()
-          }
-        } catch {
-          // Keep slug fallback when manifest cannot be parsed.
+    /**
+     * Ensure `part.project.json` exists in the materialized temp workspace so `partCodegen`'s
+     * `discoverProjects` always mounts minimal catalog projects that omit a manifest file.
+     */
+    const manifestPath = join(projectDir, 'part.project.json')
+    if (!existsSync(manifestPath)) {
+      writeFileSync(
+        manifestPath,
+        `${JSON.stringify({ org: binding.workspace, project: binding.project, title }, null, 2)}\n`,
+        'utf8'
+      )
+    } else if (title === binding.project) {
+      try {
+        const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+          readonly title?: unknown
         }
+        if (typeof manifest.title === 'string' && manifest.title.trim().length > 0) {
+          title = manifest.title.trim()
+        }
+      } catch (error) {
+        this.#reportError('parseProjectManifest', error)
       }
     }
 
     /** Fetch any sibling workspace libraries referenced via `'../<lib>'` in `part.config.ts`. */
     const siblingIds = extractSiblingLibIds(join(projectDir, 'part.config.ts'))
-    /** Materialized sibling library directories included in Tailwind CSS content scanning. */
-    const siblingDirs: string[] = []
     for (const sibId of siblingIds) {
       const sibScope = { tenant: binding.tenant, workspace: binding.workspace, project: sibId }
-      const sibAnswer = await this.#catalog
-        .treeRead(sibScope, sessionId, address)
-        .catch(() => undefined)
-      const sibParsed =
-        sibAnswer?.response.status === 200 ? parseTreeResponse(sibAnswer.body) : null
+      let sibAnswer: ICatalogAnswer
+      try {
+        sibAnswer = await this.#catalog.treeRead(sibScope, sessionId, address)
+      } catch (error) {
+        this.#reportError('siblingTreeRead', error)
+        continue
+      }
+      const sibParsed = sibAnswer.response.status === 200 ? parseTreeResponse(sibAnswer.body) : null
       if (sibParsed !== null && sibParsed.files.length > 0) {
-        const sibDir = join(wsRoot, sibId)
-        rmSync(sibDir, { recursive: true, force: true })
+        const sibDir = join(orgDir, sibId)
         mkdirSync(sibDir, { recursive: true })
         await this.#materializeFiles(sibScope, sibParsed.files, sibDir, sessionId, address)
-        siblingDirs.push(sibDir)
       }
     }
 
-    /** Slot object stored in cache. */
+    /** Canonical `<workspace>/<project>` id expected by `partCodegen`. */
+    const fullProjectId = `${binding.workspace}/${binding.project}`
+    /** Directories explicitly allowed by Vite `server.fs.allow` for this slot. */
+    const fsAllow = [
+      wsRoot,
+      join(this.#repoRoot, 'packages'),
+      join(this.#editorDir, 'node_modules'),
+      join(this.#repoRoot, 'node_modules')
+    ].filter((dir) => existsSync(dir))
+
+    let devServer: IRunningProjectViteDevServer
+    try {
+      devServer = await startProjectViteDevServer({
+        projectsRoot,
+        outDir,
+        viteRoot: wsRoot,
+        target: reactTarget,
+        defaultProject: fullProjectId,
+        projectDir,
+        base: `${PREVIEW_PREFIX}/`,
+        host: '127.0.0.1',
+        port: 0,
+        hmr: { path: PREVIEW_HMR_WS_PATH },
+        fsAllow,
+        normalizeProject: normalizeLegacyProject,
+        devtoolsNoop: true,
+        resolveAnchors: [join(this.#editorDir, 'package.json')]
+      })
+    } catch (error) {
+      rmSync(wsRoot, { recursive: true, force: true })
+      throw error
+    }
+
+    /**
+     * Resolve the actual generated output directory from `partCodegen` (which uses the manifest's
+     * `org/project`, e.g. `acme/orders-app` even when copied as `shop/orders-app-copy`).
+     */
+    const initialSnap = devServer.getSlotState()
+    const resolvedProjectOutDir = initialSnap?.outDir ?? projectOutDir
+    writeFileSync(
+      join(wsRoot, 'index.html'),
+      buildPreviewIndexHtml(
+        title,
+        relative(wsRoot, join(resolvedProjectOutDir, '_preview_entry.tsx'))
+      ),
+      'utf8'
+    )
+
+    /** Slot stored inside the bounded LRU pool. */
     const slot: IWorkspaceSlot = {
       key,
       binding,
       wsRoot,
+      projectsRoot,
       projectDir,
-      siblingDirs,
       outDir,
+      projectOutDir: resolvedProjectOutDir,
       title,
       readOnly,
+      fileHashes,
+      devServer,
+      writeChain: Promise.resolve(),
       rev: parsed.rev,
-      version: (existing?.version ?? 0) + 1,
-      previewCss: existing?.previewCss ?? ''
+      close: async () => {
+        try {
+          await devServer.close()
+        } catch (error) {
+          this.#reportError('devServerClose', error)
+        }
+        rmSync(wsRoot, { recursive: true, force: true })
+      }
     }
-    this.#slots.set(key, slot)
-    await this.#rebuildSlot(slot)
+
+    this.#syncSlotSnapshot(slot)
+    await this.#pool.set(key, slot)
     return slot
+  }
+
+  /** Incrementally syncs changed/added/deleted remote tree files into an existing warm slot. */
+  async #syncSlotFilesInPlace(
+    slot: IWorkspaceSlot,
+    files: readonly ITreeEntry[],
+    sessionId: string,
+    address: string
+  ): Promise<void> {
+    /** Set of paths present in the latest remote tree. */
+    const nextPaths = new Set<string>()
+    for (const entry of files) {
+      nextPaths.add(entry.path)
+      if (slot.fileHashes.get(entry.path) === entry.hash) continue
+      const bytes = await this.#catalog.treeBlob(slot.binding, entry.hash, sessionId, address)
+      if (bytes === undefined) continue
+      const dest = join(slot.projectDir, entry.path)
+      mkdirSync(dirname(dest), { recursive: true })
+      writeFileSync(dest, bytes)
+      slot.fileHashes.set(entry.path, entry.hash)
+    }
+    for (const existingPath of slot.fileHashes.keys()) {
+      if (nextPaths.has(existingPath)) continue
+      rmSync(join(slot.projectDir, existingPath), { force: true })
+      slot.fileHashes.delete(existingPath)
+    }
   }
 
   /** Downloads and writes every tree entry blob into `targetDir`. */
@@ -610,7 +807,8 @@ export class CatalogWorkspaceManager {
     files: readonly ITreeEntry[],
     targetDir: string,
     sessionId: string,
-    address: string
+    address: string,
+    hashIndex?: Map<string, string>
   ): Promise<void> {
     for (const entry of files) {
       const bytes = await this.#catalog.treeBlob(scope, entry.hash, sessionId, address)
@@ -618,6 +816,7 @@ export class CatalogWorkspaceManager {
       const dest = join(targetDir, entry.path)
       mkdirSync(dirname(dest), { recursive: true })
       writeFileSync(dest, bytes)
+      hashIndex?.set(entry.path, entry.hash)
     }
   }
 
@@ -633,9 +832,18 @@ export class CatalogWorkspaceManager {
     let readOnly =
       binding.access === 'read' || (binding as { readonly readOnly?: boolean }).readOnly === true
     /** Check project display name via `org.listProjects` when available. */
-    const projRes = await this.#catalog
-      .workspaceCommand(binding, 'org.listProjects', {}, sessionId, address)
-      .catch(() => undefined)
+    let projRes: ICatalogAnswer | undefined
+    try {
+      projRes = await this.#catalog.workspaceCommand(
+        binding,
+        'org.listProjects',
+        {},
+        sessionId,
+        address
+      )
+    } catch (error) {
+      this.#reportError('resolveProjectMeta.listProjects', error)
+    }
     const projOutput = (
       projRes?.body as {
         readonly output?: {
@@ -660,9 +868,12 @@ export class CatalogWorkspaceManager {
     }
     /** Check write permission via `GET /t/:t/w/:w/commands`. */
     if (!readOnly) {
-      const cmdRes = await this.#catalog
-        .workspaceCommands(binding, sessionId, address)
-        .catch(() => undefined)
+      let cmdRes: ICatalogAnswer | undefined
+      try {
+        cmdRes = await this.#catalog.workspaceCommands(binding, sessionId, address)
+      } catch (error) {
+        this.#reportError('resolveProjectMeta.workspaceCommands', error)
+      }
       const cmds = (cmdRes?.body as { readonly commands?: readonly { readonly name?: string }[] })
         ?.commands
       if (Array.isArray(cmds) && cmds.length > 0) {
@@ -676,70 +887,26 @@ export class CatalogWorkspaceManager {
     return { title, readOnly }
   }
 
-  /** Runs `scanProject` -> `buildGraph` -> `generate` -> live preview bundle for `slot`. */
-  async #rebuildSlot(slot: IWorkspaceSlot): Promise<void> {
-    slot.version += 1
-    try {
-      /** Scanned project model. */
-      const project = await scanProject(slot.projectDir, String(slot.version))
-      /** Compiled relationship graph. */
-      const graph = buildGraph(project)
-      slot.project = project
-      slot.graph = graph
-      slot.lastError = graph.problems.length > 0 ? graph.problems.join('\n') : undefined
-
-      if (graph.problems.length === 0) {
-        const normalizedProject = normalizeLegacyProject(project)
-        rmSync(slot.outDir, { recursive: true, force: true })
-        generate(normalizedProject, graph, { outDir: slot.outDir, dev: true }, reactTarget)
-        const entryFile = writePreviewRuntimeEntries(normalizedProject, slot.outDir)
-        const built = await Bun.build({
-          entrypoints: [entryFile],
-          target: 'browser',
-          format: 'esm',
-          define: { 'process.env.NODE_ENV': '"development"', 'process.env': '{}' },
-          plugins: [createPreviewResolverPlugin(this.#editorDir)]
-        })
-        if (built.success) {
-          slot.previewJs = built.outputs[0]
-        } else {
-          slot.previewJs = undefined
-          slot.lastError =
-            built.logs.map((entry) => entry.message).join('\n') || 'Preview bundle build failed'
-        }
-        const localReq = createRequire(join(this.#editorDir, 'package.json'))
-        const shadcnPkg = localReq.resolve('@migaia/part-plugin-shadcn/package.json')
-        const shadcnRoot = dirname(shadcnPkg)
-        const studioRoot = dirname(localReq.resolve('@migaia/part-plugin-studio/package.json'))
-        const themeCssPath = join(shadcnRoot, 'src', 'theme.css')
-        const themesCssPath = join(slot.outDir, 'themes.css')
-        const themesCss = existsSync(themesCssPath) ? readFileSync(themesCssPath, 'utf8') : ''
-        slot.previewCss = await compileProjectTailwindCss({
-          roots: [
-            join(this.#editorDir, 'metadata'),
-            join(studioRoot, 'src', 'parts'),
-            join(shadcnRoot, 'src', 'ui'),
-            join(shadcnRoot, 'src', 'parts'),
-            join(shadcnRoot, 'src', 'tianshu'),
-            slot.projectDir,
-            slot.outDir,
-            ...slot.siblingDirs
-          ],
-          baseCss: readFileSync(themeCssPath, 'utf8'),
-          baseDir: dirname(themeCssPath),
-          resolveFrom: shadcnPkg,
-          ...(themesCss.length > 0 ? { appendCss: themesCss } : {})
-        })
-      }
-    } catch (error) {
-      if (error instanceof AggregateError && error.errors.length > 0) {
-        slot.lastError = error.errors
-          .map((item) => (item instanceof Error ? item.message : String(item)))
-          .join('\n')
-      } else {
-        slot.lastError = error instanceof Error ? error.message : String(error)
-      }
+  /** Syncs `slot.project`, `slot.graph`, `slot.lastError`, and incremental preview entries. */
+  #syncSlotSnapshot(slot: IWorkspaceSlot): void {
+    const snap = slot.devServer.getSlotState()
+    slot.project = snap?.project
+    slot.graph = snap?.graph
+    slot.lastError = snap?.lastError
+    if (slot.project !== undefined && slot.lastError === undefined) {
+      writePreviewRuntimeEntries(normalizeLegacyProject(slot.project), slot.projectOutDir)
     }
+  }
+
+  /** Runs an incremental `partCodegen` refresh inside `slot.devServer` to trigger Vite HMR. */
+  async #refreshSlot(slot: IWorkspaceSlot): Promise<void> {
+    await slot.devServer.refresh()
+    this.#syncSlotSnapshot(slot)
+    /**
+     * Invalidate Vite's module graph synchronously so an immediate preview reload right after
+     * `/__part/edit` never races ahead of `chokidar` and reads a stale cached transform.
+     */
+    slot.devServer.server.moduleGraph.invalidateAll()
   }
 
   /** Serializes `/__part/state` payload matching `PartCodegenHost.#buildStatePayload`. */
@@ -750,6 +917,7 @@ export class CatalogWorkspaceManager {
     const fragments: Record<string, unknown>[] = []
     if (project !== undefined) {
       for (const u of project.units.values()) {
+        const rawCatalogs = extractUnitMessageCatalogs(u)
         const entry = {
           kind: u.kind,
           id: u.id,
@@ -757,7 +925,7 @@ export class CatalogWorkspaceManager {
           origin: u.origin,
           ...(u.source === undefined ? {} : { source: u.source }),
           path: u.path,
-          config: u.config
+          config: rawCatalogs !== undefined ? { ...u.config, locales: rawCatalogs } : u.config
         }
         units.push(entry)
         if (u.kind === 'part') parts.push(entry)
@@ -801,7 +969,7 @@ export class CatalogWorkspaceManager {
     }
   }
 
-  /** Serves `/__preview/*` directly from the live bundled catalog workspace. */
+  /** Proxies `/__preview/*` HTTP requests directly to the slot's loopback Vite dev server. */
   async handlePreview(
     url: URL,
     binding: IEditorBinding,
@@ -809,17 +977,7 @@ export class CatalogWorkspaceManager {
     address: string
   ): Promise<Response | null> {
     const slot = await this.ensureWorkspace(binding, sessionId, address)
-    if (slot === null || slot.previewJs === undefined) return null
-    if (url.pathname === `${PREVIEW_PREFIX}/app.js`) {
-      return new Response(slot.previewJs, {
-        headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' }
-      })
-    }
-    if (url.pathname === `${PREVIEW_PREFIX}/app.css`) {
-      return new Response(slot.previewCss, {
-        headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' }
-      })
-    }
+    if (slot === null) return null
     if (
       url.pathname === `${PREVIEW_PREFIX}/part-preview` ||
       url.pathname === `${PREVIEW_PREFIX}/part-preview.js`
@@ -835,9 +993,22 @@ export class CatalogWorkspaceManager {
         return json({ error: 'Part not found in project' }, 404)
       }
     }
-    return new Response(previewShellHtml(slot.title, slot.rev), {
-      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }
-    })
+    /** Normalized preview path (`/__preview` -> `/__preview/`). */
+    const targetPath = url.pathname === PREVIEW_PREFIX ? `${PREVIEW_PREFIX}/` : url.pathname
+    /** Upstream Vite HTTP response. */
+    let upstream: Response
+    try {
+      upstream = await globalThis.fetch(`${slot.devServer.origin}${targetPath}${url.search}`)
+    } catch (error) {
+      this.#reportError('handlePreview.fetch', error)
+      return null
+    }
+    /** Filtered response headers returned to the browser. */
+    const headers = new Headers()
+    for (const [name, value] of upstream.headers) {
+      if (!STRIPPED_PROXY_HEADERS.has(name.toLowerCase())) headers.set(name, value)
+    }
+    return new Response(upstream.body, { status: upstream.status, headers })
   }
 
   /** Serves `/__part/*` studio API endpoints backed by the materialized catalog project tree. */
@@ -883,7 +1054,7 @@ export class CatalogWorkspaceManager {
       const pageId = url.searchParams.get('page') ?? ''
       const nodeId = url.searchParams.get('node') ?? ''
       const page = slot.project?.pages.find((p) => p.id === pageId)
-      const genPath = join(slot.outDir, 'pages', `${pageId}.tsx`)
+      const genPath = join(slot.projectOutDir, 'pages', `${pageId}.tsx`)
       const code = existsSync(genPath) ? readFileSync(genPath, 'utf8') : ''
       return json({
         metadata: page ? findNodeById(page.root, nodeId) : undefined,
@@ -904,10 +1075,11 @@ export class CatalogWorkspaceManager {
     }
 
     if (url.pathname === '/__part/integrations' && request.method === 'GET') {
-      const answer = await this.#catalog
-        .integrationsList(binding, sessionId, address)
-        .catch(() => undefined)
-      if (answer === undefined) {
+      let answer: ICatalogAnswer
+      try {
+        answer = await this.#catalog.integrationsList(binding, sessionId, address)
+      } catch (error) {
+        this.#reportError('integrationsList', error)
         return json({ items: [], derivedPackageJson: null, findings: [], upgradeOffers: [] })
       }
       return json(answer.body ?? {}, answer.response.status)
@@ -917,35 +1089,55 @@ export class CatalogWorkspaceManager {
       if (slot.readOnly) {
         return json({ ok: false, error: 'Read-only project (Demo tenant cannot be modified)' }, 403)
       }
-      const payload = (await request.json().catch(() => ({}))) as Readonly<Record<string, unknown>>
-      const answer = await this.#catalog
-        .integrationsMutate(binding, payload, sessionId, address)
-        .catch(() => undefined)
-      if (answer === undefined) {
+      const payload = await this.#readJsonBody(request, 'integrationsMutate')
+      let answer: ICatalogAnswer
+      try {
+        answer = await this.#catalog.integrationsMutate(binding, payload, sessionId, address)
+      } catch (error) {
+        this.#reportError('integrationsMutate', error)
         return json({ ok: false, error: 'Catalog integration request failed' }, 502)
       }
       if (answer.response.ok) {
-        await this.#rebuildSlot(slot)
+        await this.#refreshSlot(slot)
       }
       return json(answer.body ?? {}, answer.response.status)
     }
 
     if (request.method === 'DELETE') {
-      return this.#handleDelete(url, slot, sessionId, address)
+      return this.#serializeWrite(slot, () => this.#handleDelete(url, slot, sessionId, address))
     }
 
     if (request.method === 'POST') {
-      return this.#handleWrite(request, url, slot, sessionId, address)
+      return this.#serializeWrite(slot, () =>
+        this.#handleWrite(request, url, slot, sessionId, address)
+      )
     }
 
     return new Response(PREVIEW_UNAVAILABLE_HTML, { status: 404 })
   }
 
-  /** Pushes modified/deleted relative paths to the catalog and rebuilds the preview slot. */
-  async #pushAndRebuild(
+  /**
+   * Serializes mutating write/delete operations per slot so concurrent edits never collide on
+   * `rev`.
+   */
+  #serializeWrite<T>(slot: IWorkspaceSlot, task: () => Promise<T>): Promise<T> {
+    const next = slot.writeChain.then(task, task)
+    slot.writeChain = next.then(
+      () => undefined,
+      () => undefined
+    )
+    return next
+  }
+
+  /**
+   * Pushes modified/deleted relative paths to the catalog; restores `backup` on failure so disk and
+   * catalog never diverge, and triggers incremental Vite HMR refresh on success.
+   */
+  async #pushAndRefresh(
     slot: IWorkspaceSlot,
     changedPaths: readonly string[],
     deletedPaths: readonly string[],
+    backup: ReadonlyMap<string, Buffer | null>,
     sessionId: string,
     address: string
   ): Promise<{ readonly errorResponse?: Response }> {
@@ -954,16 +1146,25 @@ export class CatalogWorkspaceManager {
       .filter((p) => existsSync(join(slot.projectDir, p)))
       .map((p) => ({ path: p, content: readFileSync(join(slot.projectDir, p), 'utf8') }))
     /** Catalog optimistic tree push response. */
-    const pushRes = await this.#catalog.treePush(
-      slot.binding,
-      { base: slot.rev, changes, deletes: [...deletedPaths] },
-      sessionId,
-      address
-    )
+    let pushRes: ICatalogAnswer
+    try {
+      pushRes = await this.#catalog.treePush(
+        slot.binding,
+        { base: slot.rev, changes, deletes: [...deletedPaths] },
+        sessionId,
+        address
+      )
+    } catch (error) {
+      this.#reportError('treePush', error)
+      restoreSnapshot(slot.projectDir, backup)
+      return { errorResponse: json({ ok: false, error: 'Catalog push unreachable' }, 502) }
+    }
     if (pushRes.response.status === 403) {
+      restoreSnapshot(slot.projectDir, backup)
       return { errorResponse: json({ ok: false, error: 'Read-only project (403 Forbidden)' }, 403) }
     }
     if (!pushRes.response.ok) {
+      restoreSnapshot(slot.projectDir, backup)
       return {
         errorResponse: json(
           { ok: false, error: pushRes.code ?? `Catalog push failed (${pushRes.response.status})` },
@@ -971,10 +1172,14 @@ export class CatalogWorkspaceManager {
         )
       }
     }
-    /** Next revision returned by the catalog. */
-    const nextRev = (pushRes.body as { readonly output?: { readonly rev?: number } })?.output?.rev
+    /** Next revision returned by the catalog (`{ rev }` or `{ output: { rev } }`). */
+    const pushBody = pushRes.body as
+      | { readonly rev?: number; readonly output?: { readonly rev?: number } }
+      | undefined
+    const nextRev = pushBody?.output?.rev ?? pushBody?.rev
     if (typeof nextRev === 'number') slot.rev = nextRev
-    await this.#rebuildSlot(slot)
+    for (const del of deletedPaths) slot.fileHashes.delete(del)
+    await this.#refreshSlot(slot)
     return {}
   }
 
@@ -1005,9 +1210,11 @@ export class CatalogWorkspaceManager {
     }
     /** Relative path of the deleted page file. */
     const relPath = `pages/${pageId}.json`
+    /** Pre-delete file snapshot for rollback if catalog push fails. */
+    const backup = snapshotFiles(slot.projectDir, [relPath])
     rmSync(join(slot.projectDir, relPath), { force: true })
-    /** Tree push and slot rebuild result. */
-    const pushed = await this.#pushAndRebuild(slot, [], [relPath], sessionId, address)
+    /** Tree push and slot refresh result. */
+    const pushed = await this.#pushAndRefresh(slot, [], [relPath], backup, sessionId, address)
     if (pushed.errorResponse !== undefined) return pushed.errorResponse
     return json({
       ok: slot.lastError === undefined,
@@ -1019,8 +1226,8 @@ export class CatalogWorkspaceManager {
   }
 
   /**
-   * Applies a page, unit, store, or edit-command mutation locally, rebuilds preview, and pushes to
-   * catalog.
+   * Applies a page, unit, store, or edit-command mutation in place, pushes to catalog (rolling back
+   * on failure), and triggers incremental Vite HMR refresh.
    */
   async #handleWrite(
     request: Request,
@@ -1035,7 +1242,7 @@ export class CatalogWorkspaceManager {
 
     if (url.pathname === '/__part/page') {
       /** Incoming page creation payload. */
-      const body = (await request.json().catch(() => ({}))) as {
+      const body = (await this.#readJsonBody(request, 'createPage')) as {
         readonly id?: unknown
         readonly route?: unknown
         readonly title?: unknown
@@ -1043,19 +1250,15 @@ export class CatalogWorkspaceManager {
       if (typeof body.id !== 'string' || !SLUG_PATTERN.test(body.id)) {
         return json({ ok: false, error: 'Page id must be kebab-case ([a-z0-9-])' }, 400)
       }
-      /** Page slug. */
       const id = body.id
-      /** Normalized route path. */
       const route =
         typeof body.route === 'string' && body.route.trim().length > 0
           ? body.route.trim()
           : `/${id}`
-      /** Page relative file path. */
       const relPath = `pages/${id}.json`
-      /** Page absolute file path. */
       const absPath = join(slot.projectDir, relPath)
+      const backup = snapshotFiles(slot.projectDir, [relPath])
       mkdirSync(dirname(absPath), { recursive: true })
-      /** Initial page JSON with a `shadcn:stack` container root. */
       const pageDoc = {
         id,
         route,
@@ -1070,8 +1273,7 @@ export class CatalogWorkspaceManager {
         }
       }
       writeFileSync(absPath, `${JSON.stringify(pageDoc, null, 2)}\n`)
-      /** Tree push and slot rebuild result. */
-      const pushed = await this.#pushAndRebuild(slot, [relPath], [], sessionId, address)
+      const pushed = await this.#pushAndRefresh(slot, [relPath], [], backup, sessionId, address)
       if (pushed.errorResponse !== undefined) return pushed.errorResponse
       return json({
         ok: slot.lastError === undefined,
@@ -1083,8 +1285,7 @@ export class CatalogWorkspaceManager {
     }
 
     if (url.pathname === '/__part/unit') {
-      /** Incoming metadata unit creation payload. */
-      const body = (await request.json().catch(() => ({}))) as {
+      const body = (await this.#readJsonBody(request, 'createUnit')) as {
         readonly kind?: unknown
         readonly id?: unknown
         readonly source?: unknown
@@ -1095,31 +1296,25 @@ export class CatalogWorkspaceManager {
       if (typeof body.kind !== 'string' || body.kind.trim().length === 0) {
         return json({ ok: false, error: 'Unit kind is required' }, 400)
       }
-      /** Metadata unit kind. */
       const kind = body.kind.trim()
-      /** Metadata unit slug. */
       const id = body.id
-      /** Canonical project-relative file path for `(kind, id)`. */
       const relPath = unitPathFor(kind, id)
       if (relPath === null) {
         return json({ ok: false, error: `Unsupported unit kind: ${kind}` }, 400)
       }
-      /** TypeScript `defineXXX(...)` source code (caller-supplied or template default). */
       const source =
         typeof body.source === 'string' && body.source.trim().length > 0
           ? body.source
           : buildDefineTemplate(kind, id)
-      /** Extracted metadata validation result. */
       const extracted = extractDefineMetadata(source)
       if (!extracted.valid) {
         return json({ ok: false, error: extracted.error }, 400)
       }
-      /** Absolute file path inside the materialized workspace. */
       const absPath = join(slot.projectDir, relPath)
+      const backup = snapshotFiles(slot.projectDir, [relPath])
       mkdirSync(dirname(absPath), { recursive: true })
       writeFileSync(absPath, `${source.trimEnd()}\n`)
-      /** Tree push and slot rebuild result. */
-      const pushed = await this.#pushAndRebuild(slot, [relPath], [], sessionId, address)
+      const pushed = await this.#pushAndRefresh(slot, [relPath], [], backup, sessionId, address)
       if (pushed.errorResponse !== undefined) return pushed.errorResponse
       return json({
         ok: slot.lastError === undefined,
@@ -1133,12 +1328,15 @@ export class CatalogWorkspaceManager {
 
     /** Relative file paths modified on disk that must be pushed back to the catalog tree. */
     const changedPaths: string[] = []
+    /** Pre-edit file snapshot for rollback if catalog push fails. */
+    let backup = new Map<string, Buffer | null>()
 
     const pageMatch = /^\/__part\/page\/([a-z0-9-]+)$/.exec(url.pathname)
     if (pageMatch) {
       const pageId = pageMatch[1] as string
       const body = await request.text()
       const relPath = `pages/${pageId}.json`
+      backup = snapshotFiles(slot.projectDir, [relPath])
       const absPath = join(slot.projectDir, relPath)
       mkdirSync(dirname(absPath), { recursive: true })
       writeFileSync(absPath, body)
@@ -1153,25 +1351,74 @@ export class CatalogWorkspaceManager {
         readonly create?: boolean
       }
       const relPath = `stores/${storeId}.ts`
+      backup = snapshotFiles(slot.projectDir, [relPath])
       const absPath = join(slot.projectDir, relPath)
       if (create) createStore(absPath, config)
       else rewriteConfig(absPath, config)
       changedPaths.push(relPath)
     }
 
+    /** Extra metadata returned by `executeEditCommand` to forward in `/__part/edit` responses. */
+    let editMeta: Record<string, unknown> | undefined
     if (url.pathname === '/__part/edit') {
       const body = (await request.json()) as {
         readonly command: string
         readonly payload: Readonly<Record<string, unknown>>
       }
+      /** Candidate pre-edit page/message files backed up before executing the command. */
+      const backupPaths: string[] = []
+      if (typeof body.payload?.page === 'string') {
+        backupPaths.push(`pages/${body.payload.page}.json`)
+      }
+      if (body.command === 'set-i18n-text') {
+        const msgDir = join(slot.projectDir, 'messages')
+        if (existsSync(msgDir)) {
+          for (const entry of readdirSync(msgDir)) {
+            if (entry.endsWith('.ts') || entry.endsWith('.tsx')) {
+              backupPaths.push(`messages/${entry}`)
+            }
+          }
+        }
+        const unitId =
+          typeof body.payload?.unitId === 'string' && body.payload.unitId.trim() !== ''
+            ? body.payload.unitId.trim()
+            : 'common'
+        const candidateMsg = `messages/${unitId}.ts`
+        if (!backupPaths.includes(candidateMsg)) backupPaths.push(candidateMsg)
+      }
+      if (backupPaths.length > 0) backup = snapshotFiles(slot.projectDir, backupPaths)
       try {
-        const result = executeEditCommand(slot.projectDir, body.command, body.payload)
-        const filesTouched = [result.file, ...(result.fragmentFile ? [result.fragmentFile] : [])]
+        const result = executeEditCommand(
+          slot.projectDir,
+          body.command,
+          body.payload
+        ) as unknown as {
+          readonly file: string
+          readonly files?: readonly string[]
+          readonly fragmentFile?: string
+          readonly affectedIds?: readonly string[]
+          readonly messageKey?: string
+          readonly messageUnitId?: string
+          readonly previousValues?: Readonly<Record<string, string | null>>
+          readonly previousTarget?: { readonly exists: boolean; readonly value?: unknown }
+        }
+        const filesTouched =
+          Array.isArray(result.files) && result.files.length > 0
+            ? result.files
+            : [result.file, ...(result.fragmentFile ? [result.fragmentFile] : [])]
         for (const p of filesTouched) {
           const rel = p.startsWith(slot.projectDir) ? p.slice(slot.projectDir.length + 1) : p
-          changedPaths.push(rel)
+          if (!changedPaths.includes(rel)) changedPaths.push(rel)
+        }
+        editMeta = {
+          ...(result.affectedIds !== undefined ? { affectedIds: result.affectedIds } : {}),
+          ...(result.messageKey !== undefined ? { messageKey: result.messageKey } : {}),
+          ...(result.messageUnitId !== undefined ? { messageUnitId: result.messageUnitId } : {}),
+          ...(result.previousValues !== undefined ? { previousValues: result.previousValues } : {}),
+          ...(result.previousTarget !== undefined ? { previousTarget: result.previousTarget } : {})
         }
       } catch (error) {
+        restoreSnapshot(slot.projectDir, backup)
         return json(
           { ok: false, error: error instanceof Error ? error.message : String(error) },
           400
@@ -1183,9 +1430,13 @@ export class CatalogWorkspaceManager {
       return json({ ok: false, error: 'Unsupported write path' }, 404)
     }
 
-    /** Tree push and slot rebuild result. */
-    const pushed = await this.#pushAndRebuild(slot, changedPaths, [], sessionId, address)
+    const pushed = await this.#pushAndRefresh(slot, changedPaths, [], backup, sessionId, address)
     if (pushed.errorResponse !== undefined) return pushed.errorResponse
-    return json({ ok: slot.lastError === undefined, error: slot.lastError, rev: slot.rev })
+    return json({
+      ok: slot.lastError === undefined,
+      error: slot.lastError,
+      rev: slot.rev,
+      ...editMeta
+    })
   }
 }

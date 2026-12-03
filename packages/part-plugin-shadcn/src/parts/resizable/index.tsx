@@ -46,6 +46,23 @@ export default definePart({
       en: 'Two-pane resizable split container with draggable and keyboard-accessible separator.'
     },
     examples: [{ direction: 'horizontal', defaultSize: 50, withHandle: true }],
+    preview: {
+      size: { className: 'h-24 w-56' },
+      children: [
+        {
+          tag: 'div',
+          className:
+            'flex h-full items-center justify-center bg-muted/40 p-2 text-xs text-muted-foreground',
+          text: { zh: '左侧面板', en: 'Left pane' }
+        },
+        {
+          tag: 'div',
+          className:
+            'flex h-full items-center justify-center bg-card p-2 text-xs text-muted-foreground',
+          text: { zh: '右侧面板', en: 'Right pane' }
+        }
+      ]
+    },
     dropConstraints: { accepts: ['*'], maxChildren: 2 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

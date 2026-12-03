@@ -90,7 +90,14 @@ export default definePart({
     labelKey: 'string',
     placeholder: 'string',
     disabled: 'boolean',
-    size: { type: 'string', options: ['default', 'sm'] },
+    size: {
+      type: 'string',
+      options: ['default', 'sm'],
+      optionLabels: {
+        default: { zh: '默认', en: 'Default' },
+        sm: { zh: '小', en: 'Small' }
+      }
+    },
     testId: 'string'
   },
   events: ['change'],
@@ -102,7 +109,16 @@ export default definePart({
       zh: '从下拉列表中选择一项的选择器',
       en: 'Dropdown single-select control backed by Radix Select.'
     },
-    examples: [{ placeholder: 'Select option', options: ['Low', 'Medium', 'High'] }],
+    examples: [
+      {
+        placeholder: { zh: '请选择选项', en: 'Select option' },
+        options: [
+          { zh: '低', en: 'Low' },
+          { zh: '中', en: 'Medium' },
+          { zh: '高', en: 'High' }
+        ]
+      }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

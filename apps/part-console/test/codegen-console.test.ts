@@ -1,8 +1,12 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
 import { afterEach, describe, expect, it } from 'vitest'
-import { ConsoleMaterialInspector } from '../src/codegen-console.ts'
+
+/** Canonical root directory of the console metadata project. */
+const CONSOLE_METADATA_ROOT = resolve(fileURLToPath(new URL('../metadata', import.meta.url)))
 
 /** Temporary project directories cleaned up after each test. */
 const tempDirs: string[] = []
@@ -11,8 +15,14 @@ afterEach(() => {
   for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 
-describe('ConsoleMaterialInspector (apps/part-console)', () => {
-  it('groups multi-library materials, audits usage, and keeps studio:* isolated from console', async () => {
+/** Extracts the `<library>` namespace prefix from a namespaced unit id (or `'local'`). */
+function libraryNamespaceOf(id: string): string {
+  const colon = id.indexOf(':')
+  return colon > 0 ? id.slice(0, colon) : 'local'
+}
+
+describe('console multi-library metadata scan & audit (apps/part-console)', () => {
+  it('groups multi-library materials, audits usage, and keeps workbench:* absent from console', async () => {
     /** Synthetic tenant project using `layout:*`, `shadcn:*`, and a custom local part. */
     const projectRoot = mkdtempSync(join(tmpdir(), 'part-console-audit-'))
     tempDirs.push(projectRoot)
@@ -45,21 +55,37 @@ describe('ConsoleMaterialInspector (apps/part-console)', () => {
       })
     )
 
-    /** Console material inspector over the console metadata project. */
-    const inspector = await ConsoleMaterialInspector.open()
-    /** Registered library namespaces. */
-    const libraries = inspector.listByLibrary().map((group) => group.library)
-    expect(libraries).toContain('shadcn')
-    expect(libraries).toContain('layout')
-    expect(libraries).toContain('studio')
-    expect(libraries).toContain('router')
-    expect(libraries).not.toContain('workbench')
+    /** Scanned console baseline project via canonical `@migaia/part-host`. */
+    const consoleProject = await scanProject(CONSOLE_METADATA_ROOT)
+    /** Registered library namespaces across console part units. */
+    const libraries = new Set<string>()
+    for (const unit of consoleProject.units.values()) {
+      if (unit.kind !== 'part') continue
+      libraries.add(unit.source ?? libraryNamespaceOf(unit.id))
+    }
+    expect([...libraries]).toContain('shadcn')
+    expect([...libraries]).toContain('layout')
+    expect([...libraries]).toContain('studio')
+    expect([...libraries]).toContain('router')
+    expect([...libraries]).not.toContain('workbench')
 
-    /** Audit report for the billing project. */
-    const report = await inspector.inspectProject(projectRoot)
-    expect(report.org).toBe('acme')
-    expect(report.project).toBe('billing')
-    expect(report.problems).toEqual([])
-    expect(report.libraryUsage).toEqual({ layout: 1, shadcn: 1, enterprise: 1 })
+    /** Scanned synthetic billing project and its capability graph. */
+    const billingProject = await scanProject(projectRoot)
+    const billingGraph = buildGraph(billingProject)
+    const billingFindings = checkProject(billingProject)
+    expect(billingProject.info.org).toBe('acme')
+    expect(billingProject.info.project).toBe('billing')
+    expect(billingGraph.problems).toEqual([])
+    expect(billingFindings.filter((f) => f.level === 'error')).toEqual([])
+
+    /** Count of page-node instances grouped by `<library>` namespace. */
+    const usage: Record<string, number> = {}
+    for (const edge of billingGraph.edges) {
+      if (edge.type !== 'instance-of' || edge.from.startsWith('node:fragment:')) continue
+      const partId = edge.to.startsWith('part:') ? edge.to.slice('part:'.length) : edge.to
+      const lib = libraryNamespaceOf(partId)
+      usage[lib] = (usage[lib] ?? 0) + 1
+    }
+    expect(usage).toEqual({ layout: 1, shadcn: 1, enterprise: 1 })
   })
 })

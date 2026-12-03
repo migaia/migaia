@@ -22,6 +22,11 @@ export type ILayoutShellGridProps = {
   readonly minSidebarWidth?: number
   readonly maxSidebarWidth?: number
   readonly drawerMode?: boolean
+  readonly collapseLabel?: string
+  readonly expandLabel?: string
+  readonly openDrawerLabel?: string
+  readonly closeDrawerLabel?: string
+  readonly focusRegionLabel?: string
   readonly testId?: string
   readonly children?: ReactNode
 } & IRootProps
@@ -90,14 +95,27 @@ export const SHELL_GRID_REGIONS: readonly IShellGridRegionInfo[] = Object.freeze
 ])
 
 export default definePart({
-  examples: [{ layoutId: 'workspace-shell', defaultSidebarWidth: 256 }],
+  examples: [
+    {
+      layoutId: 'workspace-shell',
+      defaultSidebarWidth: 256,
+      collapseLabel: { zh: '收起侧栏', en: 'Collapse Sidebar' },
+      expandLabel: { zh: '展开侧栏', en: 'Expand Sidebar' },
+      openDrawerLabel: { zh: '打开抽屉', en: 'Open Drawer' },
+      closeDrawerLabel: { zh: '关闭抽屉', en: 'Close Drawer' },
+      focusRegionLabel: { zh: '切换区域 (F6)', en: 'Focus Next Region (F6)' }
+    }
+  ],
   library: 'layout',
   component: 'LayoutShellGrid',
   container: true,
   editor: {
     title: { zh: '壳层网格', en: 'Shell Grid' },
     description: { zh: '多区域工作区布局壳层', en: 'Multi-region workspace layout shell' },
-    category: { zh: '布局', en: 'Layout' }
+    category: { zh: '布局', en: 'Layout' },
+    preview: {
+      placeholder: { zh: '主内容区', en: 'Main content' }
+    }
   },
   props: {
     layoutId: 'string',
@@ -105,6 +123,11 @@ export default definePart({
     minSidebarWidth: 'number',
     maxSidebarWidth: 'number',
     drawerMode: 'boolean',
+    collapseLabel: 'string',
+    expandLabel: 'string',
+    openDrawerLabel: 'string',
+    closeDrawerLabel: 'string',
+    focusRegionLabel: 'string',
     className: 'string',
     testId: 'string'
   },
@@ -189,7 +212,9 @@ export function LayoutShellGrid(props: ILayoutShellGridProps) {
               onClick={() => controller.toggleCollapsed(LayoutRegionId.sidebar)}
               className="rounded border bg-background px-2 py-1 text-xs font-medium hover:bg-accent"
             >
-              {isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+              {isSidebarCollapsed
+                ? (props.expandLabel ?? 'Expand Sidebar')
+                : (props.collapseLabel ?? 'Collapse Sidebar')}
             </button>
             <button
               type="button"
@@ -199,7 +224,9 @@ export function LayoutShellGrid(props: ILayoutShellGridProps) {
               onClick={() => controller.toggleDrawer()}
               className="rounded border bg-background px-2 py-1 text-xs font-medium hover:bg-accent"
             >
-              {snapshot.drawerOpen ? 'Close Drawer' : 'Open Drawer'}
+              {snapshot.drawerOpen
+                ? (props.closeDrawerLabel ?? 'Close Drawer')
+                : (props.openDrawerLabel ?? 'Open Drawer')}
             </button>
             <button
               type="button"
@@ -207,7 +234,7 @@ export function LayoutShellGrid(props: ILayoutShellGridProps) {
               onClick={() => controller.cycleRegionFocus()}
               className="rounded border bg-background px-2 py-1 text-xs font-medium hover:bg-accent"
             >
-              Focus Next Region (F6)
+              {props.focusRegionLabel ?? 'Focus Next Region (F6)'}
             </button>
           </div>
           <span data-testid="layout-status" className="font-mono text-[11px] text-muted-foreground">

@@ -19,7 +19,7 @@ export default definePart({
       en: 'Semantic section heading with accessible id binding'
     },
     category: { zh: '排版', en: 'Typography' },
-    examples: [{ text: '今日履约概览' }]
+    examples: [{ text: { zh: '今日履约概览', en: 'Today Fulfillment Overview' } }]
   },
   props: {
     id: 'string',

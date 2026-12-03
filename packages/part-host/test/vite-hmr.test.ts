@@ -1,11 +1,19 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { IGenerateTarget } from '../src/emit/index.ts'
-import { buildGraph, generate, scanProject } from '../src/index.ts'
+import { buildGraph, executeEditCommand, generate, scanProject } from '../src/index.ts'
 import { partCodegen } from '../src/vite/index.ts'
 import { buildTestViteAliases } from './helpers/vite-aliases.ts'
 
@@ -261,6 +269,319 @@ describe('dev incremental codegen and HMR state preservation', () => {
       )
       expect(await page.textContent('[data-testid="count"]')).toBe('2')
       expect(await page.evaluate<string | undefined>('window.__hmrSentinel')).toBe('alive')
+    } finally {
+      await browser.close()
+      await server.close()
+    }
+  }, 30000)
+
+  it('hot-updates messages catalog edits in place without reloading the preview window', async () => {
+    const ws = realpathSync(mkdtempSync(join(tmpdir(), 'tianshu-i18n-hmr-')))
+    temps.push(ws)
+    const projectsRoot = join(ws, 'projects')
+    const projRoot = join(projectsRoot, 'acme', 'demo')
+    const outDir = join(ws, '.generated')
+    const reactTarget = await loadReactTarget()
+
+    mkdirSync(join(projRoot, 'messages'), { recursive: true })
+    mkdirSync(join(projRoot, 'parts', 'action-btn'), { recursive: true })
+    mkdirSync(join(projRoot, 'pages'), { recursive: true })
+
+    writeFileSync(
+      join(projRoot, 'part.project.json'),
+      JSON.stringify({ org: 'acme', project: 'demo' })
+    )
+    writeFileSync(
+      join(projRoot, 'messages', 'common.ts'),
+      [
+        "import { defineMessages } from '@migaia/part-host'",
+        'export const commonMessages = {',
+        '  en: {',
+        "    'orders.reload': 'Reload'",
+        '  },',
+        '  zh: {',
+        "    'orders.reload': '刷新订单'",
+        '  }',
+        '} as const',
+        "export default defineMessages({ defaultLocale: 'en', catalogs: 'commonMessages' })",
+        ''
+      ].join('\n')
+    )
+    writeFileSync(
+      join(projRoot, 'parts', 'action-btn', 'index.tsx'),
+      [
+        "import { definePart, type IRootProps } from '@migaia/part-host'",
+        "export default definePart({ component: 'ActionBtn', marker: 'attrs', props: { label: 'string' }, events: [] })",
+        'export function ActionBtn(props: { readonly label?: string } & IRootProps) {',
+        '  return <button type="button" {...(props.attrs as object)}>{props.label}</button>',
+        '}',
+        ''
+      ].join('\n')
+    )
+    writeFileSync(
+      join(projRoot, 'pages', 'home.json'),
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: {
+          id: 'reload',
+          part: 'action-btn',
+          props: { label: { $t: 'orders.reload' } }
+        }
+      })
+    )
+    writeFileSync(
+      join(ws, 'index.html'),
+      '<!doctype html><html><body><div id="root"></div><script type="module" src="/main.tsx"></script></body></html>'
+    )
+    writeFileSync(
+      join(ws, 'main.tsx'),
+      [
+        `import { createRoot } from 'react-dom/client'`,
+        `import { Page_home } from './.generated/acme/demo/pages/home.tsx'`,
+        `import { i18n } from './.generated/acme/demo/wiring.ts'`,
+        `i18n.setLocale('zh')`,
+        `;(window as unknown as { __hmrSentinel: string }).__hmrSentinel = 'alive'`,
+        `const root = createRoot(document.getElementById('root')!)`,
+        `root.render(<Page_home />)`,
+        `if (import.meta.hot) {`,
+        `  import.meta.hot.accept('./.generated/acme/demo/pages/home.tsx', (mod) => {`,
+        `    if (mod?.Page_home) root.render(<mod.Page_home />)`,
+        `  })`,
+        `}`,
+        ''
+      ].join('\n')
+    )
+
+    const vite = rootRequire('vite') as {
+      readonly createServer: (config: Record<string, unknown>) => Promise<{
+        listen: (port?: number) => Promise<void>
+        close: () => Promise<void>
+        resolvedUrls: { readonly local: readonly string[] } | null
+      }>
+    }
+    const playwright = rootRequire('@playwright/test') as {
+      readonly chromium: {
+        launch: (opts: { readonly headless: boolean }) => Promise<{
+          newPage: () => Promise<{
+            goto: (url: string) => Promise<void>
+            evaluate: <T>(expr: string) => Promise<T>
+            waitForFunction: (
+              expr: string,
+              arg?: unknown,
+              opts?: { readonly timeout?: number }
+            ) => Promise<void>
+          }>
+          close: () => Promise<void>
+        }>
+      }
+    }
+
+    const server = await vite.createServer({
+      root: ws,
+      logLevel: 'silent',
+      server: { port: 0, strictPort: false, fs: { allow: [REPO_ROOT, ws] } },
+      plugins: [partCodegen({ projectsRoot, outDir, target: reactTarget })],
+      resolve: { alias: buildTestViteAliases() }
+    })
+    const browser = await playwright.chromium.launch({ headless: true })
+    try {
+      await server.listen()
+      const url = server.resolvedUrls?.local[0]
+      expect(url).toBeTruthy()
+      const page = await browser.newPage()
+      await page.goto(url!)
+      await page.waitForFunction(
+        `document.querySelector('[data-node="reload"]')?.textContent === '刷新订单'`
+      )
+
+      // Update existing `$t` text in `messages/common.ts` via `set-i18n-text` -> updates live without reload.
+      executeEditCommand(projRoot, 'set-i18n-text', {
+        page: 'home',
+        nodeId: 'reload',
+        target: { kind: 'prop', name: 'label' },
+        values: { zh: '刷新列表' }
+      })
+      await page.waitForFunction(
+        `document.querySelector('[data-node="reload"]')?.textContent === '刷新列表'`,
+        undefined,
+        { timeout: 10000 }
+      )
+      expect(await page.evaluate<string | undefined>('window.__hmrSentinel')).toBe('alive')
+
+      // Bind new `$t` key on `aria.label` -> updates `aria-label` attribute live without reload.
+      executeEditCommand(projRoot, 'set-i18n-text', {
+        page: 'home',
+        nodeId: 'reload',
+        target: { kind: 'aria', name: 'label' },
+        values: { zh: '重新加载订单', en: 'Reload orders' }
+      })
+      await page.waitForFunction(
+        `document.querySelector('[data-node="reload"]')?.getAttribute('aria-label') === '重新加载订单'`,
+        undefined,
+        { timeout: 10000 }
+      )
+      expect(await page.evaluate<string | undefined>('window.__hmrSentinel')).toBe('alive')
+    } finally {
+      await browser.close()
+      await server.close()
+    }
+  }, 30000)
+
+  it('serializes concurrent POST /__part/edit set-i18n-text requests when creating messages/common.ts for the first time', async () => {
+    const ws = realpathSync(mkdtempSync(join(tmpdir(), 'tianshu-i18n-first-create-')))
+    temps.push(ws)
+    const projectsRoot = join(ws, 'projects')
+    const projRoot = join(projectsRoot, 'acme', 'demo')
+    const outDir = join(ws, '.generated')
+    const reactTarget = await loadReactTarget()
+
+    // Intentionally start with ZERO `messages/*.ts` files (`wiring.ts` has no `i18n` export).
+    mkdirSync(join(projRoot, 'parts', 'action-btn'), { recursive: true })
+    mkdirSync(join(projRoot, 'pages'), { recursive: true })
+    writeFileSync(
+      join(projRoot, 'part.project.json'),
+      JSON.stringify({ org: 'acme', project: 'demo' })
+    )
+    writeFileSync(
+      join(projRoot, 'parts', 'action-btn', 'index.tsx'),
+      [
+        "import { definePart, type IRootProps } from '@migaia/part-host'",
+        "export default definePart({ component: 'ActionBtn', props: { label: 'string' }, events: [] })",
+        'export function ActionBtn(props: { readonly label?: string } & IRootProps) {',
+        '  return <button type="button" {...(props.attrs as object)}>{props.label ?? \'Click me\'}</button>',
+        '}',
+        ''
+      ].join('\n')
+    )
+    writeFileSync(
+      join(projRoot, 'pages', 'home.json'),
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: {
+          id: 'action-btn-1',
+          part: 'action-btn',
+          props: { label: 'Click me' }
+        }
+      })
+    )
+    writeFileSync(
+      join(ws, 'index.html'),
+      '<!doctype html><html><body><div id="root"></div><script type="module" src="/main.tsx"></script></body></html>'
+    )
+    writeFileSync(
+      join(ws, 'main.tsx'),
+      [
+        `import { createRoot } from 'react-dom/client'`,
+        `import { App } from './.generated/acme/demo/app.tsx'`,
+        `createRoot(document.getElementById('root')!).render(<App />)`,
+        ''
+      ].join('\n')
+    )
+
+    const vite = rootRequire('vite') as {
+      readonly createServer: (config: Record<string, unknown>) => Promise<{
+        listen: (port?: number) => Promise<void>
+        close: () => Promise<void>
+        resolvedUrls: { readonly local: readonly string[] } | null
+      }>
+    }
+    const playwright = rootRequire('@playwright/test') as {
+      readonly chromium: {
+        launch: (opts: { readonly headless: boolean }) => Promise<{
+          newPage: () => Promise<{
+            goto: (url: string) => Promise<void>
+            on: (event: string, listener: (arg: unknown) => void) => void
+            waitForFunction: (
+              expr: string,
+              arg?: unknown,
+              opts?: { readonly timeout?: number }
+            ) => Promise<void>
+          }>
+          close: () => Promise<void>
+        }>
+      }
+    }
+
+    const server = await vite.createServer({
+      root: ws,
+      logLevel: 'silent',
+      server: { port: 0, strictPort: false, fs: { allow: [REPO_ROOT, ws] } },
+      plugins: [partCodegen({ projectsRoot, outDir, target: reactTarget })],
+      resolve: { alias: buildTestViteAliases() }
+    })
+    const browser = await playwright.chromium.launch({ headless: true })
+    try {
+      await server.listen()
+      const url = server.resolvedUrls?.local[0]
+      expect(url).toBeTruthy()
+      const page = await browser.newPage()
+      const pageErrors: string[] = []
+      page.on('pageerror', (err) => pageErrors.push(String(err)))
+      await page.goto(url!)
+      await page.waitForFunction(
+        `document.querySelector('[data-node="action-btn-1"]')?.textContent === 'Click me'`
+      )
+
+      // Fire back-to-back concurrent `set-i18n-text` edits (blur zh -> blur en) creating `messages/common.ts` from scratch.
+      const editEndpoint = new URL('/__part/edit', url!).href
+      const [res1, res2] = await Promise.all([
+        fetch(editEndpoint, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            command: 'set-i18n-text',
+            payload: {
+              page: 'home',
+              nodeId: 'action-btn-1',
+              target: { kind: 'prop', name: 'label' },
+              values: { zh: 'Run Action', en: 'Click me' }
+            }
+          })
+        }),
+        fetch(editEndpoint, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            command: 'set-i18n-text',
+            payload: {
+              page: 'home',
+              nodeId: 'action-btn-1',
+              target: { kind: 'prop', name: 'label' },
+              values: { zh: 'Run Action', en: 'Run Action' }
+            }
+          })
+        })
+      ])
+      const json1 = (await res1.json()) as { readonly ok?: boolean; readonly refreshError?: string }
+      const json2 = (await res2.json()) as { readonly ok?: boolean; readonly refreshError?: string }
+      expect(json1.ok).toBe(true)
+      expect(json1.refreshError).toBeUndefined()
+      expect(json2.ok).toBe(true)
+      expect(json2.refreshError).toBeUndefined()
+
+      // Verify `/__part/state` exposes extracted `config.locales` on `messages` units matching cloud workspace parity.
+      const stateRes = await fetch(new URL('/__part/state', url!).href)
+      const stateJson = (await stateRes.json()) as {
+        readonly units?: readonly {
+          readonly kind: string
+          readonly id: string
+          readonly config?: { readonly locales?: Record<string, Record<string, string>> }
+        }[]
+      }
+      const msgUnit = stateJson.units?.find((u) => u.kind === 'messages' && u.id === 'common')
+      expect(msgUnit?.config?.locales).toEqual({
+        en: { 'home.action-btn-1.label': 'Run Action' },
+        zh: { 'home.action-btn-1.label': 'Run Action' }
+      })
+
+      await page.waitForFunction(
+        `document.querySelector('[data-node="action-btn-1"]')?.textContent === 'Run Action'`,
+        undefined,
+        { timeout: 10000 }
+      )
+      expect(pageErrors).toEqual([])
     } finally {
       await browser.close()
       await server.close()

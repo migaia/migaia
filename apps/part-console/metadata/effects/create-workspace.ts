@@ -1,5 +1,6 @@
 /** Creates a new workspace in the active organization via `org.createWorkspace`. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
   routeCoordsFromLocation,
   succeedAction,
@@ -28,7 +29,7 @@ type ICtx = {
 export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const tenant = String(routeCoordsFromLocation().tenant || s.activeTenant || '')
   const wsId = String(f.newWorkspaceId ?? '').trim()
   const wsTitle = String(f.newWorkspaceTitle ?? '').trim()
@@ -46,10 +47,12 @@ export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
     return
   }
   ctx.stores.session.setField('activeWorkspace', wsId)
-  succeedAction(ctx.stores.session, tConsole(locale, 'workspace.created'))
   if (tenant !== '') {
-    navigateTo(`/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(wsId)}`)
+    navigateTo(`/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(wsId)}`, {
+      preserveStatus: true
+    })
   }
+  succeedAction(ctx.stores.session, tConsole(locale, 'workspace.created'))
 }
 
 export default defineEffect({

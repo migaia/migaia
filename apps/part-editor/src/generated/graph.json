@@ -7,7 +7,7 @@
       "path": "stores/project.ts",
       "loc": {
         "file": "apps/part-editor/metadata/stores/project.ts",
-        "line": 35,
+        "line": 36,
         "column": 16
       },
       "origin": "project"
@@ -19,7 +19,7 @@
       "path": "stores/draft.ts",
       "loc": {
         "file": "apps/part-editor/metadata/stores/draft.ts",
-        "line": 32,
+        "line": 49,
         "column": 16
       },
       "origin": "project"
@@ -43,7 +43,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-editor/metadata/stores/ui.ts",
-        "line": 77,
+        "line": 81,
         "column": 16
       },
       "origin": "project"
@@ -55,7 +55,7 @@
       "path": "derives/data-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/data-view.ts",
-        "line": 27,
+        "line": 9,
         "column": 8
       },
       "origin": "project",
@@ -73,6 +73,19 @@
       },
       "origin": "project",
       "material": "computeSelection"
+    },
+    {
+      "key": "derive:selection-depth",
+      "kind": "derive",
+      "id": "selection-depth",
+      "path": "derives/selection-depth.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/derives/selection-depth.ts",
+        "line": 36,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computeSelectionDepth"
     },
     {
       "key": "derive:selection-extras",
@@ -94,7 +107,7 @@
       "path": "derives/palette.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/palette.ts",
-        "line": 90,
+        "line": 42,
         "column": 8
       },
       "origin": "project",
@@ -107,11 +120,24 @@
       "path": "derives/code-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/code-view.ts",
-        "line": 7,
+        "line": 5,
         "column": 8
       },
       "origin": "project",
       "material": "computeCodeView"
+    },
+    {
+      "key": "derive:integrations-view",
+      "kind": "derive",
+      "id": "integrations-view",
+      "path": "derives/integrations-view.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/derives/integrations-view.ts",
+        "line": 58,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computeIntegrationsView"
     },
     {
       "key": "derive:presets-view",
@@ -133,7 +159,7 @@
       "path": "derives/graph-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/graph-view.ts",
-        "line": 21,
+        "line": 22,
         "column": 8
       },
       "origin": "project",
@@ -146,7 +172,7 @@
       "path": "derives/toolbar-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/toolbar-view.ts",
-        "line": 11,
+        "line": 12,
         "column": 8
       },
       "origin": "project",
@@ -159,7 +185,7 @@
       "path": "resources/dev-server.ts",
       "loc": {
         "file": "apps/part-editor/metadata/resources/dev-server.ts",
-        "line": 310,
+        "line": 434,
         "column": 16
       },
       "origin": "project"
@@ -269,13 +295,26 @@
       "origin": "project"
     },
     {
+      "key": "effect:apply-i18n-text",
+      "kind": "effect",
+      "id": "apply-i18n-text",
+      "path": "effects/apply-i18n-text.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/effects/apply-i18n-text.ts",
+        "line": 113,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "applyI18nText"
+    },
+    {
       "key": "effect:remove-node",
       "kind": "effect",
       "id": "remove-node",
       "path": "effects/remove-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/remove-node.ts",
-        "line": 21,
+        "line": 22,
         "column": 8
       },
       "origin": "project",
@@ -327,7 +366,7 @@
       "path": "effects/select-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/select-node.ts",
-        "line": 36,
+        "line": 39,
         "column": 8
       },
       "origin": "project",
@@ -340,7 +379,7 @@
       "path": "effects/hover-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/hover-node.ts",
-        "line": 16,
+        "line": 13,
         "column": 8
       },
       "origin": "project",
@@ -353,7 +392,7 @@
       "path": "effects/set-theme.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/set-theme.ts",
-        "line": 36,
+        "line": 28,
         "column": 8
       },
       "origin": "project",
@@ -366,7 +405,7 @@
       "path": "effects/create-unit.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/create-unit.ts",
-        "line": 21,
+        "line": 22,
         "column": 8
       },
       "origin": "project",
@@ -392,7 +431,7 @@
       "path": "effects/set-graph-query.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/set-graph-query.ts",
-        "line": 16,
+        "line": 13,
         "column": 8
       },
       "origin": "project",
@@ -431,7 +470,7 @@
       "path": "effects/switch-target.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/switch-target.ts",
-        "line": 20,
+        "line": 16,
         "column": 8
       },
       "origin": "project",
@@ -444,7 +483,7 @@
       "path": "effects/redo.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/redo.ts",
-        "line": 20,
+        "line": 21,
         "column": 8
       },
       "origin": "project",
@@ -483,7 +522,7 @@
       "path": "effects/undo.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/undo.ts",
-        "line": 20,
+        "line": 21,
         "column": 8
       },
       "origin": "project",
@@ -496,7 +535,7 @@
       "path": "effects/patch-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/patch-node.ts",
-        "line": 49,
+        "line": 56,
         "column": 8
       },
       "origin": "project",
@@ -522,7 +561,7 @@
       "path": "effects/set-locale.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/set-locale.ts",
-        "line": 19,
+        "line": 20,
         "column": 8
       },
       "origin": "project",
@@ -535,7 +574,7 @@
       "path": "effects/sign-out.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/sign-out.ts",
-        "line": 15,
+        "line": 13,
         "column": 8
       },
       "origin": "project",
@@ -548,11 +587,24 @@
       "path": "effects/load-studio.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/load-studio.ts",
-        "line": 27,
+        "line": 45,
         "column": 8
       },
       "origin": "project",
       "material": "loadStudio"
+    },
+    {
+      "key": "effect:apply-layout",
+      "kind": "effect",
+      "id": "apply-layout",
+      "path": "effects/apply-layout.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/effects/apply-layout.ts",
+        "line": 31,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "applyLayout"
     },
     {
       "key": "effect:insert-node",
@@ -561,7 +613,7 @@
       "path": "effects/insert-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/insert-node.ts",
-        "line": 22,
+        "line": 49,
         "column": 8
       },
       "origin": "project",
@@ -574,7 +626,7 @@
       "path": "effects/record-paint.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/record-paint.ts",
-        "line": 16,
+        "line": 17,
         "column": 8
       },
       "origin": "project",
@@ -587,7 +639,7 @@
       "path": "effects/publish-build.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/publish-build.ts",
-        "line": 19,
+        "line": 18,
         "column": 8
       },
       "origin": "project",
@@ -613,7 +665,7 @@
       "path": "effects/structure-op.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/structure-op.ts",
-        "line": 23,
+        "line": 27,
         "column": 8
       },
       "origin": "project",
@@ -639,11 +691,24 @@
       "path": "effects/save-store.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/save-store.ts",
-        "line": 20,
+        "line": 21,
         "column": 8
       },
       "origin": "project",
       "material": "saveStore"
+    },
+    {
+      "key": "effect:apply-state",
+      "kind": "effect",
+      "id": "apply-state",
+      "path": "effects/apply-state.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/effects/apply-state.ts",
+        "line": 54,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "applyState"
     },
     {
       "key": "effect:switch-page",
@@ -665,7 +730,7 @@
       "path": "effects/open-source.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/open-source.ts",
-        "line": 17,
+        "line": 15,
         "column": 8
       },
       "origin": "project",
@@ -717,7 +782,7 @@
       "path": "effects/reload-frame.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/reload-frame.ts",
-        "line": 16,
+        "line": 14,
         "column": 8
       },
       "origin": "project",
@@ -730,7 +795,7 @@
       "path": "effects/create-page.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/create-page.ts",
-        "line": 18,
+        "line": 16,
         "column": 8
       },
       "origin": "project",
@@ -743,7 +808,7 @@
       "path": "effects/move-free-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/move-free-node.ts",
-        "line": 21,
+        "line": 22,
         "column": 8
       },
       "origin": "project",
@@ -817,7 +882,7 @@
       "path": "hooks/live-tick.ts",
       "loc": {
         "file": "apps/part-editor/metadata/hooks/live-tick.ts",
-        "line": 21,
+        "line": 24,
         "column": 8
       },
       "origin": "project",
@@ -836,6 +901,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:e4-ops",
+      "kind": "helper",
+      "id": "e4-ops",
+      "path": "helpers/e4-ops.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/e4-ops.ts",
+        "line": 65,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:preset-ops",
       "kind": "helper",
       "id": "preset-ops",
@@ -848,6 +925,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:graph-relations",
+      "kind": "helper",
+      "id": "graph-relations",
+      "path": "helpers/graph-relations.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/graph-relations.ts",
+        "line": 90,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:canvas-geometry",
       "kind": "helper",
       "id": "canvas-geometry",
@@ -855,6 +944,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/helpers/canvas-geometry.ts",
         "line": 12,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:palette-classify",
+      "kind": "helper",
+      "id": "palette-classify",
+      "path": "helpers/palette-classify.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/palette-classify.ts",
+        "line": 57,
         "column": 16
       },
       "origin": "project"
@@ -878,7 +979,7 @@
       "path": "helpers/graph-projection.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/graph-projection.ts",
-        "line": 14,
+        "line": 15,
         "column": 16
       },
       "origin": "project"
@@ -890,7 +991,7 @@
       "path": "helpers/api-origin.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/api-origin.ts",
-        "line": 34,
+        "line": 36,
         "column": 16
       },
       "origin": "project"
@@ -920,13 +1021,61 @@
       "origin": "project"
     },
     {
+      "key": "helper:graph-index",
+      "kind": "helper",
+      "id": "graph-index",
+      "path": "helpers/graph-index.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/graph-index.ts",
+        "line": 73,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:session",
+      "kind": "helper",
+      "id": "session",
+      "path": "helpers/session.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/session.ts",
+        "line": 55,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:page-title",
+      "kind": "helper",
+      "id": "page-title",
+      "path": "helpers/page-title.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/page-title.ts",
+        "line": 43,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:boot",
       "kind": "helper",
       "id": "boot",
       "path": "helpers/boot.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/boot.ts",
-        "line": 89,
+        "line": 26,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:palette-category",
+      "kind": "helper",
+      "id": "palette-category",
+      "path": "helpers/palette-category.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/palette-category.ts",
+        "line": 50,
         "column": 16
       },
       "origin": "project"
@@ -977,7 +1126,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/tabs/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tabs/index.tsx",
-        "line": 77,
+        "line": 92,
         "column": 8
       },
       "origin": "plugin",
@@ -1033,7 +1182,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/drawer/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/drawer/index.tsx",
-        "line": 63,
+        "line": 69,
         "column": 8
       },
       "origin": "plugin",
@@ -1047,7 +1196,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/pagination/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/pagination/index.tsx",
-        "line": 63,
+        "line": 74,
         "column": 8
       },
       "origin": "plugin",
@@ -1103,7 +1252,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/tooltip/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tooltip/index.tsx",
-        "line": 46,
+        "line": 52,
         "column": 8
       },
       "origin": "plugin",
@@ -1159,7 +1308,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/section/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/section/index.tsx",
-        "line": 45,
+        "line": 47,
         "column": 8
       },
       "origin": "plugin",
@@ -1173,7 +1322,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/calendar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/calendar/index.tsx",
-        "line": 48,
+        "line": 62,
         "column": 8
       },
       "origin": "plugin",
@@ -1187,7 +1336,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/card/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/card/index.tsx",
-        "line": 44,
+        "line": 57,
         "column": 8
       },
       "origin": "plugin",
@@ -1243,7 +1392,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/empty/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/empty/index.tsx",
-        "line": 42,
+        "line": 48,
         "column": 8
       },
       "origin": "plugin",
@@ -1257,7 +1406,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/menubar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/menubar/index.tsx",
-        "line": 59,
+        "line": 71,
         "column": 8
       },
       "origin": "plugin",
@@ -1271,7 +1420,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/progress/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/progress/index.tsx",
-        "line": 52,
+        "line": 53,
         "column": 8
       },
       "origin": "plugin",
@@ -1299,7 +1448,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/alert-dialog/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/alert-dialog/index.tsx",
-        "line": 95,
+        "line": 97,
         "column": 8
       },
       "origin": "plugin",
@@ -1369,7 +1518,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/input/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/input/index.tsx",
-        "line": 44,
+        "line": 45,
         "column": 8
       },
       "origin": "plugin",
@@ -1383,7 +1532,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/alert/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/alert/index.tsx",
-        "line": 49,
+        "line": 61,
         "column": 8
       },
       "origin": "plugin",
@@ -1397,7 +1546,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/accordion/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/accordion/index.tsx",
-        "line": 58,
+        "line": 64,
         "column": 8
       },
       "origin": "plugin",
@@ -1411,7 +1560,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/skeleton/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/skeleton/index.tsx",
-        "line": 50,
+        "line": 51,
         "column": 8
       },
       "origin": "plugin",
@@ -1425,7 +1574,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/separator/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/separator/index.tsx",
-        "line": 36,
+        "line": 43,
         "column": 8
       },
       "origin": "plugin",
@@ -1495,7 +1644,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/hover-card/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/hover-card/index.tsx",
-        "line": 50,
+        "line": 54,
         "column": 8
       },
       "origin": "plugin",
@@ -1537,7 +1686,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-message-matrix/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-message-matrix/index.tsx",
-        "line": 32,
+        "line": 33,
         "column": 8
       },
       "origin": "plugin",
@@ -1565,7 +1714,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/table-header/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-header/index.tsx",
-        "line": 39,
+        "line": 60,
         "column": 8
       },
       "origin": "plugin",
@@ -1579,7 +1728,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/label/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/label/index.tsx",
-        "line": 41,
+        "line": 42,
         "column": 8
       },
       "origin": "plugin",
@@ -1607,7 +1756,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/dropdown-menu/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/dropdown-menu/index.tsx",
-        "line": 63,
+        "line": 72,
         "column": 8
       },
       "origin": "plugin",
@@ -1649,7 +1798,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/spinner/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/spinner/index.tsx",
-        "line": 46,
+        "line": 47,
         "column": 8
       },
       "origin": "plugin",
@@ -1663,7 +1812,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/carousel/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/carousel/index.tsx",
-        "line": 77,
+        "line": 85,
         "column": 8
       },
       "origin": "plugin",
@@ -1705,7 +1854,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/table-body/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-body/index.tsx",
-        "line": 39,
+        "line": 52,
         "column": 8
       },
       "origin": "plugin",
@@ -1733,7 +1882,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/toggle-group/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/toggle-group/index.tsx",
-        "line": 52,
+        "line": 61,
         "column": 8
       },
       "origin": "plugin",
@@ -1747,7 +1896,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/context-menu/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/context-menu/index.tsx",
-        "line": 45,
+        "line": 54,
         "column": 8
       },
       "origin": "plugin",
@@ -1817,7 +1966,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/textarea/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/textarea/index.tsx",
-        "line": 43,
+        "line": 44,
         "column": 8
       },
       "origin": "plugin",
@@ -1845,7 +1994,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/button/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/button/index.tsx",
-        "line": 63,
+        "line": 82,
         "column": 8
       },
       "origin": "plugin",
@@ -1873,7 +2022,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/table/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table/index.tsx",
-        "line": 65,
+        "line": 106,
         "column": 8
       },
       "origin": "plugin",
@@ -1901,7 +2050,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/collapsible/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/collapsible/index.tsx",
-        "line": 45,
+        "line": 47,
         "column": 8
       },
       "origin": "plugin",
@@ -1915,7 +2064,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/table-head/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-head/index.tsx",
-        "line": 43,
+        "line": 48,
         "column": 8
       },
       "origin": "plugin",
@@ -1929,7 +2078,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/table-cell/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-cell/index.tsx",
-        "line": 43,
+        "line": 48,
         "column": 8
       },
       "origin": "plugin",
@@ -1943,7 +2092,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/avatar/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/avatar/index.tsx",
-        "line": 53,
+        "line": 60,
         "column": 8
       },
       "origin": "plugin",
@@ -1971,7 +2120,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/switch/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/switch/index.tsx",
-        "line": 41,
+        "line": 48,
         "column": 8
       },
       "origin": "plugin",
@@ -2027,7 +2176,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/resizable/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/resizable/index.tsx",
-        "line": 54,
+        "line": 71,
         "column": 8
       },
       "origin": "plugin",
@@ -2069,7 +2218,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/field-error/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/field-error/index.tsx",
-        "line": 39,
+        "line": 46,
         "column": 8
       },
       "origin": "plugin",
@@ -2083,7 +2232,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/command/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/command/index.tsx",
-        "line": 77,
+        "line": 87,
         "column": 8
       },
       "origin": "plugin",
@@ -2097,7 +2246,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/radio-group/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/radio-group/index.tsx",
-        "line": 47,
+        "line": 55,
         "column": 8
       },
       "origin": "plugin",
@@ -2111,7 +2260,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/text/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/text/index.tsx",
-        "line": 89,
+        "line": 90,
         "column": 8
       },
       "origin": "plugin",
@@ -2125,7 +2274,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
-        "line": 111,
+        "line": 127,
         "column": 8
       },
       "origin": "plugin",
@@ -2139,7 +2288,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/stack/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/stack/index.tsx",
-        "line": 125,
+        "line": 127,
         "column": 8
       },
       "origin": "plugin",
@@ -2195,7 +2344,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/sheet/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/sheet/index.tsx",
-        "line": 66,
+        "line": 72,
         "column": 8
       },
       "origin": "plugin",
@@ -2265,7 +2414,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/table-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table-row/index.tsx",
-        "line": 39,
+        "line": 47,
         "column": 8
       },
       "origin": "plugin",
@@ -2293,7 +2442,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/tianshu-graph-inspector/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/tianshu-graph-inspector/index.tsx",
-        "line": 57,
+        "line": 58,
         "column": 8
       },
       "origin": "plugin",
@@ -2321,7 +2470,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/badge/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/badge/index.tsx",
-        "line": 41,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",
@@ -2349,7 +2498,7 @@
       "path": "packages/part-plugin-studio/src/parts/library-browser/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/library-browser/index.tsx",
-        "line": 46,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",
@@ -2377,12 +2526,40 @@
       "path": "packages/part-plugin-studio/src/parts/asset-picker/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/asset-picker/index.tsx",
-        "line": 45,
+        "line": 50,
         "column": 8
       },
       "origin": "plugin",
       "source": "studio",
       "material": "AssetPicker"
+    },
+    {
+      "key": "part:studio:advanced-tools",
+      "kind": "part",
+      "id": "studio:advanced-tools",
+      "path": "packages/part-plugin-studio/src/parts/advanced-tools/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/advanced-tools/index.tsx",
+        "line": 56,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioAdvancedTools"
+    },
+    {
+      "key": "part:studio:a11y-editor",
+      "kind": "part",
+      "id": "studio:a11y-editor",
+      "path": "packages/part-plugin-studio/src/parts/a11y-editor/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/a11y-editor/index.tsx",
+        "line": 50,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioA11yEditor"
     },
     {
       "key": "part:studio:preset-block-form",
@@ -2391,7 +2568,7 @@
       "path": "packages/part-plugin-studio/src/parts/preset-block-form/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/preset-block-form/index.tsx",
-        "line": 35,
+        "line": 36,
         "column": 8
       },
       "origin": "plugin",
@@ -2411,6 +2588,20 @@
       "origin": "plugin",
       "source": "studio",
       "material": "WorkbenchAuditTable"
+    },
+    {
+      "key": "part:studio:layout-editor",
+      "kind": "part",
+      "id": "studio:layout-editor",
+      "path": "packages/part-plugin-studio/src/parts/layout-editor/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/layout-editor/index.tsx",
+        "line": 278,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioLayoutEditor"
     },
     {
       "key": "part:studio:structure-toolbar",
@@ -2433,7 +2624,7 @@
       "path": "packages/part-plugin-studio/src/parts/code-block/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/code-block/index.tsx",
-        "line": 17,
+        "line": 18,
         "column": 8
       },
       "origin": "plugin",
@@ -2447,7 +2638,7 @@
       "path": "packages/part-plugin-studio/src/parts/theme-token-editor/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/theme-token-editor/index.tsx",
-        "line": 28,
+        "line": 30,
         "column": 8
       },
       "origin": "plugin",
@@ -2461,7 +2652,7 @@
       "path": "packages/part-plugin-studio/src/parts/unit-creator/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/unit-creator/index.tsx",
-        "line": 52,
+        "line": 60,
         "column": 8
       },
       "origin": "plugin",
@@ -2475,7 +2666,7 @@
       "path": "packages/part-plugin-studio/src/parts/palette-group/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/palette-group/index.tsx",
-        "line": 117,
+        "line": 239,
         "column": 8
       },
       "origin": "plugin",
@@ -2517,7 +2708,7 @@
       "path": "packages/part-plugin-studio/src/parts/prop-field-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/prop-field-row/index.tsx",
-        "line": 52,
+        "line": 53,
         "column": 8
       },
       "origin": "plugin",
@@ -2531,7 +2722,7 @@
       "path": "packages/part-plugin-studio/src/parts/event-step-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/event-step-row/index.tsx",
-        "line": 56,
+        "line": 64,
         "column": 8
       },
       "origin": "plugin",
@@ -2587,7 +2778,7 @@
       "path": "packages/part-plugin-studio/src/parts/boundary-section/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/boundary-section/index.tsx",
-        "line": 72,
+        "line": 74,
         "column": 8
       },
       "origin": "plugin",
@@ -2609,13 +2800,27 @@
       "material": "WorkbenchMemberList"
     },
     {
+      "key": "part:studio:state-editor",
+      "kind": "part",
+      "id": "studio:state-editor",
+      "path": "packages/part-plugin-studio/src/parts/state-editor/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/state-editor/index.tsx",
+        "line": 65,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioStateEditor"
+    },
+    {
       "key": "part:studio:layer-kv-row",
       "kind": "part",
       "id": "studio:layer-kv-row",
       "path": "packages/part-plugin-studio/src/parts/layer-kv-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/layer-kv-row/index.tsx",
-        "line": 30,
+        "line": 31,
         "column": 8
       },
       "origin": "plugin",
@@ -2629,7 +2834,7 @@
       "path": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
-        "line": 112,
+        "line": 146,
         "column": 8
       },
       "origin": "plugin",
@@ -2643,7 +2848,7 @@
       "path": "packages/part-plugin-studio/src/parts/event-chain-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/event-chain-row/index.tsx",
-        "line": 58,
+        "line": 101,
         "column": 8
       },
       "origin": "plugin",
@@ -2657,7 +2862,7 @@
       "path": "packages/part-plugin-studio/src/parts/store-card/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/store-card/index.tsx",
-        "line": 43,
+        "line": 63,
         "column": 8
       },
       "origin": "plugin",
@@ -2671,7 +2876,7 @@
       "path": "packages/part-plugin-studio/src/parts/outline/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/outline/index.tsx",
-        "line": 28,
+        "line": 48,
         "column": 8
       },
       "origin": "plugin",
@@ -2685,7 +2890,7 @@
       "path": "packages/part-plugin-studio/src/parts/part-preview/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/part-preview/index.tsx",
-        "line": 84,
+        "line": 88,
         "column": 8
       },
       "origin": "plugin",
@@ -2713,7 +2918,7 @@
       "path": "packages/part-plugin-studio/src/parts/palette-item/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/palette-item/index.tsx",
-        "line": 54,
+        "line": 71,
         "column": 8
       },
       "origin": "plugin",
@@ -2727,7 +2932,7 @@
       "path": "packages/part-plugin-studio/src/parts/expressive-inspector/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/expressive-inspector/index.tsx",
-        "line": 94,
+        "line": 100,
         "column": 8
       },
       "origin": "plugin",
@@ -2741,7 +2946,7 @@
       "path": "packages/part-plugin-studio/src/parts/preset-preview/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/preset-preview/index.tsx",
-        "line": 51,
+        "line": 52,
         "column": 8
       },
       "origin": "plugin",
@@ -2783,7 +2988,7 @@
       "path": "packages/part-plugin-studio/src/parts/source-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/source-row/index.tsx",
-        "line": 23,
+        "line": 25,
         "column": 8
       },
       "origin": "plugin",
@@ -2797,7 +3002,7 @@
       "path": "packages/part-plugin-studio/src/parts/unit-config-panel/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/unit-config-panel/index.tsx",
-        "line": 52,
+        "line": 59,
         "column": 8
       },
       "origin": "plugin",
@@ -2825,7 +3030,7 @@
       "path": "packages/part-plugin-studio/src/parts/derive-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/derive-row/index.tsx",
-        "line": 22,
+        "line": 24,
         "column": 8
       },
       "origin": "plugin",
@@ -2839,7 +3044,7 @@
       "path": "packages/part-plugin-studio/src/parts/free-box-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/free-box-row/index.tsx",
-        "line": 26,
+        "line": 27,
         "column": 8
       },
       "origin": "plugin",
@@ -2853,7 +3058,7 @@
       "path": "packages/part-plugin-studio/src/parts/column-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/column-row/index.tsx",
-        "line": 63,
+        "line": 64,
         "column": 8
       },
       "origin": "plugin",
@@ -2867,7 +3072,7 @@
       "path": "packages/part-plugin-studio/src/parts/page-settings-panel/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/page-settings-panel/index.tsx",
-        "line": 42,
+        "line": 45,
         "column": 8
       },
       "origin": "plugin",
@@ -2903,13 +3108,27 @@
       "material": "WorkbenchReleasePipeline"
     },
     {
+      "key": "part:studio:inspector-section",
+      "kind": "part",
+      "id": "studio:inspector-section",
+      "path": "packages/part-plugin-studio/src/parts/inspector-section/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/inspector-section/index.tsx",
+        "line": 38,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioInspectorSection"
+    },
+    {
       "key": "part:router:outlet",
       "kind": "part",
       "id": "router:outlet",
       "path": "packages/part-plugin-router/src/parts/outlet/index.tsx",
       "loc": {
         "file": "packages/part-plugin-router/src/parts/outlet/index.tsx",
-        "line": 20,
+        "line": 31,
         "column": 8
       },
       "origin": "plugin",
@@ -2923,7 +3142,7 @@
       "path": "packages/part-plugin-router/src/parts/link/index.tsx",
       "loc": {
         "file": "packages/part-plugin-router/src/parts/link/index.tsx",
-        "line": 41,
+        "line": 42,
         "column": 8
       },
       "origin": "plugin",
@@ -2937,7 +3156,7 @@
       "path": "packages/part-plugin-graphics/src/parts/transition/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/transition/index.tsx",
-        "line": 50,
+        "line": 57,
         "column": 8
       },
       "origin": "plugin",
@@ -2993,7 +3212,7 @@
       "path": "packages/part-plugin-graphics/src/parts/backdrop-blur/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/backdrop-blur/index.tsx",
-        "line": 35,
+        "line": 49,
         "column": 8
       },
       "origin": "plugin",
@@ -3007,7 +3226,7 @@
       "path": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
-        "line": 68,
+        "line": 83,
         "column": 8
       },
       "origin": "plugin",
@@ -3077,7 +3296,7 @@
       "path": "packages/part-plugin-graphics/src/parts/graph-map/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/graph-map/index.tsx",
-        "line": 65,
+        "line": 84,
         "column": 8
       },
       "origin": "plugin",
@@ -3175,7 +3394,7 @@
       "path": "packages/part-plugin-graphics/src/parts/sheen/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/sheen/index.tsx",
-        "line": 38,
+        "line": 40,
         "column": 8
       },
       "origin": "plugin",
@@ -3203,7 +3422,7 @@
       "path": "packages/part-plugin-graphics/src/parts/vignette/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/vignette/index.tsx",
-        "line": 35,
+        "line": 41,
         "column": 8
       },
       "origin": "plugin",
@@ -4003,7 +4222,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 271,
+        "line": 281,
         "column": 11,
         "pointer": "/root/children/1/children/1"
       }
@@ -4015,57 +4234,21 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 278,
+        "line": 288,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/0"
       }
     },
     {
-      "key": "node:editor/palette-project-group",
+      "key": "node:editor/palette-scopes-panel",
       "kind": "node",
-      "id": "editor/palette-project-group",
+      "id": "editor/palette-scopes-panel",
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 287,
+        "line": 297,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:editor/palette-workspace-library-group",
-      "kind": "node",
-      "id": "editor/palette-workspace-library-group",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 337,
-        "column": 19,
-        "pointer": "/root/children/1/children/1/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:editor/palette-tenant-library-group",
-      "kind": "node",
-      "id": "editor/palette-tenant-library-group",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 387,
-        "column": 19,
-        "pointer": "/root/children/1/children/1/children/0/children/2"
-      }
-    },
-    {
-      "key": "node:editor/palette-platform-group",
-      "kind": "node",
-      "id": "editor/palette-platform-group",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 437,
-        "column": 19,
-        "pointer": "/root/children/1/children/1/children/0/children/3"
       }
     },
     {
@@ -4075,7 +4258,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 493,
+        "line": 345,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/1"
       }
@@ -4087,7 +4270,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 506,
+        "line": 358,
         "column": 19,
         "pointer": "/root/children/1/children/1/children/1/children/0"
       }
@@ -4099,7 +4282,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 520,
+        "line": 372,
         "column": 23,
         "pointer": "/root/children/1/children/1/children/1/children/0/children/0"
       }
@@ -4111,7 +4294,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 543,
+        "line": 407,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -4123,7 +4306,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 623,
+        "line": 499,
         "column": 7,
         "pointer": "/root/children/3"
       }
@@ -4135,7 +4318,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 630,
+        "line": 506,
         "column": 11,
         "pointer": "/root/children/3/children/0"
       }
@@ -4147,7 +4330,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 663,
+        "line": 536,
         "column": 11,
         "pointer": "/root/children/3/children/1"
       }
@@ -4159,9 +4342,21 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 680,
+        "line": 553,
         "column": 11,
         "pointer": "/root/children/3/children/2"
+      }
+    },
+    {
+      "key": "node:editor/inspect-readonly-notice",
+      "kind": "node",
+      "id": "editor/inspect-readonly-notice",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 572,
+        "column": 15,
+        "pointer": "/root/children/3/children/2/children/0"
       }
     },
     {
@@ -4171,9 +4366,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 696,
+        "line": 589,
         "column": 15,
-        "pointer": "/root/children/3/children/2/children/0"
+        "pointer": "/root/children/3/children/2/children/1"
       }
     },
     {
@@ -4183,9 +4378,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 716,
+        "line": 609,
         "column": 15,
-        "pointer": "/root/children/3/children/2/children/1"
+        "pointer": "/root/children/3/children/2/children/2"
       }
     },
     {
@@ -4195,9 +4390,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 728,
+        "line": 621,
         "column": 19,
-        "pointer": "/root/children/3/children/2/children/1/children/0"
+        "pointer": "/root/children/3/children/2/children/2/children/0"
       }
     },
     {
@@ -4207,9 +4402,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 736,
+        "line": 629,
         "column": 23,
-        "pointer": "/root/children/3/children/2/children/1/children/0/children/0"
+        "pointer": "/root/children/3/children/2/children/2/children/0/children/0"
       }
     },
     {
@@ -4219,45 +4414,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 750,
+        "line": 643,
         "column": 23,
-        "pointer": "/root/children/3/children/2/children/1/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:editor/remove-node-btn",
-      "kind": "node",
-      "id": "editor/remove-node-btn",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 765,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/1/children/1"
-      }
-    },
-    {
-      "key": "node:editor/structure-section",
-      "kind": "node",
-      "id": "editor/structure-section",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 791,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/2"
-      }
-    },
-    {
-      "key": "node:editor/structure-toolbar",
-      "kind": "node",
-      "id": "editor/structure-toolbar",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 804,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/2/children/0"
+        "pointer": "/root/children/3/children/2/children/2/children/0/children/1"
       }
     },
     {
@@ -4267,69 +4426,21 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 827,
+        "line": 661,
         "column": 15,
         "pointer": "/root/children/3/children/2/children/3"
       }
     },
     {
-      "key": "node:editor/columns-section",
+      "key": "node:editor/section-content",
       "kind": "node",
-      "id": "editor/columns-section",
+      "id": "editor/section-content",
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 852,
+        "line": 686,
         "column": 15,
         "pointer": "/root/children/3/children/2/children/4"
-      }
-    },
-    {
-      "key": "node:editor/column-header",
-      "kind": "node",
-      "id": "editor/column-header",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 876,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/4/children/0"
-      }
-    },
-    {
-      "key": "node:editor/column-list",
-      "kind": "node",
-      "id": "editor/column-list",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 883,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/4/children/1"
-      }
-    },
-    {
-      "key": "node:editor/column-row",
-      "kind": "node",
-      "id": "editor/column-row",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 897,
-        "column": 23,
-        "pointer": "/root/children/3/children/2/children/4/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:editor/props-section",
-      "kind": "node",
-      "id": "editor/props-section",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 914,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/5"
       }
     },
     {
@@ -4339,9 +4450,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 927,
+        "line": 709,
         "column": 19,
-        "pointer": "/root/children/3/children/2/children/5/children/0"
+        "pointer": "/root/children/3/children/2/children/4/children/0"
       }
     },
     {
@@ -4351,105 +4462,33 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 941,
+        "line": 723,
         "column": 23,
-        "pointer": "/root/children/3/children/2/children/5/children/0/children/0"
+        "pointer": "/root/children/3/children/2/children/4/children/0/children/0"
       }
     },
     {
-      "key": "node:editor/context-section",
+      "key": "node:editor/section-layout",
       "kind": "node",
-      "id": "editor/context-section",
+      "id": "editor/section-layout",
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 963,
+        "line": 749,
         "column": 15,
-        "pointer": "/root/children/3/children/2/children/6"
+        "pointer": "/root/children/3/children/2/children/5"
       }
     },
     {
-      "key": "node:editor/context-select",
+      "key": "node:editor/layout-editor",
       "kind": "node",
-      "id": "editor/context-select",
+      "id": "editor/layout-editor",
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 976,
+        "line": 763,
         "column": 19,
-        "pointer": "/root/children/3/children/2/children/6/children/0"
-      }
-    },
-    {
-      "key": "node:editor/aria-section",
-      "kind": "node",
-      "id": "editor/aria-section",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1012,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/7"
-      }
-    },
-    {
-      "key": "node:editor/aria-add-select",
-      "kind": "node",
-      "id": "editor/aria-add-select",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1025,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/7/children/0"
-      }
-    },
-    {
-      "key": "node:editor/aria-list",
-      "kind": "node",
-      "id": "editor/aria-list",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1063,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/7/children/1"
-      }
-    },
-    {
-      "key": "node:editor/aria-row",
-      "kind": "node",
-      "id": "editor/aria-row",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1077,
-        "column": 23,
-        "pointer": "/root/children/3/children/2/children/7/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:editor/style-section",
-      "kind": "node",
-      "id": "editor/style-section",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1093,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/8"
-      }
-    },
-    {
-      "key": "node:editor/style-add-select",
-      "kind": "node",
-      "id": "editor/style-add-select",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1106,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/8/children/0"
+        "pointer": "/root/children/3/children/2/children/5/children/0"
       }
     },
     {
@@ -4459,7 +4498,163 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1140,
+        "line": 800,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/5/children/1"
+      }
+    },
+    {
+      "key": "node:editor/section-data",
+      "kind": "node",
+      "id": "editor/section-data",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 823,
+        "column": 15,
+        "pointer": "/root/children/3/children/2/children/6"
+      }
+    },
+    {
+      "key": "node:editor/columns-block",
+      "kind": "node",
+      "id": "editor/columns-block",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 846,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/6/children/0"
+      }
+    },
+    {
+      "key": "node:editor/column-header",
+      "kind": "node",
+      "id": "editor/column-header",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 860,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/6/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/column-list",
+      "kind": "node",
+      "id": "editor/column-list",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 867,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/6/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/column-row",
+      "kind": "node",
+      "id": "editor/column-row",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 881,
+        "column": 27,
+        "pointer": "/root/children/3/children/2/children/6/children/0/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:editor/context-block",
+      "kind": "node",
+      "id": "editor/context-block",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 904,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/6/children/1"
+      }
+    },
+    {
+      "key": "node:editor/context-select",
+      "kind": "node",
+      "id": "editor/context-select",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 915,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/6/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:editor/section-interactions",
+      "kind": "node",
+      "id": "editor/section-interactions",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 957,
+        "column": 15,
+        "pointer": "/root/children/3/children/2/children/7"
+      }
+    },
+    {
+      "key": "node:editor/events-list",
+      "kind": "node",
+      "id": "editor/events-list",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 980,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/7/children/0"
+      }
+    },
+    {
+      "key": "node:editor/event-chain-row",
+      "kind": "node",
+      "id": "editor/event-chain-row",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 994,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/7/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/section-appearance",
+      "kind": "node",
+      "id": "editor/section-appearance",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1020,
+        "column": 15,
+        "pointer": "/root/children/3/children/2/children/8"
+      }
+    },
+    {
+      "key": "node:editor/state-editor",
+      "kind": "node",
+      "id": "editor/state-editor",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1034,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/8/children/0"
+      }
+    },
+    {
+      "key": "node:editor/style-add-select",
+      "kind": "node",
+      "id": "editor/style-add-select",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1080,
         "column": 19,
         "pointer": "/root/children/3/children/2/children/8/children/1"
       }
@@ -4471,7 +4666,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1157,
+        "line": 1118,
         "column": 19,
         "pointer": "/root/children/3/children/2/children/8/children/2"
       }
@@ -4483,129 +4678,9 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1171,
+        "line": 1132,
         "column": 23,
         "pointer": "/root/children/3/children/2/children/8/children/2/children/0"
-      }
-    },
-    {
-      "key": "node:editor/boundary-section-panel",
-      "kind": "node",
-      "id": "editor/boundary-section-panel",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1187,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/9"
-      }
-    },
-    {
-      "key": "node:editor/boundary-editor",
-      "kind": "node",
-      "id": "editor/boundary-editor",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1200,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/9/children/0"
-      }
-    },
-    {
-      "key": "node:editor/layer-extras-panel",
-      "kind": "node",
-      "id": "editor/layer-extras-panel",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1229,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/10"
-      }
-    },
-    {
-      "key": "node:editor/layer-extras-editor",
-      "kind": "node",
-      "id": "editor/layer-extras-editor",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1242,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/10/children/0"
-      }
-    },
-    {
-      "key": "node:editor/expressive-inspector-panel",
-      "kind": "node",
-      "id": "editor/expressive-inspector-panel",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1265,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/11"
-      }
-    },
-    {
-      "key": "node:editor/page-settings-panel",
-      "kind": "node",
-      "id": "editor/page-settings-panel",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1345,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/12"
-      }
-    },
-    {
-      "key": "node:editor/events-section",
-      "kind": "node",
-      "id": "editor/events-section",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1366,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/13"
-      }
-    },
-    {
-      "key": "node:editor/events-list",
-      "kind": "node",
-      "id": "editor/events-list",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1379,
-        "column": 19,
-        "pointer": "/root/children/3/children/2/children/13/children/0"
-      }
-    },
-    {
-      "key": "node:editor/event-chain-row",
-      "kind": "node",
-      "id": "editor/event-chain-row",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1393,
-        "column": 23,
-        "pointer": "/root/children/3/children/2/children/13/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:editor/theme-tokens-section",
-      "kind": "node",
-      "id": "editor/theme-tokens-section",
-      "path": "pages/editor.json",
-      "loc": {
-        "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1415,
-        "column": 15,
-        "pointer": "/root/children/3/children/2/children/14"
       }
     },
     {
@@ -4615,9 +4690,129 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1428,
+        "line": 1152,
         "column": 19,
-        "pointer": "/root/children/3/children/2/children/14/children/0"
+        "pointer": "/root/children/3/children/2/children/8/children/3"
+      }
+    },
+    {
+      "key": "node:editor/section-accessibility",
+      "kind": "node",
+      "id": "editor/section-accessibility",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1168,
+        "column": 15,
+        "pointer": "/root/children/3/children/2/children/9"
+      }
+    },
+    {
+      "key": "node:editor/a11y-editor",
+      "kind": "node",
+      "id": "editor/a11y-editor",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1182,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/9/children/0"
+      }
+    },
+    {
+      "key": "node:editor/aria-add-select",
+      "kind": "node",
+      "id": "editor/aria-add-select",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1219,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/9/children/1"
+      }
+    },
+    {
+      "key": "node:editor/aria-list",
+      "kind": "node",
+      "id": "editor/aria-list",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1261,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/9/children/2"
+      }
+    },
+    {
+      "key": "node:editor/aria-row",
+      "kind": "node",
+      "id": "editor/aria-row",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1275,
+        "column": 23,
+        "pointer": "/root/children/3/children/2/children/9/children/2/children/0"
+      }
+    },
+    {
+      "key": "node:editor/section-advanced",
+      "kind": "node",
+      "id": "editor/section-advanced",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1297,
+        "column": 15,
+        "pointer": "/root/children/3/children/2/children/10"
+      }
+    },
+    {
+      "key": "node:editor/boundary-editor",
+      "kind": "node",
+      "id": "editor/boundary-editor",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1311,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/10/children/0"
+      }
+    },
+    {
+      "key": "node:editor/layer-extras-editor",
+      "kind": "node",
+      "id": "editor/layer-extras-editor",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1342,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/10/children/1"
+      }
+    },
+    {
+      "key": "node:editor/advanced-tools-panel",
+      "kind": "node",
+      "id": "editor/advanced-tools-panel",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1363,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/10/children/2"
+      }
+    },
+    {
+      "key": "node:editor/page-settings-panel",
+      "kind": "node",
+      "id": "editor/page-settings-panel",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 1413,
+        "column": 19,
+        "pointer": "/root/children/3/children/2/children/10/children/3"
       }
     },
     {
@@ -4627,7 +4822,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1446,
+        "line": 1443,
         "column": 11,
         "pointer": "/root/children/3/children/3"
       }
@@ -4639,7 +4834,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1462,
+        "line": 1459,
         "column": 15,
         "pointer": "/root/children/3/children/3/children/0"
       }
@@ -4651,7 +4846,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1477,
+        "line": 1475,
         "column": 15,
         "pointer": "/root/children/3/children/3/children/1"
       }
@@ -4663,7 +4858,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1498,
+        "line": 1493,
         "column": 11,
         "pointer": "/root/children/3/children/4"
       }
@@ -4675,7 +4870,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1511,
+        "line": 1506,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/0"
       }
@@ -4687,7 +4882,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1520,
+        "line": 1515,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/0/children/0"
       }
@@ -4699,7 +4894,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1549,
+        "line": 1548,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/1"
       }
@@ -4711,7 +4906,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1558,
+        "line": 1557,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/1/children/0"
       }
@@ -4723,7 +4918,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1578,
+        "line": 1586,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/2"
       }
@@ -4735,7 +4930,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1587,
+        "line": 1595,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/2/children/0"
       }
@@ -4747,7 +4942,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1615,
+        "line": 1623,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/3"
       }
@@ -4759,7 +4954,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1624,
+        "line": 1632,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/3/children/0"
       }
@@ -4771,7 +4966,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1635,
+        "line": 1643,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/3/children/0/children/0"
       }
@@ -4783,7 +4978,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1656,
+        "line": 1664,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/3/children/1"
       }
@@ -4795,7 +4990,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1663,
+        "line": 1671,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/3/children/1/children/0"
       }
@@ -4807,7 +5002,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1673,
+        "line": 1681,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/3/children/1/children/1"
       }
@@ -4819,7 +5014,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1681,
+        "line": 1689,
         "column": 27,
         "pointer": "/root/children/3/children/4/children/3/children/1/children/1/children/0"
       }
@@ -4831,7 +5026,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1727,
+        "line": 1735,
         "column": 27,
         "pointer": "/root/children/3/children/4/children/3/children/1/children/1/children/1"
       }
@@ -4843,7 +5038,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1754,
+        "line": 1762,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/3/children/2"
       }
@@ -4855,7 +5050,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1769,
+        "line": 1777,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/4"
       }
@@ -4867,7 +5062,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1778,
+        "line": 1786,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/4/children/0"
       }
@@ -4879,7 +5074,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1789,
+        "line": 1797,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/4/children/0/children/0"
       }
@@ -4891,7 +5086,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1820,
+        "line": 1832,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/5"
       }
@@ -4903,7 +5098,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1829,
+        "line": 1841,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/5/children/0"
       }
@@ -4915,7 +5110,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1840,
+        "line": 1852,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/5/children/0/children/0"
       }
@@ -4927,7 +5122,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1856,
+        "line": 1874,
         "column": 15,
         "pointer": "/root/children/3/children/4/children/6"
       }
@@ -4939,7 +5134,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1868,
+        "line": 1886,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/6/children/0"
       }
@@ -4951,7 +5146,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1882,
+        "line": 1900,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/6/children/1"
       }
@@ -4963,7 +5158,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1896,
+        "line": 1914,
         "column": 23,
         "pointer": "/root/children/3/children/4/children/6/children/1/children/0"
       }
@@ -4975,7 +5170,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1954,
+        "line": 1972,
         "column": 19,
         "pointer": "/root/children/3/children/4/children/6/children/2"
       }
@@ -4987,7 +5182,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1980,
+        "line": 1995,
         "column": 11,
         "pointer": "/root/children/3/children/5"
       }
@@ -4999,7 +5194,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 1996,
+        "line": 2011,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/0"
       }
@@ -5011,7 +5206,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2049,
+        "line": 2064,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/1"
       }
@@ -5023,7 +5218,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2059,
+        "line": 2074,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/2"
       }
@@ -5035,7 +5230,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2126,
+        "line": 2141,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/3"
       }
@@ -5047,7 +5242,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2266,
+        "line": 2285,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/4"
       }
@@ -5059,7 +5254,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2303,
+        "line": 2322,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/5"
       }
@@ -5071,7 +5266,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 2324,
+        "line": 2343,
         "column": 15,
         "pointer": "/root/children/3/children/5/children/6"
       }
@@ -5088,24 +5283,6 @@
       "to": "store:project",
       "type": "reads",
       "label": "state"
-    },
-    {
-      "from": "derive:data-view",
-      "to": "store:project",
-      "type": "reads",
-      "label": "integrations"
-    },
-    {
-      "from": "derive:data-view",
-      "to": "store:project",
-      "type": "reads",
-      "label": "derivedPackageJson"
-    },
-    {
-      "from": "derive:data-view",
-      "to": "store:project",
-      "type": "reads",
-      "label": "integrationsError"
     },
     {
       "from": "derive:data-view",
@@ -5149,6 +5326,40 @@
     },
     {
       "from": "derive:selection",
+      "to": "helper:tree",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:selection-depth",
+      "to": "store:draft",
+      "type": "reads",
+      "label": "page"
+    },
+    {
+      "from": "derive:selection-depth",
+      "to": "store:draft",
+      "type": "reads",
+      "label": "selected"
+    },
+    {
+      "from": "derive:selection-depth",
+      "to": "store:project",
+      "type": "reads",
+      "label": "state"
+    },
+    {
+      "from": "derive:selection-depth",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "deviceWidth"
+    },
+    {
+      "from": "derive:selection-depth",
+      "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:selection-depth",
       "to": "helper:tree",
       "type": "uses-helper"
     },
@@ -5205,10 +5416,50 @@
       "label": "locale"
     },
     {
+      "from": "derive:palette",
+      "to": "helper:palette-category",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:palette",
+      "to": "helper:palette-classify",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:code-view",
       "to": "store:project",
       "type": "reads",
       "label": "codeData"
+    },
+    {
+      "from": "derive:integrations-view",
+      "to": "store:project",
+      "type": "reads",
+      "label": "state"
+    },
+    {
+      "from": "derive:integrations-view",
+      "to": "store:project",
+      "type": "reads",
+      "label": "integrations"
+    },
+    {
+      "from": "derive:integrations-view",
+      "to": "store:project",
+      "type": "reads",
+      "label": "derivedPackageJson"
+    },
+    {
+      "from": "derive:integrations-view",
+      "to": "store:project",
+      "type": "reads",
+      "label": "integrationsError"
+    },
+    {
+      "from": "derive:integrations-view",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
     },
     {
       "from": "derive:presets-view",
@@ -5301,7 +5552,23 @@
     },
     {
       "from": "derive:graph-view",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "derive:graph-view",
+      "to": "helper:graph-index",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:graph-view",
       "to": "helper:graph-projection",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:graph-view",
+      "to": "helper:graph-relations",
       "type": "uses-helper"
     },
     {
@@ -5355,6 +5622,11 @@
     {
       "from": "derive:toolbar-view",
       "to": "helper:api-origin",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:toolbar-view",
+      "to": "helper:page-title",
       "type": "uses-helper"
     },
     {
@@ -5441,6 +5713,31 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:apply-i18n-text",
+      "to": "store:draft",
+      "type": "writes"
+    },
+    {
+      "from": "effect:apply-i18n-text",
+      "to": "store:project",
+      "type": "writes"
+    },
+    {
+      "from": "effect:apply-i18n-text",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:apply-i18n-text",
+      "to": "resource:dev-server",
+      "type": "calls"
+    },
+    {
+      "from": "effect:apply-i18n-text",
+      "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:remove-node",
       "to": "store:draft",
       "type": "writes"
@@ -5498,6 +5795,11 @@
     {
       "from": "effect:select-node",
       "to": "store:project",
+      "type": "writes"
+    },
+    {
+      "from": "effect:select-node",
+      "to": "store:ui",
       "type": "writes"
     },
     {
@@ -5681,6 +5983,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "effect:patch-node",
+      "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:set-locale",
       "to": "store:ui",
       "type": "writes"
@@ -5717,7 +6024,42 @@
     },
     {
       "from": "effect:load-studio",
+      "to": "helper:session",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:load-studio",
       "to": "helper:api-origin",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-layout",
+      "to": "store:draft",
+      "type": "writes"
+    },
+    {
+      "from": "effect:apply-layout",
+      "to": "store:project",
+      "type": "writes"
+    },
+    {
+      "from": "effect:apply-layout",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:apply-layout",
+      "to": "resource:dev-server",
+      "type": "calls"
+    },
+    {
+      "from": "effect:apply-layout",
+      "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-layout",
+      "to": "helper:tree",
       "type": "uses-helper"
     },
     {
@@ -5743,6 +6085,11 @@
     {
       "from": "effect:insert-node",
       "to": "helper:draft-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:insert-node",
+      "to": "helper:e4-ops",
       "type": "uses-helper"
     },
     {
@@ -5824,6 +6171,36 @@
       "from": "effect:save-store",
       "to": "resource:dev-server",
       "type": "calls"
+    },
+    {
+      "from": "effect:apply-state",
+      "to": "store:draft",
+      "type": "writes"
+    },
+    {
+      "from": "effect:apply-state",
+      "to": "store:project",
+      "type": "writes"
+    },
+    {
+      "from": "effect:apply-state",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:apply-state",
+      "to": "resource:dev-server",
+      "type": "calls"
+    },
+    {
+      "from": "effect:apply-state",
+      "to": "helper:e4-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-state",
+      "to": "helper:tree",
+      "type": "uses-helper"
     },
     {
       "from": "effect:switch-page",
@@ -5943,6 +6320,16 @@
     {
       "from": "effect:move-free-node",
       "to": "helper:draft-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:graph-index",
+      "to": "helper:graph-projection",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:graph-index",
+      "to": "helper:graph-relations",
       "type": "uses-helper"
     },
     {
@@ -6689,6 +7076,18 @@
     },
     {
       "from": "node:editor/outline-tree",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/outline-tree",
+      "to": "store:draft",
+      "type": "reads",
+      "label": "multiSelectMode"
+    },
+    {
+      "from": "node:editor/outline-tree",
       "to": "store:ui",
       "type": "reads",
       "label": "locale"
@@ -6712,6 +7111,18 @@
       "label": "dropPart"
     },
     {
+      "from": "node:editor/outline-tree",
+      "to": "effect:structure-op",
+      "type": "handled-by",
+      "label": "structureAction"
+    },
+    {
+      "from": "node:editor/outline-tree",
+      "to": "effect:remove-node",
+      "type": "handled-by",
+      "label": "removeNode"
+    },
+    {
       "from": "node:editor/left-palette-pane",
       "to": "part:shadcn:stack",
       "type": "instance-of"
@@ -6728,171 +7139,36 @@
       "label": "title"
     },
     {
-      "from": "node:editor/palette-project-group",
+      "from": "node:editor/palette-scopes-panel",
       "to": "part:studio:palette-group",
       "type": "instance-of"
     },
     {
-      "from": "node:editor/palette-project-group",
+      "from": "node:editor/palette-scopes-panel",
       "to": "derive:palette",
       "type": "reads",
-      "label": "groups"
+      "label": "scopes"
     },
     {
-      "from": "node:editor/palette-project-group",
+      "from": "node:editor/palette-scopes-panel",
       "to": "store:ui",
       "type": "reads",
       "label": "locale"
     },
     {
-      "from": "node:editor/palette-project-group",
+      "from": "node:editor/palette-scopes-panel",
       "to": "store:draft",
       "type": "writes",
       "label": "dragStart → dragPart"
     },
     {
-      "from": "node:editor/palette-project-group",
+      "from": "node:editor/palette-scopes-panel",
       "to": "store:draft",
       "type": "writes",
       "label": "dragEnd → dragPart"
     },
     {
-      "from": "node:editor/palette-project-group",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "scopeTitle"
-    },
-    {
-      "from": "node:editor/palette-project-group",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "emptyLabel"
-    },
-    {
-      "from": "node:editor/palette-workspace-library-group",
-      "to": "part:studio:palette-group",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/palette-workspace-library-group",
-      "to": "derive:palette",
-      "type": "reads",
-      "label": "groups"
-    },
-    {
-      "from": "node:editor/palette-workspace-library-group",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "locale"
-    },
-    {
-      "from": "node:editor/palette-workspace-library-group",
-      "to": "store:draft",
-      "type": "writes",
-      "label": "dragStart → dragPart"
-    },
-    {
-      "from": "node:editor/palette-workspace-library-group",
-      "to": "store:draft",
-      "type": "writes",
-      "label": "dragEnd → dragPart"
-    },
-    {
-      "from": "node:editor/palette-workspace-library-group",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "scopeTitle"
-    },
-    {
-      "from": "node:editor/palette-workspace-library-group",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "emptyLabel"
-    },
-    {
-      "from": "node:editor/palette-tenant-library-group",
-      "to": "part:studio:palette-group",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/palette-tenant-library-group",
-      "to": "derive:palette",
-      "type": "reads",
-      "label": "groups"
-    },
-    {
-      "from": "node:editor/palette-tenant-library-group",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "locale"
-    },
-    {
-      "from": "node:editor/palette-tenant-library-group",
-      "to": "store:draft",
-      "type": "writes",
-      "label": "dragStart → dragPart"
-    },
-    {
-      "from": "node:editor/palette-tenant-library-group",
-      "to": "store:draft",
-      "type": "writes",
-      "label": "dragEnd → dragPart"
-    },
-    {
-      "from": "node:editor/palette-tenant-library-group",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "scopeTitle"
-    },
-    {
-      "from": "node:editor/palette-tenant-library-group",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "emptyLabel"
-    },
-    {
-      "from": "node:editor/palette-platform-group",
-      "to": "part:studio:palette-group",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/palette-platform-group",
-      "to": "derive:palette",
-      "type": "reads",
-      "label": "groups"
-    },
-    {
-      "from": "node:editor/palette-platform-group",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "locale"
-    },
-    {
-      "from": "node:editor/palette-platform-group",
-      "to": "store:draft",
-      "type": "writes",
-      "label": "dragStart → dragPart"
-    },
-    {
-      "from": "node:editor/palette-platform-group",
-      "to": "store:draft",
-      "type": "writes",
-      "label": "dragEnd → dragPart"
-    },
-    {
-      "from": "node:editor/palette-platform-group",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "scopeTitle"
-    },
-    {
-      "from": "node:editor/palette-platform-group",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "emptyLabel"
-    },
-    {
-      "from": "node:editor/palette-platform-group",
+      "from": "node:editor/palette-scopes-panel",
       "to": "messages:studio",
       "type": "uses-i18n",
       "label": "searchPlaceholder"
@@ -6929,6 +7205,12 @@
       "from": "node:editor/cell-item",
       "to": "part:studio:palette-item",
       "type": "instance-of"
+    },
+    {
+      "from": "node:editor/cell-item",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
     },
     {
       "from": "node:editor/canvas-stage",
@@ -7000,6 +7282,24 @@
       "to": "store:ui",
       "type": "reads",
       "label": "deviceWidth"
+    },
+    {
+      "from": "node:editor/canvas-stage",
+      "to": "store:draft",
+      "type": "reads",
+      "label": "multiSelectMode"
+    },
+    {
+      "from": "node:editor/canvas-stage",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "previewState"
+    },
+    {
+      "from": "node:editor/canvas-stage",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "writePhase"
     },
     {
       "from": "node:editor/canvas-stage",
@@ -7112,6 +7412,23 @@
       "label": "when"
     },
     {
+      "from": "node:editor/inspect-readonly-notice",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/inspect-readonly-notice",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/inspect-readonly-notice",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
       "from": "node:editor/empty-selection-hint",
       "to": "part:shadcn:text",
       "type": "instance-of"
@@ -7167,79 +7484,10 @@
       "label": "text"
     },
     {
-      "from": "node:editor/remove-node-btn",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/remove-node-btn",
+      "from": "node:editor/selected-part-name",
       "to": "derive:selection",
       "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:editor/remove-node-btn",
-      "to": "derive:toolbar-view",
-      "type": "reads",
-      "label": "disabled"
-    },
-    {
-      "from": "node:editor/remove-node-btn",
-      "to": "effect:remove-node",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:editor/remove-node-btn",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:editor/structure-section",
-      "to": "part:shadcn:section",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/structure-section",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:editor/structure-section",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:editor/structure-toolbar",
-      "to": "part:studio:structure-toolbar",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/structure-toolbar",
-      "to": "derive:selection-extras",
-      "type": "reads",
-      "label": "view"
-    },
-    {
-      "from": "node:editor/structure-toolbar",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "locale"
-    },
-    {
-      "from": "node:editor/structure-toolbar",
-      "to": "derive:toolbar-view",
-      "type": "reads",
-      "label": "readOnly"
-    },
-    {
-      "from": "node:editor/structure-toolbar",
-      "to": "effect:structure-op",
-      "type": "handled-by",
-      "label": "action"
+      "label": "variant"
     },
     {
       "from": "node:editor/template-banner",
@@ -7277,27 +7525,206 @@
       "label": "backLabel"
     },
     {
-      "from": "node:editor/columns-section",
-      "to": "part:shadcn:section",
+      "from": "node:editor/section-content",
+      "to": "part:studio:inspector-section",
       "type": "instance-of"
     },
     {
-      "from": "node:editor/columns-section",
+      "from": "node:editor/section-content",
       "to": "derive:selection",
       "type": "reads",
       "label": "when"
     },
     {
-      "from": "node:editor/columns-section",
+      "from": "node:editor/section-content",
       "to": "derive:selection",
       "type": "reads",
-      "label": "when"
+      "label": "empty"
     },
     {
-      "from": "node:editor/columns-section",
+      "from": "node:editor/section-content",
       "to": "messages:studio",
       "type": "uses-i18n",
       "label": "title"
+    },
+    {
+      "from": "node:editor/section-content",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "emptyText"
+    },
+    {
+      "from": "node:editor/props-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/props-list",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:editor/prop-field-row",
+      "to": "part:studio:prop-field-row",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/prop-field-row",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/prop-field-row",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/prop-field-row",
+      "to": "effect:patch-node",
+      "type": "handled-by",
+      "label": "patch"
+    },
+    {
+      "from": "node:editor/section-layout",
+      "to": "part:studio:inspector-section",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/section-layout",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/section-layout",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:editor/layout-editor",
+      "to": "part:studio:layout-editor",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/layout-editor",
+      "to": "store:draft",
+      "type": "reads",
+      "label": "nodeId"
+    },
+    {
+      "from": "node:editor/layout-editor",
+      "to": "derive:selection-depth",
+      "type": "reads",
+      "label": "isContainer"
+    },
+    {
+      "from": "node:editor/layout-editor",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "deviceWidth"
+    },
+    {
+      "from": "node:editor/layout-editor",
+      "to": "derive:selection-depth",
+      "type": "reads",
+      "label": "layoutView"
+    },
+    {
+      "from": "node:editor/layout-editor",
+      "to": "derive:selection-depth",
+      "type": "reads",
+      "label": "spacingTokens"
+    },
+    {
+      "from": "node:editor/layout-editor",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/layout-editor",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/layout-editor",
+      "to": "effect:apply-layout",
+      "type": "handled-by",
+      "label": "layoutPatch"
+    },
+    {
+      "from": "node:editor/free-box-row",
+      "to": "part:studio:free-box-row",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/free-box-row",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/free-box-row",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "box"
+    },
+    {
+      "from": "node:editor/free-box-row",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/free-box-row",
+      "to": "effect:patch-node",
+      "type": "handled-by",
+      "label": "patch"
+    },
+    {
+      "from": "node:editor/section-data",
+      "to": "part:studio:inspector-section",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/section-data",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/section-data",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "empty"
+    },
+    {
+      "from": "node:editor/section-data",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:editor/section-data",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "emptyText"
+    },
+    {
+      "from": "node:editor/columns-block",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/columns-block",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "when"
     },
     {
       "from": "node:editor/column-header",
@@ -7328,6 +7755,12 @@
     },
     {
       "from": "node:editor/column-row",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/column-row",
       "to": "effect:patch-node",
       "type": "handled-by",
       "label": "patch"
@@ -7339,66 +7772,15 @@
       "label": "selectNode"
     },
     {
-      "from": "node:editor/props-section",
-      "to": "part:shadcn:section",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/props-section",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:editor/props-section",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:editor/props-list",
+      "from": "node:editor/context-block",
       "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:editor/props-list",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:editor/prop-field-row",
-      "to": "part:studio:prop-field-row",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/prop-field-row",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "locale"
-    },
-    {
-      "from": "node:editor/prop-field-row",
-      "to": "effect:patch-node",
-      "type": "handled-by",
-      "label": "patch"
-    },
-    {
-      "from": "node:editor/context-section",
-      "to": "part:shadcn:section",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/context-section",
+      "from": "node:editor/context-block",
       "to": "derive:selection",
       "type": "reads",
       "label": "when"
-    },
-    {
-      "from": "node:editor/context-section",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "title"
     },
     {
       "from": "node:editor/context-select",
@@ -7419,26 +7801,292 @@
     },
     {
       "from": "node:editor/context-select",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:editor/context-select",
       "to": "effect:patch-node",
       "type": "handled-by",
       "label": "change"
     },
     {
-      "from": "node:editor/aria-section",
-      "to": "part:shadcn:section",
+      "from": "node:editor/section-interactions",
+      "to": "part:studio:inspector-section",
       "type": "instance-of"
     },
     {
-      "from": "node:editor/aria-section",
+      "from": "node:editor/section-interactions",
       "to": "derive:selection",
       "type": "reads",
       "label": "when"
     },
     {
-      "from": "node:editor/aria-section",
+      "from": "node:editor/section-interactions",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "empty"
+    },
+    {
+      "from": "node:editor/section-interactions",
       "to": "messages:studio",
       "type": "uses-i18n",
       "label": "title"
+    },
+    {
+      "from": "node:editor/section-interactions",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "emptyText"
+    },
+    {
+      "from": "node:editor/events-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/events-list",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:editor/event-chain-row",
+      "to": "part:studio:event-chain-row",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/event-chain-row",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/event-chain-row",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/event-chain-row",
+      "to": "effect:patch-node",
+      "type": "handled-by",
+      "label": "patch"
+    },
+    {
+      "from": "node:editor/section-appearance",
+      "to": "part:studio:inspector-section",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/section-appearance",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/section-appearance",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:editor/state-editor",
+      "to": "part:studio:state-editor",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/state-editor",
+      "to": "store:draft",
+      "type": "reads",
+      "label": "nodeId"
+    },
+    {
+      "from": "node:editor/state-editor",
+      "to": "derive:selection-depth",
+      "type": "reads",
+      "label": "supportedStates"
+    },
+    {
+      "from": "node:editor/state-editor",
+      "to": "derive:selection-depth",
+      "type": "reads",
+      "label": "states"
+    },
+    {
+      "from": "node:editor/state-editor",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "previewState"
+    },
+    {
+      "from": "node:editor/state-editor",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/state-editor",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/state-editor",
+      "to": "effect:apply-state",
+      "type": "handled-by",
+      "label": "statePatch"
+    },
+    {
+      "from": "node:editor/state-editor",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "previewStateChange → previewState"
+    },
+    {
+      "from": "node:editor/style-add-select",
+      "to": "part:shadcn:select",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/style-add-select",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "options"
+    },
+    {
+      "from": "node:editor/style-add-select",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:editor/style-add-select",
+      "to": "effect:patch-node",
+      "type": "handled-by",
+      "label": "change"
+    },
+    {
+      "from": "node:editor/style-add-select",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:editor/style-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/style-list",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:editor/style-row",
+      "to": "part:studio:layer-kv-row",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/style-row",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/style-row",
+      "to": "effect:patch-node",
+      "type": "handled-by",
+      "label": "patch"
+    },
+    {
+      "from": "node:editor/theme-token-editor",
+      "to": "part:studio:theme-token-editor",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/theme-token-editor",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "theme"
+    },
+    {
+      "from": "node:editor/theme-token-editor",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/section-accessibility",
+      "to": "part:studio:inspector-section",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/section-accessibility",
+      "to": "derive:selection",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/section-accessibility",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "title"
+    },
+    {
+      "from": "node:editor/a11y-editor",
+      "to": "part:studio:a11y-editor",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/a11y-editor",
+      "to": "store:draft",
+      "type": "reads",
+      "label": "nodeId"
+    },
+    {
+      "from": "node:editor/a11y-editor",
+      "to": "derive:selection-depth",
+      "type": "reads",
+      "label": "ariaLabelZh"
+    },
+    {
+      "from": "node:editor/a11y-editor",
+      "to": "derive:selection-depth",
+      "type": "reads",
+      "label": "ariaLabelEn"
+    },
+    {
+      "from": "node:editor/a11y-editor",
+      "to": "derive:selection-depth",
+      "type": "reads",
+      "label": "ariaLabelKey"
+    },
+    {
+      "from": "node:editor/a11y-editor",
+      "to": "derive:selection-depth",
+      "type": "reads",
+      "label": "derivedRole"
+    },
+    {
+      "from": "node:editor/a11y-editor",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/a11y-editor",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/a11y-editor",
+      "to": "effect:apply-i18n-text",
+      "type": "handled-by",
+      "label": "commitI18n"
     },
     {
       "from": "node:editor/aria-add-select",
@@ -7456,6 +8104,12 @@
       "to": "derive:selection",
       "type": "reads",
       "label": "options"
+    },
+    {
+      "from": "node:editor/aria-add-select",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "disabled"
     },
     {
       "from": "node:editor/aria-add-select",
@@ -7487,108 +8141,29 @@
     },
     {
       "from": "node:editor/aria-row",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/aria-row",
       "to": "effect:patch-node",
       "type": "handled-by",
       "label": "patch"
     },
     {
-      "from": "node:editor/style-section",
-      "to": "part:shadcn:section",
+      "from": "node:editor/section-advanced",
+      "to": "part:studio:inspector-section",
       "type": "instance-of"
     },
     {
-      "from": "node:editor/style-section",
+      "from": "node:editor/section-advanced",
       "to": "derive:selection",
       "type": "reads",
       "label": "when"
     },
     {
-      "from": "node:editor/style-section",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:editor/style-add-select",
-      "to": "part:shadcn:select",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/style-add-select",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "options"
-    },
-    {
-      "from": "node:editor/style-add-select",
-      "to": "effect:patch-node",
-      "type": "handled-by",
-      "label": "change"
-    },
-    {
-      "from": "node:editor/style-add-select",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "placeholder"
-    },
-    {
-      "from": "node:editor/free-box-row",
-      "to": "part:studio:free-box-row",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/free-box-row",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:editor/free-box-row",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "box"
-    },
-    {
-      "from": "node:editor/free-box-row",
-      "to": "effect:patch-node",
-      "type": "handled-by",
-      "label": "patch"
-    },
-    {
-      "from": "node:editor/style-list",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/style-list",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:editor/style-row",
-      "to": "part:studio:layer-kv-row",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/style-row",
-      "to": "effect:patch-node",
-      "type": "handled-by",
-      "label": "patch"
-    },
-    {
-      "from": "node:editor/boundary-section-panel",
-      "to": "part:shadcn:section",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/boundary-section-panel",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:editor/boundary-section-panel",
+      "from": "node:editor/section-advanced",
       "to": "messages:studio",
       "type": "uses-i18n",
       "label": "title"
@@ -7603,6 +8178,12 @@
       "to": "derive:selection",
       "type": "reads",
       "label": "boundary"
+    },
+    {
+      "from": "node:editor/boundary-editor",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
     },
     {
       "from": "node:editor/boundary-editor",
@@ -7635,23 +8216,6 @@
       "label": "resetOnLabel"
     },
     {
-      "from": "node:editor/layer-extras-panel",
-      "to": "part:shadcn:section",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/layer-extras-panel",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:editor/layer-extras-panel",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
       "from": "node:editor/layer-extras-editor",
       "to": "part:studio:layer-extras-section",
       "type": "instance-of"
@@ -7681,60 +8245,42 @@
       "label": "patch"
     },
     {
-      "from": "node:editor/expressive-inspector-panel",
-      "to": "part:studio:expressive-inspector",
+      "from": "node:editor/advanced-tools-panel",
+      "to": "part:studio:advanced-tools",
       "type": "instance-of"
     },
     {
-      "from": "node:editor/expressive-inspector-panel",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:editor/expressive-inspector-panel",
+      "from": "node:editor/advanced-tools-panel",
       "to": "store:draft",
       "type": "reads",
       "label": "nodeId"
     },
     {
-      "from": "node:editor/expressive-inspector-panel",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "deviceWidth"
-    },
-    {
-      "from": "node:editor/expressive-inspector-panel",
+      "from": "node:editor/advanced-tools-panel",
       "to": "store:ui",
       "type": "reads",
       "label": "locale"
     },
     {
-      "from": "node:editor/expressive-inspector-panel",
+      "from": "node:editor/advanced-tools-panel",
       "to": "derive:toolbar-view",
       "type": "reads",
       "label": "modelIds"
     },
     {
-      "from": "node:editor/expressive-inspector-panel",
-      "to": "effect:apply-expressive",
-      "type": "handled-by",
-      "label": "responsiveChange"
+      "from": "node:editor/advanced-tools-panel",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
     },
     {
-      "from": "node:editor/expressive-inspector-panel",
-      "to": "effect:apply-expressive",
-      "type": "handled-by",
-      "label": "stateChange"
-    },
-    {
-      "from": "node:editor/expressive-inspector-panel",
+      "from": "node:editor/advanced-tools-panel",
       "to": "effect:apply-expressive",
       "type": "handled-by",
       "label": "generateForm"
     },
     {
-      "from": "node:editor/expressive-inspector-panel",
+      "from": "node:editor/advanced-tools-panel",
       "to": "effect:apply-expressive",
       "type": "handled-by",
       "label": "mapColumns"
@@ -7764,82 +8310,15 @@
     },
     {
       "from": "node:editor/page-settings-panel",
+      "to": "derive:toolbar-view",
+      "type": "reads",
+      "label": "readOnly"
+    },
+    {
+      "from": "node:editor/page-settings-panel",
       "to": "effect:save-page-settings",
       "type": "handled-by",
       "label": "save"
-    },
-    {
-      "from": "node:editor/events-section",
-      "to": "part:shadcn:section",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/events-section",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:editor/events-section",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:editor/events-list",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/events-list",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:editor/event-chain-row",
-      "to": "part:studio:event-chain-row",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/event-chain-row",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "locale"
-    },
-    {
-      "from": "node:editor/event-chain-row",
-      "to": "effect:patch-node",
-      "type": "handled-by",
-      "label": "patch"
-    },
-    {
-      "from": "node:editor/theme-tokens-section",
-      "to": "part:shadcn:section",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/theme-tokens-section",
-      "to": "derive:selection",
-      "type": "reads",
-      "label": "when"
-    },
-    {
-      "from": "node:editor/theme-tokens-section",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "title"
-    },
-    {
-      "from": "node:editor/theme-token-editor",
-      "to": "part:studio:theme-token-editor",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:editor/theme-token-editor",
-      "to": "store:ui",
-      "type": "reads",
-      "label": "theme"
     },
     {
       "from": "node:editor/code-panel",
@@ -7921,6 +8400,12 @@
     },
     {
       "from": "node:editor/create-unit-form",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/create-unit-form",
       "to": "effect:create-unit",
       "type": "handled-by",
       "label": "createUnit"
@@ -7955,6 +8440,12 @@
     },
     {
       "from": "node:editor/asset-picker",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/asset-picker",
       "to": "effect:patch-node",
       "type": "handled-by",
       "label": "bindAsset"
@@ -7976,6 +8467,12 @@
       "to": "messages:studio",
       "type": "uses-i18n",
       "label": "propPlaceholder"
+    },
+    {
+      "from": "node:editor/asset-picker",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "hashLabel"
     },
     {
       "from": "node:editor/unit-config-section",
@@ -8193,6 +8690,12 @@
     },
     {
       "from": "node:editor/source-row",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/source-row",
       "to": "effect:open-source",
       "type": "handled-by",
       "label": "open"
@@ -8226,6 +8729,12 @@
     },
     {
       "from": "node:editor/derive-row",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "locale"
+    },
+    {
+      "from": "node:editor/derive-row",
       "to": "effect:open-source",
       "type": "handled-by",
       "label": "open"
@@ -8248,7 +8757,7 @@
     },
     {
       "from": "node:editor/integrations-error-text",
-      "to": "derive:data-view",
+      "to": "derive:integrations-view",
       "type": "reads",
       "label": "text"
     },
@@ -8259,7 +8768,7 @@
     },
     {
       "from": "node:editor/integrations-list",
-      "to": "derive:data-view",
+      "to": "derive:integrations-view",
       "type": "reads",
       "label": "template.rows"
     },
@@ -8281,7 +8790,7 @@
     },
     {
       "from": "node:editor/derived-pkg-block",
-      "to": "derive:data-view",
+      "to": "derive:integrations-view",
       "type": "reads",
       "label": "code"
     },
@@ -8435,6 +8944,12 @@
       "to": "derive:graph-view",
       "type": "reads",
       "label": "title"
+    },
+    {
+      "from": "node:editor/graph-inspector",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "titleMono"
     },
     {
       "from": "node:editor/graph-inspector",

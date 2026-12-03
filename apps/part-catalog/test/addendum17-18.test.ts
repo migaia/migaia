@@ -64,11 +64,11 @@ describe('Addendum 17 & 18 catalog endpoints: Material Center + Integration Regi
       readonly items: readonly { readonly address: string; readonly kind: string }[]
     }
     expect(mc.taxonomy).toHaveLength(25)
-    expect(mc.items.some((i) => i.address === 'store:workspace-items')).toBe(true)
+    expect(mc.items.some((i) => i.address === 'store:orders-state')).toBe(true)
 
     const detailRes = await h.request(
       'GET',
-      `${base}/material-center/detail?address=${encodeURIComponent('store:workspace-items')}`,
+      `${base}/material-center/detail?address=${encodeURIComponent('store:orders-state')}`,
       undefined,
       { session: owner.session }
     )
@@ -78,7 +78,7 @@ describe('Addendum 17 & 18 catalog endpoints: Material Center + Integration Regi
       readonly source: string | null
       readonly contract: { readonly kind: string } | null
     }
-    expect(detail.node.id).toBe('store:workspace-items')
+    expect(detail.node.id).toBe('store:orders-state')
     expect(detail.source).toContain('defineStore')
     expect(detail.contract?.kind).toBe('store')
 

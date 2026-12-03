@@ -23,14 +23,14 @@ export async function runAuthLogout(ctx: IAuthLogoutCtx): Promise<void> {
   } catch {
     /* always clear local session even if server session already expired */
   }
-  ctx.stores.session.setField( 'userId', '')
-  ctx.stores.session.setField( 'email', '')
-  ctx.stores.session.setField( 'displayName', '')
-  ctx.stores.session.setField( 'activeTenant', '')
-  ctx.stores.session.setField( 'activeWorkspace', '')
-  ctx.stores.session.setField( 'activeProject', '')
-  ctx.stores.session.setField( 'statusMessage', '')
-  ctx.stores.session.setField( 'errorMessage', '')
+  ctx.stores.session.setField('userId', '')
+  ctx.stores.session.setField('email', '')
+  ctx.stores.session.setField('displayName', '')
+  ctx.stores.session.setField('activeTenant', '')
+  ctx.stores.session.setField('activeWorkspace', '')
+  ctx.stores.session.setField('activeProject', '')
+  ctx.stores.session.setField('statusMessage', '')
+  ctx.stores.session.setField('errorMessage', '')
   saveLastTenant('')
   navigateTo('/login')
 }

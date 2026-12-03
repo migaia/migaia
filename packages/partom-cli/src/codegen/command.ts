@@ -14,20 +14,11 @@ import {
   buildProdStaticApp,
   checkProject,
   executeEditCommand,
-  generate,
   generatePageJsonSchema,
+  generateProject,
   generateProjectTypes,
-  queryContext,
-  queryEvent,
   queryImpact,
-  queryNode,
-  queryOverview,
-  queryPart,
-  queryResource,
-  queryStore,
-  queryTrace,
-  scanProject,
-  type IGraph
+  scanProject
 } from '@migaia/part-host'
 import { reactTarget } from '@migaia/part-plugin-react'
 import { ExitCode, flag, type IArgs } from '../args.ts'
@@ -39,6 +30,7 @@ import { DEFAULT_PRESETS_DIR, loadPresetSpec } from '../presets/blocks.ts'
 import { diffPresetAgainstDir } from '../presets/diff.ts'
 import { initProjectFromPreset } from '../presets/init.ts'
 import { generateProjectSkill } from '../skill-gen.ts'
+import { executeCliGraphQuery } from './graph-query.ts'
 
 /** Resolves the target project root (`--project` or cwd, plus optional `--studio` subpath). */
 function resolveTargetRoot(args: IArgs): string {
@@ -53,41 +45,6 @@ function resolveTargetRoot(args: IArgs): string {
   return existsSync(studio) ? studio : base
 }
 
-/** Queries all graph edges referencing a declared `feature:<id>`. */
-function queryFeatureEdges(graph: IGraph, featureId: string) {
-  /** Target feature node key. */
-  const target = `feature:${featureId}`
-  /** Edges referencing this feature. */
-  const edges = graph.edges.filter((e) => e.to === target || e.from === target)
-  return { feature: featureId, consumers: edges.map((e) => e.from), edges }
-}
-
-/** Executes one graph query subcommand against `graph`. */
-function runGraphQuery(graph: IGraph, what: string | undefined, qArgs: readonly string[]): unknown {
-  switch (what) {
-    case 'node':
-      return queryNode(graph, qArgs[0] ?? '', qArgs[1] ?? '')
-    case 'part':
-      return queryPart(graph, qArgs[0] ?? '')
-    case 'resource':
-      return queryResource(graph, qArgs[0] ?? '')
-    case 'store':
-      return queryStore(graph, qArgs[0] ?? '')
-    case 'context':
-      return queryContext(graph, qArgs[0] ?? '')
-    case 'feature':
-      return queryFeatureEdges(graph, qArgs[0] ?? '')
-    case 'event':
-      return queryEvent(graph, qArgs[0] ?? '', qArgs[1] ?? '', qArgs[2] ?? '')
-    case 'trace':
-      return queryTrace(graph, qArgs[0] ?? '', qArgs[1] ?? '', qArgs[2] ?? '')
-    case 'impact':
-      return queryImpact(graph, qArgs[0] ?? '')
-    default:
-      return queryOverview(graph)
-  }
-}
-
 /** Runs `partom graph [overview|node|part|resource|store|context|event|trace|impact] ...`. */
 export async function graphCommand(args: IArgs): Promise<number> {
   /** Target project directory. */
@@ -96,7 +53,9 @@ export async function graphCommand(args: IArgs): Promise<number> {
   const project = await scanProject(root)
   const graph = buildGraph(project)
   const [, what, ...qArgs] = args.positional
-  console.log(JSON.stringify(runGraphQuery(graph, what, qArgs), null, 2))
+  /** Resolved JSON-serializable query payload (throws coded USAGE_INVALID if invalid/missing). */
+  const result = executeCliGraphQuery(graph, what, qArgs)
+  console.log(JSON.stringify(result, null, 2))
   return ExitCode.ok
 }
 
@@ -151,7 +110,7 @@ export async function checkCommand(args: IArgs): Promise<number> {
   const findings = [
     ...graph.problems.map((p) => ({ level: 'error' as const, path: root, message: p })),
     ...checkProject(project, {
-      strict: args.flags.has('--strict'),
+      ...(args.flags.has('--strict') ? { strict: true } : {}),
       appRoot: flag(args, '--app-root')
     })
   ]
@@ -191,33 +150,28 @@ export async function codegenCommand(args: IArgs): Promise<number> {
   const outDir = resolve(flag(args, '--out') ?? join(root, '.generated'))
   /** Production flag strips dev markers. */
   const prod = args.flags.has('--prod')
-  /** Scanned project and relationship graph. */
-  const project = await scanProject(root)
-  const graph = buildGraph(project)
-  /** Contract check findings. */
-  const findings = checkProject(project)
-  /** Blocking errors across graph and check stages. */
-  const errors = [
-    ...graph.problems.map((p) => ({ level: 'error' as const, path: root, message: p })),
-    ...findings.filter((f) => f.level === 'error')
-  ]
-  if (errors.length > 0) {
-    console.log(
-      JSON.stringify(
-        { ok: false, findings: [...errors, ...findings.filter((f) => f.level === 'warning')] },
-        null,
-        2
-      )
-    )
+  /** Whether `--check-only` skips code emission. */
+  const checkOnly = args.flags.has('--check-only')
+  /** Outcome of the canonical `@migaia/part-host` `scan -> graph -> check -> generate` pipeline. */
+  const result = await generateProject({
+    projectDir: root,
+    outDir,
+    target: reactTarget,
+    dev: !prod,
+    checkOnly,
+    throwOnError: false
+  })
+  if (!result.ok) {
+    console.log(JSON.stringify({ ok: false, findings: result.findings }, null, 2))
     return ExitCode.problems
   }
-  if (args.flags.has('--check-only')) {
-    console.log(JSON.stringify({ ok: true, warnings: findings.length }))
+  if (checkOnly) {
+    console.log(JSON.stringify({ ok: true, warnings: result.findings.length }))
     return ExitCode.ok
   }
-  /** Written output file paths from `generate`. */
-  const written = generate(project, graph, { outDir, dev: !prod }, reactTarget)
-  console.log(JSON.stringify({ ok: true, outDir, written }))
+  console.log(
+    JSON.stringify({ ok: true, outDir: result.outDir ?? outDir, written: result.written })
+  )
   return ExitCode.ok
 }
 
@@ -433,7 +387,7 @@ export async function buildCommand(args: IArgs): Promise<number> {
     projectDir: root,
     outDir,
     target: reactTarget,
-    strict: args.flags.has('--strict')
+    ...(args.flags.has('--strict') ? { strict: true } : {})
   })
   console.log(
     JSON.stringify({

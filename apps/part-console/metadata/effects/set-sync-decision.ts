@@ -17,7 +17,7 @@ export async function runSetSyncDecision(ctx: ICtx): Promise<void> {
   if (filePath === '') return
   const prev =
     (ctx.stores.ui.get().syncDecisions as Record<string, 'accept' | 'skip'> | undefined) ?? {}
-  ctx.stores.ui.setField( 'syncDecisions', { ...prev, [filePath]: decision })
+  ctx.stores.ui.setField('syncDecisions', { ...prev, [filePath]: decision })
 }
 
 export default defineEffect({ run: 'runSetSyncDecision', reads: ['ui'], writes: ['ui'] })

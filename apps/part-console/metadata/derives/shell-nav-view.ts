@@ -1,5 +1,6 @@
 /** Reactive derivation for scoped rail navigation, breadcrumbs, and cross-level command palette. */
-import { defineDerive } from '@migaia/part-host'
+import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuRailWorkspace, ITianshuTenantMenuItem } from '@migaia/part-plugin-shadcn'
 import { navigateTo } from '../helpers/nav.ts'
 import { buildScopedRail } from '../helpers/rail-scope.ts'
@@ -16,7 +17,7 @@ export function computeShellNavView(stores: {
   readonly catalog: Record<string, unknown>
 }) {
   const { session: s, ui: u, catalog: c } = stores
-  const locale = s.locale === 'en' ? 'en' : 'zh'
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const tenant = String(s.activeTenant ?? '')
   const workspace = String(s.activeWorkspace ?? '')
   const project = String(s.activeProject ?? '')
@@ -96,7 +97,8 @@ export function computeShellNavView(stores: {
     isReadOnlyDemo,
     locale,
     wsCount: wsList.length,
-    projCount: projList.filter((p) => !p.workspace || p.workspace === workspace || workspace === '').length,
+    projCount: projList.filter((p) => !p.workspace || p.workspace === workspace || workspace === '')
+      .length,
     memberCount: Array.isArray(c.members) ? c.members.length : 0,
     buildCount: Array.isArray(c.builds) ? c.builds.length : 0,
     roleLabel
@@ -118,25 +120,6 @@ export function computeShellNavView(stores: {
     locale
   )
 
-  const q = String(u.paletteQuery ?? '')
-    .trim()
-    .toLowerCase()
-  const paletteRows = [
-    ...(tenant !== '' ? [{ id: tPrefix, label: tenantName, path: tPrefix }] : []),
-    ...wsList.map((w) => ({
-      id: `${tPrefix}/w/${w.id}`,
-      label: `${w.title}`,
-      path: `${tPrefix}/w/${encodeURIComponent(w.id)}`
-    })),
-    ...projList.map((p) => ({
-      id: `${tPrefix}/w/${p.workspace ?? workspace}/p/${p.id}`,
-      label: p.title,
-      path: `${tPrefix}/w/${encodeURIComponent(p.workspace ?? workspace)}/p/${encodeURIComponent(p.id)}`
-    })),
-    ...tenantPages.map((p) => ({ id: p.href ?? p.id, label: p.label, path: p.href ?? '' })),
-    { id: '/me', label: tConsole(locale, 'nav.profile'), path: '/me' }
-  ].filter((r) => q === '' || r.label.toLowerCase().includes(q) || r.path.toLowerCase().includes(q))
-
   return {
     ...scoped,
     showDomainNav: scoped.scopeLevel !== 'project' && domainNavItems.length > 0,
@@ -151,8 +134,7 @@ export function computeShellNavView(stores: {
     hasNoWorkspaces: workspaceMenuItems.length === 0,
     tenantMenuItems,
     domainNavItems,
-    tenantPages,
-    paletteRows
+    tenantPages
   }
 }
 

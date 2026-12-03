@@ -85,6 +85,14 @@ export const hostErrorText = {
   invalidProjectConfig(file: string): string {
     return `${file}: part.config.ts must default-export a plain config object`
   },
+  /** Reported or thrown when a declarative `part.config.ts` `boot` entry is invalid. */
+  invalidBootEntry(entry: string, reason: string): string {
+    return `part.config.ts (${entry}): ${reason}`
+  },
+  /** Prefixes a `part.config.ts` boot-entry unit/material diagnostic with its exact entry path. */
+  bootEntryDiagnostic(entry: string, detail: string): string {
+    return `part.config.ts (${entry}): ${detail}`
+  },
   /** Reported when a store declares both `emit` and `source`. */
   storeConflictEmitSource(storePath: string): string {
     return `${storePath}: store cannot declare both "emit" and "source"`
@@ -317,5 +325,17 @@ export const hostErrorText = {
    */
   inlineStyleLayout(where: string, props: readonly string[]): string {
     return `${where} uses inline style for layout/theme properties (${props.join(', ')}); use layout parts and design tokens`
+  },
+  /** Thrown when `@tailwindcss/oxide` fails while scanning project roots for CSS candidates. */
+  tailwindScanFailed(roots: readonly string[]): string {
+    return `Tailwind CSS candidate scan failed for roots (${roots.join(', ')})`
+  },
+  /** Thrown when compiled Tailwind CSS is missing rules for declared `className` tokens. */
+  tailwindCoverageMissing(missing: readonly string[]): string {
+    return `Tailwind CSS coverage check failed: missing rules for ${missing.join(', ')}`
+  },
+  /** Thrown when `startProjectViteDevServer` is asked to bind to a non-loopback host. */
+  devServerNonLoopbackHost(host: string): string {
+    return `Project Vite dev server must bind to loopback (got "${host}")`
   }
 } as const

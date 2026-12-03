@@ -17,7 +17,7 @@ export async function runSetTheme(ctx: ICtx): Promise<void> {
   const v = ctx.detail?.value
   const mode: ConsoleThemeMode = v === 'light' || v === 'system' ? v : 'dark'
   saveThemePreference(mode, String(s.userId ?? ''))
-  ctx.stores.session.setField( 'theme', mode)
+  ctx.stores.session.setField('theme', mode)
 }
 
 export default defineEffect({ run: 'runSetTheme', reads: ['session'], writes: ['session'] })

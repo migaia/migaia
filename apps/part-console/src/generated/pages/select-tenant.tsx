@@ -92,9 +92,7 @@ const Node_select_tenant__layout_auth_stage__auth_stage_backdrop = memo(
       <Part_shadcn_stack
         gap={'0'}
         attrs={ATTRS_select_tenant__layout_auth_stage__auth_stage_backdrop}
-        className={
-          'hidden md:block absolute top-0 left-0 bottom-0 w-[calc(100%-480px)] h-full overflow-hidden pointer-events-none z-0'
-        }
+        className={'fixed inset-0 w-full h-full overflow-hidden pointer-events-none z-0'}
       >
         <Node_select_tenant__layout_auth_stage__auth_stage_orbital />
         <Node_select_tenant__layout_auth_stage__auth_stage_vignette />
@@ -495,12 +493,13 @@ const Node_select_tenant__layout_auth_stage__auth_stage_root = memo(
     }, [])
     return (
       <Part_shadcn_stack
+        direction={'column'}
         align={'center'}
         justify={'center'}
         gap={'0'}
         attrs={attrs}
         className={
-          'auth-stage relative !grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(440px,520px)] items-center w-screen h-[100dvh] overflow-hidden bg-[var(--bg)] text-[var(--text)]'
+          'auth-stage relative w-full min-h-[100dvh] overflow-x-hidden overflow-y-auto px-4 py-6 bg-[var(--bg)] text-[var(--text)]'
         }
         onPointerMove={onPointerMove}
       >

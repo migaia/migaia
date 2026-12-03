@@ -14,10 +14,10 @@ type ICtx = {
 /** Syncs title input and derived slug. */
 export async function runWsTitleChange(ctx: ICtx): Promise<void> {
   const next = String(ctx.detail?.value ?? '')
-  ctx.stores.ui.setField( 'dialogNameError', '')
-  ctx.stores.forms.setField( 'newWorkspaceTitle', next)
+  ctx.stores.ui.setField('dialogNameError', '')
+  ctx.stores.forms.setField('newWorkspaceTitle', next)
   if (!ctx.stores.ui.get().slugTouched && next.trim() !== '') {
-    ctx.stores.forms.setField( 'newWorkspaceId', deriveSlugFromTitle(next, 'ws'))
+    ctx.stores.forms.setField('newWorkspaceId', deriveSlugFromTitle(next, 'ws'))
   }
 }
 

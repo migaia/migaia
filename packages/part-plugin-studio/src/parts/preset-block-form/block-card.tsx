@@ -4,6 +4,8 @@ import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@migaia/part-plugin-shadcn/ui/card'
 import { Textarea } from '@migaia/part-plugin-shadcn/ui/textarea'
+import { normalizeUiLocale } from '@migaia/part-host'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import { PRESET_BLOCK_META } from '../../studio-helpers/preset-ops.ts'
 import { safeParseJson } from '../../runtime-entry.ts'
 import type { IPresetBlock, IPresetBlockKey, IPresetSpec } from '../../studio-helpers/types-ext.ts'
@@ -20,8 +22,8 @@ export type IPresetBlockCardProps = {
 
 /** Editable form card for one of the 9 versioned blocks in an `IPresetSpec`. */
 export function PresetBlockCard(props: IPresetBlockCardProps) {
-  /** Whether Chinese UI labels are active. */
-  const zh = props.locale !== 'en'
+  /** Localized catalog for the active UI locale. */
+  const catalog = studioMessages[normalizeUiLocale(props.locale)]
   /** Static title, output file, and summary for this block. */
   const meta = PRESET_BLOCK_META[props.blockKey]
   /** Serialized JSON string of the incoming block prop. */
@@ -86,13 +88,7 @@ export function PresetBlockCard(props: IPresetBlockCardProps) {
                 parsed.value === null ||
                 Array.isArray(parsed.value)
               ) {
-                setError(
-                  parsed.ok
-                    ? zh
-                      ? '配置块必须为 JSON 对象'
-                      : 'Block must be a JSON object'
-                    : parsed.error
-                )
+                setError(parsed.ok ? catalog.presetBlockMustBeObject : parsed.error)
                 inputRef.current?.focus()
                 return
               }
@@ -105,7 +101,7 @@ export function PresetBlockCard(props: IPresetBlockCardProps) {
               props.onChange?.({ preset: nextPreset, save: false })
             }}
           >
-            {zh ? `应用 ${props.blockKey}` : `Apply ${props.blockKey}`}
+            {`${catalog.presetApplyPrefix} ${props.blockKey}`}
           </Button>
         </div>
       </CardContent>

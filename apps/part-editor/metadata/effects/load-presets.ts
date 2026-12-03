@@ -20,7 +20,9 @@ export default defineEffect({
 export async function loadPresets(ctx: IProjectEffectContext<'load-presets'>): Promise<void> {
   /** Optional explicit preset id requested by the selector. */
   const requestedId =
-    typeof (ctx.detail as unknown) === 'string' && (ctx.detail as unknown as string).length > 0 ? (ctx.detail as unknown as string) : undefined
+    typeof (ctx.detail as unknown) === 'string' && (ctx.detail as unknown as string).length > 0
+      ? (ctx.detail as unknown as string)
+      : undefined
   ctx.stores.presets.update((p) => ({
     ...p,
     loading: true,

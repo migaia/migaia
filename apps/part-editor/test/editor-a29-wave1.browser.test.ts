@@ -201,7 +201,7 @@ describe('Addendum 29 Wave 1 (Items 1, 5, 6, 8)', () => {
     await avatarBtn.click()
 
     // Item 5: Canvas wheel scroll (before & after node selection) + drop-overlay leaves scrollbar uncovered.
-    const iframeEl = page.locator('iframe[title="Live preview"]')
+    const iframeEl = page.locator('iframe[data-testid="live-preview-iframe"]')
     await iframeEl.waitFor({ state: 'visible', timeout: 15_000 })
     const frameHandle = await iframeEl.elementHandle()
     const frame = await frameHandle!.contentFrame()

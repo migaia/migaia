@@ -3,7 +3,7 @@
  * library + main.css + customScripts + repository + locked Org overrides), and `link.mintCode` /
  * `POST /link/redeem` (single-use + `LINK_CODE_CONSUMED` + `LINK_CODE_EXPIRED`).
  */
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'vitest'
 import { PartCatalogErrorCode } from '../src/error-code.ts'
 import { ProjectTreeStore } from '../src/project-tree/index.ts'
 import { IdentityHeader, StoreKey } from '../src/text.ts'

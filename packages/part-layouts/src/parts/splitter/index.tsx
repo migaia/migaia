@@ -107,13 +107,31 @@ function startSplitterDrag(
 }
 
 export default definePart({
-  examples: [{ regionId: 'sidebar', step: 20, label: 'Resize sidebar' }],
+  examples: [
+    { regionId: 'sidebar', step: 20, label: { zh: '调整侧栏宽度', en: 'Resize sidebar' } }
+  ],
   library: 'layout',
   component: 'LayoutSplitter',
   editor: {
     title: { zh: '分栏容器', en: 'Splitter' },
     description: { zh: '可拖拽调整宽度的分栏隔条', en: 'Resizable pane splitter' },
-    category: { zh: '布局', en: 'Layout' }
+    category: { zh: '布局', en: 'Layout' },
+    preview: {
+      wrapper: 'div',
+      wrapperClassName: 'flex h-28 w-56 overflow-hidden rounded border border-border',
+      before: {
+        tag: 'div',
+        className:
+          'flex flex-1 items-center justify-center bg-muted/40 p-2 text-xs text-muted-foreground',
+        text: { zh: '左侧', en: 'Left' }
+      },
+      after: {
+        tag: 'div',
+        className:
+          'flex flex-1 items-center justify-center bg-card p-2 text-xs text-muted-foreground',
+        text: { zh: '右侧', en: 'Right' }
+      }
+    }
   },
   props: {
     regionId: 'string',

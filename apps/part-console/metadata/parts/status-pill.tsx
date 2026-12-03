@@ -2,13 +2,13 @@
 import type { ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 
-/** Semantic tone token styles. */
-const TONE_MAP: Readonly<Record<string, readonly [string, string]>> = {
-  success: ['color-mix(in oklch, var(--ok) 16%, transparent)', 'var(--ok)'],
-  warning: ['color-mix(in oklch, var(--warn) 16%, transparent)', 'var(--warn)'],
-  danger: ['color-mix(in oklch, var(--danger) 16%, transparent)', 'var(--danger)'],
-  info: ['color-mix(in oklch, var(--indigo) 16%, transparent)', 'var(--indigo)'],
-  neutral: ['var(--surface-2)', 'var(--text-2)']
+/** Semantic tone Tailwind utility classes backed by design tokens. */
+const TONE_CLASSES: Readonly<Record<string, string>> = {
+  success: 'bg-[color-mix(in_oklch,var(--ok)_16%,transparent)] text-[var(--ok)]',
+  warning: 'bg-[color-mix(in_oklch,var(--warn)_16%,transparent)] text-[var(--warn)]',
+  danger: 'bg-[color-mix(in_oklch,var(--danger)_16%,transparent)] text-[var(--danger)]',
+  info: 'bg-[color-mix(in_oklch,var(--indigo)_16%,transparent)] text-[var(--indigo)]',
+  neutral: 'bg-[var(--surface-2)] text-[var(--text-2)]'
 }
 
 /** Props accepted by `StatusPill`. */
@@ -23,8 +23,8 @@ export type IStatusPillProps = {
 /** Pure React custom status pill component (`status-pill`). */
 export function StatusPill(props: IStatusPillProps): ReactNode {
   const text = props.label ?? props.status ?? props.value ?? ''
-  const toneKey = props.tone && props.tone in TONE_MAP ? props.tone : 'neutral'
-  const [backgroundColor, color] = TONE_MAP[toneKey] ?? TONE_MAP.neutral
+  const toneKey = props.tone && props.tone in TONE_CLASSES ? props.tone : 'neutral'
+  const toneClass = TONE_CLASSES[toneKey] ?? TONE_CLASSES.neutral
   return (
     <span
       {...(props.attrs as object)}
@@ -32,18 +32,7 @@ export function StatusPill(props: IStatusPillProps): ReactNode {
       data-tone={toneKey}
       role="status"
       onClick={() => props.onPress?.(text)}
-      style={{
-        display: 'inline-flex',
-        width: 'fit-content',
-        alignSelf: 'flex-start',
-        alignItems: 'center',
-        padding: '2px 10px',
-        borderRadius: 'var(--r-pill)',
-        fontSize: '12px',
-        fontWeight: 600,
-        backgroundColor,
-        color
-      }}
+      className={`inline-flex w-fit self-start items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${toneClass} ${props.className ?? ''}`}
     >
       {text}
     </span>

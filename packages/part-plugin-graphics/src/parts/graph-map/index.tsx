@@ -15,7 +15,26 @@ import { DARK_GRAPH_PALETTE, LIGHT_GRAPH_PALETTE, type IGraphicsGraphMapProps } 
 export default definePart({
   examples: [
     {
-      graph: { nodes: [{ id: 'page:home', kind: 'page', label: 'Home' }], edges: [] },
+      graph: {
+        nodes: [
+          { id: 'page:orders', kind: 'page', label: { zh: '订单页', en: 'Orders Page' } },
+          { id: 'store:orders', kind: 'store', label: { zh: '订单仓库', en: 'Orders Store' } },
+          { id: 'derive:totals', kind: 'derive', label: { zh: '汇总统计', en: 'Totals Derive' } },
+          { id: 'effect:sync', kind: 'effect', label: { zh: '同步任务', en: 'Sync Effect' } },
+          { id: 'resource:api', kind: 'resource', label: { zh: '订单接口', en: 'Orders API' } },
+          { id: 'part:table', kind: 'part', label: { zh: '订单表格', en: 'Orders Table' } }
+        ],
+        edges: [
+          { from: 'page:orders', to: 'part:table', kind: 'uses' },
+          { from: 'page:orders', to: 'store:orders', kind: 'reads' },
+          { from: 'derive:totals', to: 'store:orders', kind: 'reads' },
+          { from: 'page:orders', to: 'derive:totals', kind: 'reads' },
+          { from: 'page:orders', to: 'effect:sync', kind: 'triggers' },
+          { from: 'effect:sync', to: 'resource:api', kind: 'calls' }
+        ]
+      },
+      selection: 'page:orders',
+      highlight: ['page:orders', 'store:orders', 'derive:totals'],
       layout: 'radial',
       theme: 'dark',
       width: 320,

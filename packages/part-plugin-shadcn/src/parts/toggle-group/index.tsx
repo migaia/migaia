@@ -42,7 +42,16 @@ export default definePart({
       en: 'Segmented group of single- or multi-select toggle buttons.'
     },
     examples: [
-      { type: 'single', value: 'left', options: ['left', 'center', 'right'], variant: 'outline' }
+      {
+        type: 'single',
+        value: 'left',
+        options: [
+          { value: 'left', label: { zh: '左对齐', en: 'Left' } },
+          { value: 'center', label: { zh: '居中', en: 'Center' } },
+          { value: 'right', label: { zh: '右对齐', en: 'Right' } }
+        ],
+        variant: 'outline'
+      }
     ],
     dropConstraints: { maxChildren: 0 }
   }

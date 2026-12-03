@@ -15,8 +15,8 @@ export type IGraphicsRadialMapProps = {
 export default definePart({
   examples: [
     {
-      nodes: [{ id: 'root', label: 'Orders' }],
-      edges: [],
+      nodes: 6,
+      edges: 5,
       rings: 3,
       width: 320,
       height: 200,

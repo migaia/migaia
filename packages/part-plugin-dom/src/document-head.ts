@@ -2,8 +2,9 @@
  * Declarative document & `<head>` runtime manager (`@migaia/part-plugin-dom`): Applies `<html>`,
  * `<head>`, `<title>`, `<meta>`, `<link>`, and `<script>` metadata with full `attrs`, `data-*`
  * (dataset), and `aria-*` support, restoring previous state and removing mounted elements cleanly
- * on unmount.
+ * on unmount. Also provides `formatDocumentTitle` and reactive `syncDocumentTitle`.
  */
+import { setPageTitle } from './env.ts'
 
 /** Primitive attribute value accepted at runtime after i18n resolution. */
 export type IRuntimeAttrValue = string | number | boolean
@@ -235,4 +236,123 @@ export function applyDocumentHead(spec: IRuntimeDocumentSpec): () => void {
       }
     }
   }
+}
+
+/**
+ * Formats a document title by applying a `%s` template or joining `subject` and `templateOrBrand`
+ * with `separator` (defaults to `' · '`).
+ */
+export function formatDocumentTitle(
+  subject: string,
+  templateOrBrand?: string,
+  separator = ' · '
+): string {
+  /** Trimmed primary title subject. */
+  const cleanSubject = subject.trim()
+  /** Trimmed template or brand suffix. */
+  const cleanTemplate = templateOrBrand?.trim() ?? ''
+  if (cleanTemplate.length === 0) return cleanSubject
+  if (cleanTemplate.includes('%s')) {
+    return cleanSubject.length > 0
+      ? cleanTemplate.replace('%s', cleanSubject)
+      : cleanTemplate.replace('%s', '').trim()
+  }
+  if (cleanSubject.length === 0) return cleanTemplate
+  return `${cleanSubject}${separator}${cleanTemplate}`
+}
+
+/** Options controlling `syncDocumentTitle`. */
+export type IDocumentTitleSyncOptions = {
+  /** Pure resolver returning the desired `document.title` for the current route and state. */
+  readonly resolve: () => string
+  /** Optional list of store/i18n subscribe functions triggering title recomputation. */
+  readonly subscribe?: readonly ((listener: () => void) => () => void)[]
+  /** Optional custom `window` event names triggering title recomputation. */
+  readonly events?: readonly string[]
+  /** When true (default), listens for browser `popstate` navigation events. */
+  readonly watchNavigation?: boolean
+  /**
+   * When true, observes `document.head` mutations to re-apply the resolved title whenever another
+   * mount overwrites `<title>`.
+   */
+  readonly watchHead?: boolean
+}
+
+/** Stateful document-title synchronizer managing subscriptions, window events, and head observer. */
+class DocumentTitleSyncController {
+  /** Resolver callback producing the active `document.title`. */
+  readonly #resolve: () => string
+  /** Registered store/i18n unsubscribe disposers. */
+  readonly #unsubs: (() => void)[] = []
+  /** Window event names attached by this controller. */
+  readonly #events: string[] = []
+  /** Optional `MutationObserver` watching `document.head` title mutations. */
+  #observer: MutationObserver | undefined
+  /** Guard preventing re-entrant observer notifications while writing `document.title`. */
+  #applying = false
+
+  /** Applies the initial title and activates all configured listeners. */
+  constructor(options: IDocumentTitleSyncOptions) {
+    this.#resolve = options.resolve
+    this.sync()
+    for (const sub of options.subscribe ?? []) {
+      this.#unsubs.push(sub(this.sync))
+    }
+    if (typeof window !== 'undefined') {
+      /** Deduplicated set of window event names to attach. */
+      const eventNames = new Set<string>(options.events ?? [])
+      if (options.watchNavigation !== false) eventNames.add('popstate')
+      for (const name of eventNames) {
+        window.addEventListener(name, this.sync)
+        this.#events.push(name)
+      }
+    }
+    if (
+      options.watchHead === true &&
+      typeof document !== 'undefined' &&
+      document.head !== null &&
+      typeof MutationObserver === 'function'
+    ) {
+      this.#observer = new MutationObserver(this.sync)
+      this.#observer.observe(document.head, {
+        childList: true,
+        subtree: true,
+        characterData: true
+      })
+    }
+  }
+
+  /** Recomputes and writes `document.title` (and `envRuntime`) only when the value changed. */
+  sync = (): void => {
+    if (this.#applying || typeof document === 'undefined') return
+    /** Resolved next document title. */
+    const next = this.#resolve()
+    if (document.title === next) return
+    this.#applying = true
+    try {
+      setPageTitle(next)
+    } finally {
+      this.#applying = false
+    }
+  }
+
+  /** Detaches all subscriptions, window event listeners, and any head observer (idempotent). */
+  dispose = (): void => {
+    for (const unsub of this.#unsubs) unsub()
+    this.#unsubs.length = 0
+    if (typeof window !== 'undefined') {
+      for (const name of this.#events) window.removeEventListener(name, this.sync)
+    }
+    this.#events.length = 0
+    this.#observer?.disconnect()
+    this.#observer = undefined
+  }
+}
+
+/**
+ * Synchronizes `document.title` from `options.resolve` on startup, store/i18n updates, navigation
+ * events, and optional `<head>` mutations. Returns an idempotent disposer.
+ */
+export function syncDocumentTitle(options: IDocumentTitleSyncOptions): () => void {
+  return new DocumentTitleSyncController(options).dispose
 }

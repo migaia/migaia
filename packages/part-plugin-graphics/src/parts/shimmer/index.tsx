@@ -12,7 +12,7 @@ export type IGraphicsShimmerProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ speed: 0.6, intensity: 0.35, angle: 25, width: 320, height: 120, animate: false }],
+  examples: [{ speed: 0.65, intensity: 0.68, angle: 0.3, width: 320, height: 140, animate: true }],
   library: 'graphics',
   component: 'GraphicsShimmer',
   editor: {

@@ -11,7 +11,7 @@ export type IGraphicsVignetteProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ strength: 0.4, radius: 0.75, width: 320, height: 180 }],
+  examples: [{ strength: 0.85, radius: 0.45, width: 320, height: 180 }],
   library: 'graphics',
   component: 'GraphicsVignette',
   editor: {
@@ -20,7 +20,13 @@ export default definePart({
       zh: '突出中心内容的柔和边缘暗角遮罩',
       en: 'Soft edge vignette overlay framing center content'
     },
-    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+    category: { zh: '图形与特效', en: 'Graphics & Effects' },
+    preview: {
+      wrapper: 'div',
+      wrapperClassName:
+        'relative overflow-hidden rounded-lg bg-gradient-to-br from-amber-200/75 via-slate-300/70 to-indigo-300/75',
+      size: { width: 320, height: 180 }
+    }
   },
   props: {
     strength: 'number',

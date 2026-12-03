@@ -35,8 +35,12 @@ export const NODE_LAYER_KEYS = {
   bind: 'bind',
   on: 'on',
   aria: 'aria',
+  attrs: 'attrs',
   data: 'data',
   style: 'style',
+  className: 'className',
+  responsive: 'responsive',
+  states: 'states',
   behavior: 'behavior'
 } as const
 
@@ -140,13 +144,19 @@ export function requireString(
   return value
 }
 
-/** Inserts a new node into `parentId`'s children at optional `index` (default end). */
+/**
+ * Inserts a new node into `parentId`'s children at optional `index` (or immediately after
+ * `afterNodeId`).
+ */
 function applyAddNode(
   page: IMutablePage,
   payload: Readonly<Record<string, unknown>>
 ): ITreeEditOutcome {
-  /** Target parent node id. */
-  const parentId = requireString(payload, 'parentId', 'add-node')
+  /** Optional sibling node id after which the new node should be inserted. */
+  const afterNodeId =
+    typeof payload.afterNodeId === 'string' && payload.afterNodeId.length > 0
+      ? payload.afterNodeId
+      : undefined
   /** Raw node object to insert. */
   const rawNode = payload.node
   if (rawNode === null || typeof rawNode !== 'object' || Array.isArray(rawNode)) {
@@ -172,6 +182,28 @@ function applyAddNode(
       hostErrorText.editInvalidCommand('add-node', `node "${nextNode.id}" already exists`)
     )
   }
+  if (afterNodeId !== undefined) {
+    /** Located sibling node after which `nextNode` will be spliced. */
+    const afterLoc = locateNode(page.root, afterNodeId)
+    if (afterLoc === undefined) {
+      throw createHostError(
+        HostErrorCode.EDIT_TARGET_NOT_FOUND,
+        hostErrorText.editTargetNotFound('node', afterNodeId)
+      )
+    }
+    if (afterLoc.parent === undefined) {
+      throw createHostError(
+        HostErrorCode.EDIT_INVALID_COMMAND,
+        hostErrorText.editInvalidCommand('add-node', 'cannot insert sibling after page root node')
+      )
+    }
+    /** Mutable sibling children array on the target parent. */
+    const siblings = afterLoc.parent.children ?? (afterLoc.parent.children = [])
+    siblings.splice(afterLoc.index + 1, 0, nextNode)
+    return { page, affectedIds: [nextNode.id] }
+  }
+  /** Target parent node id. */
+  const parentId = requireString(payload, 'parentId', 'add-node')
   /** Located parent container node. */
   const parentLoc = locateNode(page.root, parentId)
   if (parentLoc === undefined) {
@@ -466,6 +498,28 @@ function applySetLayer(
     )
   }
   if (payload.value === undefined || payload.value === null || payload.delete === true) {
+    delete loc.node[layer]
+  } else if (layer === 'className') {
+    if (typeof payload.value !== 'string') {
+      throw createHostError(
+        HostErrorCode.EDIT_INVALID_COMMAND,
+        hostErrorText.editInvalidCommand('set-layer', 'className value must be a string')
+      )
+    }
+    /** Normalized className text; empty strings clear the layer cleanly. */
+    const trimmed = payload.value.trim()
+    if (trimmed.length === 0) delete loc.node[layer]
+    else loc.node[layer] = trimmed
+  } else if (
+    (layer === 'responsive' ||
+      layer === 'states' ||
+      layer === 'aria' ||
+      layer === 'attrs' ||
+      layer === 'style') &&
+    typeof payload.value === 'object' &&
+    !Array.isArray(payload.value) &&
+    Object.keys(payload.value as Record<string, unknown>).length === 0
+  ) {
     delete loc.node[layer]
   } else {
     loc.node[layer] = cloneJson(payload.value)

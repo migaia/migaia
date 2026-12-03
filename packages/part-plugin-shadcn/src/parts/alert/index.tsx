@@ -22,11 +22,19 @@ type IShadcnAlertProps = {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnAlert',
+  marker: 'attrs',
   container: true,
   props: {
     title: 'string',
     description: 'string',
-    variant: { type: 'string', options: ['default', 'destructive'] },
+    variant: {
+      type: 'string',
+      options: ['default', 'destructive'],
+      optionLabels: {
+        default: { zh: '默认', en: 'Default' },
+        destructive: { zh: '危险', en: 'Destructive' }
+      }
+    },
     testId: 'string'
   },
   events: [],
@@ -39,7 +47,11 @@ export default definePart({
       en: 'Inline callout banner for notices, warnings, and destructive errors.'
     },
     examples: [
-      { title: 'Heads up', description: 'Changes apply immediately.', variant: 'default' }
+      {
+        title: { zh: '温馨提示', en: 'Heads up' },
+        description: { zh: '更改将立即生效。', en: 'Changes apply immediately.' },
+        variant: 'default'
+      }
     ],
     dropConstraints: { accepts: ['*'] }
   }

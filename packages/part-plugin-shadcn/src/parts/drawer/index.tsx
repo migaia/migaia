@@ -54,7 +54,13 @@ export default definePart({
       zh: '从屏幕边缘滑出的交互抽屉面板',
       en: 'Edge-docked mobile-friendly drawer panel with optional handle bar.'
     },
-    examples: [{ title: 'Filters', direction: 'bottom', triggerLabel: 'Open Drawer' }],
+    examples: [
+      {
+        title: { zh: '筛选条件', en: 'Filters' },
+        direction: 'bottom',
+        triggerLabel: { zh: '打开抽屉', en: 'Open Drawer' }
+      }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

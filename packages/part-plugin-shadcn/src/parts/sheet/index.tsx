@@ -57,7 +57,13 @@ export default definePart({
       zh: '从侧边滑出的扩展面板容器',
       en: 'Slide-over side panel for mobile navigation, inspectors, and detail drawers.'
     },
-    examples: [{ title: 'Navigation', side: 'left', triggerLabel: 'Menu' }],
+    examples: [
+      {
+        title: { zh: '导航菜单', en: 'Navigation' },
+        side: 'left',
+        triggerLabel: { zh: '打开菜单', en: 'Menu' }
+      }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

@@ -2,7 +2,8 @@
  * Creates a new project via `org.createProject` and applies its scaffold via
  * `project.applyScaffold`.
  */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
   parseCustomScripts,
   routeCoordsFromLocation,
@@ -32,18 +33,18 @@ type ICtx = {
 export async function runCreateProject(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const coords = routeCoordsFromLocation()
   const tenant = String(coords.tenant || s.activeTenant || '')
   const workspace = String(coords.workspace || s.activeWorkspace || '')
   const wBase = `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}`
   const pid = String(f.newProjectId ?? '').trim()
   if (!SLUG_PATTERN.test(pid)) {
-    ctx.stores.forms.setField( 'projectIdError', tConsole(locale, 'project.errInvalidSlug'))
+    ctx.stores.forms.setField('projectIdError', tConsole(locale, 'project.errInvalidSlug'))
     ctx.stores.session.setField('errorMessage', tConsole(locale, 'project.errInvalidSlug'))
     return
   }
-  ctx.stores.forms.setField( 'projectIdError', '')
+  ctx.stores.forms.setField('projectIdError', '')
   const preset = String(f.newProjectPreset ?? '').trim()
   const res = (await ctx.resources.catalog.mutate({
     path: `${wBase}/cmd/org.createProject`,
@@ -59,7 +60,9 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
     return
   }
   const projectKind = String(f.newProjectKind || 'app')
-  const rawScope = String(f.newProjectScope ?? '').trim().replace(/^@+/, '')
+  const rawScope = String(f.newProjectScope ?? '')
+    .trim()
+    .replace(/^@+/, '')
   const repository = String(f.newProjectRepoUrl ?? '').trim()
   const customScripts = parseCustomScripts(String(f.newProjectCustomScript ?? ''))
   await ctx.resources.catalog.mutate({
@@ -77,12 +80,13 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
     }
   })
   ctx.stores.session.setField('activeProject', pid)
-  succeedAction(ctx.stores.session, tConsole(locale, 'project.created'))
   if (tenant !== '' && workspace !== '') {
     navigateTo(
-      `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(pid)}`
+      `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(pid)}`,
+      { preserveStatus: true }
     )
   }
+  succeedAction(ctx.stores.session, tConsole(locale, 'project.created'))
 }
 
 export default defineEffect({

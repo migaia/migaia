@@ -10,10 +10,14 @@ import {
   clearPrefetchedRoutes,
   getLastBlockedNav,
   getPrefetchedRoutes,
+  getRegisteredRoutes,
   navigateRoute,
   prefetchRoute,
   preloadRoute,
   registerLeaveGuard,
+  resolveRouteDocumentTitle,
+  resolveRouteMatch,
+  resolveRouteTitleValue,
   setLeaveGuardBlocked,
   setLeaveGuardConfirmHandler,
   submitRouteAction,
@@ -30,8 +34,10 @@ import {
 } from '@migaia/part-plugin-router/runtime'
 import type {
   IBlockedNavEvent,
+  IMatchedRouteInfo,
   INavigateOptions,
   IRouteController,
+  IRouteDocumentTitleOptions,
   IRouteQuery,
   IRouteRecord,
   IRouterAppProps,
@@ -41,7 +47,7 @@ import type {
 } from '@migaia/part-plugin-router/runtime'
 import { buildReactRouterRoutes, createReactDataRouter } from './helpers.ts'
 import { ReactRouterNotFoundContext } from './not-found-shell.tsx'
-import { ReactRouterRoutesContext } from './root-shell.tsx'
+import { ReactRouterManageTitleContext, ReactRouterRoutesContext } from './root-shell.tsx'
 
 /** Reads runtime router basename from explicit prop or `__PART_ROUTER_BASENAME__` global. */
 function readRuntimeBasepath(explicit: string | undefined): string | undefined {
@@ -72,9 +78,11 @@ export function ReactRouterApp(props: IRouterAppProps): ReactNode {
 
   return (
     <ReactRouterNotFoundContext.Provider value={props.notFound}>
-      <ReactRouterRoutesContext.Provider value={props.routes}>
-        <RouterProvider router={router} />
-      </ReactRouterRoutesContext.Provider>
+      <ReactRouterManageTitleContext.Provider value={props.manageTitle ?? true}>
+        <ReactRouterRoutesContext.Provider value={props.routes}>
+          <RouterProvider router={router} />
+        </ReactRouterRoutesContext.Provider>
+      </ReactRouterManageTitleContext.Provider>
     </ReactRouterNotFoundContext.Provider>
   )
 }
@@ -84,10 +92,14 @@ export {
   clearPrefetchedRoutes,
   getLastBlockedNav,
   getPrefetchedRoutes,
+  getRegisteredRoutes,
   navigateRoute,
   prefetchRoute,
   preloadRoute,
   registerLeaveGuard,
+  resolveRouteDocumentTitle,
+  resolveRouteMatch,
+  resolveRouteTitleValue,
   setLeaveGuardBlocked,
   setLeaveGuardConfirmHandler,
   submitRouteAction,
@@ -104,8 +116,10 @@ export {
 }
 export type {
   IBlockedNavEvent,
+  IMatchedRouteInfo,
   INavigateOptions,
   IRouteController,
+  IRouteDocumentTitleOptions,
   IRouteQuery,
   IRouteRecord,
   IRouterAppProps,

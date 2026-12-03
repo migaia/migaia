@@ -1,5 +1,6 @@
 /** Rolls back a delivery environment via `POST .../env/:env/rollback`. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
   routeCoordsFromLocation,
   succeedAction,
@@ -27,7 +28,7 @@ type ICtx = {
 export async function runRollbackEnv(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const coords = routeCoordsFromLocation()
   const tenant = String(coords.tenant || s.activeTenant || '')
   const workspace = String(coords.workspace || s.activeWorkspace || '')

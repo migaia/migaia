@@ -1,0 +1,164 @@
+/**
+ * Focused regression tests for Console metadata helpers and derives:
+ *
+ * - Link Local Folder dialog (supported formats only, signed-in email populated, readable preview);
+ * - Project Map inspector contract row & edge kind localization (`path` -> localized label in zh/en);
+ * - Materials tokens derive (no locale ternary for `messageMatrixLocale`).
+ */
+import { describe, expect, it } from 'vitest'
+import { computeMaterialsTokensView } from '../metadata/derives/materials-tokens-view.ts'
+import { computeProjectDialogsView } from '../metadata/derives/project-dialogs-view.ts'
+import { bcp47Locale } from '../metadata/helpers/format.ts'
+import { buildContractRows } from '../metadata/helpers/map-contract.ts'
+import { buildMapRelations } from '../metadata/helpers/map-relations.ts'
+import { CONSOLE_DEFAULT_LOCALE } from '../metadata/helpers/preferences.ts'
+import { buildLinkPreview } from '../metadata/helpers/project-chrome.ts'
+import { tConsole } from '../metadata/messages/console.ts'
+import { ConsoleServer } from '../src/server.ts'
+
+describe('console metadata helper and derive regressions', () => {
+  it('offers only config.ts and config.json in Link Local Folder and populates user email from catalog.me', () => {
+    /** Dialog derive output simulating cookie-backed sign-in where email lives on `catalog.me`. */
+    const view = computeProjectDialogsView({
+      session: {
+        locale: 'zh',
+        activeTenant: 'acme',
+        activeWorkspace: 'shop',
+        activeProject: 'orders',
+        userId: '',
+        email: ''
+      },
+      ui: {
+        linkLocalDir: './apps/orders',
+        linkLocalMetaDir: './metadata',
+        linkLocalFormat: 'ts'
+      },
+      catalog: {
+        me: {
+          output: {
+            user: { id: 'usr_123', email: 'lin@example.com', displayName: 'Lin Wei' },
+            tenants: [{ id: 'acme', name: 'Acme Studio', role: 'owner' }]
+          }
+        }
+      }
+    })
+
+    expect(view.linkFormatOptions).toEqual([
+      { id: 'ts', label: 'config.ts' },
+      { id: 'json', label: 'config.json' }
+    ])
+    expect(view.linkFormatOptions.map((o) => String(o.id))).not.toContain('yaml')
+    expect(view.linkConfigPreview.startsWith('export default {')).toBe(true)
+    expect(view.linkConfigPreview.endsWith('} as const')).toBe(true)
+    expect(view.linkConfigPreview).toContain('"email": "lin@example.com"')
+    expect(view.linkConfigPreview).toContain('"id": "usr_123"')
+
+    /** Switching format to JSON emits formatted JSON; unsupported `yaml` falls back to `ts`. */
+    const jsonPreview = buildLinkPreview(
+      'acme',
+      'shop',
+      'orders',
+      {},
+      { linkLocalFormat: 'json' },
+      { output: { user: { id: 'usr_123', email: 'lin@example.com' } } }
+    )
+    expect(jsonPreview.linkConfigPreview.startsWith('{')).toBe(true)
+    expect(JSON.parse(jsonPreview.linkConfigPreview).user.email).toBe('lin@example.com')
+
+    const yamlFallback = buildLinkPreview('acme', 'shop', 'orders', {}, { linkLocalFormat: 'yaml' })
+    expect(yamlFallback.linkCommandText).toContain('--format ts')
+    expect(yamlFallback.linkConfigPreview.startsWith('export default {')).toBe(true)
+  })
+
+  it('localizes map contract row labels (including path) and edge kinds through the message catalog', () => {
+    /** Contract rows projected in Chinese. */
+    const zhRows = buildContractRows(
+      { path: '/workspace/packages/orders/stores/filter.ts', route: '/orders', slots: ['body'] },
+      'zh'
+    )
+    expect(zhRows).toEqual([
+      { id: 'path', label: '文件路径', value: 'orders/stores/filter.ts' },
+      { id: 'route', label: '路由', value: '/orders' },
+      { id: 'slots', label: '插槽', value: 'body' }
+    ])
+
+    /** Contract rows projected in English. */
+    const enRows = buildContractRows({ path: 'stores/filter.ts' }, 'en')
+    expect(enRows).toEqual([{ id: 'path', label: 'Path', value: 'stores/filter.ts' }])
+
+    /** Relations projected in Chinese and English with zero hardcoded edge-kind conditionals. */
+    const graph = {
+      nodes: [
+        { id: 'page:orders', kind: 'page', label: '订单管理' },
+        { id: 'store:filter', kind: 'store', label: '筛选条件' }
+      ],
+      edges: [{ from: 'page:orders', to: 'store:filter', kind: 'reads' }]
+    }
+    const nodeById = new Map(graph.nodes.map((n) => [n.id, n]))
+    const zhRels = buildMapRelations(
+      graph,
+      nodeById,
+      'store:filter',
+      { path: 'stores/filter.ts' },
+      'zh'
+    )
+    expect(zhRels.contractRows[0]?.label).toBe('文件路径')
+    expect(zhRels.incoming[0]?.edgeKind).toBe('读取')
+
+    const enRels = buildMapRelations(
+      graph,
+      nodeById,
+      'store:filter',
+      { path: 'stores/filter.ts' },
+      'en'
+    )
+    expect(enRels.contractRows[0]?.label).toBe('Path')
+    expect(enRels.incoming[0]?.edgeKind).toBe('reads')
+  })
+
+  it('passes active locale directly to messageMatrixLocale without a locale ternary', () => {
+    const zhView = computeMaterialsTokensView({ session: { locale: 'zh' }, catalog: {} })
+    const enView = computeMaterialsTokensView({ session: { locale: 'en' }, catalog: {} })
+    const fallbackView = computeMaterialsTokensView({ session: {}, catalog: {} })
+    const bcpEnView = computeMaterialsTokensView({ session: { locale: 'en-US' }, catalog: {} })
+    expect(CONSOLE_DEFAULT_LOCALE).toBe('zh')
+    expect(zhView.messageMatrixLocale).toBe('zh')
+    expect(enView.messageMatrixLocale).toBe('en')
+    expect(fallbackView.messageMatrixLocale).toBe('zh')
+    expect(bcpEnView.messageMatrixLocale).toBe('en')
+    expect(bcp47Locale('')).toBe('zh-CN')
+    expect(bcp47Locale('zh-Hans')).toBe('zh-CN')
+    expect(bcp47Locale('en-GB')).toBe('en-US')
+    expect(tConsole('', 'app.brand')).toBe('天枢')
+    expect(tConsole('en-US', 'app.brand')).toBe('Tianshu')
+  })
+
+  it('serves shared Vite HMR HTML and scoped theme CSS in dev mode without /__dev/version polling', async () => {
+    /** Dev console server wired to an unused catalog origin for asset-route verification. */
+    const server = new ConsoleServer({
+      service: 'http://127.0.0.1:1',
+      appClient: 'dev-test-client',
+      dev: true
+    })
+    const url = await server.start(0)
+    try {
+      const htmlRes = await fetch(`${url}login`)
+      expect(htmlRes.status).toBe(200)
+      const html = await htmlRes.text()
+      expect(html).toContain('/@vite/client')
+      expect(html).toContain('/_console_entry.tsx')
+      expect(html).not.toContain('/__dev/version')
+
+      const themeRes = await fetch(`${url}generated/migaia/part-console/theme.css`)
+      expect(themeRes.status).toBe(200)
+      const themeModule = await themeRes.text()
+      expect(themeModule).toMatch(/:root\[data-theme=['"\\]+dark/)
+      expect(themeModule).toMatch(/:root\[data-theme=['"\\]+light/)
+
+      const versionRes = await fetch(`${url}__dev/version`)
+      expect(versionRes.headers.get('content-type') ?? '').not.toContain('application/json')
+    } finally {
+      await server.stop()
+    }
+  }, 30_000)
+})

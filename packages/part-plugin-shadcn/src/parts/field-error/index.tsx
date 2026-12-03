@@ -30,7 +30,14 @@ export default definePart({
       zh: '展示表单字段校验错误信息的提示',
       en: 'Validation message referenced by the control aria-describedby; hidden while valid.'
     },
-    examples: [{ message: 'Product name must be at least 2 characters' }],
+    examples: [
+      {
+        message: {
+          zh: '商品名称至少需要 2 个字符',
+          en: 'Product name must be at least 2 characters'
+        }
+      }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

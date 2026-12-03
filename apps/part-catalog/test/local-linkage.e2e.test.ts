@@ -11,7 +11,7 @@ import { createServer as createNetServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'vitest'
 import { createAppClient } from '../src/identity/app-clients.ts'
 import { CatalogService } from '../src/service.ts'
 import { CatalogStore } from '../src/store.ts'
@@ -81,7 +81,7 @@ function cookieOf(res: Response): string {
 
 /** Loads a workspace module dynamically without crossing package `rootDir` boundaries. */
 async function loadWorkspaceModule<T>(relFromRepoRoot: string): Promise<T> {
-  const repoRoot = resolve(import.meta.dir, '..', '..', '..')
+  const repoRoot = resolve(import.meta.dirname, '..', '..', '..')
   return (await import(pathToFileURL(join(repoRoot, relFromRepoRoot)).href)) as T
 }
 
@@ -589,7 +589,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       }
     }>('apps/part-editor/src/server.ts')
 
-    const repoRoot = resolve(import.meta.dir, '..', '..', '..')
+    const repoRoot = resolve(import.meta.dirname, '..', '..', '..')
     const workDir = mkdtempSync(join(tmpdir(), 'part-cli-chromium-e2e-'))
     const wsRoot = join(workDir, 'workspace')
     const alphaDir = join(wsRoot, 'apps', 'alpha-app')
@@ -982,7 +982,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       await consolePage.locator('[data-testid="project-local-running-chip"]').textContent()
     ).toContain('本地 · 运行中')
 
-    // 3c. Open real Editor in Local mode (`mode=local&devOrigin=...`) -> verify preview iframe renders `Alpha App`
+    // 3c. Open real Editor in Local mode (`mode=local&devOrigin=...&lang=zh`) -> verify preview iframe renders zh starter `app.title` (`后台管理`)
     const launchRes = await fetch(`${catalogUrl}/t/${tenant}/w/${workspace}/cmd/editor.launch`, {
       method: 'POST',
       headers: {
@@ -1000,7 +1000,7 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
       `${editorOrigin}/?mode=local&devOrigin=${encodeURIComponent(alphaServer.origin)}&folderPath=${encodeURIComponent(alphaDir)}&lang=zh#ticket=${launchTicket}`,
       { waitUntil: 'networkidle' }
     )
-    await waitForPreviewFrameText(editorPage, alphaServer.origin, 'Alpha App')
+    await waitForPreviewFrameText(editorPage, alphaServer.origin, '后台管理')
 
     // 4. Write disk edit to alpha-app/pages/home.json -> verify HMR updates BOTH direct app AND Editor preview iframe AND real file watcher auto-pushes to catalog!
     const alphaHomePath = join(alphaDir, 'pages', 'home.json')

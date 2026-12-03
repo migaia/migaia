@@ -6,10 +6,12 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "fmt": "oxfmt src test",
+    "codegen": "bun ../../packages/partom-cli/src/cli.ts generate --project metadata --out src/generated --prod && oxfmt src/generated",
+    "build": "pnpm run codegen && pnpm run typecheck",
+    "fmt": "oxfmt src metadata test",
     "typecheck": "bun check -p tsconfig.json",
     "typecheck:test": "bun check -p tsconfig.test.json",
-    "lint": "oxlint src test",
+    "lint": "oxlint src metadata test",
     "test": "bun --bun x vitest run test",
     "serve": "bun src/main.ts serve"
   },

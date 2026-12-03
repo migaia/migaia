@@ -52,6 +52,11 @@ class ExternalCartStore implements IExternalStore<ICartState> {
 
 /** External cart store declared with `source` (no `Store` wrapper). */
 export default defineStore({
+  title: { zh: '购物车', en: 'Shopping Cart' },
+  description: {
+    zh: '保存当前购物车商品条目、数量与合计金额的外部状态。',
+    en: 'External store holding shopping cart items, item count, and total amount.'
+  },
   source: 'cartSource',
   scope: 'app'
 })

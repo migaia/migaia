@@ -1,6 +1,6 @@
 /**
- * Selects a node by id, optionally scrolls it into view in the preview iframe,
- * and loads its metadata + generated React code via `dev-server`.
+ * Selects a node by id, optionally scrolls it into view in the preview iframe, and loads its
+ * metadata + generated React code via `dev-server`.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
@@ -13,20 +13,23 @@ function scrollPreviewNode(nodeId: string): void {
   const doc = (window as unknown as { __canvas?: { document?: Document } }).__canvas?.document
   if (!doc) return
   /** CSS-escaped id for attribute selector lookup. */
-  const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(nodeId) : nodeId
+  const escaped =
+    typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(nodeId) : nodeId
   /** Dev marker element inside the iframe. */
   const host = doc.querySelector(`[data-node="${escaped}"]`) as HTMLElement | null
   if (!host) return
   /** Default view for computed display lookup. */
   const view = doc.defaultView
-  const isContents = view ? view.getComputedStyle(host).display === 'contents' : host.style.display === 'contents'
+  const isContents = view
+    ? view.getComputedStyle(host).display === 'contents'
+    : host.style.display === 'contents'
   const target = isContents ? ((host.firstElementChild as HTMLElement | null) ?? host) : host
   target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
 }
 
 export default defineEffect({
   run: 'selectNode',
-  writes: ['draft', 'project'],
+  writes: ['draft', 'project', 'ui'],
   resources: ['dev-server'],
   input: 'studio-action',
   result: 'studio-result'
@@ -34,7 +37,10 @@ export default defineEffect({
 
 /** Selects a node (or clears selection when empty) and fetches its generated code snippet. */
 export async function selectNode(ctx: IProjectEffectContext<'select-node'>): Promise<void> {
-  const detail = ctx.detail as string | { readonly id?: string; readonly scroll?: boolean } | undefined
+  const detail = ctx.detail as
+    | string
+    | { readonly id?: string; readonly scroll?: boolean }
+    | undefined
   /** Normalized node id (empty string clears selection). */
   const id = typeof detail === 'string' ? detail : detail?.id
   /** Whether to scroll the preview iframe to reveal the selected node. */
@@ -49,7 +55,12 @@ export async function selectNode(ctx: IProjectEffectContext<'select-node'>): Pro
       ? before.selectedIds.filter((x) => x !== id)
       : [...before.selectedIds, id]
   }
-  ctx.stores.draft.update((d) => ({ ...d, selected: id || undefined, selectedIds: nextSelectedIds }))
+  ctx.stores.draft.update((d) => ({
+    ...d,
+    selected: id || undefined,
+    selectedIds: nextSelectedIds
+  }))
+  ctx.stores.ui.update((u) => ({ ...u, previewState: '' }))
   if (id && shouldScroll) scrollPreviewNode(id)
 
   const draft = ctx.stores.draft.get() as IDraftState

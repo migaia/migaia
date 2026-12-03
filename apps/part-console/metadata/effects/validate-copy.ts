@@ -1,5 +1,6 @@
 /** Validates dialog title and slug before submitting creation/copy. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { focusFieldById, type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle, SLUG_PATTERN } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
@@ -18,7 +19,7 @@ type ICtx = {
 
 /** Validates `forms.copyTargetTitle` and `forms.copyTargetProject`. */
 export async function runValidateCopy(ctx: ICtx): Promise<void> {
-  const locale = ctx.stores.session.get().locale === 'en' ? 'en' : 'zh'
+  const locale = normalizeUiLocale(ctx.stores.session.get().locale, CONSOLE_DEFAULT_LOCALE)
   const f = ctx.stores.forms.get()
   const title = String(f.copyTargetTitle ?? '').trim()
   const targetWs = String(f.copyTargetWorkspace ?? '').trim()

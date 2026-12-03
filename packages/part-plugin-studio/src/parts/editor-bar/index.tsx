@@ -12,12 +12,12 @@ import {
   SelectTrigger,
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
-import { TianshuSegmentedControl } from '@migaia/part-plugin-shadcn/tianshu'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
 import { studioMessages } from '../../studio-helpers/messages.ts'
 import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
 import type { ISelectOption } from '../../studio-helpers/types.ts'
-import { EditorBarCrumbs } from './bar-crumbs.tsx'
+import { EditorBarCrumbs, type IAddPageRequest } from './bar-crumbs.tsx'
+import { TooltipSegmentGroup } from './segment-group.tsx'
 
 /** Supported canvas device frame widths (`desktop` = 1280, `tablet` = 768, `mobile` = 390). */
 export type IStudioDeviceWidth = 'desktop' | 'tablet' | 'mobile'
@@ -58,7 +58,7 @@ type IEditorBarProps = {
   readonly userEmail?: string
   readonly onSwitchTarget?: (projectId: string) => void
   readonly onSwitchPage?: (pageId: string) => void
-  readonly onAddPage?: () => void
+  readonly onAddPage?: (detail?: IAddPageRequest) => void
   readonly onSelectModeChange?: (on: boolean) => void
   readonly onShowGridChange?: (on: boolean) => void
   readonly onDeviceWidthChange?: (width: IStudioDeviceWidth) => void
@@ -155,8 +155,7 @@ function resolveProblems(
 export function StudioEditorBar(props: IEditorBarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [problemsOpen, setProblemsOpen] = useState(false)
-  const isZh = props.locale === 'zh'
-  const catalog = studioMessages[props.locale ?? 'en'] ?? studioMessages.en
+  const catalog = studioMessages[normalizeUiLocale(props.locale)]
   const phase = props.statusPhase ?? 'idle'
   const problems = resolveProblems(props.problems, props.errorText)
   const dotClass =
@@ -170,14 +169,13 @@ export function StudioEditorBar(props: IEditorBarProps) {
       ? catalog.statusError
       : phase === 'writing'
         ? catalog.statusSaving
-        : isZh
-          ? '正常'
-          : catalog.statusSaved
+        : catalog.statusSaved
   const activeWidth: IStudioDeviceWidth = props.deviceWidth ?? 'desktop'
 
   return (
     <header
       {...(props.attrs as object)}
+      data-testid="editor-topbar"
       style={props.style}
       className="relative col-span-3 flex h-12 items-center gap-2 overflow-visible border-b border-border bg-sidebar px-3 text-xs"
     >
@@ -189,6 +187,7 @@ export function StudioEditorBar(props: IEditorBarProps) {
         pageTitle={props.pageTitle}
         pageOptions={props.pageOptions}
         addPageLabel={catalog.addPage}
+        locale={props.locale}
         readOnly={props.readOnly}
         readOnlyLabel={catalog.readOnlyBadge}
         options={props.projectOptions ?? []}
@@ -197,56 +196,55 @@ export function StudioEditorBar(props: IEditorBarProps) {
         onAddPage={props.onAddPage}
       />
       <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
-      <StudioTip
-        name={isZh ? '交互模式' : 'Interaction Mode'}
-        description={
-          isZh
-            ? '切换画布点击选中与拖拽移动模式'
-            : 'Switch between selecting nodes and dragging on canvas'
-        }
-        shortcut="V"
-      >
-        <div data-testid="seg-mode" className="shrink-0">
-          <TianshuSegmentedControl
-            ariaLabel={catalog.selectMode}
-            value={props.selectMode !== false ? 'select' : 'drag'}
-            items={[
-              { id: 'select', label: catalog.selectMode },
-              { id: 'drag', label: catalog.dragMode }
-            ]}
-            onChange={(id) => props.onSelectModeChange?.(id === 'select')}
-          />
-        </div>
-      </StudioTip>
-      <StudioTip
-        name={isZh ? '网格吸附' : 'Grid Snapping'}
-        description={
-          isZh
-            ? '开启 8px 对齐网格或切换自由定位（按住 Alt 临时关闭）'
-            : 'Snap layout to 8px grid or free placement (hold Alt to bypass)'
-        }
-        shortcut="G"
-      >
-        <div data-testid="seg-snap" className="shrink-0">
-          <TianshuSegmentedControl
-            ariaLabel={catalog.gridLabel}
-            value={props.showGrid !== false ? 'grid' : 'free'}
-            items={[
-              { id: 'grid', label: catalog.gridLabel },
-              { id: 'free', label: catalog.freeSnap }
-            ]}
-            onChange={(id) => props.onShowGridChange?.(id === 'grid')}
-          />
-        </div>
-      </StudioTip>
+      <TooltipSegmentGroup
+        testId="seg-mode"
+        ariaLabel={catalog.selectMode}
+        value={props.selectMode !== false ? 'select' : 'drag'}
+        items={[
+          {
+            id: 'select',
+            label: catalog.selectMode,
+            tipName: catalog.selectMode,
+            tipDescription: catalog.selectModeDesc,
+            shortcut: 'V'
+          },
+          {
+            id: 'drag',
+            label: catalog.dragMode,
+            tipName: catalog.dragMode,
+            tipDescription: catalog.dragModeDesc,
+            shortcut: 'H'
+          }
+        ]}
+        onChange={(id) => props.onSelectModeChange?.(id === 'select')}
+      />
+      <TooltipSegmentGroup
+        testId="seg-snap"
+        ariaLabel={catalog.gridLabel}
+        value={props.showGrid !== false ? 'grid' : 'free'}
+        items={[
+          {
+            id: 'grid',
+            label: catalog.gridLabel,
+            tipName: catalog.gridSnapping,
+            tipDescription: catalog.gridModeDesc,
+            shortcut: 'G'
+          },
+          {
+            id: 'free',
+            label: catalog.freeSnap,
+            tipName: catalog.freeSnap,
+            tipDescription: catalog.freeModeDesc
+          }
+        ]}
+        onChange={(id) => props.onShowGridChange?.(id === 'grid')}
+      />
       <div className="inline-flex shrink-0 items-center gap-1">
         <StudioTip
           name={catalog.undo}
-          description={isZh ? '撤销上一步页面修改' : 'Undo the last page edit'}
+          description={catalog.undoDesc}
           shortcut="⌘Z"
-          disabledReason={
-            props.undoDisabled ? (isZh ? '暂无可撤销的历史记录' : 'Nothing to undo yet') : undefined
-          }
+          disabledReason={props.undoDisabled ? catalog.undoEmpty : undefined}
         >
           <Button
             type="button"
@@ -272,11 +270,9 @@ export function StudioEditorBar(props: IEditorBarProps) {
         </StudioTip>
         <StudioTip
           name={catalog.redo}
-          description={isZh ? '重做已撤销的页面修改' : 'Redo the previously undone edit'}
+          description={catalog.redoDesc}
           shortcut="⇧⌘Z"
-          disabledReason={
-            props.redoDisabled ? (isZh ? '暂无可重做的历史记录' : 'Nothing to redo') : undefined
-          }
+          disabledReason={props.redoDisabled ? catalog.redoEmpty : undefined}
         >
           <Button
             type="button"
@@ -301,54 +297,55 @@ export function StudioEditorBar(props: IEditorBarProps) {
           </Button>
         </StudioTip>
       </div>
-      <StudioTip
-        name={isZh ? '画布宽度' : 'Device Width'}
-        description={
-          isZh
-            ? '切换桌面 (1280px)、平板 (768px) 或手机 (390px) 画布视口'
-            : 'Preview canvas at Desktop (1280px), Tablet (768px), or Mobile (390px)'
-        }
-      >
-        <div data-testid="seg-device-width" className="shrink-0">
-          <TianshuSegmentedControl
-            ariaLabel={isZh ? '画布宽度' : 'Device Width'}
-            value={activeWidth}
-            items={[
-              { id: 'desktop', label: '1280' },
-              { id: 'tablet', label: '768' },
-              { id: 'mobile', label: '390' }
-            ]}
-            onChange={(id) => props.onDeviceWidthChange?.(id as IStudioDeviceWidth)}
-          />
-        </div>
-      </StudioTip>
+      <TooltipSegmentGroup
+        testId="seg-device-width"
+        ariaLabel={catalog.deviceWidth}
+        value={activeWidth}
+        items={[
+          {
+            id: 'desktop',
+            label: '1280',
+            tipName: catalog.deviceDesktop,
+            tipDescription: catalog.deviceDesktopDesc
+          },
+          {
+            id: 'tablet',
+            label: '768',
+            tipName: catalog.deviceTablet,
+            tipDescription: catalog.deviceTabletDesc
+          },
+          {
+            id: 'mobile',
+            label: '390',
+            tipName: catalog.deviceMobile,
+            tipDescription: catalog.deviceMobileDesc
+          }
+        ]}
+        onChange={(id) => props.onDeviceWidthChange?.(id as IStudioDeviceWidth)}
+      />
       {problems.length > 0 ? (
         <div className="relative ml-auto shrink-0">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            data-testid="editor-problems-btn"
-            aria-expanded={problemsOpen}
-            className="h-7 rounded-[6px] border-destructive/40 px-2 text-xs text-destructive"
-            onClick={() => setProblemsOpen((prev) => !prev)}
-          >
-            <span className="size-1.5 rounded-full bg-destructive" />
-            <span>
-              {isZh
-                ? `${problems.length} 个问题`
-                : `${problems.length} ${problems.length === 1 ? 'problem' : 'problems'}`}
-            </span>
-          </Button>
+          <StudioTip name={catalog.projectProblems} description={catalog.projectProblemsDesc}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="editor-problems-btn"
+              aria-expanded={problemsOpen}
+              className="h-7 rounded-[6px] border-destructive/40 px-2 text-xs text-destructive"
+              onClick={() => setProblemsOpen((prev) => !prev)}
+            >
+              <span className="size-1.5 rounded-full bg-destructive" />
+              <span>{`${problems.length} ${catalog.problemsUnit}`}</span>
+            </Button>
+          </StudioTip>
           {problemsOpen ? (
             <div
               role="alert"
               data-testid="editor-problems-popover"
               className="absolute right-0 top-9 z-50 flex w-80 flex-col gap-1.5 rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg"
             >
-              <div className="font-semibold text-foreground">
-                {isZh ? '项目问题' : 'Project Problems'}
-              </div>
+              <div className="font-semibold text-foreground">{catalog.projectProblems}</div>
               <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto text-[11px] text-muted-foreground">
                 {problems.map((item, idx) => (
                   <li key={`${idx}-${item.message}`} className="rounded bg-muted/50 px-2 py-1">
@@ -375,12 +372,7 @@ export function StudioEditorBar(props: IEditorBarProps) {
           ) : null}
         </div>
       ) : null}
-      <StudioTip
-        name={syncText}
-        description={
-          isZh ? '页面草稿与目录服务的实时同步状态' : 'Live persistence & preview paint status'
-        }
-      >
+      <StudioTip name={syncText} description={catalog.syncStatusDesc}>
         <span
           data-write-phase={phase}
           data-write-ms={props.lastWriteMs ?? ''}
@@ -391,11 +383,7 @@ export function StudioEditorBar(props: IEditorBarProps) {
           <span>{phase === 'error' && props.statusDetail ? props.statusDetail : syncText}</span>
         </span>
       </StudioTip>
-      <StudioTip
-        name={catalog.reload}
-        description={isZh ? '强制重新加载实时预览画布' : 'Force reload the live preview iframe'}
-        shortcut="⌘R"
-      >
+      <StudioTip name={catalog.reload} description={catalog.reloadDesc} shortcut="⌘R">
         <Button
           type="button"
           size="default"
@@ -407,10 +395,7 @@ export function StudioEditorBar(props: IEditorBarProps) {
         </Button>
       </StudioTip>
       {props.openUrl ? (
-        <StudioTip
-          name={catalog.openApp}
-          description={isZh ? '在新标签页中打开应用预览' : 'Open the live app preview in a new tab'}
-        >
+        <StudioTip name={catalog.openApp} description={catalog.openAppDesc}>
           <Button
             asChild
             size="default"
@@ -425,10 +410,8 @@ export function StudioEditorBar(props: IEditorBarProps) {
       ) : (
         <StudioTip
           name={catalog.openApp}
-          description={isZh ? '在新标签页中打开应用预览' : 'Open the live app preview in a new tab'}
-          disabledReason={
-            isZh ? '当前项目尚未生成可访问的预览地址' : 'Preview URL not available yet'
-          }
+          description={catalog.openAppDesc}
+          disabledReason={catalog.openAppUnavailable}
         >
           <Button
             type="button"
@@ -442,19 +425,9 @@ export function StudioEditorBar(props: IEditorBarProps) {
         </StudioTip>
       )}
       <StudioTip
-        name={isZh ? '发布' : 'Publish'}
-        description={
-          isZh
-            ? '保存当前修改并刷新最新预览构建'
-            : 'Publish current changes and refresh the live build'
-        }
-        disabledReason={
-          props.readOnly
-            ? isZh
-              ? '只读 Demo 项目无法发布，请先复制到个人空间'
-              : 'Read-only Demo project cannot be published'
-            : undefined
-        }
+        name={catalog.publish}
+        description={catalog.publishDesc}
+        disabledReason={props.readOnly ? catalog.publishReadOnlyReason : undefined}
       >
         <Button
           type="button"
@@ -465,21 +438,18 @@ export function StudioEditorBar(props: IEditorBarProps) {
           className="h-8 rounded-[6px] px-3 text-xs font-medium"
           onClick={() => (props.onPublish ?? props.onReload)?.()}
         >
-          {isZh ? '发布' : 'Publish'}
+          {catalog.publish}
         </Button>
       </StudioTip>
       {props.children}
       <div className="relative shrink-0">
-        <StudioTip
-          name={isZh ? '偏好设置（主题与语言）' : 'Preferences (Theme & Language)'}
-          description={isZh ? '切换深浅主题与界面语言' : 'Switch color theme and display language'}
-        >
+        <StudioTip name={catalog.preferencesTitle} description={catalog.preferencesDesc}>
           <Button
             type="button"
             size="icon"
             variant="outline"
             data-testid="editor-avatar-menu"
-            aria-label={isZh ? '账户与偏好设置' : 'Account & Preferences'}
+            aria-label={catalog.accountPreferencesAria}
             aria-expanded={menuOpen}
             className="size-8 rounded-[6px] font-semibold"
             onClick={() => setMenuOpen((prev) => !prev)}
@@ -521,7 +491,7 @@ export function StudioEditorBar(props: IEditorBarProps) {
             ) : null}
             <div className="flex flex-col gap-1 px-2 py-1">
               <span className="text-[11px] font-medium text-muted-foreground">
-                {isZh ? '主题' : 'Theme'}
+                {catalog.themeLabel}
               </span>
               <Select
                 value={props.themeMode ?? 'system'}
@@ -545,9 +515,12 @@ export function StudioEditorBar(props: IEditorBarProps) {
             </div>
             <div className="flex flex-col gap-1 px-2 py-1">
               <span className="text-[11px] font-medium text-muted-foreground">
-                {isZh ? '语言' : 'Language'}
+                {catalog.languageLabel}
               </span>
-              <Select value={props.locale ?? 'en'} onValueChange={(v) => props.onLocaleChange?.(v)}>
+              <Select
+                value={normalizeUiLocale(props.locale)}
+                onValueChange={(v) => props.onLocaleChange?.(v)}
+              >
                 <SelectTrigger
                   size="sm"
                   data-testid="locale-select"
@@ -579,7 +552,7 @@ export function StudioEditorBar(props: IEditorBarProps) {
                     props.onSignOut?.()
                   }}
                 >
-                  {isZh ? '退出登录' : 'Sign out'}
+                  {catalog.signOut}
                 </Button>
               </>
             ) : null}

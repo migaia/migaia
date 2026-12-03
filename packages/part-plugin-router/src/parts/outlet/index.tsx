@@ -12,6 +12,17 @@ export default definePart({
   library: 'router',
   component: 'RouterOutlet',
   container: true,
+  editor: {
+    title: { zh: '路由出口', en: 'Route Outlet' },
+    description: {
+      zh: '在布局页中渲染当前匹配的嵌套子路由页面',
+      en: 'Renders the active matched nested child route inside layout pages'
+    },
+    category: 'navigation',
+    preview: {
+      placeholder: { zh: '子路由页面区域', en: 'Nested route content' }
+    }
+  },
   props: {},
   events: []
 })

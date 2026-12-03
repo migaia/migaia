@@ -23,7 +23,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { buildGraph, checkProject, scanProject } from '@migaia/part-host'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'vitest'
 import { prefixOf } from '../src/project-core.ts'
 import { ProjectTreeStore } from '../src/project-tree/index.ts'
 import { CatalogService } from '../src/service.ts'
@@ -257,7 +257,7 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
         devDependencies?: Record<string, string>
         overrides?: Record<string, string>
       }
-      const repoRoot = resolve(import.meta.dir, '..', '..', '..')
+      const repoRoot = resolve(import.meta.dirname, '..', '..', '..')
       const runtimePkg = JSON.parse(
         readFileSync(join(repoRoot, 'packages', 'part-runtime', 'package.json'), 'utf8')
       ) as { version: string }

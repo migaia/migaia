@@ -61,9 +61,9 @@ export default definePart({
     },
     examples: [
       {
-        title: 'Confirm action',
-        description: 'This change cannot be undone.',
-        triggerLabel: 'Open Dialog'
+        title: { zh: '确认操作', en: 'Confirm action' },
+        description: { zh: '此更改无法撤销。', en: 'This change cannot be undone.' },
+        triggerLabel: { zh: '打开弹窗', en: 'Open Dialog' }
       }
     ],
     dropConstraints: { accepts: ['*'] }

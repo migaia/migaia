@@ -1,5 +1,7 @@
 /** Pure graph traversal and contract-row helpers for studio graph projections. */
+import { DEFAULT_UI_LOCALE, normalizeUiLocale, type IUiLocale } from '@migaia/part-host'
 import type { IEdge, IGraphTargetOption, IState } from '../helpers/types.ts'
+import { studioMessages } from './messages.ts'
 import type { IAgentActivityItem } from './types-ext.ts'
 
 /** Node entry matching `graphics:graph-map-3d`'s `IGraph3dNode` contract. */
@@ -21,11 +23,13 @@ export type IInspectorRelation = {
   readonly id: string
   readonly label: string
   readonly edgeKind: string
+  readonly mono?: boolean
 }
 
 /** Contract row matching `TianshuGraphInspector`'s `ITianshuContractRow`. */
 export type IContractRow = {
-  readonly key: string
+  readonly id: string
+  readonly label: string
   readonly value: string
 }
 
@@ -39,10 +43,63 @@ export type IKindChip = {
 
 /** Fixed depth options for Obsidian-like local graph depth (`1 | 2 | 3`). */
 export const STUDIO_GRAPH_DEPTH_OPTIONS = [
-  { value: '1', label: '1' },
-  { value: '2', label: '2' },
-  { value: '3', label: '3' }
+  { id: '1', label: '1' },
+  { id: '2', label: '2' },
+  { id: '3', label: '3' }
 ] as const
+
+/** Message catalog keys mapping graph/unit kind ids to localized display labels. */
+type IKindMessageKey =
+  | 'kindStore'
+  | 'kindDerive'
+  | 'kindResource'
+  | 'kindResourceOp'
+  | 'kindEffect'
+  | 'kindErrors'
+  | 'kindErrorCode'
+  | 'kindContext'
+  | 'kindModel'
+  | 'kindMessages'
+  | 'kindTheme'
+  | 'kindPart'
+  | 'kindFragment'
+  | 'kindSlot'
+  | 'kindNode'
+  | 'kindPage'
+  | 'kindLayout'
+  | 'kindHook'
+  | 'kindHelper'
+
+/** Lookup table from canonical graph/unit kind token to its `studioMessages` key. */
+const KIND_MESSAGE_KEY: Readonly<Record<string, IKindMessageKey>> = {
+  store: 'kindStore',
+  derive: 'kindDerive',
+  resource: 'kindResource',
+  'resource-op': 'kindResourceOp',
+  effect: 'kindEffect',
+  errors: 'kindErrors',
+  'error-code': 'kindErrorCode',
+  context: 'kindContext',
+  model: 'kindModel',
+  messages: 'kindMessages',
+  theme: 'kindTheme',
+  part: 'kindPart',
+  fragment: 'kindFragment',
+  slot: 'kindSlot',
+  node: 'kindNode',
+  page: 'kindPage',
+  layout: 'kindLayout',
+  hook: 'kindHook',
+  helper: 'kindHelper'
+}
+
+/** Resolves a canonical graph or unit kind token into its localized label via `studioMessages`. */
+export function localizeGraphKind(kind: string, locale: string = DEFAULT_UI_LOCALE): string {
+  /** Message key for `kind` when it is a known platform kind token. */
+  const key = KIND_MESSAGE_KEY[kind]
+  if (key === undefined) return kind
+  return studioMessages[normalizeUiLocale(locale)][key]
+}
 
 /** Iterative BFS along `adj` from `seed`, inserting reachable keys into `visited` in O(V + E). */
 function walkDirection(
@@ -92,7 +149,7 @@ export function collectTraceAndImpact(seed: string, edges: readonly IEdge[]): st
   return [...visited]
 }
 
-/** Builds contract summary rows from the scanned unit matching `selected`. */
+/** Builds localized contract summary rows from the scanned unit matching `selected`. */
 export function buildContractRows(
   selected: {
     readonly kind: string
@@ -100,16 +157,24 @@ export function buildContractRows(
     readonly path: string
     readonly material?: string
   },
-  state: IState
+  state: IState,
+  locale: string = DEFAULT_UI_LOCALE
 ): IContractRow[] {
+  /** Normalized UI locale for contract field labels. */
+  const loc = normalizeUiLocale(locale)
+  /** Localized studio messages for contract field labels. */
+  const msg = studioMessages[loc]
+  /** Summary rows matching `ITianshuContractRow` (`id`, `label`, `value`). */
   const rows: IContractRow[] = [
-    { key: 'kind', value: selected.kind },
-    { key: 'path', value: selected.path }
+    { id: 'kind', label: msg.contractKind, value: localizeGraphKind(selected.kind, loc) },
+    { id: 'path', label: msg.contractPath, value: selected.path }
   ]
-  if (selected.material) rows.push({ key: 'material', value: selected.material })
+  if (selected.material) {
+    rows.push({ id: 'material', label: msg.contractMaterial, value: selected.material })
+  }
   const unit = state.units.find((u) => u.kind === selected.kind && u.id === selected.id)
-  if (unit?.origin) rows.push({ key: 'origin', value: unit.origin })
-  if (unit?.source) rows.push({ key: 'source', value: unit.source })
+  if (unit?.origin) rows.push({ id: 'origin', label: msg.contractOrigin, value: unit.origin })
+  if (unit?.source) rows.push({ id: 'source', label: msg.contractSource, value: unit.source })
   return rows
 }
 
@@ -121,11 +186,14 @@ export function emptyGraphView(ui: {
   readonly agentFocus: readonly string[]
   readonly agentActivity: readonly IAgentActivityItem[]
   readonly resolvedTheme: 'dark' | 'light'
+  readonly locale?: IUiLocale
 }) {
+  /** Active locale for loading placeholder text. */
+  const loc = normalizeUiLocale(ui.locale)
   return {
     targets: [] as IGraphTargetOption[],
     selectedValue: '',
-    outputText: '(loading graph…)',
+    outputText: studioMessages[loc].graphLoading,
     mapGraph: { nodes: [] as IMapNode[], edges: [] as IMapEdge[] },
     mapSelection: '',
     mapHighlight: [] as string[],
@@ -140,6 +208,7 @@ export function emptyGraphView(ui: {
     depthOptions: STUDIO_GRAPH_DEPTH_OPTIONS,
     inspectorKind: '',
     inspectorTitle: '',
+    inspectorTitleMono: false,
     inspectorAddress: '',
     inspectorLocation: '',
     inspectorContractRows: [] as IContractRow[],

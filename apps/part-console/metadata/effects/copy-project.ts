@@ -1,5 +1,6 @@
 /** Copies a project into a target organization/workspace via `POST .../copy`. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
   routeCoordsFromLocation,
   succeedAction,
@@ -34,7 +35,7 @@ export async function runCopyProject(ctx: ICtx): Promise<void> {
   const f = ctx.stores.forms.get()
   const u = ctx.stores.ui.get()
   if (String(u.dialogNameError ?? '') !== '' || String(u.dialogSlugError ?? '') !== '') return
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const coords = routeCoordsFromLocation()
   const sourceTenant = String(coords.tenant || s.activeTenant || '')
   const sourceWorkspace = String(coords.workspace || s.activeWorkspace || '')
@@ -61,12 +62,13 @@ export async function runCopyProject(ctx: ICtx): Promise<void> {
   }
   ctx.stores.ui.setField('dialogNameError', '')
   ctx.stores.ui.setField('dialogSlugError', '')
-  succeedAction(ctx.stores.session, tConsole(locale, 'project.copied'))
   if (targetTenant !== '' && targetWorkspace !== '' && targetProject !== '') {
     navigateTo(
-      `/t/${encodeURIComponent(targetTenant)}/w/${encodeURIComponent(targetWorkspace)}/p/${encodeURIComponent(targetProject)}`
+      `/t/${encodeURIComponent(targetTenant)}/w/${encodeURIComponent(targetWorkspace)}/p/${encodeURIComponent(targetProject)}`,
+      { preserveStatus: true }
     )
   }
+  succeedAction(ctx.stores.session, tConsole(locale, 'project.copied'))
 }
 
 export default defineEffect({

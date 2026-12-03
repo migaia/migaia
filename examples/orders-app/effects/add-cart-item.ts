@@ -10,6 +10,11 @@ const DEMO_CART_ITEM: Readonly<Omit<ICartItem, 'qty'>> = {
 
 /** Adds one item to the external `source` cart store through a declared write edge. */
 export default defineEffect({
+  title: { zh: '加入购物车', en: 'Add Cart Item' },
+  description: {
+    zh: '向购物车外部状态追加商品并更新数量与小计。',
+    en: 'Appends an item to the external cart store and recalculates item count and total.'
+  },
   run: 'addCartItem',
   reads: ['cart'],
   writes: ['cart']

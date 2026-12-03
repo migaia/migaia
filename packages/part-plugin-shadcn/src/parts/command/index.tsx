@@ -68,7 +68,17 @@ export default definePart({
       zh: '支持快速检索与执行的命令面板',
       en: 'Searchable command list emitting select and searchChange events.'
     },
-    examples: [{ placeholder: 'Type a command...', items: ['Open', 'Save', 'Export'] }],
+    examples: [
+      {
+        placeholder: { zh: '输入命令…', en: 'Type a command...' },
+        emptyText: { zh: '未找到匹配项。', en: 'No results found.' },
+        items: [
+          { value: 'open', label: { zh: '打开', en: 'Open' } },
+          { value: 'save', label: { zh: '保存', en: 'Save' } },
+          { value: 'export', label: { zh: '导出', en: 'Export' } }
+        ]
+      }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

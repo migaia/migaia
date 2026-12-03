@@ -105,15 +105,6 @@ type IPageFileShape = {
   readonly root?: IPageNodeShape
 }
 
-/** Converts a kebab-case or snake_case identifier into a readable display label. */
-function humanizeId(id: string): string {
-  return id
-    .split(/[-_/:]+/)
-    .filter((seg) => seg.length > 0)
-    .map((seg) => seg[0].toUpperCase() + seg.slice(1))
-    .join(' ')
-}
-
 /** Renders a single page node subtree into semantic styled HTML cards, grids, tables, and KPIs. */
 function renderNodeHtml(node: IPageNodeShape, depth: number): string {
   if (depth > 8) return ''
@@ -176,13 +167,13 @@ function renderNodeHtml(node: IPageNodeShape, depth: number): string {
 
   if (part.includes('stat') || part.includes('kpi') || part.includes('metric')) {
     return `<article class="app-kpi" data-part="${escapeHtml(part)}">
-      <div class="app-kpi-label">${escapeHtml(title || humanizeId(node.id ?? part))}</div>
+      <div class="app-kpi-label">${title ? escapeHtml(title) : `<code class="app-code">${escapeHtml(node.id ?? part)}</code>`}</div>
       <div class="app-kpi-value">${escapeHtml(value || '—')}</div>
     </article>`
   }
 
   if (part.includes('button') || part.includes('action')) {
-    return `<button type="button" class="app-btn" data-part="${escapeHtml(part)}">${escapeHtml(title || humanizeId(node.id ?? part))}</button>`
+    return `<button type="button" class="app-btn" data-part="${escapeHtml(part)}">${title ? escapeHtml(title) : `<code class="app-code">${escapeHtml(node.id ?? part)}</code>`}</button>`
   }
 
   /** Rendered child HTML fragments. */
@@ -196,7 +187,7 @@ function renderNodeHtml(node: IPageNodeShape, depth: number): string {
   }
 
   if (title.length === 0 && value.length === 0) {
-    return `<div class="app-chip" data-part="${escapeHtml(part)}">${escapeHtml(humanizeId(node.id ?? part))}</div>`
+    return `<div class="app-chip" data-part="${escapeHtml(part)}"><code class="app-code">${escapeHtml(node.id ?? part)}</code></div>`
   }
 
   return `<article class="app-card" data-part="${escapeHtml(part)}">
@@ -242,7 +233,8 @@ export async function renderPublishedAppHtml(
       try {
         const parsed = JSON.parse(dec.decode(bytes)) as IPageFileShape
         const pageId = parsed.id ?? path.slice('pages/'.length, -'.json'.length)
-        const pageTitle = parsed.title ?? humanizeId(pageId)
+        const pageTitle =
+          typeof parsed.title === 'string' && parsed.title.trim() !== '' ? parsed.title : pageId
         const pageRoute = parsed.route ?? `/${pageId}`
         const html = parsed.root ? renderNodeHtml(parsed.root, 0) : ''
         pages.push({ id: pageId, title: pageTitle, route: pageRoute, html })
@@ -383,6 +375,7 @@ ${formatCssVars(lightTokens)}
     }
     .app-page-head h1 { margin: 0; font-size: 24px; font-weight: 600; }
     .app-route { color: var(--text-3); font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
+    .app-code { font-family: ui-monospace, SFMono-Regular, monospace; }
     .app-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

@@ -14,13 +14,13 @@ type ICtx = {
 export async function runGovOpenShip(ctx: ICtx): Promise<void> {
   const key = ctx.detail?.value
   if (!key) return
-  ctx.stores.ui.setField( 'govActiveAssetKey', key)
-  ctx.stores.ui.setField( 'govActiveAssetName', ctx.detail?.name ?? key)
-  ctx.stores.ui.setField( 'govActiveAssetMeta', ctx.detail?.role ?? '1.0.0')
-  ctx.stores.ui.setField( 'govShipBump', 'patch')
-  ctx.stores.ui.setField( 'govShipChannel', 'staging')
-  ctx.stores.ui.setField( 'dialogSlugError', '')
-  ctx.stores.ui.setField( 'govShipOpen', true)
+  ctx.stores.ui.setField('govActiveAssetKey', key)
+  ctx.stores.ui.setField('govActiveAssetName', ctx.detail?.name ?? key)
+  ctx.stores.ui.setField('govActiveAssetMeta', ctx.detail?.role ?? '1.0.0')
+  ctx.stores.ui.setField('govShipBump', 'patch')
+  ctx.stores.ui.setField('govShipChannel', 'staging')
+  ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField('govShipOpen', true)
 }
 
 export default defineEffect({ run: 'runGovOpenShip', writes: ['ui'] })

@@ -13,6 +13,7 @@ type IShadcnSeparatorProps = {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnSeparator',
+  marker: 'attrs',
   props: {
     orientation: { type: 'string', options: ['horizontal', 'vertical'] },
     decorative: 'boolean',
@@ -28,6 +29,12 @@ export default definePart({
       en: 'Horizontal or vertical visual divider between adjacent sections.'
     },
     examples: [{ orientation: 'horizontal' }],
+    preview: {
+      wrapper: 'div',
+      wrapperClassName: 'flex w-44 flex-col gap-2 py-2 text-xs text-muted-foreground',
+      before: { tag: 'span', text: { zh: '上方区域', en: 'Top section' } },
+      after: { tag: 'span', text: { zh: '下方区域', en: 'Bottom section' } }
+    },
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

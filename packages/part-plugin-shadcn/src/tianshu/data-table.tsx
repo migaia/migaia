@@ -93,9 +93,13 @@ export type ITianshuDataTableProps<T> = {
 /** Renders one table cell from either `col.render` or a declarative JSON `col.field`. */
 function renderDataCell<T>(col: ITianshuTableColumn<T>, row: T): ReactNode {
   if (col.render !== undefined) return col.render(row)
-  const raw = (row as Record<string, unknown>)[col.field ?? col.id]
+  const rec = row as Record<string, unknown>
+  const raw = rec[col.field ?? col.id]
   const text = raw === undefined || raw === null || raw === '' ? '—' : String(raw)
   if (col.tag === true) return <span className="ts-tag">{text}</span>
+  if (col.monoField !== undefined && rec[col.monoField] === true) {
+    return <code className="ts-mono font-mono">{text}</code>
+  }
   if (col.bold === true) return <b>{text}</b>
   return text
 }

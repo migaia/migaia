@@ -44,7 +44,13 @@ export default definePart({
     examples: [
       {
         collapsible: true,
-        items: [{ value: 'faq-1', title: 'Overview', content: 'Details here.' }]
+        items: [
+          {
+            value: 'faq-1',
+            title: { zh: '概览', en: 'Overview' },
+            content: { zh: '展开查看详细说明。', en: 'Details here.' }
+          }
+        ]
       }
     ],
     dropConstraints: { accepts: ['*'] }

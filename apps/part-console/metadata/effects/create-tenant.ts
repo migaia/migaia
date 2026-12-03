@@ -1,9 +1,7 @@
 /** Creates a new organization tenant via `org.createTenant` and switches to it. */
-import { defineEffect } from '@migaia/part-host'
-import {
-  succeedAction,
-  type IMutableStore
-} from '../helpers/action-utils.ts'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
+import { succeedAction, type IMutableStore } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
 import { navigateTo, saveLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
@@ -27,7 +25,7 @@ type ICtx = {
 export async function runCreateTenant(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const tenantName = String(f.newTenantName ?? '').trim()
   if (tenantName === '') {
     ctx.stores.session.setField('errorMessage', tConsole(locale, 'workspace.nameRequired'))
@@ -44,13 +42,13 @@ export async function runCreateTenant(ctx: ICtx): Promise<void> {
     ctx.stores.session.setField('errorMessage', err)
     return
   }
-  ctx.stores.forms.setField( 'newTenantName', '')
+  ctx.stores.forms.setField('newTenantName', '')
   const createdId = res?.output?.tenant?.id
   if (createdId) {
-    ctx.stores.session.setField( 'activeTenant', createdId)
+    ctx.stores.session.setField('activeTenant', createdId)
     saveLastTenant(createdId)
+    navigateTo(`/t/${encodeURIComponent(createdId)}`, { preserveStatus: true })
     succeedAction(ctx.stores.session, tConsole(locale, 'tenant.created'))
-    navigateTo(`/t/${encodeURIComponent(createdId)}`)
     return
   }
   succeedAction(ctx.stores.session, tConsole(locale, 'tenant.created'))

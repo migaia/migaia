@@ -54,7 +54,16 @@ export default definePart({
       zh: '点击按钮展开的下拉操作菜单',
       en: 'Action menu triggered by a button and backed by Radix DropdownMenu.'
     },
-    examples: [{ triggerLabel: 'Actions', items: ['Export CSV', 'Export JSON', 'Delete'] }],
+    examples: [
+      {
+        triggerLabel: { zh: '更多操作', en: 'Actions' },
+        items: [
+          { zh: '导出 CSV', en: 'Export CSV' },
+          { zh: '导出 JSON', en: 'Export JSON' },
+          { zh: '删除', en: 'Delete' }
+        ]
+      }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

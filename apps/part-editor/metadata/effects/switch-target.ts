@@ -1,10 +1,6 @@
-/**
- * Switches the opened project (`acme/orders-app`, `platform/studio`, etc.) via `dev-server`.
- */
+/** Switches the opened project (`acme/orders-app`, `platform/studio`, etc.) via `dev-server`. */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
-import type { IDraftState } from '../stores/draft.ts'
-import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
 import type { IState } from '../types.ts'
 
@@ -29,7 +25,9 @@ export async function switchTarget(ctx: IProjectEffectContext<'switch-target'>):
   /** Root node id of the first page. */
   const rootId = firstPage?.root.id
   /** Default unit inspected in the Graph tab. */
-  const firstUnit = state.graph.nodes.find((n) => n.kind === 'store') ?? state.graph.nodes.find((n) => n.kind !== 'node')
+  const firstUnit =
+    state.graph.nodes.find((n) => n.kind === 'store') ??
+    state.graph.nodes.find((n) => n.kind !== 'node')
 
   ctx.stores.project.update((s) => ({
     ...s,

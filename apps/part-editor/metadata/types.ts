@@ -1,7 +1,14 @@
 /**
- * Pure type-only domain definitions for Part Studio (`import type` ONLY; never imported at runtime).
+ * Pure type-only domain definitions for Part Studio (`import type` ONLY; never imported at
+ * runtime).
  */
 import type { DragEvent, MouseEvent, RefObject } from 'react'
+import type {
+  ILocalizedText,
+  INodeResponsiveSpec,
+  INodeStateSpec,
+  NodeStateName
+} from '@migaia/part-host'
 
 /** A prop or aria binding to a store, derive, context, resource, hook, or i18n key. */
 export type IBinding =
@@ -64,6 +71,8 @@ export type INode = {
   data?: Record<string, unknown>
   style?: Record<string, string | number>
   className?: string
+  responsive?: Readonly<Record<string, INodeResponsiveSpec>>
+  states?: Partial<Readonly<Record<NodeStateName, INodeStateSpec>>>
   context?: string
   boundary?: IBoundarySpec
   motion?: Record<string, unknown>
@@ -93,7 +102,12 @@ export type IUnit = {
 }
 
 /** One relationship graph edge. */
-export type IEdge = { readonly from: string; readonly to: string; readonly type: string; readonly label?: string }
+export type IEdge = {
+  readonly from: string
+  readonly to: string
+  readonly type: string
+  readonly label?: string
+}
 
 /** One project summary returned by `/__part/projects` and `/__part/state`. */
 export type IProjectSummary = {
@@ -129,6 +143,8 @@ export type IState = {
       readonly id: string
       readonly path: string
       readonly material?: string
+      readonly title?: ILocalizedText
+      readonly description?: ILocalizedText
     }[]
     readonly edges: readonly IEdge[]
   }
@@ -138,16 +154,28 @@ export type IState = {
 }
 
 /** Overlay box geometry relative to the canvas container. */
-export type IOverlayBox = { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
+export type IOverlayBox = {
+  readonly left: number
+  readonly top: number
+  readonly width: number
+  readonly height: number
+}
 
 /** Drop target preview hint shown while dragging from the palette. */
 export type IDropHint = { readonly box: IOverlayBox; readonly label: string }
 
 /** Geometry and label for one highlight box. */
-export type IHighlightRect = { readonly id: string; readonly part: string; readonly box: IOverlayBox }
+export type IHighlightRect = {
+  readonly id: string
+  readonly part: string
+  readonly box: IOverlayBox
+}
 
 /** Snapshot emitted whenever the selected or hovered node box moves or clears. */
-export type IHighlightSnapshot = { readonly selected?: IHighlightRect; readonly hovered?: IHighlightRect }
+export type IHighlightSnapshot = {
+  readonly selected?: IHighlightRect
+  readonly hovered?: IHighlightRect
+}
 
 /** Drag guide line geometry. */
 export type IGuide = { readonly axis: 'x' | 'y'; readonly at: number }
@@ -161,7 +189,11 @@ export type ICanvasOverlayContext = {
   readonly dragPart?: string
   readonly onSelect?: (detail: { id?: string; scroll?: boolean }) => void
   readonly onHover?: (id: string) => void
-  readonly onDropPart?: (detail: { partId: string; parentId: string; at?: { x: number; y: number } }) => void
+  readonly onDropPart?: (detail: {
+    partId: string
+    parentId: string
+    at?: { x: number; y: number }
+  }) => void
   readonly onMoveFree?: (detail: { id: string; x: number; y: number }) => void
   readonly onPaint?: () => void
 }
@@ -209,11 +241,31 @@ export type IWritePageResult = {
 
 /** Supported structured patches for the currently selected node. */
 export type INodePatch =
-  | { readonly op: 'prop'; readonly name: string; readonly value: unknown; readonly immediate?: boolean }
-  | { readonly op: 'bind'; readonly name: string; readonly binding: IBinding | undefined; readonly immediate?: boolean }
-  | { readonly op: 'aria'; readonly name: string; readonly value: unknown; readonly immediate?: boolean }
+  | {
+      readonly op: 'prop'
+      readonly name: string
+      readonly value: unknown
+      readonly immediate?: boolean
+    }
+  | {
+      readonly op: 'bind'
+      readonly name: string
+      readonly binding: IBinding | undefined
+      readonly immediate?: boolean
+    }
+  | {
+      readonly op: 'aria'
+      readonly name: string
+      readonly value: unknown
+      readonly immediate?: boolean
+    }
   | { readonly op: 'remove-aria'; readonly name: string; readonly immediate?: boolean }
-  | { readonly op: 'style'; readonly name: string; readonly value: string | number | undefined; readonly immediate?: boolean }
+  | {
+      readonly op: 'style'
+      readonly name: string
+      readonly value: string | number | undefined
+      readonly immediate?: boolean
+    }
   | { readonly op: 'context'; readonly value: string | undefined; readonly immediate?: boolean }
   | { readonly op: 'columns'; readonly columns: IColumn[]; readonly immediate?: boolean }
   | { readonly op: 'column-add'; readonly immediate?: boolean }
@@ -224,20 +276,68 @@ export type INodePatch =
       readonly clearCustom?: boolean
       readonly immediate?: boolean
     }
-  | { readonly op: 'column-move'; readonly index: number; readonly delta: number; readonly immediate?: boolean }
+  | {
+      readonly op: 'column-move'
+      readonly index: number
+      readonly delta: number
+      readonly immediate?: boolean
+    }
   | { readonly op: 'column-remove'; readonly index: number; readonly immediate?: boolean }
   | { readonly op: 'infer-columns'; readonly immediate?: boolean }
-  | { readonly op: 'event-chain'; readonly event: string; readonly chain: IChain | undefined; readonly immediate?: boolean }
-  | { readonly op: 'boundary'; readonly boundary: IBoundarySpec | undefined; readonly immediate?: boolean }
-  | { readonly op: 'motion'; readonly value: Record<string, unknown> | undefined; readonly immediate?: boolean }
-  | { readonly op: 'hooks'; readonly value: readonly Record<string, unknown>[] | undefined; readonly immediate?: boolean }
-  | { readonly op: 'form'; readonly value: Record<string, unknown> | undefined; readonly immediate?: boolean }
+  | {
+      readonly op: 'event-chain'
+      readonly event: string
+      readonly chain: IChain | undefined
+      readonly immediate?: boolean
+    }
+  | {
+      readonly op: 'boundary'
+      readonly boundary: IBoundarySpec | undefined
+      readonly immediate?: boolean
+    }
+  | {
+      readonly op: 'motion'
+      readonly value: Record<string, unknown> | undefined
+      readonly immediate?: boolean
+    }
+  | {
+      readonly op: 'hooks'
+      readonly value: readonly Record<string, unknown>[] | undefined
+      readonly immediate?: boolean
+    }
+  | {
+      readonly op: 'form'
+      readonly value: Record<string, unknown> | undefined
+      readonly immediate?: boolean
+    }
   | { readonly op: 'when'; readonly value: unknown; readonly immediate?: boolean }
-  | { readonly op: 'template'; readonly value: INode['template'] | undefined; readonly immediate?: boolean }
-  | { readonly op: 'chain-when'; readonly event: string; readonly value: unknown; readonly immediate?: boolean }
+  | {
+      readonly op: 'template'
+      readonly value: INode['template'] | undefined
+      readonly immediate?: boolean
+    }
+  | {
+      readonly op: 'chain-when'
+      readonly event: string
+      readonly value: unknown
+      readonly immediate?: boolean
+    }
+  | {
+      readonly op: 'i18n-text'
+      readonly kind: 'prop' | 'aria'
+      readonly name: string
+      readonly key?: string
+      readonly zh: string
+      readonly en: string
+      readonly immediate?: boolean
+    }
 
 /** One bindable option shown in prop/aria Select menus. */
-export type IBindOption = { readonly value: string; readonly label: string; readonly binding: IBinding }
+export type IBindOption = {
+  readonly value: string
+  readonly label: string
+  readonly binding: IBinding
+}
 
 /** Select option entry `{ value, label }`. */
 export type ISelectOption = { readonly value: string; readonly label: string }
@@ -310,6 +410,7 @@ export type IPaletteItem = {
   readonly badge: string
   readonly materialUrl?: string
   readonly label?: string
+  readonly hasTitle?: boolean
   readonly category?: string
   readonly description?: string
   readonly propNames?: readonly string[]
@@ -320,10 +421,13 @@ export type IPaletteItem = {
 /** Store card view model. */
 export type IStoreCardItem = {
   readonly id: string
+  readonly title?: string
   readonly path: string
   readonly testid: string
   readonly scope: string
-  readonly persist: { readonly storage: string; readonly key?: string; readonly version?: number } | undefined
+  readonly persist:
+    | { readonly storage: string; readonly key?: string; readonly version?: number }
+    | undefined
   readonly fields: readonly string[]
   readonly config: any
 }
@@ -331,6 +435,7 @@ export type IStoreCardItem = {
 /** Resource data-source row view model. */
 export type ISourceItem = {
   readonly id: string
+  readonly title?: string
   readonly resource: string
   readonly op: string
   readonly path: string
@@ -338,7 +443,12 @@ export type ISourceItem = {
 }
 
 /** Derive row view model. */
-export type IDeriveItem = { readonly id: string; readonly path: string; readonly reads: readonly string[] }
+export type IDeriveItem = {
+  readonly id: string
+  readonly title?: string
+  readonly path: string
+  readonly reads: readonly string[]
+}
 
 /** One selectable graph target. */
 export type IGraphTargetOption = { readonly value: string; readonly label: string }

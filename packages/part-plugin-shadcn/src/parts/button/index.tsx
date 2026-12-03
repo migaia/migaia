@@ -29,15 +29,34 @@ type IShadcnButtonProps = {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnButton',
+  marker: 'attrs',
   props: {
     label: 'string',
     variant: {
       type: 'string',
-      options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link']
+      options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'],
+      optionLabels: {
+        default: { zh: '默认', en: 'Default' },
+        outline: { zh: '描边', en: 'Outline' },
+        secondary: { zh: '次要', en: 'Secondary' },
+        ghost: { zh: '幽灵', en: 'Ghost' },
+        destructive: { zh: '危险', en: 'Destructive' },
+        link: { zh: '链接', en: 'Link' }
+      }
     },
     size: {
       type: 'string',
-      options: ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg']
+      options: ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'],
+      optionLabels: {
+        default: { zh: '默认', en: 'Default' },
+        xs: { zh: '极小', en: 'Extra small' },
+        sm: { zh: '小', en: 'Small' },
+        lg: { zh: '大', en: 'Large' },
+        icon: { zh: '图标', en: 'Icon' },
+        'icon-xs': { zh: '极小图标', en: 'Icon XS' },
+        'icon-sm': { zh: '小图标', en: 'Icon SM' },
+        'icon-lg': { zh: '大图标', en: 'Icon LG' }
+      }
     },
     disabled: 'boolean',
     title: 'string',
@@ -54,7 +73,7 @@ export default definePart({
       zh: '触发提交、跳转或交互动作的按钮',
       en: 'Action trigger button supporting variants, sizes, links, and tooltips.'
     },
-    examples: [{ label: 'Save', variant: 'default' }],
+    examples: [{ label: { zh: '保存', en: 'Save' }, variant: 'default' }],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
@@ -97,9 +116,11 @@ export function ShadcnButton(props: IShadcnButtonProps) {
 
   if (!props.tooltip) return buttonEl
   return (
-    <TooltipProvider>
+    <TooltipProvider delayDuration={300}>
       <Tooltip>
-        <TooltipTrigger asChild>{buttonEl}</TooltipTrigger>
+        <TooltipTrigger asChild>
+          {props.disabled ? <span className="inline-flex">{buttonEl}</span> : buttonEl}
+        </TooltipTrigger>
         <TooltipContent side="bottom">{props.tooltip}</TooltipContent>
       </Tooltip>
     </TooltipProvider>

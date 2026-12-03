@@ -41,11 +41,16 @@ export async function savePageSettings(
   if (patch.route !== undefined && patch.route.trim().length > 0) next.route = patch.route.trim()
   if (patch.title !== undefined && patch.title.trim().length > 0) next.title = patch.title.trim()
   if (patch.description !== undefined && patch.description.trim().length > 0) {
-    next.head = { ...((next.head as Record<string, unknown> | undefined) ?? {}), description: patch.description.trim() }
+    next.head = {
+      ...(next.head as Record<string, unknown> | undefined),
+      description: patch.description.trim()
+    }
   }
   if (patch.guard !== undefined && patch.guard.trim().length > 0) next.guard = patch.guard.trim()
-  if (patch.layout !== undefined && patch.layout.trim().length > 0) next.layout = patch.layout.trim()
-  if (patch.onMount !== undefined && patch.onMount.trim().length > 0) next.onMount = patch.onMount.trim()
+  if (patch.layout !== undefined && patch.layout.trim().length > 0)
+    next.layout = patch.layout.trim()
+  if (patch.onMount !== undefined && patch.onMount.trim().length > 0)
+    next.onMount = patch.onMount.trim()
 
   const prev = draft.page
   const nextPage = next as unknown as IPage
@@ -65,7 +70,6 @@ export async function savePageSettings(
 
   ctx.stores.ui.update((u) => ({
     ...u,
-    ...(result.ok ? { frameKey: Number((u as unknown as IUiState).frameKey ?? 0) + 1 } : {}),
     writeStatus: {
       phase: result.ok ? 'saved' : 'error',
       error: result.error,
@@ -75,6 +79,8 @@ export async function savePageSettings(
   }))
   if (!result.ok) return
 
-  const nextState = (await ctx.resources['dev-server'].getState({ project: project.projectId })) as IState
+  const nextState = (await ctx.resources['dev-server'].getState({
+    project: project.projectId
+  })) as IState
   ctx.stores.project.update((s) => ({ ...s, state: nextState }))
 }

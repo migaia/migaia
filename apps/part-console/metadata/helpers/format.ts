@@ -1,15 +1,19 @@
 /** Pure `Intl` date, relative-time, number, and byte formatters (`<= 65` lines). */
-import { defineHelper } from '@migaia/part-host'
+import { defineHelper, normalizeUiLocale } from '@migaia/part-host'
 import {
   formatDateTime as runtimeFormatDateTime,
   formatNumber as runtimeFormatNumber,
   formatRelativeTime as runtimeFormatRelativeTime
 } from '@migaia/part-runtime'
+import { CONSOLE_DEFAULT_LOCALE } from './preferences.ts'
 import { tConsole } from '../messages/console.ts'
+
+/** BCP-47 locale tags keyed by canonical console UI locale. */
+const BCP47_BY_LOCALE = { zh: 'zh-CN', en: 'en-US' } as const
 
 /** Normalizes short console locale tags (`zh` / `en`) to BCP-47 tags for `Intl` APIs. */
 export function bcp47Locale(locale: string): string {
-  return locale.startsWith('zh') ? 'zh-CN' : 'en-US'
+  return BCP47_BY_LOCALE[normalizeUiLocale(locale, CONSOLE_DEFAULT_LOCALE)]
 }
 
 /** Formats an ISO timestamp or epoch ms via `@migaia/part-runtime` `formatDateTime`. */

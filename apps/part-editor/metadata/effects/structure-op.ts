@@ -1,6 +1,7 @@
 /**
- * Executes node structure operations (Move Up/Down, Duplicate, Wrap in Fragment, Multi-Select batch ops)
- * via the shared `POST /__part/edit` command endpoint with automatic fallback to `dev-server.writePage`.
+ * Executes node structure operations (Move Up/Down, Duplicate, Wrap in Fragment, Multi-Select batch
+ * ops) via the shared `POST /__part/edit` command endpoint with automatic fallback to
+ * `dev-server.writePage`.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
@@ -19,7 +20,10 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Executes a structure toolbar action through `/__part/edit` (falling back to `writePage`) and refreshes Studio state. */
+/**
+ * Executes a structure toolbar action through `/__part/edit` (falling back to `writePage`) and
+ * refreshes Studio state.
+ */
 export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): Promise<void> {
   const action = ctx.detail as IStructureAction | undefined
   if (!action) return
@@ -70,7 +74,8 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
     })) as { readonly ok: boolean; readonly affectedIds?: readonly string[] }
     if (editRes.ok) {
       committedViaEdit = true
-      if (editRes.affectedIds && editRes.affectedIds.length > 0) focusNodeId = editRes.affectedIds[0]
+      if (editRes.affectedIds && editRes.affectedIds.length > 0)
+        focusNodeId = editRes.affectedIds[0]
     }
   }
 
@@ -82,7 +87,10 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
       immediate: true
     })) as IWritePageResult
     if (!writeRes.ok) {
-      ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'error', error: writeRes.error } }))
+      ctx.stores.ui.update((u) => ({
+        ...u,
+        writeStatus: { phase: 'error', error: writeRes.error }
+      }))
       return
     }
   }
@@ -109,7 +117,6 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
   ctx.stores.project.update((s) => ({ ...s, state: nextState, codeData }))
   ctx.stores.ui.update((u) => ({
     ...u,
-    frameKey: Number((u as unknown as IUiState).frameKey ?? 0) + 1,
     writeStatus: {
       phase: 'saved',
       lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs

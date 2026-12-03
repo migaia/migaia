@@ -1,6 +1,6 @@
 import { defineModel } from '@migaia/part-host'
 
-/** Typed field values for the Wave 3 order draft form model (State R10). */
+/** Typed field values for the order draft form model. */
 export type IOrderDraftValues = {
   readonly customer: string
   readonly code: string
@@ -11,7 +11,7 @@ export type IOrderDraftValues = {
 /** Custom field validator enforcing an upper bound on order draft amount. */
 export function validateAmountCap(value: unknown): string | undefined {
   if (typeof value === 'number' && value > 10000) {
-    return 'Amount cannot exceed 10000'
+    return 'orderDraft.errAmountCap'
   }
   return undefined
 }
@@ -25,7 +25,7 @@ export function validateOrderDraft(
   /** Trimmed approval notes text. */
   const notes = typeof values.notes === 'string' ? values.notes.trim() : ''
   if (amount >= 1000 && notes.length === 0) {
-    return { notes: 'Orders >= 1000 require approval notes' }
+    return { notes: 'orderDraft.errApprovalNotes' }
   }
   return undefined
 }
@@ -35,25 +35,30 @@ export function validateOrderDraft(
  * validators.
  */
 export default defineModel({
+  title: { zh: '订单草稿', en: 'Order Draft' },
+  description: {
+    zh: '新建订单表单的数据模型与字段及跨字段校验规则。',
+    en: 'Form schema and field/cross-field validation rules for creating a new order draft.'
+  },
   fields: {
     customer: {
       type: 'string',
-      label: 'Customer',
+      label: 'createOrder.customerLabel',
       default: '',
       required: true,
       minLength: 2
     },
     code: {
       type: 'string',
-      label: 'Order Code',
+      label: 'createOrder.codeLabel',
       default: '',
       required: true,
       pattern: '^ORD-[0-9]{3,}$',
-      message: 'Code must match ORD-123'
+      message: 'orderDraft.errCodePattern'
     },
     amount: {
       type: 'number',
-      label: 'Amount',
+      label: 'createOrder.amountLabel',
       default: 50,
       required: true,
       min: 10,
@@ -61,7 +66,7 @@ export default defineModel({
     },
     notes: {
       type: 'string',
-      label: 'Notes',
+      label: 'createOrder.notesLabel',
       default: ''
     }
   },

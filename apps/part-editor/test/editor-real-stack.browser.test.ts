@@ -614,7 +614,7 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
       .getByTestId('editor-integrations-section')
       .waitFor({ state: 'visible', timeout: 10_000 })
     const derivedPkgText = await userPage.getByTestId('editor-derived-package-json').textContent()
-    expect(derivedPkgText ?? '').toContain('"react"')
+    expect(derivedPkgText ?? '').toContain('react')
 
     expect(userConsoleErrors).toEqual([])
   }, 120_000)

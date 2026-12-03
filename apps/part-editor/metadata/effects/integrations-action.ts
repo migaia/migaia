@@ -54,7 +54,7 @@ export async function toggleProjectIntegration(
     const baseMsg =
       typeof body.error === 'string'
         ? body.error
-        : body.error?.message ?? `Integration ${action} rejected (${res.status})`
+        : (body.error?.message ?? `Integration ${action} rejected (${res.status})`)
     const refText =
       Array.isArray(body.referrers) && body.referrers.length > 0
         ? ` — referenced by: ${body.referrers.join(', ')}`

@@ -1,9 +1,14 @@
 import { defineContext } from '@migaia/part-host'
 
-/** Default store-backed per-field context (`currency` and `locale` subscribe independently, D11). */
+/** Store-backed per-field context supplying shop display currency and locale. */
 export default defineContext({
+  title: { zh: '语言与币种上下文', en: 'Locale & Currency Context' },
+  description: {
+    zh: '向子树提供商店当前的结算币种与界面语言。',
+    en: 'Provides the active shop display currency and locale to descendant nodes.'
+  },
   fields: {
-    currency: { store: 'ctx-demo', select: 'currency' },
-    locale: { store: 'ctx-demo', select: 'locale' }
+    currency: { store: 'settings', select: 'currency' },
+    locale: { store: 'settings', select: 'locale' }
   }
 })

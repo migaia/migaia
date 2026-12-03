@@ -2,11 +2,18 @@
  * Reactive derivation for shell header, user/tenant metadata, preferences, toasts, and tenant
  * selector.
  */
-import { defineDerive } from '@migaia/part-host'
+import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuSegmentOption, ITianshuToastItem } from '@migaia/part-plugin-shadcn'
 import { readLastTenant } from '../helpers/nav.ts'
 import { parseMe, resolveTenantLabel } from '../helpers/shell-parse.ts'
-import { tConsole } from '../messages/console.ts'
+import { tConsole, type IConsoleMessageKey } from '../messages/console.ts'
+
+/** Quick locale button message key keyed by canonical console UI locale. */
+const QUICK_LOCALE_KEY: Readonly<Record<'zh' | 'en', IConsoleMessageKey>> = {
+  zh: 'user.localeShortZh',
+  en: 'user.localeShortEn'
+}
 
 /**
  * Computes shell identity, permissions, theme/locale options, toasts, errors, and tenant picker
@@ -20,7 +27,7 @@ export function computeShellView(stores: {
   const s = stores.session
   const u = stores.ui
   const c = stores.catalog
-  const locale = s.locale === 'en' ? 'en' : 'zh'
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const tenant = String(s.activeTenant ?? '')
   const me = parseMe(c.me)
   const userName = String(
@@ -108,10 +115,7 @@ export function computeShellView(stores: {
     userName,
     userEmail,
     userInitial: (rawAvatarSource.slice(0, 1) || 'U').toUpperCase(),
-    quickLocaleLabel:
-      locale === 'zh'
-        ? tConsole(locale, 'user.localeShortZh')
-        : tConsole(locale, 'user.localeShortEn'),
+    quickLocaleLabel: tConsole(locale, QUICK_LOCALE_KEY[locale]),
     themeOptions,
     localeOptions,
     activeToasts,

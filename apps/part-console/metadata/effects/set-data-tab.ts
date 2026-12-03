@@ -14,7 +14,7 @@ type ICtx = {
 /** Updates `ui.dataTab` and syncs `?tab=` query string. */
 export async function runSetDataTab(ctx: ICtx): Promise<void> {
   const next = ctx.detail?.value === 'models' ? 'models' : 'resources'
-  ctx.stores.ui.setField( 'dataTab', next)
+  ctx.stores.ui.setField('dataTab', next)
   if (typeof globalThis.location === 'object')
     navigateTo(`${globalThis.location.pathname}?tab=${next}`)
 }

@@ -1,7 +1,8 @@
 /**
- * Updates an existing store's config (scope / persist) or creates a new store file via `dev-server`.
+ * Updates an existing store's config (scope / persist) or creates a new store file via
+ * `dev-server`.
  */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
@@ -18,10 +19,12 @@ export default defineEffect({
 
 /** Persists a store config update or creates a new store from `project.newStoreId`. */
 export async function saveStore(ctx: IProjectEffectContext<'save-store'>): Promise<void> {
-  const detail = ctx.detail as { readonly id?: string; readonly config?: unknown; readonly create?: boolean } | undefined
+  const detail = ctx.detail as
+    | { readonly id?: string; readonly config?: unknown; readonly create?: boolean }
+    | undefined
   const project = ctx.stores.project.get() as IProjectState
-  const locale = (ctx.stores.ui.get() as IUiState).locale ?? 'en'
-  const catalog = studioMessages[locale] ?? studioMessages.en
+  const locale = normalizeUiLocale((ctx.stores.ui.get() as IUiState).locale)
+  const catalog = studioMessages[locale]
   const create = detail?.create === true
   const id = (detail?.id ?? project.newStoreId).trim()
   if (!id) return
@@ -40,12 +43,14 @@ export async function saveStore(ctx: IProjectEffectContext<'save-store'>): Promi
     ctx.stores.project.update((s) => ({ ...s, storeMsg: res.error ?? catalog.errSaveStore }))
     return
   }
-  const nextState = (await ctx.resources['dev-server'].getState({ project: project.projectId })) as IState
+  const nextState = (await ctx.resources['dev-server'].getState({
+    project: project.projectId
+  })) as IState
   ctx.stores.project.update((s) => ({
     ...s,
     state: nextState,
     storeMsg: `${create ? catalog.msgCreatedStore : catalog.msgSavedStore} stores/${id}.ts`,
     ...(create ? { newStoreId: '' } : {})
   }))
-  ctx.stores.ui.update((u) => ({ ...u, frameKey: Number(u.frameKey ?? 0) + 1 }))
+  ctx.stores.ui.update((u) => ({ ...u, writeStatus: { phase: 'saved' } }))
 }

@@ -463,7 +463,6 @@ export default defineTheme({
     writeFileSync(join(appRoot, 'src', 'relay.ts'), 'export const rel = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'text.ts'), 'export const txt = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'error-code.ts'), 'export const ec = true\n', 'utf8')
-    writeFileSync(join(appRoot, 'src', 'codegen-console.ts'), 'export const cg = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'catalog-workspace.ts'), 'export const cw = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'app-client.ts'), 'export const ac = true\n', 'utf8')
     writeFileSync(
@@ -485,7 +484,10 @@ if (el !== null) createRoot(el).render(<App />)
       'utf8'
     )
 
-    // Disallowed hand-written modules (including former prefix exemptions) -> MUST fail.
+    // Disallowed hand-written modules (including retired app-local codegen-*.ts drivers) -> MUST fail.
+    writeFileSync(join(appRoot, 'src', 'codegen-console.ts'), 'export const cg = true\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'codegen-studio.ts'), 'export const cs = true\n', 'utf8')
+    writeFileSync(join(appRoot, 'src', 'codegen-session.ts'), 'export const ce = true\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'client-sync.ts'), 'export function sync() {}\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'dev-reload.ts'), 'export function reload() {}\n', 'utf8')
     writeFileSync(join(appRoot, 'src', 'server-extra.ts'), 'export function extra() {}\n', 'utf8')
@@ -503,7 +505,10 @@ if (el !== null) createRoot(el).render(<App />)
     expect(logic.map((f) => f.path).sort()).toEqual([
       'src/client-sync.ts',
       'src/client/shortcuts.ts',
+      'src/codegen-console.ts',
       'src/codegen-hack.ts',
+      'src/codegen-session.ts',
+      'src/codegen-studio.ts',
       'src/compile-css.ts',
       'src/dev-reload.ts',
       'src/server-extra.ts'
@@ -577,6 +582,19 @@ export default defineEffect({ run: 'syncLangTag', reads: [], writes: [], resourc
     expect(pluginFindings.length).toBe(1)
     expect(pluginFindings[0]?.code).toBe(HostErrorCode.LOCALE_TERNARY_TEXT)
     expect(pluginFindings[0]?.path).toBe('toolbar.tsx')
+
+    // Also catches `isZh` alias and arbitrary bilingual Han/Latin conditionals.
+    writeFileSync(
+      join(pluginPartsDir, 'alias-part.tsx'),
+      `export function AliasPart(props: { readonly locale: string }) {
+  const isZh = props.locale === 'zh'
+  return <span>{isZh ? '偏好设置' : 'Preferences'}</span>
+}
+`,
+      'utf8'
+    )
+    const aliasFindings = checkDirectoryLocaleTernaries(pluginPartsDir)
+    expect(aliasFindings.map((f) => f.path).sort()).toEqual(['alias-part.tsx', 'toolbar.tsx'])
   })
 
   it('flags INLINE_STYLE_LAYOUT on page and layout metadata setting layout/color/spacing style props', async () => {

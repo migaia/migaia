@@ -1,84 +1,67 @@
-/** Pure theme and locale persistence helpers (`<= 68` lines). */
+/** Console theme and locale preferences delegating to `@migaia/part-plugin-dom`. */
 import { defineHelper } from '@migaia/part-host'
+import {
+  applyThemeMode as applyDomThemeMode,
+  detectLocalePreference,
+  readThemePreference as readDomThemePreference,
+  resolveThemeMode,
+  saveLocalePreference as saveDomLocalePreference,
+  saveThemePreference as saveDomThemePreference,
+  type IThemeMode
+} from '@migaia/part-plugin-dom'
 export { navigateTo, readLastTenant, saveLastTenant } from './nav.ts'
 
 /** Supported console theme modes. */
-export type ConsoleThemeMode = 'light' | 'dark' | 'system'
+export type ConsoleThemeMode = IThemeMode
 
 /** Supported console UI locales. */
 export type ConsoleLocale = 'zh' | 'en'
 
+/** Canonical fallback UI locale for the console application. */
+export const CONSOLE_DEFAULT_LOCALE: ConsoleLocale = 'zh'
+
+/** Persisted `localStorage` key for console theme mode. */
 const THEME_KEY = 'tianshu:theme'
+
+/** Persisted `localStorage` key for console UI locale. */
 const LOCALE_KEY = 'tianshu:locale'
 
-function safeGet(key: string): string | null {
-  try {
-    return globalThis.localStorage?.getItem(key) ?? null
-  } catch {
-    return null
-  }
-}
-
-function safeSet(key: string, value: string): void {
-  try {
-    globalThis.localStorage?.setItem(key, value)
-  } catch {
-    /* ignore */
-  }
-}
+/** Ordered supported console UI locales. */
+const SUPPORTED_LOCALES: readonly ConsoleLocale[] = ['zh', 'en']
 
 /** Resolves effective `'light' | 'dark'` theme for `mode`. */
 export function resolveEffectiveTheme(mode: ConsoleThemeMode): 'light' | 'dark' {
-  if (mode === 'light' || mode === 'dark') return mode
-  if (typeof globalThis.matchMedia === 'function') {
-    return globalThis.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-  }
-  return 'dark'
+  return resolveThemeMode(mode, 'dark')
 }
 
 /** Applies `mode` to `document.documentElement` (`data-theme` and `.dark` class). */
 export function applyThemeMode(mode: ConsoleThemeMode): 'light' | 'dark' {
-  const effective = resolveEffectiveTheme(mode)
-  if (typeof globalThis.document === 'object') {
-    const root = globalThis.document.documentElement
-    root.dataset.theme = effective
-    root.classList.toggle('dark', effective === 'dark')
-  }
-  return effective
+  return applyDomThemeMode(mode, { fallback: 'dark', syncDarkClass: true })
 }
 
 /** Reads the persisted global theme mode from `tianshu:theme` (default `'dark'`). */
 export function readThemePreference(_userId?: string): ConsoleThemeMode {
-  const raw = safeGet(THEME_KEY)
-  if (raw === 'light' || raw === 'dark' || raw === 'system') return raw
-  return 'dark'
+  return readDomThemePreference(THEME_KEY, 'dark')
 }
 
 /** Persists `mode` to `tianshu:theme` and applies it to the document immediately. */
 export function saveThemePreference(mode: ConsoleThemeMode, _userId?: string): void {
-  safeSet(THEME_KEY, mode)
-  applyThemeMode(mode)
+  saveDomThemePreference(THEME_KEY, mode, { fallback: 'dark', syncDarkClass: true })
 }
 
 /** Reads the persisted global console locale from `tianshu:locale` (default `'zh'`). */
 export function readLocalePreference(_userId?: string): ConsoleLocale {
-  const raw = safeGet(LOCALE_KEY)
-  if (raw === 'en' || raw === 'zh') return raw
-  if (
-    typeof globalThis.navigator === 'object' &&
-    globalThis.navigator.language.toLowerCase().startsWith('en')
-  ) {
-    return 'en'
-  }
-  return 'zh'
+  return detectLocalePreference({
+    supported: SUPPORTED_LOCALES,
+    defaultLocale: CONSOLE_DEFAULT_LOCALE,
+    storageKeys: [LOCALE_KEY],
+    applyHtmlLang: false
+  })
 }
 
 /** Persists `locale` to `tianshu:locale` and syncs `<html lang>`. */
 export function saveLocalePreference(locale: ConsoleLocale, _userId?: string): void {
-  safeSet(LOCALE_KEY, locale)
-  if (typeof globalThis.document === 'object') {
-    globalThis.document.documentElement.lang = locale === 'en' ? 'en' : 'zh-CN'
-  }
+  saveDomLocalePreference(locale, { storageKeys: [LOCALE_KEY], applyHtmlLang: true })
 }
 
 export default defineHelper({})

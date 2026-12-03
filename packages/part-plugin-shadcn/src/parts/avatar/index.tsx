@@ -28,6 +28,7 @@ const SIZE_CLASSES: Readonly<Record<IAvatarSize, string>> = {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnAvatar',
+  marker: 'attrs',
   props: {
     src: 'string',
     alt: 'string',
@@ -44,7 +45,13 @@ export default definePart({
       zh: '展示用户头像或首字母缩写',
       en: 'Circular user avatar with automatic initials fallback.'
     },
-    examples: [{ fallback: 'JD', alt: 'Jane Doe', size: 'default' }],
+    examples: [
+      {
+        fallback: { zh: '林', en: 'LW' },
+        alt: { zh: '林薇', en: 'Lin Wei' },
+        size: 'default'
+      }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

@@ -22,6 +22,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { parseSync } from 'oxc-parser'
+import { resolveProjectBootConfig } from './boot-resolve.ts'
 import type { IFinding } from './check.ts'
 import { countCodeLines } from './check-structure.ts'
 import { HostErrorCode } from './error-code.ts'
@@ -136,9 +137,6 @@ const ALLOWED_APP_SRC_TS_EXACT: ReadonlySet<string> = new Set([
   'app-client.ts',
   'catalog-workspace.ts',
   'catalog-workspace-preview.ts',
-  'codegen-console.ts',
-  'codegen-studio.ts',
-  'codegen-session.ts',
   'client/router-init.ts'
 ])
 
@@ -293,16 +291,22 @@ function isUserFacingLiteral(raw: string): boolean {
   return /[\p{L}\p{Script=Han}]/u.test(trimmed)
 }
 
-/** Walks an AST recursively, invoking `visit` on every node in O(N) time. */
-function walkAst(node: unknown, visit: (n: Record<string, unknown>) => void): void {
+/** Walks an AST recursively, invoking `visit` with each node and its AST parent in O(N) time. */
+function walkAst(
+  node: unknown,
+  visit: (n: Record<string, unknown>, parent?: Record<string, unknown>) => void,
+  parent?: Record<string, unknown>
+): void {
   if (node === null || typeof node !== 'object') return
   const rec = node as Record<string, unknown>
-  if (typeof rec.type === 'string') visit(rec)
+  /** Nearest typed AST ancestor forwarded to child visits. */
+  const nextParent = typeof rec.type === 'string' ? rec : parent
+  if (typeof rec.type === 'string') visit(rec, parent)
   for (const val of Object.values(rec)) {
     if (Array.isArray(val)) {
-      for (const item of val) walkAst(item, visit)
+      for (const item of val) walkAst(item, visit, nextParent)
     } else if (val !== null && typeof val === 'object') {
-      walkAst(val, visit)
+      walkAst(val, visit, nextParent)
     }
   }
 }
@@ -412,7 +416,7 @@ function analyzeAppPartAst(unit: IUnit, program: unknown): IAppPartAstMetrics {
     jsxCount: 0,
     components: new Set<string>()
   }
-  walkAst(program, (n) => {
+  walkAst(program, (n, parent) => {
     if (n.type === 'JSXOpeningElement') {
       metrics.jsxCount += 1
       const comp = jsxComponentName(n)
@@ -456,6 +460,11 @@ function analyzeAppPartAst(unit: IUnit, program: unknown): IAppPartAstMetrics {
       return
     }
     if (n.type === 'JSXExpressionContainer') {
+      if (parent?.type === 'JSXAttribute') {
+        const nameNode = parent.name as Record<string, unknown> | undefined
+        const attrName = nameNode?.type === 'JSXIdentifier' ? String(nameNode.name) : ''
+        if (!USER_FACING_ATTRS.has(attrName)) return
+      }
       const expr = n.expression as Record<string, unknown> | undefined
       if (
         expr?.type === 'Literal' &&
@@ -1294,10 +1303,39 @@ function extractBranchTextSample(node: unknown): string | undefined {
   return undefined
 }
 
-/** Returns true when an AST test expression compares a locale against `'zh'` or `'en'`. */
-function isLocaleComparisonTest(node: unknown): boolean {
+/** Identifier pattern matching locale boolean aliases (`isZh`, `isEn`, `isChinese`, `isEnglish`). */
+const LOCALE_ALIAS_IDENT = /^(?:is|use)?(?:Zh|En|Chinese|English)$/i
+
+/** Pattern matching Han script characters for bilingual ternary detection. */
+const HAN_SCRIPT_RE = /\p{Script=Han}/u
+
+/** Pattern matching ASCII Latin words for bilingual ternary detection. */
+const LATIN_WORD_RE = /[A-Za-z]{2,}/
+
+/**
+ * Returns true when an AST test expression compares a locale against `'zh'` or `'en'`, or tests a
+ * locale alias.
+ */
+function isLocaleComparisonTest(node: unknown, localeAliases?: ReadonlySet<string>): boolean {
   const cur = unwrapAstExpr(node)
   if (cur === undefined) return false
+  if (cur.type === 'UnaryExpression' && cur.operator === '!') {
+    return isLocaleComparisonTest(cur.argument, localeAliases)
+  }
+  if (cur.type === 'Identifier' && typeof cur.name === 'string') {
+    if (LOCALE_ALIAS_IDENT.test(cur.name)) return true
+    if (localeAliases?.has(cur.name)) return true
+  }
+  if (cur.type === 'MemberExpression' && cur.computed !== true) {
+    const prop = cur.property as { readonly type?: string; readonly name?: string } | undefined
+    if (
+      prop?.type === 'Identifier' &&
+      typeof prop.name === 'string' &&
+      LOCALE_ALIAS_IDENT.test(prop.name)
+    ) {
+      return true
+    }
+  }
   if (
     cur.type === 'BinaryExpression' &&
     (cur.operator === '===' ||
@@ -1338,7 +1376,32 @@ function isLocaleComparisonTest(node: unknown): boolean {
   return false
 }
 
-/** Scans a parsed AST for `locale === 'zh' ? '...' : '...'` text ternaries (`LOCALE_TERNARY_TEXT`). */
+/**
+ * Collects local variable names initialized from a locale comparison expression (e.g. `const zh =
+ * locale === 'zh'`).
+ */
+function collectLocaleAliases(program: unknown): ReadonlySet<string> {
+  const aliases = new Set<string>()
+  walkAst(program, (n) => {
+    if (n.type !== 'VariableDeclarator') return
+    const id = n.id as { readonly type?: string; readonly name?: string } | undefined
+    if (id?.type !== 'Identifier' || typeof id.name !== 'string') return
+    if (isLocaleComparisonTest(n.init, aliases)) aliases.add(id.name)
+  })
+  return aliases
+}
+
+/** Returns true when two branch text samples form a bilingual Han/Latin pair. */
+function isBilingualBranchPair(a: string | undefined, b: string | undefined): boolean {
+  if (a === undefined || b === undefined) return false
+  const aHan = HAN_SCRIPT_RE.test(a)
+  const bHan = HAN_SCRIPT_RE.test(b)
+  if (aHan && !bHan && LATIN_WORD_RE.test(b)) return true
+  if (bHan && !aHan && LATIN_WORD_RE.test(a)) return true
+  return false
+}
+
+/** Scans a parsed AST for locale-conditional or bilingual UI text ternaries (`LOCALE_TERNARY_TEXT`). */
 function checkAstLocaleTernaryText(
   program: unknown,
   path: string,
@@ -1346,11 +1409,16 @@ function checkAstLocaleTernaryText(
   address: string | undefined,
   findings: IFinding[]
 ): void {
+  const localeAliases = collectLocaleAliases(program)
   let reported = false
   walkAst(program, (n) => {
     if (reported || n.type !== 'ConditionalExpression') return
-    if (!isLocaleComparisonTest(n.test)) return
-    const sample = extractBranchTextSample(n.consequent) ?? extractBranchTextSample(n.alternate)
+    const consSample = extractBranchTextSample(n.consequent)
+    const altSample = extractBranchTextSample(n.alternate)
+    const isLocaleTest = isLocaleComparisonTest(n.test, localeAliases)
+    const isBilingual = isBilingualBranchPair(consSample, altSample)
+    if (!isLocaleTest && !isBilingual) return
+    const sample = consSample ?? altSample
     if (sample === undefined) return
     reported = true
     findings.push({
@@ -1393,9 +1461,22 @@ export function checkDirectoryLocaleTernaries(dirPath: string, rootDir?: string)
   return findings
 }
 
-/** Checks project-local effects, derives, helpers, and parts for `LOCALE_TERNARY_TEXT`. */
+/** Checks project-local units and referenced plugin parts for `LOCALE_TERNARY_TEXT`. */
 function checkProjectLocaleTernaries(project: IProject, findings: IFinding[]): void {
+  const checkedPluginDirs = new Set<string>()
   for (const unit of project.units.values()) {
+    if (unit.origin === 'plugin' && unit.kind === 'part' && existsSync(unit.file)) {
+      const normalized = unit.file.replace(/\\/g, '/')
+      const partsIdx = normalized.lastIndexOf('/src/parts/')
+      if (partsIdx >= 0) {
+        const partsDir = unit.file.slice(0, partsIdx + '/src/parts'.length)
+        if (!checkedPluginDirs.has(partsDir)) {
+          checkedPluginDirs.add(partsDir)
+          findings.push(...checkDirectoryLocaleTernaries(partsDir, project.root))
+        }
+      }
+      continue
+    }
     if (unit.origin !== 'project') continue
     if (
       unit.kind !== 'effect' &&
@@ -1511,11 +1592,26 @@ function checkInlineStyleLayout(project: IProject, findings: IFinding[]): void {
   }
 }
 
+/** Validates declarative `project.config.boot` mirrors and startup hooks via the shared resolver. */
+function checkProjectBootConfig(project: IProject, findings: IFinding[]): void {
+  if (project.config.boot === undefined) return
+  /** Shared boot-entry resolution and diagnostic list. */
+  const resolved = resolveProjectBootConfig(project)
+  for (const err of resolved.errors) {
+    findings.push({
+      level: 'error',
+      path: err.path,
+      code: err.code,
+      message: `[${err.code}] ${err.message}`
+    })
+  }
+}
+
 /**
  * Runs the mechanical metadata-discipline checks on `project` and appends findings.
  *
- * `PART_FETCHES` and `MESSAGE_KEY_MISSING` always run. When `options.strict` is `true` (or
- * `project.config.strictMetadata === true`), all strict checks (`APP_PART_COMPOSES`,
+ * `PART_FETCHES` and `MESSAGE_KEY_MISSING` always run. When `options.strict` is `true` or
+ * `project.config.strictMetadata === true`, all strict checks (`APP_PART_COMPOSES`,
  * `APP_PART_STATE`, `APP_PART_TOO_LARGE`, `APP_HELPER_UI`, `APP_PART_TEXT`, `PAGE_TOO_COARSE`,
  * `APP_HANDWRITTEN_UI`, `MESSAGE_KEY_UNUSED`, `EFFECT_ACTION_SWITCH`, `UNIT_TOO_LARGE`) run as
  * errors with exact non-negotiable thresholds.
@@ -1525,8 +1621,8 @@ export function checkMetadataDiscipline(
   findings: IFinding[],
   options?: IMetadataDisciplineOptions
 ): void {
-  /** Whether strict metadata-first enforcement is enabled (explicit `--strict` or `strict: true`). */
-  const strict = options?.strict === true
+  /** Whether strict metadata-first enforcement is enabled (`--strict` or `strictMetadata: true`). */
+  const strict = options?.strict === true || project.config.strictMetadata === true
   /** Per-part code line and JSX element counts. */
   const partStats = new Map<string, { readonly lines: number; readonly jsxCount: number }>()
 
@@ -1625,5 +1721,6 @@ export function checkMetadataDiscipline(
     }
   }
 
+  checkProjectBootConfig(project, findings)
   checkMessageCatalogs(project, strict, findings)
 }

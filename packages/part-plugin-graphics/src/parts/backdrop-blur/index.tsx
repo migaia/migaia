@@ -11,7 +11,15 @@ export type IGraphicsBackdropBlurProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ strength: 12, tint: 'rgba(15,23,42,0.4)', width: 320, height: 180 }],
+  examples: [
+    {
+      strength: 0.52,
+      tint: 0.65,
+      width: 280,
+      height: 120,
+      className: 'rounded-lg border border-white/25 backdrop-blur-md shadow-lg'
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsBackdropBlur',
   editor: {
@@ -20,7 +28,13 @@ export default definePart({
       zh: '弹窗与浮层的毛玻璃背景遮罩',
       en: 'Frosted glass blur backdrop for overlays'
     },
-    category: { zh: '图形与特效', en: 'Graphics & Effects' }
+    category: { zh: '图形与特效', en: 'Graphics & Effects' },
+    preview: {
+      wrapper: 'div',
+      wrapperClassName:
+        'relative flex items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-amber-500/60 via-indigo-500/55 to-cyan-500/60 p-4',
+      size: { width: 320, height: 160 }
+    }
   },
   props: {
     strength: 'number',

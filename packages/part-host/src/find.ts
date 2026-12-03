@@ -14,8 +14,15 @@ import {
   type IAddressKind,
   type IParsedAddress
 } from './address.ts'
+import {
+  extractUnitDescription,
+  extractUnitTitle,
+  resolveLocalizedText,
+  type ILocalizedText
+} from './define.ts'
 import type { IGraph } from './graph-types.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
+import { extractUnitMessageCatalogs } from './messages.ts'
 import {
   columnsOf,
   unitKey,
@@ -30,9 +37,23 @@ export type ISearchEntry = {
   readonly address: string
   readonly kind: string
   readonly id: string
+  /** Optional declared localized human title (`{ zh, en }`, `{ $t }`, or string). */
+  readonly title?: ILocalizedText
+  /** Optional declared localized human description (`{ zh, en }`, `{ $t }`, or string). */
+  readonly description?: ILocalizedText
   readonly label: string
   readonly haystack: string
   readonly loc: ILocation
+}
+
+/** Flattens a string, `$t` key, or locale dictionary into space-separated searchable tokens. */
+function localizedSearchTokens(value: ILocalizedText | undefined): string {
+  if (value === undefined) return ''
+  if (typeof value === 'string') return value
+  if ('$t' in value && typeof value.$t === 'string') return value.$t
+  return Object.values(value)
+    .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
+    .join(' ')
 }
 
 /** Paginated list response shared by `findInProject`, `catalogParts`, and `catalogUnits`. */
@@ -206,13 +227,26 @@ export function buildSearchIndex(project: IProject): readonly ISearchEntry[] {
   for (const unit of project.units.values()) {
     const address = unitKey(unit.kind, unit.id)
     const loc = locationOfUnit(project, unit)
-    const desc = unit.config.kind === 'part' ? (unit.config.description ?? '') : ''
+    /** Declared localized title on the unit config, if any. */
+    const title = extractUnitTitle(unit.config as unknown as Readonly<Record<string, unknown>>)
+    /** Declared localized description on the unit config, if any. */
+    const description = extractUnitDescription(
+      unit.config as unknown as Readonly<Record<string, unknown>>
+    )
+    /** Flattened multilingual search tokens for title and description. */
+    const titleTokens = localizedSearchTokens(title)
+    const descTokens = localizedSearchTokens(description)
+    /** Single-locale description text used for backward-compatible search labels. */
+    const descLabel = resolveLocalizedText(description, 'en')
     out.push({
       address,
       kind: unit.kind,
       id: unit.id,
-      label: desc ? `${unit.id} — ${desc}` : unit.id,
-      haystack: `${address} ${unit.id} ${unit.localId} ${unit.path} ${desc}`.toLowerCase(),
+      ...(title === undefined ? {} : { title }),
+      ...(description === undefined ? {} : { description }),
+      label: descLabel ? `${unit.id} — ${descLabel}` : unit.id,
+      haystack:
+        `${address} ${unit.id} ${unit.localId} ${unit.path} ${titleTokens} ${descTokens}`.toLowerCase(),
       loc
     })
     if (unit.config.kind === 'errors') {
@@ -229,12 +263,11 @@ export function buildSearchIndex(project: IProject): readonly ISearchEntry[] {
       }
     }
     if (unit.config.kind === 'messages') {
-      const rawCatalogs = unit.literals?.get(unit.config.catalogs)
-      if (rawCatalogs !== null && typeof rawCatalogs === 'object' && !Array.isArray(rawCatalogs)) {
-        for (const [locale, dict] of Object.entries(rawCatalogs as Record<string, unknown>)) {
-          if (dict === null || typeof dict !== 'object' || Array.isArray(dict)) continue
-          for (const [msgKey, msgText] of Object.entries(dict as Record<string, unknown>)) {
-            if (typeof msgText !== 'string') continue
+      /** Extracted locale-to-key message catalog tables for this `messages` unit. */
+      const catalogs = extractUnitMessageCatalogs(unit)
+      if (catalogs !== undefined) {
+        for (const [locale, dict] of Object.entries(catalogs)) {
+          for (const [msgKey, msgText] of Object.entries(dict)) {
             const msgAddr = `${address}#${msgKey}`
             out.push({
               address: msgAddr,
@@ -291,6 +324,8 @@ export function findInProject(
       address: entry.address,
       kind: entry.kind,
       id: entry.id,
+      ...(entry.title === undefined ? {} : { title: entry.title }),
+      ...(entry.description === undefined ? {} : { description: entry.description }),
       label: entry.label,
       loc: entry.loc
     })
@@ -304,14 +339,20 @@ export function catalogParts(project: IProject, options: ICatalogOptions = {}) {
   for (const unit of project.units.values()) {
     if (unit.config.kind !== 'part') continue
     if (options.origin !== undefined && unit.origin !== options.origin) continue
+    /** Declared localized title and description extracted from `editor.*` or top-level config. */
+    const title = extractUnitTitle(unit.config as unknown as Readonly<Record<string, unknown>>)
+    const description = extractUnitDescription(
+      unit.config as unknown as Readonly<Record<string, unknown>>
+    )
     parts.push({
       address: `part:${unit.id}`,
       id: unit.id,
       localId: unit.localId,
+      ...(title === undefined ? {} : { title }),
       origin: unit.origin,
       ...(unit.source === undefined ? {} : { source: unit.source }),
       component: unit.config.component,
-      ...(unit.config.description === undefined ? {} : { description: unit.config.description }),
+      ...(description === undefined ? {} : { description }),
       ...(unit.config.examples === undefined ? {} : { examples: unit.config.examples }),
       container: unit.config.container === true,
       ...(unit.config.role === undefined ? {} : { role: unit.config.role }),
@@ -341,10 +382,17 @@ export function catalogUnits(project: IProject, options: ICatalogOptions = {}) {
       continue
     }
     if (options.origin !== undefined && unit.origin !== options.origin) continue
+    /** Declared localized title and description for this unit, if any. */
+    const title = extractUnitTitle(unit.config as unknown as Readonly<Record<string, unknown>>)
+    const description = extractUnitDescription(
+      unit.config as unknown as Readonly<Record<string, unknown>>
+    )
     items.push({
       address: unitKey(unit.kind, unit.id),
       kind: unit.kind,
       id: unit.id,
+      ...(title === undefined ? {} : { title }),
+      ...(description === undefined ? {} : { description }),
       origin: unit.origin,
       ...(unit.source === undefined ? {} : { source: unit.source }),
       exports: [...unit.exports],

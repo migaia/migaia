@@ -205,6 +205,8 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page.locator('[data-testid="workspace-create-project-btn"]').waitFor({ state: 'visible' })
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.getByPlaceholder('例如：会员中心').fill('Down Project')
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page
       .locator('[data-testid="console-error"]')

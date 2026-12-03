@@ -40,7 +40,11 @@ export default definePart({
       en: 'Rich preview card revealed on hover or focus.'
     },
     examples: [
-      { triggerLabel: '@partom', title: 'Partom', description: 'Declarative UI platform' }
+      {
+        triggerLabel: { zh: '@天枢', en: '@tianshu' },
+        title: { zh: '天枢', en: 'Tianshu' },
+        description: { zh: '声明式界面研发平台', en: 'Declarative UI platform' }
+      }
     ],
     dropConstraints: { accepts: ['*'] }
   }

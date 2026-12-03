@@ -13,7 +13,7 @@ type ICtx = {
 /** Selects a node id and persists `?node=<id>` in the URL query string for shareable links. */
 export async function runSelectMapNode(ctx: ICtx): Promise<void> {
   const nodeId = String(ctx.detail?.value ?? '')
-  ctx.stores.ui.setField( 'selectedNodeId', nodeId)
+  ctx.stores.ui.setField('selectedNodeId', nodeId)
   if (
     typeof globalThis.location === 'object' &&
     typeof globalThis.history?.replaceState === 'function'

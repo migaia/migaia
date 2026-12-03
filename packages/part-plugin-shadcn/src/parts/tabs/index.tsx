@@ -53,7 +53,14 @@ export default definePart({
     value: 'string',
     items: 'array',
     tabs: 'array',
-    variant: { type: 'string', options: ['default', 'line'] },
+    variant: {
+      type: 'string',
+      options: ['default', 'line'],
+      optionLabels: {
+        default: { zh: '默认', en: 'Default' },
+        line: { zh: '下划线', en: 'Line' }
+      }
+    },
     testId: 'string'
   },
   events: ['change'],
@@ -65,7 +72,15 @@ export default definePart({
       zh: '受控选项卡切换栏与内容面板',
       en: 'Controlled tab bar with optional panel content.'
     },
-    examples: [{ value: 'overview', items: ['overview', 'details'] }],
+    examples: [
+      {
+        value: { zh: '概览', en: 'Overview' },
+        items: [
+          { zh: '概览', en: 'Overview' },
+          { zh: '详情', en: 'Details' }
+        ]
+      }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

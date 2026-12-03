@@ -43,8 +43,20 @@ export default definePart({
     examples: [
       {
         menus: [
-          { label: 'File', items: ['New', 'Save'] },
-          { label: 'Edit', items: ['Undo', 'Redo'] }
+          {
+            label: { zh: '文件', en: 'File' },
+            items: [
+              { zh: '新建', en: 'New' },
+              { zh: '保存', en: 'Save' }
+            ]
+          },
+          {
+            label: { zh: '编辑', en: 'Edit' },
+            items: [
+              { zh: '撤销', en: 'Undo' },
+              { zh: '重做', en: 'Redo' }
+            ]
+          }
         ]
       }
     ],

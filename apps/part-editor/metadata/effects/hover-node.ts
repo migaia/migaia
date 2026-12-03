@@ -1,9 +1,6 @@
-/**
- * Updates the currently hovered node id (bidirectional between Outline and Canvas).
- */
+/** Updates the currently hovered node id (bidirectional between Outline and Canvas). */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
-import type { IDraftState } from '../stores/draft.ts'
 
 export default defineEffect({
   run: 'hoverNode',

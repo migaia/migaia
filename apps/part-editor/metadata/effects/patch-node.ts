@@ -1,13 +1,16 @@
 /**
- * Applies a structured inspector patch to the selected node and persists via `dev-server.writePage`.
+ * Applies a structured inspector patch to the selected node and persists via `POST /__part/edit`
+ * (for bilingual `i18n-text` edits) or `dev-server.writePage`.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { applyNodePatch } from '../helpers/draft-ops.ts'
+import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
 import type { INode, INodePatch, IPage, IState, IWritePageResult } from '../types.ts'
+import { executeI18nTextCommit } from './apply-i18n-text.ts'
 
 /** Returns a new node tree with `className` updated on `targetId`. */
 function patchNodeClassName(node: INode, targetId: string, value: string): INode {
@@ -29,7 +32,11 @@ function patchNodeClassName(node: INode, targetId: string, value: string): INode
 }
 
 /** Applies either a standard `INodePatch` or a `className` patch to `page`. */
-function applyPatchOrClassName(page: IPage, selectedId: string, patch: INodePatch | { readonly op: 'className'; readonly value?: string }): IPage | undefined {
+function applyPatchOrClassName(
+  page: IPage,
+  selectedId: string,
+  patch: INodePatch | { readonly op: 'className'; readonly value?: string }
+): IPage | undefined {
   if (patch.op === 'className') {
     const nextRoot = patchNodeClassName(page.root, selectedId, String(patch.value ?? ''))
     return nextRoot === page.root ? page : { ...page, root: nextRoot }
@@ -45,10 +52,14 @@ export default defineEffect({
   result: 'studio-result'
 })
 
-/** Applies an inspector patch, writes via debounced/flushed `dev-server`, and syncs state + code. */
+/** Applies an inspector patch, writes via `/__part/edit` or `dev-server`, and syncs state + code. */
 export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promise<void> {
   const patch = ctx.detail as INodePatch | undefined
   if (!patch) return
+  if (patch.op === 'i18n-text') {
+    await executeI18nTextCommit(ctx, patch)
+    return
+  }
   const draft = ctx.stores.draft.get() as IDraftState
   const project = ctx.stores.project.get() as IProjectState
   if (!draft.page || !draft.selected) return
@@ -57,11 +68,19 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
 
   const prev = draft.page
   const selectedId = draft.selected
-  ctx.stores.draft.update((d) => ({ ...d, past: [...(d as unknown as IDraftState).past, prev], future: [], page: next }))
+  ctx.stores.draft.update((d) => ({
+    ...d,
+    ...appendHistoryStep(d as unknown as IDraftState, prev, null),
+    page: next
+  }))
   ctx.stores.ui.update((u) => ({
     ...u,
     pendingWriteAt: performance.now(),
-    writeStatus: { phase: 'writing', lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs, paintMs: undefined }
+    writeStatus: {
+      phase: 'writing',
+      lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs,
+      paintMs: undefined
+    }
   }))
 
   const result = (await ctx.resources['dev-server'].writePage({
@@ -73,7 +92,6 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
 
   ctx.stores.ui.update((u) => ({
     ...u,
-    ...(result.ok ? { frameKey: Number((u as unknown as IUiState).frameKey ?? 0) + 1 } : {}),
     writeStatus: {
       phase: result.ok ? 'saved' : 'error',
       error: result.error,
@@ -83,7 +101,9 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
   }))
   if (!result.ok) return
 
-  const nextState = (await ctx.resources['dev-server'].getState({ project: project.projectId })) as IState
+  const nextState = (await ctx.resources['dev-server'].getState({
+    project: project.projectId
+  })) as IState
   const codeData = (await ctx.resources['dev-server'].getNodeCode({
     project: project.projectId,
     pageId: next.id,

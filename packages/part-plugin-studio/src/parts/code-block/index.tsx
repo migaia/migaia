@@ -8,18 +8,22 @@ export default definePart({
   component: 'StudioCodeBlock',
   props: {
     title: 'string',
-    code: 'string'
+    code: 'string',
+    testId: 'string'
   },
   events: []
 })
 
 /** Monospace code viewer block. */
 export function StudioCodeBlock(
-  props: { readonly title?: string; readonly code?: string } & IRootProps
+  props: { readonly title?: string; readonly code?: string; readonly testId?: string } & IRootProps
 ) {
+  /** Optional explicit `data-testid` applied to the code block card. */
+  const testAttr = props.testId ? { 'data-testid': props.testId } : undefined
   return (
     <Card
       {...(props.attrs as object)}
+      {...testAttr}
       style={props.style}
       className={`w-full min-w-0 max-w-full gap-2 overflow-hidden py-2.5 ${props.className ?? ''}`}
     >

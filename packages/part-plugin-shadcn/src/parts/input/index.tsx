@@ -18,6 +18,7 @@ type IShadcnInputProps = {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnInput',
+  marker: 'attrs',
   props: {
     value: 'string',
     placeholder: 'string',
@@ -35,7 +36,7 @@ export default definePart({
       zh: '单行文本输入控件',
       en: 'Single-line text input emitting change and submit events.'
     },
-    examples: [{ placeholder: 'Search...' }],
+    examples: [{ placeholder: { zh: '搜索…', en: 'Search...' } }],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

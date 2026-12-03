@@ -1,5 +1,6 @@
 /** Renames the active organization tenant via `org.renameTenant`. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
   routeCoordsFromLocation,
   succeedAction,
@@ -27,7 +28,7 @@ type ICtx = {
 export async function runRenameTenant(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const tenant = String(routeCoordsFromLocation().tenant || s.activeTenant || '')
   const res = (await ctx.resources.catalog.mutate({
     path: `/api/t/${encodeURIComponent(tenant)}/cmd/org.renameTenant`,

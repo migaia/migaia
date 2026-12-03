@@ -16,6 +16,7 @@ type IShadcnLabelProps = {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnLabel',
+  marker: 'attrs',
   container: true,
   props: {
     text: 'string',
@@ -32,7 +33,7 @@ export default definePart({
       zh: '与表单控件关联的字段标签',
       en: 'Accessible form field label linked via htmlFor with optional required marker.'
     },
-    examples: [{ text: 'Email address', htmlFor: 'email', required: true }],
+    examples: [{ text: { zh: '电子邮箱', en: 'Email address' }, htmlFor: 'email', required: true }],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

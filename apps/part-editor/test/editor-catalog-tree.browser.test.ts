@@ -274,17 +274,37 @@ describe('EditorServer catalog tree mode (editable & read-only)', () => {
     await frame.getByTestId('preview-hero-btn').waitFor({ state: 'visible', timeout: 15000 })
     expect(await frame.getByTestId('preview-hero-btn').textContent()).toBe('Create Order')
 
-    /** Editing a prop in Inspect pushes `pages/home.json` back to the catalog via `PUT /tree`. */
-    const labelInput = page.locator('input[value="Create Order"]').first()
+    /**
+     * Editing a text prop in Inspect commits via `set-i18n-text`, pushing both the project message
+     * catalog (with `'Place Order'`) and `pages/home.json` (with `{ "$t": ... }`) via `PUT /tree`.
+     */
+    const labelInput = page
+      .locator('[data-testid="inspector-section-content"] [data-testid="text-i18n-en"]')
+      .first()
     await labelInput.fill('Place Order')
+    await labelInput.press('Enter')
     await page.waitForFunction(
       () =>
         document.querySelector('[data-write-phase]')?.getAttribute('data-write-phase') === 'saved',
       { timeout: 10000 }
     )
-    expect(catalog.pushedUpdates.length).toBeGreaterThanOrEqual(1)
-    expect(catalog.pushedUpdates.at(-1)?.path).toBe('pages/home.json')
-    expect(catalog.pushedUpdates.at(-1)?.content).toContain('Place Order')
+    expect(catalog.pushedUpdates.length).toBeGreaterThanOrEqual(2)
+    const pushedPage = catalog.pushedUpdates.find((u) => u.path === 'pages/home.json')
+    const pushedMsg = catalog.pushedUpdates.find((u) => u.path.startsWith('messages/'))
+    expect(pushedPage?.content).toContain('"$t"')
+    expect(pushedMsg?.content).toContain('Place Order')
+    await page.waitForFunction(
+      () => {
+        const iframe = document.querySelector<HTMLIFrameElement>('iframe[title="Live preview"]')
+        return (
+          iframe?.contentDocument
+            ?.querySelector('[data-testid="preview-hero-btn"]')
+            ?.textContent?.trim() === 'Place Order'
+        )
+      },
+      undefined,
+      { timeout: 10000 }
+    )
   }, 45000)
 
   it('opens read-only Demo project with outline + live preview, read-only indicator, and rejects writes with 403', async () => {

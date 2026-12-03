@@ -1,5 +1,6 @@
 /** Removes a member from the active organization via `org.removeMember`. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
   routeCoordsFromLocation,
   succeedAction,
@@ -27,7 +28,7 @@ type ICtx = {
 export async function runRemoveMember(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const u = ctx.stores.ui.get()
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const tenant = String(routeCoordsFromLocation().tenant || s.activeTenant || '')
   const principal = String(ctx.detail?.value ?? u.selectedMemberId ?? '').trim()
   if (principal === '') return

@@ -109,8 +109,8 @@ export default definePart({
     examples: [
       {
         open: true,
-        title: 'Saved',
-        description: 'Changes stored.',
+        title: { zh: '已保存', en: 'Saved' },
+        description: { zh: '更改已成功保存。', en: 'Changes stored.' },
         variant: 'success',
         duration: 4000,
         position: 'bottom-right',

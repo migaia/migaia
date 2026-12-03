@@ -58,6 +58,7 @@ const SIZE_CLASSES: Readonly<Record<ITextSize, string>> = {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnText',
+  marker: 'attrs',
   props: {
     text: 'string',
     prefix: 'string',
@@ -80,7 +81,7 @@ export default definePart({
       zh: '支持标题、正文与辅助样式的排版文本',
       en: 'Styled typography span for headings, labels, body copy, and status errors.'
     },
-    examples: [{ text: 'Dashboard', variant: 'title' }],
+    examples: [{ text: { zh: '工作台概览', en: 'Dashboard' }, variant: 'title' }],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

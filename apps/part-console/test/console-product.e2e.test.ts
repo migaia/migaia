@@ -312,8 +312,12 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
 
-    /** Click workspace in rail -> navigates to `/t/:tenant/w/shop` (NOT back to `/t/:tenant`!). */
-    await page.reload({ waitUntil: 'networkidle' })
+    /**
+     * Verify workspace creation navigated to `/t/:tenant/w/shop`, then return to tenant overview
+     * and verify card navigation.
+     */
+    await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
+    await page.goto(`${stack.consoleUrl}${tenantPath}`, { waitUntil: 'networkidle' })
     await page
       .locator('[data-console-region="main"]')
       .getByRole('button', { name: '商城' })
@@ -323,12 +327,13 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.locator('[data-testid="console-workspace-view"]').waitFor({ state: 'visible' })
     await assertMechanicalDesignGates(page, 'dark')
 
-    /** Create project `orders` from preset via TianshuDialog on Workspace page. */
+    /** Create project `orders` from preset via 3-step wizard TianshuDialog on Workspace page. */
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
     await page.getByPlaceholder('例如：会员中心').fill('订单后台')
-    await page.locator('[data-testid="create-project-dialog"] .ts-disclosure-btn').click()
     await page.getByPlaceholder('例如：app-01').fill('orders')
+    await page.locator('[data-testid="wizard-next-btn"]').click()
+    await page.locator('[data-testid="wizard-next-btn"]').click()
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     await page.getByText('项目已创建').first().waitFor({ timeout: 10_000 })
 

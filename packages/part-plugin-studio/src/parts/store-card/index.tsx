@@ -13,8 +13,28 @@ import {
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
 import { Switch } from '@migaia/part-plugin-shadcn/ui/switch'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import type { IStoreCardItem } from '../../studio-helpers/types.ts'
+
+/** Returns the localized display label for a store lifecycle scope (`app`/`page`/`section`/`part`). */
+function localizeStoreScope(
+  scope: string,
+  catalog: (typeof studioMessages)['en'] | (typeof studioMessages)['zh']
+): string {
+  switch (scope) {
+    case 'app':
+      return catalog.storeScopeApp
+    case 'page':
+      return catalog.storeScopePage
+    case 'section':
+      return catalog.storeScopeSection
+    case 'part':
+      return catalog.storeScopePart
+    default:
+      return scope
+  }
+}
 
 /** Emits a sanitized store config patch without the `kind` tag. */
 function emitStorePatch(
@@ -50,8 +70,8 @@ export function StudioStoreCard(
 ) {
   const item = props.item
   if (!item) return null
-  /** Whether Chinese UI labels are active. */
-  const zh = props.locale !== 'en'
+  /** Localized catalog for the active UI locale. */
+  const catalog = studioMessages[normalizeUiLocale(props.locale)]
 
   return (
     <Card
@@ -62,9 +82,13 @@ export function StudioStoreCard(
     >
       <CardContent className="flex flex-col gap-2 px-2.5 py-0 text-xs">
         <div className="flex items-center justify-between gap-1">
-          <span className="font-mono font-semibold">{item.id}</span>
+          {item.title ? (
+            <span className="truncate font-semibold">{item.title}</span>
+          ) : (
+            <code className="truncate font-mono font-semibold">{item.id}</code>
+          )}
           <Button variant="ghost" size="sm" onClick={() => props.onOpen?.(item.path)}>
-            {zh ? '打开' : 'Open'}
+            {catalog.openBtn}
           </Button>
         </div>
 
@@ -82,20 +106,20 @@ export function StudioStoreCard(
             onValueChange={(scope) => emitStorePatch(item, { scope }, props.onSave)}
           >
             <SelectTrigger size="sm" className="h-8 w-24 text-[11px]">
-              <SelectValue />
+              <SelectValue>{localizeStoreScope(item.scope, catalog)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="app" className="text-xs">
-                app
+                {catalog.storeScopeApp}
               </SelectItem>
               <SelectItem value="page" className="text-xs">
-                page
+                {catalog.storeScopePage}
               </SelectItem>
               <SelectItem value="section" className="text-xs">
-                section
+                {catalog.storeScopeSection}
               </SelectItem>
               <SelectItem value="part" className="text-xs">
-                part
+                {catalog.storeScopePart}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -111,7 +135,7 @@ export function StudioStoreCard(
                 )
               }
             />
-            <span>{zh ? '持久化' : 'persist'}</span>
+            <span>{catalog.storePersistLabel}</span>
           </label>
         </div>
       </CardContent>

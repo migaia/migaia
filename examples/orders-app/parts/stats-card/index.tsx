@@ -10,7 +10,13 @@ export default definePart({
       en: 'Summary card displaying total order count and revenue'
     },
     category: { zh: '数据展示', en: 'Data Display' },
-    examples: [{ stats: { count: 128, total: 48200 }, currency: '¥', countLabel: '笔订单' }]
+    examples: [
+      {
+        stats: { count: 128, total: 48200 },
+        currency: { zh: '¥', en: '$' },
+        countLabel: { zh: '笔订单', en: 'orders' }
+      }
+    ]
   },
   props: { stats: 'object', currency: 'string', countLabel: 'string' }
 })

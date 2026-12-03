@@ -68,8 +68,10 @@ function ShopLayout() {
 function OrdersListPage() {
   /** Current pathname. */
   const path = useRouterPathname()
+  /** Active `lang` query parameter preserved across redirects. */
+  const lang = useRouteQueryParam('lang') ?? ''
   return (
-    <div data-testid="orders-list" data-path={path}>
+    <div data-testid="orders-list" data-path={path} data-lang={lang}>
       Orders List
     </div>
   )
@@ -113,15 +115,22 @@ async function runEngineParitySuite(RouterApp: ComponentType<IRouterAppProps>): 
   /** Shared route definitions for this engine. */
   const routes = buildSharedRoutes()
 
-  // 1. Mount at `/legacy` -> redirects to `/orders` inside nested layout.
+  // 1. Mount at `/legacy?lang=zh` -> redirects to `/orders?lang=zh` inside nested layout, preserving query.
   await act(async () => {
     root.render(
-      <RouterApp routes={routes} notFound={NotFoundPage} mode="memory" initialPath="/legacy" />
+      <RouterApp
+        routes={routes}
+        notFound={NotFoundPage}
+        mode="memory"
+        initialPath="/legacy?lang=zh"
+      />
     )
   })
   await vi.waitFor(() => {
     expect(container.querySelector('[data-testid="shop-layout"]')).not.toBeNull()
-    expect(container.querySelector('[data-testid="orders-list"]')).not.toBeNull()
+    const list = container.querySelector('[data-testid="orders-list"]')
+    expect(list).not.toBeNull()
+    expect(list?.getAttribute('data-lang')).toBe('zh')
   })
 
   // 2. Programmatic `navigateRoute` to `/orders/42` with `?tab=items` -> extracts param + query.
@@ -181,6 +190,26 @@ async function runEngineParitySuite(RouterApp: ComponentType<IRouterAppProps>): 
   await vi.waitFor(() => {
     expect(container.querySelector('[data-testid="not-found"]')?.textContent).toContain('404:')
   })
+
+  // 5. `manageTitle={false}` lets page document head effects own `document.title` without clobber.
+  await act(async () => {
+    root.unmount()
+  })
+  root = createRoot(container)
+  document.title = 'Preserved Templated Title'
+  /** Routes with explicit titles used to assert `manageTitle={false}` skips `usePageTitle`. */
+  const titledRoutes: readonly IRouteRecord[] = [
+    { id: 'orders-list', path: '/orders', component: OrdersListPage, title: 'Raw Orders' }
+  ]
+  await act(async () => {
+    root.render(
+      <RouterApp routes={titledRoutes} mode="memory" initialPath="/orders" manageTitle={false} />
+    )
+  })
+  await vi.waitFor(() => {
+    expect(container.querySelector('[data-testid="orders-list"]')).not.toBeNull()
+  })
+  expect(document.title).toBe('Preserved Templated Title')
 }
 
 /** Minimal third-party Link component implementing `IRouterBridge['Link']`. */

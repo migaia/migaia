@@ -3,13 +3,15 @@ import { cn } from '../lib/utils.ts'
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 
 function TooltipProvider({
-  delayDuration = 0,
+  delayDuration = 300,
+  disableHoverableContent = true,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   return (
     <TooltipPrimitive.Provider
       data-slot="tooltip-provider"
       delayDuration={delayDuration}
+      disableHoverableContent={disableHoverableContent}
       {...props}
     />
   )

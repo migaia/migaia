@@ -11,7 +11,19 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { buildGraph, scanProject, unitKey, type ILocation, type IProject } from '@migaia/part-host'
+import {
+  buildGraph,
+  collectProjectMessageTables,
+  expandLocalizedMessageRef,
+  extractUnitDescription,
+  extractUnitTitle,
+  scanProject,
+  unitKey,
+  type ILocalizedText,
+  type ILocation,
+  type IProject,
+  type IProjectMessageTables
+} from '@migaia/part-host'
 import { DeliveryKey, type IBuildRecord, type IEnvDeliveryState } from './build/index.ts'
 import { loadDraft } from './drafts.ts'
 import { CatalogFailure, Code } from './failure.ts'
@@ -56,12 +68,13 @@ export type IProjectMapNode = {
   readonly id: string
   readonly kind: string
   readonly label: string
+  readonly title?: ILocalizedText
   readonly path?: string
   readonly loc?: ILocation
   readonly material?: string
   readonly origin?: string
   readonly source?: string
-  readonly description?: string
+  readonly description?: ILocalizedText
   readonly x: number
   readonly y: number
   readonly z: number
@@ -81,6 +94,7 @@ export type IProjectMapRelationItem = {
   readonly id: string
   readonly kind: string
   readonly label: string
+  readonly title?: ILocalizedText
   readonly path?: string
   readonly edgeLabel?: string
 }
@@ -317,18 +331,22 @@ function sanitizeLocation(
   return cleanFile === undefined ? loc : { ...loc, file: cleanFile }
 }
 
-/** Extracts a concise description and contract snapshot for every scanned unit & page. */
+/** Extracts localized titles, descriptions, and contract snapshots for every scanned unit & page. */
 function indexContractsAndDescriptions(
   project: IProject,
-  projectDir: string
+  projectDir: string,
+  msgTables: IProjectMessageTables
 ): {
   readonly contracts: ReadonlyMap<string, Readonly<Record<string, unknown>>>
-  readonly descriptions: ReadonlyMap<string, string>
+  readonly titles: ReadonlyMap<string, ILocalizedText>
+  readonly descriptions: ReadonlyMap<string, ILocalizedText>
 } {
   /** Contract snapshots keyed by canonical graph address. */
   const contracts = new Map<string, Readonly<Record<string, unknown>>>()
-  /** Short human descriptions keyed by canonical graph address. */
-  const descriptions = new Map<string, string>()
+  /** Declared localized titles keyed by canonical graph address. */
+  const titles = new Map<string, ILocalizedText>()
+  /** Declared localized descriptions keyed by canonical graph address. */
+  const descriptions = new Map<string, ILocalizedText>()
 
   for (const unit of project.units.values()) {
     const key = unitKey(unit.kind, unit.id)
@@ -345,16 +363,17 @@ function indexContractsAndDescriptions(
       ...(unit.source === undefined ? {} : { source: unit.source }),
       config: unit.config
     })
-    const cfg = unit.config as Readonly<Record<string, unknown>>
-    const editor = cfg.editor as { readonly description?: unknown } | undefined
-    if (typeof editor?.description === 'string' && editor.description.length > 0) {
-      descriptions.set(key, editor.description)
-    } else if (typeof cfg.description === 'string' && cfg.description.length > 0) {
-      descriptions.set(key, cfg.description)
-    }
+    const unitTitle = expandLocalizedMessageRef(extractUnitTitle(unit.config), msgTables)
+    if (unitTitle !== undefined) titles.set(key, unitTitle)
+    const unitDesc = expandLocalizedMessageRef(extractUnitDescription(unit.config), msgTables)
+    if (unitDesc !== undefined) descriptions.set(key, unitDesc)
   }
   for (const page of project.pages) {
-    contracts.set(`page:${page.id}`, {
+    const key = `page:${page.id}`
+    const rawPageTitle = (page as { readonly title?: ILocalizedText }).title
+    const pageTitle = expandLocalizedMessageRef(rawPageTitle, msgTables)
+    if (pageTitle !== undefined) titles.set(key, pageTitle)
+    contracts.set(key, {
       kind: 'page',
       id: page.id,
       route: page.route,
@@ -370,7 +389,7 @@ function indexContractsAndDescriptions(
       slots: Object.keys(frag.definition.slots ?? {})
     })
   }
-  return { contracts, descriptions }
+  return { contracts, titles, descriptions }
 }
 
 /**
@@ -413,14 +432,22 @@ async function compileHostGraph(
     const graph = buildGraph(project)
     /** Deterministic O(n) 3D shell coordinates. */
     const positions = computeLayered3DPositions(graph.nodes)
-    /** Contract snapshots and descriptions indexed by node key. */
-    const { contracts, descriptions } = indexContractsAndDescriptions(project, dir)
+    /** Flattened project message tables for expanding `{ $t }` node metadata. */
+    const msgTables = collectProjectMessageTables(project)
+    /** Contract snapshots, titles, and descriptions indexed by node key. */
+    const { contracts, titles, descriptions } = indexContractsAndDescriptions(
+      project,
+      dir,
+      msgTables
+    )
     /** Mapped graph nodes matching `buildGraph` / `graph_overview` 1:1. */
     const nodes: IProjectMapNode[] = []
     const nodeById = new Map<string, IProjectMapNode>()
     for (const node of graph.nodes) {
       const pos = positions.get(node.key) ?? { x: 0, y: 0, z: 0 }
-      const desc = descriptions.get(node.key)
+      const title = expandLocalizedMessageRef(node.title, msgTables) ?? titles.get(node.key)
+      const desc =
+        expandLocalizedMessageRef(node.description, msgTables) ?? descriptions.get(node.key)
       const pathOpts = { projectDir: dir, origin: node.origin, source: node.source }
       const cleanPath = sanitizePublicPath(node.path, pathOpts)
       const cleanLoc = sanitizeLocation(node.loc, pathOpts)
@@ -428,6 +455,7 @@ async function compileHostGraph(
         id: node.key,
         kind: node.kind,
         label: node.id,
+        ...(title === undefined ? {} : { title }),
         path: cleanPath,
         ...(cleanLoc === undefined ? {} : { loc: cleanLoc }),
         ...(node.material === undefined ? {} : { material: node.material }),
@@ -627,6 +655,7 @@ export class ProjectMapService {
           id: edge.from,
           kind: peer?.kind ?? edge.from.split(':')[0] ?? 'unit',
           label: peer?.label ?? edge.from,
+          ...(peer?.title === undefined ? {} : { title: peer.title }),
           ...(peer?.path === undefined ? {} : { path: peer.path }),
           ...(edge.label === undefined ? {} : { edgeLabel: edge.label })
         }
@@ -644,6 +673,7 @@ export class ProjectMapService {
             id: edge.to,
             kind: peer?.kind ?? edge.to.split(':')[0] ?? 'unit',
             label: peer?.label ?? edge.to,
+            ...(peer?.title === undefined ? {} : { title: peer.title }),
             ...(peer?.path === undefined ? {} : { path: peer.path }),
             ...(edge.label === undefined ? {} : { edgeLabel: edge.label })
           }

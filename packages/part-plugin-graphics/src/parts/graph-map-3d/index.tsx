@@ -54,11 +54,26 @@ export default definePart({
     examples: [
       {
         graph: {
-          nodes: [{ id: 'project:demo', kind: 'project', label: 'Demo Project' }],
-          edges: []
+          nodes: [
+            { id: 'project:demo', kind: 'project', label: { zh: '示例项目', en: 'Demo Project' } },
+            { id: 'page:orders', kind: 'page', label: { zh: '订单页', en: 'Orders Page' } },
+            { id: 'store:orders', kind: 'store', label: { zh: '订单仓库', en: 'Orders Store' } },
+            { id: 'derive:totals', kind: 'derive', label: { zh: '汇总派生', en: 'Totals' } },
+            { id: 'effect:sync', kind: 'effect', label: { zh: '同步动作', en: 'Sync' } },
+            { id: 'resource:api', kind: 'resource', label: { zh: '数据源', en: 'API' } }
+          ],
+          edges: [
+            { from: 'project:demo', to: 'page:orders', kind: 'contains' },
+            { from: 'page:orders', to: 'store:orders', kind: 'reads' },
+            { from: 'derive:totals', to: 'store:orders', kind: 'reads' },
+            { from: 'page:orders', to: 'derive:totals', kind: 'reads' },
+            { from: 'page:orders', to: 'effect:sync', kind: 'triggers' },
+            { from: 'effect:sync', to: 'resource:api', kind: 'calls' }
+          ]
         },
-        width: 640,
-        height: 420
+        selection: 'project:demo',
+        width: 320,
+        height: 200
       }
     ]
   }

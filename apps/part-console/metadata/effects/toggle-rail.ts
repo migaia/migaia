@@ -18,7 +18,7 @@ type ICtx = {
 
 /** Toggles the left navigation rail collapsed state. */
 export async function runToggleRail(ctx: ICtx): Promise<void> {
-  ctx.stores.ui.setField( 'railCollapsed', !ctx.stores.ui.get().railCollapsed)
+  ctx.stores.ui.setField('railCollapsed', !ctx.stores.ui.get().railCollapsed)
 }
 
 export default defineEffect({ run: 'runToggleRail', reads: ['ui'], writes: ['ui'] })

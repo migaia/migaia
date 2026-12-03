@@ -2,6 +2,11 @@ import { defineEffect, type IEffectContext } from '@migaia/part-host'
 
 /** Moves an order to its next status. */
 export default defineEffect({
+  title: { zh: '推进订单状态', en: 'Advance Order Status' },
+  description: {
+    zh: '按履约流转顺序更新订单状态并同步刷新本地订单行。',
+    en: 'Advances an order to its next fulfillment status on the server and updates the local row.'
+  },
   run: 'updateOrderStatus',
   reads: ['orders'],
   writes: ['orders'],

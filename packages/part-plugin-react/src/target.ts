@@ -11,6 +11,7 @@ import { hostErrorText } from '@migaia/part-host'
 import { attrsLayerEmitter } from './emitters/attrs.ts'
 import { behaviorLayerEmitter } from './emitters/behavior.ts'
 import { bindingsLayerEmitter } from './emitters/bindings.ts'
+import { emitBoot } from './emitters/boot.ts'
 import { conditionLayerEmitter } from './emitters/condition.ts'
 import { contextLayerEmitter } from './emitters/context.ts'
 import { eventsLayerEmitter } from './emitters/events.ts'
@@ -144,7 +145,13 @@ export function createReactTarget(extraEmitters: readonly ILayerEmitter[] = []):
       const files = new Map<string, string>()
       /** Path of the emitted `wiring.ts` module. */
       const wiringFile = join(options.outDir, 'wiring.ts')
-      files.set(wiringFile, emitWiring(activeProject, wiringFile))
+      files.set(wiringFile, emitWiring(activeProject, wiringFile, options.dev))
+      /** Optional generated `boot.ts` module from `project.config.boot`. */
+      const bootFile = join(options.outDir, 'boot.ts')
+      const bootCode = emitBoot(activeProject, bootFile, wiringFile)
+      if (bootCode !== undefined) {
+        files.set(bootFile, bootCode)
+      }
       /** Optional generated CSS custom properties from `themes/*.ts` units. */
       const themeCss = emitThemesCss(activeProject)
       if (themeCss !== undefined) {

@@ -1,12 +1,26 @@
 /** Shared shadcn Calendar part (`shadcn:calendar`) providing an accessible month grid date picker. */
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { DEFAULT_UI_LOCALE, definePart, type IRootProps } from '@migaia/part-host'
 import { readDelegatedAttr, testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 import { buildMonthGrid, parseYearMonth, stepMonth } from './date-grid.ts'
 
-/** Compile-time fixed weekday headings starting Sunday. */
-const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const
+/** Computes localized narrow weekday headings starting Sunday via `Intl.DateTimeFormat`. */
+function resolveWeekdayHeadings(): readonly string[] {
+  /** Active document locale defaulting to `DEFAULT_UI_LOCALE` during SSR. */
+  const locale =
+    typeof document !== 'undefined' && document.documentElement.lang
+      ? document.documentElement.lang
+      : DEFAULT_UI_LOCALE
+  /** Formatter producing narrow weekday labels for the active locale. */
+  const fmt = new Intl.DateTimeFormat(locale, { weekday: 'narrow', timeZone: 'UTC' })
+  /** Seven weekday labels starting from Sunday (compile-time fixed bound: 7 days). */
+  const out: string[] = []
+  for (let i = 0; i < 7; i += 1) {
+    out.push(fmt.format(new Date(Date.UTC(2024, 0, 7 + i))))
+  }
+  return out
+}
 
 /** Props accepted by `ShadcnCalendar`. */
 type IShadcnCalendarProps = {
@@ -52,6 +66,8 @@ export function ShadcnCalendar(props: IShadcnCalendarProps) {
   const cells = buildMonthGrid(cursor.year, cursor.month)
   /** Readable month-year header label. */
   const heading = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`
+  /** Localized weekday headings for the 7-column calendar header. */
+  const weekdays = resolveWeekdayHeadings()
   /** Optional explicit `data-testid` attribute. */
   const testAttr = testIdAttr(props.testId)
   return (
@@ -91,8 +107,8 @@ export function ShadcnCalendar(props: IShadcnCalendarProps) {
         </button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-muted-foreground">
-        {WEEKDAYS.map((wd) => (
-          <div key={wd} className="size-7 leading-7 font-medium">
+        {weekdays.map((wd, idx) => (
+          <div key={idx} className="size-7 leading-7 font-medium">
             {wd}
           </div>
         ))}

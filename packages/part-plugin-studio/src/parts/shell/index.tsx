@@ -85,7 +85,7 @@ export function StudioShell(props: IStudioShellProps) {
         style={props.style}
         className={
           props.className ??
-          'grid h-screen w-screen grid-cols-[264px_1fr_320px] grid-rows-[48px_1fr] overflow-hidden bg-background text-foreground'
+          'grid h-screen w-full grid-cols-[264px_minmax(0,1fr)_320px] grid-rows-[48px_1fr] overflow-hidden bg-background text-foreground'
         }
       >
         {props.children}

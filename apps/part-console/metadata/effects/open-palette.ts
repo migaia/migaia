@@ -18,8 +18,8 @@ type ICtx = {
 
 /** Opens the global command palette with an empty query. */
 export async function runOpenPalette(ctx: ICtx): Promise<void> {
-  ctx.stores.ui.setField( 'paletteQuery', '')
-  ctx.stores.ui.setField( 'paletteOpen', true)
+  ctx.stores.ui.setField('paletteQuery', '')
+  ctx.stores.ui.setField('paletteOpen', true)
 }
 
 export default defineEffect({ run: 'runOpenPalette', writes: ['ui'] })

@@ -20,9 +20,9 @@ type ICtx = {
 export async function runCloseDialog(ctx: ICtx): Promise<void> {
   const d = ctx.detail?.dialog
   if (!d) return
-  ctx.stores.ui.setField( 'dialogNameError', '')
-  ctx.stores.ui.setField( 'dialogSlugError', '')
-  ctx.stores.ui.setField( d, false)
+  ctx.stores.ui.setField('dialogNameError', '')
+  ctx.stores.ui.setField('dialogSlugError', '')
+  ctx.stores.ui.setField(d, false)
 }
 
 export default defineEffect({ run: 'runCloseDialog', writes: ['ui'] })

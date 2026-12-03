@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
 import { humanPropLabel } from '../../studio-helpers/human-labels.ts'
 import { studioMessages } from '../../studio-helpers/messages.ts'
 import type { IBinding, INodePatch, IPropFieldRow } from '../../studio-helpers/types.ts'
@@ -23,6 +23,7 @@ const LITERAL = '__literal__'
 type IPropFieldRowProps = {
   readonly item?: IPropFieldRow
   readonly locale?: 'en' | 'zh'
+  readonly readOnly?: boolean
   readonly onPatch?: (patch: INodePatch) => void
 } & IRootProps
 
@@ -40,7 +41,7 @@ export default definePart({
   examples: [{ item: {} }],
   library: 'studio',
   component: 'StudioPropFieldRow',
-  props: { item: 'object', locale: 'string' },
+  props: { item: 'object', locale: 'string', readOnly: 'boolean' },
   events: ['patch'],
   eventPayloads: { patch: 'studio-action' }
 })
@@ -52,29 +53,34 @@ export default definePart({
 export function StudioPropFieldRow(props: IPropFieldRowProps) {
   const item = props.item
   if (!item) return null
-  const locale: 'en' | 'zh' = props.locale === 'zh' ? 'zh' : 'en'
+  const locale = normalizeUiLocale(props.locale)
   const inputId = `prop-input-${item.name}`
 
   return (
     <div
       {...(props.attrs as object)}
       style={props.style}
-      className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3 text-xs"
+      className="flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs"
     >
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor={inputId} className="text-xs font-medium text-foreground">
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <label htmlFor={inputId} className="min-w-0 truncate text-xs font-medium text-foreground">
           {humanPropLabel(item.name, locale)}
         </label>
         {item.isItem ? (
-          <Badge variant="secondary" className="font-mono text-[10px]">
+          <Badge variant="secondary" className="shrink-0 font-mono text-[10px]">
             $item.{item.itemField}
           </Badge>
         ) : (
           <Select
+            disabled={Boolean(props.readOnly)}
             value={item.boundKey}
             onValueChange={(v) => handleBindChange(item.name, v, props.onPatch)}
           >
-            <SelectTrigger size="default" className="h-8 w-40 text-xs">
+            <SelectTrigger
+              disabled={Boolean(props.readOnly)}
+              size="default"
+              className="h-8 w-32 shrink-0 text-xs"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -91,7 +97,13 @@ export function StudioPropFieldRow(props: IPropFieldRowProps) {
         )}
       </div>
       {!item.bound && !item.isItem ? (
-        <LiteralControl id={inputId} item={item} locale={locale} onPatch={props.onPatch} />
+        <LiteralControl
+          id={inputId}
+          item={item}
+          locale={locale}
+          readOnly={Boolean(props.readOnly)}
+          onPatch={props.onPatch}
+        />
       ) : null}
     </div>
   )

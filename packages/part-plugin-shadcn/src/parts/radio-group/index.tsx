@@ -38,7 +38,15 @@ export default definePart({
       zh: '从多个互斥选项中单选的控件组',
       en: 'Mutually exclusive radio options backed by Radix RadioGroup.'
     },
-    examples: [{ value: 'standard', options: ['standard', 'express'] }],
+    examples: [
+      {
+        value: 'standard',
+        options: [
+          { value: 'standard', label: { zh: '标准配送', en: 'Standard' } },
+          { value: 'express', label: { zh: '加急配送', en: 'Express' } }
+        ]
+      }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

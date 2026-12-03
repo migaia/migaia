@@ -1,136 +1,97 @@
 {
   "id": "governance",
   "route": "/t/:tenant/governance",
+  "parent": "console-layout",
+  "lazy": false,
   "title": {
     "$t": "console:gov.title"
   },
   "root": {
-    "id": "governance-shell",
-    "fragment": "console-shell",
-    "slots": {
-      "content": {
-        "id": "governance-content",
-        "part": "shadcn:stack",
-        "className": "gov-page-stack",
-        "data": {
-          "testid": "console-governance-view"
+    "id": "governance-content",
+    "part": "shadcn:stack",
+    "className": "gov-page-stack",
+    "data": {
+      "testid": "console-governance-view"
+    },
+    "children": [
+      {
+        "id": "governance-head",
+        "part": "shadcn:tianshu-page-head",
+        "props": {
+          "title": {
+            "$t": "console:gov.title"
+          },
+          "subtitle": {
+            "$t": "console:gov.subtitle"
+          }
         },
         "children": [
           {
-            "id": "governance-head",
-            "part": "shadcn:tianshu-page-head",
-            "props": {
-              "title": {
-                "$t": "console:gov.title"
-              },
-              "subtitle": {
-                "$t": "console:gov.subtitle"
-              }
+            "id": "governance-create-btn",
+            "part": "console-action-btn",
+            "when": {
+              "derive": "governance-view",
+              "select": "canWrite"
             },
-            "children": [
-              {
-                "id": "governance-create-btn",
-                "part": "console-action-btn",
-                "when": {
-                  "derive": "governance-view",
-                  "select": "canWrite"
-                },
-                "props": {
-                  "label": {
-                    "$t": "console:gov.createBtn"
-                  },
-                  "ariaLabel": {
-                    "$t": "console:gov.createBtn"
-                  },
-                  "variant": "primary",
-                  "testId": "governance-create-btn"
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "gov-open-create"
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "id": "governance-scope-bar",
-            "part": "shadcn:stack",
-            "className": "gov-toolbar",
             "props": {
-              "direction": "row",
-              "align": "center",
-              "justify": "between",
-              "gap": "3"
-            },
-            "children": [
-              {
-                "id": "governance-scope-badge",
-                "part": "shadcn:text",
-                "className": "v2-scope-lvl",
-                "bind": {
-                  "text": {
-                    "derive": "governance-view",
-                    "select": "scopeBadgeLabel"
-                  }
-                }
+              "label": {
+                "$t": "console:gov.createBtn"
               },
-              {
-                "id": "governance-search",
-                "part": "console-auth-field",
-                "className": "gov-search-field",
-                "props": {
-                  "fieldId": "governance-search-input",
-                  "type": "search",
-                  "placeholder": {
-                    "$t": "console:gov.searchPlaceholder"
-                  }
-                },
-                "bind": {
-                  "value": {
-                    "store": "ui",
-                    "select": "assetSearch"
-                  }
-                },
-                "on": {
-                  "change": {
-                    "steps": [
-                      {
-                        "set": {
-                          "store": "ui",
-                          "select": "assetSearch"
-                        },
-                        "value": {
-                          "$event": true
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "id": "governance-kind-picker",
-            "part": "shadcn:tianshu-segmented-control",
-            "className": "gov-kind-strip",
-            "props": {
               "ariaLabel": {
-                "$t": "console:common.kind"
+                "$t": "console:gov.createBtn"
+              },
+              "variant": "primary",
+              "testId": "governance-create-btn"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "gov-open-create"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "governance-scope-bar",
+        "part": "shadcn:stack",
+        "className": "gov-toolbar",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "justify": "between",
+          "gap": "3"
+        },
+        "children": [
+          {
+            "id": "governance-scope-badge",
+            "part": "shadcn:text",
+            "className": "v2-scope-lvl",
+            "bind": {
+              "text": {
+                "derive": "governance-view",
+                "select": "scopeBadgeLabel"
+              }
+            }
+          },
+          {
+            "id": "governance-search",
+            "part": "console-auth-field",
+            "className": "gov-search-field",
+            "props": {
+              "fieldId": "governance-search-input",
+              "type": "search",
+              "placeholder": {
+                "$t": "console:gov.searchPlaceholder"
               }
             },
             "bind": {
               "value": {
                 "store": "ui",
-                "select": "assetKindFilter"
-              },
-              "items": {
-                "derive": "governance-view",
-                "select": "kindOptions"
+                "select": "assetSearch"
               }
             },
             "on": {
@@ -139,7 +100,397 @@
                   {
                     "set": {
                       "store": "ui",
-                      "select": "assetKindFilter"
+                      "select": "assetSearch"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "governance-kind-picker",
+        "part": "shadcn:tianshu-segmented-control",
+        "className": "gov-kind-strip",
+        "props": {
+          "ariaLabel": {
+            "$t": "console:common.kind"
+          }
+        },
+        "bind": {
+          "value": {
+            "store": "ui",
+            "select": "assetKindFilter"
+          },
+          "items": {
+            "derive": "governance-view",
+            "select": "kindOptions"
+          }
+        },
+        "on": {
+          "change": {
+            "steps": [
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "assetKindFilter"
+                },
+                "value": {
+                  "$event": true
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "governance-asset-list",
+        "part": "shadcn:stack",
+        "className": "gov-ledger v2-materials-scroll max-h-[460px] overflow-y-auto border border-[var(--line-soft)] rounded-[var(--r-panel)]",
+        "when": {
+          "derive": "governance-view",
+          "select": "hasResolvedAssets"
+        },
+        "props": {
+          "gap": "0",
+          "direction": "column"
+        },
+        "aria": {
+          "role": "list",
+          "label": {
+            "$t": "console:gov.title"
+          }
+        },
+        "data": {
+          "testid": "governance-asset-list"
+        },
+        "template": {
+          "rows": {
+            "derive": "governance-view",
+            "select": "resolvedAssets"
+          },
+          "itemKey": "key"
+        },
+        "children": [
+          {
+            "id": "governance-asset-row",
+            "part": "shadcn:stack",
+            "className": "gov-ledger-row px-[14px] py-[10px] border-b border-[var(--line-soft)]",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "justify": "between",
+              "gap": "4"
+            },
+            "aria": {
+              "role": "listitem"
+            },
+            "children": [
+              {
+                "id": "governance-asset-main",
+                "part": "shadcn:stack",
+                "className": "gov-ledger-main min-w-0",
+                "props": {
+                  "gap": "1",
+                  "direction": "column"
+                },
+                "children": [
+                  {
+                    "id": "governance-asset-name",
+                    "part": "shadcn:text",
+                    "className": "gov-ledger-name font-semibold text-sm",
+                    "bind": {
+                      "text": {
+                        "$item": "name"
+                      },
+                      "variant": {
+                        "$item": "nameVariant"
+                      }
+                    }
+                  },
+                  {
+                    "id": "governance-asset-id",
+                    "part": "shadcn:text",
+                    "className": "gov-ledger-id text-xs text-[var(--text-3)] font-mono",
+                    "bind": {
+                      "text": {
+                        "$item": "id"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "governance-asset-meta",
+                "part": "shadcn:stack",
+                "className": "gov-ledger-meta",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "3"
+                },
+                "children": [
+                  {
+                    "id": "governance-asset-kind",
+                    "part": "shadcn:text",
+                    "className": "gov-kind-badge",
+                    "bind": {
+                      "text": {
+                        "$item": "kindLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "governance-asset-provenance",
+                    "part": "shadcn:text",
+                    "className": "gov-provenance-text",
+                    "bind": {
+                      "text": {
+                        "$item": "provenance"
+                      }
+                    }
+                  },
+                  {
+                    "id": "governance-asset-version",
+                    "part": "shadcn:text",
+                    "className": "gov-version-text",
+                    "bind": {
+                      "text": {
+                        "$item": "versionText"
+                      }
+                    }
+                  },
+                  {
+                    "id": "governance-row-actions",
+                    "part": "shadcn:stack",
+                    "className": "gov-row-actions",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "gap": "1"
+                    },
+                    "children": [
+                      {
+                        "id": "governance-preview-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:gov.previewBtn"
+                          },
+                          "variant": "ghost",
+                          "size": "sm",
+                          "testId": "governance-preview-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "gov-open-preview",
+                                "args": {
+                                  "value": {
+                                    "$item": "key"
+                                  },
+                                  "name": {
+                                    "$item": "name"
+                                  },
+                                  "role": {
+                                    "$item": "versionText"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "governance-edit-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "governance-view",
+                          "select": "canWrite"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:gov.editBtn"
+                          },
+                          "variant": "ghost",
+                          "size": "sm",
+                          "testId": "governance-edit-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "gov-open-edit",
+                                "args": {
+                                  "value": {
+                                    "$item": "key"
+                                  },
+                                  "name": {
+                                    "$item": "name"
+                                  },
+                                  "role": {
+                                    "$item": "versionText"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "governance-ship-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "governance-view",
+                          "select": "canWrite"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:gov.shipBtn"
+                          },
+                          "variant": "ghost",
+                          "size": "sm",
+                          "testId": "governance-ship-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "gov-open-ship",
+                                "args": {
+                                  "value": {
+                                    "$item": "key"
+                                  },
+                                  "name": {
+                                    "$item": "name"
+                                  },
+                                  "role": {
+                                    "$item": "versionText"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "governance-delete-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "governance-view",
+                          "select": "canWrite"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:gov.deleteBtn"
+                          },
+                          "variant": "ghost",
+                          "size": "sm",
+                          "testId": "governance-delete-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "gov-delete-asset",
+                                "args": {
+                                  "value": {
+                                    "$item": "key"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "governance-asset-empty",
+        "part": "shadcn:tianshu-empty-state",
+        "when": {
+          "derive": "governance-view",
+          "select": "isEmptyResolvedAssets"
+        },
+        "props": {
+          "title": {
+            "$t": "console:gov.title"
+          },
+          "description": {
+            "$t": "console:gov.empty"
+          }
+        }
+      },
+      {
+        "id": "governance-editor-dialog",
+        "part": "shadcn:tianshu-dialog",
+        "when": {
+          "store": "ui",
+          "select": "govEditorOpen"
+        },
+        "props": {
+          "title": {
+            "$t": "console:gov.editorTitle"
+          },
+          "description": {
+            "$t": "console:gov.editorDesc"
+          }
+        },
+        "bind": {
+          "open": {
+            "store": "ui",
+            "select": "govEditorOpen"
+          }
+        },
+        "on": {
+          "close": {
+            "steps": [
+              {
+                "effect": "close-dialog",
+                "args": {
+                  "dialog": "govEditorOpen"
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "gov-detail-tab-picker",
+            "part": "shadcn:tianshu-segmented-control",
+            "props": {
+              "ariaLabel": {
+                "$t": "console:gov.tabStructured"
+              }
+            },
+            "bind": {
+              "value": {
+                "store": "ui",
+                "select": "govDetailTab"
+              },
+              "items": {
+                "derive": "governance-editor-view",
+                "select": "detailTabOptions"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "govDetailTab"
                     },
                     "value": {
                       "$event": true
@@ -150,359 +501,120 @@
             }
           },
           {
-            "id": "governance-asset-list",
+            "id": "gov-structured-theme-wrap",
             "part": "shadcn:stack",
-            "className": "gov-ledger v2-materials-scroll",
             "when": {
-              "derive": "governance-view",
-              "select": "hasResolvedAssets"
+              "derive": "governance-editor-view",
+              "select": "isStructuredTab"
             },
             "props": {
-              "gap": "0",
-              "direction": "column"
-            },
-            "aria": {
-              "role": "list",
-              "label": {
-                "$t": "console:gov.title"
-              }
+              "gap": "3"
             },
             "data": {
-              "testid": "governance-asset-list"
-            },
-            "template": {
-              "rows": {
-                "derive": "governance-view",
-                "select": "resolvedAssets"
-              },
-              "itemKey": "key"
+              "testid": "gov-structured-editor"
             },
             "children": [
               {
-                "id": "governance-asset-row",
-                "part": "shadcn:stack",
-                "className": "gov-ledger-row",
-                "props": {
-                  "direction": "row",
-                  "align": "center",
-                  "justify": "between",
-                  "gap": "4"
+                "id": "gov-structured-theme-table",
+                "part": "shadcn:tianshu-data-table",
+                "when": {
+                  "derive": "governance-editor-view",
+                  "select": "isThemeKind"
                 },
-                "aria": {
-                  "role": "listitem"
+                "bind": {
+                  "columns": {
+                    "derive": "governance-editor-view",
+                    "select": "themeColumns"
+                  },
+                  "rows": {
+                    "derive": "governance-editor-view",
+                    "select": "themeRows"
+                  }
+                }
+              },
+              {
+                "id": "gov-structured-live-preview-title",
+                "part": "shadcn:text",
+                "className": "console-section-title",
+                "when": {
+                  "derive": "governance-editor-view",
+                  "select": "isThemeKind"
+                },
+                "props": {
+                  "text": {
+                    "$t": "console:gov.livePreviewTitle"
+                  }
+                }
+              },
+              {
+                "id": "gov-structured-live-preview",
+                "part": "shadcn:stack",
+                "className": "v2-theme-prev",
+                "when": {
+                  "derive": "governance-editor-view",
+                  "select": "isThemeKind"
+                },
+                "props": {
+                  "gap": "2"
                 },
                 "children": [
                   {
-                    "id": "governance-asset-main",
-                    "part": "shadcn:stack",
-                    "className": "gov-ledger-main",
+                    "id": "gov-theme-pv-dark",
+                    "part": "shadcn:text",
+                    "className": "v2-theme-pv-dark",
                     "props": {
-                      "gap": "1",
-                      "direction": "column"
-                    },
-                    "children": [
-                      {
-                        "id": "governance-asset-name",
-                        "part": "shadcn:text",
-                        "className": "gov-ledger-name",
-                        "bind": {
-                          "text": {
-                            "$item": "name"
-                          }
-                        },
-                        "style": {
-                          "fontWeight": 600,
-                          "fontSize": "14px"
-                        }
-                      },
-                      {
-                        "id": "governance-asset-id",
-                        "part": "shadcn:text",
-                        "className": "gov-ledger-id",
-                        "bind": {
-                          "text": {
-                            "$item": "id"
-                          }
-                        },
-                        "style": {
-                          "fontSize": "12px",
-                          "color": "var(--text-3)",
-                          "fontFamily": "var(--font-mono)"
-                        }
+                      "text": {
+                        "$t": "console:materials.colDark"
                       }
-                    ],
-                    "style": {
-                      "minWidth": "0"
                     }
                   },
                   {
-                    "id": "governance-asset-meta",
-                    "part": "shadcn:stack",
-                    "className": "gov-ledger-meta",
+                    "id": "gov-theme-pv-light",
+                    "part": "shadcn:text",
+                    "className": "v2-theme-pv-light",
                     "props": {
-                      "direction": "row",
-                      "align": "center",
-                      "gap": "3"
-                    },
-                    "children": [
-                      {
-                        "id": "governance-asset-kind",
-                        "part": "shadcn:text",
-                        "className": "gov-kind-badge",
-                        "bind": {
-                          "text": {
-                            "$item": "kindLabel"
-                          }
-                        }
-                      },
-                      {
-                        "id": "governance-asset-provenance",
-                        "part": "shadcn:text",
-                        "className": "gov-provenance-text",
-                        "bind": {
-                          "text": {
-                            "$item": "provenance"
-                          }
-                        }
-                      },
-                      {
-                        "id": "governance-asset-version",
-                        "part": "shadcn:text",
-                        "className": "gov-version-text",
-                        "bind": {
-                          "text": {
-                            "$item": "versionText"
-                          }
-                        }
-                      },
-                      {
-                        "id": "governance-row-actions",
-                        "part": "shadcn:stack",
-                        "className": "gov-row-actions",
-                        "props": {
-                          "direction": "row",
-                          "align": "center",
-                          "gap": "1"
-                        },
-                        "children": [
-                          {
-                            "id": "governance-preview-btn",
-                            "part": "console-action-btn",
-                            "props": {
-                              "label": {
-                                "$t": "console:gov.previewBtn"
-                              },
-                              "variant": "ghost",
-                              "size": "sm",
-                              "testId": "governance-preview-btn"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "gov-open-preview",
-                                    "args": {
-                                      "value": {
-                                        "$item": "key"
-                                      },
-                                      "name": {
-                                        "$item": "name"
-                                      },
-                                      "role": {
-                                        "$item": "versionText"
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "governance-edit-btn",
-                            "part": "console-action-btn",
-                            "when": {
-                              "derive": "governance-view",
-                              "select": "canWrite"
-                            },
-                            "props": {
-                              "label": {
-                                "$t": "console:gov.editBtn"
-                              },
-                              "variant": "ghost",
-                              "size": "sm",
-                              "testId": "governance-edit-btn"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "gov-open-edit",
-                                    "args": {
-                                      "value": {
-                                        "$item": "key"
-                                      },
-                                      "name": {
-                                        "$item": "name"
-                                      },
-                                      "role": {
-                                        "$item": "versionText"
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "governance-ship-btn",
-                            "part": "console-action-btn",
-                            "when": {
-                              "derive": "governance-view",
-                              "select": "canWrite"
-                            },
-                            "props": {
-                              "label": {
-                                "$t": "console:gov.shipBtn"
-                              },
-                              "variant": "ghost",
-                              "size": "sm",
-                              "testId": "governance-ship-btn"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "gov-open-ship",
-                                    "args": {
-                                      "value": {
-                                        "$item": "key"
-                                      },
-                                      "name": {
-                                        "$item": "name"
-                                      },
-                                      "role": {
-                                        "$item": "versionText"
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "governance-delete-btn",
-                            "part": "console-action-btn",
-                            "when": {
-                              "derive": "governance-view",
-                              "select": "canWrite"
-                            },
-                            "props": {
-                              "label": {
-                                "$t": "console:gov.deleteBtn"
-                              },
-                              "variant": "ghost",
-                              "size": "sm",
-                              "testId": "governance-delete-btn"
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "gov-delete-asset",
-                                    "args": {
-                                      "value": {
-                                        "$item": "key"
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        ]
+                      "text": {
+                        "$t": "console:materials.colLight"
                       }
-                    ]
+                    }
                   }
-                ],
-                "style": {
-                  "padding": "10px 14px",
-                  "borderBottom": "1px solid var(--line-soft)"
-                }
+                ]
               }
-            ],
-            "style": {
-              "maxHeight": "460px",
-              "overflowY": "auto",
-              "border": "1px solid var(--line-soft)",
-              "borderRadius": "var(--r-panel)"
-            }
+            ]
           },
           {
-            "id": "governance-asset-empty",
-            "part": "shadcn:tianshu-empty-state",
-            "when": {
-              "derive": "governance-view",
-              "select": "isEmptyResolvedAssets"
-            },
-            "props": {
-              "title": {
-                "$t": "console:gov.title"
-              },
-              "description": {
-                "$t": "console:gov.empty"
-              }
-            }
-          },
-          {
-            "id": "governance-editor-dialog",
-            "part": "shadcn:tianshu-dialog",
-            "when": {
-              "store": "ui",
-              "select": "govEditorOpen"
-            },
-            "props": {
-              "title": {
-                "$t": "console:gov.editorTitle"
-              },
-              "description": {
-                "$t": "console:gov.editorDesc"
-              }
-            },
-            "bind": {
-              "open": {
-                "store": "ui",
-                "select": "govEditorOpen"
-              }
-            },
+            "id": "governance-editor-form",
+            "part": "console-form-box",
+            "className": "ts-form max-h-[70vh] overflow-y-auto",
             "on": {
-              "close": {
+              "submit": {
                 "steps": [
                   {
-                    "effect": "close-dialog",
-                    "args": {
-                      "dialog": "govEditorOpen"
-                    }
+                    "effect": "gov-save-asset"
                   }
                 ]
               }
             },
             "children": [
               {
-                "id": "gov-detail-tab-picker",
-                "part": "shadcn:tianshu-segmented-control",
+                "id": "gov-draft-name",
+                "part": "console-auth-field",
                 "props": {
-                  "ariaLabel": {
-                    "$t": "console:gov.tabStructured"
+                  "fieldId": "gov-draft-name",
+                  "autoFocus": true,
+                  "required": true,
+                  "label": {
+                    "$t": "console:gov.fieldName"
                   }
                 },
                 "bind": {
                   "value": {
                     "store": "ui",
-                    "select": "govDetailTab"
+                    "select": "govDraftName"
                   },
-                  "items": {
-                    "derive": "governance-view",
-                    "select": "detailTabOptions"
+                  "error": {
+                    "store": "ui",
+                    "select": "dialogNameError"
                   }
                 },
                 "on": {
@@ -511,7 +623,7 @@
                       {
                         "set": {
                           "store": "ui",
-                          "select": "govDetailTab"
+                          "select": "govDraftName"
                         },
                         "value": {
                           "$event": true
@@ -522,305 +634,256 @@
                 }
               },
               {
-                "id": "gov-structured-theme-wrap",
-                "part": "shadcn:stack",
-                "when": {
-                  "derive": "governance-view",
-                  "select": "isStructuredTab"
-                },
+                "id": "gov-draft-id",
+                "part": "console-auth-field",
                 "props": {
-                  "gap": "3"
-                },
-                "data": {
-                  "testid": "gov-structured-editor"
-                },
-                "children": [
-                  {
-                    "id": "gov-structured-theme-table",
-                    "part": "shadcn:tianshu-data-table",
-                    "when": {
-                      "derive": "governance-view",
-                      "select": "isThemeKind"
-                    },
-                    "bind": {
-                      "columns": {
-                        "derive": "governance-view",
-                        "select": "themeColumns"
-                      },
-                      "rows": {
-                        "derive": "governance-view",
-                        "select": "themeRows"
-                      }
-                    }
+                  "fieldId": "gov-draft-id",
+                  "label": {
+                    "$t": "console:gov.fieldId"
                   },
-                  {
-                    "id": "gov-structured-live-preview-title",
-                    "part": "shadcn:text",
-                    "className": "console-section-title",
-                    "when": {
-                      "derive": "governance-view",
-                      "select": "isThemeKind"
-                    },
-                    "props": {
-                      "text": {
-                        "$t": "console:gov.livePreviewTitle"
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-structured-live-preview",
-                    "part": "shadcn:stack",
-                    "className": "v2-theme-prev",
-                    "when": {
-                      "derive": "governance-view",
-                      "select": "isThemeKind"
-                    },
-                    "props": {
-                      "gap": "2"
-                    },
-                    "children": [
-                      {
-                        "id": "gov-theme-pv-dark",
-                        "part": "shadcn:text",
-                        "className": "v2-theme-pv-dark",
-                        "props": {
-                          "text": {
-                            "$t": "console:materials.colDark"
-                          }
-                        }
-                      },
-                      {
-                        "id": "gov-theme-pv-light",
-                        "part": "shadcn:text",
-                        "className": "v2-theme-pv-light",
-                        "props": {
-                          "text": {
-                            "$t": "console:materials.colLight"
-                          }
-                        }
-                      }
-                    ]
+                  "placeholder": {
+                    "$t": "console:gov.fieldIdPlaceholder"
                   }
-                ]
-              },
-              {
-                "id": "governance-editor-form",
-                "part": "console-form-box",
-                "className": "ts-form",
-                "style": {
-                  "maxHeight": "70vh",
-                  "overflowY": "auto"
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "govDraftId"
+                  }
                 },
                 "on": {
-                  "submit": {
+                  "change": {
                     "steps": [
                       {
-                        "effect": "gov-save-asset"
+                        "set": {
+                          "store": "ui",
+                          "select": "govDraftId"
+                        },
+                        "value": {
+                          "$event": true
+                        }
                       }
                     ]
                   }
+                }
+              },
+              {
+                "id": "gov-draft-version",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "gov-draft-version",
+                  "label": {
+                    "$t": "console:gov.fieldVersion"
+                  },
+                  "placeholder": "1.0.0"
                 },
-                "children": [
-                  {
-                    "id": "gov-draft-name",
-                    "part": "console-auth-field",
-                    "props": {
-                      "fieldId": "gov-draft-name",
-                      "autoFocus": true,
-                      "required": true,
-                      "label": {
-                        "$t": "console:gov.fieldName"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "ui",
-                        "select": "govDraftName"
-                      },
-                      "error": {
-                        "store": "ui",
-                        "select": "dialogNameError"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "ui",
-                              "select": "govDraftName"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-draft-id",
-                    "part": "console-auth-field",
-                    "props": {
-                      "fieldId": "gov-draft-id",
-                      "label": {
-                        "$t": "console:gov.fieldId"
-                      },
-                      "placeholder": "brand-theme"
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "ui",
-                        "select": "govDraftId"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "ui",
-                              "select": "govDraftId"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-draft-version",
-                    "part": "console-auth-field",
-                    "props": {
-                      "fieldId": "gov-draft-version",
-                      "label": {
-                        "$t": "console:gov.fieldVersion"
-                      },
-                      "placeholder": "1.0.0"
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "ui",
-                        "select": "govDraftVersion"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "ui",
-                              "select": "govDraftVersion"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-draft-spec",
-                    "part": "console-code-editor",
-                    "when": {
-                      "derive": "governance-view",
-                      "select": "isSourceTab"
-                    },
-                    "props": {
-                      "fieldId": "gov-draft-spec",
-                      "rows": 10,
-                      "label": {
-                        "$t": "console:gov.fieldSpec"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "ui",
-                        "select": "govDraftSpec"
-                      },
-                      "error": {
-                        "store": "ui",
-                        "select": "dialogSlugError"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "ui",
-                              "select": "govDraftSpec"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          },
-                          {
-                            "set": {
-                              "store": "ui",
-                              "select": "dialogSlugError"
-                            },
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-draft-submit",
-                    "part": "console-action-btn",
-                    "props": {
-                      "label": {
-                        "$t": "console:gov.saveBtn"
-                      },
-                      "variant": "primary",
-                      "type": "submit",
-                      "testId": "gov-save-asset-btn"
-                    }
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "govDraftVersion"
                   }
-                ]
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "govDraftVersion"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "gov-draft-spec",
+                "part": "console-code-editor",
+                "when": {
+                  "derive": "governance-editor-view",
+                  "select": "isSourceTab"
+                },
+                "props": {
+                  "fieldId": "gov-draft-spec",
+                  "rows": 10,
+                  "label": {
+                    "$t": "console:gov.fieldSpec"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "govDraftSpec"
+                  },
+                  "error": {
+                    "store": "ui",
+                    "select": "dialogSlugError"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "govDraftSpec"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      },
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "dialogSlugError"
+                        },
+                        "value": ""
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "gov-draft-submit",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:gov.saveBtn"
+                  },
+                  "variant": "primary",
+                  "type": "submit",
+                  "testId": "gov-save-asset-btn"
+                }
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "governance-preview-dialog",
+        "part": "shadcn:tianshu-dialog",
+        "when": {
+          "store": "ui",
+          "select": "govPreviewOpen"
+        },
+        "props": {
+          "title": {
+            "$t": "console:gov.previewTitle"
+          },
+          "description": {
+            "$t": "console:gov.previewDesc"
+          }
+        },
+        "bind": {
+          "open": {
+            "store": "ui",
+            "select": "govPreviewOpen"
+          }
+        },
+        "on": {
+          "close": {
+            "steps": [
+              {
+                "effect": "close-dialog",
+                "args": {
+                  "dialog": "govPreviewOpen"
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "gov-preview-name",
+            "part": "shadcn:text",
+            "className": "gov-ledger-name",
+            "bind": {
+              "text": {
+                "store": "ui",
+                "select": "govActiveAssetName"
+              }
+            }
           },
           {
-            "id": "governance-preview-dialog",
-            "part": "shadcn:tianshu-dialog",
-            "when": {
-              "store": "ui",
-              "select": "govPreviewOpen"
-            },
-            "props": {
-              "title": {
-                "$t": "console:gov.previewTitle"
-              },
-              "description": {
-                "$t": "console:gov.previewDesc"
+            "id": "gov-preview-meta",
+            "part": "shadcn:text",
+            "className": "gov-ledger-id",
+            "bind": {
+              "text": {
+                "store": "ui",
+                "select": "govActiveAssetMeta"
               }
+            }
+          },
+          {
+            "id": "gov-preview-spec",
+            "part": "shadcn:text",
+            "className": "manifest-preview-code",
+            "data": {
+              "testid": "gov-preview-spec"
             },
             "bind": {
-              "open": {
+              "text": {
                 "store": "ui",
-                "select": "govPreviewOpen"
+                "select": "govActiveAssetSpec"
               }
-            },
+            }
+          }
+        ]
+      },
+      {
+        "id": "governance-ship-dialog",
+        "part": "shadcn:tianshu-dialog",
+        "when": {
+          "store": "ui",
+          "select": "govShipOpen"
+        },
+        "props": {
+          "title": {
+            "$t": "console:gov.shipTitle"
+          },
+          "description": {
+            "$t": "console:gov.shipDesc"
+          }
+        },
+        "bind": {
+          "open": {
+            "store": "ui",
+            "select": "govShipOpen"
+          }
+        },
+        "on": {
+          "close": {
+            "steps": [
+              {
+                "effect": "close-dialog",
+                "args": {
+                  "dialog": "govShipOpen"
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "gov-ship-form",
+            "part": "console-form-box",
+            "className": "ts-form",
             "on": {
-              "close": {
+              "submit": {
                 "steps": [
                   {
-                    "effect": "close-dialog",
-                    "args": {
-                      "dialog": "govPreviewOpen"
-                    }
+                    "effect": "gov-confirm-ship"
                   }
                 ]
               }
             },
             "children": [
               {
-                "id": "gov-preview-name",
+                "id": "gov-ship-target",
                 "part": "shadcn:text",
                 "className": "gov-ledger-name",
                 "bind": {
@@ -831,189 +894,21 @@
                 }
               },
               {
-                "id": "gov-preview-meta",
-                "part": "shadcn:text",
-                "className": "gov-ledger-id",
-                "bind": {
-                  "text": {
-                    "store": "ui",
-                    "select": "govActiveAssetMeta"
-                  }
-                }
-              },
-              {
-                "id": "gov-preview-spec",
-                "part": "shadcn:text",
-                "className": "manifest-preview-code",
-                "data": {
-                  "testid": "gov-preview-spec"
-                },
-                "bind": {
-                  "text": {
-                    "store": "ui",
-                    "select": "govActiveAssetSpec"
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "id": "governance-ship-dialog",
-            "part": "shadcn:tianshu-dialog",
-            "when": {
-              "store": "ui",
-              "select": "govShipOpen"
-            },
-            "props": {
-              "title": {
-                "$t": "console:gov.shipTitle"
-              },
-              "description": {
-                "$t": "console:gov.shipDesc"
-              }
-            },
-            "bind": {
-              "open": {
-                "store": "ui",
-                "select": "govShipOpen"
-              }
-            },
-            "on": {
-              "close": {
-                "steps": [
-                  {
-                    "effect": "close-dialog",
-                    "args": {
-                      "dialog": "govShipOpen"
-                    }
-                  }
-                ]
-              }
-            },
-            "children": [
-              {
-                "id": "gov-ship-form",
-                "part": "console-form-box",
-                "className": "ts-form",
-                "on": {
-                  "submit": {
-                    "steps": [
-                      {
-                        "effect": "gov-confirm-ship"
-                      }
-                    ]
-                  }
-                },
-                "children": [
-                  {
-                    "id": "gov-ship-target",
-                    "part": "shadcn:text",
-                    "className": "gov-ledger-name",
-                    "bind": {
-                      "text": {
-                        "store": "ui",
-                        "select": "govActiveAssetName"
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-ship-bump-picker",
-                    "part": "shadcn:tianshu-segmented-control",
-                    "props": {
-                      "ariaLabel": {
-                        "$t": "console:gov.shipBumpLabel"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "ui",
-                        "select": "govShipBump"
-                      },
-                      "items": {
-                        "derive": "governance-view",
-                        "select": "bumpOptions"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "ui",
-                              "select": "govShipBump"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-ship-channel-picker",
-                    "part": "shadcn:tianshu-segmented-control",
-                    "props": {
-                      "ariaLabel": {
-                        "$t": "console:gov.shipChannelLabel"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "ui",
-                        "select": "govShipChannel"
-                      },
-                      "items": {
-                        "derive": "governance-view",
-                        "select": "channelOptions"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "ui",
-                              "select": "govShipChannel"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "gov-ship-submit",
-                    "part": "console-action-btn",
-                    "props": {
-                      "label": {
-                        "$t": "console:gov.shipConfirmBtn"
-                      },
-                      "variant": "primary",
-                      "type": "submit",
-                      "testId": "gov-confirm-ship-btn"
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "gov-ship-changelog-field",
-                "part": "console-auth-field",
+                "id": "gov-ship-bump-picker",
+                "part": "shadcn:tianshu-segmented-control",
                 "props": {
-                  "fieldId": "gov-ship-changelog",
-                  "label": {
-                    "$t": "console:gov.shipChangelogLabel"
-                  },
-                  "placeholder": {
-                    "$t": "console:gov.shipChangelogPlaceholder"
+                  "ariaLabel": {
+                    "$t": "console:gov.shipBumpLabel"
                   }
                 },
                 "bind": {
                   "value": {
                     "store": "ui",
-                    "select": "govShipChangelog"
+                    "select": "govShipBump"
+                  },
+                  "items": {
+                    "derive": "governance-editor-view",
+                    "select": "bumpOptions"
                   }
                 },
                 "on": {
@@ -1022,7 +917,7 @@
                       {
                         "set": {
                           "store": "ui",
-                          "select": "govShipChangelog"
+                          "select": "govShipBump"
                         },
                         "value": {
                           "$event": true
@@ -1033,61 +928,141 @@
                 }
               },
               {
-                "id": "gov-ship-diff-title",
-                "part": "shadcn:text",
-                "className": "console-section-title",
+                "id": "gov-ship-channel-picker",
+                "part": "shadcn:tianshu-segmented-control",
                 "props": {
-                  "text": {
-                    "$t": "console:gov.shipDiffTitle"
+                  "ariaLabel": {
+                    "$t": "console:gov.shipChannelLabel"
                   }
-                }
-              },
-              {
-                "id": "gov-ship-diff-preview",
-                "part": "shadcn:text",
-                "className": "manifest-preview-code",
-                "data": {
-                  "testid": "gov-ship-diff"
                 },
                 "bind": {
-                  "text": {
-                    "derive": "governance-view",
-                    "select": "shipDiffPreview"
+                  "value": {
+                    "store": "ui",
+                    "select": "govShipChannel"
+                  },
+                  "items": {
+                    "derive": "governance-editor-view",
+                    "select": "channelOptions"
                   }
-                }
-              },
-              {
-                "id": "gov-ship-upgrade-title",
-                "part": "shadcn:text",
-                "className": "console-section-title",
-                "props": {
-                  "text": {
-                    "$t": "console:gov.shipUpgradeTitle"
-                  }
-                }
-              },
-              {
-                "id": "gov-ship-upgrade-summary",
-                "part": "shadcn:text",
-                "className": "ts-mono",
-                "data": {
-                  "testid": "gov-ship-upgrade"
                 },
-                "bind": {
-                  "text": {
-                    "derive": "governance-view",
-                    "select": "shipUpgradeSummary"
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "govShipChannel"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
                   }
+                }
+              },
+              {
+                "id": "gov-ship-submit",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:gov.shipConfirmBtn"
+                  },
+                  "variant": "primary",
+                  "type": "submit",
+                  "testId": "gov-confirm-ship-btn"
                 }
               }
             ]
+          },
+          {
+            "id": "gov-ship-changelog-field",
+            "part": "console-auth-field",
+            "props": {
+              "fieldId": "gov-ship-changelog",
+              "label": {
+                "$t": "console:gov.shipChangelogLabel"
+              },
+              "placeholder": {
+                "$t": "console:gov.shipChangelogPlaceholder"
+              }
+            },
+            "bind": {
+              "value": {
+                "store": "ui",
+                "select": "govShipChangelog"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "govShipChangelog"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "gov-ship-diff-title",
+            "part": "shadcn:text",
+            "className": "console-section-title",
+            "props": {
+              "text": {
+                "$t": "console:gov.shipDiffTitle"
+              }
+            }
+          },
+          {
+            "id": "gov-ship-diff-preview",
+            "part": "shadcn:text",
+            "className": "manifest-preview-code",
+            "data": {
+              "testid": "gov-ship-diff"
+            },
+            "bind": {
+              "text": {
+                "derive": "governance-editor-view",
+                "select": "shipDiffPreview"
+              }
+            }
+          },
+          {
+            "id": "gov-ship-upgrade-title",
+            "part": "shadcn:text",
+            "className": "console-section-title",
+            "props": {
+              "text": {
+                "$t": "console:gov.shipUpgradeTitle"
+              }
+            }
+          },
+          {
+            "id": "gov-ship-upgrade-summary",
+            "part": "shadcn:text",
+            "className": "ts-mono",
+            "data": {
+              "testid": "gov-ship-upgrade"
+            },
+            "bind": {
+              "text": {
+                "derive": "governance-editor-view",
+                "select": "shipUpgradeSummary"
+              }
+            }
           }
-        ],
-        "props": {
-          "direction": "column",
-          "gap": "4"
-        }
+        ]
       }
+    ],
+    "props": {
+      "direction": "column",
+      "gap": "4"
     }
   }
 }

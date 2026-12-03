@@ -3,10 +3,9 @@
  * `ui.writeStatus` with live progress, real build result, or localized error feedback from
  * `studioMessages` (zero inline locale ternaries).
  */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { studioMessages } from '../messages/studio.ts'
-import type { IUiState } from '../stores/ui.ts'
 
 export default defineEffect({
   run: 'publishBuild',
@@ -31,8 +30,8 @@ export async function publishBuild(ctx: IProjectEffectContext<'publish-build'>):
     body: JSON.stringify({ env: 'staging' })
   }).catch(() => undefined)
 
-  const locale = (ctx.stores.ui.get().locale === 'zh' ? 'zh' : 'en') as 'en' | 'zh'
-  const catalog = studioMessages[locale] ?? studioMessages.en
+  const locale = normalizeUiLocale(ctx.stores.ui.get().locale)
+  const catalog = studioMessages[locale]
 
   if (res === undefined) {
     ctx.stores.ui.update((u) => ({
@@ -47,8 +46,7 @@ export async function publishBuild(ctx: IProjectEffectContext<'publish-build'>):
   }
 
   if (!res.ok) {
-    const fallbackDetail =
-      typeof body.error === 'string' ? body.error : (body.error?.message ?? '')
+    const fallbackDetail = typeof body.error === 'string' ? body.error : (body.error?.message ?? '')
     const msg =
       res.status === 403
         ? catalog.publishReadOnlyError
@@ -65,7 +63,6 @@ export async function publishBuild(ctx: IProjectEffectContext<'publish-build'>):
   const elapsed = Date.now() - started
   ctx.stores.ui.update((u) => ({
     ...u,
-    frameKey: (u as unknown as IUiState).frameKey + 1,
     writeStatus: { phase: 'saved', lastWriteMs: elapsed }
   }))
 }

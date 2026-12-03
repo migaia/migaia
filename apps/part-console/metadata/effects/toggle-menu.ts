@@ -18,8 +18,8 @@ type ICtx = {
 
 /** Toggles the user account menu. */
 export async function runToggleMenu(ctx: ICtx): Promise<void> {
-  ctx.stores.ui.setField( 'tenantMenuOpen', false)
-  ctx.stores.ui.setField( 'menuOpen', !ctx.stores.ui.get().menuOpen)
+  ctx.stores.ui.setField('tenantMenuOpen', false)
+  ctx.stores.ui.setField('menuOpen', !ctx.stores.ui.get().menuOpen)
 }
 
 export default defineEffect({ run: 'runToggleMenu', reads: ['ui'], writes: ['ui'] })

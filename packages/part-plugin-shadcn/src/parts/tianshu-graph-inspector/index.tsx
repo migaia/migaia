@@ -17,6 +17,7 @@ export default definePart({
   props: {
     kindLabel: 'string',
     title: 'string',
+    titleMono: 'boolean',
     address: 'string',
     copyLabel: 'string',
     location: 'string',

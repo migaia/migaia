@@ -4,6 +4,7 @@ export {
   buildContractRows,
   collectTraceAndImpact,
   emptyGraphView,
+  localizeGraphKind,
   STUDIO_GRAPH_DEPTH_OPTIONS as DEPTH_OPTIONS,
   type IContractRow,
   type IInspectorRelation,

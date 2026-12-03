@@ -17,6 +17,9 @@ import {
 import type { IPageInfo, PaginationController } from './pagination.ts'
 import { coreErrorText } from './text.ts'
 
+/** Ambient compile-time shape for bundler `define: { 'process.env.NODE_ENV': '"production"' }`. */
+declare const process: { readonly env: { readonly NODE_ENV?: string } }
+
 /** Optional upload/download progress state carried on a resource snapshot while active. */
 export type ISnapshotProgress = {
   readonly upload?: IHttpProgress
@@ -291,9 +294,11 @@ export class ResourceRead<T> {
       this.#snapshot = { status: 'loading', page: initialPage }
       pagination.subscribe(this.#onPaginationChange)
     }
-    /** Build-time Vite environment metadata when available. */
-    const env = (import.meta as { readonly env?: { readonly DEV?: boolean } }).env
-    if (env?.DEV && typeof window !== 'undefined') {
+    if (
+      (import.meta as { readonly env?: { readonly DEV?: boolean } }).env?.DEV &&
+      process.env.NODE_ENV !== 'production' &&
+      typeof window !== 'undefined'
+    ) {
       /** Dev global registry exposing reads for inspection and testing. */
       const host = window as unknown as { __partReads?: Record<string, ResourceRead<unknown>> }
       host.__partReads ??= {}

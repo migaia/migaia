@@ -14,10 +14,10 @@ type ICtx = {
 /** Syncs title input and derived slug. */
 export async function runProjTitleChange(ctx: ICtx): Promise<void> {
   const next = String(ctx.detail?.value ?? '')
-  ctx.stores.ui.setField( 'dialogNameError', '')
-  ctx.stores.forms.setField( 'newProjectTitle', next)
+  ctx.stores.ui.setField('dialogNameError', '')
+  ctx.stores.forms.setField('newProjectTitle', next)
   if (!ctx.stores.ui.get().slugTouched && next.trim() !== '') {
-    ctx.stores.forms.setField( 'newProjectId', deriveSlugFromTitle(next, 'proj'))
+    ctx.stores.forms.setField('newProjectId', deriveSlugFromTitle(next, 'proj'))
   }
 }
 

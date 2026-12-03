@@ -7,6 +7,8 @@ export type ITianshuGraphRelationItem = {
   readonly label: string
   readonly edgeKind: string
   readonly nodeKind?: string
+  /** When true, renders `label` in code style (used for raw ids without a localized title). */
+  readonly mono?: boolean
 }
 
 /** One contract key-value summary row inside `TianshuGraphInspector` or `TianshuMaterialDetail`. */
@@ -20,6 +22,8 @@ export type ITianshuContractRow = {
 export type ITianshuGraphInspectorProps = {
   readonly kindLabel: string
   readonly title: string
+  /** When true, renders `title` in code style (used for raw ids without a localized title). */
+  readonly titleMono?: boolean
   readonly address: string
   readonly copyLabel?: string
   readonly onCopyAddress?: () => void

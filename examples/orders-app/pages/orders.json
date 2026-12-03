@@ -1,7 +1,9 @@
 {
   "id": "orders",
   "route": "/orders",
-  "title": "Orders",
+  "title": {
+    "$t": "orders.title"
+  },
   "onMount": "load-orders",
   "root": {
     "id": "layout",
@@ -35,6 +37,12 @@
             "props": {
               "label": {
                 "$t": "orders.statusLabel"
+              },
+              "statusLabels": {
+                "all": { "$t": "orders.statusAll" },
+                "new": { "$t": "orders.statusNew" },
+                "paid": { "$t": "orders.statusPaid" },
+                "shipped": { "$t": "orders.statusShipped" }
               }
             },
             "bind": {
@@ -44,7 +52,9 @@
               }
             },
             "aria": {
-              "label": "Order status filter"
+              "label": {
+                "$t": "orders.filterAria"
+              }
             },
             "on": {
               "change": {
@@ -110,7 +120,9 @@
               "variant": "ghost"
             },
             "aria": {
-              "label": "Filter to paid orders"
+              "label": {
+                "$t": "orders.showPaidAria"
+              }
             },
             "on": {
               "press": {
@@ -150,22 +162,30 @@
         "id": "table",
         "part": "data-table",
         "aria": {
-          "label": "Orders",
+          "label": {
+            "$t": "orders.tableAria"
+          },
           "live": "polite"
         },
         "props": {
           "columns": [
             {
               "field": "id",
-              "header": "Order"
+              "header": {
+                "$t": "orders.colOrder"
+              }
             },
             {
               "field": "customer",
-              "header": "Customer"
+              "header": {
+                "$t": "orders.colCustomer"
+              }
             },
             {
               "field": "amount",
-              "header": "Amount",
+              "header": {
+                "$t": "orders.colAmount"
+              },
               "format": "custom",
               "cell": "amount-cell",
               "cellProps": {
@@ -175,20 +195,33 @@
             },
             {
               "field": "status",
-              "header": "Status",
+              "header": {
+                "$t": "orders.colStatus"
+              },
               "format": "custom",
-              "cell": "status-cell"
+              "cell": "status-cell",
+              "cellProps": {
+                "labels": {
+                  "new": { "$t": "orders.statusNew" },
+                  "paid": { "$t": "orders.statusPaid" },
+                  "shipped": { "$t": "orders.statusShipped" }
+                }
+              }
             },
             {
               "field": "next",
               "header": "",
               "format": "button",
-              "label": "Advance",
+              "label": {
+                "$t": "orders.advance"
+              },
               "action": "advance",
               "align": "right"
             }
           ],
-          "emptyText": "No orders match this status."
+          "emptyText": {
+            "$t": "orders.emptyText"
+          }
         },
         "bind": {
           "rows": {
@@ -222,11 +255,15 @@
               "columns": [
                 {
                   "field": "id",
-                  "header": "Order"
+                  "header": {
+                    "$t": "orders.colOrder"
+                  }
                 },
                 {
                   "field": "customer",
-                  "header": "Customer",
+                  "header": {
+                    "$t": "orders.colCustomer"
+                  },
                   "template": {
                     "id": "live-customer-tpl",
                     "part": "shadcn:badge",
@@ -240,8 +277,17 @@
                 },
                 {
                   "field": "status",
-                  "header": "Status",
-                  "format": "badge"
+                  "header": {
+                    "$t": "orders.colStatus"
+                  },
+                  "format": "badge",
+                  "cellProps": {
+                    "labels": {
+                      "new": { "$t": "orders.statusNew" },
+                      "paid": { "$t": "orders.statusPaid" },
+                      "shipped": { "$t": "orders.statusShipped" }
+                    }
+                  }
                 }
               ],
               "caption": {

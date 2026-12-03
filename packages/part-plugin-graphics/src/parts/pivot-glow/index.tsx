@@ -13,7 +13,7 @@ export type IGraphicsPivotGlowProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ x: 0.5, y: 0.5, radius: 140, intensity: 0.45, width: 320, height: 180 }],
+  examples: [{ x: 0.5, y: 0.5, radius: 0.48, intensity: 0.78, width: 320, height: 180 }],
   library: 'graphics',
   component: 'GraphicsPivotGlow',
   editor: {

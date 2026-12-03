@@ -1,5 +1,6 @@
 /**
- * Records end-to-end HMR paint latency when the preview iframe's MutationObserver fires after a write.
+ * Records end-to-end HMR paint latency when the preview iframe's MutationObserver fires after a
+ * write.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'

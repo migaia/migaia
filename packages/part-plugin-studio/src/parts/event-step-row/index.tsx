@@ -11,8 +11,14 @@ import {
   SelectTrigger,
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import {
+  definePart,
+  normalizeUiLocale,
+  resolvePartDisplayInfo,
+  type IRootProps
+} from '@migaia/part-host'
 import { removeChainStep, replaceChainStep } from '../../runtime-entry.ts'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import { isEventRef } from '../../studio-helpers/tree.ts'
 import type { IChain, INodePatch, IStep, IUnit } from '../../studio-helpers/types.ts'
 
@@ -24,6 +30,8 @@ type IEventStepRowProps = {
   readonly index?: number
   readonly effects?: readonly IUnit[]
   readonly fieldOptions?: readonly string[]
+  readonly locale?: 'en' | 'zh'
+  readonly readOnly?: boolean
   readonly onPatch?: (patch: INodePatch) => void
 } & IRootProps
 
@@ -58,7 +66,14 @@ export function StudioEventStepRow(props: IEventStepRowProps) {
   const index = props.index ?? 0
   const effects = props.effects ?? []
   const fieldOptions = props.fieldOptions ?? []
+  const locale = normalizeUiLocale(props.locale)
+  const catalog = studioMessages[locale]
+  const readOnly = Boolean(props.readOnly)
   if (!event || !chain || !step) return null
+  const activeEffect = 'effect' in step ? effects.find((ef) => ef.id === step.effect) : undefined
+  const activeEffectInfo = activeEffect
+    ? resolvePartDisplayInfo({ id: activeEffect.id, config: activeEffect.config }, locale)
+    : undefined
 
   return (
     <div
@@ -69,31 +84,51 @@ export function StudioEventStepRow(props: IEventStepRowProps) {
       {'effect' in step ? (
         <div className="flex min-w-0 flex-1 items-center gap-1">
           <Select
+            disabled={readOnly}
             value={step.effect}
             onValueChange={(eff) =>
+              !readOnly &&
               commitStep(event, replaceChainStep(chain, index, { ...step, effect: eff }), onPatch)
             }
           >
-            <SelectTrigger size="sm" className="h-6 min-w-0 flex-1 font-mono text-[11px]">
+            <SelectTrigger
+              disabled={readOnly}
+              size="sm"
+              className={
+                activeEffectInfo?.hasTitle
+                  ? 'h-6 min-w-0 flex-1 text-[11px]'
+                  : 'h-6 min-w-0 flex-1 font-mono text-[11px]'
+              }
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {effects.map((ef) => (
-                <SelectItem key={ef.id} value={ef.id} className="font-mono text-xs">
-                  effect:{ef.id}
-                </SelectItem>
-              ))}
+              {effects.map((ef) => {
+                const info = resolvePartDisplayInfo({ id: ef.id, config: ef.config }, locale)
+                return (
+                  <SelectItem
+                    key={ef.id}
+                    value={ef.id}
+                    className={info.hasTitle ? 'text-xs' : 'font-mono text-xs'}
+                  >
+                    {info.hasTitle ? info.label : <code className="font-mono">{ef.id}</code>}
+                  </SelectItem>
+                )
+              })}
             </SelectContent>
           </Select>
           <Input
-            aria-label="Effect args JSON"
-            placeholder="args JSON"
+            disabled={readOnly}
+            readOnly={readOnly}
+            aria-label={catalog.effectArgsAria}
+            placeholder={catalog.effectArgsPlaceholder}
             defaultValue={
               (step as { readonly args?: unknown }).args
                 ? JSON.stringify((step as { readonly args?: unknown }).args)
                 : ''
             }
             onBlur={(e) => {
+              if (readOnly) return
               const raw = e.target.value.trim()
               if (raw === '') {
                 commitStep(event, replaceChainStep(chain, index, { effect: step.effect }), onPatch)
@@ -113,14 +148,18 @@ export function StudioEventStepRow(props: IEventStepRowProps) {
                 /* ignore invalid JSON until complete */
               }
             }}
-            className="h-6 w-20 font-mono text-[10px]"
+            className="h-6 w-24 shrink-0 font-mono text-[10px]"
           />
         </div>
       ) : 'navigate' in (step as Record<string, unknown>) ? (
         <Input
-          placeholder="/path"
+          disabled={readOnly}
+          readOnly={readOnly}
+          aria-label={catalog.navigatePathPlaceholder}
+          placeholder={catalog.navigatePathPlaceholder}
           value={String((step as unknown as { readonly navigate?: string }).navigate ?? '')}
           onChange={(e) =>
+            !readOnly &&
             commitStep(
               event,
               replaceChainStep(chain, index, { navigate: e.target.value } as unknown as IStep),
@@ -132,8 +171,10 @@ export function StudioEventStepRow(props: IEventStepRowProps) {
       ) : 'set' in step ? (
         <div className="flex flex-1 items-center gap-1">
           <Select
+            disabled={readOnly}
             value={`${step.set.store}.${step.set.select}`}
             onValueChange={(target) => {
+              if (readOnly) return
               const [store, select] = target.split('.')
               commitStep(
                 event,
@@ -142,7 +183,11 @@ export function StudioEventStepRow(props: IEventStepRowProps) {
               )
             }}
           >
-            <SelectTrigger size="sm" className="h-6 flex-1 font-mono text-[10px]">
+            <SelectTrigger
+              disabled={readOnly}
+              size="sm"
+              className="h-6 flex-1 font-mono text-[10px]"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -154,8 +199,12 @@ export function StudioEventStepRow(props: IEventStepRowProps) {
             </SelectContent>
           </Select>
           <Input
+            disabled={readOnly}
+            readOnly={readOnly}
+            aria-label={catalog.fixedValue}
             value={isEventRef(step.value) ? '$event' : String(step.value ?? '')}
             onChange={(e) => {
+              if (readOnly) return
               const val = e.target.value === '$event' ? { $event: true } : e.target.value
               commitStep(event, replaceChainStep(chain, index, { ...step, value: val }), onPatch)
             }}
@@ -163,12 +212,13 @@ export function StudioEventStepRow(props: IEventStepRowProps) {
           />
         </div>
       ) : (
-        <span className="flex-1 font-mono text-[10px] text-muted-foreground">locale step</span>
+        <span className="flex-1 text-[10px] text-muted-foreground">{catalog.localeStepLabel}</span>
       )}
       <Button
         variant="ghost"
         size="xs"
-        onClick={() => commitStep(event, removeChainStep(chain, index), onPatch)}
+        disabled={readOnly}
+        onClick={() => !readOnly && commitStep(event, removeChainStep(chain, index), onPatch)}
       >
         ×
       </Button>

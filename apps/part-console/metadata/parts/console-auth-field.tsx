@@ -34,8 +34,8 @@ export function ConsoleAuthField(p: IAuthFieldProps) {
   return (
     <div
       {...(p.attrs as object)}
-      className={p.className}
-      style={{ marginBottom: '16px', ...p.style }}
+      className={p.className ? `mb-4 ${p.className}` : 'mb-4'}
+      style={p.style}
     >
       <TianshuFormField
         label={p.label ?? ''}

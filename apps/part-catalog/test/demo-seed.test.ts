@@ -82,7 +82,12 @@ describe('Demo tenant seeding via partom push + dev read-only access', () => {
       'stores/browser-demo.ts',
       'stores/chain-demo.ts',
       'stores/part-counter.ts',
-      'stores/upload-ui.ts'
+      'stores/upload-ui.ts',
+      'stores/section-counter.ts',
+      'stores/page-counter.ts',
+      'stores/ctx-demo.ts',
+      'stores/counter-reducer.ts',
+      'stores/queue-list.ts'
     ]) {
       expect(ordersPaths).not.toContain(forbidden)
     }

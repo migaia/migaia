@@ -34,7 +34,11 @@ function MaterialBrowserRow(props: {
         onClick={() => props.onSelectMaterial?.({ id: props.item.id })}
         style={{ width: '100%', justifyContent: 'flex-start', textAlign: 'left', padding: 8 }}
       >
-        <strong>{props.item.title ?? props.item.id}</strong>
+        {props.item.title ? (
+          <strong>{props.item.title}</strong>
+        ) : (
+          <code className="font-mono font-semibold">{props.item.id}</code>
+        )}
         {props.item.library ? <span style={{ marginLeft: 8 }}>{props.item.library}</span> : null}
         {props.item.status ? <span style={{ marginLeft: 8 }}>{props.item.status}</span> : null}
       </Button>

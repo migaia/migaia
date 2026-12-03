@@ -20,14 +20,19 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, extname, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { checkProject, type IFinding } from './check.ts'
+import type { IFinding } from './check.ts'
 import { compileProjectTailwindCss } from './compile-tailwind.ts'
 import type { IGenerateTarget } from './emit/kit.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
-import { generate } from './generate.ts'
-import { buildGraph } from './graph.ts'
-import { scanProject, type IProject } from './scan.ts'
+import { generate, generateProject } from './generate.ts'
+import type { IProject } from './scan.ts'
 import { hostErrorText } from './text.ts'
+import {
+  buildReactDedupeAliases,
+  loadViteModule,
+  WORKSPACE_ROOT_DIR as WORKSPACE_ROOT,
+  type IViteAliasEntry
+} from './vite/resolve.ts'
 
 /** Single emitted static asset produced by `buildProdStaticApp`. */
 export type IProdBuildFile = {
@@ -63,11 +68,6 @@ export type IProdBuildResult = {
   readonly diagnostics: readonly IFinding[]
 }
 
-/** Vite programmatic build API shape used by `buildProdStaticApp`. */
-type IViteBuildModule = {
-  readonly build: (config: Record<string, unknown>) => Promise<unknown>
-}
-
 /** Static MIME type table keyed by lowercase file extension. */
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
@@ -85,9 +85,6 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.woff2': 'font/woff2',
   '.map': 'application/json; charset=utf-8'
 }
-
-/** Resolves the workspace root directory containing `packages/` (when running inside the monorepo). */
-const WORKSPACE_ROOT = resolve(import.meta.dirname, '../../..')
 
 /** Escapes HTML special characters for safe `<title>` interpolation. */
 function escapeHtmlTitle(raw: string): string {
@@ -108,11 +105,15 @@ function contentTypeForPath(filePath: string): string {
 async function loadDefaultReactTarget(projectDir: string): Promise<IGenerateTarget> {
   /** Candidate paths/specifiers to resolve `@migaia/part-plugin-react`. */
   const candidates: string[] = []
-  try {
-    const projReq = createRequire(join(projectDir, 'package.json'))
-    candidates.push(pathToFileURL(projReq.resolve('@migaia/part-plugin-react')).href)
-  } catch {
-    // Fall back to workspace package.
+  /** Project-local `package.json` anchor checked before calling `createRequire`. */
+  const projPkgJson = join(projectDir, 'package.json')
+  if (existsSync(projPkgJson)) {
+    try {
+      const projReq = createRequire(projPkgJson)
+      candidates.push(pathToFileURL(projReq.resolve('@migaia/part-plugin-react')).href)
+    } catch {
+      // Fall back to workspace package.
+    }
   }
   const builtEntry = join(WORKSPACE_ROOT, 'packages/part-plugin-react/dist/index.js')
   if (existsSync(builtEntry)) {
@@ -126,50 +127,6 @@ async function loadDefaultReactTarget(projectDir: string): Promise<IGenerateTarg
     HostErrorCode.PLUGIN_NOT_FOUND,
     hostErrorText.pluginNotFound('@migaia/part-plugin-react', projectDir)
   )
-}
-
-/** Loads Vite's programmatic `build` API from the project or workspace root. */
-function loadViteModule(projectDir: string): IViteBuildModule {
-  const anchors = [
-    join(projectDir, 'package.json'),
-    join(WORKSPACE_ROOT, 'package.json'),
-    import.meta.url
-  ]
-  let lastError: unknown
-  for (const anchor of anchors) {
-    try {
-      const req = createRequire(anchor)
-      return req('vite') as IViteBuildModule
-    } catch (err) {
-      lastError = err
-    }
-  }
-  throw lastError
-}
-
-/** Resolves a package directory (`react` / `react-dom`) from project, plugin-react, or workspace. */
-function resolvePackageDir(pkgName: string, projectDir: string): string | undefined {
-  const anchors = [
-    join(projectDir, 'package.json'),
-    join(WORKSPACE_ROOT, 'packages/part-plugin-react/package.json'),
-    join(WORKSPACE_ROOT, 'package.json')
-  ]
-  for (const anchor of anchors) {
-    if (!existsSync(anchor)) continue
-    try {
-      const req = createRequire(anchor)
-      return dirname(req.resolve(`${pkgName}/package.json`))
-    } catch {
-      // Try next anchor.
-    }
-  }
-  return undefined
-}
-
-/** Ordered Vite exact-match alias entry. */
-type IViteAlias = {
-  readonly find: string | RegExp
-  readonly replacement: string
 }
 
 /** Extracts a concrete file path string from a `package.json` `exports` condition entry. */
@@ -243,24 +200,9 @@ function resolveWorkspacePackageSpecifier(specifier: string): string | undefined
 }
 
 /** Builds exact-match Vite `resolve.alias` entries for React and `@migaia/part-host`. */
-function buildProdViteAliases(projectDir: string): readonly IViteAlias[] {
-  /** Exact-match Vite aliases (never prefix-match subpaths). */
-  const aliases: IViteAlias[] = []
-  const reactDir = resolvePackageDir('react', projectDir)
-  const reactDomDir = resolvePackageDir('react-dom', projectDir)
-  if (reactDir !== undefined) {
-    aliases.push(
-      { find: /^react\/jsx-dev-runtime$/, replacement: join(reactDir, 'jsx-dev-runtime.js') },
-      { find: /^react\/jsx-runtime$/, replacement: join(reactDir, 'jsx-runtime.js') },
-      { find: /^react$/, replacement: join(reactDir, 'index.js') }
-    )
-  }
-  if (reactDomDir !== undefined) {
-    aliases.push(
-      { find: /^react-dom\/client$/, replacement: join(reactDomDir, 'client.js') },
-      { find: /^react-dom$/, replacement: join(reactDomDir, 'index.js') }
-    )
-  }
+function buildProdViteAliases(projectDir: string): readonly IViteAliasEntry[] {
+  /** Exact-match Vite aliases reusing shared React deduplication. */
+  const aliases: IViteAliasEntry[] = [...buildReactDedupeAliases(projectDir)]
   /** Browser-safe `@migaia/part-host` entry (tree-shakes `defineXXX`, zero Node.js imports). */
   const hostDefine = join(WORKSPACE_ROOT, 'packages/part-host/dist/define.js')
   if (existsSync(hostDefine)) {
@@ -278,13 +220,23 @@ type IViteResolveContext = {
   ) => Promise<{ readonly id: string } | null>
 }
 
+/** Production browser export conditions isolated from the caller's environment (e.g. Vitest). */
+const PROD_BROWSER_CONDITIONS = ['module', 'browser', 'production', 'import'] as const
+
+/** Development browser export conditions for explicit dev app client bundles. */
+const DEV_BROWSER_CONDITIONS = ['module', 'browser', 'development', 'import'] as const
+
 /**
- * Creates a Vite plugin that resolves workspace `@migaia/*` packages (including all subpath
- * exports) and delegates bare dependencies imported from temp project dirs through Vite's native
- * browser-condition resolver anchored at workspace packages (so browser entries like
- * `vega-loader.browser.js` are always selected over Node `.node.js` entries).
+ * Creates the two-stage Vite resolver plugins for isolated staging builds:
+ *
+ * 1. `part-host-workspace-resolve` (`enforce: 'pre'`): resolves `@migaia/*` workspace packages and
+ *    legacy `part-host/{browser,core}` aliases, leaving all other specifiers (including Vite
+ *    virtual modules like `vite/modulepreload-polyfill`) to Vite's built-in resolvers first.
+ * 2. `part-host-workspace-fallback` (normal phase, after `vite:modulepreload-polyfill` and
+ *    `builtin:vite-resolve`): falls back to workspace package anchors ONLY when Vite's native
+ *    resolver could not locate a bare third-party dependency from a temporary staging directory.
  */
-function createWorkspaceResolvePlugin(projectDir: string): Record<string, unknown> {
+function createWorkspaceResolvePlugins(projectDir: string): readonly Record<string, unknown>[] {
   /** Ordered package.json anchors for resolving bare packages from temp build dirs. */
   const anchorPaths: string[] = [join(projectDir, 'package.json')]
   const packagesDir = join(WORKSPACE_ROOT, 'packages')
@@ -299,14 +251,12 @@ function createWorkspaceResolvePlugin(projectDir: string): Record<string, unknow
   const existingAnchors = anchorPaths.filter((p) => existsSync(p))
   const domDist = join(WORKSPACE_ROOT, 'packages/part-plugin-dom/dist/index.js')
   const runtimeDist = join(WORKSPACE_ROOT, 'packages/part-runtime/dist/index.js')
-  return {
+
+  /** Pre-phase workspace package and legacy subpath resolver. */
+  const preWorkspaceResolve = {
     name: 'part-host-workspace-resolve',
     enforce: 'pre',
-    async resolveId(
-      this: IViteResolveContext,
-      source: string,
-      importer?: string
-    ): Promise<string | null> {
+    resolveId(source: string, importer?: string): string | null {
       const normalized = source.replaceAll('\\', '/')
       const resolvedHint =
         importer !== undefined && normalized.startsWith('.')
@@ -318,7 +268,24 @@ function createWorkspaceResolvePlugin(projectDir: string): Record<string, unknow
       if (/\/part-host\/(?:dist|src)\/core\/index\.[tj]s$/.test(resolvedHint)) {
         if (existsSync(runtimeDist)) return runtimeDist
       }
+      if (source.startsWith('@migaia/')) {
+        const hit = resolveWorkspacePackageSpecifier(source)
+        if (hit !== undefined) return hit
+      }
+      return null
+    }
+  }
+
+  /** Normal-phase fallback resolving bare third-party packages from workspace anchors. */
+  const fallbackWorkspaceResolve = {
+    name: 'part-host-workspace-fallback',
+    async resolveId(this: IViteResolveContext, source: string): Promise<string | null> {
       if (
+        source.startsWith('.') ||
+        source.startsWith('/') ||
+        source.startsWith('\0') ||
+        source.startsWith('node:') ||
+        source.startsWith('vite/') ||
         source === 'react' ||
         source.startsWith('react/') ||
         source === 'react-dom' ||
@@ -326,25 +293,6 @@ function createWorkspaceResolvePlugin(projectDir: string): Record<string, unknow
       ) {
         return null
       }
-      if (source.startsWith('@migaia/')) {
-        const hit = resolveWorkspacePackageSpecifier(source)
-        if (hit !== undefined) return hit
-      }
-      if (
-        source.startsWith('.') ||
-        source.startsWith('/') ||
-        source.startsWith('\0') ||
-        source.startsWith('node:')
-      ) {
-        return null
-      }
-      /**
-       * Let Vite resolve normally first (preserves `browser` & `module` conditions for
-       * node_modules).
-       */
-      const nativeHit = await this.resolve(source, importer, { skipSelf: true })
-      if (nativeHit !== null) return nativeHit.id
-      /** Fall back to Vite's browser-condition resolver anchored at workspace packages. */
       for (const anchor of existingAnchors) {
         const hit = await this.resolve(source, anchor, { skipSelf: true })
         if (hit !== null) return hit.id
@@ -352,6 +300,8 @@ function createWorkspaceResolvePlugin(projectDir: string): Record<string, unknow
       return null
     }
   }
+
+  return [preWorkspaceResolve, fallbackWorkspaceResolve]
 }
 
 /** Collects extra plugin source roots and optional shadcn `theme.css` for Tailwind compilation. */
@@ -493,26 +443,15 @@ export async function buildProdStaticApp(options: IProdBuildOptions): Promise<IP
   const projectDir = realpathSync(resolve(options.projectDir))
   /** Resolved static bundle output root. */
   const outDir = resolve(options.outDir)
-  /** Scanned project metadata and units. */
-  const project = await scanProject(projectDir)
-  /** Relationship graph built from scanned metadata. */
-  const graph = buildGraph(project)
-  if (graph.problems.length > 0) {
-    throw createHostError(
-      HostErrorCode.METADATA_PROBLEMS,
-      hostErrorText.metadataProblems(graph.problems)
-    )
-  }
-  /** Contract and discipline findings for this build. */
-  const diagnostics = checkProject(project, { strict: options.strict === true })
-  /** Blocking error findings that abort production builds. */
-  const errors = diagnostics.filter((f) => f.level === 'error')
-  if (errors.length > 0) {
-    throw createHostError(
-      HostErrorCode.METADATA_PROBLEMS,
-      hostErrorText.metadataProblems(errors.map((e) => e.message))
-    )
-  }
+  /** Validated scan, graph, and contract diagnostics from the shared codegen pipeline. */
+  const checked = await generateProject({
+    projectDir,
+    checkOnly: true,
+    ...(options.strict === true ? { strict: true } : {})
+  })
+  const project = checked.project
+  const graph = checked.graph
+  const diagnostics = checked.findings
 
   /** Codegen target producing production React modules. */
   const target = options.target ?? (await loadDefaultReactTarget(projectDir))
@@ -542,9 +481,13 @@ export async function buildProdStaticApp(options: IProdBuildOptions): Promise<IP
       `<!doctype html>\n<html lang="${docLang}">\n<head>\n  <meta charset="utf-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>${docTitle}</title>\n</head>\n<body>\n  <div id="root"></div>\n  <script type="module" src="/main.tsx"></script>\n</body>\n</html>\n`,
       'utf8'
     )
+    /** Optional declarative client boot import + call when target emitted `boot.ts`. */
+    const bootImport = existsSync(join(genDir, 'boot.ts'))
+      ? "import { bootApp } from './.generated/boot.ts'\nbootApp()\n"
+      : ''
     writeFileSync(
       join(buildRoot, 'main.tsx'),
-      `import './app.css'\nimport { createRoot } from 'react-dom/client'\nimport { App } from './.generated/app.tsx'\nconst mountBase = new URL('..', import.meta.url).pathname.replace(/\\/+$/, '')\n;(globalThis as Record<string, unknown>).__PART_ROUTER_BASENAME__ = mountBase\nconst el = document.getElementById('root')\nif (el !== null) createRoot(el).render(<App />)\n`,
+      `import './app.css'\nimport { createRoot } from 'react-dom/client'\nimport { App } from './.generated/app.tsx'\n${bootImport}const mountBase = new URL('..', import.meta.url).pathname.replace(/\\/+$/, '')\n;(globalThis as Record<string, unknown>).__PART_ROUTER_BASENAME__ = mountBase\nconst el = document.getElementById('root')\nif (el !== null) createRoot(el).render(<App />)\n`,
       'utf8'
     )
 
@@ -554,12 +497,14 @@ export async function buildProdStaticApp(options: IProdBuildOptions): Promise<IP
     await vite.build({
       root: buildRoot,
       base: options.basePath ?? './',
+      configFile: false,
       mode: 'production',
       logLevel: 'silent',
-      plugins: [createWorkspaceResolvePlugin(projectDir)],
+      plugins: [...createWorkspaceResolvePlugins(projectDir)],
       oxc: { jsx: { runtime: 'automatic', development: false } },
       define: { 'process.env.NODE_ENV': '"production"' },
       resolve: {
+        conditions: [...PROD_BROWSER_CONDITIONS],
         alias: buildProdViteAliases(projectDir),
         dedupe: ['react', 'react-dom']
       },
@@ -581,5 +526,103 @@ export async function buildProdStaticApp(options: IProdBuildOptions): Promise<IP
     }
   } finally {
     rmSync(buildRoot, { recursive: true, force: true })
+  }
+}
+
+/** Options controlling `buildAppClientBundle` (single-entry browser client + Tailwind CSS). */
+export type IAppClientBundleOptions = {
+  /** Owning app root directory used to anchor Vite, React, and workspace resolution. */
+  readonly appDir: string
+  /** Absolute path to the client browser entrypoint (e.g. `src/client/main.tsx`). */
+  readonly entry: string
+  /** When true, skips minification and sets `process.env.NODE_ENV` to `"development"`. */
+  readonly dev?: boolean
+  /** Optional directories scanned by `compileProjectTailwindCss` to produce `css`. */
+  readonly cssRoots?: readonly string[]
+  /** Optional base CSS passed to `compileProjectTailwindCss`. */
+  readonly baseCss?: string
+  /** Optional base directory for relative `@import` resolution inside `baseCss`. */
+  readonly baseDir?: string
+  /** Optional package anchor path for `compileProjectTailwindCss`. */
+  readonly cssResolveFrom?: string
+  /** Optional extra CSS appended after the compiled Tailwind output. */
+  readonly appendCss?: string
+}
+
+/** Single-file browser JS + compiled Tailwind CSS returned by `buildAppClientBundle`. */
+export type IAppClientBundleResult = {
+  /** Bundled browser ESM script bytes (`app.js`). */
+  readonly js: Uint8Array<ArrayBuffer>
+  /** Compiled Tailwind v4 CSS stylesheet (empty string when `cssRoots` is omitted). */
+  readonly css: string
+}
+
+/**
+ * Bundles a platform app client entrypoint (`apps/part-console`, `apps/part-editor`) and optional
+ * Tailwind v4 CSS through the canonical `@migaia/part-host` Vite build pipeline shared with `partom
+ * build`.
+ */
+export async function buildAppClientBundle(
+  options: IAppClientBundleOptions
+): Promise<IAppClientBundleResult> {
+  /** Resolved app root directory. */
+  const appDir = resolve(options.appDir)
+  /** Temporary output staging directory removed in `finally`. */
+  const outDir = realpathSync(mkdtempSync(join(tmpdir(), 'part-app-client-')))
+  /** True when building in development mode. */
+  const isDev = options.dev === true
+
+  try {
+    /** Programmatic Vite bundler shared with `buildProdStaticApp` and `partom build`. */
+    const vite = loadViteModule(appDir)
+    await vite.build({
+      root: appDir,
+      configFile: false,
+      mode: isDev ? 'development' : 'production',
+      logLevel: 'silent',
+      plugins: [...createWorkspaceResolvePlugins(appDir)],
+      oxc: { jsx: { runtime: 'automatic', development: isDev } },
+      define: {
+        'process.env.NODE_ENV': isDev ? '"development"' : '"production"',
+        'process.env': '{}'
+      },
+      resolve: {
+        conditions: [...(isDev ? DEV_BROWSER_CONDITIONS : PROD_BROWSER_CONDITIONS)],
+        alias: buildReactDedupeAliases(appDir),
+        dedupe: ['react', 'react-dom']
+      },
+      build: {
+        outDir,
+        minify: !isDev,
+        sourcemap: false,
+        emptyOutDir: true,
+        rollupOptions: {
+          input: resolve(options.entry),
+          output: {
+            format: 'es',
+            entryFileNames: 'app.js',
+            codeSplitting: false
+          }
+        }
+      }
+    })
+    /** Emitted single-file browser ESM bundle bytes. */
+    const js = new Uint8Array(readFileSync(join(outDir, 'app.js'))) as Uint8Array<ArrayBuffer>
+    /** Compiled Tailwind CSS stylesheet when `cssRoots` is provided. */
+    const css =
+      options.cssRoots !== undefined && options.cssRoots.length > 0
+        ? await compileProjectTailwindCss({
+            roots: options.cssRoots,
+            ...(options.baseCss === undefined ? {} : { baseCss: options.baseCss }),
+            ...(options.baseDir === undefined ? {} : { baseDir: options.baseDir }),
+            ...(options.cssResolveFrom === undefined
+              ? {}
+              : { resolveFrom: options.cssResolveFrom }),
+            ...(options.appendCss === undefined ? {} : { appendCss: options.appendCss })
+          })
+        : ''
+    return { js, css }
+  } finally {
+    rmSync(outDir, { recursive: true, force: true })
   }
 }

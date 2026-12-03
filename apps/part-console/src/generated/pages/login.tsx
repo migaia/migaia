@@ -21,6 +21,7 @@ import {
 import { memo, useCallback, useMemo, useRef, useEffect } from 'react'
 import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-graphics/parts/vignette'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
+import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { TianshuPageHeadPart as Part_shadcn_tianshu_page_head } from '@migaia/part-plugin-shadcn/parts/tianshu-page-head'
 import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
@@ -89,9 +90,7 @@ const Node_login__layout_auth_stage__auth_stage_backdrop = memo(
       <Part_shadcn_stack
         gap={'0'}
         attrs={ATTRS_login__layout_auth_stage__auth_stage_backdrop}
-        className={
-          'hidden md:block absolute top-0 left-0 bottom-0 w-[calc(100%-480px)] h-full overflow-hidden pointer-events-none z-0'
-        }
+        className={'fixed inset-0 w-full h-full overflow-hidden pointer-events-none z-0'}
       >
         <Node_login__layout_auth_stage__auth_stage_orbital />
         <Node_login__layout_auth_stage__auth_stage_vignette />
@@ -99,6 +98,17 @@ const Node_login__layout_auth_stage__auth_stage_backdrop = memo(
     )
   }
 )
+
+/** Node "login-brand" · part shadcn:text · pages/login.json */
+const Node_login_brand = memo(function Node_login_brand() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('console:app.brand')}
+      className={'text-sm font-semibold tracking-wide text-[var(--accent)]'}
+    />
+  )
+})
 
 /** Node "login-head" · part shadcn:tianshu-page-head · pages/login.json */
 const Node_login_head = memo(function Node_login_head() {
@@ -211,7 +221,7 @@ const Node_login_submit_btn = memo(function Node_login_submit_btn() {
       testId={'login-submit'}
       disabled={disabled}
       ariaBusy={ariaBusy}
-      className={'auth-veil-submit'}
+      className={'w-full justify-center auth-veil-submit'}
     />
   )
 })
@@ -320,12 +330,13 @@ const Node_login_card = memo(function Node_login_card() {
   return (
     <Part_shadcn_stack
       direction={'column'}
-      gap={'4'}
+      gap={'3'}
       attrs={attrs}
       className={
-        'relative z-10 md:col-start-2 justify-self-center w-[min(400px,calc(100vw-48px))] px-7 py-8 bg-[var(--surface)] border border-[var(--line-soft)] rounded-[var(--r-panel)] shadow-xl'
+        'relative z-10 w-[min(400px,calc(100vw-32px))] px-6 py-6 bg-[var(--surface)]/85 backdrop-blur-md border border-[var(--line-soft)] rounded-[var(--r-panel)] shadow-xl'
       }
     >
+      <Node_login_brand />
       <Node_login_head />
       <Node_login_alert_wrap />
       <Node_login_form />
@@ -352,12 +363,13 @@ const Node_login__layout_auth_stage__auth_stage_root = memo(
     }, [])
     return (
       <Part_shadcn_stack
+        direction={'column'}
         align={'center'}
         justify={'center'}
         gap={'0'}
         attrs={attrs}
         className={
-          'auth-stage relative !grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(440px,520px)] items-center w-screen h-[100dvh] overflow-hidden bg-[var(--bg)] text-[var(--text)]'
+          'auth-stage relative w-full min-h-[100dvh] overflow-x-hidden overflow-y-auto px-4 py-6 bg-[var(--bg)] text-[var(--text)]'
         }
         onPointerMove={onPointerMove}
       >

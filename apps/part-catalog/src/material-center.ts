@@ -10,9 +10,15 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
   buildGraph,
+  collectProjectMessageTables,
+  expandLocalizedMessageRef,
+  extractUnitDescription,
+  extractUnitMessageCatalogs,
+  extractUnitTitle,
   METADATA_TAXONOMY,
   scanProject,
   unitKey,
+  type ILocalizedText,
   type IMetadataTaxonomyEntry
 } from '@migaia/part-host'
 import { prefixOf, type IProjectRef } from './project-core.ts'
@@ -29,7 +35,48 @@ export type IMaterialCenterItem = {
   readonly path: string
   readonly source?: string
   readonly usedByCount: number
+  readonly title?: ILocalizedText
   readonly summary?: string
+  readonly description?: ILocalizedText
+  readonly version?: string
+}
+
+/** One theme colour token row extracted from a project's `themes/*.ts` unit. */
+export type IMaterialThemeTokenRow = {
+  readonly name: string
+  readonly dark: string
+  readonly light: string
+}
+
+/** One bilingual message entry extracted from a project's `messages/*.ts` unit. */
+export type IMaterialMessageRow = {
+  readonly key: string
+  readonly zh: string
+  readonly en: string
+}
+
+/** Matches CSS colour values suitable for swatch display in `TianshuTokenSwatches`. */
+const COLOR_VALUE_PATTERN =
+  /^(?:oklch|oklab|rgb|rgba|hsl|hsla|hwb|lab|lch|color|color-mix)\(|^#[0-9a-f]{3,8}$/i
+
+/** Returns true when `title` contains the lower-cased search query `q` in any locale. */
+function titleMatchesQuery(title: ILocalizedText | undefined, q: string): boolean {
+  if (title === undefined) return false
+  if (typeof title === 'string') return title.toLowerCase().includes(q)
+  if ('$t' in title && typeof title.$t === 'string') return title.$t.toLowerCase().includes(q)
+  for (const val of Object.values(title)) {
+    if (typeof val === 'string' && val.toLowerCase().includes(q)) return true
+  }
+  return false
+}
+
+/** Extracts a unit's declared version when present on its config. */
+function extractUnitVersion(config: unknown): string | undefined {
+  if (typeof config !== 'object' || config === null) return undefined
+  const rec = config as Record<string, unknown>
+  return typeof rec.version === 'string' && rec.version.trim() !== ''
+    ? rec.version.trim()
+    : undefined
 }
 
 /** Material Management Center list & detail service. */
@@ -45,6 +92,8 @@ export class MaterialCenterService {
   ): Promise<{
     readonly taxonomy: readonly IMetadataTaxonomyEntry[]
     readonly items: readonly IMaterialCenterItem[]
+    readonly themeTokens: readonly IMaterialThemeTokenRow[]
+    readonly messages: readonly IMaterialMessageRow[]
   }> {
     const prefix = prefixOf(ref)
     const head = await this.#tree.readHead(kv, prefix)
@@ -65,6 +114,8 @@ export class MaterialCenterService {
       }
       const project = await scanProject(dir)
       const graph = buildGraph(project)
+      /** Flattened project message tables used to expand `{ $t }` titles/descriptions. */
+      const msgTables = collectProjectMessageTables(project)
       /** Incoming reference counts per node address in O(E). */
       const usedByCounts = new Map<string, number>()
       for (const edge of graph.edges) {
@@ -72,6 +123,11 @@ export class MaterialCenterService {
       }
 
       const items: IMaterialCenterItem[] = []
+      const themeTokens: IMaterialThemeTokenRow[] = []
+      const seenTokens = new Set<string>()
+      const messages: IMaterialMessageRow[] = []
+      const seenMessages = new Set<string>()
+
       for (const unit of project.units.values()) {
         const scope: IMaterialCenterItem['scope'] =
           unit.origin === 'plugin'
@@ -80,6 +136,12 @@ export class MaterialCenterService {
               ? 'workspace'
               : 'project'
         const addr = unitKey(unit.kind, unit.id)
+        const title = expandLocalizedMessageRef(extractUnitTitle(unit.config), msgTables)
+        const description = expandLocalizedMessageRef(
+          extractUnitDescription(unit.config),
+          msgTables
+        )
+        const version = extractUnitVersion(unit.config)
         items.push({
           address: addr,
           id: unit.id,
@@ -92,11 +154,48 @@ export class MaterialCenterService {
               source: unit.source
             }) ?? unit.path,
           ...(unit.source === undefined ? {} : { source: unit.source }),
-          usedByCount: usedByCounts.get(addr) ?? 0
+          usedByCount: usedByCounts.get(addr) ?? 0,
+          ...(title === undefined ? {} : { title }),
+          ...(description === undefined ? {} : { description }),
+          ...(version === undefined ? {} : { version })
         })
+
+        if (unit.origin === 'project' && unit.config.kind === 'theme') {
+          const darkTokens = unit.config.tokens.dark ?? {}
+          const lightTokens = unit.config.tokens.light ?? {}
+          const allNames = new Set([...Object.keys(darkTokens), ...Object.keys(lightTokens)])
+          for (const tokenName of allNames) {
+            if (seenTokens.has(tokenName)) continue
+            const darkVal = darkTokens[tokenName] ?? ''
+            const lightVal = lightTokens[tokenName] ?? ''
+            if (!COLOR_VALUE_PATTERN.test(darkVal) && !COLOR_VALUE_PATTERN.test(lightVal)) continue
+            seenTokens.add(tokenName)
+            themeTokens.push({ name: tokenName, dark: darkVal, light: lightVal })
+          }
+        }
+
+        if (unit.origin === 'project' && unit.config.kind === 'messages') {
+          const catalogs = extractUnitMessageCatalogs(unit)
+          if (catalogs !== undefined) {
+            const zhMap = catalogs.zh ?? {}
+            const enMap = catalogs.en ?? {}
+            const allKeys = new Set([...Object.keys(zhMap), ...Object.keys(enMap)])
+            for (const msgKey of allKeys) {
+              if (seenMessages.has(msgKey)) continue
+              seenMessages.add(msgKey)
+              messages.push({
+                key: msgKey,
+                zh: zhMap[msgKey] ?? '',
+                en: enMap[msgKey] ?? ''
+              })
+            }
+          }
+        }
       }
       for (const page of project.pages) {
         const addr = `page:${page.id}`
+        const rawPageTitle = (page as { readonly title?: ILocalizedText }).title
+        const title = expandLocalizedMessageRef(rawPageTitle, msgTables)
         items.push({
           address: addr,
           id: page.id,
@@ -104,6 +203,7 @@ export class MaterialCenterService {
           scope: 'project',
           path: sanitizePublicPath(page.path, { projectDir: dir, origin: 'project' }) ?? page.path,
           usedByCount: usedByCounts.get(addr) ?? 0,
+          ...(title === undefined ? {} : { title }),
           summary: page.route
         })
       }
@@ -128,9 +228,10 @@ export class MaterialCenterService {
           (q.length === 0 ||
             item.id.toLowerCase().includes(q) ||
             item.address.toLowerCase().includes(q) ||
-            item.path.toLowerCase().includes(q))
+            item.path.toLowerCase().includes(q) ||
+            titleMatchesQuery(item.title, q))
       )
-      return { taxonomy: METADATA_TAXONOMY, items: filtered }
+      return { taxonomy: METADATA_TAXONOMY, items: filtered, themeTokens, messages }
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

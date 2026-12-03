@@ -6,8 +6,13 @@
 import { useState } from 'react'
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@migaia/part-plugin-shadcn/ui/tooltip'
-import { definePart, type IRootProps } from '@migaia/part-host'
-import { humanPartName } from '../../studio-helpers/human-labels.ts'
+import {
+  definePart,
+  normalizeUiLocale,
+  resolvePartDisplayInfo,
+  type IRootProps
+} from '@migaia/part-host'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import { StudioPartPreview } from '../part-preview/index.tsx'
 
 /** Props accepted by `StudioPaletteItem`. */
@@ -17,6 +22,7 @@ export type IStudioPaletteItemProps = {
   readonly badge?: string
   readonly materialUrl?: string
   readonly label?: string
+  readonly hasTitle?: boolean
   readonly category?: string
   readonly description?: string
   readonly propNames?: readonly string[]
@@ -30,7 +36,7 @@ export type IStudioPaletteItemProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{ id: 'shadcn:button', label: 'Button' }],
+  examples: [{ id: 'shadcn:button', label: { zh: '按钮', en: 'Button' } }],
   library: 'studio',
   component: 'StudioPaletteItem',
   props: {
@@ -39,6 +45,7 @@ export default definePart({
     badge: 'string',
     materialUrl: 'string',
     label: 'string',
+    hasTitle: 'boolean',
     category: 'string',
     description: 'string',
     propNames: 'array',
@@ -50,13 +57,33 @@ export default definePart({
   eventPayloads: { dragStart: 'studio-action', dragEnd: 'studio-action' }
 })
 
+/** Resolves a palette item badge token (`box` / `free`) through the active studio catalog. */
+function resolveItemBadgeLabel(
+  badge: string,
+  msg: (typeof studioMessages)['en'] | (typeof studioMessages)['zh']
+): string {
+  if (badge === 'box') return msg.paletteContainer
+  if (badge === 'free') return msg.paletteFree
+  return badge
+}
+
 /** Draggable canvas part chip with live component hover preview card, or non-droppable cell chip. */
 export function StudioPaletteItem(props: IStudioPaletteItemProps) {
   const [hovered, setHovered] = useState(false)
+  /** Target part id. */
   const id = props.id ?? ''
-  const locale = props.locale === 'zh' ? 'zh' : 'en'
-  const isZh = locale === 'zh'
-  const displayLabel = humanPartName(id, props.label, locale)
+  /** Active studio locale. */
+  const locale = normalizeUiLocale(props.locale)
+  /** Active studio message catalog. */
+  const msg = studioMessages[locale]
+  /** Localized display title for this part (or raw id when untitled). */
+  const resolved = resolvePartDisplayInfo(
+    { id, ...(props.label ? { label: props.label } : {}) },
+    locale
+  )
+  const displayLabel = resolved.label
+  /** True when the item has a declared human title rather than falling back to its raw id. */
+  const hasTitle = props.hasTitle ?? (resolved.hasTitle && props.label !== id)
   if (props.isCell) {
     return (
       <Tooltip>
@@ -68,17 +95,17 @@ export function StudioPaletteItem(props: IStudioPaletteItemProps) {
             data-cell-part={id}
             className="flex cursor-not-allowed items-center justify-between rounded-md border border-dashed border-border bg-muted/40 px-2 py-1 text-xs text-muted-foreground opacity-80"
           >
-            <span className="truncate font-medium">{displayLabel}</span>
+            {hasTitle ? (
+              <span className="truncate font-medium">{displayLabel}</span>
+            ) : (
+              <code className="truncate font-mono font-medium">{displayLabel}</code>
+            )}
             <Badge variant="outline" className="h-4 px-1 text-[10px]">
-              {isZh ? '单元格' : 'Cell'}
+              {msg.paletteCell}
             </Badge>
           </div>
         </TooltipTrigger>
-        <TooltipContent side="right">
-          {isZh
-            ? '单元格组件 — 在数据表格列配置中选用'
-            : 'Cell part — assign inside a DataTable column'}
-        </TooltipContent>
+        <TooltipContent side="right">{msg.paletteCellTooltip}</TooltipContent>
       </Tooltip>
     )
   }
@@ -104,34 +131,22 @@ export function StudioPaletteItem(props: IStudioPaletteItemProps) {
           onDragEnd={() => props.onDragEnd?.()}
           className="flex cursor-grab items-center justify-between gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs transition-colors hover:border-primary/60 hover:bg-accent active:cursor-grabbing"
         >
-          <span className="truncate font-medium">{displayLabel}</span>
+          {hasTitle ? (
+            <span className="truncate font-medium">{displayLabel}</span>
+          ) : (
+            <code className="truncate font-mono font-medium">{displayLabel}</code>
+          )}
           <span className="flex shrink-0 items-center gap-1">
             {props.badge ? (
               <Badge variant="secondary" className="h-4 px-1 text-[10px]">
-                {props.badge === 'box'
-                  ? isZh
-                    ? '容器'
-                    : 'Container'
-                  : props.badge === 'free'
-                    ? isZh
-                      ? '自由'
-                      : 'Free'
-                    : props.badge}
+                {resolveItemBadgeLabel(props.badge, msg)}
               </Badge>
             ) : null}
             {props.onToggleFavourite ? (
               <span
                 role="button"
                 tabIndex={0}
-                aria-label={
-                  props.isFavourite
-                    ? isZh
-                      ? `取消收藏 ${displayLabel}`
-                      : `Unfavourite ${displayLabel}`
-                    : isZh
-                      ? `收藏 ${displayLabel}`
-                      : `Favourite ${displayLabel}`
-                }
+                aria-label={`${props.isFavourite ? msg.paletteFavRemove : msg.paletteFavAdd} ${displayLabel}`}
                 onClick={(e) => {
                   e.stopPropagation()
                   props.onToggleFavourite?.(id)
@@ -157,9 +172,7 @@ export function StudioPaletteItem(props: IStudioPaletteItemProps) {
                 target="_blank"
                 rel="noreferrer"
                 data-palette-material-link={id}
-                aria-label={
-                  isZh ? `查看 ${displayLabel} 物料详情` : `View ${displayLabel} material details`
-                }
+                aria-label={`${msg.paletteMaterialDetail} ${displayLabel}`}
                 className="text-[10px] text-muted-foreground hover:text-foreground"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -175,7 +188,11 @@ export function StudioPaletteItem(props: IStudioPaletteItemProps) {
         className="flex w-[304px] max-w-[304px] flex-col items-start gap-2 border border-border bg-popover p-3 text-left text-popover-foreground shadow-lg"
       >
         <div className="flex w-full items-baseline justify-between gap-2">
-          <span className="truncate text-xs font-semibold">{displayLabel}</span>
+          {hasTitle ? (
+            <span className="truncate text-xs font-semibold">{displayLabel}</span>
+          ) : (
+            <code className="truncate font-mono text-xs font-semibold">{displayLabel}</code>
+          )}
           <span className="truncate font-mono text-[10px] text-muted-foreground">{id}</span>
         </div>
         {props.description ? (
@@ -198,7 +215,7 @@ export function StudioPaletteItem(props: IStudioPaletteItemProps) {
           ) : null}
           {props.isContainer ? (
             <Badge variant="outline" className="h-5 px-1.5 text-[10px] font-normal">
-              {isZh ? '可放入子组件' : 'Accepts children'}
+              {msg.paletteAcceptsChildren}
             </Badge>
           ) : null}
         </div>

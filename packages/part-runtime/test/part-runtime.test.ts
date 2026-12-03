@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 import {
   AppError,
@@ -172,6 +175,16 @@ describe('@migaia/part-runtime core', () => {
     ])
     expect(() => raiseAny('LOCKED')).toThrow(AppError)
     expect(CoreErrorCode.TRANSACTION_UNSUPPORTED_STORE).toBe('TRANSACTION_UNSUPPORTED_STORE')
+  })
+
+  it('guards __partReads directly on import.meta.env?.DEV so production bundlers eliminate the branch', () => {
+    /** Source of `resource.ts` checked for direct static-foldable `import.meta.env?.DEV` guard. */
+    const resourceSrc = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'resource.ts'),
+      'utf8'
+    )
+    expect(resourceSrc).not.toMatch(/const\s+\w+\s*=\s*\(?\s*import\.meta\b/)
+    expect(resourceSrc).toMatch(/import\.meta[\s\S]{0,80}\.env\?\.DEV/)
   })
 
   it('prefers Standard Schema messages over local field defaults and unregisters inactive branch fields', async () => {

@@ -11,7 +11,7 @@ import type {
   IChunkScheduleMode,
   IErrorCodeSpec,
   IErrorRaiser,
-  IModelConfig,
+  IModelConfig as IRuntimeModelConfig,
   IModelFieldSpec,
   IModelFieldType,
   IPaginateConfig,
@@ -28,7 +28,6 @@ export type {
   IChunkScheduleMode,
   IErrorCodeSpec,
   IErrorRaiser,
-  IModelConfig,
   IModelFieldSpec,
   IModelFieldType,
   IPaginateConfig,
@@ -38,16 +37,47 @@ export type {
   IStoreHandle
 }
 
-import type { ILocalizedText } from './part-display.ts'
+import type { IPartPreviewSpec } from './part-display.ts'
 
 export {
+  DEFAULT_UI_LOCALE,
+  extractUnitDescription,
+  extractUnitTitle,
+  normalizeLocaleTag,
+  normalizeUiLocale,
+  resolveLocalizedExampleProps,
+  resolveLocalizedExampleValue,
+  resolveLocalizedText,
   resolvePartDisplayInfo,
-  type ILocalizedText,
   type IPartDisplayInput,
   type IPartEditorDisplayMeta,
   type IPartMessageCatalogs,
-  type IResolvedPartDisplayInfo
+  type IPartPreviewChild,
+  type IPartPreviewElement,
+  type IPartPreviewSpec,
+  type IResolvedPartDisplayInfo,
+  type IUiLocale
 } from './part-display.ts'
+
+/** Plain string, `$t` message key reference, or locale-keyed dictionary (`{ zh, en }`). */
+export type ILocalizedText = string | { readonly $t: string } | Readonly<Record<string, string>>
+
+/**
+ * Optional localized human-facing title and description shared by material unit configs (`store`,
+ * `derive`, `resource`, `effect`, `model`, `context`).
+ */
+export type IMaterialDisplayMeta = {
+  /** Optional localized human title shown in Console, Editor, graph, and CLI/MCP outputs. */
+  readonly title?: ILocalizedText
+  /** Optional localized human description shown in Console Materials and Project Map inspector. */
+  readonly description?: ILocalizedText
+}
+
+/**
+ * Model config with optional localized display metadata (`title`, `description`) alongside the
+ * runtime field and validation schema from `@migaia/part-runtime`.
+ */
+export type IModelConfig = IRuntimeModelConfig & IMaterialDisplayMeta
 
 /** Value types a part prop can declare (used by the editor to offer matching bindings). */
 export type IPropType =
@@ -63,8 +93,17 @@ export type IPropType =
 /** A prop declaration: primitive type, enum, model ref, arrayOf, object shape, or documented `any`. */
 export type IPropSpec =
   | IPropType
-  | { readonly type: IPropType; readonly options?: readonly string[]; readonly reason?: string }
-  | { readonly type: 'enum'; readonly options: readonly string[] }
+  | {
+      readonly type: IPropType
+      readonly options?: readonly string[]
+      readonly optionLabels?: Readonly<Record<string, ILocalizedText>>
+      readonly reason?: string
+    }
+  | {
+      readonly type: 'enum'
+      readonly options: readonly string[]
+      readonly optionLabels?: Readonly<Record<string, ILocalizedText>>
+    }
   | { readonly type: 'model'; readonly model: string }
   | { readonly type: 'arrayOf'; readonly item: IPropSpec }
   | { readonly type: 'shape'; readonly fields: Readonly<Record<string, IPropSpec>> }
@@ -129,7 +168,7 @@ export type IResourceSnapshot<T = unknown> = {
  * Store config: built-in store (`initial`), emitted library store (`emit`), or directly bound
  * external store object (`source` exporting `{ getState, setState, subscribe }`).
  */
-export type IStoreConfig = {
+export type IStoreConfig = IMaterialDisplayMeta & {
   readonly kind: 'store'
   /** Exported initial state value (required for built-in stores; omitted when `source` is used). */
   readonly initial?: string
@@ -169,7 +208,7 @@ export type IDeriveScheduleConfig = {
  * Derive config: pure memoized, incremental, scheduled, or async cached projection computed from
  * declared stores.
  */
-export type IDeriveConfig = {
+export type IDeriveConfig = IMaterialDisplayMeta & {
   readonly kind: 'derive'
   readonly reads: readonly string[]
   readonly compute: string
@@ -197,7 +236,7 @@ export type IResourceOpIo = {
 }
 
 /** Resource config: async read/write operations using the active replaceable `http` Feature. */
-export type IResourceConfig = {
+export type IResourceConfig = IMaterialDisplayMeta & {
   readonly kind: 'resource'
   readonly operations: Readonly<Record<string, string>>
   /** Declared input/output contracts keyed by operation name. */
@@ -217,7 +256,7 @@ export type IResourceConfig = {
 }
 
 /** Effect config: event handler with declared store/resource/feature/error/schedule contracts. */
-export type IEffectConfig = {
+export type IEffectConfig = IMaterialDisplayMeta & {
   readonly kind: 'effect'
   readonly run: string
   readonly reads: readonly string[]
@@ -242,7 +281,7 @@ export type IErrorsConfig = {
 }
 
 /** Context config: named values backed by store fields with pluggable emitter support. */
-export type IContextConfig = {
+export type IContextConfig = IMaterialDisplayMeta & {
   readonly kind: 'context'
   readonly fields: Readonly<Record<string, { readonly store: string; readonly select: string }>>
   /** Optional context implementation plugin name (omitted = default store-backed per-field context). */
@@ -421,16 +460,17 @@ export type IPartConfig = {
   /** Optional human title shown in editor palette, map inspector, and material center. */
   readonly title?: ILocalizedText
   /** Optional human/agent description shown in catalog and editor palette. */
-  readonly description?: string
+  readonly description?: ILocalizedText
   /** Optional category label for grouping in editor palette and material center. */
   readonly category?: ILocalizedText
   /** Optional example prop records shown in catalog. */
   readonly examples?: readonly Readonly<Record<string, unknown>>[]
-  /** Optional editor metadata including localized title/description/category and examples. */
+  /** Optional editor metadata including localized title/description/category, preview, and examples. */
   readonly editor?: {
     readonly title?: ILocalizedText
     readonly description?: ILocalizedText
     readonly category?: ILocalizedText
+    readonly preview?: IPartPreviewSpec
     readonly examples?: readonly Readonly<Record<string, unknown>>[]
   }
   readonly props: Readonly<Record<string, IPropSpec>>
@@ -460,6 +500,60 @@ export type IPartConfig = {
   readonly styleHooks?: Readonly<Record<string, 'color' | 'length' | 'token' | 'number' | 'string'>>
 }
 
+/** Declarative subscription mirroring a resource read snapshot into an app-scoped store field. */
+export type IProjectBootMirrorSpec = {
+  /** Resource read reference in `<resourceId>.<readOp>` form. */
+  readonly resource: string
+  /** Target app-scoped store id receiving the mirrored snapshot. */
+  readonly store: string
+  /** Store field receiving `snapshot.data` when defined. */
+  readonly field: string
+  /** Optional store field receiving `snapshot.status` (`'loading' | 'ready' | 'error'`). */
+  readonly statusField?: string
+  /** When true, skips writing `field` when `snapshot.data` is an object with `ok: false`. */
+  readonly skipOnErrorResult?: boolean
+}
+
+/** Declarative reference to a named export on a scanned project unit (`<kind>:<id>`). */
+export type IProjectBootUnitExportRef = {
+  /** Scanned unit key in `<kind>:<id>` form (e.g. `'resource:api'`). */
+  readonly unit: string
+  /** Named export identifier imported from that unit module. */
+  readonly export: string
+}
+
+/**
+ * Declarative client startup hook invoked by generated `bootApp()` with explicitly declared
+ * generated wiring handles (stores, resource reads, i18n, unit exports, and static options).
+ */
+export type IProjectBootHookSpec = {
+  /** Helper unit id (`helpers/<id>.ts`) owning the boot function. */
+  readonly helper: string
+  /** Named exported function on the helper unit invoked during `bootApp()`. */
+  readonly run: string
+  /** When true, injects the generated `i18n` runtime handle when the project declares messages. */
+  readonly i18n?: boolean
+  /** App-scoped store ids injected under `ctx.stores.<id>`. */
+  readonly stores?: readonly string[]
+  /** Resource ids whose declared read handles are injected under `ctx.readers.<resourceId>.<op>`. */
+  readonly readers?: readonly string[]
+  /**
+   * Named unit exports injected under `ctx.exports.<key>` (resolved statically via scanned unit
+   * metadata so helpers never bypass unit boundaries with direct cross-folder imports).
+   */
+  readonly exports?: Readonly<Record<string, IProjectBootUnitExportRef>>
+  /** Optional static JSON-literal options passed under `ctx.options`. */
+  readonly options?: Readonly<Record<string, unknown>>
+}
+
+/** Declarative client bootstrap wiring emitted into generated `boot.ts` by target codegen. */
+export type IProjectBootConfig = {
+  /** Resource-read-to-store mirrors registered synchronously when `bootApp()` runs. */
+  readonly mirrors?: readonly IProjectBootMirrorSpec[]
+  /** Ordered client startup hooks invoked synchronously when `bootApp()` runs. */
+  readonly hooks?: readonly IProjectBootHookSpec[]
+}
+
 /** Optional per-project configuration exported from `part.config.ts`. */
 export type IProjectConfig = {
   /** Registered plugin names (e.g. `'shadcn'`) or relative paths (e.g. `'../../plugins/shadcn'`). */
@@ -482,6 +576,8 @@ export type IProjectConfig = {
    * `script`).
    */
   readonly document?: IDocumentSpec
+  /** Optional declarative client bootstrap wiring (resource-to-store mirrors and startup hooks). */
+  readonly boot?: IProjectBootConfig
 }
 
 /** Any unit config. */

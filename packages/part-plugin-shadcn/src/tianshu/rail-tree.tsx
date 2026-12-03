@@ -1,99 +1,9 @@
-import type { CSSProperties, MouseEvent, ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../lib/utils.ts'
 import { TianshuIcon } from './icons.tsx'
-import { TianshuMark, toneDotClass } from './mark.tsx'
-import type { ITianshuRailNavItem, ITianshuRailProject, ITianshuRailWorkspace } from './types.ts'
-
-/** Prevents full-page reload on plain primary-button anchor clicks when an SPA handler is present. */
-function handleSpaAnchorClick(e: MouseEvent<HTMLAnchorElement>, handler?: () => void): void {
-  if (handler === undefined) return
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
-  e.preventDefault()
-  handler()
-}
-
-/** Renders one project row inside a workspace subtree. */
-function RailProjectRow(props: { readonly project: ITianshuRailProject }): ReactElement {
-  const { project } = props
-  const cls = cn('ts-node', project.active ? 'ts-active' : undefined)
-  const inner = (
-    <>
-      <span className="truncate">{project.name}</span>
-      {project.statusTone !== undefined ? (
-        <span className="ts-count">
-          <span className={toneDotClass(project.statusTone)} />
-        </span>
-      ) : null}
-    </>
-  )
-  return (
-    <li>
-      {project.href !== undefined ? (
-        <a
-          href={project.href}
-          onClick={(e) => handleSpaAnchorClick(e, project.onClick)}
-          className={cls}
-          aria-current={project.active ? 'page' : undefined}
-        >
-          {inner}
-        </a>
-      ) : (
-        <button type="button" onClick={project.onClick} className={cls}>
-          {inner}
-        </button>
-      )}
-    </li>
-  )
-}
-
-/** Renders one workspace branch and its optional connected project children. */
-function RailWorkspaceBranch(props: { readonly workspace: ITianshuRailWorkspace }): ReactElement {
-  const { workspace } = props
-  const cls = cn(
-    'ts-node',
-    workspace.active ? 'ts-active' : undefined,
-    workspace.onPath ? 'ts-on-path' : undefined
-  )
-  const projects = workspace.projects ?? []
-  const activeChildIndex = projects.findIndex((p) => p.active === true)
-  const litStyle =
-    activeChildIndex >= 0
-      ? ({ '--lit': `${activeChildIndex * 32 + 18}px` } as CSSProperties)
-      : undefined
-  const inner = (
-    <>
-      <span className="truncate">{workspace.name}</span>
-      {workspace.count !== undefined ? (
-        <span className="ts-count ts-num">{workspace.count}</span>
-      ) : null}
-    </>
-  )
-  return (
-    <li>
-      {workspace.href !== undefined ? (
-        <a
-          href={workspace.href}
-          onClick={(e) => handleSpaAnchorClick(e, workspace.onClick)}
-          className={cls}
-          aria-current={workspace.active ? 'page' : undefined}
-        >
-          {inner}
-        </a>
-      ) : (
-        <button type="button" onClick={workspace.onClick} className={cls}>
-          {inner}
-        </button>
-      )}
-      {projects.length > 0 ? (
-        <ul className={cn('ts-sub', activeChildIndex >= 0 ? 'ts-lit' : undefined)} style={litStyle}>
-          {projects.map((project) => (
-            <RailProjectRow key={project.id} project={project} />
-          ))}
-        </ul>
-      ) : null}
-    </li>
-  )
-}
+import { TianshuMark } from './mark.tsx'
+import { RailWorkspaceBranch } from './rail-tree-branch.tsx'
+import type { ITianshuRailNavItem, ITianshuRailWorkspace } from './types.ts'
 
 /** Props for `TianshuRailTree`. */
 export type ITianshuRailTreeProps = {
@@ -117,7 +27,9 @@ export type ITianshuRailTreeProps = {
 export function TianshuRailTree(props: ITianshuRailTreeProps): ReactElement {
   /** Avatar monogram character derived from tenant display name. */
   const avatarChar = (props.tenantAvatar ?? props.tenantName.trim().slice(0, 1)) || 'T'
+  /** Collapses rail height to its header block when no tree or empty hint is rendered. */
   const compactHeaderOnly = props.workspaces.length === 0 && !props.emptyHint
+  /** Computed inline style overriding full-viewport rail height for compact header mode. */
   const asideStyle = compactHeaderOnly
     ? { height: 'auto', minHeight: 0, flex: 'none', borderRight: 0, ...props.style }
     : props.style

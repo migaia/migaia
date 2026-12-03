@@ -228,7 +228,11 @@ export const HostErrorCode = {
    * A page, fragment, or layout metadata node uses an inline `style` object for layout, color, or
    * spacing properties instead of layout parts and design tokens.
    */
-  INLINE_STYLE_LAYOUT: 'INLINE_STYLE_LAYOUT'
+  INLINE_STYLE_LAYOUT: 'INLINE_STYLE_LAYOUT',
+  /** Tailwind CSS candidate scanning via `@tailwindcss/oxide` failed. */
+  TAILWIND_SCAN_FAILED: 'TAILWIND_SCAN_FAILED',
+  /** Programmatic Vite dev server refused to bind to a non-loopback host address. */
+  DEV_SERVER_NON_LOOPBACK_HOST: 'DEV_SERVER_NON_LOOPBACK_HOST'
 } as const
 
 /** Union of all host toolchain error code strings. */

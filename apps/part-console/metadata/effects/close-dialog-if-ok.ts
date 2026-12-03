@@ -27,7 +27,7 @@ export async function runCloseDialogIfOk(ctx: ICtx): Promise<void> {
     String(u.dialogNameError ?? '').trim() === '' &&
     String(u.dialogSlugError ?? '').trim() === ''
   )
-    ctx.stores.ui.setField( d, false)
+    ctx.stores.ui.setField(d, false)
 }
 
 export default defineEffect({ run: 'runCloseDialogIfOk', reads: ['session', 'ui'], writes: ['ui'] })

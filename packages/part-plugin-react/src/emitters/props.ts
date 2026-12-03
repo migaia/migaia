@@ -15,6 +15,36 @@ import {
   type IPageEmitCtx
 } from '../layer-emitter.ts'
 
+/** Returns true when `value` is or recursively contains a `{ $t: ... }` message reference. */
+function containsI18nRef(value: unknown): boolean {
+  if (isI18nRef(value)) return true
+  if (Array.isArray(value)) return value.some((item) => containsI18nRef(item))
+  if (value !== null && typeof value === 'object') {
+    for (const entry of Object.values(value as Readonly<Record<string, unknown>>)) {
+      if (containsI18nRef(entry)) return true
+    }
+  }
+  return false
+}
+
+/** Emits a JS expression resolving any nested `{ $t: ... }` references via `t(...)`. */
+function emitNestedI18nExpr(value: unknown): string {
+  if (isI18nRef(value)) {
+    const args = value.args ? `, ${JSON.stringify(value.args)}` : ''
+    return `t(${JSON.stringify(value.$t)}${args})`
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => emitNestedI18nExpr(item)).join(', ')}]`
+  }
+  if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value as Readonly<Record<string, unknown>>).map(
+      ([k, v]) => `${JSON.stringify(k)}: ${emitNestedI18nExpr(v)}`
+    )
+    return `{ ${entries.join(', ')} }`
+  }
+  return JSON.stringify(value)
+}
+
 /**
  * Emits inline JSX for one node inside a DataTable column template subtree; `{ "$item": ... }`
  * reads `item`.
@@ -105,10 +135,20 @@ export const propsLayerEmitter: ILayerEmitter = {
             }
           }
         }
-        state.hoisted.push(
-          `const PROP_${state.name}_${ident(prop)} = ${JSON.stringify(runtimeCols)} as const`
-        )
-        state.props.push(`${prop}={PROP_${state.name}_${ident(prop)}}`)
+        if (containsI18nRef(runtimeCols)) {
+          state.needT = true
+          ctx.imports.add('react', 'useMemo')
+          const localName = `prop_${ident(prop)}`
+          state.lines.push(
+            `  const ${localName} = useMemo(() => (${emitNestedI18nExpr(runtimeCols)}), [t])`
+          )
+          state.props.push(`${prop}={${localName}}`)
+        } else {
+          state.hoisted.push(
+            `const PROP_${state.name}_${ident(prop)} = ${JSON.stringify(runtimeCols)} as const`
+          )
+          state.props.push(`${prop}={PROP_${state.name}_${ident(prop)}}`)
+        }
         if (cellEntries.length > 0) {
           ctx.imports.add(defineSpec, 'type ICellComponent')
           state.hoisted.push(
@@ -125,10 +165,20 @@ export const propsLayerEmitter: ILayerEmitter = {
           value.$item === true ? 'item' : `(item as any)?.[${JSON.stringify(value.$item)}]`
         state.props.push(`${prop}={${expr} as any}`)
       } else if (value !== null && typeof value === 'object') {
-        state.hoisted.push(
-          `const PROP_${state.name}_${ident(prop)} = ${JSON.stringify(value)} as const`
-        )
-        state.props.push(`${prop}={PROP_${state.name}_${ident(prop)}}`)
+        if (containsI18nRef(value)) {
+          state.needT = true
+          ctx.imports.add('react', 'useMemo')
+          const localName = `prop_${ident(prop)}`
+          state.lines.push(
+            `  const ${localName} = useMemo(() => (${emitNestedI18nExpr(value)}), [t])`
+          )
+          state.props.push(`${prop}={${localName}}`)
+        } else {
+          state.hoisted.push(
+            `const PROP_${state.name}_${ident(prop)} = ${JSON.stringify(value)} as const`
+          )
+          state.props.push(`${prop}={PROP_${state.name}_${ident(prop)}}`)
+        }
       } else {
         state.props.push(`${prop}={${JSON.stringify(value)}}`)
       }

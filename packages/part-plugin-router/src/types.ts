@@ -90,8 +90,8 @@ export type ILeaveGuardContext = {
 export type ILeaveGuardFn = (ctx: ILeaveGuardContext) => boolean | string | undefined
 
 /**
- * Controllable blocked-navigation descriptor published to listeners and
- * `window.__partomLastBlockedNav`.
+ * Controllable blocked-navigation descriptor published to listeners (and, in dev builds only,
+ * `window.__partomLastBlockedNav`).
  */
 export type IBlockedNavEvent = {
   /** Normalized pathname the user attempted to leave. */
@@ -141,8 +141,8 @@ export type IRouteRecord = {
   readonly parent?: string
   /** Optional destination path to redirect to when this route matches. */
   readonly redirect?: string
-  /** Optional document title applied when this route is active. */
-  readonly title?: string
+  /** Optional document title (static string or localized thunk) applied while this route is active. */
+  readonly title?: string | (() => string)
   /** True when `component` is lazy-loaded via `React.lazy` and requires a `Suspense` boundary. */
   readonly lazy?: boolean
   /** Optional route data loader wired to a resource read operation. */
@@ -235,6 +235,43 @@ export type IRouterAppProps = {
   readonly basepath?: string
   /** Optional initial path (used in `'memory'` mode). */
   readonly initialPath?: string
+  /**
+   * When false, disables the root shell's automatic `document.title` writes (for example when page
+   * document effects or a route-title sync controller already own `<title>`). Defaults to `true`.
+   */
+  readonly manageTitle?: boolean
+}
+
+/** Structured match result returned by `resolveRouteMatch`. */
+export type IMatchedRouteInfo = {
+  /** Deepest matched leaf route record, or `undefined` when unmatched. */
+  readonly route: IRouteRecord | undefined
+  /** Matched ancestor chain from root layout to leaf route (empty when unmatched). */
+  readonly chain: readonly IRouteRecord[]
+  /** Decoded dynamic route parameters (`:param` / `$param`). */
+  readonly params: IRouteParams
+  /** Normalized pathname that was evaluated. */
+  readonly pathname: string
+  /** True when a concrete (non-wildcard) route matched `pathname`. */
+  readonly matched: boolean
+  /** True when no route matched or only a wildcard/not-found fallback route matched. */
+  readonly isNotFound: boolean
+}
+
+/** Options controlling `resolveRouteDocumentTitle`. */
+export type IRouteDocumentTitleOptions = {
+  /** Optional brand suffix appended when `titleTemplate` is not provided. */
+  readonly brand?: string
+  /** Optional `%s` title template overriding `brand`. */
+  readonly titleTemplate?: string
+  /** Separator placed between resolved subject and `brand` (defaults to `' · '`). */
+  readonly separator?: string
+  /** Fallback subject used when `match.isNotFound` or `options.isNotFound` is true. */
+  readonly notFoundTitle?: string
+  /** Explicit not-found override (for example when an entity route rendered a 404 view). */
+  readonly isNotFound?: boolean
+  /** Optional dynamic subject resolver overriding or supplementing route metadata titles. */
+  readonly resolveSubject?: (match: IMatchedRouteInfo) => string | undefined
 }
 
 /** Structured route tree indexed in O(n) for adapter route construction. */

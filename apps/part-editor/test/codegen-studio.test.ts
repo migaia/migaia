@@ -1,13 +1,19 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { queryOverview } from '@migaia/part-host'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { buildGraph, checkProject, queryOverview, scanProject } from '@migaia/part-host'
+import { reactTarget } from '@migaia/part-plugin-react'
 import { afterEach, describe, expect, it } from 'vitest'
-import {
-  emitStudioMetadata,
-  generateStudioMetadata,
-  STUDIO_METADATA_ROOT
-} from '../src/codegen-studio.ts'
+
+/** Canonical root directory of the self-hosted Studio metadata project. */
+const STUDIO_METADATA_ROOT = resolve(fileURLToPath(new URL('../metadata', import.meta.url)))
+
+/** Canonical path to the workspace `partom` CLI entry script. */
+const PARTOM_CLI = resolve(
+  fileURLToPath(new URL('../../../packages/partom-cli/src/cli.ts', import.meta.url))
+)
 
 /** Temporary directories cleaned up after each test. */
 const tempDirs: string[] = []
@@ -16,28 +22,40 @@ afterEach(() => {
   for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 
-describe('codegen-studio (apps/part-editor)', () => {
-  it('emits and writes the self-hosted Studio metadata project with studio: true and zero errors', async () => {
-    /** Emitted in-memory Studio output. */
-    const emitted = await emitStudioMetadata({
-      metadataRoot: STUDIO_METADATA_ROOT,
-      outDir: 'src/generated',
+describe('shared partom codegen for self-hosted Studio (apps/part-editor)', () => {
+  it('emits and writes the self-hosted Studio metadata project via shared partom with studio: true and zero errors', async () => {
+    /** Scanned Studio metadata project. */
+    const project = await scanProject(STUDIO_METADATA_ROOT)
+    const graph = buildGraph(project)
+    const findings = checkProject(project)
+    const files = reactTarget.emit(project, graph, {
+      outDir: resolve(STUDIO_METADATA_ROOT, '../src/generated'),
       dev: false
     })
-    expect(emitted.project.info.studio).toBe(true)
-    expect(emitted.graph.problems).toEqual([])
-    expect(emitted.findings.filter((f) => f.level === 'error')).toEqual([])
+    expect(project.info.studio).toBe(true)
+    expect(graph.problems).toEqual([])
+    expect(findings.filter((f) => f.level === 'error')).toEqual([])
+    expect(files.size).toBeGreaterThan(0)
 
     /** Overview of Studio surfaces. */
-    const overview = queryOverview(emitted.graph)
+    const overview = queryOverview(graph)
     expect([...overview.surfaces.pages].sort()).toEqual(['editor', 'presets'])
 
-    /** Temporary directory proving disk write succeeds cleanly. */
+    /** Temporary directory proving canonical `partom generate` disk write succeeds cleanly. */
     const tmpOut = mkdtempSync(join(tmpdir(), 'part-editor-studio-out-'))
     tempDirs.push(tmpOut)
-    /** Disk emission result. */
-    const written = await generateStudioMetadata({ outDir: tmpOut, dev: false })
-    expect(written.written.length).toBeGreaterThan(0)
+    /** JSON output emitted by `partom generate`. */
+    const stdout = execFileSync(
+      'bun',
+      [PARTOM_CLI, 'generate', '--project', STUDIO_METADATA_ROOT, '--out', tmpOut, '--prod'],
+      { encoding: 'utf8' }
+    )
+    const parsed = JSON.parse(stdout) as {
+      readonly ok: boolean
+      readonly written: readonly string[]
+    }
+    expect(parsed.ok).toBe(true)
+    expect(parsed.written.length).toBeGreaterThan(0)
     expect(existsSync(join(tmpOut, 'app.tsx'))).toBe(true)
     expect(existsSync(join(tmpOut, 'wiring.ts'))).toBe(true)
     expect(existsSync(join(tmpOut, 'pages', 'editor.tsx'))).toBe(true)

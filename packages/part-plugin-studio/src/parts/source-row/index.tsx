@@ -4,7 +4,8 @@
  */
 import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 import type { ISourceItem } from '../../studio-helpers/types.ts'
 
 export default definePart({
@@ -13,7 +14,8 @@ export default definePart({
   component: 'StudioSourceRow',
   props: {
     item: 'object',
-    tick: 'number'
+    tick: 'number',
+    locale: 'string'
   },
   events: ['open'],
   eventPayloads: { open: 'studio-action' }
@@ -24,15 +26,21 @@ export function StudioSourceRow(
   props: {
     readonly item?: ISourceItem
     readonly tick?: number
+    readonly locale?: string
     readonly onOpen?: (path: string) => void
   } & IRootProps
 ) {
   const item = props.item
   if (!item) return null
+  /** Localized catalog for the active UI locale. */
+  const catalog = studioMessages[normalizeUiLocale(props.locale)]
   // Reading tick ensures periodic re-read of preview iframe's live ResourceRead status.
   void props.tick
-  const read = (window as unknown as { __canvas?: { __partReads?: Record<string, any> } }).__canvas
-    ?.__partReads?.[item.id]
+  const read =
+    typeof window !== 'undefined'
+      ? (window as unknown as { __canvas?: { __partReads?: Record<string, any> } }).__canvas
+          ?.__partReads?.[item.id]
+      : undefined
   const snap = read?.get?.()
   const status: string = snap?.status ?? 'idle'
 
@@ -44,7 +52,14 @@ export function StudioSourceRow(
       className="flex items-center justify-between gap-1.5 rounded-md border border-border bg-card px-2 py-1.5 text-xs"
     >
       <div className="flex min-w-0 items-center gap-1.5">
-        <span className="truncate font-mono text-[11px]">{item.id}</span>
+        {item.title ? (
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="truncate text-[11px] font-medium">{item.title}</span>
+            <code className="shrink-0 font-mono text-[10px] text-muted-foreground">{item.op}</code>
+          </span>
+        ) : (
+          <code className="truncate font-mono text-[11px]">{item.id}</code>
+        )}
         <Badge
           variant={status === 'ready' ? 'secondary' : 'outline'}
           className="h-4 px-1 font-mono text-[10px]"
@@ -55,11 +70,11 @@ export function StudioSourceRow(
       <div className="flex shrink-0 gap-1">
         {read ? (
           <Button variant="outline" size="xs" onClick={() => void read.refetch?.()}>
-            Refetch
+            {catalog.reload}
           </Button>
         ) : null}
         <Button variant="ghost" size="xs" onClick={() => props.onOpen?.(item.path)}>
-          Open
+          {catalog.openBtn}
         </Button>
       </div>
     </div>

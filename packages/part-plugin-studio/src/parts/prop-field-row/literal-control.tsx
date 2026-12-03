@@ -1,8 +1,9 @@
 /**
- * Literal value input control rendered inside `StudioPropFieldRow` when a prop is not bound.
- * Supports `{ $t: string }` message references cleanly without ever rendering `"[object Object]"`.
+ * Literal value input control rendered inside `StudioPropFieldRow` when a prop is not bound. Text
+ * props and `{ $t: string }` message references render side-by-side bilingual (`zh`/`en`) inputs
+ * (`text-i18n-zh`, `text-i18n-en`) that commit through `set-i18n-text` instead of writing literal
+ * UI strings into page metadata.
  */
-import { Badge } from '@migaia/part-plugin-shadcn/ui/badge'
 import { Input } from '@migaia/part-plugin-shadcn/ui/input'
 import {
   Select,
@@ -12,21 +13,13 @@ import {
   SelectValue
 } from '@migaia/part-plugin-shadcn/ui/select'
 import { Switch } from '@migaia/part-plugin-shadcn/ui/switch'
+import { normalizeUiLocale } from '@migaia/part-host'
+import { isMessageRefValue } from '../../studio-helpers/i18n-catalog.ts'
+import { I18nInputPair } from '../../studio-helpers/i18n-input-pair.tsx'
 import type { INodePatch, IPropFieldRow } from '../../studio-helpers/types.ts'
 
 /** Sentinel for Radix Select empty value. */
 const UNSET = '__unset__'
-
-/** True when `value` is a declarative `{ $t: string }` i18n message reference. */
-function isMessageRef(value: unknown): value is { readonly $t: string } {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
-    '$t' in value &&
-    typeof (value as { readonly $t?: unknown }).$t === 'string'
-  )
-}
 
 /** Formats a prop value safely for text input display (never `"[object Object]"`). */
 function safeStringDisplay(value: unknown): string {
@@ -41,53 +34,81 @@ function safeStringDisplay(value: unknown): string {
   }
 }
 
+/**
+ * Resolves the display label for an enum option from the part's declared `optionLabels` metadata,
+ * falling back to the raw token when the owning part declares no localized label.
+ */
+function resolveOptionLabel(
+  option: string,
+  optionLabels: IPropFieldRow['optionLabels'],
+  locale: 'en' | 'zh'
+): string {
+  const entry = optionLabels?.[option]
+  if (entry === undefined) return option
+  if (typeof entry === 'string') return entry
+  return entry[locale] ?? entry.en ?? entry.zh ?? option
+}
+
 /** Props accepted by `LiteralControl`. */
 type ILiteralControlProps = {
   readonly id?: string
   readonly item: IPropFieldRow
   readonly locale?: 'en' | 'zh'
+  readonly readOnly?: boolean
   readonly onPatch?: (patch: INodePatch) => void
 }
 
-/** Renders the literal input control matching `item.type`, `$t` message refs, and `item.options`. */
+/** Renders the literal input control matching `item.type`, bilingual `$t` text, and `item.options`. */
 export function LiteralControl(props: ILiteralControlProps) {
   const { id, item, onPatch } = props
-  if (isMessageRef(item.rawValue)) {
+  const locale = normalizeUiLocale(props.locale)
+  const readOnly = Boolean(props.readOnly)
+
+  if (item.isTextProp === true || isMessageRefValue(item.rawValue)) {
+    const fallbackText = typeof item.rawValue === 'string' ? item.rawValue : ''
+    const refKey = item.i18nKey ?? (isMessageRefValue(item.rawValue) ? item.rawValue.$t : '')
     return (
-      <div className="flex items-center gap-1.5">
-        <Badge variant="secondary" className="shrink-0 font-mono text-[10px]">
-          $t
-        </Badge>
-        <Input
-          id={id}
-          data-testid={`prop-t-input-${item.name}`}
-          value={item.rawValue.$t}
-          onChange={(e) => {
-            const nextKey = e.target.value
-            onPatch?.({
-              op: 'prop',
-              name: item.name,
-              value: nextKey.trim().length > 0 ? { $t: nextKey } : ''
-            })
-          }}
-          className="h-8 flex-1 font-mono text-xs"
-        />
-      </div>
+      <I18nInputPair
+        nodeId={item.nodeId}
+        id={id}
+        zh={item.i18nZh ?? fallbackText}
+        en={item.i18nEn ?? fallbackText}
+        refKey={refKey}
+        zhTestId="text-i18n-zh"
+        enTestId="text-i18n-en"
+        locale={locale}
+        readOnly={readOnly}
+        onCommit={({ zh, en }) => {
+          onPatch?.({
+            op: 'i18n-text',
+            kind: 'prop',
+            name: item.name,
+            key: refKey,
+            zh,
+            en,
+            immediate: true
+          })
+        }}
+      />
     )
   }
   if (item.options) {
     return (
       <Select
+        disabled={readOnly}
         value={safeStringDisplay(item.rawValue ?? item.options[0] ?? UNSET)}
-        onValueChange={(v) => onPatch?.({ op: 'prop', name: item.name, value: v, immediate: true })}
+        onValueChange={(v) => {
+          if (readOnly) return
+          onPatch?.({ op: 'prop', name: item.name, value: v, immediate: true })
+        }}
       >
-        <SelectTrigger id={id} size="default" className="h-8 text-xs">
+        <SelectTrigger id={id} disabled={readOnly} size="default" className="h-8 text-xs">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {item.options.map((opt) => (
             <SelectItem key={opt} value={opt} className="text-xs">
-              {opt}
+              {resolveOptionLabel(opt, item.optionLabels, locale)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -98,10 +119,12 @@ export function LiteralControl(props: ILiteralControlProps) {
     return (
       <Switch
         id={id}
+        disabled={readOnly}
         checked={Boolean(item.rawValue)}
-        onCheckedChange={(v) =>
+        onCheckedChange={(v) => {
+          if (readOnly) return
           onPatch?.({ op: 'prop', name: item.name, value: Boolean(v), immediate: true })
-        }
+        }}
       />
     )
   }
@@ -110,8 +133,13 @@ export function LiteralControl(props: ILiteralControlProps) {
       <Input
         id={id}
         type="number"
+        disabled={readOnly}
+        readOnly={readOnly}
         value={item.rawValue === undefined ? '' : safeStringDisplay(item.rawValue)}
-        onChange={(e) => onPatch?.({ op: 'prop', name: item.name, value: Number(e.target.value) })}
+        onChange={(e) => {
+          if (readOnly) return
+          onPatch?.({ op: 'prop', name: item.name, value: Number(e.target.value) })
+        }}
         className="h-8 text-xs"
       />
     )
@@ -120,8 +148,13 @@ export function LiteralControl(props: ILiteralControlProps) {
     return (
       <Input
         id={id}
+        disabled={readOnly}
+        readOnly={readOnly}
         value={safeStringDisplay(item.rawValue)}
-        onChange={(e) => onPatch?.({ op: 'prop', name: item.name, value: e.target.value })}
+        onChange={(e) => {
+          if (readOnly) return
+          onPatch?.({ op: 'prop', name: item.name, value: e.target.value })
+        }}
         className="h-8 text-xs"
       />
     )

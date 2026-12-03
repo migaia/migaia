@@ -1,5 +1,6 @@
 /** Copies a metadata graph node address to the clipboard and shows copied toast. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -18,8 +19,8 @@ export async function runCopyAddress(ctx: ICtx): Promise<void> {
   if (typeof globalThis.navigator === 'object' && globalThis.navigator.clipboard !== undefined) {
     void globalThis.navigator.clipboard.writeText(text).catch(() => undefined)
   }
-  const locale = ctx.stores.session.get().locale === 'en' ? 'en' : 'zh'
-  ctx.stores.session.setField( 'statusMessage', tConsole(locale, 'assets.copied'))
+  const locale = normalizeUiLocale(ctx.stores.session.get().locale, CONSOLE_DEFAULT_LOCALE)
+  ctx.stores.session.setField('statusMessage', tConsole(locale, 'assets.copied'))
 }
 
 export default defineEffect({ run: 'runCopyAddress', reads: ['session'], writes: ['session'] })

@@ -1,0 +1,72 @@
+{
+  "id": "import",
+  "route": "/orders/import",
+  "title": {
+    "$t": "import.title"
+  },
+  "root": {
+    "id": "import-layout",
+    "part": "page-layout",
+    "props": {
+      "title": {
+        "$t": "import.title"
+      },
+      "description": {
+        "$t": "import.subtitle"
+      }
+    },
+    "children": [
+      {
+        "id": "import-card",
+        "part": "shadcn:card",
+        "props": {
+          "title": {
+            "$t": "import.cardTitle"
+          },
+          "description": {
+            "$t": "import.cardDesc"
+          },
+          "contentClassName": "flex flex-wrap items-center gap-3"
+        },
+        "children": [
+          {
+            "id": "import-start-btn",
+            "part": "shadcn:button",
+            "props": {
+              "label": {
+                "$t": "import.startBtn"
+              },
+              "variant": "default"
+            },
+            "on": {
+              "press": "start-import"
+            }
+          },
+          {
+            "id": "import-cancel-btn",
+            "part": "shadcn:button",
+            "props": {
+              "label": {
+                "$t": "import.cancelBtn"
+              },
+              "variant": "outline"
+            },
+            "on": {
+              "press": "cancel-import"
+            }
+          },
+          {
+            "id": "import-phase-badge",
+            "part": "value-badge",
+            "bind": {
+              "value": {
+                "store": "import-state",
+                "select": "phase"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

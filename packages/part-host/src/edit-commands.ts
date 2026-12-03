@@ -7,6 +7,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { rewriteConfig } from './config-rewrite.ts'
 import {
+  executeSetI18nText,
+  type II18nEditTarget,
+  type II18nPreviousTarget
+} from './edit-messages.ts'
+import {
   applyPageNodeCommand,
   NODE_LAYER_KEYS,
   requireString,
@@ -17,7 +22,13 @@ import type { IPage } from './scan.ts'
 import { readModule } from './static-read.ts'
 import { hostErrorText } from './text.ts'
 
-export { applyPageNodeCommand, NODE_LAYER_KEYS, type INodeLayerKey }
+export {
+  applyPageNodeCommand,
+  NODE_LAYER_KEYS,
+  type II18nEditTarget,
+  type II18nPreviousTarget,
+  type INodeLayerKey
+}
 
 /** Supported edit command identifiers shared by CLI, MCP, and Studio. */
 export const EDIT_COMMANDS = {
@@ -28,6 +39,7 @@ export const EDIT_COMMANDS = {
   'wrap-fragment': 'wrap-fragment',
   'set-prop': 'set-prop',
   'set-layer': 'set-layer',
+  'set-i18n-text': 'set-i18n-text',
   'batch-nodes': 'batch-nodes',
   'set-unit-config': 'set-unit-config'
 } as const
@@ -56,11 +68,17 @@ export type IEditCommandResult = {
   readonly ok: true
   readonly command: IEditCommandName
   readonly file: string
+  readonly files?: readonly string[]
   readonly page?: string
   readonly kind?: string
   readonly id?: string
   readonly affectedIds?: readonly string[]
   readonly fragmentFile?: string
+  readonly messageKey?: string
+  readonly messageUnitId?: string
+  readonly messageFile?: string
+  readonly previousValues?: Readonly<Record<string, string | null>>
+  readonly previousTarget?: II18nPreviousTarget
 }
 
 /**
@@ -130,7 +148,7 @@ function executeSetUnitConfig(
     delete nextConfig.kind
   }
   rewriteConfig(file, nextConfig)
-  return { ok: true, command: 'set-unit-config', kind, id, file }
+  return { ok: true, command: 'set-unit-config', kind, id, file, files: [file] }
 }
 
 /**
@@ -154,6 +172,9 @@ export function executeEditCommand(
   }
   if (command === 'set-unit-config') {
     return executeSetUnitConfig(projectRoot, payload)
+  }
+  if (command === 'set-i18n-text') {
+    return executeSetI18nText(projectRoot, payload)
   }
   /** Target page id (`pages/<page>.json`). */
   const pageId = requireString(payload, 'page', command)
@@ -208,6 +229,7 @@ export function executeEditCommand(
     command: command as IEditCommandName,
     page: pageId,
     file: pageFile,
+    files: fragmentFile === undefined ? [pageFile] : [pageFile, fragmentFile],
     affectedIds: outcome.affectedIds,
     ...(fragmentFile === undefined ? {} : { fragmentFile })
   }

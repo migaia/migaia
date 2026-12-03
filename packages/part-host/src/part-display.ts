@@ -8,8 +8,49 @@
  * share one resolver instead of duplicating per-app label tables.
  */
 
-/** Plain string, `$t` message key reference, or locale-keyed dictionary (`{ zh, en }`). */
-export type ILocalizedText = string | { readonly $t: string } | Readonly<Record<string, string>>
+import type { ILocalizedText } from './define.ts'
+
+export type { ILocalizedText }
+
+/** Declarative element node used by `editor.preview` for children or sibling decorations. */
+export type IPartPreviewElement = {
+  readonly tag: 'div' | 'span' | 'thead' | 'tbody' | 'tr' | 'th' | 'td'
+  readonly className?: string
+  readonly text?: ILocalizedText
+  readonly children?: readonly IPartPreviewChild[]
+}
+
+/** Declarative child node used by `editor.preview.children` / `before` / `after`. */
+export type IPartPreviewChild = ILocalizedText | IPartPreviewElement
+
+/**
+ * Declarative preview specification owned by a part (`definePart({ editor: { preview } })`).
+ * Consumed generically by preview runtimes with zero part-id branching.
+ */
+export type IPartPreviewSpec = {
+  /** Ancestor tag chain wrapping the part in preview (e.g. `'table > tbody > tr'`). */
+  readonly wrapper?: string
+  /** Optional Tailwind class string applied to the outermost wrapper element. */
+  readonly wrapperClassName?: string
+  /** Optional sibling node rendered before the part inside the wrapper. */
+  readonly before?: IPartPreviewChild
+  /** Optional sibling node rendered after the part inside the wrapper. */
+  readonly after?: IPartPreviewChild
+  /** Declarative example children injected when the part is a container. */
+  readonly children?: readonly IPartPreviewChild[]
+  /** Optional preview box size hints (Tailwind classes or pixel dimensions). */
+  readonly size?: {
+    readonly width?: number
+    readonly height?: number
+    readonly className?: string
+  }
+  /**
+   * Controls fallback placeholder injection for `container: true` parts when `children` is unset.
+   * Set `false` for containers whose example props already render visible content, or supply a
+   * localized placeholder text.
+   */
+  readonly placeholder?: boolean | ILocalizedText
+}
 
 /** Optional editor display metadata declared inside `definePart({ editor: { ... } })`. */
 export type IPartEditorDisplayMeta = {
@@ -17,9 +58,10 @@ export type IPartEditorDisplayMeta = {
   readonly label?: ILocalizedText
   readonly description?: ILocalizedText
   readonly category?: ILocalizedText
+  readonly preview?: IPartPreviewSpec
 }
 
-/** Minimal part shape accepted by `resolvePartDisplayInfo` (unit, config, or flat record). */
+/** Minimal part or unit shape accepted by `resolvePartDisplayInfo` (unit, config, or flat record). */
 export type IPartDisplayInput = {
   readonly id?: string
   readonly title?: ILocalizedText
@@ -28,6 +70,7 @@ export type IPartDisplayInput = {
   readonly category?: ILocalizedText
   readonly editor?: IPartEditorDisplayMeta
   readonly config?: {
+    readonly kind?: string
     readonly title?: ILocalizedText
     readonly label?: ILocalizedText
     readonly description?: ILocalizedText
@@ -44,18 +87,45 @@ export type IPartMessageCatalogs = Readonly<
   Record<string, string | Readonly<Record<string, string>>>
 >
 
-/** Resolved human-facing display fields for a part in one locale. */
+/** Resolved human-facing display fields for a part or material unit in one locale. */
 export type IResolvedPartDisplayInfo = {
+  /** Resolved localized title when declared, or raw `id` when omitted (never humanized). */
   readonly label: string
+  /** Resolved localized description, or `''` when omitted. */
   readonly description: string
+  /** Resolved localized category, or `''` when omitted. */
   readonly category: string
+  /** True when `label` came from declared metadata/messages; false when falling back to raw `id`. */
+  readonly hasTitle: boolean
 }
 
-/** Normalizes a locale tag (e.g. `'zh-CN'` -> `'zh'`, `'en-US'` -> `'en'`). */
-function normalizeLocale(locale: string): string {
+/** Supported primary UI locales normalized by `normalizeUiLocale`. */
+export type IUiLocale = 'en' | 'zh'
+
+/** Canonical fallback UI locale used when no supported locale tag is provided. */
+export const DEFAULT_UI_LOCALE: IUiLocale = 'en'
+
+/** Normalizes a BCP-47 locale tag to its lowercase primary language subtag (`'zh-CN'` -> `'zh'`). */
+export function normalizeLocaleTag(locale: string): string {
   const lower = locale.trim().toLowerCase()
-  const dash = lower.indexOf('-')
-  return dash > 0 ? lower.slice(0, dash) : lower
+  const sep = lower.search(/[-_]/)
+  return sep > 0 ? lower.slice(0, sep) : lower
+}
+
+/**
+ * Normalizes any raw locale value (e.g. `'zh-CN'`, `'en-US'`, `undefined`) to one canonical UI
+ * locale (`'zh'` or `'en'`), falling back to `fallback` (default `DEFAULT_UI_LOCALE`, `'en'`).
+ */
+export function normalizeUiLocale(
+  locale: unknown,
+  fallback: IUiLocale = DEFAULT_UI_LOCALE
+): IUiLocale {
+  if (typeof locale === 'string') {
+    const base = normalizeLocaleTag(locale)
+    if (base === 'zh') return 'zh'
+    if (base === 'en') return 'en'
+  }
+  return fallback
 }
 
 /** Looks up a single message key in a locale-keyed or flat message catalog map. */
@@ -151,17 +221,60 @@ function lookupPartConventionMessage(
   return undefined
 }
 
-/** Converts a kebab-case or qualified part id (`shadcn:data-table`) into a readable title fallback. */
-function humanizePartId(partId: string | undefined): string {
-  if (partId === undefined || partId.trim().length === 0) return ''
-  const colon = partId.lastIndexOf(':')
-  const slug = colon >= 0 ? partId.slice(colon + 1) : partId
-  const words: string[] = []
-  for (const segment of slug.split('-')) {
-    if (segment.length === 0) continue
-    words.push(segment.slice(0, 1).toUpperCase() + segment.slice(1))
+/** Returns true when `value` is a non-empty `ILocalizedText` (string, `$t` ref, or locale dict). */
+function isNonEmptyLocalizedText(value: unknown): value is ILocalizedText {
+  if (typeof value === 'string') return value.trim().length > 0
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
+  const record = value as Readonly<Record<string, unknown>>
+  if ('$t' in record) return typeof record.$t === 'string' && record.$t.trim().length > 0
+  const entries = Object.entries(record)
+  if (entries.length === 0) return false
+  let hasNonEmpty = false
+  for (const [, entryVal] of entries) {
+    if (typeof entryVal !== 'string') return false
+    if (entryVal.trim().length > 0) hasNonEmpty = true
   }
-  return words.join(' ')
+  return hasNonEmpty
+}
+
+/**
+ * Extracts the declared raw localized `title` from a unit config (preferring `editor.title` /
+ * `editor.label`, then top-level `title` / `label`), or `undefined` when absent.
+ */
+export function extractUnitTitle(
+  config: IPartDisplayInput['config'] | Readonly<Record<string, unknown>> | undefined
+): ILocalizedText | undefined {
+  if (config === undefined || config === null || typeof config !== 'object') return undefined
+  const rec = config as Readonly<Record<string, unknown>>
+  const ed =
+    rec.editor !== null && typeof rec.editor === 'object'
+      ? (rec.editor as Readonly<Record<string, unknown>>)
+      : undefined
+  const candidates = [ed?.title, ed?.label, rec.title, rec.label]
+  for (const candidate of candidates) {
+    if (isNonEmptyLocalizedText(candidate)) return candidate
+  }
+  return undefined
+}
+
+/**
+ * Extracts the declared raw localized `description` from a unit config (preferring
+ * `editor.description`, then top-level `description`), or `undefined` when absent.
+ */
+export function extractUnitDescription(
+  config: IPartDisplayInput['config'] | Readonly<Record<string, unknown>> | undefined
+): ILocalizedText | undefined {
+  if (config === undefined || config === null || typeof config !== 'object') return undefined
+  const rec = config as Readonly<Record<string, unknown>>
+  const ed =
+    rec.editor !== null && typeof rec.editor === 'object'
+      ? (rec.editor as Readonly<Record<string, unknown>>)
+      : undefined
+  const candidates = [ed?.description, rec.description]
+  for (const candidate of candidates) {
+    if (isNonEmptyLocalizedText(candidate)) return candidate
+  }
+  return undefined
 }
 
 /** Resolves the first non-empty localized value from a list of candidate `ILocalizedText` entries. */
@@ -179,13 +292,13 @@ function firstResolved(
 }
 
 /**
- * Resolves localized `{ label, description, category }` for a part definition in `locale` (`zh` /
- * `en`), consulting (in order):
+ * Resolves localized `{ label, description, category, hasTitle }` for a part or material unit in
+ * `locale` (`zh` / `en`), consulting (in order):
  *
  * 1. Explicit `editor.*` and top-level `title` / `label` / `description` / `category` fields
  *    (supporting plain strings, `{ $t: 'key' }`, and `{ zh, en }` dictionaries);
  * 2. Conventional keys in `messages` (`part.<id>.<field>`, `part.<slug>.<field>`);
- * 3. Humanized fallback from `part.id` for `label` (and `''` for missing `description`/`category`).
+ * 3. Raw `part.id` fallback with `hasTitle: false` (never builds an English title from the id).
  */
 export function resolvePartDisplayInfo(
   part: IPartDisplayInput,
@@ -193,14 +306,15 @@ export function resolvePartDisplayInfo(
   messages?: IPartMessageCatalogs
 ): IResolvedPartDisplayInfo {
   /** Base language tag (e.g. `'zh'` for `'zh-CN'`). */
-  const baseLocale = normalizeLocale(locale)
+  const baseLocale = normalizeLocaleTag(locale)
   /** Nested config object when caller passes a scanned `IUnit`. */
   const cfg = part.config
   /** Combined editor metadata (top-level `part.editor` takes precedence over `part.config.editor`). */
   const ed = part.editor
   const cfgEd = cfg?.editor
 
-  const label =
+  /** Resolved declared title from metadata or message catalog, if present. */
+  const declaredTitle =
     firstResolved(
       [
         ed?.title,
@@ -217,8 +331,12 @@ export function resolvePartDisplayInfo(
       messages
     ) ??
     lookupPartConventionMessage(part.id, 'title', locale, baseLocale, messages) ??
-    lookupPartConventionMessage(part.id, 'label', locale, baseLocale, messages) ??
-    humanizePartId(part.id)
+    lookupPartConventionMessage(part.id, 'label', locale, baseLocale, messages)
+
+  /** Raw trimmed unit id used verbatim when no title is declared. */
+  const rawId = part.id?.trim() ?? ''
+  const hasTitle = declaredTitle !== undefined
+  const label = declaredTitle ?? rawId
 
   const description =
     firstResolved(
@@ -240,5 +358,97 @@ export function resolvePartDisplayInfo(
     lookupPartConventionMessage(part.id, 'category', locale, baseLocale, messages) ??
     ''
 
-  return { label, description, category }
+  return { label, description, category, hasTitle }
+}
+
+/** Allowed locale dictionary keys recognized inside localized `editor.examples` entries. */
+const LOCALE_DICT_KEYS: ReadonlySet<string> = new Set([
+  'zh',
+  'en',
+  'zh-CN',
+  'zh-TW',
+  'en-US',
+  'en-GB'
+])
+
+/** Returns true when `value` is a locale-keyed dictionary (`{ zh, en, ... }`) with string values. */
+function isLocaleDictionary(value: Readonly<Record<string, unknown>>): boolean {
+  /** Keys declared on the candidate object. */
+  const keys = Object.keys(value)
+  if (keys.length === 0) return false
+  let hasPrimary = false
+  for (const key of keys) {
+    if (!LOCALE_DICT_KEYS.has(key) || typeof value[key] !== 'string') return false
+    if (key === 'zh' || key === 'en') hasPrimary = true
+  }
+  return hasPrimary
+}
+
+/** Resolves a single `ILocalizedText` value into a string for `locale`, returning `''` if unset. */
+export function resolveLocalizedText(
+  value: ILocalizedText | undefined,
+  locale: string,
+  messages?: IPartMessageCatalogs
+): string {
+  /** Base language tag (e.g. `'zh'` for `'zh-CN'`). */
+  const baseLocale = normalizeLocaleTag(locale)
+  return resolveLocalizedValue(value, locale, baseLocale, messages) ?? ''
+}
+
+/**
+ * Recursively resolves localized `{ zh, en }` dictionaries and `{ $t: 'key' }` references inside an
+ * arbitrary `editor.examples` prop value for `locale`.
+ */
+export function resolveLocalizedExampleValue(
+  value: unknown,
+  locale: string,
+  messages?: IPartMessageCatalogs
+): unknown {
+  if (value === null || value === undefined || typeof value !== 'object') return value
+  if (Array.isArray(value)) {
+    /** Resolved array copy preserving item order. */
+    const out: unknown[] = []
+    for (const item of value) {
+      out.push(resolveLocalizedExampleValue(item, locale, messages))
+    }
+    return out
+  }
+  /** Candidate record to inspect for `$t`, locale dict, or nested props. */
+  const record = value as Readonly<Record<string, unknown>>
+  /** Base language tag (e.g. `'zh'` for `'zh-CN'`). */
+  const baseLocale = normalizeLocaleTag(locale)
+  if (Object.keys(record).length === 1 && typeof record.$t === 'string') {
+    return lookupMessageKey(record.$t, locale, baseLocale, messages) ?? record.$t
+  }
+  if (isLocaleDictionary(record)) {
+    return (
+      resolveLocalizedValue(
+        record as Readonly<Record<string, string>>,
+        locale,
+        baseLocale,
+        messages
+      ) ?? ''
+    )
+  }
+  /** Resolved shallow clone with localized nested fields. */
+  const resolved: Record<string, unknown> = {}
+  for (const [key, entry] of Object.entries(record)) {
+    resolved[key] = resolveLocalizedExampleValue(entry, locale, messages)
+  }
+  return resolved
+}
+
+/** Resolves all localized values inside an `editor.examples[0]` prop record for `locale`. */
+export function resolveLocalizedExampleProps(
+  example: Readonly<Record<string, unknown>> | undefined,
+  locale: string,
+  messages?: IPartMessageCatalogs
+): Record<string, unknown> {
+  if (example === undefined) return {}
+  /** Resolved prop record for the target locale. */
+  const out: Record<string, unknown> = {}
+  for (const [key, entry] of Object.entries(example)) {
+    out[key] = resolveLocalizedExampleValue(entry, locale, messages)
+  }
+  return out
 }

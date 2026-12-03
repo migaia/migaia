@@ -30,14 +30,14 @@ export async function runOpenEditGrant(ctx: ICtx): Promise<void> {
     typeof (rawWs[0] as { readonly id?: string } | undefined)?.id === 'string'
       ? (rawWs[0] as { readonly id: string }).id
       : ''
-  ctx.stores.ui.setField( 'selectedMemberId', v)
-  ctx.stores.ui.setField( 'selectedMemberName', ctx.detail?.name ?? v)
+  ctx.stores.ui.setField('selectedMemberId', v)
+  ctx.stores.ui.setField('selectedMemberName', ctx.detail?.name ?? v)
   ctx.stores.ui.setField(
     'grantWorkspaceId',
     String(ctx.stores.session.get().activeWorkspace || firstWs)
   )
-  ctx.stores.ui.setField( 'grantAccess', 'write')
-  ctx.stores.ui.setField( 'editGrantOpen', true)
+  ctx.stores.ui.setField('grantAccess', 'write')
+  ctx.stores.ui.setField('editGrantOpen', true)
 }
 
 export default defineEffect({

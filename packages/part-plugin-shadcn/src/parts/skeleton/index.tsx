@@ -25,6 +25,7 @@ const ROUNDED_CLASSES: Readonly<Record<ISkeletonRounded, string>> = {
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnSkeleton',
+  marker: 'attrs',
   props: {
     width: 'string',
     height: 'string',

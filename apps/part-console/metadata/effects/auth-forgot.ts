@@ -1,5 +1,6 @@
 /** Requests a password reset email via `auth.requestPasswordReset`. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import {
   failAction,
   focusFieldById,
@@ -28,7 +29,7 @@ type IAuthForgotCtx = {
 /** Validates email and dispatches `auth.requestPasswordReset`. */
 export async function runAuthForgot(ctx: IAuthForgotCtx): Promise<void> {
   const s = ctx.stores.session.get()
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const email = String(s.loginEmail ?? '').trim()
   const emailErr =
     email.length === 0
@@ -36,9 +37,9 @@ export async function runAuthForgot(ctx: IAuthForgotCtx): Promise<void> {
       : EMAIL_PATTERN.test(email)
         ? ''
         : tConsole(locale, 'auth.errEmailInvalid')
-  ctx.stores.session.setField( 'loginEmailError', emailErr)
+  ctx.stores.session.setField('loginEmailError', emailErr)
   if (emailErr !== '') {
-    ctx.stores.session.setField( 'errorMessage', '')
+    ctx.stores.session.setField('errorMessage', '')
     focusFieldById('forgot-email')
     return
   }

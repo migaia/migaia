@@ -36,13 +36,13 @@ export const SHIMMER_SPEC: IMaterialSpec = {
   uniforms: (p) => [num(p, 'speed', 0.85), num(p, 'intensity', 0.24), num(p, 'angle', 0.25), 0],
   fragment: `${GLSL_HEADER}
 void main() {
-  float sweep = fract(u_time * u_params.x) * 1.8 - 0.4;
+  float sweep = fract(u_time * u_params.x + 0.48) * 1.8 - 0.4;
   float band = smoothstep(0.26, 0.0, abs(v_uv.x + v_uv.y * u_params.z - sweep));
   vec3 col = mix(u_surface.rgb, u_text.rgb, band * u_params.y);
   outColor = vec4(col, 0.65 + band * 0.25);
 }`,
   draw2d: (ctx, w, h, t, pal, p) => {
-    const pos = (((t * num(p, 'speed', 0.85)) % 1) * 1.6 - 0.3) * w
+    const pos = (((t * num(p, 'speed', 0.85) + 0.48) % 1) * 1.6 - 0.3) * w
     ctx.fillStyle = pal.surfaceCss
     ctx.fillRect(0, 0, w, h)
     const grad = ctx.createLinearGradient(pos - 64, 0, pos + 64, h)
@@ -56,18 +56,33 @@ void main() {
   }
 }
 
-/** 2. `graphics:transition`: one-shot route/panel dissolve or light slide (< 200ms). */
+/**
+ * 2. `graphics:transition`: one-shot route/panel dissolve or light slide (< 200ms), with looping
+ *    preview when `animate: true`.
+ */
 export const TRANSITION_SPEC: IMaterialSpec = {
   id: 'transition',
-  animated: false,
+  animated: true,
   uniforms: (p) => [
     Math.min(190, Math.max(60, num(p, 'durationMs', 160))) / 1000,
     p.mode === 'slide' ? 1 : 0,
     num(p, 'intensity', 0.22),
-    0
+    p.animate === true ? 1 : 0
   ],
   fragment: `${GLSL_HEADER}
 void main() {
+  if (u_params.w > 0.5) {
+    float prog = fract(u_time * 0.55 + 0.35);
+    float side = smoothstep(prog - 0.02, prog + 0.02, v_uv.x);
+    vec3 incoming = mix(u_bg.rgb, u_surface.rgb, 0.78);
+    vec3 outgoing = u_bg.rgb * 0.78;
+    float beam = smoothstep(0.14, 0.0, abs(v_uv.x - prog));
+    float hairline = smoothstep(0.012, 0.0, abs(v_uv.x - prog));
+    vec3 col = mix(incoming, outgoing, side);
+    col = mix(col, u_accent.rgb, beam * 0.45 * clamp(u_params.z, 0.25, 1.0) + hairline * 0.75);
+    outColor = vec4(col, 0.96);
+    return;
+  }
   float prog = clamp(u_time / max(0.06, u_params.x), 0.0, 1.0);
   float edge = u_params.y > 0.5
     ? smoothstep(0.24, 0.0, abs(v_uv.x - prog))
@@ -76,6 +91,27 @@ void main() {
   outColor = vec4(col, edge * (1.0 - prog) * u_params.z);
 }`,
   draw2d: (ctx, w, h, t, pal, p) => {
+    if (p.animate === true) {
+      const prog = (t * 0.55 + 0.35) % 1
+      const splitX = prog * w
+      ctx.fillStyle = pal.surfaceCss
+      ctx.fillRect(0, 0, splitX, h)
+      ctx.fillStyle = pal.bgCss
+      ctx.fillRect(splitX, 0, w - splitX, h)
+      const beamW = Math.max(28, w * 0.16)
+      const grad = ctx.createLinearGradient(splitX - beamW, 0, splitX + beamW, 0)
+      grad.addColorStop(0, 'transparent')
+      grad.addColorStop(0.5, pal.accentCss)
+      grad.addColorStop(1, 'transparent')
+      ctx.globalAlpha = 0.65
+      ctx.fillStyle = grad
+      ctx.fillRect(splitX - beamW, 0, beamW * 2, h)
+      ctx.globalAlpha = 0.95
+      ctx.fillStyle = pal.accentCss
+      ctx.fillRect(splitX - 1, 0, 2, h)
+      ctx.globalAlpha = 1
+      return
+    }
     const dur = Math.min(190, Math.max(60, num(p, 'durationMs', 160))) / 1000
     const prog = Math.min(1, t / dur)
     ctx.globalAlpha = (1 - prog) * num(p, 'intensity', 0.22)

@@ -3,10 +3,7 @@
   "$id": "partom://platform/studio/part.pages.schema.json",
   "title": "Tianshu Page Schema (platform/studio)",
   "type": "object",
-  "required": [
-    "id",
-    "root"
-  ],
+  "required": ["id", "root"],
   "properties": {
     "$schema": {
       "type": "string"
@@ -27,6 +24,7 @@
     "onMount": {
       "type": "string",
       "enum": [
+        "apply-i18n-text",
         "remove-node",
         "graph-point-agent",
         "integrations-action",
@@ -49,6 +47,7 @@
         "set-locale",
         "sign-out",
         "load-studio",
+        "apply-layout",
         "insert-node",
         "record-paint",
         "publish-build",
@@ -56,6 +55,7 @@
         "structure-op",
         "save-page-settings",
         "save-store",
+        "apply-state",
         "switch-page",
         "open-source",
         "save-unit-config",
@@ -75,19 +75,11 @@
       "oneOf": [
         {
           "type": "object",
-          "required": [
-            "store",
-            "select"
-          ],
+          "required": ["store", "select"],
           "properties": {
             "store": {
               "type": "string",
-              "enum": [
-                "project",
-                "draft",
-                "presets",
-                "ui"
-              ]
+              "enum": ["project", "draft", "presets", "ui"]
             },
             "select": {
               "type": "string"
@@ -97,18 +89,18 @@
         },
         {
           "type": "object",
-          "required": [
-            "derive"
-          ],
+          "required": ["derive"],
           "properties": {
             "derive": {
               "type": "string",
               "enum": [
                 "data-view",
                 "selection",
+                "selection-depth",
                 "selection-extras",
                 "palette",
                 "code-view",
+                "integrations-view",
                 "presets-view",
                 "graph-view",
                 "toolbar-view"
@@ -124,9 +116,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "resource"
-          ],
+          "required": ["resource"],
           "properties": {
             "resource": {
               "type": "string"
@@ -138,10 +128,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "context",
-            "field"
-          ],
+          "required": ["context", "field"],
           "properties": {
             "context": {
               "type": "string"
@@ -153,9 +140,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "$asset"
-          ],
+          "required": ["$asset"],
           "properties": {
             "$asset": {
               "type": "string"
@@ -164,9 +149,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "$t"
-          ],
+          "required": ["$t"],
           "properties": {
             "$t": {
               "type": "string"
@@ -175,27 +158,21 @@
         },
         {
           "type": "object",
-          "required": [
-            "$item"
-          ],
+          "required": ["$item"],
           "properties": {
             "$item": {}
           }
         },
         {
           "type": "object",
-          "required": [
-            "$route"
-          ],
+          "required": ["$route"],
           "properties": {
             "$route": {}
           }
         },
         {
           "type": "object",
-          "required": [
-            "$field"
-          ],
+          "required": ["$field"],
           "properties": {
             "$field": {
               "type": "string"
@@ -207,9 +184,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "$form"
-          ],
+          "required": ["$form"],
           "properties": {
             "$form": {
               "type": "string"
@@ -220,9 +195,7 @@
     },
     "PageNode": {
       "type": "object",
-      "required": [
-        "id"
-      ],
+      "required": ["id"],
       "properties": {
         "id": {
           "type": "string",
@@ -436,10 +409,16 @@
             "sidebar",
             "studio:asset-picker",
             "asset-picker",
+            "studio:advanced-tools",
+            "advanced-tools",
+            "studio:a11y-editor",
+            "a11y-editor",
             "studio:preset-block-form",
             "preset-block-form",
             "studio:audit-table",
             "audit-table",
+            "studio:layout-editor",
+            "layout-editor",
             "studio:structure-toolbar",
             "structure-toolbar",
             "studio:code-block",
@@ -468,6 +447,8 @@
             "boundary-section",
             "studio:member-list",
             "member-list",
+            "studio:state-editor",
+            "state-editor",
             "studio:layer-kv-row",
             "layer-kv-row",
             "studio:canvas",
@@ -510,6 +491,8 @@
             "command-bar",
             "studio:release-pipeline",
             "release-pipeline",
+            "studio:inspector-section",
+            "inspector-section",
             "router:outlet",
             "outlet",
             "router:link",
@@ -579,18 +562,11 @@
         },
         "form": {
           "type": "object",
-          "required": [
-            "model"
-          ],
+          "required": ["model"],
           "properties": {
             "model": {
               "type": "string",
-              "enum": [
-                "studio-action",
-                "studio-project",
-                "studio-result",
-                "studio-void"
-              ]
+              "enum": ["studio-action", "studio-project", "studio-result", "studio-void"]
             },
             "engine": {
               "type": "string"

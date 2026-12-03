@@ -1,19 +1,39 @@
-/** Reactive derivation for the scoped Material Center, structured per-kind editors, and Ship diff. */
+/** Reactive derivation for the scoped Material Center ledger and domain/kind filters. */
 import {
   ASSET_DOMAINS,
   defineDerive,
   listAssetKindsByDomain,
   resolveScopedAssets,
   type AssetDomain,
-  type AssetScope
+  type AssetScope,
+  normalizeUiLocale
 } from '@migaia/part-host'
-import type { ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { govKindLabel, govScopeLabel } from '../helpers/gov-labels.ts'
 import { collectGovernanceRecords } from '../helpers/gov-records.ts'
-import { buildGovStructuredModel } from '../helpers/gov-structured.ts'
-import { tConsole } from '../messages/console.ts'
+import { tConsole, type IConsoleMessageKey } from '../messages/console.ts'
 
-/** Computes scoped Material Center rows, structured per-kind editor tables, and Ship diff/upgrade. */
+/** Environment token replacements localized inside Chinese version/lock labels. */
+const ZH_ENV_SUFFIXES: readonly (readonly [string, IConsoleMessageKey])[] = [
+  ['(prod)', 'builds.envProd'],
+  ['(staging)', 'builds.envStaging'],
+  ['(dev)', 'builds.envDev']
+]
+
+/** Localizes environment suffixes inside lock strings when rendering in `zh`. */
+function localizeLockInfo(rawVer: string, locale: string): string {
+  if (locale !== 'zh') return rawVer
+  let lockInfo = rawVer
+  for (const [tok, key] of ZH_ENV_SUFFIXES) {
+    const idx = lockInfo.toLowerCase().indexOf(tok)
+    if (idx !== -1) {
+      lockInfo = `${lockInfo.slice(0, idx).trimEnd()}（${tConsole(locale, key)}）${lockInfo.slice(idx + tok.length)}`
+    }
+  }
+  return lockInfo
+}
+
+/** Computes scoped Material Center asset rows, scope/domain/kind selectors, and write permissions. */
 export function computeGovernanceView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
@@ -22,7 +42,7 @@ export function computeGovernanceView(stores: {
   const s = stores.session
   const u = stores.ui
   const c = stores.catalog
-  const locale = s.locale === 'en' ? 'en' : 'zh'
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const targetScope: AssetScope =
     String(s.activeProject ?? '') !== ''
       ? 'project'
@@ -38,8 +58,7 @@ export function computeGovernanceView(stores: {
   const query = String(u.assetSearch ?? '')
     .trim()
     .toLowerCase()
-
-  const { orgRecords, workspaceRecords, projectRecords } = collectGovernanceRecords(c)
+  const { orgRecords, workspaceRecords, projectRecords } = collectGovernanceRecords(c, locale)
   const allResolved = resolveScopedAssets({
     targetScope,
     org: orgRecords,
@@ -70,14 +89,11 @@ export function computeGovernanceView(stores: {
         : entry.overriddenFrom !== undefined
           ? `${scopeText} · ${tConsole(locale, 'gov.overridesLabel')} ${govScopeLabel(locale, entry.overriddenFrom)}`
           : scopeText
-      const rawVer = entry.upgradeAvailable !== undefined ? `${tConsole(locale, 'gov.lockedLabel')} ${entry.lockedVersion} → ${entry.upgradeAvailable}` : entry.version
-      let lockInfo = rawVer
-      if (locale === 'zh') {
-        for (const [tok, key] of [['(prod)', 'builds.envProd'], ['(staging)', 'builds.envStaging'], ['(dev)', 'builds.envDev']] as const) {
-          const idx = lockInfo.toLowerCase().indexOf(tok)
-          if (idx !== -1) lockInfo = `${lockInfo.slice(0, idx).trimEnd()}（${tConsole(locale, key)}）${lockInfo.slice(idx + tok.length)}`
-        }
-      }
+      const rawVer =
+        entry.upgradeAvailable !== undefined
+          ? `${tConsole(locale, 'gov.lockedLabel')} ${entry.lockedVersion} → ${entry.upgradeAvailable}`
+          : entry.version
+      const lockInfo = localizeLockInfo(rawVer, locale)
       const kindLabel = govKindLabel(locale, entry.kind)
       return {
         key: entry.key,
@@ -85,6 +101,7 @@ export function computeGovernanceView(stores: {
         kind: entry.kind,
         kindLabel,
         name: entry.name,
+        nameVariant: entry.name === entry.id ? 'mono' : 'body',
         provenance,
         versionText: lockInfo,
         definedAt: entry.definedAt,
@@ -96,51 +113,37 @@ export function computeGovernanceView(stores: {
         summary: `${entry.name} · ${kindLabel} · ${provenance} · ${lockInfo}`
       }
     })
-
   const domainLabels: Readonly<Record<AssetDomain, string>> = {
     'theme-preset': tConsole(locale, 'gov.domainThemePreset'),
     'state-logic': tConsole(locale, 'gov.domainStateLogic'),
     'ui-layout': tConsole(locale, 'gov.domainUiLayout'),
     'contract-i18n': tConsole(locale, 'gov.domainContractI18n')
   }
-  const detailTab = u.govDetailTab === 'source' ? 'source' : 'structured'
-  const detailTabOptions: readonly ITianshuSegmentOption[] = [
-    { id: 'structured', label: tConsole(locale, 'gov.tabStructured') },
-    { id: 'source', label: tConsole(locale, 'gov.tabSource') }
-  ]
-  const structured = buildGovStructuredModel(
-    String(u.govDraftKind ?? 'theme'),
-    String(u.govActiveAssetName ?? u.govDraftName ?? ''),
-    String(u.govActiveAssetMeta ?? u.govDraftVersion ?? '0.1.0'),
-    String(u.govShipBump ?? 'patch'),
-    String(u.govShipChannel ?? 'staging'),
-    String(u.govShipChangelog ?? ''),
-    locale
-  )
-  const rootMe = c.me as ({ readonly output?: Record<string, unknown> } & Record<string, unknown>) | undefined
-  const tenants = (rootMe?.output?.tenants ?? rootMe?.tenants ?? []) as readonly Record<string, unknown>[]
+  const rootMe = c.me as
+    | ({ readonly output?: Record<string, unknown> } & Record<string, unknown>)
+    | undefined
+  const tenants = (rootMe?.output?.tenants ?? rootMe?.tenants ?? []) as readonly Record<
+    string,
+    unknown
+  >[]
   const tid = String(s.activeTenant ?? '')
   const mt = tenants.find((t) => t.id === tid)
-  const canWrite = !(mt?.name === 'Demo' || tid === 'demo' || mt?.role === 'viewer' || mt?.role === 'member')
-
+  const canWrite = !(
+    mt?.name === 'Demo' ||
+    tid === 'demo' ||
+    mt?.role === 'viewer' ||
+    mt?.role === 'member'
+  )
   return {
-    ...structured,
     canWrite,
     targetScope,
     scopeBadgeLabel: govScopeLabel(locale, targetScope),
     activeDomain,
-    detailTab,
-    detailTabOptions,
-    isStructuredTab: detailTab === 'structured',
-    isSourceTab: detailTab === 'source',
     domainOptions: ASSET_DOMAINS.map((d) => ({ id: d, label: domainLabels[d] })),
-    kindOptions: [{ id: 'all', label: tConsole(locale, 'common.all') }, ...domainKinds.map((k) => ({ id: k, label: govKindLabel(locale, k) }))],
-    bumpOptions: [
-      { id: 'patch', label: tConsole(locale, 'gov.bumpPatch') },
-      { id: 'minor', label: tConsole(locale, 'gov.bumpMinor') },
-      { id: 'major', label: tConsole(locale, 'gov.bumpMajor') }
+    kindOptions: [
+      { id: 'all', label: tConsole(locale, 'common.all') },
+      ...domainKinds.map((k) => ({ id: k, label: govKindLabel(locale, k) }))
     ],
-    channelOptions: [{ id: 'dev', label: 'dev' }, { id: 'staging', label: 'staging' }, { id: 'prod', label: 'prod' }],
     resolvedAssets: visibleAssets,
     hasResolvedAssets: visibleAssets.length > 0,
     isEmptyResolvedAssets: visibleAssets.length === 0

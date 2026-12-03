@@ -1,6 +1,7 @@
 /** Creates a personal access token via `auth.createPersonalToken`. */
-import { defineEffect } from '@migaia/part-host'
-import { failAction, succeedAction, type IMutableStore } from '../helpers/action-utils.ts'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
+import { succeedAction, type IMutableStore } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
 import { tConsole } from '../messages/console.ts'
 
@@ -23,7 +24,7 @@ type IAuthCreatePatCtx = {
 export async function runAuthCreatePat(ctx: IAuthCreatePatCtx): Promise<void> {
   const s = ctx.stores.session.get()
   const f = ctx.stores.forms.get()
-  const locale = String(s.locale ?? 'zh')
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const res = (await ctx.resources.catalog.mutate({
     path: `/api/t/${encodeURIComponent(String(s.activeTenant ?? ''))}/cmd/auth.createPersonalToken`,
     payload: { name: String(f.tokenName ?? '') }

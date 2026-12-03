@@ -40,7 +40,7 @@ export default definePart({
       zh: '锚定于触发元素的轻量气泡浮层',
       en: 'Anchored floating popover panel backed by Radix Popover.'
     },
-    examples: [{ triggerLabel: 'Filter', align: 'start' }],
+    examples: [{ triggerLabel: { zh: '筛选', en: 'Filter' }, align: 'start' }],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

@@ -1,5 +1,6 @@
 /** Runs 3-way `governance.sync` dry-run first; opens conflict review dialog if conflicts exist. */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { type IMutableStore } from '../helpers/action-utils.ts'
 import { readLastTenant } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
@@ -44,7 +45,7 @@ type ICtx = {
  */
 export async function runSyncProjectGovernance(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
-  const locale = s.locale === 'en' ? 'en' : 'zh'
+  const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   const tenant = String(s.activeTenant ?? '') || readLastTenant()
   const ws = String(s.activeWorkspace ?? '')
   const proj = String(s.activeProject ?? '')
@@ -69,10 +70,10 @@ export async function runSyncProjectGovernance(ctx: ICtx): Promise<void> {
       const p = typeof c.path === 'string' ? c.path : ''
       if (p !== '') decisions[p] = 'skip'
     }
-    ctx.stores.ui.setField( 'syncConflicts', conflicts)
-    ctx.stores.ui.setField( 'syncLockedVersions', locked)
-    ctx.stores.ui.setField( 'syncDecisions', decisions)
-    ctx.stores.ui.setField( 'syncConflictOpen', true)
+    ctx.stores.ui.setField('syncConflicts', conflicts)
+    ctx.stores.ui.setField('syncLockedVersions', locked)
+    ctx.stores.ui.setField('syncDecisions', decisions)
+    ctx.stores.ui.setField('syncConflictOpen', true)
     return
   }
   const applied = (await ctx.resources.catalog.mutate({ path, payload: { apply: true } })) as
@@ -87,9 +88,9 @@ export async function runSyncProjectGovernance(ctx: ICtx): Promise<void> {
   }
   const ab = applied?.output ?? applied
   const nextMap = await ctx.resources.catalog.projectMap({ tenant, workspace: ws, project: proj })
-  if (nextMap !== undefined) ctx.stores.catalog.setField( 'projectMap', nextMap)
+  if (nextMap !== undefined) ctx.stores.catalog.setField('projectMap', nextMap)
   const count = (ab?.added?.length ?? 0) + (ab?.updated?.length ?? 0)
-  ctx.stores.session.setField( 'errorMessage', '')
+  ctx.stores.session.setField('errorMessage', '')
   ctx.stores.session.setField(
     'statusMessage',
     `${tConsole(locale, 'project.syncGovDone')} (${count})`

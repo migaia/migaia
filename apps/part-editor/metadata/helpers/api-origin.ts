@@ -9,7 +9,9 @@ class PartApiOriginHolder {
   /** Updates the active origin prefix for browser-direct Local mode or resets to same-origin. */
   set(origin: string | null | undefined): void {
     this.#origin =
-      typeof origin === 'string' && origin.trim().length > 0 ? origin.trim().replace(/\/+$/, '') : ''
+      typeof origin === 'string' && origin.trim().length > 0
+        ? origin.trim().replace(/\/+$/, '')
+        : ''
   }
 
   /** Resolves a root-relative path against the active origin (passes absolute URLs through). */

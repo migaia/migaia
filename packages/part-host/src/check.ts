@@ -358,7 +358,7 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
     checkPageAriaIdRefs(page, findings)
   }
   checkMetadataDiscipline(project, findings, {
-    strict: options?.strict,
+    strict: options?.strict === true || project.config.strictMetadata === true,
     appRoot: options?.appRoot
   })
   const scope = options?.scope?.trim()

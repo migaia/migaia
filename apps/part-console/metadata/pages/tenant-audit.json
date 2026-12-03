@@ -1,65 +1,56 @@
 {
   "id": "tenant-audit",
   "route": "/t/:tenant/audit",
+  "parent": "console-layout",
+  "lazy": false,
   "title": {
     "$t": "console:audit.title"
   },
   "root": {
-    "id": "audit-shell",
-    "fragment": "console-shell",
-    "slots": {
-      "content": {
-        "id": "tenant-audit-content",
-        "part": "shadcn:stack",
-        "className": "ts-stack",
+    "id": "tenant-audit-content",
+    "part": "shadcn:stack",
+    "className": "ts-stack flex flex-col gap-5",
+    "children": [
+      {
+        "id": "audit-head",
+        "part": "shadcn:tianshu-page-head",
+        "props": {
+          "title": {
+            "$t": "console:audit.title"
+          }
+        }
+      },
+      {
+        "id": "audit-table",
+        "part": "shadcn:tianshu-data-table",
+        "bind": {
+          "columns": {
+            "derive": "presets-audit-view",
+            "select": "auditColumns"
+          },
+          "rows": {
+            "derive": "presets-audit-view",
+            "select": "auditRows"
+          }
+        },
         "children": [
           {
-            "id": "audit-head",
-            "part": "shadcn:tianshu-page-head",
+            "id": "audit-empty",
+            "part": "shadcn:tianshu-empty-state",
             "props": {
               "title": {
                 "$t": "console:audit.title"
+              },
+              "description": {
+                "$t": "console:audit.empty"
               }
             }
-          },
-          {
-            "id": "audit-table",
-            "part": "shadcn:tianshu-data-table",
-            "bind": {
-              "columns": {
-                "derive": "builds-audit-view",
-                "select": "auditColumns"
-              },
-              "rows": {
-                "derive": "builds-audit-view",
-                "select": "auditRows"
-              }
-            },
-            "children": [
-              {
-                "id": "audit-empty",
-                "part": "shadcn:tianshu-empty-state",
-                "props": {
-                  "title": {
-                    "$t": "console:audit.title"
-                  },
-                  "description": {
-                    "$t": "console:audit.empty"
-                  }
-                }
-              }
-            ]
           }
-        ],
-        "data": {
-          "testid": "console-audit-view"
-        },
-        "style": {
-          "display": "flex",
-          "flexDirection": "column",
-          "gap": "20px"
-        }
+        ]
       }
+    ],
+    "data": {
+      "testid": "console-audit-view"
     }
   }
 }

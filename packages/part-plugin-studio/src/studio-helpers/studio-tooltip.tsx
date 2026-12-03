@@ -23,14 +23,13 @@ export type IStudioTipProps = {
 
 /** Wraps an editor control with a 300ms-delayed shadcn Tooltip explaining name, effect & shortcut. */
 export function StudioTip(props: IStudioTipProps): ReactElement {
+  /** True when the wrapped control is disabled and requires a non-disabled wrapper span. */
+  const childProps = props.children.props as { readonly disabled?: boolean } | undefined
+  const wrapInSpan = Boolean(props.disabledReason) || childProps?.disabled === true
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        {props.disabledReason ? (
-          <span className="inline-flex">{props.children}</span>
-        ) : (
-          props.children
-        )}
+        {wrapInSpan ? <span className="inline-flex">{props.children}</span> : props.children}
       </TooltipTrigger>
       <TooltipContent
         side={props.side ?? 'bottom'}

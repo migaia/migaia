@@ -255,6 +255,14 @@
                     "store": "draft",
                     "select": "dragPart"
                   },
+                  "readOnly": {
+                    "derive": "toolbar-view",
+                    "select": "readOnly"
+                  },
+                  "multiSelectMode": {
+                    "store": "draft",
+                    "select": "multiSelectMode"
+                  },
                   "locale": {
                     "store": "ui",
                     "select": "locale"
@@ -263,7 +271,9 @@
                 "on": {
                   "select": "select-node",
                   "hover": "hover-node",
-                  "dropPart": "insert-node"
+                  "dropPart": "insert-node",
+                  "structureAction": "structure-op",
+                  "removeNode": "remove-node"
                 }
               }
             ]
@@ -285,176 +295,18 @@
                 },
                 "children": [
                   {
-                    "id": "palette-project-group",
+                    "id": "palette-scopes-panel",
                     "part": "studio:palette-group",
                     "props": {
-                      "testId": "palette-group-project",
-                      "scopeTitle": {
-                        "$t": "studio:paletteProject"
-                      },
-                      "defaultOpen": true,
-                      "emptyLabel": {
-                        "$t": "studio:paletteProjectEmpty"
-                      }
-                    },
-                    "bind": {
-                      "groups": {
-                        "derive": "palette",
-                        "select": "projectGroups"
-                      },
-                      "locale": {
-                        "store": "ui",
-                        "select": "locale"
-                      }
-                    },
-                    "on": {
-                      "dragStart": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "draft",
-                              "select": "dragPart"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      },
-                      "dragEnd": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "draft",
-                              "select": "dragPart"
-                            },
-                            "value": null
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "palette-workspace-library-group",
-                    "part": "studio:palette-group",
-                    "props": {
-                      "testId": "palette-group-workspace-library",
-                      "scopeTitle": {
-                        "$t": "studio:paletteWorkspaceLibraries"
-                      },
-                      "defaultOpen": true,
-                      "emptyLabel": {
-                        "$t": "studio:paletteWorkspaceLibraryEmpty"
-                      }
-                    },
-                    "bind": {
-                      "groups": {
-                        "derive": "palette",
-                        "select": "workspaceLibraryGroups"
-                      },
-                      "locale": {
-                        "store": "ui",
-                        "select": "locale"
-                      }
-                    },
-                    "on": {
-                      "dragStart": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "draft",
-                              "select": "dragPart"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      },
-                      "dragEnd": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "draft",
-                              "select": "dragPart"
-                            },
-                            "value": null
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "palette-tenant-library-group",
-                    "part": "studio:palette-group",
-                    "props": {
-                      "testId": "palette-group-tenant-library",
-                      "scopeTitle": {
-                        "$t": "studio:paletteTenantLibraries"
-                      },
-                      "defaultOpen": true,
-                      "emptyLabel": {
-                        "$t": "studio:paletteTenantLibraryEmpty"
-                      }
-                    },
-                    "bind": {
-                      "groups": {
-                        "derive": "palette",
-                        "select": "tenantLibraryGroups"
-                      },
-                      "locale": {
-                        "store": "ui",
-                        "select": "locale"
-                      }
-                    },
-                    "on": {
-                      "dragStart": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "draft",
-                              "select": "dragPart"
-                            },
-                            "value": {
-                              "$event": true
-                            }
-                          }
-                        ]
-                      },
-                      "dragEnd": {
-                        "steps": [
-                          {
-                            "set": {
-                              "store": "draft",
-                              "select": "dragPart"
-                            },
-                            "value": null
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "palette-platform-group",
-                    "part": "studio:palette-group",
-                    "props": {
-                      "testId": "palette-group-platform",
-                      "scopeTitle": {
-                        "$t": "studio:palettePlatform"
-                      },
-                      "defaultOpen": true,
-                      "emptyLabel": {
-                        "$t": "studio:palettePluginEmpty"
-                      },
                       "searchable": true,
                       "searchPlaceholder": {
                         "$t": "studio:paletteSearchPlaceholder"
                       }
                     },
                     "bind": {
-                      "groups": {
+                      "scopes": {
                         "derive": "palette",
-                        "select": "platformGroups"
+                        "select": "scopes"
                       },
                       "locale": {
                         "store": "ui",
@@ -529,6 +381,18 @@
                           },
                           "badge": {
                             "$item": "badge"
+                          },
+                          "label": {
+                            "$item": "label"
+                          },
+                          "hasTitle": {
+                            "$item": "hasTitle"
+                          }
+                        },
+                        "bind": {
+                          "locale": {
+                            "store": "ui",
+                            "select": "locale"
                           }
                         }
                       }
@@ -601,6 +465,18 @@
             "store": "ui",
             "select": "deviceWidth"
           },
+          "multiSelectMode": {
+            "store": "draft",
+            "select": "multiSelectMode"
+          },
+          "previewState": {
+            "store": "ui",
+            "select": "previewState"
+          },
+          "writePhase": {
+            "derive": "toolbar-view",
+            "select": "statusPhase"
+          },
           "locale": {
             "store": "ui",
             "select": "locale"
@@ -655,10 +531,7 @@
                 ]
               }
             },
-            "style": {
-              "minWidth": 0,
-              "maxWidth": "100%"
-            }
+            "className": "min-w-0 max-w-full"
           },
           {
             "id": "panel-transition-fx",
@@ -680,6 +553,9 @@
           {
             "id": "inspect-panel",
             "part": "shadcn:stack",
+            "data": {
+              "testid": "studio-expressive-inspector"
+            },
             "props": {
               "gap": "3"
             },
@@ -693,6 +569,23 @@
               ]
             },
             "children": [
+              {
+                "id": "inspect-readonly-notice",
+                "part": "shadcn:text",
+                "data": {
+                  "testid": "inspect-readonly-notice"
+                },
+                "className": "rounded-[6px] border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300",
+                "when": {
+                  "derive": "toolbar-view",
+                  "select": "readOnly"
+                },
+                "props": {
+                  "text": {
+                    "$t": "studio:readOnlyNotice"
+                  }
+                }
+              },
               {
                 "id": "empty-selection-hint",
                 "part": "shadcn:text",
@@ -750,77 +643,18 @@
                       {
                         "id": "selected-part-name",
                         "part": "shadcn:text",
-                        "props": {
-                          "variant": "mono"
-                        },
                         "bind": {
                           "text": {
                             "derive": "selection",
-                            "select": "partId"
+                            "select": "partDisplayName"
+                          },
+                          "variant": {
+                            "derive": "selection",
+                            "select": "partNameVariant"
                           }
                         }
                       }
                     ]
-                  },
-                  {
-                    "id": "remove-node-btn",
-                    "part": "shadcn:button",
-                    "when": {
-                      "derive": "selection",
-                      "select": "canRemove"
-                    },
-                    "bind": {
-                      "disabled": {
-                        "derive": "toolbar-view",
-                        "select": "readOnly"
-                      }
-                    },
-                    "props": {
-                      "label": {
-                        "$t": "studio:removeNode"
-                      },
-                      "variant": "destructive",
-                      "size": "xs"
-                    },
-                    "on": {
-                      "press": "remove-node"
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "structure-section",
-                "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionStructure"
-                  }
-                },
-                "when": {
-                  "derive": "selection",
-                  "select": "hasSelection"
-                },
-                "children": [
-                  {
-                    "id": "structure-toolbar",
-                    "part": "studio:structure-toolbar",
-                    "bind": {
-                      "view": {
-                        "derive": "selection-extras",
-                        "select": "structure"
-                      },
-                      "locale": {
-                        "store": "ui",
-                        "select": "locale"
-                      },
-                      "readOnly": {
-                        "derive": "toolbar-view",
-                        "select": "readOnly"
-                      }
-                    },
-                    "on": {
-                      "action": "structure-op"
-                    }
                   }
                 ]
               },
@@ -850,78 +684,26 @@
                 }
               },
               {
-                "id": "columns-section",
-                "part": "shadcn:section",
-                "data": {
-                  "testid": "column-editor"
-                },
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionColumns"
-                  }
-                },
-                "when": {
-                  "$and": [
-                    {
-                      "derive": "selection",
-                      "select": "hasSelection"
-                    },
-                    {
-                      "derive": "selection",
-                      "select": "isDataTable"
-                    }
-                  ]
-                },
-                "children": [
-                  {
-                    "id": "column-header",
-                    "part": "studio:column-header",
-                    "on": {
-                      "patch": "patch-node"
-                    }
-                  },
-                  {
-                    "id": "column-list",
-                    "part": "shadcn:stack",
-                    "props": {
-                      "gap": "1.5"
-                    },
-                    "template": {
-                      "rows": {
-                        "derive": "selection",
-                        "select": "columnRows"
-                      },
-                      "itemKey": "key"
-                    },
-                    "children": [
-                      {
-                        "id": "column-row",
-                        "part": "studio:column-row",
-                        "props": {
-                          "item": {
-                            "$item": true
-                          }
-                        },
-                        "on": {
-                          "patch": "patch-node",
-                          "selectNode": "select-node"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "props-section",
-                "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionProps"
-                  }
-                },
+                "id": "section-content",
+                "part": "studio:inspector-section",
                 "when": {
                   "derive": "selection",
-                  "select": "hasProps"
+                  "select": "hasSelection"
+                },
+                "props": {
+                  "sectionId": "content",
+                  "title": {
+                    "$t": "studio:sectionContent"
+                  },
+                  "emptyText": {
+                    "$t": "studio:emptyContentSection"
+                  }
+                },
+                "bind": {
+                  "empty": {
+                    "derive": "selection",
+                    "select": "emptyContent"
+                  }
                 },
                 "children": [
                   {
@@ -950,6 +732,10 @@
                           "locale": {
                             "store": "ui",
                             "select": "locale"
+                          },
+                          "readOnly": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
                           }
                         },
                         "on": {
@@ -961,33 +747,354 @@
                 ]
               },
               {
-                "id": "context-section",
-                "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionContext"
-                  }
-                },
+                "id": "section-layout",
+                "part": "studio:inspector-section",
                 "when": {
                   "derive": "selection",
-                  "select": "showContext"
+                  "select": "hasSelection"
+                },
+                "props": {
+                  "sectionId": "layout",
+                  "title": {
+                    "$t": "studio:sectionLayout"
+                  }
                 },
                 "children": [
                   {
-                    "id": "context-select",
-                    "part": "shadcn:select",
-                    "className": "h-7 w-full font-mono text-xs",
-                    "props": {
-                      "size": "sm"
+                    "id": "layout-editor",
+                    "part": "studio:layout-editor",
+                    "bind": {
+                      "nodeId": {
+                        "store": "draft",
+                        "select": "selected"
+                      },
+                      "isContainer": {
+                        "derive": "selection-depth",
+                        "select": "isContainer"
+                      },
+                      "deviceWidth": {
+                        "store": "ui",
+                        "select": "deviceWidth"
+                      },
+                      "layoutView": {
+                        "derive": "selection-depth",
+                        "select": "layoutView"
+                      },
+                      "spacingTokens": {
+                        "derive": "selection-depth",
+                        "select": "spacingTokens"
+                      },
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
+                      },
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "layoutPatch": "apply-layout"
+                    }
+                  },
+                  {
+                    "id": "free-box-row",
+                    "part": "studio:free-box-row",
+                    "when": {
+                      "derive": "selection",
+                      "select": "parentFree"
                     },
                     "bind": {
-                      "value": {
+                      "box": {
                         "derive": "selection",
-                        "select": "contextValue"
+                        "select": "freeBox"
                       },
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "patch": "patch-node"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "section-data",
+                "part": "studio:inspector-section",
+                "when": {
+                  "derive": "selection",
+                  "select": "hasSelection"
+                },
+                "props": {
+                  "sectionId": "data",
+                  "title": {
+                    "$t": "studio:sectionData"
+                  },
+                  "emptyText": {
+                    "$t": "studio:emptyDataSection"
+                  }
+                },
+                "bind": {
+                  "empty": {
+                    "derive": "selection",
+                    "select": "emptyData"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "columns-block",
+                    "part": "shadcn:stack",
+                    "data": {
+                      "testid": "column-editor"
+                    },
+                    "props": {
+                      "gap": "1.5"
+                    },
+                    "when": {
+                      "derive": "selection",
+                      "select": "isDataTable"
+                    },
+                    "children": [
+                      {
+                        "id": "column-header",
+                        "part": "studio:column-header",
+                        "on": {
+                          "patch": "patch-node"
+                        }
+                      },
+                      {
+                        "id": "column-list",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "gap": "1.5"
+                        },
+                        "template": {
+                          "rows": {
+                            "derive": "selection",
+                            "select": "columnRows"
+                          },
+                          "itemKey": "key"
+                        },
+                        "children": [
+                          {
+                            "id": "column-row",
+                            "part": "studio:column-row",
+                            "props": {
+                              "item": {
+                                "$item": true
+                              }
+                            },
+                            "on": {
+                              "patch": "patch-node",
+                              "selectNode": "select-node"
+                            },
+                            "bind": {
+                              "readOnly": {
+                                "derive": "toolbar-view",
+                                "select": "readOnly"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "context-block",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "1"
+                    },
+                    "when": {
+                      "derive": "selection",
+                      "select": "showContext"
+                    },
+                    "children": [
+                      {
+                        "id": "context-select",
+                        "part": "shadcn:select",
+                        "className": "h-7 w-full font-mono text-xs",
+                        "props": {
+                          "size": "sm"
+                        },
+                        "bind": {
+                          "value": {
+                            "derive": "selection",
+                            "select": "contextValue"
+                          },
+                          "options": {
+                            "derive": "selection",
+                            "select": "contextOptions"
+                          },
+                          "disabled": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "patch-node",
+                                "args": {
+                                  "op": "context",
+                                  "value": {
+                                    "$event": true
+                                  },
+                                  "immediate": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "section-interactions",
+                "part": "studio:inspector-section",
+                "when": {
+                  "derive": "selection",
+                  "select": "hasSelection"
+                },
+                "props": {
+                  "sectionId": "interactions",
+                  "title": {
+                    "$t": "studio:sectionInteractions"
+                  },
+                  "emptyText": {
+                    "$t": "studio:emptyInteractionsSection"
+                  }
+                },
+                "bind": {
+                  "empty": {
+                    "derive": "selection",
+                    "select": "emptyInteractions"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "events-list",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "1.5"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "selection",
+                        "select": "eventRows"
+                      },
+                      "itemKey": "event"
+                    },
+                    "children": [
+                      {
+                        "id": "event-chain-row",
+                        "part": "studio:event-chain-row",
+                        "props": {
+                          "item": {
+                            "$item": true
+                          }
+                        },
+                        "bind": {
+                          "locale": {
+                            "store": "ui",
+                            "select": "locale"
+                          },
+                          "readOnly": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          }
+                        },
+                        "on": {
+                          "patch": "patch-node"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "section-appearance",
+                "part": "studio:inspector-section",
+                "when": {
+                  "derive": "selection",
+                  "select": "hasSelection"
+                },
+                "props": {
+                  "sectionId": "appearance",
+                  "title": {
+                    "$t": "studio:sectionAppearance"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "state-editor",
+                    "part": "studio:state-editor",
+                    "bind": {
+                      "nodeId": {
+                        "store": "draft",
+                        "select": "selected"
+                      },
+                      "supportedStates": {
+                        "derive": "selection-depth",
+                        "select": "supportedStates"
+                      },
+                      "states": {
+                        "derive": "selection-depth",
+                        "select": "nodeStates"
+                      },
+                      "previewState": {
+                        "store": "ui",
+                        "select": "previewState"
+                      },
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
+                      },
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "statePatch": "apply-state",
+                      "previewStateChange": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "previewState"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "style-add-select",
+                    "part": "shadcn:select",
+                    "className": "h-6 w-32 text-[10px]",
+                    "props": {
+                      "size": "sm",
+                      "placeholder": {
+                        "$t": "studio:addStylePlaceholder"
+                      }
+                    },
+                    "bind": {
                       "options": {
                         "derive": "selection",
-                        "select": "contextOptions"
+                        "select": "styleAddOptions"
+                      },
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
                       }
                     },
                     "on": {
@@ -996,32 +1103,119 @@
                           {
                             "effect": "patch-node",
                             "args": {
-                              "op": "context",
-                              "value": {
+                              "op": "style",
+                              "name": {
                                 "$event": true
                               },
+                              "value": "inherit",
                               "immediate": true
                             }
                           }
                         ]
                       }
                     }
+                  },
+                  {
+                    "id": "style-list",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "1"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "selection",
+                        "select": "styleRows"
+                      },
+                      "itemKey": "key"
+                    },
+                    "children": [
+                      {
+                        "id": "style-row",
+                        "part": "studio:layer-kv-row",
+                        "props": {
+                          "item": {
+                            "$item": true
+                          }
+                        },
+                        "on": {
+                          "patch": "patch-node"
+                        },
+                        "bind": {
+                          "readOnly": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "theme-token-editor",
+                    "part": "studio:theme-token-editor",
+                    "bind": {
+                      "theme": {
+                        "store": "ui",
+                        "select": "resolvedTheme"
+                      },
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    }
                   }
                 ]
               },
               {
-                "id": "aria-section",
-                "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionAria"
-                  }
-                },
+                "id": "section-accessibility",
+                "part": "studio:inspector-section",
                 "when": {
                   "derive": "selection",
                   "select": "hasSelection"
                 },
+                "props": {
+                  "sectionId": "accessibility",
+                  "title": {
+                    "$t": "studio:sectionAccessibility"
+                  }
+                },
                 "children": [
+                  {
+                    "id": "a11y-editor",
+                    "part": "studio:a11y-editor",
+                    "bind": {
+                      "nodeId": {
+                        "store": "draft",
+                        "select": "selected"
+                      },
+                      "ariaLabelZh": {
+                        "derive": "selection-depth",
+                        "select": "ariaLabelZh"
+                      },
+                      "ariaLabelEn": {
+                        "derive": "selection-depth",
+                        "select": "ariaLabelEn"
+                      },
+                      "ariaLabelKey": {
+                        "derive": "selection-depth",
+                        "select": "ariaLabelKey"
+                      },
+                      "derivedRole": {
+                        "derive": "selection-depth",
+                        "select": "derivedRole"
+                      },
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
+                      },
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "commitI18n": "apply-i18n-text"
+                    }
+                  },
                   {
                     "id": "aria-add-select",
                     "part": "shadcn:select",
@@ -1040,6 +1234,10 @@
                       "options": {
                         "derive": "selection",
                         "select": "availableAriaOptions"
+                      },
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
                       }
                     },
                     "on": {
@@ -1084,100 +1282,12 @@
                         },
                         "on": {
                           "patch": "patch-node"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "style-section",
-                "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionStyle"
-                  }
-                },
-                "when": {
-                  "derive": "selection",
-                  "select": "hasSelection"
-                },
-                "children": [
-                  {
-                    "id": "style-add-select",
-                    "part": "shadcn:select",
-                    "className": "h-6 w-32 text-[10px]",
-                    "props": {
-                      "size": "sm",
-                      "placeholder": {
-                        "$t": "studio:addStylePlaceholder"
-                      }
-                    },
-                    "bind": {
-                      "options": {
-                        "derive": "selection",
-                        "select": "styleAddOptions"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "effect": "patch-node",
-                            "args": {
-                              "op": "style",
-                              "name": {
-                                "$event": true
-                              },
-                              "value": "inherit",
-                              "immediate": true
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "free-box-row",
-                    "part": "studio:free-box-row",
-                    "when": {
-                      "derive": "selection",
-                      "select": "parentFree"
-                    },
-                    "bind": {
-                      "box": {
-                        "derive": "selection",
-                        "select": "freeBox"
-                      }
-                    },
-                    "on": {
-                      "patch": "patch-node"
-                    }
-                  },
-                  {
-                    "id": "style-list",
-                    "part": "shadcn:stack",
-                    "props": {
-                      "gap": "1"
-                    },
-                    "template": {
-                      "rows": {
-                        "derive": "selection",
-                        "select": "styleRows"
-                      },
-                      "itemKey": "key"
-                    },
-                    "children": [
-                      {
-                        "id": "style-row",
-                        "part": "studio:layer-kv-row",
-                        "props": {
-                          "item": {
-                            "$item": true
-                          }
                         },
-                        "on": {
-                          "patch": "patch-node"
+                        "bind": {
+                          "readOnly": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          }
                         }
                       }
                     ]
@@ -1185,16 +1295,17 @@
                 ]
               },
               {
-                "id": "boundary-section-panel",
-                "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionBoundary"
-                  }
-                },
+                "id": "section-advanced",
+                "part": "studio:inspector-section",
                 "when": {
                   "derive": "selection",
                   "select": "hasSelection"
+                },
+                "props": {
+                  "sectionId": "advanced",
+                  "title": {
+                    "$t": "studio:sectionAdvanced"
+                  }
                 },
                 "children": [
                   {
@@ -1218,27 +1329,16 @@
                       "boundary": {
                         "derive": "selection",
                         "select": "boundary"
+                      },
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
                       }
                     },
                     "on": {
                       "patch": "patch-node"
                     }
-                  }
-                ]
-              },
-              {
-                "id": "layer-extras-panel",
-                "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionExtras"
-                  }
-                },
-                "when": {
-                  "derive": "selection",
-                  "select": "hasSelection"
-                },
-                "children": [
+                  },
                   {
                     "id": "layer-extras-editor",
                     "part": "studio:layer-extras-section",
@@ -1259,189 +1359,86 @@
                     "on": {
                       "patch": "patch-node"
                     }
-                  }
-                ]
-              },
-              {
-                "id": "expressive-inspector-panel",
-                "part": "studio:expressive-inspector",
-                "when": {
-                  "derive": "selection",
-                  "select": "hasSelection"
-                },
-                "bind": {
-                  "nodeId": {
-                    "store": "draft",
-                    "select": "selected"
                   },
-                  "deviceWidth": {
-                    "store": "ui",
-                    "select": "deviceWidth"
-                  },
-                  "locale": {
-                    "store": "ui",
-                    "select": "locale"
-                  },
-                  "modelIds": {
-                    "derive": "toolbar-view",
-                    "select": "modelIds"
-                  }
-                },
-                "on": {
-                  "responsiveChange": {
-                    "steps": [
-                      {
-                        "effect": "apply-expressive",
-                        "args": {
-                          "op": "responsive",
-                          "payload": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "stateChange": {
-                    "steps": [
-                      {
-                        "effect": "apply-expressive",
-                        "args": {
-                          "op": "state",
-                          "payload": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "generateForm": {
-                    "steps": [
-                      {
-                        "effect": "apply-expressive",
-                        "args": {
-                          "op": "generateForm",
-                          "payload": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "mapColumns": {
-                    "steps": [
-                      {
-                        "effect": "apply-expressive",
-                        "args": {
-                          "op": "mapColumns",
-                          "payload": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "page-settings-panel",
-                "part": "studio:page-settings-panel",
-                "bind": {
-                  "route": {
-                    "derive": "toolbar-view",
-                    "select": "pageRoute"
-                  },
-                  "title": {
-                    "derive": "toolbar-view",
-                    "select": "pageTitle"
-                  },
-                  "locale": {
-                    "store": "ui",
-                    "select": "locale"
-                  }
-                },
-                "on": {
-                  "save": "save-page-settings"
-                }
-              },
-              {
-                "id": "events-section",
-                "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionEvents"
-                  }
-                },
-                "when": {
-                  "derive": "selection",
-                  "select": "hasEvents"
-                },
-                "children": [
                   {
-                    "id": "events-list",
-                    "part": "shadcn:stack",
-                    "props": {
-                      "gap": "1.5"
-                    },
-                    "template": {
-                      "rows": {
-                        "derive": "selection",
-                        "select": "eventRows"
-                      },
-                      "itemKey": "event"
-                    },
-                    "children": [
-                      {
-                        "id": "event-chain-row",
-                        "part": "studio:event-chain-row",
-                        "props": {
-                          "item": {
-                            "$item": true
-                          }
-                        },
-                        "bind": {
-                          "locale": {
-                            "store": "ui",
-                            "select": "locale"
-                          }
-                        },
-                        "on": {
-                          "patch": "patch-node"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "theme-tokens-section",
-                "part": "shadcn:section",
-                "props": {
-                  "title": {
-                    "$t": "studio:sectionThemeTokens"
-                  }
-                },
-                "when": {
-                  "derive": "selection",
-                  "select": "hasSelection"
-                },
-                "children": [
-                  {
-                    "id": "theme-token-editor",
-                    "part": "studio:theme-token-editor",
+                    "id": "advanced-tools-panel",
+                    "part": "studio:advanced-tools",
                     "bind": {
-                      "theme": {
+                      "nodeId": {
+                        "store": "draft",
+                        "select": "selected"
+                      },
+                      "locale": {
                         "store": "ui",
-                        "select": "resolvedTheme"
+                        "select": "locale"
+                      },
+                      "modelIds": {
+                        "derive": "toolbar-view",
+                        "select": "modelIds"
+                      },
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
                       }
+                    },
+                    "on": {
+                      "generateForm": {
+                        "steps": [
+                          {
+                            "effect": "apply-expressive",
+                            "args": {
+                              "op": "generateForm",
+                              "payload": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "mapColumns": {
+                        "steps": [
+                          {
+                            "effect": "apply-expressive",
+                            "args": {
+                              "op": "mapColumns",
+                              "payload": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "page-settings-panel",
+                    "part": "studio:page-settings-panel",
+                    "bind": {
+                      "route": {
+                        "derive": "toolbar-view",
+                        "select": "pageRoute"
+                      },
+                      "title": {
+                        "derive": "toolbar-view",
+                        "select": "pageTitle"
+                      },
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
+                      },
+                      "readOnly": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "save": "save-page-settings"
                     }
                   }
                 ]
               }
             ],
-            "style": {
-              "minWidth": 0,
-              "maxWidth": "100%"
-            }
+            "className": "min-w-0 max-w-full"
           },
           {
             "id": "code-panel",
@@ -1465,7 +1462,8 @@
                 "props": {
                   "title": {
                     "$t": "studio:sectionMetadata"
-                  }
+                  },
+                  "testId": "code-node-metadata"
                 },
                 "bind": {
                   "code": {
@@ -1490,10 +1488,7 @@
                 }
               }
             ],
-            "style": {
-              "minWidth": 0,
-              "maxWidth": "100%"
-            }
+            "className": "min-w-0 max-w-full"
           },
           {
             "id": "data-panel",
@@ -1532,6 +1527,10 @@
                       "readOnly": {
                         "derive": "toolbar-view",
                         "select": "readOnly"
+                      },
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
                       }
                     },
                     "on": {
@@ -1567,6 +1566,15 @@
                       },
                       "propPlaceholder": {
                         "$t": "studio:assetPropPlaceholder"
+                      },
+                      "hashLabel": {
+                        "$t": "studio:assetHashLabel"
+                      }
+                    },
+                    "bind": {
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
                       }
                     },
                     "on": {
@@ -1807,6 +1815,10 @@
                           "tick": {
                             "hook": "ticker",
                             "field": "tick"
+                          },
+                          "locale": {
+                            "store": "ui",
+                            "select": "locale"
                           }
                         },
                         "on": {
@@ -1845,6 +1857,12 @@
                             "$item": true
                           }
                         },
+                        "bind": {
+                          "locale": {
+                            "store": "ui",
+                            "select": "locale"
+                          }
+                        },
                         "on": {
                           "open": "open-source"
                         }
@@ -1874,7 +1892,7 @@
                     "className": "text-xs text-destructive",
                     "bind": {
                       "text": {
-                        "derive": "data-view",
+                        "derive": "integrations-view",
                         "select": "integrationsError"
                       }
                     }
@@ -1887,7 +1905,7 @@
                     },
                     "template": {
                       "rows": {
-                        "derive": "data-view",
+                        "derive": "integrations-view",
                         "select": "integrations"
                       },
                       "itemKey": "id"
@@ -1964,7 +1982,7 @@
                     },
                     "bind": {
                       "code": {
-                        "derive": "data-view",
+                        "derive": "integrations-view",
                         "select": "derivedPackageJsonText"
                       }
                     }
@@ -1972,10 +1990,7 @@
                 ]
               }
             ],
-            "style": {
-              "minWidth": 0,
-              "maxWidth": "100%"
-            }
+            "className": "min-w-0 max-w-full"
           },
           {
             "id": "graph-panel",
@@ -2164,6 +2179,10 @@
                     "derive": "graph-view",
                     "select": "inspectorTitle"
                   },
+                  "titleMono": {
+                    "derive": "graph-view",
+                    "select": "inspectorTitleMono"
+                  },
                   "address": {
                     "derive": "graph-view",
                     "select": "inspectorAddress"
@@ -2337,10 +2356,7 @@
                 }
               }
             ],
-            "style": {
-              "minWidth": 0,
-              "maxWidth": "100%"
-            }
+            "className": "min-w-0 max-w-full"
           }
         ]
       }

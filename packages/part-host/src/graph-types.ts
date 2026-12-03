@@ -1,4 +1,5 @@
 /** Relationship graph data types and constants (`framework/graph-types.ts`). */
+import type { ILocalizedText } from './define.ts'
 import type { ILocation } from './loc.ts'
 
 /** Edge types in the relationship graph. */
@@ -79,6 +80,10 @@ export type IGraphNode = {
   readonly key: string
   readonly kind: string
   readonly id: string
+  /** Optional declared localized human title (`{ zh, en }`, `{ $t }`, or plain string). */
+  readonly title?: ILocalizedText
+  /** Optional declared localized human description (`{ zh, en }`, `{ $t }`, or plain string). */
+  readonly description?: ILocalizedText
   /** Source file of a unit, or the page file of a page node. */
   readonly path: string
   /** Exact repository-relative file location with line/column or JSON pointer. */

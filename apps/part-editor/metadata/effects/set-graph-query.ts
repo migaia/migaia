@@ -1,9 +1,6 @@
-/**
- * Parses a `"kind:id"` graph target selection into `ui.queryKind` and `ui.queryId`.
- */
+/** Parses a `"kind:id"` graph target selection into `ui.queryKind` and `ui.queryId`. */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
-import type { IUiState } from '../stores/ui.ts'
 
 export default defineEffect({
   run: 'setGraphQuery',

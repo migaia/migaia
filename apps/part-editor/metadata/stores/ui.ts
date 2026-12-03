@@ -1,6 +1,6 @@
 /**
- * UI store: active inspector tab, canvas select/grid toggles, graph query,
- * iframe reload counter, active locale, live write/paint status, and pending write timestamp.
+ * UI store: active inspector tab, canvas select/grid toggles, graph query, iframe reload counter,
+ * active locale, live write/paint status, and pending write timestamp.
  */
 import { defineStore } from '@migaia/part-host'
 import type { IWriteStatus } from '../types.ts'
@@ -26,6 +26,7 @@ export type IUiState = {
   readonly selectMode: boolean
   readonly showGrid: boolean
   readonly deviceWidth: 'desktop' | 'tablet' | 'mobile'
+  readonly previewState: string
   readonly queryKind: string
   readonly queryId: string
   readonly frameKey: number
@@ -42,6 +43,7 @@ export type IUiState = {
   readonly agentFocus: readonly string[]
   readonly agentActivity: readonly IAgentActivityItem[]
   readonly writeStatus: IWriteStatus
+  readonly pendingWrites: number
   readonly pendingWriteAt: number | undefined
   readonly userName: string
   readonly userEmail: string
@@ -53,6 +55,7 @@ export const initial: IUiState = {
   selectMode: true,
   showGrid: true,
   deviceWidth: 'desktop',
+  previewState: '',
   queryKind: 'store',
   queryId: 'filters',
   frameKey: 0,
@@ -69,6 +72,7 @@ export const initial: IUiState = {
   agentFocus: [],
   agentActivity: [],
   writeStatus: { phase: 'idle' },
+  pendingWrites: 0,
   pendingWriteAt: undefined,
   userName: '',
   userEmail: ''

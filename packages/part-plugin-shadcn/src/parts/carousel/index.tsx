@@ -68,7 +68,15 @@ export default definePart({
       zh: '支持左右切换的多项内容轮播组件',
       en: 'Accessible slide carousel with previous/next controls and slide indicators.'
     },
-    examples: [{ items: ['Slide 1', 'Slide 2'], loop: true }],
+    examples: [
+      {
+        items: [
+          { zh: '幻灯片 1', en: 'Slide 1' },
+          { zh: '幻灯片 2', en: 'Slide 2' }
+        ],
+        loop: true
+      }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

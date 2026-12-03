@@ -15,9 +15,9 @@ type ICtx = {
 export async function runSelectTenant(ctx: ICtx): Promise<void> {
   const id = ctx.detail?.value
   if (!id) return
-  ctx.stores.ui.setField( 'menuOpen', false)
-  ctx.stores.ui.setField( 'tenantMenuOpen', false)
-  ctx.stores.session.setField( 'activeTenant', id)
+  ctx.stores.ui.setField('menuOpen', false)
+  ctx.stores.ui.setField('tenantMenuOpen', false)
+  ctx.stores.session.setField('activeTenant', id)
   saveLastTenant(id)
   navigateTo(`/t/${encodeURIComponent(id)}`)
 }

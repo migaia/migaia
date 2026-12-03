@@ -3,6 +3,12 @@
  * runtime).
  */
 import type { DragEvent, MouseEvent, RefObject } from 'react'
+import type {
+  ILocalizedText,
+  INodeResponsiveSpec,
+  INodeStateSpec,
+  NodeStateName
+} from '@migaia/part-host'
 
 /** A prop or aria binding to a store, derive, context, resource, hook, or i18n key. */
 export type IBinding =
@@ -65,6 +71,8 @@ export type INode = {
   data?: Record<string, unknown>
   style?: Record<string, string | number>
   className?: string
+  responsive?: Readonly<Record<string, INodeResponsiveSpec>>
+  states?: Partial<Readonly<Record<NodeStateName, INodeStateSpec>>>
   context?: string
   boundary?: IBoundarySpec
   motion?: Record<string, unknown>
@@ -121,6 +129,8 @@ export type IProjectsResponse = {
 /** Full state snapshot returned by `/__part/state`. */
 export type IState = {
   readonly project?: string
+  readonly tenant?: string
+  readonly workspace?: string
   readonly title?: string
   readonly readOnly?: boolean
   readonly previewUrl?: string
@@ -133,6 +143,8 @@ export type IState = {
       readonly id: string
       readonly path: string
       readonly material?: string
+      readonly title?: ILocalizedText
+      readonly description?: ILocalizedText
     }[]
     readonly edges: readonly IEdge[]
   }
@@ -201,6 +213,7 @@ export type ICanvasOverlayApi = {
   readonly onDragOver: (event: DragEvent<HTMLDivElement>) => void
   readonly onDragLeave: () => void
   readonly onDrop: (event: DragEvent<HTMLDivElement>) => void
+  readonly hitTestAt?: (clientX: number, clientY: number) => string | undefined
 }
 
 /** Result of locating a node in a page tree (including inside column templates). */
@@ -310,6 +323,15 @@ export type INodePatch =
       readonly value: unknown
       readonly immediate?: boolean
     }
+  | {
+      readonly op: 'i18n-text'
+      readonly kind: 'prop' | 'aria'
+      readonly name: string
+      readonly key?: string
+      readonly zh: string
+      readonly en: string
+      readonly immediate?: boolean
+    }
 
 /** One bindable option shown in prop/aria Select menus. */
 export type IBindOption = {
@@ -323,14 +345,21 @@ export type ISelectOption = { readonly value: string; readonly label: string }
 
 /** Derived row model for one prop field in the inspector. */
 export type IPropFieldRow = {
+  readonly nodeId?: string
   readonly name: string
   readonly type: string
   readonly options?: readonly string[]
+  readonly optionLabels?: Readonly<Record<string, string | Readonly<Record<string, string>>>>
   readonly bound?: IBinding
   readonly boundKey: string
   readonly rawValue: unknown
   readonly isItem: boolean
   readonly itemField: string
+  readonly isTextProp?: boolean
+  readonly i18nZh?: string
+  readonly i18nEn?: string
+  readonly i18nKey?: string
+  readonly i18nUnitId?: string
   readonly bindOptions: readonly IBindOption[]
 }
 
@@ -389,6 +418,7 @@ export type IPaletteItem = {
   readonly badge: string
   readonly materialUrl?: string
   readonly label?: string
+  readonly hasTitle?: boolean
   readonly category?: string
   readonly description?: string
   readonly propNames?: readonly string[]
@@ -399,6 +429,7 @@ export type IPaletteItem = {
 /** Store card view model. */
 export type IStoreCardItem = {
   readonly id: string
+  readonly title?: string
   readonly path: string
   readonly testid: string
   readonly scope: string
@@ -412,6 +443,7 @@ export type IStoreCardItem = {
 /** Resource data-source row view model. */
 export type ISourceItem = {
   readonly id: string
+  readonly title?: string
   readonly resource: string
   readonly op: string
   readonly path: string
@@ -421,6 +453,7 @@ export type ISourceItem = {
 /** Derive row view model. */
 export type IDeriveItem = {
   readonly id: string
+  readonly title?: string
   readonly path: string
   readonly reads: readonly string[]
 }

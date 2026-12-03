@@ -12,6 +12,8 @@ export type IViteDevServerLike = {
   }
   readonly moduleGraph: {
     invalidateAll(): void
+    getModulesByFile?(file: string): Iterable<unknown> | undefined
+    invalidateModule?(mod: unknown, seen?: Set<unknown>, timestamp?: number, isHmr?: boolean): void
   }
   readonly watcher: {
     add(paths: string | readonly string[]): void

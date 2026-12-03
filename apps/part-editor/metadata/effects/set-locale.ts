@@ -1,12 +1,13 @@
 /**
- * Persists the editor UI locale (`en` | `zh`) to `localStorage` and updates `ui.locale`.
+ * Persists the editor UI locale (`en` | `zh`) via `@migaia/part-plugin-dom` and updates
+ * `ui.locale`.
  */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
+import { saveLocalePreference } from '@migaia/part-plugin-dom'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 
-/** Storage key persisting the chosen editor locale across reloads. */
-const LOCALE_KEY = 'tianshu:editor-locale'
-const HTML_LANG: Readonly<Record<'en' | 'zh', string>> = { en: 'en', zh: 'zh-CN' }
+/** Ordered storage keys persisting the chosen editor locale across reloads (synced with Console). */
+const LOCALE_KEYS = ['tianshu:editor-locale', 'tianshu:locale'] as const
 
 export default defineEffect({
   run: 'setLocale',
@@ -15,20 +16,10 @@ export default defineEffect({
   result: 'studio-void'
 })
 
-/** Updates `ui.locale` and persists it in `localStorage`. */
+/** Updates `ui.locale`, persists it in `localStorage`, and syncs `<html lang>`. */
 export function setLocale(ctx: IProjectEffectContext<'set-locale'>): void {
-  /** Selected locale code. */
-  const locale: 'en' | 'zh' = (ctx.detail as unknown) === 'zh' ? 'zh' : 'en'
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(LOCALE_KEY, locale)
-      localStorage.setItem('tianshu:locale', locale)
-    }
-  } catch {
-    // Ignore storage quota / private mode failures.
-  }
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = HTML_LANG[locale]
-  }
+  /** Selected normalized UI locale. */
+  const locale = normalizeUiLocale(ctx.detail)
+  saveLocalePreference(locale, { storageKeys: LOCALE_KEYS })
   ctx.stores.ui.update((u) => ({ ...u, locale }))
 }

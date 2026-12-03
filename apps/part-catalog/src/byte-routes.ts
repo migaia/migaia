@@ -949,6 +949,23 @@ export class ProjectBytes {
           readonly bytesBase64: string
         }[]
       }
+      if (parsed.kind === 'part-library-v1' && Array.isArray(parsed.files)) {
+        const libPath = rawRel === '' ? 'library-manifest.json' : rawRel
+        const hit = parsed.files.find((f) => f.path === libPath)
+        if (hit === undefined) {
+          return new Response('Not found', {
+            status: 404,
+            headers: { 'content-type': 'text/plain; charset=utf-8' }
+          })
+        }
+        const fileBytes = new Uint8Array(Buffer.from(hit.bytesBase64, 'base64'))
+        return new Response(fileBytes, {
+          headers: {
+            'content-type': hit.contentType,
+            'cache-control': 'public, max-age=31536000, immutable'
+          }
+        })
+      }
       if (parsed.kind === 'part-static-site-v1' && Array.isArray(parsed.files)) {
         const hit =
           parsed.files.find((f) => f.path === requestedPath) ??

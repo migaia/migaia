@@ -4,7 +4,7 @@
  * library-open links, diffs available library upgrades, and applies `part.libs.lock.json` upgrades
  * with `EditHistory` undo/redo support.
  */
-import type { IUnit } from '@migaia/part-host'
+import { resolvePartDisplayInfo, type IUnit } from '@migaia/part-host'
 import { createStudioError, PartStudioErrorCode } from '../error-code.ts'
 import { EditHistory } from '../history.ts'
 import { studioErrorText } from '../text.ts'
@@ -19,6 +19,8 @@ export type IPaletteScope = (typeof PALETTE_SCOPES)[number]
 export type IPaletteItem = {
   readonly id: string
   readonly localId: string
+  readonly label?: string
+  readonly hasTitle?: boolean
   readonly scope: IPaletteScope
   readonly source?: string
   readonly version?: string
@@ -74,7 +76,8 @@ function resolvePaletteScope(
 /** Groups part units into the 4 canonical palette scopes in a single O(N) pass. */
 export function buildPaletteGroups(
   units: readonly IUnit[],
-  libraryScopes?: Readonly<Record<string, 'workspace' | 'tenant' | 'platform'>>
+  libraryScopes?: Readonly<Record<string, 'workspace' | 'tenant' | 'platform'>>,
+  locale: 'en' | 'zh' = 'en'
 ): IPaletteGroups {
   /** Buckets populated in one linear scan. */
   const buckets: Record<IPaletteScope, IPaletteItem[]> = {
@@ -87,9 +90,17 @@ export function buildPaletteGroups(
     if (unit.kind !== 'part') continue
     const scope = resolvePaletteScope(unit, libraryScopes)
     const readOnly = scope !== 'project'
+    const display = resolvePartDisplayInfo(
+      {
+        id: unit.id,
+        config: unit.config as Parameters<typeof resolvePartDisplayInfo>[0]['config']
+      },
+      locale
+    )
     buckets[scope].push({
       id: unit.id,
       localId: unit.localId,
+      ...(display.hasTitle ? { label: display.label, hasTitle: true } : { hasTitle: false }),
       scope,
       source: unit.source,
       version: unit.version,

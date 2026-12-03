@@ -24,6 +24,14 @@ export default definePart({
   events: [],
   editor: {
     examples: [{ testId: 'order-row-1' }],
+    preview: {
+      wrapper: 'table > tbody',
+      wrapperClassName: 'w-full border-collapse text-xs',
+      children: [
+        { tag: 'td', className: 'px-2 py-1', text: 'ORD-1001' },
+        { tag: 'td', className: 'px-2 py-1', text: { zh: '已支付', en: 'Paid' } }
+      ]
+    },
     category: 'display',
     title: { zh: '表格行', en: 'Table Row' },
     label: 'Table row',

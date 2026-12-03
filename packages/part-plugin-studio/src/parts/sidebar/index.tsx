@@ -6,7 +6,7 @@
  */
 import { Children, useState, type ReactNode } from 'react'
 import { ScrollArea } from '@migaia/part-plugin-shadcn/ui/scroll-area'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
 import { studioMessages } from '../../studio-helpers/messages.ts'
 
 export default definePart({
@@ -58,7 +58,7 @@ export function StudioSidebar(
         <div
           role="separator"
           aria-orientation="horizontal"
-          aria-label={studioMessages[props.locale === 'zh' ? 'zh' : 'en'].resizeOutlineAria}
+          aria-label={studioMessages[normalizeUiLocale(props.locale)].resizeOutlineAria}
           data-testid="left-pane-resizer"
           tabIndex={0}
           onMouseDown={(e) => {
@@ -101,8 +101,8 @@ export function StudioSidebar(
       style={props.style}
       className={`${border} box-border flex min-h-0 max-w-full min-w-0 flex-col overflow-x-hidden overflow-y-hidden bg-sidebar ${props.className ?? ''}`}
     >
-      <ScrollArea className="h-full w-full max-w-full min-w-0 overflow-x-hidden [&_[data-slot=scroll-area-viewport]]:!overflow-x-hidden [&_[data-slot=scroll-area-viewport]>div]:!block [&_[data-slot=scroll-area-viewport]>div]:!max-w-full [&_[data-slot=scroll-area-viewport]>div]:!min-w-0">
-        <div className="box-border flex w-full max-w-full min-w-0 flex-col gap-5 overflow-x-hidden p-4 [&_input]:max-w-full [&_input]:min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_textarea]:max-w-full [&_textarea]:min-w-0">
+      <ScrollArea className="h-full w-full max-w-full min-w-0 overflow-x-hidden [&_[data-slot=scroll-area-viewport]]:!overflow-x-hidden [&_[data-slot=scroll-area-viewport]>div]:!block [&_[data-slot=scroll-area-viewport]>div]:!w-full [&_[data-slot=scroll-area-viewport]>div]:!max-w-full [&_[data-slot=scroll-area-viewport]>div]:!min-w-0">
+        <div className="box-border flex w-full max-w-full min-w-0 flex-col gap-4 overflow-x-hidden p-3 [&>*]:max-w-full [&>*]:min-w-0 [&_input]:max-w-full [&_input]:min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_textarea]:max-w-full [&_textarea]:min-w-0">
           {props.children}
         </div>
       </ScrollArea>

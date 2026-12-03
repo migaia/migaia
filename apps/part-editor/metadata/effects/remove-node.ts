@@ -1,5 +1,6 @@
 /**
- * Removes the currently selected node (or clears a column template root) via `dev-server.writePage`.
+ * Removes the currently selected node (or clears a column template root) via
+ * `dev-server.writePage`.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
@@ -36,7 +37,11 @@ export async function removeNode(ctx: IProjectEffectContext<'remove-node'>): Pro
   ctx.stores.ui.update((u) => ({
     ...u,
     pendingWriteAt: performance.now(),
-    writeStatus: { phase: 'writing', lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs, paintMs: undefined }
+    writeStatus: {
+      phase: 'writing',
+      lastWriteMs: (u as unknown as IUiState).writeStatus.lastWriteMs,
+      paintMs: undefined
+    }
   }))
 
   const writeRes = (await ctx.resources['dev-server'].writePage({
@@ -48,7 +53,6 @@ export async function removeNode(ctx: IProjectEffectContext<'remove-node'>): Pro
 
   ctx.stores.ui.update((u) => ({
     ...u,
-    ...(writeRes.ok ? { frameKey: Number((u as unknown as IUiState).frameKey ?? 0) + 1 } : {}),
     writeStatus: {
       phase: writeRes.ok ? 'saved' : 'error',
       error: writeRes.error,
@@ -58,7 +62,9 @@ export async function removeNode(ctx: IProjectEffectContext<'remove-node'>): Pro
   }))
   if (!writeRes.ok) return
 
-  const nextState = (await ctx.resources['dev-server'].getState({ project: project.projectId })) as IState
+  const nextState = (await ctx.resources['dev-server'].getState({
+    project: project.projectId
+  })) as IState
   const codeData = (await ctx.resources['dev-server'].getNodeCode({
     project: project.projectId,
     pageId: res.page.id,

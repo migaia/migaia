@@ -17,8 +17,10 @@ import {
 } from '../layer-emitter.ts'
 import {
   isBinding,
+  isI18nRef,
   parseStoreRead,
   unitKey,
+  type IDocumentText,
   type IPageNode,
   type IProject
 } from '@migaia/part-host'
@@ -102,12 +104,29 @@ function getShellRootWrappers(project: IProject): readonly IAppRootWrapper[] {
   ]
 }
 
+/** Emits a JSX prop expression for a literal or `{ $t }` localized boundary text value. */
+function emitBoundaryTextExpr(value: IDocumentText): string {
+  if (isI18nRef(value)) {
+    const args = value.args !== undefined ? `, ${JSON.stringify(value.args)}` : ''
+    return `t(${JSON.stringify(value.$t)}${args})`
+  }
+  return JSON.stringify(value)
+}
+
 /** Plugin-owned `ILayerEmitter` for the node `boundary` layer (`ShellErrorBoundary`). */
 export const boundaryLayerEmitter: ILayerEmitter = {
   name: 'boundary',
   emit(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode): void {
     const boundary = node.boundary
-    if (boundary?.resetOn === undefined || boundary.resetOn.length === 0) return
+    if (boundary === undefined) return
+    if (
+      isI18nRef(boundary.fallbackTitle) ||
+      isI18nRef(boundary.fallbackText) ||
+      isI18nRef(boundary.resetLabel)
+    ) {
+      state.needT = true
+    }
+    if (boundary.resetOn === undefined || boundary.resetOn.length === 0) return
     /** Emitted JS expressions placed inside `resetKeys={[...]}`. */
     const keyExprs: string[] = []
     for (let i = 0; i < boundary.resetOn.length; i += 1) {
@@ -148,11 +167,11 @@ export const boundaryLayerEmitter: ILayerEmitter = {
     if (boundary.fallback !== undefined)
       props.push(`fallback={${JSON.stringify(boundary.fallback)}}`)
     if (boundary.fallbackTitle !== undefined)
-      props.push(`fallbackTitle={${JSON.stringify(boundary.fallbackTitle)}}`)
+      props.push(`fallbackTitle={${emitBoundaryTextExpr(boundary.fallbackTitle)}}`)
     if (boundary.fallbackText !== undefined)
-      props.push(`fallbackText={${JSON.stringify(boundary.fallbackText)}}`)
+      props.push(`fallbackText={${emitBoundaryTextExpr(boundary.fallbackText)}}`)
     if (boundary.resetLabel !== undefined)
-      props.push(`resetLabel={${JSON.stringify(boundary.resetLabel)}}`)
+      props.push(`resetLabel={${emitBoundaryTextExpr(boundary.resetLabel)}}`)
     /** Emitted `resetKeys` expressions computed during `emit`, if any. */
     const resetKeys = nodeResetKeys.get(state)
     if (resetKeys !== undefined && resetKeys.length > 0) {

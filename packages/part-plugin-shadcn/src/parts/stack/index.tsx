@@ -5,6 +5,7 @@
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import type { IShadcnPartInput } from '../../helpers.ts'
+import { cn } from '../../lib/utils.ts'
 
 /** Allowed stack flex directions. */
 type IStackDirection = 'row' | 'column'
@@ -96,6 +97,7 @@ function buildStackStyle(
 export default definePart({
   library: 'shadcn',
   component: 'ShadcnStack',
+  marker: 'attrs',
   container: true,
   props: {
     direction: { type: 'string', options: ['row', 'column'] },
@@ -166,7 +168,16 @@ export function ShadcnStack(props: IShadcnStackProps) {
       {...testAttr}
       style={mergedStyle}
       onPointerMove={handlePointerMove}
-      className={`flex min-w-0 ${dirClass} ${alignClass} ${justifyClass} ${gapClass} ${paddingClass} ${wrapClass} ${props.className ?? ''}`}
+      className={cn(
+        'flex min-w-0',
+        dirClass,
+        alignClass,
+        justifyClass,
+        gapClass,
+        paddingClass,
+        wrapClass,
+        props.className
+      )}
     >
       {props.children}
     </div>

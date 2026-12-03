@@ -28,7 +28,11 @@ function renderPaletteItem(item: IPaletteItem): ReactElement {
       data-open-in-library={item.openInLibrary ?? ''}
       draggable
     >
-      <span>{item.localId}</span>
+      {item.hasTitle && item.label ? (
+        <span>{item.label}</span>
+      ) : (
+        <code className="font-mono">{item.localId}</code>
+      )}
       {item.readOnly ? <span data-readonly-badge="true">Read-only</span> : null}
     </li>
   )

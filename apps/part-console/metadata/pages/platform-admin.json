@@ -1,0 +1,220 @@
+{
+  "id": "platform-admin",
+  "route": "/platform",
+  "lazy": false,
+  "title": {
+    "$t": "console:platform.title"
+  },
+  "root": {
+    "id": "platform-admin-shell",
+    "fragment": "console-shell",
+    "slots": {
+      "content": {
+        "id": "platform-admin-content",
+        "part": "shadcn:stack",
+        "className": "ts-stack flex flex-col gap-5",
+        "data": {
+          "testid": "console-platform-admin-view"
+        },
+        "children": [
+          {
+            "id": "platform-admin-head",
+            "part": "shadcn:tianshu-page-head",
+            "props": {
+              "title": {
+                "$t": "console:platform.title"
+              },
+              "subtitle": {
+                "$t": "console:platform.subtitle"
+              }
+            },
+            "children": [
+              {
+                "id": "platform-back-org-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:platform.backToOrg"
+                  },
+                  "variant": "outline",
+                  "size": "sm"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "navigate",
+                        "args": {
+                          "path": {
+                            "derive": "platform-admin-view",
+                            "select": "backHref"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "platform-integrations-sec",
+            "part": "shadcn:tianshu-settings-section",
+            "props": {
+              "title": {
+                "$t": "console:platform.integrationsTitle"
+              }
+            },
+            "children": [
+              {
+                "id": "platform-integrations-table",
+                "part": "shadcn:tianshu-data-table",
+                "bind": {
+                  "columns": {
+                    "derive": "platform-admin-view",
+                    "select": "integrationColumns"
+                  },
+                  "rows": {
+                    "derive": "platform-admin-view",
+                    "select": "integrationRows"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "platform-integrations-empty",
+                    "part": "shadcn:tianshu-empty-state",
+                    "props": {
+                      "title": {
+                        "$t": "console:platform.integrationsTitle"
+                      },
+                      "description": {
+                        "$t": "console:platform.integrationsEmpty"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "platform-presets-sec",
+            "part": "shadcn:tianshu-settings-section",
+            "props": {
+              "title": {
+                "$t": "console:platform.presetsTitle"
+              }
+            },
+            "children": [
+              {
+                "id": "platform-presets-table",
+                "part": "shadcn:tianshu-data-table",
+                "bind": {
+                  "columns": {
+                    "derive": "platform-admin-view",
+                    "select": "presetColumns"
+                  },
+                  "rows": {
+                    "derive": "platform-admin-view",
+                    "select": "presetRows"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "platform-presets-empty",
+                    "part": "shadcn:tianshu-empty-state",
+                    "props": {
+                      "title": {
+                        "$t": "console:platform.presetsTitle"
+                      },
+                      "description": {
+                        "$t": "console:platform.presetsEmpty"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "platform-libraries-sec",
+            "part": "shadcn:tianshu-settings-section",
+            "props": {
+              "title": {
+                "$t": "console:platform.librariesTitle"
+              }
+            },
+            "children": [
+              {
+                "id": "platform-libraries-table",
+                "part": "shadcn:tianshu-data-table",
+                "bind": {
+                  "columns": {
+                    "derive": "platform-catalog-view",
+                    "select": "libraryColumns"
+                  },
+                  "rows": {
+                    "derive": "platform-catalog-view",
+                    "select": "libraryRows"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "platform-libraries-empty",
+                    "part": "shadcn:tianshu-empty-state",
+                    "props": {
+                      "title": {
+                        "$t": "console:platform.librariesTitle"
+                      },
+                      "description": {
+                        "$t": "console:platform.librariesEmpty"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "platform-users-sec",
+            "part": "shadcn:tianshu-settings-section",
+            "props": {
+              "title": {
+                "$t": "console:platform.usersTitle"
+              }
+            },
+            "children": [
+              {
+                "id": "platform-users-table",
+                "part": "shadcn:tianshu-data-table",
+                "bind": {
+                  "columns": {
+                    "derive": "platform-catalog-view",
+                    "select": "userColumns"
+                  },
+                  "rows": {
+                    "derive": "platform-catalog-view",
+                    "select": "userRows"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "platform-users-empty",
+                    "part": "shadcn:tianshu-empty-state",
+                    "props": {
+                      "title": {
+                        "$t": "console:platform.usersTitle"
+                      },
+                      "description": {
+                        "$t": "console:platform.usersEmpty"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

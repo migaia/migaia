@@ -37,7 +37,13 @@ export default definePart({
       zh: '鼠标悬停时显示的简短文字提示',
       en: 'Accessible hover/focus tooltip wrapping child content or trigger text.'
     },
-    examples: [{ triggerLabel: 'Hover me', content: 'Helpful hint', side: 'top' }],
+    examples: [
+      {
+        triggerLabel: { zh: '悬停查看', en: 'Hover me' },
+        content: { zh: '实用操作提示', en: 'Helpful hint' },
+        side: 'top'
+      }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
@@ -47,7 +53,7 @@ export function ShadcnTooltip(props: IShadcnTooltipProps) {
   /** Optional explicit `data-testid` attribute. */
   const testAttr = testIdAttr(props.testId)
   return (
-    <TooltipProvider delayDuration={props.delayDuration ?? 200}>
+    <TooltipProvider delayDuration={props.delayDuration ?? 300}>
       <Tooltip>
         <TooltipTrigger asChild>
           <span

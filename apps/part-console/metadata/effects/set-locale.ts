@@ -1,7 +1,11 @@
 /** Persists and applies the selected console locale (`zh` or `en`). */
-import { defineEffect } from '@migaia/part-host'
+import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { type IMutableStore } from '../helpers/action-utils.ts'
-import { saveLocalePreference, type ConsoleLocale } from '../helpers/preferences.ts'
+import {
+  CONSOLE_DEFAULT_LOCALE,
+  saveLocalePreference,
+  type ConsoleLocale
+} from '../helpers/preferences.ts'
 
 type ICtx = {
   readonly detail?: { readonly value?: string }
@@ -14,9 +18,9 @@ type ICtx = {
 /** Updates session locale and persists user preference. */
 export async function runSetLocale(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
-  const next: ConsoleLocale = ctx.detail?.value === 'en' ? 'en' : 'zh'
+  const next: ConsoleLocale = normalizeUiLocale(ctx.detail?.value, CONSOLE_DEFAULT_LOCALE)
   saveLocalePreference(next, String(s.userId ?? ''))
-  ctx.stores.session.setField( 'locale', next)
+  ctx.stores.session.setField('locale', next)
 }
 
 export default defineEffect({ run: 'runSetLocale', reads: ['session'], writes: ['session'] })

@@ -4,6 +4,7 @@
  * plugin extension registry, fragments, and codegen orchestrator.
  */
 export * from './address.ts'
+export * from './boot-resolve.ts'
 export * from './check.ts'
 export { checkDirectoryLocaleTernaries } from './check-metadata-discipline.ts'
 export * from './compile-tailwind.ts'
@@ -19,6 +20,7 @@ export * from './generate.ts'
 export * from './graph.ts'
 export * from './integrations.ts'
 export * from './loc.ts'
+export * from './messages.ts'
 export * from './metadata-taxonomy.ts'
 export * from './node-styles.ts'
 export * from './plugin-registry.ts'

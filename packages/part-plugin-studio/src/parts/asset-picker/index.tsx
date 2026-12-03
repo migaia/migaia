@@ -3,9 +3,10 @@
  * bind `{ $asset: '<hash>' }` onto a prop of the currently selected node.
  */
 import { useState } from 'react'
-import { definePart, type IRootProps } from '@migaia/part-host'
+import { definePart, normalizeUiLocale, type IRootProps } from '@migaia/part-host'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import { Input } from '@migaia/part-plugin-shadcn/ui/input'
+import { studioMessages } from '../../studio-helpers/messages.ts'
 
 /** One project asset entry surfaced in the picker. */
 type IAssetItem = {
@@ -19,6 +20,8 @@ type IAssetPickerProps = {
   readonly emptyLabel?: string
   readonly applyLabel?: string
   readonly propPlaceholder?: string
+  readonly hashLabel?: string
+  readonly locale?: string
   readonly onBindAsset?: (detail: {
     readonly op: 'bind'
     readonly name: string
@@ -35,7 +38,9 @@ export default definePart({
     assets: 'array',
     emptyLabel: 'string',
     applyLabel: 'string',
-    propPlaceholder: 'string'
+    propPlaceholder: 'string',
+    hashLabel: 'string',
+    locale: 'string'
   },
   events: ['bindAsset'],
   eventPayloads: { bindAsset: 'studio-action' }
@@ -46,6 +51,8 @@ export function AssetPicker(props: IAssetPickerProps) {
   const [propName, setPropName] = useState('src')
   const [customHash, setCustomHash] = useState('')
   const assets = props.assets ?? []
+  /** Localized studio catalog for fallback labels when explicit props are omitted. */
+  const msg = studioMessages[normalizeUiLocale(props.locale)]
 
   return (
     <div
@@ -56,7 +63,7 @@ export function AssetPicker(props: IAssetPickerProps) {
     >
       <div className="grid gap-4">
         <label className="grid gap-2 text-xs text-muted-foreground">
-          <span>{props.propPlaceholder ?? 'Property'}</span>
+          <span>{props.propPlaceholder ?? msg.assetPropPlaceholder}</span>
           <Input
             className="h-8 text-xs text-foreground"
             data-testid="asset-prop-input"
@@ -66,7 +73,7 @@ export function AssetPicker(props: IAssetPickerProps) {
           />
         </label>
         <label className="grid gap-2 text-xs text-muted-foreground">
-          <span>Hash</span>
+          <span>{props.hashLabel ?? msg.assetHashLabel}</span>
           <Input
             className="h-8 font-mono text-xs text-foreground"
             data-testid="asset-hash-input"
@@ -90,12 +97,12 @@ export function AssetPicker(props: IAssetPickerProps) {
             })
           }}
         >
-          {props.applyLabel ?? 'Bind to prop'}
+          {props.applyLabel ?? msg.assetApplyProp}
         </Button>
       </div>
       {assets.length === 0 ? (
         <div className="text-[11px] text-muted-foreground">
-          {props.emptyLabel ?? 'No project assets'}
+          {props.emptyLabel ?? msg.assetEmpty}
         </div>
       ) : (
         <div className="grid gap-1">

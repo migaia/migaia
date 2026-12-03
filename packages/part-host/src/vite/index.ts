@@ -12,6 +12,15 @@ export {
   type IAgentMapHmrPayload
 } from './agent-map.ts'
 export {
+  startProjectViteDevServer,
+  ViteDevServerPool,
+  type IClosableViteSlot,
+  type IProjectViteDevServerOptions,
+  type IRunningProjectViteDevServer,
+  type IViteDevServerPoolOptions,
+  type IViteHmrOptions
+} from './dev-server.ts'
+export {
   consumeUploadBody,
   extractNodeSnippet,
   findNode,
@@ -20,10 +29,26 @@ export {
 } from './http.ts'
 export {
   partCodegen,
+  registerActiveViteServer,
+  unregisterActiveViteServer,
   type IDevMiddlewareHook,
+  type IPartCodegenController,
   type IPartCodegenOptions,
+  type IPartCodegenSlotSnapshot,
   type IVitePluginLike
 } from './plugin.ts'
+export {
+  buildReactDedupeAliases,
+  createWorkspaceDepResolverPlugin,
+  loadViteCreateServer,
+  loadViteModule,
+  WORKSPACE_ROOT_DIR,
+  type IViteAliasEntry,
+  type IViteCreateServerModule,
+  type IViteDevServerHandle,
+  type IViteRuntimeModule,
+  type IWorkspaceDepResolverOptions
+} from './resolve.ts'
 export { attachDevHtmlMiddleware, type IViteDevServerLike } from './spa.ts'
 export {
   buildTailwindViteConfig,

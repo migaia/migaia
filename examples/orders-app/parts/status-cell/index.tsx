@@ -34,12 +34,15 @@ const STATUS_PATH = {
 } as const
 
 /** Renders a status badge paired with a lightweight inline SVG icon. */
-export function StatusCell(props: ICellRenderProps) {
+export function StatusCell(
+  props: ICellRenderProps<{ readonly labels?: Readonly<Record<string, string>> }>
+) {
   const key = String(props.value ?? '')
   const variant = STATUS_VARIANT[key as keyof typeof STATUS_VARIANT] ?? 'outline'
   const pathD = STATUS_PATH[key as keyof typeof STATUS_PATH] ?? STATUS_PATH.fallback
+  const displayLabel = props.labels?.[key] ?? key
   return (
-    <Badge variant={variant} className="gap-1 capitalize">
+    <Badge variant={variant} className="gap-1">
       <svg
         width="14"
         height="14"
@@ -54,7 +57,7 @@ export function StatusCell(props: ICellRenderProps) {
       >
         <path d={pathD} />
       </svg>
-      {key}
+      {displayLabel}
     </Badge>
   )
 }

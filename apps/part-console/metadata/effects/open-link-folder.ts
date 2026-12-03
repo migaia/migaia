@@ -20,10 +20,10 @@ type ICtx = {
 
 /** Opens the link dialog and requests a one-time link code from `link.mintCode`. */
 export async function runOpenLinkFolder(ctx: ICtx): Promise<void> {
-  ctx.stores.ui.setField( 'menuOpen', false)
-  ctx.stores.ui.setField( 'tenantMenuOpen', false)
-  ctx.stores.ui.setField( 'linkCommandText', '')
-  ctx.stores.ui.setField( 'linkLocalOpen', true)
+  ctx.stores.ui.setField('menuOpen', false)
+  ctx.stores.ui.setField('tenantMenuOpen', false)
+  ctx.stores.ui.setField('linkCommandText', '')
+  ctx.stores.ui.setField('linkLocalOpen', true)
   const s = ctx.stores.session.get()
   const activeTenant = String(s.activeTenant ?? '') || readLastTenant()
   const ws = String(s.activeWorkspace ?? '')
@@ -34,7 +34,7 @@ export async function runOpenLinkFolder(ctx: ICtx): Promise<void> {
     payload: {}
   })) as { readonly ok?: boolean; readonly command?: string } | undefined
   if (res?.ok !== false && typeof res?.command === 'string' && res.command.trim() !== '') {
-    ctx.stores.ui.setField( 'linkCommandText', res.command.trim())
+    ctx.stores.ui.setField('linkCommandText', res.command.trim())
   }
 }
 

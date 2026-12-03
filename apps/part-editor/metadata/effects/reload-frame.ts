@@ -1,6 +1,4 @@
-/**
- * Reloads the preview iframe by incrementing `ui.frameKey`.
- */
+/** Reloads the preview iframe by incrementing `ui.frameKey`. */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { IUiState } from '../stores/ui.ts'
