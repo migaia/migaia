@@ -25,7 +25,7 @@ import {
   compute3dShellLayout,
   compute3dShellLayoutAsync,
   hashGraph3d
-} from '../src/parts/graph-map-3d/layout.ts'
+} from '../src/engines/graph-map-3d/layout.ts'
 import orbitalFieldSpec from '../src/parts/orbital-field/index.tsx'
 
 /** Active Chromium mount handle cleaned up in `afterEach`. */

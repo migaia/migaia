@@ -12,7 +12,21 @@ export type IGraphicsNoiseFieldProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ speed: 0.25, scale: 2, intensity: 0.35, width: 320, height: 180, animate: false }],
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
+  examples: [
+    {
+      testId: 'graphics-noise-field',
+      speed: 0.25,
+      scale: 2,
+      intensity: 0.35,
+      width: 320,
+      height: 180,
+      animate: false
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsNoiseField',
   editor: {

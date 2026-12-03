@@ -12,7 +12,21 @@ export type IGraphicsShimmerProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ speed: 0.65, intensity: 0.68, angle: 0.3, width: 320, height: 140, animate: true }],
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
+  examples: [
+    {
+      testId: 'graphics-shimmer',
+      speed: 0.65,
+      intensity: 0.68,
+      angle: 0.3,
+      width: 320,
+      height: 140,
+      animate: true
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsShimmer',
   editor: {

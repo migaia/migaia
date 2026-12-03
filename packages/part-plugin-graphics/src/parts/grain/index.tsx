@@ -11,7 +11,11 @@ export type IGraphicsGrainProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ opacity: 0.08, scale: 1.2, width: 320, height: 180 }],
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
+  examples: [{ testId: 'graphics-grain', opacity: 0.08, scale: 1.2, width: 320, height: 180 }],
   library: 'graphics',
   component: 'GraphicsGrain',
   editor: {

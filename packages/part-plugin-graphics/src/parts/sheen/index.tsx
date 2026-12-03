@@ -12,8 +12,20 @@ export type IGraphicsSheenProps = {
   IRootProps
 
 export default definePart({
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
   examples: [
-    { active: true, intensity: 0.75, angle: 0.35, width: 320, height: 140, animate: true }
+    {
+      testId: 'graphics-sheen',
+      active: true,
+      intensity: 0.75,
+      angle: 0.35,
+      width: 320,
+      height: 140,
+      animate: true
+    }
   ],
   library: 'graphics',
   component: 'GraphicsSheen',

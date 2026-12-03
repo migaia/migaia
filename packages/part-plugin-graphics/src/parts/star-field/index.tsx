@@ -12,7 +12,21 @@ export type IGraphicsStarFieldProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ density: 60, depth: 0.8, twinkle: 0.3, width: 320, height: 180, animate: false }],
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
+  examples: [
+    {
+      testId: 'graphics-star-field',
+      density: 60,
+      depth: 0.8,
+      twinkle: 0.3,
+      width: 320,
+      height: 180,
+      animate: false
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsStarField',
   editor: {

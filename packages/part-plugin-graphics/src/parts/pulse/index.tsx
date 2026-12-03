@@ -13,8 +13,21 @@ export type IGraphicsPulseProps = {
   IRootProps
 
 export default definePart({
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
   examples: [
-    { trigger: 1, x: 0.5, y: 0.5, durationMs: 420, width: 320, height: 180, animate: false }
+    {
+      testId: 'graphics-pulse',
+      trigger: 1,
+      x: 0.5,
+      y: 0.5,
+      durationMs: 420,
+      width: 320,
+      height: 180,
+      animate: false
+    }
   ],
   library: 'graphics',
   component: 'GraphicsPulse',

@@ -13,8 +13,10 @@ export type IGraphicsTransitionProps = {
   IRootProps
 
 export default definePart({
+  escape: { reason: 'animates a view transition on a canvas', kind: 'native-render' },
   examples: [
     {
+      testId: 'graphics-transition',
       trigger: 1,
       mode: 'slide',
       durationMs: 180,

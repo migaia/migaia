@@ -24,7 +24,7 @@ export {
 } from './parts/gradient-field/index.tsx'
 export { GraphicsGrain, type IGraphicsGrainProps } from './parts/grain/index.tsx'
 export { GraphicsGraphMap } from './parts/graph-map/index.tsx'
-export { computeRadialGraphLayout, SpatialPickGrid } from './parts/graph-map/layout.ts'
+export { computeRadialGraphLayout, SpatialPickGrid } from './engines/graph-map/layout.ts'
 export type {
   IGraphicsGraphMapProps,
   IGraphMapData,
@@ -34,9 +34,9 @@ export type {
   IGraphMapLayoutEdge,
   IGraphMapLayoutNode,
   IGraphMapNode
-} from './parts/graph-map/types.ts'
+} from './engines/graph-map/types.ts'
 export { GraphicsGraphMap3d } from './parts/graph-map-3d/index.tsx'
-export { compute3dShellLayout, computeGraph3dVisibility } from './parts/graph-map-3d/layout.ts'
+export { compute3dShellLayout, computeGraph3dVisibility } from './engines/graph-map-3d/layout.ts'
 export type {
   IGraph3dData,
   IGraph3dEdge,
@@ -46,7 +46,7 @@ export type {
   IGraph3dLayoutNode,
   IGraph3dNode,
   IGraphicsGraphMap3dProps
-} from './parts/graph-map-3d/types.ts'
+} from './engines/graph-map-3d/types.ts'
 export { GraphicsNoiseField, type IGraphicsNoiseFieldProps } from './parts/noise-field/index.tsx'
 export {
   GraphicsOrbitalField,

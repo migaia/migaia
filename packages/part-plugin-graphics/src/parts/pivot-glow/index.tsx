@@ -13,7 +13,21 @@ export type IGraphicsPivotGlowProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ x: 0.5, y: 0.5, radius: 0.48, intensity: 0.78, width: 320, height: 180 }],
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
+  examples: [
+    {
+      testId: 'graphics-pivot-glow',
+      x: 0.5,
+      y: 0.5,
+      radius: 0.48,
+      intensity: 0.78,
+      width: 320,
+      height: 180
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsPivotGlow',
   editor: {

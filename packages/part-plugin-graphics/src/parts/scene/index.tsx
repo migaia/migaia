@@ -9,7 +9,7 @@ import {
   mountSceneController,
   type ISceneDocument,
   type SceneCanvasController
-} from './controller.ts'
+} from '../../engines/scene/controller.ts'
 
 /** Props accepted by `GraphicsScene`. */
 type IGraphicsSceneProps = {
@@ -23,7 +23,16 @@ type IGraphicsSceneProps = {
 } & IRootProps
 
 export default definePart({
-  examples: [{ speed: 0.3, width: 320, height: 200, animate: false }],
+  escape: { reason: 'renders a declarative scene document on a canvas', kind: 'native-render' },
+  examples: [
+    { testId: 'graphics-scene', speed: 0.3, width: 320, height: 200, animate: false },
+    {
+      document: {
+        background: 'transparent',
+        shapes: [{ id: 'dot', kind: 'circle', x: 60, y: 60, r: 24, fill: 'var(--accent)' }]
+      }
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsScene',
   editor: {

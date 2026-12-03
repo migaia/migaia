@@ -8,9 +8,10 @@ import { definePart, type IRootProps } from '@migaia/part-host'
 import {
   DEFAULT_FRAGMENT_SHADER,
   mountShaderController,
+  resolveNumericProp,
   type IShaderUniformValue,
   type ShaderController
-} from './controller.ts'
+} from '../../engines/shader/controller.ts'
 
 /** Props accepted by `GraphicsShader`. */
 type IGraphicsShaderProps = {
@@ -25,22 +26,19 @@ type IGraphicsShaderProps = {
   readonly onError?: (detail: { code: string; message: string }) => void
 } & IRootProps
 
-/** Resolves a finite numeric uniform override with a fallback from `uniforms[key]`. */
-function resolveNumericProp(
-  direct: number | undefined,
-  uniforms: Readonly<Record<string, IShaderUniformValue>> | undefined,
-  uniformKey: string,
-  fallback: number
-): number {
-  if (typeof direct === 'number' && Number.isFinite(direct)) return direct
-  /** Candidate uniform entry inside `uniforms`. */
-  const fromMap = uniforms?.[uniformKey]
-  if (typeof fromMap === 'number' && Number.isFinite(fromMap)) return fromMap
-  return fallback
-}
-
 export default definePart({
-  examples: [{ speed: 0.9, mix: 0.85, width: 320, height: 180, animate: true }],
+  escape: {
+    reason: 'compiles and runs a fragment shader on a WebGL canvas',
+    kind: 'native-render'
+  },
+  examples: [
+    { testId: 'graphics-shader', speed: 0.9, mix: 0.85, width: 320, height: 180, animate: true },
+    {
+      fragment:
+        '#version 300 es\nprecision highp float;\nout vec4 outColor;\nvoid main() { outColor = vec4(0.2, 0.5, 0.9, 1.0); }',
+      uniforms: { u_speed: 1.2, u_mix: 0.6 }
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsShader',
   editor: {

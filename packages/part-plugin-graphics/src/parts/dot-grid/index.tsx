@@ -11,7 +11,13 @@ export type IGraphicsDotGridProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ snapStep: 16, dotRadius: 1.2, width: 320, height: 180 }],
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
+  examples: [
+    { testId: 'graphics-dot-grid', snapStep: 16, dotRadius: 1.2, width: 320, height: 180 }
+  ],
   library: 'graphics',
   component: 'GraphicsDotGrid',
   editor: {

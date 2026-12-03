@@ -11,7 +11,7 @@ import {
   mountThreeSceneController,
   type IThreeMeshKind,
   type ThreeSceneController
-} from './controller.ts'
+} from '../../engines/three-scene/controller.ts'
 
 /** Props accepted by `GraphicsThreeScene`. */
 type IGraphicsThreeSceneProps = {
@@ -25,8 +25,17 @@ type IGraphicsThreeSceneProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'renders a three.js scene on a WebGL canvas', kind: 'native-render' },
   examples: [
-    { speed: 0.3, color: '#60a5fa', mesh: 'icosahedron', width: 320, height: 200, animate: false }
+    {
+      testId: 'graphics-three-scene',
+      speed: 0.3,
+      color: '#60a5fa',
+      mesh: 'icosahedron',
+      width: 320,
+      height: 200,
+      animate: false
+    }
   ],
   library: 'graphics',
   component: 'GraphicsThreeScene',

@@ -12,7 +12,20 @@ export type IGraphicsChartGlowProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ activeIndex: 2, count: 6, intensity: 0.45, width: 320, height: 160 }],
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
+  examples: [
+    {
+      testId: 'graphics-chart-glow',
+      activeIndex: 2,
+      count: 6,
+      intensity: 0.45,
+      width: 320,
+      height: 160
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsChartGlow',
   editor: {

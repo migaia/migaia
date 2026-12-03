@@ -9,6 +9,20 @@ import { frames, prefersReducedMotion } from '../../scheduler.ts'
 /** Uniform value type supported by `graphics:shader` (scalar float or vec2/vec3/vec4 tuple). */
 export type IShaderUniformValue = number | readonly number[]
 
+/** Resolves a finite numeric uniform override with a fallback from `uniforms[key]`. */
+export function resolveNumericProp(
+  direct: number | undefined,
+  uniforms: Readonly<Record<string, IShaderUniformValue>> | undefined,
+  uniformKey: string,
+  fallback: number
+): number {
+  if (typeof direct === 'number' && Number.isFinite(direct)) return direct
+  /** Candidate uniform entry inside `uniforms`. */
+  const fromMap = uniforms?.[uniformKey]
+  if (typeof fromMap === 'number' && Number.isFinite(fromMap)) return fromMap
+  return fallback
+}
+
 /** Live reactive parameters forwarded into `ShaderController`. */
 export type IShaderParams = {
   readonly speed: number

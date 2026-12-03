@@ -15,7 +15,20 @@ export type IGraphicsFocusGlowProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ active: true, intensity: 0.85, spread: 0.14, width: 320, height: 140 }],
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
+  examples: [
+    {
+      testId: 'graphics-focus-glow',
+      active: true,
+      intensity: 0.85,
+      spread: 0.14,
+      width: 320,
+      height: 140
+    }
+  ],
   library: 'graphics',
   component: 'GraphicsFocusGlow',
   editor: {

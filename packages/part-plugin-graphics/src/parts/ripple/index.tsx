@@ -14,8 +14,13 @@ export type IGraphicsRippleProps = {
   IRootProps
 
 export default definePart({
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
   examples: [
     {
+      testId: 'graphics-ripple',
       trigger: 1,
       x: 0.5,
       y: 0.5,

@@ -11,8 +11,13 @@ export type IGraphicsBackdropBlurProps = {
   IRootProps
 
 export default definePart({
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
   examples: [
     {
+      testId: 'graphics-backdrop-blur',
       strength: 0.52,
       tint: 0.65,
       width: 280,

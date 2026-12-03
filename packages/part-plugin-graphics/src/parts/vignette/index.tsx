@@ -11,7 +11,13 @@ export type IGraphicsVignetteProps = {
   IRootProps
 
 export default definePart({
-  examples: [{ strength: 0.85, radius: 0.45, width: 320, height: 180 }],
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
+  examples: [
+    { testId: 'graphics-vignette', strength: 0.85, radius: 0.45, width: 320, height: 180 }
+  ],
   library: 'graphics',
   component: 'GraphicsVignette',
   editor: {

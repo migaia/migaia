@@ -13,11 +13,17 @@ export type IGraphicsRadialMapProps = {
   IRootProps
 
 export default definePart({
+  escape: {
+    reason: 'draws a token-bound shader material on a WebGL or 2D canvas',
+    kind: 'native-render'
+  },
   examples: [
     {
+      testId: 'graphics-radial-map',
       nodes: 6,
       edges: 5,
       rings: 3,
+      dimmed: false,
       width: 320,
       height: 200,
       animate: false

@@ -10,10 +10,14 @@ import {
   mountGraphMap3dController,
   type GraphMap3dController,
   type IGraph3dControllerParams
-} from './controller.ts'
-import type { IGraphicsGraphMap3dProps } from './types.ts'
+} from '../../engines/graph-map-3d/controller.ts'
+import type { IGraphicsGraphMap3dProps } from '../../engines/graph-map-3d/types.ts'
 
 export default definePart({
+  escape: {
+    reason: 'draws the graph in 3D with three.js or a 2D canvas and drives the camera',
+    kind: 'native-render'
+  },
   library: 'graphics',
   component: 'GraphicsGraphMap3d',
   props: {
@@ -36,6 +40,7 @@ export default definePart({
   events: ['hover', 'select', 'open'],
   examples: [
     {
+      testId: 'graphics-graph-map-3d',
       graph: {
         nodes: [{ id: 'project:demo', kind: 'project', label: 'Demo Project' }],
         edges: []

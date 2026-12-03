@@ -9,12 +9,21 @@ import {
   mountGraphMapController,
   type GraphMapController,
   type IGraphMapControllerParams
-} from './controller.ts'
-import { DARK_GRAPH_PALETTE, LIGHT_GRAPH_PALETTE, type IGraphicsGraphMapProps } from './types.ts'
+} from '../../engines/graph-map/controller.ts'
+import {
+  DARK_GRAPH_PALETTE,
+  LIGHT_GRAPH_PALETTE,
+  type IGraphicsGraphMapProps
+} from '../../engines/graph-map/types.ts'
 
 export default definePart({
+  escape: {
+    reason: 'draws the graph with WebGL2 or a 2D canvas and picks nodes by position',
+    kind: 'native-render'
+  },
   examples: [
     {
+      testId: 'graphics-graph-map',
       graph: {
         nodes: [
           { id: 'page:orders', kind: 'page', label: { zh: '订单页', en: 'Orders Page' } },

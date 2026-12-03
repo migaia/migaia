@@ -1,7 +1,10 @@
 /** 3D volumetric orbital astrolabe & luminous comet-trail backdrop (`graphics:orbital-field`). */
 import { useEffect, useRef } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import { OrbitalFieldController, type IOrbitalFieldOptions } from './controller.ts'
+import {
+  OrbitalFieldController,
+  type IOrbitalFieldOptions
+} from '../../engines/orbital-field/controller.ts'
 
 /** Props accepted by `GraphicsOrbitalField`. */
 export type IGraphicsOrbitalFieldProps = IOrbitalFieldOptions & {
@@ -11,6 +14,7 @@ export type IGraphicsOrbitalFieldProps = IOrbitalFieldOptions & {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'animates an orbital particle field on a canvas', kind: 'native-render' },
   library: 'graphics',
   component: 'GraphicsOrbitalField',
   props: {
@@ -29,7 +33,18 @@ export default definePart({
   },
   description:
     'Immersive 3D inclined celestial orbits, volumetric nebula glow, twinkling stars, and luminous comet trails.',
-  examples: [{ starCount: 160, orbitCount: 4, speed: 0.4, width: 320, height: 180, animate: true }],
+  examples: [
+    {
+      testId: 'graphics-orbital-field',
+      starCount: 160,
+      orbitCount: 4,
+      speed: 0.4,
+      width: 320,
+      height: 180,
+      animate: true
+    },
+    { parallax: 0.3, focusOffsetX: 0.1, focusOffsetY: -0.05, pointerX: 0.5, pointerY: 0.5 }
+  ],
   editor: {
     title: { zh: '轨道星场', en: 'Orbital Field' },
     description: {
