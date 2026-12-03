@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { IUnit } from '@migaia/part-host'
+import type { IUnit } from '../src/helpers/types.ts'
 import { resolveI18nField } from '../src/studio-helpers/i18n-catalog.ts'
 import { syncI18nDraft } from '../src/studio-helpers/i18n-input-pair.tsx'
 
