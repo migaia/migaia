@@ -4,7 +4,6 @@
  * the id slugged from the English name, then closes the menu.
  */
 import { act, createElement } from 'react'
-import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it } from 'vitest'
 import { mounted, mountWindow, unmountWindow, type IWindow } from './jsdom-window.ts'
 import { NodeContextMenu } from '../src/studio-helpers/node-context-menu.tsx'
@@ -27,8 +26,10 @@ function fieldOf(win: IWindow, id: string): HTMLInputElement {
   return win.document.querySelector(`[data-testid="${id}"]`) as HTMLInputElement
 }
 
-it('opens the save dialog from the menu and emits the extract action on confirm', () => {
+it('opens the save dialog from the menu and emits the extract action on confirm', async () => {
   const win = mountWindow()
+  // React DOM decides at load whether text inputs fire `input`; load it once the window exists.
+  const { createRoot } = await import('react-dom/client')
   /** Actions the menu emitted. */
   const actions: IStructureAction[] = []
   /** Number of close calls. */
