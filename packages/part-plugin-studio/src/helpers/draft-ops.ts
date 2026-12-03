@@ -262,6 +262,21 @@ export function applyInsertNode(
 }
 
 /**
+ * Deletes the slot of `owner` that holds node `nodeId`, dropping an emptied `slots` map. Returns
+ * false when no slot of `owner` holds that node.
+ */
+function removeSlotNode(owner: INode, nodeId: string): boolean {
+  /** Slot name holding the node, if any. */
+  const name = Object.keys(owner.slots ?? {}).find((key) => owner.slots?.[key]?.id === nodeId)
+  if (name === undefined) return false
+  /** Remaining slots. */
+  const { [name]: _removed, ...rest } = owner.slots ?? {}
+  if (Object.keys(rest).length === 0) delete owner.slots
+  else owner.slots = rest
+  return true
+}
+
+/**
  * Removes `nodeId` from the page tree (or clears a column template root) and returns the next
  * selection id.
  */
@@ -276,7 +291,8 @@ export function applyRemoveNode(
   const hit = locate(next.root, nodeId)
   if (!hit) return undefined
   if (hit.parent) {
-    hit.parent.children = (hit.parent.children ?? []).filter((c) => c.id !== nodeId)
+    if (!removeSlotNode(hit.parent, nodeId))
+      hit.parent.children = (hit.parent.children ?? []).filter((c) => c.id !== nodeId)
     return { page: next, nextSelected: hit.parent.id }
   }
   if (hit.ownerTable && hit.columnIndex !== undefined) {
