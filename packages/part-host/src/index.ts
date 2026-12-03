@@ -25,7 +25,11 @@ export * from './metadata-taxonomy.ts'
 export * from './node-styles.ts'
 export * from './plugin-registry.ts'
 export * from './prod-build.ts'
-export { readProjectConfig, setPluginModuleLoader } from './scan-plugins.ts'
+export {
+  loadPluginModuleNative,
+  readProjectConfig,
+  type IPluginModuleLoader
+} from './scan-plugins.ts'
 export * from './scan.ts'
 export * from './static-read.ts'
 export { hostErrorText } from './text.ts'

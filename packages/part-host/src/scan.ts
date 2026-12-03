@@ -13,11 +13,13 @@ import {
   DEFAULTS,
   DEFINE_OF,
   discoverProjects,
+  loadPluginModuleNative,
   moduleFile,
   pushPartBucket,
   readProjectConfig,
   resolvePluginDir,
-  scanPlugin
+  scanPlugin,
+  type IPluginModuleLoader
 } from './scan-plugins.ts'
 import { resolveHookUnit, scanFragmentsDir } from './scan-extras.ts'
 import {
@@ -99,11 +101,22 @@ export {
   type IVirtualListConfig
 } from './scan-types.ts'
 
+/** Options for `scanProject`. */
+export type IScanProjectOptions = {
+  /** Loader for plugin entry modules (defaults to native `import`). */
+  readonly loadPluginModule?: IPluginModuleLoader
+}
+
 /**
  * Loads a project and its declared plugins statically (configs are plain literals). Never imports
- * material modules and never sorts growable collections.
+ * material modules and never sorts growable collections. Plugin entry modules load through
+ * `options.loadPluginModule`, so a dev host can use its own Vite server.
  */
-export async function scanProject(root: string, _bust = ''): Promise<IProject> {
+export async function scanProject(
+  root: string,
+  _bust = '',
+  options: IScanProjectOptions = {}
+): Promise<IProject> {
   /** Absolute path to the project manifest. */
   const manifestPath = join(root, 'part.project.json')
   /** Parsed project manifest info. */
@@ -223,7 +236,8 @@ export async function scanProject(root: string, _bust = ''): Promise<IProject> {
       pluginRoots,
       visitedPlugins,
       pluginRegistry,
-      fragments
+      fragments,
+      options.loadPluginModule ?? loadPluginModuleNative
     )
   }
 

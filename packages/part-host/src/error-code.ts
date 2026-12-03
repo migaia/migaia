@@ -234,6 +234,12 @@ export const HostErrorCode = {
   /** Programmatic Vite dev server refused to bind to a non-loopback host address. */
   DEV_SERVER_NON_LOOPBACK_HOST: 'DEV_SERVER_NON_LOOPBACK_HOST',
   /**
+   * A dev host request or refresh named a project id the host has not discovered. Nothing is edited
+   * or regenerated; the caller must pass a discovered `<org>/<name>` id, or omit the id to address
+   * the default project.
+   */
+  DEV_PROJECT_NOT_FOUND: 'DEV_PROJECT_NOT_FOUND',
+  /**
    * A store or derive binding has the wrong shape: a store binding without a string `select`, or a
    * key the binding kind does not define (for example the old `field` spelling). The graph reports
    * it as a problem so generation stops; the metadata must be rewritten to the current shape.

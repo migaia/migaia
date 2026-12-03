@@ -5,7 +5,6 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { IGenerateTarget } from '../src/emit/index.ts'
-import { setPluginModuleLoader } from '../src/index.ts'
 import { partCodegen, type IViteDevServerLike } from '../src/vite/index.ts'
 
 /** Repo root used to load root Vite and the built React target. */
@@ -18,9 +17,6 @@ const rootRequire = createRequire(join(REPO_ROOT, 'package.json'))
 const temps: string[] = []
 
 afterEach(() => {
-  setPluginModuleLoader(
-    (entryPath) => import(pathToFileURL(entryPath).href) as Promise<Record<string, unknown>>
-  )
   for (const dir of temps.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 

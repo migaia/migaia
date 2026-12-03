@@ -338,6 +338,10 @@ export const hostErrorText = {
   devServerNonLoopbackHost(host: string): string {
     return `Project Vite dev server must bind to loopback (got "${host}")`
   },
+  /** Thrown or returned when a dev host request names a project id that was not discovered. */
+  devProjectNotFound(projectId: string): string {
+    return `Unknown dev project "${projectId}"`
+  },
   /** Graph problem for a store binding whose `select` path is missing. */
   bindingSelectMissing(prop: string, store: string): string {
     return `binding "${prop}" reads store "${store}" without a select path`

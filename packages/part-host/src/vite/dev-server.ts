@@ -8,11 +8,9 @@ import { createServer as createNetServer } from 'node:net'
 import { join } from 'node:path'
 import type { IGenerateTarget } from '../emit/kit.ts'
 import { createHostError, HostErrorCode } from '../error-code.ts'
-import type { IProject } from '../scan.ts'
 import { hostErrorText } from '../text.ts'
 import {
   partCodegen,
-  unregisterActiveViteServer,
   type IDevMiddlewareHook,
   type IPartCodegenController,
   type IPartCodegenSlotSnapshot
@@ -68,8 +66,6 @@ export type IProjectViteDevServerOptions = {
   readonly htmlRoutes?: Readonly<Record<string, string>>
   /** Optional custom Connect middleware executed before built-in `/__part/*` routes. */
   readonly middleware?: IDevMiddlewareHook
-  /** Optional legacy project normalizer applied before code generation. */
-  readonly normalizeProject?: (project: IProject) => IProject
   /** When true, stubs `@migaia/part-plugin-devtools` with no-op exports. */
   readonly devtoolsNoop?: boolean
   /** Optional extra `package.json` anchor paths for `@migaia/*` and React resolution. */
@@ -95,7 +91,7 @@ export type IRunningProjectViteDevServer = {
   readonly refresh: (projectId?: string) => Promise<void>
   /** Returns the latest scanned project, graph, and error snapshot for `projectId`. */
   readonly getSlotState: (projectId?: string) => IPartCodegenSlotSnapshot | undefined
-  /** Unregisters the server from active plugin loaders and shuts Vite down cleanly. */
+  /** Shuts the Vite dev server down. */
   readonly close: () => Promise<void>
 }
 
@@ -167,9 +163,6 @@ export async function startProjectViteDevServer(
     ...(options.pluginsRoot === undefined ? {} : { pluginsRoot: options.pluginsRoot }),
     ...(options.htmlRoutes === undefined ? {} : { htmlRoutes: options.htmlRoutes }),
     ...(options.middleware === undefined ? {} : { middleware: options.middleware }),
-    ...(options.normalizeProject === undefined
-      ? {}
-      : { normalizeProject: options.normalizeProject }),
     onHostReady: (controller) => {
       hostController = controller
     }
@@ -236,7 +229,6 @@ export async function startProjectViteDevServer(
   try {
     await server.listen()
   } catch (error) {
-    unregisterActiveViteServer(server)
     await server.close().catch((closeErr) => {
       console.error('part-host: failed to close Vite dev server after listen error:', closeErr)
     })
@@ -257,12 +249,10 @@ export async function startProjectViteDevServer(
     projectId: options.defaultProject,
     server,
     refresh: async (projectId?: string) => {
-      await hostController?.refreshSlot(projectId ?? options.defaultProject)
+      await hostController?.refreshSlot(projectId)
     },
-    getSlotState: (projectId?: string) =>
-      hostController?.getSlotState(projectId ?? options.defaultProject),
+    getSlotState: (projectId?: string) => hostController?.getSlotState(projectId),
     close: async () => {
-      unregisterActiveViteServer(server)
       await server.close()
     }
   }

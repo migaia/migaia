@@ -536,7 +536,7 @@ describe('dev incremental codegen and HMR state preservation', () => {
               page: 'home',
               nodeId: 'action-btn-1',
               target: { kind: 'prop', name: 'label' },
-              values: { zh: 'Run Action', en: 'Click me' }
+              values: { zh: 'Run Action', en: 'Click now' }
             }
           })
         }),
@@ -571,13 +571,18 @@ describe('dev incremental codegen and HMR state preservation', () => {
         }[]
       }
       const msgUnit = stateJson.units?.find((u) => u.kind === 'messages' && u.id === 'common')
+      // HTTP does not keep the order of two concurrent requests, so the server may apply either
+      // edit last. Serialized edits leave exactly one request's values whole, never a mix.
+      /** Final English label; it names which edit the server applied last. */
+      const finalEn = msgUnit?.config?.locales?.en?.['home.action-btn-1.label']
+      expect(['Click now', 'Run Action']).toContain(finalEn)
       expect(msgUnit?.config?.locales).toEqual({
-        en: { 'home.action-btn-1.label': 'Run Action' },
+        en: { 'home.action-btn-1.label': finalEn },
         zh: { 'home.action-btn-1.label': 'Run Action' }
       })
 
       await page.waitForFunction(
-        `document.querySelector('[data-node="action-btn-1"]')?.textContent === 'Run Action'`,
+        `document.querySelector('[data-node="action-btn-1"]')?.textContent === ${JSON.stringify(finalEn)}`,
         undefined,
         { timeout: 10000 }
       )

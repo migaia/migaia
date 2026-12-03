@@ -29,8 +29,6 @@ export {
 } from './http.ts'
 export {
   partCodegen,
-  registerActiveViteServer,
-  unregisterActiveViteServer,
   type IDevMiddlewareHook,
   type IPartCodegenController,
   type IPartCodegenOptions,

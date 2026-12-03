@@ -190,28 +190,29 @@ export function resolvePluginDir(projectRoot: string, entry: string): string {
 }
 
 /**
- * Loader used for plugin entry modules. Native `import` caches forever, so the dev server swaps in
- * Vite's `ssrLoadModule`, whose module graph invalidates edited plugin files and their importers.
+ * Loads one plugin entry module. A dev host passes its own Vite server's `ssrLoadModule`, whose
+ * module graph invalidates edited plugin files; everything else uses native `import`.
  */
-let pluginModuleLoader: (entryPath: string) => Promise<Record<string, unknown>> = (entryPath) =>
-  import(pathToFileURL(entryPath).href) as Promise<Record<string, unknown>>
+export type IPluginModuleLoader = (entryPath: string) => Promise<Record<string, unknown>>
 
-/** Replaces the plugin entry loader (called by the Vite dev plugin with `server.ssrLoadModule`). */
-export function setPluginModuleLoader(
-  loader: (entryPath: string) => Promise<Record<string, unknown>>
-): void {
-  pluginModuleLoader = loader
+/** Native ESM loader for plugin entry modules (cached by the runtime for the process lifetime). */
+export function loadPluginModuleNative(entryPath: string): Promise<Record<string, unknown>> {
+  return import(pathToFileURL(entryPath).href) as Promise<Record<string, unknown>>
 }
 
 /**
  * Dynamically imports a plugin's `entry` module (`plugin.ts`) and merges its `IPartPlugin` into
  * `registry`.
  */
-async function loadPluginEntry(entryPath: string, registry: IMutablePluginRegistry): Promise<void> {
+async function loadPluginEntry(
+  entryPath: string,
+  registry: IMutablePluginRegistry,
+  loadModule: IPluginModuleLoader
+): Promise<void> {
   /** Dynamically imported plugin entry module. */
   let mod: Record<string, unknown>
   try {
-    mod = await pluginModuleLoader(entryPath)
+    mod = await loadModule(entryPath)
   } catch (error) {
     throw createHostError(
       HostErrorCode.PLUGIN_ENTRY_INVALID,
@@ -248,7 +249,8 @@ export async function scanPlugin(
   pluginRoots: string[],
   visitedDirs: Set<string>,
   registry: IMutablePluginRegistry,
-  fragments: Map<string, IFragmentUnit>
+  fragments: Map<string, IFragmentUnit>,
+  loadModule: IPluginModuleLoader
 ): Promise<void> {
   /** Canonical absolute path of `pluginDir` used to prevent duplicate scans or cycles. */
   const absDir = resolve(pluginDir)
@@ -316,12 +318,13 @@ export async function scanPlugin(
       pluginRoots,
       visitedDirs,
       registry,
-      fragments
+      fragments,
+      loadModule
     )
   }
 
   if (entryRel !== undefined) {
-    await loadPluginEntry(resolve(absDir, entryRel), registry)
+    await loadPluginEntry(resolve(absDir, entryRel), registry, loadModule)
   }
 
   scanPluginHooks(absDir, pluginName, hooksDirName, moduleFile, units, unitFiles, registry)
