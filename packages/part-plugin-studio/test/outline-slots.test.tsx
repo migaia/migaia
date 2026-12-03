@@ -6,7 +6,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { collectIds, locate, StudioOutline } from '../src/runtime-entry.ts'
+import { applyRemoveNode, collectIds, locate, StudioOutline } from '../src/runtime-entry.ts'
 import type { INode, IPage, IUnit } from '../src/studio-helpers/types.ts'
 
 /** Han script, the mark of a Chinese text. */
@@ -82,5 +82,18 @@ describe('slot-aware tree walks', () => {
 
   it('collects slot node ids', () => {
     expect(collectIds(PAGE.root).has('open-confirm')).toBe(true)
+  })
+})
+
+describe('removing a slot node', () => {
+  it('empties the slot, keeps the children and selects the owner', () => {
+    /** Result of removing the trigger button. */
+    const res = applyRemoveNode(PAGE, 'open-confirm')
+    /** Dialog node after the removal. */
+    const dialog = res?.page.root.children?.[0]
+    expect(res?.nextSelected).toBe('confirm')
+    expect(dialog?.slots).toBeUndefined()
+    expect(dialog?.children?.map((c) => c.id)).toEqual(['confirm-body'])
+    expect(collectIds(res?.page.root ?? PAGE.root).has('open-confirm')).toBe(false)
   })
 })
