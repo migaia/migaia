@@ -4,32 +4,21 @@
  * `ArrowLeft`/`ArrowRight` (20px step) keyboard resizing persisted through the owning
  * `LayoutController`.
  */
-import {
-  useEffect,
-  useRef,
-  type CSSProperties,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type MutableRefObject,
-  type PointerEvent as ReactPointerEvent
-} from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
-import {
-  SplitterDragSession,
-  type ISplitterResizeDetail,
-  type ISplitterResizeHandler
+import type {
+  ISplitterResizeDetail,
+  ISplitterResizeHandler,
+  SplitterDragSession
 } from '../../drag.ts'
+import { LayoutRegionId, useLayoutSnapshot, useOptionalLayoutController } from '../../runtime.ts'
 import {
-  DEFAULT_MAX_SIDEBAR_WIDTH,
-  DEFAULT_MIN_SIDEBAR_WIDTH,
-  DEFAULT_SIDEBAR_WIDTH,
-  LayoutRegionId,
-  useLayoutSnapshot,
-  useOptionalLayoutController,
-  type LayoutController
-} from '../../runtime.ts'
-
-/** Default pixel delta applied on `ArrowLeft` / `ArrowRight` keyboard resize. */
-const DEFAULT_KEYBOARD_STEP = 20
+  createDragCleanup,
+  DEFAULT_KEYBOARD_STEP,
+  handleSplitterKeyDown,
+  readSplitterBounds,
+  startSplitterDrag
+} from '../../splitter-input.ts'
 
 /** Props accepted by `LayoutSplitter`. */
 export type ILayoutSplitterProps = {
@@ -40,85 +29,17 @@ export type ILayoutSplitterProps = {
   readonly onResize?: ISplitterResizeHandler
 } & IRootProps
 
-/** Disposes any active `SplitterDragSession` stored in `dragRef`. */
-function disposeActiveDrag(dragRef: MutableRefObject<SplitterDragSession | null>): void {
-  if (dragRef.current !== null) {
-    dragRef.current.dispose()
-    dragRef.current = null
-  }
-}
-
-/** Returns an unmount cleanup disposer for `dragRef` without nesting callbacks in `useEffect`. */
-function createDragCleanup(dragRef: MutableRefObject<SplitterDragSession | null>): () => void {
-  return () => disposeActiveDrag(dragRef)
-}
-
-/**
- * Handles keyboard resize steps (`ArrowLeft`, `ArrowRight`, `Home`, `End`) on the splitter
- * separator.
- */
-function handleSplitterKeyDown(
-  event: ReactKeyboardEvent<HTMLDivElement>,
-  controller: LayoutController | undefined,
-  regionId: string,
-  step: number,
-  minWidth: number,
-  maxWidth: number,
-  onResize: ISplitterResizeHandler | undefined
-): void {
-  if (controller === undefined) return
-  /** Current pixel width before applying the keyboard step. */
-  const current = controller.getSize(regionId)
-  /** Candidate next width, or `undefined` when key is unrelated. */
-  let nextCandidate: number | undefined
-  if (event.key === 'ArrowRight') nextCandidate = current + step
-  else if (event.key === 'ArrowLeft') nextCandidate = current - step
-  else if (event.key === 'Home') nextCandidate = minWidth
-  else if (event.key === 'End') nextCandidate = maxWidth
-  if (nextCandidate === undefined) return
-  event.preventDefault()
-  /** Clamped and persisted width applied to `controller`. */
-  const nextWidth = controller.setSize(regionId, nextCandidate)
-  onResize?.({ regionId, width: nextWidth })
-}
-
-/** Starts a pointer drag session when the primary mouse/touch pointer presses down on the splitter. */
-function startSplitterDrag(
-  event: ReactPointerEvent<HTMLDivElement>,
-  controller: LayoutController | undefined,
-  regionId: string,
-  dragRef: MutableRefObject<SplitterDragSession | null>,
-  onResize: ISplitterResizeHandler | undefined
-): void {
-  if (controller === undefined || event.button !== 0) return
-  event.preventDefault()
-  disposeActiveDrag(dragRef)
-  dragRef.current = new SplitterDragSession({
-    axis: 'x',
-    startCoord: event.clientX,
-    startSize: controller.getSize(regionId),
-    pointerId: event.pointerId,
-    captureTarget: event.currentTarget,
-    onSize: (size) => applySplitterSize(controller, regionId, size, onResize)
-  })
-}
-
-/** Applies a dragged width through `controller` (which clamps and persists it) and reports it. */
-function applySplitterSize(
-  controller: LayoutController,
-  regionId: string,
-  size: number,
-  onResize: ISplitterResizeHandler | undefined
-): void {
-  /** Clamped and persisted width applied to the target region. */
-  const width = controller.setSize(regionId, size)
-  onResize?.({ regionId, width })
-}
-
 export default definePart({
   examples: [
-    { regionId: 'sidebar', step: 20, label: { zh: '调整侧栏宽度', en: 'Resize sidebar' } }
+    {
+      regionId: 'sidebar',
+      step: 20,
+      label: { zh: '调整侧栏宽度', en: 'Resize sidebar' },
+      className: 'bg-border',
+      testId: 'sidebar-splitter'
+    }
   ],
+  escape: { reason: 'pointer drag and keyboard resizing of a region', kind: 'dom-measure' },
   library: 'layout',
   component: 'LayoutSplitter',
   editor: {
@@ -171,22 +92,8 @@ export function LayoutSplitter(props: ILayoutSplitterProps) {
 
   useEffect(() => createDragCleanup(dragRef), [])
 
-  /** Current minimum resize bound in pixels. */
-  const minWidth = snapshot?.minSidebarWidth ?? DEFAULT_MIN_SIDEBAR_WIDTH
-  /** Current maximum resize bound in pixels. */
-  const maxWidth = snapshot?.maxSidebarWidth ?? DEFAULT_MAX_SIDEBAR_WIDTH
-  /** Current persisted/live pixel width of the target region. */
-  const currentWidth =
-    regionId === LayoutRegionId.sidebar
-      ? (snapshot?.sidebarWidth ?? DEFAULT_SIDEBAR_WIDTH)
-      : (snapshot?.sizes[regionId] ?? DEFAULT_SIDEBAR_WIDTH)
-  /** True when the target sidebar is hidden inline (collapsed or closed in drawer mode). */
-  const isHidden =
-    regionId === LayoutRegionId.sidebar &&
-    snapshot !== undefined &&
-    (snapshot.drawerMode ||
-      snapshot.drawerOpen ||
-      snapshot.collapsed[LayoutRegionId.sidebar] === true)
+  /** Bounds, current width and visibility of the target region. */
+  const { minWidth, maxWidth, currentWidth, isHidden } = readSplitterBounds(snapshot, regionId)
   /** Inline flex order positioning the splitter between `sidebar` and `main`. */
   const mergedStyle: CSSProperties = {
     order: 2,
@@ -203,7 +110,7 @@ export function LayoutSplitter(props: ILayoutSplitterProps) {
       role="separator"
       tabIndex={0}
       aria-orientation="vertical"
-      aria-label={props.label ?? `Resize ${regionId}`}
+      aria-label={props.label ?? regionId}
       aria-valuemin={minWidth}
       aria-valuemax={maxWidth}
       aria-valuenow={currentWidth}
