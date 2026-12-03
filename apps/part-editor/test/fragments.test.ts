@@ -141,7 +141,7 @@ describe('fragments view', () => {
     const state = {
       ...STATE,
       fragments: [
-        ...STATE.fragments,
+        ...(STATE.fragments ?? []),
         {
           id: 'shadcn:top-nav',
           origin: 'plugin',
