@@ -84,6 +84,12 @@ function clampCoord(pos: number, maxSize: number, menuSize: number): number {
   return Math.max(8, Math.min(pos, maxSize - menuSize - 8))
 }
 
+/** Size the menu clamps for while it lists its entries, in pixels. */
+const MENU_SIZE = { width: 184, height: 224 } as const
+
+/** Size the menu clamps for while it shows the save dialog (`w-72` plus padding), in pixels. */
+const DIALOG_MENU_SIZE = { width: 298, height: 320 } as const
+
 /** One clickable menu item row inside `NodeContextMenu`. */
 function ContextMenuRow(props: {
   readonly action: string
@@ -141,8 +147,10 @@ export function NodeContextMenu(props: INodeContextMenuProps): ReactElement | nu
   const catalog = studioMessages[normalizeUiLocale(props.locale)]
   const viewW = typeof window !== 'undefined' ? window.innerWidth : 1440
   const viewH = typeof window !== 'undefined' ? window.innerHeight : 900
-  const left = clampCoord(props.x, viewW, 184)
-  const top = clampCoord(props.y, viewH, 224)
+  /** Size the menu occupies in its current content. */
+  const size = saving ? DIALOG_MENU_SIZE : MENU_SIZE
+  const left = clampCoord(props.x, viewW, size.width)
+  const top = clampCoord(props.y, viewH, size.height)
   const mutateBlocked = props.readOnly || props.isRoot
 
   return (
