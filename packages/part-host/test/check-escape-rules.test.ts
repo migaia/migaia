@@ -67,4 +67,16 @@ describe('escape-leaf rule precision', () => {
       'PART_LITERAL_TEXT'
     )
   })
+
+  it('reports a prop conditional whose JSX branch is in parentheses', async () => {
+    expect(
+      await codesFor('<div>{props.label ? (<span>{props.label}</span>) : null}</div>')
+    ).toContain('PART_METADATA_PATTERN')
+  })
+
+  it('reports text in a template literal used as a fallback of a user-facing attribute', async () => {
+    expect(
+      await codesFor('<div aria-label={props.label ?? `Resize ${props.className}`} />')
+    ).toContain('PART_LITERAL_TEXT')
+  })
 })
