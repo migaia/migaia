@@ -17,6 +17,7 @@ type IShadcnCollapsibleProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Collapsible', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnCollapsible',
   container: true,
@@ -28,6 +29,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['openChange'],
+  eventPayloads: { openChange: { type: 'boolean' } },
   editor: {
     category: 'disclosure',
     title: { zh: '折叠面板', en: 'Collapsible' },
@@ -37,7 +39,8 @@ export default definePart({
       en: 'Expandable disclosure panel backed by Radix Collapsible.'
     },
     examples: [
-      { triggerLabel: { zh: '展开或收起详情', en: 'Toggle details' }, defaultOpen: false }
+      { triggerLabel: { zh: '展开或收起详情', en: 'Toggle details' }, defaultOpen: false },
+      { open: true, disabled: true, testId: 'shadcn-collapsible' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

@@ -48,6 +48,7 @@ function normalizeSlides(raw: IShadcnCarouselProps['items']): readonly ICarousel
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCarousel',
   container: true,
@@ -60,6 +61,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'number' } },
   editor: {
     category: 'display',
     title: { zh: '轮播图', en: 'Carousel' },
@@ -75,7 +77,8 @@ export default definePart({
           { zh: '幻灯片 2', en: 'Slide 2' }
         ],
         loop: true
-      }
+      },
+      { activeIndex: 1, orientation: 'horizontal', showControls: true, testId: 'shadcn-carousel' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

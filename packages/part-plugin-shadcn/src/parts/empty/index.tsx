@@ -13,6 +13,7 @@ type IShadcnEmptyProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnEmpty',
   marker: 'attrs',
@@ -33,6 +34,7 @@ export default definePart({
     },
     examples: [
       {
+        testId: 'shadcn-empty',
         title: { zh: '暂无结果', en: 'No results' },
         description: { zh: '请尝试调整筛选条件。', en: 'Try adjusting your filters.' }
       }

@@ -22,6 +22,7 @@ type IShadcnPopoverProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Popover', kind: 'third-party' },
   library: 'shadcn',
   slots: ['trigger'],
   component: 'ShadcnPopover',
@@ -36,6 +37,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['openChange'],
+  eventPayloads: { openChange: { type: 'boolean' } },
   editor: {
     category: 'overlay',
     title: { zh: '气泡弹窗', en: 'Popover' },
@@ -44,7 +46,16 @@ export default definePart({
       zh: '锚定于触发元素的轻量气泡浮层',
       en: 'Anchored floating popover panel backed by Radix Popover.'
     },
-    examples: [{ triggerLabel: { zh: '筛选', en: 'Filter' }, align: 'start' }],
+    examples: [
+      { triggerLabel: { zh: '筛选', en: 'Filter' }, align: 'start' },
+      {
+        open: true,
+        defaultOpen: true,
+        triggerVariant: 'default',
+        side: 'top',
+        testId: 'shadcn-popover'
+      }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

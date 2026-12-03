@@ -13,6 +13,7 @@ type IShadcnLiveRegionProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnLiveRegion',
   props: {
@@ -29,7 +30,13 @@ export default definePart({
       zh: '面向屏幕阅读器的无障碍动态播报区',
       en: 'Screen-reader live region (role=alert for errors, role=status otherwise); empty while there is nothing to say.'
     },
-    examples: [{ message: { zh: '发现 2 项校验错误', en: '2 validation errors' }, tone: 'error' }],
+    examples: [
+      {
+        testId: 'shadcn-live-region',
+        message: { zh: '发现 2 项校验错误', en: '2 validation errors' },
+        tone: 'error'
+      }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

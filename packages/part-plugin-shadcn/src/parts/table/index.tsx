@@ -34,6 +34,7 @@ type IShadcnTableProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnTable',
   container: true,
@@ -57,7 +58,8 @@ export default definePart({
       {
         caption: { zh: '近期订单', en: 'Recent items' },
         emptyText: { zh: '暂无数据', en: 'No rows.' }
-      }
+      },
+      { columns: 'columns', rows: [], testId: 'shadcn-table' }
     ],
     preview: {
       children: [

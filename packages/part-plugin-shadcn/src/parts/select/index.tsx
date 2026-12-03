@@ -81,6 +81,7 @@ function decodeSelectValue(encoded: string): string {
 }
 
 export default definePart({
+  escape: { reason: 'wraps Radix Select', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnSelect',
   props: {
@@ -101,6 +102,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'string' } },
   editor: {
     category: 'form',
     title: { zh: '下拉选择', en: 'Select' },
@@ -117,6 +119,14 @@ export default definePart({
           { zh: '中', en: 'Medium' },
           { zh: '高', en: 'High' }
         ]
+      },
+      {
+        value: 'value',
+        valueKey: 'valueKey',
+        labelKey: 'labelKey',
+        disabled: true,
+        size: 'default',
+        testId: 'shadcn-select'
       }
     ],
     dropConstraints: { maxChildren: 0 }

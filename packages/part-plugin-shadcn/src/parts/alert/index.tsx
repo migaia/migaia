@@ -20,6 +20,7 @@ type IShadcnAlertProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnAlert',
   marker: 'attrs',
@@ -48,6 +49,7 @@ export default definePart({
     },
     examples: [
       {
+        testId: 'shadcn-alert',
         title: { zh: '温馨提示', en: 'Heads up' },
         description: { zh: '更改将立即生效。', en: 'Changes apply immediately.' },
         variant: 'default'

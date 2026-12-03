@@ -33,6 +33,7 @@ function resolveColumnKey(column: string | IColumn | undefined): string {
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCellDate',
   role: 'cell',
@@ -46,6 +47,16 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: {
+    change: {
+      type: 'shape',
+      fields: {
+        rowKey: { type: 'string', reason: 'a row key may be a number' },
+        column: 'string',
+        value: 'string'
+      }
+    }
+  },
   editor: {
     category: 'table-cell',
     title: { zh: '日期单元格', en: 'Cell Date' },
@@ -54,7 +65,10 @@ export default definePart({
       zh: '数据表格中的日期格式化单元格',
       en: 'Inline editable date table cell emitting { rowKey, column, value } on change.'
     },
-    examples: [{ rowKey: 'sku-1', column: 'launchDate', value: '2026-11-25' }],
+    examples: [
+      { rowKey: 'sku-1', column: 'launchDate', value: '2026-11-25' },
+      { min: 'min', max: 'max', disabled: true, testId: 'shadcn-cell-date' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

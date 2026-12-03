@@ -27,6 +27,7 @@ type IShadcnButtonProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Slot and Tooltip', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnButton',
   marker: 'attrs',
@@ -73,7 +74,17 @@ export default definePart({
       zh: '触发提交、跳转或交互动作的按钮',
       en: 'Action trigger button supporting variants, sizes, links, and tooltips.'
     },
-    examples: [{ label: { zh: '保存', en: 'Save' }, variant: 'default' }],
+    examples: [
+      { label: { zh: '保存', en: 'Save' }, variant: 'default' },
+      {
+        size: 'default',
+        disabled: true,
+        title: { zh: '示例', en: 'Sample' },
+        href: 'href',
+        tooltip: 'tooltip',
+        testId: 'shadcn-button'
+      }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

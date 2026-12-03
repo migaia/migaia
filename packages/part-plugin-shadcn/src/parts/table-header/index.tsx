@@ -14,6 +14,7 @@ type IShadcnTableHeaderProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnTableHeader',
   container: true,

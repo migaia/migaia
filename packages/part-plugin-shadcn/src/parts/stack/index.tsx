@@ -95,6 +95,7 @@ function buildStackStyle(
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnStack',
   marker: 'attrs',
@@ -110,6 +111,9 @@ export default definePart({
     testId: 'string'
   },
   events: ['pointerMove'],
+  eventPayloads: {
+    pointerMove: { type: 'shape', fields: { pointerX: 'number', pointerY: 'number' } }
+  },
   editor: {
     category: 'layout',
     title: { zh: '堆叠布局', en: 'Stack' },
@@ -118,7 +122,10 @@ export default definePart({
       zh: '按水平或垂直方向排列子元素的弹性容器',
       en: 'Flexbox row or column container with gap, alignment, and wrap options.'
     },
-    examples: [{ direction: 'row', gap: '2', align: 'center' }],
+    examples: [
+      { direction: 'row', gap: '2', align: 'center' },
+      { justify: 'start', wrap: true, padding: '0', className: 'w-full', testId: 'shadcn-stack' }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

@@ -45,6 +45,7 @@ function parseCellNumber(raw: string, min: number | undefined, max: number | und
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCellNumber',
   role: 'cell',
@@ -59,6 +60,16 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: {
+    change: {
+      type: 'shape',
+      fields: {
+        rowKey: { type: 'string', reason: 'a row key may be a number' },
+        column: 'string',
+        value: 'number'
+      }
+    }
+  },
   editor: {
     category: 'table-cell',
     title: { zh: '数字单元格', en: 'Cell Number' },
@@ -67,7 +78,10 @@ export default definePart({
       zh: '数据表格中的数值与货币单元格',
       en: 'Inline editable numeric table cell emitting { rowKey, column, value } on change.'
     },
-    examples: [{ rowKey: 'sku-1', column: 'price', value: 19.99, min: 0, step: 0.01 }],
+    examples: [
+      { rowKey: 'sku-1', column: 'price', value: 19.99, min: 0, step: 0.01 },
+      { max: 1, disabled: true, testId: 'shadcn-cell-number' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

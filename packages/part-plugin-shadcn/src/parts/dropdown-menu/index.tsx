@@ -34,6 +34,7 @@ type IShadcnDropdownMenuProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix DropdownMenu', kind: 'third-party' },
   library: 'shadcn',
   slots: ['trigger'],
   component: 'ShadcnDropdownMenu',
@@ -50,6 +51,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['select'],
+  eventPayloads: { select: { type: 'string' } },
   editor: {
     category: 'menu',
     title: { zh: '下拉菜单', en: 'Dropdown Menu' },
@@ -66,6 +68,12 @@ export default definePart({
           { zh: '导出 JSON', en: 'Export JSON' },
           { zh: '删除', en: 'Delete' }
         ]
+      },
+      {
+        triggerVariant: 'default',
+        triggerSize: 'default',
+        align: 'start',
+        testId: 'shadcn-dropdown-menu'
       }
     ],
     dropConstraints: { accepts: ['*'] }

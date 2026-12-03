@@ -29,6 +29,7 @@ function replaceOtpSlot(current: string, index: number, char: string, maxLen: nu
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnInputOtp',
   props: {
@@ -39,6 +40,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change', 'complete'],
+  eventPayloads: { change: { type: 'string' }, complete: { type: 'string' } },
   editor: {
     category: 'form',
     title: { zh: '验证码输入', en: 'Input OTP' },
@@ -47,7 +49,10 @@ export default definePart({
       zh: '分段式一次性验证码输入框',
       en: 'Segmented one-time passcode input emitting change and complete events.'
     },
-    examples: [{ maxLength: 6, separatorAt: 3 }],
+    examples: [
+      { maxLength: 6, separatorAt: 3 },
+      { value: 'value', disabled: true, testId: 'shadcn-input-otp' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

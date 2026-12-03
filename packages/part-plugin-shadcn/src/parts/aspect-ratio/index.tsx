@@ -12,6 +12,7 @@ type IShadcnAspectRatioProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix AspectRatio', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnAspectRatio',
   container: true,
@@ -28,7 +29,7 @@ export default definePart({
       zh: '按固定宽高比约束内容的容器',
       en: 'Constrains child media or layouts to a fixed width-to-height ratio.'
     },
-    examples: [{ ratio: 1.777 }],
+    examples: [{ testId: 'shadcn-aspect-ratio', ratio: 1.777 }],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

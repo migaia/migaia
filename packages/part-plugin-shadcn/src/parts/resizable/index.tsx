@@ -25,6 +25,7 @@ function clampPercent(value: number, min: number, max: number): number {
 }
 
 export default definePart({
+  escape: { reason: 'resizes two panels by pointer drag and keyboard', kind: 'dom-measure' },
   library: 'shadcn',
   component: 'ShadcnResizable',
   container: true,
@@ -37,6 +38,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['resize'],
+  eventPayloads: { resize: { type: 'number' } },
   editor: {
     category: 'layout',
     title: { zh: '可调分栏', en: 'Resizable' },
@@ -45,7 +47,10 @@ export default definePart({
       zh: '支持拖拽调整比例的分栏容器',
       en: 'Two-pane resizable split container with draggable and keyboard-accessible separator.'
     },
-    examples: [{ direction: 'horizontal', defaultSize: 50, withHandle: true }],
+    examples: [
+      { direction: 'horizontal', defaultSize: 50, withHandle: true },
+      { minSize: 1, maxSize: 1, testId: 'shadcn-resizable' }
+    ],
     preview: {
       size: { className: 'h-24 w-56' },
       children: [

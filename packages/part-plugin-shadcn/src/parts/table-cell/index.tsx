@@ -16,6 +16,7 @@ type IShadcnTableCellProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnTableCell',
   container: true,
@@ -27,7 +28,10 @@ export default definePart({
   },
   events: [],
   editor: {
-    examples: [{ text: { zh: '已支付', en: 'Paid' } }],
+    examples: [
+      { text: { zh: '已支付', en: 'Paid' } },
+      { align: 'left', testId: 'shadcn-table-cell' }
+    ],
     preview: {
       wrapper: 'table > tbody > tr',
       wrapperClassName: 'w-full border-collapse text-xs',

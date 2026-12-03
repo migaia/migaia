@@ -20,6 +20,7 @@ type IShadcnTooltipProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Tooltip', kind: 'third-party' },
   library: 'shadcn',
   slots: ['trigger'],
   component: 'ShadcnTooltip',
@@ -45,7 +46,8 @@ export default definePart({
         triggerLabel: { zh: '悬停查看', en: 'Hover me' },
         content: { zh: '实用操作提示', en: 'Helpful hint' },
         side: 'top'
-      }
+      },
+      { delayDuration: 1, testId: 'shadcn-tooltip' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

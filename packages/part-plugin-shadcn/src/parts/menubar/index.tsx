@@ -24,6 +24,7 @@ type IShadcnMenubarProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Menubar', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnMenubar',
   container: true,
@@ -32,6 +33,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['select'],
+  eventPayloads: { select: { type: 'string' } },
   editor: {
     category: 'menu',
     title: { zh: '菜单栏', en: 'Menubar' },
@@ -42,6 +44,7 @@ export default definePart({
     },
     examples: [
       {
+        testId: 'shadcn-menubar',
         menus: [
           {
             label: { zh: '文件', en: 'File' },

@@ -83,6 +83,7 @@ function finishToastSwipe(
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnToast',
   props: {
@@ -98,6 +99,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['action', 'dismiss', 'openChange'],
+  eventPayloads: { openChange: { type: 'boolean' } },
   editor: {
     category: 'feedback',
     title: { zh: '消息提示', en: 'Toast' },
@@ -115,7 +117,8 @@ export default definePart({
         duration: 4000,
         position: 'bottom-right',
         dismissible: true
-      }
+      },
+      { actionLabel: { zh: '示例', en: 'Sample' }, swipeToDismiss: true, testId: 'shadcn-toast' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

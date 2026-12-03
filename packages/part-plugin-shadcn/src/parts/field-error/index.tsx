@@ -14,6 +14,7 @@ type IShadcnFieldErrorProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnFieldError',
   props: {
@@ -36,7 +37,8 @@ export default definePart({
           zh: '商品名称至少需要 2 个字符',
           en: 'Product name must be at least 2 characters'
         }
-      }
+      },
+      { errorId: 'errorId', testId: 'shadcn-field-error' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

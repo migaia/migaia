@@ -16,6 +16,7 @@ type IShadcnInputProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnInput',
   marker: 'attrs',
@@ -28,6 +29,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change', 'submit'],
+  eventPayloads: { change: { type: 'string' } },
   editor: {
     category: 'form',
     title: { zh: '输入框', en: 'Input' },
@@ -36,7 +38,10 @@ export default definePart({
       zh: '单行文本输入控件',
       en: 'Single-line text input emitting change and submit events.'
     },
-    examples: [{ placeholder: { zh: '搜索…', en: 'Search...' } }],
+    examples: [
+      { placeholder: { zh: '搜索…', en: 'Search...' } },
+      { value: 'value', type: 'text', disabled: true, readOnly: true, testId: 'shadcn-input' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

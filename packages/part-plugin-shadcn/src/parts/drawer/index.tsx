@@ -36,6 +36,7 @@ const DIRECTION_CLASSES: Readonly<Record<IDrawerDirection, string>> = {
 }
 
 export default definePart({
+  escape: { reason: 'wraps Radix Dialog', kind: 'third-party' },
   library: 'shadcn',
   slots: ['trigger'],
   component: 'ShadcnDrawer',
@@ -50,6 +51,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['openChange'],
+  eventPayloads: { openChange: { type: 'boolean' } },
   editor: {
     category: 'overlay',
     title: { zh: '抽屉', en: 'Drawer' },
@@ -63,6 +65,12 @@ export default definePart({
         title: { zh: '筛选条件', en: 'Filters' },
         direction: 'bottom',
         triggerLabel: { zh: '打开抽屉', en: 'Open Drawer' }
+      },
+      {
+        open: true,
+        defaultOpen: true,
+        description: { zh: '示例', en: 'Sample' },
+        testId: 'shadcn-drawer'
       }
     ],
     dropConstraints: { accepts: ['*'] }

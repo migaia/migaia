@@ -11,6 +11,7 @@ type IShadcnSeparatorProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Separator', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnSeparator',
   marker: 'attrs',
@@ -28,7 +29,7 @@ export default definePart({
       zh: '分隔内容区域的水平或垂直分割线',
       en: 'Horizontal or vertical visual divider between adjacent sections.'
     },
-    examples: [{ orientation: 'horizontal' }],
+    examples: [{ orientation: 'horizontal' }, { decorative: true, testId: 'shadcn-separator' }],
     preview: {
       wrapper: 'div',
       wrapperClassName: 'flex w-44 flex-col gap-2 py-2 text-xs text-muted-foreground',

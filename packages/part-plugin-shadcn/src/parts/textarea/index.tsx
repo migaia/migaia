@@ -15,6 +15,7 @@ type IShadcnTextareaProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnTextarea',
   marker: 'attrs',
@@ -27,6 +28,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'string' } },
   editor: {
     category: 'form',
     title: { zh: '多行文本', en: 'Textarea' },
@@ -35,7 +37,10 @@ export default definePart({
       zh: '支持多行长文本输入的文本域',
       en: 'Multi-line text input emitting string values on change.'
     },
-    examples: [{ placeholder: { zh: '输入备注…', en: 'Enter notes...' }, rows: 3 }],
+    examples: [
+      { placeholder: { zh: '输入备注…', en: 'Enter notes...' }, rows: 3 },
+      { value: 'value', disabled: true, readOnly: true, testId: 'shadcn-textarea' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

@@ -11,6 +11,7 @@ type IShadcnScrollAreaProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix ScrollArea', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnScrollArea',
   container: true,
@@ -27,7 +28,7 @@ export default definePart({
       zh: '带自定义滚动条的内容滚动区域',
       en: 'Styled scrollable viewport container.'
     },
-    examples: [{ className: 'h-48' }],
+    examples: [{ className: 'h-48' }, { testId: 'shadcn-scroll-area' }],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

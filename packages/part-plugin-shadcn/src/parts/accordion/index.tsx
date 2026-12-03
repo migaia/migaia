@@ -23,6 +23,7 @@ type IShadcnAccordionProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Accordion', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnAccordion',
   container: true,
@@ -33,6 +34,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'string' } },
   editor: {
     category: 'disclosure',
     title: { zh: '手风琴', en: 'Accordion' },
@@ -51,7 +53,8 @@ export default definePart({
             content: { zh: '展开查看详细说明。', en: 'Details here.' }
           }
         ]
-      }
+      },
+      { value: 'value', testId: 'shadcn-accordion' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

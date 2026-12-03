@@ -9,6 +9,7 @@ type IShadcnKbdProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnKbd',
   props: {
@@ -24,7 +25,7 @@ export default definePart({
       zh: '展示键盘快捷键组合的样式标签',
       en: 'Inline keyboard shortcut badge displaying key combinations.'
     },
-    examples: [{ keys: '⌘K' }],
+    examples: [{ testId: 'shadcn-kbd', keys: '⌘K' }],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

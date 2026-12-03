@@ -32,6 +32,7 @@ function resolveColumnKey(column: string | IColumn | undefined): string {
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCellInput',
   role: 'cell',
@@ -44,6 +45,16 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: {
+    change: {
+      type: 'shape',
+      fields: {
+        rowKey: { type: 'string', reason: 'a row key may be a number' },
+        column: 'string',
+        value: 'string'
+      }
+    }
+  },
   editor: {
     category: 'table-cell',
     title: { zh: '输入单元格', en: 'Cell Input' },
@@ -52,7 +63,10 @@ export default definePart({
       zh: '数据表格中的行内文本输入单元格',
       en: 'Inline editable text table cell emitting { rowKey, column, value } on change.'
     },
-    examples: [{ rowKey: 'sku-1', column: 'name', value: 'Widget' }],
+    examples: [
+      { rowKey: 'sku-1', column: 'name', value: 'Widget' },
+      { placeholder: { zh: '示例', en: 'Sample' }, disabled: true, testId: 'shadcn-cell-input' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

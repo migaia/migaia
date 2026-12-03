@@ -14,6 +14,7 @@ type IShadcnSwitchProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Switch', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnSwitch',
   props: {
@@ -31,6 +32,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'boolean' } },
   editor: {
     category: 'form',
     title: { zh: '开关', en: 'Switch' },
@@ -39,7 +41,10 @@ export default definePart({
       zh: '用于开启或关闭状态的切换开关',
       en: 'On/off toggle switch with optional inline label.'
     },
-    examples: [{ label: { zh: '开启通知提醒', en: 'Enable notifications' }, checked: true }],
+    examples: [
+      { label: { zh: '开启通知提醒', en: 'Enable notifications' }, checked: true },
+      { disabled: true, size: 'default', testId: 'shadcn-switch' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

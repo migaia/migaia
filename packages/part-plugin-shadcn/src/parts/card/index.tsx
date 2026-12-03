@@ -15,6 +15,7 @@ type IShadcnCardProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCard',
   marker: 'attrs',
@@ -47,6 +48,12 @@ export default definePart({
       {
         title: { zh: '概览摘要', en: 'Summary' },
         description: { zh: '关键指标', en: 'Key metrics' }
+      },
+      {
+        size: 'default',
+        contentClassName: 'contentClassName',
+        className: 'w-full',
+        testId: 'shadcn-card'
       }
     ],
     dropConstraints: { accepts: ['*'] }

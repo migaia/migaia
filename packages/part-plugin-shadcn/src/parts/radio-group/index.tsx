@@ -20,6 +20,7 @@ type IShadcnRadioGroupProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix RadioGroup', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnRadioGroup',
   props: {
@@ -30,6 +31,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'string' } },
   editor: {
     category: 'form',
     title: { zh: '单选组', en: 'Radio Group' },
@@ -45,7 +47,8 @@ export default definePart({
           { value: 'standard', label: { zh: '标准配送', en: 'Standard' } },
           { value: 'express', label: { zh: '加急配送', en: 'Express' } }
         ]
-      }
+      },
+      { orientation: 'vertical', disabled: true, testId: 'shadcn-radio-group' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

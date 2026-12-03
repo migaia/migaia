@@ -16,6 +16,7 @@ type IShadcnSliderProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Slider', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnSlider',
   props: {
@@ -28,6 +29,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'number' } },
   editor: {
     category: 'form',
     title: { zh: '滑块', en: 'Slider' },
@@ -36,7 +38,10 @@ export default definePart({
       zh: '通过拖动滑块选择数值的控件',
       en: 'Accessible numeric range slider backed by Radix Slider.'
     },
-    examples: [{ value: 50, min: 0, max: 100, step: 5, label: { zh: '音量', en: 'Volume' } }],
+    examples: [
+      { value: 50, min: 0, max: 100, step: 5, label: { zh: '音量', en: 'Volume' } },
+      { disabled: true, testId: 'shadcn-slider' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

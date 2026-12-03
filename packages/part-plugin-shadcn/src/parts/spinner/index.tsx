@@ -21,6 +21,7 @@ const SIZE_CLASSES: Readonly<Record<ISpinnerSize, string>> = {
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnSpinner',
   marker: 'attrs',
@@ -38,7 +39,9 @@ export default definePart({
       zh: '表示加载中状态的旋转指示器',
       en: 'Animated circular loading spinner with status semantics and optional label.'
     },
-    examples: [{ size: 'default', label: { zh: '加载中…', en: 'Loading...' } }],
+    examples: [
+      { testId: 'shadcn-spinner', size: 'default', label: { zh: '加载中…', en: 'Loading...' } }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

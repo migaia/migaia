@@ -28,6 +28,7 @@ type IShadcnNavigationMenuProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix NavigationMenu', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnNavigationMenu',
   container: true,
@@ -38,6 +39,9 @@ export default definePart({
     testId: 'string'
   },
   events: ['navigate'],
+  eventPayloads: {
+    navigate: { type: 'shape', fields: { value: 'string', label: 'string', href: 'string' } }
+  },
   editor: {
     category: 'navigation',
     title: { zh: '导航菜单', en: 'Navigation Menu' },
@@ -53,7 +57,8 @@ export default definePart({
           { value: 'docs', label: { zh: '文档', en: 'Docs' } }
         ],
         activeValue: 'home'
-      }
+      },
+      { orientation: 'horizontal', testId: 'shadcn-navigation-menu' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

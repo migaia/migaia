@@ -21,6 +21,7 @@ type IShadcnHoverCardProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix HoverCard', kind: 'third-party' },
   library: 'shadcn',
   slots: ['trigger'],
   component: 'ShadcnHoverCard',
@@ -35,6 +36,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['openChange'],
+  eventPayloads: { openChange: { type: 'boolean' } },
   editor: {
     category: 'overlay',
     title: { zh: '悬浮卡片', en: 'Hover Card' },
@@ -48,7 +50,8 @@ export default definePart({
         triggerLabel: { zh: '@天枢', en: '@tianshu' },
         title: { zh: '天枢', en: 'Tianshu' },
         description: { zh: '声明式界面研发平台', en: 'Declarative UI platform' }
-      }
+      },
+      { openDelay: 1, closeDelay: 1, side: 'top', testId: 'shadcn-hover-card' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

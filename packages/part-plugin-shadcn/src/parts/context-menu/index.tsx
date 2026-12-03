@@ -21,6 +21,7 @@ type IShadcnContextMenuProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix ContextMenu', kind: 'third-party' },
   library: 'shadcn',
   slots: ['trigger'],
   component: 'ShadcnContextMenu',
@@ -31,6 +32,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['select'],
+  eventPayloads: { select: { type: 'string' } },
   editor: {
     category: 'menu',
     title: { zh: '右键菜单', en: 'Context Menu' },
@@ -41,6 +43,7 @@ export default definePart({
     },
     examples: [
       {
+        testId: 'shadcn-context-menu',
         triggerLabel: { zh: '在此处右键点击', en: 'Right click here' },
         items: [
           { zh: '重命名', en: 'Rename' },

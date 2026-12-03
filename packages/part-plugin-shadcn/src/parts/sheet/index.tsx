@@ -38,6 +38,7 @@ const SIDE_CLASSES: Readonly<Record<ISheetSide, string>> = {
 }
 
 export default definePart({
+  escape: { reason: 'wraps Radix Dialog', kind: 'third-party' },
   library: 'shadcn',
   slots: ['trigger'],
   component: 'ShadcnSheet',
@@ -53,6 +54,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['openChange'],
+  eventPayloads: { openChange: { type: 'boolean' } },
   editor: {
     category: 'overlay',
     title: { zh: '侧边抽屉', en: 'Sheet' },
@@ -66,6 +68,13 @@ export default definePart({
         title: { zh: '导航菜单', en: 'Navigation' },
         side: 'left',
         triggerLabel: { zh: '打开菜单', en: 'Menu' }
+      },
+      {
+        open: true,
+        defaultOpen: true,
+        description: { zh: '示例', en: 'Sample' },
+        triggerVariant: 'default',
+        testId: 'shadcn-sheet'
       }
     ],
     dropConstraints: { accepts: ['*'] }

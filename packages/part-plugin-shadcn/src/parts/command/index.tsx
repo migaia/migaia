@@ -48,6 +48,7 @@ function filterCommandItems(
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCommand',
   container: true,
@@ -60,6 +61,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['select', 'searchChange'],
+  eventPayloads: { select: { type: 'string' }, searchChange: { type: 'string' } },
   editor: {
     category: 'menu',
     title: { zh: '命令面板', en: 'Command' },
@@ -77,7 +79,8 @@ export default definePart({
           { value: 'save', label: { zh: '保存', en: 'Save' } },
           { value: 'export', label: { zh: '导出', en: 'Export' } }
         ]
-      }
+      },
+      { query: 'query', selectedValues: [], testId: 'shadcn-command' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

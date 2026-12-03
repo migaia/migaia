@@ -46,6 +46,7 @@ function normalizeTabItems(
 }
 
 export default definePart({
+  escape: { reason: 'wraps Radix Tabs', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnTabs',
   container: true,
@@ -64,6 +65,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'string' } },
   editor: {
     category: 'disclosure',
     title: { zh: '标签页', en: 'Tabs' },
@@ -79,7 +81,8 @@ export default definePart({
           { zh: '概览', en: 'Overview' },
           { zh: '详情', en: 'Details' }
         ]
-      }
+      },
+      { tabs: [], variant: 'default', testId: 'shadcn-tabs' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

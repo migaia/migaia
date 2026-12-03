@@ -26,6 +26,7 @@ const SIZE_CLASSES: Readonly<Record<IAvatarSize, string>> = {
 }
 
 export default definePart({
+  escape: { reason: 'wraps Radix Avatar', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnAvatar',
   marker: 'attrs',
@@ -50,7 +51,8 @@ export default definePart({
         fallback: { zh: '林', en: 'LW' },
         alt: { zh: '林薇', en: 'Lin Wei' },
         size: 'default'
-      }
+      },
+      { src: 'src', testId: 'shadcn-avatar' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

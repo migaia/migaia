@@ -37,6 +37,7 @@ function computePageTokens(current: number, totalPages: number): readonly (numbe
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnPagination',
   props: {
@@ -50,6 +51,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'number' } },
   editor: {
     category: 'navigation',
     title: { zh: '分页', en: 'Pagination' },
@@ -64,7 +66,8 @@ export default definePart({
         totalPages: 5,
         prevLabel: { zh: '上一页', en: 'Prev' },
         nextLabel: { zh: '下一页', en: 'Next' }
-      }
+      },
+      { total: 1, pageSize: 1, disabled: true, testId: 'shadcn-pagination' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

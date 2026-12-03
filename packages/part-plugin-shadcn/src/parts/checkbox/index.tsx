@@ -16,6 +16,7 @@ type IShadcnCheckboxProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Checkbox', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnCheckbox',
   props: {
@@ -25,6 +26,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'boolean' } },
   editor: {
     category: 'form',
     title: { zh: '复选框', en: 'Checkbox' },
@@ -33,7 +35,10 @@ export default definePart({
       zh: '支持勾选与取消勾选的复选框',
       en: 'Boolean checkbox control with optional inline label.'
     },
-    examples: [{ label: { zh: '同意服务条款', en: 'Accept terms' }, checked: false }],
+    examples: [
+      { label: { zh: '同意服务条款', en: 'Accept terms' }, checked: false },
+      { disabled: true, testId: 'shadcn-checkbox' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

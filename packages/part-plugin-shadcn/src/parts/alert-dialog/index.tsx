@@ -57,6 +57,7 @@ function handleAlertDialogEscape(event: Event, escapeAllowed: boolean): void {
 }
 
 export default definePart({
+  escape: { reason: 'wraps Radix AlertDialog', kind: 'third-party' },
   library: 'shadcn',
   slots: ['trigger'],
   component: 'ShadcnAlertDialog',
@@ -91,7 +92,8 @@ export default definePart({
         confirmLabel: { zh: '删除', en: 'Delete' },
         cancelLabel: { zh: '取消', en: 'Cancel' },
         destructive: true
-      }
+      },
+      { open: true, defaultOpen: true, showClose: true, dismiss: {}, testId: 'shadcn-alert-dialog' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

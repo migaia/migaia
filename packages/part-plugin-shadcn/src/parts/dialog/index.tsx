@@ -40,6 +40,7 @@ function guardDialogDismiss(event: Event, allowed: boolean): void {
 }
 
 export default definePart({
+  escape: { reason: 'wraps Radix Dialog', kind: 'third-party' },
   library: 'shadcn',
   slots: ['trigger'],
   component: 'ShadcnDialog',
@@ -55,6 +56,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['openChange'],
+  eventPayloads: { openChange: { type: 'boolean' } },
   editor: {
     category: 'overlay',
     title: { zh: '对话框', en: 'Dialog' },
@@ -68,7 +70,8 @@ export default definePart({
         title: { zh: '确认操作', en: 'Confirm action' },
         description: { zh: '此更改无法撤销。', en: 'This change cannot be undone.' },
         triggerLabel: { zh: '打开弹窗', en: 'Open Dialog' }
-      }
+      },
+      { open: true, defaultOpen: true, showClose: true, dismiss: {}, testId: 'shadcn-dialog' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

@@ -36,6 +36,7 @@ function resolveColumnKey(column: string | IColumn | undefined): string {
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCellSelect',
   role: 'cell',
@@ -48,6 +49,16 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: {
+    change: {
+      type: 'shape',
+      fields: {
+        rowKey: { type: 'string', reason: 'a row key may be a number' },
+        column: 'string',
+        value: 'string'
+      }
+    }
+  },
   editor: {
     category: 'table-cell',
     title: { zh: '选择单元格', en: 'Cell Select' },
@@ -62,7 +73,8 @@ export default definePart({
         column: 'status',
         value: 'active',
         options: ['active', 'draft', 'archived']
-      }
+      },
+      { disabled: true, testId: 'shadcn-cell-select' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

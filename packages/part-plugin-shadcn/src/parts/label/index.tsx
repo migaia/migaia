@@ -14,6 +14,7 @@ type IShadcnLabelProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Label', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnLabel',
   marker: 'attrs',
@@ -33,7 +34,14 @@ export default definePart({
       zh: '与表单控件关联的字段标签',
       en: 'Accessible form field label linked via htmlFor with optional required marker.'
     },
-    examples: [{ text: { zh: '电子邮箱', en: 'Email address' }, htmlFor: 'email', required: true }],
+    examples: [
+      {
+        testId: 'shadcn-label',
+        text: { zh: '电子邮箱', en: 'Email address' },
+        htmlFor: 'email',
+        required: true
+      }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

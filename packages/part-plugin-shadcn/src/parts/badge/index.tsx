@@ -15,6 +15,7 @@ type IShadcnBadgeProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnBadge',
   marker: 'attrs',
@@ -41,7 +42,10 @@ export default definePart({
     title: { zh: '徽章', en: 'Badge' },
     label: 'Badge',
     description: { zh: '用于状态标记与标签展示的徽章', en: 'Compact status pill or metadata tag.' },
-    examples: [{ text: { zh: '运行中', en: 'Active' }, variant: 'secondary' }],
+    examples: [
+      { text: { zh: '运行中', en: 'Active' }, variant: 'secondary' },
+      { prefix: 'prefix', testId: 'shadcn-badge' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

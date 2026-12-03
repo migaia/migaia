@@ -21,6 +21,7 @@ type IShadcnToggleGroupProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix ToggleGroup', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnToggleGroup',
   props: {
@@ -33,6 +34,9 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: {
+    change: { type: 'string', reason: 'an array of strings when type is multiple' }
+  },
   editor: {
     category: 'form',
     title: { zh: '切换按钮组', en: 'Toggle Group' },
@@ -51,7 +55,8 @@ export default definePart({
           { value: 'right', label: { zh: '右对齐', en: 'Right' } }
         ],
         variant: 'outline'
-      }
+      },
+      { size: 'default', disabled: true, testId: 'shadcn-toggle-group' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

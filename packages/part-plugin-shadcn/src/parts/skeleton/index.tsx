@@ -23,6 +23,7 @@ const ROUNDED_CLASSES: Readonly<Record<ISkeletonRounded, string>> = {
 }
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnSkeleton',
   marker: 'attrs',
@@ -42,7 +43,10 @@ export default definePart({
       zh: '内容加载时的骨架屏占位块',
       en: 'Animated loading placeholder supporting custom dimensions and multi-line stacks.'
     },
-    examples: [{ height: '20px', lines: 3 }],
+    examples: [
+      { height: '20px', lines: 3 },
+      { width: 'width', rounded: 'default', testId: 'shadcn-skeleton' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

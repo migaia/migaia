@@ -34,6 +34,7 @@ type IShadcnCalendarProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnCalendar',
   props: {
@@ -45,6 +46,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'string' } },
   editor: {
     category: 'form',
     title: { zh: '日历', en: 'Calendar' },
@@ -53,7 +55,16 @@ export default definePart({
       zh: '支持单选或区间选择的日期日历',
       en: 'Interactive monthly date picker emitting YYYY-MM-DD strings on change.'
     },
-    examples: [{ value: '2026-11-25' }],
+    examples: [
+      { value: '2026-11-25' },
+      {
+        month: 'month',
+        minDate: 'minDate',
+        maxDate: 'maxDate',
+        disabled: true,
+        testId: 'shadcn-calendar'
+      }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

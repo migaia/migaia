@@ -27,6 +27,7 @@ type IShadcnBreadcrumbProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnBreadcrumb',
   container: true,
@@ -36,6 +37,9 @@ export default definePart({
     testId: 'string'
   },
   events: ['navigate'],
+  eventPayloads: {
+    navigate: { type: 'shape', fields: { value: 'string', label: 'string', href: 'string' } }
+  },
   editor: {
     category: 'navigation',
     title: { zh: '面包屑', en: 'Breadcrumb' },
@@ -50,7 +54,8 @@ export default definePart({
           { label: { zh: '首页', en: 'Home' }, value: '/' },
           { label: { zh: '订单', en: 'Orders' }, value: '/orders' }
         ]
-      }
+      },
+      { separator: 'separator', testId: 'shadcn-breadcrumb' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

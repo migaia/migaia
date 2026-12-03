@@ -16,6 +16,7 @@ type IShadcnTableHeadProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnTableHead',
   container: true,
@@ -27,7 +28,10 @@ export default definePart({
   },
   events: [],
   editor: {
-    examples: [{ text: { zh: '订单号', en: 'Order ID' } }],
+    examples: [
+      { text: { zh: '订单号', en: 'Order ID' } },
+      { align: 'left', testId: 'shadcn-table-head' }
+    ],
     preview: {
       wrapper: 'table > thead > tr',
       wrapperClassName: 'w-full border-collapse text-xs',

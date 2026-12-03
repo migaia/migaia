@@ -15,6 +15,7 @@ type IShadcnToggleProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'wraps Radix Toggle', kind: 'third-party' },
   library: 'shadcn',
   component: 'ShadcnToggle',
   props: {
@@ -26,6 +27,7 @@ export default definePart({
     testId: 'string'
   },
   events: ['change'],
+  eventPayloads: { change: { type: 'boolean' } },
   editor: {
     category: 'form',
     title: { zh: '切换按钮', en: 'Toggle' },
@@ -34,7 +36,10 @@ export default definePart({
       zh: '具备按下与未按下双态的切换按钮',
       en: 'Two-state pressable toggle button backed by Radix Toggle.'
     },
-    examples: [{ label: { zh: '加粗', en: 'Bold' }, variant: 'outline', pressed: false }],
+    examples: [
+      { label: { zh: '加粗', en: 'Bold' }, variant: 'outline', pressed: false },
+      { size: 'default', disabled: true, testId: 'shadcn-toggle' }
+    ],
     dropConstraints: { maxChildren: 0 }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])

@@ -18,6 +18,7 @@ type IShadcnSectionProps = {
 } & IRootProps
 
 export default definePart({
+  escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnSection',
   marker: 'attrs',
@@ -38,7 +39,10 @@ export default definePart({
       zh: '用于组织页面模块的语义化分区容器',
       en: 'Titled panel section with optional badge and collapsible body.'
     },
-    examples: [{ title: { zh: '详细信息', en: 'Details' }, collapsible: true }],
+    examples: [
+      { title: { zh: '详细信息', en: 'Details' }, collapsible: true },
+      { badge: 'badge', defaultOpen: true, testId: 'shadcn-section' }
+    ],
     dropConstraints: { accepts: ['*'] }
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
