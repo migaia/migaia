@@ -108,6 +108,12 @@ export const HostErrorCode = {
   EDIT_INVALID_COMMAND: 'EDIT_INVALID_COMMAND',
   /** An edit command targeted a page, node, or unit that does not exist. */
   EDIT_TARGET_NOT_FOUND: 'EDIT_TARGET_NOT_FOUND',
+  /**
+   * An edit command targeted a fragment a library or plugin ships (`fragment:<source>:<id>`). That
+   * fragment's file belongs to its package, so the project cannot change it; the caller edits a
+   * project fragment or copies the instance instead.
+   */
+  FRAGMENT_READ_ONLY: 'FRAGMENT_READ_ONLY',
   /** A preset specification or `.partom-preset-lock.json` file is missing or invalid. */
   PRESET_INVALID: 'PRESET_INVALID',
   /** Initializing a project from a preset failed and the target directory was rolled back. */

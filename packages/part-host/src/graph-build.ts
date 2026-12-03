@@ -831,7 +831,8 @@ export function buildGraph(project: IProject): IGraph {
         id: fragPageId,
         path: frag.path,
         repoPath: frag.path,
-        root: fragRoot
+        root: fragRoot,
+        ...(frag.pointerLocs === undefined ? {} : { pointerLocs: frag.pointerLocs })
       }
       edges.push({ from: fragKey, to: nodeKey(fragPageId, fragRoot.id), type: 'contains' })
       walkNode(

@@ -32,10 +32,15 @@ export function fragmentFilePath(projectRoot: string, id: string): string {
 }
 
 /**
- * Opens `fragments/<id>.json`. Throws `EDIT_TARGET_NOT_FOUND` for an invalid id or a missing file,
- * `PARSE_FAILED` for invalid JSON or a file without a `root` object.
+ * Opens `fragments/<id>.json`. Throws `FRAGMENT_READ_ONLY` for a library or plugin fragment,
+ * `EDIT_TARGET_NOT_FOUND` for an invalid id or a missing file, `PARSE_FAILED` for invalid JSON or a
+ * file without a `root` object.
  */
 export function openFragmentFile(projectRoot: string, id: string): IFragmentFileTarget {
+  if (id.includes(':')) {
+    // Only a library or plugin fragment has a qualified `<source>:<id>` id.
+    throw createHostError(HostErrorCode.FRAGMENT_READ_ONLY, hostErrorText.fragmentReadOnly(id))
+  }
   /** Fragment file path. */
   const file = fragmentFilePath(projectRoot, id)
   if (!isValidUnitId(id) || !existsSync(file)) {

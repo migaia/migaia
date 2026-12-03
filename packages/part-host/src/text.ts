@@ -172,6 +172,10 @@ export const hostErrorText = {
   editTargetNotFound(kind: string, id: string): string {
     return `edit target ${kind} "${id}" not found`
   },
+  /** Thrown when an edit command targets a fragment a library or plugin ships. */
+  fragmentReadOnly(id: string): string {
+    return `fragment "${id}" belongs to its library or plugin and cannot be edited`
+  },
   /** Thrown when a preset spec or lock file is missing or invalid. */
   presetInvalid(pathOrId: string, detail: string): string {
     return `preset "${pathOrId}": ${detail}`

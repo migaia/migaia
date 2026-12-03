@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import type { IConfig } from './define.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
+import { indexJsonFilePointers } from './loc.ts'
 import type { IMutablePluginRegistry } from './plugin-registry.ts'
 import {
   unitKey,
@@ -127,6 +128,7 @@ export function scanFragmentsDir(
       origin,
       file,
       path: `${relPrefix}/${entry}`,
+      pointerLocs: indexJsonFilePointers(file),
       definition: { ...def, id }
     })
   }

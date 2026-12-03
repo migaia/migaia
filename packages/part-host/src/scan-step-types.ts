@@ -5,6 +5,7 @@
  */
 
 import type { IDocumentText } from './define.ts'
+import type { ILineCol } from './loc.ts'
 
 /** Keyboard modifier keys accepted by the `exact` modifier and gesture filters. */
 export type IModifierKey = 'shift' | 'ctrl' | 'alt' | 'meta'
@@ -259,5 +260,7 @@ export type IFragmentUnit = {
   readonly origin: IUnitOrigin
   readonly file: string
   readonly path: string
+  /** Line and column of every JSON pointer in the fragment file, for exact node locations. */
+  readonly pointerLocs?: ReadonlyMap<string, ILineCol>
   readonly definition: IFragmentDefinition
 }
