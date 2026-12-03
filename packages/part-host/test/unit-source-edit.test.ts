@@ -82,7 +82,7 @@ describe('set-unit-source', () => {
   it('refuses a syntax error with its line and column and keeps the file', () => {
     const error = failure('effect', 'ping', PING.replace('void ctx\n', 'void (ctx\n'))
     expect((error as { code?: string } | undefined)?.code).toBe('PARSE_FAILED')
-    expect(error?.message).toMatch(/line 5, column \d+/)
+    expect(error?.message).toMatch(/line 6, column 1\b/)
     expect(read('effects/ping.ts')).toBe(PING)
   })
 
