@@ -384,7 +384,7 @@
       "path": "effects/apply-i18n-text.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/apply-i18n-text.ts",
-        "line": 176,
+        "line": 185,
         "column": 8
       },
       "origin": "project",
@@ -683,7 +683,7 @@
       "path": "effects/patch-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/patch-node.ts",
-        "line": 57,
+        "line": 62,
         "column": 8
       },
       "origin": "project",
@@ -878,7 +878,7 @@
       "path": "effects/set-fragment-param.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/set-fragment-param.ts",
-        "line": 26,
+        "line": 28,
         "column": 8
       },
       "origin": "project",
@@ -1172,6 +1172,18 @@
       "loc": {
         "file": "apps/part-editor/metadata/helpers/draft-ops.ts",
         "line": 21,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:draft-write-order",
+      "kind": "helper",
+      "id": "draft-write-order",
+      "path": "helpers/draft-write-order.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/draft-write-order.ts",
+        "line": 31,
         "column": 16
       },
       "origin": "project"
@@ -4610,7 +4622,7 @@
       "path": "packages/part-plugin-studio/src/parts/fragment-params/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/fragment-params/index.tsx",
-        "line": 118,
+        "line": 126,
         "column": 8
       },
       "origin": "plugin",
@@ -4756,7 +4768,7 @@
       "path": "packages/part-plugin-studio/src/parts/event-step-row/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/event-step-row/index.tsx",
-        "line": 484,
+        "line": 492,
         "column": 8
       },
       "origin": "plugin",
@@ -8858,6 +8870,11 @@
     },
     {
       "from": "effect:apply-i18n-text",
+      "to": "helper:draft-write-order",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:apply-i18n-text",
       "to": "helper:e4-ops",
       "type": "uses-helper"
     },
@@ -9199,6 +9216,11 @@
     {
       "from": "effect:patch-node",
       "to": "helper:draft-ops",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:patch-node",
+      "to": "helper:draft-write-order",
       "type": "uses-helper"
     },
     {
