@@ -30,7 +30,6 @@
         "integrations-action",
         "graph-agent-event",
         "select-node",
-        "apply-step-text",
         "hover-node",
         "set-theme",
         "open-fragment-editor",

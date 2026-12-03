@@ -39,11 +39,10 @@ import {
   run_set_fragment_param,
   useDerive_selection_depth,
   run_apply_layout,
-  run_apply_step_text,
+  run_apply_i18n_text,
   run_open_behaviour_code,
   run_add_event,
   run_apply_state,
-  run_apply_i18n_text,
   useDerive_selection_extras,
   run_apply_expressive,
   run_designer_write,
@@ -1372,7 +1371,7 @@ const Node_event_chain_row = memo(function Node_event_chain_row(nodeProps: {
     async (detail?: unknown) => {
       const __gen = ++genRef_text.current
       try {
-        await run_apply_step_text(detail)
+        await run_apply_i18n_text(detail)
         if (!mountedRef.current || genRef_text.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_text.current !== __gen) return

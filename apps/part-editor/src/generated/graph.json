@@ -456,19 +456,6 @@
       "material": "selectNode"
     },
     {
-      "key": "effect:apply-step-text",
-      "kind": "effect",
-      "id": "apply-step-text",
-      "path": "effects/apply-step-text.ts",
-      "loc": {
-        "file": "apps/part-editor/metadata/effects/apply-step-text.ts",
-        "line": 20,
-        "column": 8
-      },
-      "origin": "project",
-      "material": "applyStepText"
-    },
-    {
       "key": "effect:hover-node",
       "kind": "effect",
       "id": "hover-node",
@@ -8959,26 +8946,6 @@
       "type": "calls"
     },
     {
-      "from": "effect:apply-step-text",
-      "to": "store:draft",
-      "type": "writes"
-    },
-    {
-      "from": "effect:apply-step-text",
-      "to": "store:project",
-      "type": "writes"
-    },
-    {
-      "from": "effect:apply-step-text",
-      "to": "store:ui",
-      "type": "writes"
-    },
-    {
-      "from": "effect:apply-step-text",
-      "to": "resource:dev-server",
-      "type": "calls"
-    },
-    {
       "from": "effect:hover-node",
       "to": "store:draft",
       "type": "writes"
@@ -11579,7 +11546,7 @@
     },
     {
       "from": "node:editor/event-chain-row",
-      "to": "effect:apply-step-text",
+      "to": "effect:apply-i18n-text",
       "type": "handled-by",
       "label": "text"
     },

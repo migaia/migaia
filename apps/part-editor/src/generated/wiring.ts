@@ -70,11 +70,10 @@ import { designerClose as effect_designer_close } from '../../metadata/effects/d
 import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
 import { setFragmentParam as effect_set_fragment_param } from '../../metadata/effects/set-fragment-param.ts'
 import { applyLayout as effect_apply_layout } from '../../metadata/effects/apply-layout.ts'
-import { applyStepText as effect_apply_step_text } from '../../metadata/effects/apply-step-text.ts'
+import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
 import { openBehaviourCode as effect_open_behaviour_code } from '../../metadata/effects/open-behaviour-code.ts'
 import { addEvent as effect_add_event } from '../../metadata/effects/add-event.ts'
 import { applyState as effect_apply_state } from '../../metadata/effects/apply-state.ts'
-import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
 import { applyExpressive as effect_apply_expressive } from '../../metadata/effects/apply-expressive.ts'
 import { applyPageSettings as effect_apply_page_settings } from '../../metadata/effects/apply-page-settings.ts'
 import { saveBehaviourCode as effect_save_behaviour_code } from '../../metadata/effects/save-behaviour-code.ts'
@@ -935,8 +934,8 @@ export const run_apply_layout = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_apply_step_text = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_apply_step_text({
+export const run_apply_i18n_text = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_apply_i18n_text({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
@@ -964,15 +963,6 @@ export const run_add_event = (detail?: unknown, signal?: AbortSignal) => {
 }
 export const run_apply_state = (detail?: unknown, signal?: AbortSignal) => {
   return effect_apply_state({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_apply_i18n_text = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_apply_i18n_text({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,

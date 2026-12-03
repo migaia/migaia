@@ -1171,7 +1171,7 @@
                             },
                             "on": {
                               "patch": "patch-node",
-                              "text": "apply-step-text",
+                              "text": "apply-i18n-text",
                               "editCode": "open-behaviour-code"
                             }
                           }

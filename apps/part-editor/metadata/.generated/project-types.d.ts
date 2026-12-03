@@ -31,7 +31,6 @@ export type IProjectEffectId =
   | 'integrations-action'
   | 'graph-agent-event'
   | 'select-node'
-  | 'apply-step-text'
   | 'hover-node'
   | 'set-theme'
   | 'open-fragment-editor'
@@ -397,7 +396,6 @@ export type IProjectUnitExports = {
   readonly 'effect:integrations-action': 'toggleProjectIntegration'
   readonly 'effect:graph-agent-event': 'graphAgentEvent'
   readonly 'effect:select-node': 'selectNode'
-  readonly 'effect:apply-step-text': 'applyStepText'
   readonly 'effect:hover-node': 'hoverNode'
   readonly 'effect:set-theme': 'resolveThemeMode' | 'applyThemeToDocument' | 'setTheme'
   readonly 'effect:open-fragment-editor': 'openFragmentEditor'
@@ -477,6 +475,7 @@ export type IProjectUnitExports = {
     | 'removeChainStep'
     | 'replaceChainStep'
     | 'updateChainModifierMs'
+  readonly 'helper:draft-write-order': 'draftWriteOrder'
   readonly 'helper:e4-ops':
     | 'applyBaseLayoutClassName'
     | 'applyResponsiveLayoutPatch'
@@ -809,18 +808,6 @@ export type IProjectEffectContextMap = {
     readonly signal?: AbortSignal
   }
   readonly 'select-node': {
-    readonly detail: IProjectModel_studio_action
-    readonly stores: {
-      readonly draft: IStoreHandle<IProjectStoreState_draft>
-      readonly project: IStoreHandle<IProjectStoreState_project>
-      readonly ui: IStoreHandle<IProjectStoreState_ui>
-    }
-    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
-    readonly features?: {}
-    readonly raise: IErrorRaiser<string>
-    readonly signal?: AbortSignal
-  }
-  readonly 'apply-step-text': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
       readonly draft: IStoreHandle<IProjectStoreState_draft>
