@@ -238,200 +238,6 @@ function buildPreviewIndexHtml(title: string, entryRelPath: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(title)}</title><script>${themeSync}</script><style>html,body{margin:0;min-height:100%;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif}[data-testid="partom-devtools-toggle"],[data-testid="partom-devtools-panel"]{display:none!important}</style></head><body><div id="app"></div><script type="module" src="${entrySrc}"></script></body></html>\n`
 }
 
-/**
- * Normalizes one legacy store/derive binding that uses `field` instead of `select` (e.g. `{ store:
- * 'filters', field: 'status' }` -> `{ store: 'filters', select: 'status' }`).
- */
-function normalizeLegacyBinding(raw: unknown): {
-  readonly changed: boolean
-  readonly value: unknown
-} {
-  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
-    return { changed: false, value: raw }
-  }
-  /** Record view of the binding object. */
-  const rec = raw as Record<string, unknown>
-  if (
-    ('store' in rec || 'derive' in rec) &&
-    typeof rec.select !== 'string' &&
-    typeof rec.field === 'string'
-  ) {
-    return { changed: true, value: { ...rec, select: rec.field } }
-  }
-  return { changed: false, value: raw }
-}
-
-/** Recursively normalizes legacy `field` bindings on a page node tree without copying clean nodes. */
-function normalizeLegacyNode(raw: unknown): { readonly changed: boolean; readonly value: unknown } {
-  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
-    return { changed: false, value: raw }
-  }
-  /** Record view of the page node. */
-  const node = raw as Record<string, unknown>
-  /** Tracks whether any nested field was rewritten. */
-  let changed = false
-  /** Lazily cloned node record. */
-  let next: Record<string, unknown> | null = null
-
-  if (node.bind !== null && typeof node.bind === 'object' && !Array.isArray(node.bind)) {
-    /** Record view of `node.bind`. */
-    const bindRec = node.bind as Record<string, unknown>
-    /** Lazily cloned bind map. */
-    let nextBind: Record<string, unknown> | null = null
-    for (const [prop, binding] of Object.entries(bindRec)) {
-      const norm = normalizeLegacyBinding(binding)
-      if (norm.changed) {
-        if (nextBind === null) nextBind = { ...bindRec }
-        nextBind[prop] = norm.value
-      }
-    }
-    if (nextBind !== null) {
-      changed = true
-      next = { ...(next ?? node), bind: nextBind }
-    }
-  }
-
-  if (node.when !== undefined) {
-    const normWhen = normalizeLegacyBinding(node.when)
-    if (normWhen.changed) {
-      changed = true
-      next = { ...(next ?? node), when: normWhen.value }
-    }
-  }
-
-  if (
-    node.template !== null &&
-    typeof node.template === 'object' &&
-    !Array.isArray(node.template)
-  ) {
-    /** Record view of `node.template`. */
-    const tpl = node.template as Record<string, unknown>
-    const normRows = normalizeLegacyBinding(tpl.rows)
-    const normItem = normalizeLegacyNode(tpl.item)
-    if (normRows.changed || normItem.changed) {
-      changed = true
-      next = {
-        ...(next ?? node),
-        template: {
-          ...tpl,
-          ...(normRows.changed ? { rows: normRows.value } : {}),
-          ...(normItem.changed ? { item: normItem.value } : {})
-        }
-      }
-    }
-  }
-
-  if (Array.isArray(node.children)) {
-    /** Lazily cloned children list. */
-    let nextChildren: unknown[] | null = null
-    for (let i = 0; i < node.children.length; i += 1) {
-      const normChild = normalizeLegacyNode(node.children[i])
-      if (normChild.changed) {
-        if (nextChildren === null) nextChildren = [...node.children]
-        nextChildren[i] = normChild.value
-      }
-    }
-    if (nextChildren !== null) {
-      changed = true
-      next = { ...(next ?? node), children: nextChildren }
-    }
-  }
-
-  if (node.slots !== null && typeof node.slots === 'object' && !Array.isArray(node.slots)) {
-    /** Record view of `node.slots`. */
-    const slotsRec = node.slots as Record<string, unknown>
-    /** Lazily cloned slots map. */
-    let nextSlots: Record<string, unknown> | null = null
-    for (const [slotName, slotVal] of Object.entries(slotsRec)) {
-      if (Array.isArray(slotVal)) {
-        let nextArr: unknown[] | null = null
-        for (let i = 0; i < slotVal.length; i += 1) {
-          const normItem = normalizeLegacyNode(slotVal[i])
-          if (normItem.changed) {
-            if (nextArr === null) nextArr = [...slotVal]
-            nextArr[i] = normItem.value
-          }
-        }
-        if (nextArr !== null) {
-          if (nextSlots === null) nextSlots = { ...slotsRec }
-          nextSlots[slotName] = nextArr
-        }
-      } else {
-        const normSlot = normalizeLegacyNode(slotVal)
-        if (normSlot.changed) {
-          if (nextSlots === null) nextSlots = { ...slotsRec }
-          nextSlots[slotName] = normSlot.value
-        }
-      }
-    }
-    if (nextSlots !== null) {
-      changed = true
-      next = { ...(next ?? node), slots: nextSlots }
-    }
-  }
-
-  return changed ? { changed: true, value: next } : { changed: false, value: raw }
-}
-
-/**
- * Normalizes legacy catalog projects before preview codegen:
- *
- * 1. Theme units defining `{ modes: { dark, light } }` without `tokens`/`default`.
- * 2. Page node bindings using `{ store, field }` instead of `{ store, select }`.
- */
-function normalizeLegacyProject(project: IProject): IProject {
-  /** Lazily cloned unit map populated only when a legacy theme config is encountered. */
-  let nextUnits: Map<
-    string,
-    typeof project.units extends ReadonlyMap<string, infer U> ? U : never
-  > | null = null
-  for (const [key, unit] of project.units) {
-    if (unit.kind !== 'theme') continue
-    const cfg = unit.config as Record<string, unknown>
-    const modes = cfg.modes
-    if (
-      cfg.tokens === undefined &&
-      modes !== null &&
-      typeof modes === 'object' &&
-      !Array.isArray(modes)
-    ) {
-      if (nextUnits === null) nextUnits = new Map(project.units)
-      const modeNames = Object.keys(modes as Record<string, unknown>)
-      const defaultMode =
-        typeof cfg.default === 'string' && cfg.default.length > 0
-          ? cfg.default
-          : (modeNames[0] ?? 'light')
-      nextUnits.set(key, {
-        ...unit,
-        config: {
-          ...cfg,
-          kind: 'theme',
-          default: defaultMode,
-          tokens: modes as Readonly<Record<string, Readonly<Record<string, string>>>>
-        }
-      })
-    }
-  }
-
-  /** Lazily cloned pages list populated only when a legacy binding is rewritten. */
-  let nextPages: (typeof project.pages)[number][] | null = null
-  for (let i = 0; i < project.pages.length; i += 1) {
-    const page = project.pages[i]!
-    const normRoot = normalizeLegacyNode(page.root)
-    if (normRoot.changed) {
-      if (nextPages === null) nextPages = [...project.pages]
-      nextPages[i] = { ...page, root: normRoot.value as typeof page.root }
-    }
-  }
-
-  if (nextUnits === null && nextPages === null) return project
-  return {
-    ...project,
-    ...(nextUnits !== null ? { units: nextUnits } : {}),
-    ...(nextPages !== null ? { pages: nextPages } : {})
-  }
-}
-
 /** Captures pre-edit raw bytes (`null` when absent) for rollback if catalog `treePush` fails. */
 function snapshotFiles(
   projectDir: string,
@@ -721,7 +527,6 @@ export class CatalogWorkspaceManager {
         port: 0,
         hmr: { path: PREVIEW_HMR_WS_PATH },
         fsAllow,
-        normalizeProject: normalizeLegacyProject,
         devtoolsNoop: true,
         resolveAnchors: [join(this.#editorDir, 'package.json')]
       })
@@ -894,7 +699,7 @@ export class CatalogWorkspaceManager {
     slot.graph = snap?.graph
     slot.lastError = snap?.lastError
     if (slot.project !== undefined && slot.lastError === undefined) {
-      writePreviewRuntimeEntries(normalizeLegacyProject(slot.project), slot.projectOutDir)
+      writePreviewRuntimeEntries(slot.project, slot.projectOutDir)
     }
   }
 
