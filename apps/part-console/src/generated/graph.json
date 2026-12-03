@@ -5763,7 +5763,7 @@
       "path": "packages/part-layouts/src/parts/scale-region/index.tsx",
       "loc": {
         "file": "packages/part-layouts/src/parts/scale-region/index.tsx",
-        "line": 337,
+        "line": 75,
         "column": 8
       },
       "origin": "plugin",
