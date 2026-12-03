@@ -10,7 +10,6 @@ import {
   buildGraph,
   buildUnitContractSchema,
   catalogParts,
-  partCatalogEntry,
   catalogUnits,
   checkProject,
   checkProjectIntegrations,
@@ -164,7 +163,7 @@ export const MCP_TOOL_DEFS: readonly IMcpToolDef[] = [
   {
     name: 'graph_part',
     description:
-      'Locate a part definition, instances, cell usages, and its typed props/events/slots by canonical address (`part:<id>`).',
+      'Locate a part definition, instances, and cell usages by canonical address (`part:<id>`).',
     inputSchema: {
       type: 'object',
       properties: { address: { type: 'string' } },
@@ -538,13 +537,7 @@ async function runMcpToolCore(
   }
   if (name === 'graph_part') {
     const resolved = resolveAddressOrThrow(project, graph, strArg(rawArgs, 'address'))
-    /** Definition, instances and cell usages of the part. */
-    const located = queryPart(graph, resolved.parsed.id)
-    /** Resolved part unit, for its typed contract. */
-    const unit = project.units.get(unitKey('part', resolved.parsed.id))
-    return located === undefined || unit === undefined
-      ? located
-      : { ...located, contract: partCatalogEntry(project, unit) }
+    return queryPart(graph, resolved.parsed.id)
   }
   if (name === 'graph_store') {
     const resolved = resolveAddressOrThrow(project, graph, strArg(rawArgs, 'address'))

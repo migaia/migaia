@@ -1,5 +1,5 @@
 /** Relationship graph data types and constants (`framework/graph-types.ts`). */
-import type { ILocalizedText } from './define.ts'
+import type { ILocalizedText, IPropSpec } from './define.ts'
 import type { ILocation } from './loc.ts'
 
 /** Edge types in the relationship graph. */
@@ -96,6 +96,11 @@ export type IGraphNode = {
   readonly source?: string
   /** Optional locked library revision or version string. */
   readonly version?: string
+  /**
+   * Typed prop spec a part declares (part units only), so a node or part query tells an agent which
+   * props and options the part accepts.
+   */
+  readonly propSpec?: Readonly<Record<string, IPropSpec>>
   /** Props a layout region passes to its part, as declared in metadata (layout nodes only). */
   readonly props?: Readonly<Record<string, unknown>>
   /** Base layout layer of a layout region (container and cell keys; layout nodes only). */

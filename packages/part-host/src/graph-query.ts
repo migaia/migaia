@@ -49,7 +49,8 @@ function describeNode(idx: IGraphIndex, key: string) {
         ...(n.origin ? { origin: n.origin } : {}),
         ...(n.source ? { source: n.source } : {}),
         ...(n.version ? { version: n.version } : {}),
-        ...(n.material ? { material: n.material } : {})
+        ...(n.material ? { material: n.material } : {}),
+        ...(n.propSpec === undefined ? {} : { propSpec: n.propSpec })
       }
     : { key }
 }

@@ -720,7 +720,8 @@ export function buildGraph(project: IProject): IGraph {
       origin: unit.origin,
       ...(unit.source === undefined ? {} : { source: unit.source }),
       ...(unit.version === undefined ? {} : { version: unit.version }),
-      ...(material ? { material } : {})
+      ...(material ? { material } : {}),
+      ...(c.kind === 'part' ? { propSpec: c.props } : {})
     })
 
     if (c.kind === 'derive') {
