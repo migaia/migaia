@@ -35,6 +35,11 @@ export type {
   IGraphMapLayoutNode,
   IGraphMapNode
 } from './engines/graph-map/types.ts'
+export {
+  GraphControlAction,
+  GraphicsGraphControl,
+  type IGraphicsGraphControlProps
+} from './parts/graph-control/index.tsx'
 export { GraphicsGraphMap3d } from './parts/graph-map-3d/index.tsx'
 export { compute3dShellLayout, computeGraph3dVisibility } from './engines/graph-map-3d/layout.ts'
 export type {

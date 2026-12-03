@@ -1,16 +1,12 @@
 /**
- * Interactive 3D metadata relationship graph part (`graphics:graph-map-3d`) backed by
- * `three@0.187.0` instanced meshes + line segments with automatic Canvas2D fallback,
- * orbit/pan/zoom, fly-to selection, local-graph depth filtering, and Obsidian-like hover
- * highlighting.
+ * Interactive 3D metadata graph part (`graphics:graph-map-3d`): three.js instanced meshes with a
+ * Canvas2D fallback, orbit/pan/zoom, fly-to selection and local-graph depth filtering. Its zoom and
+ * reset buttons are `graphics:graph-control` children placed by metadata.
  */
 import { useEffect, useRef } from 'react'
 import { definePart } from '@migaia/part-host'
-import {
-  mountGraphMap3dController,
-  type GraphMap3dController,
-  type IGraph3dControllerParams
-} from '../../engines/graph-map-3d/controller.ts'
+import * as chrome from '../../engines/graph-map-3d/chrome.ts'
+import * as engine from '../../engines/graph-map-3d/controller.ts'
 import type { IGraphicsGraphMap3dProps } from '../../engines/graph-map-3d/types.ts'
 
 export default definePart({
@@ -20,6 +16,7 @@ export default definePart({
   },
   library: 'graphics',
   component: 'GraphicsGraphMap3d',
+  container: true,
   props: {
     graph: 'object',
     selection: 'string',
@@ -31,22 +28,23 @@ export default definePart({
     width: 'number',
     height: 'number',
     testId: 'string',
-    resetLabel: 'string',
-    zoomInLabel: 'string',
-    zoomOutLabel: 'string',
-    ariaLabel: 'string',
-    emptyLabel: 'string'
+    ariaLabel: 'string'
   },
   events: ['hover', 'select', 'open'],
   examples: [
     {
       testId: 'graphics-graph-map-3d',
-      graph: {
-        nodes: [{ id: 'project:demo', kind: 'project', label: 'Demo Project' }],
-        edges: []
-      },
+      graph: { nodes: [{ id: 'project:demo', kind: 'project', label: 'Demo Project' }], edges: [] },
       width: 640,
-      height: 420
+      height: 420,
+      ariaLabel: { zh: '项目关系图谱', en: 'Project graph' }
+    },
+    {
+      localGraphDepth: 1,
+      searchQuery: 'orders',
+      kindFilters: ['page', 'store'],
+      agentTrail: ['page:orders'],
+      humanFocus: ['store:orders']
     }
   ],
   editor: {
@@ -96,38 +94,14 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
   const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null)
   /** Floating hover tooltip ref. */
   const tooltipRef = useRef<HTMLDivElement | null>(null)
-  /** Active imperative `GraphMap3dController` ref. */
-  const controllerRef = useRef<GraphMap3dController | null>(null)
-  /** Effective fallback CSS canvas width when container has not yet laid out. */
-  const width = props.width ?? 760
-  /** Effective fallback CSS canvas height when container has not yet laid out. */
-  const height = props.height ?? 520
-  /** Localized or symbol-only control labels (zero hard-coded English in library part). */
-  const resetLabel = props.resetLabel ?? '↺'
-  const zoomInLabel = props.zoomInLabel ?? '+'
-  const zoomOutLabel = props.zoomOutLabel ?? '−'
-  const ariaLabel = props.ariaLabel ?? ''
-  /** Controller parameters snapshot. */
-  const params: IGraph3dControllerParams = {
-    graph: props.graph,
-    selection: props.selection,
-    localGraphDepth: props.localGraphDepth,
-    searchQuery: props.searchQuery,
-    kindFilters: props.kindFilters,
-    agentTrail: props.agentTrail,
-    humanFocus: props.humanFocus,
-    width,
-    height,
-    onHover: props.onHover,
-    onSelect: props.onSelect,
-    onOpen: props.onOpen
-  }
-  /** Optional explicit `data-testid` override. */
-  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
+  /** Active imperative `GraphMap3dController` ref, shared with control children. */
+  const controllerRef = useRef<engine.GraphMap3dController | null>(null)
+  /** Controller parameters; the size falls back until the container has laid out. */
+  const params = chrome.graph3dParams(props, props.width ?? 760, props.height ?? 520)
 
   useEffect(
     () =>
-      mountGraphMap3dController(
+      engine.mountGraphMap3dController(
         hostRef.current,
         canvasRef.current,
         tooltipRef.current,
@@ -138,162 +112,38 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
       ),
     []
   )
-
   useEffect(() => {
     controllerRef.current?.update(params)
-  }, [
-    props.graph,
-    props.selection,
-    props.localGraphDepth,
-    props.searchQuery,
-    props.kindFilters,
-    props.agentTrail,
-    props.humanFocus,
-    width,
-    height,
-    props.onHover,
-    props.onSelect,
-    props.onOpen
-  ])
+  }, Object.values(params))
 
   return (
-    <div
-      ref={hostRef}
-      {...(props.attrs as object)}
-      {...testAttr}
-      data-graphics-part="graph-map-3d"
-      data-graph3d-animating="false"
-      className={props.className}
-      style={{
-        position: 'relative',
-        width: props.width !== undefined ? `${props.width}px` : '100%',
-        maxWidth: '100%',
-        height: props.height !== undefined ? `${props.height}px` : '100%',
-        minWidth: 0,
-        background: 'var(--surface)',
-        overflow: 'hidden',
-        ...props.style
-      }}
-    >
-      <canvas
-        ref={canvasRef}
-        tabIndex={0}
-        aria-label={ariaLabel || undefined}
-        style={{ width: '100%', height: '100%', display: 'block', outline: 'none' }}
-      />
-      <canvas
-        ref={labelCanvasRef}
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          pointerEvents: 'none'
-        }}
-      />
-      <canvas
-        ref={minimapCanvasRef}
-        data-testid="graph3d-minimap"
-        width={112}
-        height={76}
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          left: '10px',
-          bottom: '10px',
-          width: '112px',
-          height: '76px',
-          borderRadius: '6px',
-          background: 'color-mix(in oklch, var(--bg) 82%, transparent)',
-          border: '1px solid var(--line)',
-          pointerEvents: 'none'
-        }}
-      />
+    <chrome.GraphMap3dContext.Provider value={controllerRef}>
       <div
-        data-testid="graph3d-controls"
-        style={{
-          position: 'absolute',
-          right: '10px',
-          bottom: '10px',
-          display: 'flex',
-          gap: '4px',
-          padding: '3px',
-          borderRadius: '6px',
-          background: 'color-mix(in oklch, var(--bg) 86%, transparent)',
-          border: '1px solid var(--line)'
-        }}
+        ref={hostRef}
+        {...(props.attrs as object)}
+        data-testid={props.testId}
+        data-graphics-part="graph-map-3d"
+        data-graph3d-animating="false"
+        className={props.className}
+        style={chrome.graph3dHostStyle(props)}
       >
-        <button
-          type="button"
-          data-testid="graph3d-zoom-in"
-          aria-label={zoomInLabel}
-          title={zoomInLabel}
-          onClick={() => controllerRef.current?.zoomBy(-32)}
-          style={{
-            padding: '2px 7px',
-            fontSize: '12px',
-            borderRadius: '4px',
-            background: 'transparent',
-            color: 'var(--text)',
-            border: 'none',
-            cursor: 'pointer'
-          }}
-        >
-          +
-        </button>
-        <button
-          type="button"
-          data-testid="graph3d-zoom-out"
-          aria-label={zoomOutLabel}
-          title={zoomOutLabel}
-          onClick={() => controllerRef.current?.zoomBy(32)}
-          style={{
-            padding: '2px 7px',
-            fontSize: '12px',
-            borderRadius: '4px',
-            background: 'transparent',
-            color: 'var(--text)',
-            border: 'none',
-            cursor: 'pointer'
-          }}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          data-testid="graph3d-reset"
-          aria-label={resetLabel}
-          title={resetLabel}
-          onClick={() => controllerRef.current?.resetView()}
-          style={{
-            padding: '2px 7px',
-            fontSize: '11px',
-            borderRadius: '4px',
-            background: 'transparent',
-            color: 'var(--text)',
-            border: 'none',
-            cursor: 'pointer'
-          }}
-        >
-          {resetLabel}
-        </button>
+        <canvas
+          ref={canvasRef}
+          tabIndex={0}
+          aria-label={props.ariaLabel || undefined}
+          style={chrome.SCENE_CANVAS_STYLE}
+        />
+        <canvas ref={labelCanvasRef} aria-hidden="true" style={chrome.LABEL_CANVAS_STYLE} />
+        <canvas
+          ref={minimapCanvasRef}
+          data-testid="graph3d-minimap"
+          {...chrome.MINIMAP_SIZE}
+          aria-hidden="true"
+          style={chrome.MINIMAP_STYLE}
+        />
+        {props.children}
+        <div ref={tooltipRef} style={chrome.TOOLTIP_STYLE} />
       </div>
-      <div
-        ref={tooltipRef}
-        style={{
-          display: 'none',
-          position: 'absolute',
-          pointerEvents: 'none',
-          padding: '2px 8px',
-          borderRadius: '6px',
-          background: 'var(--bg)',
-          border: '1px solid var(--line)',
-          color: 'var(--text)',
-          fontSize: '12px',
-          whiteSpace: 'nowrap'
-        }}
-      />
-    </div>
+    </chrome.GraphMap3dContext.Provider>
   )
 }

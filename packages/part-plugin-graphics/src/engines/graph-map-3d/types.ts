@@ -1,4 +1,5 @@
 /** Types for the Three.js-backed 3D metadata relationship graph (`graphics:graph-map-3d`). */
+import type { ReactNode } from 'react'
 import type { IRootProps } from '@migaia/part-host'
 
 /** One metadata node in the 3D relationship graph. */
@@ -77,11 +78,9 @@ export type IGraphicsGraphMap3dProps = {
   readonly width?: number
   readonly height?: number
   readonly testId?: string
-  readonly resetLabel?: string
-  readonly zoomInLabel?: string
-  readonly zoomOutLabel?: string
   readonly ariaLabel?: string
-  readonly emptyLabel?: string
+  /** Overlay children, such as a `graphics:graph-control` toolbar. */
+  readonly children?: ReactNode
   readonly onHover?: (detail: IGraph3dEventDetail) => void
   readonly onSelect?: (detail: IGraph3dEventDetail) => void
   readonly onOpen?: (detail: IGraph3dEventDetail) => void

@@ -484,19 +484,62 @@
                 "props": {
                   "height": 460,
                   "testId": "project-graph-map-3d",
-                  "resetLabel": {
-                    "$t": "console:map.resetView"
-                  },
-                  "zoomInLabel": {
-                    "$t": "console:map.zoomIn"
-                  },
-                  "zoomOutLabel": {
-                    "$t": "console:map.zoomOut"
-                  },
                   "ariaLabel": {
                     "$t": "console:map.graphAria"
                   }
                 },
+                "children": [
+                  {
+                    "id": "project-graph-controls",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "gap": "1",
+                      "className": "absolute right-[10px] bottom-[10px] rounded-[6px] border border-[var(--line)] bg-[color-mix(in_oklch,var(--bg)_86%,transparent)] p-[3px]",
+                      "testId": "graph3d-controls"
+                    },
+                    "children": [
+                      {
+                        "id": "project-graph-zoom-in",
+                        "part": "graphics:graph-control",
+                        "props": {
+                          "action": "zoom-in",
+                          "label": {
+                            "$t": "console:map.zoomIn"
+                          },
+                          "glyph": "+",
+                          "className": "rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]",
+                          "testId": "graph3d-zoom-in"
+                        }
+                      },
+                      {
+                        "id": "project-graph-zoom-out",
+                        "part": "graphics:graph-control",
+                        "props": {
+                          "action": "zoom-out",
+                          "label": {
+                            "$t": "console:map.zoomOut"
+                          },
+                          "glyph": "−",
+                          "className": "rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]",
+                          "testId": "graph3d-zoom-out"
+                        }
+                      },
+                      {
+                        "id": "project-graph-reset",
+                        "part": "graphics:graph-control",
+                        "props": {
+                          "action": "reset",
+                          "label": {
+                            "$t": "console:map.resetView"
+                          },
+                          "className": "rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]",
+                          "testId": "graph3d-reset"
+                        }
+                      }
+                    ]
+                  }
+                ],
                 "bind": {
                   "graph": {
                     "derive": "project-map-view",
