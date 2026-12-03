@@ -525,11 +525,157 @@ function applyCopyNode(
   return { page, affectedIds: [copy.id] }
 }
 
-/** Wraps an existing node inside a declarative fragment reference node with a named slot. */
+/** Reads the required `{ zh, en }` title of a fragment extract. */
+function requireFragmentTitle(payload: Readonly<Record<string, unknown>>): {
+  zh: string
+  en: string
+} {
+  /** Candidate title. */
+  const title = payload.title as { zh?: unknown; en?: unknown } | undefined
+  if (
+    title === null ||
+    typeof title !== 'object' ||
+    typeof title.zh !== 'string' ||
+    title.zh.length === 0 ||
+    typeof title.en !== 'string' ||
+    title.en.length === 0
+  ) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('wrap-fragment', 'extract needs a title { zh, en }')
+    )
+  }
+  return { zh: title.zh, en: title.en }
+}
+
+/** Reads the selected node ids of an extract: `nodeIds`, or `nodeId` alone; duplicates dropped. */
+function requireExtractIds(payload: Readonly<Record<string, unknown>>): Set<string> {
+  /** Raw selection. */
+  const raw = Array.isArray(payload.nodeIds) ? payload.nodeIds : [payload.nodeId]
+  /** Selected ids. */
+  const ids = new Set<string>()
+  for (const id of raw) if (typeof id === 'string' && id.length > 0) ids.add(id)
+  if (ids.size === 0) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand('wrap-fragment', 'extract needs "nodeIds" or "nodeId"')
+    )
+  }
+  return ids
+}
+
+/**
+ * Locates the selected siblings of a multi-node extract and returns them in tree order with their
+ * parent. Every id must exist, and all must be children of one parent.
+ */
+function locateSiblings(
+  page: IMutablePage,
+  ids: ReadonlySet<string>
+): { parent: IMutablePageNode; nodes: IMutablePageNode[] } {
+  /** Parent shared by every selected node. */
+  let parent: IMutablePageNode | undefined
+  for (const id of ids) {
+    /** Location of one selected node. */
+    const loc = locateNode(page.root, id)
+    if (loc === undefined) {
+      throw createHostError(
+        HostErrorCode.EDIT_TARGET_NOT_FOUND,
+        hostErrorText.editTargetNotFound('node', id)
+      )
+    }
+    if (
+      loc.parent === undefined ||
+      loc.slot !== undefined ||
+      (parent ?? loc.parent) !== loc.parent
+    ) {
+      throw createHostError(
+        HostErrorCode.EDIT_INVALID_COMMAND,
+        hostErrorText.editInvalidCommand(
+          'wrap-fragment',
+          'extracting several nodes needs children of one parent'
+        )
+      )
+    }
+    parent = loc.parent
+  }
+  /** Selected siblings in tree order. */
+  const nodes: IMutablePageNode[] = []
+  for (const child of parent?.children ?? []) if (ids.has(child.id)) nodes.push(child)
+  return { parent: parent as IMutablePageNode, nodes }
+}
+
+/**
+ * "Save as fragment": moves one node (as the root) or several siblings (under a `containerPart`
+ * root, default `shadcn:stack`, in tree order) into a new titled fragment, and leaves one instance
+ * node in their place with the first node's id. The caller refuses an existing fragment id.
+ */
+function applyExtractFragment(
+  page: IMutablePage,
+  payload: Readonly<Record<string, unknown>>
+): ITreeEditOutcome {
+  /** New fragment id. */
+  const fragmentId = requireString(payload, 'fragmentId', 'wrap-fragment')
+  /** Localized fragment title. */
+  const title = requireFragmentTitle(payload)
+  /** Selected node ids. */
+  const ids = requireExtractIds(payload)
+  /** Instance node left where the selection was. */
+  let instance: IMutablePageNode
+  /** Root of the new fragment. */
+  let fragmentRoot: IMutablePageNode
+  if (ids.size === 1) {
+    /** The one selected id. */
+    const [id] = ids
+    /** Location of the selected node. */
+    const loc = locateNode(page.root, id)
+    if (loc === undefined) {
+      throw createHostError(
+        HostErrorCode.EDIT_TARGET_NOT_FOUND,
+        hostErrorText.editTargetNotFound('node', id)
+      )
+    }
+    fragmentRoot = loc.node
+    instance = { id, part: '', fragment: fragmentId }
+    replaceAt(page, loc, instance)
+  } else {
+    /** Selected siblings and their parent. */
+    const { parent, nodes } = locateSiblings(page, ids)
+    instance = { id: nodes[0].id, part: '', fragment: fragmentId }
+    fragmentRoot = {
+      id: 'root',
+      part:
+        typeof payload.containerPart === 'string' && payload.containerPart.length > 0
+          ? payload.containerPart
+          : 'shadcn:stack',
+      children: nodes
+    }
+    /** Parent children with the selection replaced by the instance. */
+    const nextChildren: IMutablePageNode[] = []
+    for (const child of parent.children ?? []) {
+      if (child === nodes[0]) nextChildren.push(instance)
+      else if (!ids.has(child.id)) nextChildren.push(child)
+    }
+    parent.children = nextChildren
+  }
+  return {
+    page,
+    affectedIds: [instance.id],
+    createdFragment: {
+      id: fragmentId,
+      definition: { id: fragmentId, title, root: fragmentRoot }
+    }
+  }
+}
+
+/**
+ * Wraps an existing node inside a declarative fragment reference node with a named slot, or, with
+ * `mode: 'extract'`, moves the selection into a new fragment.
+ */
 function applyWrapFragment(
   page: IMutablePage,
   payload: Readonly<Record<string, unknown>>
 ): ITreeEditOutcome {
+  if (payload.mode === 'extract') return applyExtractFragment(page, payload)
   /** Target node id to wrap. */
   const nodeId = requireString(payload, 'nodeId', 'wrap-fragment')
   /** Fragment id referenced by the new wrapper node. */

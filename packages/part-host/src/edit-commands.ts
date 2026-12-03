@@ -19,6 +19,13 @@ import {
   type ISlotCatalog,
   type ITreeEditOutcome
 } from './edit-tree.ts'
+import {
+  assertFragmentIdFree,
+  executeSetFragmentConfig,
+  FRAGMENT_PAGE_PREFIX,
+  openFragmentFile,
+  writeFragmentFile
+} from './edit-fragments.ts'
 import { executeSetPage } from './edit-page.ts'
 import { slotNamesOf, type IEditCommandOptions } from './edit-slots.ts'
 import { executeSetUnitSource } from './edit-unit-source.ts'
@@ -156,7 +163,9 @@ export function executeEditCommand(
     )
   }
   if (command === 'set-unit-config') {
-    return executeSetUnitConfig(projectRoot, payload)
+    return payload.kind === 'fragment'
+      ? executeSetFragmentConfig(projectRoot, payload)
+      : executeSetUnitConfig(projectRoot, payload)
   }
   if (command === 'set-i18n-text') {
     return executeSetI18nText(projectRoot, payload)
@@ -171,6 +180,17 @@ export function executeEditCommand(
   const pageId = requireString(payload, 'page', command)
   /** Slot catalog for slot edits. */
   const catalog = slotCatalogOf(options.project)
+  if (command === 'wrap-fragment' && payload.mode === 'extract')
+    assertFragmentIdFree(projectRoot, requireString(payload, 'fragmentId', command))
+  if (pageId.startsWith(FRAGMENT_PAGE_PREFIX)) {
+    return executeFragmentTreeCommand(
+      projectRoot,
+      command as IEditCommandName,
+      pageId,
+      payload,
+      catalog
+    )
+  }
   if (pageId.startsWith(LAYOUT_PAGE_PREFIX)) {
     return executeLayoutTreeCommand(
       projectRoot,
@@ -209,8 +229,10 @@ export function executeEditCommand(
   /** Clean page object without the transient `path` property. */
   const persistedPage: Record<string, unknown> = { ...outcome.page }
   delete persistedPage.path
+  /** Fragment file a `wrap-fragment` edit created, written before the page that uses it. */
+  const fragmentFile = writeCreatedFragment(projectRoot, outcome)
   writeFileSync(pageFile, `${JSON.stringify(persistedPage, null, 2)}\n`)
-  return treeEditResult(projectRoot, command as IEditCommandName, pageId, pageFile, outcome)
+  return treeEditResult(command as IEditCommandName, pageId, pageFile, outcome, fragmentFile)
 }
 
 /**
@@ -234,37 +256,66 @@ function executeLayoutTreeCommand(
     payload,
     catalog
   )
+  /** Fragment file a `wrap-fragment` edit created, written before the layout that uses it. */
+  const fragmentFile = writeCreatedFragment(projectRoot, outcome)
   source.write(outcome.page.root as unknown as IPage['root'])
-  return treeEditResult(projectRoot, command, pageId, file, outcome)
+  return treeEditResult(command, pageId, file, outcome, fragmentFile)
 }
 
 /**
- * Writes the fragment a `wrap-fragment` edit created (when its file does not exist yet) and builds
- * the command result of a tree edit, undo values included.
+ * Runs a tree command on the tree of `fragments/<id>.json`, addressed as page `fragment:<id>`,
+ * through the same tree editor as pages, and writes the fragment back with only its `root` changed.
+ * Throws `EDIT_TARGET_NOT_FOUND` for an unknown fragment before touching any file.
  */
-function treeEditResult(
+function executeFragmentTreeCommand(
   projectRoot: string,
   command: IEditCommandName,
   pageId: string,
-  file: string,
-  outcome: ITreeEditOutcome
+  payload: Readonly<Record<string, unknown>>,
+  catalog: ISlotCatalog | undefined
 ): IEditCommandResult {
-  /** Optional local fragment file path written when `wrap-fragment` creates a new fragment. */
-  let fragmentFile: string | undefined
-  if (outcome.createdFragment !== undefined) {
-    /** Project-local `fragments/` folder path. */
-    const fragmentsDir = join(projectRoot, 'fragments')
-    /** Target fragment JSON path. */
-    const candidateFile = join(fragmentsDir, `${outcome.createdFragment.id}.json`)
-    if (!existsSync(candidateFile)) {
-      mkdirSync(fragmentsDir, { recursive: true })
-      writeFileSync(
-        candidateFile,
-        `${JSON.stringify(outcome.createdFragment.definition, null, 2)}\n`
-      )
-      fragmentFile = candidateFile
-    }
-  }
+  /** Opened fragment file. */
+  const { file, definition } = openFragmentFile(
+    projectRoot,
+    pageId.slice(FRAGMENT_PAGE_PREFIX.length)
+  )
+  /** Pure tree edit outcome. */
+  const outcome = applyPageNodeCommand(
+    { id: pageId, path: file, root: definition.root },
+    command,
+    payload,
+    catalog
+  )
+  /** Fragment file a `wrap-fragment` edit created, written before the fragment that uses it. */
+  const fragmentFile = writeCreatedFragment(projectRoot, outcome)
+  writeFragmentFile(file, { ...definition, root: outcome.page.root })
+  return treeEditResult(command, pageId, file, outcome, fragmentFile)
+}
+
+/**
+ * Writes the fragment a `wrap-fragment` edit created, when its file does not exist yet, and returns
+ * the written path. An extract has already refused a taken id, so its fragment is always written.
+ */
+function writeCreatedFragment(projectRoot: string, outcome: ITreeEditOutcome): string | undefined {
+  if (outcome.createdFragment === undefined) return undefined
+  /** Project-local `fragments/` folder path. */
+  const fragmentsDir = join(projectRoot, 'fragments')
+  /** Target fragment JSON path. */
+  const file = join(fragmentsDir, `${outcome.createdFragment.id}.json`)
+  if (existsSync(file)) return undefined
+  mkdirSync(fragmentsDir, { recursive: true })
+  writeFileSync(file, `${JSON.stringify(outcome.createdFragment.definition, null, 2)}\n`)
+  return file
+}
+
+/** Builds the command result of a tree edit, undo values and a created fragment file included. */
+function treeEditResult(
+  command: IEditCommandName,
+  pageId: string,
+  file: string,
+  outcome: ITreeEditOutcome,
+  fragmentFile: string | undefined
+): IEditCommandResult {
   return {
     ok: true,
     command,
