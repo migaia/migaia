@@ -9,6 +9,7 @@ import {
   STEP_ARG_OPTION_LABELS,
   STEP_CATALOG,
   type IStep,
+  type IStepArgSpec,
   type IStepType
 } from '../src/index.ts'
 
@@ -84,7 +85,7 @@ describe('STEP_CATALOG', () => {
 
   it('labels every enum option in both languages', () => {
     for (const entry of Object.values(STEP_CATALOG))
-      for (const arg of entry.args)
+      for (const arg of entry.args as readonly IStepArgSpec[])
         for (const option of arg.options ?? []) {
           /** Label of the option. */
           const label = (
