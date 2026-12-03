@@ -33,18 +33,36 @@ export function measureHostRect(doc: Document, host: HTMLElement): DOMRect {
   return target.getBoundingClientRect()
 }
 
-/** Measures a node's highlight rect relative to the iframe viewport. */
+/**
+ * Measures a node's highlight rect relative to the iframe viewport. A node rendered several times
+ * (the rows of a list template share one `data-node`) gets the box around every rendered instance.
+ */
 export function measureNodeRect(doc: Document, nodeId: string): IHighlightRect | undefined {
-  /** Marker wrapper element inside the iframe. */
-  const host = findNodeElement(doc, nodeId)
-  if (!host) return undefined
-  /** Bounding client rect of the rendered node. */
-  const rect = measureHostRect(doc, host)
-  if (rect.width === 0 && rect.height === 0) return undefined
+  /** CSS-escaped attribute value for safe selector lookup. */
+  const escaped =
+    typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(nodeId) : nodeId
+  /** Every rendered instance of the node. */
+  const hosts = doc.querySelectorAll<HTMLElement>(`[data-node="${escaped}"]`)
+  if (hosts.length === 0) return undefined
+  /** Union of the instances' boxes, as edges. */
+  let left = Infinity
+  let top = Infinity
+  let right = -Infinity
+  let bottom = -Infinity
+  for (const host of hosts) {
+    /** Bounding client rect of one instance. */
+    const rect = measureHostRect(doc, host)
+    if (rect.width === 0 && rect.height === 0) continue
+    left = Math.min(left, rect.left)
+    top = Math.min(top, rect.top)
+    right = Math.max(right, rect.left + rect.width)
+    bottom = Math.max(bottom, rect.top + rect.height)
+  }
+  if (left === Infinity) return undefined
   return {
     id: nodeId,
-    part: host.getAttribute('data-part') ?? '',
-    box: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+    part: hosts[0]?.getAttribute('data-part') ?? '',
+    box: { left, top, width: right - left, height: bottom - top }
   }
 }
 
