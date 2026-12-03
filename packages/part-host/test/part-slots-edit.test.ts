@@ -256,8 +256,29 @@ describe('slots in the graph and in expansion', () => {
     expect(queryPart(graph, 'panel')?.part).toMatchObject({ slots: ['trigger'] })
     expect(queryNode(graph, 'home', 't2')).toBeDefined()
 
+    expect(graph.problems).toEqual([])
+
     const expanded = expandPageTree(project, home() as unknown as IPageNode)
     const panel = expanded.children?.[0] as IPageNode
     expect((panel.slots?.trigger as IPageNode | undefined)?.part).toBe('btn')
+  })
+})
+
+describe('slots written by hand', () => {
+  it('reports a slot the part does not declare', async () => {
+    put(
+      'pages/home.json',
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: {
+          id: 'frame',
+          part: 'frame',
+          children: [{ id: 'p1', part: 'panel', slots: { footer: { id: 'f1', part: 'btn' } } }]
+        }
+      })
+    )
+    const graph = buildGraph(await scanProject(root))
+    expect(graph.problems.some((p) => p.includes('footer') && p.includes('trigger'))).toBe(true)
   })
 })
