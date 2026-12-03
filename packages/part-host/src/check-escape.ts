@@ -305,14 +305,27 @@ function walkAttribute(attribute: INode, ctx: IWalkContext, scan: LeafScan): boo
   /** Attribute expression. */
   const expression = value.expression as INode
   if (STYLE_ATTRS.has(name) && hasPropBranch(expression, scan)) scan.forms.add(MetadataForm.states)
+  if (USER_FACING_ATTRS.has(name) && templateHasText(expression)) scan.literalText = true
   walk(expression, CALLBACK_PROP.test(name) ? { ...ctx, inHandler: true } : ctx, scan)
   return true
+}
+
+/** True when `expression` is a template literal whose fixed parts hold user-facing text. */
+function templateHasText(expression: INode): boolean {
+  if (expression.type !== 'TemplateLiteral') return false
+  /** Fixed parts of the template. */
+  const quasis = (expression.quasis as INode[] | undefined) ?? []
+  return quasis.some((quasi) =>
+    isUserFacingLiteral(String((quasi.value as INode | undefined)?.cooked ?? ''))
+  )
 }
 
 /** True when `expression` holds a conditional whose test reads a prop and no transient name. */
 function hasPropBranch(expression: INode, scan: LeafScan): boolean {
   if (expression.type === 'ConditionalExpression') return readsPropOnly(expression.test, scan)
-  if (expression.type === 'LogicalExpression') return readsPropOnly(expression.left, scan)
+  // `a ?? b` and `a || b` merge a default; only `a && b` switches a value on.
+  if (expression.type === 'LogicalExpression' && expression.operator === '&&')
+    return readsPropOnly(expression.left, scan)
   if (expression.type === 'TemplateLiteral')
     return ((expression.expressions as INode[] | undefined) ?? []).some((part) =>
       hasPropBranch(part, scan)
