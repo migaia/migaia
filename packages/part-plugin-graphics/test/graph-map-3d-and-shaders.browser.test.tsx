@@ -12,6 +12,7 @@ import {
   GraphicsBackdropBlur,
   GraphicsChartGlow,
   GraphicsFocusGlow,
+  GraphicsGraphControl,
   GraphicsGraphMap3d,
   GraphicsNoiseField,
   GraphicsOrbitalField,
@@ -306,16 +307,33 @@ describe('Addendum 16 graphics:graph-map-3d and 8 extended shader materials in C
     document.documentElement.dataset.theme = 'dark'
 
     const mount = mountNode(
-      createElement(GraphicsGraphMap3d, {
-        graph: GRAPH_3D_FIXTURE,
-        width: 520,
-        height: 360,
-        testId: 'map-3d-controls',
-        resetLabel: '重置视图',
-        zoomInLabel: '放大',
-        zoomOutLabel: '缩小',
-        ariaLabel: '项目关系图谱'
-      })
+      createElement(
+        GraphicsGraphMap3d,
+        {
+          graph: GRAPH_3D_FIXTURE,
+          width: 520,
+          height: 360,
+          testId: 'map-3d-controls',
+          ariaLabel: '项目关系图谱'
+        },
+        createElement(GraphicsGraphControl, {
+          action: 'zoom-in',
+          label: '放大',
+          glyph: '+',
+          testId: 'graph3d-zoom-in'
+        }),
+        createElement(GraphicsGraphControl, {
+          action: 'zoom-out',
+          label: '缩小',
+          glyph: '−',
+          testId: 'graph3d-zoom-out'
+        }),
+        createElement(GraphicsGraphControl, {
+          action: 'reset',
+          label: '重置视图',
+          testId: 'graph3d-reset'
+        })
+      )
     )
     const host = mount.container.querySelector<HTMLElement>('[data-testid="map-3d-controls"]')!
     expect(host.style.overflow).toBe('hidden')
@@ -352,6 +370,15 @@ describe('Addendum 16 graphics:graph-map-3d and 8 extended shader materials in C
 
     // Reset button restores default camera distance (220).
     host.querySelector<HTMLButtonElement>('[data-testid="graph3d-reset"]')!.click()
+    expect(host.dataset.graph3dDist).toBe('220')
+
+    // Metadata controls: the glyph is shown, the label names the button, a click zooms.
+    const zoomIn = host.querySelector<HTMLButtonElement>('[data-testid="graph3d-zoom-in"]')!
+    expect(zoomIn.textContent).toBe('+')
+    expect(zoomIn.getAttribute('aria-label')).toBe('放大')
+    zoomIn.click()
+    expect(Number(host.dataset.graph3dDist)).toBeLessThan(220)
+    host.querySelector<HTMLButtonElement>('[data-testid="graph3d-zoom-out"]')!.click()
     expect(host.dataset.graph3dDist).toBe('220')
 
     // 2,000-node layout separation & content-hash caching.
