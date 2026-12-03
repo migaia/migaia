@@ -1,13 +1,13 @@
 /**
  * Layout target validation and undo metadata for `executeEditCommand`:
  *
- * - Tree edit commands (`set-prop`, `set-layer`, `add-node`, `remove-node`, `batch-nodes`) accept `{
- *   layout: '<id>' }` (in addition to `{ page: 'layout:<id>' }`) to mutate `layouts/<id>.ts`.
+ * - Tree edit commands (`set-prop`, `set-layer`, `add-node`, `remove-node`, `batch-nodes`) address a
+ *   layout tree as `{ page: 'layout:<id>' }` and mutate `layouts/<id>.ts`.
  * - Rewriting `layouts/<id>.ts` preserves `oxfmt`-clean formatting (`oxfmt --check` exits `0`).
  * - Single-node `set-prop` (with `name`) and `set-layer` return `previousValue` for 1-step undo, and
  *   `batch-nodes` returns `previousValues` keyed by touched node id.
- * - Passing both `page` and `layout`, or passing neither `page` nor `layout`, throws a coded host
- *   error (`code` matching `/^[A-Z][A-Z_]+$/`) without mutating files.
+ * - An unknown `layout:<id>` throws a coded host error (`code` matching `/^[A-Z][A-Z_]+$/`) without
+ *   mutating files.
  */
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -171,7 +171,7 @@ function createLayoutEditProject(): string {
       {
         id: 'orders',
         route: '/orders',
-        layout: 'ops-board',
+        page: 'layout:ops-board',
         root: {
           id: 'orders-body',
           part: 'card-panel',
@@ -208,15 +208,15 @@ function expectCodedEditError(
 }
 
 describe('layout target validation and undo metadata in executeEditCommand', () => {
-  it('supports { layout: "<id>" } across tree commands while keeping oxfmt-formatted layouts/<id>.ts stable', async () => {
+  it('supports { page: "layout:<id>" } across tree commands while keeping oxfmt-formatted layouts/<id>.ts stable', async () => {
     /** Temporary project root with an `oxfmt`-formatted `layouts/ops-board.ts`. */
     const root = createLayoutEditProject()
     /** Path to the layout module mutated by every command below. */
     const layoutFile = join(root, 'layouts/ops-board.ts')
 
-    /** Outcome of `set-prop` addressed via `{ layout: 'ops-board' }`. */
+    /** Outcome of `set-prop` addressed via `{ page: 'layout:ops-board' }`. */
     const setProp = executeEditCommand(root, 'set-prop', {
-      layout: 'ops-board',
+      page: 'layout:ops-board',
       nodeId: 'ops-side',
       name: 'axis',
       value: 'y'
@@ -226,9 +226,9 @@ describe('layout target validation and undo metadata in executeEditCommand', () 
     expect(setProp.previousValue).toBe('x')
     expectOxfmtStable(layoutFile)
 
-    /** Outcome of `set-layer` addressed via `{ layout: 'ops-board' }`. */
+    /** Outcome of `set-layer` addressed via `{ page: 'layout:ops-board' }`. */
     const setLayer = executeEditCommand(root, 'set-layer', {
-      layout: 'ops-board',
+      page: 'layout:ops-board',
       nodeId: 'ops-log',
       layer: 'layout',
       value: { colStart: 1, colSpan: 12, rowStart: 5, rowSpan: 3 }
@@ -237,9 +237,9 @@ describe('layout target validation and undo metadata in executeEditCommand', () 
     expect(setLayer.previousValue).toEqual(BOARD.log)
     expectOxfmtStable(layoutFile)
 
-    /** Outcome of `add-node` inserting a child inside `ops-log` via `{ layout: 'ops-board' }`. */
+    /** Outcome of `add-node` inserting a child inside `ops-log` via `{ page: 'layout:ops-board' }`. */
     const addNode = executeEditCommand(root, 'add-node', {
-      layout: 'ops-board',
+      page: 'layout:ops-board',
       parentId: 'ops-log',
       node: { id: 'ops-log-badge', part: 'native-panel' }
     })
@@ -252,20 +252,20 @@ describe('layout target validation and undo metadata in executeEditCommand', () 
     const afterAddGraph = buildGraph(afterAddProject)
     expect(queryNode(afterAddGraph, 'layout:ops-board', 'ops-log-badge')).toBeDefined()
 
-    /** Outcome of `remove-node` deleting `ops-log-badge` via `{ layout: 'ops-board' }`. */
+    /** Outcome of `remove-node` deleting `ops-log-badge` via `{ page: 'layout:ops-board' }`. */
     const removeNode = executeEditCommand(root, 'remove-node', {
-      layout: 'ops-board',
+      page: 'layout:ops-board',
       nodeId: 'ops-log-badge'
     })
     expect(removeNode.affectedIds).toEqual(['ops-log-badge'])
     expectOxfmtStable(layoutFile)
 
     /**
-     * Outcome of `batch-nodes` updating multiple region cells atomically via `{ layout: 'ops-board'
-     * }`.
+     * Outcome of `batch-nodes` updating multiple region cells atomically via `{ page:
+     * 'layout:ops-board' }`.
      */
     const batch = executeEditCommand(root, 'batch-nodes', {
-      layout: 'ops-board',
+      page: 'layout:ops-board',
       action: 'set-layer',
       layer: 'layout',
       values: {
@@ -312,7 +312,7 @@ describe('layout target validation and undo metadata in executeEditCommand', () 
 
     /** Forward `set-prop` edit changing `axis` from `'x'` to `'y'`. */
     const propEdit = executeEditCommand(root, 'set-prop', {
-      layout: 'ops-board',
+      page: 'layout:ops-board',
       nodeId: 'ops-side',
       name: 'axis',
       value: 'y'
@@ -321,7 +321,7 @@ describe('layout target validation and undo metadata in executeEditCommand', () 
 
     /** Forward `batch-nodes` cell edit pushing `ops-side` to row 5. */
     const cellEdit = executeEditCommand(root, 'batch-nodes', {
-      layout: 'ops-board',
+      page: 'layout:ops-board',
       action: 'set-layer',
       layer: 'layout',
       values: {
@@ -338,13 +338,13 @@ describe('layout target validation and undo metadata in executeEditCommand', () 
 
     // Undo in reverse order using the returned undo payloads.
     executeEditCommand(root, 'batch-nodes', {
-      layout: 'ops-board',
+      page: 'layout:ops-board',
       action: 'set-layer',
       layer: 'layout',
       values: cellEdit.previousValues
     })
     executeEditCommand(root, 'set-prop', {
-      layout: 'ops-board',
+      page: 'layout:ops-board',
       nodeId: 'ops-side',
       name: 'axis',
       value: propEdit.previousValue
@@ -354,7 +354,7 @@ describe('layout target validation and undo metadata in executeEditCommand', () 
     expect(readFileSync(layoutFile, 'utf8')).toBe(baseline)
   })
 
-  it('throws a coded error when both page and layout are provided or when neither is provided', () => {
+  it('throws a coded error for an unknown layout:<id> without changing any file', () => {
     /** Temporary project root whose files must stay untouched across rejected commands. */
     const root = createLayoutEditProject()
     /** Snapshot of `pages/orders.json` before invalid target calls. */
@@ -362,32 +362,21 @@ describe('layout target validation and undo metadata in executeEditCommand', () 
     /** Snapshot of `layouts/ops-board.ts` before invalid target calls. */
     const layoutBefore = readFileSync(join(root, 'layouts/ops-board.ts'), 'utf8')
 
-    /**
-     * Tree commands tested for target-exclusivity and missing-target validation (bounded 5-command
-     * list).
-     */
+    /** Tree commands tested against an unknown layout target (bounded 5-command list). */
     const invalidCommandPayloads: readonly (readonly [
       string,
       Readonly<Record<string, unknown>>
     ])[] = [
-      ['set-prop', { nodeId: 'orders-body', name: 'title', value: 'Conflict' }],
-      ['set-layer', { nodeId: 'orders-body', layer: 'className', value: 'p-4' }],
-      ['add-node', { parentId: 'orders-body', node: { id: 'extra-node', part: 'native-panel' } }],
-      ['remove-node', { nodeId: 'orders-note' }],
-      [
-        'batch-nodes',
-        { action: 'set-prop', nodeIds: ['orders-body'], name: 'title', value: 'Conflict' }
-      ]
+      ['set-prop', { nodeId: 'ops-side', name: 'axis', value: 'y' }],
+      ['set-layer', { nodeId: 'ops-log', layer: 'className', value: 'p-4' }],
+      ['add-node', { parentId: 'ops-log', node: { id: 'extra-node', part: 'native-panel' } }],
+      ['remove-node', { nodeId: 'ops-log' }],
+      ['batch-nodes', { action: 'set-prop', nodeIds: ['ops-side'], name: 'axis', value: 'y' }]
     ]
 
     // Bounded 5-entry list covering every required tree command.
     for (const [command, basePayload] of invalidCommandPayloads) {
-      expectCodedEditError(root, command, {
-        ...basePayload,
-        page: 'orders',
-        layout: 'ops-board'
-      })
-      expectCodedEditError(root, command, basePayload)
+      expectCodedEditError(root, command, { ...basePayload, page: 'layout:ops-boardx' })
     }
 
     expect(readFileSync(join(root, 'pages/orders.json'), 'utf8')).toBe(ordersBefore)
