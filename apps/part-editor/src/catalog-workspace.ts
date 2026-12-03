@@ -31,6 +31,8 @@ import {
   literal,
   openLayoutTreePage,
   rewriteConfig,
+  unitSourceAnswer,
+  unitSourceUrl,
   writeLayoutTreeRoot,
   type IGraph,
   type IProject
@@ -753,6 +755,7 @@ export class CatalogWorkspaceManager {
           origin: u.origin,
           ...(u.source === undefined ? {} : { source: u.source }),
           path: u.path,
+          sourceUrl: unitSourceUrl(u),
           config: rawCatalogs !== undefined ? { ...u.config, locales: rawCatalogs } : u.config
         }
         units.push(entry)
@@ -908,6 +911,17 @@ export class CatalogWorkspaceManager {
 
     if (url.pathname === '/__part/presets' && request.method === 'GET') {
       return json({ presets: [] })
+    }
+
+    if (url.pathname === '/__part/unit-source' && request.method === 'GET' && slot.project) {
+      /** Answer shared with the Vite dev server. */
+      const answer = unitSourceAnswer(
+        slot.projectDir,
+        slot.project,
+        url.searchParams.get('kind') ?? '',
+        url.searchParams.get('id') ?? ''
+      )
+      return json(answer.body, answer.status)
     }
 
     if (url.pathname === '/__part/open' && request.method === 'GET') {
