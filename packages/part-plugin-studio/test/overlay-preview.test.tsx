@@ -8,6 +8,7 @@
 import { act, createElement, createRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
+import { TooltipProvider } from '@migaia/part-plugin-shadcn/ui/tooltip'
 import { mounted, mountWindow, unmountWindow, type IWindow } from './jsdom-window.ts'
 import { StudioCanvas, type IPage, type IUnit } from '../src/runtime-entry.ts'
 import {
@@ -78,6 +79,11 @@ function canvasProps(selected: string, overlay?: ReturnType<typeof overlayStub>)
   }
 }
 
+/** Canvas element with `props`, inside the tooltip provider the studio shell supplies. */
+function canvas(props: Record<string, unknown>) {
+  return createElement(TooltipProvider, null, createElement(StudioCanvas, props))
+}
+
 /** The overlay-preview toggle in `win`, or null. */
 function toggleOf(win: IWindow): HTMLButtonElement | null {
   return win.document.querySelector(
@@ -105,12 +111,12 @@ describe('overlay part detection and message', () => {
 describe('canvas overlay-preview toggle', () => {
   it('shows an unpressed toggle only when an overlay is selected', () => {
     /** Canvas markup with the dialog selected. */
-    const dialogHtml = renderToStaticMarkup(createElement(StudioCanvas, canvasProps('confirm')))
+    const dialogHtml = renderToStaticMarkup(canvas(canvasProps('confirm')))
     expect(dialogHtml).toMatch(
       /data-action="overlay-preview"[^>]*aria-pressed="false"|aria-pressed="false"[^>]*data-action="overlay-preview"/
     )
     /** Canvas markup with the button selected. */
-    const buttonHtml = renderToStaticMarkup(createElement(StudioCanvas, canvasProps('reload')))
+    const buttonHtml = renderToStaticMarkup(canvas(canvasProps('reload')))
     expect(buttonHtml).not.toContain('data-action="overlay-preview"')
   })
 
@@ -124,7 +130,7 @@ describe('canvas overlay-preview toggle', () => {
     mounted.root = createRoot(win.document.getElementById('root') as HTMLElement)
     act(() =>
       mounted.root?.render(
-        createElement(StudioCanvas, {
+        canvas({
           ...canvasProps('confirm', overlay),
           onStructureAction: (a: unknown) => actions.push(a)
         })
@@ -152,16 +158,17 @@ describe('canvas overlay-preview toggle', () => {
     /** Overlay stub the canvas renders the iframe into. */
     const overlay = overlayStub()
     mounted.root = createRoot(win.document.getElementById('root') as HTMLElement)
-    act(() => mounted.root?.render(createElement(StudioCanvas, canvasProps('confirm', overlay))))
+    act(() => mounted.root?.render(canvas(canvasProps('confirm', overlay))))
     /** Messages posted into the preview frame. */
     const posted: unknown[] = []
-    ;(overlay.iframeRef.current?.contentWindow as Window).postMessage = (message: unknown) =>
-      posted.push(message)
+    /** Preview frame window. */
+    const frameWin = overlay.iframeRef.current?.contentWindow as Window
+    frameWin.postMessage = (message: unknown) => posted.push(message)
     act(() => toggleOf(win)?.click())
-    act(() => mounted.root?.render(createElement(StudioCanvas, canvasProps('reload', overlay))))
+    act(() => mounted.root?.render(canvas(canvasProps('reload', overlay))))
     expect(posted).toContainEqual(overlayPreviewMessage('confirm', false))
     // Selecting the dialog again starts unpressed.
-    act(() => mounted.root?.render(createElement(StudioCanvas, canvasProps('confirm', overlay))))
+    act(() => mounted.root?.render(canvas(canvasProps('confirm', overlay))))
     expect(toggleOf(win)?.getAttribute('aria-pressed')).toBe('false')
   })
 
@@ -171,7 +178,7 @@ describe('canvas overlay-preview toggle', () => {
     /** Overlay stub the canvas renders the iframe into. */
     const overlay = overlayStub()
     mounted.root = createRoot(win.document.getElementById('root') as HTMLElement)
-    act(() => mounted.root?.render(createElement(StudioCanvas, canvasProps('confirm', overlay))))
+    act(() => mounted.root?.render(canvas(canvasProps('confirm', overlay))))
     /** Preview frame window. */
     const frameWin = overlay.iframeRef.current?.contentWindow as Window
     frameWin.postMessage = () => undefined
