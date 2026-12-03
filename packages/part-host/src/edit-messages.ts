@@ -22,12 +22,18 @@ import { hostErrorText } from './text.ts'
 import { openLayoutTreePage, type ILayoutTreeTarget } from './unit-files.ts'
 
 /**
- * Target bound to a `$t` message key: a node prop or ARIA attribute (`nodeId` required), or a page
- * text (`kind: 'page'`, no node): its `title` or its `description` meta.
+ * Target bound to a `$t` message key: a node prop or ARIA attribute (`nodeId` required), a page
+ * text (`kind: 'page'`, no node): its `title` or its `description` meta, or a text argument of an
+ * event-chain step (`kind: 'step'`, `nodeId` required): argument `name` of the step reached from
+ * `node.on[event]` by `path` (for example `['steps', 0, 'then', 1]`).
  */
 export type II18nEditTarget = {
-  readonly kind: 'prop' | 'aria' | 'page'
+  readonly kind: 'prop' | 'aria' | 'page' | 'step'
   readonly name: string
+  /** Event whose chain holds the step (`kind: 'step'` only). */
+  readonly event?: string
+  /** Keys and indexes from the event's chain to the step (`kind: 'step'` only). */
+  readonly path?: readonly (string | number)[]
 }
 
 /** Page texts `set-i18n-text` can bind with `target.kind: 'page'`. */
@@ -392,12 +398,12 @@ function parseTargetSpec(raw: unknown): II18nEditTarget | undefined {
     )
   }
   const rec = raw as Readonly<Record<string, unknown>>
-  if (rec.kind !== 'prop' && rec.kind !== 'aria' && rec.kind !== 'page') {
+  if (rec.kind !== 'prop' && rec.kind !== 'aria' && rec.kind !== 'page' && rec.kind !== 'step') {
     throw createHostError(
       HostErrorCode.EDIT_INVALID_COMMAND,
       hostErrorText.editInvalidCommand(
         'set-i18n-text',
-        'target.kind must be "prop", "aria" or "page"'
+        'target.kind must be "prop", "aria", "page" or "step"'
       )
     )
   }
@@ -416,7 +422,61 @@ function parseTargetSpec(raw: unknown): II18nEditTarget | undefined {
       )
     )
   }
+  if (rec.kind === 'step') return parseStepTarget(rec, rec.name.trim())
   return { kind: rec.kind, name: rec.name.trim() }
+}
+
+/** True for a path element: a non-empty key or a non-negative integer index. */
+function isPathElement(value: unknown): value is string | number {
+  return (
+    (typeof value === 'string' && value.length > 0) ||
+    (typeof value === 'number' && Number.isInteger(value) && value >= 0)
+  )
+}
+
+/** Validates the `event` and `path` of a step target. */
+function parseStepTarget(rec: Readonly<Record<string, unknown>>, name: string): II18nEditTarget {
+  if (
+    typeof rec.event !== 'string' ||
+    rec.event.length === 0 ||
+    !Array.isArray(rec.path) ||
+    rec.path.length === 0 ||
+    !rec.path.every(isPathElement)
+  ) {
+    throw createHostError(
+      HostErrorCode.EDIT_INVALID_COMMAND,
+      hostErrorText.editInvalidCommand(
+        'set-i18n-text',
+        'a step target needs "event" and a non-empty "path" of keys and indexes'
+      )
+    )
+  }
+  return { kind: 'step', name, event: rec.event, path: rec.path as readonly (string | number)[] }
+}
+
+/**
+ * The step object a step target addresses, walked from `node.on[event]` along `path`; throws
+ * `EDIT_TARGET_NOT_FOUND` when any element is missing or the end is not an object.
+ */
+function stepHolder(node: IMutablePageNode, target: II18nEditTarget): Record<string, unknown> {
+  /** Current value along the path. */
+  let current: unknown = (node.on as Record<string, unknown> | undefined)?.[target.event ?? '']
+  for (const key of target.path ?? []) {
+    current =
+      current !== null && typeof current === 'object'
+        ? (current as Record<string | number, unknown>)[key]
+        : undefined
+  }
+  if (current === null || typeof current !== 'object' || Array.isArray(current)) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound(
+        'step',
+        `${node.id}.on.${target.event ?? ''}.${(target.path ?? []).join('.')}`
+      )
+    )
+  }
+  return current as Record<string, unknown>
 }
 
 /** Mutable `document.meta` list of a page, created when `create` is set. */
@@ -493,9 +553,13 @@ function writePageTarget(
 
 /** Reads the current value of `target` (`prop` or `aria`) from `node`. */
 function readNodeTarget(node: IMutablePageNode, target: II18nEditTarget): II18nPreviousTarget {
-  /** Container map (`node.props` or `node.aria`) inspected for `target.name`. */
+  /** Container map (`node.props`, `node.aria` or the step) inspected for `target.name`. */
   const bag =
-    target.kind === 'prop' ? node.props : (node.aria as Record<string, unknown> | undefined)
+    target.kind === 'step'
+      ? stepHolder(node, target)
+      : target.kind === 'prop'
+        ? node.props
+        : (node.aria as Record<string, unknown> | undefined)
   if (bag === undefined || !Object.hasOwn(bag, target.name)) {
     return { exists: false }
   }
@@ -508,6 +572,13 @@ function writeNodeTarget(
   target: II18nEditTarget,
   next: II18nPreviousTarget
 ): void {
+  if (target.kind === 'step') {
+    /** Step object holding the argument. */
+    const step = stepHolder(node, target)
+    if (next.exists) step[target.name] = cloneJson(next.value)
+    else delete step[target.name]
+    return
+  }
   if (target.kind === 'prop') {
     if (!next.exists) {
       if (node.props !== undefined) {
@@ -705,7 +776,9 @@ export function executeSetI18nText(
       ? `${keyScope}.${target.name}`
       : target.kind === 'aria'
         ? `${keyScope}.${nodeId}.aria.${target.name}`
-        : `${keyScope}.${nodeId}.${target.name}`
+        : target.kind === 'step'
+          ? `${keyScope}.${nodeId}.on.${target.event ?? ''}.${target.name}`
+          : `${keyScope}.${nodeId}.${target.name}`
     leafKey = allocateMessageKey(baseKey, existingCatalogs)
     resolvedKey = unitId === 'common' ? leafKey : `${unitId}:${leafKey}`
   }
