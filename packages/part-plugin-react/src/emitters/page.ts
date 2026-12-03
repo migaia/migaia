@@ -253,14 +253,19 @@ export function emitNode(
       : ''
   /** Dev preview-state attribute placed on wrapper divs alongside `data-node`. */
   const wrapperPreviewAttr = devPreview && !markerAttrs ? ' data-preview-state={previewState}' : ''
+  /**
+   * Dev row position of a node inside a list template: every row renders the same node, so an
+   * address plus `data-item-index` names one rendered row.
+   */
+  const rowIndexAttr = inTemplate ? ' data-item-index={nodeProps.itemIndex}' : ''
   const marker =
-    ctx.dev && !inTemplate && !markerAttrs
-      ? ` data-node="${node.id}" data-part="${node.part}" data-address="${address}"${wrapperPreviewAttr}${wrapperScopeAttr}`
+    ctx.dev && !markerAttrs
+      ? ` data-node="${node.id}" data-part="${node.part}" data-address="${address}"${rowIndexAttr}${wrapperPreviewAttr}${wrapperScopeAttr}`
       : ''
   const obsRefAttr = state.needsObserverRef ? ' ref={obsRef}' : ''
   let rendered = place
     ? `<div${marker}${obsRefAttr} style={${place}}>${element}</div>`
-    : (ctx.dev && !inTemplate && !markerAttrs) || state.needsObserverRef
+    : (ctx.dev && !markerAttrs) || state.needsObserverRef
       ? `<div${marker}${obsRefAttr} style={{ display: 'contents' }}>${element}</div>`
       : element
 
