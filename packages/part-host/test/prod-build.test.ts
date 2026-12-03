@@ -239,6 +239,39 @@ describe('canonical production build & Tailwind CSS pipeline', () => {
     expect(jsFiles.length).toBeGreaterThan(0)
   }, 30000)
 
+  it('compiles the utility classes used inside every plugin part the project loads', async () => {
+    const projectDir = createTempAppProject()
+    writeFileSync(
+      join(projectDir, 'part.config.ts'),
+      `export default { plugins: ['shadcn', 'layout'] }\n`,
+      'utf8'
+    )
+    writeFileSync(
+      join(projectDir, 'pages', 'home.json'),
+      JSON.stringify({
+        id: 'home',
+        route: '/',
+        root: {
+          id: 'side',
+          part: 'layout:scale-region',
+          props: { axis: 'x', minWidth: 200 },
+          children: [{ id: 'hero-node', part: 'hero-card' }]
+        }
+      }),
+      'utf8'
+    )
+    const outDir = mkdtempSync(join(tmpdir(), 'tianshu-prod-plugin-css-out-'))
+    temps.push(outDir)
+
+    const result = await buildProdStaticApp({ projectDir, outDir })
+    const css = result.files.find((f) => f.path.startsWith('assets/') && f.path.endsWith('.css'))
+    expect(css).toBeDefined()
+    const cssBundle = readFileSync(join(outDir, css?.path ?? ''), 'utf8')
+    // The scale region's separator classes live only in the layout plugin's part source.
+    expect(cssBundle).toContain('cursor-col-resize')
+    expect(cssBundle).toContain(escapeCssClassSelector('bg-border/40'))
+  }, 30000)
+
   it('derives <title> and <html lang> dynamically from project metadata instead of temp dir basename or hardcoded zh-CN', async () => {
     const projectDir = createTempAppProject()
     mkdirSync(join(projectDir, 'messages'), { recursive: true })

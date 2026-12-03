@@ -326,6 +326,19 @@ function resolveShadcnCssInputs(): {
   }
 }
 
+/**
+ * Folders of every part the project loads from a plugin or library. Their components carry their
+ * own utility classes, which Tailwind only generates when it scans the part source. O(units).
+ */
+function externalPartRoots(project: IProject): string[] {
+  /** Deduplicated part folders, in unit order. */
+  const roots = new Set<string>()
+  for (const unit of project.units.values()) {
+    if (unit.kind === 'part' && unit.origin !== 'project') roots.add(dirname(unit.file))
+  }
+  return [...roots]
+}
+
 /** Collects all emitted files under `outDir` iteratively in O(files). */
 function collectOutputFiles(outDir: string): IProdBuildFile[] {
   /** Collected static output files. */
@@ -463,10 +476,10 @@ export async function buildProdStaticApp(options: IProdBuildOptions): Promise<IP
     const genDir = join(buildRoot, '.generated')
     generate(project, graph, { outDir: genDir, dev: false }, target)
 
-    /** Compile canonical Tailwind CSS covering project metadata, generated files, and shadcn parts. */
+    /** Compile canonical Tailwind CSS covering project metadata, generated files, and loaded parts. */
     const shadcnCss = resolveShadcnCssInputs()
     const compiledCss = await compileProjectTailwindCss({
-      roots: [projectDir, genDir, ...shadcnCss.extraRoots],
+      roots: [projectDir, genDir, ...shadcnCss.extraRoots, ...externalPartRoots(project)],
       baseCss: shadcnCss.baseCss,
       baseDir: shadcnCss.baseDir,
       resolveFrom: projectDir
