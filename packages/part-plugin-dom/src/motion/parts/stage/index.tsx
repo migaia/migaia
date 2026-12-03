@@ -1,13 +1,12 @@
 /**
  * Motion plugin stage container part (`motion:stage`): Lightweight box container suitable for
- * grouping animated children in motion showcases.
+ * grouping animated children in motion showcases. A caption is a child node in metadata.
  */
 import type { ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 
 /** Props accepted by `MotionStage`. */
 type IMotionStageProps = {
-  readonly label?: string
   readonly testId?: string
   readonly children?: ReactNode
 } & IRootProps
@@ -16,6 +15,8 @@ export default definePart({
   library: 'motion',
   component: 'MotionStage',
   container: true,
+  escape: { reason: 'one container element the motion layer animates', kind: 'primitive' },
+  examples: [{ testId: 'motion-stage', className: 'flex flex-col gap-2 p-3' }],
   editor: {
     title: { zh: '动效舞台', en: 'Motion Stage' },
     description: {
@@ -25,7 +26,6 @@ export default definePart({
     category: 'motion',
     examples: [
       {
-        label: { zh: '动效舞台', en: 'Motion Stage' },
         className:
           'flex flex-col gap-2 rounded-lg border border-primary/40 bg-card/90 p-3 text-xs font-medium text-foreground shadow-sm'
       }
@@ -48,21 +48,19 @@ export default definePart({
     }
   },
   props: {
-    label: 'string',
     className: 'string',
     testId: 'string'
   },
   events: []
 })
 
-/** Lightweight stage container rendering an optional label and animated child nodes. */
+/** Lightweight stage container rendering its animated child nodes. */
 export function MotionStage(props: IMotionStageProps) {
   /** Optional explicit `data-testid` override when `testId` prop is supplied. */
   const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
 
   return (
     <div {...(props.attrs as object)} {...testAttr} style={props.style} className={props.className}>
-      {props.label ? <div data-motion-stage-label="">{props.label}</div> : null}
       {props.children}
     </div>
   )
