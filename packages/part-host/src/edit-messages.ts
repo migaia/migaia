@@ -17,7 +17,9 @@ import {
 import { createHostError, HostErrorCode } from './error-code.ts'
 import { isI18nRef, type IPage } from './scan.ts'
 import { readModule } from './static-read.ts'
+import { LAYOUT_PAGE_PREFIX } from './node-layout.ts'
 import { hostErrorText } from './text.ts'
+import { openLayoutTreePage, type ILayoutTreeTarget } from './unit-files.ts'
 
 /** Target field on a page node bound to a `$t` message key. */
 export type II18nEditTarget = {
@@ -499,8 +501,18 @@ export function executeSetI18nText(
   let mutablePage: IMutablePage | undefined
   let targetNode: IMutablePageNode | undefined
   let previousTarget: II18nPreviousTarget | undefined
+  /** Layout tree of a `layout:<id>` page, written back through its literal instead of JSON. */
+  let layoutTree: ILayoutTreeTarget | undefined
 
-  if (pageId !== undefined) {
+  if (pageId !== undefined && pageId.startsWith(LAYOUT_PAGE_PREFIX)) {
+    layoutTree = openLayoutTreePage(projectRoot, pageId)
+    pageFile = layoutTree.file
+    pageBeforeText = JSON.stringify(layoutTree.source.root())
+    mutablePage = cloneJson({
+      id: pageId,
+      root: layoutTree.source.root()
+    }) as unknown as IMutablePage
+  } else if (pageId !== undefined) {
     pageFile = join(projectRoot, 'pages', `${pageId}.json`)
     if (!existsSync(pageFile)) {
       throw createHostError(
@@ -518,6 +530,8 @@ export function executeSetI18nText(
         error
       )
     }
+  }
+  if (mutablePage !== undefined) {
     if (nodeId !== undefined) {
       const loc = locateNode(mutablePage.root, nodeId)
       if (loc === undefined) {
@@ -571,11 +585,14 @@ export function executeSetI18nText(
     const existingCatalogs = existsSync(candidateFile)
       ? parseMessageCatalogModule(candidateFile).catalogs
       : {}
+    /** Key scope of the page; a layout tree uses `layouts.<id>` (no `:`, which separates units). */
+    const keyScope =
+      layoutTree === undefined ? pageId : `layouts.${pageId.slice(LAYOUT_PAGE_PREFIX.length)}`
     /** Deterministic base key derived from page, node, and target slot. */
     const baseKey =
       target.kind === 'aria'
-        ? `${pageId}.${nodeId}.aria.${target.name}`
-        : `${pageId}.${nodeId}.${target.name}`
+        ? `${keyScope}.${nodeId}.aria.${target.name}`
+        : `${keyScope}.${nodeId}.${target.name}`
     leafKey = allocateMessageKey(baseKey, existingCatalogs)
     resolvedKey = unitId === 'common' ? leafKey : `${unitId}:${leafKey}`
   }
@@ -634,14 +651,22 @@ export function executeSetI18nText(
     } else if (existingBoundKey !== resolvedKey) {
       writeNodeTarget(targetNode, target, { exists: true, value: { $t: resolvedKey } })
     }
-    /** Serialized page JSON after binding update. */
-    const persistedPage: Record<string, unknown> = { ...mutablePage }
-    delete persistedPage.path
-    const nextPageText = `${JSON.stringify(persistedPage, null, 2)}\n`
-    if (nextPageText !== pageBeforeText) {
-      writeFileSync(pageFile, nextPageText, 'utf8')
-      touchedFiles.push(pageFile)
-      pageChanged = true
+    if (layoutTree !== undefined) {
+      if (JSON.stringify(mutablePage.root) !== pageBeforeText) {
+        layoutTree.source.write(mutablePage.root as unknown as IPage['root'])
+        touchedFiles.push(pageFile)
+        pageChanged = true
+      }
+    } else {
+      /** Serialized page JSON after binding update. */
+      const persistedPage: Record<string, unknown> = { ...mutablePage }
+      delete persistedPage.path
+      const nextPageText = `${JSON.stringify(persistedPage, null, 2)}\n`
+      if (nextPageText !== pageBeforeText) {
+        writeFileSync(pageFile, nextPageText, 'utf8')
+        touchedFiles.push(pageFile)
+        pageChanged = true
+      }
     }
   }
 

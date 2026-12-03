@@ -13,8 +13,10 @@ import {
   buildGraph,
   executeEditCommand,
   findInProject,
+  openLayoutTreePage,
   resolveAddressOrThrow,
-  scanProject
+  scanProject,
+  writeLayoutTreeRoot
 } from '../src/index.ts'
 import { LayoutTreeSource } from '../src/tree-rewrite.ts'
 
@@ -211,5 +213,63 @@ describe('layout tree write-back', () => {
       (item) => item.address === 'node:layout:board/side'
     )
     expect(hit?.loc?.file).toBe('apps/demo/layouts/board.ts')
+  })
+
+  it('binds a region label to messages through set-i18n-text on a layout page', () => {
+    const { root, file } = createProject()
+    executeEditCommand(root, 'set-i18n-text', {
+      page: 'layout:board',
+      nodeId: 'side',
+      target: { kind: 'aria', name: 'label' },
+      values: { zh: '侧栏', en: 'Side' }
+    })
+    expectFormatted(file)
+    /** Side region after the edit. */
+    const side = LayoutTreeSource.open(file)?.root().children?.[1]
+    expect(side?.aria).toEqual({ label: { $t: 'layouts.board.side.aria.label' } })
+    /** Message catalog the label was written to. */
+    const catalog = readFileSync(join(root, 'messages/common.ts'), 'utf8')
+    expect(catalog).toContain('侧栏')
+    expect(catalog).toContain('Side')
+    expect(readFileSync(file, 'utf8')).not.toContain('侧栏')
+  })
+
+  it('rejects set-i18n-text on an unknown layout page with a coded error', () => {
+    const { root } = createProject()
+    expect(() =>
+      executeEditCommand(root, 'set-i18n-text', {
+        page: 'layout:missing',
+        nodeId: 'side',
+        target: { kind: 'aria', name: 'label' },
+        values: { zh: '侧栏', en: 'Side' }
+      })
+    ).toThrow(expect.objectContaining({ code: 'EDIT_TARGET_NOT_FOUND' }))
+  })
+
+  it('refuses a layout page id that leaves the layouts folder', () => {
+    const { root, file } = createProject()
+    mkdirSync(join(root, 'other'), { recursive: true })
+    writeFileSync(join(root, 'other', 'board.ts'), readFileSync(file, 'utf8'), 'utf8')
+    expect(() => openLayoutTreePage(root, 'layout:../other/board')).toThrow(
+      expect.objectContaining({ code: 'EDIT_TARGET_NOT_FOUND' })
+    )
+  })
+
+  it('replaces a whole layout tree, keeping comments and the formatter output', () => {
+    const { root, file } = createProject()
+    /** Current tree. */
+    const tree = LayoutTreeSource.open(file)?.root()
+    if (tree === undefined) throw new Error('layout tree missing')
+    /** Tree with the side region turned into a native panel. */
+    const next = {
+      ...tree,
+      children: tree.children?.map((child) =>
+        child.id === 'side' ? { ...child, part: 'native-panel' } : child
+      )
+    }
+    expect(writeLayoutTreeRoot(root, 'layout:board', next)).toBe(file)
+    expectFormatted(file)
+    expect(LayoutTreeSource.open(file)?.root().children?.[1].part).toBe('native-panel')
+    expect(readFileSync(file, 'utf8')).toContain('// Main region keeps its comment.')
   })
 })

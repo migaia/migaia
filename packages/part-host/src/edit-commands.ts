@@ -23,7 +23,7 @@ import { LAYOUT_PAGE_PREFIX } from './node-layout.ts'
 import type { IPage } from './scan.ts'
 import { readModule } from './static-read.ts'
 import { hostErrorText } from './text.ts'
-import { LayoutTreeSource } from './tree-rewrite.ts'
+import { openLayoutTreePage, resolveUnitSourceFile, UNIT_KIND_TO_FOLDER } from './unit-files.ts'
 
 export {
   applyPageNodeCommand,
@@ -50,22 +50,6 @@ export const EDIT_COMMANDS = {
 /** Union of all supported edit command names. */
 export type IEditCommandName = keyof typeof EDIT_COMMANDS
 
-/** Mapping from unit kind to project subdirectory for `set-unit-config`. */
-const UNIT_KIND_TO_FOLDER: Readonly<Record<string, string>> = {
-  store: 'stores',
-  derive: 'derives',
-  resource: 'resources',
-  effect: 'effects',
-  errors: 'errors',
-  context: 'contexts',
-  model: 'models',
-  hook: 'hooks',
-  helper: 'helpers',
-  messages: 'messages',
-  layout: 'layouts',
-  part: 'parts'
-}
-
 /** Result returned by `executeEditCommand`. */
 export type IEditCommandResult = {
   readonly ok: true
@@ -88,27 +72,6 @@ export type IEditCommandResult = {
    */
   readonly previousValues?: Readonly<Record<string, unknown>>
   readonly previousTarget?: II18nPreviousTarget
-}
-
-/**
- * Resolves an existing unit file path under `<projectRoot>/<folder>/<id>` (`.ts`, `.tsx`, or folder
- * `index`).
- */
-function resolveUnitSourceFile(projectRoot: string, kind: string, id: string): string | undefined {
-  /** Subdirectory for this unit kind. */
-  const folder = UNIT_KIND_TO_FOLDER[kind]
-  if (folder === undefined) return undefined
-  /** Candidate file locations matching scanner conventions. */
-  const candidates = [
-    join(projectRoot, folder, `${id}.ts`),
-    join(projectRoot, folder, `${id}.tsx`),
-    join(projectRoot, folder, id, 'index.tsx'),
-    join(projectRoot, folder, id, 'index.ts')
-  ]
-  for (const candidate of candidates) {
-    if (existsSync(candidate)) return candidate
-  }
-  return undefined
 }
 
 /** Executes `set-unit-config` to update the plain literal config passed to `defineXXX(...)`. */
@@ -233,18 +196,8 @@ function executeLayoutTreeCommand(
   pageId: string,
   payload: Readonly<Record<string, unknown>>
 ): IEditCommandResult {
-  /** Layout unit id. */
-  const layoutId = pageId.slice(LAYOUT_PAGE_PREFIX.length)
-  /** Layout source file. */
-  const file = resolveUnitSourceFile(projectRoot, 'layout', layoutId)
-  /** Parsed layout tree literal; absent for a component layout. */
-  const source = file === undefined ? undefined : LayoutTreeSource.open(file)
-  if (file === undefined || source === undefined) {
-    throw createHostError(
-      HostErrorCode.EDIT_TARGET_NOT_FOUND,
-      hostErrorText.editTargetNotFound('layout', layoutId)
-    )
-  }
+  /** Layout tree source and file. */
+  const { file, source } = openLayoutTreePage(projectRoot, pageId)
   /** Pure tree edit outcome. */
   const outcome = applyPageNodeCommand(
     { id: pageId, path: file, root: source.root() },
