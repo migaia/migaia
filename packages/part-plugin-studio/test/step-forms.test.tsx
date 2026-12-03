@@ -8,8 +8,11 @@ import { STEP_ARG_LABELS, STEP_CATALOG } from '@migaia/part-host'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import {
+  followMove,
   newStep,
+  optionLabel,
   readStepArg,
+  stepListKey,
   stepArgTestId,
   stepTypeOf,
   StudioEventStepRow,
@@ -48,6 +51,27 @@ describe('step catalog helpers', () => {
     )
     expect(step).toEqual({ scrollTo: { top: 0 } })
     expect(stepArgTestId('set.store')).toBe('step-arg-set-store')
+  })
+})
+
+describe('step list helpers', () => {
+  it('keys lists by event, so a drag never crosses into another chain', () => {
+    expect(stepListKey('press', ['steps'])).not.toBe(stepListKey('click', ['steps']))
+    expect(stepListKey('press', ['steps', 0, 'then'])).not.toBe(stepListKey('press', ['steps']))
+  })
+
+  it('keeps the open "more" area on the step it belongs to across a move', () => {
+    expect(followMove(0, 1, 0)).toBe(1)
+    expect(followMove(1, 1, 0)).toBe(0)
+    expect(followMove(2, 0, 3)).toBe(1)
+    expect(followMove(3, 0, 1)).toBe(3)
+    expect(followMove(undefined, 0, 1)).toBeUndefined()
+  })
+
+  it('labels enum options in the UI language', () => {
+    expect(optionLabel('scroll', 'top', 'zh')).toMatch(HAN)
+    expect(optionLabel('scrollTo.behavior', 'smooth', 'en')).not.toBe('smooth')
+    expect(optionLabel('scroll', 'unknown', 'zh')).toBe('unknown')
   })
 })
 
@@ -104,6 +128,28 @@ describe('StudioEventStepRow', () => {
     expect(html).toContain(STEP_ARG_LABELS['set.select'].zh)
     expect(html).not.toContain('>set.store<')
     expect(html).not.toContain('>set.select<')
+  })
+
+  it('labels chosen units by their titles', () => {
+    const html = renderToStaticMarkup(
+      <StudioEventStepRow
+        locale="zh"
+        event="press"
+        chain={{ steps: [{ invalidate: ['order-list'] }] }}
+        step={{ invalidate: ['order-list'] }}
+        index={0}
+        resources={[
+          {
+            kind: 'resource',
+            id: 'order-list',
+            path: 'resources/order-list.ts',
+            config: { title: { zh: '订单列表', en: 'Order list' } }
+          }
+        ]}
+      />
+    )
+    expect(html).toContain('订单列表')
+    expect(html).not.toContain('order-list ×')
   })
 
   it('links an effect step to its source line and offers inline code editing', () => {

@@ -1,7 +1,8 @@
 /**
  * Step forms in the inspector: every event row carries the project's resources and message units
  * for the step argument controls, and a step text edit goes to `set-i18n-text` with a step target
- * that undo can replay; an unsaved layout keeps the text as a literal pair in the step.
+ * that undo can replay. An unsaved layout has no catalog yet and a step text is a string or a
+ * message reference, so it keeps the text in the editor's language as a plain string.
  */
 import { describe, expect, it } from 'vitest'
 import { computeSelection } from '../metadata/derives/selection.ts'
@@ -42,8 +43,8 @@ class FakeStore<T> {
 /** Edit command requests the fake dev server received. */
 type IEditCall = { readonly command: string; readonly payload: Record<string, unknown> }
 
-/** Effect context over `page` with a dev server that records edit commands. */
-function fakeContext(page: IPage, calls: IEditCall[]) {
+/** Effect context over `page` in editor locale `locale`, with a dev server that records edits. */
+function fakeContext(page: IPage, calls: IEditCall[], locale: 'en' | 'zh' = 'en') {
   return {
     stores: {
       draft: new FakeStore({
@@ -55,7 +56,7 @@ function fakeContext(page: IPage, calls: IEditCall[]) {
         selected: 'go'
       }),
       project: new FakeStore({ projectId: 'p', state: undefined }),
-      ui: new FakeStore({ writeStatus: { phase: 'idle' } })
+      ui: new FakeStore({ locale, writeStatus: { phase: 'idle' } })
     },
     resources: {
       'dev-server': {
@@ -104,25 +105,31 @@ describe('step text commit', () => {
     })
   })
 
-  it('writes a literal pair into the step of an unsaved layout', async () => {
-    const calls: IEditCall[] = []
-    const layout = { ...pageWith({ steps: [{ dialog: 'confirm' }] }), id: 'layout:' }
-    const ctx = fakeContext(layout as IPage, calls)
-    await executeI18nTextCommit(ctx as never, {
-      kind: 'step',
-      name: 'title',
-      event: 'press',
-      path: ['steps', 0],
-      zh: '确认',
-      en: 'Confirm'
-    })
-    expect(calls).toEqual([])
-    /** Draft page after the edit. */
-    const next = (ctx.stores.draft.get() as unknown as IDraftState).page
-    expect(next?.root.children?.[0]?.on?.press).toEqual({
-      steps: [{ dialog: 'confirm', title: { zh: '确认', en: 'Confirm' } }]
-    })
-  })
+  it.each([
+    ['zh', '确认'],
+    ['en', 'Confirm']
+  ] as const)(
+    'writes the %s text as a plain string into the step of an unsaved layout',
+    async (locale, text) => {
+      const calls: IEditCall[] = []
+      const layout = { ...pageWith({ steps: [{ dialog: 'confirm' }] }), id: 'layout:' }
+      const ctx = fakeContext(layout as IPage, calls, locale)
+      await executeI18nTextCommit(ctx as never, {
+        kind: 'step',
+        name: 'title',
+        event: 'press',
+        path: ['steps', 0],
+        zh: '确认',
+        en: 'Confirm'
+      })
+      expect(calls).toEqual([])
+      /** Draft page after the edit. */
+      const next = (ctx.stores.draft.get() as unknown as IDraftState).page
+      expect(next?.root.children?.[0]?.on?.press).toEqual({
+        steps: [{ dialog: 'confirm', title: text }]
+      })
+    }
+  )
 })
 
 describe('event rows', () => {
