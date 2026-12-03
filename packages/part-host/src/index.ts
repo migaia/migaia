@@ -45,8 +45,10 @@ export { hostErrorText } from './text.ts'
 export { generateProjectTypes, unitContextType } from './types-gen.ts'
 export {
   readUnitSource,
+  unitSourceAnswer,
   unitSourceUrl,
   vscodeFileUrl,
+  type IUnitSourceAnswer,
   type IUnitSourceRead
 } from './unit-source.ts'
 export {

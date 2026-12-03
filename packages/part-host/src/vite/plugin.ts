@@ -30,7 +30,7 @@ import {
   readRequestBody,
   sendJson
 } from './http.ts'
-import { readUnitSource, unitSourceUrl, vscodeFileUrl } from '../unit-source.ts'
+import { unitSourceAnswer, unitSourceUrl, vscodeFileUrl } from '../unit-source.ts'
 import { attachDevHtmlMiddleware, type IViteDevServerLike } from './spa.ts'
 import { partReactRefresh } from './react-refresh.ts'
 import { injectShadcnThemeImport, partTailwind, projectUsesShadcn } from './tailwind.ts'
@@ -597,23 +597,14 @@ class PartCodegenHost {
    * source link; a unit the project does not have is a coded 404.
    */
   #sendUnitSource(res: ServerResponse, slot: IProjectSlot, url: URL): void {
-    try {
-      sendJson(res, 200, {
-        ok: true,
-        ...readUnitSource(
-          slot.info.root,
-          slot.last!.project,
-          url.searchParams.get('kind') ?? '',
-          url.searchParams.get('id') ?? ''
-        )
-      })
-    } catch (error) {
-      sendJson(res, 404, {
-        ok: false,
-        code: (error as { readonly code?: string }).code ?? HostErrorCode.EDIT_TARGET_NOT_FOUND,
-        error: error instanceof Error ? error.message : String(error)
-      })
-    }
+    /** Answer shared with the console workspace. */
+    const answer = unitSourceAnswer(
+      slot.info.root,
+      slot.last!.project,
+      url.searchParams.get('kind') ?? '',
+      url.searchParams.get('id') ?? ''
+    )
+    sendJson(res, answer.status, answer.body)
   }
 
   /** Handles `POST /__part/store/<id>` and `POST /__part/page/<id>` mutations. */

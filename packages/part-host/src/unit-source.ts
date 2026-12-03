@@ -65,3 +65,33 @@ export function readUnitSource(
     sourceUrl: unitSourceUrl(unit)
   }
 }
+
+/** Status and JSON body of a `GET /__part/unit-source` answer. */
+export type IUnitSourceAnswer = {
+  readonly status: 200 | 404
+  readonly body: Readonly<Record<string, unknown>>
+}
+
+/**
+ * Answer of `GET /__part/unit-source?kind=&id=`, the same for every dev server: 200 with `ok` and
+ * the unit's read, or 404 with the coded error for a unit the project does not have.
+ */
+export function unitSourceAnswer(
+  projectRoot: string,
+  project: IProject,
+  kind: string,
+  id: string
+): IUnitSourceAnswer {
+  try {
+    return { status: 200, body: { ok: true, ...readUnitSource(projectRoot, project, kind, id) } }
+  } catch (error) {
+    return {
+      status: 404,
+      body: {
+        ok: false,
+        code: (error as { readonly code?: string }).code ?? HostErrorCode.EDIT_TARGET_NOT_FOUND,
+        error: error instanceof Error ? error.message : String(error)
+      }
+    }
+  }
+}
