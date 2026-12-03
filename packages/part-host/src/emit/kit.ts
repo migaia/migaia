@@ -57,6 +57,32 @@ export type IPageEmitCtx = {
    * without importing the target package.
    */
   readonly emitBinding?: (state: INodeEmitState, binding: IBinding) => string
+  /** Layout details computed for the page tree before its nodes are emitted. */
+  readonly layoutPlan?: ILayoutEmitPlan
+}
+
+/** Page id and in-page node id a node is addressed by when its emitted id differs. */
+export type IEmittedNodeOwner = {
+  /** Page id of the owner (`layout:<id>` for a layout tree). */
+  readonly page: string
+  /** Node id inside the owner. */
+  readonly node: string
+}
+
+/**
+ * Per-node layout details a target computes for one page tree before emitting it, keyed by the
+ * emitted node id.
+ */
+export type ILayoutEmitPlan = {
+  /**
+   * Owner of nodes the page does not own itself, such as the regions of a layout tree: the page id
+   * they are addressed under (`layout:<id>`) and their id inside it.
+   */
+  readonly owners: ReadonlyMap<string, IEmittedNodeOwner>
+  /** Extra container classes, such as the track template of a grid with a resizable region. */
+  readonly containerClasses: ReadonlyMap<string, readonly string[]>
+  /** Props the generator passes to a resizable region (`storageKey`, `trackVar`, `edge`). */
+  readonly regionProps: ReadonlyMap<string, Readonly<Record<string, string>>>
 }
 
 /** Row-level subscription emission state for keyed `template.rowSubscribe` lists. */

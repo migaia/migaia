@@ -81,6 +81,7 @@ export default definePart({
   library: 'layout',
   component: 'LayoutScaleRegion',
   container: true,
+  resizableRegion: true,
   editor: {
     title: { zh: '可伸缩区块', en: 'Scale region' },
     description: {

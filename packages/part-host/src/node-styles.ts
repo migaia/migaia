@@ -44,6 +44,22 @@ export const RESPONSIVE_CLASS_PREFIX: Readonly<Record<string, string>> = {
   xl: 'xl:'
 }
 
+/**
+ * Variant prefixes of breakpoint grid cells; the same as `RESPONSIVE_CLASS_PREFIX` except tablet.
+ * Tablet cells use `max-lg:` instead of the `sm:max-lg:` range: Tailwind orders the default narrow
+ * variant (`max-md:`) after it, so below `md` the narrow reset wins, a tablet cell applies from
+ * `md` to `lg`, and every cell class keeps one variant.
+ */
+const RESPONSIVE_CELL_PREFIX: Readonly<Record<string, string>> = {
+  ...RESPONSIVE_CLASS_PREFIX,
+  tablet: 'max-lg:'
+}
+
+/** Variant prefix of a breakpoint grid cell, or `undefined` for an unknown breakpoint. */
+export function responsiveCellPrefix(breakpoint: string): string | undefined {
+  return RESPONSIVE_CELL_PREFIX[breakpoint]
+}
+
 /** Tailwind variant prefixes corresponding to each canonical interactive/visual state key. */
 export const STATE_CLASS_PREFIX: Readonly<Record<NodeStateName, string>> = {
   hover: 'hover:',
@@ -70,7 +86,6 @@ export type ILayerClassNode = {
   readonly layout?: INodeResponsiveLayoutSpec
   readonly responsive?: Readonly<Record<string, INodeResponsiveSpec | undefined>>
   readonly states?: Partial<Readonly<Record<NodeStateName, INodeStateSpec | undefined>>>
-  readonly children?: readonly ILayerClassNode[]
 }
 
 /**
@@ -86,7 +101,7 @@ export function expandNodeLayerClassTokens(node: ILayerClassNode): string[] {
     for (const [bp, spec] of Object.entries(node.responsive)) {
       const prefix = RESPONSIVE_CLASS_PREFIX[bp]
       if (prefix === undefined || spec === undefined) continue
-      for (const tok of nodeLayoutCellClasses(spec.layout, prefix)) out.push(tok)
+      for (const tok of nodeLayoutCellClasses(spec.layout, responsiveCellPrefix(bp))) out.push(tok)
       for (const tok of prefixClassList(spec.className, prefix)) out.push(tok)
     }
   }

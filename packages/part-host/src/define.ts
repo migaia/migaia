@@ -498,6 +498,13 @@ export type IPartConfig = {
   readonly layout?: 'flow' | 'free'
   /** When true, generated node wrappers use `forwardRef` and pass `ref` through. */
   readonly forwardRef?: boolean
+  /**
+   * True for a region the end user resizes at run time (an `axis` prop picks `x` or `y`). The
+   * generator passes `storageKey` (`<owner>/<nodeId>`, owner `layout:<id>` or the page id) for the
+   * remembered size and, inside a generated grid, `trackVar` (the CSS custom property its tracks
+   * follow) and `edge="start"` when the region is docked to the grid's far side.
+   */
+  readonly resizableRegion?: boolean
   /** Optional typed style hooks (mapped to CSS custom properties `--<hook>`). */
   readonly styleHooks?: Readonly<Record<string, 'color' | 'length' | 'token' | 'number' | 'string'>>
 }

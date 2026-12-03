@@ -213,16 +213,15 @@ export function hasResponsiveCells(
   return false
 }
 
-/** Node fields the layout classes depend on. */
+/** Node fields the narrow-screen classes depend on. */
 type ILayoutClassNode = {
   readonly layout?: INodeResponsiveLayoutSpec
-  readonly responsive?: Readonly<Record<string, INodeResponsiveSpec | undefined>>
-  readonly children?: readonly ILayoutClassNode[]
 }
 
 /**
- * Default narrow-screen utilities: a grid container with a column count gets one column, and a node
- * with a cell resets its placement, unless breakpoint cells were set (then those decide).
+ * Default narrow-screen utilities: a grid container gets one column, and a node with a cell resets
+ * its placement, so regions stack in DOM order (`readingOrder`). Breakpoint cells of the user still
+ * apply: `max-sm:` cells sort after `max-md:` and win on the narrowest screens.
  */
 export function narrowLayoutClasses(node: ILayoutClassNode): string[] {
   /** Narrow-screen tokens. */
@@ -231,16 +230,254 @@ export function narrowLayoutClasses(node: ILayoutClassNode): string[] {
   const layout = node.layout
   if (layout === undefined || layout === null || typeof layout !== 'object') return out
   if (layout.display === 'grid' && typeof layout.columns === 'string') {
-    /** True when a child region declares its own breakpoint cells. */
-    let childCells = false
-    for (const child of node.children ?? []) {
-      if (hasResponsiveCells(child.responsive)) childCells = true
-    }
-    if (!childCells) out.push(`${NARROW_LAYOUT_VARIANT}grid-cols-1`)
+    out.push(`${NARROW_LAYOUT_VARIANT}grid-cols-1`)
   }
-  if (nodeLayoutCellClasses(layout).length > 0 && !hasResponsiveCells(node.responsive)) {
+  if (nodeLayoutCellClasses(layout).length > 0) {
     out.push(`${NARROW_LAYOUT_VARIANT}col-start-auto`, `${NARROW_LAYOUT_VARIANT}col-span-full`)
     out.push(`${NARROW_LAYOUT_VARIANT}row-start-auto`)
   }
   return out
+}
+
+/** Node fields the grid helpers read. */
+type IGridChild = {
+  readonly id?: string
+  readonly layout?: INodeResponsiveLayoutSpec
+  readonly responsive?: Readonly<Record<string, INodeResponsiveSpec | undefined>>
+  readonly props?: Readonly<Record<string, unknown>>
+}
+
+/** Start row and column of a child with a valid start cell, or `undefined`. */
+function startCell(child: IGridChild): { readonly row: number; readonly col: number } | undefined {
+  /** Base layout layer. */
+  const layout = child.layout
+  if (layout === undefined || layout === null || typeof layout !== 'object') return undefined
+  if (!isPositiveWhole(layout.rowStart) || !isPositiveWhole(layout.colStart)) return undefined
+  return { row: layout.rowStart as number, col: layout.colStart as number }
+}
+
+/**
+ * Children of a grid container in reading order (by row, then column), so the narrow one-column
+ * layout reads like the wide one. Explicit placement keeps the wide layout unchanged. Returns
+ * `children` as is unless every child has a start cell (auto-placed children follow DOM order).
+ * Bucketing by row and column keeps the work linear in the children and the rows and columns they
+ * start in.
+ */
+export function readingOrder<T extends IGridChild>(children: readonly T[]): readonly T[] {
+  /** Children grouped by start row, then by start column. */
+  const rows = new Map<number, Map<number, T[]>>()
+  /** Lowest and highest start row. */
+  let minRow = Number.POSITIVE_INFINITY
+  let maxRow = 0
+  for (const child of children) {
+    /** Start cell of the child. */
+    const cell = startCell(child)
+    if (cell === undefined) return children
+    minRow = Math.min(minRow, cell.row)
+    maxRow = Math.max(maxRow, cell.row)
+    /** Columns of the child's row. */
+    const cols = rows.get(cell.row) ?? new Map<number, T[]>()
+    rows.set(cell.row, cols)
+    /** Children starting in the same cell. */
+    const same = cols.get(cell.col)
+    if (same === undefined) cols.set(cell.col, [child])
+    else same.push(child)
+  }
+  /** Children in reading order. */
+  const ordered: T[] = []
+  for (let row = minRow; row <= maxRow; row += 1) {
+    /** Columns of this row. */
+    const cols = rows.get(row)
+    if (cols !== undefined) appendRow(cols, ordered)
+  }
+  return ordered
+}
+
+/** Appends one row's children to `out`, by start column. */
+function appendRow<T>(cols: ReadonlyMap<number, readonly T[]>, out: T[]): void {
+  /** Lowest and highest start column of the row. */
+  let minCol = Number.POSITIVE_INFINITY
+  let maxCol = 0
+  for (const col of cols.keys()) {
+    minCol = Math.min(minCol, col)
+    maxCol = Math.max(maxCol, col)
+  }
+  for (let col = minCol; col <= maxCol; col += 1) {
+    for (const child of cols.get(col) ?? []) out.push(child)
+  }
+}
+
+/** One resizable region placed on the track template of its grid container. */
+export type IGridTrackRegion = {
+  /** CSS custom property the region writes its tracks to. */
+  readonly trackVar: string
+  /** `start` when the region is docked to the grid's far side (its separator faces inwards). */
+  readonly edge?: 'start'
+}
+
+/** Track template of a grid container and the resizable regions placed on it. */
+export type IGridTrackPlan = {
+  /** Track template classes of the container (`md:grid-cols-[…]`, `md:grid-rows-[…]`). */
+  readonly containerClasses: readonly string[]
+  /** Region placement by child id. */
+  readonly regions: ReadonlyMap<string, IGridTrackRegion>
+}
+
+/** Track span of one region along an axis. */
+type ITrackSpan = {
+  readonly id: string
+  /** Name of the region's tracks (its CSS custom property is `--track-<name>`). */
+  readonly name: string
+  readonly start: number
+  readonly span: number
+}
+
+/** Variant the track template applies at: the wide layout (below it the grid is one column). */
+const TRACK_TEMPLATE_VARIANT = 'md:'
+
+/**
+ * Track template that lets the neighbours of resizable regions give way. Each region along `x` (or
+ * `y`) owns a CSS custom property its tracks follow; the property defaults to the same tracks as
+ * the rest of the grid until the user resizes the region. Columns need a column count, rows a row
+ * height. A region with breakpoint cells, an invalid cell, or tracks shared with an earlier region
+ * keeps sizing itself. `undefined` when `node` is not such a grid.
+ */
+export function gridTrackPlan<T extends IGridChild>(
+  node: { readonly layout?: INodeResponsiveLayoutSpec; readonly children?: readonly T[] },
+  isResizable: (child: T) => boolean,
+  trackName: (child: T) => string = (child) => child.id ?? ''
+): IGridTrackPlan | undefined {
+  /** Base layout layer of the container. */
+  const layout = node.layout
+  if (layout?.display !== 'grid') return undefined
+  /** Container classes. */
+  const containerClasses: string[] = []
+  /** Region placements. */
+  const regions = new Map<string, IGridTrackRegion>()
+  /** Column count, when the container declares one. */
+  const columns =
+    typeof layout.columns === 'string' && COLUMN_COUNT.test(layout.columns.trim())
+      ? Number(layout.columns.trim())
+      : undefined
+  /** Number of rows the children reach. */
+  let rowCount = 0
+  for (const child of node.children ?? []) {
+    /** Child cell. */
+    const cell = child.layout
+    if (cell !== undefined && isPositiveWhole(cell.rowStart)) {
+      rowCount = Math.max(rowCount, (cell.rowStart as number) + spanOf(cell.rowSpan) - 1)
+    }
+  }
+  if (columns !== undefined) {
+    /** Column regions. */
+    const spans = trackSpans(node.children ?? [], 'x', columns, isResizable, trackName)
+    if (spans.length > 0) {
+      containerClasses.push(
+        `${TRACK_TEMPLATE_VARIANT}grid-cols-[${trackTemplate(spans, columns, 'minmax(0,1fr)')}]`
+      )
+      addRegions(spans, columns, regions)
+    }
+  }
+  if (typeof layout.rowHeight === 'string' && layout.rowHeight.trim().length > 0) {
+    /** Row regions. */
+    const spans = trackSpans(node.children ?? [], 'y', rowCount, isResizable, trackName)
+    /** Row height as an arbitrary-value fragment. */
+    const height = layout.rowHeight.trim().replace(/\s+/g, '_')
+    if (spans.length > 0) {
+      containerClasses.push(
+        `${TRACK_TEMPLATE_VARIANT}grid-rows-[${trackTemplate(spans, rowCount, height)}]`
+      )
+      addRegions(spans, rowCount, regions)
+    }
+  }
+  return containerClasses.length === 0 ? undefined : { containerClasses, regions }
+}
+
+/** Span of a cell key, defaulting to one track. */
+function spanOf(span: number | undefined): number {
+  return isPositiveWhole(span) ? (span as number) : 1
+}
+
+/**
+ * Resizable regions along `axis` whose tracks fit in `count` and do not overlap an earlier region,
+ * in start order. A track occupancy table keeps this linear in the children and tracks.
+ */
+function trackSpans<T extends IGridChild>(
+  children: readonly T[],
+  axis: 'x' | 'y',
+  count: number,
+  isResizable: (child: T) => boolean,
+  trackName: (child: T) => string
+): ITrackSpan[] {
+  /** Tracks already owned by a region (index 1..count). */
+  const owned = Array.from({ length: count + 1 }, () => false)
+  /** Region spans by start track. */
+  const byStart = new Map<number, ITrackSpan>()
+  for (const child of children) {
+    if (typeof child.id !== 'string' || !isResizable(child)) continue
+    if ((child.props?.axis ?? 'x') !== axis || hasResponsiveCells(child.responsive)) continue
+    /** Child cell. */
+    const cell = child.layout
+    /** Start track. */
+    const start = axis === 'x' ? cell?.colStart : cell?.rowStart
+    if (!isPositiveWhole(start)) continue
+    /** Track span. */
+    const span = spanOf(axis === 'x' ? cell?.colSpan : cell?.rowSpan)
+    if ((start as number) + span - 1 > count) continue
+    /** True when a track is already owned. */
+    let taken = false
+    for (let t = start as number; t < (start as number) + span; t += 1) taken ||= owned[t]
+    if (taken) continue
+    for (let t = start as number; t < (start as number) + span; t += 1) owned[t] = true
+    byStart.set(start as number, {
+      id: child.id,
+      name: trackName(child),
+      start: start as number,
+      span
+    })
+  }
+  /** Spans in track order. */
+  const spans: ITrackSpan[] = []
+  for (let t = 1; t <= count; t += 1) {
+    /** Region starting at this track. */
+    const span = byStart.get(t)
+    if (span !== undefined) spans.push(span)
+  }
+  return spans
+}
+
+/** CSS custom property of a region's tracks. */
+function trackVarOf(name: string): string {
+  return `--track-${name}`
+}
+
+/**
+ * Track list of `count` tracks of size `track`, where each region's span follows its custom
+ * property, as an arbitrary-value class body (`_` for spaces).
+ */
+function trackTemplate(spans: readonly ITrackSpan[], count: number, track: string): string {
+  /** Template segments. */
+  const parts: string[] = []
+  /** Next track to describe. */
+  let next = 1
+  for (const span of spans) {
+    if (span.start > next) parts.push(`repeat(${span.start - next},${track})`)
+    parts.push(`var(${trackVarOf(span.name)},repeat(${span.span},${track}))`)
+    next = span.start + span.span
+  }
+  if (next <= count) parts.push(`repeat(${count - next + 1},${track})`)
+  return parts.join('_')
+}
+
+/** Records the placement of each span; a span ending on the last track is docked to the far side. */
+function addRegions(
+  spans: readonly ITrackSpan[],
+  count: number,
+  regions: Map<string, IGridTrackRegion>
+): void {
+  for (const span of spans) {
+    /** True when the region ends on the last track and has a neighbour before it. */
+    const docked = span.start > 1 && span.start + span.span - 1 === count
+    regions.set(span.id, { trackVar: trackVarOf(span.name), ...(docked ? { edge: 'start' } : {}) })
+  }
 }
