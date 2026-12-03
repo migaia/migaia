@@ -10,6 +10,7 @@ export type IStepPath = readonly (string | number)[]
 
 /** A text argument edit: written as a message through `set-i18n-text` with a step target. */
 export type IStepTextDetail = {
+  readonly kind: 'step'
   readonly event: string
   readonly path: IStepPath
   readonly name: string

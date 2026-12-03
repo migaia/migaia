@@ -299,6 +299,7 @@ function TextPair(props: IStepArgControlProps): ReactElement {
       readOnly={props.ctx.readOnly}
       onCommit={(pair) =>
         props.ctx.onText?.({
+          kind: 'step',
           event: props.ctx.event,
           path: props.path,
           name: props.arg.name,
