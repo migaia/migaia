@@ -8,7 +8,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { generateProjectTypes, readUnitSource, scanProject, unitContextType } from '../src/index.ts'
+import {
+  generateProjectTypes,
+  readUnitSource,
+  scanProject,
+  unitContextType,
+  unitSourceAnswer
+} from '../src/index.ts'
 
 /** Temp project root of the current test. */
 let root = ''
@@ -77,6 +83,25 @@ describe('readUnitSource', () => {
     expect(() => readUnitSource(root, project, 'effect', 'missing')).toThrow(
       expect.objectContaining({ code: 'EDIT_TARGET_NOT_FOUND' })
     )
+  })
+})
+
+describe('unitSourceAnswer', () => {
+  it('answers 200 with ok and the read for a known unit', async () => {
+    const project = await scanProject(root)
+    /** Answer every dev server sends for `GET /__part/unit-source`. */
+    const answer = unitSourceAnswer(root, project, 'effect', 'load')
+    expect(answer.status).toBe(200)
+    expect(answer.body).toEqual({ ok: true, ...readUnitSource(root, project, 'effect', 'load') })
+  })
+
+  it('answers a coded 404 for a unit the project does not have', async () => {
+    const project = await scanProject(root)
+    /** Answer for a missing unit. */
+    const answer = unitSourceAnswer(root, project, 'effect', 'missing')
+    expect(answer.status).toBe(404)
+    expect(answer.body).toMatchObject({ ok: false, code: 'EDIT_TARGET_NOT_FOUND' })
+    expect(String(answer.body.error)).toContain('missing')
   })
 })
 
