@@ -29,7 +29,7 @@ import {
   type INodeEmitState,
   type IPageEmitCtx
 } from '../layer-emitter.ts'
-import { hasNodeStyleLayers } from './attrs.ts'
+import { hasNodeStyleLayers, ROW_INDEX_ATTR } from './attrs.ts'
 import { bindingExpr } from './bindings.ts'
 import { emitPageDocumentEffect } from './document.ts'
 import {
@@ -154,7 +154,7 @@ export function emitNode(
   }
 
   /** True when dev markers ride on the part root via `attrs` instead of a wrapper `<div>`. */
-  const markerAttrs = ctx.dev && !inTemplate && part.config.marker === 'attrs'
+  const markerAttrs = ctx.dev && part.config.marker === 'attrs'
   /** True when dev-only live interaction-state preview hooks are emitted for this node. */
   const devPreview = ctx.dev && !inTemplate
   /** Owner of a node the page does not own itself (a layout tree region). */
@@ -165,6 +165,7 @@ export function emitNode(
   if (markerAttrs) {
     state.extraAttrs.set('data-node', node.id).set('data-part', node.part)
     state.extraAttrs.set('data-address', address)
+    if (inTemplate) state.extraAttrs.set('data-item-index', ROW_INDEX_ATTR)
   }
   for (const layer of emitters) layer.beforeRender?.(ctx, state, node, part)
   for (const layer of emitters) layer.emit?.(ctx, state, node, part)

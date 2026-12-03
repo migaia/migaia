@@ -70,6 +70,13 @@ function takeExistingClassNameExpr(props: string[]): {
   return {}
 }
 
+/**
+ * Attribute value standing for the position of the template row being rendered (`itemIndex`). The
+ * page emitter sets it as `data-item-index` on a dev marker carried through `attrs`, so a row of a
+ * part that must stay a direct child of its parent (a table row) is named without a wrapper.
+ */
+export const ROW_INDEX_ATTR = Object.freeze({ $rowIndex: true })
+
 /** Layer emitter for `aria`, `data`, `className`, `style`/`styleHooks`, and `boundary` wrapping. */
 export const attrsLayerEmitter: ILayerEmitter = {
   name: 'attrs',
@@ -93,9 +100,13 @@ export const attrsLayerEmitter: ILayerEmitter = {
       let dynamic = false
       let usesItem = false
       let usesI18n = false
+      let usesRowIndex = false
 
       for (const [k, v] of attrPairs) {
-        if (isBinding(v)) {
+        if (v === ROW_INDEX_ATTR) {
+          usesRowIndex = true
+          dynamic = true
+        } else if (isBinding(v)) {
           bound.push([k, v])
           dynamic = true
         } else if (isItemRef(v)) {
@@ -111,6 +122,7 @@ export const attrsLayerEmitter: ILayerEmitter = {
         state.lines.push(`  const attr_${ident(k)} = ${bindingExpr(ctx, state, v)}`)
       }
       const entries = attrPairs.map(([k, v]) => {
+        if (v === ROW_INDEX_ATTR) return `${JSON.stringify(k)}: itemIndex`
         if (isBinding(v)) return `${JSON.stringify(k)}: attr_${ident(k)}`
         if (isItemRef(v)) {
           const expr = v.$item === true ? 'item' : `(item as any)?.[${JSON.stringify(v.$item)}]`
@@ -141,6 +153,7 @@ export const attrsLayerEmitter: ILayerEmitter = {
         const depList = [
           ...bound.map(([k]) => `attr_${ident(k)}`),
           ...(usesItem ? ['item'] : []),
+          ...(usesRowIndex ? ['itemIndex'] : []),
           ...(usesI18n ? ['t'] : [])
         ]
         if (devPreview) {
