@@ -55,7 +55,11 @@ export function computeSelection(stores: {
   const fragment =
     node.fragment === undefined ? undefined : state.fragments?.find((f) => f.id === node.fragment)
   /** Parameters of a fragment instance, edited in the Content section. */
-  const fragmentParams = instanceParamRows(fragment?.definition.props, node.props)
+  const fragmentParams = instanceParamRows(
+    fragment?.definition.props,
+    node.props,
+    materials.messageUnits
+  )
   const columnRows = buildColumnRows(node, materials.cellParts)
   const { ariaRows, styleRows } = buildLayerRows(node)
   const usedAria = new Set([...Object.keys(node.aria ?? {}), 'label'])

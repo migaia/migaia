@@ -1,12 +1,14 @@
 /**
- * Sets one parameter of the selected fragment instance through `set-prop` on the instance node; the
- * value merges onto the fragment root when the page expands. Refreshes the draft page and the
- * state.
+ * Sets one parameter of the selected fragment instance on the instance node; the value merges onto
+ * the fragment root when the page expands. A text parameter is written as a message through
+ * `set-i18n-text`, so the generated page renders it in the active locale; any other value goes
+ * through `set-prop`. Refreshes the draft page and the state.
  */
 import { defineEffect } from '@migaia/part-host'
 import type { IStudioFragmentParamSet } from '@migaia/part-plugin-studio'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
+import { executeI18nTextCommit } from './apply-i18n-text.ts'
 import { refreshedPage } from '../helpers/layout-page.ts'
 import type { IEditCommandHttpResult } from '../resources/dev-server.ts'
 import type { IDraftState } from '../stores/draft.ts'
@@ -29,6 +31,10 @@ export async function setFragmentParam(
   const detail = ctx.detail as IStudioFragmentParamSet | undefined
   const draft = ctx.stores.draft.get() as IDraftState
   if (!detail?.name || draft.page === undefined || !draft.selected) return
+  if (detail.text !== undefined) {
+    await executeI18nTextCommit(ctx, { kind: 'prop', name: detail.name, ...detail.text })
+    return
+  }
   const project = ctx.stores.project.get() as IProjectState
   /** Page before the edit, kept for undo. */
   const prevPage = draft.page
