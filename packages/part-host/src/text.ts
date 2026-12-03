@@ -36,6 +36,13 @@ export const hostErrorText = {
   infiniteFragmentRecursion(fragmentId: string, cycle: readonly string[]): string {
     return `fragment "${fragmentId}" recurses without a template or when guard (${cycle.join(' -> ')})`
   },
+  /**
+   * Thrown by slot edits and reported by the graph when a node fills slot `slot` of `owner` (a node
+   * id or part id) that its part or fragment does not declare.
+   */
+  undeclaredSlot(owner: string, slot: string, declared: readonly string[]): string {
+    return `"${owner}" has no slot "${slot}"; declared slots: ${declared.length === 0 ? 'none' : declared.join(', ')}`
+  },
   /** Thrown or reported when metadata references a unit id that does not exist. */
   unitNotFound(kind: string, id: string): string {
     return `unknown ${kind} "${id}"`

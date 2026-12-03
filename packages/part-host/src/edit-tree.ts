@@ -212,9 +212,7 @@ function assertSlotOpen(
       HostErrorCode.EDIT_INVALID_COMMAND,
       hostErrorText.editInvalidCommand(
         command,
-        declared.length === 0
-          ? `"${parent.id}" declares no slots`
-          : `"${parent.id}" has no slot "${slot}"; declared slots: ${declared.join(', ')}`
+        hostErrorText.undeclaredSlot(parent.id, slot, declared)
       )
     )
   }

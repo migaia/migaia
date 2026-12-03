@@ -357,6 +357,10 @@ function walkNode(
     edges.push({ from: key, to: `fragment:${node.fragment}`, type: 'uses-fragment' })
   // Slots of a fragment instance or a part node: a slotted node is contained like a child.
   for (const [slotName, slotOverride] of Object.entries(node.slots ?? {})) {
+    if (node.fragment === undefined && part !== undefined && !(part.slots ?? []).includes(slotName))
+      problems.push(
+        `${where}: ${hostErrorText.undeclaredSlot(node.part, slotName, part.slots ?? [])}`
+      )
     if (node.fragment !== undefined)
       edges.push({
         from: key,
