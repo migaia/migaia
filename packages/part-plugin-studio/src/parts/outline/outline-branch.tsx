@@ -2,6 +2,7 @@
 import { useState, type DragEvent, type MouseEvent } from 'react'
 import { normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
 import { studioMessages } from '../../studio-helpers/messages.ts'
+import { isSlotChild } from '../layout-designer/tree.ts'
 import { lookupPart, type IPartLookup } from '../../studio-helpers/tree.ts'
 import type { IColumn, INode } from '../../studio-helpers/types.ts'
 
@@ -132,9 +133,17 @@ export function OutlineBranch(props: IOutlineBranchProps) {
           />
         ) : null
       )}
-      {(node.children ?? []).map((child) => (
-        <OutlineBranch key={child.id} {...props} node={child} depth={depth + 1} badge={undefined} />
-      ))}
+      {(node.children ?? [])
+        .filter((child) => !isSlotChild(child))
+        .map((child) => (
+          <OutlineBranch
+            key={child.id}
+            {...props}
+            node={child}
+            depth={depth + 1}
+            badge={undefined}
+          />
+        ))}
     </div>
   )
 }

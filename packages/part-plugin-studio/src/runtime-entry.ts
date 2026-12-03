@@ -332,6 +332,29 @@ export {
   humanPropLabel
 } from './studio-helpers/human-labels.ts'
 export {
+  applyDesignerTreeAction,
+  CONTENT_SLOT,
+  designerGrid,
+  designerRegions,
+  isSlotChild,
+  layoutIdFromName,
+  layoutSlotsOf,
+  newLayoutRoot,
+  stripLiteralLabels,
+  type IDesignerGrid,
+  type IDesignerRegionsInput,
+  type ILayoutDeviceWidth,
+  type ILayoutPageRef,
+  type ILiteralLabel
+} from './parts/layout-designer/tree.ts'
+export {
+  LayoutRegionKind,
+  type ILayoutDesignerAction,
+  type ILayoutDesignerRegion,
+  type ILayoutGapStep
+} from './parts/layout-designer/model.ts'
+export {
+  isBilingualLiteral,
   isEditableTextProp,
   isMessageRefValue,
   resolveDefaultMessagesUnitId,

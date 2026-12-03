@@ -75,6 +75,15 @@ export function applyNodeExtrasPatch(node: INode, patch: INodePatch): boolean {
     else node.template = patch.value
     return true
   }
+  if (patch.op === 'data') {
+    /** Data layer after the change. */
+    const data = { ...node.data }
+    if (patch.value === undefined) delete data[patch.name]
+    else data[patch.name] = patch.value
+    if (Object.keys(data).length === 0) delete node.data
+    else node.data = data
+    return true
+  }
   if (patch.op === 'chain-when') {
     /** Existing or starter event chain for `patch.event`. */
     const base: IChain = node.on?.[patch.event] ? chainOf(node.on[patch.event]) : { steps: [] }

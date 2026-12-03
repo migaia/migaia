@@ -89,12 +89,30 @@ export function resolveDefaultMessagesUnitId(units: readonly IUnit[] | undefined
   return first ?? 'common'
 }
 
+/**
+ * True for a literal `{ zh, en }` pair: the label of a custom layout region that is not saved yet,
+ * before the save moves it into the messages catalog.
+ */
+export function isBilingualLiteral(
+  value: unknown
+): value is { readonly zh: string; readonly en: string } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as { readonly zh?: unknown }).zh === 'string' &&
+    typeof (value as { readonly en?: unknown }).en === 'string'
+  )
+}
+
 /** Resolves bilingual `{ zh, en }` values for a `$t` reference or literal string from project units. */
 export function resolveI18nField(
   units: readonly IUnit[] | undefined,
   rawValue: unknown
 ): IResolvedI18nField {
   const defaultUnitId = resolveDefaultMessagesUnitId(units)
+  if (isBilingualLiteral(rawValue)) {
+    return { isMessageRef: false, refKey: '', unitId: defaultUnitId, ...rawValue }
+  }
   if (!isMessageRefValue(rawValue)) {
     const literal = typeof rawValue === 'string' ? rawValue : ''
     return { isMessageRef: false, refKey: '', unitId: defaultUnitId, zh: literal, en: literal }

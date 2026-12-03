@@ -79,6 +79,8 @@ export type INode = {
   hooks?: readonly Record<string, unknown>[]
   form?: Record<string, unknown>
   when?: unknown
+  /** Layout layer: container settings or the grid cell of a custom layout region. */
+  layout?: Record<string, unknown>
   template?: {
     rows: IBinding
     itemKey?: string
@@ -312,6 +314,13 @@ export type INodePatch =
       readonly immediate?: boolean
     }
   | { readonly op: 'when'; readonly value: unknown; readonly immediate?: boolean }
+  /** Sets one `data-*` entry of the node, or removes it when `value` is `undefined`. */
+  | {
+      readonly op: 'data'
+      readonly name: string
+      readonly value: string | undefined
+      readonly immediate?: boolean
+    }
   | {
       readonly op: 'template'
       readonly value: INode['template'] | undefined

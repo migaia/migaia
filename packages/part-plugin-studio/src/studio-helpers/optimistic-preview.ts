@@ -86,6 +86,8 @@ function baseClassNameToDecls(className: string | undefined): string[] {
 
 /** Walks `node` in O(N) collecting optimistic base + responsive CSS rules matching `[data-node]`. */
 function collectOptimisticBlocks(node: INode, blocks: string[]): void {
+  // A layout region's `{ slot }` placeholder child has no id and renders no `[data-node]` element.
+  if (typeof node.id !== 'string') return
   const escaped = node.id.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
   const sel = `[data-node="${escaped}"]`
   const baseDecls = baseClassNameToDecls(node.className)
