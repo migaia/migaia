@@ -6,7 +6,7 @@
  */
 import { act, createElement } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { mounted, mountWindow, unmountWindow } from './jsdom-window.ts'
+import { mounted, mountWindow, unmountWindow, type IWindow } from './jsdom-window.ts'
 import { StudioEventChainRow } from '../src/parts/event-chain-row/index.tsx'
 import { applyNodePatch, type INodePatch, type IPage } from '../src/runtime-entry.ts'
 import { STEP_DRAG_TYPE } from '../src/parts/event-step-row/step-context.ts'
@@ -27,7 +27,7 @@ function pageWith(chain: unknown): IPage {
 }
 
 /** Drop event carrying the drag data of step `index` of list `listKey`. */
-function dropEvent(win: Window, listKey: string, index: number): Event {
+function dropEvent(win: IWindow, listKey: string, index: number): Event {
   /** Bubbling drop event; JSDOM has no `DragEvent`, so the transfer is attached by hand. */
   const event = new win.Event('drop', { bubbles: true, cancelable: true })
   Object.defineProperty(event, 'dataTransfer', {
@@ -74,20 +74,20 @@ describe('step move', () => {
     /** Message reference the server wrote after the row last rendered. */
     const title = { $t: 'orders.go.on.press.title' }
     const page = pageWith({
-      steps: [{ dialog: 'confirm', then: [{ effect: 'a' }, { dialog: 'ask', title }] }]
+      steps: [{ all: [{ effect: 'a' }, { dialog: 'ask', title }] }]
     })
     const next = applyNodePatch(page, 'go', {
       op: 'event-step-move',
       event: 'press',
-      path: ['steps', 0, 'then'],
+      path: ['steps', 0, 'all'],
       from: 1,
       to: 0
     })
     expect(next?.root.children?.[0]?.on?.press).toEqual({
-      steps: [{ dialog: 'confirm', then: [{ dialog: 'ask', title }, { effect: 'a' }] }]
+      steps: [{ all: [{ dialog: 'ask', title }, { effect: 'a' }] }]
     })
     expect(page.root.children?.[0]?.on?.press).toEqual({
-      steps: [{ dialog: 'confirm', then: [{ effect: 'a' }, { dialog: 'ask', title }] }]
+      steps: [{ all: [{ effect: 'a' }, { dialog: 'ask', title }] }]
     })
   })
 })
