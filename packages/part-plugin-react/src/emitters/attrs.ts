@@ -169,7 +169,10 @@ export const attrsLayerEmitter: ILayerEmitter = {
       ? nodeStyleScopeClass(ctx.page.id, node.id)
       : undefined
     /** Variant-prefixed Tailwind utility tokens from `node.responsive` and `node.states`. */
-    const layerClassTokens = expandNodeLayerClassTokens(node)
+    const layerClassTokens = [
+      ...expandNodeLayerClassTokens(node),
+      ...(ctx.layoutPlan?.containerClasses.get(node.id) ?? [])
+    ]
     /** Any prior `className` emitted by `propsLayerEmitter` or `bindingsLayerEmitter`. */
     const priorClass = takeExistingClassNameExpr(state.props)
     /** Combined static class string across props, node layer, scope class, and variant tokens. */

@@ -5,6 +5,7 @@
  */
 import { dirname, join } from 'node:path'
 import {
+  nodeKey,
   nodeStyleScopeClass,
   type IAppRootWrapper,
   type IPage,
@@ -39,6 +40,7 @@ import {
   type IRecursiveRefs,
   resolveFragmentUnit
 } from './fragments.ts'
+import { planLayoutTree } from './layout-plan.ts'
 import { emitComponentLayoutWrapper, resolvePageLayout } from './layouts.ts'
 import { emitNodeChildren } from './template.ts'
 
@@ -143,7 +145,15 @@ export function emitNode(
   const markerAttrs = ctx.dev && !inTemplate && part.config.marker === 'attrs'
   /** True when dev-only live interaction-state preview hooks are emitted for this node. */
   const devPreview = ctx.dev && !inTemplate
-  if (markerAttrs) state.extraAttrs.set('data-node', node.id).set('data-part', node.part)
+  /** Owner of a node the page does not own itself (a layout tree region). */
+  const owner = ctx.layoutPlan?.owners.get(node.id)
+  /** Canonical address of the node (`node:layout:<id>/…` inside a layout tree). */
+  const address =
+    owner === undefined ? nodeKey(ctx.page.id, node.id) : nodeKey(owner.page, owner.node)
+  if (markerAttrs) {
+    state.extraAttrs.set('data-node', node.id).set('data-part', node.part)
+    state.extraAttrs.set('data-address', address)
+  }
   for (const layer of emitters) layer.beforeRender?.(ctx, state, node, part)
   for (const layer of emitters) layer.emit?.(ctx, state, node, part)
 
@@ -192,6 +202,7 @@ export function emitNode(
   }
 
   for (const layer of emitters) layer.afterHooks?.(ctx, state, node, part)
+  pushRegionProps(ctx, state, node)
 
   const childrenJsx = emitNodeChildren(ctx, node, inTemplate, state.rowsVar, state.rowSub)
   const useForwardRef = node.forwardRef === true || part.config.forwardRef === true
@@ -225,7 +236,7 @@ export function emitNode(
   const wrapperPreviewAttr = devPreview && !markerAttrs ? ' data-preview-state={previewState}' : ''
   const marker =
     ctx.dev && !inTemplate && !markerAttrs
-      ? ` data-node="${node.id}" data-part="${node.part}"${wrapperPreviewAttr}${wrapperScopeAttr}`
+      ? ` data-node="${node.id}" data-part="${node.part}" data-address="${address}"${wrapperPreviewAttr}${wrapperScopeAttr}`
       : ''
   const obsRefAttr = state.needsObserverRef ? ' ref={obsRef}' : ''
   let rendered = place
@@ -268,6 +279,19 @@ export function emitNode(
 }
 
 /**
+ * Passes the generator-provided props of a resizable region (`storageKey`, `trackVar`, `edge`); a
+ * prop the metadata sets itself is left to the props layer.
+ */
+function pushRegionProps(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode): void {
+  /** Generator-provided props of this node. */
+  const props = ctx.layoutPlan?.regionProps.get(node.id)
+  if (props === undefined) return
+  for (const [name, value] of Object.entries(props)) {
+    if (node.props?.[name] === undefined) state.props.push(`${name}={${JSON.stringify(value)}}`)
+  }
+}
+
+/**
  * Emits one page module with hoisted selectors, per-mount `page` store Providers, and memoized
  * nodes.
  */
@@ -279,6 +303,23 @@ export function emitPage(
   dev: boolean,
   emitters: readonly ILayerEmitter[]
 ): string {
+  const components: string[] = []
+  /**
+   * Recursive fragment ids referenced by this page tree, emitted as depth-safe `Fragment_<id>`
+   * wrappers.
+   */
+  const recursiveRefs: IRecursiveRefs = new Map()
+  /** Resolved page layout (none, metadata-tree expansion, or component wrapper). */
+  const layoutRes = resolvePageLayout(project, page, recursiveRefs)
+  /** Expanded page tree, then its layout plan (reading order, tracks, owners). */
+  const { root: effectiveRoot, plan: layoutPlan } = planLayoutTree(
+    project,
+    page.id,
+    layoutRes.kind === 'component'
+      ? expandPageTree(project, page.root, new Set(), recursiveRefs)
+      : expandPageTree(project, layoutRes.root, new Set(), recursiveRefs),
+    layoutRes.kind === 'metadata' ? layoutRes.owners : new Map()
+  )
   const ctx: IPageEmitCtx = {
     project,
     page,
@@ -290,21 +331,9 @@ export function emitPage(
     pageStores: new Set(),
     layerEmitters: emitters,
     formStack: [],
-    emitBinding: (nodeState, binding) => bindingExpr(ctx, nodeState, binding)
+    emitBinding: (nodeState, binding) => bindingExpr(ctx, nodeState, binding),
+    layoutPlan
   }
-  const components: string[] = []
-  /**
-   * Recursive fragment ids referenced by this page tree, emitted as depth-safe `Fragment_<id>`
-   * wrappers.
-   */
-  const recursiveRefs: IRecursiveRefs = new Map()
-  /** Resolved page layout (none, metadata-tree expansion, or component wrapper). */
-  const layoutRes = resolvePageLayout(project, page, recursiveRefs)
-  /** Effective root node emitted for the page tree. */
-  const effectiveRoot =
-    layoutRes.kind === 'component'
-      ? expandPageTree(project, page.root, new Set(), recursiveRefs)
-      : expandPageTree(project, layoutRes.root, new Set(), recursiveRefs)
   emitNode(ctx, effectiveRoot, emitters, components, false, false)
 
   /** Optional component-mode layout wrapper identifier rendered at the page root. */

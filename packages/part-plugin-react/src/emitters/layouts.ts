@@ -12,6 +12,7 @@
 import {
   isBinding,
   isI18nRef,
+  LAYOUT_PAGE_PREFIX,
   unitKey,
   type IBinding,
   type ILayoutConfig,
@@ -21,6 +22,7 @@ import {
   type IProject,
   type IUnit
 } from '@migaia/part-host'
+import type { IEmittedNodeOwner } from '@migaia/part-host/emit'
 import {
   ident,
   RUNTIME_REACT,
@@ -34,7 +36,12 @@ import { instantiateFragmentNode, normalizeSlotOverride, type IRecursiveRefs } f
 /** Resolution outcome of a page's optional `page.layout` declaration. */
 export type IResolvedPageLayout =
   | { readonly kind: 'none'; readonly root: IPageNode }
-  | { readonly kind: 'metadata'; readonly root: IPageNode }
+  | {
+      readonly kind: 'metadata'
+      readonly root: IPageNode
+      /** Owner (`layout:<id>`) and local id of each expanded layout node, by its expanded id. */
+      readonly owners: ReadonlyMap<string, IEmittedNodeOwner>
+    }
   | {
       readonly kind: 'component'
       readonly unit: IUnit
@@ -52,6 +59,21 @@ function resolvePrimarySlotName(cfg: ILayoutConfig): string {
   if (names.includes('content')) return 'content'
   if (names.includes('default')) return 'default'
   return names[0] ?? 'content'
+}
+
+/**
+ * Records the owner of every node of a layout tree under the id it gets when expanded with `prefix`
+ * (slot placeholders are replaced by page content and keep the page's addresses).
+ */
+function collectLayoutOwners(
+  node: IPageNode,
+  prefix: string,
+  ownerPage: string,
+  out: Map<string, IEmittedNodeOwner>
+): void {
+  if (node.slot !== undefined) return
+  out.set(`${prefix}__${node.id}`, { page: ownerPage, node: node.id })
+  for (const child of node.children ?? []) collectLayoutOwners(child, prefix, ownerPage, out)
 }
 
 /** Merges optional class names without duplicating identical tokens. */
@@ -141,8 +163,12 @@ export function resolvePageLayout(
         ? { ...expanded.bind, ...extraBind }
         : undefined
 
+    /** Owners of the expanded layout nodes. */
+    const owners = new Map<string, IEmittedNodeOwner>()
+    collectLayoutOwners(layoutRoot, prefix, `${LAYOUT_PAGE_PREFIX}${unit.id}`, owners)
     return {
       kind: 'metadata',
+      owners,
       root: {
         ...expanded,
         ...(mergedProps === undefined ? {} : { props: mergedProps }),

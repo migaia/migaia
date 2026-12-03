@@ -4,7 +4,7 @@
  * (`when`/`else`/`into`/`then`/`catch`), resource/invalidate/patch/dialog steps, stale-result
  * generation guards, and unmatched-error forwarding to `reportAppError`.
  */
-import { chainOf, type IModifier, type IPageNode } from '@migaia/part-host'
+import { chainOf, type IModifier, type IPageNode, type IUnit } from '@migaia/part-host'
 import {
   ident,
   RUNTIME_BEHAVIOR_HOOK,
@@ -125,7 +125,9 @@ export function emitStepValue(value: unknown): string {
  */
 export const eventsLayerEmitter: ILayerEmitter = {
   name: 'events',
-  emit(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode): void {
+  emit(ctx: IPageEmitCtx, state: INodeEmitState, node: IPageNode, part: IUnit): void {
+    /** Events the part declares; they are component event props, never observer sources. */
+    const partEvents = new Set<string>(part.config.kind === 'part' ? part.config.events : [])
     const browserRuntime = spec(ctx.file, RUNTIME_BROWSER)
     const coreRuntime = spec(ctx.file, RUNTIME_CORE)
     const reactRuntime = spec(ctx.file, RUNTIME_REACT)
@@ -194,8 +196,11 @@ export const eventsLayerEmitter: ILayerEmitter = {
       }
       /** Effective gesture attachment kind (from modifier or event name fallback). */
       const gestureKind = gestureMod?.use ?? (GESTURE_MODIFIERS.has(event) ? event : undefined)
+      // An event the part declares itself (a scale region's `resize`) is a component event prop,
+      // even when its name matches an observer source.
       const isObserver =
-        gestureKind === undefined && (chain.source !== undefined || OBSERVER_EVENTS.has(event))
+        gestureKind === undefined &&
+        (chain.source !== undefined || (OBSERVER_EVENTS.has(event) && !partEvents.has(event)))
       const enabledGuard =
         enabledVar !== undefined && gestureKind === undefined && !isObserver
           ? `if (!${enabledVar}) return; `
