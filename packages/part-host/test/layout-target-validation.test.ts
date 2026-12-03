@@ -171,7 +171,7 @@ function createLayoutEditProject(): string {
       {
         id: 'orders',
         route: '/orders',
-        page: 'layout:ops-board',
+        layout: 'ops-board',
         root: {
           id: 'orders-body',
           part: 'card-panel',
