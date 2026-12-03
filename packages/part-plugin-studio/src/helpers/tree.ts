@@ -127,7 +127,22 @@ export function bindingText(b: IBinding): string {
   return `context ${b.context}.${b.field}`
 }
 
-/** Locates a node by id inside a page tree or any DataTable column template subtree. */
+/**
+ * Nodes held in the named slots of `node`. A slot value without an id is a `{ part, props }`
+ * override, not a node, and is skipped.
+ */
+export function slotNodesOf(node: INode): INode[] {
+  /** Slot nodes in declaration order. */
+  const out: INode[] = []
+  for (const value of Object.values(node.slots ?? {}))
+    if (typeof (value as { id?: unknown }).id === 'string') out.push(value)
+  return out
+}
+
+/**
+ * Locates a node by id inside a page tree, its slot nodes, or any DataTable column template
+ * subtree.
+ */
 export function locate(
   root: INode,
   id: string,
@@ -147,6 +162,10 @@ export function locate(
       }
     }
   }
+  for (const slotNode of slotNodesOf(root)) {
+    const found = locate(slotNode, id, root, ownerTable, columnIndex)
+    if (found) return found
+  }
   for (const child of root.children ?? []) {
     const found = locate(child, id, root, ownerTable, columnIndex)
     if (found) return found
@@ -154,7 +173,7 @@ export function locate(
   return undefined
 }
 
-/** Collects every node id in a page tree (including template subtrees). */
+/** Collects every node id in a page tree (including slot nodes and template subtrees). */
 export function collectIds(root: INode, out = new Set<string>()): Set<string> {
   out.add(root.id)
   if (Array.isArray(root.props?.columns)) {
@@ -162,6 +181,7 @@ export function collectIds(root: INode, out = new Set<string>()): Set<string> {
       if (col?.template) collectIds(col.template, out)
     }
   }
+  for (const slotNode of slotNodesOf(root)) collectIds(slotNode, out)
   for (const child of root.children ?? []) collectIds(child, out)
   return out
 }

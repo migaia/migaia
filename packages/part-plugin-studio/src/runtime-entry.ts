@@ -214,6 +214,7 @@ export {
   liveRow,
   locate,
   lookupPart,
+  slotNodesOf,
   snap,
   STYLE_PROPS,
   type IPartLookup

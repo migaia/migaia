@@ -52,6 +52,8 @@ export async function insertNode(ctx: IProjectEffectContext<'insert-node'>): Pro
         readonly partId: string
         readonly parentId: string
         readonly at?: { readonly x: number; readonly y: number }
+        /** Named slot of `parentId` to place the part in (a drop on an outline slot row). */
+        readonly slot?: string
       }
     | undefined
   if (!detail) return
@@ -63,11 +65,11 @@ export async function insertNode(ctx: IProjectEffectContext<'insert-node'>): Pro
   const partUnit = lookupPart(partLookup, detail.partId)
   if (!partUnit || partUnit.config?.role === 'cell') return
 
-  const { parentId: resolvedParentId, insertIndex } = resolveDropPlacement(
-    draft.page,
-    partLookup,
-    detail.parentId
-  )
+  // A slot drop goes into that slot of the owner; any other drop resolves its container.
+  const { parentId: resolvedParentId, insertIndex } =
+    detail.slot === undefined
+      ? resolveDropPlacement(draft.page, partLookup, detail.parentId)
+      : { parentId: detail.parentId, insertIndex: undefined }
   const res = applyInsertNode(
     draft.page,
     partUnit,
@@ -103,6 +105,7 @@ export async function insertNode(ctx: IProjectEffectContext<'insert-node'>): Pro
       page: prev.id,
       parentId: resolvedParentId,
       node: res.createdNode,
+      ...(detail.slot === undefined ? {} : { slot: detail.slot }),
       ...(insertIndex !== undefined ? { index: insertIndex } : {})
     }
   })) as { readonly ok: boolean; readonly error?: string; readonly status?: number }
@@ -110,7 +113,8 @@ export async function insertNode(ctx: IProjectEffectContext<'insert-node'>): Pro
   let ok = editRes.ok
   let errorText = editRes.error
   let lastWriteMs: number | undefined
-  if (!editRes.ok && editRes.status === 404) {
+  // The whole-page fallback only knows children, so a slot insert has no fallback.
+  if (!editRes.ok && editRes.status === 404 && detail.slot === undefined) {
     const writeRes = (await ctx.resources['dev-server'].writePage({
       project: project.projectId,
       page: res.page,

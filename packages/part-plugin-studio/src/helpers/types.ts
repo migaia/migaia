@@ -81,6 +81,8 @@ export type INode = {
   context?: string
   /** Fragment this node instantiates; the instance props merge onto the fragment root. */
   fragment?: string
+  /** Nodes placed in the named slots the part or fragment declares, one node per slot. */
+  slots?: Readonly<Record<string, INode>>
   boundary?: IBoundarySpec
   motion?: Record<string, unknown>
   hooks?: readonly Record<string, unknown>[]

@@ -566,7 +566,8 @@ export const studioMessages = {
     fragmentParamsTitle: 'Parameters',
     fragmentParamsEmpty: 'No parameters. Promote a root prop so each instance can set it.',
     fragmentParamAdd: 'Add parameter',
-    fragmentParamRemove: 'Remove parameter {name}'
+    fragmentParamRemove: 'Remove parameter {name}',
+    outlineSlot: 'Slot: {name}'
   },
   zh: {
     brand: '天枢',
@@ -1128,6 +1129,7 @@ export const studioMessages = {
     fragmentParamsTitle: '参数',
     fragmentParamsEmpty: '没有参数。把根节点的属性提升为参数后，每个实例都能设置它。',
     fragmentParamAdd: '添加参数',
-    fragmentParamRemove: '移除参数 {name}'
+    fragmentParamRemove: '移除参数 {name}',
+    outlineSlot: '插槽：{name}'
   }
 } as const

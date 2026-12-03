@@ -2,6 +2,7 @@
 import { useState, type DragEvent, type MouseEvent } from 'react'
 import { normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
 import { studioMessages } from '../../studio-helpers/messages.ts'
+import { slotName } from '../../studio-helpers/slot-labels.ts'
 import { isSlotChild } from '../layout-designer/tree.ts'
 import { lookupPart, type IPartLookup } from '../../studio-helpers/tree.ts'
 import type { IColumn, INode } from '../../studio-helpers/types.ts'
@@ -18,7 +19,8 @@ export type IOutlineBranchProps = {
   readonly badge?: string
   readonly onSelect?: (detail: { id: string; scroll: boolean }) => void
   readonly onHover?: (id: string) => void
-  readonly onDropPart?: (detail: { partId: string; parentId: string }) => void
+  /** Called when a part is dropped on a row; `slot` names the slot row it was dropped on. */
+  readonly onDropPart?: (detail: { partId: string; parentId: string; slot?: string }) => void
   readonly onNodeContextMenu?: (detail: {
     readonly nodeId: string
     readonly x: number
@@ -34,23 +36,82 @@ function onBranchDragOver(e: DragEvent<HTMLDivElement>, setOver: (v: boolean) =>
 }
 
 /**
- * Handles part drop onto any outline row (accepts `text/part`, `application/x-part-id`,
- * `text/plain`, or store `dragPart`).
+ * Part id carried by a drop (`text/part`, `application/x-part-id`, `text/plain`), or the store's
+ * `dragPart` when the drag carries none.
  */
-function onBranchDrop(
+function droppedPartId(
   e: DragEvent<HTMLDivElement>,
-  props: IOutlineBranchProps,
-  setOver: (v: boolean) => void
-): void {
-  e.preventDefault()
-  e.stopPropagation()
-  setOver(false)
-  const partId =
+  props: IOutlineBranchProps
+): string | undefined {
+  return (
     e.dataTransfer.getData('text/part') ||
     e.dataTransfer.getData('application/x-part-id') ||
     e.dataTransfer.getData('text/plain') ||
     props.dragPart
-  if (partId) props.onDropPart?.({ partId, parentId: props.node.id })
+  )
+}
+
+/**
+ * Handles a part drop onto an outline row: into slot `slot` of the row's node when the row is a
+ * slot row, else onto the node itself (leaf drops fall back to the parent in `insert-node`).
+ */
+function onBranchDrop(
+  e: DragEvent<HTMLDivElement>,
+  props: IOutlineBranchProps,
+  setOver: (v: boolean) => void,
+  slot?: string
+): void {
+  e.preventDefault()
+  e.stopPropagation()
+  setOver(false)
+  /** Dropped part id. */
+  const partId = droppedPartId(e, props)
+  if (!partId) return
+  props.onDropPart?.(
+    slot === undefined
+      ? { partId, parentId: props.node.id }
+      : { partId, parentId: props.node.id, slot }
+  )
+}
+
+/** Props of one slot row: the owner's branch props and the slot name. */
+type IOutlineSlotRowProps = {
+  readonly branch: IOutlineBranchProps
+  readonly name: string
+}
+
+/** Slot row (`data-outline-slot`) of a node: a drop target with the slot's node under it. */
+function OutlineSlotRow(props: IOutlineSlotRowProps) {
+  /** Tracks the drag-over highlight of this slot row. */
+  const [over, setOver] = useState(false)
+  /** Localized studio messages. */
+  const catalog = studioMessages[normalizeUiLocale(props.branch.locale)]
+  /** Node placed in the slot, if any. */
+  const slotNode = props.branch.node.slots?.[props.name]
+  return (
+    <div>
+      <div
+        data-outline-slot={props.name}
+        style={{ paddingLeft: `${(props.branch.depth + 1) * 16 + 8}px` }}
+        onDragOver={(e) => onBranchDragOver(e, setOver)}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => onBranchDrop(e, props.branch, setOver, props.name)}
+        className={`${rowClassName(over, false, false)} italic`}
+      >
+        <span className="truncate text-[11px]">
+          {catalog.outlineSlot.replace('{name}', slotName(props.name, catalog))}
+        </span>
+      </div>
+      {slotNode !== undefined && typeof slotNode.id === 'string' ? (
+        <OutlineBranch
+          {...props.branch}
+          node={slotNode}
+          depth={props.branch.depth + 2}
+          badge={undefined}
+        />
+      ) : null}
+    </div>
+  )
 }
 
 /** Computes highlight Tailwind classes for an outline row matching `tianshu-reference.html`. */
@@ -73,12 +134,16 @@ export function OutlineBranch(props: IOutlineBranchProps) {
   const columns = Array.isArray(node.props?.columns) ? (node.props.columns as IColumn[]) : []
   const locale = normalizeUiLocale(props.locale)
   const catalog = studioMessages[locale]
+  /** Part config of the node. */
+  const partConfig = lookupPart(props.partLookup, node.part)?.config as
+    | { readonly slots?: readonly string[] }
+    | undefined
+  /** Slots the node's part declares, shown as rows before its content. */
+  const declaredSlots = partConfig?.slots ?? []
   const partDisplay = resolvePartDisplayInfo(
     {
       id: node.part,
-      config: lookupPart(props.partLookup, node.part)?.config as Parameters<
-        typeof resolvePartDisplayInfo
-      >[0]['config']
+      config: partConfig as Parameters<typeof resolvePartDisplayInfo>[0]['config']
     },
     locale
   )
@@ -122,6 +187,9 @@ export function OutlineBranch(props: IOutlineBranchProps) {
           </code>
         )}
       </div>
+      {declaredSlots.map((name) => (
+        <OutlineSlotRow key={`slot-${node.id}-${name}`} branch={props} name={name} />
+      ))}
       {columns.map((col, idx) =>
         col.template ? (
           <OutlineBranch

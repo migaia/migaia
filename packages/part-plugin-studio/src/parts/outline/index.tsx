@@ -59,7 +59,7 @@ export function StudioOutline(
     readonly locale?: string
     readonly onSelect?: (detail: { id: string; scroll: boolean }) => void
     readonly onHover?: (id: string) => void
-    readonly onDropPart?: (detail: { partId: string; parentId: string }) => void
+    readonly onDropPart?: (detail: { partId: string; parentId: string; slot?: string }) => void
     readonly onStructureAction?: (action: IStructureAction) => void
     readonly onRemoveNode?: () => void
   } & IRootProps

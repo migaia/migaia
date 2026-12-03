@@ -4610,7 +4610,7 @@
       "path": "packages/part-plugin-studio/src/parts/fragment-params/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/fragment-params/index.tsx",
-        "line": 117,
+        "line": 118,
         "column": 8
       },
       "origin": "plugin",
