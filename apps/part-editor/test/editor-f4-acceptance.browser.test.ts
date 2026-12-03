@@ -634,6 +634,11 @@ describe('apps/part-editor real-Chromium comprehensive UI acceptance', () => {
     expect(tableInspectText.toLowerCase()).toContain('column')
 
     /** 7. Selection & hover highlight overlays track node position across iframe scroll. */
+    // The editor opens in interact mode; select mode puts the overlay over the preview.
+    await page
+      .locator('[data-testid="seg-mode"]')
+      .getByRole('button', { name: /^(选择|Select)$/ })
+      .click()
     const overlayBox = await page.getByTestId('drop-overlay').boundingBox()
     expect(overlayBox).not.toBeNull()
     if (overlayBox !== null) {
