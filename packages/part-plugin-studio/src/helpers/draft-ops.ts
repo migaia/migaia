@@ -69,6 +69,29 @@ function applyColumnOp(node: INode, patch: INodePatch): boolean {
   return false
 }
 
+/**
+ * Moves step `from` to index `to` inside the list at `path` of the cloned node's chain for `event`.
+ * Returns false when the path does not reach a list or an index is out of range.
+ */
+function moveChainStep(
+  node: INode,
+  patch: Extract<INodePatch, { readonly op: 'event-step-move' }>
+): boolean {
+  /** Current value along the path, starting at the stored chain. */
+  let holder: unknown = node.on?.[patch.event]
+  for (const key of patch.path) {
+    if (holder === null || typeof holder !== 'object') return false
+    holder = (holder as Record<string | number, unknown>)[key]
+  }
+  if (!Array.isArray(holder)) return false
+  if (patch.from < 0 || patch.from >= holder.length || patch.to < 0 || patch.to >= holder.length)
+    return false
+  /** Step taken out of the list. */
+  const [moved] = holder.splice(patch.from, 1)
+  holder.splice(patch.to, 0, moved)
+  return true
+}
+
 /** Applies a structured patch to `nodeId` inside a cloned page and returns the next page. */
 export function applyNodePatch(page: IPage, nodeId: string, patch: INodePatch): IPage | undefined {
   /** Deep-cloned draft mutated locally before returning. */
@@ -122,6 +145,8 @@ export function applyNodePatch(page: IPage, nodeId: string, patch: INodePatch): 
     if (!patch.chain || patch.chain.steps.length === 0) delete node.on[patch.event]
     else node.on[patch.event] = patch.chain
     if (Object.keys(node.on).length === 0) delete node.on
+  } else if (patch.op === 'event-step-move') {
+    if (!moveChainStep(node, patch)) return undefined
   } else if (patch.op === 'boundary') {
     if (patch.boundary === undefined) delete node.boundary
     else node.boundary = normalizeBoundary(patch.boundary)

@@ -35,6 +35,8 @@ export type IStepEditContext = {
   readonly readOnly: boolean
   readonly onText?: (detail: IStepTextDetail) => void
   readonly onEditCode?: (detail: IEditCodeDetail) => void
+  /** Moves step `from` of the list at `path` to index `to` of the same list. */
+  readonly onMove?: (path: IStepPath, from: number, to: number) => void
 }
 
 /** Drag data type carrying `<list key>|<index>` of a dragged step. */

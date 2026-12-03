@@ -17,7 +17,6 @@ import {
   type IStepText,
   type IStepType
 } from '@migaia/part-host'
-import { reorderChainSteps } from '../../form/events.ts'
 import { studioMessages } from '../../studio-helpers/messages.ts'
 import {
   followMove,
@@ -122,11 +121,19 @@ function replaceAt(
   return out
 }
 
-/** `list` with the item at `from` moved to `to`, through the chain reorder helper. */
-function moveStep(list: readonly IStepRecord[], from: number, to: number): IStepRecord[] {
-  /** Steps as the reorder helper types them. */
-  const steps = list as unknown as Parameters<typeof reorderChainSteps>[0]['steps']
-  return [...reorderChainSteps({ steps }, from, to).steps] as unknown as IStepRecord[]
+/**
+ * Emits the move of step `from` to index `to` of the list at `path` (from the chain of `event`). A
+ * move, not the rewritten chain, reaches the page: the chain a row holds can be older than the
+ * page, and the move is applied to the page as it is when the write runs.
+ */
+function emitStepMove(
+  onPatch: ((patch: INodePatch) => void) | undefined,
+  event: string,
+  path: IStepPath,
+  from: number,
+  to: number
+): void {
+  onPatch?.({ op: 'event-step-move', event, path, from, to, immediate: true })
 }
 
 /**
@@ -429,7 +436,7 @@ export function StepList(props: IStepListProps): ReactElement {
           }}
           onDropFrom={(from) => {
             setMoreAt(followMove(moreAt, from, i))
-            props.onChange(moveStep(props.steps, from, i))
+            props.ctx.onMove?.(props.basePath, from, i)
           }}
         />
       ))}
@@ -476,7 +483,8 @@ export function stepEditContext(props: IEventStepRowProps, event: string): IStep
     locale: normalizeUiLocale(props.locale),
     readOnly: Boolean(props.readOnly),
     onText: props.onText,
-    onEditCode: props.onEditCode
+    onEditCode: props.onEditCode,
+    onMove: (path, from, to) => emitStepMove(props.onPatch, event, path, from, to)
   }
 }
 
@@ -513,21 +521,7 @@ export function StudioEventStepRow(props: IEventStepRowProps) {
             immediate: true
           })
         }
-        onDropFrom={(from) =>
-          props.onPatch?.({
-            op: 'event-chain',
-            event,
-            chain: {
-              ...chain,
-              steps: moveStep(
-                chain.steps as unknown as IStepRecord[],
-                from,
-                index
-              ) as unknown as IStep[]
-            },
-            immediate: true
-          })
-        }
+        onDropFrom={(from) => emitStepMove(props.onPatch, event, ['steps'], from, index)}
       />
     </div>
   )

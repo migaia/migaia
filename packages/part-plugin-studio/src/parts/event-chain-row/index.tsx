@@ -165,6 +165,7 @@ export function StudioEventChainRow(props: IEventChainRowProps) {
             storeShapes: item.storeShapes,
             locale: props.locale,
             readOnly,
+            onPatch: props.onPatch,
             onText: props.onText,
             onEditCode: props.onEditCode
           },

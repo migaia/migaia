@@ -320,6 +320,15 @@ export type INodePatch =
       readonly immediate?: boolean
     }
   | {
+      /** Moves step `from` of the list at `path` (from the chain of `event`) to index `to`. */
+      readonly op: 'event-step-move'
+      readonly event: string
+      readonly path: readonly (string | number)[]
+      readonly from: number
+      readonly to: number
+      readonly immediate?: boolean
+    }
+  | {
       readonly op: 'boundary'
       readonly boundary: IBoundarySpec | undefined
       readonly immediate?: boolean
