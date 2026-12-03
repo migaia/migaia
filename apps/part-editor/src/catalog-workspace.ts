@@ -23,6 +23,7 @@ import {
   buildDefineTemplate,
   checkProject,
   createStore,
+  editOptionsFor,
   executeEditCommand,
   extractDefineMetadata,
   extractUnitMessageCatalogs,
@@ -1257,7 +1258,8 @@ export class CatalogWorkspaceManager {
         const result = executeEditCommand(
           slot.projectDir,
           body.command,
-          body.payload
+          body.payload,
+          await editOptionsFor(slot.projectDir, body.payload)
         ) as unknown as {
           readonly file: string
           readonly files?: readonly string[]
