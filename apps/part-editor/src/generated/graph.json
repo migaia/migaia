@@ -4951,7 +4951,7 @@
       "path": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
-        "line": 146,
+        "line": 177,
         "column": 8
       },
       "origin": "plugin",
