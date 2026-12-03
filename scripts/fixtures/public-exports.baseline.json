@@ -728,7 +728,6 @@
       ],
       "./parts/shell-grid": [
         "LayoutShellGrid",
-        "SHELL_GRID_REGIONS",
         "default"
       ],
       "./parts/splitter": [

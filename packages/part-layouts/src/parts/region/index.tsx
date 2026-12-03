@@ -1,101 +1,43 @@
 /**
- * Named workspace region part (`layout:region`): Registers its DOM element with the owning
+ * Named workspace region part (`layout:region`): registers its DOM element with the owning
  * `LayoutController` for `F6` focus cycling, reflects collapse and drawer overlay presentation, and
- * exposes landmark ARIA semantics.
+ * exposes landmark ARIA semantics named by `title`. A region header is metadata around it.
  */
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import {
-  DEFAULT_ASIDE_WIDTH,
-  DEFAULT_SIDEBAR_WIDTH,
-  LayoutRegionId,
-  useLayoutSnapshot,
-  useOptionalLayoutController,
-  type ILayoutSnapshot,
-  type LayoutController
-} from '../../runtime.ts'
+  attachRegionElement,
+  buildRegionStyle,
+  DEFAULT_REGION_ROLES,
+  regionSurfaceClass
+} from '../../region-style.ts'
+import { LayoutRegionId, useLayoutSnapshot, useOptionalLayoutController } from '../../runtime.ts'
 
 /** Props accepted by `LayoutRegion`. */
 export type ILayoutRegionProps = {
   readonly regionId?: string
   readonly title?: string
   readonly role?: string
-  readonly collapsible?: boolean
   readonly defaultWidth?: number
   readonly testId?: string
   readonly children?: ReactNode
 } & IRootProps
 
-/** Default ARIA landmark roles mapped by canonical region identifier. */
-const DEFAULT_REGION_ROLES: Readonly<Record<string, string>> = {
-  header: 'banner',
-  sidebar: 'navigation',
-  main: 'main',
-  aside: 'complementary',
-  footer: 'contentinfo'
-}
-
-/** Registers `element` on `controller` when both exist, returning the cleanup disposer. */
-function attachRegionElement(
-  controller: LayoutController | undefined,
-  regionId: string,
-  element: HTMLElement | null
-): (() => void) | undefined {
-  if (controller === undefined || element === null) return undefined
-  return controller.registerRegionElement(regionId, element)
-}
-
-/** Computes flex/overlay inline positioning style for a region inside `layout:shell-grid`. */
-function buildRegionStyle(
-  regionId: string,
-  base: CSSProperties | undefined,
-  snapshot: ILayoutSnapshot | undefined,
-  defaultWidth: number | undefined,
-  isDrawerOverlay: boolean
-): CSSProperties {
-  if (regionId === LayoutRegionId.header) {
-    return { order: 0, flex: '0 0 100%', width: '100%', ...base }
-  }
-  if (regionId === LayoutRegionId.footer) {
-    return { order: 5, flex: '0 0 100%', width: '100%', ...base }
-  }
-  if (regionId === LayoutRegionId.sidebar) {
-    /** Active sidebar pixel width from controller snapshot or fallback. */
-    const width = snapshot?.sidebarWidth ?? defaultWidth ?? DEFAULT_SIDEBAR_WIDTH
-    if (isDrawerOverlay) {
-      return {
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        left: 0,
-        zIndex: 20,
-        width: `${width}px`,
-        ...base
-      }
-    }
-    return { order: 1, flex: '0 0 auto', width: `${width}px`, ...base }
-  }
-  if (regionId === LayoutRegionId.aside) {
-    /** Active aside pixel width from controller snapshot or fallback. */
-    const width = snapshot?.sizes[LayoutRegionId.aside] ?? defaultWidth ?? DEFAULT_ASIDE_WIDTH
-    return { order: 4, flex: '0 0 auto', width: `${width}px`, ...base }
-  }
-  return { order: 3, flex: '1 1 0%', minWidth: 0, ...base }
-}
-
-/** Returns region-specific border and surface utility classes. */
-function regionSurfaceClass(regionId: string, isDrawerOverlay: boolean): string {
-  if (regionId === LayoutRegionId.header) return 'border-b bg-card'
-  if (regionId === LayoutRegionId.footer) return 'border-t bg-card'
-  if (regionId === LayoutRegionId.sidebar) {
-    return isDrawerOverlay ? 'border-r bg-card shadow-lg' : 'border-r bg-muted/20'
-  }
-  if (regionId === LayoutRegionId.aside) return 'border-l bg-muted/10'
-  return 'bg-background'
-}
-
 export default definePart({
-  examples: [{ regionId: 'main', title: { zh: '工作区', en: 'Workspace' }, role: 'main' }],
+  examples: [
+    {
+      regionId: 'sidebar',
+      title: { zh: '导航', en: 'Navigation' },
+      role: 'navigation',
+      defaultWidth: 240,
+      className: 'p-2',
+      testId: 'layout-region-nav'
+    }
+  ],
+  escape: {
+    reason: 'registers its element with the layout controller for focus, collapse and drawer',
+    kind: 'dom-measure'
+  },
   library: 'layout',
   component: 'LayoutRegion',
   container: true,
@@ -111,7 +53,6 @@ export default definePart({
     regionId: { type: 'string', options: ['header', 'sidebar', 'main', 'aside', 'footer'] },
     title: 'string',
     role: 'string',
-    collapsible: 'boolean',
     defaultWidth: 'number',
     className: 'string',
     testId: 'string'
@@ -121,7 +62,7 @@ export default definePart({
 
 /**
  * Named focusable layout region participating in `LayoutController` focus cycling and
- * collapse/drawer state.
+ * collapse/drawer state; renders only its landmark and children.
  */
 export function LayoutRegion(props: ILayoutRegionProps) {
   /** Owning layout controller when mounted inside `layout:shell-grid`. */
@@ -186,28 +127,6 @@ export function LayoutRegion(props: ILayoutRegionProps) {
       style={mergedStyle}
       className={`flex flex-col gap-2 overflow-auto p-3 outline-none ${regionSurfaceClass(regionId, isDrawerOverlay)} ${focusClass} ${props.className ?? ''}`}
     >
-      {props.title || props.collapsible ? (
-        <div className="flex items-center justify-between gap-2 border-b pb-1.5">
-          {props.title ? (
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {props.title}
-            </h3>
-          ) : (
-            <span />
-          )}
-          {props.collapsible && controller !== undefined ? (
-            <button
-              type="button"
-              data-testid={`layout-region-collapse-${regionId}`}
-              aria-label={`Collapse ${props.title ?? regionId}`}
-              onClick={() => controller.toggleCollapsed(regionId)}
-              className="rounded border px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-accent hover:text-foreground"
-            >
-              Hide
-            </button>
-          ) : null}
-        </div>
-      ) : null}
       <div className="flex flex-1 flex-col gap-2">{props.children}</div>
     </section>
   )

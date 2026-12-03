@@ -38,13 +38,15 @@ import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { computeHomeView as compute_home_view } from '../../metadata/derives/home-view.ts'
 import { computeWorkspaceView as compute_workspace_view } from '../../metadata/derives/workspace-view.ts'
 import { computeWorkspaceWizardView as compute_workspace_wizard_view } from '../../metadata/derives/workspace-wizard-view.ts'
+import { computeMembersOutboxView as compute_members_outbox_view } from '../../metadata/derives/members-outbox-view.ts'
 import { computeProjectView as compute_project_view } from '../../metadata/derives/project-view.ts'
 import { computeProjectMapView as compute_project_map_view } from '../../metadata/derives/project-map-view.ts'
 import { computeProjectDialogsView as compute_project_dialogs_view } from '../../metadata/derives/project-dialogs-view.ts'
 import { computePresetsAuditView as compute_presets_audit_view } from '../../metadata/derives/presets-audit-view.ts'
 import { computeBuildsAuditView as compute_builds_audit_view } from '../../metadata/derives/builds-audit-view.ts'
-import { computeMembersOutboxView as compute_members_outbox_view } from '../../metadata/derives/members-outbox-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
+import { computePlatformAdminView as compute_platform_admin_view } from '../../metadata/derives/platform-admin-view.ts'
+import { computePlatformCatalogView as compute_platform_catalog_view } from '../../metadata/derives/platform-catalog-view.ts'
 import { computeGovernanceView as compute_governance_view } from '../../metadata/derives/governance-view.ts'
 import { computeGovernanceEditorView as compute_governance_editor_view } from '../../metadata/derives/governance-editor-view.ts'
 import { computeDataMaterialsView as compute_data_materials_view } from '../../metadata/derives/data-materials-view.ts'
@@ -52,8 +54,6 @@ import { computeMaterialsTokensView as compute_materials_tokens_view } from '../
 import { computeMaterialsIntegrationsView as compute_materials_integrations_view } from '../../metadata/derives/materials-integrations-view.ts'
 import { computeShellNavView as compute_shell_nav_view } from '../../metadata/derives/shell-nav-view.ts'
 import { computeCommandPaletteView as compute_command_palette_view } from '../../metadata/derives/command-palette-view.ts'
-import { computePlatformCatalogView as compute_platform_catalog_view } from '../../metadata/derives/platform-catalog-view.ts'
-import { computePlatformAdminView as compute_platform_admin_view } from '../../metadata/derives/platform-admin-view.ts'
 import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
 import { runAuthSignup as effect_auth_signup } from '../../metadata/effects/auth-signup.ts'
 import { runOpenDialog as effect_open_dialog } from '../../metadata/effects/open-dialog.ts'
@@ -68,6 +68,7 @@ import { runProjTitleChange as effect_proj_title_change } from '../../metadata/e
 import { runToggleAdvanced as effect_toggle_advanced } from '../../metadata/effects/toggle-advanced.ts'
 import { runSelectTenant as effect_select_tenant } from '../../metadata/effects/select-tenant.ts'
 import { runAuthLogout as effect_auth_logout } from '../../metadata/effects/auth-logout.ts'
+import { runAuthCreatePat as effect_auth_create_pat } from '../../metadata/effects/auth-create-pat.ts'
 import { runSyncProjectGovernance as effect_sync_project_governance } from '../../metadata/effects/sync-project-governance.ts'
 import { runOpenLinkFolder as effect_open_link_folder } from '../../metadata/effects/open-link-folder.ts'
 import { runEnqueueBuild as effect_enqueue_build } from '../../metadata/effects/enqueue-build.ts'
@@ -123,7 +124,6 @@ import { runToggleRail as effect_toggle_rail } from '../../metadata/effects/togg
 import { runClosePalette as effect_close_palette } from '../../metadata/effects/close-palette.ts'
 import { runNavigateProjectTab as effect_navigate_project_tab } from '../../metadata/effects/navigate-project-tab.ts'
 import { runWsTitleChange as effect_ws_title_change } from '../../metadata/effects/ws-title-change.ts'
-import { runAuthCreatePat as effect_auth_create_pat } from '../../metadata/effects/auth-create-pat.ts'
 import { runCreateWorkspace as effect_create_workspace } from '../../metadata/effects/create-workspace.ts'
 
 // stores
@@ -344,6 +344,25 @@ export function useDerive_workspace_wizard_view(params?: Readonly<Record<string,
     [read_session, read_ui, read_catalog, read_forms, params]
   )
 }
+export function useDerive_members_outbox_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_members_outbox_view as any)({
+            session: read_session,
+            ui: read_ui,
+            catalog: read_catalog
+          })
+        : (compute_members_outbox_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_ui, read_catalog, params]
+  )
+}
 export function useDerive_project_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_catalog = useSelect(store_catalog, selectIdentity)
@@ -431,25 +450,6 @@ export function useDerive_builds_audit_view(params?: Readonly<Record<string, unk
     [read_session, read_ui, read_catalog, params]
   )
 }
-export function useDerive_members_outbox_view(params?: Readonly<Record<string, unknown>>) {
-  const read_session = useSelect(store_session, selectIdentity)
-  const read_ui = useSelect(store_ui, selectIdentity)
-  const read_catalog = useSelect(store_catalog, selectIdentity)
-  return useMemo(
-    () =>
-      params === undefined
-        ? (compute_members_outbox_view as any)({
-            session: read_session,
-            ui: read_ui,
-            catalog: read_catalog
-          })
-        : (compute_members_outbox_view as any)(
-            { session: read_session, ui: read_ui, catalog: read_catalog },
-            params
-          ),
-    [read_session, read_ui, read_catalog, params]
-  )
-}
 export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
   const read_ui = useSelect(store_ui, selectIdentity)
@@ -463,6 +463,34 @@ export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) 
             params
           ),
     [read_session, read_ui, read_catalog, params]
+  )
+}
+export function useDerive_platform_admin_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_platform_admin_view as any)({ session: read_session, catalog: read_catalog })
+        : (compute_platform_admin_view as any)(
+            { session: read_session, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_catalog, params]
+  )
+}
+export function useDerive_platform_catalog_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_platform_catalog_view as any)({ session: read_session, catalog: read_catalog })
+        : (compute_platform_catalog_view as any)(
+            { session: read_session, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_catalog, params]
   )
 }
 export function useDerive_governance_view(params?: Readonly<Record<string, unknown>>) {
@@ -581,34 +609,6 @@ export function useDerive_command_palette_view(params?: Readonly<Record<string, 
             params
           ),
     [read_session, read_ui, read_catalog, params]
-  )
-}
-export function useDerive_platform_catalog_view(params?: Readonly<Record<string, unknown>>) {
-  const read_session = useSelect(store_session, selectIdentity)
-  const read_catalog = useSelect(store_catalog, selectIdentity)
-  return useMemo(
-    () =>
-      params === undefined
-        ? (compute_platform_catalog_view as any)({ session: read_session, catalog: read_catalog })
-        : (compute_platform_catalog_view as any)(
-            { session: read_session, catalog: read_catalog },
-            params
-          ),
-    [read_session, read_catalog, params]
-  )
-}
-export function useDerive_platform_admin_view(params?: Readonly<Record<string, unknown>>) {
-  const read_session = useSelect(store_session, selectIdentity)
-  const read_catalog = useSelect(store_catalog, selectIdentity)
-  return useMemo(
-    () =>
-      params === undefined
-        ? (compute_platform_admin_view as any)({ session: read_session, catalog: read_catalog })
-        : (compute_platform_admin_view as any)(
-            { session: read_session, catalog: read_catalog },
-            params
-          ),
-    [read_session, read_catalog, params]
   )
 }
 export function useDerive_session_summary(params?: Readonly<Record<string, unknown>>) {
@@ -962,6 +962,19 @@ export const run_auth_logout = (detail?: unknown, signal?: AbortSignal) => {
   return effect_auth_logout({
     detail: detail as never,
     stores: { session: store_session },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_auth_create_pat = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_auth_create_pat({
+    detail: detail as never,
+    stores: { session: store_session, forms: scoped['forms'] },
     resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
@@ -1506,19 +1519,6 @@ export const run_ws_title_change = (
     detail: detail as never,
     stores: { ui: store_ui, forms: scoped['forms'] },
     resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_auth_create_pat = (
-  detail: unknown,
-  scoped: { readonly forms: Store<IState_forms> },
-  signal?: AbortSignal
-) => {
-  return effect_auth_create_pat({
-    detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'] },
-    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

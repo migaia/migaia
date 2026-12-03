@@ -18,7 +18,7 @@ export { LayoutCardRegion, type ILayoutCardRegionProps } from './parts/card-regi
 export { LayoutGrid, type ILayoutGridProps } from './parts/grid/index.tsx'
 export { LayoutNativeRegion, type ILayoutNativeRegionProps } from './parts/native-region/index.tsx'
 export { LayoutScaleRegion, type ILayoutScaleRegionProps } from './parts/scale-region/index.tsx'
-export { SHELL_GRID_REGIONS, type IShellGridRegionInfo } from './parts/shell-grid/index.tsx'
+export { SHELL_GRID_REGIONS, type IShellGridRegionInfo } from './shell-grid-regions.ts'
 export {
   createLayoutController,
   createLayoutError,

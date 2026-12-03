@@ -5548,7 +5548,7 @@
       "path": "packages/part-plugin-router/src/parts/outlet/index.tsx",
       "loc": {
         "file": "packages/part-plugin-router/src/parts/outlet/index.tsx",
-        "line": 31,
+        "line": 35,
         "column": 8
       },
       "origin": "plugin",
@@ -5571,7 +5571,7 @@
       "path": "packages/part-plugin-router/src/parts/link/index.tsx",
       "loc": {
         "file": "packages/part-plugin-router/src/parts/link/index.tsx",
-        "line": 42,
+        "line": 53,
         "column": 8
       },
       "origin": "plugin",

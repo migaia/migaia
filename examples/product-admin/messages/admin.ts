@@ -4,6 +4,8 @@ import { defineMessages } from '@migaia/part-host'
 export const adminMessages = {
   en: {
     brandTitle: 'Acme Commerce Back Office',
+    sidebarTitle: 'Back Office',
+    sidebarHide: 'Hide',
     navDashboard: 'Dashboard',
     navProducts: 'Products',
     navCategories: 'Categories',
@@ -24,6 +26,8 @@ export const adminMessages = {
   },
   zh: {
     brandTitle: 'Acme 电商运营后台',
+    sidebarTitle: '运营后台',
+    sidebarHide: '收起',
     navDashboard: '运营总览',
     navProducts: '商品目录',
     navCategories: '类目与规格',

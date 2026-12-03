@@ -291,11 +291,40 @@
                     "part": "layout:region",
                     "props": {
                       "regionId": "sidebar",
-                      "title": "Back Office",
-                      "collapsible": true,
+                      "title": { "$t": "admin:sidebarTitle" },
                       "testId": "admin-sidebar"
                     },
                     "children": [
+                      {
+                        "id": "admin-sidebar-header",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center",
+                          "gap": "2",
+                          "className": "border-b pb-1.5",
+                          "testId": "admin-sidebar-header"
+                        },
+                        "children": [
+                          {
+                            "id": "admin-sidebar-title",
+                            "part": "shadcn:text",
+                            "props": { "text": { "$t": "admin:sidebarTitle" }, "variant": "label" }
+                          },
+                          {
+                            "id": "admin-sidebar-collapse",
+                            "part": "layout:control",
+                            "props": {
+                              "action": "collapse",
+                              "regionId": "sidebar",
+                              "label": { "$t": "admin:sidebarHide" },
+                              "className": "rounded border px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-accent hover:text-foreground",
+                              "testId": "admin-sidebar-collapse"
+                            }
+                          }
+                        ]
+                      },
                       {
                         "id": "sidebar-nav-stack",
                         "part": "shadcn:stack",
