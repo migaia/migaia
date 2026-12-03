@@ -11,6 +11,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it } from 'vitest'
 import { checkProject, HostErrorCode, scanProject } from '@migaia/part-host'
 import { LayoutRegionId, SHELL_GRID_REGIONS } from '../src/index.ts'
+import { LayoutControl } from '../src/parts/control/index.tsx'
 import regionConfig, { LayoutRegion } from '../src/parts/region/index.tsx'
 import shellGridConfig, { LayoutShellGrid } from '../src/parts/shell-grid/index.tsx'
 import splitterConfig, { LayoutSplitter } from '../src/parts/splitter/index.tsx'
@@ -153,7 +154,18 @@ describe('@migaia/part-layouts', () => {
           createElement(
             LayoutShellGrid,
             { layoutId: 'accept-test', defaultSidebarWidth: 260 },
-            createElement(LayoutRegion, { regionId: 'sidebar', title: 'Nav', collapsible: true }),
+            createElement(LayoutControl, {
+              action: 'focus',
+              label: 'Next region',
+              testId: 'layout-focus-region-btn'
+            }),
+            createElement(LayoutControl, {
+              action: 'collapse',
+              regionId: 'sidebar',
+              label: 'Sidebar',
+              testId: 'layout-collapse-btn'
+            }),
+            createElement(LayoutRegion, { regionId: 'sidebar', title: 'Nav' }),
             createElement(LayoutSplitter, { regionId: 'sidebar' }),
             createElement(LayoutRegion, { regionId: 'main', title: 'Workspace' })
           )
