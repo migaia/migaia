@@ -8,6 +8,7 @@ import { X } from 'lucide-react'
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'
 import { Button } from '../../ui/button.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { TriggerSlot } from '../../ui/trigger-slot.tsx'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Dismiss trigger configuration for `ShadcnAlertDialog`. */
@@ -25,6 +26,8 @@ type IShadcnAlertDialogProps = {
   readonly title?: string
   readonly description?: string
   readonly triggerLabel?: string
+  /** Node of the `trigger` slot, rendered as the trigger instead of the `triggerLabel` button. */
+  readonly trigger?: ReactNode
   readonly confirmLabel?: string
   readonly cancelLabel?: string
   readonly destructive?: boolean
@@ -55,6 +58,7 @@ function handleAlertDialogEscape(event: Event, escapeAllowed: boolean): void {
 
 export default definePart({
   library: 'shadcn',
+  slots: ['trigger'],
   component: 'ShadcnAlertDialog',
   container: true,
   props: {
@@ -115,7 +119,11 @@ export function ShadcnAlertDialog(props: IShadcnAlertDialogProps) {
         updateAlertDialogOpen(next, isControlled, setInternalOpen, props.onOpenChange)
       }
     >
-      {props.triggerLabel ? (
+      {props.trigger !== undefined ? (
+        <AlertDialogPrimitive.Trigger asChild>
+          <TriggerSlot>{props.trigger}</TriggerSlot>
+        </AlertDialogPrimitive.Trigger>
+      ) : props.triggerLabel ? (
         <AlertDialogPrimitive.Trigger asChild>
           <Button variant={props.destructive ? 'destructive' : 'outline'}>
             {props.triggerLabel}

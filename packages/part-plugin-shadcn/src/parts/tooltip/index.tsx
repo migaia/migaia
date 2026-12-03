@@ -11,6 +11,8 @@ import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 type IShadcnTooltipProps = {
   readonly content?: string
   readonly triggerLabel?: string
+  /** Node of the `trigger` slot, rendered as the trigger instead of the `triggerLabel` button. */
+  readonly trigger?: ReactNode
   readonly side?: 'top' | 'right' | 'bottom' | 'left'
   readonly delayDuration?: number
   readonly testId?: string
@@ -19,6 +21,7 @@ type IShadcnTooltipProps = {
 
 export default definePart({
   library: 'shadcn',
+  slots: ['trigger'],
   component: 'ShadcnTooltip',
   container: true,
   props: {
@@ -62,7 +65,7 @@ export function ShadcnTooltip(props: IShadcnTooltipProps) {
             {...(props.attrs as object)}
             {...testAttr}
           >
-            {props.children ?? props.triggerLabel}
+            {props.trigger ?? props.children ?? props.triggerLabel}
           </span>
         </TooltipTrigger>
         {props.content ? (

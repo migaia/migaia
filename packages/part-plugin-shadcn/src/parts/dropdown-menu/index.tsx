@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger
 } from '../../ui/dropdown-menu.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { TriggerSlot } from '../../ui/trigger-slot.tsx'
 import {
   normalizeNamedOptions,
   testIdAttr,
@@ -21,6 +22,8 @@ import {
 /** Props accepted by `ShadcnDropdownMenu`. */
 type IShadcnDropdownMenuProps = {
   readonly triggerLabel?: string
+  /** Node of the `trigger` slot, rendered as the trigger instead of the `triggerLabel` button. */
+  readonly trigger?: ReactNode
   readonly triggerVariant?: 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive'
   readonly triggerSize?: 'default' | 'sm' | 'lg' | 'icon'
   readonly items?: readonly IRawOption[]
@@ -32,6 +35,7 @@ type IShadcnDropdownMenuProps = {
 
 export default definePart({
   library: 'shadcn',
+  slots: ['trigger'],
   component: 'ShadcnDropdownMenu',
   container: true,
   props: {
@@ -97,17 +101,28 @@ export function ShadcnDropdownMenu(props: IShadcnDropdownMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant={props.triggerVariant ?? 'outline'}
-          size={props.triggerSize ?? 'default'}
-          className={props.className}
-          style={props.style}
-          {...(props.attrs as object)}
-          {...testAttr}
-        >
-          <span>{props.triggerLabel ?? 'Menu'}</span>
-          <ChevronDown className="ml-1 size-3.5 opacity-70" />
-        </Button>
+        {props.trigger !== undefined ? (
+          <TriggerSlot
+            className={props.className}
+            style={props.style}
+            {...(props.attrs as object)}
+            {...testAttr}
+          >
+            {props.trigger}
+          </TriggerSlot>
+        ) : (
+          <Button
+            variant={props.triggerVariant ?? 'outline'}
+            size={props.triggerSize ?? 'default'}
+            className={props.className}
+            style={props.style}
+            {...(props.attrs as object)}
+            {...testAttr}
+          >
+            <span>{props.triggerLabel ?? 'Menu'}</span>
+            <ChevronDown className="ml-1 size-3.5 opacity-70" />
+          </Button>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align={props.align ?? 'start'}>
         {itemNodes}

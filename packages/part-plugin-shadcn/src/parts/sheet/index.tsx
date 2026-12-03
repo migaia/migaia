@@ -7,6 +7,7 @@ import { X } from 'lucide-react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Button } from '../../ui/button.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { TriggerSlot } from '../../ui/trigger-slot.tsx'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Allowed sheet slide-over sides. */
@@ -20,6 +21,8 @@ type IShadcnSheetProps = {
   readonly title?: string
   readonly description?: string
   readonly triggerLabel?: string
+  /** Node of the `trigger` slot, rendered as the trigger instead of the `triggerLabel` button. */
+  readonly trigger?: ReactNode
   readonly triggerVariant?: 'default' | 'outline' | 'secondary' | 'ghost'
   readonly testId?: string
   readonly children?: ReactNode
@@ -36,6 +39,7 @@ const SIDE_CLASSES: Readonly<Record<ISheetSide, string>> = {
 
 export default definePart({
   library: 'shadcn',
+  slots: ['trigger'],
   component: 'ShadcnSheet',
   container: true,
   props: {
@@ -80,7 +84,11 @@ export function ShadcnSheet(props: IShadcnSheetProps) {
       defaultOpen={props.defaultOpen}
       onOpenChange={(next) => props.onOpenChange?.(next)}
     >
-      {props.triggerLabel ? (
+      {props.trigger !== undefined ? (
+        <DialogPrimitive.Trigger asChild>
+          <TriggerSlot>{props.trigger}</TriggerSlot>
+        </DialogPrimitive.Trigger>
+      ) : props.triggerLabel ? (
         <DialogPrimitive.Trigger asChild>
           <Button variant={props.triggerVariant ?? 'outline'}>{props.triggerLabel}</Button>
         </DialogPrimitive.Trigger>

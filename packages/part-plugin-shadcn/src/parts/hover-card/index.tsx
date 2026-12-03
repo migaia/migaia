@@ -2,11 +2,14 @@
 import type { ReactNode } from 'react'
 import * as HoverCardPrimitive from '@radix-ui/react-hover-card'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { TriggerSlot } from '../../ui/trigger-slot.tsx'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Props accepted by `ShadcnHoverCard`. */
 type IShadcnHoverCardProps = {
   readonly triggerLabel?: string
+  /** Node of the `trigger` slot, rendered as the trigger instead of the `triggerLabel` button. */
+  readonly trigger?: ReactNode
   readonly title?: string
   readonly description?: string
   readonly openDelay?: number
@@ -19,6 +22,7 @@ type IShadcnHoverCardProps = {
 
 export default definePart({
   library: 'shadcn',
+  slots: ['trigger'],
   component: 'ShadcnHoverCard',
   container: true,
   props: {
@@ -61,16 +65,27 @@ export function ShadcnHoverCard(props: IShadcnHoverCardProps) {
       onOpenChange={(next) => props.onOpenChange?.(next)}
     >
       <HoverCardPrimitive.Trigger asChild>
-        <button
-          type="button"
-          data-slot="hover-card-trigger"
-          className={`inline-flex items-center text-sm font-medium underline-offset-4 hover:underline ${props.className ?? ''}`}
-          style={props.style}
-          {...(props.attrs as object)}
-          {...testAttr}
-        >
-          {props.triggerLabel ?? 'Details'}
-        </button>
+        {props.trigger !== undefined ? (
+          <TriggerSlot
+            className={props.className}
+            style={props.style}
+            {...(props.attrs as object)}
+            {...testAttr}
+          >
+            {props.trigger}
+          </TriggerSlot>
+        ) : (
+          <button
+            type="button"
+            data-slot="hover-card-trigger"
+            className={`inline-flex items-center text-sm font-medium underline-offset-4 hover:underline ${props.className ?? ''}`}
+            style={props.style}
+            {...(props.attrs as object)}
+            {...testAttr}
+          >
+            {props.triggerLabel ?? 'Details'}
+          </button>
+        )}
       </HoverCardPrimitive.Trigger>
       <HoverCardPrimitive.Portal>
         <HoverCardPrimitive.Content

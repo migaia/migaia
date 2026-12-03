@@ -13,6 +13,8 @@ import {
 type IShadcnContextMenuProps = {
   readonly items?: readonly IRawOption[]
   readonly triggerLabel?: string
+  /** Node of the `trigger` slot, rendered as the trigger instead of the `triggerLabel` button. */
+  readonly trigger?: ReactNode
   readonly testId?: string
   readonly children?: ReactNode
   readonly onSelect?: (value: string) => void
@@ -20,6 +22,7 @@ type IShadcnContextMenuProps = {
 
 export default definePart({
   library: 'shadcn',
+  slots: ['trigger'],
   component: 'ShadcnContextMenu',
   container: true,
   props: {
@@ -92,7 +95,7 @@ export function ShadcnContextMenu(props: IShadcnContextMenuProps) {
           {...(props.attrs as object)}
           {...testAttr}
         >
-          {props.children ?? (
+          {props.trigger ?? props.children ?? (
             <span className="text-sm text-muted-foreground">
               {props.triggerLabel ?? 'Right-click'}
             </span>

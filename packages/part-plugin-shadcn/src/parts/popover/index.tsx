@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { Button } from '../../ui/button.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
+import { TriggerSlot } from '../../ui/trigger-slot.tsx'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Props accepted by `ShadcnPopover`. */
@@ -10,6 +11,8 @@ type IShadcnPopoverProps = {
   readonly open?: boolean
   readonly defaultOpen?: boolean
   readonly triggerLabel?: string
+  /** Node of the `trigger` slot, rendered as the trigger instead of the `triggerLabel` button. */
+  readonly trigger?: ReactNode
   readonly triggerVariant?: 'default' | 'outline' | 'secondary' | 'ghost'
   readonly side?: 'top' | 'right' | 'bottom' | 'left'
   readonly align?: 'start' | 'center' | 'end'
@@ -20,6 +23,7 @@ type IShadcnPopoverProps = {
 
 export default definePart({
   library: 'shadcn',
+  slots: ['trigger'],
   component: 'ShadcnPopover',
   container: true,
   props: {
@@ -56,15 +60,26 @@ export function ShadcnPopover(props: IShadcnPopoverProps) {
       onOpenChange={(next) => props.onOpenChange?.(next)}
     >
       <PopoverPrimitive.Trigger asChild>
-        <Button
-          variant={props.triggerVariant ?? 'outline'}
-          className={props.className}
-          style={props.style}
-          {...(props.attrs as object)}
-          {...testAttr}
-        >
-          {props.triggerLabel ?? 'Open'}
-        </Button>
+        {props.trigger !== undefined ? (
+          <TriggerSlot
+            className={props.className}
+            style={props.style}
+            {...(props.attrs as object)}
+            {...testAttr}
+          >
+            {props.trigger}
+          </TriggerSlot>
+        ) : (
+          <Button
+            variant={props.triggerVariant ?? 'outline'}
+            className={props.className}
+            style={props.style}
+            {...(props.attrs as object)}
+            {...testAttr}
+          >
+            {props.triggerLabel ?? 'Open'}
+          </Button>
+        )}
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
