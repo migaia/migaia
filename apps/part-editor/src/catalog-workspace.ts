@@ -26,7 +26,11 @@ import {
   executeEditCommand,
   extractDefineMetadata,
   extractUnitMessageCatalogs,
+  LAYOUT_PAGE_PREFIX,
+  literal,
+  openLayoutTreePage,
   rewriteConfig,
+  writeLayoutTreeRoot,
   type IGraph,
   type IProject
 } from '@migaia/part-host'
@@ -80,6 +84,24 @@ function unitPathFor(kind: string, id: string): string | null {
   /** Plural directory name for `kind`. */
   const dir = UNIT_DIR_BY_KIND[kind]
   return dir === undefined ? null : `${dir}/${id}.ts`
+}
+
+/**
+ * Project-relative source file of an editable page id: `pages/<id>.json`, or the layout file of a
+ * layout tree addressed as page `layout:<id>`.
+ */
+function pageSourcePath(pageId: string): string {
+  return pageId.startsWith(LAYOUT_PAGE_PREFIX)
+    ? `${UNIT_DIR_BY_KIND.layout}/${pageId.slice(LAYOUT_PAGE_PREFIX.length)}.ts`
+    : `pages/${pageId}.json`
+}
+
+/**
+ * Source of a new metadata-tree layout unit written from the editor's layout designer: the config
+ * literal only, no code (the layout file holds no functions).
+ */
+function layoutUnitSource(config: Readonly<Record<string, unknown>>): string {
+  return `import { defineLayout } from '@migaia/part-host'\n\nexport default defineLayout(${literal(config)})\n`
 }
 
 /** Tree listing entry returned by `GET /t/:t/w/:w/p/:p/tree`. */
@@ -858,6 +880,22 @@ export class CatalogWorkspaceManager {
     if (url.pathname === '/__part/node-code' && request.method === 'GET') {
       const pageId = url.searchParams.get('page') ?? ''
       const nodeId = url.searchParams.get('node') ?? ''
+      if (pageId.startsWith(LAYOUT_PAGE_PREFIX)) {
+        try {
+          /** Layout tree addressed as page `layout:<id>`; its code is the layout source. */
+          const tree = openLayoutTreePage(slot.projectDir, pageId)
+          return json({
+            metadata: findNodeById(tree.source.root(), nodeId),
+            code: readFileSync(tree.file, 'utf8'),
+            path: relative(slot.projectDir, tree.file)
+          })
+        } catch (error) {
+          return json(
+            { ok: false, error: error instanceof Error ? error.message : String(error) },
+            404
+          )
+        }
+      }
       const page = slot.project?.pages.find((p) => p.id === pageId)
       const genPath = join(slot.projectOutDir, 'pages', `${pageId}.tsx`)
       const code = existsSync(genPath) ? readFileSync(genPath, 'utf8') : ''
@@ -1094,6 +1132,7 @@ export class CatalogWorkspaceManager {
         readonly kind?: unknown
         readonly id?: unknown
         readonly source?: unknown
+        readonly config?: unknown
       }
       if (typeof body.id !== 'string' || !SLUG_PATTERN.test(body.id)) {
         return json({ ok: false, error: 'Unit id must be kebab-case ([a-z0-9-])' }, 400)
@@ -1110,7 +1149,12 @@ export class CatalogWorkspaceManager {
       const source =
         typeof body.source === 'string' && body.source.trim().length > 0
           ? body.source
-          : buildDefineTemplate(kind, id)
+          : kind === 'layout' &&
+              typeof body.config === 'object' &&
+              body.config !== null &&
+              !Array.isArray(body.config)
+            ? layoutUnitSource(body.config as Readonly<Record<string, unknown>>)
+            : buildDefineTemplate(kind, id)
       const extracted = extractDefineMetadata(source)
       if (!extracted.valid) {
         return json({ ok: false, error: extracted.error }, 400)
@@ -1136,15 +1180,32 @@ export class CatalogWorkspaceManager {
     /** Pre-edit file snapshot for rollback if catalog push fails. */
     let backup = new Map<string, Buffer | null>()
 
-    const pageMatch = /^\/__part\/page\/([a-z0-9-]+)$/.exec(url.pathname)
+    /** `/__part/page/:id` match; a layout tree is written as page `layout:<id>`. */
+    const pageMatch = /^\/__part\/page\/((?:layout(?::|%3[aA]))?[a-z0-9-]+)$/.exec(url.pathname)
     if (pageMatch) {
-      const pageId = pageMatch[1] as string
+      const pageId = decodeURIComponent(pageMatch[1] as string)
       const body = await request.text()
-      const relPath = `pages/${pageId}.json`
+      const relPath = pageSourcePath(pageId)
       backup = snapshotFiles(slot.projectDir, [relPath])
-      const absPath = join(slot.projectDir, relPath)
-      mkdirSync(dirname(absPath), { recursive: true })
-      writeFileSync(absPath, body)
+      if (pageId.startsWith(LAYOUT_PAGE_PREFIX)) {
+        try {
+          /** Page-shaped layout tree sent by the editor. */
+          const page = JSON.parse(body) as {
+            readonly root: Parameters<typeof writeLayoutTreeRoot>[2]
+          }
+          writeLayoutTreeRoot(slot.projectDir, pageId, page.root)
+        } catch (error) {
+          restoreSnapshot(slot.projectDir, backup)
+          return json(
+            { ok: false, error: error instanceof Error ? error.message : String(error) },
+            400
+          )
+        }
+      } else {
+        const absPath = join(slot.projectDir, relPath)
+        mkdirSync(dirname(absPath), { recursive: true })
+        writeFileSync(absPath, body)
+      }
       changedPaths.push(relPath)
     }
 
@@ -1173,7 +1234,7 @@ export class CatalogWorkspaceManager {
       /** Candidate pre-edit page/message files backed up before executing the command. */
       const backupPaths: string[] = []
       if (typeof body.payload?.page === 'string') {
-        backupPaths.push(`pages/${body.payload.page}.json`)
+        backupPaths.push(pageSourcePath(body.payload.page))
       }
       if (body.command === 'set-i18n-text') {
         const msgDir = join(slot.projectDir, 'messages')
