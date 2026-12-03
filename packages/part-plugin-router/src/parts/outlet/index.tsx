@@ -9,6 +9,10 @@ import type { IRouterOutletProps } from '../../types.ts'
 
 export default definePart({
   examples: [{ testId: 'outlet-example' }],
+  escape: {
+    reason: "renders the active router adapter's own nested-route Outlet",
+    kind: 'third-party'
+  },
   library: 'router',
   component: 'RouterOutlet',
   container: true,
