@@ -40,6 +40,14 @@ class PreviewOpenRegistry {
     this.set(data.nodeId, data.open === true)
   }
 
+  /**
+   * Starts listening at module load, so an open message sent on the frame's `load` is kept even
+   * before any overlay node renders and subscribes.
+   */
+  constructor() {
+    this.#ensureAttached()
+  }
+
   /** Attaches the `window` message listener once, in a browser. */
   #ensureAttached(): void {
     if (this.#attached || typeof window === 'undefined') return
