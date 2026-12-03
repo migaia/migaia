@@ -802,10 +802,14 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
       })
       .toBe(ariaValues[previewLocale])
 
-    /** Step 6: Add one event-chain step (`+ Effect` -> `mark-triggered`) in Inspect panel. */
+    /**
+     * Step 6: Add one effect step from the step palette in Inspect panel; the project's only effect
+     * (`mark-triggered`) is the default unit of a new effect step.
+     */
     const clickChain = page.locator('[data-testid="chain-click"]')
     await clickChain.waitFor({ state: 'visible', timeout: 10_000 })
-    await clickChain.getByRole('button', { name: /\+ (Effect|副作用)/ }).click()
+    await clickChain.locator('[data-testid="step-add"]').click()
+    await clickChain.locator('[data-testid="step-palette"] [data-step-type="effect"]').click()
 
     await expect
       .poll(
