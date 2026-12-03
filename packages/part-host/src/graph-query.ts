@@ -127,9 +127,13 @@ export function queryNode(graph: IGraph, page: string, nodeId: string) {
         indirectStores.push({ via: e.to, target: describeNode(idx, d.to), label: d.label })
     }
   }
+  /** Indexed page or layout node. */
+  const graphNode = idx.byKey.get(key)
   return {
     node: describeNode(idx, key),
     part: partEdge ? describeNode(idx, partEdge.to) : undefined,
+    ...(graphNode?.props === undefined ? {} : { props: graphNode.props }),
+    ...(graphNode?.layout === undefined ? {} : { layout: graphNode.layout }),
     providesContext: outgoing
       .filter((e) => e.type === 'provides')
       .map((e) => describeNode(idx, e.to)),

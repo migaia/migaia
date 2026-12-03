@@ -8,6 +8,7 @@ import { dirname, resolve } from 'node:path'
 import { extractUnitDescription, extractUnitTitle, type IColumnTemplateNode } from './define.ts'
 import { HostErrorCode } from './error-code.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
+import { LAYOUT_PAGE_PREFIX, layoutTreePage } from './node-layout.ts'
 import {
   buildErrorCodeOwnerMap,
   buildResourceTagOwnerMap,
@@ -234,6 +235,16 @@ function bindEdge(
   }
 }
 
+/** Props and layout layer of a layout region, as stored on its graph node. */
+function layoutRegionSettings(node: IPageNode): Pick<IGraphNode, 'props' | 'layout'> {
+  return {
+    ...(node.props === undefined ? {} : { props: node.props as Readonly<Record<string, unknown>> }),
+    ...(node.layout === undefined
+      ? {}
+      : { layout: node.layout as Readonly<Record<string, unknown>> })
+  }
+}
+
 /** Validates a column template subtree and records `uses-cell` edges from the owning table node. */
 function walkTemplateNode(
   project: IProject,
@@ -298,7 +309,20 @@ function walkNode(
     ...(ptrLoc?.column === undefined ? {} : { column: ptrLoc.column }),
     pointer
   }
-  nodes.push({ key, kind: 'node', id: `${page.id}/${node.id}`, path: page.path, loc: nodeLoc })
+  /**
+   * Layout regions carry their props and layout layer so agents read a region's settings from the
+   * graph. Page nodes do not: a prop edit on a page must leave `graph.json` unchanged, so dev
+   * codegen rewrites only that page.
+   */
+  const settings = page.id.startsWith(LAYOUT_PAGE_PREFIX) ? layoutRegionSettings(node) : undefined
+  nodes.push({
+    key,
+    kind: 'node',
+    id: `${page.id}/${node.id}`,
+    path: page.path,
+    loc: nodeLoc,
+    ...settings
+  })
   /** Resolved part unit for `node.part` (skipped for pure fragment references). */
   const partUnit =
     node.fragment !== undefined && (!node.part || node.part.length === 0)
@@ -840,20 +864,18 @@ export function buildGraph(project: IProject): IGraph {
       })
       edges.push({ from: layoutKey, to: slotKey, type: 'contains', label: slotName })
     }
-    if (unit.config.root !== undefined) {
-      const layoutRoot = unit.config.root as unknown as IPageNode
-      const layoutPageId = `layout:${unit.id}`
-      const syntheticPage: IPage = {
-        id: layoutPageId,
-        path: unit.path,
-        repoPath: unit.path,
-        root: layoutRoot
-      }
-      edges.push({ from: layoutKey, to: nodeKey(layoutPageId, layoutRoot.id), type: 'contains' })
+    /** The layout tree as a page addressed `layout:<id>`. */
+    const syntheticPage = layoutTreePage(unit)
+    if (syntheticPage !== undefined) {
+      edges.push({
+        from: layoutKey,
+        to: nodeKey(syntheticPage.id, syntheticPage.root.id),
+        type: 'contains'
+      })
       walkNode(
         project,
         syntheticPage,
-        layoutRoot,
+        syntheticPage.root,
         '/root',
         emptyScope,
         false,

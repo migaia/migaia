@@ -15,12 +15,15 @@ import {
   applyPageNodeCommand,
   NODE_LAYER_KEYS,
   requireString,
-  type INodeLayerKey
+  type INodeLayerKey,
+  type ITreeEditOutcome
 } from './edit-tree.ts'
 import { createHostError, HostErrorCode } from './error-code.ts'
+import { LAYOUT_PAGE_PREFIX } from './node-layout.ts'
 import type { IPage } from './scan.ts'
 import { readModule } from './static-read.ts'
 import { hostErrorText } from './text.ts'
+import { LayoutTreeSource } from './tree-rewrite.ts'
 
 export {
   applyPageNodeCommand,
@@ -77,7 +80,13 @@ export type IEditCommandResult = {
   readonly messageKey?: string
   readonly messageUnitId?: string
   readonly messageFile?: string
-  readonly previousValues?: Readonly<Record<string, string | null>>
+  /** Value a single-value tree edit replaced (`null` when absent), for undo. */
+  readonly previousValue?: unknown
+  /**
+   * Replaced values for undo: per touched node id for `batch-nodes`, per locale for
+   * `set-i18n-text`.
+   */
+  readonly previousValues?: Readonly<Record<string, unknown>>
   readonly previousTarget?: II18nPreviousTarget
 }
 
@@ -176,8 +185,11 @@ export function executeEditCommand(
   if (command === 'set-i18n-text') {
     return executeSetI18nText(projectRoot, payload)
   }
-  /** Target page id (`pages/<page>.json`). */
+  /** Target page id (`pages/<page>.json`, or `layout:<id>` for a layout tree). */
   const pageId = requireString(payload, 'page', command)
+  if (pageId.startsWith(LAYOUT_PAGE_PREFIX)) {
+    return executeLayoutTreeCommand(projectRoot, command as IEditCommandName, pageId, payload)
+  }
   /** Absolute path to the page JSON file. */
   const pageFile = join(projectRoot, 'pages', `${pageId}.json`)
   if (!existsSync(pageFile)) {
@@ -207,7 +219,53 @@ export function executeEditCommand(
   const persistedPage: Record<string, unknown> = { ...outcome.page }
   delete persistedPage.path
   writeFileSync(pageFile, `${JSON.stringify(persistedPage, null, 2)}\n`)
+  return treeEditResult(projectRoot, command as IEditCommandName, pageId, pageFile, outcome)
+}
 
+/**
+ * Runs a tree command on the metadata tree of `layouts/<id>.ts`, addressed as page `layout:<id>`,
+ * through the same tree editor as pages, and writes only the changed literal text back. Throws
+ * `EDIT_TARGET_NOT_FOUND` for an unknown layout or one without a tree, before touching any file.
+ */
+function executeLayoutTreeCommand(
+  projectRoot: string,
+  command: IEditCommandName,
+  pageId: string,
+  payload: Readonly<Record<string, unknown>>
+): IEditCommandResult {
+  /** Layout unit id. */
+  const layoutId = pageId.slice(LAYOUT_PAGE_PREFIX.length)
+  /** Layout source file. */
+  const file = resolveUnitSourceFile(projectRoot, 'layout', layoutId)
+  /** Parsed layout tree literal; absent for a component layout. */
+  const source = file === undefined ? undefined : LayoutTreeSource.open(file)
+  if (file === undefined || source === undefined) {
+    throw createHostError(
+      HostErrorCode.EDIT_TARGET_NOT_FOUND,
+      hostErrorText.editTargetNotFound('layout', layoutId)
+    )
+  }
+  /** Pure tree edit outcome. */
+  const outcome = applyPageNodeCommand(
+    { id: pageId, path: file, root: source.root() },
+    command,
+    payload
+  )
+  source.write(outcome.page.root as unknown as IPage['root'])
+  return treeEditResult(projectRoot, command, pageId, file, outcome)
+}
+
+/**
+ * Writes the fragment a `wrap-fragment` edit created (when its file does not exist yet) and builds
+ * the command result of a tree edit, undo values included.
+ */
+function treeEditResult(
+  projectRoot: string,
+  command: IEditCommandName,
+  pageId: string,
+  file: string,
+  outcome: ITreeEditOutcome
+): IEditCommandResult {
   /** Optional local fragment file path written when `wrap-fragment` creates a new fragment. */
   let fragmentFile: string | undefined
   if (outcome.createdFragment !== undefined) {
@@ -226,11 +284,13 @@ export function executeEditCommand(
   }
   return {
     ok: true,
-    command: command as IEditCommandName,
+    command,
     page: pageId,
-    file: pageFile,
-    files: fragmentFile === undefined ? [pageFile] : [pageFile, fragmentFile],
+    file,
+    files: fragmentFile === undefined ? [file] : [file, fragmentFile],
     affectedIds: outcome.affectedIds,
-    ...(fragmentFile === undefined ? {} : { fragmentFile })
+    ...(fragmentFile === undefined ? {} : { fragmentFile }),
+    ...(outcome.previousValue === undefined ? {} : { previousValue: outcome.previousValue }),
+    ...(outcome.previousValues === undefined ? {} : { previousValues: outcome.previousValues })
   }
 }

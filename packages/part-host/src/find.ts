@@ -23,6 +23,7 @@ import {
 import type { IGraph } from './graph-types.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
 import { extractUnitMessageCatalogs } from './messages.ts'
+import { layoutTreePage } from './node-layout.ts'
 import {
   columnsOf,
   unitKey,
@@ -136,6 +137,7 @@ export function locationOfUnit(project: IProject, unit: IUnit, fragment?: string
 
 /** Walks a page tree in O(nodes) appending node, event, binding, and column entries to `out`. */
 function indexPageNodes(page: IPage, node: IPageNode, pointer: string, out: ISearchEntry[]): void {
+  if (node.slot !== undefined) return
   const file = page.repoPath ?? page.path
   const ptrLoc = page.pointerLocs?.get(pointer)
   const baseLoc: ILocation = {
@@ -262,6 +264,9 @@ export function buildSearchIndex(project: IProject): readonly ISearchEntry[] {
         })
       }
     }
+    /** Layout tree as a page, so its regions are found as `node:layout:<id>/<nodeId>`. */
+    const layoutPage = layoutTreePage(unit)
+    if (layoutPage !== undefined) indexPageNodes(layoutPage, layoutPage.root, '/root', out)
     if (unit.config.kind === 'messages') {
       /** Extracted locale-to-key message catalog tables for this `messages` unit. */
       const catalogs = extractUnitMessageCatalogs(unit)

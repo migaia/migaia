@@ -39,6 +39,7 @@ export const NODE_LAYER_KEYS = {
   data: 'data',
   style: 'style',
   className: 'className',
+  layout: 'layout',
   responsive: 'responsive',
   states: 'states',
   behavior: 'behavior'
@@ -58,6 +59,13 @@ export type INodeLocation = {
 export type ITreeEditOutcome = {
   readonly page: IMutablePage
   readonly affectedIds: readonly string[]
+  /**
+   * Value replaced by a single-value edit (`set-prop` with `name`, `set-layer`), for undo; `null`
+   * when the prop or layer was absent.
+   */
+  readonly previousValue?: unknown
+  /** Replaced value per touched node id of a `batch-nodes` edit, for one-step undo. */
+  readonly previousValues?: Readonly<Record<string, unknown>>
   readonly createdFragment?: {
     readonly id: string
     readonly definition: Record<string, unknown>
@@ -67,6 +75,11 @@ export type ITreeEditOutcome = {
 /** Deep-clones a JSON-compatible value without shared references. */
 export function cloneJson<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
+}
+
+/** Undo copy of a replaced value: a deep clone, or `null` when there was none. */
+function previousOf(value: unknown): unknown {
+  return value === undefined ? null : cloneJson(value)
 }
 
 /** Collects every node id in a subtree into `out` in O(n) time. */
@@ -450,6 +463,11 @@ function applySetProp(
       hostErrorText.editTargetNotFound('node', nodeId)
     )
   }
+  /** Prop value before the edit, recorded for a single-prop edit only. */
+  const previousValue =
+    typeof payload.name === 'string' && payload.name.length > 0
+      ? previousOf(loc.node.props?.[payload.name])
+      : undefined
   /** Mutable props dictionary on the target node. */
   const props = loc.node.props ?? (loc.node.props = {})
   if (typeof payload.name === 'string' && payload.name.length > 0) {
@@ -471,7 +489,7 @@ function applySetProp(
     )
   }
   if (Object.keys(props).length === 0) delete loc.node.props
-  return { page, affectedIds: [nodeId] }
+  return { page, affectedIds: [nodeId], ...(previousValue === undefined ? {} : { previousValue }) }
 }
 
 /** Sets or clears one declarative layer (`motion`/`hooks`/`boundary`/`form`/...) on `nodeId`. */
@@ -497,6 +515,8 @@ function applySetLayer(
       hostErrorText.editTargetNotFound('node', nodeId)
     )
   }
+  /** Layer value before the edit. */
+  const previousValue = previousOf(loc.node[layer])
   if (payload.value === undefined || payload.value === null || payload.delete === true) {
     delete loc.node[layer]
   } else if (layer === 'className') {
@@ -524,29 +544,36 @@ function applySetLayer(
   } else {
     loc.node[layer] = cloneJson(payload.value)
   }
-  return { page, affectedIds: [nodeId] }
+  return { page, affectedIds: [nodeId], previousValue }
 }
 
 /**
  * Applies a multi-select batch action (`remove`, `move`, `set-prop`, or `set-layer`) across
- * `nodeIds`.
+ * `nodeIds`. `set-layer` also takes `values` (node id → layer value) instead of `nodeIds` and one
+ * `value`, so a designer change to several cells is one command. Single-value actions return the
+ * replaced values in `previousValues`.
  */
 function applyBatchNodes(
   page: IMutablePage,
   payload: Readonly<Record<string, unknown>>
 ): ITreeEditOutcome {
+  /** Batch sub-action name. */
+  const action = requireString(payload, 'action', 'batch-nodes')
+  /** Per-node layer values of a `set-layer` batch, when given. */
+  const values =
+    action === 'set-layer' && isPlainRecord(payload.values) ? payload.values : undefined
   /** List of selected node ids to mutate. */
-  const rawIds = payload.nodeIds
+  const rawIds = values === undefined ? payload.nodeIds : Object.keys(values)
   if (!Array.isArray(rawIds) || rawIds.length === 0) {
     throw createHostError(
       HostErrorCode.EDIT_INVALID_COMMAND,
       hostErrorText.editInvalidCommand('batch-nodes', 'requires a non-empty "nodeIds" array')
     )
   }
-  /** Batch sub-action name. */
-  const action = requireString(payload, 'action', 'batch-nodes')
   /** Deduplicated affected ids recorded in execution order. */
   const affected: string[] = []
+  /** Replaced value per node id, for undo. */
+  const previousValues: Record<string, unknown> = {}
   /** Dedup set for `nodeIds`. */
   const seen = new Set<string>()
   for (const rawId of rawIds) {
@@ -557,9 +584,14 @@ function applyBatchNodes(
     } else if (action === 'move') {
       applyMoveNode(page, { ...payload, nodeId: rawId })
     } else if (action === 'set-prop') {
-      applySetProp(page, { ...payload, nodeId: rawId })
+      recordPrevious(previousValues, rawId, applySetProp(page, { ...payload, nodeId: rawId }))
     } else if (action === 'set-layer') {
-      applySetLayer(page, { ...payload, nodeId: rawId })
+      /** Single-node payload: the node's own value when `values` is given. */
+      const single =
+        values === undefined
+          ? { ...payload, nodeId: rawId }
+          : { ...payload, nodeId: rawId, value: values[rawId] }
+      recordPrevious(previousValues, rawId, applySetLayer(page, single))
     } else {
       throw createHostError(
         HostErrorCode.EDIT_INVALID_COMMAND,
@@ -568,7 +600,23 @@ function applyBatchNodes(
     }
     affected.push(rawId)
   }
-  return { page, affectedIds: affected }
+  return Object.keys(previousValues).length === 0
+    ? { page, affectedIds: affected }
+    : { page, affectedIds: affected, previousValues }
+}
+
+/** True when `value` is a plain object (not an array or null). */
+function isPlainRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/** Copies a single-node edit's replaced value into a batch's `previousValues`. */
+function recordPrevious(
+  previousValues: Record<string, unknown>,
+  nodeId: string,
+  outcome: ITreeEditOutcome
+): void {
+  if (outcome.previousValue !== undefined) previousValues[nodeId] = outcome.previousValue
 }
 
 /** Dispatches one pure page-tree edit command against a cloned `IPage`. */

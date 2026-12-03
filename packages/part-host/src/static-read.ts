@@ -18,6 +18,11 @@ export type IModuleFacts = {
   readonly defineLoc?: ILineCol
   /** 1-based `{ line, column }` of each top-level key inside `defineXXX({ ... })`. */
   readonly configKeyLocs: ReadonlyMap<string, ILineCol>
+  /**
+   * Location of each node of the config's metadata tree (`root`), keyed by JSON pointer (`/root`,
+   * `/root/children/0`, …): the node's `id` key, or the node object when it has none.
+   */
+  readonly treeLocs: ReadonlyMap<string, ILineCol>
   /** Plain object literal default export (used by `part.config.ts` when not wrapped in a call). */
   readonly defaultLiteral?: Record<string, unknown>
   /** Named exports (the materials) stored as a Set for O(1) lookups. */
@@ -97,6 +102,44 @@ function unwrapExpression(node: any): any {
   return cur
 }
 
+/** Name of a non-computed object property key, or `undefined`. */
+function propertyKey(prop: any): string | undefined {
+  if (prop?.type !== 'Property' || prop.computed) return undefined
+  /** Identifier name or literal key value. */
+  const key = prop.key?.type === 'Identifier' ? prop.key.name : prop.key?.value
+  return typeof key === 'string' ? key : undefined
+}
+
+/**
+ * Records the location of the metadata-tree node at `pointer` (its `id` key, or the object) and of
+ * every node under its `children`, in one pass over the tree.
+ */
+function indexTreeNodeLocs(
+  node: any,
+  pointer: string,
+  lineStarts: readonly number[],
+  out: Map<string, ILineCol>
+): void {
+  /** Unwrapped node expression. */
+  const object = unwrapExpression(node)
+  if (object?.type !== 'ObjectExpression' || typeof object.start !== 'number') return
+  /** Offset reported for the node: its `id` key when present. */
+  let offset: number = object.start
+  for (const prop of object.properties ?? []) {
+    /** Property key name. */
+    const key = propertyKey(prop)
+    if (key === 'id' && typeof prop.start === 'number') offset = prop.start
+    if (key !== 'children') continue
+    /** Unwrapped children array. */
+    const children = unwrapExpression(prop.value)
+    if (children?.type !== 'ArrayExpression') continue
+    for (let i = 0; i < children.elements.length; i += 1) {
+      indexTreeNodeLocs(children.elements[i], `${pointer}/children/${i}`, lineStarts, out)
+    }
+  }
+  out.set(pointer, offsetToLineCol(lineStarts, offset))
+}
+
 /** True when an ImportDeclaration imports at least one runtime (non-type) binding. */
 export function isRuntimeImportDeclaration(statement: any): boolean {
   if (statement?.type !== 'ImportDeclaration') return false
@@ -130,6 +173,8 @@ export function readModuleSource(filename: string, source: string): IModuleFacts
   const exportLocs = new Map<string, ILineCol>()
   /** 1-based `{ line, column }` of each top-level key inside `defineXXX({ ... })`. */
   const configKeyLocs = new Map<string, ILineCol>()
+  /** Metadata-tree node locations keyed by JSON pointer. */
+  const treeLocs = new Map<string, ILineCol>()
   /** Plain-literal named `const` export values. */
   const literals = new Map<string, unknown>()
   /** Non-type top-level import specifiers in declaration order. */
@@ -173,6 +218,7 @@ export function readModuleSource(filename: string, source: string): IModuleFacts
               if (typeof key === 'string') {
                 configKeyLocs.set(key, offsetToLineCol(lineStarts, prop.start))
               }
+              if (key === 'root') indexTreeNodeLocs(prop.value, '/root', lineStarts, treeLocs)
             }
           }
         }
@@ -224,6 +270,7 @@ export function readModuleSource(filename: string, source: string): IModuleFacts
     define,
     ...(defineLoc === undefined ? {} : { defineLoc }),
     configKeyLocs,
+    treeLocs,
     defaultLiteral,
     exports,
     exportLocs,

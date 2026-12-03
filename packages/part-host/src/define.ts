@@ -407,6 +407,8 @@ export type IDocumentSpec = {
 /** Layout config: reusable page layout shell unit (`layouts/<id>.ts` or `layouts/<id>.tsx`). */
 export type ILayoutConfig = {
   readonly kind: 'layout'
+  /** Localized layout name shown in the editor and agent tools. */
+  readonly title?: ILocalizedText
   /** Exported React component rendering the layout shell (component mode). */
   readonly component?: string
   /** Pure metadata node tree rendering the layout shell (metadata-tree mode). */

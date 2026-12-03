@@ -187,12 +187,14 @@ export async function scanProject(
         origin,
         file: found.file,
         path: relative(root, found.file),
+        repoPath: toRepoRelativePath(found.file, root),
         config: unitConfig,
         exports: facts.exports,
         runtimeImports: facts.runtimeImports,
         ...(facts.defineLoc === undefined ? {} : { defineLoc: facts.defineLoc }),
         exportLocs: facts.exportLocs,
         configKeyLocs: facts.configKeyLocs,
+        treeLocs: facts.treeLocs,
         literals: facts.literals
       }
       units.set(unitKey(kind, unitId), unit)

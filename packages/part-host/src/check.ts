@@ -5,6 +5,7 @@
  */
 import type { IColumnTemplateNode } from './define.ts'
 import { checkPageAriaIdRefs } from './check-aria.ts'
+import { checkGridCells, checkLayoutSlots, checkNodeLayoutLayer } from './check-layout.ts'
 import { buildErrorCodeIndex, checkPageChainErrors } from './check-errors.ts'
 import {
   checkFragmentRecursion,
@@ -15,6 +16,7 @@ import { checkMetadataDiscipline } from './check-metadata-discipline.ts'
 import { checkPageRouterExtras, checkPageTransactionStores, checkUnit } from './check-units.ts'
 import { HostErrorCode } from './error-code.ts'
 import type { ILocation } from './loc.ts'
+import { layoutTreePage } from './node-layout.ts'
 import { validateNodeResponsiveAndStates } from './node-styles.ts'
 import {
   columnsOf,
@@ -24,7 +26,8 @@ import {
   unitKey,
   type IPage,
   type IPageNode,
-  type IProject
+  type IProject,
+  type IUnit
 } from './scan.ts'
 import { hostErrorText } from './text.ts'
 
@@ -131,6 +134,8 @@ function checkPageNode(
   inTemplate: boolean,
   findings: IFinding[]
 ): void {
+  // A slot placeholder inside a layout or fragment tree is not a part instance.
+  if (node.slot !== undefined) return
   /** Node diagnostic prefix. */
   const where = `node "${node.id}"`
   if (node.fragment === undefined || (typeof node.part === 'string' && node.part.length > 0)) {
@@ -152,6 +157,8 @@ function checkPageNode(
   }
 
   validateNodeResponsiveAndStates(page, node, findings)
+  checkNodeLayoutLayer(page, node, findings)
+  checkGridCells(page, node, findings)
 
   for (const h of node.hooks ?? []) {
     if (resolveHookUnit(project.units, h.use) === undefined) {
@@ -317,6 +324,18 @@ function checkPageLayout(project: IProject, page: IPage, findings: IFinding[]): 
   }
 }
 
+/**
+ * Checks the metadata tree of a `defineLayout({ root })` unit like a page tree, addressed as
+ * `layout:<id>`, and requires each slot to be placed once.
+ */
+function checkLayoutTree(project: IProject, unit: IUnit, findings: IFinding[]): void {
+  /** The layout tree as a page addressed `layout:<id>`. */
+  const page = layoutTreePage(unit)
+  if (page === undefined) return
+  checkPageNode(project, page, page.root, false, findings)
+  checkLayoutSlots(page, page.root, new Map(), findings)
+}
+
 /** Checks every unit, project plugin config (`http`/`router`), and page of the project. */
 export function checkProject(project: IProject, options?: ICheckProjectOptions): IFinding[] {
   /** Collected error and warning findings. */
@@ -347,7 +366,10 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
   checkFragmentRecursion(project, findings)
   /** Indexed application error codes across `errors/*.ts` units (checks duplicates). */
   const errorIndex = buildErrorCodeIndex(project, findings)
-  for (const unit of project.units.values()) checkUnit(project, unit, findings, errorIndex)
+  for (const unit of project.units.values()) {
+    checkUnit(project, unit, findings, errorIndex)
+    checkLayoutTree(project, unit, findings)
+  }
   for (const page of project.pages) {
     checkPageLayout(project, page, findings)
     checkPageRouterExtras(project, page, findings)

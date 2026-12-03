@@ -96,6 +96,10 @@ export type IGraphNode = {
   readonly source?: string
   /** Optional locked library revision or version string. */
   readonly version?: string
+  /** Props a layout region passes to its part, as declared in metadata (layout nodes only). */
+  readonly props?: Readonly<Record<string, unknown>>
+  /** Base layout layer of a layout region (container and cell keys; layout nodes only). */
+  readonly layout?: Readonly<Record<string, unknown>>
 }
 
 /** The relationship graph and any static metadata problems detected while building it. */

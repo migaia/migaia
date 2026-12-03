@@ -346,6 +346,18 @@ export const hostErrorText = {
   bindingSelectMissing(prop: string, store: string): string {
     return `binding "${prop}" reads store "${store}" without a select path`
   },
+  /** Check finding for a grid region that shares cells with a sibling region. */
+  layoutCellOverlap(nodeId: string, otherId: string): string {
+    return `node "${nodeId}": grid cell overlaps node "${otherId}"`
+  },
+  /** Check finding for a grid region that ends past the container's column count. */
+  layoutCellOutOfGrid(nodeId: string, lastColumn: number, columns: number): string {
+    return `node "${nodeId}": grid cell ends at column ${lastColumn}, past the ${columns} columns of its grid`
+  },
+  /** Check finding for a slot placeholder repeated in one layout tree. */
+  layoutSlotDuplicate(slot: string, nodeId: string, firstId: string): string {
+    return `node "${nodeId}": slot "${slot}" is already placed in node "${firstId}"`
+  },
   /** Graph problem for a binding key the binding kind does not define. */
   bindingKeyUnknown(prop: string, kind: string, key: string): string {
     return `binding "${prop}" has unknown ${kind} binding key "${key}"`

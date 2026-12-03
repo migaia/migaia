@@ -29,7 +29,7 @@ export function literal(value: unknown, indent = ''): string {
 }
 
 /** True when every node of an expression is a literal, object or array (no calls or identifiers). */
-function isPlain(node: any): boolean {
+export function isPlain(node: any): boolean {
   if (
     node.type === 'Literal' ||
     node.type === 'StringLiteral' ||

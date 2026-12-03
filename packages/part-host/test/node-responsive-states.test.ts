@@ -115,7 +115,10 @@ export default defineTheme({
     expect(css).toContain('flex-direction: column;')
     expect(css).toContain('background-color: var(--surface);')
     expect(css).toContain('grid-template-columns: 1fr 1fr;')
-    expect(css).toContain('grid-column: span 2;')
+    // Breakpoint cell keys are placement classes now, not CSS declarations, so a grid layout
+    // places its regions through one path.
+    expect(css).not.toContain('grid-column')
+    expect(expandNodeLayerClassTokens(project.pages[0].root)).toContain('lg:col-span-2')
     expect(css).toContain('display: none !important;')
     expect(css).toContain(':hover')
     expect(css).toContain('[data-preview-state="hover"]')

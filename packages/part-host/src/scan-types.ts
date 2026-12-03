@@ -79,6 +79,8 @@ export type IUnit = {
   readonly file: string
   /** Display path relative to the project root (or `plugins/<name>/...`). */
   readonly path: string
+  /** Path relative to the workspace root, the same base page locations use. */
+  readonly repoPath?: string
   readonly config: IConfig
   /** Named exports of the module stored as a Set for O(1) lookups. */
   readonly exports: ReadonlySet<string>
@@ -90,6 +92,8 @@ export type IUnit = {
   readonly exportLocs?: ReadonlyMap<string, ILineCol>
   /** Exact 1-based `{ line, column }` of each top-level key inside `defineXXX({ ... })`. */
   readonly configKeyLocs?: ReadonlyMap<string, ILineCol>
+  /** Location of each metadata-tree node of the config's `root`, keyed by JSON pointer. */
+  readonly treeLocs?: ReadonlyMap<string, ILineCol>
   /** Statically evaluated plain-literal `const` export values (used for typed store state emission). */
   readonly literals?: ReadonlyMap<string, unknown>
 }
@@ -169,16 +173,29 @@ export type INodeHook = {
   readonly enabled?: IBinding | boolean
 }
 
-/** Layout overrides inside a responsive breakpoint entry. */
+/**
+ * Node layout layer: the base `layout` of a node and the overrides in `responsive[bp].layout`.
+ * Container keys (`display` … `rowHeight`) shape the node's own children; cell keys (`colStart`,
+ * `colSpan`, `rowStart`, `rowSpan`) place the node inside a grid parent, in 1-based grid lines as
+ * CSS grid uses them.
+ */
 export type INodeResponsiveLayoutSpec = {
   readonly display?: 'flex' | 'grid' | 'block'
   readonly direction?: 'row' | 'column'
   readonly wrap?: 'nowrap' | 'wrap'
+  /** Gap between children: a theme spacing token (`'4'`) or a CSS length. */
   readonly gap?: string
   readonly align?: string
   readonly justify?: string
+  /** Grid column count (`'12'`) or a CSS track list. */
   readonly columns?: string
+  /** Height of each implicit grid row, as a CSS length (`'80px'`). */
+  readonly rowHeight?: string
+  /** First grid column the node occupies (1-based). */
+  readonly colStart?: number
   readonly colSpan?: number
+  /** First grid row the node occupies (1-based). */
+  readonly rowStart?: number
   readonly rowSpan?: number
   readonly padding?: string
   readonly margin?: string
@@ -263,6 +280,8 @@ export type IPageNode = {
   readonly attrs?: Readonly<Record<string, unknown>>
   /** Style: CSS properties, styleHooks, or free-layout `x`/`y`/`w`/`h`. */
   readonly style?: Readonly<Record<string, string | number>>
+  /** Base layout layer: grid or flex container settings and the node's own grid cell. */
+  readonly layout?: INodeResponsiveLayoutSpec
   /** Responsive per-breakpoint overrides (`mobile`/`tablet`/`desktop` or `sm`/`md`/`lg`/`xl`). */
   readonly responsive?: Readonly<Record<string, INodeResponsiveSpec>>
   /** Interactive and visual state overrides (`hover`, `focus`, `disabled`, `loading`, `empty`). */

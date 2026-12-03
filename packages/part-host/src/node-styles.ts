@@ -4,6 +4,12 @@
  */
 import type { IFinding } from './check.ts'
 import {
+  narrowLayoutClasses,
+  nodeLayoutCellClasses,
+  nodeLayoutClasses,
+  nodeLayoutProblems
+} from './node-layout.ts'
+import {
   NodeStateName,
   type INodeResponsiveLayoutSpec,
   type INodeResponsiveSpec,
@@ -24,12 +30,6 @@ export const DEFAULT_BREAKPOINT_QUERIES: Readonly<Record<string, string>> = {
   xl: '(min-width: 1280px)'
 }
 
-/** Allowed values for `responsive[bp].layout.display`. */
-const ALLOWED_DISPLAY: ReadonlySet<string> = new Set(['flex', 'grid', 'block'])
-/** Allowed values for `responsive[bp].layout.direction`. */
-const ALLOWED_DIRECTION: ReadonlySet<string> = new Set(['row', 'column'])
-/** Allowed values for `responsive[bp].layout.wrap`. */
-const ALLOWED_WRAP: ReadonlySet<string> = new Set(['nowrap', 'wrap'])
 /** Allowed keys for `node.states`. */
 const ALLOWED_STATES: ReadonlySet<string> = new Set(Object.values(NodeStateName))
 
@@ -65,20 +65,28 @@ export function prefixClassList(raw: string | undefined, variantPrefix: string):
   return out
 }
 
-/**
- * Expands `responsive[bp].className` and `states[state].className` on a page node into Tailwind
- * variant-prefixed utility tokens shared identically by Tailwind scanning and React codegen.
- */
-export function expandNodeLayerClassTokens(node: {
+/** Node fields that produce layer utility classes. */
+export type ILayerClassNode = {
+  readonly layout?: INodeResponsiveLayoutSpec
   readonly responsive?: Readonly<Record<string, INodeResponsiveSpec | undefined>>
   readonly states?: Partial<Readonly<Record<NodeStateName, INodeStateSpec | undefined>>>
-}): string[] {
+  readonly children?: readonly ILayerClassNode[]
+}
+
+/**
+ * Expands the layer classes of a page node into utility tokens shared identically by Tailwind
+ * scanning and React codegen: the base `layout` layer (container and grid cell), its default
+ * narrow-screen variant, breakpoint cells (`responsive[bp].layout` placement keys), and
+ * `responsive[bp].className` / `states[state].className` with their variant prefixes.
+ */
+export function expandNodeLayerClassTokens(node: ILayerClassNode): string[] {
   /** Collected variant-prefixed utility tokens. */
-  const out: string[] = []
+  const out: string[] = [...nodeLayoutClasses(node.layout), ...narrowLayoutClasses(node)]
   if (node.responsive !== undefined && typeof node.responsive === 'object') {
     for (const [bp, spec] of Object.entries(node.responsive)) {
       const prefix = RESPONSIVE_CLASS_PREFIX[bp]
       if (prefix === undefined || spec === undefined) continue
+      for (const tok of nodeLayoutCellClasses(spec.layout, prefix)) out.push(tok)
       for (const tok of prefixClassList(spec.className, prefix)) out.push(tok)
     }
   }
@@ -138,7 +146,10 @@ const JUSTIFY_CSS_MAP: Readonly<Record<string, string>> = {
   evenly: 'space-evenly'
 }
 
-/** Converts a responsive `layout` object into ordered CSS declarations. */
+/**
+ * Converts a responsive `layout` object into ordered CSS declarations. Grid cell keys are not here:
+ * they become breakpoint placement classes (`expandNodeLayerClassTokens`).
+ */
 function layoutToCssDecls(layout: INodeResponsiveLayoutSpec | undefined): string[] {
   if (layout === undefined) return []
   const decls: string[] = []
@@ -152,8 +163,6 @@ function layoutToCssDecls(layout: INodeResponsiveLayoutSpec | undefined): string
     decls.push(`justify-content: ${cssJustify};`)
   }
   if (layout.columns !== undefined) decls.push(`grid-template-columns: ${layout.columns};`)
-  if (layout.colSpan !== undefined) decls.push(`grid-column: span ${layout.colSpan};`)
-  if (layout.rowSpan !== undefined) decls.push(`grid-row: span ${layout.rowSpan};`)
   if (layout.padding !== undefined) decls.push(`padding: ${layout.padding};`)
   if (layout.margin !== undefined) decls.push(`margin: ${layout.margin};`)
   return decls
@@ -306,51 +315,12 @@ export function validateNodeResponsiveAndStates(
           })
         }
         if (spec.layout !== undefined) {
-          const l = spec.layout
-          if (l.display !== undefined && !ALLOWED_DISPLAY.has(l.display)) {
+          for (const problem of nodeLayoutProblems(spec.layout, `responsive.${bp}.layout`)) {
             findings.push({
               level: 'error',
               path: page.path,
               address: `node:${page.id}/${node.id}`,
-              message: `${where}: responsive.${bp}.layout.display "${String(l.display)}" must be flex, grid, or block`
-            })
-          }
-          if (l.direction !== undefined && !ALLOWED_DIRECTION.has(l.direction)) {
-            findings.push({
-              level: 'error',
-              path: page.path,
-              address: `node:${page.id}/${node.id}`,
-              message: `${where}: responsive.${bp}.layout.direction "${String(l.direction)}" must be row or column`
-            })
-          }
-          if (l.wrap !== undefined && !ALLOWED_WRAP.has(l.wrap)) {
-            findings.push({
-              level: 'error',
-              path: page.path,
-              address: `node:${page.id}/${node.id}`,
-              message: `${where}: responsive.${bp}.layout.wrap "${String(l.wrap)}" must be nowrap or wrap`
-            })
-          }
-          if (
-            l.colSpan !== undefined &&
-            (typeof l.colSpan !== 'number' || !Number.isInteger(l.colSpan) || l.colSpan < 1)
-          ) {
-            findings.push({
-              level: 'error',
-              path: page.path,
-              address: `node:${page.id}/${node.id}`,
-              message: `${where}: responsive.${bp}.layout.colSpan must be a positive integer`
-            })
-          }
-          if (
-            l.rowSpan !== undefined &&
-            (typeof l.rowSpan !== 'number' || !Number.isInteger(l.rowSpan) || l.rowSpan < 1)
-          ) {
-            findings.push({
-              level: 'error',
-              path: page.path,
-              address: `node:${page.id}/${node.id}`,
-              message: `${where}: responsive.${bp}.layout.rowSpan must be a positive integer`
+              message: `${where}: ${problem}`
             })
           }
         }

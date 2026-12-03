@@ -244,7 +244,27 @@ export const HostErrorCode = {
    * key the binding kind does not define (for example the old `field` spelling). The graph reports
    * it as a problem so generation stops; the metadata must be rewritten to the current shape.
    */
-  BINDING_INVALID: 'BINDING_INVALID'
+  BINDING_INVALID: 'BINDING_INVALID',
+  /**
+   * A node `layout` layer (base or breakpoint) has an unknown key or a malformed value, such as a
+   * cell below 1. The check reports it on that node, naming the key; the metadata must be fixed.
+   */
+  NODE_LAYOUT_INVALID: 'NODE_LAYOUT_INVALID',
+  /**
+   * Two children of the same `display: grid` container share a grid cell. The finding addresses one
+   * region and relates the other; move or resize one of them.
+   */
+  LAYOUT_CELL_OVERLAP: 'LAYOUT_CELL_OVERLAP',
+  /**
+   * A grid child ends past the container's column count. The finding names the region and the
+   * column count; shrink or move the region.
+   */
+  LAYOUT_CELL_OUT_OF_GRID: 'LAYOUT_CELL_OUT_OF_GRID',
+  /**
+   * The same slot placeholder appears twice in one layout tree, so page content would render twice.
+   * The finding addresses the second region holding it; keep each slot in one region.
+   */
+  LAYOUT_SLOT_DUPLICATE: 'LAYOUT_SLOT_DUPLICATE'
 } as const
 
 /** Union of all host toolchain error code strings. */
