@@ -25,6 +25,8 @@ export type IFragmentSaveDialogProps = {
   ) => void
   /** Called when the user cancels. */
   readonly onCancel: () => void
+  /** `popover` (default) floats below its anchor; `inline` fills its container, as in a menu. */
+  readonly placement?: 'popover' | 'inline'
 }
 
 /** Empty draft the dialog opens with. */
@@ -68,7 +70,11 @@ export function FragmentSaveDialog(props: IFragmentSaveDialogProps): ReactElemen
       role="dialog"
       aria-label={props.msg.fragmentSaveTitle}
       data-testid="fragment-save-dialog"
-      className="absolute right-0 top-8 z-50 flex w-72 flex-col gap-2.5 rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg"
+      className={
+        props.placement === 'inline'
+          ? 'flex w-72 flex-col gap-2.5 p-2 text-xs text-popover-foreground'
+          : 'absolute right-0 top-8 z-50 flex w-72 flex-col gap-2.5 rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg'
+      }
     >
       <div className="font-semibold text-foreground">{props.msg.fragmentSaveTitle}</div>
       <DraftField

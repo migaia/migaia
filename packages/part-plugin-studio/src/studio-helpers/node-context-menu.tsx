@@ -3,8 +3,9 @@
  * `StudioCanvas` for node structure operations (Move Up, Move Down, Duplicate, Wrap as Fragment,
  * Delete, and Multi-Select) with Escape and outside-click dismissal.
  */
-import { useEffect, useRef, type ReactElement } from 'react'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { normalizeUiLocale } from '@migaia/part-host'
+import { FragmentSaveDialog } from './fragment-save-dialog.tsx'
 import { studioMessages } from './messages.ts'
 import type { IStructureAction } from './types-ext.ts'
 
@@ -122,10 +123,17 @@ export function NodeContextMenu(props: INodeContextMenuProps): ReactElement | nu
   /** Latest close callback kept current without rebinding listeners. */
   const closeRef = useRef(props.onClose)
   closeRef.current = props.onClose
+  /** True while the menu shows the save-as-fragment dialog in place of its entries. */
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     if (!props.open) return undefined
     return new ContextMenuDismissBinding(menuRef, closeRef).detach
+  }, [props.open])
+
+  // A closed menu forgets an unfinished save dialog.
+  useEffect(() => {
+    if (!props.open) setSaving(false)
   }, [props.open])
 
   if (!props.open) return null
@@ -145,69 +153,80 @@ export function NodeContextMenu(props: INodeContextMenuProps): ReactElement | nu
       style={{ left, top }}
       className="fixed z-50 flex min-w-[176px] flex-col gap-0.5 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-lg"
     >
-      <ContextMenuRow
-        action="move-up"
-        label={catalog.moveUp}
-        shortcut="⌥↑"
-        disabled={props.readOnly || !props.canMoveUp}
-        onSelect={() => {
-          props.onAction?.({ op: 'move', delta: -1 })
-          props.onClose()
-        }}
-      />
-      <ContextMenuRow
-        action="move-down"
-        label={catalog.moveDown}
-        shortcut="⌥↓"
-        disabled={props.readOnly || !props.canMoveDown}
-        onSelect={() => {
-          props.onAction?.({ op: 'move', delta: 1 })
-          props.onClose()
-        }}
-      />
-      <ContextMenuRow
-        action="duplicate"
-        label={catalog.duplicate}
-        shortcut="⌘D"
-        disabled={mutateBlocked}
-        onSelect={() => {
-          props.onAction?.({ op: 'copy' })
-          props.onClose()
-        }}
-      />
-      <ContextMenuRow
-        action="wrap-fragment"
-        label={catalog.wrapAsFragment}
-        shortcut="⌘G"
-        disabled={mutateBlocked}
-        onSelect={() => {
-          props.onAction?.({ op: 'wrap-fragment', wrapperPart: 'shadcn:stack' })
-          props.onClose()
-        }}
-      />
-      <div role="separator" className="my-0.5 h-px bg-border" />
-      <ContextMenuRow
-        action="multi-select"
-        label={catalog.multiSelect}
-        shortcut="⇧"
-        disabled={props.readOnly}
-        active={props.multiSelectMode}
-        onSelect={() => {
-          props.onAction?.({ op: 'toggle-multi-select' })
-          props.onClose()
-        }}
-      />
-      <ContextMenuRow
-        action="delete"
-        label={catalog.deleteNode}
-        shortcut="⌫"
-        disabled={mutateBlocked}
-        destructive
-        onSelect={() => {
-          props.onDelete?.()
-          props.onClose()
-        }}
-      />
+      {saving ? (
+        <FragmentSaveDialog
+          msg={catalog}
+          placement="inline"
+          onCancel={() => props.onClose()}
+          onConfirm={(fragmentId, title) => {
+            props.onAction?.({ op: 'save-fragment', fragmentId, title })
+            props.onClose()
+          }}
+        />
+      ) : (
+        <>
+          <ContextMenuRow
+            action="move-up"
+            label={catalog.moveUp}
+            shortcut="⌥↑"
+            disabled={props.readOnly || !props.canMoveUp}
+            onSelect={() => {
+              props.onAction?.({ op: 'move', delta: -1 })
+              props.onClose()
+            }}
+          />
+          <ContextMenuRow
+            action="move-down"
+            label={catalog.moveDown}
+            shortcut="⌥↓"
+            disabled={props.readOnly || !props.canMoveDown}
+            onSelect={() => {
+              props.onAction?.({ op: 'move', delta: 1 })
+              props.onClose()
+            }}
+          />
+          <ContextMenuRow
+            action="duplicate"
+            label={catalog.duplicate}
+            shortcut="⌘D"
+            disabled={mutateBlocked}
+            onSelect={() => {
+              props.onAction?.({ op: 'copy' })
+              props.onClose()
+            }}
+          />
+          <ContextMenuRow
+            action="wrap-fragment"
+            label={catalog.wrapAsFragment}
+            shortcut="⌘G"
+            disabled={mutateBlocked}
+            onSelect={() => setSaving(true)}
+          />
+          <div role="separator" className="my-0.5 h-px bg-border" />
+          <ContextMenuRow
+            action="multi-select"
+            label={catalog.multiSelect}
+            shortcut="⇧"
+            disabled={props.readOnly}
+            active={props.multiSelectMode}
+            onSelect={() => {
+              props.onAction?.({ op: 'toggle-multi-select' })
+              props.onClose()
+            }}
+          />
+          <ContextMenuRow
+            action="delete"
+            label={catalog.deleteNode}
+            shortcut="⌫"
+            disabled={mutateBlocked}
+            destructive
+            onSelect={() => {
+              props.onDelete?.()
+              props.onClose()
+            }}
+          />
+        </>
+      )}
     </div>
   )
 }
