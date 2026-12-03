@@ -316,4 +316,28 @@ describe('graphics:graph-map WebGL2 instancing, picking, keyboard, Canvas2D fall
     )
     expect(host.dataset.graphAnimating).toBe('false')
   })
+
+  it('takes its accessible names from props and renders no text of its own', () => {
+    const graph = buildGraphData(3)
+    const named = mountMap(
+      createElement(GraphicsGraphMap, {
+        graph,
+        width: 240,
+        height: 160,
+        testId: 'map-named',
+        ariaLabel: '项目图谱',
+        listLabel: '图谱节点'
+      })
+    )
+    const host = named.container.querySelector<HTMLElement>('[data-testid="map-named"]')!
+    expect(host.getAttribute('aria-label')).toBe('项目图谱')
+    expect(host.querySelector('[role="listbox"]')!.getAttribute('aria-label')).toBe('图谱节点')
+
+    const bare = mountMap(
+      createElement(GraphicsGraphMap, { graph, width: 240, height: 160, testId: 'map-bare' })
+    )
+    const bareHost = bare.container.querySelector<HTMLElement>('[data-testid="map-bare"]')!
+    expect(bareHost.hasAttribute('aria-label')).toBe(false)
+    expect(bareHost.querySelector('[role="listbox"]')!.hasAttribute('aria-label')).toBe(false)
+  })
 })
