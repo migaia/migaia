@@ -33,6 +33,7 @@
         "apply-step-text",
         "hover-node",
         "set-theme",
+        "open-fragment-editor",
         "create-unit",
         "graph-clear-focus",
         "set-graph-query",
@@ -61,10 +62,12 @@
         "graph-depth-change",
         "structure-op",
         "designer-write",
+        "set-fragment-param",
         "save-store",
         "apply-state",
         "designer-save",
         "switch-page",
+        "set-fragment-params",
         "open-source",
         "designer-apply",
         "save-unit-config",
@@ -89,7 +92,7 @@
           "properties": {
             "store": {
               "type": "string",
-              "enum": ["project", "draft", "designer", "behaviour", "presets", "ui"]
+              "enum": ["project", "draft", "fragment", "designer", "behaviour", "presets", "ui"]
             },
             "select": {
               "type": "string"
@@ -114,6 +117,7 @@
                 "code-view",
                 "integrations-view",
                 "presets-view",
+                "fragments-view",
                 "graph-view",
                 "toolbar-view"
               ]
@@ -441,6 +445,8 @@
             "theme-token-editor",
             "studio:unit-creator",
             "unit-creator",
+            "studio:fragment-params",
+            "fragment-params",
             "studio:palette-group",
             "palette-group",
             "studio:dataset-editor",
@@ -467,10 +473,14 @@
             "state-editor",
             "studio:layer-kv-row",
             "layer-kv-row",
+            "studio:fragment-editor",
+            "fragment-editor",
             "studio:canvas",
             "canvas",
             "studio:event-chain-row",
             "event-chain-row",
+            "studio:fragments-list",
+            "fragments-list",
             "studio:store-card",
             "store-card",
             "studio:outline",

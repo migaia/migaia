@@ -552,7 +552,21 @@ export const studioMessages = {
     behaviourSave: 'Save',
     behaviourRevert: 'Revert',
     behaviourSyntaxError: 'Syntax error at line {line}, column {column}; nothing was saved.',
-    behaviourRefused: 'The code was not saved: {detail}'
+    behaviourRefused: 'The code was not saved: {detail}',
+    fragmentSaveTitle: 'Save as fragment',
+    fragmentNameZh: 'Chinese name',
+    fragmentNameEn: 'English name',
+    fragmentIdLabel: 'Fragment id',
+    fragmentIdHint: 'Lowercase letters, digits and dashes; filled from the English name.',
+    fragmentSaveConfirm: 'Save fragment',
+    fragmentSaveCancel: 'Cancel',
+    fragmentsTitle: 'Fragments',
+    fragmentsEmpty: 'No fragments yet. Select nodes and save them as a fragment.',
+    fragmentEditorTitle: 'Fragment',
+    fragmentParamsTitle: 'Parameters',
+    fragmentParamsEmpty: 'No parameters. Promote a root prop so each instance can set it.',
+    fragmentParamAdd: 'Add parameter',
+    fragmentParamRemove: 'Remove parameter {name}'
   },
   zh: {
     brand: '天枢',
@@ -1100,6 +1114,20 @@ export const studioMessages = {
     behaviourSave: '保存',
     behaviourRevert: '还原',
     behaviourSyntaxError: '语法错误：第 {line} 行，第 {column} 列，未保存。',
-    behaviourRefused: '代码未保存：{detail}'
+    behaviourRefused: '代码未保存：{detail}',
+    fragmentSaveTitle: '保存为片段',
+    fragmentNameZh: '中文名称',
+    fragmentNameEn: '英文名称',
+    fragmentIdLabel: '片段 ID',
+    fragmentIdHint: '小写字母、数字和连字符；按英文名称自动填写。',
+    fragmentSaveConfirm: '保存片段',
+    fragmentSaveCancel: '取消',
+    fragmentsTitle: '片段',
+    fragmentsEmpty: '还没有片段。选中节点后可保存为片段。',
+    fragmentEditorTitle: '片段',
+    fragmentParamsTitle: '参数',
+    fragmentParamsEmpty: '没有参数。把根节点的属性提升为参数后，每个实例都能设置它。',
+    fragmentParamAdd: '添加参数',
+    fragmentParamRemove: '移除参数 {name}'
   }
 } as const

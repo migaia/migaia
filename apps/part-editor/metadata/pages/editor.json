@@ -311,6 +311,27 @@
                 "on": {
                   "open": "open-layout-designer"
                 }
+              },
+              {
+                "id": "fragments-list",
+                "part": "studio:fragments-list",
+                "bind": {
+                  "fragments": {
+                    "derive": "fragments-view",
+                    "select": "fragments"
+                  },
+                  "activeId": {
+                    "store": "fragment",
+                    "select": "id"
+                  },
+                  "locale": {
+                    "store": "ui",
+                    "select": "locale"
+                  }
+                },
+                "on": {
+                  "open": "open-fragment-editor"
+                }
               }
             ]
           },
@@ -857,6 +878,31 @@
                             }
                           }
                         ]
+                      },
+                      {
+                        "id": "fragment-params",
+                        "part": "studio:fragment-params",
+                        "when": {
+                          "derive": "selection",
+                          "select": "hasFragmentParams"
+                        },
+                        "bind": {
+                          "params": {
+                            "derive": "selection",
+                            "select": "fragmentParams"
+                          },
+                          "locale": {
+                            "store": "ui",
+                            "select": "locale"
+                          },
+                          "readOnly": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          }
+                        },
+                        "on": {
+                          "set": "set-fragment-param"
+                        }
                       }
                     ]
                   },
@@ -1768,6 +1814,49 @@
                   }
                 ]
               }
+            },
+            "className": "min-w-0 max-w-full"
+          },
+          {
+            "id": "fragment-editor-panel",
+            "part": "studio:fragment-editor",
+            "when": {
+              "$eq": [
+                {
+                  "store": "ui",
+                  "select": "tab"
+                },
+                "fragment"
+              ]
+            },
+            "bind": {
+              "fragmentId": {
+                "derive": "fragments-view",
+                "select": "fragmentId"
+              },
+              "label": {
+                "derive": "fragments-view",
+                "select": "label"
+              },
+              "params": {
+                "derive": "fragments-view",
+                "select": "params"
+              },
+              "candidates": {
+                "derive": "fragments-view",
+                "select": "candidates"
+              },
+              "locale": {
+                "store": "ui",
+                "select": "locale"
+              },
+              "readOnly": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "change": "set-fragment-params"
             },
             "className": "min-w-0 max-w-full"
           },

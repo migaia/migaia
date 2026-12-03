@@ -1,4 +1,5 @@
 /** Pure inspector row builders for studio selection projections. */
+import type { IFragmentParamRow } from './fragments.ts'
 import { HIDDEN_INSPECTOR_PROPS } from './human-labels.ts'
 import { isEditableTextProp, resolveI18nField } from './i18n-catalog.ts'
 import {
@@ -58,6 +59,8 @@ export function emptySelection() {
     emptyData: true,
     emptyInteractions: true,
     propRows: [] as IPropFieldRow[],
+    hasFragmentParams: false,
+    fragmentParams: [] as IFragmentParamRow[],
     columnRows: [] as IColumnRowItem[],
     showContext: false,
     contextValue: STUDIO_UNSET,

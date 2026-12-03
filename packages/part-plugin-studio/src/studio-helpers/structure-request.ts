@@ -31,6 +31,19 @@ export function buildStructureEditRequest(
       }
     }
   }
+  if (action.op === 'save-fragment') {
+    return {
+      command: 'wrap-fragment',
+      payload: {
+        page: pageId,
+        mode: 'extract',
+        // A node inside a multi-selection extracts every selected sibling; else only the node.
+        nodeIds: selectedIds.length > 1 && selectedIds.includes(nodeId) ? selectedIds : [nodeId],
+        fragmentId: action.fragmentId,
+        title: action.title
+      }
+    }
+  }
   if (action.op === 'batch-delete') {
     return {
       command: 'batch-nodes',

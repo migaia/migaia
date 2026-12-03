@@ -78,6 +78,8 @@ export type INode = {
   responsive?: Readonly<Record<string, INodeResponsiveSpec>>
   states?: Partial<Readonly<Record<NodeStateName, INodeStateSpec>>>
   context?: string
+  /** Fragment this node instantiates; the instance props merge onto the fragment root. */
+  fragment?: string
   boundary?: IBoundarySpec
   motion?: Record<string, unknown>
   hooks?: readonly Record<string, unknown>[]
@@ -157,6 +159,21 @@ export type IState = {
   readonly pages: readonly IPage[]
   readonly units: readonly IUnit[]
   readonly storeShapes: Readonly<Record<string, readonly string[]>>
+  /** Scanned fragments of the project and its plugins. */
+  readonly fragments?: readonly IStateFragment[]
+}
+
+/** One scanned fragment as the dev server reports it. */
+export type IStateFragment = {
+  readonly id: string
+  readonly path?: string
+  /** Fragment file content: title, parameters (`props` map), slots and root tree. */
+  readonly definition: {
+    readonly id?: string
+    readonly title?: ILocalizedText
+    readonly props?: Readonly<Record<string, string>>
+    readonly root?: INode
+  }
 }
 
 /** Overlay box geometry relative to the canvas container. */

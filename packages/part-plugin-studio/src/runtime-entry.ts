@@ -435,3 +435,36 @@ export {
   insertIndent,
   type IBehaviourError
 } from './studio-helpers/behaviour-code.ts'
+export {
+  FRAGMENT_TEXT_PARAM,
+  fragmentDraftReady,
+  fragmentParamCandidates,
+  fragmentParamsRecord,
+  fragmentParamsWith,
+  fragmentParamsWithout,
+  fragmentSlug,
+  instanceParamRows,
+  nextFragmentDraft,
+  paramValueOf,
+  textParamValue,
+  type IFragmentDraft,
+  type IFragmentDraftField,
+  type IFragmentParam,
+  type IFragmentParamRow
+} from './studio-helpers/fragments.ts'
+export {
+  StudioFragmentsList,
+  type IStudioFragmentListItem,
+  type IStudioFragmentOpenDetail,
+  type IStudioFragmentsListProps
+} from './parts/fragments-list/index.tsx'
+export {
+  StudioFragmentEditor,
+  type IStudioFragmentEditorProps,
+  type IStudioFragmentParamsChange
+} from './parts/fragment-editor/index.tsx'
+export {
+  StudioFragmentParams,
+  type IStudioFragmentParamSet,
+  type IStudioFragmentParamsProps
+} from './parts/fragment-params/index.tsx'

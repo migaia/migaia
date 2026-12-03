@@ -27,11 +27,16 @@ import {
   store_designer,
   type IState_designer,
   run_open_layout_designer,
+  useDerive_fragments_view,
+  store_fragment,
+  type IState_fragment,
+  run_open_fragment_editor,
   useDerive_palette,
   run_move_free_node,
   run_record_paint,
   useDerive_selection,
   run_patch_node,
+  run_set_fragment_param,
   useDerive_selection_depth,
   run_apply_layout,
   run_apply_step_text,
@@ -52,6 +57,7 @@ import {
   store_behaviour,
   type IState_behaviour,
   run_save_behaviour_code,
+  run_set_fragment_params,
   run_create_unit,
   store_project,
   type IState_project,
@@ -78,6 +84,7 @@ import { StudioEditorBar as Part_studio_editor_bar } from '@migaia/part-plugin-s
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { StudioOutline as Part_studio_outline } from '@migaia/part-plugin-studio/parts/outline'
 import { StudioLayoutsList as Part_studio_layouts_list } from '@migaia/part-plugin-studio/parts/layouts-list'
+import { StudioFragmentsList as Part_studio_fragments_list } from '@migaia/part-plugin-studio/parts/fragments-list'
 import { ShadcnSection as Part_shadcn_section } from '@migaia/part-plugin-shadcn/parts/section'
 import { StudioPaletteGroup as Part_studio_palette_group } from '@migaia/part-plugin-studio/parts/palette-group'
 import { StudioPaletteItem as Part_studio_palette_item } from '@migaia/part-plugin-studio/parts/palette-item'
@@ -91,6 +98,7 @@ import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts
 import { ShadcnBadge as Part_shadcn_badge } from '@migaia/part-plugin-shadcn/parts/badge'
 import { StudioTemplateBanner as Part_studio_template_banner } from '@migaia/part-plugin-studio/parts/template-banner'
 import { StudioPropFieldRow as Part_studio_prop_field_row } from '@migaia/part-plugin-studio/parts/prop-field-row'
+import { StudioFragmentParams as Part_studio_fragment_params } from '@migaia/part-plugin-studio/parts/fragment-params'
 import { StudioInspectorSection as Part_studio_inspector_section } from '@migaia/part-plugin-studio/parts/inspector-section'
 import { StudioLayoutEditor as Part_studio_layout_editor } from '@migaia/part-plugin-studio/parts/layout-editor'
 import { StudioFreeBoxRow as Part_studio_free_box_row } from '@migaia/part-plugin-studio/parts/free-box-row'
@@ -112,6 +120,7 @@ import { StudioLayoutDesigner as Part_studio_layout_designer } from '@migaia/par
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
 import { StudioPageSettingsPanel as Part_studio_page_settings_panel } from '@migaia/part-plugin-studio/parts/page-settings-panel'
 import { StudioBehaviourCodePanel as Part_studio_behaviour_code_panel } from '@migaia/part-plugin-studio/parts/behaviour-code-panel'
+import { StudioFragmentEditor as Part_studio_fragment_editor } from '@migaia/part-plugin-studio/parts/fragment-editor'
 import { StudioUnitCreator as Part_studio_unit_creator } from '@migaia/part-plugin-studio/parts/unit-creator'
 import { AssetPicker as Part_studio_asset_picker } from '@migaia/part-plugin-studio/parts/asset-picker'
 import { StudioUnitConfigPanel as Part_studio_unit_config_panel } from '@migaia/part-plugin-studio/parts/unit-config-panel'
@@ -143,6 +152,7 @@ const sel_draft_hovered = (s: IState_draft) => s.hovered
 const sel_draft_dragPart = (s: IState_draft) => s.dragPart
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_designer_layoutId = (s: IState_designer) => s.layoutId
+const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_frameKey = (s: IState_ui) => s.frameKey
 const sel_ui_previewState = (s: IState_ui) => s.previewState
 const sel_ui_tab = (s: IState_ui) => s.tab
@@ -532,6 +542,39 @@ const Node_layouts_list = memo(function Node_layouts_list() {
   )
 })
 
+/** Node "fragments-list" · part studio:fragments-list · pages/editor.json */
+const Node_fragments_list = memo(function Node_fragments_list() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const fragments = (useDerive_fragments_view() as any)?.['fragments']
+  const activeId = useSelect(store_fragment, sel_fragment_id)
+  const locale = useSelect(store_ui, sel_ui_locale)
+  const genRef_open = useRef(0)
+  const onOpen = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_open.current
+    try {
+      await run_open_fragment_editor(detail)
+      if (!mountedRef.current || genRef_open.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_open.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_studio_fragments_list
+      fragments={fragments}
+      activeId={activeId}
+      locale={locale}
+      onOpen={onOpen}
+    />
+  )
+})
+
 /** Node "outline-section" · part shadcn:section · pages/editor.json */
 const Node_outline_section = memo(function Node_outline_section() {
   const t = useT(i18n)
@@ -539,6 +582,7 @@ const Node_outline_section = memo(function Node_outline_section() {
     <Part_shadcn_section title={t('studio:outlineTitle')}>
       <Node_outline_tree />
       <Node_layouts_list />
+      <Node_fragments_list />
     </Part_shadcn_section>
   )
 })
@@ -986,6 +1030,41 @@ const Node_props_list = memo(function Node_props_list() {
   )
 })
 
+/** Node "fragment-params" · part studio:fragment-params · pages/editor.json */
+const Node_fragment_params = memo(function Node_fragment_params() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = (useDerive_selection() as any)?.['hasFragmentParams']
+  const params = (useDerive_selection() as any)?.['fragmentParams']
+  const locale = useSelect(store_ui, sel_ui_locale)
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_set = useRef(0)
+  const onSet = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_set.current
+    try {
+      await run_set_fragment_param(detail)
+      if (!mountedRef.current || genRef_set.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_set.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!cond_0) return null
+  return (
+    <Part_studio_fragment_params
+      params={params}
+      locale={locale}
+      readOnly={readOnly}
+      onSet={onSet}
+    />
+  )
+})
+
 /** Node "section-content" · part studio:inspector-section · pages/editor.json */
 const Node_section_content = memo(function Node_section_content() {
   const t = useT(i18n)
@@ -1000,6 +1079,7 @@ const Node_section_content = memo(function Node_section_content() {
       empty={empty}
     >
       <Node_props_list />
+      <Node_fragment_params />
     </Part_studio_inspector_section>
   )
 })
@@ -2165,6 +2245,48 @@ const Node_behaviour_code_panel = memo(function Node_behaviour_code_panel() {
   )
 })
 
+/** Node "fragment-editor-panel" · part studio:fragment-editor · pages/editor.json */
+const Node_fragment_editor_panel = memo(function Node_fragment_editor_panel() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_tab)
+  const fragmentId = (useDerive_fragments_view() as any)?.['fragmentId']
+  const label = (useDerive_fragments_view() as any)?.['label']
+  const params = (useDerive_fragments_view() as any)?.['params']
+  const candidates = (useDerive_fragments_view() as any)?.['candidates']
+  const locale = useSelect(store_ui, sel_ui_locale)
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_set_fragment_params(detail)
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!(cond_0 === 'fragment')) return null
+  return (
+    <Part_studio_fragment_editor
+      fragmentId={fragmentId}
+      label={label}
+      params={params}
+      candidates={candidates}
+      locale={locale}
+      readOnly={readOnly}
+      className={'min-w-0 max-w-full'}
+      onChange={onChange}
+    />
+  )
+})
+
 /** Node "create-unit-form" · part studio:unit-creator · pages/editor.json */
 const Node_create_unit_form = memo(function Node_create_unit_form() {
   const t = useT(i18n)
@@ -3106,6 +3228,7 @@ const Node_right_rail = memo(function Node_right_rail() {
       <Node_code_panel />
       <Node_page_settings_panel />
       <Node_behaviour_code_panel />
+      <Node_fragment_editor_panel />
       <Node_data_panel />
       <Node_graph_panel />
     </Part_studio_sidebar>

@@ -78,6 +78,12 @@ export type IStructureAction =
   | { readonly op: 'move'; readonly delta: -1 | 1 }
   | { readonly op: 'copy' }
   | { readonly op: 'wrap-fragment'; readonly wrapperPart?: string }
+  /** Extracts the selection into a new named fragment (`wrap-fragment` mode `extract`). */
+  | {
+      readonly op: 'save-fragment'
+      readonly fragmentId: string
+      readonly title: { readonly zh: string; readonly en: string }
+    }
   | { readonly op: 'toggle-multi-select' }
   | { readonly op: 'toggle-node-select'; readonly nodeId: string }
   | { readonly op: 'batch-delete' }

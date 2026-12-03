@@ -63,15 +63,23 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
   }))
 
   let committedViaEdit = false
+  /** Refusal of the edit command, reported when no local fallback can apply the action. */
+  let editError: string | undefined
   let focusNodeId = fallback?.nextSelected ?? draft.selected
-  const nextSelectedIds = fallback?.nextIds ?? draft.selectedIds
+  // Without a local fallback (save as fragment) the edit may remove selected nodes: reset them.
+  const nextSelectedIds = fallback?.nextIds ?? []
 
   if (editReq) {
     const editRes = (await ctx.resources['dev-server'].runEditCommand({
       project: project.projectId,
       command: editReq.command,
       payload: editReq.payload
-    })) as { readonly ok: boolean; readonly affectedIds?: readonly string[] }
+    })) as {
+      readonly ok: boolean
+      readonly error?: string
+      readonly affectedIds?: readonly string[]
+    }
+    editError = editRes.error
     if (editRes.ok) {
       committedViaEdit = true
       if (editRes.affectedIds && editRes.affectedIds.length > 0)
@@ -80,7 +88,13 @@ export async function structureOp(ctx: IProjectEffectContext<'structure-op'>): P
   }
 
   if (!committedViaEdit) {
-    if (!fallback) return
+    if (!fallback) {
+      ctx.stores.ui.update((u) => ({
+        ...u,
+        writeStatus: { phase: 'error', error: editError }
+      }))
+      return
+    }
     const writeRes = (await ctx.resources['dev-server'].writePage({
       project: project.projectId,
       page: fallback.page,

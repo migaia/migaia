@@ -1,7 +1,14 @@
 // GENERATED project types for platform/studio. Do not edit.
 import type { IErrorRaiser, IStoreHandle } from '@migaia/part-host'
 
-export type IProjectStoreId = 'project' | 'draft' | 'designer' | 'behaviour' | 'presets' | 'ui'
+export type IProjectStoreId =
+  | 'project'
+  | 'draft'
+  | 'fragment'
+  | 'designer'
+  | 'behaviour'
+  | 'presets'
+  | 'ui'
 export type IProjectDeriveId =
   | 'data-view'
   | 'page-settings-view'
@@ -13,6 +20,7 @@ export type IProjectDeriveId =
   | 'code-view'
   | 'integrations-view'
   | 'presets-view'
+  | 'fragments-view'
   | 'graph-view'
   | 'toolbar-view'
 export type IProjectResourceId = 'dev-server'
@@ -26,6 +34,7 @@ export type IProjectEffectId =
   | 'apply-step-text'
   | 'hover-node'
   | 'set-theme'
+  | 'open-fragment-editor'
   | 'create-unit'
   | 'graph-clear-focus'
   | 'set-graph-query'
@@ -54,10 +63,12 @@ export type IProjectEffectId =
   | 'graph-depth-change'
   | 'structure-op'
   | 'designer-write'
+  | 'set-fragment-param'
   | 'save-store'
   | 'apply-state'
   | 'designer-save'
   | 'switch-page'
+  | 'set-fragment-params'
   | 'open-source'
   | 'designer-apply'
   | 'save-unit-config'
@@ -180,6 +191,7 @@ export type IProjectPartId =
   | 'studio:code-block'
   | 'studio:theme-token-editor'
   | 'studio:unit-creator'
+  | 'studio:fragment-params'
   | 'studio:palette-group'
   | 'studio:dataset-editor'
   | 'studio:editor-bar'
@@ -193,8 +205,10 @@ export type IProjectPartId =
   | 'studio:member-list'
   | 'studio:state-editor'
   | 'studio:layer-kv-row'
+  | 'studio:fragment-editor'
   | 'studio:canvas'
   | 'studio:event-chain-row'
+  | 'studio:fragments-list'
   | 'studio:store-card'
   | 'studio:outline'
   | 'studio:part-preview'
@@ -278,6 +292,7 @@ export type IProjectModel_studio_void = {
 
 export type IProjectStoreState_project = Record<string, unknown>
 export type IProjectStoreState_draft = Record<string, unknown>
+export type IProjectStoreState_fragment = Record<string, unknown>
 export type IProjectStoreState_designer = {
   readonly open: boolean
   readonly layoutId: string
@@ -292,6 +307,7 @@ export type IProjectStoreState_ui = Record<string, unknown>
 export type IProjectStoreStateMap = {
   readonly project: IProjectStoreState_project
   readonly draft: IProjectStoreState_draft
+  readonly fragment: IProjectStoreState_fragment
   readonly designer: IProjectStoreState_designer
   readonly behaviour: IProjectStoreState_behaviour
   readonly presets: IProjectStoreState_presets
@@ -342,6 +358,7 @@ export type IProjectResourceMap = {
 export type IProjectUnitExports = {
   readonly 'store:project': 'initial'
   readonly 'store:draft': 'initial'
+  readonly 'store:fragment': 'initial'
   readonly 'store:designer': 'initial'
   readonly 'store:behaviour': 'initial'
   readonly 'store:presets': 'initial'
@@ -356,6 +373,7 @@ export type IProjectUnitExports = {
   readonly 'derive:code-view': 'computeCodeView'
   readonly 'derive:integrations-view': 'computeIntegrationsView'
   readonly 'derive:presets-view': 'computePresetsView'
+  readonly 'derive:fragments-view': 'computeFragmentsView'
   readonly 'derive:graph-view': 'computeGraphView'
   readonly 'derive:toolbar-view': 'computeToolbarView'
   readonly 'resource:dev-server':
@@ -382,6 +400,7 @@ export type IProjectUnitExports = {
   readonly 'effect:apply-step-text': 'applyStepText'
   readonly 'effect:hover-node': 'hoverNode'
   readonly 'effect:set-theme': 'resolveThemeMode' | 'applyThemeToDocument' | 'setTheme'
+  readonly 'effect:open-fragment-editor': 'openFragmentEditor'
   readonly 'effect:create-unit': 'createUnit'
   readonly 'effect:graph-clear-focus': 'graphClearFocus'
   readonly 'effect:set-graph-query': 'setGraphQuery'
@@ -410,10 +429,12 @@ export type IProjectUnitExports = {
   readonly 'effect:graph-depth-change': 'graphDepthChange'
   readonly 'effect:structure-op': 'structureOp'
   readonly 'effect:designer-write': 'designerWrite'
+  readonly 'effect:set-fragment-param': 'setFragmentParam'
   readonly 'effect:save-store': 'saveStore'
   readonly 'effect:apply-state': 'applyState'
   readonly 'effect:designer-save': 'designerSave'
   readonly 'effect:switch-page': 'switchPage'
+  readonly 'effect:set-fragment-params': 'setFragmentParams'
   readonly 'effect:open-source': 'openSource'
   readonly 'effect:designer-apply': 'designerApply'
   readonly 'effect:save-unit-config': 'saveUnitConfig'
@@ -663,6 +684,7 @@ export type IProjectUnitExports = {
   readonly 'part:studio:code-block': 'StudioCodeBlock'
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
   readonly 'part:studio:unit-creator': 'StudioUnitCreator'
+  readonly 'part:studio:fragment-params': 'StudioFragmentParams'
   readonly 'part:studio:palette-group': 'StudioPaletteGroup'
   readonly 'part:studio:dataset-editor': 'isDatasetKeyAllowed' | 'StudioDatasetEditor'
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
@@ -676,8 +698,10 @@ export type IProjectUnitExports = {
   readonly 'part:studio:member-list': 'WorkbenchMemberList'
   readonly 'part:studio:state-editor': 'StudioStateEditor'
   readonly 'part:studio:layer-kv-row': 'StudioLayerKvRow'
+  readonly 'part:studio:fragment-editor': 'StudioFragmentEditor'
   readonly 'part:studio:canvas': 'StudioCanvas'
   readonly 'part:studio:event-chain-row': 'StudioEventChainRow'
+  readonly 'part:studio:fragments-list': 'StudioFragmentsList'
   readonly 'part:studio:store-card': 'StudioStoreCard'
   readonly 'part:studio:outline': 'StudioOutline'
   readonly 'part:studio:part-preview': 'StudioPartPreview'
@@ -819,6 +843,17 @@ export type IProjectEffectContextMap = {
   readonly 'set-theme': {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'open-fragment-editor': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly fragment: IStoreHandle<IProjectStoreState_fragment>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
     readonly resources: {}
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
@@ -1113,6 +1148,18 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'set-fragment-param': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'save-store': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1153,6 +1200,18 @@ export type IProjectEffectContextMap = {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
       readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'set-fragment-params': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly fragment: IStoreHandle<IProjectStoreState_fragment>
       readonly project: IStoreHandle<IProjectStoreState_project>
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
@@ -1300,6 +1359,11 @@ export type IProjectDeriveDepsMap = {
     readonly ui: IProjectStoreState_ui
   }
   readonly 'presets-view': { readonly presets: IProjectStoreState_presets }
+  readonly 'fragments-view': {
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+    readonly fragment: IProjectStoreState_fragment
+  }
   readonly 'graph-view': {
     readonly project: IProjectStoreState_project
     readonly draft: IProjectStoreState_draft

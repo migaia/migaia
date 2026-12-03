@@ -6,6 +6,13 @@ import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
+import type { IStudioTab, IUiState } from '../stores/ui.ts'
+
+/**
+ * Right-rail tabs a panel opens instead of the tab bar (behaviour code, fragment editor). Selecting
+ * a node leaves them for the inspector, which shows the selection.
+ */
+const PANEL_TABS: ReadonlySet<IStudioTab> = new Set<IStudioTab>(['behaviour', 'fragment'])
 
 /** Scrolls the selected `[data-node]` element into view inside the preview iframe. */
 function scrollPreviewNode(nodeId: string): void {
@@ -60,7 +67,11 @@ export async function selectNode(ctx: IProjectEffectContext<'select-node'>): Pro
     selected: id || undefined,
     selectedIds: nextSelectedIds
   }))
-  ctx.stores.ui.update((u) => ({ ...u, previewState: '' }))
+  ctx.stores.ui.update((u) => ({
+    ...u,
+    previewState: '',
+    ...(id && PANEL_TABS.has((u as unknown as IUiState).tab) ? { tab: 'inspect' } : {})
+  }))
   if (id && shouldScroll) scrollPreviewNode(id)
 
   const draft = ctx.stores.draft.get() as IDraftState

@@ -4,6 +4,7 @@
  * directly by `pages/editor.json` inspector templates.
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
+import { instanceParamRows } from '@migaia/part-plugin-studio'
 import { formatResetOn } from '../helpers/draft-ops.ts'
 import { addableEvents, handledEvents } from '../helpers/event-options.ts'
 import { holdsOnlySlots } from '../helpers/layout-page.ts'
@@ -50,6 +51,11 @@ export function computeSelection(stores: {
   const partConfig = partUnit?.config
   const isRoot = page.root.id === node.id
   const propRows = buildPropRows(node, partConfig, materials.bindOptions, state.units)
+  /** Fragment the node instantiates, if it is a fragment instance. */
+  const fragment =
+    node.fragment === undefined ? undefined : state.fragments?.find((f) => f.id === node.fragment)
+  /** Parameters of a fragment instance, edited in the Content section. */
+  const fragmentParams = instanceParamRows(fragment?.definition.props, node.props)
   const columnRows = buildColumnRows(node, materials.cellParts)
   const { ariaRows, styleRows } = buildLayerRows(node)
   const usedAria = new Set([...Object.keys(node.aria ?? {}), 'label'])
@@ -117,12 +123,14 @@ export function computeSelection(stores: {
     parentFree: parentPart?.config?.layout === 'free',
     freeBox,
     hasProps: propRows.length > 0,
-    emptyContent: propRows.length === 0,
+    emptyContent: propRows.length === 0 && fragmentParams.length === 0,
     emptyData: !hasData,
     emptyInteractions: eventRows.length === 0 && addEventOptions.length === 0,
     addEventOptions,
     dataEntries: node.data ?? {},
     propRows,
+    hasFragmentParams: fragmentParams.length > 0,
+    fragmentParams,
     columnRows,
     showContext,
     contextValue: node.context ?? UNSET,

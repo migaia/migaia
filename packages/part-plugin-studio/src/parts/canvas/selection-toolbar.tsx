@@ -3,9 +3,10 @@
  * Down, Duplicate, Wrap as Fragment, and Delete — each with `data-action`, `aria-label`, shortcut,
  * and 300ms shadcn Tooltip (including disabled explanations).
  */
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { Button } from '@migaia/part-plugin-shadcn/ui/button'
 import { studioMessages } from '../../studio-helpers/messages.ts'
+import { FragmentSaveDialog } from '../../studio-helpers/fragment-save-dialog.tsx'
 import { StudioTip } from '../../studio-helpers/studio-tooltip.tsx'
 import type { IStructureAction } from '../../studio-helpers/types-ext.ts'
 
@@ -31,11 +32,12 @@ export type ICanvasSelectionToolbarProps = {
 export function CanvasSelectionToolbar(props: ICanvasSelectionToolbarProps): ReactElement {
   const { msg, readOnly, canMoveUp, canMoveDown, canMutate } = props
   const roReason = msg.readOnlyHint
+  const [saving, setSaving] = useState(false)
 
   return (
     <div
       data-testid="canvas-selection-toolbar"
-      className="ml-auto flex items-center gap-0.5 rounded border border-border bg-popover px-0.5"
+      className="relative ml-auto flex items-center gap-0.5 rounded border border-border bg-popover px-0.5"
     >
       <StudioTip
         name={msg.moveUp}
@@ -111,13 +113,9 @@ export function CanvasSelectionToolbar(props: ICanvasSelectionToolbarProps): Rea
           data-testid="btn-node-wrap-fragment"
           disabled={readOnly || !canMutate}
           aria-label={msg.wrapAsFragment}
+          aria-expanded={saving}
           className="h-6 px-1.5 text-[11px]"
-          onClick={() =>
-            props.onStructureAction?.({
-              op: 'wrap-fragment',
-              wrapperPart: 'shadcn:stack'
-            })
-          }
+          onClick={() => setSaving(!saving)}
         >
           ▢
         </Button>
@@ -142,6 +140,16 @@ export function CanvasSelectionToolbar(props: ICanvasSelectionToolbarProps): Rea
           ×
         </Button>
       </StudioTip>
+      {saving && !readOnly ? (
+        <FragmentSaveDialog
+          msg={msg}
+          onCancel={() => setSaving(false)}
+          onConfirm={(fragmentId, title) => {
+            setSaving(false)
+            props.onStructureAction?.({ op: 'save-fragment', fragmentId, title })
+          }}
+        />
+      ) : null}
     </div>
   )
 }

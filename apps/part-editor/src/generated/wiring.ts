@@ -5,6 +5,7 @@ import { initial as initial_ui } from '../../metadata/stores/ui.ts'
 import { initial as initial_draft } from '../../metadata/stores/draft.ts'
 import { initial as initial_project } from '../../metadata/stores/project.ts'
 import { initial as initial_designer } from '../../metadata/stores/designer.ts'
+import { initial as initial_fragment } from '../../metadata/stores/fragment.ts'
 import { initial as initial_behaviour } from '../../metadata/stores/behaviour.ts'
 import { I18nRuntime } from '@migaia/part-runtime/shell'
 import { studioMessages as messages_studio } from '../../metadata/messages/studio.ts'
@@ -29,6 +30,7 @@ import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { useMemo } from 'react'
 import { computeToolbarView as compute_toolbar_view } from '../../metadata/derives/toolbar-view.ts'
 import { computeDesignerView as compute_designer_view } from '../../metadata/derives/designer-view.ts'
+import { computeFragmentsView as compute_fragments_view } from '../../metadata/derives/fragments-view.ts'
 import { computePalette as compute_palette } from '../../metadata/derives/palette.ts'
 import { computeSelection as compute_selection } from '../../metadata/derives/selection.ts'
 import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
@@ -57,6 +59,7 @@ import { insertNode as effect_insert_node } from '../../metadata/effects/insert-
 import { structureOp as effect_structure_op } from '../../metadata/effects/structure-op.ts'
 import { removeNode as effect_remove_node } from '../../metadata/effects/remove-node.ts'
 import { openLayoutDesigner as effect_open_layout_designer } from '../../metadata/effects/open-layout-designer.ts'
+import { openFragmentEditor as effect_open_fragment_editor } from '../../metadata/effects/open-fragment-editor.ts'
 import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
 import { recordPaint as effect_record_paint } from '../../metadata/effects/record-paint.ts'
 import { designerWrite as effect_designer_write } from '../../metadata/effects/designer-write.ts'
@@ -65,6 +68,7 @@ import { designerSave as effect_designer_save } from '../../metadata/effects/des
 import { designerApply as effect_designer_apply } from '../../metadata/effects/designer-apply.ts'
 import { designerClose as effect_designer_close } from '../../metadata/effects/designer-close.ts'
 import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
+import { setFragmentParam as effect_set_fragment_param } from '../../metadata/effects/set-fragment-param.ts'
 import { applyLayout as effect_apply_layout } from '../../metadata/effects/apply-layout.ts'
 import { applyStepText as effect_apply_step_text } from '../../metadata/effects/apply-step-text.ts'
 import { openBehaviourCode as effect_open_behaviour_code } from '../../metadata/effects/open-behaviour-code.ts'
@@ -74,6 +78,7 @@ import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/
 import { applyExpressive as effect_apply_expressive } from '../../metadata/effects/apply-expressive.ts'
 import { applyPageSettings as effect_apply_page_settings } from '../../metadata/effects/apply-page-settings.ts'
 import { saveBehaviourCode as effect_save_behaviour_code } from '../../metadata/effects/save-behaviour-code.ts'
+import { setFragmentParams as effect_set_fragment_params } from '../../metadata/effects/set-fragment-params.ts'
 import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
@@ -100,6 +105,8 @@ export type IState_project = typeof initial_project
 export const store_project = new Store(initial_project)
 export type IState_designer = typeof initial_designer
 export const store_designer = new Store(initial_designer)
+export type IState_fragment = typeof initial_fragment
+export const store_fragment = new Store(initial_fragment)
 export type IState_behaviour = typeof initial_behaviour
 export const store_behaviour = new Store(initial_behaviour)
 
@@ -145,6 +152,7 @@ const sel_designer_nameEn = (s: IState_designer) => s.nameEn
 const sel_draft_selected = (s: IState_draft) => s.selected
 const sel_project_codeData = (s: IState_project) => s.codeData
 const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
+const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_draft_selectedIds = (s: IState_draft) => s.selectedIds
@@ -270,6 +278,29 @@ export function useDerive_designer_view(params?: Readonly<Record<string, unknown
       read_ui_deviceWidth,
       params
     ]
+  )
+}
+export function useDerive_fragments_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_fragment_id = useSelect(store_fragment, sel_fragment_id)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_fragments_view as any)({
+            project: { state: read_project_state },
+            ui: { locale: read_ui_locale },
+            fragment: { id: read_fragment_id }
+          })
+        : (compute_fragments_view as any)(
+            {
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale },
+              fragment: { id: read_fragment_id }
+            },
+            params
+          ),
+    [read_project_state, read_ui_locale, read_fragment_id, params]
   )
 }
 export function useDerive_palette(params?: Readonly<Record<string, unknown>>) {
@@ -805,6 +836,15 @@ export const run_open_layout_designer = (detail?: unknown, signal?: AbortSignal)
     signal
   })
 }
+export const run_open_fragment_editor = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_open_fragment_editor({
+    detail: detail as never,
+    stores: { fragment: store_fragment, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_move_free_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_move_free_node({
     detail: detail as never,
@@ -870,6 +910,15 @@ export const run_designer_close = (detail?: unknown, signal?: AbortSignal) => {
 }
 export const run_patch_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_patch_node({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_set_fragment_param = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_fragment_param({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
@@ -953,6 +1002,15 @@ export const run_save_behaviour_code = (detail?: unknown, signal?: AbortSignal) 
   return effect_save_behaviour_code({
     detail: detail as never,
     stores: { project: store_project, behaviour: store_behaviour },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_set_fragment_params = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_fragment_params({
+    detail: detail as never,
+    stores: { fragment: store_fragment, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
