@@ -92,8 +92,22 @@ export default definePart({
     preview: { placeholder: { zh: '可伸缩区块', en: 'Scale region' } }
   },
   props: {
-    axis: { type: 'string', options: ['x', 'y'] },
-    edge: { type: 'string', options: ['end', 'start'] },
+    axis: {
+      type: 'string',
+      options: ['x', 'y'],
+      optionLabels: {
+        x: { zh: '水平', en: 'Horizontal' },
+        y: { zh: '垂直', en: 'Vertical' }
+      }
+    },
+    edge: {
+      type: 'string',
+      options: ['end', 'start'],
+      optionLabels: {
+        end: { zh: '末端（右侧或下方）', en: 'End (right or bottom)' },
+        start: { zh: '起始端（左侧或上方）', en: 'Start (left or top)' }
+      }
+    },
     minWidth: 'number',
     minHeight: 'number',
     maxWidth: 'number',
