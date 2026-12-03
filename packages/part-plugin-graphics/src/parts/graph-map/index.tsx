@@ -5,11 +5,8 @@
  */
 import { useEffect, useRef } from 'react'
 import { definePart } from '@migaia/part-host'
-import {
-  mountGraphMapController,
-  type GraphMapController,
-  type IGraphMapControllerParams
-} from '../../engines/graph-map/controller.ts'
+import * as chrome from '../../engines/graph-map/chrome.ts'
+import * as engine from '../../engines/graph-map/controller.ts'
 import {
   DARK_GRAPH_PALETTE,
   LIGHT_GRAPH_PALETTE,
@@ -47,8 +44,11 @@ export default definePart({
       layout: 'radial',
       theme: 'dark',
       width: 320,
-      height: 200
-    }
+      height: 200,
+      ariaLabel: { zh: '项目关系图谱', en: 'Project graph map' },
+      listLabel: { zh: '图谱节点', en: 'Graph nodes' }
+    },
+    { focus: ['page:orders'], trail: ['store:orders'], pulse: ['effect:sync'] }
   ],
   library: 'graphics',
   component: 'GraphicsGraphMap',
@@ -71,23 +71,12 @@ export default definePart({
     theme: { type: 'string', options: ['dark', 'light'] },
     width: 'number',
     height: 'number',
-    testId: 'string'
+    testId: 'string',
+    ariaLabel: 'string',
+    listLabel: 'string'
   },
   events: ['hover', 'select', 'focus', 'open']
 })
-
-/** Visually hidden CSS style for the screen-reader accessible node list mirror. */
-const SR_ONLY_STYLE = {
-  position: 'absolute',
-  width: 1,
-  height: 1,
-  padding: 0,
-  margin: -1,
-  overflow: 'hidden',
-  clip: 'rect(0, 0, 0, 0)',
-  whiteSpace: 'nowrap',
-  border: 0
-} as const
 
 /** Data-bound WebGL2 instanced relationship graph map with automatic Canvas2D fallback. */
 export function GraphicsGraphMap(props: IGraphicsGraphMapProps) {
@@ -96,83 +85,46 @@ export function GraphicsGraphMap(props: IGraphicsGraphMapProps) {
   /** Target `<canvas>` ref rendered via WebGL2 or Canvas2D. */
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   /** Active imperative `GraphMapController` ref for incremental prop updates. */
-  const controllerRef = useRef<GraphMapController | null>(null)
+  const controllerRef = useRef<engine.GraphMapController | null>(null)
   /** Effective CSS canvas width. */
   const width = props.width ?? 640
   /** Effective CSS canvas height. */
   const height = props.height ?? 400
   /** Effective theme mode (`dark` default matching 天枢 primary identity). */
   const theme = props.theme ?? 'dark'
-  /** Active palette background color. */
-  const palette = theme === 'light' ? LIGHT_GRAPH_PALETTE : DARK_GRAPH_PALETTE
   /** Snapshot of imperative parameters passed to the controller. */
-  const params: IGraphMapControllerParams = {
-    graph: props.graph,
-    focus: props.focus,
-    highlight: props.highlight,
-    trail: props.trail,
-    pulse: props.pulse,
-    selection: props.selection,
-    theme,
-    width,
-    height,
-    onHover: props.onHover,
-    onSelect: props.onSelect,
-    onFocus: props.onFocus,
-    onOpen: props.onOpen
-  }
-  /** Optional explicit `data-testid` override. */
-  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
-  /** Nodes rendered into the screen-reader accessible mirror list. */
-  const mirrorNodes = props.graph?.nodes ?? []
+  const params = chrome.graphMapParams(props, theme, width, height)
 
   useEffect(
-    () => mountGraphMapController(hostRef.current, canvasRef.current, params, controllerRef),
+    () => engine.mountGraphMapController(hostRef.current, canvasRef.current, params, controllerRef),
     []
   )
-
   useEffect(() => {
     controllerRef.current?.updateParams(params)
-  }, [
-    props.graph,
-    props.focus,
-    props.highlight,
-    props.trail,
-    props.pulse,
-    props.selection,
-    theme,
-    width,
-    height,
-    props.onHover,
-    props.onSelect,
-    props.onFocus,
-    props.onOpen
-  ])
+  }, Object.values(params))
 
   return (
     <div
       ref={hostRef}
       tabIndex={0}
       role="application"
-      aria-label="Project graph map"
+      aria-label={props.ariaLabel}
       {...(props.attrs as object)}
-      {...testAttr}
+      data-testid={props.testId}
       data-graphics-part="graph-map"
       data-graph-ready="false"
       data-graph-theme={theme}
       className={props.className}
-      style={{
-        position: 'relative',
+      style={chrome.graphMapHostStyle(
+        props,
         width,
         height,
-        background: palette.backgroundCss,
-        overflow: 'hidden',
-        ...props.style
-      }}
+        theme === 'light' ? LIGHT_GRAPH_PALETTE : DARK_GRAPH_PALETTE
+      )}
     >
-      <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
-      <ul role="listbox" aria-label="Graph nodes" style={SR_ONLY_STYLE}>
-        {mirrorNodes.map((node) => (
+      <canvas ref={canvasRef} style={chrome.MAP_CANVAS_STYLE} />
+      <ul role="listbox" aria-label={props.listLabel} style={chrome.SR_ONLY_STYLE}>
+        {(props.graph?.nodes ?? []).map((node) => (
           <li
             key={node.id}
             role="option"

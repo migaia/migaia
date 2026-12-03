@@ -89,6 +89,10 @@ export type IGraphicsGraphMapProps = {
   readonly width?: number
   readonly height?: number
   readonly testId?: string
+  /** Accessible name of the map. */
+  readonly ariaLabel?: string
+  /** Accessible name of the hidden node list. */
+  readonly listLabel?: string
   readonly onHover?: (detail: IGraphMapEventDetail) => void
   readonly onSelect?: (detail: IGraphMapEventDetail) => void
   readonly onFocus?: (detail: IGraphMapEventDetail) => void

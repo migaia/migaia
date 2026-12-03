@@ -39,6 +39,7 @@ import { TianshuGraphToolbarPart as Part_shadcn_tianshu_graph_toolbar } from '@m
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
+import { GraphicsGraphControl as Part_graphics_graph_control } from '@migaia/part-plugin-graphics/parts/graph-control'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { TianshuGraphInspectorPart as Part_shadcn_tianshu_graph_inspector } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-inspector'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
@@ -504,6 +505,71 @@ const Node_project_map_left_col = memo(function Node_project_map_left_col() {
   )
 })
 
+/** Node "project-graph-zoom-in" · part graphics:graph-control · pages/workspaces-projects.json */
+const Node_project_graph_zoom_in = memo(function Node_project_graph_zoom_in() {
+  const t = useT(i18n)
+  return (
+    <Part_graphics_graph_control
+      action={'zoom-in'}
+      label={t('console:map.zoomIn')}
+      glyph={'+'}
+      testId={'graph3d-zoom-in'}
+      className={
+        'rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]'
+      }
+    />
+  )
+})
+
+/** Node "project-graph-zoom-out" · part graphics:graph-control · pages/workspaces-projects.json */
+const Node_project_graph_zoom_out = memo(function Node_project_graph_zoom_out() {
+  const t = useT(i18n)
+  return (
+    <Part_graphics_graph_control
+      action={'zoom-out'}
+      label={t('console:map.zoomOut')}
+      glyph={'−'}
+      testId={'graph3d-zoom-out'}
+      className={
+        'rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]'
+      }
+    />
+  )
+})
+
+/** Node "project-graph-reset" · part graphics:graph-control · pages/workspaces-projects.json */
+const Node_project_graph_reset = memo(function Node_project_graph_reset() {
+  const t = useT(i18n)
+  return (
+    <Part_graphics_graph_control
+      action={'reset'}
+      label={t('console:map.resetView')}
+      testId={'graph3d-reset'}
+      className={
+        'rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]'
+      }
+    />
+  )
+})
+
+/** Node "project-graph-controls" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_graph_controls = memo(function Node_project_graph_controls() {
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'1'}
+      testId={'graph3d-controls'}
+      className={
+        'absolute right-[10px] bottom-[10px] rounded-[6px] border border-[var(--line)] bg-[color-mix(in_oklch,var(--bg)_86%,transparent)] p-[3px]'
+      }
+    >
+      <Node_project_graph_zoom_in />
+      <Node_project_graph_zoom_out />
+      <Node_project_graph_reset />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "project-graph-map-3d" · part graphics:graph-map-3d · pages/workspaces-projects.json */
 const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
   const t = useT(i18n)
@@ -541,9 +607,6 @@ const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
     <Part_graphics_graph_map_3d
       height={460}
       testId={'project-graph-map-3d'}
-      resetLabel={t('console:map.resetView')}
-      zoomInLabel={t('console:map.zoomIn')}
-      zoomOutLabel={t('console:map.zoomOut')}
       ariaLabel={t('console:map.graphAria')}
       graph={graph}
       selection={selection}
@@ -552,7 +615,9 @@ const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
       kindFilters={kindFilters}
       onSelect={onSelect}
       onHover={onHover}
-    />
+    >
+      <Node_project_graph_controls />
+    </Part_graphics_graph_map_3d>
   )
 })
 

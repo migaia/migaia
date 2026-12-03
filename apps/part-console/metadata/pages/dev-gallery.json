@@ -165,7 +165,10 @@
             "part": "graphics:graph-map",
             "props": {
               "width": 200,
-              "height": 130
+              "height": 130,
+              "ariaLabel": {
+                "$t": "console:map.graphAria"
+              }
             },
             "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
           },

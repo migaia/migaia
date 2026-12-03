@@ -185,10 +185,12 @@ const Node_gallery_pulse = memo(function Node_gallery_pulse() {
 
 /** Node "gallery-graph-map" · part graphics:graph-map · pages/dev-gallery.json */
 const Node_gallery_graph_map = memo(function Node_gallery_graph_map() {
+  const t = useT(i18n)
   return (
     <Part_graphics_graph_map
       width={200}
       height={130}
+      ariaLabel={t('console:map.graphAria')}
       className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
     />
   )
