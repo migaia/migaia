@@ -1959,7 +1959,22 @@
         "column": 8
       },
       "origin": "project",
-      "material": "ConsoleAuthField"
+      "material": "ConsoleAuthField",
+      "propSpec": {
+        "fieldId": "string",
+        "label": "string",
+        "help": "string",
+        "type": "string",
+        "placeholder": "string",
+        "value": "string",
+        "error": "string",
+        "disabled": "boolean",
+        "mono": "boolean",
+        "tabIndex": "number",
+        "autoComplete": "string",
+        "required": "boolean",
+        "autoFocus": "boolean"
+      }
     },
     {
       "key": "part:status-pill",
@@ -1972,7 +1987,16 @@
         "column": 8
       },
       "origin": "project",
-      "material": "StatusPill"
+      "material": "StatusPill",
+      "propSpec": {
+        "status": "string",
+        "value": "string",
+        "label": "string",
+        "tone": {
+          "type": "string",
+          "options": ["success", "warning", "danger", "info", "neutral"]
+        }
+      }
     },
     {
       "key": "part:console-mini-map",
@@ -1985,7 +2009,11 @@
         "column": 8
       },
       "origin": "project",
-      "material": "ConsoleMiniMap"
+      "material": "ConsoleMiniMap",
+      "propSpec": {
+        "seed": "string",
+        "ariaLabel": "string"
+      }
     },
     {
       "key": "part:console-form-box",
@@ -1998,7 +2026,11 @@
         "column": 8
       },
       "origin": "project",
-      "material": "ConsoleFormBox"
+      "material": "ConsoleFormBox",
+      "propSpec": {
+        "formId": "string",
+        "className": "string"
+      }
     },
     {
       "key": "part:console-action-btn",
@@ -2011,7 +2043,22 @@
         "column": 8
       },
       "origin": "project",
-      "material": "ConsoleActionBtn"
+      "material": "ConsoleActionBtn",
+      "propSpec": {
+        "label": "string",
+        "variant": "string",
+        "size": "string",
+        "type": "string",
+        "form": "string",
+        "href": "string",
+        "target": "string",
+        "disabled": "boolean",
+        "title": "string",
+        "ariaLabel": "string",
+        "ariaBusy": "boolean",
+        "tabIndex": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:console-code-editor",
@@ -2024,7 +2071,15 @@
         "column": 8
       },
       "origin": "project",
-      "material": "ConsoleCodeEditor"
+      "material": "ConsoleCodeEditor",
+      "propSpec": {
+        "fieldId": "string",
+        "label": "string",
+        "placeholder": "string",
+        "value": "string",
+        "error": "string",
+        "rows": "number"
+      }
     },
     {
       "key": "part:shadcn:tianshu-event-chain",
@@ -2040,7 +2095,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuEventChainPart"
+      "material": "TianshuEventChainPart",
+      "propSpec": {
+        "steps": "array",
+        "emptyLabel": "string",
+        "addLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tabs",
@@ -2062,7 +2122,27 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTabs"
+      "material": "ShadcnTabs",
+      "propSpec": {
+        "value": "string",
+        "items": "array",
+        "tabs": "array",
+        "variant": {
+          "type": "string",
+          "options": ["default", "line"],
+          "optionLabels": {
+            "default": {
+              "zh": "默认",
+              "en": "Default"
+            },
+            "line": {
+              "zh": "下划线",
+              "en": "Line"
+            }
+          }
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-form-field",
@@ -2078,7 +2158,14 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuFormFieldPart"
+      "material": "TianshuFormFieldPart",
+      "propSpec": {
+        "label": "string",
+        "htmlFor": "string",
+        "help": "string",
+        "error": "string",
+        "errorId": "string"
+      }
     },
     {
       "key": "part:shadcn:kbd",
@@ -2100,7 +2187,11 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnKbd"
+      "material": "ShadcnKbd",
+      "propSpec": {
+        "keys": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:live-region",
@@ -2122,7 +2213,15 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnLiveRegion"
+      "material": "ShadcnLiveRegion",
+      "propSpec": {
+        "message": "string",
+        "tone": {
+          "type": "string",
+          "options": ["status", "error"]
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:drawer",
@@ -2144,7 +2243,19 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnDrawer"
+      "material": "ShadcnDrawer",
+      "propSpec": {
+        "open": "boolean",
+        "defaultOpen": "boolean",
+        "title": "string",
+        "description": "string",
+        "triggerLabel": "string",
+        "direction": {
+          "type": "string",
+          "options": ["bottom", "top", "left", "right"]
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:pagination",
@@ -2166,7 +2277,17 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnPagination"
+      "material": "ShadcnPagination",
+      "propSpec": {
+        "page": "number",
+        "totalPages": "number",
+        "total": "number",
+        "pageSize": "number",
+        "prevLabel": "string",
+        "nextLabel": "string",
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-tenant-menu",
@@ -2182,7 +2303,16 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuTenantMenuPart"
+      "material": "TianshuTenantMenuPart",
+      "propSpec": {
+        "open": "boolean",
+        "switchSectionLabel": "string",
+        "tenants": "array",
+        "createTenantLabel": "string",
+        "currentTenantLabel": "string",
+        "tenantPages": "array",
+        "ariaLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-list-page",
@@ -2198,7 +2328,16 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuListPagePart"
+      "material": "TianshuListPagePart",
+      "propSpec": {
+        "searchValue": "string",
+        "searchPlaceholder": "string",
+        "searchAriaLabel": "string",
+        "filters": "array",
+        "activeFilter": "string",
+        "filtersAriaLabel": "string",
+        "countLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-activity-timeline",
@@ -2214,7 +2353,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuActivityTimelinePart"
+      "material": "TianshuActivityTimelinePart",
+      "propSpec": {
+        "title": "string",
+        "items": "array",
+        "emptyText": "string"
+      }
     },
     {
       "key": "part:shadcn:tooltip",
@@ -2236,7 +2380,17 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTooltip"
+      "material": "ShadcnTooltip",
+      "propSpec": {
+        "content": "string",
+        "triggerLabel": "string",
+        "side": {
+          "type": "string",
+          "options": ["top", "right", "bottom", "left"]
+        },
+        "delayDuration": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-upgrade-diff",
@@ -2252,7 +2406,18 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuUpgradeDiffPart"
+      "material": "TianshuUpgradeDiffPart",
+      "propSpec": {
+        "title": "string",
+        "subtitle": "string",
+        "packageHeader": "string",
+        "beforeHeader": "string",
+        "afterHeader": "string",
+        "rows": "array",
+        "notes": "string",
+        "applyLabel": "string",
+        "undoLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:input-otp",
@@ -2274,7 +2439,14 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnInputOtp"
+      "material": "ShadcnInputOtp",
+      "propSpec": {
+        "value": "string",
+        "maxLength": "number",
+        "separatorAt": "number",
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-project-card",
@@ -2290,7 +2462,17 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuProjectCardPart"
+      "material": "TianshuProjectCardPart",
+      "propSpec": {
+        "avatar": "string",
+        "title": "string",
+        "slug": "string",
+        "statusLabel": "string",
+        "statusTone": "string",
+        "rows": "array",
+        "footerLeft": "string",
+        "footerRight": "string"
+      }
     },
     {
       "key": "part:shadcn:section",
@@ -2312,7 +2494,14 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSection"
+      "material": "ShadcnSection",
+      "propSpec": {
+        "title": "string",
+        "badge": "string",
+        "collapsible": "boolean",
+        "defaultOpen": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:calendar",
@@ -2334,7 +2523,15 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCalendar"
+      "material": "ShadcnCalendar",
+      "propSpec": {
+        "value": "string",
+        "month": "string",
+        "minDate": "string",
+        "maxDate": "string",
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:card",
@@ -2356,7 +2553,28 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCard"
+      "material": "ShadcnCard",
+      "propSpec": {
+        "title": "string",
+        "description": "string",
+        "size": {
+          "type": "string",
+          "options": ["default", "sm"],
+          "optionLabels": {
+            "default": {
+              "zh": "默认",
+              "en": "Default"
+            },
+            "sm": {
+              "zh": "紧凑",
+              "en": "Compact"
+            }
+          }
+        },
+        "contentClassName": "string",
+        "className": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:navigation-menu",
@@ -2378,7 +2596,16 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnNavigationMenu"
+      "material": "ShadcnNavigationMenu",
+      "propSpec": {
+        "items": "array",
+        "activeValue": "string",
+        "orientation": {
+          "type": "string",
+          "options": ["horizontal", "vertical"]
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-stat-strip",
@@ -2394,7 +2621,10 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuStatStripPart"
+      "material": "TianshuStatStripPart",
+      "propSpec": {
+        "items": "array"
+      }
     },
     {
       "key": "part:shadcn:cell-input",
@@ -2416,7 +2646,15 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCellInput"
+      "material": "ShadcnCellInput",
+      "propSpec": {
+        "rowKey": "any",
+        "column": "string",
+        "value": "string",
+        "placeholder": "string",
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:empty",
@@ -2438,7 +2676,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnEmpty"
+      "material": "ShadcnEmpty",
+      "propSpec": {
+        "title": "string",
+        "description": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:menubar",
@@ -2460,7 +2703,11 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnMenubar"
+      "material": "ShadcnMenubar",
+      "propSpec": {
+        "menus": "array",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:progress",
@@ -2482,7 +2729,13 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnProgress"
+      "material": "ShadcnProgress",
+      "propSpec": {
+        "value": "number",
+        "max": "number",
+        "label": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-settings-section",
@@ -2498,7 +2751,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuSettingsSectionPart"
+      "material": "TianshuSettingsSectionPart",
+      "propSpec": {
+        "title": "string",
+        "description": "string",
+        "danger": "boolean"
+      }
     },
     {
       "key": "part:shadcn:alert-dialog",
@@ -2520,7 +2778,20 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnAlertDialog"
+      "material": "ShadcnAlertDialog",
+      "propSpec": {
+        "open": "boolean",
+        "defaultOpen": "boolean",
+        "title": "string",
+        "description": "string",
+        "triggerLabel": "string",
+        "confirmLabel": "string",
+        "cancelLabel": "string",
+        "destructive": "boolean",
+        "showClose": "boolean",
+        "dismiss": "object",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-integration-card",
@@ -2536,7 +2807,21 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuIntegrationCardPart"
+      "material": "TianshuIntegrationCardPart",
+      "propSpec": {
+        "name": "string",
+        "category": "string",
+        "version": "string",
+        "statusLabel": "string",
+        "statusTone": "string",
+        "packages": "array",
+        "usedByLabel": "string",
+        "enabled": "boolean",
+        "toggleLabel": "string",
+        "disabled": "boolean",
+        "disabledReason": "string",
+        "configureLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-form-footer",
@@ -2552,7 +2837,8 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuFormFooterPart"
+      "material": "TianshuFormFooterPart",
+      "propSpec": {}
     },
     {
       "key": "part:shadcn:tianshu-project-tabs",
@@ -2568,7 +2854,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuProjectTabsPart"
+      "material": "TianshuProjectTabsPart",
+      "propSpec": {
+        "items": "array",
+        "activeId": "string",
+        "ariaLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-search-trigger",
@@ -2584,7 +2875,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuSearchTriggerPart"
+      "material": "TianshuSearchTriggerPart",
+      "propSpec": {
+        "placeholder": "string",
+        "shortcut": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:input",
@@ -2606,7 +2902,18 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnInput"
+      "material": "ShadcnInput",
+      "propSpec": {
+        "value": "string",
+        "placeholder": "string",
+        "type": {
+          "type": "string",
+          "options": ["text", "number", "password", "email", "search", "url"]
+        },
+        "disabled": "boolean",
+        "readOnly": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:alert",
@@ -2628,7 +2935,26 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnAlert"
+      "material": "ShadcnAlert",
+      "propSpec": {
+        "title": "string",
+        "description": "string",
+        "variant": {
+          "type": "string",
+          "options": ["default", "destructive"],
+          "optionLabels": {
+            "default": {
+              "zh": "默认",
+              "en": "Default"
+            },
+            "destructive": {
+              "zh": "危险",
+              "en": "Destructive"
+            }
+          }
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:accordion",
@@ -2650,7 +2976,13 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnAccordion"
+      "material": "ShadcnAccordion",
+      "propSpec": {
+        "items": "array",
+        "value": "string",
+        "collapsible": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:skeleton",
@@ -2672,7 +3004,17 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSkeleton"
+      "material": "ShadcnSkeleton",
+      "propSpec": {
+        "width": "string",
+        "height": "string",
+        "rounded": {
+          "type": "string",
+          "options": ["default", "full", "none"]
+        },
+        "lines": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:separator",
@@ -2694,7 +3036,15 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSeparator"
+      "material": "ShadcnSeparator",
+      "propSpec": {
+        "orientation": {
+          "type": "string",
+          "options": ["horizontal", "vertical"]
+        },
+        "decorative": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-danger-zone",
@@ -2710,7 +3060,11 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuDangerZonePart"
+      "material": "TianshuDangerZonePart",
+      "propSpec": {
+        "title": "string",
+        "description": "string"
+      }
     },
     {
       "key": "part:shadcn:toast",
@@ -2732,7 +3086,25 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnToast"
+      "material": "ShadcnToast",
+      "propSpec": {
+        "open": "boolean",
+        "title": "string",
+        "description": "string",
+        "variant": {
+          "type": "string",
+          "options": ["default", "success", "warning", "destructive"]
+        },
+        "duration": "number",
+        "actionLabel": "string",
+        "position": {
+          "type": "string",
+          "options": ["top-left", "top-right", "bottom-left", "bottom-right"]
+        },
+        "dismissible": "boolean",
+        "swipeToDismiss": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-editor-layout",
@@ -2748,7 +3120,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuEditorLayoutPart"
+      "material": "TianshuEditorLayoutPart",
+      "propSpec": {
+        "leftAriaLabel": "string",
+        "canvasAriaLabel": "string",
+        "rightAriaLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-header-bar",
@@ -2764,7 +3141,13 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuHeaderBarPart"
+      "material": "TianshuHeaderBarPart",
+      "propSpec": {
+        "crumbs": "array",
+        "crumbsAriaLabel": "string",
+        "searchPlaceholder": "string",
+        "searchShortcut": "string"
+      }
     },
     {
       "key": "part:shadcn:hover-card",
@@ -2786,7 +3169,19 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnHoverCard"
+      "material": "ShadcnHoverCard",
+      "propSpec": {
+        "triggerLabel": "string",
+        "title": "string",
+        "description": "string",
+        "openDelay": "number",
+        "closeDelay": "number",
+        "side": {
+          "type": "string",
+          "options": ["top", "right", "bottom", "left"]
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-toast-stack",
@@ -2802,7 +3197,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuToastStackPart"
+      "material": "TianshuToastStackPart",
+      "propSpec": {
+        "items": "array",
+        "dismissLabel": "string",
+        "ariaLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-rail-tree",
@@ -2818,7 +3218,17 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuRailTreePart"
+      "material": "TianshuRailTreePart",
+      "propSpec": {
+        "brandTitle": "string",
+        "tenantName": "string",
+        "tenantMeta": "string",
+        "tenantAvatar": "string",
+        "tenantMenuOpen": "boolean",
+        "sectionLabel": "string",
+        "workspaces": "array",
+        "ariaLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-message-matrix",
@@ -2834,7 +3244,15 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuMessageMatrixPart"
+      "material": "TianshuMessageMatrixPart",
+      "propSpec": {
+        "keyHeader": "string",
+        "zhHeader": "string",
+        "enHeader": "string",
+        "rows": "array",
+        "readOnly": "boolean",
+        "activeLocale": "string"
+      }
     },
     {
       "key": "part:shadcn:checkbox",
@@ -2856,7 +3274,13 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCheckbox"
+      "material": "ShadcnCheckbox",
+      "propSpec": {
+        "checked": "boolean",
+        "label": "string",
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:table-header",
@@ -2878,7 +3302,10 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTableHeader"
+      "material": "ShadcnTableHeader",
+      "propSpec": {
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:label",
@@ -2900,7 +3327,13 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnLabel"
+      "material": "ShadcnLabel",
+      "propSpec": {
+        "text": "string",
+        "htmlFor": "string",
+        "required": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-empty-state",
@@ -2916,7 +3349,11 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuEmptyStatePart"
+      "material": "TianshuEmptyStatePart",
+      "propSpec": {
+        "title": "string",
+        "description": "string"
+      }
     },
     {
       "key": "part:shadcn:dropdown-menu",
@@ -2938,7 +3375,24 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnDropdownMenu"
+      "material": "ShadcnDropdownMenu",
+      "propSpec": {
+        "triggerLabel": "string",
+        "triggerVariant": {
+          "type": "string",
+          "options": ["default", "outline", "secondary", "ghost", "destructive"]
+        },
+        "triggerSize": {
+          "type": "string",
+          "options": ["default", "sm", "lg", "icon"]
+        },
+        "items": "array",
+        "align": {
+          "type": "string",
+          "options": ["start", "center", "end"]
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:slider",
@@ -2960,7 +3414,16 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSlider"
+      "material": "ShadcnSlider",
+      "propSpec": {
+        "value": "number",
+        "min": "number",
+        "max": "number",
+        "step": "number",
+        "disabled": "boolean",
+        "label": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-material-detail",
@@ -2976,7 +3439,22 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuMaterialDetailPart"
+      "material": "TianshuMaterialDetailPart",
+      "propSpec": {
+        "kindLabel": "string",
+        "scopeLabel": "string",
+        "title": "string",
+        "address": "string",
+        "location": "string",
+        "description": "string",
+        "contractLabel": "string",
+        "contractRows": "array",
+        "sourceLabel": "string",
+        "source": "string",
+        "relationsLabel": "string",
+        "relations": "array",
+        "actions": "array"
+      }
     },
     {
       "key": "part:shadcn:spinner",
@@ -2998,7 +3476,15 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSpinner"
+      "material": "ShadcnSpinner",
+      "propSpec": {
+        "size": {
+          "type": "string",
+          "options": ["sm", "default", "lg"]
+        },
+        "label": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:carousel",
@@ -3020,7 +3506,18 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCarousel"
+      "material": "ShadcnCarousel",
+      "propSpec": {
+        "items": "array",
+        "activeIndex": "number",
+        "orientation": {
+          "type": "string",
+          "options": ["horizontal", "vertical"]
+        },
+        "loop": "boolean",
+        "showControls": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-inspector-section",
@@ -3036,7 +3533,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuInspectorSectionPart"
+      "material": "TianshuInspectorSectionPart",
+      "propSpec": {
+        "title": "string",
+        "rows": "array",
+        "emptyLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-dialog",
@@ -3052,7 +3554,13 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuDialogPart"
+      "material": "TianshuDialogPart",
+      "propSpec": {
+        "open": "boolean",
+        "title": "string",
+        "description": "string",
+        "closeOnScrim": "boolean"
+      }
     },
     {
       "key": "part:shadcn:table-body",
@@ -3074,7 +3582,10 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTableBody"
+      "material": "ShadcnTableBody",
+      "propSpec": {
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-data-table",
@@ -3090,7 +3601,14 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuDataTablePart"
+      "material": "TianshuDataTablePart",
+      "propSpec": {
+        "columns": "array",
+        "rows": "array",
+        "loading": "boolean",
+        "skeletonRows": "number",
+        "loadingAriaLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:toggle-group",
@@ -3112,7 +3630,25 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnToggleGroup"
+      "material": "ShadcnToggleGroup",
+      "propSpec": {
+        "type": {
+          "type": "string",
+          "options": ["single", "multiple"]
+        },
+        "value": "any",
+        "options": "array",
+        "variant": {
+          "type": "string",
+          "options": ["default", "outline"]
+        },
+        "size": {
+          "type": "string",
+          "options": ["default", "sm", "lg"]
+        },
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:context-menu",
@@ -3134,7 +3670,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnContextMenu"
+      "material": "ShadcnContextMenu",
+      "propSpec": {
+        "items": "array",
+        "triggerLabel": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:toggle",
@@ -3156,7 +3697,21 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnToggle"
+      "material": "ShadcnToggle",
+      "propSpec": {
+        "pressed": "boolean",
+        "label": "string",
+        "variant": {
+          "type": "string",
+          "options": ["default", "outline"]
+        },
+        "size": {
+          "type": "string",
+          "options": ["default", "sm", "lg"]
+        },
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:dialog",
@@ -3178,7 +3733,17 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnDialog"
+      "material": "ShadcnDialog",
+      "propSpec": {
+        "open": "boolean",
+        "defaultOpen": "boolean",
+        "title": "string",
+        "description": "string",
+        "triggerLabel": "string",
+        "showClose": "boolean",
+        "dismiss": "object",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-map-panel",
@@ -3194,7 +3759,11 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuMapPanelPart"
+      "material": "TianshuMapPanelPart",
+      "propSpec": {
+        "ariaLabel": "string",
+        "legend": "array"
+      }
     },
     {
       "key": "part:shadcn:popover",
@@ -3216,7 +3785,25 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnPopover"
+      "material": "ShadcnPopover",
+      "propSpec": {
+        "open": "boolean",
+        "defaultOpen": "boolean",
+        "triggerLabel": "string",
+        "triggerVariant": {
+          "type": "string",
+          "options": ["default", "outline", "secondary", "ghost"]
+        },
+        "side": {
+          "type": "string",
+          "options": ["top", "right", "bottom", "left"]
+        },
+        "align": {
+          "type": "string",
+          "options": ["start", "center", "end"]
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:textarea",
@@ -3238,7 +3825,15 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTextarea"
+      "material": "ShadcnTextarea",
+      "propSpec": {
+        "value": "string",
+        "placeholder": "string",
+        "rows": "number",
+        "disabled": "boolean",
+        "readOnly": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-auth-split",
@@ -3254,7 +3849,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuAuthSplitPart"
+      "material": "TianshuAuthSplitPart",
+      "propSpec": {
+        "brandTitle": "string",
+        "title": "string",
+        "subtitle": "string"
+      }
     },
     {
       "key": "part:shadcn:button",
@@ -3276,7 +3876,83 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnButton"
+      "material": "ShadcnButton",
+      "propSpec": {
+        "label": "string",
+        "variant": {
+          "type": "string",
+          "options": ["default", "outline", "secondary", "ghost", "destructive", "link"],
+          "optionLabels": {
+            "default": {
+              "zh": "默认",
+              "en": "Default"
+            },
+            "outline": {
+              "zh": "描边",
+              "en": "Outline"
+            },
+            "secondary": {
+              "zh": "次要",
+              "en": "Secondary"
+            },
+            "ghost": {
+              "zh": "幽灵",
+              "en": "Ghost"
+            },
+            "destructive": {
+              "zh": "危险",
+              "en": "Destructive"
+            },
+            "link": {
+              "zh": "链接",
+              "en": "Link"
+            }
+          }
+        },
+        "size": {
+          "type": "string",
+          "options": ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"],
+          "optionLabels": {
+            "default": {
+              "zh": "默认",
+              "en": "Default"
+            },
+            "xs": {
+              "zh": "极小",
+              "en": "Extra small"
+            },
+            "sm": {
+              "zh": "小",
+              "en": "Small"
+            },
+            "lg": {
+              "zh": "大",
+              "en": "Large"
+            },
+            "icon": {
+              "zh": "图标",
+              "en": "Icon"
+            },
+            "icon-xs": {
+              "zh": "极小图标",
+              "en": "Icon XS"
+            },
+            "icon-sm": {
+              "zh": "小图标",
+              "en": "Icon SM"
+            },
+            "icon-lg": {
+              "zh": "大图标",
+              "en": "Icon LG"
+            }
+          }
+        },
+        "disabled": "boolean",
+        "title": "string",
+        "href": "string",
+        "tooltip": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:scroll-area",
@@ -3298,7 +3974,11 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnScrollArea"
+      "material": "ShadcnScrollArea",
+      "propSpec": {
+        "className": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:table",
@@ -3320,7 +4000,14 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTable"
+      "material": "ShadcnTable",
+      "propSpec": {
+        "caption": "string",
+        "columns": "columns",
+        "rows": "array",
+        "emptyText": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-avatar-menu",
@@ -3336,7 +4023,22 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuAvatarMenuPart"
+      "material": "TianshuAvatarMenuPart",
+      "propSpec": {
+        "open": "boolean",
+        "userName": "string",
+        "userEmail": "string",
+        "themeLabel": "string",
+        "themeValue": "string",
+        "themeOptions": "array",
+        "localeLabel": "string",
+        "localeValue": "string",
+        "localeOptions": "array",
+        "profileLabel": "string",
+        "profileHref": "string",
+        "signOutLabel": "string",
+        "ariaLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:collapsible",
@@ -3358,7 +4060,14 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCollapsible"
+      "material": "ShadcnCollapsible",
+      "propSpec": {
+        "open": "boolean",
+        "defaultOpen": "boolean",
+        "triggerLabel": "string",
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:table-head",
@@ -3380,7 +4089,15 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTableHead"
+      "material": "ShadcnTableHead",
+      "propSpec": {
+        "text": "string",
+        "align": {
+          "type": "string",
+          "options": ["left", "center", "right"]
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:table-cell",
@@ -3402,7 +4119,15 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTableCell"
+      "material": "ShadcnTableCell",
+      "propSpec": {
+        "text": "string",
+        "align": {
+          "type": "string",
+          "options": ["left", "center", "right"]
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:avatar",
@@ -3424,7 +4149,17 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnAvatar"
+      "material": "ShadcnAvatar",
+      "propSpec": {
+        "src": "string",
+        "alt": "string",
+        "fallback": "string",
+        "size": {
+          "type": "string",
+          "options": ["sm", "default", "lg"]
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:aspect-ratio",
@@ -3446,7 +4181,11 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnAspectRatio"
+      "material": "ShadcnAspectRatio",
+      "propSpec": {
+        "ratio": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:switch",
@@ -3468,7 +4207,27 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSwitch"
+      "material": "ShadcnSwitch",
+      "propSpec": {
+        "checked": "boolean",
+        "label": "string",
+        "disabled": "boolean",
+        "size": {
+          "type": "string",
+          "options": ["default", "sm"],
+          "optionLabels": {
+            "default": {
+              "zh": "默认",
+              "en": "Default"
+            },
+            "sm": {
+              "zh": "小",
+              "en": "Small"
+            }
+          }
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-segmented-control",
@@ -3484,7 +4243,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuSegmentedControlPart"
+      "material": "TianshuSegmentedControlPart",
+      "propSpec": {
+        "items": "array",
+        "value": "string",
+        "ariaLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:cell-number",
@@ -3506,7 +4270,17 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCellNumber"
+      "material": "ShadcnCellNumber",
+      "propSpec": {
+        "rowKey": "any",
+        "column": "string",
+        "value": "number",
+        "min": "number",
+        "max": "number",
+        "step": "number",
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-editor-bar",
@@ -3522,7 +4296,18 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuEditorBarPart"
+      "material": "TianshuEditorBarPart",
+      "propSpec": {
+        "brandTitle": "string",
+        "crumbs": "array",
+        "crumbsAriaLabel": "string",
+        "modeGroups": "array",
+        "undoLabel": "string",
+        "canUndo": "boolean",
+        "redoLabel": "string",
+        "canRedo": "boolean",
+        "syncStatus": "object"
+      }
     },
     {
       "key": "part:shadcn:resizable",
@@ -3544,7 +4329,18 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnResizable"
+      "material": "ShadcnResizable",
+      "propSpec": {
+        "direction": {
+          "type": "string",
+          "options": ["horizontal", "vertical"]
+        },
+        "defaultSize": "number",
+        "minSize": "number",
+        "maxSize": "number",
+        "withHandle": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-token-swatches",
@@ -3560,7 +4356,13 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuTokenSwatchesPart"
+      "material": "TianshuTokenSwatchesPart",
+      "propSpec": {
+        "tokenHeader": "string",
+        "darkHeader": "string",
+        "lightHeader": "string",
+        "rows": "array"
+      }
     },
     {
       "key": "part:shadcn:cell-date",
@@ -3582,7 +4384,16 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCellDate"
+      "material": "ShadcnCellDate",
+      "propSpec": {
+        "rowKey": "any",
+        "column": "string",
+        "value": "string",
+        "min": "string",
+        "max": "string",
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:field-error",
@@ -3604,7 +4415,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnFieldError"
+      "material": "ShadcnFieldError",
+      "propSpec": {
+        "message": "string",
+        "errorId": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:command",
@@ -3626,7 +4442,15 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCommand"
+      "material": "ShadcnCommand",
+      "propSpec": {
+        "items": "array",
+        "query": "string",
+        "placeholder": "string",
+        "emptyText": "string",
+        "selectedValues": "array",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:radio-group",
@@ -3648,7 +4472,17 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnRadioGroup"
+      "material": "ShadcnRadioGroup",
+      "propSpec": {
+        "value": "string",
+        "options": "array",
+        "orientation": {
+          "type": "string",
+          "options": ["vertical", "horizontal"]
+        },
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:text",
@@ -3670,7 +4504,20 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnText"
+      "material": "ShadcnText",
+      "propSpec": {
+        "text": "string",
+        "prefix": "string",
+        "variant": {
+          "type": "string",
+          "options": ["brand", "title", "subtitle", "muted", "mono", "label", "body", "error"]
+        },
+        "size": {
+          "type": "string",
+          "options": ["xs", "sm", "base", "lg", "xl", "2xl", "3xl"]
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:select",
@@ -3692,7 +4539,30 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSelect"
+      "material": "ShadcnSelect",
+      "propSpec": {
+        "value": "string",
+        "options": "array",
+        "valueKey": "string",
+        "labelKey": "string",
+        "placeholder": "string",
+        "disabled": "boolean",
+        "size": {
+          "type": "string",
+          "options": ["default", "sm"],
+          "optionLabels": {
+            "default": {
+              "zh": "默认",
+              "en": "Default"
+            },
+            "sm": {
+              "zh": "小",
+              "en": "Small"
+            }
+          }
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:stack",
@@ -3714,7 +4584,32 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnStack"
+      "material": "ShadcnStack",
+      "propSpec": {
+        "direction": {
+          "type": "string",
+          "options": ["row", "column"]
+        },
+        "gap": {
+          "type": "string",
+          "options": ["0", "1", "1.5", "2", "3", "4", "6", "8"]
+        },
+        "align": {
+          "type": "string",
+          "options": ["start", "center", "end", "stretch", "baseline"]
+        },
+        "justify": {
+          "type": "string",
+          "options": ["start", "center", "end", "between", "around", "evenly"]
+        },
+        "wrap": "boolean",
+        "padding": {
+          "type": "string",
+          "options": ["0", "1", "2", "3", "4", "6"]
+        },
+        "className": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:breadcrumb",
@@ -3736,7 +4631,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnBreadcrumb"
+      "material": "ShadcnBreadcrumb",
+      "propSpec": {
+        "items": "array",
+        "separator": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-preset-cards",
@@ -3752,7 +4652,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuPresetCardsPart"
+      "material": "TianshuPresetCardsPart",
+      "propSpec": {
+        "items": "array",
+        "value": "string",
+        "ariaLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-page-head",
@@ -3768,7 +4673,11 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuPageHeadPart"
+      "material": "TianshuPageHeadPart",
+      "propSpec": {
+        "title": "string",
+        "subtitle": "string"
+      }
     },
     {
       "key": "part:shadcn:sheet",
@@ -3790,7 +4699,23 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnSheet"
+      "material": "ShadcnSheet",
+      "propSpec": {
+        "open": "boolean",
+        "defaultOpen": "boolean",
+        "side": {
+          "type": "string",
+          "options": ["right", "left", "top", "bottom"]
+        },
+        "title": "string",
+        "description": "string",
+        "triggerLabel": "string",
+        "triggerVariant": {
+          "type": "string",
+          "options": ["default", "outline", "secondary", "ghost"]
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-crumbs",
@@ -3806,7 +4731,11 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuCrumbsPart"
+      "material": "TianshuCrumbsPart",
+      "propSpec": {
+        "items": "array",
+        "ariaLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-graph-toolbar",
@@ -3822,7 +4751,14 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuGraphToolbarPart"
+      "material": "TianshuGraphToolbarPart",
+      "propSpec": {
+        "searchValue": "string",
+        "searchPlaceholder": "string",
+        "searchAriaLabel": "string",
+        "kinds": "array",
+        "countLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-table-skeleton",
@@ -3838,7 +4774,12 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuTableSkeletonPart"
+      "material": "TianshuTableSkeletonPart",
+      "propSpec": {
+        "columns": "number",
+        "rows": "number",
+        "ariaLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-delivery-pipeline",
@@ -3854,7 +4795,11 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuDeliveryPipelinePart"
+      "material": "TianshuDeliveryPipelinePart",
+      "propSpec": {
+        "title": "string",
+        "steps": "array"
+      }
     },
     {
       "key": "part:shadcn:table-row",
@@ -3876,7 +4821,10 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnTableRow"
+      "material": "ShadcnTableRow",
+      "propSpec": {
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-alert",
@@ -3892,7 +4840,13 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuAlertPart"
+      "material": "TianshuAlertPart",
+      "propSpec": {
+        "lead": "string",
+        "message": "string",
+        "tone": "string",
+        "role": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-graph-inspector",
@@ -3908,7 +4862,30 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuGraphInspectorPart"
+      "material": "TianshuGraphInspectorPart",
+      "propSpec": {
+        "kindLabel": "string",
+        "title": "string",
+        "titleMono": "boolean",
+        "address": "string",
+        "copyLabel": "string",
+        "location": "string",
+        "description": "string",
+        "contractLabel": "string",
+        "contractRows": "array",
+        "incomingLabel": "string",
+        "incoming": "array",
+        "outgoingLabel": "string",
+        "outgoing": "array",
+        "usedByLabel": "string",
+        "usedBy": "array",
+        "depthLabel": "string",
+        "depth": "string",
+        "depthOptions": "array",
+        "openEditorLabel": "string",
+        "pointAgentLabel": "string",
+        "closeLabel": "string"
+      }
     },
     {
       "key": "part:shadcn:cell-select",
@@ -3930,7 +4907,15 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnCellSelect"
+      "material": "ShadcnCellSelect",
+      "propSpec": {
+        "rowKey": "any",
+        "column": "string",
+        "value": "string",
+        "options": "array",
+        "disabled": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:badge",
@@ -3952,7 +4937,42 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "ShadcnBadge"
+      "material": "ShadcnBadge",
+      "propSpec": {
+        "text": "string",
+        "prefix": "string",
+        "variant": {
+          "type": "string",
+          "options": ["default", "secondary", "destructive", "outline", "ghost", "link"],
+          "optionLabels": {
+            "default": {
+              "zh": "默认",
+              "en": "Default"
+            },
+            "secondary": {
+              "zh": "次要",
+              "en": "Secondary"
+            },
+            "destructive": {
+              "zh": "危险",
+              "en": "Destructive"
+            },
+            "outline": {
+              "zh": "描边",
+              "en": "Outline"
+            },
+            "ghost": {
+              "zh": "幽灵",
+              "en": "Ghost"
+            },
+            "link": {
+              "zh": "链接",
+              "en": "Link"
+            }
+          }
+        },
+        "testId": "string"
+      }
     },
     {
       "key": "part:shadcn:tianshu-app-shell",
@@ -3968,7 +4988,11 @@
       },
       "origin": "plugin",
       "source": "shadcn",
-      "material": "TianshuAppShellPart"
+      "material": "TianshuAppShellPart",
+      "propSpec": {
+        "rail": "object",
+        "header": "object"
+      }
     },
     {
       "key": "part:graphics:transition",
@@ -3990,7 +5014,30 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsTransition"
+      "material": "GraphicsTransition",
+      "propSpec": {
+        "trigger": "string",
+        "mode": {
+          "type": "string",
+          "options": ["dissolve", "slide"],
+          "optionLabels": {
+            "dissolve": {
+              "zh": "溶解",
+              "en": "Dissolve"
+            },
+            "slide": {
+              "zh": "滑入",
+              "en": "Slide"
+            }
+          }
+        },
+        "durationMs": "number",
+        "intensity": "number",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:dot-grid",
@@ -4012,7 +5059,14 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsDotGrid"
+      "material": "GraphicsDotGrid",
+      "propSpec": {
+        "snapStep": "number",
+        "dotRadius": "number",
+        "width": "number",
+        "height": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:trail",
@@ -4034,7 +5088,15 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsTrail"
+      "material": "GraphicsTrail",
+      "propSpec": {
+        "speed": "number",
+        "showHuman": "boolean",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:chart-glow",
@@ -4056,7 +5118,15 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsChartGlow"
+      "material": "GraphicsChartGlow",
+      "propSpec": {
+        "activeIndex": "number",
+        "count": "number",
+        "intensity": "number",
+        "width": "number",
+        "height": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:backdrop-blur",
@@ -4078,7 +5148,14 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsBackdropBlur"
+      "material": "GraphicsBackdropBlur",
+      "propSpec": {
+        "strength": "number",
+        "tint": "number",
+        "width": "number",
+        "height": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:graph-map-3d",
@@ -4100,7 +5177,24 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsGraphMap3d"
+      "material": "GraphicsGraphMap3d",
+      "propSpec": {
+        "graph": "object",
+        "selection": "string",
+        "localGraphDepth": "number",
+        "searchQuery": "string",
+        "kindFilters": "array",
+        "agentTrail": "array",
+        "humanFocus": "array",
+        "width": "number",
+        "height": "number",
+        "testId": "string",
+        "resetLabel": "string",
+        "zoomInLabel": "string",
+        "zoomOutLabel": "string",
+        "ariaLabel": "string",
+        "emptyLabel": "string"
+      }
     },
     {
       "key": "part:graphics:focus-glow",
@@ -4122,7 +5216,15 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsFocusGlow"
+      "material": "GraphicsFocusGlow",
+      "propSpec": {
+        "active": "boolean",
+        "intensity": "number",
+        "spread": "number",
+        "width": "number",
+        "height": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:three-scene",
@@ -4144,7 +5246,19 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsThreeScene"
+      "material": "GraphicsThreeScene",
+      "propSpec": {
+        "speed": "number",
+        "color": "string",
+        "mesh": {
+          "type": "string",
+          "options": ["cube", "icosahedron", "torus"]
+        },
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:pulse",
@@ -4166,7 +5280,17 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsPulse"
+      "material": "GraphicsPulse",
+      "propSpec": {
+        "trigger": "string",
+        "x": "number",
+        "y": "number",
+        "durationMs": "number",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:ripple",
@@ -4188,7 +5312,18 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsRipple"
+      "material": "GraphicsRipple",
+      "propSpec": {
+        "trigger": "string",
+        "x": "number",
+        "y": "number",
+        "durationMs": "number",
+        "intensity": "number",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:graph-map",
@@ -4210,7 +5345,26 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsGraphMap"
+      "material": "GraphicsGraphMap",
+      "propSpec": {
+        "graph": "object",
+        "focus": "array",
+        "highlight": "array",
+        "trail": "array",
+        "pulse": "array",
+        "selection": "string",
+        "layout": {
+          "type": "string",
+          "options": ["radial"]
+        },
+        "theme": {
+          "type": "string",
+          "options": ["dark", "light"]
+        },
+        "width": "number",
+        "height": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:grain",
@@ -4232,7 +5386,14 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsGrain"
+      "material": "GraphicsGrain",
+      "propSpec": {
+        "opacity": "number",
+        "scale": "number",
+        "width": "number",
+        "height": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:noise-field",
@@ -4254,7 +5415,16 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsNoiseField"
+      "material": "GraphicsNoiseField",
+      "propSpec": {
+        "speed": "number",
+        "scale": "number",
+        "intensity": "number",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:orbital-field",
@@ -4276,7 +5446,21 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsOrbitalField"
+      "material": "GraphicsOrbitalField",
+      "propSpec": {
+        "starCount": "number",
+        "orbitCount": "number",
+        "speed": "number",
+        "parallax": "number",
+        "focusOffsetX": "number",
+        "focusOffsetY": "number",
+        "pointerX": "number",
+        "pointerY": "number",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:gradient-field",
@@ -4298,7 +5482,15 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsGradientField"
+      "material": "GraphicsGradientField",
+      "propSpec": {
+        "speed": "number",
+        "intensity": "number",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:radial-map",
@@ -4320,7 +5512,17 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsRadialMap"
+      "material": "GraphicsRadialMap",
+      "propSpec": {
+        "nodes": "number",
+        "edges": "number",
+        "rings": "number",
+        "dimmed": "boolean",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:shader",
@@ -4342,7 +5544,17 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsShader"
+      "material": "GraphicsShader",
+      "propSpec": {
+        "fragment": "string",
+        "uniforms": "object",
+        "speed": "number",
+        "mix": "number",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:sheen",
@@ -4364,7 +5576,16 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsSheen"
+      "material": "GraphicsSheen",
+      "propSpec": {
+        "active": "boolean",
+        "intensity": "number",
+        "angle": "number",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:pivot-glow",
@@ -4386,7 +5607,16 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsPivotGlow"
+      "material": "GraphicsPivotGlow",
+      "propSpec": {
+        "x": "number",
+        "y": "number",
+        "radius": "number",
+        "intensity": "number",
+        "width": "number",
+        "height": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:vignette",
@@ -4408,7 +5638,14 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsVignette"
+      "material": "GraphicsVignette",
+      "propSpec": {
+        "strength": "number",
+        "radius": "number",
+        "width": "number",
+        "height": "number",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:star-field",
@@ -4430,7 +5667,16 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsStarField"
+      "material": "GraphicsStarField",
+      "propSpec": {
+        "density": "number",
+        "depth": "number",
+        "twinkle": "number",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:scene",
@@ -4452,7 +5698,15 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsScene"
+      "material": "GraphicsScene",
+      "propSpec": {
+        "document": "object",
+        "speed": "number",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
     },
     {
       "key": "part:graphics:shimmer",
@@ -4474,7 +5728,57 @@
       },
       "origin": "plugin",
       "source": "graphics",
-      "material": "GraphicsShimmer"
+      "material": "GraphicsShimmer",
+      "propSpec": {
+        "speed": "number",
+        "intensity": "number",
+        "angle": "number",
+        "width": "number",
+        "height": "number",
+        "animate": "boolean",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:layout:scale-region",
+      "kind": "part",
+      "id": "layout:scale-region",
+      "title": {
+        "zh": "可伸缩区块",
+        "en": "Scale region"
+      },
+      "description": {
+        "zh": "用户可沿一个方向拖动调整大小的布局区块",
+        "en": "Layout region the user resizes along one axis"
+      },
+      "path": "packages/part-layouts/src/parts/scale-region/index.tsx",
+      "loc": {
+        "file": "packages/part-layouts/src/parts/scale-region/index.tsx",
+        "line": 323,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "layout",
+      "material": "LayoutScaleRegion",
+      "propSpec": {
+        "axis": {
+          "type": "string",
+          "options": ["x", "y"]
+        },
+        "edge": {
+          "type": "string",
+          "options": ["end", "start"]
+        },
+        "minWidth": "number",
+        "minHeight": "number",
+        "maxWidth": "number",
+        "maxHeight": "number",
+        "step": "number",
+        "defaultSize": "number",
+        "storageKey": "string",
+        "trackVar": "string",
+        "className": "string"
+      }
     },
     {
       "key": "part:layout:splitter",
@@ -4491,12 +5795,69 @@
       "path": "packages/part-layouts/src/parts/splitter/index.tsx",
       "loc": {
         "file": "packages/part-layouts/src/parts/splitter/index.tsx",
-        "line": 150,
+        "line": 159,
         "column": 8
       },
       "origin": "plugin",
       "source": "layout",
-      "material": "LayoutSplitter"
+      "material": "LayoutSplitter",
+      "propSpec": {
+        "regionId": "string",
+        "step": "number",
+        "label": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:layout:native-region",
+      "kind": "part",
+      "id": "layout:native-region",
+      "title": {
+        "zh": "原生区块",
+        "en": "Native region"
+      },
+      "description": {
+        "zh": "无外观的原生 section 区块",
+        "en": "Plain section region without a surface"
+      },
+      "path": "packages/part-layouts/src/parts/native-region/index.tsx",
+      "loc": {
+        "file": "packages/part-layouts/src/parts/native-region/index.tsx",
+        "line": 31,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "layout",
+      "material": "LayoutNativeRegion",
+      "propSpec": {
+        "className": "string"
+      }
+    },
+    {
+      "key": "part:layout:card-region",
+      "kind": "part",
+      "id": "layout:card-region",
+      "title": {
+        "zh": "卡片区块",
+        "en": "Card region"
+      },
+      "description": {
+        "zh": "带卡片外观的布局区块",
+        "en": "Layout region with a card surface"
+      },
+      "path": "packages/part-layouts/src/parts/card-region/index.tsx",
+      "loc": {
+        "file": "packages/part-layouts/src/parts/card-region/index.tsx",
+        "line": 35,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "layout",
+      "material": "LayoutCardRegion",
+      "propSpec": {
+        "className": "string"
+      }
     },
     {
       "key": "part:layout:region",
@@ -4518,7 +5879,19 @@
       },
       "origin": "plugin",
       "source": "layout",
-      "material": "LayoutRegion"
+      "material": "LayoutRegion",
+      "propSpec": {
+        "regionId": {
+          "type": "string",
+          "options": ["header", "sidebar", "main", "aside", "footer"]
+        },
+        "title": "string",
+        "role": "string",
+        "collapsible": "boolean",
+        "defaultWidth": "number",
+        "className": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:layout:shell-grid",
@@ -4540,7 +5913,46 @@
       },
       "origin": "plugin",
       "source": "layout",
-      "material": "LayoutShellGrid"
+      "material": "LayoutShellGrid",
+      "propSpec": {
+        "layoutId": "string",
+        "defaultSidebarWidth": "number",
+        "minSidebarWidth": "number",
+        "maxSidebarWidth": "number",
+        "drawerMode": "boolean",
+        "collapseLabel": "string",
+        "expandLabel": "string",
+        "openDrawerLabel": "string",
+        "closeDrawerLabel": "string",
+        "focusRegionLabel": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:layout:grid",
+      "kind": "part",
+      "id": "layout:grid",
+      "title": {
+        "zh": "网格布局",
+        "en": "Layout grid"
+      },
+      "description": {
+        "zh": "按网格摆放区块的自定义布局容器",
+        "en": "Custom layout container that places regions on a grid"
+      },
+      "path": "packages/part-layouts/src/parts/grid/index.tsx",
+      "loc": {
+        "file": "packages/part-layouts/src/parts/grid/index.tsx",
+        "line": 33,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "layout",
+      "material": "LayoutGrid",
+      "propSpec": {
+        "className": "string"
+      }
     },
     {
       "key": "part:router:outlet",
@@ -4562,7 +5974,8 @@
       },
       "origin": "plugin",
       "source": "router",
-      "material": "RouterOutlet"
+      "material": "RouterOutlet",
+      "propSpec": {}
     },
     {
       "key": "part:router:link",
@@ -4584,7 +5997,17 @@
       },
       "origin": "plugin",
       "source": "router",
-      "material": "RouterLink"
+      "material": "RouterLink",
+      "propSpec": {
+        "to": "string",
+        "params": "object",
+        "label": "string",
+        "replace": "boolean",
+        "scroll": "string",
+        "prefetch": "string",
+        "testId": "string",
+        "className": "string"
+      }
     },
     {
       "key": "part:studio:library-browser",
@@ -4598,7 +6021,11 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "WorkbenchLibraryBrowser"
+      "material": "WorkbenchLibraryBrowser",
+      "propSpec": {
+        "items": "array",
+        "query": "string"
+      }
     },
     {
       "key": "part:studio:sidebar",
@@ -4612,7 +6039,15 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioSidebar"
+      "material": "StudioSidebar",
+      "propSpec": {
+        "side": {
+          "type": "string",
+          "options": ["left", "right"]
+        },
+        "split": "boolean",
+        "locale": "string"
+      }
     },
     {
       "key": "part:studio:asset-picker",
@@ -4626,7 +6061,15 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "AssetPicker"
+      "material": "AssetPicker",
+      "propSpec": {
+        "assets": "array",
+        "emptyLabel": "string",
+        "applyLabel": "string",
+        "propPlaceholder": "string",
+        "hashLabel": "string",
+        "locale": "string"
+      }
     },
     {
       "key": "part:studio:advanced-tools",
@@ -4640,7 +6083,15 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioAdvancedTools"
+      "material": "StudioAdvancedTools",
+      "propSpec": {
+        "nodeId": "string",
+        "locale": "string",
+        "readOnly": "boolean",
+        "folderPath": "string",
+        "unitPath": "string",
+        "modelIds": "array"
+      }
     },
     {
       "key": "part:studio:a11y-editor",
@@ -4654,7 +6105,43 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioA11yEditor"
+      "material": "StudioA11yEditor",
+      "propSpec": {
+        "nodeId": "string",
+        "ariaLabelZh": "string",
+        "ariaLabelEn": "string",
+        "ariaLabelKey": "string",
+        "derivedRole": "string",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
+    },
+    {
+      "key": "part:studio:event-add",
+      "kind": "part",
+      "id": "studio:event-add",
+      "title": {
+        "zh": "添加事件",
+        "en": "Add event"
+      },
+      "description": {
+        "zh": "为选中节点添加一个事件处理链",
+        "en": "Adds an event chain to the selected node"
+      },
+      "path": "packages/part-plugin-studio/src/parts/event-add/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/event-add/index.tsx",
+        "line": 54,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioEventAdd",
+      "propSpec": {
+        "events": "array",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:preset-block-form",
@@ -4668,7 +6155,11 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPresetBlockForm"
+      "material": "StudioPresetBlockForm",
+      "propSpec": {
+        "preset": "object",
+        "locale": "string"
+      }
     },
     {
       "key": "part:studio:audit-table",
@@ -4682,7 +6173,10 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "WorkbenchAuditTable"
+      "material": "WorkbenchAuditTable",
+      "propSpec": {
+        "entries": "array"
+      }
     },
     {
       "key": "part:studio:layout-editor",
@@ -4696,7 +6190,16 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioLayoutEditor"
+      "material": "StudioLayoutEditor",
+      "propSpec": {
+        "nodeId": "string",
+        "isContainer": "boolean",
+        "deviceWidth": "string",
+        "layoutView": "object",
+        "spacingTokens": "array",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:structure-toolbar",
@@ -4710,7 +6213,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioStructureToolbar"
+      "material": "StudioStructureToolbar",
+      "propSpec": {
+        "view": "object",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:code-block",
@@ -4724,7 +6232,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioCodeBlock"
+      "material": "StudioCodeBlock",
+      "propSpec": {
+        "title": "string",
+        "code": "string",
+        "testId": "string"
+      }
     },
     {
       "key": "part:studio:theme-token-editor",
@@ -4738,7 +6251,11 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "ThemeTokenEditor"
+      "material": "ThemeTokenEditor",
+      "propSpec": {
+        "theme": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:unit-creator",
@@ -4752,7 +6269,13 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioUnitCreator"
+      "material": "StudioUnitCreator",
+      "propSpec": {
+        "idPlaceholder": "string",
+        "createLabel": "string",
+        "readOnly": "boolean",
+        "locale": "string"
+      }
     },
     {
       "key": "part:studio:palette-group",
@@ -4766,7 +6289,46 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPaletteGroup"
+      "material": "StudioPaletteGroup",
+      "propSpec": {
+        "scopes": "array",
+        "groups": "array",
+        "scopeTitle": "string",
+        "defaultOpen": "boolean",
+        "emptyLabel": "string",
+        "testId": "string",
+        "searchable": "boolean",
+        "searchPlaceholder": "string",
+        "locale": "string"
+      }
+    },
+    {
+      "key": "part:studio:dataset-editor",
+      "kind": "part",
+      "id": "studio:dataset-editor",
+      "title": {
+        "zh": "数据属性",
+        "en": "Data attributes"
+      },
+      "description": {
+        "zh": "编辑节点的 data-* 属性",
+        "en": "Edits the node data-* attributes"
+      },
+      "path": "packages/part-plugin-studio/src/parts/dataset-editor/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/dataset-editor/index.tsx",
+        "line": 45,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioDatasetEditor",
+      "propSpec": {
+        "nodeId": "string",
+        "entries": "object",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:editor-bar",
@@ -4780,7 +6342,33 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioEditorBar"
+      "material": "StudioEditorBar",
+      "propSpec": {
+        "projectId": "string",
+        "projectTitle": "string",
+        "pageId": "string",
+        "pageTitle": "string",
+        "pageOptions": "array",
+        "readOnly": "boolean",
+        "projectOptions": "array",
+        "selectMode": "boolean",
+        "showGrid": "boolean",
+        "deviceWidth": "string",
+        "undoDisabled": "boolean",
+        "redoDisabled": "boolean",
+        "openUrl": "string",
+        "themeMode": "string",
+        "themeOptions": "array",
+        "locale": "string",
+        "statusPhase": "string",
+        "statusDetail": "string",
+        "lastWriteMs": "number",
+        "paintMs": "number",
+        "errorText": "string",
+        "problems": "array",
+        "userName": "string",
+        "userEmail": "string"
+      }
     },
     {
       "key": "part:studio:shell",
@@ -4789,12 +6377,13 @@
       "path": "packages/part-plugin-studio/src/parts/shell/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/shell/index.tsx",
-        "line": 70,
+        "line": 97,
         "column": 8
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioShell"
+      "material": "StudioShell",
+      "propSpec": {}
     },
     {
       "key": "part:studio:prop-field-row",
@@ -4808,7 +6397,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPropFieldRow"
+      "material": "StudioPropFieldRow",
+      "propSpec": {
+        "item": "object",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:event-step-row",
@@ -4822,7 +6416,15 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioEventStepRow"
+      "material": "StudioEventStepRow",
+      "propSpec": {
+        "event": "string",
+        "chain": "object",
+        "step": "object",
+        "index": "number",
+        "effects": "array",
+        "fieldOptions": "array"
+      }
     },
     {
       "key": "part:studio:layer-extras-section",
@@ -4836,7 +6438,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioLayerExtrasSection"
+      "material": "StudioLayerExtrasSection",
+      "propSpec": {
+        "extras": "object",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:toolbar",
@@ -4850,7 +6457,8 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioToolbar"
+      "material": "StudioToolbar",
+      "propSpec": {}
     },
     {
       "key": "part:studio:status-badge",
@@ -4864,7 +6472,18 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioStatusBadge"
+      "material": "StudioStatusBadge",
+      "propSpec": {
+        "phase": "string",
+        "detail": "string",
+        "lastWriteMs": "number",
+        "paintMs": "number",
+        "idleLabel": "string",
+        "pendingLabel": "string",
+        "savingLabel": "string",
+        "savedLabel": "string",
+        "errorLabel": "string"
+      }
     },
     {
       "key": "part:studio:boundary-section",
@@ -4878,7 +6497,15 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioBoundarySection"
+      "material": "StudioBoundarySection",
+      "propSpec": {
+        "boundary": "object",
+        "enabledLabel": "string",
+        "fallbackLabel": "string",
+        "fallbackTextLabel": "string",
+        "resetOnLabel": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:member-list",
@@ -4892,7 +6519,10 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "WorkbenchMemberList"
+      "material": "WorkbenchMemberList",
+      "propSpec": {
+        "members": "array"
+      }
     },
     {
       "key": "part:studio:state-editor",
@@ -4906,7 +6536,15 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioStateEditor"
+      "material": "StudioStateEditor",
+      "propSpec": {
+        "nodeId": "string",
+        "supportedStates": "array",
+        "states": "object",
+        "previewState": "string",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:layer-kv-row",
@@ -4920,7 +6558,11 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioLayerKvRow"
+      "material": "StudioLayerKvRow",
+      "propSpec": {
+        "item": "object",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:canvas",
@@ -4929,12 +6571,31 @@
       "path": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/canvas/index.tsx",
-        "line": 140,
+        "line": 146,
         "column": 8
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioCanvas"
+      "material": "StudioCanvas",
+      "propSpec": {
+        "src": "string",
+        "frameKey": "number",
+        "selectMode": "boolean",
+        "showGrid": "boolean",
+        "deviceWidth": "string",
+        "locale": "string",
+        "readOnly": "boolean",
+        "multiSelectMode": "boolean",
+        "previewState": "string",
+        "writePhase": "string",
+        "waitingLabel": "string",
+        "dragPart": "string",
+        "selected": "string",
+        "hovered": "string",
+        "page": "object",
+        "units": "array",
+        "overlay": "object"
+      }
     },
     {
       "key": "part:studio:event-chain-row",
@@ -4948,7 +6609,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioEventChainRow"
+      "material": "StudioEventChainRow",
+      "propSpec": {
+        "item": "object",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:store-card",
@@ -4962,7 +6628,11 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioStoreCard"
+      "material": "StudioStoreCard",
+      "propSpec": {
+        "item": "object",
+        "locale": "string"
+      }
     },
     {
       "key": "part:studio:outline",
@@ -4976,7 +6646,17 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioOutline"
+      "material": "StudioOutline",
+      "propSpec": {
+        "page": "object",
+        "units": "array",
+        "selected": "string",
+        "hovered": "string",
+        "dragPart": "string",
+        "readOnly": "boolean",
+        "multiSelectMode": "boolean",
+        "locale": "string"
+      }
     },
     {
       "key": "part:studio:part-preview",
@@ -4990,7 +6670,16 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPartPreview"
+      "material": "StudioPartPreview",
+      "propSpec": {
+        "partId": "string",
+        "example": "object",
+        "isContainer": "boolean",
+        "locale": "string",
+        "previewUrl": "string",
+        "width": "number",
+        "height": "number"
+      }
     },
     {
       "key": "part:studio:column-header",
@@ -5004,7 +6693,8 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioColumnHeader"
+      "material": "StudioColumnHeader",
+      "propSpec": {}
     },
     {
       "key": "part:studio:palette-item",
@@ -5018,7 +6708,21 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPaletteItem"
+      "material": "StudioPaletteItem",
+      "propSpec": {
+        "id": "string",
+        "isCell": "boolean",
+        "badge": "string",
+        "materialUrl": "string",
+        "label": "string",
+        "hasTitle": "boolean",
+        "category": "string",
+        "description": "string",
+        "propNames": "array",
+        "isContainer": "boolean",
+        "example": "object",
+        "locale": "string"
+      }
     },
     {
       "key": "part:studio:expressive-inspector",
@@ -5032,7 +6736,57 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioExpressiveInspector"
+      "material": "StudioExpressiveInspector",
+      "propSpec": {
+        "nodeId": "string",
+        "deviceWidth": "string",
+        "locale": "string",
+        "readOnly": "boolean",
+        "folderPath": "string",
+        "unitPath": "string",
+        "unitSource": "string",
+        "modelIds": "array"
+      }
+    },
+    {
+      "key": "part:studio:layout-designer",
+      "kind": "part",
+      "id": "studio:layout-designer",
+      "title": {
+        "zh": "布局设计器",
+        "en": "Layout designer"
+      },
+      "description": {
+        "zh": "设计自定义网格布局：区块、间距、类型和应用页面",
+        "en": "Designs a custom grid layout: regions, gap, kinds and the page using it"
+      },
+      "path": "packages/part-plugin-studio/src/parts/layout-designer/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/layout-designer/index.tsx",
+        "line": 111,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioLayoutDesigner",
+      "propSpec": {
+        "open": "boolean",
+        "layoutId": "string",
+        "nameZh": "string",
+        "nameEn": "string",
+        "columns": "number",
+        "gapPx": "number",
+        "rowHeightPx": "number",
+        "gapSteps": "array",
+        "regions": "array",
+        "selected": "string",
+        "code": "string",
+        "codePath": "string",
+        "pages": "array",
+        "appliedPageId": "string",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:preset-preview",
@@ -5046,7 +6800,13 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPresetPreview"
+      "material": "StudioPresetPreview",
+      "propSpec": {
+        "files": "array",
+        "activeFile": "string",
+        "status": "string",
+        "locale": "string"
+      }
     },
     {
       "key": "part:studio:template-banner",
@@ -5060,7 +6820,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioTemplateBanner"
+      "material": "StudioTemplateBanner",
+      "propSpec": {
+        "ownerTableId": "string",
+        "hintLabel": "string",
+        "backLabel": "string"
+      }
     },
     {
       "key": "part:studio:column-cell-config",
@@ -5074,7 +6839,13 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioColumnCellConfig"
+      "material": "StudioColumnCellConfig",
+      "propSpec": {
+        "index": "number",
+        "cell": "string",
+        "cellProps": "object",
+        "cellParts": "array"
+      }
     },
     {
       "key": "part:studio:source-row",
@@ -5088,7 +6859,12 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioSourceRow"
+      "material": "StudioSourceRow",
+      "propSpec": {
+        "item": "object",
+        "tick": "number",
+        "locale": "string"
+      }
     },
     {
       "key": "part:studio:unit-config-panel",
@@ -5102,7 +6878,40 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioUnitConfigPanel"
+      "material": "StudioUnitConfigPanel",
+      "propSpec": {
+        "units": "array",
+        "status": "string",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
+    },
+    {
+      "key": "part:studio:surface-tokens",
+      "kind": "part",
+      "id": "studio:surface-tokens",
+      "title": {
+        "zh": "圆角与阴影",
+        "en": "Radius and shadow"
+      },
+      "description": {
+        "zh": "从主题刻度中选择节点的圆角和阴影",
+        "en": "Picks the node corner radius and shadow from the theme scale"
+      },
+      "path": "packages/part-plugin-studio/src/parts/surface-tokens/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/surface-tokens/index.tsx",
+        "line": 103,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioSurfaceTokens",
+      "propSpec": {
+        "nodeClassName": "string",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:agent-map-panel",
@@ -5116,7 +6925,16 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "AgentMapPanel"
+      "material": "AgentMapPanel",
+      "propSpec": {
+        "selectedAddress": "string",
+        "focusIds": "array",
+        "activity": "array",
+        "pointLabel": "string",
+        "clearLabel": "string",
+        "activityTitle": "string",
+        "emptyLabel": "string"
+      }
     },
     {
       "key": "part:studio:derive-row",
@@ -5130,7 +6948,11 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioDeriveRow"
+      "material": "StudioDeriveRow",
+      "propSpec": {
+        "item": "object",
+        "locale": "string"
+      }
     },
     {
       "key": "part:studio:free-box-row",
@@ -5144,7 +6966,11 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioFreeBoxRow"
+      "material": "StudioFreeBoxRow",
+      "propSpec": {
+        "box": "object",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:column-row",
@@ -5158,7 +6984,39 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioColumnRow"
+      "material": "StudioColumnRow",
+      "propSpec": {
+        "item": "object",
+        "readOnly": "boolean"
+      }
+    },
+    {
+      "key": "part:studio:layouts-list",
+      "kind": "part",
+      "id": "studio:layouts-list",
+      "title": {
+        "zh": "布局列表",
+        "en": "Layouts list"
+      },
+      "description": {
+        "zh": "添加自定义布局的入口和已保存的布局",
+        "en": "Entry point to add a custom layout, and the saved layouts"
+      },
+      "path": "packages/part-plugin-studio/src/parts/layouts-list/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-studio/src/parts/layouts-list/index.tsx",
+        "line": 53,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "studio",
+      "material": "StudioLayoutsList",
+      "propSpec": {
+        "layouts": "array",
+        "activeId": "string",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:page-settings-panel",
@@ -5172,7 +7030,17 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioPageSettingsPanel"
+      "material": "StudioPageSettingsPanel",
+      "propSpec": {
+        "route": "string",
+        "title": "string",
+        "description": "string",
+        "guard": "string",
+        "layout": "string",
+        "onMount": "string",
+        "locale": "string",
+        "readOnly": "boolean"
+      }
     },
     {
       "key": "part:studio:command-bar",
@@ -5186,7 +7054,13 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "WorkbenchCommandBar"
+      "material": "WorkbenchCommandBar",
+      "propSpec": {
+        "tenant": "string",
+        "workspace": "string",
+        "project": "string",
+        "commands": "array"
+      }
     },
     {
       "key": "part:studio:release-pipeline",
@@ -5200,7 +7074,10 @@
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "WorkbenchReleasePipeline"
+      "material": "WorkbenchReleasePipeline",
+      "propSpec": {
+        "channels": "array"
+      }
     },
     {
       "key": "part:studio:inspector-section",
@@ -5209,12 +7086,20 @@
       "path": "packages/part-plugin-studio/src/parts/inspector-section/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/inspector-section/index.tsx",
-        "line": 37,
+        "line": 38,
         "column": 8
       },
       "origin": "plugin",
       "source": "studio",
-      "material": "StudioInspectorSection"
+      "material": "StudioInspectorSection",
+      "propSpec": {
+        "sectionId": "string",
+        "title": "string",
+        "badge": "string",
+        "empty": "boolean",
+        "emptyText": "string",
+        "defaultOpen": "boolean"
+      }
     },
     {
       "key": "fragment:create-tenant-dialog",
@@ -6697,9 +8582,16 @@
       "id": "layout:auth-stage/auth-stage-root",
       "path": "layouts/auth-stage.ts",
       "loc": {
-        "file": "layouts/auth-stage.ts",
-        "line": 1,
+        "file": "apps/part-console/metadata/layouts/auth-stage.ts",
+        "line": 23,
+        "column": 5,
         "pointer": "/root"
+      },
+      "props": {
+        "direction": "column",
+        "align": "center",
+        "justify": "center",
+        "gap": "0"
       }
     },
     {
@@ -6708,9 +8600,13 @@
       "id": "layout:auth-stage/auth-stage-backdrop",
       "path": "layouts/auth-stage.ts",
       "loc": {
-        "file": "layouts/auth-stage.ts",
-        "line": 1,
+        "file": "apps/part-console/metadata/layouts/auth-stage.ts",
+        "line": 38,
+        "column": 9,
         "pointer": "/root/children/0"
+      },
+      "props": {
+        "gap": "0"
       }
     },
     {
@@ -6719,9 +8615,19 @@
       "id": "layout:auth-stage/auth-stage-orbital",
       "path": "layouts/auth-stage.ts",
       "loc": {
-        "file": "layouts/auth-stage.ts",
-        "line": 1,
+        "file": "apps/part-console/metadata/layouts/auth-stage.ts",
+        "line": 46,
+        "column": 13,
         "pointer": "/root/children/0/children/0"
+      },
+      "props": {
+        "starCount": 1600,
+        "orbitCount": 11,
+        "speed": 0.9,
+        "parallax": 1.35,
+        "focusOffsetX": 0,
+        "focusOffsetY": 0,
+        "testId": "auth-orbital-field"
       }
     },
     {
@@ -6730,9 +8636,16 @@
       "id": "layout:auth-stage/auth-stage-vignette",
       "path": "layouts/auth-stage.ts",
       "loc": {
-        "file": "layouts/auth-stage.ts",
-        "line": 1,
+        "file": "apps/part-console/metadata/layouts/auth-stage.ts",
+        "line": 64,
+        "column": 13,
         "pointer": "/root/children/0/children/1"
+      },
+      "props": {
+        "strength": 0.42,
+        "radius": 0.84,
+        "height": 1080,
+        "testId": "auth-vignette"
       }
     },
     {
