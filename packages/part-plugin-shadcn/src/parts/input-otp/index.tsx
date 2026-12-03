@@ -51,7 +51,7 @@ export default definePart({
     },
     examples: [
       { maxLength: 6, separatorAt: 3 },
-      { value: 'value', disabled: true, testId: 'shadcn-input-otp' }
+      { value: '123', disabled: true, testId: 'shadcn-input-otp' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

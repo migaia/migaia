@@ -52,7 +52,7 @@ export default definePart({
         alt: { zh: '林薇', en: 'Lin Wei' },
         size: 'default'
       },
-      { src: 'src', testId: 'shadcn-avatar' }
+      { src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', testId: 'shadcn-avatar' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

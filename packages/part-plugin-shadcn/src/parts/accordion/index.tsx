@@ -54,7 +54,7 @@ export default definePart({
           }
         ]
       },
-      { value: 'value', testId: 'shadcn-accordion' }
+      { value: 'item-1', testId: 'shadcn-accordion' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

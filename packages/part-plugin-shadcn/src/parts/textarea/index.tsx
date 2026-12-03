@@ -39,7 +39,7 @@ export default definePart({
     },
     examples: [
       { placeholder: { zh: '输入备注…', en: 'Enter notes...' }, rows: 3 },
-      { value: 'value', disabled: true, readOnly: true, testId: 'shadcn-textarea' }
+      { value: 'Note', disabled: true, readOnly: true, testId: 'shadcn-textarea' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

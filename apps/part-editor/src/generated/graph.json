@@ -3326,7 +3326,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/table/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table/index.tsx",
-        "line": 108,
+        "line": 115,
         "column": 8
       },
       "origin": "plugin",
@@ -3865,7 +3865,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/select/index.tsx",
-        "line": 137,
+        "line": 141,
         "column": 8
       },
       "origin": "plugin",

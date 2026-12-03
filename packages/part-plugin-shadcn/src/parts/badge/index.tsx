@@ -44,7 +44,7 @@ export default definePart({
     description: { zh: '用于状态标记与标签展示的徽章', en: 'Compact status pill or metadata tag.' },
     examples: [
       { text: { zh: '运行中', en: 'Active' }, variant: 'secondary' },
-      { prefix: 'prefix', testId: 'shadcn-badge' }
+      { prefix: '#', testId: 'shadcn-badge' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

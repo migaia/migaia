@@ -59,7 +59,14 @@ export default definePart({
         caption: { zh: '近期订单', en: 'Recent items' },
         emptyText: { zh: '暂无数据', en: 'No rows.' }
       },
-      { columns: 'columns', rows: [], testId: 'shadcn-table' }
+      {
+        columns: [
+          { key: 'name', header: 'Name' },
+          { key: 'qty', header: 'Qty', align: 'right' }
+        ],
+        rows: [{ id: 1, name: 'Pencil', qty: 3 }],
+        testId: 'shadcn-table'
+      }
     ],
     preview: {
       children: [

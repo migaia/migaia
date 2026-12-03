@@ -67,7 +67,7 @@ export default definePart({
     },
     examples: [
       { rowKey: 'sku-1', column: 'launchDate', value: '2026-11-25' },
-      { min: 'min', max: 'max', disabled: true, testId: 'shadcn-cell-date' }
+      { min: '2026-01-01', max: '2026-12-31', disabled: true, testId: 'shadcn-cell-date' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

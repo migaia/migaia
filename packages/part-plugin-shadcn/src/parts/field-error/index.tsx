@@ -38,7 +38,7 @@ export default definePart({
           en: 'Product name must be at least 2 characters'
         }
       },
-      { errorId: 'errorId', testId: 'shadcn-field-error' }
+      { errorId: 'email-error', testId: 'shadcn-field-error' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

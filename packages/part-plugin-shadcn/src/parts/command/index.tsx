@@ -80,7 +80,7 @@ export default definePart({
           { value: 'export', label: { zh: '导出', en: 'Export' } }
         ]
       },
-      { query: 'query', selectedValues: [], testId: 'shadcn-command' }
+      { query: 'set', selectedValues: [], testId: 'shadcn-command' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

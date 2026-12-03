@@ -55,7 +55,7 @@ export default definePart({
           { label: { zh: '订单', en: 'Orders' }, value: '/orders' }
         ]
       },
-      { separator: 'separator', testId: 'shadcn-breadcrumb' }
+      { separator: '/', testId: 'shadcn-breadcrumb' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

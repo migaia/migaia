@@ -84,7 +84,7 @@ export default definePart({
     },
     examples: [
       { text: { zh: '工作台概览', en: 'Dashboard' }, variant: 'title' },
-      { prefix: 'prefix', size: 'xs', testId: 'shadcn-text' }
+      { prefix: '#', size: 'xs', testId: 'shadcn-text' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

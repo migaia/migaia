@@ -121,9 +121,13 @@ export default definePart({
         ]
       },
       {
-        value: 'value',
-        valueKey: 'valueKey',
-        labelKey: 'labelKey',
+        value: 'u2',
+        options: [
+          { id: 'u1', name: 'Ada' },
+          { id: 'u2', name: 'Lin' }
+        ],
+        valueKey: 'id',
+        labelKey: 'name',
         disabled: true,
         size: 'default',
         testId: 'shadcn-select'

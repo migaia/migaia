@@ -41,7 +41,7 @@ export default definePart({
     },
     examples: [
       { title: { zh: '详细信息', en: 'Details' }, collapsible: true },
-      { badge: 'badge', defaultOpen: true, testId: 'shadcn-section' }
+      { badge: '3', defaultOpen: true, testId: 'shadcn-section' }
     ],
     dropConstraints: { accepts: ['*'] }
   }

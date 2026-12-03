@@ -45,7 +45,7 @@ export default definePart({
     },
     examples: [
       { height: '20px', lines: 3 },
-      { width: 'width', rounded: 'default', testId: 'shadcn-skeleton' }
+      { width: '12rem', rounded: 'default', testId: 'shadcn-skeleton' }
     ],
     dropConstraints: { maxChildren: 0 }
   }

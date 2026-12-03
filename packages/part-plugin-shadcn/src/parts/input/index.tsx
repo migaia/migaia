@@ -40,7 +40,7 @@ export default definePart({
     },
     examples: [
       { placeholder: { zh: '搜索…', en: 'Search...' } },
-      { value: 'value', type: 'text', disabled: true, readOnly: true, testId: 'shadcn-input' }
+      { value: 'Ada', type: 'text', disabled: true, readOnly: true, testId: 'shadcn-input' }
     ],
     dropConstraints: { maxChildren: 0 }
   }
