@@ -118,9 +118,12 @@ export function emitNode(
   if (part.config.kind !== 'part') return
   const free = part.config.layout === 'free'
   const childInTemplate = inTemplate || node.template !== undefined
+  /** Page nodes in this part's named slots, rendered once per node, not per template row. */
+  const slotted = slottedNodeEntries(node)
   if (node.form !== undefined) ctx.formStack.push(node)
   for (const child of node.children ?? [])
     emitNode(ctx, child, emitters, out, free, childInTemplate)
+  for (const [, slotNode] of slotted) emitNode(ctx, slotNode, emitters, out, false, inTemplate)
   if (node.form !== undefined) ctx.formStack.pop()
 
   const compName = `Part_${ident(part.id)}`
@@ -203,6 +206,7 @@ export function emitNode(
 
   for (const layer of emitters) layer.afterHooks?.(ctx, state, node, part)
   pushRegionProps(ctx, state, node)
+  pushSlotProps(state, slotted, inTemplate)
 
   const childrenJsx = emitNodeChildren(ctx, node, inTemplate, state.rowsVar, state.rowSub)
   const useForwardRef = node.forwardRef === true || part.config.forwardRef === true
@@ -276,6 +280,35 @@ export function emitNode(
       `const Node_${state.name} = ${fnExpr}`
     ].join('\n')
   )
+}
+
+/**
+ * Named slots of a part node that hold page nodes, as `[slot, node]` pairs in declaration order; `{
+ * part, props }` overrides have no node of their own and are skipped.
+ */
+function slottedNodeEntries(node: IPageNode): [string, IPageNode][] {
+  /** Slot entries holding page nodes. */
+  const entries: [string, IPageNode][] = []
+  if (node.fragment !== undefined) return entries
+  for (const [name, value] of Object.entries(node.slots ?? {})) {
+    if (typeof (value as { id?: unknown }).id === 'string') entries.push([name, value as IPageNode])
+  }
+  return entries
+}
+
+/**
+ * Passes each slotted node to its part as a JSX prop named after the slot (`trigger={<Node_x />}`),
+ * forwarding the template row inside a template.
+ */
+function pushSlotProps(
+  state: INodeEmitState,
+  slotted: readonly (readonly [string, IPageNode])[],
+  inTemplate: boolean
+): void {
+  /** Row props forwarded to a slotted node rendered inside a template. */
+  const rowAttrs = inTemplate ? ' item={item} itemIndex={itemIndex}' : ''
+  for (const [name, slotNode] of slotted)
+    state.props.push(`${name}={<Node_${ident(slotNode.id)}${rowAttrs} />}`)
 }
 
 /**
