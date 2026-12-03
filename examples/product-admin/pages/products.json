@@ -261,13 +261,38 @@
         ]
       },
       {
-        "id": "products-export-progress-caption",
-        "part": "shadcn:text",
+        "id": "products-export-progress-header",
+        "part": "shadcn:stack",
         "props": {
-          "text": "CSV Export Transfer Progress",
-          "variant": "muted",
-          "size": "xs"
-        }
+          "direction": "row",
+          "justify": "between",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "products-export-progress-caption",
+            "part": "shadcn:text",
+            "props": {
+              "text": "CSV Export Transfer Progress",
+              "variant": "muted",
+              "size": "xs"
+            }
+          },
+          {
+            "id": "products-export-progress-readout",
+            "part": "shadcn:text",
+            "props": {
+              "variant": "mono",
+              "size": "xs"
+            },
+            "bind": {
+              "text": {
+                "store": "products-filter",
+                "select": "exportProgress"
+              }
+            }
+          }
+        ]
       },
       {
         "id": "products-export-progress",
@@ -813,13 +838,38 @@
                 },
                 "children": [
                   {
-                    "id": "bulk-tray-progress-caption",
-                    "part": "shadcn:text",
+                    "id": "bulk-tray-progress-header",
+                    "part": "shadcn:stack",
                     "props": {
-                      "text": "Selected Products (of 20/page)",
-                      "variant": "muted",
-                      "size": "xs"
-                    }
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center"
+                    },
+                    "children": [
+                      {
+                        "id": "bulk-tray-progress-caption",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": "Selected Products (of 20/page)",
+                          "variant": "muted",
+                          "size": "xs"
+                        }
+                      },
+                      {
+                        "id": "bulk-tray-progress-readout",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "mono",
+                          "size": "xs"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "bulk-tray",
+                            "select": "count"
+                          }
+                        }
+                      }
+                    ]
                   },
                   {
                     "id": "bulk-tray-progress",

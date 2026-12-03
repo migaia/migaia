@@ -86,13 +86,38 @@
                     }
                   },
                   {
-                    "id": "promo-speed-slider-caption",
-                    "part": "shadcn:text",
+                    "id": "promo-speed-slider-header",
+                    "part": "shadcn:stack",
                     "props": {
-                      "text": "Shader Speed Uniform",
-                      "variant": "muted",
-                      "size": "xs"
-                    }
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center"
+                    },
+                    "children": [
+                      {
+                        "id": "promo-speed-slider-caption",
+                        "part": "shadcn:text",
+                        "props": {
+                          "text": "Shader Speed Uniform",
+                          "variant": "muted",
+                          "size": "xs"
+                        }
+                      },
+                      {
+                        "id": "promo-speed-slider-readout",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "mono",
+                          "size": "xs"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "promo-campaign",
+                            "select": "shaderSpeed"
+                          }
+                        }
+                      }
+                    ]
                   },
                   {
                     "id": "promo-speed-slider",
