@@ -31,7 +31,11 @@ import {
   type IPageEmitCtx
 } from '../layer-emitter.ts'
 import { bindingExpr } from './bindings.ts'
-import { instantiateFragmentNode, normalizeSlotOverride, type IRecursiveRefs } from './fragments.ts'
+import {
+  instantiateFragmentNode,
+  normalizeSlotOverride,
+  type IRecursiveRefs
+} from '@migaia/part-host'
 
 /** Resolution outcome of a page's optional `page.layout` declaration. */
 export type IResolvedPageLayout =

@@ -39,7 +39,7 @@ import {
   expandRecursiveRoot,
   type IRecursiveRefs,
   resolveFragmentUnit
-} from './fragments.ts'
+} from '@migaia/part-host'
 import { planLayoutTree } from './layout-plan.ts'
 import { emitComponentLayoutWrapper, resolvePageLayout } from './layouts.ts'
 import { emitNodeChildren } from './template.ts'
