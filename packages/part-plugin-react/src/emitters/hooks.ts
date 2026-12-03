@@ -4,15 +4,33 @@
  */
 import { sectionStoresOf, type IPageNode } from '@migaia/part-host'
 import {
+  canonicalStoreId,
   ident,
   requireUnit,
   RUNTIME_REACT,
   spec,
+  storeScopeOf,
   type ILayerEmitter,
   type INodeEmitState,
   type IPageEmitCtx
 } from '../layer-emitter.ts'
 import { bindingExpr } from './bindings.ts'
+
+/**
+ * Stores of `node`'s `sectionStore`/`stores` layer that get their own instance and provider: the
+ * page- and section-scoped ones. An app store already has its one shared instance, and a part store
+ * is created by each part that reads it, so naming either on the layer provides nothing.
+ */
+function providedStoresOf(ctx: IPageEmitCtx, node: IPageNode): string[] {
+  /** Provided store ids, in layer order. */
+  const out: string[] = []
+  for (const storeId of sectionStoresOf(node)) {
+    /** Declared lifetime scope of the store. */
+    const scope = storeScopeOf(ctx.project, canonicalStoreId(ctx.project, storeId))
+    if (scope === 'page' || scope === 'section') out.push(storeId)
+  }
+  return out
+}
 
 /** Layer emitter for `node.sectionStore`/`node.stores` providers and `node.hooks` invocations. */
 export const hooksLayerEmitter: ILayerEmitter = {
@@ -23,7 +41,7 @@ export const hooksLayerEmitter: ILayerEmitter = {
       state.lines.push('  void item; void itemIndex')
     }
 
-    for (const storeId of sectionStoresOf(node)) {
+    for (const storeId of providedStoresOf(ctx, node)) {
       const sid = ident(storeId)
       const varName = `sectionStore_${sid}`
       ctx.imports.add(spec(ctx.file, RUNTIME_REACT), 'useStoreInstance')
@@ -54,13 +72,13 @@ export const hooksLayerEmitter: ILayerEmitter = {
     }
   },
   wrapElement(
-    _ctx: IPageEmitCtx,
+    ctx: IPageEmitCtx,
     _state: INodeEmitState,
     node: IPageNode,
     _part,
     element: string
   ): string {
-    const provided = sectionStoresOf(node)
+    const provided = providedStoresOf(ctx, node)
     let wrapped = element
     for (let i = provided.length - 1; i >= 0; i -= 1) {
       const sid = ident(provided[i])
