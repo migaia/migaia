@@ -1,11 +1,12 @@
 /**
  * Step forms in the inspector: every event row carries the project's resources and message units
- * for the step argument controls, and a step text edit addresses the step inside the stored chain,
- * whether the chain is stored as `{ steps: [...] }` or as a bare step array.
+ * for the step argument controls, and a step text edit goes to `set-i18n-text` with a step target
+ * that undo can replay; an unsaved layout keeps the text as a literal pair in the step.
  */
 import { describe, expect, it } from 'vitest'
 import { computeSelection } from '../metadata/derives/selection.ts'
-import { i18nEditTarget } from '../metadata/effects/apply-i18n-text.ts'
+import { executeI18nTextCommit } from '../metadata/effects/apply-i18n-text.ts'
+import type { IDraftState } from '../metadata/stores/draft.ts'
 import type { IPage, IState } from '../metadata/types.ts'
 
 /** Page whose `go` button handles `press` with `chain`. */
@@ -20,36 +21,106 @@ function pageWith(chain: unknown): IPage {
   } as unknown as IPage
 }
 
-describe('step text target', () => {
-  it('keeps the steps key for an object chain', () => {
-    const page = pageWith({ steps: [{ dialog: 'confirm' }] })
-    expect(
-      i18nEditTarget(page, 'go', {
-        kind: 'step',
-        name: 'title',
-        event: 'press',
-        path: ['steps', 0]
-      })
-    ).toEqual({ kind: 'step', name: 'title', event: 'press', path: ['steps', 0] })
+/** In-memory store with the `get`/`update` shape effects use. */
+class FakeStore<T> {
+  /** Current value. */
+  #value: T
+  /** Creates the store with `value`. */
+  constructor(value: T) {
+    this.#value = value
+  }
+  /** Current value. */
+  get(): T {
+    return this.#value
+  }
+  /** Replaces the value with `fn(value)`. */
+  update(fn: (value: T) => T): void {
+    this.#value = fn(this.#value)
+  }
+}
+
+/** Edit command requests the fake dev server received. */
+type IEditCall = { readonly command: string; readonly payload: Record<string, unknown> }
+
+/** Effect context over `page` with a dev server that records edit commands. */
+function fakeContext(page: IPage, calls: IEditCall[]) {
+  return {
+    stores: {
+      draft: new FakeStore({
+        page,
+        past: [],
+        future: [],
+        i18nPast: [],
+        i18nFuture: [],
+        selected: 'go'
+      }),
+      project: new FakeStore({ projectId: 'p', state: undefined }),
+      ui: new FakeStore({ writeStatus: { phase: 'idle' } })
+    },
+    resources: {
+      'dev-server': {
+        runEditCommand: async (req: IEditCall) => {
+          calls.push(req)
+          return { ok: true, messageKey: 'orders.go.on.press.title', previousValues: {} }
+        },
+        getState: async () => ({ units: [], pages: [page], storeShapes: {} }),
+        getNodeCode: async () => ({ code: '' })
+      }
+    }
+  }
+}
+
+describe('step text commit', () => {
+  it('sends set-i18n-text with the step target and records it for undo', async () => {
+    const calls: IEditCall[] = []
+    const ctx = fakeContext(pageWith({ steps: [{ dialog: 'confirm' }] }), calls)
+    await executeI18nTextCommit(ctx as never, {
+      kind: 'step',
+      name: 'title',
+      event: 'press',
+      path: ['steps', 0],
+      zh: '确认',
+      en: 'Confirm'
+    })
+    expect(calls).toEqual([
+      {
+        project: 'p',
+        command: 'set-i18n-text',
+        payload: {
+          page: 'orders',
+          nodeId: 'go',
+          target: { kind: 'step', name: 'title', event: 'press', path: ['steps', 0] },
+          values: { zh: '确认', en: 'Confirm' }
+        }
+      }
+    ])
+    /** Undo record of the edit. */
+    const undo = (ctx.stores.draft.get() as unknown as IDraftState).i18nPast.at(-1)
+    expect(undo?.target).toEqual({
+      kind: 'step',
+      name: 'title',
+      event: 'press',
+      path: ['steps', 0]
+    })
   })
 
-  it('drops the steps key for a chain stored as a bare array', () => {
-    const page = pageWith([{ dialog: 'confirm' }])
-    expect(
-      i18nEditTarget(page, 'go', {
-        kind: 'step',
-        name: 'title',
-        event: 'press',
-        path: ['steps', 0, 'then', 1]
-      })
-    ).toEqual({ kind: 'step', name: 'title', event: 'press', path: [0, 'then', 1] })
-  })
-
-  it('leaves prop and aria targets as they are', () => {
-    const page = pageWith({ steps: [] })
-    expect(i18nEditTarget(page, 'go', { kind: 'prop', name: 'label' })).toEqual({
-      kind: 'prop',
-      name: 'label'
+  it('writes a literal pair into the step of an unsaved layout', async () => {
+    const calls: IEditCall[] = []
+    const layout = { ...pageWith({ steps: [{ dialog: 'confirm' }] }), id: 'layout:' }
+    const ctx = fakeContext(layout as IPage, calls)
+    await executeI18nTextCommit(ctx as never, {
+      kind: 'step',
+      name: 'title',
+      event: 'press',
+      path: ['steps', 0],
+      zh: '确认',
+      en: 'Confirm'
+    })
+    expect(calls).toEqual([])
+    /** Draft page after the edit. */
+    const next = (ctx.stores.draft.get() as unknown as IDraftState).page
+    expect(next?.root.children?.[0]?.on?.press).toEqual({
+      steps: [{ dialog: 'confirm', title: { zh: '确认', en: 'Confirm' } }]
     })
   })
 })
