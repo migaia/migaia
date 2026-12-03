@@ -73,3 +73,11 @@ export function mountWindow(): IWindow {
   mounted.win = win
   return win
 }
+
+/** Sets the value of input `el` the way React sees typing; the caller leaves the field. */
+export function typeInto(win: IWindow, el: HTMLInputElement | null, text: string): void {
+  /** Native value setter, so React notices the change. */
+  const setter = Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value')?.set
+  if (setter !== undefined && el !== null) Reflect.apply(setter, el, [text])
+  el?.dispatchEvent(new win.Event('input', { bubbles: true }))
+}

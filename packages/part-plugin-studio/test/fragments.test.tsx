@@ -9,7 +9,7 @@
 import { act, createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
-import { mounted, mountWindow, unmountWindow, type IWindow } from './jsdom-window.ts'
+import { mounted, mountWindow, typeInto, unmountWindow, type IWindow } from './jsdom-window.ts'
 import {
   buildStructureEditRequest,
   fragmentDraftReady,
@@ -199,14 +199,6 @@ describe('fragment parts', () => {
     expect(html).not.toContain('data-testid="fragment-param-tone-zh"')
   })
 })
-
-/** Sets the value of input `el` the way React sees typing, then leaves the field. */
-function typeInto(win: IWindow, el: HTMLInputElement | null, text: string): void {
-  /** Native value setter, so React notices the change. */
-  const setter = Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value')?.set
-  if (setter !== undefined && el !== null) Reflect.apply(setter, el, [text])
-  el?.dispatchEvent(new win.Event('input', { bubbles: true }))
-}
 
 /** Mounts the parameter fields of a `label` text parameter showing `zh`/`en`; returns the window. */
 async function mountTextParam(
