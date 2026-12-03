@@ -337,5 +337,13 @@ export const hostErrorText = {
   /** Thrown when `startProjectViteDevServer` is asked to bind to a non-loopback host. */
   devServerNonLoopbackHost(host: string): string {
     return `Project Vite dev server must bind to loopback (got "${host}")`
+  },
+  /** Graph problem for a store binding whose `select` path is missing. */
+  bindingSelectMissing(prop: string, store: string): string {
+    return `binding "${prop}" reads store "${store}" without a select path`
+  },
+  /** Graph problem for a binding key the binding kind does not define. */
+  bindingKeyUnknown(prop: string, kind: string, key: string): string {
+    return `binding "${prop}" has unknown ${kind} binding key "${key}"`
   }
 } as const

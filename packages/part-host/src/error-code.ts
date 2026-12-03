@@ -232,7 +232,13 @@ export const HostErrorCode = {
   /** Tailwind CSS candidate scanning via `@tailwindcss/oxide` failed. */
   TAILWIND_SCAN_FAILED: 'TAILWIND_SCAN_FAILED',
   /** Programmatic Vite dev server refused to bind to a non-loopback host address. */
-  DEV_SERVER_NON_LOOPBACK_HOST: 'DEV_SERVER_NON_LOOPBACK_HOST'
+  DEV_SERVER_NON_LOOPBACK_HOST: 'DEV_SERVER_NON_LOOPBACK_HOST',
+  /**
+   * A store or derive binding has the wrong shape: a store binding without a string `select`, or a
+   * key the binding kind does not define (for example the old `field` spelling). The graph reports
+   * it as a problem so generation stops; the metadata must be rewritten to the current shape.
+   */
+  BINDING_INVALID: 'BINDING_INVALID'
 } as const
 
 /** Union of all host toolchain error code strings. */

@@ -141,6 +141,40 @@ function containsItemRef(value: unknown): boolean {
   return false
 }
 
+/** Keys a store binding defines; bounded by the binding contract, so a lookup is O(1). */
+const STORE_BINDING_KEYS: ReadonlySet<string> = new Set(['store', 'select', 'key'])
+
+/** Keys a derive binding defines; bounded by the binding contract, so a lookup is O(1). */
+const DERIVE_BINDING_KEYS: ReadonlySet<string> = new Set(['derive', 'select', 'params'])
+
+/**
+ * Records a coded problem for every key of a store or derive binding that its kind does not define,
+ * and for a store binding without a string `select`. Binding objects have a handful of keys, so the
+ * scan is bounded by the binding contract.
+ */
+function checkUnitBindingShape(
+  binding: Readonly<Record<string, unknown>>,
+  kind: 'store' | 'derive',
+  prop: string,
+  where: string,
+  problems: string[]
+): void {
+  /** Keys allowed for this binding kind. */
+  const allowed = kind === 'store' ? STORE_BINDING_KEYS : DERIVE_BINDING_KEYS
+  for (const key of Object.keys(binding)) {
+    if (!allowed.has(key)) {
+      problems.push(
+        `${where}: [${HostErrorCode.BINDING_INVALID}] ${hostErrorText.bindingKeyUnknown(prop, kind, key)}`
+      )
+    }
+  }
+  if (kind === 'store' && typeof binding.select !== 'string') {
+    problems.push(
+      `${where}: [${HostErrorCode.BINDING_INVALID}] ${hostErrorText.bindingSelectMissing(prop, String(binding.store))}`
+    )
+  }
+}
+
 /** Records the graph edge for one binding (using O(1) Set lookup for `inScope`). */
 function bindEdge(
   project: IProject,
@@ -154,8 +188,10 @@ function bindEdge(
   problems: string[]
 ): void {
   if ('store' in binding) {
+    checkUnitBindingShape(binding, 'store', prop, where, problems)
     addRef(project, edges, problems, where, key, 'store', binding.store, 'reads', prop)
   } else if ('derive' in binding) {
+    checkUnitBindingShape(binding, 'derive', prop, where, problems)
     addRef(project, edges, problems, where, key, 'derive', binding.derive, 'reads', prop)
   } else if ('resource' in binding) {
     /** Resource unit id before any `.op[.progress...]` path segments. */
