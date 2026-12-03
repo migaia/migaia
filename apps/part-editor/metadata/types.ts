@@ -168,6 +168,8 @@ export type IState = {
 /** One scanned fragment as the dev server reports it. */
 export type IStateFragment = {
   readonly id: string
+  /** Where the fragment file lives: the project, or a library or plugin package. */
+  readonly origin?: 'project' | 'library' | 'plugin'
   readonly path?: string
   /** Fragment file content: title, parameters (`props` map), slots and root tree. */
   readonly definition: {

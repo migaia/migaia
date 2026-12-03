@@ -1,7 +1,7 @@
 /**
- * Fragments projection: the project's fragments by localized title for the left-rail list, and the
- * open fragment's parameters with the root part props it can still promote, for the fragment
- * editor.
+ * Fragments projection: the fragments the project owns, by localized title for the left-rail list,
+ * and the open fragment's parameters with the root part props it can still promote, for the
+ * fragment editor.
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
 import { fragmentParamCandidates, type IFragmentParam } from '@migaia/part-plugin-studio'
@@ -31,6 +31,8 @@ export function computeFragmentsView(stores: {
   /** Fragment open in the editor. */
   let open: IStateFragment | undefined
   for (const fragment of all) {
+    // A library or plugin fragment belongs to its package: the project cannot edit or rename it.
+    if (fragment.origin !== 'project') continue
     fragments.push({ id: fragment.id, label: fragmentLabel(fragment, locale) })
     if (fragment.id === stores.fragment.id) open = fragment
   }
