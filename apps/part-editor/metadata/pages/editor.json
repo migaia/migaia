@@ -645,7 +645,12 @@
               }
             },
             "on": {
-              "action": "designer-action"
+              "action": "designer-write",
+              "select": "designer-select",
+              "names": "designer-save",
+              "save": "designer-save",
+              "apply": "designer-apply",
+              "close": "designer-close"
             },
             "children": [
               {

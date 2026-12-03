@@ -40,7 +40,11 @@ import {
   useDerive_selection_extras,
   run_apply_expressive,
   run_save_page_settings,
-  run_designer_action,
+  run_designer_write,
+  run_designer_select,
+  run_designer_save,
+  run_designer_apply,
+  run_designer_close,
   useDerive_code_view,
   run_create_unit,
   store_project,
@@ -1915,10 +1919,65 @@ const Node_layout_designer = memo(function Node_layout_designer() {
   const onAction = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_action.current
     try {
-      await run_designer_action(detail)
+      await run_designer_write(detail)
       if (!mountedRef.current || genRef_action.current !== __gen) return
     } catch (__unhandled) {
       if (!mountedRef.current || genRef_action.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_select = useRef(0)
+  const onSelect = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_select.current
+    try {
+      await run_designer_select(detail)
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_select.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_names = useRef(0)
+  const onNames = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_names.current
+    try {
+      await run_designer_save(detail)
+      if (!mountedRef.current || genRef_names.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_names.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_save = useRef(0)
+  const onSave = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_save.current
+    try {
+      await run_designer_save(detail)
+      if (!mountedRef.current || genRef_save.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_save.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_apply = useRef(0)
+  const onApply = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_apply.current
+    try {
+      await run_designer_apply(detail)
+      if (!mountedRef.current || genRef_apply.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_apply.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_close = useRef(0)
+  const onClose = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_close.current
+    try {
+      await run_designer_close(detail)
+      if (!mountedRef.current || genRef_close.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_close.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
@@ -1941,6 +2000,11 @@ const Node_layout_designer = memo(function Node_layout_designer() {
       pages={pages}
       appliedPageId={appliedPageId}
       onAction={onAction}
+      onSelect={onSelect}
+      onNames={onNames}
+      onSave={onSave}
+      onApply={onApply}
+      onClose={onClose}
     >
       <Node_inspect_panel />
     </Part_studio_layout_designer>

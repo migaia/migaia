@@ -70,8 +70,21 @@ export type IStudioLayoutDesignerProps = {
   readonly locale?: 'en' | 'zh'
   readonly readOnly?: boolean
   readonly children?: ReactNode
+} & IDesignerSinks &
+  IRootProps
+
+/**
+ * Event handlers of the designer, one per editor effect: tree edits go to `onAction`; selection,
+ * names, saving, applying and closing each have their own event.
+ */
+type IDesignerSinks = {
   readonly onAction?: (action: ILayoutDesignerAction) => void
-} & IRootProps
+  readonly onSelect?: (action: ILayoutDesignerAction) => void
+  readonly onNames?: (action: ILayoutDesignerAction) => void
+  readonly onSave?: (action: ILayoutDesignerAction) => void
+  readonly onApply?: (action: ILayoutDesignerAction) => void
+  readonly onClose?: (action: ILayoutDesignerAction) => void
+}
 
 export default definePart({
   library: 'studio',
@@ -103,8 +116,15 @@ export default definePart({
     locale: 'string',
     readOnly: 'boolean'
   },
-  events: ['action'],
-  eventPayloads: { action: 'studio-action' }
+  events: ['action', 'select', 'names', 'save', 'apply', 'close'],
+  eventPayloads: {
+    action: 'studio-action',
+    select: 'studio-action',
+    names: 'studio-action',
+    save: 'studio-action',
+    apply: 'studio-action',
+    close: 'studio-action'
+  }
 })
 
 /** Designer when open; otherwise the children alone. */
@@ -115,7 +135,7 @@ export function StudioLayoutDesigner(props: IStudioLayoutDesignerProps): ReactEl
 
 /** Action sink and state setters the designer helpers work on. */
 type IDesignerCtx = {
-  readonly onAction: ((action: ILayoutDesignerAction) => void) | undefined
+  readonly sinks: IDesignerSinks
   readonly setPendingCells: (
     update: (prev: Record<string, ILayoutCell>) => Record<string, ILayoutCell>
   ) => void
@@ -157,7 +177,7 @@ function DesignerBody(props: IStudioLayoutDesignerProps): ReactElement {
   /** Selected region, if it still exists. */
   const region = regions.find((r) => r.id === selectedId)
   /** State setters and the action sink the module helpers work on. */
-  const ctx: IDesignerCtx = { onAction: props.onAction, setPendingCells, setSelectedId }
+  const ctx: IDesignerCtx = { sinks: props, setPendingCells, setSelectedId }
   return (
     <section
       {...(props.attrs as object)}
@@ -348,9 +368,30 @@ function withPendingCells(
   )
 }
 
-/** Emits one designer action. */
+/** Handler of the event that carries `type`; tree edits share `onAction`. */
+function sinkFor(
+  sinks: IDesignerSinks,
+  type: ILayoutDesignerAction['type']
+): ((action: ILayoutDesignerAction) => void) | undefined {
+  switch (type) {
+    case 'select':
+      return sinks.onSelect
+    case 'names':
+      return sinks.onNames
+    case 'save':
+      return sinks.onSave
+    case 'apply':
+      return sinks.onApply
+    case 'close':
+      return sinks.onClose
+    default:
+      return sinks.onAction
+  }
+}
+
+/** Emits one designer action on the event that carries its type. */
 function emitAction(ctx: IDesignerCtx, action: ILayoutDesignerAction): void {
-  ctx.onAction?.(action)
+  sinkFor(ctx.sinks, action.type)?.(action)
 }
 
 /** Emits changed cells and shows them at once, before the editor stores them. */

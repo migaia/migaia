@@ -30,6 +30,7 @@ export type IProjectEffectId =
   | 'add-event'
   | 'graph-toggle-kind'
   | 'save-preset'
+  | 'designer-select'
   | 'switch-target'
   | 'redo'
   | 'apply-expressive'
@@ -43,18 +44,19 @@ export type IProjectEffectId =
   | 'load-studio'
   | 'apply-layout'
   | 'insert-node'
+  | 'designer-close'
   | 'record-paint'
   | 'publish-build'
   | 'graph-depth-change'
   | 'structure-op'
   | 'designer-write'
-  | 'designer-action'
   | 'save-page-settings'
   | 'save-store'
   | 'apply-state'
   | 'designer-save'
   | 'switch-page'
   | 'open-source'
+  | 'designer-apply'
   | 'save-unit-config'
   | 'graph-select'
   | 'load-presets'
@@ -371,6 +373,7 @@ export type IProjectUnitExports = {
   readonly 'effect:add-event': 'addEvent'
   readonly 'effect:graph-toggle-kind': 'graphToggleKind'
   readonly 'effect:save-preset': 'savePreset'
+  readonly 'effect:designer-select': 'designerSelect'
   readonly 'effect:switch-target': 'switchTarget'
   readonly 'effect:redo': 'redoDraft'
   readonly 'effect:apply-expressive': 'applyExpressive'
@@ -384,25 +387,19 @@ export type IProjectUnitExports = {
   readonly 'effect:load-studio': 'loadStudio'
   readonly 'effect:apply-layout': 'applyLayout'
   readonly 'effect:insert-node': 'insertNode'
+  readonly 'effect:designer-close': 'designerClose'
   readonly 'effect:record-paint': 'recordPaint'
   readonly 'effect:publish-build': 'publishBuild'
   readonly 'effect:graph-depth-change': 'graphDepthChange'
   readonly 'effect:structure-op': 'structureOp'
-  readonly 'effect:designer-write':
-    | 'markWriting'
-    | 'markWritten'
-    | 'runEdit'
-    | 'writeNow'
-    | 'refresh'
-    | 'applyTreeAction'
-    | 'designerWrite'
-  readonly 'effect:designer-action': 'designerAction'
+  readonly 'effect:designer-write': 'designerWrite'
   readonly 'effect:save-page-settings': 'savePageSettings'
   readonly 'effect:save-store': 'saveStore'
   readonly 'effect:apply-state': 'applyState'
-  readonly 'effect:designer-save': 'applyNames' | 'saveLayout' | 'designerSave'
+  readonly 'effect:designer-save': 'designerSave'
   readonly 'effect:switch-page': 'switchPage'
   readonly 'effect:open-source': 'openSource'
+  readonly 'effect:designer-apply': 'designerApply'
   readonly 'effect:save-unit-config': 'saveUnitConfig'
   readonly 'effect:graph-select': 'graphSelect'
   readonly 'effect:load-presets': 'loadPresets'
@@ -415,6 +412,7 @@ export type IProjectUnitExports = {
   readonly 'model:studio-void': never
   readonly 'hook:canvas-overlay': 'useCanvasOverlay'
   readonly 'hook:live-tick': 'useLiveTick'
+  readonly 'helper:designer-status': 'writingStatus' | 'writtenStatus'
   readonly 'helper:layout-page':
     | 'isLayoutPage'
     | 'isUnsavedLayoutPage'
@@ -648,7 +646,7 @@ export type IProjectUnitExports = {
   readonly 'part:studio:theme-token-editor': 'ThemeTokenEditor'
   readonly 'part:studio:unit-creator': 'StudioUnitCreator'
   readonly 'part:studio:palette-group': 'StudioPaletteGroup'
-  readonly 'part:studio:dataset-editor': 'StudioDatasetEditor'
+  readonly 'part:studio:dataset-editor': 'isDatasetKeyAllowed' | 'StudioDatasetEditor'
   readonly 'part:studio:editor-bar': 'StudioEditorBar'
   readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
   readonly 'part:studio:prop-field-row': 'StudioPropFieldRow'
@@ -849,6 +847,14 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'designer-select': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: { readonly draft: IStoreHandle<IProjectStoreState_draft> }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'switch-target': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -993,6 +999,18 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'designer-close': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly designer: IStoreHandle<IProjectStoreState_designer>
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+    }
+    readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'record-paint': {
     readonly detail: IProjectModel_studio_void
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
@@ -1032,20 +1050,6 @@ export type IProjectEffectContextMap = {
   readonly 'designer-write': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
-      readonly designer: IStoreHandle<IProjectStoreState_designer>
-      readonly draft: IStoreHandle<IProjectStoreState_draft>
-      readonly project: IStoreHandle<IProjectStoreState_project>
-      readonly ui: IStoreHandle<IProjectStoreState_ui>
-    }
-    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
-    readonly features?: {}
-    readonly raise: IErrorRaiser<string>
-    readonly signal?: AbortSignal
-  }
-  readonly 'designer-action': {
-    readonly detail: IProjectModel_studio_action
-    readonly stores: {
-      readonly designer: IStoreHandle<IProjectStoreState_designer>
       readonly draft: IStoreHandle<IProjectStoreState_draft>
       readonly project: IStoreHandle<IProjectStoreState_project>
       readonly ui: IStoreHandle<IProjectStoreState_ui>
@@ -1118,6 +1122,18 @@ export type IProjectEffectContextMap = {
   readonly 'open-source': {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly project: IStoreHandle<IProjectStoreState_project> }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'designer-apply': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly designer: IStoreHandle<IProjectStoreState_designer>
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
     readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>

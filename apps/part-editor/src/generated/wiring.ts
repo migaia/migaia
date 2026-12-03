@@ -56,7 +56,11 @@ import { removeNode as effect_remove_node } from '../../metadata/effects/remove-
 import { openLayoutDesigner as effect_open_layout_designer } from '../../metadata/effects/open-layout-designer.ts'
 import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
 import { recordPaint as effect_record_paint } from '../../metadata/effects/record-paint.ts'
-import { designerAction as effect_designer_action } from '../../metadata/effects/designer-action.ts'
+import { designerWrite as effect_designer_write } from '../../metadata/effects/designer-write.ts'
+import { designerSelect as effect_designer_select } from '../../metadata/effects/designer-select.ts'
+import { designerSave as effect_designer_save } from '../../metadata/effects/designer-save.ts'
+import { designerApply as effect_designer_apply } from '../../metadata/effects/designer-apply.ts'
+import { designerClose as effect_designer_close } from '../../metadata/effects/designer-close.ts'
 import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
 import { applyLayout as effect_apply_layout } from '../../metadata/effects/apply-layout.ts'
 import { addEvent as effect_add_event } from '../../metadata/effects/add-event.ts'
@@ -78,8 +82,6 @@ import { graphCopyAddress as effect_graph_copy_address } from '../../metadata/ef
 import { graphClearFocus as effect_graph_clear_focus } from '../../metadata/effects/graph-clear-focus.ts'
 import { graphAgentEvent as effect_graph_agent_event } from '../../metadata/effects/graph-agent-event.ts'
 import { setGraphQuery as effect_set_graph_query } from '../../metadata/effects/set-graph-query.ts'
-import { designerWrite as effect_designer_write } from '../../metadata/effects/designer-write.ts'
-import { designerSave as effect_designer_save } from '../../metadata/effects/designer-save.ts'
 
 // stores
 export type IState_presets = typeof initial_presets
@@ -784,11 +786,47 @@ export const run_record_paint = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_designer_action = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_designer_action({
+export const run_designer_write = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_write({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_designer_select = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_select({
+    detail: detail as never,
+    stores: { draft: store_draft },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_designer_save = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_save({
     detail: detail as never,
     stores: { designer: store_designer, draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_designer_apply = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_apply({
+    detail: detail as never,
+    stores: { designer: store_designer, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_designer_close = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_close({
+    detail: detail as never,
+    stores: { project: store_project, designer: store_designer, draft: store_draft },
+    resources: {} as never,
     raise: raiseAppError,
     signal
   })
@@ -978,24 +1016,6 @@ export const run_set_graph_query = (detail?: unknown, signal?: AbortSignal) => {
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_designer_write = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_designer_write({
-    detail: detail as never,
-    stores: { designer: store_designer, draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_designer_save = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_designer_save({
-    detail: detail as never,
-    stores: { designer: store_designer, draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
   })
