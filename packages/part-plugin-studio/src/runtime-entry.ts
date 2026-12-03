@@ -426,3 +426,12 @@ export type {
   IStepPath,
   IStepTextDetail
 } from './parts/event-step-row/step-context.ts'
+export {
+  StudioBehaviourCodePanel,
+  type IStudioBehaviourCodePanelProps
+} from './parts/behaviour-code-panel/index.tsx'
+export {
+  behaviourErrorText,
+  insertIndent,
+  type IBehaviourError
+} from './studio-helpers/behaviour-code.ts'

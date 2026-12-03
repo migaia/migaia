@@ -42,7 +42,13 @@ export * from './scan.ts'
 export * from './static-read.ts'
 export * from './step-catalog.ts'
 export { hostErrorText } from './text.ts'
-export { generateProjectTypes } from './types-gen.ts'
+export { generateProjectTypes, unitContextType } from './types-gen.ts'
+export {
+  readUnitSource,
+  unitSourceUrl,
+  vscodeFileUrl,
+  type IUnitSourceRead
+} from './unit-source.ts'
 export {
   ASSET_DOMAINS,
   ASSET_KIND_DOMAIN,

@@ -35,6 +35,7 @@ import {
   useDerive_selection_depth,
   run_apply_layout,
   run_apply_step_text,
+  run_open_behaviour_code,
   run_add_event,
   run_apply_state,
   run_apply_i18n_text,
@@ -48,6 +49,9 @@ import {
   useDerive_code_view,
   useDerive_page_settings_view,
   run_apply_page_settings,
+  store_behaviour,
+  type IState_behaviour,
+  run_save_behaviour_code,
   run_create_unit,
   store_project,
   type IState_project,
@@ -107,6 +111,7 @@ import { StudioAdvancedTools as Part_studio_advanced_tools } from '@migaia/part-
 import { StudioLayoutDesigner as Part_studio_layout_designer } from '@migaia/part-plugin-studio/parts/layout-designer'
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
 import { StudioPageSettingsPanel as Part_studio_page_settings_panel } from '@migaia/part-plugin-studio/parts/page-settings-panel'
+import { StudioBehaviourCodePanel as Part_studio_behaviour_code_panel } from '@migaia/part-plugin-studio/parts/behaviour-code-panel'
 import { StudioUnitCreator as Part_studio_unit_creator } from '@migaia/part-plugin-studio/parts/unit-creator'
 import { AssetPicker as Part_studio_asset_picker } from '@migaia/part-plugin-studio/parts/asset-picker'
 import { StudioUnitConfigPanel as Part_studio_unit_config_panel } from '@migaia/part-plugin-studio/parts/unit-config-panel'
@@ -142,6 +147,14 @@ const sel_ui_frameKey = (s: IState_ui) => s.frameKey
 const sel_ui_previewState = (s: IState_ui) => s.previewState
 const sel_ui_tab = (s: IState_ui) => s.tab
 const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
+const sel_behaviour_kind = (s: IState_behaviour) => s.kind
+const sel_behaviour_id = (s: IState_behaviour) => s.id
+const sel_behaviour_label = (s: IState_behaviour) => s.label
+const sel_behaviour_path = (s: IState_behaviour) => s.path
+const sel_behaviour_source = (s: IState_behaviour) => s.source
+const sel_behaviour_types = (s: IState_behaviour) => s.types
+const sel_behaviour_sourceUrl = (s: IState_behaviour) => s.sourceUrl
+const sel_behaviour_error = (s: IState_behaviour) => s.error
 const sel_project_storeMsg = (s: IState_project) => s.storeMsg
 const sel_project_newStoreId = (s: IState_project) => s.newStoreId
 const sel_ui_graphSearch = (s: IState_ui) => s.graphSearch
@@ -1288,6 +1301,20 @@ const Node_event_chain_row = memo(function Node_event_chain_row(nodeProps: {
     },
     [item, itemIndex]
   )
+  const genRef_editCode = useRef(0)
+  const onEditCode = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_editCode.current
+      try {
+        await run_open_behaviour_code(detail)
+        if (!mountedRef.current || genRef_editCode.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_editCode.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
   return (
     <Part_studio_event_chain_row
       item={item as any}
@@ -1295,6 +1322,7 @@ const Node_event_chain_row = memo(function Node_event_chain_row(nodeProps: {
       readOnly={readOnly}
       onPatch={onPatch}
       onText={onText}
+      onEditCode={onEditCode}
     />
   )
 })
@@ -2075,6 +2103,64 @@ const Node_page_settings_panel = memo(function Node_page_settings_panel() {
       readOnly={readOnly}
       className={'min-w-0 max-w-full'}
       onChange={onChange}
+    />
+  )
+})
+
+/** Node "behaviour-code-panel" · part studio:behaviour-code-panel · pages/editor.json */
+const Node_behaviour_code_panel = memo(function Node_behaviour_code_panel() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_tab)
+  const unitKind = useSelect(store_behaviour, sel_behaviour_kind)
+  const unitId = useSelect(store_behaviour, sel_behaviour_id)
+  const unitLabel = useSelect(store_behaviour, sel_behaviour_label)
+  const path = useSelect(store_behaviour, sel_behaviour_path)
+  const source = useSelect(store_behaviour, sel_behaviour_source)
+  const types = useSelect(store_behaviour, sel_behaviour_types)
+  const sourceUrl = useSelect(store_behaviour, sel_behaviour_sourceUrl)
+  const error = useSelect(store_behaviour, sel_behaviour_error)
+  const locale = useSelect(store_ui, sel_ui_locale)
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_save = useRef(0)
+  const onSave = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_save.current
+    try {
+      await run_save_behaviour_code(detail)
+      if (!mountedRef.current || genRef_save.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_save.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const onRevert = useCallback(async (_detail?: unknown) => {
+    try {
+      store_behaviour.setField('error', null)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!(cond_0 === 'behaviour')) return null
+  return (
+    <Part_studio_behaviour_code_panel
+      unitKind={unitKind}
+      unitId={unitId}
+      unitLabel={unitLabel}
+      path={path}
+      source={source}
+      types={types}
+      sourceUrl={sourceUrl}
+      error={error}
+      locale={locale}
+      readOnly={readOnly}
+      className={'min-w-0 max-w-full'}
+      onSave={onSave}
+      onRevert={onRevert}
     />
   )
 })
@@ -3019,6 +3105,7 @@ const Node_right_rail = memo(function Node_right_rail() {
       <Node_layout_designer />
       <Node_code_panel />
       <Node_page_settings_panel />
+      <Node_behaviour_code_panel />
       <Node_data_panel />
       <Node_graph_panel />
     </Part_studio_sidebar>

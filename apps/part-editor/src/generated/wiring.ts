@@ -5,6 +5,7 @@ import { initial as initial_ui } from '../../metadata/stores/ui.ts'
 import { initial as initial_draft } from '../../metadata/stores/draft.ts'
 import { initial as initial_project } from '../../metadata/stores/project.ts'
 import { initial as initial_designer } from '../../metadata/stores/designer.ts'
+import { initial as initial_behaviour } from '../../metadata/stores/behaviour.ts'
 import { I18nRuntime } from '@migaia/part-runtime/shell'
 import { studioMessages as messages_studio } from '../../metadata/messages/studio.ts'
 import {
@@ -14,6 +15,7 @@ import {
   writeStore as op_dev_server_writeStore,
   getNodeCode as op_dev_server_getNodeCode,
   openSource as op_dev_server_openSource,
+  getUnitSource as op_dev_server_getUnitSource,
   runEditCommand as op_dev_server_runEditCommand,
   listPresets as op_dev_server_listPresets,
   getPreset as op_dev_server_getPreset,
@@ -65,11 +67,13 @@ import { designerClose as effect_designer_close } from '../../metadata/effects/d
 import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
 import { applyLayout as effect_apply_layout } from '../../metadata/effects/apply-layout.ts'
 import { applyStepText as effect_apply_step_text } from '../../metadata/effects/apply-step-text.ts'
+import { openBehaviourCode as effect_open_behaviour_code } from '../../metadata/effects/open-behaviour-code.ts'
 import { addEvent as effect_add_event } from '../../metadata/effects/add-event.ts'
 import { applyState as effect_apply_state } from '../../metadata/effects/apply-state.ts'
 import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
 import { applyExpressive as effect_apply_expressive } from '../../metadata/effects/apply-expressive.ts'
 import { applyPageSettings as effect_apply_page_settings } from '../../metadata/effects/apply-page-settings.ts'
+import { saveBehaviourCode as effect_save_behaviour_code } from '../../metadata/effects/save-behaviour-code.ts'
 import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
@@ -96,6 +100,8 @@ export type IState_project = typeof initial_project
 export const store_project = new Store(initial_project)
 export type IState_designer = typeof initial_designer
 export const store_designer = new Store(initial_designer)
+export type IState_behaviour = typeof initial_behaviour
+export const store_behaviour = new Store(initial_behaviour)
 
 // i18n
 export const i18n = new I18nRuntime(
@@ -112,6 +118,7 @@ export const resource_dev_server = {
   writeStore: (args?: unknown) => runResourceWrite([], op_dev_server_writeStore, args),
   getNodeCode: (args?: unknown) => runResourceWrite([], op_dev_server_getNodeCode, args),
   openSource: (args?: unknown) => runResourceWrite([], op_dev_server_openSource, args),
+  getUnitSource: (args?: unknown) => runResourceWrite([], op_dev_server_getUnitSource, args),
   runEditCommand: (args?: unknown) => runResourceWrite([], op_dev_server_runEditCommand, args),
   listPresets: (args?: unknown) => runResourceWrite([], op_dev_server_listPresets, args),
   getPreset: (args?: unknown) => runResourceWrite([], op_dev_server_getPreset, args),
@@ -552,6 +559,7 @@ export const model_studio_action = {
   kind: 'model',
   fields: {
     id: { type: 'string', default: '' },
+    kind: { type: 'string', default: '' },
     op: { type: 'string', default: '' },
     name: { type: 'string', default: '' },
     address: { type: 'string', default: '' },
@@ -887,6 +895,15 @@ export const run_apply_step_text = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_open_behaviour_code = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_open_behaviour_code({
+    detail: detail as never,
+    stores: { project: store_project, behaviour: store_behaviour, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_add_event = (detail?: unknown, signal?: AbortSignal) => {
   return effect_add_event({
     detail: detail as never,
@@ -927,6 +944,15 @@ export const run_apply_page_settings = (detail?: unknown, signal?: AbortSignal) 
   return effect_apply_page_settings({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_save_behaviour_code = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_save_behaviour_code({
+    detail: detail as never,
+    stores: { project: store_project, behaviour: store_behaviour },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal

@@ -58,6 +58,79 @@ function modelTypeRef(project: IProject, modelId: string | undefined): string {
 }
 
 /**
+ * Context type of effect `unit` as `IProjectEffectContext<'id'>` declares it: the detail model, the
+ * stores it reads or writes, its resources and features, and the errors it may raise.
+ */
+function effectContextEntry(project: IProject, unit: IUnit): string {
+  if (unit.config.kind !== 'effect') return ''
+  /** Stores the effect reads or writes, once each. */
+  const storeIds = [...new Set([...unit.config.reads, ...unit.config.writes])]
+  /** Resources the effect calls, once each. */
+  const resourceIds = [...new Set(unit.config.resources)]
+  /** Features the effect uses, once each. */
+  const featureIds = [...new Set(unit.config.features ?? [])]
+  /** Store handle members of the context. */
+  const storeProps = storeIds
+    .map((id) => {
+      const stateRef = project.units.has(unitKey('store', id))
+        ? `IProjectStoreState_${tsIdent(id)}`
+        : 'Record<string, unknown>'
+      return `readonly ${JSON.stringify(id)}: IStoreHandle<${stateRef}>`
+    })
+    .join('; ')
+  /** Resource members of the context. */
+  const resProps = resourceIds
+    .map((id) => {
+      const resRef = project.units.has(unitKey('resource', id))
+        ? `IProjectResourceMap[${JSON.stringify(id)}]`
+        : 'Readonly<Record<string, (args?: unknown) => Promise<unknown>>>'
+      return `readonly ${JSON.stringify(id)}: ${resRef}`
+    })
+    .join('; ')
+  /** Feature members of the context. */
+  const featProps = featureIds.map((id) => `readonly ${JSON.stringify(id)}: unknown`).join('; ')
+  /** Type of the event detail the effect receives. */
+  const detailType = modelTypeRef(project, unit.config.input)
+  /** Error codes the effect may raise. */
+  const raiseUnion =
+    unit.config.raises !== undefined && unit.config.raises.length > 0
+      ? stringUnion(unit.config.raises)
+      : 'string'
+  return `{ readonly detail: ${detailType}; readonly stores: { ${storeProps} }; readonly resources: { ${resProps} }; readonly features?: { ${featProps} }; readonly raise: IErrorRaiser<${raiseUnion}>; readonly signal?: AbortSignal }`
+}
+
+/** Dependency type of derive `unit`: the state of every store it reads. */
+function deriveDepsEntry(project: IProject, unit: IUnit): string {
+  if (unit.config.kind !== 'derive') return ''
+  /** Stores the derive reads. */
+  const storeNames = new Set<string>()
+  for (const entry of unit.config.reads) storeNames.add(parseStoreRead(entry).store)
+  /** Store state members of the dependencies. */
+  const depProps = [...storeNames]
+    .map((s) => {
+      const stateRef = project.units.has(unitKey('store', s))
+        ? `IProjectStoreState_${tsIdent(s)}`
+        : 'Record<string, unknown>'
+      return `readonly ${JSON.stringify(s)}: ${stateRef}`
+    })
+    .join('; ')
+  return `{ ${depProps} }`
+}
+
+/**
+ * Context type of one unit, the same text `generateProjectTypes` writes for it: an effect's context
+ * or a derive's dependencies. Other kinds and unknown units have none and yield an empty string.
+ */
+export function unitContextType(project: IProject, kind: string, id: string): string {
+  /** Unit of the kind and id. */
+  const unit = project.units.get(unitKey(kind, id))
+  if (unit === undefined) return ''
+  if (unit.kind === 'effect') return effectContextEntry(project, unit)
+  if (unit.kind === 'derive') return deriveDepsEntry(project, unit)
+  return ''
+}
+
+/**
  * Generates binding TypeScript type declarations for `project`:
  *
  * - Store state types (`IProjectStoreStateMap`)
@@ -117,49 +190,14 @@ export function generateProjectTypes(project: IProject): string {
   }
 
   for (const unit of project.units.values()) {
-    if (unit.config.kind === 'effect') {
-      const storeIds = [...new Set([...unit.config.reads, ...unit.config.writes])]
-      const resourceIds = [...new Set(unit.config.resources)]
-      const featureIds = [...new Set(unit.config.features ?? [])]
-      const storeProps = storeIds
-        .map((id) => {
-          const stateRef = project.units.has(unitKey('store', id))
-            ? `IProjectStoreState_${tsIdent(id)}`
-            : 'Record<string, unknown>'
-          return `readonly ${JSON.stringify(id)}: IStoreHandle<${stateRef}>`
-        })
-        .join('; ')
-      const resProps = resourceIds
-        .map((id) => {
-          const resRef = project.units.has(unitKey('resource', id))
-            ? `IProjectResourceMap[${JSON.stringify(id)}]`
-            : 'Readonly<Record<string, (args?: unknown) => Promise<unknown>>>'
-          return `readonly ${JSON.stringify(id)}: ${resRef}`
-        })
-        .join('; ')
-      const featProps = featureIds.map((id) => `readonly ${JSON.stringify(id)}: unknown`).join('; ')
-      const detailType = modelTypeRef(project, unit.config.input)
-      const raiseUnion =
-        unit.config.raises !== undefined && unit.config.raises.length > 0
-          ? stringUnion(unit.config.raises)
-          : 'string'
+    if (unit.kind === 'effect')
       effectCtxLines.push(
-        `  readonly ${JSON.stringify(unit.id)}: { readonly detail: ${detailType}; readonly stores: { ${storeProps} }; readonly resources: { ${resProps} }; readonly features?: { ${featProps} }; readonly raise: IErrorRaiser<${raiseUnion}>; readonly signal?: AbortSignal }`
+        `  readonly ${JSON.stringify(unit.id)}: ${effectContextEntry(project, unit)}`
       )
-    }
-    if (unit.config.kind === 'derive') {
-      const storeNames = new Set<string>()
-      for (const entry of unit.config.reads) storeNames.add(parseStoreRead(entry).store)
-      const depProps = [...storeNames]
-        .map((s) => {
-          const stateRef = project.units.has(unitKey('store', s))
-            ? `IProjectStoreState_${tsIdent(s)}`
-            : 'Record<string, unknown>'
-          return `readonly ${JSON.stringify(s)}: ${stateRef}`
-        })
-        .join('; ')
-      deriveDepsLines.push(`  readonly ${JSON.stringify(unit.id)}: { ${depProps} }`)
-    }
+    if (unit.kind === 'derive')
+      deriveDepsLines.push(
+        `  readonly ${JSON.stringify(unit.id)}: ${deriveDepsEntry(project, unit)}`
+      )
   }
 
   const storeIds = (byKind.get('store') ?? []).map((u) => u.id)

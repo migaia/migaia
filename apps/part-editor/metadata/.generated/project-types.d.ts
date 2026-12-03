@@ -1,7 +1,7 @@
 // GENERATED project types for platform/studio. Do not edit.
 import type { IErrorRaiser, IStoreHandle } from '@migaia/part-host'
 
-export type IProjectStoreId = 'project' | 'draft' | 'designer' | 'presets' | 'ui'
+export type IProjectStoreId = 'project' | 'draft' | 'designer' | 'behaviour' | 'presets' | 'ui'
 export type IProjectDeriveId =
   | 'data-view'
   | 'page-settings-view'
@@ -43,6 +43,7 @@ export type IProjectEffectId =
   | 'open-layout-designer'
   | 'graph-copy-address'
   | 'set-locale'
+  | 'save-behaviour-code'
   | 'sign-out'
   | 'load-studio'
   | 'apply-layout'
@@ -63,6 +64,7 @@ export type IProjectEffectId =
   | 'graph-select'
   | 'load-presets'
   | 'reload-frame'
+  | 'open-behaviour-code'
   | 'create-page'
   | 'move-free-node'
 export type IProjectPartId =
@@ -215,6 +217,7 @@ export type IProjectPartId =
   | 'studio:command-bar'
   | 'studio:release-pipeline'
   | 'studio:inspector-section'
+  | 'studio:behaviour-code-panel'
   | 'router:outlet'
   | 'router:link'
   | 'graphics:transition'
@@ -244,6 +247,7 @@ export type IProjectContextId = never
 
 export type IProjectModel_studio_action = {
   readonly id?: string
+  readonly kind?: string
   readonly op?: string
   readonly name?: string
   readonly address?: string
@@ -281,6 +285,7 @@ export type IProjectStoreState_designer = {
   readonly nameEn: string
   readonly returnPageId: string
 }
+export type IProjectStoreState_behaviour = { readonly open: boolean }
 export type IProjectStoreState_presets = Record<string, unknown>
 export type IProjectStoreState_ui = Record<string, unknown>
 
@@ -288,6 +293,7 @@ export type IProjectStoreStateMap = {
   readonly project: IProjectStoreState_project
   readonly draft: IProjectStoreState_draft
   readonly designer: IProjectStoreState_designer
+  readonly behaviour: IProjectStoreState_behaviour
   readonly presets: IProjectStoreState_presets
   readonly ui: IProjectStoreState_ui
 }
@@ -309,6 +315,9 @@ export type IProjectResourceMap = {
     ) => Promise<IProjectModel_studio_result>
     readonly openSource: (
       args?: IProjectModel_studio_project
+    ) => Promise<IProjectModel_studio_result>
+    readonly getUnitSource: (
+      args?: IProjectModel_studio_action
     ) => Promise<IProjectModel_studio_result>
     readonly runEditCommand: (
       args?: IProjectModel_studio_action
@@ -334,6 +343,7 @@ export type IProjectUnitExports = {
   readonly 'store:project': 'initial'
   readonly 'store:draft': 'initial'
   readonly 'store:designer': 'initial'
+  readonly 'store:behaviour': 'initial'
   readonly 'store:presets': 'initial'
   readonly 'store:ui': 'initial'
   readonly 'derive:data-view': 'computeDataView'
@@ -354,6 +364,7 @@ export type IProjectUnitExports = {
     | 'writePage'
     | 'writeStore'
     | 'getNodeCode'
+    | 'getUnitSource'
     | 'openSource'
     | 'runEditCommand'
     | 'listPresets'
@@ -388,6 +399,7 @@ export type IProjectUnitExports = {
   readonly 'effect:open-layout-designer': 'openLayoutDesigner'
   readonly 'effect:graph-copy-address': 'graphCopyAddress'
   readonly 'effect:set-locale': 'setLocale'
+  readonly 'effect:save-behaviour-code': 'saveBehaviourCode'
   readonly 'effect:sign-out': 'signOut'
   readonly 'effect:load-studio': 'loadStudio'
   readonly 'effect:apply-layout': 'applyLayout'
@@ -408,6 +420,7 @@ export type IProjectUnitExports = {
   readonly 'effect:graph-select': 'graphSelect'
   readonly 'effect:load-presets': 'loadPresets'
   readonly 'effect:reload-frame': 'reloadFrame'
+  readonly 'effect:open-behaviour-code': 'openBehaviourCode'
   readonly 'effect:create-page': 'createPage'
   readonly 'effect:move-free-node': 'moveFreeNode'
   readonly 'model:studio-action': never
@@ -494,6 +507,7 @@ export type IProjectUnitExports = {
     | 'IKindChip'
     | 'IMapEdge'
     | 'IMapNode'
+  readonly 'helper:step-text': 'pageWithStepText'
   readonly 'helper:api-origin': 'setPartApiOrigin' | 'partApiUrl'
   readonly 'helper:selection-rows':
     | 'buildColumnRows'
@@ -691,6 +705,7 @@ export type IProjectUnitExports = {
   readonly 'part:studio:command-bar': 'WorkbenchCommandBar'
   readonly 'part:studio:release-pipeline': 'WorkbenchReleasePipeline'
   readonly 'part:studio:inspector-section': 'StudioInspectorSection'
+  readonly 'part:studio:behaviour-code-panel': 'StudioBehaviourCodePanel'
   readonly 'part:router:outlet': 'RouterOutlet'
   readonly 'part:router:link': 'RouterLink'
   readonly 'part:graphics:transition': 'GraphicsTransition'
@@ -983,6 +998,17 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'save-behaviour-code': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly behaviour: IStoreHandle<IProjectStoreState_behaviour>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'sign-out': {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
@@ -1189,6 +1215,18 @@ export type IProjectEffectContextMap = {
     readonly detail: IProjectModel_studio_void
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
     readonly resources: {}
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
+  readonly 'open-behaviour-code': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly behaviour: IStoreHandle<IProjectStoreState_behaviour>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal

@@ -545,7 +545,14 @@ export const studioMessages = {
     stepFlowElse: 'Otherwise',
     stepFlowCatch: 'On error',
     stepFlowInto: 'Store result in',
-    stepFlowSchedule: 'Schedule'
+    stepFlowSchedule: 'Schedule',
+    behaviourTitle: 'Behaviour code',
+    behaviourTypes: 'Context type',
+    behaviourOpenVscode: 'Open in VS Code',
+    behaviourSave: 'Save',
+    behaviourRevert: 'Revert',
+    behaviourSyntaxError: 'Syntax error at line {line}, column {column}; nothing was saved.',
+    behaviourRefused: 'The code was not saved: {detail}'
   },
   zh: {
     brand: '天枢',
@@ -1086,6 +1093,13 @@ export const studioMessages = {
     stepFlowElse: '否则',
     stepFlowCatch: '出错时',
     stepFlowInto: '结果写入',
-    stepFlowSchedule: '调度'
+    stepFlowSchedule: '调度',
+    behaviourTitle: '行为代码',
+    behaviourTypes: '上下文类型',
+    behaviourOpenVscode: '在 VS Code 中打开',
+    behaviourSave: '保存',
+    behaviourRevert: '还原',
+    behaviourSyntaxError: '语法错误：第 {line} 行，第 {column} 列，未保存。',
+    behaviourRefused: '代码未保存：{detail}'
   }
 } as const

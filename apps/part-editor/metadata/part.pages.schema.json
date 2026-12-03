@@ -50,6 +50,7 @@
         "open-layout-designer",
         "graph-copy-address",
         "set-locale",
+        "save-behaviour-code",
         "sign-out",
         "load-studio",
         "apply-layout",
@@ -70,6 +71,7 @@
         "graph-select",
         "load-presets",
         "reload-frame",
+        "open-behaviour-code",
         "create-page",
         "move-free-node"
       ]
@@ -87,7 +89,7 @@
           "properties": {
             "store": {
               "type": "string",
-              "enum": ["project", "draft", "designer", "presets", "ui"]
+              "enum": ["project", "draft", "designer", "behaviour", "presets", "ui"]
             },
             "select": {
               "type": "string"
@@ -513,6 +515,8 @@
             "release-pipeline",
             "studio:inspector-section",
             "inspector-section",
+            "studio:behaviour-code-panel",
+            "behaviour-code-panel",
             "router:outlet",
             "outlet",
             "router:link",

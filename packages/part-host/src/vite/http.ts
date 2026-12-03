@@ -1,25 +1,6 @@
 /** Shared dev-server HTTP and node-code snippet utilities (`@migaia/part-host/vite`). */
 import { childNodesOf } from '../page-tree.ts'
-import type { IUnit } from '../scan-types.ts'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-
-/**
- * `vscode://file/<abs path>` link to a source file, with `:<line>` when a line is given. The one
- * builder of editor source links: `/__part/open` and the state's unit `sourceUrl` both use it.
- */
-export function vscodeFileUrl(file: string, line?: number): string {
-  return line === undefined ? `vscode://file${file}` : `vscode://file${file}:${line}`
-}
-
-/** Source link of a unit: its file, at the line of its `run` function when it declares one. */
-export function unitSourceUrl(unit: IUnit): string {
-  /** Name of the unit's run function, if any. */
-  const run = (unit.config as { readonly run?: unknown }).run
-  return vscodeFileUrl(
-    unit.file,
-    typeof run === 'string' ? unit.exportLocs?.get(run)?.line : undefined
-  )
-}
 
 /** Finds a node (including column template and slot subtrees) by id in a page tree. */
 export function findNode(node: any, id: string): unknown {

@@ -28,10 +28,9 @@ import {
   extractNodeSnippet,
   findNode,
   readRequestBody,
-  sendJson,
-  unitSourceUrl,
-  vscodeFileUrl
+  sendJson
 } from './http.ts'
+import { readUnitSource, unitSourceUrl, vscodeFileUrl } from '../unit-source.ts'
 import { attachDevHtmlMiddleware, type IViteDevServerLike } from './spa.ts'
 import { partReactRefresh } from './react-refresh.ts'
 import { injectShadcnThemeImport, partTailwind, projectUsesShadcn } from './tailwind.ts'
@@ -579,6 +578,11 @@ class PartCodegenHost {
       return
     }
 
+    if (url.pathname === '/__part/unit-source' && slot.last) {
+      this.#sendUnitSource(res, slot, url)
+      return
+    }
+
     if (url.pathname === '/__part/open') {
       const relFile = url.searchParams.get('file') ?? ''
       sendJson(res, 200, { url: vscodeFileUrl(join(slot.info.root, relFile)) })
@@ -586,6 +590,30 @@ class PartCodegenHost {
     }
 
     await this.#handleWriteRequest(req, res, server, url, slot)
+  }
+
+  /**
+   * Answers `GET /__part/unit-source?kind=&id=` with the unit's path, source, context type and
+   * source link; a unit the project does not have is a coded 404.
+   */
+  #sendUnitSource(res: ServerResponse, slot: IProjectSlot, url: URL): void {
+    try {
+      sendJson(res, 200, {
+        ok: true,
+        ...readUnitSource(
+          slot.info.root,
+          slot.last!.project,
+          url.searchParams.get('kind') ?? '',
+          url.searchParams.get('id') ?? ''
+        )
+      })
+    } catch (error) {
+      sendJson(res, 404, {
+        ok: false,
+        code: (error as { readonly code?: string }).code ?? HostErrorCode.EDIT_TARGET_NOT_FOUND,
+        error: error instanceof Error ? error.message : String(error)
+      })
+    }
   }
 
   /** Handles `POST /__part/store/<id>` and `POST /__part/page/<id>` mutations. */

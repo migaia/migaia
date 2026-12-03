@@ -1125,7 +1125,8 @@
                             },
                             "on": {
                               "patch": "patch-node",
-                              "text": "apply-step-text"
+                              "text": "apply-step-text",
+                              "editCode": "open-behaviour-code"
                             }
                           }
                         ]
@@ -1697,6 +1698,76 @@
             },
             "on": {
               "change": "apply-page-settings"
+            },
+            "className": "min-w-0 max-w-full"
+          },
+          {
+            "id": "behaviour-code-panel",
+            "part": "studio:behaviour-code-panel",
+            "when": {
+              "$eq": [
+                {
+                  "store": "ui",
+                  "select": "tab"
+                },
+                "behaviour"
+              ]
+            },
+            "bind": {
+              "unitKind": {
+                "store": "behaviour",
+                "select": "kind"
+              },
+              "unitId": {
+                "store": "behaviour",
+                "select": "id"
+              },
+              "unitLabel": {
+                "store": "behaviour",
+                "select": "label"
+              },
+              "path": {
+                "store": "behaviour",
+                "select": "path"
+              },
+              "source": {
+                "store": "behaviour",
+                "select": "source"
+              },
+              "types": {
+                "store": "behaviour",
+                "select": "types"
+              },
+              "sourceUrl": {
+                "store": "behaviour",
+                "select": "sourceUrl"
+              },
+              "error": {
+                "store": "behaviour",
+                "select": "error"
+              },
+              "locale": {
+                "store": "ui",
+                "select": "locale"
+              },
+              "readOnly": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "save": "save-behaviour-code",
+              "revert": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "behaviour",
+                      "select": "error"
+                    },
+                    "value": null
+                  }
+                ]
+              }
             },
             "className": "min-w-0 max-w-full"
           },

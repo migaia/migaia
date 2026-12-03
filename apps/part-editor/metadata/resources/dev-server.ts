@@ -173,6 +173,33 @@ export async function getNodeCode(
   return res.data
 }
 
+/** One unit's source for the inline behaviour editor (`GET /__part/unit-source`). */
+export type IUnitSourceResult = {
+  readonly ok: boolean
+  readonly path?: string
+  readonly source?: string
+  readonly types?: string
+  readonly sourceUrl?: string
+  readonly code?: string
+  readonly error?: string
+}
+
+/** Reads one unit's path, source, context type and source link (`GET /__part/unit-source`). */
+export async function getUnitSource(
+  args: { readonly project: string; readonly kind: string; readonly id: string },
+  opCtx: IResourceOpContext
+): Promise<IUnitSourceResult> {
+  const url = partApiUrl(
+    `/__part/unit-source?project=${encodeURIComponent(args.project)}&kind=${encodeURIComponent(args.kind)}&id=${encodeURIComponent(args.id)}`
+  )
+  try {
+    const res = await fetch(url, { signal: opCtx.signal })
+    return (await res.json()) as IUnitSourceResult
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
 /** Resolves a `vscode://file...` URL for a unit file and opens it (`GET /__part/open`). */
 export async function openSource(
   args: { readonly project: string; readonly relPath: string },
@@ -212,6 +239,8 @@ const editCommandQueue = new EditCommandQueue()
 /** Result returned by `POST /__part/edit`. */
 export type IEditCommandHttpResult = {
   readonly ok: boolean
+  /** Host error code of a refused edit (`PARSE_FAILED`, `EDIT_INVALID_COMMAND`, ...). */
+  readonly code?: string
   readonly error?: string
   readonly affectedIds?: readonly string[]
   readonly status?: number
@@ -239,8 +268,16 @@ async function postEditCommandRequest(
       signal: opCtx.signal
     })
     if (!res.ok) {
-      const body = (await res.json().catch(() => ({}))) as { readonly error?: string }
-      return { ok: false, status: res.status, error: body.error ?? `HTTP ${res.status}` }
+      const body = (await res.json().catch(() => ({}))) as {
+        readonly code?: string
+        readonly error?: string
+      }
+      return {
+        ok: false,
+        status: res.status,
+        ...(body.code === undefined ? {} : { code: body.code }),
+        error: body.error ?? `HTTP ${res.status}`
+      }
     }
     return (await res.json()) as IEditCommandHttpResult
   } catch (error) {
@@ -442,6 +479,7 @@ export default defineResource({
     writeStore: 'writeStore',
     getNodeCode: 'getNodeCode',
     openSource: 'openSource',
+    getUnitSource: 'getUnitSource',
     runEditCommand: 'runEditCommand',
     listPresets: 'listPresets',
     getPreset: 'getPreset',
@@ -457,6 +495,7 @@ export default defineResource({
     writeStore: { input: 'studio-action', output: 'studio-result' },
     getNodeCode: { input: 'studio-project', output: 'studio-result' },
     openSource: { input: 'studio-project', output: 'studio-result' },
+    getUnitSource: { input: 'studio-action', output: 'studio-result' },
     runEditCommand: { input: 'studio-action', output: 'studio-result' },
     listPresets: { input: 'studio-void', output: 'studio-result' },
     getPreset: { input: 'studio-action', output: 'studio-result' },

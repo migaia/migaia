@@ -4,6 +4,7 @@ import { defineModel } from '@migaia/part-host'
 export default defineModel({
   fields: {
     id: { type: 'string', default: '' },
+    kind: { type: 'string', default: '' },
     op: { type: 'string', default: '' },
     name: { type: 'string', default: '' },
     address: { type: 'string', default: '' },
