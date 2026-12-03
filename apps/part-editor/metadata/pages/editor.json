@@ -191,7 +191,18 @@
             ]
           },
           "publish": "publish-build",
-          "selectProblem": "select-node"
+          "selectProblem": "select-node",
+          "pageSettings": {
+            "steps": [
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "tab"
+                },
+                "value": "page"
+              }
+            ]
+          }
         },
         "children": [
           {
@@ -1579,31 +1590,6 @@
                             ]
                           }
                         }
-                      },
-                      {
-                        "id": "page-settings-panel",
-                        "part": "studio:page-settings-panel",
-                        "bind": {
-                          "route": {
-                            "derive": "toolbar-view",
-                            "select": "pageRoute"
-                          },
-                          "title": {
-                            "derive": "toolbar-view",
-                            "select": "pageTitle"
-                          },
-                          "locale": {
-                            "store": "ui",
-                            "select": "locale"
-                          },
-                          "readOnly": {
-                            "derive": "toolbar-view",
-                            "select": "readOnly"
-                          }
-                        },
-                        "on": {
-                          "save": "save-page-settings"
-                        }
                       }
                     ]
                   }
@@ -1660,6 +1646,57 @@
                 }
               }
             ],
+            "className": "min-w-0 max-w-full"
+          },
+          {
+            "id": "page-settings-panel",
+            "part": "studio:page-settings-panel",
+            "when": {
+              "$eq": [
+                {
+                  "store": "ui",
+                  "select": "tab"
+                },
+                "page"
+              ]
+            },
+            "bind": {
+              "page": {
+                "derive": "page-settings-view",
+                "select": "page"
+              },
+              "titleValues": {
+                "derive": "page-settings-view",
+                "select": "titleValues"
+              },
+              "descriptionValues": {
+                "derive": "page-settings-view",
+                "select": "descriptionValues"
+              },
+              "effectOptions": {
+                "derive": "page-settings-view",
+                "select": "effectOptions"
+              },
+              "layoutOptions": {
+                "derive": "page-settings-view",
+                "select": "layoutOptions"
+              },
+              "storeOptions": {
+                "derive": "page-settings-view",
+                "select": "storeOptions"
+              },
+              "locale": {
+                "store": "ui",
+                "select": "locale"
+              },
+              "readOnly": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "change": "apply-page-settings"
+            },
             "className": "min-w-0 max-w-full"
           },
           {

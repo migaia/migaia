@@ -1,7 +1,7 @@
 /**
- * Page settings panel: route parameters come from the route, the metadata view leaves out the
- * tree, every page field has its own control (no save button), and each control change is one
- * write request.
+ * Page settings panel: route parameters come from the route, the metadata view leaves out the tree,
+ * every page field has its own control (no save button), and each control change is one write
+ * request.
  */
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'

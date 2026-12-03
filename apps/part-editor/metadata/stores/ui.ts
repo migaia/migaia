@@ -6,7 +6,7 @@ import { defineStore } from '@migaia/part-host'
 import type { IWriteStatus } from '../types.ts'
 
 /** Active right-rail tab identifier. */
-export type IStudioTab = 'inspect' | 'code' | 'data' | 'graph'
+export type IStudioTab = 'inspect' | 'code' | 'data' | 'graph' | 'page'
 
 /** User-selectable editor theme mode. */
 export type IStudioThemeMode = 'system' | 'dark' | 'light'

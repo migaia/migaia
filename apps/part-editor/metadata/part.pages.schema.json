@@ -36,6 +36,7 @@
         "graph-clear-focus",
         "set-graph-query",
         "add-event",
+        "apply-page-settings",
         "graph-toggle-kind",
         "save-preset",
         "designer-select",
@@ -58,7 +59,6 @@
         "graph-depth-change",
         "structure-op",
         "designer-write",
-        "save-page-settings",
         "save-store",
         "apply-state",
         "designer-save",
@@ -102,6 +102,7 @@
               "type": "string",
               "enum": [
                 "data-view",
+                "page-settings-view",
                 "designer-view",
                 "selection",
                 "selection-depth",

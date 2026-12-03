@@ -218,13 +218,16 @@ describe('StudioPartPreview and human Inspector labels', () => {
       createElement(
         TooltipProvider,
         null,
-        createElement(StudioPageSettingsPanel, { locale: 'zh', route: '/orders', title: '订单' })
+        createElement(StudioPageSettingsPanel, {
+          locale: 'zh',
+          page: { id: 'orders', route: '/orders', root: { id: 'r', part: 'shadcn:stack' } }
+        })
       )
     )
     expect(pageSettingsHtml).not.toContain('auth / role')
     expect(pageSettingsHtml).not.toContain('layout id')
     expect(pageSettingsHtml).not.toContain('onMount effect id')
-    expect(pageSettingsHtml).toContain('路由守卫（如 管理员）')
+    expect(pageSettingsHtml).toContain('进入守卫')
 
     const eventRowHtml = renderToStaticMarkup(
       createElement(StudioEventChainRow, {

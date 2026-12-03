@@ -209,11 +209,10 @@ describe('Addendum 20 §1 Expressiveness Proof (3 reference pages via editor edi
         TooltipProvider,
         null,
         createElement(StudioPageSettingsPanel, {
-          route: '/dashboard',
-          title: 'Analytics Dashboard'
+          page: { id: 'dashboard', route: '/dashboard', root: { id: 'r', part: 'shadcn:stack' } }
         })
       )
     )
-    expect(settingsHtml).toContain('studio-page-settings')
+    expect(settingsHtml).toContain('data-testid="page-settings"')
   })
 })

@@ -39,13 +39,14 @@ import {
   run_apply_i18n_text,
   useDerive_selection_extras,
   run_apply_expressive,
-  run_save_page_settings,
   run_designer_write,
   run_designer_select,
   run_designer_save,
   run_designer_apply,
   run_designer_close,
   useDerive_code_view,
+  useDerive_page_settings_view,
+  run_apply_page_settings,
   run_create_unit,
   store_project,
   type IState_project,
@@ -102,9 +103,9 @@ import { StudioDatasetEditor as Part_studio_dataset_editor } from '@migaia/part-
 import { StudioBoundarySection as Part_studio_boundary_section } from '@migaia/part-plugin-studio/parts/boundary-section'
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
 import { StudioAdvancedTools as Part_studio_advanced_tools } from '@migaia/part-plugin-studio/parts/advanced-tools'
-import { StudioPageSettingsPanel as Part_studio_page_settings_panel } from '@migaia/part-plugin-studio/parts/page-settings-panel'
 import { StudioLayoutDesigner as Part_studio_layout_designer } from '@migaia/part-plugin-studio/parts/layout-designer'
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
+import { StudioPageSettingsPanel as Part_studio_page_settings_panel } from '@migaia/part-plugin-studio/parts/page-settings-panel'
 import { StudioUnitCreator as Part_studio_unit_creator } from '@migaia/part-plugin-studio/parts/unit-creator'
 import { AssetPicker as Part_studio_asset_picker } from '@migaia/part-plugin-studio/parts/asset-picker'
 import { StudioUnitConfigPanel as Part_studio_unit_config_panel } from '@migaia/part-plugin-studio/parts/unit-config-panel'
@@ -337,6 +338,13 @@ const Node_toolbar = memo(function Node_toolbar() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const onPageSettings = useCallback(async (_detail?: unknown) => {
+    try {
+      store_ui.setField('tab', 'page')
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
     <Part_studio_editor_bar
       projectId={projectId}
@@ -377,6 +385,7 @@ const Node_toolbar = memo(function Node_toolbar() {
       onDeviceWidthChange={onDeviceWidthChange}
       onPublish={onPublish}
       onSelectProblem={onSelectProblem}
+      onPageSettings={onPageSettings}
     >
       <Node_nav_presets_link />
     </Part_studio_editor_bar>
@@ -1817,41 +1826,6 @@ const Node_advanced_tools_panel = memo(function Node_advanced_tools_panel() {
   )
 })
 
-/** Node "page-settings-panel" · part studio:page-settings-panel · pages/editor.json */
-const Node_page_settings_panel = memo(function Node_page_settings_panel() {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const route = (useDerive_toolbar_view() as any)?.['pageRoute']
-  const title = (useDerive_toolbar_view() as any)?.['pageTitle']
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_save = useRef(0)
-  const onSave = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_save.current
-    try {
-      await run_save_page_settings(detail)
-      if (!mountedRef.current || genRef_save.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_save.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_studio_page_settings_panel
-      route={route}
-      title={title}
-      locale={locale}
-      readOnly={readOnly}
-      onSave={onSave}
-    />
-  )
-})
-
 /** Node "section-advanced" · part studio:inspector-section · pages/editor.json */
 const Node_section_advanced = memo(function Node_section_advanced() {
   const t = useT(i18n)
@@ -1863,7 +1837,6 @@ const Node_section_advanced = memo(function Node_section_advanced() {
       <Node_boundary_editor />
       <Node_layer_extras_editor />
       <Node_advanced_tools_panel />
-      <Node_page_settings_panel />
     </Part_studio_inspector_section>
   )
 })
@@ -2041,6 +2014,52 @@ const Node_code_panel = memo(function Node_code_panel() {
       <Node_code_metadata_block />
       <Node_code_generated_block />
     </Part_shadcn_stack>
+  )
+})
+
+/** Node "page-settings-panel" · part studio:page-settings-panel · pages/editor.json */
+const Node_page_settings_panel = memo(function Node_page_settings_panel() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = useSelect(store_ui, sel_ui_tab)
+  const page = (useDerive_page_settings_view() as any)?.['page']
+  const titleValues = (useDerive_page_settings_view() as any)?.['titleValues']
+  const descriptionValues = (useDerive_page_settings_view() as any)?.['descriptionValues']
+  const effectOptions = (useDerive_page_settings_view() as any)?.['effectOptions']
+  const layoutOptions = (useDerive_page_settings_view() as any)?.['layoutOptions']
+  const storeOptions = (useDerive_page_settings_view() as any)?.['storeOptions']
+  const locale = useSelect(store_ui, sel_ui_locale)
+  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_apply_page_settings(detail)
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  if (!(cond_0 === 'page')) return null
+  return (
+    <Part_studio_page_settings_panel
+      page={page}
+      titleValues={titleValues}
+      descriptionValues={descriptionValues}
+      effectOptions={effectOptions}
+      layoutOptions={layoutOptions}
+      storeOptions={storeOptions}
+      locale={locale}
+      readOnly={readOnly}
+      className={'min-w-0 max-w-full'}
+      onChange={onChange}
+    />
   )
 })
 
@@ -2983,6 +3002,7 @@ const Node_right_rail = memo(function Node_right_rail() {
       <Node_panel_transition_fx />
       <Node_layout_designer />
       <Node_code_panel />
+      <Node_page_settings_panel />
       <Node_data_panel />
       <Node_graph_panel />
     </Part_studio_sidebar>

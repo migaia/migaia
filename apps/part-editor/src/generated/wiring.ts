@@ -32,6 +32,7 @@ import { computeSelection as compute_selection } from '../../metadata/derives/se
 import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
 import { computeSelectionExtras as compute_selection_extras } from '../../metadata/derives/selection-extras.ts'
 import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
+import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
 import { computeGraphView as compute_graph_view } from '../../metadata/derives/graph-view.ts'
@@ -67,7 +68,7 @@ import { addEvent as effect_add_event } from '../../metadata/effects/add-event.t
 import { applyState as effect_apply_state } from '../../metadata/effects/apply-state.ts'
 import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
 import { applyExpressive as effect_apply_expressive } from '../../metadata/effects/apply-expressive.ts'
-import { savePageSettings as effect_save_page_settings } from '../../metadata/effects/save-page-settings.ts'
+import { applyPageSettings as effect_apply_page_settings } from '../../metadata/effects/apply-page-settings.ts'
 import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
@@ -380,6 +381,29 @@ export function useDerive_code_view(params?: Readonly<Record<string, unknown>>) 
         ? (compute_code_view as any)({ project: { codeData: read_project_codeData } })
         : (compute_code_view as any)({ project: { codeData: read_project_codeData } }, params),
     [read_project_codeData, params]
+  )
+}
+export function useDerive_page_settings_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  return useMemo(
+    () =>
+      params === undefined
+        ? (compute_page_settings_view as any)({
+            draft: { page: read_draft_page },
+            project: { state: read_project_state },
+            ui: { locale: read_ui_locale }
+          })
+        : (compute_page_settings_view as any)(
+            {
+              draft: { page: read_draft_page },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale }
+            },
+            params
+          ),
+    [read_draft_page, read_project_state, read_ui_locale, params]
   )
 }
 export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) {
@@ -885,8 +909,8 @@ export const run_apply_expressive = (detail?: unknown, signal?: AbortSignal) => 
     signal
   })
 }
-export const run_save_page_settings = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_save_page_settings({
+export const run_apply_page_settings = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_apply_page_settings({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,

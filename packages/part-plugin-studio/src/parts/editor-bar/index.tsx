@@ -65,6 +65,8 @@ type IEditorBarProps = {
   readonly onUndo?: () => void
   readonly onRedo?: () => void
   readonly onReload?: () => void
+  /** Opens the page settings panel for the page being edited. */
+  readonly onPageSettings?: () => void
   readonly onPublish?: () => void
   readonly onThemeChange?: (mode: string) => void
   readonly onLocaleChange?: (locale: string) => void
@@ -113,6 +115,7 @@ export default definePart({
     'undo',
     'redo',
     'reload',
+    'pageSettings',
     'publish',
     'themeChange',
     'localeChange',
@@ -129,6 +132,7 @@ export default definePart({
     undo: 'studio-action',
     redo: 'studio-action',
     reload: 'studio-action',
+    pageSettings: 'studio-action',
     publish: 'studio-action',
     themeChange: 'studio-action',
     localeChange: 'studio-action',
@@ -382,6 +386,19 @@ export function StudioEditorBar(props: IEditorBarProps) {
           <span className={`size-1.5 rounded-full ${dotClass}`} />
           <span>{phase === 'error' && props.statusDetail ? props.statusDetail : syncText}</span>
         </span>
+      </StudioTip>
+      <StudioTip name={catalog.pageSettings} description={catalog.pageSettingsDesc}>
+        <Button
+          type="button"
+          size="default"
+          variant="outline"
+          data-testid="editor-page-settings-btn"
+          disabled={!props.pageId}
+          className="h-8 rounded-[6px] px-2.5 text-xs"
+          onClick={() => props.onPageSettings?.()}
+        >
+          {catalog.pageSettings}
+        </Button>
       </StudioTip>
       <StudioTip name={catalog.reload} description={catalog.reloadDesc} shortcut="⌘R">
         <Button

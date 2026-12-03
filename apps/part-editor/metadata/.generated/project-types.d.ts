@@ -4,6 +4,7 @@ import type { IErrorRaiser, IStoreHandle } from '@migaia/part-host'
 export type IProjectStoreId = 'project' | 'draft' | 'designer' | 'presets' | 'ui'
 export type IProjectDeriveId =
   | 'data-view'
+  | 'page-settings-view'
   | 'designer-view'
   | 'selection'
   | 'selection-depth'
@@ -28,6 +29,7 @@ export type IProjectEffectId =
   | 'graph-clear-focus'
   | 'set-graph-query'
   | 'add-event'
+  | 'apply-page-settings'
   | 'graph-toggle-kind'
   | 'save-preset'
   | 'designer-select'
@@ -50,7 +52,6 @@ export type IProjectEffectId =
   | 'graph-depth-change'
   | 'structure-op'
   | 'designer-write'
-  | 'save-page-settings'
   | 'save-store'
   | 'apply-state'
   | 'designer-save'
@@ -335,6 +336,7 @@ export type IProjectUnitExports = {
   readonly 'store:presets': 'initial'
   readonly 'store:ui': 'initial'
   readonly 'derive:data-view': 'computeDataView'
+  readonly 'derive:page-settings-view': 'computePageSettingsView'
   readonly 'derive:designer-view': 'computeDesignerView'
   readonly 'derive:selection': 'computeSelection'
   readonly 'derive:selection-depth': 'computeSelectionDepth'
@@ -371,6 +373,7 @@ export type IProjectUnitExports = {
   readonly 'effect:graph-clear-focus': 'graphClearFocus'
   readonly 'effect:set-graph-query': 'setGraphQuery'
   readonly 'effect:add-event': 'addEvent'
+  readonly 'effect:apply-page-settings': 'applyPageSettings'
   readonly 'effect:graph-toggle-kind': 'graphToggleKind'
   readonly 'effect:save-preset': 'savePreset'
   readonly 'effect:designer-select': 'designerSelect'
@@ -393,7 +396,6 @@ export type IProjectUnitExports = {
   readonly 'effect:graph-depth-change': 'graphDepthChange'
   readonly 'effect:structure-op': 'structureOp'
   readonly 'effect:designer-write': 'designerWrite'
-  readonly 'effect:save-page-settings': 'savePageSettings'
   readonly 'effect:save-store': 'saveStore'
   readonly 'effect:apply-state': 'applyState'
   readonly 'effect:designer-save': 'designerSave'
@@ -503,7 +505,7 @@ export type IProjectUnitExports = {
   readonly 'helper:structure-request': 'applyLocalFallback' | 'buildEditRequest'
   readonly 'helper:graph-index': 'buildGraphNodeIndex'
   readonly 'helper:session': 'probeLocalDevHealth' | 'loadTicketSession'
-  readonly 'helper:page-title': 'resolvePageTitle'
+  readonly 'helper:page-title': 'resolvePageTitle' | 'resolveTextValues'
   readonly 'helper:boot': 'detectInitialLocale' | 'detectInitialThemeMode'
   readonly 'helper:palette-category': 'resolvePaletteCategory'
   readonly 'helper:tree':
@@ -831,6 +833,18 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
+  readonly 'apply-page-settings': {
+    readonly detail: IProjectModel_studio_action
+    readonly stores: {
+      readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly project: IStoreHandle<IProjectStoreState_project>
+      readonly ui: IStoreHandle<IProjectStoreState_ui>
+    }
+    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
+    readonly features?: {}
+    readonly raise: IErrorRaiser<string>
+    readonly signal?: AbortSignal
+  }
   readonly 'graph-toggle-kind': {
     readonly detail: IProjectModel_studio_action
     readonly stores: { readonly ui: IStoreHandle<IProjectStoreState_ui> }
@@ -1059,18 +1073,6 @@ export type IProjectEffectContextMap = {
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
   }
-  readonly 'save-page-settings': {
-    readonly detail: IProjectModel_studio_action
-    readonly stores: {
-      readonly draft: IStoreHandle<IProjectStoreState_draft>
-      readonly project: IStoreHandle<IProjectStoreState_project>
-      readonly ui: IStoreHandle<IProjectStoreState_ui>
-    }
-    readonly resources: { readonly 'dev-server': IProjectResourceMap['dev-server'] }
-    readonly features?: {}
-    readonly raise: IErrorRaiser<string>
-    readonly signal?: AbortSignal
-  }
   readonly 'save-store': {
     readonly detail: IProjectModel_studio_action
     readonly stores: {
@@ -1208,6 +1210,11 @@ export type IProjectEffectContext<Id extends keyof IProjectEffectContextMap> =
 
 export type IProjectDeriveDepsMap = {
   readonly 'data-view': {
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'page-settings-view': {
+    readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }

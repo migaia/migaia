@@ -440,10 +440,13 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
     )
 
     // 7. Page settings: edit route & title and assert canvas frame bar + page switcher update visibly.
-    const pageSettings = page.getByTestId('studio-page-settings')
-    await pageSettings.getByLabel(/Page route|页面路由/).fill('/orders-overview')
-    await pageSettings.getByLabel(/Page title|页面标题/).fill('Orders Overview')
-    await pageSettings.getByRole('button', { name: /保存页面设置|Save Page Settings/ }).click()
+    await page.getByTestId('editor-page-settings-btn').click()
+    const pageSettings = page.getByTestId('page-settings')
+    await pageSettings.getByTestId('page-route').fill('/orders-overview')
+    await pageSettings.getByTestId('page-route').press('Enter')
+    await pageSettings.getByTestId('page-title-zh').fill('Orders Overview')
+    await pageSettings.getByTestId('page-title-en').fill('Orders Overview')
+    await pageSettings.getByTestId('page-title-en').press('Tab')
     await page.waitForFunction(
       () =>
         (document.querySelector('[data-testid="canvas-device-frame"]')?.textContent ?? '').includes(

@@ -9,8 +9,9 @@ import type { IPage } from '../types.ts'
 /** Reversible metadata for one atomic `set-i18n-text` message catalog edit. */
 export type II18nUndoMeta = {
   readonly pageId: string
-  readonly nodeId: string
-  readonly target: { readonly kind: 'prop' | 'aria'; readonly name: string }
+  /** Node of a node text; absent for a page text (`target.kind: 'page'`). */
+  readonly nodeId?: string
+  readonly target: { readonly kind: 'prop' | 'aria' | 'page'; readonly name: string }
   readonly key: string
   readonly unitId?: string
   readonly previousValues: Readonly<Record<string, string | null>>
