@@ -13,32 +13,33 @@ import type { IPresetBlockKey, IPresetSpec } from '../types-ext.ts'
 /** Localized studio messages of one locale. */
 type IStudioCatalog = (typeof studioMessages)[keyof typeof studioMessages]
 
-/** Message key of the summary of each preset block. */
-const PRESET_SUMMARY_KEYS = {
-  shadcn: 'presetSummaryShadcn',
-  tailwind: 'presetSummaryTailwind',
-  vite: 'presetSummaryVite',
-  tsconfig: 'presetSummaryTsconfig',
-  oxc: 'presetSummaryOxc',
-  packageManager: 'presetSummaryPackageManager',
-  packageJson: 'presetSummaryPackageJson',
-  git: 'presetSummaryGit',
-  partConfig: 'presetSummaryPartConfig'
-} as const satisfies Record<IPresetBlockKey, keyof IStudioCatalog>
+/** Message keys of the title and summary of each preset block. */
+const PRESET_TEXT_KEYS = {
+  shadcn: { title: 'presetTitleShadcn', summary: 'presetSummaryShadcn' },
+  tailwind: { title: 'presetTitleTailwind', summary: 'presetSummaryTailwind' },
+  vite: { title: 'presetTitleVite', summary: 'presetSummaryVite' },
+  tsconfig: { title: 'presetTitleTsconfig', summary: 'presetSummaryTsconfig' },
+  oxc: { title: 'presetTitleOxc', summary: 'presetSummaryOxc' },
+  packageManager: { title: 'presetTitlePackageManager', summary: 'presetSummaryPackageManager' },
+  packageJson: { title: 'presetTitlePackageJson', summary: 'presetSummaryPackageJson' },
+  git: { title: 'presetTitleGit', summary: 'presetSummaryGit' },
+  partConfig: { title: 'presetTitlePartConfig', summary: 'presetSummaryPartConfig' }
+} as const satisfies Record<
+  IPresetBlockKey,
+  { readonly title: keyof IStudioCatalog; readonly summary: keyof IStudioCatalog }
+>
 
 /** One block card of the form: what it writes, its text, and why its last apply was refused. */
 function blockRow(presets: IPresetsState, key: IPresetBlockKey, catalog: IStudioCatalog) {
   /** Saved block, if the preset has one. */
   const block = presets.draft.blocks?.[key]
-  /** Fixed title and output file of the block. */
-  const meta = PRESET_BLOCK_META[key]
   /** Refusal of the last apply, empty when there is none. */
   const error = presets.blockErrors[key] ?? ''
   return {
     key,
-    title: meta.title,
-    outputFile: meta.outputFile,
-    summary: catalog[PRESET_SUMMARY_KEYS[key]],
+    title: catalog[PRESET_TEXT_KEYS[key].title],
+    outputFile: PRESET_BLOCK_META[key].outputFile,
+    summary: catalog[PRESET_TEXT_KEYS[key].summary],
     version: `v${String(block?.version ?? '1.0.0')}`,
     text: presets.blockDrafts[key] ?? JSON.stringify(block ?? { version: '1.0.0' }, null, 2),
     error,

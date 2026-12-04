@@ -17,47 +17,37 @@ export const PRESET_BLOCK_KEYS: readonly IPresetBlockKey[] = [
   'partConfig'
 ] as const
 
-/** Title and generated file of each of the 9 versioned preset blocks; summaries are app messages. */
-export const PRESET_BLOCK_META: Readonly<
-  Record<IPresetBlockKey, { readonly title: string; readonly outputFile: string }>
-> = {
-  shadcn: {
-    title: 'shadcn/ui',
-    outputFile: 'components.json'
-  },
-  tailwind: {
-    title: 'Tailwind CSS',
-    outputFile: 'src/index.css'
-  },
-  vite: {
-    title: 'Vite',
-    outputFile: 'vite.config.ts'
-  },
-  tsconfig: {
-    title: 'TypeScript',
-    outputFile: 'tsconfig.json'
-  },
-  oxc: {
-    title: 'OXC Lint & Format',
-    outputFile: '.oxlintrc.json'
-  },
-  packageManager: {
-    title: 'Package Manager',
-    outputFile: 'bunfig.toml'
-  },
-  packageJson: {
-    title: 'package.json',
-    outputFile: 'package.json'
-  },
-  git: {
-    title: 'Git',
-    outputFile: '.gitignore'
-  },
-  partConfig: {
-    title: 'Part Config',
-    outputFile: 'part.config.ts'
+/** Generated file of each of the 9 versioned preset blocks; titles and summaries are app messages. */
+export const PRESET_BLOCK_META: Readonly<Record<IPresetBlockKey, { readonly outputFile: string }>> =
+  {
+    shadcn: {
+      outputFile: 'components.json'
+    },
+    tailwind: {
+      outputFile: 'src/index.css'
+    },
+    vite: {
+      outputFile: 'vite.config.ts'
+    },
+    tsconfig: {
+      outputFile: 'tsconfig.json'
+    },
+    oxc: {
+      outputFile: '.oxlintrc.json'
+    },
+    packageManager: {
+      outputFile: 'bunfig.toml'
+    },
+    packageJson: {
+      outputFile: 'package.json'
+    },
+    git: {
+      outputFile: '.gitignore'
+    },
+    partConfig: {
+      outputFile: 'part.config.ts'
+    }
   }
-}
 
 /** Fallback local preset spec for `ecommerce-admin` when dev server presets are unavailable. */
 export const DEFAULT_ECOMMERCE_PRESET: IPresetSpec = {
