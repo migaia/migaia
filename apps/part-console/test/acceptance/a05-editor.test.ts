@@ -266,13 +266,12 @@ describe('A05 editor', () => {
     }
   }, 120_000)
 
-  it('edits events and slots in the inspector', async () => {
+  // The named slot select the inspector drew had no handler and is gone; slots show in the outline.
+  it('edits events in the inspector', async () => {
     const page = await signedInPage('zh')
     await openEditor(page, stack.consoleUrl, copyPath)
     await selectNode(page, 'reload')
     expect((await inspectorText(page)).text).toMatch(/事件/)
-    await selectNode(page, 'toolbar')
-    expect((await inspectorText(page)).text).toMatch(/插槽/)
   }, 120_000)
 
   it('hot-updates the preview on edit without reloading it', async () => {
