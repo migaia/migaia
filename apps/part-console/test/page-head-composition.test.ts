@@ -23,6 +23,7 @@ type IPageNode = {
   readonly bind?: Readonly<Record<string, unknown>>
   readonly template?: Readonly<Record<string, unknown>>
   readonly when?: unknown
+  readonly on?: Readonly<Record<string, unknown>>
   readonly props?: Readonly<Record<string, unknown>>
   readonly children?: readonly IPageNode[]
 }
@@ -222,6 +223,38 @@ describe('console page heads, empty states and alerts', () => {
           .filter((cell) => cell.children === undefined)
           .map((cell) => [cell.id, cell.props?.placeholder])
       ).toEqual(cells.filter((cell) => cell.children === undefined).map((cell) => [cell.id, '—']))
+    }
+  })
+
+  it('compose dialogs from shadcn dialog parts with a ts-dialog header and body', () => {
+    /** Dialogs found in metadata. */
+    const dialogs = nodesOfPart('shadcn:dialog')
+    expect(dialogs.length).toBeGreaterThanOrEqual(20)
+    for (const dialog of dialogs) {
+      /** Dialog panel. */
+      const content = dialog.children?.[0]
+      /** Header holding the title and optional description. */
+      const header = content?.children?.[0]
+      expect([
+        dialog.id,
+        dialog.on?.openChange !== undefined,
+        content?.part,
+        content?.className,
+        content?.children?.map((child) => [child.part, child.className]),
+        header?.children?.[0]?.part,
+        header?.children?.slice(1).map((child) => child.part)
+      ]).toEqual([
+        dialog.id,
+        true,
+        'shadcn:dialog-content',
+        'ts-dialog',
+        [
+          ['shadcn:dialog-header', 'ts-dialog-h'],
+          ['shadcn:stack', 'ts-dialog-b']
+        ],
+        'shadcn:dialog-title',
+        (header?.children ?? []).slice(1).map(() => 'shadcn:dialog-description')
+      ])
     }
   })
 })
