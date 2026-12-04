@@ -75,7 +75,7 @@ export function ShadcnDropdownMenuItem(props: IShadcnDropdownMenuItemProps) {
       {...(props.attrs as object)}
       {...testIdAttr(props.testId)}
     >
-      <span>{props.text}</span>
+      {props.text}
       {props.children}
     </DropdownMenuItem>
   )
