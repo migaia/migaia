@@ -1,9 +1,10 @@
 /**
  * Shadcn calendar part (`shadcn:calendar`): a month view. Metadata composes previous and next
  * steps, a heading and a `shadcn:calendar-grid` of weekday labels and `shadcn:calendar-day` days,
- * usually from a template over `calendarMonth`. `month` picks the shown month and `value` the
- * selected day; a step reports the new month on `monthChange` and a day reports its date on
- * `change`, both as ISO text that metadata writes back to the bound stores.
+ * usually from a template over `calendarMonth`. `month` picks the shown month (the month of `value`
+ * when unbound) and `value` the selected day; a step reports the new month on `monthChange` and a
+ * day reports its date on `change`, both as ISO text that metadata writes back to the bound
+ * stores.
  */
 import { useMemo, type ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
@@ -67,18 +68,23 @@ function pickDay(props: IShadcnCalendarProps, iso: string): void {
   props.onChange?.(iso)
 }
 
+/** Shown month: the bound `month`, else the month of the selected day, else empty. */
+function shownMonth(props: IShadcnCalendarProps): string {
+  return props.month ?? props.value?.slice(0, 7) ?? ''
+}
+
 /** Month view sharing the selection, month and range with its composed children. */
 export function ShadcnCalendar(props: IShadcnCalendarProps) {
   /** Scope for children; rebuilt when the selection, month, range, flag or a listener changes. */
   const scope = useMemo<ICalendarScope>(
     () => ({
       value: props.value ?? '',
-      month: props.month ?? '',
+      month: shownMonth(props),
       minDate: props.minDate ?? '',
       maxDate: props.maxDate ?? '',
       disabled: props.disabled === true,
       pick: (iso) => pickDay(props, iso),
-      step: (delta) => props.onMonthChange?.(steppedMonth(props.month ?? '', delta))
+      step: (delta) => props.onMonthChange?.(steppedMonth(shownMonth(props), delta))
     }),
     [
       props.value,
