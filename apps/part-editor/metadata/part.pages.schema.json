@@ -264,6 +264,8 @@
             "pagination-previous",
             "shadcn:dropdown-menu-separator",
             "dropdown-menu-separator",
+            "shadcn:table-caption",
+            "table-caption",
             "shadcn:hover-card-content",
             "hover-card-content",
             "shadcn:section",

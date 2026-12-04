@@ -2677,6 +2677,33 @@
       }
     },
     {
+      "key": "part:shadcn:table-caption",
+      "kind": "part",
+      "id": "shadcn:table-caption",
+      "title": {
+        "zh": "表格标题",
+        "en": "Table caption"
+      },
+      "description": {
+        "zh": "表格的标题，读屏软件会把它当作表格名称",
+        "en": "Caption naming the table for screen readers."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/table-caption/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/table-caption/index.tsx",
+        "line": 42,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnTableCaption",
+      "propSpec": {
+        "text": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:hover-card-content",
       "kind": "part",
       "id": "shadcn:hover-card-content",
@@ -4254,7 +4281,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/carousel/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/carousel/index.tsx",
-        "line": 63,
+        "line": 69,
         "column": 8
       },
       "origin": "plugin",
@@ -5014,23 +5041,20 @@
         "en": "Table"
       },
       "description": {
-        "zh": "结构化展示行列数据的表格组件",
-        "en": "Structured data table supporting column/row bindings or custom table children."
+        "zh": "表格外框，里面放标题、表头和表体",
+        "en": "Bordered table frame holding a caption, a header and a body."
       },
       "path": "packages/part-plugin-shadcn/src/parts/table/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/table/index.tsx",
-        "line": 115,
+        "line": 74,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnTable",
       "propSpec": {
-        "caption": "string",
-        "columns": "columns",
-        "rows": "array",
-        "emptyText": "string",
+        "className": "string",
         "testId": "string"
       }
     },

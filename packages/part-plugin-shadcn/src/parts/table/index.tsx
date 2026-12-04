@@ -1,35 +1,16 @@
 /**
- * Shared shadcn Table part (`shadcn:table`) supporting structured `columns`/`rows` or composable
- * `children`.
+ * Shadcn table part (`shadcn:table`): the bordered table frame. Metadata composes
+ * `shadcn:table-caption`, `shadcn:table-header` and `shadcn:table-body` children, and the body's
+ * rows usually come from a template.
  */
 import type { ReactNode } from 'react'
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '../../ui/table.tsx'
-import { definePart, type ICellComponent, type IRootProps } from '@migaia/part-host'
-import type { IShadcnPartInput } from '../../helpers.ts'
-import {
-  resolveTableColumnKey,
-  StructuredTableRow,
-  type ISimpleTableColumn,
-  type ISimpleTableRow
-} from './structured-row.tsx'
+import { Table } from '../../ui/table.tsx'
+import { definePart, type IRootProps } from '@migaia/part-host'
+import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
 /** Props accepted by `ShadcnTable`. */
 type IShadcnTableProps = {
-  readonly caption?: string
-  readonly columns?: readonly ISimpleTableColumn[]
-  readonly rows?: readonly ISimpleTableRow[]
-  readonly cells?: Readonly<Record<number, ICellComponent>>
-  readonly emptyText?: string
   readonly testId?: string
-  readonly onAction?: (detail: { action: string; id: unknown }) => void
   readonly children?: ReactNode
 } & IRootProps
 
@@ -38,36 +19,17 @@ export default definePart({
   library: 'shadcn',
   component: 'ShadcnTable',
   container: true,
-  props: {
-    caption: 'string',
-    columns: 'columns',
-    rows: 'array',
-    emptyText: 'string',
-    testId: 'string'
-  },
-  events: ['action'],
+  props: { className: 'string', testId: 'string' },
+  events: [],
   editor: {
     category: 'display',
     title: { zh: '表格', en: 'Table' },
     label: 'Table',
     description: {
-      zh: '结构化展示行列数据的表格组件',
-      en: 'Structured data table supporting column/row bindings or custom table children.'
+      zh: '表格外框，里面放标题、表头和表体',
+      en: 'Bordered table frame holding a caption, a header and a body.'
     },
-    examples: [
-      {
-        caption: { zh: '近期订单', en: 'Recent items' },
-        emptyText: { zh: '暂无数据', en: 'No rows.' }
-      },
-      {
-        columns: [
-          { key: 'name', header: 'Name' },
-          { key: 'qty', header: 'Qty', align: 'right' }
-        ],
-        rows: [{ id: 1, name: 'Pencil', qty: 3 }],
-        testId: 'shadcn-table'
-      }
-    ],
+    examples: [{ className: 'max-h-96', testId: 'shadcn-table' }],
     preview: {
       children: [
         {
@@ -108,65 +70,16 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/**
- * Shared shadcn Table rendering structured `columns`/`rows` or custom table children with optional
- * `caption`.
- */
+/** Bordered frame around a native table holding the composed sections. */
 export function ShadcnTable(props: IShadcnTableProps) {
-  /** Optional explicit `data-testid` override when `testId` prop is supplied. */
-  const testAttr = props.testId !== undefined ? { 'data-testid': props.testId } : undefined
-  /** Structured columns list when provided. */
-  const columns = props.columns ?? []
-  /** Structured rows list when provided. */
-  const rows = props.rows ?? []
-
   return (
     <div
       {...(props.attrs as object)}
-      {...testAttr}
+      {...testIdAttr(props.testId)}
       style={props.style}
       className={`rounded-lg border ${props.className ?? ''}`}
     >
-      <Table>
-        {props.caption ? <TableCaption>{props.caption}</TableCaption> : null}
-        {columns.length > 0 ? (
-          <>
-            <TableHeader>
-              <TableRow>
-                {columns.map((col, colIndex) => (
-                  <TableHead key={`${colIndex}-${resolveTableColumnKey(col)}`}>
-                    {col.header}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="h-16 text-center text-muted-foreground"
-                  >
-                    {props.emptyText ?? 'No rows.'}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                rows.map((row, rowIndex) => (
-                  <StructuredTableRow
-                    key={String(row.id ?? rowIndex)}
-                    row={row}
-                    columns={columns}
-                    cells={props.cells}
-                    onAction={props.onAction}
-                  />
-                ))
-              )}
-            </TableBody>
-          </>
-        ) : (
-          props.children
-        )}
-      </Table>
+      <Table>{props.children}</Table>
     </div>
   )
 }
