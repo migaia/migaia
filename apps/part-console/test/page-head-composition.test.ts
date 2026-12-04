@@ -217,6 +217,11 @@ describe('console page heads, empty states and alerts', () => {
         true,
         heads.map((head) => ['shadcn:table-cell', head.when])
       ])
+      expect(
+        cells
+          .filter((cell) => cell.children === undefined)
+          .map((cell) => [cell.id, cell.props?.placeholder])
+      ).toEqual(cells.filter((cell) => cell.children === undefined).map((cell) => [cell.id, '—']))
     }
   })
 })

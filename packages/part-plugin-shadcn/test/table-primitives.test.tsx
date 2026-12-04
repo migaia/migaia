@@ -260,4 +260,33 @@ describe('metadata table primitives, valid dev table DOM, and category select ke
     })
     expect(presses).toBe(1)
   })
+
+  it('shows the placeholder in a table cell whose text is empty', () => {
+    /** DOM harness. */
+    const harness = createDomHarness()
+    activeHarnesses.push(harness)
+    act(() => {
+      harness.root.render(
+        createElement(
+          ShadcnTable,
+          null,
+          createElement(
+            ShadcnTableBody,
+            null,
+            createElement(
+              ShadcnTableRow,
+              null,
+              createElement(ShadcnTableCell, { text: '', placeholder: '—', testId: 'empty' }),
+              createElement(ShadcnTableCell, { text: '1.2.0', placeholder: '—', testId: 'full' })
+            )
+          )
+        )
+      )
+    })
+    expect(
+      ['empty', 'full'].map(
+        (id) => harness.container.querySelector(`[data-testid="${id}"]`)?.textContent
+      )
+    ).toEqual(['—', '1.2.0'])
+  })
 })
