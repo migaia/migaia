@@ -538,4 +538,26 @@ describe('console page heads, empty states and alerts', () => {
       cells.map((cell) => cell.when)
     ]).toEqual(['key', [undefined, flag, undefined], [undefined, flag, undefined]])
   })
+
+  it('compose integration cards from stack, heading and text parts', () => {
+    /** The templated integration card. */
+    const card = nodesOfPart('shadcn:stack').find((node) => node.id === 'materials-integration-card')
+    /** Card head row. */
+    const head = card?.children?.[0]
+    expect([
+      [card?.className, card?.aria, card?.children?.map((child) => child.className)],
+      head?.children?.[0]?.children?.map((child) => [child.part, child.className, child.props]),
+      head?.children?.[1]?.children?.map((child) => [child.part, child.data])
+    ]).toEqual([
+      ['ts-card', { role: 'article' }, ['ts-card-head', 'ts-card-foot']],
+      [
+        ['shadcn:heading', 'truncate', { level: '3', text: { $item: 'name' } }],
+        ['shadcn:text', 'ts-mono', { text: { $item: 'meta' } }]
+      ],
+      [
+        ['shadcn:stack', { tone: { $item: 'statusTone' } }],
+        ['shadcn:text', undefined]
+      ]
+    ])
+  })
 })

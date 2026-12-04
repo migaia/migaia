@@ -12,6 +12,7 @@ import { computeWorkspaceView } from '../metadata/derives/workspace-view.ts'
 import { buildShellCrumbs } from '../metadata/helpers/shell-crumbs.ts'
 import { runCopyTokenName } from '../metadata/effects/copy-token-name.ts'
 import { computeHistoryView } from '../metadata/derives/history-view.ts'
+import { computeMaterialsIntegrationsView } from '../metadata/derives/materials-integrations-view.ts'
 import { computeMaterialsTokensView } from '../metadata/derives/materials-tokens-view.ts'
 import { computeProjectDialogsView } from '../metadata/derives/project-dialogs-view.ts'
 import { bcp47Locale } from '../metadata/helpers/format.ts'
@@ -271,5 +272,24 @@ describe('console metadata helper and derive regressions', () => {
     } as never)
     vi.unstubAllGlobals()
     expect([writes, session]).toEqual([['--accent'], {}])
+  })
+
+  it('gives each integration card a category and version meta line', () => {
+    /** Integrations view over one versioned and one bare platform integration. */
+    const view = computeMaterialsIntegrationsView({
+      session: { locale: 'en' },
+      catalog: {
+        platformIntegrations: {
+          items: [
+            { id: 'charts', name: 'Charts', category: 'library', version: '2.0.0', enabled: true },
+            { id: 'bare' }
+          ]
+        }
+      }
+    })
+    expect(view.integrationCards.map((card) => card.meta)).toEqual([
+      'library · 2.0.0',
+      'platform'
+    ])
   })
 })
