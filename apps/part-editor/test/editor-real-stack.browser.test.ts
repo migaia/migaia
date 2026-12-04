@@ -548,8 +548,9 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
     expect(initialPreviewText).toContain('Orders Admin')
 
     /**
-     * Find the first starter node carrying a string `title` or `text` prop, edit it via
-     * `/__part/edit`, and verify persistence + live preview update.
+     * Find the first always-shown starter node carrying a string `title` or `text` prop, edit it
+     * via `/__part/edit`, and verify persistence + live preview update. Nodes with a `when`
+     * condition, such as the empty-search notice, may stay hidden, so the search skips them.
      */
     const homePage =
       userState.pages!.find((p) => p.id === 'home' || (p as { route?: string }).route === '/') ??
@@ -558,6 +559,7 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
     type IStarterNode = {
       readonly id: string
       readonly props?: Readonly<Record<string, unknown>>
+      readonly when?: unknown
       readonly children?: readonly IStarterNode[]
     }
     const queue: IStarterNode[] = [homePage.root as unknown as IStarterNode]
@@ -565,6 +567,7 @@ describe('Addendum 15 F-R1: real catalog + editor stack in Chromium', () => {
     let targetPropName: 'title' | 'text' = 'title'
     while (queue.length > 0) {
       const cur = queue.shift()!
+      if (cur.when !== undefined) continue
       if (cur.props?.title !== undefined) {
         targetNodeId = cur.id
         targetPropName = 'title'
