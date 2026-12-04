@@ -1,7 +1,7 @@
 /**
  * Palette projection: filters console-internal parts, enriches items with `editor` metadata (label,
- * category, description, key props, examples), and groups parts by 4 scopes and localized
- * categories with Material Center detail links.
+ * category, description, key props), and groups parts by 4 scopes and localized categories with
+ * Material Center detail links.
  */
 import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
 import { resolvePaletteCategory } from '../helpers/palette-category.ts'
@@ -73,9 +73,6 @@ export function computePalette(stores: {
     const ed = (u.config as { readonly editor?: Record<string, unknown> } | undefined)?.editor
     const rawCat = typeof ed?.category === 'string' ? ed.category.toLowerCase() : ''
     const catTitle = resolvePaletteCategory(rawCat, display.category, catalog)
-    const rawExamples =
-      ed?.examples ?? (u.config as { readonly examples?: unknown } | undefined)?.examples
-    const examples = Array.isArray(rawExamples) ? rawExamples : []
     const { origin } = classifyPartOrigin(u)
     const item: IPaletteItem = {
       id: u.id,
@@ -87,11 +84,7 @@ export function computePalette(stores: {
       category: catTitle,
       description: display.description || undefined,
       propNames: Object.keys(u.config?.props ?? {}),
-      isContainer: Boolean(u.config?.container),
-      example:
-        examples[0] && typeof examples[0] === 'object'
-          ? (examples[0] as Readonly<Record<string, unknown>>)
-          : undefined
+      isContainer: Boolean(u.config?.container)
     }
     droppable.push(item)
     if (origin === 'project') pushBucket(projectBuckets, catTitle, item)

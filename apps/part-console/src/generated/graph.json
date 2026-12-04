@@ -7990,7 +7990,7 @@
       "path": "packages/part-plugin-studio/src/parts/palette-group/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/palette-group/index.tsx",
-        "line": 239,
+        "line": 238,
         "column": 8
       },
       "origin": "plugin",
@@ -8433,7 +8433,7 @@
       "path": "packages/part-plugin-studio/src/parts/part-preview/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/part-preview/index.tsx",
-        "line": 88,
+        "line": 33,
         "column": 8
       },
       "origin": "plugin",
@@ -8441,8 +8441,6 @@
       "material": "StudioPartPreview",
       "propSpec": {
         "partId": "string",
-        "example": "object",
-        "isContainer": "boolean",
         "locale": "string",
         "previewUrl": "string",
         "width": "number",
@@ -8471,7 +8469,7 @@
       "path": "packages/part-plugin-studio/src/parts/palette-item/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/palette-item/index.tsx",
-        "line": 71,
+        "line": 69,
         "column": 8
       },
       "origin": "plugin",
@@ -8488,7 +8486,6 @@
         "description": "string",
         "propNames": "array",
         "isContainer": "boolean",
-        "example": "object",
         "locale": "string"
       }
     },

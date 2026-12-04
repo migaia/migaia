@@ -123,7 +123,6 @@ function renderSourceGroup(
             description={item.description}
             propNames={item.propNames}
             isContainer={item.isContainer}
-            example={item.example}
             locale={locale}
             isFavourite={favSet.has(item.id)}
             onToggleFavourite={onToggleFavourite}

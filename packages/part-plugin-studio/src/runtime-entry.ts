@@ -332,11 +332,7 @@ export {
   routeParams,
   type IPageSettingsChange
 } from './studio-helpers/page-settings.ts'
-export {
-  StudioPartPreview,
-  type IPreviewPartComponent,
-  type IStudioPartPreviewProps
-} from './parts/part-preview/index.tsx'
+export { StudioPartPreview, type IStudioPartPreviewProps } from './parts/part-preview/index.tsx'
 export {
   HIDDEN_INSPECTOR_PROPS,
   humanPartName,

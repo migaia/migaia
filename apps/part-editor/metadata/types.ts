@@ -460,7 +460,6 @@ export type IPaletteItem = {
   readonly description?: string
   readonly propNames?: readonly string[]
   readonly isContainer?: boolean
-  readonly example?: Readonly<Record<string, unknown>>
 }
 
 /** Store card view model. */

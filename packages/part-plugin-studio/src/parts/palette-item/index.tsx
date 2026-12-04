@@ -27,7 +27,6 @@ export type IStudioPaletteItemProps = {
   readonly description?: string
   readonly propNames?: readonly string[]
   readonly isContainer?: boolean
-  readonly example?: Readonly<Record<string, unknown>>
   readonly locale?: 'en' | 'zh'
   readonly isFavourite?: boolean
   readonly onToggleFavourite?: (id: string) => void
@@ -50,7 +49,6 @@ export default definePart({
     description: 'string',
     propNames: 'array',
     isContainer: 'boolean',
-    example: 'object',
     locale: 'string'
   },
   events: ['dragStart', 'dragEnd'],
@@ -200,8 +198,6 @@ export function StudioPaletteItem(props: IStudioPaletteItemProps) {
         ) : null}
         <StudioPartPreview
           partId={id}
-          example={props.example}
-          isContainer={props.isContainer}
           locale={locale}
           previewUrl={
             id ? `/__preview/?part-preview=${encodeURIComponent(id)}&lang=${locale}` : undefined
