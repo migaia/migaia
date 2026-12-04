@@ -14,7 +14,9 @@ const RETIRED_STUDIO_PARTS = [
   'unit-creator',
   'dataset-editor',
   'fragment-params',
-  'surface-tokens'
+  'surface-tokens',
+  'advanced-tools',
+  'agent-map-panel'
 ] as const
 
 describe('retired studio parts', () => {
