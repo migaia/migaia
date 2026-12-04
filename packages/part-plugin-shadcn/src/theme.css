@@ -4,6 +4,7 @@
 @source "./ui";
 @source "./parts";
 @source "./tianshu";
+@source "./stack-layout.ts";
 
 @custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
 @custom-variant data-checked (&:where([data-checked], [data-state="checked"]));
