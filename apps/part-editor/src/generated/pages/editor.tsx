@@ -2639,6 +2639,7 @@ const Node_boundary_toggle = memo(function Node_boundary_toggle() {
       try {
         await run_patch_node({ op: 'boundary', boundary: stepVal_0, immediate: true })
         if (!mountedRef.current || genRef_change.current !== __gen) return
+        store_ui.setField('boundaryDraft', { nodeId: '', field: '', text: '' })
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_change.current !== __gen) return
         reportAppError(__unhandled, i18n)

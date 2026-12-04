@@ -2331,6 +2331,17 @@
                                       },
                                       "immediate": true
                                     }
+                                  },
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "boundaryDraft"
+                                    },
+                                    "value": {
+                                      "nodeId": "",
+                                      "field": "",
+                                      "text": ""
+                                    }
                                   }
                                 ]
                               }

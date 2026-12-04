@@ -19,6 +19,7 @@ type IBoundaryTextField = (typeof BOUNDARY_TEXT_FIELDS)[number]
 
 /** True when `field` names a boundary field the section edits. */
 function isBoundaryTextField(field: string): field is IBoundaryTextField {
+  // Bounded: BOUNDARY_TEXT_FIELDS is a 3-entry `as const` list.
   return (BOUNDARY_TEXT_FIELDS as readonly string[]).includes(field)
 }
 
