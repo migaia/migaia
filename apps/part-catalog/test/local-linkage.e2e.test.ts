@@ -74,6 +74,26 @@ async function waitForPreviewFrameText(
   )
 }
 
+/** Page node shape the starter writes: id, part, props and nested children. */
+type IStarterNode = {
+  id: string
+  part: string
+  props?: Record<string, unknown>
+  children?: IStarterNode[]
+}
+
+/**
+ * Sets the title text of the page's first starter card. The starter composes a card as card >
+ * header > title, so the visible title lives on the title node's `text` prop. Throws when the page
+ * lacks that node, so a changed starter fails loudly instead of skipping.
+ */
+function setFirstCardTitle(root: IStarterNode, text: string): void {
+  /** Card title node under the first card's header. */
+  const title = root.children?.[0]?.children?.[0]?.children?.[0]
+  if (title === undefined) throw new TypeError('starter page has no card title node')
+  title.props = { ...title.props, text }
+}
+
 /** Extracts `name=value` cookie pair from `Set-Cookie`. */
 function cookieOf(res: Response): string {
   return (res.headers.get('set-cookie') ?? '').split(';')[0] ?? ''
@@ -431,16 +451,9 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
     const homeJson = JSON.parse(readFileSync(homePath, 'utf8')) as {
       id: string
       route: string
-      root: {
-        id: string
-        part: string
-        props?: Record<string, unknown>
-        children?: { id: string; part: string; props?: Record<string, unknown> }[]
-      }
+      root: IStarterNode
     }
-    if (homeJson.root.children?.[0]?.props) {
-      homeJson.root.children[0].props.title = 'Edited From Local Disk'
-    }
+    setFirstCardTitle(homeJson.root, 'Edited From Local Disk')
     writeFileSync(homePath, `${JSON.stringify(homeJson, null, 2)}\n`, 'utf8')
 
     // Verify local dev server `/__part/state` actually reflects the disk edit via editorOrigin CORS read
@@ -1007,11 +1020,9 @@ describe('Real local folder linkage E2E (Catalog + Vite Dev + Editor + CLI)', ()
     const alphaHome = JSON.parse(readFileSync(alphaHomePath, 'utf8')) as {
       id: string
       route: string
-      root: { children?: { props?: Record<string, unknown> }[] }
+      root: IStarterNode
     }
-    if (alphaHome.root.children?.[0]?.props) {
-      alphaHome.root.children[0].props.title = 'Alpha Live HMR Edit'
-    }
+    setFirstCardTitle(alphaHome.root, 'Alpha Live HMR Edit')
     writeFileSync(alphaHomePath, `${JSON.stringify(alphaHome, null, 2)}\n`, 'utf8')
 
     await page.waitForFunction(

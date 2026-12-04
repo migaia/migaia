@@ -329,10 +329,9 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
     await page.goto(`${editorOrigin}/launch?lang=zh#ticket=${encodeURIComponent(ticket)}`, {
       waitUntil: 'domcontentloaded'
     })
-    const tInput = page
-      .locator('[data-testid="inspector-section-content"] [data-testid="text-i18n-zh"]')
-      .first()
-    await tInput.waitFor({ state: 'visible', timeout: 25_000 })
+    // Ready once the outline lists the starter card the editor selects first.
+    const starterCard = page.locator('[data-outline-node="hero-1"]').first()
+    await starterCard.waitFor({ state: 'visible', timeout: 25_000 })
 
     // Baseline: real catalog title, default home page, 0 problems, 0 [object Object], live preview renders.
     expect((await page.getByTestId('target-switch').textContent())?.trim()).toBe('Shop Admin')
@@ -414,9 +413,11 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
     await page.locator('[data-outline-node="hero-1"]').click()
     await expressive.getByRole('button', { name: /生成表单|Form/ }).click()
 
-    // 5. Typed binding picker: bind `hero-1.title` to `orders-state.total` and assert `3` renders in preview DOM.
+    // 5. Typed binding picker: bind the card title text (`hero-1-title.text`) to `orders-state.total`
+    // and assert `3` renders in the card in preview DOM.
+    await page.locator('[data-outline-node="hero-1-title"]').click()
     const propRowSelect = page
-      .locator('label[for="prop-input-title"]')
+      .locator('label[for="prop-input-text"]')
       .locator('..')
       .getByRole('combobox')
     await propRowSelect.click()
@@ -429,6 +430,7 @@ describe('Addendum 29 Item 17: Real-stack Editor capabilities + visible preview 
     )
 
     // 6. Outline reorder: move `hero-1` down past `orders-table` and assert preview iframe DOM order reverses.
+    await page.locator('[data-outline-node="hero-1"]').click()
     await page.getByTestId('btn-node-move-down').click()
     await waitForPreviewDom(page, async (f) =>
       f.evaluate(() => {
