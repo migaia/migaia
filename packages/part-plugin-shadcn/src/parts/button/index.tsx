@@ -1,7 +1,9 @@
 /**
- * Shadcn button part (`shadcn:button`): an action button reporting `press`. A link styled as a
- * button is `shadcn:link-button`, and a hint on hover is a `shadcn:tooltip` composition around it.
+ * Shadcn button part (`shadcn:button`): an action button reporting `press`; composed children such
+ * as an icon or a kbd follow its label. A link styled as a button is `shadcn:link-button`, and a
+ * hint on hover is a `shadcn:tooltip` composition around it.
  */
+import type { ReactNode } from 'react'
 import { Button } from '../../ui/button.tsx'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
@@ -16,12 +18,14 @@ type IShadcnButtonProps = {
   readonly title?: string
   readonly testId?: string
   readonly onPress?: () => void
+  readonly children?: ReactNode
 } & IRootProps
 
 export default definePart({
   escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnButton',
+  container: true,
   marker: 'attrs',
   props: {
     label: 'string',
@@ -75,12 +79,11 @@ export default definePart({
         className: 'min-w-20',
         testId: 'shadcn-button'
       }
-    ],
-    dropConstraints: { maxChildren: 0 }
+    ]
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Shadcn button showing `label` and reporting `press`. */
+/** Shadcn button showing `label`, then its composed children, and reporting `press`. */
 export function ShadcnButton(props: IShadcnButtonProps) {
   return (
     <Button
@@ -95,6 +98,7 @@ export function ShadcnButton(props: IShadcnButtonProps) {
       style={props.style}
     >
       {props.label}
+      {props.children}
     </Button>
   )
 }

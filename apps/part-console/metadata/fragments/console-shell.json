@@ -813,13 +813,15 @@
                 "children": [
                   {
                     "id": "shell-search-trigger",
-                    "part": "shadcn:tianshu-search-trigger",
-                    "className": "console-search-bar",
-                    "props": {
-                      "placeholder": {
+                    "part": "shadcn:button",
+                    "className": "ts-search console-search-bar",
+                    "aria": {
+                      "label": {
                         "$t": "console:nav.commandPlaceholder"
-                      },
-                      "shortcut": "⌘K",
+                      }
+                    },
+                    "props": {
+                      "variant": "ghost",
                       "testId": "cmd-palette-trigger"
                     },
                     "on": {
@@ -830,7 +832,37 @@
                           }
                         ]
                       }
-                    }
+                    },
+                    "children": [
+                      {
+                        "id": "shell-search-trigger-icon",
+                        "part": "shadcn:icon",
+                        "className": "size-3.5",
+                        "props": {
+                          "name": "search"
+                        }
+                      },
+                      {
+                        "id": "shell-search-trigger-placeholder",
+                        "part": "shadcn:text",
+                        "className": "truncate",
+                        "props": {
+                          "text": {
+                            "$t": "console:nav.commandPlaceholder"
+                          }
+                        }
+                      },
+                      {
+                        "id": "shell-search-trigger-shortcut",
+                        "part": "shadcn:kbd",
+                        "className": "ts-kbd",
+                        "props": {
+                          "keys": {
+                            "$t": "console:nav.commandShortcut"
+                          }
+                        }
+                      }
+                    ]
                   },
                   {
                     "id": "shell-avatar-btn",

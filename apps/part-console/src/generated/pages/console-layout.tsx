@@ -48,7 +48,9 @@ import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-shadcn/parts/separator'
 import { TianshuCrumbsPart as Part_shadcn_tianshu_crumbs } from '@migaia/part-plugin-shadcn/parts/tianshu-crumbs'
-import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '@migaia/part-plugin-shadcn/parts/tianshu-search-trigger'
+import { ShadcnIcon as Part_shadcn_icon } from '@migaia/part-plugin-shadcn/parts/icon'
+import { ShadcnKbd as Part_shadcn_kbd } from '@migaia/part-plugin-shadcn/parts/kbd'
+import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
 import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { RouterOutlet as Part_router_outlet } from '@migaia/part-plugin-router/parts/outlet'
@@ -1098,7 +1100,39 @@ const Node_console_layout_shell__shell_header_left = memo(
 )
 
 /**
- * Node "console-layout-shell__shell-search-trigger" · part shadcn:tianshu-search-trigger ·
+ * Node "console-layout-shell__shell-search-trigger-icon" · part shadcn:icon ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_search_trigger_icon = memo(
+  function Node_console_layout_shell__shell_search_trigger_icon() {
+    return <Part_shadcn_icon name={'search'} className={'size-3.5'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-search-trigger-placeholder" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_search_trigger_placeholder = memo(
+  function Node_console_layout_shell__shell_search_trigger_placeholder() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:nav.commandPlaceholder')} className={'truncate'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-search-trigger-shortcut" · part shadcn:kbd ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_search_trigger_shortcut = memo(
+  function Node_console_layout_shell__shell_search_trigger_shortcut() {
+    const t = useT(i18n)
+    return <Part_shadcn_kbd keys={t('console:nav.commandShortcut')} className={'ts-kbd'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-search-trigger" · part shadcn:button ·
  * pages/console-layout.json
  */
 const Node_console_layout_shell__shell_search_trigger = memo(
@@ -1111,6 +1145,8 @@ const Node_console_layout_shell__shell_search_trigger = memo(
         mountedRef.current = false
       }
     }, [])
+    const attr_aria_label = t('console:nav.commandPlaceholder')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
     const genRef_press = useRef(0)
     const onPress = useCallback(async (detail?: unknown) => {
       const __gen = ++genRef_press.current
@@ -1123,13 +1159,17 @@ const Node_console_layout_shell__shell_search_trigger = memo(
       }
     }, [])
     return (
-      <Part_shadcn_tianshu_search_trigger
-        placeholder={t('console:nav.commandPlaceholder')}
-        shortcut={'⌘K'}
+      <Part_shadcn_button
+        variant={'ghost'}
         testId={'cmd-palette-trigger'}
-        className={'console-search-bar'}
+        attrs={attrs}
+        className={'ts-search console-search-bar'}
         onPress={onPress}
-      />
+      >
+        <Node_console_layout_shell__shell_search_trigger_icon />
+        <Node_console_layout_shell__shell_search_trigger_placeholder />
+        <Node_console_layout_shell__shell_search_trigger_shortcut />
+      </Part_shadcn_button>
     )
   }
 )

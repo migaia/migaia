@@ -2477,27 +2477,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-search-trigger",
-      "kind": "part",
-      "id": "shadcn:tianshu-search-trigger",
-      "title": "TianshuSearchTrigger",
-      "description": "Search input trigger with inline keyboard shortcut badge.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-search-trigger/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-search-trigger/index.tsx",
-        "line": 34,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuSearchTriggerPart",
-      "propSpec": {
-        "placeholder": "string",
-        "shortcut": "string",
-        "testId": "string"
-      }
-    },
-    {
       "key": "part:shadcn:input",
       "kind": "part",
       "id": "shadcn:input",
@@ -4061,7 +4040,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/button/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/button/index.tsx",
-        "line": 84,
+        "line": 87,
         "column": 8
       },
       "origin": "plugin",
@@ -5252,6 +5231,36 @@
       "material": "ShadcnBreadcrumb",
       "propSpec": {
         "ariaLabel": "string",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
+      "key": "part:shadcn:icon",
+      "kind": "part",
+      "id": "shadcn:icon",
+      "title": {
+        "zh": "图标",
+        "en": "Icon"
+      },
+      "description": {
+        "zh": "一个装饰性图标，由所在的按钮或链接提供可读名称",
+        "en": "One decorative glyph; the surrounding button or link carries the accessible name."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
+        "line": 49,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnIcon",
+      "propSpec": {
+        "name": {
+          "type": "string",
+          "options": ["search"]
+        },
         "className": "string",
         "testId": "string"
       }
