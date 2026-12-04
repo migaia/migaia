@@ -10,6 +10,7 @@ import { checkGridCells, checkLayoutSlots, checkNodeLayoutLayer } from './check-
 import { buildErrorCodeIndex, checkPageChainErrors } from './check-errors.ts'
 import {
   checkFragmentPropRefs,
+  checkRecursiveFragmentProps,
   checkFragmentNodeProps,
   checkFragmentRecursion,
   checkPreviewParents,
@@ -381,6 +382,7 @@ export function checkProject(project: IProject, options?: ICheckProjectOptions):
   }
   checkPluginConflicts(project, findings)
   checkFragmentRecursion(project, findings)
+  checkRecursiveFragmentProps(project, findings)
   checkFragmentPropRefs(project, findings)
   checkPreviewParents(project, findings)
   checkFragmentNodeProps(project, findings)

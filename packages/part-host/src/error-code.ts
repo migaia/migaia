@@ -34,6 +34,12 @@ export const HostErrorCode = {
    */
   FRAGMENT_PROP_UNKNOWN: 'FRAGMENT_PROP_UNKNOWN',
   /**
+   * A recursive fragment declares `props`. It renders through one shared wrapper that passes no
+   * host props, so every `{ $prop }` inside it would take its default. Remove the props, or read
+   * per-item data with `{ $item }` instead.
+   */
+  RECURSIVE_FRAGMENT_PROPS: 'RECURSIVE_FRAGMENT_PROPS',
+  /**
    * A part's `editor.preview.parents` names an ancestor that resolves to no part. The preview could
    * not mount the part inside it; fix the part id or remove the ancestor.
    */

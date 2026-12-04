@@ -44,6 +44,10 @@ export const hostErrorText = {
   fragmentPropUnknown(fragmentId: string, nodeId: string, prop: string): string {
     return `fragment "${fragmentId}" node "${nodeId}" references prop "${prop}", which the fragment does not declare`
   },
+  /** Reported when a recursive fragment declares props its shared wrapper can never pass. */
+  recursiveFragmentProps(fragmentId: string): string {
+    return `recursive fragment "${fragmentId}" declares props, but recursion passes no host props; read item data with $item instead`
+  },
   /** Reported when a fragment references itself without a `template` or `when` data guard. */
   infiniteFragmentRecursion(fragmentId: string, cycle: readonly string[]): string {
     return `fragment "${fragmentId}" recurses without a template or when guard (${cycle.join(' -> ')})`

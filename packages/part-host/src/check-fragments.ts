@@ -365,6 +365,24 @@ export function checkPreviewParents(project: IProject, findings: IFinding[]): vo
 }
 
 /**
+ * Reports each recursive fragment that declares props (`RECURSIVE_FRAGMENT_PROPS`): its shared
+ * wrapper passes no host props, so the props could never arrive.
+ */
+export function checkRecursiveFragmentProps(project: IProject, findings: IFinding[]): void {
+  for (const frag of project.fragments.values()) {
+    if (frag.definition.recursive !== true) continue
+    if (Object.keys(frag.definition.props ?? {}).length === 0) continue
+    findings.push({
+      level: 'error',
+      path: frag.path,
+      code: HostErrorCode.RECURSIVE_FRAGMENT_PROPS,
+      address: `fragment:${frag.id}`,
+      message: `[${HostErrorCode.RECURSIVE_FRAGMENT_PROPS}] ${hostErrorText.recursiveFragmentProps(frag.id)}`
+    })
+  }
+}
+
+/**
  * Checks all scanned fragments for unconditional self-recursion (without a `template` or `when`
  * data guard) in O(V+E) time using 3-color DFS.
  */
