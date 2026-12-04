@@ -2437,6 +2437,34 @@
       }
     },
     {
+      "key": "part:shadcn:radio-card",
+      "kind": "part",
+      "id": "shadcn:radio-card",
+      "title": {
+        "zh": "单选卡片",
+        "en": "Radio card"
+      },
+      "description": {
+        "zh": "单选组中以卡片呈现的一个选项，内容由元数据组合",
+        "en": "One option of shadcn:radio-group drawn as a card; metadata composes its content."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/radio-card/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/radio-card/index.tsx",
+        "line": 53,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnRadioCard",
+      "propSpec": {
+        "value": "string",
+        "disabled": "boolean",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:calendar-previous",
       "kind": "part",
       "id": "shadcn:calendar-previous",
@@ -6012,27 +6040,6 @@
         },
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-preset-cards",
-      "kind": "part",
-      "id": "shadcn:tianshu-preset-cards",
-      "title": "TianshuPresetCards",
-      "description": "Three-column selectable preset card radiogroup.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-preset-cards/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-preset-cards/index.tsx",
-        "line": 29,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuPresetCardsPart",
-      "propSpec": {
-        "items": "array",
-        "value": "string",
-        "ariaLabel": "string"
       }
     },
     {
@@ -12915,13 +12922,49 @@
       }
     },
     {
+      "key": "node:workspace/create-proj-preset-grid-card",
+      "kind": "node",
+      "id": "workspace/create-proj-preset-grid-card",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 886,
+        "column": 31,
+        "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/create-proj-preset-grid-title",
+      "kind": "node",
+      "id": "workspace/create-proj-preset-grid-title",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 899,
+        "column": 35,
+        "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:workspace/create-proj-preset-grid-description",
+      "kind": "node",
+      "id": "workspace/create-proj-preset-grid-description",
+      "path": "pages/workspace.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspace.json",
+        "line": 909,
+        "column": 35,
+        "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/0/children/0/children/1"
+      }
+    },
+    {
       "key": "node:workspace/create-proj-pkg-kind",
       "kind": "node",
       "id": "workspace/create-proj-pkg-kind",
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 882,
+        "line": 923,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/1"
       }
@@ -12933,7 +12976,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 919,
+        "line": 960,
         "column": 31,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/2/children/1/children/0"
       }
@@ -12945,7 +12988,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 938,
+        "line": 979,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3"
       }
@@ -12957,7 +13000,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 953,
+        "line": 994,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/0"
       }
@@ -12969,7 +13012,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 990,
+        "line": 1031,
         "column": 31,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/0/children/0"
       }
@@ -12981,7 +13024,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1007,
+        "line": 1048,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/1"
       }
@@ -12993,7 +13036,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1030,
+        "line": 1071,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/2"
       }
@@ -13005,7 +13048,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1042,
+        "line": 1083,
         "column": 31,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/2/children/0"
       }
@@ -13017,7 +13060,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1052,
+        "line": 1093,
         "column": 31,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/2/children/1"
       }
@@ -13029,7 +13072,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1066,
+        "line": 1107,
         "column": 31,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/2/children/2"
       }
@@ -13041,7 +13084,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1103,
+        "line": 1144,
         "column": 35,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/2/children/2/children/0"
       }
@@ -13053,7 +13096,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1120,
+        "line": 1161,
         "column": 31,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/2/children/3"
       }
@@ -13065,7 +13108,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1154,
+        "line": 1195,
         "column": 31,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/2/children/4"
       }
@@ -13077,7 +13120,7 @@
       "path": "pages/workspace.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspace.json",
-        "line": 1192,
+        "line": 1233,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/4"
       }
@@ -27940,14 +27983,14 @@
     },
     {
       "from": "node:workspace/create-proj-preset-grid",
-      "to": "part:shadcn:tianshu-preset-cards",
+      "to": "part:shadcn:radio-group",
       "type": "instance-of"
     },
     {
       "from": "node:workspace/create-proj-preset-grid",
       "to": "derive:workspace-wizard-view",
       "type": "reads",
-      "label": "items"
+      "label": "template.rows"
     },
     {
       "from": "node:workspace/create-proj-preset-grid",
@@ -27960,6 +28003,21 @@
       "to": "store:forms",
       "type": "writes",
       "label": "change → newProjectPreset"
+    },
+    {
+      "from": "node:workspace/create-proj-preset-grid-card",
+      "to": "part:shadcn:radio-card",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/create-proj-preset-grid-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspace/create-proj-preset-grid-description",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
     },
     {
       "from": "node:workspace/create-proj-pkg-kind",

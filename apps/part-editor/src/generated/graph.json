@@ -1747,6 +1747,34 @@
       }
     },
     {
+      "key": "part:shadcn:radio-card",
+      "kind": "part",
+      "id": "shadcn:radio-card",
+      "title": {
+        "zh": "单选卡片",
+        "en": "Radio card"
+      },
+      "description": {
+        "zh": "单选组中以卡片呈现的一个选项，内容由元数据组合",
+        "en": "One option of shadcn:radio-group drawn as a card; metadata composes its content."
+      },
+      "path": "packages/part-plugin-shadcn/src/parts/radio-card/index.tsx",
+      "loc": {
+        "file": "packages/part-plugin-shadcn/src/parts/radio-card/index.tsx",
+        "line": 53,
+        "column": 8
+      },
+      "origin": "plugin",
+      "source": "shadcn",
+      "material": "ShadcnRadioCard",
+      "propSpec": {
+        "value": "string",
+        "disabled": "boolean",
+        "className": "string",
+        "testId": "string"
+      }
+    },
+    {
       "key": "part:shadcn:calendar-previous",
       "kind": "part",
       "id": "shadcn:calendar-previous",
@@ -5322,27 +5350,6 @@
         },
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-preset-cards",
-      "kind": "part",
-      "id": "shadcn:tianshu-preset-cards",
-      "title": "TianshuPresetCards",
-      "description": "Three-column selectable preset card radiogroup.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-preset-cards/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-preset-cards/index.tsx",
-        "line": 29,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuPresetCardsPart",
-      "propSpec": {
-        "items": "array",
-        "value": "string",
-        "ariaLabel": "string"
       }
     },
     {

@@ -32,7 +32,8 @@ import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plug
 import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
-import { TianshuPresetCardsPart as Part_shadcn_tianshu_preset_cards } from '@migaia/part-plugin-shadcn/parts/tianshu-preset-cards'
+import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
+import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
 import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
@@ -816,9 +817,58 @@ const Node_wizard_step_1_pane = memo(function Node_wizard_step_1_pane() {
   )
 })
 
-/** Node "create-proj-preset-grid" · part shadcn:tianshu-preset-cards · pages/workspace.json */
+/** Node "create-proj-preset-grid-title" · part shadcn:text · pages/workspace.json */
+const Node_create_proj_preset_grid_title = memo(
+  function Node_create_proj_preset_grid_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['title'] as any} className={'font-bold'} />
+  }
+)
+
+/** Node "create-proj-preset-grid-description" · part shadcn:text · pages/workspace.json */
+const Node_create_proj_preset_grid_description = memo(
+  function Node_create_proj_preset_grid_description(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text text={(item as any)?.['description'] as any} className={'ts-preset-desc'} />
+    )
+  }
+)
+
+/** Node "create-proj-preset-grid-card" · part shadcn:radio-card · pages/workspace.json */
+const Node_create_proj_preset_grid_card = memo(
+  function Node_create_proj_preset_grid_card(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        className={'ts-preset'}
+      >
+        <Node_create_proj_preset_grid_title item={item} itemIndex={itemIndex} />
+        <Node_create_proj_preset_grid_description item={item} itemIndex={itemIndex} />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/** Node "create-proj-preset-grid" · part shadcn:radio-group · pages/workspace.json */
 const Node_create_proj_preset_grid = memo(function Node_create_proj_preset_grid() {
-  const items = (useDerive_workspace_wizard_view() as any)?.['presetCards']
   const value = (useDerive_workspace_wizard_view() as any)?.['selectedPreset']
   const store_forms = useStore_forms()
   const onChange = useCallback(
@@ -831,7 +881,18 @@ const Node_create_proj_preset_grid = memo(function Node_create_proj_preset_grid(
     },
     [store_forms]
   )
-  return <Part_shadcn_tianshu_preset_cards items={items} value={value} onChange={onChange} />
+  const tplRows = (useDerive_workspace_wizard_view() as any)?.['presetCards']
+  return (
+    <Part_shadcn_radio_group value={value} className={'ts-presets'} onChange={onChange}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_create_proj_preset_grid_card
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_radio_group>
+  )
 })
 
 /** Node "create-proj-pkg-kind-segment" · part shadcn:segment · pages/workspace.json */

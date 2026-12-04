@@ -852,12 +852,9 @@
                         "children": [
                           {
                             "id": "create-proj-preset-grid",
-                            "part": "shadcn:tianshu-preset-cards",
+                            "part": "shadcn:radio-group",
+                            "className": "ts-presets",
                             "bind": {
-                              "items": {
-                                "derive": "workspace-wizard-view",
-                                "select": "presetCards"
-                              },
                               "value": {
                                 "derive": "workspace-wizard-view",
                                 "select": "selectedPreset"
@@ -877,7 +874,51 @@
                                   }
                                 ]
                               }
-                            }
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "workspace-wizard-view",
+                                "select": "presetCards"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "create-proj-preset-grid-card",
+                                "part": "shadcn:radio-card",
+                                "className": "ts-preset",
+                                "props": {
+                                  "value": {
+                                    "$item": "id"
+                                  },
+                                  "disabled": {
+                                    "$item": "disabled"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "create-proj-preset-grid-title",
+                                    "part": "shadcn:text",
+                                    "className": "font-bold",
+                                    "props": {
+                                      "text": {
+                                        "$item": "title"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "create-proj-preset-grid-description",
+                                    "part": "shadcn:text",
+                                    "className": "ts-preset-desc",
+                                    "props": {
+                                      "text": {
+                                        "$item": "description"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
                             "id": "create-proj-pkg-kind",
