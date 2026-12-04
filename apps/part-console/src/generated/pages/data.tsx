@@ -6,7 +6,7 @@ import { memo, useRef, useCallback, useEffect } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
+import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
@@ -106,14 +106,27 @@ const Node_data_sub_tabs = memo(function Node_data_sub_tabs() {
   )
 })
 
-/** Node "data-resources-empty" · part shadcn:tianshu-empty-state · pages/data.json */
-const Node_data_resources_empty = memo(function Node_data_resources_empty() {
+/** Node "data-resources-empty-title" · part shadcn:heading · pages/data.json */
+const Node_data_resources_empty_title = memo(function Node_data_resources_empty_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:data.emptyResources')} />
+})
+
+/** Node "data-resources-empty-description" · part shadcn:text · pages/data.json */
+const Node_data_resources_empty_description = memo(
+  function Node_data_resources_empty_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.empty')} className={'ts-empty-desc'} />
+  }
+)
+
+/** Node "data-resources-empty" · part shadcn:stack · pages/data.json */
+const Node_data_resources_empty = memo(function Node_data_resources_empty() {
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:data.emptyResources')}
-      description={t('console:common.empty')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_data_resources_empty_title />
+      <Node_data_resources_empty_description />
+    </Part_shadcn_stack>
   )
 })
 
@@ -130,14 +143,25 @@ const Node_data_resources_table = memo(function Node_data_resources_table() {
   )
 })
 
-/** Node "data-models-empty" · part shadcn:tianshu-empty-state · pages/data.json */
-const Node_data_models_empty = memo(function Node_data_models_empty() {
+/** Node "data-models-empty-title" · part shadcn:heading · pages/data.json */
+const Node_data_models_empty_title = memo(function Node_data_models_empty_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:data.emptyModels')} />
+})
+
+/** Node "data-models-empty-description" · part shadcn:text · pages/data.json */
+const Node_data_models_empty_description = memo(function Node_data_models_empty_description() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.empty')} className={'ts-empty-desc'} />
+})
+
+/** Node "data-models-empty" · part shadcn:stack · pages/data.json */
+const Node_data_models_empty = memo(function Node_data_models_empty() {
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:data.emptyModels')}
-      description={t('console:common.empty')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_data_models_empty_title />
+      <Node_data_models_empty_description />
+    </Part_shadcn_stack>
   )
 })
 

@@ -155,15 +155,34 @@
                 "children": [
                   {
                     "id": "profile-outbox-empty",
-                    "part": "shadcn:tianshu-empty-state",
+                    "part": "shadcn:stack",
+                    "className": "ts-empty",
                     "props": {
-                      "title": {
-                        "$t": "console:profile.outboxTitle"
+                      "gap": "3",
+                      "align": "center"
+                    },
+                    "children": [
+                      {
+                        "id": "profile-outbox-empty-title",
+                        "part": "shadcn:heading",
+                        "props": {
+                          "level": "3",
+                          "text": {
+                            "$t": "console:profile.outboxTitle"
+                          }
+                        }
                       },
-                      "description": {
-                        "$t": "console:profile.outboxEmpty"
+                      {
+                        "id": "profile-outbox-empty-description",
+                        "part": "shadcn:text",
+                        "className": "ts-empty-desc",
+                        "props": {
+                          "text": {
+                            "$t": "console:profile.outboxEmpty"
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 ]
               }

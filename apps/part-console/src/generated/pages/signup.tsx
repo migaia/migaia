@@ -15,7 +15,6 @@ import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
-import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
@@ -139,20 +138,34 @@ const Node_signup_head = memo(function Node_signup_head() {
   )
 })
 
-const ATTRS_signup_alert = { 'aria-live': 'assertive' } as const
-/** Node "signup-alert" · part shadcn:tianshu-alert · pages/signup.json */
-const Node_signup_alert = memo(function Node_signup_alert() {
+/** Node "signup-alert-lead" · part shadcn:text · pages/signup.json */
+const Node_signup_alert_lead = memo(function Node_signup_alert_lead() {
   const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:auth.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "signup-alert-message" · part shadcn:text · pages/signup.json */
+const Node_signup_alert_message = memo(function Node_signup_alert_message() {
+  const text = (useDerive_shell_view() as any)?.['errorMessage']
+  return <Part_shadcn_text text={text} />
+})
+
+const ATTRS_signup_alert = { role: 'alert', 'aria-live': 'assertive' } as const
+/** Node "signup-alert" · part shadcn:stack · pages/signup.json */
+const Node_signup_alert = memo(function Node_signup_alert() {
   const cond_0 = (useDerive_shell_view() as any)?.['hasError']
-  const message = (useDerive_shell_view() as any)?.['errorMessage']
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_alert
-      lead={t('console:auth.alertLead')}
-      tone={'err'}
-      message={message}
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
       attrs={ATTRS_signup_alert}
-    />
+      className={'ts-alert'}
+    >
+      <Node_signup_alert_lead />
+      <Node_signup_alert_message />
+    </Part_shadcn_stack>
   )
 })
 

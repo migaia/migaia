@@ -23,7 +23,6 @@ import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/p
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
-import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { ConsoleCodeEditor as Part_console_code_editor } from '../../../metadata/parts/console-code-editor.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
@@ -553,16 +552,29 @@ const Node_governance_asset_list = memo(function Node_governance_asset_list() {
   )
 })
 
-/** Node "governance-asset-empty" · part shadcn:tianshu-empty-state · pages/governance.json */
-const Node_governance_asset_empty = memo(function Node_governance_asset_empty() {
+/** Node "governance-asset-empty-title" · part shadcn:heading · pages/governance.json */
+const Node_governance_asset_empty_title = memo(function Node_governance_asset_empty_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:gov.title')} />
+})
+
+/** Node "governance-asset-empty-description" · part shadcn:text · pages/governance.json */
+const Node_governance_asset_empty_description = memo(
+  function Node_governance_asset_empty_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:gov.empty')} className={'ts-empty-desc'} />
+  }
+)
+
+/** Node "governance-asset-empty" · part shadcn:stack · pages/governance.json */
+const Node_governance_asset_empty = memo(function Node_governance_asset_empty() {
   const cond_0 = (useDerive_governance_view() as any)?.['isEmptyResolvedAssets']
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:gov.title')}
-      description={t('console:gov.empty')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_governance_asset_empty_title />
+      <Node_governance_asset_empty_description />
+    </Part_shadcn_stack>
   )
 })
 

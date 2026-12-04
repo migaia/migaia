@@ -55,15 +55,37 @@
       },
       {
         "id": "gallery-alert",
-        "part": "shadcn:tianshu-alert",
+        "part": "shadcn:stack",
+        "aria": {
+          "role": "alert"
+        },
+        "className": "ts-alert",
         "props": {
-          "lead": {
-            "$t": "console:gallery.alertLead"
+          "direction": "row",
+          "gap": "3",
+          "align": "start"
+        },
+        "children": [
+          {
+            "id": "gallery-alert-lead",
+            "part": "shadcn:text",
+            "className": "ts-alert-lead",
+            "props": {
+              "text": {
+                "$t": "console:gallery.alertLead"
+              }
+            }
           },
-          "message": {
-            "$t": "console:gallery.alertMessage"
+          {
+            "id": "gallery-alert-message",
+            "part": "shadcn:text",
+            "props": {
+              "text": {
+                "$t": "console:gallery.alertMessage"
+              }
+            }
           }
-        }
+        ]
       },
       {
         "id": "gallery-shaders-head",
@@ -336,15 +358,34 @@
       },
       {
         "id": "gallery-empty",
-        "part": "shadcn:tianshu-empty-state",
+        "part": "shadcn:stack",
+        "className": "ts-empty",
         "props": {
-          "title": {
-            "$t": "console:gallery.emptyTitle"
+          "gap": "3",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "gallery-empty-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:gallery.emptyTitle"
+              }
+            }
           },
-          "description": {
-            "$t": "console:gallery.emptyDesc"
+          {
+            "id": "gallery-empty-description",
+            "part": "shadcn:text",
+            "className": "ts-empty-desc",
+            "props": {
+              "text": {
+                "$t": "console:gallery.emptyDesc"
+              }
+            }
           }
-        }
+        ]
       },
       {
         "id": "gallery-danger",

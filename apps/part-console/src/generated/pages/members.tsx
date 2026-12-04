@@ -29,7 +29,6 @@ import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
-import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
@@ -397,16 +396,27 @@ const Node_members_list = memo(function Node_members_list() {
   )
 })
 
-/** Node "members-empty" · part shadcn:tianshu-empty-state · pages/members.json */
-const Node_members_empty = memo(function Node_members_empty() {
+/** Node "members-empty-title" · part shadcn:heading · pages/members.json */
+const Node_members_empty_title = memo(function Node_members_empty_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:nav.members')} />
+})
+
+/** Node "members-empty-description" · part shadcn:text · pages/members.json */
+const Node_members_empty_description = memo(function Node_members_empty_description() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:members.empty')} className={'ts-empty-desc'} />
+})
+
+/** Node "members-empty" · part shadcn:stack · pages/members.json */
+const Node_members_empty = memo(function Node_members_empty() {
   const cond_0 = (useDerive_members_outbox_view() as any)?.['isEmptyMembers']
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:nav.members')}
-      description={t('console:members.empty')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_members_empty_title />
+      <Node_members_empty_description />
+    </Part_shadcn_stack>
   )
 })
 

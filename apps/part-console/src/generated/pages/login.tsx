@@ -23,7 +23,6 @@ import { GraphicsVignette as Part_graphics_vignette } from '@migaia/part-plugin-
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
-import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
@@ -141,12 +140,32 @@ const Node_login_head = memo(function Node_login_head() {
   )
 })
 
-/** Node "login-alert" · part shadcn:tianshu-alert · pages/login.json */
-const Node_login_alert = memo(function Node_login_alert() {
+/** Node "login-alert-lead" · part shadcn:text · pages/login.json */
+const Node_login_alert_lead = memo(function Node_login_alert_lead() {
   const t = useT(i18n)
-  const message = (useDerive_shell_view() as any)?.['errorMessage']
+  return <Part_shadcn_text text={t('console:auth.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "login-alert-message" · part shadcn:text · pages/login.json */
+const Node_login_alert_message = memo(function Node_login_alert_message() {
+  const text = (useDerive_shell_view() as any)?.['errorMessage']
+  return <Part_shadcn_text text={text} />
+})
+
+const ATTRS_login_alert = { role: 'alert' } as const
+/** Node "login-alert" · part shadcn:stack · pages/login.json */
+const Node_login_alert = memo(function Node_login_alert() {
   return (
-    <Part_shadcn_tianshu_alert lead={t('console:auth.alertLead')} tone={'err'} message={message} />
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_login_alert}
+      className={'ts-alert'}
+    >
+      <Node_login_alert_lead />
+      <Node_login_alert_message />
+    </Part_shadcn_stack>
   )
 })
 

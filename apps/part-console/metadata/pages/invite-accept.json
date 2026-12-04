@@ -101,26 +101,43 @@
       },
       {
         "id": "invite-alert",
-        "part": "shadcn:tianshu-alert",
+        "part": "shadcn:stack",
         "when": {
           "derive": "shell-view",
           "select": "hasError"
         },
         "aria": {
+          "role": "alert",
           "live": "assertive"
         },
+        "className": "ts-alert",
         "props": {
-          "lead": {
-            "$t": "console:auth.alertLead"
-          },
-          "tone": "err"
+          "direction": "row",
+          "gap": "3",
+          "align": "start"
         },
-        "bind": {
-          "message": {
-            "derive": "shell-view",
-            "select": "errorMessage"
+        "children": [
+          {
+            "id": "invite-alert-lead",
+            "part": "shadcn:text",
+            "className": "ts-alert-lead",
+            "props": {
+              "text": {
+                "$t": "console:auth.alertLead"
+              }
+            }
+          },
+          {
+            "id": "invite-alert-message",
+            "part": "shadcn:text",
+            "bind": {
+              "text": {
+                "derive": "shell-view",
+                "select": "errorMessage"
+              }
+            }
           }
-        }
+        ]
       },
       {
         "id": "invite-form",

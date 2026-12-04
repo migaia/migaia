@@ -19,7 +19,7 @@ import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/par
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
-import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
+import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { TianshuTokenSwatchesPart as Part_shadcn_tianshu_token_swatches } from '@migaia/part-plugin-shadcn/parts/tianshu-token-swatches'
 import { TianshuSettingsSectionPart as Part_shadcn_tianshu_settings_section } from '@migaia/part-plugin-shadcn/parts/tianshu-settings-section'
@@ -129,14 +129,25 @@ const Node_materials_scope_filter = memo(function Node_materials_scope_filter() 
   )
 })
 
-/** Node "materials-empty" · part shadcn:tianshu-empty-state · pages/materials-delivery.json */
-const Node_materials_empty = memo(function Node_materials_empty() {
+/** Node "materials-empty-title" · part shadcn:heading · pages/materials-delivery.json */
+const Node_materials_empty_title = memo(function Node_materials_empty_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:material.title')} />
+})
+
+/** Node "materials-empty-description" · part shadcn:text · pages/materials-delivery.json */
+const Node_materials_empty_description = memo(function Node_materials_empty_description() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:materials.empty')} className={'ts-empty-desc'} />
+})
+
+/** Node "materials-empty" · part shadcn:stack · pages/materials-delivery.json */
+const Node_materials_empty = memo(function Node_materials_empty() {
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:material.title')}
-      description={t('console:materials.empty')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_materials_empty_title />
+      <Node_materials_empty_description />
+    </Part_shadcn_stack>
   )
 })
 

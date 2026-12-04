@@ -1445,6 +1445,12 @@
   color: var(--text-2);
   max-width: 420px;
 }
+/* Description text under a composed empty-state heading. */
+.ts-empty .ts-empty-desc {
+  font-size: 13px;
+  color: var(--text-2);
+  max-width: 420px;
+}
 .ts-empty-act {
   margin-top: var(--s2);
 }
@@ -1606,6 +1612,18 @@
   color: var(--danger);
   font-weight: 600;
   flex: none;
+}
+/* Lead text of a composed alert row; tone classes recolor it. */
+.ts-alert .ts-alert-lead {
+  color: var(--danger);
+  font-weight: 600;
+  flex: none;
+}
+.ts-alert-warn .ts-alert-lead {
+  color: var(--warn);
+}
+.ts-alert-info .ts-alert-lead {
+  color: var(--indigo);
 }
 .ts-alert-warn {
   border-color: color-mix(in oklch, var(--warn) 45%, transparent);

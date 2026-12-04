@@ -50,7 +50,6 @@ import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-sh
 import { TianshuCrumbsPart as Part_shadcn_tianshu_crumbs } from '@migaia/part-plugin-shadcn/parts/tianshu-crumbs'
 import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '@migaia/part-plugin-shadcn/parts/tianshu-search-trigger'
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
-import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { RouterOutlet as Part_router_outlet } from '@migaia/part-plugin-router/parts/outlet'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
@@ -1690,19 +1689,42 @@ const Node_console_layout_shell__shell_topbar_wrap = memo(
 )
 
 /**
- * Node "console-layout-shell__shell-error-alert" · part shadcn:tianshu-alert ·
+ * Node "console-layout-shell__shell-error-alert-lead" · part shadcn:text ·
  * pages/console-layout.json
  */
+const Node_console_layout_shell__shell_error_alert_lead = memo(
+  function Node_console_layout_shell__shell_error_alert_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:auth.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/**
+ * Node "console-layout-shell__shell-error-alert-message" · part shadcn:text ·
+ * pages/console-layout.json
+ */
+const Node_console_layout_shell__shell_error_alert_message = memo(
+  function Node_console_layout_shell__shell_error_alert_message() {
+    const text = (useDerive_shell_view() as any)?.['errorMessage']
+    return <Part_shadcn_text text={text} />
+  }
+)
+
+const ATTRS_console_layout_shell__shell_error_alert = { role: 'alert' } as const
+/** Node "console-layout-shell__shell-error-alert" · part shadcn:stack · pages/console-layout.json */
 const Node_console_layout_shell__shell_error_alert = memo(
   function Node_console_layout_shell__shell_error_alert() {
-    const t = useT(i18n)
-    const message = (useDerive_shell_view() as any)?.['errorMessage']
     return (
-      <Part_shadcn_tianshu_alert
-        lead={t('console:auth.alertLead')}
-        tone={'err'}
-        message={message}
-      />
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_console_layout_shell__shell_error_alert}
+        className={'ts-alert'}
+      >
+        <Node_console_layout_shell__shell_error_alert_lead />
+        <Node_console_layout_shell__shell_error_alert_message />
+      </Part_shadcn_stack>
     )
   }
 )

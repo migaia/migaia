@@ -323,19 +323,38 @@
       },
       {
         "id": "members-empty",
-        "part": "shadcn:tianshu-empty-state",
+        "part": "shadcn:stack",
         "when": {
           "derive": "members-outbox-view",
           "select": "isEmptyMembers"
         },
+        "className": "ts-empty",
         "props": {
-          "title": {
-            "$t": "console:nav.members"
+          "gap": "3",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "members-empty-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:nav.members"
+              }
+            }
           },
-          "description": {
-            "$t": "console:members.empty"
+          {
+            "id": "members-empty-description",
+            "part": "shadcn:text",
+            "className": "ts-empty-desc",
+            "props": {
+              "text": {
+                "$t": "console:members.empty"
+              }
+            }
           }
-        }
+        ]
       },
       {
         "id": "members-role-dialog",

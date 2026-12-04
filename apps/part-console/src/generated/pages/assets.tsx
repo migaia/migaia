@@ -16,7 +16,7 @@ import { memo, useRef, useCallback, useEffect } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
+import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
@@ -94,14 +94,27 @@ const Node_assets_head = memo(function Node_assets_head() {
   )
 })
 
-/** Node "assets-empty" · part shadcn:tianshu-empty-state · pages/assets.json */
-const Node_assets_empty = memo(function Node_assets_empty() {
+/** Node "assets-empty-title" · part shadcn:heading · pages/assets.json */
+const Node_assets_empty_title = memo(function Node_assets_empty_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:assets.empty')} />
+})
+
+/** Node "assets-empty-description" · part shadcn:text · pages/assets.json */
+const Node_assets_empty_description = memo(function Node_assets_empty_description() {
   const t = useT(i18n)
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:assets.empty')}
-      description={t('console:assets.uploadDialogDesc')}
-    />
+    <Part_shadcn_text text={t('console:assets.uploadDialogDesc')} className={'ts-empty-desc'} />
+  )
+})
+
+/** Node "assets-empty" · part shadcn:stack · pages/assets.json */
+const Node_assets_empty = memo(function Node_assets_empty() {
+  return (
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_assets_empty_title />
+      <Node_assets_empty_description />
+    </Part_shadcn_stack>
   )
 })
 

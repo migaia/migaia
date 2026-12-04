@@ -52,9 +52,7 @@ import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-sh
 import { TianshuCrumbsPart as Part_shadcn_tianshu_crumbs } from '@migaia/part-plugin-shadcn/parts/tianshu-crumbs'
 import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '@migaia/part-plugin-shadcn/parts/tianshu-search-trigger'
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
-import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
-import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { TianshuSettingsSectionPart as Part_shadcn_tianshu_settings_section } from '@migaia/part-plugin-shadcn/parts/tianshu-settings-section'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
@@ -1695,19 +1693,42 @@ const Node_platform_admin_shell__shell_topbar_wrap = memo(
 )
 
 /**
- * Node "platform-admin-shell__shell-error-alert" · part shadcn:tianshu-alert ·
+ * Node "platform-admin-shell__shell-error-alert-lead" · part shadcn:text ·
  * pages/platform-admin.json
  */
+const Node_platform_admin_shell__shell_error_alert_lead = memo(
+  function Node_platform_admin_shell__shell_error_alert_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:auth.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-error-alert-message" · part shadcn:text ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_error_alert_message = memo(
+  function Node_platform_admin_shell__shell_error_alert_message() {
+    const text = (useDerive_shell_view() as any)?.['errorMessage']
+    return <Part_shadcn_text text={text} />
+  }
+)
+
+const ATTRS_platform_admin_shell__shell_error_alert = { role: 'alert' } as const
+/** Node "platform-admin-shell__shell-error-alert" · part shadcn:stack · pages/platform-admin.json */
 const Node_platform_admin_shell__shell_error_alert = memo(
   function Node_platform_admin_shell__shell_error_alert() {
-    const t = useT(i18n)
-    const message = (useDerive_shell_view() as any)?.['errorMessage']
     return (
-      <Part_shadcn_tianshu_alert
-        lead={t('console:auth.alertLead')}
-        tone={'err'}
-        message={message}
-      />
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_platform_admin_shell__shell_error_alert}
+        className={'ts-alert'}
+      >
+        <Node_platform_admin_shell__shell_error_alert_lead />
+        <Node_platform_admin_shell__shell_error_alert_message />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -1802,14 +1823,34 @@ const Node_platform_admin_head = memo(function Node_platform_admin_head() {
   )
 })
 
-/** Node "platform-integrations-empty" · part shadcn:tianshu-empty-state · pages/platform-admin.json */
+/** Node "platform-integrations-empty-title" · part shadcn:heading · pages/platform-admin.json */
+const Node_platform_integrations_empty_title = memo(
+  function Node_platform_integrations_empty_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:platform.integrationsTitle')} />
+  }
+)
+
+/** Node "platform-integrations-empty-description" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_integrations_empty_description = memo(
+  function Node_platform_integrations_empty_description() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:platform.integrationsEmpty')}
+        className={'ts-empty-desc'}
+      />
+    )
+  }
+)
+
+/** Node "platform-integrations-empty" · part shadcn:stack · pages/platform-admin.json */
 const Node_platform_integrations_empty = memo(function Node_platform_integrations_empty() {
-  const t = useT(i18n)
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:platform.integrationsTitle')}
-      description={t('console:platform.integrationsEmpty')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_platform_integrations_empty_title />
+      <Node_platform_integrations_empty_description />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1837,14 +1878,29 @@ const Node_platform_integrations_sec = memo(function Node_platform_integrations_
   )
 })
 
-/** Node "platform-presets-empty" · part shadcn:tianshu-empty-state · pages/platform-admin.json */
-const Node_platform_presets_empty = memo(function Node_platform_presets_empty() {
+/** Node "platform-presets-empty-title" · part shadcn:heading · pages/platform-admin.json */
+const Node_platform_presets_empty_title = memo(function Node_platform_presets_empty_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:platform.presetsTitle')} />
+})
+
+/** Node "platform-presets-empty-description" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_presets_empty_description = memo(
+  function Node_platform_presets_empty_description() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:platform.presetsEmpty')} className={'ts-empty-desc'} />
+    )
+  }
+)
+
+/** Node "platform-presets-empty" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_presets_empty = memo(function Node_platform_presets_empty() {
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:platform.presetsTitle')}
-      description={t('console:platform.presetsEmpty')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_platform_presets_empty_title />
+      <Node_platform_presets_empty_description />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1869,14 +1925,29 @@ const Node_platform_presets_sec = memo(function Node_platform_presets_sec() {
   )
 })
 
-/** Node "platform-libraries-empty" · part shadcn:tianshu-empty-state · pages/platform-admin.json */
-const Node_platform_libraries_empty = memo(function Node_platform_libraries_empty() {
+/** Node "platform-libraries-empty-title" · part shadcn:heading · pages/platform-admin.json */
+const Node_platform_libraries_empty_title = memo(function Node_platform_libraries_empty_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:platform.librariesTitle')} />
+})
+
+/** Node "platform-libraries-empty-description" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_libraries_empty_description = memo(
+  function Node_platform_libraries_empty_description() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:platform.librariesEmpty')} className={'ts-empty-desc'} />
+    )
+  }
+)
+
+/** Node "platform-libraries-empty" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_libraries_empty = memo(function Node_platform_libraries_empty() {
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:platform.librariesTitle')}
-      description={t('console:platform.librariesEmpty')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_platform_libraries_empty_title />
+      <Node_platform_libraries_empty_description />
+    </Part_shadcn_stack>
   )
 })
 
@@ -1901,14 +1972,27 @@ const Node_platform_libraries_sec = memo(function Node_platform_libraries_sec() 
   )
 })
 
-/** Node "platform-users-empty" · part shadcn:tianshu-empty-state · pages/platform-admin.json */
-const Node_platform_users_empty = memo(function Node_platform_users_empty() {
+/** Node "platform-users-empty-title" · part shadcn:heading · pages/platform-admin.json */
+const Node_platform_users_empty_title = memo(function Node_platform_users_empty_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:platform.usersTitle')} />
+})
+
+/** Node "platform-users-empty-description" · part shadcn:text · pages/platform-admin.json */
+const Node_platform_users_empty_description = memo(
+  function Node_platform_users_empty_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:platform.usersEmpty')} className={'ts-empty-desc'} />
+  }
+)
+
+/** Node "platform-users-empty" · part shadcn:stack · pages/platform-admin.json */
+const Node_platform_users_empty = memo(function Node_platform_users_empty() {
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:platform.usersTitle')}
-      description={t('console:platform.usersEmpty')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_platform_users_empty_title />
+      <Node_platform_users_empty_description />
+    </Part_shadcn_stack>
   )
 })
 

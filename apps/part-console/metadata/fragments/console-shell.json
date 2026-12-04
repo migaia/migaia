@@ -1254,19 +1254,38 @@
                 "children": [
                   {
                     "id": "shell-error-alert",
-                    "part": "shadcn:tianshu-alert",
-                    "props": {
-                      "lead": {
-                        "$t": "console:auth.alertLead"
-                      },
-                      "tone": "err"
+                    "part": "shadcn:stack",
+                    "aria": {
+                      "role": "alert"
                     },
-                    "bind": {
-                      "message": {
-                        "derive": "shell-view",
-                        "select": "errorMessage"
+                    "className": "ts-alert",
+                    "props": {
+                      "direction": "row",
+                      "gap": "3",
+                      "align": "start"
+                    },
+                    "children": [
+                      {
+                        "id": "shell-error-alert-lead",
+                        "part": "shadcn:text",
+                        "className": "ts-alert-lead",
+                        "props": {
+                          "text": {
+                            "$t": "console:auth.alertLead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "shell-error-alert-message",
+                        "part": "shadcn:text",
+                        "bind": {
+                          "text": {
+                            "derive": "shell-view",
+                            "select": "errorMessage"
+                          }
+                        }
                       }
-                    }
+                    ]
                   }
                 ]
               },

@@ -52,12 +52,10 @@ import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-sh
 import { TianshuCrumbsPart as Part_shadcn_tianshu_crumbs } from '@migaia/part-plugin-shadcn/parts/tianshu-crumbs'
 import { TianshuSearchTriggerPart as Part_shadcn_tianshu_search_trigger } from '@migaia/part-plugin-shadcn/parts/tianshu-search-trigger'
 import { TianshuSegmentedControlPart as Part_shadcn_tianshu_segmented_control } from '@migaia/part-plugin-shadcn/parts/tianshu-segmented-control'
-import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { TianshuSettingsSectionPart as Part_shadcn_tianshu_settings_section } from '@migaia/part-plugin-shadcn/parts/tianshu-settings-section'
-import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { TianshuToastStackPart as Part_shadcn_tianshu_toast_stack } from '@migaia/part-plugin-shadcn/parts/tianshu-toast-stack'
 import { TianshuDialogPart as Part_shadcn_tianshu_dialog } from '@migaia/part-plugin-shadcn/parts/tianshu-dialog'
@@ -1577,17 +1575,37 @@ const Node_profile_shell__shell_topbar_wrap = memo(
   }
 )
 
-/** Node "profile-shell__shell-error-alert" · part shadcn:tianshu-alert · pages/profile-outbox.json */
+/** Node "profile-shell__shell-error-alert-lead" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_shell__shell_error_alert_lead = memo(
+  function Node_profile_shell__shell_error_alert_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:auth.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/** Node "profile-shell__shell-error-alert-message" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_shell__shell_error_alert_message = memo(
+  function Node_profile_shell__shell_error_alert_message() {
+    const text = (useDerive_shell_view() as any)?.['errorMessage']
+    return <Part_shadcn_text text={text} />
+  }
+)
+
+const ATTRS_profile_shell__shell_error_alert = { role: 'alert' } as const
+/** Node "profile-shell__shell-error-alert" · part shadcn:stack · pages/profile-outbox.json */
 const Node_profile_shell__shell_error_alert = memo(
   function Node_profile_shell__shell_error_alert() {
-    const t = useT(i18n)
-    const message = (useDerive_shell_view() as any)?.['errorMessage']
     return (
-      <Part_shadcn_tianshu_alert
-        lead={t('console:auth.alertLead')}
-        tone={'err'}
-        message={message}
-      />
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_profile_shell__shell_error_alert}
+        className={'ts-alert'}
+      >
+        <Node_profile_shell__shell_error_alert_lead />
+        <Node_profile_shell__shell_error_alert_message />
+      </Part_shadcn_stack>
     )
   }
 )
@@ -1718,14 +1736,27 @@ const Node_profile_pat_section = memo(function Node_profile_pat_section() {
   )
 })
 
-/** Node "profile-outbox-empty" · part shadcn:tianshu-empty-state · pages/profile-outbox.json */
-const Node_profile_outbox_empty = memo(function Node_profile_outbox_empty() {
+/** Node "profile-outbox-empty-title" · part shadcn:heading · pages/profile-outbox.json */
+const Node_profile_outbox_empty_title = memo(function Node_profile_outbox_empty_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:profile.outboxTitle')} />
+})
+
+/** Node "profile-outbox-empty-description" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_outbox_empty_description = memo(
+  function Node_profile_outbox_empty_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:profile.outboxEmpty')} className={'ts-empty-desc'} />
+  }
+)
+
+/** Node "profile-outbox-empty" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_outbox_empty = memo(function Node_profile_outbox_empty() {
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:profile.outboxTitle')}
-      description={t('console:profile.outboxEmpty')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_profile_outbox_empty_title />
+      <Node_profile_outbox_empty_description />
+    </Part_shadcn_stack>
   )
 })
 

@@ -5,7 +5,6 @@ import { i18n } from '../wiring.ts'
 import { memo, useEffect } from 'react'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
-import { TianshuAlertPart as Part_shadcn_tianshu_alert } from '@migaia/part-plugin-shadcn/parts/tianshu-alert'
 import { GraphicsStarField as Part_graphics_star_field } from '@migaia/part-plugin-graphics/parts/star-field'
 import { GraphicsRadialMap as Part_graphics_radial_map } from '@migaia/part-plugin-graphics/parts/radial-map'
 import { GraphicsTrail as Part_graphics_trail } from '@migaia/part-plugin-graphics/parts/trail'
@@ -25,7 +24,6 @@ import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plug
 import { GraphicsChartGlow as Part_graphics_chart_glow } from '@migaia/part-plugin-graphics/parts/chart-glow'
 import { GraphicsNoiseField as Part_graphics_noise_field } from '@migaia/part-plugin-graphics/parts/noise-field'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
-import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
 import { TianshuDangerZonePart as Part_shadcn_tianshu_danger_zone } from '@migaia/part-plugin-shadcn/parts/tianshu-danger-zone'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
@@ -60,14 +58,32 @@ const Node_gallery_head = memo(function Node_gallery_head() {
   )
 })
 
-/** Node "gallery-alert" · part shadcn:tianshu-alert · pages/dev-gallery.json */
-const Node_gallery_alert = memo(function Node_gallery_alert() {
+/** Node "gallery-alert-lead" · part shadcn:text · pages/dev-gallery.json */
+const Node_gallery_alert_lead = memo(function Node_gallery_alert_lead() {
   const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:gallery.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "gallery-alert-message" · part shadcn:text · pages/dev-gallery.json */
+const Node_gallery_alert_message = memo(function Node_gallery_alert_message() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:gallery.alertMessage')} />
+})
+
+const ATTRS_gallery_alert = { role: 'alert' } as const
+/** Node "gallery-alert" · part shadcn:stack · pages/dev-gallery.json */
+const Node_gallery_alert = memo(function Node_gallery_alert() {
   return (
-    <Part_shadcn_tianshu_alert
-      lead={t('console:gallery.alertLead')}
-      message={t('console:gallery.alertMessage')}
-    />
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_gallery_alert}
+      className={'ts-alert'}
+    >
+      <Node_gallery_alert_lead />
+      <Node_gallery_alert_message />
+    </Part_shadcn_stack>
   )
 })
 
@@ -386,14 +402,25 @@ const Node_gallery_graph_3d = memo(function Node_gallery_graph_3d() {
   )
 })
 
-/** Node "gallery-empty" · part shadcn:tianshu-empty-state · pages/dev-gallery.json */
-const Node_gallery_empty = memo(function Node_gallery_empty() {
+/** Node "gallery-empty-title" · part shadcn:heading · pages/dev-gallery.json */
+const Node_gallery_empty_title = memo(function Node_gallery_empty_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:gallery.emptyTitle')} />
+})
+
+/** Node "gallery-empty-description" · part shadcn:text · pages/dev-gallery.json */
+const Node_gallery_empty_description = memo(function Node_gallery_empty_description() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:gallery.emptyDesc')} className={'ts-empty-desc'} />
+})
+
+/** Node "gallery-empty" · part shadcn:stack · pages/dev-gallery.json */
+const Node_gallery_empty = memo(function Node_gallery_empty() {
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:gallery.emptyTitle')}
-      description={t('console:gallery.emptyDesc')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_gallery_empty_title />
+      <Node_gallery_empty_description />
+    </Part_shadcn_stack>
   )
 })
 

@@ -3241,26 +3241,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-empty-state",
-      "kind": "part",
-      "id": "shadcn:tianshu-empty-state",
-      "title": "TianshuEmptyState",
-      "description": "Centered empty state panel with title, description, and primary action slot.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-empty-state/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-empty-state/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuEmptyStatePart",
-      "propSpec": {
-        "title": "string",
-        "description": "string"
-      }
-    },
-    {
       "key": "part:shadcn:dropdown-menu",
       "kind": "part",
       "id": "shadcn:dropdown-menu",
@@ -5874,28 +5854,6 @@
         "title": "string",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-alert",
-      "kind": "part",
-      "id": "shadcn:tianshu-alert",
-      "title": "TianshuAlert",
-      "description": "In-form alert banner with bold lead and plain explanation.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-alert/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-alert/index.tsx",
-        "line": 29,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuAlertPart",
-      "propSpec": {
-        "lead": "string",
-        "message": "string",
-        "tone": "string",
-        "role": "string"
       }
     },
     {

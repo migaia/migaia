@@ -28,7 +28,6 @@ import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/p
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleMiniMap as Part_console_mini_map } from '../../../metadata/parts/console-mini-map.tsx'
 import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
-import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
 import { TianshuActivityTimelinePart as Part_shadcn_tianshu_activity_timeline } from '@migaia/part-plugin-shadcn/parts/tianshu-activity-timeline'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { TianshuPresetCardsPart as Part_shadcn_tianshu_preset_cards } from '@migaia/part-plugin-shadcn/parts/tianshu-preset-cards'
@@ -276,6 +275,22 @@ const Node_workspace_project_list = memo(function Node_workspace_project_list() 
   )
 })
 
+/** Node "workspace-projects-empty-title" · part shadcn:heading · pages/workspace.json */
+const Node_workspace_projects_empty_title = memo(function Node_workspace_projects_empty_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:project.empty')} />
+})
+
+/** Node "workspace-projects-empty-description" · part shadcn:text · pages/workspace.json */
+const Node_workspace_projects_empty_description = memo(
+  function Node_workspace_projects_empty_description() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:workspace.emptyProjects')} className={'ts-empty-desc'} />
+    )
+  }
+)
+
 /** Node "workspace-empty-create-btn" · part console-action-btn · pages/workspace.json */
 const Node_workspace_empty_create_btn = memo(function Node_workspace_empty_create_btn() {
   const t = useT(i18n)
@@ -313,18 +328,27 @@ const Node_workspace_empty_create_btn = memo(function Node_workspace_empty_creat
   )
 })
 
-/** Node "workspace-projects-empty" · part shadcn:tianshu-empty-state · pages/workspace.json */
+/** Node "workspace-projects-empty-actions" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_projects_empty_actions = memo(
+  function Node_workspace_projects_empty_actions() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-empty-act'}>
+        <Node_workspace_empty_create_btn />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "workspace-projects-empty" · part shadcn:stack · pages/workspace.json */
 const Node_workspace_projects_empty = memo(function Node_workspace_projects_empty() {
-  const t = useT(i18n)
   const cond_0 = (useDerive_workspace_view() as any)?.['isEmptyProjects']
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:project.empty')}
-      description={t('console:workspace.emptyProjects')}
-    >
-      <Node_workspace_empty_create_btn />
-    </Part_shadcn_tianshu_empty_state>
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_workspace_projects_empty_title />
+      <Node_workspace_projects_empty_description />
+      <Node_workspace_projects_empty_actions />
+    </Part_shadcn_stack>
   )
 })
 

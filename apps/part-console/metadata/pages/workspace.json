@@ -219,50 +219,78 @@
           },
           {
             "id": "workspace-projects-empty",
-            "part": "shadcn:tianshu-empty-state",
+            "part": "shadcn:stack",
             "when": {
               "derive": "workspace-view",
               "select": "isEmptyProjects"
             },
+            "className": "ts-empty",
             "props": {
-              "title": {
-                "$t": "console:project.empty"
-              },
-              "description": {
-                "$t": "console:workspace.emptyProjects"
-              }
+              "gap": "3",
+              "align": "center"
             },
             "children": [
               {
-                "id": "workspace-empty-create-btn",
-                "part": "console-action-btn",
-                "when": {
-                  "derive": "workspace-view",
-                  "select": "canWrite"
-                },
+                "id": "workspace-projects-empty-title",
+                "part": "shadcn:heading",
                 "props": {
-                  "label": {
-                    "$t": "console:project.newBtn"
-                  }
-                },
-                "bind": {
-                  "variant": {
-                    "derive": "workspace-view",
-                    "select": "projectEmptyVariant"
-                  }
-                },
-                "on": {
-                  "press": {
-                    "steps": [
-                      {
-                        "effect": "open-dialog",
-                        "args": {
-                          "dialog": "createProjOpen"
-                        }
-                      }
-                    ]
+                  "level": "3",
+                  "text": {
+                    "$t": "console:project.empty"
                   }
                 }
+              },
+              {
+                "id": "workspace-projects-empty-description",
+                "part": "shadcn:text",
+                "className": "ts-empty-desc",
+                "props": {
+                  "text": {
+                    "$t": "console:workspace.emptyProjects"
+                  }
+                }
+              },
+              {
+                "id": "workspace-projects-empty-actions",
+                "part": "shadcn:stack",
+                "className": "ts-empty-act",
+                "props": {
+                  "direction": "row",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "workspace-empty-create-btn",
+                    "part": "console-action-btn",
+                    "when": {
+                      "derive": "workspace-view",
+                      "select": "canWrite"
+                    },
+                    "props": {
+                      "label": {
+                        "$t": "console:project.newBtn"
+                      }
+                    },
+                    "bind": {
+                      "variant": {
+                        "derive": "workspace-view",
+                        "select": "projectEmptyVariant"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "open-dialog",
+                            "args": {
+                              "dialog": "createProjOpen"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }

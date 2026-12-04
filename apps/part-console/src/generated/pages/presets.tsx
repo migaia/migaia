@@ -19,7 +19,7 @@ import { memo, useRef, useCallback, useEffect } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { TianshuEmptyStatePart as Part_shadcn_tianshu_empty_state } from '@migaia/part-plugin-shadcn/parts/tianshu-empty-state'
+import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { TianshuDataTablePart as Part_shadcn_tianshu_data_table } from '@migaia/part-plugin-shadcn/parts/tianshu-data-table'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
@@ -100,14 +100,25 @@ const Node_presets_head = memo(function Node_presets_head() {
   )
 })
 
-/** Node "presets-empty" · part shadcn:tianshu-empty-state · pages/presets.json */
-const Node_presets_empty = memo(function Node_presets_empty() {
+/** Node "presets-empty-title" · part shadcn:heading · pages/presets.json */
+const Node_presets_empty_title = memo(function Node_presets_empty_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:nav.presets')} />
+})
+
+/** Node "presets-empty-description" · part shadcn:text · pages/presets.json */
+const Node_presets_empty_description = memo(function Node_presets_empty_description() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:presets.empty')} className={'ts-empty-desc'} />
+})
+
+/** Node "presets-empty" · part shadcn:stack · pages/presets.json */
+const Node_presets_empty = memo(function Node_presets_empty() {
   return (
-    <Part_shadcn_tianshu_empty_state
-      title={t('console:nav.presets')}
-      description={t('console:presets.empty')}
-    />
+    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+      <Node_presets_empty_title />
+      <Node_presets_empty_description />
+    </Part_shadcn_stack>
   )
 })
 
