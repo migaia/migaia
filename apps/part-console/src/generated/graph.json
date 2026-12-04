@@ -8161,7 +8161,7 @@
       "path": "packages/part-plugin-studio/src/parts/drag-source/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/drag-source/index.tsx",
-        "line": 56,
+        "line": 96,
         "column": 8
       },
       "origin": "plugin",
@@ -8170,7 +8170,9 @@
       "propSpec": {
         "payload": "string",
         "className": "string",
-        "testId": "string"
+        "testId": "string",
+        "dragType": "string",
+        "disabled": "boolean"
       }
     },
     {
@@ -8364,7 +8366,7 @@
       "path": "packages/part-plugin-studio/src/parts/drop-target/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/drop-target/index.tsx",
-        "line": 102,
+        "line": 119,
         "column": 8
       },
       "origin": "plugin",
@@ -8373,7 +8375,8 @@
       "propSpec": {
         "fallback": "string",
         "className": "string",
-        "testId": "string"
+        "testId": "string",
+        "accept": "string"
       }
     },
     {

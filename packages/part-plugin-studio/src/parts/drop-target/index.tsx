@@ -3,7 +3,8 @@
  * that accepts part drops. A drag over it allows the drop and marks the element with
  * `data-drop-over`, so metadata classes can style it; leaving or dropping clears the mark. A drop
  * reports the part id read from the browser drag data, or the `fallback` id when the drag carries
- * none. Press and pointer enter and leave are reported too, so a tree row needs no other wrapper.
+ * none. Press and pointer enter and leave are reported too, so a tree row needs no other wrapper. A
+ * target that `accept`s one drag type takes only drags of that type and reports their data as is.
  */
 import type { ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
@@ -14,8 +15,10 @@ export type IStudioDropTargetProps = {
   readonly fallback?: string
   readonly className?: string
   readonly testId?: string
+  /** Only drag data type the target takes, such as a step reorder; unset takes part drops. */
+  readonly accept?: string
   readonly children?: ReactNode
-  /** Called with the dropped part id. */
+  /** Called with the dropped part id, or the data of an accepted drag type. */
   readonly onDrop?: (partId: string) => void
   readonly onPress?: () => void
   readonly onHoverStart?: () => void
@@ -31,7 +34,7 @@ type IDropElement = {
 /** Drag event surface the leaf reads; the DOM `DragEvent` in a browser. */
 type IDropEvent = {
   readonly currentTarget: IDropElement
-  readonly dataTransfer: { getData(type: string): string }
+  readonly dataTransfer: { readonly types: readonly string[]; getData(type: string): string }
   preventDefault(): void
   stopPropagation(): void
 }
@@ -54,8 +57,11 @@ export default definePart({
   component: 'StudioDropTarget',
   container: true,
   marker: 'attrs',
-  examples: [{ fallback: 'shadcn:button', className: 'rounded-md border px-2', testId: 'drop' }],
-  props: { fallback: 'string', className: 'string', testId: 'string' },
+  examples: [
+    { fallback: 'shadcn:button', className: 'rounded-md border px-2', testId: 'drop' },
+    { accept: 'application/x-part-step' }
+  ],
+  props: { fallback: 'string', className: 'string', testId: 'string', accept: 'string' },
   events: ['drop', 'press', 'hoverStart', 'hoverEnd'],
   eventPayloads: {
     drop: { type: 'string' },
@@ -64,6 +70,12 @@ export default definePart({
     hoverEnd: 'studio-action'
   }
 })
+
+/** Reported data of a drop: the accepted type's data, else the part id. */
+function droppedData(event: IDropEvent, props: IStudioDropTargetProps): string {
+  if (props.accept !== undefined) return event.dataTransfer.getData(props.accept)
+  return droppedPartId(event, props.fallback)
+}
 
 /** Part id of a drop: the first drag type holding one, else `fallback`, else empty. */
 function droppedPartId(event: IDropEvent, fallback: string | undefined): string {
@@ -76,8 +88,9 @@ function droppedPartId(event: IDropEvent, fallback: string | undefined): string 
   return fallback ?? ''
 }
 
-/** Allows the drop under a drag and marks the element. */
-function onDragOver(event: IDropEvent): void {
+/** Allows the drop under a drag the target takes and marks the element. */
+function onDragOver(event: IDropEvent, accept: string | undefined): void {
+  if (accept !== undefined && !event.dataTransfer.types.includes(accept)) return
   event.preventDefault()
   event.stopPropagation()
   event.currentTarget.setAttribute(DROP_OVER_ATTR, 'true')
@@ -88,14 +101,18 @@ function onDragLeave(event: IDropEvent): void {
   event.currentTarget.removeAttribute(DROP_OVER_ATTR)
 }
 
-/** Takes a drop: clears the mark and reports the part id, if there is one. */
+/**
+ * Takes a drop: clears the mark and reports the dropped data, if there is one. A drop of a type an
+ * `accept` target does not take is left to the elements around it.
+ */
 function onDropEvent(event: IDropEvent, props: IStudioDropTargetProps): void {
+  event.currentTarget.removeAttribute(DROP_OVER_ATTR)
+  /** Dropped data. */
+  const data = droppedData(event, props)
+  if (props.accept !== undefined && data === '') return
   event.preventDefault()
   event.stopPropagation()
-  event.currentTarget.removeAttribute(DROP_OVER_ATTR)
-  /** Dropped part id. */
-  const partId = droppedPartId(event, props.fallback)
-  if (partId !== '') props.onDrop?.(partId)
+  if (data !== '') props.onDrop?.(data)
 }
 
 /** Element accepting part drops and reporting press and pointer enter and leave. */
@@ -106,7 +123,7 @@ export function StudioDropTarget(props: IStudioDropTargetProps) {
       style={props.style}
       className={props.className}
       data-testid={props.testId}
-      onDragOver={(event: IDropEvent) => onDragOver(event)}
+      onDragOver={(event: IDropEvent) => onDragOver(event, props.accept)}
       onDragLeave={(event: IDropEvent) => onDragLeave(event)}
       onDrop={(event: IDropEvent) => onDropEvent(event, props)}
       onClick={() => props.onPress?.()}

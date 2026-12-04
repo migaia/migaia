@@ -1,7 +1,9 @@
 /**
  * Drag source leaf (`studio:drag-source`): a draggable element around the nodes metadata composes
  * inside it. Starting a drag writes the payload into the browser drag data under every part drag
- * type the canvas drop target reads, allows a copy, and reports the payload.
+ * type the canvas drop target reads, allows a copy, and reports the payload. A source with its own
+ * `dragType` writes the payload under that type alone and allows a move, so part drop targets never
+ * read it; a disabled source does not drag.
  */
 import type { ReactNode } from 'react'
 import { definePart, type IRootProps } from '@migaia/part-host'
@@ -12,11 +14,21 @@ export type IStudioDragSourceProps = {
   readonly payload?: string
   readonly className?: string
   readonly testId?: string
+  /** Drag data type of a drag that is not a part drag, such as a step reorder. */
+  readonly dragType?: string
+  /** True while the element must not drag, such as in a read-only project. */
+  readonly disabled?: boolean
   readonly children?: ReactNode
   /** Called with the payload when a drag starts. */
   readonly onDragStart?: (payload: string) => void
   readonly onDragEnd?: () => void
 } & IRootProps
+
+/** Drag start surface the leaf reads; the DOM `DragEvent` in a browser. */
+type IDragStartEvent = {
+  readonly dataTransfer: IPartDragData
+  preventDefault(): void
+}
 
 /** Drag data surface the leaf writes; the DOM `DataTransfer` in a browser. */
 type IPartDragData = {
@@ -39,8 +51,17 @@ export default definePart({
   component: 'StudioDragSource',
   container: true,
   marker: 'attrs',
-  examples: [{ payload: 'shadcn:button', className: 'rounded-md border px-2', testId: 'drag' }],
-  props: { payload: 'string', className: 'string', testId: 'string' },
+  examples: [
+    { payload: 'shadcn:button', className: 'rounded-md border px-2', testId: 'drag' },
+    { payload: 'press:steps|0', dragType: 'application/x-part-step', disabled: false }
+  ],
+  props: {
+    payload: 'string',
+    className: 'string',
+    testId: 'string',
+    dragType: 'string',
+    disabled: 'boolean'
+  },
   events: ['dragStart', 'dragEnd'],
   eventPayloads: { dragStart: { type: 'string' }, dragEnd: 'studio-action' }
 })
@@ -52,21 +73,35 @@ function writePartDrag(data: IPartDragData, payload: string): void {
   data.effectAllowed = 'copy'
 }
 
-/** Draggable element that writes `payload` into the drag data and reports drag start and end. */
-export function StudioDragSource(props: IStudioDragSourceProps) {
+/**
+ * Starts a drag of `props`: cancels it while disabled, else writes the payload (under the source's
+ * own drag type, or every part drag type) and reports it.
+ */
+function startDrag(event: IDragStartEvent, props: IStudioDragSourceProps): void {
+  if (props.disabled === true) {
+    event.preventDefault()
+    return
+  }
   /** Text the drag carries. */
   const payload = props.payload ?? ''
+  if (props.dragType === undefined) writePartDrag(event.dataTransfer, payload)
+  else {
+    event.dataTransfer.setData(props.dragType, payload)
+    event.dataTransfer.effectAllowed = 'move'
+  }
+  props.onDragStart?.(payload)
+}
+
+/** Draggable element that writes `payload` into the drag data and reports drag start and end. */
+export function StudioDragSource(props: IStudioDragSourceProps) {
   return (
     <div
       {...(props.attrs as object)}
       style={props.style}
       className={props.className}
-      draggable
+      draggable={props.disabled !== true}
       data-testid={props.testId}
-      onDragStart={(event: { readonly dataTransfer: IPartDragData }) => {
-        writePartDrag(event.dataTransfer, payload)
-        props.onDragStart?.(payload)
-      }}
+      onDragStart={(event: IDragStartEvent) => startDrag(event, props)}
       onDragEnd={() => props.onDragEnd?.()}
     >
       {props.children}
