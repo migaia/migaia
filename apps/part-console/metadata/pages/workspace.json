@@ -32,7 +32,7 @@
                 "id": "workspace-head-title",
                 "part": "shadcn:heading",
                 "props": {
-                  "level": 1
+                  "level": "1"
                 },
                 "bind": {
                   "text": {

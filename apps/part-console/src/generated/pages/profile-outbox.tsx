@@ -1607,7 +1607,7 @@ const Node_profile_shell__shell_error_wrap = memo(function Node_profile_shell__s
 /** Node "profile-head-title" · part shadcn:heading · pages/profile-outbox.json */
 const Node_profile_head_title = memo(function Node_profile_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:nav.profile')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:nav.profile')} />
 })
 
 /** Node "profile-head-subtitle" · part shadcn:text · pages/profile-outbox.json */

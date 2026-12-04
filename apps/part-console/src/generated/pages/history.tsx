@@ -29,7 +29,7 @@ const sel_ui_restoreVersionId = (s: IState_ui) => s.restoreVersionId
 /** Node "history-head-title" · part shadcn:heading · pages/history.json */
 const Node_history_head_title = memo(function Node_history_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:history.title')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:history.title')} />
 })
 
 /** Node "history-head-text" · part shadcn:stack · pages/history.json */

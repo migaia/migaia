@@ -32,7 +32,7 @@ import { applyDocumentHead } from '@migaia/part-plugin-dom'
 /** Node "gallery-head-title" · part shadcn:heading · pages/dev-gallery.json */
 const Node_gallery_head_title = memo(function Node_gallery_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:gallery.title')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:gallery.title')} />
 })
 
 /** Node "gallery-head-subtitle" · part shadcn:text · pages/dev-gallery.json */
@@ -74,7 +74,7 @@ const Node_gallery_alert = memo(function Node_gallery_alert() {
 /** Node "gallery-shaders-head-title" · part shadcn:heading · pages/dev-gallery.json */
 const Node_gallery_shaders_head_title = memo(function Node_gallery_shaders_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:gallery.shadersTitle')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:gallery.shadersTitle')} />
 })
 
 /** Node "gallery-shaders-head-subtitle" · part shadcn:text · pages/dev-gallery.json */

@@ -2853,7 +2853,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/heading/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/heading/index.tsx",
-        "line": 48,
+        "line": 53,
         "column": 8
       },
       "origin": "plugin",
@@ -2861,7 +2861,10 @@
       "material": "ShadcnHeading",
       "propSpec": {
         "text": "string",
-        "level": "number",
+        "level": {
+          "type": "string",
+          "options": ["1", "2", "3", "4"]
+        },
         "className": "string",
         "testId": "string"
       }

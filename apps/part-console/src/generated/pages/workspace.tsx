@@ -52,7 +52,7 @@ const sel_ui_createProjOpen = (s: IState_ui) => s.createProjOpen
 /** Node "workspace-head-title" · part shadcn:heading · pages/workspace.json */
 const Node_workspace_head_title = memo(function Node_workspace_head_title() {
   const text = (useDerive_workspace_view() as any)?.['workspaceTitle']
-  return <Part_shadcn_heading level={1} text={text} />
+  return <Part_shadcn_heading level={'1'} text={text} />
 })
 
 /** Node "workspace-head-subtitle" · part shadcn:text · pages/workspace.json */

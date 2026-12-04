@@ -33,7 +33,7 @@ const sel_ui_dangerConfirmOpen = (s: IState_ui) => s.dangerConfirmOpen
 /** Node "settings-head-title" · part shadcn:heading · pages/tenant-settings.json */
 const Node_settings_head_title = memo(function Node_settings_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:tenant.settingsTitle')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:tenant.settingsTitle')} />
 })
 
 /** Node "settings-head-subtitle" · part shadcn:text · pages/tenant-settings.json */

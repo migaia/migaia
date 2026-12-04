@@ -110,7 +110,7 @@ const Node_forgot_brand = memo(function Node_forgot_brand() {
 /** Node "forgot-head-title" · part shadcn:heading · pages/forgot-reset.json */
 const Node_forgot_head_title = memo(function Node_forgot_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:auth.forgotTitle')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:auth.forgotTitle')} />
 })
 
 /** Node "forgot-head-subtitle" · part shadcn:text · pages/forgot-reset.json */

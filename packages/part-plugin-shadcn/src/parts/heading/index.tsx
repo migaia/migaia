@@ -9,23 +9,28 @@ import { testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 /** Props accepted by `ShadcnHeading`. */
 type IShadcnHeadingProps = {
   readonly text?: string
-  readonly level?: number
+  readonly level?: string
   readonly testId?: string
 } & IRootProps
 
-/** Heading elements by level; levels outside 1–4 use `h2`. */
-const HEADING_TAGS: Readonly<Record<number, 'h1' | 'h2' | 'h3' | 'h4'>> = {
-  1: 'h1',
-  2: 'h2',
-  3: 'h3',
-  4: 'h4'
+/** Heading elements by level; the part declares exactly these four levels. */
+const HEADING_TAGS: Readonly<Record<string, 'h1' | 'h2' | 'h3' | 'h4'>> = {
+  '1': 'h1',
+  '2': 'h2',
+  '3': 'h3',
+  '4': 'h4'
 }
 
 export default definePart({
   escape: { reason: 'one styled element of the shadcn design system', kind: 'primitive' },
   library: 'shadcn',
   component: 'ShadcnHeading',
-  props: { text: 'string', level: 'number', className: 'string', testId: 'string' },
+  props: {
+    text: 'string',
+    level: { type: 'string', options: ['1', '2', '3', '4'] },
+    className: 'string',
+    testId: 'string'
+  },
   events: [],
   editor: {
     category: 'typography',
@@ -35,7 +40,7 @@ export default definePart({
     examples: [
       {
         text: { zh: '订单', en: 'Orders' },
-        level: 1,
+        level: '1',
         className: 'text-2xl font-semibold',
         testId: 'shadcn-heading'
       }
@@ -44,10 +49,10 @@ export default definePart({
   }
 } satisfies IShadcnPartInput as unknown as Parameters<typeof definePart>[0])
 
-/** Heading element showing `text`; level 1 when `level` is not set. */
+/** Heading element showing `text`; level 1 when `level` is not set or unknown. */
 export function ShadcnHeading(props: IShadcnHeadingProps) {
   /** Element for the requested level. */
-  const Tag = HEADING_TAGS[props.level ?? 1] ?? 'h2'
+  const Tag = HEADING_TAGS[props.level ?? '1'] ?? 'h1'
   return (
     <Tag
       data-slot="heading"

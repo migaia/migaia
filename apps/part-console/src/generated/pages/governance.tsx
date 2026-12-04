@@ -52,7 +52,7 @@ const sel_ui_govShipOpen = (s: IState_ui) => s.govShipOpen
 /** Node "governance-head-title" · part shadcn:heading · pages/governance.json */
 const Node_governance_head_title = memo(function Node_governance_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:gov.title')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:gov.title')} />
 })
 
 /** Node "governance-head-subtitle" · part shadcn:text · pages/governance.json */

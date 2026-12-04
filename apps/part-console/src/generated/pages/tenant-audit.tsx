@@ -11,7 +11,7 @@ import { applyDocumentHead } from '@migaia/part-plugin-dom'
 /** Node "audit-head-title" · part shadcn:heading · pages/tenant-audit.json */
 const Node_audit_head_title = memo(function Node_audit_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:audit.title')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:audit.title')} />
 })
 
 /** Node "audit-head-text" · part shadcn:stack · pages/tenant-audit.json */

@@ -37,7 +37,7 @@ const sel_ui_rollbackConfirmOpen = (s: IState_ui) => s.rollbackConfirmOpen
 /** Node "builds-head-title" · part shadcn:heading · pages/builds-envs.json */
 const Node_builds_head_title = memo(function Node_builds_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:nav.builds')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:nav.builds')} />
 })
 
 /** Node "builds-head-text" · part shadcn:stack · pages/builds-envs.json */

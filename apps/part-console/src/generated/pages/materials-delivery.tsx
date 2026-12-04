@@ -36,7 +36,7 @@ const sel_ui_scopeFilter = (s: IState_ui) => s.scopeFilter
 /** Node "materials-head-title" · part shadcn:heading · pages/materials-delivery.json */
 const Node_materials_head_title = memo(function Node_materials_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:material.title')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:material.title')} />
 })
 
 /** Node "materials-head-text" · part shadcn:stack · pages/materials-delivery.json */

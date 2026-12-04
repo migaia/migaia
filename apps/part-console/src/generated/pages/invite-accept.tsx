@@ -108,7 +108,7 @@ const Node_invite_brand = memo(function Node_invite_brand() {
 /** Node "invite-head-title" · part shadcn:heading · pages/invite-accept.json */
 const Node_invite_head_title = memo(function Node_invite_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:auth.inviteTitle')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:auth.inviteTitle')} />
 })
 
 /** Node "invite-head-subtitle" · part shadcn:text · pages/invite-accept.json */

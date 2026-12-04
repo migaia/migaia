@@ -1729,7 +1729,7 @@ const Node_platform_admin_shell__shell_error_wrap = memo(
 /** Node "platform-admin-head-title" · part shadcn:heading · pages/platform-admin.json */
 const Node_platform_admin_head_title = memo(function Node_platform_admin_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:platform.title')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:platform.title')} />
 })
 
 /** Node "platform-admin-head-subtitle" · part shadcn:text · pages/platform-admin.json */

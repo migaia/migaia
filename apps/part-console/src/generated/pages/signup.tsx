@@ -111,7 +111,7 @@ const Node_signup_brand = memo(function Node_signup_brand() {
 /** Node "signup-head-title" · part shadcn:heading · pages/signup.json */
 const Node_signup_head_title = memo(function Node_signup_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:auth.signupTitle')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:auth.signupTitle')} />
 })
 
 /** Node "signup-head-subtitle" · part shadcn:text · pages/signup.json */

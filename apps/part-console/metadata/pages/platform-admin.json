@@ -38,7 +38,7 @@
                     "id": "platform-admin-head-title",
                     "part": "shadcn:heading",
                     "props": {
-                      "level": 1,
+                      "level": "1",
                       "text": {
                         "$t": "console:platform.title"
                       }

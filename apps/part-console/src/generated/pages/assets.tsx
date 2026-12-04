@@ -27,7 +27,7 @@ const sel_ui_uploadAssetOpen = (s: IState_ui) => s.uploadAssetOpen
 /** Node "assets-head-title" · part shadcn:heading · pages/assets.json */
 const Node_assets_head_title = memo(function Node_assets_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:assets.title')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:assets.title')} />
 })
 
 /** Node "assets-head-text" · part shadcn:stack · pages/assets.json */

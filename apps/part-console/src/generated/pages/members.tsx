@@ -48,7 +48,7 @@ const sel_ui_inviteMemberOpen = (s: IState_ui) => s.inviteMemberOpen
 /** Node "members-head-title" · part shadcn:heading · pages/members.json */
 const Node_members_head_title = memo(function Node_members_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:member.title')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:member.title')} />
 })
 
 /** Node "members-head-text" · part shadcn:stack · pages/members.json */

@@ -35,7 +35,7 @@
                 "id": "governance-head-title",
                 "part": "shadcn:heading",
                 "props": {
-                  "level": 1,
+                  "level": "1",
                   "text": {
                     "$t": "console:gov.title"
                   }

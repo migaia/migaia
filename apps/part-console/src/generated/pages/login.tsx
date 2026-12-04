@@ -113,7 +113,7 @@ const Node_login_brand = memo(function Node_login_brand() {
 /** Node "login-head-title" · part shadcn:heading · pages/login.json */
 const Node_login_head_title = memo(function Node_login_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:auth.loginTitle')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:auth.loginTitle')} />
 })
 
 /** Node "login-head-subtitle" · part shadcn:text · pages/login.json */

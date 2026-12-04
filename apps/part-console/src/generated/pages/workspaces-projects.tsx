@@ -65,7 +65,7 @@ const sel_ui_syncConflictOpen = (s: IState_ui) => s.syncConflictOpen
 /** Node "project-head-title" · part shadcn:heading · pages/workspaces-projects.json */
 const Node_project_head_title = memo(function Node_project_head_title() {
   const text = (useDerive_project_view() as any)?.['projectTitle']
-  return <Part_shadcn_heading level={1} text={text} />
+  return <Part_shadcn_heading level={'1'} text={text} />
 })
 
 /** Node "project-head-subtitle" · part shadcn:text · pages/workspaces-projects.json */

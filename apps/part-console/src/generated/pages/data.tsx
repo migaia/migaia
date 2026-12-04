@@ -13,7 +13,7 @@ import { applyDocumentHead } from '@migaia/part-plugin-dom'
 /** Node "data-head-title" · part shadcn:heading · pages/data.json */
 const Node_data_head_title = memo(function Node_data_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:data.title')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:data.title')} />
 })
 
 /** Node "data-head-text" · part shadcn:stack · pages/data.json */

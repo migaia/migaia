@@ -33,7 +33,7 @@ const sel_ui_createPresetOpen = (s: IState_ui) => s.createPresetOpen
 /** Node "presets-head-title" · part shadcn:heading · pages/presets.json */
 const Node_presets_head_title = memo(function Node_presets_head_title() {
   const t = useT(i18n)
-  return <Part_shadcn_heading level={1} text={t('console:preset.title')} />
+  return <Part_shadcn_heading level={'1'} text={t('console:preset.title')} />
 })
 
 /** Node "presets-head-text" · part shadcn:stack · pages/presets.json */
