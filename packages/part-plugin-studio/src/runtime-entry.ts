@@ -383,11 +383,6 @@ export {
 } from './parts/inspector-section/index.tsx'
 export { StudioLayoutEditor, type IStudioLayoutEditorProps } from './parts/layout-editor/index.tsx'
 export {
-  StudioStateEditor,
-  type IStateEditDetail,
-  type IStudioStateEditorProps
-} from './parts/state-editor/index.tsx'
-export {
   StudioA11yEditor,
   type IA11yI18nCommit,
   type IStudioA11yEditorProps

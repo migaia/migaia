@@ -1,15 +1,14 @@
 /**
  * Selection depth projection for E4 Phase 1 inspector controls: computes theme spacing tokens,
- * active-breakpoint layout view, capability-derived interaction states, bilingual `aria-label`
- * values, and read-only implicit ARIA role for the selected node.
+ * active-breakpoint layout view, bilingual `aria-label` values, and read-only implicit ARIA role
+ * for the selected node.
  */
-import { defineDerive, type INodeStateSpec, type NodeStateName } from '@migaia/part-host'
+import { defineDerive } from '@migaia/part-host'
 import {
   extractThemeSpacingTokens,
   readNodeLayoutView,
   resolveDerivedAriaRole,
   resolveI18nField,
-  resolveSupportedStates,
   type ILayoutView,
   type ISpacingTokenOption
 } from '../helpers/e4-ops.ts'
@@ -33,7 +32,7 @@ const EMPTY_LAYOUT: ILayoutView = {
   hidden: false
 }
 
-/** Projects layout, responsive, state, and accessibility inspector state for the active node. */
+/** Projects layout, responsive, and accessibility inspector state for the active node. */
 export function computeSelectionDepth(stores: {
   readonly draft: { readonly page: IPage | undefined; readonly selected: string | undefined }
   readonly project: { readonly state: IState | undefined }
@@ -48,8 +47,6 @@ export function computeSelectionDepth(stores: {
       spacingTokens,
       layoutView: EMPTY_LAYOUT,
       isContainer: false,
-      supportedStates: [] as readonly NodeStateName[],
-      nodeStates: {} as Partial<Readonly<Record<NodeStateName, INodeStateSpec>>>,
       ariaLabelZh: '',
       ariaLabelEn: '',
       ariaLabelKey: '',
@@ -63,8 +60,6 @@ export function computeSelectionDepth(stores: {
       spacingTokens,
       layoutView: EMPTY_LAYOUT,
       isContainer: false,
-      supportedStates: [] as readonly NodeStateName[],
-      nodeStates: {} as Partial<Readonly<Record<NodeStateName, INodeStateSpec>>>,
       ariaLabelZh: '',
       ariaLabelEn: '',
       ariaLabelKey: '',
@@ -82,8 +77,6 @@ export function computeSelectionDepth(stores: {
     spacingTokens,
     layoutView: readNodeLayoutView(node, deviceWidth),
     isContainer: partConfig?.container === true && !holdsOnlySlots(node),
-    supportedStates: resolveSupportedStates(partConfig),
-    nodeStates: (node.states ?? {}) as Partial<Readonly<Record<NodeStateName, INodeStateSpec>>>,
     ariaLabelZh: ariaLabel.zh,
     ariaLabelEn: ariaLabel.en,
     ariaLabelKey: ariaLabel.refKey,

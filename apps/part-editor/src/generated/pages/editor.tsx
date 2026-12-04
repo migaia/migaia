@@ -49,6 +49,7 @@ import {
   run_open_behaviour_code,
   run_add_event,
   useDerive_surface_view,
+  useDerive_state_view,
   run_apply_state,
   useDerive_dataset_view,
   useDerive_boundary_view,
@@ -134,11 +135,10 @@ import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { StudioEventChainRow as Part_studio_event_chain_row } from '@migaia/part-plugin-studio/parts/event-chain-row'
 import { StudioEventAdd as Part_studio_event_add } from '@migaia/part-plugin-studio/parts/event-add'
-import { StudioStateEditor as Part_studio_state_editor } from '@migaia/part-plugin-studio/parts/state-editor'
+import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { StudioLayerKvRow as Part_studio_layer_kv_row } from '@migaia/part-plugin-studio/parts/layer-kv-row'
 import { ThemeTokenEditor as Part_studio_theme_token_editor } from '@migaia/part-plugin-studio/parts/theme-token-editor'
 import { StudioA11yEditor as Part_studio_a11y_editor } from '@migaia/part-plugin-studio/parts/a11y-editor'
-import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { StudioLayerExtrasSection as Part_studio_layer_extras_section } from '@migaia/part-plugin-studio/parts/layer-extras-section'
 import { StudioLayoutDesigner as Part_studio_layout_designer } from '@migaia/part-plugin-studio/parts/layout-designer'
 import { StudioCodeBlock as Part_studio_code_block } from '@migaia/part-plugin-studio/parts/code-block'
@@ -3737,8 +3737,123 @@ const Node_surface_tokens = memo(function Node_surface_tokens() {
   )
 })
 
-/** Node "state-editor" · part studio:state-editor · pages/editor.json */
-const Node_state_editor = memo(function Node_state_editor() {
+/** Node "state-tab" · part shadcn:button · pages/editor.json */
+const Node_state_tab = memo(function Node_state_tab(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_aria_selected = (item as any)?.['selected']
+  const attrs = useMemo(
+    () => ({ role: 'tab', 'aria-selected': attr_aria_selected }),
+    [attr_aria_selected]
+  )
+  const stepVal_0 = (useDerive_state_view() as any)?.['nodeId']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      try {
+        store_ui.setField('stateTab', { nodeId: stepVal_0, state: (item as any)?.['value'] })
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex, stepVal_0]
+  )
+  return (
+    <Part_shadcn_button
+      size={'xs'}
+      label={(item as any)?.['label'] as any}
+      variant={(item as any)?.['variant'] as any}
+      testId={(item as any)?.['testId'] as any}
+      attrs={attrs}
+      className={'h-6 px-2 text-[10px]'}
+      onPress={onPress}
+    />
+  )
+})
+
+const ATTRS_state_tabs = { role: 'tablist' } as const
+/** Node "state-tabs" · part shadcn:stack · pages/editor.json */
+const Node_state_tabs = memo(function Node_state_tabs() {
+  const tplRows = (useDerive_state_view() as any)?.['tabs']
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1'} wrap={true} attrs={ATTRS_state_tabs}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_state_tab
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "state-opacity-label" · part shadcn:text · pages/editor.json */
+const Node_state_opacity_label = memo(function Node_state_opacity_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:stateStyleOpacity')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "state-opacity-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_state_opacity_trigger = memo(function Node_state_opacity_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:stateStyleOpacity')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'state-style-opacity'}
+      placeholder={t('studio:layoutUnset')}
+      attrs={attrs}
+      className={'h-7 min-w-0 text-xs'}
+    />
+  )
+})
+
+/** Node "state-opacity-option" · part shadcn:select-item · pages/editor.json */
+const Node_state_opacity_option = memo(function Node_state_opacity_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "state-opacity-options" · part shadcn:select-content · pages/editor.json */
+const Node_state_opacity_options = memo(function Node_state_opacity_options() {
+  const tplRows = (useDerive_state_view() as any)?.['opacityOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_state_opacity_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "state-opacity-select" · part shadcn:select · pages/editor.json */
+const Node_state_opacity_select = memo(function Node_state_opacity_select() {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -3746,41 +3861,367 @@ const Node_state_editor = memo(function Node_state_editor() {
       mountedRef.current = false
     }
   }, [])
-  const nodeId = useSelect(store_draft, sel_draft_selected)
-  const supportedStates = (useDerive_selection_depth() as any)?.['supportedStates']
-  const states = (useDerive_selection_depth() as any)?.['nodeStates']
-  const previewState = useSelect(store_ui, sel_ui_previewState)
-  const locale = useSelect(store_ui, sel_ui_locale)
-  const readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_statePatch = useRef(0)
-  const onStatePatch = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_statePatch.current
-    try {
-      await run_apply_state(detail)
-      if (!mountedRef.current || genRef_statePatch.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_statePatch.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const onPreviewStateChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('previewState', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+  const value = (useDerive_state_view() as any)?.['opacity']
+  const disabled = (useDerive_state_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const stepVal_0 = (useDerive_state_view() as any)?.['activeState']
+  const stepVal_1 = (useDerive_state_view() as any)?.['activeState']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        if (detail === '__unset__') {
+          await run_apply_state({ state: stepVal_0, tokens: { opacity: null } })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        }
+        if (detail !== '__unset__') {
+          await run_apply_state({ state: stepVal_1, tokens: { opacity: detail } })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1]
+  )
   return (
-    <Part_studio_state_editor
-      nodeId={nodeId}
-      supportedStates={supportedStates}
-      states={states}
-      previewState={previewState}
-      locale={locale}
-      readOnly={readOnly}
-      onStatePatch={onStatePatch}
-      onPreviewStateChange={onPreviewStateChange}
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_state_opacity_trigger />
+      <Node_state_opacity_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "state-opacity-field" · part shadcn:stack · pages/editor.json */
+const Node_state_opacity_field = memo(function Node_state_opacity_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_state_opacity_label />
+      <Node_state_opacity_select />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "state-bg-label" · part shadcn:text · pages/editor.json */
+const Node_state_bg_label = memo(function Node_state_bg_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:stateStyleBg')}
+      className={'text-[10px] text-muted-foreground'}
     />
+  )
+})
+
+/** Node "state-bg-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_state_bg_trigger = memo(function Node_state_bg_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:stateStyleBg')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'state-style-bg'}
+      placeholder={t('studio:layoutUnset')}
+      attrs={attrs}
+      className={'h-7 min-w-0 text-xs'}
+    />
+  )
+})
+
+/** Node "state-bg-option" · part shadcn:select-item · pages/editor.json */
+const Node_state_bg_option = memo(function Node_state_bg_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "state-bg-options" · part shadcn:select-content · pages/editor.json */
+const Node_state_bg_options = memo(function Node_state_bg_options() {
+  const tplRows = (useDerive_state_view() as any)?.['backgroundOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_state_bg_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "state-bg-select" · part shadcn:select · pages/editor.json */
+const Node_state_bg_select = memo(function Node_state_bg_select() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_state_view() as any)?.['background']
+  const disabled = (useDerive_state_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const stepVal_0 = (useDerive_state_view() as any)?.['activeState']
+  const stepVal_1 = (useDerive_state_view() as any)?.['activeState']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        if (detail === '__unset__') {
+          await run_apply_state({ state: stepVal_0, tokens: { backgroundColor: null } })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        }
+        if (detail !== '__unset__') {
+          await run_apply_state({ state: stepVal_1, tokens: { backgroundColor: detail } })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1]
+  )
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_state_bg_trigger />
+      <Node_state_bg_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "state-bg-field" · part shadcn:stack · pages/editor.json */
+const Node_state_bg_field = memo(function Node_state_bg_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_state_bg_label />
+      <Node_state_bg_select />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "state-outline-label" · part shadcn:text · pages/editor.json */
+const Node_state_outline_label = memo(function Node_state_outline_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:stateStyleBorder')}
+      className={'text-[10px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "state-outline-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_state_outline_trigger = memo(function Node_state_outline_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:stateStyleBorder')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'state-style-outline'}
+      placeholder={t('studio:layoutUnset')}
+      attrs={attrs}
+      className={'h-7 min-w-0 text-xs'}
+    />
+  )
+})
+
+/** Node "state-outline-option" · part shadcn:select-item · pages/editor.json */
+const Node_state_outline_option = memo(function Node_state_outline_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_select_item
+      value={(item as any)?.['value'] as any}
+      text={(item as any)?.['label'] as any}
+      className={'text-xs'}
+    />
+  )
+})
+
+/** Node "state-outline-options" · part shadcn:select-content · pages/editor.json */
+const Node_state_outline_options = memo(function Node_state_outline_options() {
+  const tplRows = (useDerive_state_view() as any)?.['outlineOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_state_outline_option
+          key={String((item as any)?.['value'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "state-outline-select" · part shadcn:select · pages/editor.json */
+const Node_state_outline_select = memo(function Node_state_outline_select() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_state_view() as any)?.['outline']
+  const disabled = (useDerive_state_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const stepVal_0 = (useDerive_state_view() as any)?.['activeState']
+  const stepVal_1 = (useDerive_state_view() as any)?.['activeState']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        if (detail === '__unset__') {
+          await run_apply_state({ state: stepVal_0, tokens: { outline: null } })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        }
+        if (detail !== '__unset__') {
+          await run_apply_state({ state: stepVal_1, tokens: { outline: detail } })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0, stepVal_1]
+  )
+  return (
+    <Part_shadcn_select value={value} disabled={disabled} onChange={onChange}>
+      <Node_state_outline_trigger />
+      <Node_state_outline_options />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "state-outline-field" · part shadcn:stack · pages/editor.json */
+const Node_state_outline_field = memo(function Node_state_outline_field() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0 flex-1'}>
+      <Node_state_outline_label />
+      <Node_state_outline_select />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "state-surface-row" · part shadcn:stack · pages/editor.json */
+const Node_state_surface_row = memo(function Node_state_surface_row() {
+  return (
+    <Part_shadcn_stack direction={'row'} gap={'1.5'} className={'min-w-0'}>
+      <Node_state_bg_field />
+      <Node_state_outline_field />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "state-disabled-prop" · part shadcn:switch · pages/editor.json */
+const Node_state_disabled_prop = memo(function Node_state_disabled_prop() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const cond_0 = (useDerive_state_view() as any)?.['showDisabledProp']
+  const checked = (useDerive_state_view() as any)?.['disabledChecked']
+  const disabled = (useDerive_state_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const stepVal_0 = (useDerive_state_view() as any)?.['activeState']
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        await run_apply_state({ state: stepVal_0, props: { disabled: detail } })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_switch
+      size={'sm'}
+      label={t('studio:stateDisabledProp')}
+      checked={checked}
+      disabled={disabled}
+      className={'text-[11px] text-muted-foreground'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "state-preview" · part shadcn:button · pages/editor.json */
+const Node_state_preview = memo(function Node_state_preview() {
+  const variant = (useDerive_state_view() as any)?.['previewVariant']
+  const label = (useDerive_state_view() as any)?.['previewLabel']
+  const disabled = (useDerive_state_view() as any)?.['readOnly']
+  const attr_aria_pressed = (useDerive_state_view() as any)?.['previewing']
+  const attrs = useMemo(() => ({ 'aria-pressed': attr_aria_pressed }), [attr_aria_pressed])
+  const stepVal_0 = (useDerive_state_view() as any)?.['previewNext']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      try {
+        store_ui.setField('previewState', stepVal_0)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  return (
+    <Part_shadcn_button
+      size={'sm'}
+      testId={'state-preview'}
+      variant={variant}
+      label={label}
+      disabled={disabled}
+      attrs={attrs}
+      className={'h-7 w-full text-xs'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "state-editor" · part shadcn:stack · pages/editor.json */
+const Node_state_editor = memo(function Node_state_editor() {
+  const cond_0 = (useDerive_state_view() as any)?.['hasStates']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'2'} className={'min-w-0'}>
+      <Node_state_tabs />
+      <Node_state_opacity_field />
+      <Node_state_surface_row />
+      <Node_state_disabled_prop />
+      <Node_state_preview />
+    </Part_shadcn_stack>
   )
 })
 

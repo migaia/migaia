@@ -17,8 +17,7 @@ export {
   resolveSupportedStates,
   type ILayoutPatch,
   type ILayoutView,
-  type ISpacingTokenOption,
-  type IStateEditDetail
+  type ISpacingTokenOption
 } from '@migaia/part-plugin-studio'
 
 /** Replaces the node matching `targetId` inside `node` immutably in O(N). */

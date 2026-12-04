@@ -46,6 +46,12 @@ export type IUnitConfigDraft = {
   readonly text: string
 }
 
+/** Interaction state tab picked in the states editor, with the node it was picked on. */
+export type IStateTab = {
+  readonly nodeId: string
+  readonly state: string
+}
+
 /** Parts palette filter: every part, recently dragged parts, or starred favourites. */
 export type IPaletteFilter = 'all' | 'recent' | 'favs'
 
@@ -114,6 +120,8 @@ export type IUiState = {
   readonly unitConfigId: string
   /** Config text typed for one unit, shown until another unit is picked. */
   readonly unitConfigDraft: IUnitConfigDraft
+  /** State tab picked in the states editor; ignored once another node is selected. */
+  readonly stateTab: IStateTab
 }
 
 /** Initial state of the UI store. */
@@ -158,7 +166,8 @@ export const initial: IUiState = {
   columnCellDraft: { nodeId: '', index: -1, text: '' },
   unitConfigKind: 'store',
   unitConfigId: '',
-  unitConfigDraft: { kind: '', id: '', text: '' }
+  unitConfigDraft: { kind: '', id: '', text: '' },
+  stateTab: { nodeId: '', state: '' }
 }
 
 export default defineStore({

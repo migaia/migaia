@@ -3154,49 +3154,567 @@
                       },
                       {
                         "id": "state-editor",
-                        "part": "studio:state-editor",
-                        "bind": {
-                          "nodeId": {
-                            "store": "draft",
-                            "select": "selected"
-                          },
-                          "supportedStates": {
-                            "derive": "selection-depth",
-                            "select": "supportedStates"
-                          },
-                          "states": {
-                            "derive": "selection-depth",
-                            "select": "nodeStates"
-                          },
-                          "previewState": {
-                            "store": "ui",
-                            "select": "previewState"
-                          },
-                          "locale": {
-                            "store": "ui",
-                            "select": "locale"
-                          },
-                          "readOnly": {
-                            "derive": "toolbar-view",
-                            "select": "readOnly"
-                          }
+                        "part": "shadcn:stack",
+                        "className": "min-w-0",
+                        "when": {
+                          "derive": "state-view",
+                          "select": "hasStates"
                         },
-                        "on": {
-                          "statePatch": "apply-state",
-                          "previewStateChange": {
-                            "steps": [
+                        "props": {
+                          "gap": "2"
+                        },
+                        "children": [
+                          {
+                            "id": "state-tabs",
+                            "part": "shadcn:stack",
+                            "aria": {
+                              "role": "tablist"
+                            },
+                            "props": {
+                              "direction": "row",
+                              "gap": "1",
+                              "wrap": true
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "state-view",
+                                "select": "tabs"
+                              },
+                              "itemKey": "key"
+                            },
+                            "children": [
                               {
-                                "set": {
-                                  "store": "ui",
-                                  "select": "previewState"
+                                "id": "state-tab",
+                                "part": "shadcn:button",
+                                "className": "h-6 px-2 text-[10px]",
+                                "aria": {
+                                  "role": "tab",
+                                  "selected": {
+                                    "$item": "selected"
+                                  }
                                 },
-                                "value": {
-                                  "$event": true
+                                "props": {
+                                  "size": "xs",
+                                  "label": {
+                                    "$item": "label"
+                                  },
+                                  "variant": {
+                                    "$item": "variant"
+                                  },
+                                  "testId": {
+                                    "$item": "testId"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "stateTab"
+                                        },
+                                        "value": {
+                                          "nodeId": {
+                                            "derive": "state-view",
+                                            "select": "nodeId"
+                                          },
+                                          "state": {
+                                            "$item": "value"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
                                 }
                               }
                             ]
+                          },
+                          {
+                            "id": "state-opacity-field",
+                            "part": "shadcn:stack",
+                            "className": "min-w-0 flex-1",
+                            "props": {
+                              "gap": "1"
+                            },
+                            "children": [
+                              {
+                                "id": "state-opacity-label",
+                                "part": "shadcn:text",
+                                "className": "text-[10px] text-muted-foreground",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$t": "studio:stateStyleOpacity"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "state-opacity-select",
+                                "part": "shadcn:select",
+                                "bind": {
+                                  "value": {
+                                    "derive": "state-view",
+                                    "select": "opacity"
+                                  },
+                                  "disabled": {
+                                    "derive": "state-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "when": {
+                                          "$eq": [
+                                            {
+                                              "$event": true
+                                            },
+                                            "__unset__"
+                                          ]
+                                        },
+                                        "effect": "apply-state",
+                                        "args": {
+                                          "state": {
+                                            "derive": "state-view",
+                                            "select": "activeState"
+                                          },
+                                          "tokens": {
+                                            "opacity": null
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "when": {
+                                          "$ne": [
+                                            {
+                                              "$event": true
+                                            },
+                                            "__unset__"
+                                          ]
+                                        },
+                                        "effect": "apply-state",
+                                        "args": {
+                                          "state": {
+                                            "derive": "state-view",
+                                            "select": "activeState"
+                                          },
+                                          "tokens": {
+                                            "opacity": {
+                                              "$event": true
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "state-opacity-trigger",
+                                    "part": "shadcn:select-trigger",
+                                    "className": "h-7 min-w-0 text-xs",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:stateStyleOpacity"
+                                      }
+                                    },
+                                    "props": {
+                                      "size": "sm",
+                                      "testId": "state-style-opacity",
+                                      "placeholder": {
+                                        "$t": "studio:layoutUnset"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "state-opacity-options",
+                                    "part": "shadcn:select-content",
+                                    "template": {
+                                      "rows": {
+                                        "derive": "state-view",
+                                        "select": "opacityOptions"
+                                      },
+                                      "itemKey": "value"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "state-opacity-option",
+                                        "part": "shadcn:select-item",
+                                        "className": "text-xs",
+                                        "props": {
+                                          "value": {
+                                            "$item": "value"
+                                          },
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "state-surface-row",
+                            "part": "shadcn:stack",
+                            "className": "min-w-0",
+                            "props": {
+                              "direction": "row",
+                              "gap": "1.5"
+                            },
+                            "children": [
+                              {
+                                "id": "state-bg-field",
+                                "part": "shadcn:stack",
+                                "className": "min-w-0 flex-1",
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "children": [
+                                  {
+                                    "id": "state-bg-label",
+                                    "part": "shadcn:text",
+                                    "className": "text-[10px] text-muted-foreground",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$t": "studio:stateStyleBg"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "state-bg-select",
+                                    "part": "shadcn:select",
+                                    "bind": {
+                                      "value": {
+                                        "derive": "state-view",
+                                        "select": "background"
+                                      },
+                                      "disabled": {
+                                        "derive": "state-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "when": {
+                                              "$eq": [
+                                                {
+                                                  "$event": true
+                                                },
+                                                "__unset__"
+                                              ]
+                                            },
+                                            "effect": "apply-state",
+                                            "args": {
+                                              "state": {
+                                                "derive": "state-view",
+                                                "select": "activeState"
+                                              },
+                                              "tokens": {
+                                                "backgroundColor": null
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "when": {
+                                              "$ne": [
+                                                {
+                                                  "$event": true
+                                                },
+                                                "__unset__"
+                                              ]
+                                            },
+                                            "effect": "apply-state",
+                                            "args": {
+                                              "state": {
+                                                "derive": "state-view",
+                                                "select": "activeState"
+                                              },
+                                              "tokens": {
+                                                "backgroundColor": {
+                                                  "$event": true
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "state-bg-trigger",
+                                        "part": "shadcn:select-trigger",
+                                        "className": "h-7 min-w-0 text-xs",
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:stateStyleBg"
+                                          }
+                                        },
+                                        "props": {
+                                          "size": "sm",
+                                          "testId": "state-style-bg",
+                                          "placeholder": {
+                                            "$t": "studio:layoutUnset"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "state-bg-options",
+                                        "part": "shadcn:select-content",
+                                        "template": {
+                                          "rows": {
+                                            "derive": "state-view",
+                                            "select": "backgroundOptions"
+                                          },
+                                          "itemKey": "value"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "state-bg-option",
+                                            "part": "shadcn:select-item",
+                                            "className": "text-xs",
+                                            "props": {
+                                              "value": {
+                                                "$item": "value"
+                                              },
+                                              "text": {
+                                                "$item": "label"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "state-outline-field",
+                                "part": "shadcn:stack",
+                                "className": "min-w-0 flex-1",
+                                "props": {
+                                  "gap": "1"
+                                },
+                                "children": [
+                                  {
+                                    "id": "state-outline-label",
+                                    "part": "shadcn:text",
+                                    "className": "text-[10px] text-muted-foreground",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$t": "studio:stateStyleBorder"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "state-outline-select",
+                                    "part": "shadcn:select",
+                                    "bind": {
+                                      "value": {
+                                        "derive": "state-view",
+                                        "select": "outline"
+                                      },
+                                      "disabled": {
+                                        "derive": "state-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "when": {
+                                              "$eq": [
+                                                {
+                                                  "$event": true
+                                                },
+                                                "__unset__"
+                                              ]
+                                            },
+                                            "effect": "apply-state",
+                                            "args": {
+                                              "state": {
+                                                "derive": "state-view",
+                                                "select": "activeState"
+                                              },
+                                              "tokens": {
+                                                "outline": null
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "when": {
+                                              "$ne": [
+                                                {
+                                                  "$event": true
+                                                },
+                                                "__unset__"
+                                              ]
+                                            },
+                                            "effect": "apply-state",
+                                            "args": {
+                                              "state": {
+                                                "derive": "state-view",
+                                                "select": "activeState"
+                                              },
+                                              "tokens": {
+                                                "outline": {
+                                                  "$event": true
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "state-outline-trigger",
+                                        "part": "shadcn:select-trigger",
+                                        "className": "h-7 min-w-0 text-xs",
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:stateStyleBorder"
+                                          }
+                                        },
+                                        "props": {
+                                          "size": "sm",
+                                          "testId": "state-style-outline",
+                                          "placeholder": {
+                                            "$t": "studio:layoutUnset"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "state-outline-options",
+                                        "part": "shadcn:select-content",
+                                        "template": {
+                                          "rows": {
+                                            "derive": "state-view",
+                                            "select": "outlineOptions"
+                                          },
+                                          "itemKey": "value"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "state-outline-option",
+                                            "part": "shadcn:select-item",
+                                            "className": "text-xs",
+                                            "props": {
+                                              "value": {
+                                                "$item": "value"
+                                              },
+                                              "text": {
+                                                "$item": "label"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "state-disabled-prop",
+                            "part": "shadcn:switch",
+                            "className": "text-[11px] text-muted-foreground",
+                            "when": {
+                              "derive": "state-view",
+                              "select": "showDisabledProp"
+                            },
+                            "props": {
+                              "size": "sm",
+                              "label": {
+                                "$t": "studio:stateDisabledProp"
+                              }
+                            },
+                            "bind": {
+                              "checked": {
+                                "derive": "state-view",
+                                "select": "disabledChecked"
+                              },
+                              "disabled": {
+                                "derive": "state-view",
+                                "select": "readOnly"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "effect": "apply-state",
+                                    "args": {
+                                      "state": {
+                                        "derive": "state-view",
+                                        "select": "activeState"
+                                      },
+                                      "props": {
+                                        "disabled": {
+                                          "$event": true
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "state-preview",
+                            "part": "shadcn:button",
+                            "className": "h-7 w-full text-xs",
+                            "aria": {
+                              "pressed": {
+                                "derive": "state-view",
+                                "select": "previewing"
+                              }
+                            },
+                            "props": {
+                              "size": "sm",
+                              "testId": "state-preview"
+                            },
+                            "bind": {
+                              "variant": {
+                                "derive": "state-view",
+                                "select": "previewVariant"
+                              },
+                              "label": {
+                                "derive": "state-view",
+                                "select": "previewLabel"
+                              },
+                              "disabled": {
+                                "derive": "state-view",
+                                "select": "readOnly"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "previewState"
+                                    },
+                                    "value": {
+                                      "derive": "state-view",
+                                      "select": "previewNext"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
                           }
-                        }
+                        ]
                       },
                       {
                         "id": "style-add-select",

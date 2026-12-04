@@ -31,6 +31,7 @@ export type IProjectDeriveId =
   | 'presets-view'
   | 'fragments-view'
   | 'behaviour-view'
+  | 'state-view'
   | 'unit-draft-view'
   | 'graph-view'
   | 'toolbar-view'
@@ -265,7 +266,6 @@ export type IProjectPartId =
   | 'studio:toolbar'
   | 'studio:status-badge'
   | 'studio:member-list'
-  | 'studio:state-editor'
   | 'studio:layer-kv-row'
   | 'studio:fragment-editor'
   | 'studio:canvas'
@@ -446,6 +446,7 @@ export type IProjectUnitExports = {
   readonly 'derive:presets-view': 'computePresetsView'
   readonly 'derive:fragments-view': 'computeFragmentsView'
   readonly 'derive:behaviour-view': 'computeBehaviourView'
+  readonly 'derive:state-view': 'computeStateView'
   readonly 'derive:unit-draft-view': 'computeUnitDraftView'
   readonly 'derive:graph-view': 'computeGraphView'
   readonly 'derive:toolbar-view': 'computeToolbarView'
@@ -572,7 +573,6 @@ export type IProjectUnitExports = {
     | 'ILayoutPatch'
     | 'ILayoutView'
     | 'ISpacingTokenOption'
-    | 'IStateEditDetail'
     | 'updateNodeById'
     | 'appendHistoryStep'
   readonly 'helper:preset-ops':
@@ -833,7 +833,6 @@ export type IProjectUnitExports = {
   readonly 'part:studio:toolbar': 'StudioToolbar'
   readonly 'part:studio:status-badge': 'StudioStatusBadge'
   readonly 'part:studio:member-list': 'WorkbenchMemberList'
-  readonly 'part:studio:state-editor': 'StudioStateEditor'
   readonly 'part:studio:layer-kv-row': 'StudioLayerKvRow'
   readonly 'part:studio:fragment-editor': 'StudioFragmentEditor'
   readonly 'part:studio:canvas': 'StudioCanvas'
@@ -1576,6 +1575,11 @@ export type IProjectDeriveDepsMap = {
   }
   readonly 'behaviour-view': {
     readonly behaviour: IProjectStoreState_behaviour
+    readonly project: IProjectStoreState_project
+    readonly ui: IProjectStoreState_ui
+  }
+  readonly 'state-view': {
+    readonly draft: IProjectStoreState_draft
     readonly project: IProjectStoreState_project
     readonly ui: IProjectStoreState_ui
   }

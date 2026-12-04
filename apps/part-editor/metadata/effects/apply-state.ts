@@ -1,15 +1,25 @@
 /**
- * Applies an interaction-state style or prop override (`studio:state-editor`) to `node.states`
- * through `POST /__part/edit` (`set-layer`) as 1 undoable step.
+ * Applies an interaction-state style or prop override from the inspector states editor to
+ * `node.states` through `POST /__part/edit` (`set-layer`) as 1 undoable step.
  */
 import { defineEffect, type INodeStateSpec, type NodeStateName } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
-import { appendHistoryStep, updateNodeById, type IStateEditDetail } from '../helpers/e4-ops.ts'
+import { appendHistoryStep, updateNodeById } from '../helpers/e4-ops.ts'
 import { locate } from '../helpers/tree.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
 import type { INode, IPage, IState } from '../types.ts'
+
+/**
+ * Change of one interaction state: `tokens` are style tokens to set (null clears one), `props` are
+ * prop overrides.
+ */
+export type IStateEditDetail = {
+  readonly state: NodeStateName
+  readonly tokens?: Readonly<Record<string, string | null>>
+  readonly props?: Readonly<Record<string, unknown>>
+}
 
 export default defineEffect({
   run: 'applyState',
@@ -26,8 +36,8 @@ function mergeNodeStates(
 ): Partial<Readonly<Record<NodeStateName, INodeStateSpec>>> | undefined {
   const prevSpec = existing?.[detail.state] ?? {}
   const nextStyle: Record<string, string> = { ...prevSpec.style }
-  if (detail.style) {
-    for (const [key, val] of Object.entries(detail.style)) {
+  if (detail.tokens) {
+    for (const [key, val] of Object.entries(detail.tokens)) {
       if (val === null || val.trim() === '') delete nextStyle[key]
       else nextStyle[key] = val
     }

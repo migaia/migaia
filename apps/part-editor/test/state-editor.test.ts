@@ -121,15 +121,15 @@ describe('state view', () => {
     expect(uiInitial.stateTab).toEqual({ nodeId: '', state: '' })
   })
 
-  it('shows nothing without a node and a note for a part without states', () => {
-    /** Views without a node and of a part without states. */
+  it('shows nothing without a node and offers hover on a part that declares no states', () => {
+    /** Views without a node and of a part without declared states. */
     const [none, plain] = [stateView(undefined), stateView('title')]
     expect([
-      [none.hasStates, none.noStates],
-      [plain.hasStates, plain.noStates]
+      [none.hasStates, none.tabs],
+      [plain.hasStates, plain.tabs.map((tab) => tab.value), plain.activeState]
     ]).toEqual([
-      [false, false],
-      [false, true]
+      [false, []],
+      [true, ['hover'], 'hover']
     ])
   })
 
@@ -359,12 +359,12 @@ describe('state editor page', () => {
                 {
                   when: { $eq: [{ $event: true }, '__unset__'] },
                   effect: 'apply-state',
-                  args: { state: view('activeState'), style: { [key]: null } }
+                  args: { state: view('activeState'), tokens: { [key]: null } }
                 },
                 {
                   when: { $ne: [{ $event: true }, '__unset__'] },
                   effect: 'apply-state',
-                  args: { state: view('activeState'), style: { [key]: { $event: true } } }
+                  args: { state: view('activeState'), tokens: { [key]: { $event: true } } }
                 }
               ]
             }
@@ -380,19 +380,17 @@ describe('state editor page', () => {
     )
   })
 
-  it('wire the disabled prop switch, the preview toggle and the no-states note', () => {
-    /** Switch, preview button and note. */
-    const [toggle, preview, note, row] = [
+  it('wire the disabled prop switch and the preview toggle', () => {
+    /** Switch, preview button and surface row. */
+    const [toggle, preview, row] = [
       'state-disabled-prop',
       'state-preview',
-      'state-no-states',
       'state-surface-row'
     ].map((id) => findNode(EDITOR_PAGE, id))
     expect([
       row?.props,
       [toggle?.when, toggle?.props, toggle?.bind, toggle?.on],
-      [preview?.aria, preview?.props, preview?.bind, preview?.on],
-      [note?.when, note?.props]
+      [preview?.aria, preview?.props, preview?.bind, preview?.on]
     ]).toEqual([
       { direction: 'row', gap: '1.5' },
       [
@@ -419,8 +417,7 @@ describe('state editor page', () => {
             steps: [{ set: { store: 'ui', select: 'previewState' }, value: view('previewNext') }]
           }
         }
-      ],
-      [view('noStates'), { variant: 'inherit', text: { $t: 'studio:stateNoStates' } }]
+      ]
     ])
   })
 })
@@ -429,7 +426,6 @@ describe('state editor text', () => {
   it('names every state, token and control in both languages', () => {
     /** Message keys the editor reads. */
     const keys = [
-      'stateNoStates',
       'stateHover',
       'stateFocus',
       'stateDisabled',
