@@ -314,7 +314,8 @@ export function buildStarterTreeChanges(
           'app.colOrder': 'Order',
           'app.colCustomer': 'Customer',
           'app.colStatus': 'Status',
-          'app.colAmount': 'Amount'
+          'app.colAmount': 'Amount',
+          'app.noOrders': 'No orders match the search.'
         }
       : normalizedPreset === 'landing'
         ? {
@@ -336,7 +337,8 @@ export function buildStarterTreeChanges(
           'app.colOrder': '订单',
           'app.colCustomer': '客户',
           'app.colStatus': '状态',
-          'app.colAmount': '金额'
+          'app.colAmount': '金额',
+          'app.noOrders': '没有符合搜索的订单。'
         }
       : normalizedPreset === 'landing'
         ? {
@@ -559,6 +561,12 @@ export function buildStarterTreeChanges(
                     ]
                   }
                 ]
+              },
+              {
+                id: 'orders-empty',
+                part: 'shadcn:text',
+                props: { text: { $t: 'app.noOrders' }, variant: 'muted' },
+                when: { $eq: [{ derive: 'visible-orders', select: 'total' }, 0] }
               }
             ]
           }
