@@ -32,8 +32,8 @@ export default defineEffect({
 /**
  * Commits the drafts of one parameter when its field is left. `detail` carries the parameter's
  * saved values; drafts that match them write nothing. The drafts are dropped after the write, so
- * the field keeps the typed text until the refreshed value replaces it; a write that throws keeps
- * them for the next try.
+ * the field keeps the typed text until the refreshed value replaces it; a write that throws or is
+ * refused keeps them for the next try.
  */
 export async function setFragmentParam(
   ctx: IProjectEffectContext<'set-fragment-param'>
@@ -49,6 +49,9 @@ export async function setFragmentParam(
   /** Value to write, if the drafts changed the parameter. */
   const detail = fragmentParamCommit(nodeId, saved, committed)
   if (detail !== undefined) await writeFragmentParam(ctx, draft, detail)
+  // A refused write keeps the typed text, so the field still shows it and the next leave retries.
+  if (detail !== undefined && (ctx.stores.ui.get() as IUiState).writeStatus.phase === 'error')
+    return
   ctx.stores.ui.update((u) => ({
     ...u,
     fragmentParamDrafts: withoutParamDrafts(
