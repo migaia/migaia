@@ -47,8 +47,10 @@ export default definePart({
 
 /** Decorative glyph for `name`; renders nothing when the name is not in the list. */
 export function ShadcnIcon(props: IShadcnIconProps) {
-  /** Glyph component for the requested name. */
-  const Glyph = ICONS[props.name ?? '']
+  /** Requested glyph name; empty when unset. */
+  const name = props.name ?? ''
+  /** Glyph component, read only from the table's own keys so prototype names miss. */
+  const Glyph = Object.hasOwn(ICONS, name) ? ICONS[name] : undefined
   if (Glyph === undefined) return null
   return (
     <Glyph

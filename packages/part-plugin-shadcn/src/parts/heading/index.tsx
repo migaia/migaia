@@ -51,8 +51,10 @@ export default definePart({
 
 /** Heading element showing `text`; level 1 when `level` is not set or unknown. */
 export function ShadcnHeading(props: IShadcnHeadingProps) {
-  /** Element for the requested level. */
-  const Tag = HEADING_TAGS[props.level ?? '1'] ?? 'h1'
+  /** Requested level; level 1 when unset. */
+  const level = props.level ?? '1'
+  /** Element for the level, read only from the table's own keys so prototype names miss. */
+  const Tag = Object.hasOwn(HEADING_TAGS, level) ? HEADING_TAGS[level] : 'h1'
   return (
     <Tag
       data-slot="heading"
