@@ -51,6 +51,51 @@ function collectByPart(node: unknown, out: IPageNode[], part: string): void {
   for (const value of Object.values(node)) collectByPart(value, out, part)
 }
 
+/** Classes that change weight or overflow only, so the container still sets size and colour. */
+const MODIFIER_CLASSES = new Set(['', 'font-bold', 'font-medium', 'truncate'])
+
+/** Theme containers that set font size or colour for the text they hold. */
+const TYPESET_CONTAINERS = new Set([
+  'ts-alert',
+  'ts-btn',
+  'ts-card-foot',
+  'ts-preset',
+  'ts-search',
+  'ts-table',
+  'ts-tag',
+  'ts-toast'
+])
+
+/**
+ * Collects into `out` the ids of `shadcn:text` nodes below `node` whose nearest `ts-` ancestor sets
+ * type (`container`) and which carry only modifier classes and no size, yet keep the default text
+ * variant.
+ */
+function collectForcedText(node: unknown, container: string | undefined, out: string[]): void {
+  if (Array.isArray(node)) {
+    for (const item of node) collectForcedText(item, container, out)
+    return
+  }
+  if (node === null || typeof node !== 'object') return
+  /** Node read as page metadata. */
+  const page = node as IPageNode
+  /** Class tokens of this node. */
+  const classes = (page.className ?? '').split(' ')
+  if (
+    page.part === 'shadcn:text' &&
+    container !== undefined &&
+    TYPESET_CONTAINERS.has(container) &&
+    classes.every((cls) => MODIFIER_CLASSES.has(cls)) &&
+    page.props?.size === undefined &&
+    page.props?.variant !== 'inherit'
+  ) {
+    out.push(String(page.id))
+  }
+  /** First `ts-` class of this node, which becomes the nearest container of its children. */
+  const own = page.part === undefined ? undefined : classes.find((cls) => cls.startsWith('ts-'))
+  for (const value of Object.values(node)) collectForcedText(value, own ?? container, out)
+}
+
 /** Every node of part `part` across the console pages and fragments. */
 function nodesOfPart(part: string): IPageNode[] {
   /** Collected nodes. */
@@ -541,7 +586,9 @@ describe('console page heads, empty states and alerts', () => {
 
   it('compose integration cards from stack, heading and text parts', () => {
     /** The templated integration card. */
-    const card = nodesOfPart('shadcn:stack').find((node) => node.id === 'materials-integration-card')
+    const card = nodesOfPart('shadcn:stack').find(
+      (node) => node.id === 'materials-integration-card'
+    )
     /** Card head row. */
     const head = card?.children?.[0]
     expect([
@@ -585,7 +632,26 @@ describe('console page heads, empty states and alerts', () => {
       { label: { $t: 'console:map.searchPlaceholder' } },
       { type: 'search', placeholder: { $t: 'console:map.searchPlaceholder' } },
       { value: { store: 'ui', select: 'mapSearch' } },
-      { change: { steps: [{ set: { store: 'ui', select: 'mapSearch' }, value: { $event: true } }] } }
+      {
+        change: { steps: [{ set: { store: 'ui', select: 'mapSearch' }, value: { $event: true } }] }
+      }
     ])
+  })
+
+  it('let modifier-only text inside a ts container take the container type', () => {
+    /** Texts that would force their own size and colour inside a styled container. */
+    const offenders: string[] = []
+    for (const dir of NODE_DIRS) {
+      for (const file of readdirSync(dir)) {
+        if (file.endsWith('.json')) {
+          collectForcedText(
+            JSON.parse(readFileSync(resolve(dir, file), 'utf8')),
+            undefined,
+            offenders
+          )
+        }
+      }
+    }
+    expect(offenders).toEqual([])
   })
 })

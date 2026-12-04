@@ -125,8 +125,8 @@ describe('graph toolbar', () => {
         }
       ],
       [
-        ['shadcn:text', undefined, { text: { $item: 'label' } }],
-        ['shadcn:text', 'ts-num ts-faint', { text: { $item: 'count' } }]
+        ['shadcn:text', undefined, { variant: 'inherit', text: { $item: 'label' } }],
+        ['shadcn:text', 'ts-num ts-faint', { variant: 'inherit', text: { $item: 'count' } }]
       ],
       [
         'shadcn:text',
