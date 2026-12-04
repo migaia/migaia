@@ -1,0 +1,395 @@
+/**
+ * The inspector layer extras (motion, hooks, form, visibility, list template) are composed in
+ * `pages/editor.json`. The layer extras view gives one section per layer with its fields, read from
+ * the selected node and overlaid by the draft typed for that node. Typing keeps a draft of the
+ * selected node; applying a section sends `extras-apply`, which `patch-node` turns into the layer
+ * patch, keeping the parts of the layer the inspector does not edit.
+ */
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { computeLayerExtrasView } from '../metadata/derives/layer-extras-view.ts'
+import { editExtras } from '../metadata/effects/edit-extras.ts'
+import { patchNode } from '../metadata/effects/patch-node.ts'
+import { extrasPatch } from '../metadata/helpers/extras-patch.ts'
+import { initial as uiInitial, type IExtrasDraft } from '../metadata/stores/ui.ts'
+import type { INode, IPage, IState } from '../metadata/types.ts'
+
+/** Loose metadata node shape read from page JSON. */
+type IPageNode = {
+  readonly id?: string
+  readonly part?: string
+  readonly props?: Readonly<Record<string, unknown>>
+  readonly template?: unknown
+  readonly children?: readonly IPageNode[]
+}
+
+/** Returns the node with `id` below `node`, or undefined. */
+function findNode(node: unknown, id: string): IPageNode | undefined {
+  if (Array.isArray(node)) {
+    for (const entry of node) {
+      /** Match inside this array entry. */
+      const hit = findNode(entry, id)
+      if (hit !== undefined) return hit
+    }
+    return undefined
+  }
+  if (node === null || typeof node !== 'object') return undefined
+  if ((node as IPageNode).id === id) return node as IPageNode
+  for (const value of Object.values(node)) {
+    /** Match inside this field. */
+    const hit = findNode(value, id)
+    if (hit !== undefined) return hit
+  }
+  return undefined
+}
+
+/** The editor page node tree. */
+const EDITOR_PAGE: unknown = JSON.parse(
+  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+)
+
+/** Project with one part. */
+const STATE = {
+  units: [{ kind: 'part', id: 'shadcn:stack', path: 'x', config: { kind: 'part' } }]
+} as unknown as IState
+
+/** Node `list` carrying every layer the inspector edits, plus parts it does not edit. */
+const LIST: INode = {
+  id: 'list',
+  part: 'shadcn:stack',
+  motion: { preset: 'slide', duration: 250 },
+  hooks: [{ use: 'poll', ms: 500 }],
+  form: { model: 'order', engine: 'mini', discriminator: 'kind' },
+  when: { derive: 'flags', select: 'show' },
+  template: {
+    rows: { store: 'orders', select: 'rows' },
+    itemKey: 'no',
+    rowSubscribe: true,
+    virtual: { itemHeight: 32 }
+  }
+} as unknown as INode
+
+/** Page holding `node` (and a bare `other` node). */
+function pageWith(node: INode = LIST): IPage {
+  return {
+    id: 'orders',
+    root: {
+      id: 'root',
+      part: 'shadcn:stack',
+      children: [node, { id: 'other', part: 'shadcn:stack' }]
+    }
+  } as unknown as IPage
+}
+
+/** Layer extras view with `selected` selected on `page`. */
+function extrasView(
+  options: {
+    readonly selected?: string | undefined
+    readonly draft?: IExtrasDraft
+    readonly locale?: 'en' | 'zh'
+    readonly readOnly?: boolean
+    readonly page?: IPage
+  } = {}
+) {
+  return computeLayerExtrasView({
+    draft: {
+      page: options.page ?? pageWith(),
+      selected: 'selected' in options ? options.selected : 'list'
+    },
+    project: {
+      projectId: 'p',
+      projects: options.readOnly === true ? [{ id: 'p', readOnly: true }] : [],
+      state: STATE
+    } as never,
+    ui: {
+      locale: options.locale ?? 'en',
+      extrasDraft: options.draft ?? uiInitial.extrasDraft
+    }
+  })
+}
+
+/** Field values of every section of `view`, keyed by field. */
+function valuesOf(view: ReturnType<typeof extrasView>) {
+  /** Values keyed by field. */
+  const out: Record<string, unknown> = {}
+  for (const section of view.sections)
+    for (const field of section.fields)
+      out[field.field] = field.isSwitch ? field.checked : field.value
+  return out
+}
+
+/** In-memory store with the `get`/`update` shape effects use. */
+class FakeStore<T> {
+  /** Current value. */
+  #value: T
+  /** Creates the store with `value`. */
+  constructor(value: T) {
+    this.#value = value
+  }
+  /** Current value. */
+  get(): T {
+    return this.#value
+  }
+  /** Replaces the value with `fn(value)`. */
+  update(fn: (value: T) => T): void {
+    this.#value = fn(this.#value)
+  }
+}
+
+/** Effect context with `selected` selected on the default page, recording written pages. */
+function effectContext(
+  detail: unknown,
+  ui: Readonly<Record<string, unknown>>,
+  written: IPage[],
+  selected = 'list'
+) {
+  return {
+    detail,
+    stores: {
+      draft: new FakeStore({
+        page: pageWith(),
+        past: [],
+        future: [],
+        i18nPast: [],
+        i18nFuture: [],
+        selected
+      }),
+      project: new FakeStore({ projectId: 'p', projects: [], state: STATE }),
+      ui: new FakeStore({ ...uiInitial, ...ui })
+    },
+    resources: {
+      'dev-server': {
+        writePage: async (args: { readonly page: IPage }) => {
+          written.push(args.page)
+          return { ok: true }
+        },
+        getState: async () => ({ ...STATE, pages: [pageWith()] }),
+        getNodeCode: async () => ({ code: '' })
+      }
+    }
+  }
+}
+
+describe('layer extras view', () => {
+  it('has no sections without a selection', () => {
+    expect(extrasView({ selected: undefined })).toEqual({
+      visible: false,
+      readOnly: false,
+      applyTitle: undefined,
+      sections: []
+    })
+  })
+
+  it('reads every field from the selected node, a derive binding with its prefix', () => {
+    expect(valuesOf(extrasView())).toEqual({
+      motionPreset: 'slide',
+      motionDuration: '250',
+      hookName: '',
+      hookInterval: '1000',
+      formModel: 'order',
+      formEngine: 'mini',
+      formLeavePrompt: false,
+      whenStore: 'derive:flags',
+      whenField: 'show',
+      tplStore: 'orders',
+      tplField: 'rows',
+      tplItemKey: 'no',
+      tplRowSubscribe: true
+    })
+    expect(valuesOf(extrasView({ selected: 'other' }))).toMatchObject({
+      motionPreset: 'none',
+      motionDuration: '180',
+      formEngine: 'rhf',
+      tplItemKey: 'id',
+      tplRowSubscribe: false
+    })
+  })
+
+  it('titles one section per layer, applying all but motion through a button', () => {
+    /** View in Chinese. */
+    const view = extrasView({ locale: 'zh' })
+    expect(view.sections.map((section) => [section.key, section.testId, section.hasApply])).toEqual(
+      [
+        ['motion', 'inspector-motion', false],
+        ['hooks', 'inspector-hooks', true],
+        ['form', 'inspector-form', true],
+        ['when', 'inspector-when', true],
+        ['template', 'inspector-template', true]
+      ]
+    )
+    expect(view.sections.every((section) => section.title.length > 0)).toBe(true)
+    expect(view.visible).toBe(true)
+  })
+
+  it('gives each field its control, choices and placeholder; motion fields apply on commit', () => {
+    /** Fields keyed by field. */
+    const fields = new Map(
+      extrasView().sections.flatMap((section) =>
+        section.fields.map((field) => [field.field, field])
+      )
+    )
+    expect(fields.get('motionPreset')).toMatchObject({ isSelect: true, commits: true })
+    expect(fields.get('motionPreset')!.choices.map((choice) => choice.value)).toEqual([
+      'none',
+      'fade',
+      'slide',
+      'scale'
+    ])
+    expect(fields.get('motionDuration')).toMatchObject({
+      isInput: true,
+      inputType: 'number',
+      mono: true,
+      placeholder: '180',
+      commits: true
+    })
+    expect(fields.get('hookInterval')).toMatchObject({ placeholder: '1000', commits: false })
+    expect(fields.get('formEngine')!.choices.map((choice) => choice.value)).toEqual(['rhf', 'mini'])
+    expect([
+      fields.get('formLeavePrompt')!.isSwitch,
+      fields.get('tplRowSubscribe')!.isSwitch
+    ]).toEqual([true, true])
+    expect(fields.get('formModel')).toMatchObject({ isInput: true, inputType: 'text', mono: false })
+  })
+
+  it('overlays the draft of the selected node only', () => {
+    /** Draft typed on `list`. */
+    const draft = { nodeId: 'list', fields: { formModel: 'invoice', tplRowSubscribe: false } }
+    expect(valuesOf(extrasView({ draft }))).toMatchObject({
+      formModel: 'invoice',
+      tplRowSubscribe: false,
+      whenField: 'show'
+    })
+    expect(valuesOf(extrasView({ draft, selected: 'other' }))).toMatchObject({ formModel: '' })
+  })
+
+  it('locks the fields of a read-only project and says why on apply', () => {
+    /** Read-only view. */
+    const view = extrasView({ readOnly: true })
+    expect(view.readOnly).toBe(true)
+    expect(typeof view.applyTitle).toBe('string')
+    expect(extrasView().applyTitle).toBeUndefined()
+  })
+})
+
+describe('layer extras draft', () => {
+  it('keeps typed fields of the selected node and starts over on another node', async () => {
+    /** Context typing on `list`. */
+    const ctx = effectContext({ field: 'formModel', value: 'invoice' }, {}, [])
+    await editExtras(ctx as never)
+    ctx.detail = { field: 'tplRowSubscribe', value: false }
+    await editExtras(ctx as never)
+    expect(ctx.stores.ui.get().extrasDraft).toEqual({
+      nodeId: 'list',
+      fields: { formModel: 'invoice', tplRowSubscribe: false }
+    })
+    /** Context typing on `other` while the draft of `list` is kept. */
+    const other = effectContext(
+      { field: 'whenField', value: 'open' },
+      { extrasDraft: ctx.stores.ui.get().extrasDraft },
+      [],
+      'other'
+    )
+    await editExtras(other as never)
+    expect(other.stores.ui.get().extrasDraft).toEqual({
+      nodeId: 'other',
+      fields: { whenField: 'open' }
+    })
+  })
+})
+
+describe('layer extras patches', () => {
+  /** Fields of `list` with `overrides`. */
+  function fieldsWith(overrides: Readonly<Record<string, string | boolean>> = {}) {
+    return { ...valuesOf(extrasView()), ...overrides } as Readonly<Record<string, string | boolean>>
+  }
+
+  it('clear motion for none and fall back to the default duration', () => {
+    expect(extrasPatch('motion', fieldsWith({ motionPreset: 'none' }), LIST)).toEqual({
+      op: 'motion',
+      value: undefined,
+      immediate: true
+    })
+    expect(extrasPatch('motion', fieldsWith({ motionDuration: 'x' }), LIST)).toEqual({
+      op: 'motion',
+      value: { preset: 'slide', duration: 180 },
+      immediate: true
+    })
+  })
+
+  it('write one hook from its name and interval, none for a blank name', () => {
+    expect(
+      extrasPatch('hooks', fieldsWith({ hookName: ' tick ', hookInterval: '' }), LIST)
+    ).toEqual({
+      op: 'hooks',
+      value: [{ use: 'tick', ms: 1000 }],
+      immediate: true
+    })
+    expect(extrasPatch('hooks', fieldsWith(), LIST).value).toBeUndefined()
+  })
+
+  it('keep the form discriminator and write the leave prompt only while on', () => {
+    expect(extrasPatch('form', fieldsWith({ formLeavePrompt: true }), LIST)).toEqual({
+      op: 'form',
+      value: { model: 'order', engine: 'mini', discriminator: 'kind', leavePrompt: true },
+      immediate: true
+    })
+    expect(extrasPatch('form', fieldsWith(), LIST).value).toEqual({
+      model: 'order',
+      engine: 'mini',
+      discriminator: 'kind'
+    })
+    expect(extrasPatch('form', fieldsWith({ formModel: ' ' }), LIST).value).toBeUndefined()
+  })
+
+  it('bind visibility to a store or a derive, none while a part is blank', () => {
+    expect(extrasPatch('when', fieldsWith(), LIST).value).toEqual({
+      derive: 'flags',
+      select: 'show'
+    })
+    expect(extrasPatch('when', fieldsWith({ whenStore: 'ui' }), LIST).value).toEqual({
+      store: 'ui',
+      select: 'show'
+    })
+    expect(extrasPatch('when', fieldsWith({ whenField: '' }), LIST).value).toBeUndefined()
+  })
+
+  it('keep the virtual list settings and default the item key', () => {
+    expect(extrasPatch('template', fieldsWith({ tplItemKey: ' ' }), LIST).value).toEqual({
+      rows: { store: 'orders', select: 'rows' },
+      itemKey: 'id',
+      rowSubscribe: true,
+      virtual: { itemHeight: 32 }
+    })
+    expect(extrasPatch('template', fieldsWith({ tplStore: '' }), LIST).value).toBeUndefined()
+  })
+
+  it('apply a section through patch-node from the draft of the selected node', async () => {
+    /** Pages written. */
+    const written: IPage[] = []
+    /** Context applying motion after the duration was typed. */
+    const ctx = effectContext(
+      { op: 'extras-apply', section: 'motion' },
+      { extrasDraft: { nodeId: 'list', fields: { motionDuration: '400' } } },
+      written
+    )
+    await patchNode(ctx as never)
+    expect(written.map((page) => page.root.children?.[0]?.motion)).toEqual([
+      { preset: 'slide', duration: 400 }
+    ])
+  })
+})
+
+describe('layer extras page', () => {
+  it('render sections from the layer extras view without the studio section part', () => {
+    /** Inspector node of the layer extras. */
+    const editor = findNode(EDITOR_PAGE, 'layer-extras-editor')
+    expect(editor?.part).not.toBe('studio:layer-extras-section')
+    expect(findNode(EDITOR_PAGE, 'layer-extras-sections')?.template).toEqual({
+      rows: { derive: 'layer-extras-view', select: 'sections' },
+      itemKey: 'key'
+    })
+    expect(findNode(EDITOR_PAGE, 'layer-extras-section')?.props?.testId).toEqual({
+      $item: 'testId'
+    })
+  })
+})
