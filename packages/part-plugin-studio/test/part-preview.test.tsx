@@ -14,7 +14,6 @@ import { StudioPageSettingsPanel } from '../src/parts/page-settings-panel/index.
 import partPreviewPart from '../src/parts/part-preview/index.tsx'
 import { StudioSourceRow } from '../src/parts/source-row/index.tsx'
 import { StudioStoreCard } from '../src/parts/store-card/index.tsx'
-import { StudioUnitConfigPanel } from '../src/parts/unit-config-panel/index.tsx'
 import {
   buildContractRows,
   buildPropRows,
@@ -230,11 +229,6 @@ describe('StudioPartPreview and human Inspector labels', () => {
     expect(eventRowHtml).toContain('触发 · 点击')
     expect(eventRowHtml).toContain('防抖')
     expect(eventRowHtml).toContain('data-testid="step-arg-args"')
-
-    const unitConfigHtml = renderToStaticMarkup(
-      createElement(StudioUnitConfigPanel, { locale: 'zh', units: [] })
-    )
-    expect(unitConfigHtml).toContain('状态仓库')
 
     const roBarHtml = renderToStaticMarkup(
       createElement(

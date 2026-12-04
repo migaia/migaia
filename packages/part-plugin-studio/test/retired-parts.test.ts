@@ -24,7 +24,8 @@ const RETIRED_STUDIO_PARTS = [
   'palette-item',
   'palette-group',
   'column-row',
-  'column-cell-config'
+  'column-cell-config',
+  'unit-config-panel'
 ] as const
 
 describe('retired studio parts', () => {
