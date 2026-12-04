@@ -377,16 +377,20 @@
   background: var(--text-3);
   flex: none;
 }
-.ts-dot-ok {
+.ts-dot-ok,
+.ts-dot[data-tone='ok'] {
   background: var(--ok);
 }
-.ts-dot-warn {
+.ts-dot-warn,
+.ts-dot[data-tone='warn'] {
   background: var(--warn);
 }
-.ts-dot-danger {
+.ts-dot-danger,
+.ts-dot[data-tone='danger'] {
   background: var(--danger);
 }
-.ts-dot-acc {
+.ts-dot-acc,
+.ts-dot[data-tone='accent'] {
   background: var(--accent);
   box-shadow: var(--accent-glow);
 }
@@ -859,14 +863,14 @@
   width: 1px;
   background: var(--line);
 }
-.ts-timeline li {
+.ts-timeline > * {
   position: relative;
   display: grid;
   grid-template-columns: 7px 1fr;
   gap: var(--s3);
   padding: var(--s2) 0;
 }
-.ts-timeline li .ts-dot {
+.ts-timeline > * > .ts-dot {
   margin-top: 7px;
   width: 7px;
   height: 7px;
@@ -996,16 +1000,18 @@
   place-items: center;
   background: var(--surface);
 }
-.ts-pipe .ts-pt i {
+.ts-pipe .ts-pt > * {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--text-3);
 }
-.ts-pipe-live .ts-pt {
+.ts-pipe-live .ts-pt,
+.ts-pipe[data-live='true'] .ts-pt {
   border-color: var(--accent);
 }
-.ts-pipe-live .ts-pt i {
+.ts-pipe-live .ts-pt > *,
+.ts-pipe[data-live='true'] .ts-pt > * {
   background: var(--accent);
   box-shadow: var(--accent-glow);
 }

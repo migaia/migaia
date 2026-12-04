@@ -319,18 +319,104 @@
           },
           {
             "id": "workspace-activity-timeline",
-            "part": "shadcn:tianshu-activity-timeline",
+            "part": "shadcn:stack",
+            "className": "ts-panel",
             "props": {
-              "emptyText": {
-                "$t": "console:audit.empty"
-              }
+              "gap": "0"
             },
-            "bind": {
-              "items": {
-                "derive": "workspace-view",
-                "select": "recentActivity"
+            "children": [
+              {
+                "id": "workspace-activity-timeline-list",
+                "part": "shadcn:stack",
+                "className": "ts-timeline",
+                "when": {
+                  "derive": "workspace-view",
+                  "select": "hasRecentActivity"
+                },
+                "aria": {
+                  "role": "list"
+                },
+                "props": {
+                  "gap": "0"
+                },
+                "template": {
+                  "rows": {
+                    "derive": "workspace-view",
+                    "select": "recentActivity"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "workspace-activity-timeline-item",
+                    "part": "shadcn:stack",
+                    "aria": {
+                      "role": "listitem"
+                    },
+                    "props": {
+                      "gap": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "workspace-activity-timeline-dot",
+                        "part": "shadcn:stack",
+                        "className": "ts-dot",
+                        "data": {
+                          "tone": {
+                            "$item": "tone"
+                          }
+                        }
+                      },
+                      {
+                        "id": "workspace-activity-timeline-body",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "gap": "0"
+                        },
+                        "children": [
+                          {
+                            "id": "workspace-activity-timeline-title",
+                            "part": "shadcn:text",
+                            "className": "ts-t",
+                            "props": {
+                              "text": {
+                                "$item": "title"
+                              }
+                            }
+                          },
+                          {
+                            "id": "workspace-activity-timeline-when",
+                            "part": "shadcn:text",
+                            "className": "ts-when",
+                            "props": {
+                              "text": {
+                                "$item": "when"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "workspace-activity-timeline-empty",
+                "part": "shadcn:text",
+                "className": "m-0 text-[13px] ts-faint",
+                "when": {
+                  "$not": {
+                    "derive": "workspace-view",
+                    "select": "hasRecentActivity"
+                  }
+                },
+                "props": {
+                  "text": {
+                    "$t": "console:audit.empty"
+                  }
+                }
               }
-            }
+            ]
           }
         ]
       },

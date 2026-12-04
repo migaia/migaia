@@ -17,14 +17,12 @@ import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/p
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-shadcn/parts/separator'
-import { TianshuStatStripPart as Part_shadcn_tianshu_stat_strip } from '@migaia/part-plugin-shadcn/parts/tianshu-stat-strip'
 import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
 import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
 import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
 import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
 import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
-import { TianshuActivityTimelinePart as Part_shadcn_tianshu_activity_timeline } from '@migaia/part-plugin-shadcn/parts/tianshu-activity-timeline'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 /** Node "tenant-eyebrow" · part shadcn:text · pages/tenants.json */
@@ -173,14 +171,60 @@ const Node_tenant_hero_divider = memo(function Node_tenant_hero_divider() {
   return <Part_shadcn_separator orientation={'horizontal'} className={'console-hairline'} />
 })
 
-/** Node "tenant-stat-strip" · part shadcn:tianshu-stat-strip · pages/tenants.json */
-const Node_tenant_stat_strip = memo(function Node_tenant_stat_strip() {
-  const items = (useDerive_home_view() as any)?.['stats']
+/** Node "tenant-stat-strip-label" · part shadcn:text · pages/tenants.json */
+const Node_tenant_stat_strip_label = memo(function Node_tenant_stat_strip_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['label'] as any} className={'ts-k'} />
+})
+
+/** Node "tenant-stat-strip-value" · part shadcn:text · pages/tenants.json */
+const Node_tenant_stat_strip_value = memo(function Node_tenant_stat_strip_value(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['value'] as any} className={'ts-v ts-num'} />
+})
+
+/** Node "tenant-stat-strip-cell" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_stat_strip_cell = memo(function Node_tenant_stat_strip_cell(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
   return (
-    <Part_shadcn_tianshu_stat_strip
-      items={items}
-      className={'console-telemetry-ledger max-md:!grid-cols-2'}
-    />
+    <Part_shadcn_stack gap={'0'} className={'ts-stat'}>
+      <Node_tenant_stat_strip_label item={item} itemIndex={itemIndex} />
+      <Node_tenant_stat_strip_value item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "tenant-stat-strip" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_stat_strip = memo(function Node_tenant_stat_strip() {
+  const tplRows = (useDerive_home_view() as any)?.['stats']
+  return (
+    <Part_shadcn_stack
+      gap={'0'}
+      className={'ts-stats console-telemetry-ledger max-md:!grid-cols-2'}
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_tenant_stat_strip_cell
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
   )
 })
 
@@ -572,12 +616,122 @@ const Node_tenant_activity_heading = memo(function Node_tenant_activity_heading(
   )
 })
 
-/** Node "tenant-activity-timeline" · part shadcn:tianshu-activity-timeline · pages/tenants.json */
-const Node_tenant_activity_timeline = memo(function Node_tenant_activity_timeline() {
-  const t = useT(i18n)
-  const items = (useDerive_home_view() as any)?.['activity']
+/** Node "tenant-activity-timeline-dot" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_activity_timeline_dot = memo(
+  function Node_tenant_activity_timeline_dot(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_data_tone = (item as any)?.['tone']
+    const attrs = useMemo(() => ({ 'data-tone': attr_data_tone }), [attr_data_tone])
+    return <Part_shadcn_stack attrs={attrs} className={'ts-dot'} />
+  }
+)
+
+/** Node "tenant-activity-timeline-title" · part shadcn:text · pages/tenants.json */
+const Node_tenant_activity_timeline_title = memo(
+  function Node_tenant_activity_timeline_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['title'] as any} className={'ts-t'} />
+  }
+)
+
+/** Node "tenant-activity-timeline-when" · part shadcn:text · pages/tenants.json */
+const Node_tenant_activity_timeline_when = memo(
+  function Node_tenant_activity_timeline_when(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['when'] as any} className={'ts-when'} />
+  }
+)
+
+/** Node "tenant-activity-timeline-body" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_activity_timeline_body = memo(
+  function Node_tenant_activity_timeline_body(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_tenant_activity_timeline_title item={item} itemIndex={itemIndex} />
+        <Node_tenant_activity_timeline_when item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_tenant_activity_timeline_item = { role: 'listitem' } as const
+/** Node "tenant-activity-timeline-item" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_activity_timeline_item = memo(
+  function Node_tenant_activity_timeline_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack gap={'0'} attrs={ATTRS_tenant_activity_timeline_item}>
+        <Node_tenant_activity_timeline_dot item={item} itemIndex={itemIndex} />
+        <Node_tenant_activity_timeline_body item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_tenant_activity_timeline_list = { role: 'list' } as const
+/** Node "tenant-activity-timeline-list" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_activity_timeline_list = memo(function Node_tenant_activity_timeline_list() {
+  const cond_0 = (useDerive_home_view() as any)?.['hasActivity']
+  const tplRows = (useDerive_home_view() as any)?.['activity']
+  if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_activity_timeline emptyText={t('console:audit.empty')} items={items} />
+    <Part_shadcn_stack
+      gap={'0'}
+      attrs={ATTRS_tenant_activity_timeline_list}
+      className={'ts-timeline'}
+    >
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_tenant_activity_timeline_item
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "tenant-activity-timeline-empty" · part shadcn:text · pages/tenants.json */
+const Node_tenant_activity_timeline_empty = memo(function Node_tenant_activity_timeline_empty() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_home_view() as any)?.['hasActivity']
+  if (cond_0) return null
+  return <Part_shadcn_text text={t('console:audit.empty')} className={'m-0 text-[13px] ts-faint'} />
+})
+
+/** Node "tenant-activity-timeline" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_activity_timeline = memo(function Node_tenant_activity_timeline() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-panel'}>
+      <Node_tenant_activity_timeline_list />
+      <Node_tenant_activity_timeline_empty />
+    </Part_shadcn_stack>
   )
 })
 

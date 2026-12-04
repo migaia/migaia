@@ -22,7 +22,6 @@ import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/p
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { TianshuDangerZonePart as Part_shadcn_tianshu_danger_zone } from '@migaia/part-plugin-shadcn/parts/tianshu-danger-zone'
 import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
 import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
@@ -293,6 +292,30 @@ const Node_settings_team_section = memo(function Node_settings_team_section() {
   )
 })
 
+/** Node "settings-danger-zone-title" · part shadcn:heading · pages/tenant-settings.json */
+const Node_settings_danger_zone_title = memo(function Node_settings_danger_zone_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:settings.dangerTitle')} />
+})
+
+/** Node "settings-danger-zone-description" · part shadcn:text · pages/tenant-settings.json */
+const Node_settings_danger_zone_description = memo(
+  function Node_settings_danger_zone_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:settings.dangerDesc')} className={'ts-set-desc'} />
+  }
+)
+
+/** Node "settings-danger-zone-intro" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_danger_zone_intro = memo(function Node_settings_danger_zone_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_settings_danger_zone_title />
+      <Node_settings_danger_zone_description />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "settings-danger-btn" · part console-action-btn · pages/tenant-settings.json */
 const Node_settings_danger_btn = memo(function Node_settings_danger_btn() {
   const t = useT(i18n)
@@ -327,18 +350,33 @@ const Node_settings_danger_btn = memo(function Node_settings_danger_btn() {
   )
 })
 
-/** Node "settings-danger-zone" · part shadcn:tianshu-danger-zone · pages/tenant-settings.json */
+/** Node "settings-danger-zone-actions" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_danger_zone_actions = memo(function Node_settings_danger_zone_actions() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} justify={'end'} gap={'0'}>
+      <Node_settings_danger_btn />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "settings-danger-zone-body" · part shadcn:stack · pages/tenant-settings.json */
+const Node_settings_danger_zone_body = memo(function Node_settings_danger_zone_body() {
+  return (
+    <Part_shadcn_stack gap={'4'}>
+      <Node_settings_danger_zone_actions />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "settings-danger-zone" · part shadcn:stack · pages/tenant-settings.json */
 const Node_settings_danger_zone = memo(function Node_settings_danger_zone() {
-  const t = useT(i18n)
   const cond_0 = (useDerive_home_view() as any)?.['canWrite']
   if (!cond_0) return null
   return (
-    <Part_shadcn_tianshu_danger_zone
-      title={t('console:settings.dangerTitle')}
-      description={t('console:settings.dangerDesc')}
-    >
-      <Node_settings_danger_btn />
-    </Part_shadcn_tianshu_danger_zone>
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec ts-set-sec-danger'}>
+      <Node_settings_danger_zone_intro />
+      <Node_settings_danger_zone_body />
+    </Part_shadcn_stack>
   )
 })
 

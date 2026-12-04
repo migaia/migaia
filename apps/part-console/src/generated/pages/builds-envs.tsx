@@ -17,16 +17,15 @@ import {
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
-import { memo, useRef, useCallback, useEffect } from 'react'
+import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { TianshuDeliveryPipelinePart as Part_shadcn_tianshu_delivery_pipeline } from '@migaia/part-plugin-shadcn/parts/tianshu-delivery-pipeline'
+import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { GraphicsShimmer as Part_graphics_shimmer } from '@migaia/part-plugin-graphics/parts/shimmer'
 import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
 import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
 import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
-import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
 import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
 import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
@@ -207,15 +206,124 @@ const Node_builds_head = memo(function Node_builds_head() {
   )
 })
 
-/** Node "builds-pipeline" · part shadcn:tianshu-delivery-pipeline · pages/builds-envs.json */
-const Node_builds_pipeline = memo(function Node_builds_pipeline() {
+/** Node "builds-pipeline-title" · part shadcn:heading · pages/builds-envs.json */
+const Node_builds_pipeline_title = memo(function Node_builds_pipeline_title() {
   const t = useT(i18n)
-  const steps = (useDerive_project_view() as any)?.['deliverySteps']
   return (
-    <Part_shadcn_tianshu_delivery_pipeline
-      title={t('console:project.deliveryTitle')}
-      steps={steps}
+    <Part_shadcn_heading
+      level={'2'}
+      text={t('console:project.deliveryTitle')}
+      className={'ts-sec-title'}
     />
+  )
+})
+
+/** Node "builds-pipeline-point-dot" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_pipeline_point_dot = memo(function Node_builds_pipeline_point_dot(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_stack />
+})
+
+const ATTRS_builds_pipeline_point = { 'aria-hidden': 'true' } as const
+/** Node "builds-pipeline-point" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_pipeline_point = memo(function Node_builds_pipeline_point(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'0'} attrs={ATTRS_builds_pipeline_point} className={'ts-pt'}>
+      <Node_builds_pipeline_point_dot item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "builds-pipeline-step-title" · part shadcn:text · pages/builds-envs.json */
+const Node_builds_pipeline_step_title = memo(function Node_builds_pipeline_step_title(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['title'] as any} className={'ts-title'} />
+})
+
+/** Node "builds-pipeline-step-sub" · part shadcn:text · pages/builds-envs.json */
+const Node_builds_pipeline_step_sub = memo(function Node_builds_pipeline_step_sub(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text text={(item as any)?.['subtitle'] as any} className={'ts-sub'} />
+})
+
+/** Node "builds-pipeline-body" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_pipeline_body = memo(function Node_builds_pipeline_body(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_builds_pipeline_step_title item={item} itemIndex={itemIndex} />
+      <Node_builds_pipeline_step_sub item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "builds-pipeline-step" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_pipeline_step = memo(function Node_builds_pipeline_step(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const attr_data_live = (item as any)?.['live']
+  const attrs = useMemo(() => ({ 'data-live': attr_data_live }), [attr_data_live])
+  return (
+    <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-pipe'}>
+      <Node_builds_pipeline_point item={item} itemIndex={itemIndex} />
+      <Node_builds_pipeline_body item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "builds-pipeline-steps" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_pipeline_steps = memo(function Node_builds_pipeline_steps() {
+  const tplRows = (useDerive_project_view() as any)?.['deliverySteps']
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-pipeline'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_builds_pipeline_step
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "builds-pipeline" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_pipeline = memo(function Node_builds_pipeline() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-panel'}>
+      <Node_builds_pipeline_title />
+      <Node_builds_pipeline_steps />
+    </Part_shadcn_stack>
   )
 })
 

@@ -24,7 +24,6 @@ import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plug
 import { GraphicsChartGlow as Part_graphics_chart_glow } from '@migaia/part-plugin-graphics/parts/chart-glow'
 import { GraphicsNoiseField as Part_graphics_noise_field } from '@migaia/part-plugin-graphics/parts/noise-field'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
-import { TianshuDangerZonePart as Part_shadcn_tianshu_danger_zone } from '@migaia/part-plugin-shadcn/parts/tianshu-danger-zone'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 /** Node "gallery-head-title" · part shadcn:heading · pages/dev-gallery.json */
@@ -424,14 +423,49 @@ const Node_gallery_empty = memo(function Node_gallery_empty() {
   )
 })
 
-/** Node "gallery-danger" · part shadcn:tianshu-danger-zone · pages/dev-gallery.json */
-const Node_gallery_danger = memo(function Node_gallery_danger() {
+/** Node "gallery-danger-title" · part shadcn:heading · pages/dev-gallery.json */
+const Node_gallery_danger_title = memo(function Node_gallery_danger_title() {
   const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:settings.dangerTitle')} />
+})
+
+/** Node "gallery-danger-description" · part shadcn:text · pages/dev-gallery.json */
+const Node_gallery_danger_description = memo(function Node_gallery_danger_description() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:settings.dangerDesc')} className={'ts-set-desc'} />
+})
+
+/** Node "gallery-danger-intro" · part shadcn:stack · pages/dev-gallery.json */
+const Node_gallery_danger_intro = memo(function Node_gallery_danger_intro() {
   return (
-    <Part_shadcn_tianshu_danger_zone
-      title={t('console:settings.dangerTitle')}
-      description={t('console:settings.dangerDesc')}
-    />
+    <Part_shadcn_stack gap={'0'}>
+      <Node_gallery_danger_title />
+      <Node_gallery_danger_description />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "gallery-danger-actions" · part shadcn:stack · pages/dev-gallery.json */
+const Node_gallery_danger_actions = memo(function Node_gallery_danger_actions() {
+  return <Part_shadcn_stack direction={'row'} align={'center'} justify={'end'} gap={'0'} />
+})
+
+/** Node "gallery-danger-body" · part shadcn:stack · pages/dev-gallery.json */
+const Node_gallery_danger_body = memo(function Node_gallery_danger_body() {
+  return (
+    <Part_shadcn_stack gap={'4'}>
+      <Node_gallery_danger_actions />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "gallery-danger" · part shadcn:stack · pages/dev-gallery.json */
+const Node_gallery_danger = memo(function Node_gallery_danger() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec ts-set-sec-danger'}>
+      <Node_gallery_danger_intro />
+      <Node_gallery_danger_body />
+    </Part_shadcn_stack>
   )
 })
 

@@ -164,18 +164,102 @@
       },
       {
         "id": "builds-pipeline",
-        "part": "shadcn:tianshu-delivery-pipeline",
+        "part": "shadcn:stack",
+        "className": "ts-panel",
         "props": {
-          "title": {
-            "$t": "console:project.deliveryTitle"
-          }
+          "gap": "0"
         },
-        "bind": {
-          "steps": {
-            "derive": "project-view",
-            "select": "deliverySteps"
+        "children": [
+          {
+            "id": "builds-pipeline-title",
+            "part": "shadcn:heading",
+            "className": "ts-sec-title",
+            "props": {
+              "level": "2",
+              "text": {
+                "$t": "console:project.deliveryTitle"
+              }
+            }
+          },
+          {
+            "id": "builds-pipeline-steps",
+            "part": "shadcn:stack",
+            "className": "ts-pipeline",
+            "props": {
+              "gap": "0"
+            },
+            "template": {
+              "rows": {
+                "derive": "project-view",
+                "select": "deliverySteps"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "builds-pipeline-step",
+                "part": "shadcn:stack",
+                "className": "ts-pipe",
+                "data": {
+                  "live": {
+                    "$item": "live"
+                  }
+                },
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "builds-pipeline-point",
+                    "part": "shadcn:stack",
+                    "className": "ts-pt",
+                    "aria": {
+                      "hidden": "true"
+                    },
+                    "props": {
+                      "gap": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "builds-pipeline-point-dot",
+                        "part": "shadcn:stack"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "builds-pipeline-body",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "builds-pipeline-step-title",
+                        "part": "shadcn:text",
+                        "className": "ts-title",
+                        "props": {
+                          "text": {
+                            "$item": "title"
+                          }
+                        }
+                      },
+                      {
+                        "id": "builds-pipeline-step-sub",
+                        "part": "shadcn:text",
+                        "className": "ts-sub",
+                        "props": {
+                          "text": {
+                            "$item": "subtitle"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
-        }
+        ]
       },
       {
         "id": "builds-loading-shimmer",

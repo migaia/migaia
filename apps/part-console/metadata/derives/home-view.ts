@@ -91,11 +91,19 @@ export function computeHomeView(stores: {
     {
       id: 'workspaces',
       label: tConsole(locale, 'tenant.statWorkspaces'),
-      value: workspaces.length
+      value: String(workspaces.length)
     },
-    { id: 'projects', label: tConsole(locale, 'tenant.statProjects'), value: projects.length },
-    { id: 'builds', label: tConsole(locale, 'tenant.statBuilds'), value: buildsCount },
-    { id: 'activity', label: tConsole(locale, 'tenant.statActivity'), value: activity.length }
+    {
+      id: 'projects',
+      label: tConsole(locale, 'tenant.statProjects'),
+      value: String(projects.length)
+    },
+    { id: 'builds', label: tConsole(locale, 'tenant.statBuilds'), value: String(buildsCount) },
+    {
+      id: 'activity',
+      label: tConsole(locale, 'tenant.statActivity'),
+      value: String(activity.length)
+    }
   ]
 
   const matrix = buildOrgMatrix(c.orgSummary, locale)
@@ -121,6 +129,7 @@ export function computeHomeView(stores: {
     showExploreDemo:
       isEmptyWorkspaces && demoTenant !== undefined && String(demoTenant.id ?? '') !== tenant,
     activity,
+    hasActivity: activity.length > 0,
     matrixRows: matrix.rows,
     wsHealthColumns: wsHealth.columns,
     wsHealthRows: wsHealth.rows,

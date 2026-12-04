@@ -1774,27 +1774,6 @@
       }
     },
     {
-      "key": "part:shadcn:tianshu-activity-timeline",
-      "kind": "part",
-      "id": "shadcn:tianshu-activity-timeline",
-      "title": "TianshuActivityTimeline",
-      "description": "Connected-points vertical activity timeline panel.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-activity-timeline/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-activity-timeline/index.tsx",
-        "line": 29,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuActivityTimelinePart",
-      "propSpec": {
-        "title": "string",
-        "items": "array",
-        "emptyText": "string"
-      }
-    },
-    {
       "key": "part:shadcn:collapsible-content",
       "kind": "part",
       "id": "shadcn:collapsible-content",
@@ -2219,25 +2198,6 @@
         "text": "string",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-stat-strip",
-      "kind": "part",
-      "id": "shadcn:tianshu-stat-strip",
-      "title": "TianshuStatStrip",
-      "description": "Four-column hairline-divided stat strip with tabular numerals.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-stat-strip/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-stat-strip/index.tsx",
-        "line": 29,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuStatStripPart",
-      "propSpec": {
-        "items": "array"
       }
     },
     {
@@ -2874,26 +2834,6 @@
         },
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-danger-zone",
-      "kind": "part",
-      "id": "shadcn:tianshu-danger-zone",
-      "title": "TianshuDangerZone",
-      "description": "Destructive settings zone with hairline danger border and confirmation slot.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-danger-zone/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-danger-zone/index.tsx",
-        "line": 30,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuDangerZonePart",
-      "propSpec": {
-        "title": "string",
-        "description": "string"
       }
     },
     {
@@ -5601,26 +5541,6 @@
       "propSpec": {
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-delivery-pipeline",
-      "kind": "part",
-      "id": "shadcn:tianshu-delivery-pipeline",
-      "title": "TianshuDeliveryPipeline",
-      "description": "Connected-points delivery pipeline column (version, build, dev, prod).",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-delivery-pipeline/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-delivery-pipeline/index.tsx",
-        "line": 29,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuDeliveryPipelinePart",
-      "propSpec": {
-        "title": "string",
-        "steps": "array"
       }
     },
     {

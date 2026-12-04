@@ -277,41 +277,87 @@
       },
       {
         "id": "settings-danger-zone",
-        "part": "shadcn:tianshu-danger-zone",
+        "part": "shadcn:stack",
+        "className": "ts-set-sec ts-set-sec-danger",
         "when": {
           "derive": "home-view",
           "select": "canWrite"
         },
         "props": {
-          "title": {
-            "$t": "console:settings.dangerTitle"
-          },
-          "description": {
-            "$t": "console:settings.dangerDesc"
-          }
+          "gap": "0"
         },
         "children": [
           {
-            "id": "settings-danger-btn",
-            "part": "console-action-btn",
+            "id": "settings-danger-zone-intro",
+            "part": "shadcn:stack",
             "props": {
-              "label": {
-                "$t": "console:settings.dangerAction"
-              },
-              "variant": "danger"
+              "gap": "0"
             },
-            "on": {
-              "press": {
-                "steps": [
+            "children": [
+              {
+                "id": "settings-danger-zone-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": "3",
+                  "text": {
+                    "$t": "console:settings.dangerTitle"
+                  }
+                }
+              },
+              {
+                "id": "settings-danger-zone-description",
+                "part": "shadcn:text",
+                "className": "ts-set-desc",
+                "props": {
+                  "text": {
+                    "$t": "console:settings.dangerDesc"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "settings-danger-zone-body",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "4"
+            },
+            "children": [
+              {
+                "id": "settings-danger-zone-actions",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "end",
+                  "gap": "0"
+                },
+                "children": [
                   {
-                    "effect": "open-dialog",
-                    "args": {
-                      "dialog": "dangerConfirmOpen"
+                    "id": "settings-danger-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:settings.dangerAction"
+                      },
+                      "variant": "danger"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "open-dialog",
+                            "args": {
+                              "dialog": "dangerConfirmOpen"
+                            }
+                          }
+                        ]
+                      }
                     }
                   }
                 ]
               }
-            }
+            ]
           }
         ]
       },

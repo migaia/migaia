@@ -80,6 +80,7 @@ export function computeWorkspaceView(stores: {
     hasProjects: !isEmptyProjects,
     isEmptyProjects,
     recentActivity,
+    hasRecentActivity: recentActivity.length > 0,
     projectHeadVariant: u.createProjOpen || isEmptyProjects ? 'default' : 'primary',
     projectEmptyVariant: u.createProjOpen ? 'default' : 'primary',
     projectRows: wsProjects.map((proj) => ({

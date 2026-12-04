@@ -170,14 +170,50 @@
             "children": [
               {
                 "id": "tenant-stat-strip",
-                "part": "shadcn:tianshu-stat-strip",
-                "className": "console-telemetry-ledger max-md:!grid-cols-2",
-                "bind": {
-                  "items": {
+                "part": "shadcn:stack",
+                "className": "ts-stats console-telemetry-ledger max-md:!grid-cols-2",
+                "props": {
+                  "gap": "0"
+                },
+                "template": {
+                  "rows": {
                     "derive": "home-view",
                     "select": "stats"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "tenant-stat-strip-cell",
+                    "part": "shadcn:stack",
+                    "className": "ts-stat",
+                    "props": {
+                      "gap": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "tenant-stat-strip-label",
+                        "part": "shadcn:text",
+                        "className": "ts-k",
+                        "props": {
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      },
+                      {
+                        "id": "tenant-stat-strip-value",
+                        "part": "shadcn:text",
+                        "className": "ts-v ts-num",
+                        "props": {
+                          "text": {
+                            "$item": "value"
+                          }
+                        }
+                      }
+                    ]
                   }
-                }
+                ]
               }
             ]
           },
@@ -501,18 +537,104 @@
               },
               {
                 "id": "tenant-activity-timeline",
-                "part": "shadcn:tianshu-activity-timeline",
+                "part": "shadcn:stack",
+                "className": "ts-panel",
                 "props": {
-                  "emptyText": {
-                    "$t": "console:audit.empty"
-                  }
+                  "gap": "0"
                 },
-                "bind": {
-                  "items": {
-                    "derive": "home-view",
-                    "select": "activity"
+                "children": [
+                  {
+                    "id": "tenant-activity-timeline-list",
+                    "part": "shadcn:stack",
+                    "className": "ts-timeline",
+                    "when": {
+                      "derive": "home-view",
+                      "select": "hasActivity"
+                    },
+                    "aria": {
+                      "role": "list"
+                    },
+                    "props": {
+                      "gap": "0"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "home-view",
+                        "select": "activity"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "tenant-activity-timeline-item",
+                        "part": "shadcn:stack",
+                        "aria": {
+                          "role": "listitem"
+                        },
+                        "props": {
+                          "gap": "0"
+                        },
+                        "children": [
+                          {
+                            "id": "tenant-activity-timeline-dot",
+                            "part": "shadcn:stack",
+                            "className": "ts-dot",
+                            "data": {
+                              "tone": {
+                                "$item": "tone"
+                              }
+                            }
+                          },
+                          {
+                            "id": "tenant-activity-timeline-body",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "gap": "0"
+                            },
+                            "children": [
+                              {
+                                "id": "tenant-activity-timeline-title",
+                                "part": "shadcn:text",
+                                "className": "ts-t",
+                                "props": {
+                                  "text": {
+                                    "$item": "title"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "tenant-activity-timeline-when",
+                                "part": "shadcn:text",
+                                "className": "ts-when",
+                                "props": {
+                                  "text": {
+                                    "$item": "when"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tenant-activity-timeline-empty",
+                    "part": "shadcn:text",
+                    "className": "m-0 text-[13px] ts-faint",
+                    "when": {
+                      "$not": {
+                        "derive": "home-view",
+                        "select": "hasActivity"
+                      }
+                    },
+                    "props": {
+                      "text": {
+                        "$t": "console:audit.empty"
+                      }
+                    }
                   }
-                }
+                ]
               }
             ]
           }

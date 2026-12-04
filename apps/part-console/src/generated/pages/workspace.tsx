@@ -20,7 +20,7 @@ import {
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
-import { memo, useRef, useCallback, useEffect } from 'react'
+import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
 import { useT, useSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
@@ -28,7 +28,6 @@ import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/p
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleMiniMap as Part_console_mini_map } from '../../../metadata/parts/console-mini-map.tsx'
 import { StatusPill as Part_status_pill } from '../../../metadata/parts/status-pill.tsx'
-import { TianshuActivityTimelinePart as Part_shadcn_tianshu_activity_timeline } from '@migaia/part-plugin-shadcn/parts/tianshu-activity-timeline'
 import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
 import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
@@ -375,12 +374,128 @@ const Node_workspace_activity_heading = memo(function Node_workspace_activity_he
   )
 })
 
-/** Node "workspace-activity-timeline" · part shadcn:tianshu-activity-timeline · pages/workspace.json */
+/** Node "workspace-activity-timeline-dot" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_activity_timeline_dot = memo(
+  function Node_workspace_activity_timeline_dot(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_data_tone = (item as any)?.['tone']
+    const attrs = useMemo(() => ({ 'data-tone': attr_data_tone }), [attr_data_tone])
+    return <Part_shadcn_stack attrs={attrs} className={'ts-dot'} />
+  }
+)
+
+/** Node "workspace-activity-timeline-title" · part shadcn:text · pages/workspace.json */
+const Node_workspace_activity_timeline_title = memo(
+  function Node_workspace_activity_timeline_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['title'] as any} className={'ts-t'} />
+  }
+)
+
+/** Node "workspace-activity-timeline-when" · part shadcn:text · pages/workspace.json */
+const Node_workspace_activity_timeline_when = memo(
+  function Node_workspace_activity_timeline_when(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['when'] as any} className={'ts-when'} />
+  }
+)
+
+/** Node "workspace-activity-timeline-body" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_activity_timeline_body = memo(
+  function Node_workspace_activity_timeline_body(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_workspace_activity_timeline_title item={item} itemIndex={itemIndex} />
+        <Node_workspace_activity_timeline_when item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_workspace_activity_timeline_item = { role: 'listitem' } as const
+/** Node "workspace-activity-timeline-item" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_activity_timeline_item = memo(
+  function Node_workspace_activity_timeline_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack gap={'0'} attrs={ATTRS_workspace_activity_timeline_item}>
+        <Node_workspace_activity_timeline_dot item={item} itemIndex={itemIndex} />
+        <Node_workspace_activity_timeline_body item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+const ATTRS_workspace_activity_timeline_list = { role: 'list' } as const
+/** Node "workspace-activity-timeline-list" · part shadcn:stack · pages/workspace.json */
+const Node_workspace_activity_timeline_list = memo(
+  function Node_workspace_activity_timeline_list() {
+    const cond_0 = (useDerive_workspace_view() as any)?.['hasRecentActivity']
+    const tplRows = (useDerive_workspace_view() as any)?.['recentActivity']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        gap={'0'}
+        attrs={ATTRS_workspace_activity_timeline_list}
+        className={'ts-timeline'}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_workspace_activity_timeline_item
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "workspace-activity-timeline-empty" · part shadcn:text · pages/workspace.json */
+const Node_workspace_activity_timeline_empty = memo(
+  function Node_workspace_activity_timeline_empty() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_view() as any)?.['hasRecentActivity']
+    if (cond_0) return null
+    return (
+      <Part_shadcn_text text={t('console:audit.empty')} className={'m-0 text-[13px] ts-faint'} />
+    )
+  }
+)
+
+/** Node "workspace-activity-timeline" · part shadcn:stack · pages/workspace.json */
 const Node_workspace_activity_timeline = memo(function Node_workspace_activity_timeline() {
-  const t = useT(i18n)
-  const items = (useDerive_workspace_view() as any)?.['recentActivity']
   return (
-    <Part_shadcn_tianshu_activity_timeline emptyText={t('console:audit.empty')} items={items} />
+    <Part_shadcn_stack gap={'0'} className={'ts-panel'}>
+      <Node_workspace_activity_timeline_list />
+      <Node_workspace_activity_timeline_empty />
+    </Part_shadcn_stack>
   )
 })
 
