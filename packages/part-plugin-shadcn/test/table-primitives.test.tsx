@@ -234,4 +234,30 @@ describe('metadata table primitives, valid dev table DOM, and category select ke
     expect(trigger).not.toBeNull()
     expect(trigger.textContent).toContain('Audio & Hi-Fi')
   })
+
+  it('reports press when a table row is clicked', () => {
+    /** DOM harness. */
+    const harness = createDomHarness()
+    activeHarnesses.push(harness)
+    /** Press count. */
+    let presses = 0
+    act(() => {
+      harness.root.render(
+        createElement(
+          ShadcnTable,
+          null,
+          createElement(
+            ShadcnTableBody,
+            null,
+            createElement(ShadcnTableRow, { testId: 'row', onPress: () => (presses += 1) })
+          )
+        )
+      )
+    })
+    expect(tableRowConfig.events).toEqual(['press'])
+    act(() => {
+      ;(harness.container.querySelector('[data-testid="row"]') as HTMLElement).click()
+    })
+    expect(presses).toBe(1)
+  })
 })

@@ -22,6 +22,7 @@ type IPageNode = {
   readonly aria?: Readonly<Record<string, unknown>>
   readonly bind?: Readonly<Record<string, unknown>>
   readonly template?: Readonly<Record<string, unknown>>
+  readonly when?: unknown
   readonly props?: Readonly<Record<string, unknown>>
   readonly children?: readonly IPageNode[]
 }
@@ -188,6 +189,33 @@ describe('console page heads, empty states and alerts', () => {
         'id',
         true,
         [['shadcn:segment', { $item: 'id' }, { $item: 'label' }]]
+      ])
+    }
+  })
+
+  it('compose data tables from table parts with one cell per header', () => {
+    /** Tables found in metadata. */
+    const tables = pageHeads('ts-table')
+    expect(tables.length).toBeGreaterThanOrEqual(13)
+    for (const table of tables) {
+      /** Header row cells. */
+      const heads = table.children?.[0]?.children?.[0]?.children ?? []
+      /** Body node holding the row template. */
+      const body = table.children?.[1]
+      /** Template row cells. */
+      const cells = body?.children?.[0]?.children ?? []
+      expect([
+        table.id,
+        table.part,
+        heads.map((head) => [head.part, head.when]),
+        body?.template?.rows !== undefined,
+        cells.map((cell) => [cell.part, cell.when])
+      ]).toEqual([
+        table.id,
+        'shadcn:table',
+        heads.map((head) => ['shadcn:table-head', head.when]),
+        true,
+        heads.map((head) => ['shadcn:table-cell', head.when])
       ])
     }
   })
