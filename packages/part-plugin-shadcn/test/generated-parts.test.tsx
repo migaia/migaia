@@ -1,6 +1,6 @@
 /**
- * Acceptance tests for generated shadcn parts, confirmation dialog dismissal rules, confirm-dialog
- * fragment, and toast interaction options.
+ * Acceptance tests for generated shadcn parts, the confirm-dialog fragment and its dismiss policy,
+ * and toast interaction options. Alert-dialog dismissal is covered in overlay-split.test.tsx.
  */
 import './dom-setup.ts'
 import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -19,7 +19,8 @@ import {
   type IGenerateTarget
 } from '@migaia/part-host'
 import { testDomWindow, type ITestDomWindow } from './dom-setup.ts'
-import { ShadcnAlertDialog } from '../src/parts/alert-dialog/index.tsx'
+import { ShadcnDialogContent } from '../src/parts/dialog-content/index.tsx'
+import { ShadcnDialogTitle } from '../src/parts/dialog-title/index.tsx'
 import { ShadcnDialog } from '../src/parts/dialog/index.tsx'
 import { ShadcnToast } from '../src/parts/toast/index.tsx'
 
@@ -161,137 +162,6 @@ describe('generated shadcn parts, confirm-dialog, and toast options', () => {
     }
   })
 
-  it('enforces alert-dialog default dismiss rules and supports escape/outside overrides', () => {
-    /** Isolated DOM harness for alert-dialog interaction checks. */
-    const harness = createDomHarness()
-    activeHarnesses.push(harness)
-    /** Recorded `onOpenChange` notifications. */
-    const openChanges: boolean[] = []
-    /** Recorded `onCancel` count. */
-    let cancelCount = 0
-
-    // Default: outside click does NOT close; close icon and Esc DO close.
-    renderInAct(
-      harness.root,
-      createElement(ShadcnAlertDialog, {
-        defaultOpen: true,
-        title: 'Delete record',
-        description: 'Permanent action',
-        onCancel: () => {
-          cancelCount += 1
-        },
-        onOpenChange: (next) => {
-          openChanges.push(next)
-        }
-      })
-    )
-    /** Rendered alert-dialog content element. */
-    const content = harness.window.document.querySelector('[data-slot="alert-dialog-content"]')
-    expect(content).not.toBeNull()
-    expect(content?.getAttribute('data-dismiss-escape')).toBe('true')
-    expect(content?.getAttribute('data-dismiss-outside')).toBe('false')
-
-    /** Clicking overlay must NOT close alert-dialog by default. */
-    const overlay = harness.window.document.querySelector(
-      '[data-slot="alert-dialog-overlay"]'
-    ) as HTMLElement
-    act(() => {
-      overlay.click()
-    })
-    expect(
-      harness.window.document.querySelector('[data-slot="alert-dialog-content"]')
-    ).not.toBeNull()
-    expect(openChanges).toEqual([])
-
-    /** Clicking the close icon button closes the dialog by default. */
-    const closeBtn = harness.window.document.querySelector(
-      '[data-slot="alert-dialog-close"]'
-    ) as HTMLButtonElement
-    expect(closeBtn).not.toBeNull()
-    act(() => {
-      closeBtn.click()
-    })
-    expect(harness.window.document.querySelector('[data-slot="alert-dialog-content"]')).toBeNull()
-    expect(cancelCount).toBe(1)
-    expect(openChanges).toEqual([false])
-
-    // Default Escape closes the alert-dialog.
-    openChanges.length = 0
-    renderInAct(
-      harness.root,
-      createElement(ShadcnAlertDialog, {
-        key: 'esc-default',
-        defaultOpen: true,
-        title: 'Confirm Esc',
-        onOpenChange: (next) => {
-          openChanges.push(next)
-        }
-      })
-    )
-    act(() => {
-      harness.window.document.dispatchEvent(
-        new harness.window.KeyboardEvent('keydown', {
-          key: 'Escape',
-          bubbles: true,
-          cancelable: true
-        })
-      )
-    })
-    expect(harness.window.document.querySelector('[data-slot="alert-dialog-content"]')).toBeNull()
-    expect(openChanges).toEqual([false])
-
-    // Override `{ escape: false }` blocks Escape key closing.
-    openChanges.length = 0
-    renderInAct(
-      harness.root,
-      createElement(ShadcnAlertDialog, {
-        key: 'esc-blocked',
-        defaultOpen: true,
-        title: 'No Esc',
-        dismiss: { escape: false },
-        onOpenChange: (next) => {
-          openChanges.push(next)
-        }
-      })
-    )
-    act(() => {
-      harness.window.document.dispatchEvent(
-        new harness.window.KeyboardEvent('keydown', {
-          key: 'Escape',
-          bubbles: true,
-          cancelable: true
-        })
-      )
-    })
-    expect(
-      harness.window.document.querySelector('[data-slot="alert-dialog-content"]')
-    ).not.toBeNull()
-    expect(openChanges).toEqual([])
-
-    // Override `{ outside: true }` allows outside overlay click to close.
-    renderInAct(
-      harness.root,
-      createElement(ShadcnAlertDialog, {
-        key: 'outside-allowed',
-        defaultOpen: true,
-        title: 'Outside Closes',
-        dismiss: { outside: true },
-        onOpenChange: (next) => {
-          openChanges.push(next)
-        }
-      })
-    )
-    /** Overlay under `outside: true` policy. */
-    const outsideOverlay = harness.window.document.querySelector(
-      '[data-slot="alert-dialog-overlay"]'
-    ) as HTMLElement
-    act(() => {
-      outsideOverlay.click()
-    })
-    expect(harness.window.document.querySelector('[data-slot="alert-dialog-content"]')).toBeNull()
-    expect(openChanges).toEqual([false])
-  })
-
   it('expands confirm-dialog fragment with default dismiss policy and respects overrides', async () => {
     /** Temp project instantiating the `shadcn:confirm-dialog` fragment. */
     const projectDir = makeTempShadcnProject({
@@ -332,14 +202,20 @@ describe('generated shadcn parts, confirm-dialog, and toast options', () => {
     const changes: boolean[] = []
     renderInAct(
       harness.root,
-      createElement(ShadcnDialog, {
-        defaultOpen: true,
-        title: 'Confirm Action',
-        dismiss: { escape: true, outside: false },
-        onOpenChange: (next) => {
-          changes.push(next)
-        }
-      })
+      createElement(
+        ShadcnDialog,
+        {
+          defaultOpen: true,
+          onOpenChange: (next: boolean) => {
+            changes.push(next)
+          }
+        },
+        createElement(
+          ShadcnDialogContent,
+          { dismiss: { escape: true, outside: false } },
+          createElement(ShadcnDialogTitle, { text: 'Confirm Action' })
+        )
+      )
     )
     /** Dialog content node. */
     const dlg = harness.window.document.querySelector('[data-slot="dialog-content"]')
@@ -359,15 +235,21 @@ describe('generated shadcn parts, confirm-dialog, and toast options', () => {
     changes.length = 0
     renderInAct(
       harness.root,
-      createElement(ShadcnDialog, {
-        key: 'no-esc',
-        defaultOpen: true,
-        title: 'Locked Dialog',
-        dismiss: { escape: false, outside: false },
-        onOpenChange: (next) => {
-          changes.push(next)
-        }
-      })
+      createElement(
+        ShadcnDialog,
+        {
+          key: 'no-esc',
+          defaultOpen: true,
+          onOpenChange: (next: boolean) => {
+            changes.push(next)
+          }
+        },
+        createElement(
+          ShadcnDialogContent,
+          { dismiss: { escape: false, outside: false } },
+          createElement(ShadcnDialogTitle, { text: 'Locked Dialog' })
+        )
+      )
     )
     act(() => {
       harness.window.document.dispatchEvent(
