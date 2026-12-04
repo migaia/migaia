@@ -1,19 +1,26 @@
 /**
  * The editor previews a part from its declared examples, and agents copy them as usage. So every
  * example of every `shadcn` part must render without throwing once its localized texts are
- * resolved, the way generated code resolves them.
+ * resolved, the way generated code resolves them, and inside the ancestors its
+ * `editor.preview.parents` names, the way the editor preview mounts it.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { createElement, type ComponentType } from 'react'
+import { createElement, type ComponentType, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { scanProject, type IProject } from '@migaia/part-host'
+import { resolvePartId, scanProject, type IProject } from '@migaia/part-host'
 
 /** One example that failed to render. */
 type IRenderFailure = { readonly part: string; readonly example: number; readonly error: string }
+
+/** One ancestor a part preview mounts the part inside. */
+type IPreviewParent = { readonly part: string; readonly props?: Readonly<Record<string, unknown>> }
+
+/** Component and props of one resolved ancestor, outermost first. */
+type IResolvedParent = { readonly component: ComponentType; readonly props: object }
 
 /** Temporary project that enables only the shadcn plugin. */
 let root = ''
@@ -57,19 +64,62 @@ function resolveTexts(value: unknown): unknown {
   return out
 }
 
+/** Loads the component a part unit exports. */
+async function loadComponent(unitPath: string, component: string): Promise<ComponentType> {
+  /** Part module. */
+  const mod = (await import(pathToFileURL(resolve(root, unitPath)).href)) as Record<
+    string,
+    ComponentType
+  >
+  return mod[component]!
+}
+
+/** Resolves the ancestors `parents` names to their components and resolved props. */
+async function resolveParents(parents: readonly IPreviewParent[]): Promise<IResolvedParent[]> {
+  /** Resolved ancestors, outermost first. */
+  const out: IResolvedParent[] = []
+  for (const parent of parents) {
+    /** Part id resolution. */
+    const res = resolvePartId(project, parent.part)
+    if (res.status !== 'found' || res.unit.config.kind !== 'part') {
+      throw new Error(`unknown preview parent ${parent.part}`)
+    }
+    out.push({
+      component: await loadComponent(res.unit.path, res.unit.config.component ?? ''),
+      props: resolveTexts(parent.props ?? {}) as object
+    })
+  }
+  return out
+}
+
+/** Wraps `node` in `parents`, the last one innermost. */
+function wrapInParents(node: ReactElement, parents: readonly IResolvedParent[]): ReactElement {
+  /** Element built so far. */
+  let wrapped = node
+  for (let index = parents.length - 1; index >= 0; index -= 1) {
+    wrapped = createElement(parents[index]!.component, parents[index]!.props, wrapped)
+  }
+  return wrapped
+}
+
 /** Renders every example of the part at `path` and records each one that throws. */
 async function renderExamples(
   id: string,
   path: string,
   component: string,
   examples: readonly unknown[],
+  parents: readonly IPreviewParent[],
   failures: IRenderFailure[]
 ): Promise<void> {
-  /** Part module. */
-  const mod = (await import(pathToFileURL(path).href)) as Record<string, ComponentType>
+  /** Part component. */
+  const comp = await loadComponent(path, component)
+  /** Ancestors the preview mounts the part inside. */
+  const resolved = await resolveParents(parents)
   for (const [index, example] of examples.entries()) {
     try {
-      renderToStaticMarkup(createElement(mod[component]!, resolveTexts(example) as object))
+      renderToStaticMarkup(
+        wrapInParents(createElement(comp, resolveTexts(example) as object), resolved)
+      )
     } catch (error) {
       failures.push({ part: id, example: index, error: String(error).slice(0, 120) })
     }
@@ -90,9 +140,10 @@ describe('shadcn part examples', () => {
       parts += 1
       await renderExamples(
         unit.id,
-        resolve(root, unit.path),
+        unit.path,
         unit.config.component,
         examples,
+        (unit.config.editor?.preview as { parents?: IPreviewParent[] } | undefined)?.parents ?? [],
         failures
       )
     }
