@@ -280,20 +280,30 @@ describe('Catalog Step 2: Demo copy, real presets, strict builds, theme upsert, 
         expect(scanned.pages.some((p) => p.id === 'home' && p.route === '/')).toBe(true)
         expect(scanned.units.has('derive:visible-orders')).toBe(true)
         expect(scanned.units.has('effect:set-order-search')).toBe(true)
+        /** Starter home page node shape read here: ids, \`$t\` text props and children. */
+        type IStarterNode = {
+          readonly id?: string
+          readonly props?: { readonly text?: { readonly $t?: string } }
+          readonly children?: readonly IStarterNode[]
+        }
+        /** Starter home page. */
         const homePageJson = JSON.parse(
           readFileSync(join(workDir, 'pages', 'home.json'), 'utf8')
-        ) as {
-          root: {
-            children?: { id?: string; props?: { columns?: { key: string; header: string }[] } }[]
-          }
-        }
+        ) as { root: IStarterNode }
+        /** Orders table composed from header, body, row and cell parts. */
         const tableNode = homePageJson.root.children?.find((c) => c.id === 'orders-table')
-        expect(tableNode?.props?.columns?.map((c) => c.header)).toEqual([
-          'Order',
-          'Customer',
-          'Status',
-          'Amount'
+        /** Heading cells of the table header row. */
+        const heads = tableNode?.children?.[0]?.children?.[0]?.children ?? []
+        expect(heads.map((head) => head.props?.text?.$t)).toEqual([
+          'app.colOrder',
+          'app.colCustomer',
+          'app.colStatus',
+          'app.colAmount'
         ])
+        /** English message module of the starter. */
+        const messagesText = readFileSync(join(workDir, 'messages', 'common.ts'), 'utf8')
+        for (const header of ['Order', 'Customer', 'Status', 'Amount'])
+          expect(messagesText).toContain(`: "${header}"`)
         // Prove generated package.json installs cleanly in an empty temp dir with local @migaia/* resolution
         const installDir = mkdtempSync(join(tmpdir(), 'a26-install-'))
         cleanups.push(() => rmSync(installDir, { recursive: true, force: true }))
