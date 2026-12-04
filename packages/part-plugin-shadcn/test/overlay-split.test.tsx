@@ -12,7 +12,13 @@ import { act, createElement as h, type ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { checkEscapeLeaves, scanProject, type IFinding, type IProject } from '@migaia/part-host'
+import {
+  checkEscapeLeaves,
+  isOverlayPart,
+  scanProject,
+  type IFinding,
+  type IProject
+} from '@migaia/part-host'
 import { testDomWindow } from './dom-setup.ts'
 import { ShadcnAlertDialogAction } from '../src/parts/alert-dialog-action/index.tsx'
 import { ShadcnAlertDialogCancel } from '../src/parts/alert-dialog-cancel/index.tsx'
@@ -21,7 +27,7 @@ import { ShadcnAlertDialogContent } from '../src/parts/alert-dialog-content/inde
 import { ShadcnAlertDialogDescription } from '../src/parts/alert-dialog-description/index.tsx'
 import { ShadcnAlertDialogTitle } from '../src/parts/alert-dialog-title/index.tsx'
 import { ShadcnAlertDialogTrigger } from '../src/parts/alert-dialog-trigger/index.tsx'
-import { ShadcnAlertDialog } from '../src/parts/alert-dialog/index.tsx'
+import alertDialogPart, { ShadcnAlertDialog } from '../src/parts/alert-dialog/index.tsx'
 import { ShadcnDialogClose } from '../src/parts/dialog-close/index.tsx'
 import { ShadcnDialogContent } from '../src/parts/dialog-content/index.tsx'
 import { ShadcnDialogDescription } from '../src/parts/dialog-description/index.tsx'
@@ -29,24 +35,24 @@ import { ShadcnDialogFooter } from '../src/parts/dialog-footer/index.tsx'
 import { ShadcnDialogHeader } from '../src/parts/dialog-header/index.tsx'
 import { ShadcnDialogTitle } from '../src/parts/dialog-title/index.tsx'
 import { ShadcnDialogTrigger } from '../src/parts/dialog-trigger/index.tsx'
-import { ShadcnDialog } from '../src/parts/dialog/index.tsx'
+import dialogPart, { ShadcnDialog } from '../src/parts/dialog/index.tsx'
 import { ShadcnDrawerContent } from '../src/parts/drawer-content/index.tsx'
 import { ShadcnDropdownMenuContent } from '../src/parts/dropdown-menu-content/index.tsx'
 import { ShadcnDropdownMenuItem } from '../src/parts/dropdown-menu-item/index.tsx'
 import { ShadcnDropdownMenuSeparator } from '../src/parts/dropdown-menu-separator/index.tsx'
 import { ShadcnDropdownMenuShortcut } from '../src/parts/dropdown-menu-shortcut/index.tsx'
 import { ShadcnDropdownMenuTrigger } from '../src/parts/dropdown-menu-trigger/index.tsx'
-import { ShadcnDropdownMenu } from '../src/parts/dropdown-menu/index.tsx'
+import dropdownMenuPart, { ShadcnDropdownMenu } from '../src/parts/dropdown-menu/index.tsx'
 import { ShadcnHoverCardContent } from '../src/parts/hover-card-content/index.tsx'
 import { ShadcnHoverCardTrigger } from '../src/parts/hover-card-trigger/index.tsx'
-import { ShadcnHoverCard } from '../src/parts/hover-card/index.tsx'
+import hoverCardPart, { ShadcnHoverCard } from '../src/parts/hover-card/index.tsx'
 import { ShadcnPopoverContent } from '../src/parts/popover-content/index.tsx'
 import { ShadcnPopoverTrigger } from '../src/parts/popover-trigger/index.tsx'
-import { ShadcnPopover } from '../src/parts/popover/index.tsx'
+import popoverPart, { ShadcnPopover } from '../src/parts/popover/index.tsx'
 import { ShadcnSheetContent } from '../src/parts/sheet-content/index.tsx'
 import { ShadcnTooltipContent } from '../src/parts/tooltip-content/index.tsx'
 import { ShadcnTooltipTrigger } from '../src/parts/tooltip-trigger/index.tsx'
-import { ShadcnTooltip } from '../src/parts/tooltip/index.tsx'
+import tooltipPart, { ShadcnTooltip } from '../src/parts/tooltip/index.tsx'
 
 /** Overlay parts after the split; each must exist and be a clean escape leaf. */
 const OVERLAY_PARTS = [
@@ -361,6 +367,54 @@ describe('overlay parts', () => {
     )
     expect(hover).toMatch(/data-slot="trigger"[^>]*><u>Ada<\/u>/)
     expect(tip).toMatch(/data-slot="trigger"[^>]*><u>Info<\/u>/)
+  })
+
+  it('lets the editor preview every overlay root open', () => {
+    /** Overlay root part configs by part id. */
+    const roots = {
+      dialog: dialogPart,
+      'alert-dialog': alertDialogPart,
+      popover: popoverPart,
+      'hover-card': hoverCardPart,
+      tooltip: tooltipPart,
+      'dropdown-menu': dropdownMenuPart
+    }
+    /** Root ids the overlay rule does not match. */
+    const missing = Object.entries(roots)
+      .filter(([, config]) => !isOverlayPart(config))
+      .map(([id]) => id)
+    expect(missing).toEqual([])
+  })
+
+  it('opens hover-card and tooltip content from the open prop and reports closing', () => {
+    /** Open-state reports. */
+    const onOpenChange = vi.fn()
+    mount(
+      h(
+        'div',
+        null,
+        h(
+          ShadcnHoverCard,
+          { open: true, onOpenChange },
+          h(ShadcnHoverCardTrigger, null, h('u', null, 'Ada')),
+          h(ShadcnHoverCardContent, null, h('i', { id: 'hover-body' }, 'Profile'))
+        ),
+        h(
+          ShadcnTooltip,
+          { open: true, onOpenChange },
+          h(ShadcnTooltipTrigger, null, h('u', null, 'Info')),
+          h(ShadcnTooltipContent, { text: 'More' })
+        )
+      )
+    )
+    expect(find('#hover-body')).not.toBeNull()
+    expect(testDomWindow.document.body.textContent).toContain('More')
+    act(() => {
+      testDomWindow.document.dispatchEvent(
+        new testDomWindow.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+      )
+    })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
   it('reports the value of a selected dropdown item', () => {
