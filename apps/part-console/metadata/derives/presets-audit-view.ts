@@ -3,7 +3,6 @@ import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { formatAuditSentence, type IAuditSentenceEntry } from '../helpers/audit-format.ts'
 import { formatRelativeTime } from '../helpers/format.ts'
-import { tConsole } from '../messages/console.ts'
 
 /** Coerces an unknown store field to a readonly record array. */
 function asRecords(raw: unknown): readonly Record<string, unknown>[] {
