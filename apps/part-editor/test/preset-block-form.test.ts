@@ -145,7 +145,7 @@ describe('preset form view', () => {
     ])
   })
 
-  it('lists one card per block with its typed text, error and local summary', () => {
+  it('lists one card per block with its typed text, error and local title and summary', () => {
     /** Chinese view with typed `vite` text that failed to parse. */
     const rows = computePresetsView({
       presets: presetsWith({ blockDrafts: { vite: '{' }, blockErrors: { vite: 'bad' } }),
@@ -159,7 +159,7 @@ describe('preset form view', () => {
       PRESET_BLOCK_KEYS,
       expect.objectContaining({
         key: 'vite',
-        title: 'Vite',
+        title: zh.presetTitleVite,
         outputFile: 'vite.config.ts',
         summary: zh.presetSummaryVite,
         text: '{',
@@ -171,6 +171,7 @@ describe('preset form view', () => {
       }),
       expect.objectContaining({
         key: 'git',
+        title: zh.presetTitleGit,
         summary: zh.presetSummaryGit,
         version: `v${String(git.version)}`,
         text: JSON.stringify(git, null, 2),
@@ -440,7 +441,7 @@ describe('preset form page', () => {
 })
 
 describe('preset form text', () => {
-  it('names the form and every block summary in both languages', () => {
+  it('names the form and every block title and summary in both languages', () => {
     /** Message keys the form reads. */
     const keys = [
       'presetNameLabel',
@@ -448,7 +449,8 @@ describe('preset form text', () => {
       'presetSaveBtn',
       'presetBlockMustBeObject',
       'presetApplyPrefix',
-      ...PRESET_BLOCK_KEYS.map((key) => `presetSummary${key[0]?.toUpperCase()}${key.slice(1)}`)
+      ...PRESET_BLOCK_KEYS.map((key) => `presetSummary${key[0]?.toUpperCase()}${key.slice(1)}`),
+      ...PRESET_BLOCK_KEYS.map((key) => `presetTitle${key[0]?.toUpperCase()}${key.slice(1)}`)
     ]
     expect(
       (['zh', 'en'] as const).map((locale) =>
