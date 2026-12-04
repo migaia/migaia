@@ -11,7 +11,7 @@ import { computeUnitDraftView } from '../metadata/derives/unit-draft-view.ts'
 import { createUnit } from '../metadata/effects/create-unit.ts'
 import { unitDraftChange } from '../metadata/effects/unit-draft-change.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
-import uiStore from '../metadata/stores/ui.ts'
+import { initial as uiInitial } from '../metadata/stores/ui.ts'
 
 /** In-memory store with the `get`/`update` surface effects use. */
 class FakeStore<T> {
@@ -89,9 +89,7 @@ function draftStores(id: string, readOnly: boolean) {
 
 describe('unit creator', () => {
   it('starts the draft as a model with its template', () => {
-    /** Initial UI store state. */
-    const initial = (uiStore as unknown as { readonly initial: Record<string, unknown> }).initial
-    expect([initial.unitDraftKind, initial.unitDraftId, initial.unitDraftSource]).toEqual([
+    expect([uiInitial.unitDraftKind, uiInitial.unitDraftId, uiInitial.unitDraftSource]).toEqual([
       'model',
       '',
       buildDefineTemplate('model', 'new-model')
