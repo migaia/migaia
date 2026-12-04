@@ -7,7 +7,12 @@ import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { draftWriteOrder } from '../helpers/draft-write-order.ts'
 import { appendHistoryStep } from '../helpers/e4-ops.ts'
 import { applyPatchOrClassName } from '../helpers/class-name-patch.ts'
-import { isExtrasApply, selectedExtrasPatch, type IExtrasApply } from '../helpers/extras-apply.ts'
+import {
+  isExtrasApply,
+  selectedExtrasPatch,
+  withoutSectionDraft,
+  type IExtrasApply
+} from '../helpers/extras-apply.ts'
 import { isUnsavedLayoutPage } from '../helpers/layout-page.ts'
 import { normalizePropFieldPatch, type IPropFieldPatch } from '../helpers/prop-field-patch.ts'
 import { normalizeStepEdit } from '../helpers/step-edit.ts'
@@ -17,7 +22,7 @@ import { chainOf, locate } from '../helpers/tree.ts'
 import type { IDraftState } from '../stores/draft.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IUiState } from '../stores/ui.ts'
-import type { INode, INodePatch, IPage, IState, IWritePageResult } from '../types.ts'
+import type { INodePatch, IState, IWritePageResult } from '../types.ts'
 import { executeI18nTextCommit } from './apply-i18n-text.ts'
 
 export default defineEffect({
@@ -43,7 +48,13 @@ export async function patchNode(ctx: IProjectEffectContext<'patch-node'>): Promi
       draft.page && draft.selected
         ? selectedExtrasPatch(draft.page, draft.selected, ctx.stores.ui.get() as never, detail)
         : undefined
-    if (patch) await writeNodePatch(ctx, patch)
+    if (!patch) return
+    /** Write started; it updates the draft page before it waits for the server. */
+    const writing = writeNodePatch(ctx, patch)
+    ctx.stores.ui.update(
+      (u) => withoutSectionDraft(u as unknown as IUiState, detail.section) as never
+    )
+    await writing
     return
   }
   if (isStepEdit(detail)) {

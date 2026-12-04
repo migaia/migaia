@@ -69,6 +69,7 @@ function sectionValue(section: ExtrasSection, fields: IExtrasFields, node: INode
     return preset === '' || preset === 'none'
       ? undefined
       : {
+          ...node.motion,
           preset,
           duration: count(fields, 'motionDuration', Number(EXTRAS_DEFAULTS.motionDuration))
         }
@@ -76,9 +77,13 @@ function sectionValue(section: ExtrasSection, fields: IExtrasFields, node: INode
   if (section === 'hooks') {
     /** Hook id. */
     const use = text(fields, 'hookName')
-    return use === ''
-      ? undefined
-      : [{ use, ms: count(fields, 'hookInterval', Number(EXTRAS_DEFAULTS.hookInterval)) }]
+    if (use === '') return undefined
+    /** Stored hooks other than the one typed, which replaces its namesake. */
+    const kept = (node.hooks ?? []).filter((hook) => hook.use !== use)
+    return [
+      ...kept,
+      { use, ms: count(fields, 'hookInterval', Number(EXTRAS_DEFAULTS.hookInterval)) }
+    ]
   }
   if (section === 'form') return formValue(fields, node)
   if (section === 'when') return typedBinding(text(fields, 'whenStore'), text(fields, 'whenField'))

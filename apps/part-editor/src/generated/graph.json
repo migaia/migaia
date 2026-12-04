@@ -916,7 +916,7 @@
       "path": "effects/patch-node.ts",
       "loc": {
         "file": "apps/part-editor/metadata/effects/patch-node.ts",
-        "line": 36,
+        "line": 41,
         "column": 8
       },
       "origin": "project",
@@ -1638,7 +1638,7 @@
       "path": "helpers/extras-apply.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-apply.ts",
-        "line": 48,
+        "line": 59,
         "column": 16
       },
       "origin": "project"
@@ -1962,7 +1962,7 @@
       "path": "helpers/class-name-patch.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/class-name-patch.ts",
-        "line": 38,
+        "line": 44,
         "column": 16
       },
       "origin": "project"
@@ -2022,7 +2022,7 @@
       "path": "helpers/extras-patch.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/extras-patch.ts",
-        "line": 101,
+        "line": 106,
         "column": 16
       },
       "origin": "project"
@@ -18996,6 +18996,11 @@
     {
       "from": "helper:extras-apply",
       "to": "helper:extras-patch",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:extras-apply",
+      "to": "helper:extras-section-specs",
       "type": "uses-helper"
     },
     {

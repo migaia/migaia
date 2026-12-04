@@ -51,8 +51,8 @@ function motionPreset(motion: INode['motion']): string {
 }
 
 /**
- * Field values of `node`. The hook fields start empty: they add one hook rather than edit the
- * stored ones.
+ * Field values of `node`. The hook fields start empty: they add one hook (or set the interval of
+ * the stored hook of that name) rather than list the stored ones.
  */
 export function nodeExtrasFields(node: INode): IExtrasFields {
   /** Stored motion duration. */

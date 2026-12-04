@@ -576,7 +576,11 @@ export type IProjectUnitExports = {
   readonly 'helper:text-draft': 'draftTextValues' | 'markTextCommitted'
   readonly 'helper:draft-write-order': 'draftWriteOrder'
   readonly 'helper:preset-drafts': 'withoutKey'
-  readonly 'helper:extras-apply': 'ExtrasSection' | 'isExtrasApply' | 'selectedExtrasPatch'
+  readonly 'helper:extras-apply':
+    | 'ExtrasSection'
+    | 'isExtrasApply'
+    | 'selectedExtrasPatch'
+    | 'withoutSectionDraft'
   readonly 'helper:e4-ops':
     | 'applyBaseLayoutClassName'
     | 'applyResponsiveLayoutPatch'

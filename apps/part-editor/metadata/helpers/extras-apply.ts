@@ -7,6 +7,7 @@ import type { IUiState } from '../stores/ui.ts'
 import type { INodePatch, IPage } from '../types.ts'
 import { shownExtrasFields } from './extras-fields.ts'
 import { extrasPatch } from './extras-patch.ts'
+import { SECTIONS } from './extras-section-specs.ts'
 import { locate } from './tree.ts'
 
 /** Layer extras sections; each applies one node layer. */
@@ -43,6 +44,16 @@ export function selectedExtrasPatch(
   /** Selected node. */
   const node = locate(page.root, selected)?.node
   return node && extrasPatch(apply.section, shownExtrasFields(node, ui.extrasDraft), node)
+}
+
+/** UI state with the draft fields of applied section `section` dropped; other typed fields stay. */
+export function withoutSectionDraft(ui: IUiState, section: ExtrasSection): IUiState {
+  /** Draft fields kept. */
+  const fields = { ...ui.extrasDraft.fields }
+  // Bounded: SECTIONS is a fixed 5-section table of at most 4 fields each.
+  for (const spec of SECTIONS.find((entry) => entry.key === section)?.fields ?? [])
+    delete fields[spec.field]
+  return { ...ui, extrasDraft: { nodeId: ui.extrasDraft.nodeId, fields } }
 }
 
 export default defineHelper({})
