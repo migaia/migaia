@@ -182,7 +182,7 @@
       "path": "derives/selection-extras.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/selection-extras.ts",
-        "line": 47,
+        "line": 33,
         "column": 8
       },
       "origin": "project",
@@ -6311,25 +6311,6 @@
         "deviceWidth": "string",
         "layoutView": "object",
         "spacingTokens": "array",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
-      "key": "part:studio:structure-toolbar",
-      "kind": "part",
-      "id": "studio:structure-toolbar",
-      "path": "packages/part-plugin-studio/src/parts/structure-toolbar/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/structure-toolbar/index.tsx",
-        "line": 38,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioStructureToolbar",
-      "propSpec": {
-        "view": "object",
         "locale": "string",
         "readOnly": "boolean"
       }
@@ -12974,26 +12955,9 @@
     },
     {
       "from": "derive:selection-extras",
-      "to": "store:draft",
-      "type": "reads",
-      "label": "multiSelectMode"
-    },
-    {
-      "from": "derive:selection-extras",
-      "to": "store:draft",
-      "type": "reads",
-      "label": "selectedIds"
-    },
-    {
-      "from": "derive:selection-extras",
       "to": "store:project",
       "type": "reads",
       "label": "state"
-    },
-    {
-      "from": "derive:selection-extras",
-      "to": "helper:structure-ops",
-      "type": "uses-helper"
     },
     {
       "from": "derive:selection-extras",

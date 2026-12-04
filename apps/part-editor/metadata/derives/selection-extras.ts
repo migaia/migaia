@@ -1,13 +1,11 @@
 /**
- * Selection extras & structure-toolbar projection: builds `INodeExtrasView` (`motion`, `hooks`,
- * `form`, `when`, `template`, chain `when`) and `IStructureToolbarView`
- * (move/copy/wrap/multi-select state) for the selected node.
+ * Selection extras projection: builds `INodeExtrasView` (`motion`, `hooks`, `form`, `when`,
+ * `template`, chain `when`) for the selected node.
  */
 import { defineDerive } from '@migaia/part-host'
-import { getSiblingBounds } from '../helpers/structure-ops.ts'
 import { buildPartLookup, chainOf, locate, lookupPart } from '../helpers/tree.ts'
 import type { IPage, IState } from '../types.ts'
-import type { INodeExtrasView, IStructureToolbarView } from '../types-ext.ts'
+import type { INodeExtrasView } from '../types-ext.ts'
 
 /** Empty extras view returned when no node is selected. */
 const EMPTY_EXTRAS: INodeExtrasView = {
@@ -31,37 +29,23 @@ const EMPTY_EXTRAS: INodeExtrasView = {
   modelIds: []
 }
 
-/** Empty structure toolbar view returned when no node is selected. */
-const EMPTY_STRUCTURE: IStructureToolbarView = {
-  nodeId: '',
-  canMoveUp: false,
-  canMoveDown: false,
-  canCopy: false,
-  canWrap: false,
-  multiSelectMode: false,
-  selectedIds: [],
-  selectedCount: 0
-}
-
-/** Projects `extras` and `structure` inspector view models for the active draft selection. */
+/** Projects the `extras` inspector view model for the active draft selection. */
 export function computeSelectionExtras(stores: {
   readonly draft: {
     readonly page: IPage | undefined
     readonly selected: string | undefined
-    readonly multiSelectMode: boolean
-    readonly selectedIds: readonly string[]
   }
   readonly project: { readonly state: IState | undefined }
 }) {
-  const { page, selected, multiSelectMode, selectedIds } = stores.draft
+  const { page, selected } = stores.draft
   const state = stores.project.state
   if (!page || !state || !selected) {
-    return { extras: EMPTY_EXTRAS, structure: EMPTY_STRUCTURE }
+    return { extras: EMPTY_EXTRAS }
   }
 
   /** Located selected node inside the current page tree. */
   const hit = locate(page.root, selected)
-  if (!hit) return { extras: EMPTY_EXTRAS, structure: EMPTY_STRUCTURE }
+  if (!hit) return { extras: EMPTY_EXTRAS }
 
   /** Selected node metadata. */
   const node = hit.node
@@ -84,10 +68,6 @@ export function computeSelectionExtras(stores: {
   const chainWhenEvent = wiredEvents[0] ?? eventNames[0] ?? 'press'
   /** Existing `when` condition on `chainWhenEvent`, if any. */
   const activeChain = node.on?.[chainWhenEvent] ? chainOf(node.on[chainWhenEvent]) : undefined
-  /** Sibling move enablement bounds. */
-  const bounds = getSiblingBounds(page, node.id)
-  /** True when the node is not the page root and has a direct parent container. */
-  const isChildNode = page.root.id !== node.id && hit.parent !== undefined
 
   /** Derived layer-extras view model for `StudioLayerExtrasSection`. */
   const extras: INodeExtrasView = {
@@ -116,28 +96,10 @@ export function computeSelectionExtras(stores: {
     modelIds
   }
 
-  /** Derived structure toolbar view model for `StudioStructureToolbar`. */
-  const structure: IStructureToolbarView = {
-    nodeId: node.id,
-    canMoveUp: bounds.canMoveUp,
-    canMoveDown: bounds.canMoveDown,
-    canCopy: isChildNode,
-    canWrap: isChildNode,
-    multiSelectMode,
-    selectedIds,
-    selectedCount: selectedIds.length
-  }
-
-  return { extras, structure }
+  return { extras }
 }
 
 export default defineDerive({
-  reads: [
-    'draft.page',
-    'draft.selected',
-    'draft.multiSelectMode',
-    'draft.selectedIds',
-    'project.state'
-  ],
+  reads: ['draft.page', 'draft.selected', 'project.state'],
   compute: 'computeSelectionExtras'
 })

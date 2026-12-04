@@ -169,8 +169,6 @@ const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
 const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
 const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sel_ui_boundaryDraft = (s: IState_ui) => s.boundaryDraft
-const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
-const sel_draft_selectedIds = (s: IState_draft) => s.selectedIds
 const sel_ui_generatorModel = (s: IState_ui) => s.generatorModel
 const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
 const sel_project_integrations = (s: IState_project) => s.integrations
@@ -521,41 +519,22 @@ export function useDerive_boundary_view(params?: Readonly<Record<string, unknown
 export function useDerive_selection_extras(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
   const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_draft_multiSelectMode = useSelect(store_draft, sel_draft_multiSelectMode)
-  const read_draft_selectedIds = useSelect(store_draft, sel_draft_selectedIds)
   const read_project_state = useSelect(store_project, sel_project_state)
   return useMemo(
     () =>
       params === undefined
         ? (compute_selection_extras as any)({
-            draft: {
-              page: read_draft_page,
-              selected: read_draft_selected,
-              multiSelectMode: read_draft_multiSelectMode,
-              selectedIds: read_draft_selectedIds
-            },
+            draft: { page: read_draft_page, selected: read_draft_selected },
             project: { state: read_project_state }
           })
         : (compute_selection_extras as any)(
             {
-              draft: {
-                page: read_draft_page,
-                selected: read_draft_selected,
-                multiSelectMode: read_draft_multiSelectMode,
-                selectedIds: read_draft_selectedIds
-              },
+              draft: { page: read_draft_page, selected: read_draft_selected },
               project: { state: read_project_state }
             },
             params
           ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_draft_multiSelectMode,
-      read_draft_selectedIds,
-      read_project_state,
-      params
-    ]
+    [read_draft_page, read_draft_selected, read_project_state, params]
   )
 }
 export function useDerive_model_generator_view(params?: Readonly<Record<string, unknown>>) {

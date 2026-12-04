@@ -91,18 +91,6 @@ export type IStructureAction =
   | { readonly op: 'batch-duplicate' }
   | { readonly op: 'batch-move'; readonly delta: -1 | 1 }
 
-/** Derived toolbar state for `StudioStructureToolbar`. */
-export type IStructureToolbarView = {
-  readonly nodeId: string
-  readonly canMoveUp: boolean
-  readonly canMoveDown: boolean
-  readonly canCopy: boolean
-  readonly canWrap: boolean
-  readonly multiSelectMode: boolean
-  readonly selectedIds: readonly string[]
-  readonly selectedCount: number
-}
-
 /** All unit kinds editable via `StudioUnitConfigPanel`. */
 export type IUnitKindEditable =
   | 'store'

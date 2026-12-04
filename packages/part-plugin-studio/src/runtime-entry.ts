@@ -267,7 +267,6 @@ export type {
   IPresetSpec,
   IPresetSummary,
   IStructureAction,
-  IStructureToolbarView,
   IUnitConfigSaveDetail,
   IUnitKindEditable
 } from './helpers/types-ext.ts'

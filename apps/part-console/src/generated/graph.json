@@ -7861,25 +7861,6 @@
       }
     },
     {
-      "key": "part:studio:structure-toolbar",
-      "kind": "part",
-      "id": "studio:structure-toolbar",
-      "path": "packages/part-plugin-studio/src/parts/structure-toolbar/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-studio/src/parts/structure-toolbar/index.tsx",
-        "line": 38,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "studio",
-      "material": "StudioStructureToolbar",
-      "propSpec": {
-        "view": "object",
-        "locale": "string",
-        "readOnly": "boolean"
-      }
-    },
-    {
       "key": "part:studio:code-block",
       "kind": "part",
       "id": "studio:code-block",

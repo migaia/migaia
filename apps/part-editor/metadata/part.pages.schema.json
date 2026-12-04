@@ -548,8 +548,6 @@
             "audit-table",
             "studio:layout-editor",
             "layout-editor",
-            "studio:structure-toolbar",
-            "structure-toolbar",
             "studio:code-block",
             "code-block",
             "studio:theme-token-editor",
