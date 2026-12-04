@@ -18,15 +18,17 @@ export type IMapEdge = {
   readonly kind: string
 }
 
-/** Relation item matching `TianshuGraphInspector`'s `ITianshuGraphRelationItem`. */
+/** One related node listed in the graph inspector, from one edge of the inspected node. */
 export type IInspectorRelation = {
+  /** Template key: edge kind, node key and edge position, unique even for parallel edges. */
+  readonly key: string
   readonly id: string
   readonly label: string
   readonly edgeKind: string
   readonly mono?: boolean
 }
 
-/** Contract row matching `TianshuGraphInspector`'s `ITianshuContractRow`. */
+/** One contract summary row listed in the graph inspector. */
 export type IContractRow = {
   readonly id: string
   readonly label: string
@@ -215,6 +217,10 @@ export function emptyGraphView(ui: {
     inspectorContractRows: [] as IContractRow[],
     inspectorIncoming: [] as IInspectorRelation[],
     inspectorOutgoing: [] as IInspectorRelation[],
-    inspectorUsedBy: [] as IInspectorRelation[]
+    inspectorUsedBy: [] as IInspectorRelation[],
+    inspectorHasContract: false,
+    inspectorHasIncoming: false,
+    inspectorHasOutgoing: false,
+    inspectorHasUsedBy: false
   }
 }

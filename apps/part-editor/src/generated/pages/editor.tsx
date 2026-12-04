@@ -70,15 +70,15 @@ import {
   useDerive_graph_view,
   run_graph_select,
   run_graph_open_editor,
+  run_graph_copy_address,
   run_graph_depth_change,
   run_graph_point_agent,
-  run_graph_copy_address,
   run_graph_clear_focus,
   run_graph_agent_event,
   run_set_graph_query,
   run_load_studio
 } from '../wiring.ts'
-import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
+import { memo, useRef, useCallback, useEffect, useMemo, Fragment } from 'react'
 import { StudioEditorBar as Part_studio_editor_bar } from '@migaia/part-plugin-studio/parts/editor-bar'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnSectionTitle as Part_shadcn_section_title } from '@migaia/part-plugin-shadcn/parts/section-title'
@@ -138,7 +138,8 @@ import { StudioDeriveRow as Part_studio_derive_row } from '@migaia/part-plugin-s
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { GraphicsFocusGlow as Part_graphics_focus_glow } from '@migaia/part-plugin-graphics/parts/focus-glow'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
-import { TianshuGraphInspectorPart as Part_shadcn_tianshu_graph_inspector } from '@migaia/part-plugin-shadcn/parts/tianshu-graph-inspector'
+import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
+import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { AgentMapPanel as Part_studio_agent_map_panel } from '@migaia/part-plugin-studio/parts/agent-map-panel'
 import { StudioShell as Part_studio_shell } from '@migaia/part-plugin-studio/parts/shell'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
@@ -3444,9 +3445,68 @@ const Node_project_graph_map = memo(function Node_project_graph_map() {
   )
 })
 
-const ATTRS_graph_inspector = { 'data-testid': 'editor-graph-inspector' } as const
-/** Node "graph-inspector" · part shadcn:tianshu-graph-inspector · pages/editor.json */
-const Node_graph_inspector = memo(function Node_graph_inspector() {
+/** Node "graph-inspector-kind" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_kind = memo(function Node_graph_inspector_kind() {
+  const text = (useDerive_graph_view() as any)?.['inspectorKind']
+  return <Part_shadcn_text variant={'inherit'} text={text} className={'ts-tag w-max'} />
+})
+
+/** Node "graph-inspector-title" · part shadcn:heading · pages/editor.json */
+const Node_graph_inspector_title = memo(function Node_graph_inspector_title() {
+  const cond_0 = (useDerive_graph_view() as any)?.['inspectorTitleMono']
+  const text = (useDerive_graph_view() as any)?.['inspectorTitle']
+  if (cond_0) return null
+  return (
+    <Part_shadcn_heading
+      level={'3'}
+      text={text}
+      className={'m-0 text-[16px] font-semibold truncate'}
+    />
+  )
+})
+
+/** Node "graph-inspector-title-mono" · part shadcn:heading · pages/editor.json */
+const Node_graph_inspector_title_mono = memo(function Node_graph_inspector_title_mono() {
+  const cond_0 = (useDerive_graph_view() as any)?.['inspectorTitleMono']
+  const text = (useDerive_graph_view() as any)?.['inspectorTitle']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_heading
+      level={'3'}
+      text={text}
+      className={'m-0 text-[16px] font-semibold truncate ts-mono'}
+    />
+  )
+})
+
+/** Node "graph-inspector-title-col" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_title_col = memo(function Node_graph_inspector_title_col() {
+  return (
+    <Part_shadcn_stack gap={'1'} className={'min-w-0'}>
+      <Node_graph_inspector_kind />
+      <Node_graph_inspector_title />
+      <Node_graph_inspector_title_mono />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-head" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_head = memo(function Node_graph_inspector_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'start'} justify={'between'} gap={'2'}>
+      <Node_graph_inspector_title_col />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-address" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_address = memo(function Node_graph_inspector_address() {
+  const text = (useDerive_graph_view() as any)?.['inspectorAddress']
+  return <Part_shadcn_text variant={'inherit'} text={text} className={'ts-mono truncate flex-1'} />
+})
+
+/** Node "graph-inspector-copy" · part shadcn:button · pages/editor.json */
+const Node_graph_inspector_copy = memo(function Node_graph_inspector_copy() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -3455,112 +3515,707 @@ const Node_graph_inspector = memo(function Node_graph_inspector() {
       mountedRef.current = false
     }
   }, [])
-  const kindLabel = (useDerive_graph_view() as any)?.['inspectorKind']
-  const title = (useDerive_graph_view() as any)?.['inspectorTitle']
-  const titleMono = (useDerive_graph_view() as any)?.['inspectorTitleMono']
-  const address = (useDerive_graph_view() as any)?.['inspectorAddress']
-  const location = (useDerive_graph_view() as any)?.['inspectorLocation']
-  const contractRows = (useDerive_graph_view() as any)?.['inspectorContractRows']
-  const incoming = (useDerive_graph_view() as any)?.['inspectorIncoming']
-  const outgoing = (useDerive_graph_view() as any)?.['inspectorOutgoing']
-  const usedBy = (useDerive_graph_view() as any)?.['inspectorUsedBy']
-  const depth = (useDerive_graph_view() as any)?.['depthStr']
-  const depthOptions = (useDerive_graph_view() as any)?.['depthOptions']
-  const genRef_selectNode = useRef(0)
-  const onSelectNode = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_selectNode.current
-    try {
-      await run_graph_select({ id: detail })
-      if (!mountedRef.current || genRef_selectNode.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_selectNode.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_depthChange = useRef(0)
-  const onDepthChange = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_depthChange.current
-    try {
-      await run_graph_depth_change({ depth: detail })
-      if (!mountedRef.current || genRef_depthChange.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_depthChange.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const genRef_openEditor = useRef(0)
+  const genRef_press = useRef(0)
   const stepVal_0 = (useDerive_graph_view() as any)?.['inspectorAddress']
-  const onOpenEditor = useCallback(
+  const onPress = useCallback(
     async (_detail?: unknown) => {
-      const __gen = ++genRef_openEditor.current
+      const __gen = ++genRef_press.current
       try {
-        await run_graph_open_editor({ id: stepVal_0 })
-        if (!mountedRef.current || genRef_openEditor.current !== __gen) return
+        await run_graph_copy_address({ address: stepVal_0 })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_openEditor.current !== __gen) return
+        if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
     [stepVal_0]
   )
-  const genRef_pointAgent = useRef(0)
-  const stepVal_1 = (useDerive_graph_view() as any)?.['inspectorAddress']
-  const onPointAgent = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_pointAgent.current
-      try {
-        await run_graph_point_agent({ address: stepVal_1 })
-        if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_pointAgent.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [stepVal_1]
+  return (
+    <Part_shadcn_button
+      variant={'ghost'}
+      label={t('studio:graphCopyAddress')}
+      className={'ts-btn ts-btn-sm'}
+      onPress={onPress}
+    />
   )
-  const genRef_copyAddress = useRef(0)
-  const stepVal_2 = (useDerive_graph_view() as any)?.['inspectorAddress']
-  const onCopyAddress = useCallback(
+})
+
+/** Node "graph-inspector-address-row" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_address_row = memo(function Node_graph_inspector_address_row() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'2'}>
+      <Node_graph_inspector_address />
+      <Node_graph_inspector_copy />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-location" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_location = memo(function Node_graph_inspector_location() {
+  const cond_0 = (useDerive_graph_view() as any)?.['inspectorLocation']
+  const text = (useDerive_graph_view() as any)?.['inspectorLocation']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text variant={'inherit'} text={text} className={'ts-mono truncate ts-muted'} />
+  )
+})
+
+/** Node "graph-inspector-contract-label" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_contract_label = memo(function Node_graph_inspector_contract_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text variant={'inherit'} text={t('studio:graphContract')} className={'ts-label'} />
+  )
+})
+
+/** Node "graph-inspector-contract-key" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_contract_key = memo(
+  function Node_graph_inspector_contract_key(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['label'] as any}
+        className={'ts-muted'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-contract-value" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_contract_value = memo(
+  function Node_graph_inspector_contract_value(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['value'] as any}
+        className={'ts-mono truncate'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-contract-rows" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_contract_rows = memo(function Node_graph_inspector_contract_rows() {
+  const tplRows = (useDerive_graph_view() as any)?.['inspectorContractRows']
+  return (
+    <Part_shadcn_stack className={'ts-kv'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Fragment key={String((item as any)?.['id'] ?? itemIndex)}>
+          <Node_graph_inspector_contract_key item={item} itemIndex={itemIndex} />
+          <Node_graph_inspector_contract_value item={item} itemIndex={itemIndex} />
+        </Fragment>
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-contract" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_contract = memo(function Node_graph_inspector_contract() {
+  const cond_0 = (useDerive_graph_view() as any)?.['inspectorHasContract']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'2'}>
+      <Node_graph_inspector_contract_label />
+      <Node_graph_inspector_contract_rows />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-depth-label" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_depth_label = memo(function Node_graph_inspector_depth_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text variant={'inherit'} text={t('studio:graphDepth')} className={'ts-label'} />
+  )
+})
+
+/** Node "graph-inspector-depth-segment" · part shadcn:segment · pages/editor.json */
+const Node_graph_inspector_depth_segment = memo(
+  function Node_graph_inspector_depth_segment(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const value = (item as any)?.['id']
+    const text = (item as any)?.['label']
+    return <Part_shadcn_segment value={value} text={text} />
+  }
+)
+
+/** Node "graph-inspector-depth" · part shadcn:segmented · pages/editor.json */
+const Node_graph_inspector_depth = memo(function Node_graph_inspector_depth() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const value = (useDerive_graph_view() as any)?.['depthStr']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_graph_depth_change({ depth: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const tplRows = (useDerive_graph_view() as any)?.['depthOptions']
+  return (
+    <Part_shadcn_segmented ariaLabel={t('studio:graphDepth')} value={value} onChange={onChange}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_graph_inspector_depth_segment
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_segmented>
+  )
+})
+
+/** Node "graph-inspector-depth-row" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_depth_row = memo(function Node_graph_inspector_depth_row() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} justify={'between'} gap={'2'}>
+      <Node_graph_inspector_depth_label />
+      <Node_graph_inspector_depth />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-incoming-label" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_incoming_label = memo(function Node_graph_inspector_incoming_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text variant={'inherit'} text={t('studio:graphIncoming')} className={'ts-label'} />
+  )
+})
+
+/** Node "graph-inspector-incoming-item-mono" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_incoming_item_mono = memo(
+  function Node_graph_inspector_incoming_item_mono(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if (!(item as any)?.['mono']) return null
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['label'] as any}
+        className={'ts-mono truncate'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-incoming-item-label" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_incoming_item_label = memo(
+  function Node_graph_inspector_incoming_item_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if ((item as any)?.['mono']) return null
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['label'] as any}
+        className={'truncate'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-incoming-item-edge" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_incoming_item_edge = memo(
+  function Node_graph_inspector_incoming_item_edge(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['edgeKind'] as any}
+        className={'ts-menu-end ts-mono'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-incoming-item" · part shadcn:button · pages/editor.json */
+const Node_graph_inspector_incoming_item = memo(
+  function Node_graph_inspector_incoming_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_graph_select({ id: (item as any)?.['id'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        className={'ts-menu-item justify-start font-normal'}
+        onPress={onPress}
+      >
+        <Node_graph_inspector_incoming_item_mono item={item} itemIndex={itemIndex} />
+        <Node_graph_inspector_incoming_item_label item={item} itemIndex={itemIndex} />
+        <Node_graph_inspector_incoming_item_edge item={item} itemIndex={itemIndex} />
+      </Part_shadcn_button>
+    )
+  }
+)
+
+/** Node "graph-inspector-incoming-list" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_incoming_list = memo(function Node_graph_inspector_incoming_list() {
+  const tplRows = (useDerive_graph_view() as any)?.['inspectorIncoming']
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_graph_inspector_incoming_item
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-incoming" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_incoming = memo(function Node_graph_inspector_incoming() {
+  const cond_0 = (useDerive_graph_view() as any)?.['inspectorHasIncoming']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'2'}>
+      <Node_graph_inspector_incoming_label />
+      <Node_graph_inspector_incoming_list />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-outgoing-label" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_outgoing_label = memo(function Node_graph_inspector_outgoing_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text variant={'inherit'} text={t('studio:graphOutgoing')} className={'ts-label'} />
+  )
+})
+
+/** Node "graph-inspector-outgoing-item-mono" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_outgoing_item_mono = memo(
+  function Node_graph_inspector_outgoing_item_mono(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if (!(item as any)?.['mono']) return null
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['label'] as any}
+        className={'ts-mono truncate'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-outgoing-item-label" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_outgoing_item_label = memo(
+  function Node_graph_inspector_outgoing_item_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if ((item as any)?.['mono']) return null
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['label'] as any}
+        className={'truncate'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-outgoing-item-edge" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_outgoing_item_edge = memo(
+  function Node_graph_inspector_outgoing_item_edge(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['edgeKind'] as any}
+        className={'ts-menu-end ts-mono'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-outgoing-item" · part shadcn:button · pages/editor.json */
+const Node_graph_inspector_outgoing_item = memo(
+  function Node_graph_inspector_outgoing_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_graph_select({ id: (item as any)?.['id'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        className={'ts-menu-item justify-start font-normal'}
+        onPress={onPress}
+      >
+        <Node_graph_inspector_outgoing_item_mono item={item} itemIndex={itemIndex} />
+        <Node_graph_inspector_outgoing_item_label item={item} itemIndex={itemIndex} />
+        <Node_graph_inspector_outgoing_item_edge item={item} itemIndex={itemIndex} />
+      </Part_shadcn_button>
+    )
+  }
+)
+
+/** Node "graph-inspector-outgoing-list" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_outgoing_list = memo(function Node_graph_inspector_outgoing_list() {
+  const tplRows = (useDerive_graph_view() as any)?.['inspectorOutgoing']
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_graph_inspector_outgoing_item
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-outgoing" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_outgoing = memo(function Node_graph_inspector_outgoing() {
+  const cond_0 = (useDerive_graph_view() as any)?.['inspectorHasOutgoing']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'2'}>
+      <Node_graph_inspector_outgoing_label />
+      <Node_graph_inspector_outgoing_list />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-used-by-label" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_used_by_label = memo(function Node_graph_inspector_used_by_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text variant={'inherit'} text={t('studio:graphUsedBy')} className={'ts-label'} />
+  )
+})
+
+/** Node "graph-inspector-used-by-item-mono" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_used_by_item_mono = memo(
+  function Node_graph_inspector_used_by_item_mono(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if (!(item as any)?.['mono']) return null
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['label'] as any}
+        className={'ts-mono truncate'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-used-by-item-label" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_used_by_item_label = memo(
+  function Node_graph_inspector_used_by_item_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if ((item as any)?.['mono']) return null
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['label'] as any}
+        className={'truncate'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-used-by-item-edge" · part shadcn:text · pages/editor.json */
+const Node_graph_inspector_used_by_item_edge = memo(
+  function Node_graph_inspector_used_by_item_edge(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['edgeKind'] as any}
+        className={'ts-menu-end ts-mono'}
+      />
+    )
+  }
+)
+
+/** Node "graph-inspector-used-by-item" · part shadcn:button · pages/editor.json */
+const Node_graph_inspector_used_by_item = memo(
+  function Node_graph_inspector_used_by_item(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_graph_select({ id: (item as any)?.['id'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        className={'ts-menu-item justify-start font-normal'}
+        onPress={onPress}
+      >
+        <Node_graph_inspector_used_by_item_mono item={item} itemIndex={itemIndex} />
+        <Node_graph_inspector_used_by_item_label item={item} itemIndex={itemIndex} />
+        <Node_graph_inspector_used_by_item_edge item={item} itemIndex={itemIndex} />
+      </Part_shadcn_button>
+    )
+  }
+)
+
+/** Node "graph-inspector-used-by-list" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_used_by_list = memo(function Node_graph_inspector_used_by_list() {
+  const tplRows = (useDerive_graph_view() as any)?.['inspectorUsedBy']
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_graph_inspector_used_by_item
+          key={String((item as any)?.['key'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-used-by" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_used_by = memo(function Node_graph_inspector_used_by() {
+  const cond_0 = (useDerive_graph_view() as any)?.['inspectorHasUsedBy']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'2'}>
+      <Node_graph_inspector_used_by_label />
+      <Node_graph_inspector_used_by_list />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "graph-inspector-point-agent" · part shadcn:button · pages/editor.json */
+const Node_graph_inspector_point_agent = memo(function Node_graph_inspector_point_agent() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_graph_view() as any)?.['inspectorAddress']
+  const onPress = useCallback(
     async (_detail?: unknown) => {
-      const __gen = ++genRef_copyAddress.current
+      const __gen = ++genRef_press.current
       try {
-        await run_graph_copy_address({ address: stepVal_2 })
-        if (!mountedRef.current || genRef_copyAddress.current !== __gen) return
+        await run_graph_point_agent({ address: stepVal_0 })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
-        if (!mountedRef.current || genRef_copyAddress.current !== __gen) return
+        if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
-    [stepVal_2]
+    [stepVal_0]
   )
   return (
-    <Part_shadcn_tianshu_graph_inspector
-      copyLabel={t('studio:graphCopyAddress')}
-      contractLabel={t('studio:graphContract')}
-      incomingLabel={t('studio:graphIncoming')}
-      outgoingLabel={t('studio:graphOutgoing')}
-      usedByLabel={t('studio:graphUsedBy')}
-      depthLabel={t('studio:graphDepth')}
-      openEditorLabel={t('studio:graphOpenEditor')}
-      pointAgentLabel={t('studio:graphPointAgent')}
-      kindLabel={kindLabel}
-      title={title}
-      titleMono={titleMono}
-      address={address}
-      location={location}
-      contractRows={contractRows}
-      incoming={incoming}
-      outgoing={outgoing}
-      usedBy={usedBy}
-      depth={depth}
-      depthOptions={depthOptions}
-      attrs={ATTRS_graph_inspector}
-      onSelectNode={onSelectNode}
-      onDepthChange={onDepthChange}
-      onOpenEditor={onOpenEditor}
-      onPointAgent={onPointAgent}
-      onCopyAddress={onCopyAddress}
+    <Part_shadcn_button
+      variant={'ghost'}
+      label={t('studio:graphPointAgent')}
+      className={'ts-btn ts-btn-sm'}
+      onPress={onPress}
     />
+  )
+})
+
+/** Node "graph-inspector-open-editor" · part shadcn:button · pages/editor.json */
+const Node_graph_inspector_open_editor = memo(function Node_graph_inspector_open_editor() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_press = useRef(0)
+  const stepVal_0 = (useDerive_graph_view() as any)?.['inspectorAddress']
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_graph_open_editor({ id: stepVal_0 })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [stepVal_0]
+  )
+  return (
+    <Part_shadcn_button
+      label={t('studio:graphOpenEditor')}
+      className={'ts-btn ts-btn-sm'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "graph-inspector-foot" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector_foot = memo(function Node_graph_inspector_foot() {
+  return (
+    <Part_shadcn_stack direction={'row'} className={'ts-form-foot'}>
+      <Node_graph_inspector_point_agent />
+      <Node_graph_inspector_open_editor />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_graph_inspector = {
+  role: 'complementary',
+  'data-testid': 'editor-graph-inspector'
+} as const
+/** Node "graph-inspector" · part shadcn:stack · pages/editor.json */
+const Node_graph_inspector = memo(function Node_graph_inspector() {
+  return (
+    <Part_shadcn_stack gap={'4'} attrs={ATTRS_graph_inspector} className={'ts-panel content-start'}>
+      <Node_graph_inspector_head />
+      <Node_graph_inspector_address_row />
+      <Node_graph_inspector_location />
+      <Node_graph_inspector_contract />
+      <Node_graph_inspector_depth_row />
+      <Node_graph_inspector_incoming />
+      <Node_graph_inspector_outgoing />
+      <Node_graph_inspector_used_by />
+      <Node_graph_inspector_foot />
+    </Part_shadcn_stack>
   )
 })
 

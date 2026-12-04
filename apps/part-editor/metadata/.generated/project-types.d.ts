@@ -222,7 +222,6 @@ export type IProjectPartId =
   | 'shadcn:calendar-day'
   | 'shadcn:pagination-ellipsis'
   | 'shadcn:link-button'
-  | 'shadcn:tianshu-graph-inspector'
   | 'shadcn:card-description'
   | 'shadcn:tooltip-content'
   | 'shadcn:cell-select'
@@ -501,6 +500,7 @@ export type IProjectUnitExports = {
   readonly 'model:studio-void': never
   readonly 'hook:canvas-overlay': 'useCanvasOverlay'
   readonly 'hook:live-tick': 'useLiveTick'
+  readonly 'helper:message-catalogs': 'buildMessageCatalogs'
   readonly 'helper:designer-status': 'writingStatus' | 'writtenStatus'
   readonly 'helper:layout-page':
     | 'isLayoutPage'
@@ -548,10 +548,7 @@ export type IProjectUnitExports = {
     | 'PRESET_BLOCK_KEYS'
     | 'PRESET_BLOCK_META'
     | 'renderPresetFilesClient'
-  readonly 'helper:graph-relations':
-    | 'buildMessageCatalogs'
-    | 'mapInspectorRelations'
-    | 'formatGraphSummary'
+  readonly 'helper:graph-relations': 'mapInspectorRelations' | 'formatGraphSummary'
   readonly 'helper:canvas-geometry':
     | 'findNodeElement'
     | 'HighlightTracker'
@@ -768,7 +765,6 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:calendar-day': 'ShadcnCalendarDay'
   readonly 'part:shadcn:pagination-ellipsis': 'ShadcnPaginationEllipsis'
   readonly 'part:shadcn:link-button': 'ShadcnLinkButton'
-  readonly 'part:shadcn:tianshu-graph-inspector': 'TianshuGraphInspectorPart'
   readonly 'part:shadcn:card-description': 'ShadcnCardDescription'
   readonly 'part:shadcn:tooltip-content': 'ShadcnTooltipContent'
   readonly 'part:shadcn:cell-select': 'ShadcnCellSelect'

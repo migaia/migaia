@@ -479,8 +479,6 @@
             "pagination-ellipsis",
             "shadcn:link-button",
             "link-button",
-            "shadcn:tianshu-graph-inspector",
-            "tianshu-graph-inspector",
             "shadcn:card-description",
             "card-description",
             "shadcn:tooltip-content",

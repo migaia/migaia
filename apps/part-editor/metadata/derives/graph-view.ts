@@ -111,7 +111,11 @@ export function computeGraphView(stores: {
     inspectorContractRows: inspectedNode ? buildContractRows(inspectedNode, state, locale) : [],
     inspectorIncoming: mapInspectorRelations(inEdges, 'from', displayByKey, nodeByKey),
     inspectorOutgoing: mapInspectorRelations(outEdges, 'to', displayByKey, nodeByKey),
-    inspectorUsedBy: mapInspectorRelations(usedByEdges, 'from', displayByKey, nodeByKey)
+    inspectorUsedBy: mapInspectorRelations(usedByEdges, 'from', displayByKey, nodeByKey),
+    inspectorHasContract: inspectedNode !== undefined,
+    inspectorHasIncoming: inEdges.length > 0,
+    inspectorHasOutgoing: outEdges.length > 0,
+    inspectorHasUsedBy: usedByEdges.length > 0
   }
 }
 

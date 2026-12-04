@@ -1,11 +1,7 @@
-/** Pure message-catalog and relation-summary helpers for `derives/graph-view.ts`. */
-import {
-  defineHelper,
-  type IPartMessageCatalogs,
-  type IResolvedPartDisplayInfo
-} from '@migaia/part-host'
+/** Inspector relation items and the text summary of the inspected node for `derives/graph-view.ts`. */
+import { defineHelper, type IResolvedPartDisplayInfo } from '@migaia/part-host'
 import type { studioMessages } from '../messages/studio.ts'
-import type { IEdge, IState } from '../types.ts'
+import type { IEdge } from '../types.ts'
 import type { IInspectorRelation } from './graph-projection.ts'
 
 /** Minimal graph node entry needed to format inspector relations and text summaries. */
@@ -17,31 +13,6 @@ export type IGraphNodeEntry = {
   readonly material?: string
 }
 
-/** Collects flattened locale message catalogs from project `messages` units for `{ $t }` titles. */
-export function buildMessageCatalogs(state: IState): IPartMessageCatalogs {
-  const zh: Record<string, string> = {}
-  const en: Record<string, string> = {}
-  for (const unit of state.units) {
-    if (unit.kind !== 'messages' || !unit.config) continue
-    const localesMap = (unit.config.locales ?? unit.config.messages ?? unit.config) as Readonly<
-      Record<string, Readonly<Record<string, unknown>> | undefined>
-    >
-    for (const [k, v] of Object.entries(localesMap.zh ?? {})) {
-      if (typeof v === 'string' && v.trim() !== '') {
-        zh[k] = v.trim()
-        zh[`${unit.id}:${k}`] = v.trim()
-      }
-    }
-    for (const [k, v] of Object.entries(localesMap.en ?? {})) {
-      if (typeof v === 'string' && v.trim() !== '') {
-        en[k] = v.trim()
-        en[`${unit.id}:${k}`] = v.trim()
-      }
-    }
-  }
-  return { zh, en }
-}
-
 /** Projects graph edges onto inspector relation items (`outgoing`, `incoming`, `usedBy`). */
 export function mapInspectorRelations(
   edges: readonly IEdge[],
@@ -49,10 +20,11 @@ export function mapInspectorRelations(
   displayByKey: ReadonlyMap<string, IResolvedPartDisplayInfo>,
   nodeByKey: ReadonlyMap<string, IGraphNodeEntry>
 ): IInspectorRelation[] {
-  return edges.map((e) => {
+  return edges.map((e, index) => {
     const endpoint = pickEndpoint === 'to' ? e.to : e.from
     const d = displayByKey.get(endpoint)
     return {
+      key: `${e.type}:${endpoint}:${index}`,
       id: endpoint,
       label: d?.label ?? nodeByKey.get(endpoint)?.id ?? endpoint,
       mono: d ? !d.hasTitle : true,

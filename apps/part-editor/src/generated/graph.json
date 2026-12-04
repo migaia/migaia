@@ -1128,6 +1128,18 @@
       "material": "useLiveTick"
     },
     {
+      "key": "helper:message-catalogs",
+      "kind": "helper",
+      "id": "message-catalogs",
+      "path": "helpers/message-catalogs.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/message-catalogs.ts",
+        "line": 30,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:designer-status",
       "kind": "helper",
       "id": "designer-status",
@@ -1206,7 +1218,7 @@
       "path": "helpers/graph-relations.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/graph-relations.ts",
-        "line": 90,
+        "line": 62,
         "column": 16
       },
       "origin": "project"
@@ -1314,7 +1326,7 @@
       "path": "helpers/graph-index.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/graph-index.ts",
-        "line": 73,
+        "line": 74,
         "column": 16
       },
       "origin": "project"
@@ -5248,7 +5260,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
-        "line": 50,
+        "line": 51,
         "column": 8
       },
       "origin": "plugin",
@@ -5257,7 +5269,7 @@
       "propSpec": {
         "name": {
           "type": "string",
-          "options": ["search", "chevrons"]
+          "options": ["search", "chevrons", "close"]
         },
         "className": "string",
         "testId": "string"
@@ -5688,45 +5700,6 @@
         "title": "string",
         "className": "string",
         "testId": "string"
-      }
-    },
-    {
-      "key": "part:shadcn:tianshu-graph-inspector",
-      "kind": "part",
-      "id": "shadcn:tianshu-graph-inspector",
-      "title": "TianshuGraphInspector",
-      "description": "Obsidian-like 3D metadata graph right-side inspector panel.",
-      "path": "packages/part-plugin-shadcn/src/parts/tianshu-graph-inspector/index.tsx",
-      "loc": {
-        "file": "packages/part-plugin-shadcn/src/parts/tianshu-graph-inspector/index.tsx",
-        "line": 58,
-        "column": 8
-      },
-      "origin": "plugin",
-      "source": "shadcn",
-      "material": "TianshuGraphInspectorPart",
-      "propSpec": {
-        "kindLabel": "string",
-        "title": "string",
-        "titleMono": "boolean",
-        "address": "string",
-        "copyLabel": "string",
-        "location": "string",
-        "description": "string",
-        "contractLabel": "string",
-        "contractRows": "array",
-        "incomingLabel": "string",
-        "incoming": "array",
-        "outgoingLabel": "string",
-        "outgoing": "array",
-        "usedByLabel": "string",
-        "usedBy": "array",
-        "depthLabel": "string",
-        "depth": "string",
-        "depthOptions": "array",
-        "openEditorLabel": "string",
-        "pointAgentLabel": "string",
-        "closeLabel": "string"
       }
     },
     {
@@ -10932,13 +10905,517 @@
       }
     },
     {
+      "key": "node:editor/graph-inspector-head",
+      "kind": "node",
+      "id": "editor/graph-inspector-head",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2871,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-title-col",
+      "kind": "node",
+      "id": "editor/graph-inspector-title-col",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2881,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-kind",
+      "kind": "node",
+      "id": "editor/graph-inspector-kind",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2889,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/3/children/0/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-title",
+      "kind": "node",
+      "id": "editor/graph-inspector-title",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2903,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/3/children/0/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-title-mono",
+      "kind": "node",
+      "id": "editor/graph-inspector-title-mono",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2923,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/3/children/0/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-address-row",
+      "kind": "node",
+      "id": "editor/graph-inspector-address-row",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2945,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/3/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-address",
+      "kind": "node",
+      "id": "editor/graph-inspector-address",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2954,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-copy",
+      "kind": "node",
+      "id": "editor/graph-inspector-copy",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2968,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-location",
+      "kind": "node",
+      "id": "editor/graph-inspector-location",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 2996,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/3/children/2"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-contract",
+      "kind": "node",
+      "id": "editor/graph-inspector-contract",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3014,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/3/children/3"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-contract-label",
+      "kind": "node",
+      "id": "editor/graph-inspector-contract-label",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3025,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-contract-rows",
+      "kind": "node",
+      "id": "editor/graph-inspector-contract-rows",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3036,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/3/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-contract-key",
+      "kind": "node",
+      "id": "editor/graph-inspector-contract-key",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3048,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/3/children/3/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-contract-value",
+      "kind": "node",
+      "id": "editor/graph-inspector-contract-value",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3059,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/3/children/3/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-depth-row",
+      "kind": "node",
+      "id": "editor/graph-inspector-depth-row",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3074,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/3/children/4"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-depth-label",
+      "kind": "node",
+      "id": "editor/graph-inspector-depth-label",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3084,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/4/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-depth",
+      "kind": "node",
+      "id": "editor/graph-inspector-depth",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3095,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/4/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-depth-segment",
+      "kind": "node",
+      "id": "editor/graph-inspector-depth-segment",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3125,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/3/children/4/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-incoming",
+      "kind": "node",
+      "id": "editor/graph-inspector-incoming",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3147,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/3/children/5"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-incoming-label",
+      "kind": "node",
+      "id": "editor/graph-inspector-incoming-label",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3158,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/5/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-incoming-list",
+      "kind": "node",
+      "id": "editor/graph-inspector-incoming-list",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3169,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/5/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-incoming-item",
+      "kind": "node",
+      "id": "editor/graph-inspector-incoming-item",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3183,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/3/children/5/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-incoming-item-mono",
+      "kind": "node",
+      "id": "editor/graph-inspector-incoming-item-mono",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3205,
+        "column": 31,
+        "pointer": "/root/children/3/children/8/children/3/children/5/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-incoming-item-label",
+      "kind": "node",
+      "id": "editor/graph-inspector-incoming-item-label",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3219,
+        "column": 31,
+        "pointer": "/root/children/3/children/8/children/3/children/5/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-incoming-item-edge",
+      "kind": "node",
+      "id": "editor/graph-inspector-incoming-item-edge",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3235,
+        "column": 31,
+        "pointer": "/root/children/3/children/8/children/3/children/5/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-outgoing",
+      "kind": "node",
+      "id": "editor/graph-inspector-outgoing",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3252,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/3/children/6"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-outgoing-label",
+      "kind": "node",
+      "id": "editor/graph-inspector-outgoing-label",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3263,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/6/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-outgoing-list",
+      "kind": "node",
+      "id": "editor/graph-inspector-outgoing-list",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3274,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/6/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-outgoing-item",
+      "kind": "node",
+      "id": "editor/graph-inspector-outgoing-item",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3288,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/3/children/6/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-outgoing-item-mono",
+      "kind": "node",
+      "id": "editor/graph-inspector-outgoing-item-mono",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3310,
+        "column": 31,
+        "pointer": "/root/children/3/children/8/children/3/children/6/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-outgoing-item-label",
+      "kind": "node",
+      "id": "editor/graph-inspector-outgoing-item-label",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3324,
+        "column": 31,
+        "pointer": "/root/children/3/children/8/children/3/children/6/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-outgoing-item-edge",
+      "kind": "node",
+      "id": "editor/graph-inspector-outgoing-item-edge",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3340,
+        "column": 31,
+        "pointer": "/root/children/3/children/8/children/3/children/6/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-used-by",
+      "kind": "node",
+      "id": "editor/graph-inspector-used-by",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3357,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/3/children/7"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-used-by-label",
+      "kind": "node",
+      "id": "editor/graph-inspector-used-by-label",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3368,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/7/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-used-by-list",
+      "kind": "node",
+      "id": "editor/graph-inspector-used-by-list",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3379,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/7/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-used-by-item",
+      "kind": "node",
+      "id": "editor/graph-inspector-used-by-item",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3393,
+        "column": 27,
+        "pointer": "/root/children/3/children/8/children/3/children/7/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-used-by-item-mono",
+      "kind": "node",
+      "id": "editor/graph-inspector-used-by-item-mono",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3415,
+        "column": 31,
+        "pointer": "/root/children/3/children/8/children/3/children/7/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-used-by-item-label",
+      "kind": "node",
+      "id": "editor/graph-inspector-used-by-item-label",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3429,
+        "column": 31,
+        "pointer": "/root/children/3/children/8/children/3/children/7/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-used-by-item-edge",
+      "kind": "node",
+      "id": "editor/graph-inspector-used-by-item-edge",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3445,
+        "column": 31,
+        "pointer": "/root/children/3/children/8/children/3/children/7/children/1/children/0/children/2"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-foot",
+      "kind": "node",
+      "id": "editor/graph-inspector-foot",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3462,
+        "column": 19,
+        "pointer": "/root/children/3/children/8/children/3/children/8"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-point-agent",
+      "kind": "node",
+      "id": "editor/graph-inspector-point-agent",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3470,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/8/children/0"
+      }
+    },
+    {
+      "key": "node:editor/graph-inspector-open-editor",
+      "kind": "node",
+      "id": "editor/graph-inspector-open-editor",
+      "path": "pages/editor.json",
+      "loc": {
+        "file": "apps/part-editor/metadata/pages/editor.json",
+        "line": 3496,
+        "column": 23,
+        "pointer": "/root/children/3/children/8/children/3/children/8/children/1"
+      }
+    },
+    {
       "key": "node:editor/agent-map-panel",
       "kind": "node",
       "id": "editor/agent-map-panel",
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 3001,
+        "line": 3525,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/4"
       }
@@ -10950,7 +11427,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 3038,
+        "line": 3562,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/5"
       }
@@ -10962,7 +11439,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 3051,
+        "line": 3575,
         "column": 19,
         "pointer": "/root/children/3/children/8/children/5/children/0"
       }
@@ -10974,7 +11451,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 3059,
+        "line": 3583,
         "column": 19,
         "pointer": "/root/children/3/children/8/children/5/children/1"
       }
@@ -10986,7 +11463,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 3070,
+        "line": 3594,
         "column": 23,
         "pointer": "/root/children/3/children/8/children/5/children/1/children/0"
       }
@@ -10998,7 +11475,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 3086,
+        "line": 3610,
         "column": 15,
         "pointer": "/root/children/3/children/8/children/6"
       }
@@ -12519,7 +12996,7 @@
     },
     {
       "from": "helper:graph-index",
-      "to": "helper:graph-relations",
+      "to": "helper:message-catalogs",
       "type": "uses-helper"
     },
     {
@@ -16079,152 +16556,422 @@
     },
     {
       "from": "node:editor/graph-inspector",
-      "to": "part:shadcn:tianshu-graph-inspector",
+      "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:editor/graph-inspector",
+      "from": "node:editor/graph-inspector-head",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-title-col",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-kind",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-kind",
       "to": "derive:graph-view",
       "type": "reads",
-      "label": "kindLabel"
+      "label": "text"
     },
     {
-      "from": "node:editor/graph-inspector",
+      "from": "node:editor/graph-inspector-title",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-title",
       "to": "derive:graph-view",
       "type": "reads",
-      "label": "title"
+      "label": "when"
     },
     {
-      "from": "node:editor/graph-inspector",
+      "from": "node:editor/graph-inspector-title",
       "to": "derive:graph-view",
       "type": "reads",
-      "label": "titleMono"
+      "label": "text"
     },
     {
-      "from": "node:editor/graph-inspector",
+      "from": "node:editor/graph-inspector-title-mono",
+      "to": "part:shadcn:heading",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-title-mono",
       "to": "derive:graph-view",
       "type": "reads",
-      "label": "address"
+      "label": "when"
     },
     {
-      "from": "node:editor/graph-inspector",
+      "from": "node:editor/graph-inspector-title-mono",
       "to": "derive:graph-view",
       "type": "reads",
-      "label": "location"
+      "label": "text"
     },
     {
-      "from": "node:editor/graph-inspector",
+      "from": "node:editor/graph-inspector-address-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-address",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-address",
       "to": "derive:graph-view",
       "type": "reads",
-      "label": "contractRows"
+      "label": "text"
     },
     {
-      "from": "node:editor/graph-inspector",
-      "to": "derive:graph-view",
-      "type": "reads",
-      "label": "incoming"
+      "from": "node:editor/graph-inspector-copy",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
     },
     {
-      "from": "node:editor/graph-inspector",
-      "to": "derive:graph-view",
-      "type": "reads",
-      "label": "outgoing"
-    },
-    {
-      "from": "node:editor/graph-inspector",
-      "to": "derive:graph-view",
-      "type": "reads",
-      "label": "usedBy"
-    },
-    {
-      "from": "node:editor/graph-inspector",
-      "to": "derive:graph-view",
-      "type": "reads",
-      "label": "depth"
-    },
-    {
-      "from": "node:editor/graph-inspector",
-      "to": "derive:graph-view",
-      "type": "reads",
-      "label": "depthOptions"
-    },
-    {
-      "from": "node:editor/graph-inspector",
-      "to": "effect:graph-select",
-      "type": "handled-by",
-      "label": "selectNode"
-    },
-    {
-      "from": "node:editor/graph-inspector",
-      "to": "effect:graph-depth-change",
-      "type": "handled-by",
-      "label": "depthChange"
-    },
-    {
-      "from": "node:editor/graph-inspector",
-      "to": "effect:graph-open-editor",
-      "type": "handled-by",
-      "label": "openEditor"
-    },
-    {
-      "from": "node:editor/graph-inspector",
-      "to": "effect:graph-point-agent",
-      "type": "handled-by",
-      "label": "pointAgent"
-    },
-    {
-      "from": "node:editor/graph-inspector",
+      "from": "node:editor/graph-inspector-copy",
       "to": "effect:graph-copy-address",
       "type": "handled-by",
-      "label": "copyAddress"
+      "label": "press"
     },
     {
-      "from": "node:editor/graph-inspector",
+      "from": "node:editor/graph-inspector-copy",
       "to": "messages:studio",
       "type": "uses-i18n",
-      "label": "copyLabel"
+      "label": "label"
     },
     {
-      "from": "node:editor/graph-inspector",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "contractLabel"
+      "from": "node:editor/graph-inspector-location",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
     },
     {
-      "from": "node:editor/graph-inspector",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "incomingLabel"
+      "from": "node:editor/graph-inspector-location",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "when"
     },
     {
-      "from": "node:editor/graph-inspector",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "outgoingLabel"
+      "from": "node:editor/graph-inspector-location",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "text"
     },
     {
-      "from": "node:editor/graph-inspector",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "usedByLabel"
+      "from": "node:editor/graph-inspector-contract",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
     },
     {
-      "from": "node:editor/graph-inspector",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "depthLabel"
+      "from": "node:editor/graph-inspector-contract",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "when"
     },
     {
-      "from": "node:editor/graph-inspector",
-      "to": "messages:studio",
-      "type": "uses-i18n",
-      "label": "openEditorLabel"
+      "from": "node:editor/graph-inspector-contract-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
     },
     {
-      "from": "node:editor/graph-inspector",
+      "from": "node:editor/graph-inspector-contract-label",
       "to": "messages:studio",
       "type": "uses-i18n",
-      "label": "pointAgentLabel"
+      "label": "text"
+    },
+    {
+      "from": "node:editor/graph-inspector-contract-rows",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-contract-rows",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:editor/graph-inspector-contract-key",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-contract-value",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-depth-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-depth-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-depth-label",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:editor/graph-inspector-depth",
+      "to": "part:shadcn:segmented",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-depth",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:editor/graph-inspector-depth",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:editor/graph-inspector-depth",
+      "to": "effect:graph-depth-change",
+      "type": "handled-by",
+      "label": "change"
+    },
+    {
+      "from": "node:editor/graph-inspector-depth",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "ariaLabel"
+    },
+    {
+      "from": "node:editor/graph-inspector-depth-segment",
+      "to": "part:shadcn:segment",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-incoming",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-incoming",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/graph-inspector-incoming-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-incoming-label",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:editor/graph-inspector-incoming-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-incoming-list",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:editor/graph-inspector-incoming-item",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-incoming-item",
+      "to": "effect:graph-select",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:editor/graph-inspector-incoming-item-mono",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-incoming-item-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-incoming-item-edge",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-outgoing",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-outgoing",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/graph-inspector-outgoing-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-outgoing-label",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:editor/graph-inspector-outgoing-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-outgoing-list",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:editor/graph-inspector-outgoing-item",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-outgoing-item",
+      "to": "effect:graph-select",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:editor/graph-inspector-outgoing-item-mono",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-outgoing-item-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-outgoing-item-edge",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-used-by",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-used-by",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:editor/graph-inspector-used-by-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-used-by-label",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:editor/graph-inspector-used-by-list",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-used-by-list",
+      "to": "derive:graph-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:editor/graph-inspector-used-by-item",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-used-by-item",
+      "to": "effect:graph-select",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:editor/graph-inspector-used-by-item-mono",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-used-by-item-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-used-by-item-edge",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-foot",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-point-agent",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-point-agent",
+      "to": "effect:graph-point-agent",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:editor/graph-inspector-point-agent",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:editor/graph-inspector-open-editor",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:editor/graph-inspector-open-editor",
+      "to": "effect:graph-open-editor",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:editor/graph-inspector-open-editor",
+      "to": "messages:studio",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "node:editor/agent-map-panel",

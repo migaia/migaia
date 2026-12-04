@@ -8,7 +8,8 @@ import {
 } from '@migaia/part-host'
 import type { IGraphTargetOption, IState } from '../types.ts'
 import { localizeGraphKind, type IKindChip, type IMapNode } from './graph-projection.ts'
-import { buildMessageCatalogs, type IGraphNodeEntry } from './graph-relations.ts'
+import type { IGraphNodeEntry } from './graph-relations.ts'
+import { buildMessageCatalogs } from './message-catalogs.ts'
 
 /** Indexed graph node lookup tables and toolbar kind chips computed in one O(V) pass. */
 export type IGraphNodeIndex = {

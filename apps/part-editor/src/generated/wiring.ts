@@ -86,9 +86,9 @@ import { toggleProjectIntegration as effect_integrations_action } from '../../me
 import { graphToggleKind as effect_graph_toggle_kind } from '../../metadata/effects/graph-toggle-kind.ts'
 import { graphSelect as effect_graph_select } from '../../metadata/effects/graph-select.ts'
 import { graphOpenEditor as effect_graph_open_editor } from '../../metadata/effects/graph-open-editor.ts'
+import { graphCopyAddress as effect_graph_copy_address } from '../../metadata/effects/graph-copy-address.ts'
 import { graphDepthChange as effect_graph_depth_change } from '../../metadata/effects/graph-depth-change.ts'
 import { graphPointAgent as effect_graph_point_agent } from '../../metadata/effects/graph-point-agent.ts'
-import { graphCopyAddress as effect_graph_copy_address } from '../../metadata/effects/graph-copy-address.ts'
 import { graphClearFocus as effect_graph_clear_focus } from '../../metadata/effects/graph-clear-focus.ts'
 import { graphAgentEvent as effect_graph_agent_event } from '../../metadata/effects/graph-agent-event.ts'
 import { setGraphQuery as effect_set_graph_query } from '../../metadata/effects/set-graph-query.ts'
@@ -1078,6 +1078,15 @@ export const run_graph_open_editor = (detail?: unknown, signal?: AbortSignal) =>
     signal
   })
 }
+export const run_graph_copy_address = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_copy_address({
+    detail: detail as never,
+    stores: {},
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_graph_depth_change = (detail?: unknown, signal?: AbortSignal) => {
   return effect_graph_depth_change({
     detail: detail as never,
@@ -1091,15 +1100,6 @@ export const run_graph_point_agent = (detail?: unknown, signal?: AbortSignal) =>
   return effect_graph_point_agent({
     detail: detail as never,
     stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_graph_copy_address = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_graph_copy_address({
-    detail: detail as never,
-    stores: {},
     resources: {} as never,
     raise: raiseAppError,
     signal

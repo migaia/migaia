@@ -705,155 +705,715 @@
                 "children": [
                   {
                     "id": "project-graph-inspector",
-                    "part": "shadcn:tianshu-graph-inspector",
+                    "part": "shadcn:stack",
+                    "className": "ts-panel content-start",
+                    "aria": {
+                      "role": "complementary"
+                    },
                     "props": {
-                      "copyLabel": {
-                        "$t": "console:assets.useBtn"
-                      },
-                      "contractLabel": {
-                        "$t": "console:map.contractLabel"
-                      },
-                      "incomingLabel": {
-                        "$t": "console:map.incomingLabel"
-                      },
-                      "outgoingLabel": {
-                        "$t": "console:map.outgoingLabel"
-                      },
-                      "usedByLabel": {
-                        "$t": "console:map.usedByLabel"
-                      },
-                      "depthLabel": {
-                        "$t": "console:map.localGraphLabel"
-                      },
-                      "openEditorLabel": {
-                        "$t": "console:project.openEditorBtn"
-                      },
-                      "pointAgentLabel": {
-                        "$t": "console:map.pointAgentBtn"
-                      },
-                      "closeLabel": {
-                        "$t": "console:delivery.cancel"
-                      }
+                      "gap": "4"
                     },
-                    "bind": {
-                      "kindLabel": {
-                        "derive": "project-map-view",
-                        "select": "inspectorKindLabel"
-                      },
-                      "title": {
-                        "derive": "project-map-view",
-                        "select": "inspectorTitle"
-                      },
-                      "titleMono": {
-                        "derive": "project-map-view",
-                        "select": "inspectorTitleMono"
-                      },
-                      "address": {
-                        "derive": "project-map-view",
-                        "select": "inspectorAddress"
-                      },
-                      "location": {
-                        "derive": "project-map-view",
-                        "select": "inspectorLocation"
-                      },
-                      "description": {
-                        "derive": "project-map-view",
-                        "select": "inspectorDescription"
-                      },
-                      "contractRows": {
-                        "derive": "project-map-view",
-                        "select": "inspectorContractRows"
-                      },
-                      "incoming": {
-                        "derive": "project-map-view",
-                        "select": "inspectorIncoming"
-                      },
-                      "outgoing": {
-                        "derive": "project-map-view",
-                        "select": "inspectorOutgoing"
-                      },
-                      "usedBy": {
-                        "derive": "project-map-view",
-                        "select": "inspectorUsedBy"
-                      },
-                      "depth": {
-                        "derive": "project-map-view",
-                        "select": "inspectorDepth"
-                      },
-                      "depthOptions": {
-                        "derive": "project-map-view",
-                        "select": "inspectorDepthOptions"
-                      }
-                    },
-                    "on": {
-                      "copyAddress": {
-                        "steps": [
+                    "children": [
+                      {
+                        "id": "project-graph-inspector-head",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "start",
+                          "justify": "between",
+                          "gap": "2"
+                        },
+                        "children": [
                           {
-                            "effect": "copy-address",
-                            "args": {
-                              "value": {
+                            "id": "project-graph-inspector-title-col",
+                            "part": "shadcn:stack",
+                            "className": "min-w-0",
+                            "props": {
+                              "gap": "1"
+                            },
+                            "children": [
+                              {
+                                "id": "project-graph-inspector-kind",
+                                "part": "shadcn:text",
+                                "className": "ts-tag w-max",
+                                "props": {
+                                  "variant": "inherit"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "derive": "project-map-view",
+                                    "select": "inspectorKindLabel"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "project-graph-inspector-title",
+                                "part": "shadcn:heading",
+                                "className": "m-0 text-[16px] font-semibold truncate",
+                                "when": {
+                                  "$not": {
+                                    "derive": "project-map-view",
+                                    "select": "inspectorTitleMono"
+                                  }
+                                },
+                                "props": {
+                                  "level": "3"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "derive": "project-map-view",
+                                    "select": "inspectorTitle"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "project-graph-inspector-title-mono",
+                                "part": "shadcn:heading",
+                                "className": "m-0 text-[16px] font-semibold truncate ts-mono",
+                                "when": {
+                                  "derive": "project-map-view",
+                                  "select": "inspectorTitleMono"
+                                },
+                                "props": {
+                                  "level": "3"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "derive": "project-map-view",
+                                    "select": "inspectorTitle"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "project-graph-inspector-close",
+                            "part": "shadcn:button",
+                            "className": "ts-btn ts-btn-sm",
+                            "aria": {
+                              "label": {
+                                "$t": "console:delivery.cancel"
+                              }
+                            },
+                            "props": {
+                              "variant": "ghost"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "select-map-node",
+                                    "args": {
+                                      "value": ""
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "children": [
+                              {
+                                "id": "project-graph-inspector-close-icon",
+                                "part": "shadcn:icon",
+                                "className": "size-4",
+                                "props": {
+                                  "name": "close"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "project-graph-inspector-address-row",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "gap": "2"
+                        },
+                        "children": [
+                          {
+                            "id": "project-graph-inspector-address",
+                            "part": "shadcn:text",
+                            "className": "ts-mono truncate flex-1",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
                                 "derive": "project-map-view",
                                 "select": "inspectorAddress"
                               }
                             }
-                          }
-                        ]
-                      },
-                      "depthChange": {
-                        "steps": [
+                          },
                           {
-                            "effect": "set-local-depth",
-                            "args": {
-                              "depth": {
-                                "$event": true
+                            "id": "project-graph-inspector-copy",
+                            "part": "shadcn:button",
+                            "className": "ts-btn ts-btn-sm",
+                            "props": {
+                              "variant": "ghost",
+                              "label": {
+                                "$t": "console:assets.useBtn"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "copy-address",
+                                    "args": {
+                                      "value": {
+                                        "derive": "project-map-view",
+                                        "select": "inspectorAddress"
+                                      }
+                                    }
+                                  }
+                                ]
                               }
                             }
                           }
                         ]
                       },
-                      "selectNode": {
-                        "steps": [
+                      {
+                        "id": "project-graph-inspector-location",
+                        "part": "shadcn:text",
+                        "className": "ts-mono truncate ts-muted",
+                        "when": {
+                          "derive": "project-map-view",
+                          "select": "inspectorLocation"
+                        },
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "derive": "project-map-view",
+                            "select": "inspectorLocation"
+                          }
+                        }
+                      },
+                      {
+                        "id": "project-graph-inspector-description",
+                        "part": "shadcn:text",
+                        "className": "text-[13px] ts-muted",
+                        "when": {
+                          "derive": "project-map-view",
+                          "select": "inspectorDescription"
+                        },
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "derive": "project-map-view",
+                            "select": "inspectorDescription"
+                          }
+                        }
+                      },
+                      {
+                        "id": "project-graph-inspector-contract",
+                        "part": "shadcn:stack",
+                        "when": {
+                          "derive": "project-map-view",
+                          "select": "inspectorHasContract"
+                        },
+                        "props": {
+                          "gap": "2"
+                        },
+                        "children": [
                           {
-                            "effect": "select-map-node",
-                            "args": {
-                              "value": {
-                                "$event": true
+                            "id": "project-graph-inspector-contract-label",
+                            "part": "shadcn:text",
+                            "className": "ts-label",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "console:map.contractLabel"
                               }
                             }
+                          },
+                          {
+                            "id": "project-graph-inspector-contract-rows",
+                            "part": "shadcn:stack",
+                            "className": "ts-kv",
+                            "template": {
+                              "rows": {
+                                "derive": "project-map-view",
+                                "select": "inspectorContractRows"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "project-graph-inspector-contract-key",
+                                "part": "shadcn:text",
+                                "className": "ts-muted",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "project-graph-inspector-contract-value",
+                                "part": "shadcn:text",
+                                "className": "ts-mono truncate",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "value"
+                                  }
+                                }
+                              }
+                            ]
                           }
                         ]
                       },
-                      "openEditor": {
-                        "steps": [
+                      {
+                        "id": "project-graph-inspector-depth-row",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "justify": "between",
+                          "gap": "2"
+                        },
+                        "children": [
                           {
-                            "effect": "open-editor"
-                          }
-                        ]
-                      },
-                      "pointAgent": {
-                        "steps": [
+                            "id": "project-graph-inspector-depth-label",
+                            "part": "shadcn:text",
+                            "className": "ts-label",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "console:map.localGraphLabel"
+                              }
+                            }
+                          },
                           {
-                            "effect": "copy-address",
-                            "args": {
+                            "id": "project-graph-inspector-depth",
+                            "part": "shadcn:segmented",
+                            "props": {
+                              "ariaLabel": {
+                                "$t": "console:map.localGraphLabel"
+                              }
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "project-map-view",
+                                "select": "inspectorDepthOptions"
+                              },
+                              "itemKey": "id"
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "effect": "set-local-depth",
+                                    "args": {
+                                      "depth": {
+                                        "$event": true
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "children": [
+                              {
+                                "id": "project-graph-inspector-depth-segment",
+                                "part": "shadcn:segment",
+                                "bind": {
+                                  "value": {
+                                    "$item": "id"
+                                  },
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ],
+                            "bind": {
                               "value": {
                                 "derive": "project-map-view",
-                                "select": "inspectorAddress"
+                                "select": "inspectorDepth"
                               }
                             }
                           }
                         ]
                       },
-                      "close": {
-                        "steps": [
+                      {
+                        "id": "project-graph-inspector-incoming",
+                        "part": "shadcn:stack",
+                        "when": {
+                          "derive": "project-map-view",
+                          "select": "inspectorHasIncoming"
+                        },
+                        "props": {
+                          "gap": "2"
+                        },
+                        "children": [
                           {
-                            "effect": "select-map-node",
-                            "args": {
-                              "value": ""
+                            "id": "project-graph-inspector-incoming-label",
+                            "part": "shadcn:text",
+                            "className": "ts-label",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "console:map.incomingLabel"
+                              }
+                            }
+                          },
+                          {
+                            "id": "project-graph-inspector-incoming-list",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "gap": "1"
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "project-map-view",
+                                "select": "inspectorIncoming"
+                              },
+                              "itemKey": "key"
+                            },
+                            "children": [
+                              {
+                                "id": "project-graph-inspector-incoming-item",
+                                "part": "shadcn:button",
+                                "className": "ts-menu-item justify-start font-normal",
+                                "props": {
+                                  "variant": "ghost"
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "select-map-node",
+                                        "args": {
+                                          "value": {
+                                            "$item": "id"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "project-graph-inspector-incoming-item-mono",
+                                    "part": "shadcn:text",
+                                    "className": "ts-mono truncate",
+                                    "when": {
+                                      "$item": "mono"
+                                    },
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "project-graph-inspector-incoming-item-label",
+                                    "part": "shadcn:text",
+                                    "className": "truncate",
+                                    "when": {
+                                      "$not": {
+                                        "$item": "mono"
+                                      }
+                                    },
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "project-graph-inspector-incoming-item-edge",
+                                    "part": "shadcn:text",
+                                    "className": "ts-menu-end ts-mono",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "edgeKind"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "project-graph-inspector-outgoing",
+                        "part": "shadcn:stack",
+                        "when": {
+                          "derive": "project-map-view",
+                          "select": "inspectorHasOutgoing"
+                        },
+                        "props": {
+                          "gap": "2"
+                        },
+                        "children": [
+                          {
+                            "id": "project-graph-inspector-outgoing-label",
+                            "part": "shadcn:text",
+                            "className": "ts-label",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "console:map.outgoingLabel"
+                              }
+                            }
+                          },
+                          {
+                            "id": "project-graph-inspector-outgoing-list",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "gap": "1"
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "project-map-view",
+                                "select": "inspectorOutgoing"
+                              },
+                              "itemKey": "key"
+                            },
+                            "children": [
+                              {
+                                "id": "project-graph-inspector-outgoing-item",
+                                "part": "shadcn:button",
+                                "className": "ts-menu-item justify-start font-normal",
+                                "props": {
+                                  "variant": "ghost"
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "select-map-node",
+                                        "args": {
+                                          "value": {
+                                            "$item": "id"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "project-graph-inspector-outgoing-item-mono",
+                                    "part": "shadcn:text",
+                                    "className": "ts-mono truncate",
+                                    "when": {
+                                      "$item": "mono"
+                                    },
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "project-graph-inspector-outgoing-item-label",
+                                    "part": "shadcn:text",
+                                    "className": "truncate",
+                                    "when": {
+                                      "$not": {
+                                        "$item": "mono"
+                                      }
+                                    },
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "project-graph-inspector-outgoing-item-edge",
+                                    "part": "shadcn:text",
+                                    "className": "ts-menu-end ts-mono",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "edgeKind"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "project-graph-inspector-used-by",
+                        "part": "shadcn:stack",
+                        "when": {
+                          "derive": "project-map-view",
+                          "select": "inspectorHasUsedBy"
+                        },
+                        "props": {
+                          "gap": "2"
+                        },
+                        "children": [
+                          {
+                            "id": "project-graph-inspector-used-by-label",
+                            "part": "shadcn:text",
+                            "className": "ts-label",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "console:map.usedByLabel"
+                              }
+                            }
+                          },
+                          {
+                            "id": "project-graph-inspector-used-by-list",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "gap": "1"
+                            },
+                            "template": {
+                              "rows": {
+                                "derive": "project-map-view",
+                                "select": "inspectorUsedBy"
+                              },
+                              "itemKey": "key"
+                            },
+                            "children": [
+                              {
+                                "id": "project-graph-inspector-used-by-item",
+                                "part": "shadcn:button",
+                                "className": "ts-menu-item justify-start font-normal",
+                                "props": {
+                                  "variant": "ghost"
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "select-map-node",
+                                        "args": {
+                                          "value": {
+                                            "$item": "id"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "project-graph-inspector-used-by-item-mono",
+                                    "part": "shadcn:text",
+                                    "className": "ts-mono truncate",
+                                    "when": {
+                                      "$item": "mono"
+                                    },
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "project-graph-inspector-used-by-item-label",
+                                    "part": "shadcn:text",
+                                    "className": "truncate",
+                                    "when": {
+                                      "$not": {
+                                        "$item": "mono"
+                                      }
+                                    },
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "project-graph-inspector-used-by-item-edge",
+                                    "part": "shadcn:text",
+                                    "className": "ts-menu-end ts-mono",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "edgeKind"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "project-graph-inspector-foot",
+                        "part": "shadcn:stack",
+                        "className": "ts-form-foot",
+                        "props": {
+                          "direction": "row"
+                        },
+                        "children": [
+                          {
+                            "id": "project-graph-inspector-point-agent",
+                            "part": "shadcn:button",
+                            "className": "ts-btn ts-btn-sm",
+                            "props": {
+                              "variant": "ghost",
+                              "label": {
+                                "$t": "console:map.pointAgentBtn"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "copy-address",
+                                    "args": {
+                                      "value": {
+                                        "derive": "project-map-view",
+                                        "select": "inspectorAddress"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "project-graph-inspector-open-editor",
+                            "part": "shadcn:button",
+                            "className": "ts-btn ts-btn-sm",
+                            "props": {
+                              "label": {
+                                "$t": "console:project.openEditorBtn"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "open-editor"
+                                  }
+                                ]
+                              }
                             }
                           }
                         ]
                       }
-                    }
+                    ]
                   }
                 ]
               }

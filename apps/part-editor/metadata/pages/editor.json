@@ -2856,147 +2856,671 @@
               },
               {
                 "id": "graph-inspector",
-                "part": "shadcn:tianshu-graph-inspector",
+                "part": "shadcn:stack",
+                "className": "ts-panel content-start",
                 "data": {
                   "testid": "editor-graph-inspector"
                 },
+                "aria": {
+                  "role": "complementary"
+                },
                 "props": {
-                  "copyLabel": {
-                    "$t": "studio:graphCopyAddress"
-                  },
-                  "contractLabel": {
-                    "$t": "studio:graphContract"
-                  },
-                  "incomingLabel": {
-                    "$t": "studio:graphIncoming"
-                  },
-                  "outgoingLabel": {
-                    "$t": "studio:graphOutgoing"
-                  },
-                  "usedByLabel": {
-                    "$t": "studio:graphUsedBy"
-                  },
-                  "depthLabel": {
-                    "$t": "studio:graphDepth"
-                  },
-                  "openEditorLabel": {
-                    "$t": "studio:graphOpenEditor"
-                  },
-                  "pointAgentLabel": {
-                    "$t": "studio:graphPointAgent"
-                  }
+                  "gap": "4"
                 },
-                "bind": {
-                  "kindLabel": {
-                    "derive": "graph-view",
-                    "select": "inspectorKind"
+                "children": [
+                  {
+                    "id": "graph-inspector-head",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "start",
+                      "justify": "between",
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "graph-inspector-title-col",
+                        "part": "shadcn:stack",
+                        "className": "min-w-0",
+                        "props": {
+                          "gap": "1"
+                        },
+                        "children": [
+                          {
+                            "id": "graph-inspector-kind",
+                            "part": "shadcn:text",
+                            "className": "ts-tag w-max",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "graph-view",
+                                "select": "inspectorKind"
+                              }
+                            }
+                          },
+                          {
+                            "id": "graph-inspector-title",
+                            "part": "shadcn:heading",
+                            "className": "m-0 text-[16px] font-semibold truncate",
+                            "when": {
+                              "$not": {
+                                "derive": "graph-view",
+                                "select": "inspectorTitleMono"
+                              }
+                            },
+                            "props": {
+                              "level": "3"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "graph-view",
+                                "select": "inspectorTitle"
+                              }
+                            }
+                          },
+                          {
+                            "id": "graph-inspector-title-mono",
+                            "part": "shadcn:heading",
+                            "className": "m-0 text-[16px] font-semibold truncate ts-mono",
+                            "when": {
+                              "derive": "graph-view",
+                              "select": "inspectorTitleMono"
+                            },
+                            "props": {
+                              "level": "3"
+                            },
+                            "bind": {
+                              "text": {
+                                "derive": "graph-view",
+                                "select": "inspectorTitle"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
-                  "title": {
-                    "derive": "graph-view",
-                    "select": "inspectorTitle"
+                  {
+                    "id": "graph-inspector-address-row",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "graph-inspector-address",
+                        "part": "shadcn:text",
+                        "className": "ts-mono truncate flex-1",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "derive": "graph-view",
+                            "select": "inspectorAddress"
+                          }
+                        }
+                      },
+                      {
+                        "id": "graph-inspector-copy",
+                        "part": "shadcn:button",
+                        "className": "ts-btn ts-btn-sm",
+                        "props": {
+                          "variant": "ghost",
+                          "label": {
+                            "$t": "studio:graphCopyAddress"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "graph-copy-address",
+                                "args": {
+                                  "address": {
+                                    "derive": "graph-view",
+                                    "select": "inspectorAddress"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
                   },
-                  "titleMono": {
-                    "derive": "graph-view",
-                    "select": "inspectorTitleMono"
+                  {
+                    "id": "graph-inspector-location",
+                    "part": "shadcn:text",
+                    "className": "ts-mono truncate ts-muted",
+                    "when": {
+                      "derive": "graph-view",
+                      "select": "inspectorLocation"
+                    },
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "graph-view",
+                        "select": "inspectorLocation"
+                      }
+                    }
                   },
-                  "address": {
-                    "derive": "graph-view",
-                    "select": "inspectorAddress"
+                  {
+                    "id": "graph-inspector-contract",
+                    "part": "shadcn:stack",
+                    "when": {
+                      "derive": "graph-view",
+                      "select": "inspectorHasContract"
+                    },
+                    "props": {
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "graph-inspector-contract-label",
+                        "part": "shadcn:text",
+                        "className": "ts-label",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:graphContract"
+                          }
+                        }
+                      },
+                      {
+                        "id": "graph-inspector-contract-rows",
+                        "part": "shadcn:stack",
+                        "className": "ts-kv",
+                        "template": {
+                          "rows": {
+                            "derive": "graph-view",
+                            "select": "inspectorContractRows"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
+                          {
+                            "id": "graph-inspector-contract-key",
+                            "part": "shadcn:text",
+                            "className": "ts-muted",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          },
+                          {
+                            "id": "graph-inspector-contract-value",
+                            "part": "shadcn:text",
+                            "className": "ts-mono truncate",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "value"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
-                  "location": {
-                    "derive": "graph-view",
-                    "select": "inspectorLocation"
+                  {
+                    "id": "graph-inspector-depth-row",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "justify": "between",
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "graph-inspector-depth-label",
+                        "part": "shadcn:text",
+                        "className": "ts-label",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:graphDepth"
+                          }
+                        }
+                      },
+                      {
+                        "id": "graph-inspector-depth",
+                        "part": "shadcn:segmented",
+                        "props": {
+                          "ariaLabel": {
+                            "$t": "studio:graphDepth"
+                          }
+                        },
+                        "template": {
+                          "rows": {
+                            "derive": "graph-view",
+                            "select": "depthOptions"
+                          },
+                          "itemKey": "id"
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "graph-depth-change",
+                                "args": {
+                                  "depth": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "graph-inspector-depth-segment",
+                            "part": "shadcn:segment",
+                            "bind": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          }
+                        ],
+                        "bind": {
+                          "value": {
+                            "derive": "graph-view",
+                            "select": "depthStr"
+                          }
+                        }
+                      }
+                    ]
                   },
-                  "contractRows": {
-                    "derive": "graph-view",
-                    "select": "inspectorContractRows"
+                  {
+                    "id": "graph-inspector-incoming",
+                    "part": "shadcn:stack",
+                    "when": {
+                      "derive": "graph-view",
+                      "select": "inspectorHasIncoming"
+                    },
+                    "props": {
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "graph-inspector-incoming-label",
+                        "part": "shadcn:text",
+                        "className": "ts-label",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:graphIncoming"
+                          }
+                        }
+                      },
+                      {
+                        "id": "graph-inspector-incoming-list",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "gap": "1"
+                        },
+                        "template": {
+                          "rows": {
+                            "derive": "graph-view",
+                            "select": "inspectorIncoming"
+                          },
+                          "itemKey": "key"
+                        },
+                        "children": [
+                          {
+                            "id": "graph-inspector-incoming-item",
+                            "part": "shadcn:button",
+                            "className": "ts-menu-item justify-start font-normal",
+                            "props": {
+                              "variant": "ghost"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "graph-select",
+                                    "args": {
+                                      "id": {
+                                        "$item": "id"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "children": [
+                              {
+                                "id": "graph-inspector-incoming-item-mono",
+                                "part": "shadcn:text",
+                                "className": "ts-mono truncate",
+                                "when": {
+                                  "$item": "mono"
+                                },
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "graph-inspector-incoming-item-label",
+                                "part": "shadcn:text",
+                                "className": "truncate",
+                                "when": {
+                                  "$not": {
+                                    "$item": "mono"
+                                  }
+                                },
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "graph-inspector-incoming-item-edge",
+                                "part": "shadcn:text",
+                                "className": "ts-menu-end ts-mono",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "edgeKind"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   },
-                  "incoming": {
-                    "derive": "graph-view",
-                    "select": "inspectorIncoming"
+                  {
+                    "id": "graph-inspector-outgoing",
+                    "part": "shadcn:stack",
+                    "when": {
+                      "derive": "graph-view",
+                      "select": "inspectorHasOutgoing"
+                    },
+                    "props": {
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "graph-inspector-outgoing-label",
+                        "part": "shadcn:text",
+                        "className": "ts-label",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:graphOutgoing"
+                          }
+                        }
+                      },
+                      {
+                        "id": "graph-inspector-outgoing-list",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "gap": "1"
+                        },
+                        "template": {
+                          "rows": {
+                            "derive": "graph-view",
+                            "select": "inspectorOutgoing"
+                          },
+                          "itemKey": "key"
+                        },
+                        "children": [
+                          {
+                            "id": "graph-inspector-outgoing-item",
+                            "part": "shadcn:button",
+                            "className": "ts-menu-item justify-start font-normal",
+                            "props": {
+                              "variant": "ghost"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "graph-select",
+                                    "args": {
+                                      "id": {
+                                        "$item": "id"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "children": [
+                              {
+                                "id": "graph-inspector-outgoing-item-mono",
+                                "part": "shadcn:text",
+                                "className": "ts-mono truncate",
+                                "when": {
+                                  "$item": "mono"
+                                },
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "graph-inspector-outgoing-item-label",
+                                "part": "shadcn:text",
+                                "className": "truncate",
+                                "when": {
+                                  "$not": {
+                                    "$item": "mono"
+                                  }
+                                },
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "graph-inspector-outgoing-item-edge",
+                                "part": "shadcn:text",
+                                "className": "ts-menu-end ts-mono",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "edgeKind"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   },
-                  "outgoing": {
-                    "derive": "graph-view",
-                    "select": "inspectorOutgoing"
+                  {
+                    "id": "graph-inspector-used-by",
+                    "part": "shadcn:stack",
+                    "when": {
+                      "derive": "graph-view",
+                      "select": "inspectorHasUsedBy"
+                    },
+                    "props": {
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "graph-inspector-used-by-label",
+                        "part": "shadcn:text",
+                        "className": "ts-label",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:graphUsedBy"
+                          }
+                        }
+                      },
+                      {
+                        "id": "graph-inspector-used-by-list",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "gap": "1"
+                        },
+                        "template": {
+                          "rows": {
+                            "derive": "graph-view",
+                            "select": "inspectorUsedBy"
+                          },
+                          "itemKey": "key"
+                        },
+                        "children": [
+                          {
+                            "id": "graph-inspector-used-by-item",
+                            "part": "shadcn:button",
+                            "className": "ts-menu-item justify-start font-normal",
+                            "props": {
+                              "variant": "ghost"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "graph-select",
+                                    "args": {
+                                      "id": {
+                                        "$item": "id"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "children": [
+                              {
+                                "id": "graph-inspector-used-by-item-mono",
+                                "part": "shadcn:text",
+                                "className": "ts-mono truncate",
+                                "when": {
+                                  "$item": "mono"
+                                },
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "graph-inspector-used-by-item-label",
+                                "part": "shadcn:text",
+                                "className": "truncate",
+                                "when": {
+                                  "$not": {
+                                    "$item": "mono"
+                                  }
+                                },
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "graph-inspector-used-by-item-edge",
+                                "part": "shadcn:text",
+                                "className": "ts-menu-end ts-mono",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "edgeKind"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   },
-                  "usedBy": {
-                    "derive": "graph-view",
-                    "select": "inspectorUsedBy"
-                  },
-                  "depth": {
-                    "derive": "graph-view",
-                    "select": "depthStr"
-                  },
-                  "depthOptions": {
-                    "derive": "graph-view",
-                    "select": "depthOptions"
+                  {
+                    "id": "graph-inspector-foot",
+                    "part": "shadcn:stack",
+                    "className": "ts-form-foot",
+                    "props": {
+                      "direction": "row"
+                    },
+                    "children": [
+                      {
+                        "id": "graph-inspector-point-agent",
+                        "part": "shadcn:button",
+                        "className": "ts-btn ts-btn-sm",
+                        "props": {
+                          "variant": "ghost",
+                          "label": {
+                            "$t": "studio:graphPointAgent"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "graph-point-agent",
+                                "args": {
+                                  "address": {
+                                    "derive": "graph-view",
+                                    "select": "inspectorAddress"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "graph-inspector-open-editor",
+                        "part": "shadcn:button",
+                        "className": "ts-btn ts-btn-sm",
+                        "props": {
+                          "label": {
+                            "$t": "studio:graphOpenEditor"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "graph-open-editor",
+                                "args": {
+                                  "id": {
+                                    "derive": "graph-view",
+                                    "select": "inspectorAddress"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
                   }
-                },
-                "on": {
-                  "selectNode": {
-                    "steps": [
-                      {
-                        "effect": "graph-select",
-                        "args": {
-                          "id": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "depthChange": {
-                    "steps": [
-                      {
-                        "effect": "graph-depth-change",
-                        "args": {
-                          "depth": {
-                            "$event": true
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "openEditor": {
-                    "steps": [
-                      {
-                        "effect": "graph-open-editor",
-                        "args": {
-                          "id": {
-                            "derive": "graph-view",
-                            "select": "inspectorAddress"
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "pointAgent": {
-                    "steps": [
-                      {
-                        "effect": "graph-point-agent",
-                        "args": {
-                          "address": {
-                            "derive": "graph-view",
-                            "select": "inspectorAddress"
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "copyAddress": {
-                    "steps": [
-                      {
-                        "effect": "graph-copy-address",
-                        "args": {
-                          "address": {
-                            "derive": "graph-view",
-                            "select": "inspectorAddress"
-                          }
-                        }
-                      }
-                    ]
-                  }
-                }
+                ]
               },
               {
                 "id": "agent-map-panel",

@@ -63,6 +63,7 @@ export function buildProjectSummaryInspector(
     outgoing: pageNodes.map((pageNode) => {
       const meta = metaById?.get(pageNode.id)
       return {
+        key: pageNode.id,
         id: pageNode.id,
         label: meta?.label ?? pageNode.label,
         mono: meta ? !meta.hasTitle : true,

@@ -4,7 +4,7 @@
  * assistive technology, so the surrounding part carries the accessible name.
  */
 import type { ComponentType, SVGProps } from 'react'
-import { ChevronsUpDown, Search } from 'lucide-react'
+import { ChevronsUpDown, Search, X } from 'lucide-react'
 import { definePart, type IRootProps } from '@migaia/part-host'
 import { ownEntry, testIdAttr, type IShadcnPartInput } from '../../helpers.ts'
 
@@ -20,7 +20,8 @@ type IShadcnIconProps = {
  */
 const ICONS: Readonly<Record<string, ComponentType<SVGProps<SVGSVGElement>>>> = {
   search: Search,
-  chevrons: ChevronsUpDown
+  chevrons: ChevronsUpDown,
+  close: X
 }
 
 export default definePart({
@@ -28,7 +29,7 @@ export default definePart({
   library: 'shadcn',
   component: 'ShadcnIcon',
   props: {
-    name: { type: 'string', options: ['search', 'chevrons'] },
+    name: { type: 'string', options: ['search', 'chevrons', 'close'] },
     className: 'string',
     testId: 'string'
   },
