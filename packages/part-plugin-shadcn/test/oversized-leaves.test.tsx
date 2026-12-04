@@ -12,12 +12,17 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { checkEscapeLeaves, scanProject, type IFinding, type IProject } from '@migaia/part-host'
 import { testDomWindow } from './dom-setup.ts'
+import { ShadcnResizableHandle } from '../src/parts/resizable-handle/index.tsx'
+import { ShadcnResizablePanel } from '../src/parts/resizable-panel/index.tsx'
+import { ShadcnResizable } from '../src/parts/resizable/index.tsx'
 import { ShadcnStack } from '../src/parts/stack/index.tsx'
 
 /** Parts that must report no escape-leaf finding. */
 const CLEAN_PARTS = [
   'shadcn:stack',
   'shadcn:resizable',
+  'shadcn:resizable-panel',
+  'shadcn:resizable-handle',
   'shadcn:section',
   'shadcn:collapsible',
   'shadcn:button',
@@ -128,5 +133,52 @@ describe('oversized leaves', () => {
     expect(column.querySelector('[data-testid="column"]')?.className.split(' ')).toEqual(
       expect.arrayContaining(['flex-col', 'items-stretch', 'gap-2'])
     )
+  })
+
+  it('resizes composed panels by dragging and arrow keys within the bounds', () => {
+    /** Size listener. */
+    const onResize = vi.fn()
+    /** Resizable host. */
+    const host = mount(
+      h(
+        ShadcnResizable,
+        { defaultSize: 40, minSize: 20, maxSize: 70, testId: 'split', onResize },
+        h(ShadcnResizablePanel, { side: 'start' }),
+        h(ShadcnResizableHandle, { withHandle: false }),
+        h(ShadcnResizablePanel, { side: 'end' })
+      )
+    )
+    /** Group element. */
+    const group = host.querySelector<HTMLElement>('[data-testid="split"]')
+    /** Panels in order. */
+    const panels = [...host.querySelectorAll<HTMLElement>('[data-slot="resizable-panel"]')]
+    /** Separator. */
+    const handle = host.querySelector<HTMLElement>('[role="separator"]')
+    expect(panels.map((panel) => panel.style.flexBasis)).toEqual(['40%', '60%'])
+    expect(handle?.getAttribute('aria-valuenow')).toBe('40')
+    expect(handle?.querySelector('svg')?.hasAttribute('hidden')).toBe(true)
+    if (group !== null)
+      group.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100 }) as DOMRect
+    if (handle !== null) handle.setPointerCapture = () => undefined
+    act(() => {
+      handle?.dispatchEvent(new testDomWindow.MouseEvent('pointerdown', { bubbles: true }))
+      group?.dispatchEvent(
+        new testDomWindow.MouseEvent('pointermove', { clientX: 100, bubbles: true })
+      )
+      group?.dispatchEvent(
+        new testDomWindow.MouseEvent('pointermove', { clientX: 190, bubbles: true })
+      )
+      group?.dispatchEvent(new testDomWindow.MouseEvent('pointerup', { bubbles: true }))
+      group?.dispatchEvent(
+        new testDomWindow.MouseEvent('pointermove', { clientX: 20, bubbles: true })
+      )
+    })
+    act(() => {
+      handle?.dispatchEvent(
+        new testDomWindow.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })
+      )
+    })
+    expect(onResize.mock.calls).toEqual([[50], [70], [65]])
+    expect(panels.map((panel) => panel.style.flexBasis)).toEqual(['65%', '35%'])
   })
 })
