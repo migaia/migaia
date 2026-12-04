@@ -1,8 +1,10 @@
 /**
  * Drag source leaf (`studio:drag-source`): a draggable element around the nodes metadata composes
  * inside it. Starting a drag writes the payload into the browser drag data under the part drag
- * types, allows a copy, and reports the payload; ending it reports the end. Writing drag data needs
- * the DOM `DataTransfer`, so the leaf declares an escape.
+ * types, allows a copy, and reports the payload; ending it reports the end. A drag of its own
+ * `dragType` writes that type alone and allows a move, so a drop target of parts never reads it; a
+ * disabled source does not drag. Writing drag data needs the DOM `DataTransfer`, so the leaf
+ * declares an escape.
  */
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -47,7 +49,7 @@ describe('StudioDragSource', () => {
       'dom-measure',
       true,
       'attrs',
-      ['payload', 'className', 'testId'],
+      ['payload', 'className', 'testId', 'dragType', 'disabled'],
       [],
       ['dragStart', 'dragEnd'],
       { dragStart: { type: 'string' }, dragEnd: 'studio-action' }
@@ -96,6 +98,60 @@ describe('StudioDragSource', () => {
       ],
       'copy',
       [['start', 'order-card'], ['end']]
+    ])
+  })
+
+  it('writes a drag of its own type alone and allows a move', () => {
+    /** Reported starts. */
+    const reported: string[] = []
+    /** Rendered element with its own drag type. */
+    const element = StudioDragSource({
+      payload: 'press:steps|1',
+      dragType: 'application/x-part-step',
+      onDragStart: (payload) => reported.push(payload)
+    }) as ReactElement<{
+      readonly onDragStart: (event: { readonly dataTransfer: FakeDataTransfer }) => void
+    }>
+    /** Drag data of the drag. */
+    const dataTransfer = new FakeDataTransfer()
+    element.props.onDragStart({ dataTransfer })
+    expect([dataTransfer.data, dataTransfer.effectAllowed, reported]).toEqual([
+      [['application/x-part-step', 'press:steps|1']],
+      'move',
+      ['press:steps|1']
+    ])
+  })
+
+  it('does not drag while disabled', () => {
+    /** Reported starts. */
+    const reported: string[] = []
+    /** Rendered disabled element. */
+    const element = StudioDragSource({
+      payload: 'order-card',
+      disabled: true,
+      onDragStart: (payload) => reported.push(payload)
+    }) as ReactElement<{
+      readonly draggable: boolean
+      readonly onDragStart: (event: {
+        readonly dataTransfer: FakeDataTransfer
+        preventDefault(): void
+      }) => void
+    }>
+    /** Drag data of the drag. */
+    const dataTransfer = new FakeDataTransfer()
+    /** True once the start was cancelled. */
+    let prevented = false
+    element.props.onDragStart({
+      dataTransfer,
+      preventDefault: () => {
+        prevented = true
+      }
+    })
+    expect([element.props.draggable, dataTransfer.data, prevented, reported]).toEqual([
+      false,
+      [],
+      true,
+      []
     ])
   })
 })

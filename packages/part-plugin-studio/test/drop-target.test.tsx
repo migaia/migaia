@@ -3,7 +3,8 @@
  * that accepts part drops. A drag over it allows the drop and marks the element with
  * `data-drop-over`; leaving or dropping clears the mark. A drop reports the part id read from the
  * browser drag data, or the `fallback` id when the drag carries none. It also reports press and
- * pointer enter and leave, so a tree row needs no other wrapper. Reading drag data needs the DOM
+ * pointer enter and leave, so a tree row needs no other wrapper. A target that `accept`s one drag
+ * type takes only drags of that type and reports their data as is. Reading drag data needs the DOM
  * `DataTransfer`, so the leaf declares an escape.
  */
 import { createElement, type ReactElement } from 'react'
@@ -29,7 +30,11 @@ class FakeTarget {
 function dragEvent(target: FakeTarget, data: Readonly<Record<string, string>> = {}) {
   return {
     currentTarget: target,
-    dataTransfer: { getData: (type: string) => data[type] ?? '', dropEffect: 'none' },
+    dataTransfer: {
+      types: Object.keys(data),
+      getData: (type: string) => data[type] ?? '',
+      dropEffect: 'none'
+    },
     prevented: false,
     stopped: false,
     preventDefault() {
@@ -80,7 +85,7 @@ describe('StudioDropTarget', () => {
       'dom-measure',
       true,
       'attrs',
-      ['fallback', 'className', 'testId'],
+      ['fallback', 'className', 'testId', 'accept'],
       [],
       ['drop', 'press', 'hoverStart', 'hoverEnd'],
       {
@@ -153,6 +158,42 @@ describe('StudioDropTarget', () => {
     const element = StudioDropTarget({ onDrop: (id) => dropped.push(id) }) as IDropTargetElement
     element.props.onDrop(dragEvent(new FakeTarget()))
     expect(dropped).toEqual([])
+  })
+
+  it('takes only drags of the type it accepts and reports their data', () => {
+    /** Reported drops. */
+    const dropped: string[] = []
+    /** Rendered element accepting step drags. */
+    const element = StudioDropTarget({
+      accept: 'application/x-part-step',
+      fallback: 'shadcn:card',
+      onDrop: (data) => dropped.push(data)
+    }) as IDropTargetElement
+    /** Element under the drag. */
+    const target = new FakeTarget()
+    /** Drag of a part, which this target refuses. */
+    const partOver = dragEvent(target, { 'text/part': 'shadcn:button' })
+    element.props.onDragOver(partOver)
+    /** Mark after the refused drag. */
+    const partMarked = target.attrs.has('data-drop-over')
+    /** Drag of a step. */
+    const stepOver = dragEvent(target, { 'application/x-part-step': 'press:steps|1' })
+    element.props.onDragOver(stepOver)
+    /** Mark after the step drag. */
+    const stepMarked = target.attrs.get('data-drop-over')
+    /** Drop of a part. */
+    const partDrop = dragEvent(target, { 'text/plain': 'shadcn:button' })
+    element.props.onDrop(partDrop)
+    element.props.onDrop(dragEvent(target, { 'application/x-part-step': 'press:steps|1' }))
+    expect([
+      partOver.prevented,
+      partMarked,
+      stepOver.prevented,
+      stepMarked,
+      partDrop.prevented,
+      dropped,
+      target.attrs.has('data-drop-over')
+    ]).toEqual([false, false, true, 'true', false, ['press:steps|1'], false])
   })
 
   it('reports press, pointer enter and pointer leave', () => {
